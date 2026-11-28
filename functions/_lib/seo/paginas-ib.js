@@ -13,7 +13,7 @@
 // cada idioma lo que tiene traducción (campo_<l> en especies.json,
 // assets/i18n/<l>.js); lo que no la tiene no sale.
 
-import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, imagenOg, imagenOgRegion } from "./base.js";
+import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
 import { ctaEn } from "./paginas-en.js";
 import {
   REGIONES_MAREAS, nombreCortoSpot, slugEspecie, especiesDeSpot, profundidadDeSpot,
@@ -24,6 +24,7 @@ import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
+import { preguntasSpot } from "./faq-spot.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -417,10 +418,14 @@ ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${cel
       },
       migasJsonLd(migas),
     ];
+    // Preguntas frecuentes con los datos de la ficha (2026-11-28, faq-spot.js).
+    const preguntas = preguntasSpot({ idioma, nombre, mesTexto: mesLargo(mes), especies, nombreDe: (e) => nombreEsp(porId.get(e.id)), prof: profundidad, slug: spot.slug, cercanos: cercanos.slice(0, 3), nombreSpot: (s) => nombreCortoSpot(s.nombre), camaras: camaras.externas.length });
+    if (preguntas.length) ld.push(faqLd(preguntas, T.lang));
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(T.spot.h1(nombre))}</h1>
 <p class="intro">${esc(intro)}</p>
 ${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos)}
+${ctaArriba(idioma, "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">${esc(T.spot.queSePesca(nombre))}</h2>
 <p class="nota">${esc(T.spot.notaEspecies(T.regionEspecie[especies.region] || T.spot.laZona, mesLargo(mes)))}</p>
 ${tablaEspecies(especies.porModalidad, especiesDatos)}</section>
@@ -434,6 +439,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>${esc(T.spot.camaraApp(nombre))}</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">${T.spot.camarasNota}</p>` : ""}
 </section>` : ""}
+${faqHtml(preguntas, idioma)}
 ${T.cta(T.spot.cta(nombre))}
 ${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${T.spot.cercanos}</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="${esc(rSpot(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a> <span class="nota">${fmt(s.distancia < 10 ? s.distancia : Math.round(s.distancia))} km</span> · <a href="${esc(rMarea(s.slug))}">${T.spot.marea}</a></li>`).join("")}</ul>

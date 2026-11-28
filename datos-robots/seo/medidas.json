@@ -77,6 +77,13 @@
       "titulo": "Fichas de spot NZ (en/es/pt): profundidad GEBCO, cámaras cercanas (enlace) y botón arriba; páginas de zona: especies que empiezan o terminan temporada",
       "pr": [],
       "paginas": ["^/en/spots/", "^/spots/nz-", "^/pt/spots/nz-", "^/spots/region/", "^/pt/spots/region/", "^/en/spots/region/", "^/mareas/nz-", "^/pt/mareas/nz-"]
+    },
+    {
+      "id": "faq-fichas-spot",
+      "fecha": "2026-11-28",
+      "titulo": "Preguntas frecuentes con datos propios en cada ficha de spot de España y Portugal (es/pt/en): qué se pesca este mes por modalidad, profundidad, especies de submarina, cámaras y spots cercanos; FAQPage en JSON-LD. Botón arriba también en las fichas ib (en/pt)",
+      "pr": [],
+      "paginas": ["^/spots/", "^/pt/spots/", "^/en/spots/"]
     }
   ]
 }
