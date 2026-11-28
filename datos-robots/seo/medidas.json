@@ -105,6 +105,13 @@
       "titulo": "Mareas de NZ: título y h1 «<lugar> tides today and tomorrow: high & low tide times» (es/pt: «hoy y mañana»), por «kawakawa bay tides» (30 impresiones, 0 clics) y búsquedas con «tomorrow»",
       "pr": [],
       "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"]
+    },
+    {
+      "id": "selector-idioma",
+      "fecha": "2026-11-28",
+      "titulo": "Selector de idioma en la cabecera de todas las páginas públicas con versión en otros idiomas (🌐 English / Português / Español) y aviso «¿Prefieres verlo en…?» según el idioma del navegador, sin redirigir",
+      "pr": [],
+      "paginas": [".*"]
     }
   ]
 }

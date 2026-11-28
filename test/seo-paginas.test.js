@@ -86,11 +86,13 @@ function etiquetasObligatorias(h, canonical) {
   assert.ok(h.includes('name="twitter:card"'));
   assert.equal((h.match(/<h1[ >]/g) || []).length, 1, "un solo h1");
   // Ningún on*= (la CSP con nonce los bloquearía) ni scripts que no sean
-  // JSON-LD, salvo el beacon de Cloudflare Web Analytics (2026-11-23).
+  // JSON-LD, salvo el beacon de Cloudflare Web Analytics (2026-11-23) y el aviso de idioma.
   assert.doesNotMatch(h, /\son[a-z]+\s*=/i);
   const scripts = h.match(/<script\b[^>]*>/g) || [];
   const beacon = BEACON_CF.match(/<script\b[^>]*>/)[0];
-  for (const s of scripts) assert.ok(s === '<script type="application/ld+json">' || s === beacon, s);
+  // + el aviso de idioma (2026-11-28, assets/js/idioma-sugerido.js), pequeño y diferido.
+  const idioma = '<script src="/assets/js/idioma-sugerido.js" defer>';
+  for (const s of scripts) assert.ok(s === '<script type="application/ld+json">' || s === beacon || s === idioma, s);
   assert.equal(scripts.filter((s) => s === beacon).length, 1, "un beacon de Cloudflare");
   const lds = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   assert.ok(lds.some((x) => x["@type"] === "BreadcrumbList"), "BreadcrumbList");

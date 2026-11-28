@@ -179,15 +179,29 @@ export function cta(titulo = "Prueba Costaviva 14 días gratis", precios = { mes
 </section>`;
 }
 
+// Selector de idioma (2026-11-28, Mikel: «todo en los tres idiomas… que te
+// deje seleccionar cambiar el idioma»): enlaces a la misma página en los
+// otros idiomas que existen (los mismos del hreflang). Sin redirigir por IP:
+// Google rastrea desde EE. UU. y dejaría de ver las páginas en español y
+// portugués. El aviso «¿Prefieres…?» lo pone assets/js/idioma-sugerido.js.
+const NOMBRE_IDIOMA = { es: "Español", en: "English", pt: "Português" };
+const ETIQUETA_SELECTOR = { es: "Idioma", en: "Language", pt: "Idioma" };
+export function selectorIdioma(ruta, idioma, alternos) {
+  const otros = (alternos || []).filter((l) => l !== idioma && NOMBRE_IDIOMA[l]);
+  if (!ruta || !otros.length) return "";
+  return `<nav class="nav-publica selector-idioma" aria-label="${ETIQUETA_SELECTOR[idioma] || "Idioma"}">${otros.map((l) => `<a href="${esc(rutaIdioma(ruta, l))}" hreflang="${l}" lang="${l}">🌐 ${NOMBRE_IDIOMA[l]}</a>`).join("")}</nav>`;
+}
+export const SCRIPT_IDIOMA = '<script src="/assets/js/idioma-sugerido.js" defer></script>';
+
 // Cabecera y pie de las páginas en inglés (Nueva Zelanda, 2026-10-11): las
 // secciones /en/spots, /en/tides y /en/species, y en el pie los créditos de
 // la región (`pie`, lo pone paginas-en.js: Open-Meteo, LINZ, DOC...).
-function CABECERA_PIE_EN(cuerpo, pie) {
+function CABECERA_PIE_EN(cuerpo, pie, selector = "") {
   return `<header class="cabecera-publica">
   <a class="enlace-marca" href="/en/spots" aria-label="Costaviva, home">${LOGO}<span class="logotipo">Costaviva</span></a>
   <nav class="nav-publica" aria-label="Sections">
     <a href="/">🗺️ Map</a><a href="/en/spots">Spots</a><a href="/en/species">Species</a><a href="/en/tides">Tides</a><a href="/en/aprende">Learn</a>
-  </nav>
+  </nav>${selector}
 </header>
 <main class="contenido">
 ${cuerpo}
@@ -199,12 +213,12 @@ ${cuerpo}
 }
 
 // Cabecera y pie de las páginas en portugués (Portugal, 2026-10-11).
-function CABECERA_PIE_PT(cuerpo) {
+function CABECERA_PIE_PT(cuerpo, selector = "") {
   return `<header class="cabecera-publica">
   <a class="enlace-marca" href="/pt/spots/region/portugal" aria-label="Costaviva, início">${LOGO}<span class="logotipo">Costaviva</span></a>
   <nav class="nav-publica" aria-label="Secções">
     <a href="/">🗺️ Mapa</a><a href="/pt/spots/region/portugal">Pesqueiros</a><a href="/pt/especies">Espécies</a><a href="/pt/mareas/region/portugal">Marés</a><a href="/pt/aprende">Aprender</a>
-  </nav>
+  </nav>${selector}
 </header>
 <main class="contenido">
 ${cuerpo}
@@ -225,6 +239,7 @@ export function documento({ titulo, descripcion, ruta, cuerpo, ld = [], ogTipo =
   // Cinta del Black Friday (solo en sus fechas). No en las noindex: la 404
   // se copia en /404.html y no puede depender del día.
   const cinta = noindex ? "" : cintaBfHtml(idioma);
+  const selector = noindex ? "" : selectorIdioma(ruta, idioma, alternos);
   return `<!doctype html>
 <html lang="${cfg.lang}">
 <head>
@@ -257,11 +272,11 @@ ${FUENTES_PRECARGA.map((f) => `<link rel="preload" href="${f}" as="font" type="f
 ${ld.map(jsonLd).join("\n")}
 </head>
 <body class="publica">
-${cinta}${idioma === "en" ? CABECERA_PIE_EN(cuerpo, pie) : idioma === "pt" ? CABECERA_PIE_PT(cuerpo) : `<header class="cabecera-publica">
+${cinta}${idioma === "en" ? CABECERA_PIE_EN(cuerpo, pie, selector) : idioma === "pt" ? CABECERA_PIE_PT(cuerpo, selector) : `<header class="cabecera-publica">
   <a class="enlace-marca" href="/" aria-label="Costaviva, inicio">${LOGO}<span class="logotipo">Costaviva</span></a>
   <nav class="nav-publica" aria-label="Secciones">
     <a href="/">🗺️ Mapa</a><a href="/spots">Spots</a><a href="/especies">Especies</a><a href="/mareas">Mareas</a><a href="/aprende">Aprende</a>
-  </nav>
+  </nav>${selector}
 </header>
 <main class="contenido">
 ${cuerpo}
@@ -270,6 +285,7 @@ ${cuerpo}
   <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · <a href="/privacidad">Privacidad</a> · <a href="/login">Entrar</a></p>
   <p class="nota">Datos de mar y tiempo: Open-Meteo (CC BY 4.0). Profundidad: EMODnet Bathymetry (CC BY 4.0). Tipo de fondo: EMODnet Seabed Habitats (CC BY 4.0) y © colaboradores de OpenStreetMap (ODbL). Orientativo: no sirve para navegar. Tallas y vedas orientativas: manda la norma vigente publicada en el boletín oficial.</p>
 </footer>`}
+${selector ? SCRIPT_IDIOMA : ""}
 ${BEACON_CF}
 </body>
 </html>`;
