@@ -18,6 +18,7 @@ import { NOMBRE_MODALIDAD, MODALIDADES, textoMeses } from "../../../assets/js/ve
 import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { tituloPescaRegion } from "../../mareas/_regiones.js";
 import { preguntasSpotsRegion, faqHtml, faqLd, lugarRegionEs } from "./faq-region.js";
+import { preguntasSpot } from "./faq-spot.js";
 
 const nombreRegion = (r) => r.nombre.split(" (")[0];
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -108,6 +109,9 @@ export function paginaSpot(spot, todos, d) {
     },
     migasJsonLd(migas),
   ];
+  // Preguntas frecuentes con los datos de la ficha (2026-11-28, faq-spot.js).
+  const preguntas = preguntasSpot({ idioma: "es", nombre, mesTexto: mesLargo(mes), especies, prof: profundidad, slug: spot.slug, cercanos: cercanos.slice(0, 3), nombreSpot: (s) => nombreCortoSpot(s.nombre), camaras: camaras.externas.length });
+  if (preguntas.length) ld.push(faqLd(preguntas, "es"));
 
 
   const cuerpo = `${migasHtml(migas)}
@@ -128,6 +132,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>Con Costaviva ves la cámara de ${esc(nombre)} junto a las condiciones.</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">Cámaras de sus dueños: se abren en su web.</p>` : ""}
 </section>` : ""}
+${faqHtml(preguntas, "es")}
 ${cta(`Pesca mejor en ${nombre}`)}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Spots cercanos</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="/spots/${esc(s.slug)}">${esc(nombreCortoSpot(s.nombre))}</a> <span class="nota">${esc(textoCercano(s, tipoFondo))}</span> · <a href="/mareas/${esc(s.slug)}">marea</a></li>`).join("")}</ul>

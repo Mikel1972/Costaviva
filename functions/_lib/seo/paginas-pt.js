@@ -17,6 +17,8 @@
 // tiene (hábitat, alimentación...) no sale en estas páginas.
 
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
+import { preguntasSpot } from "./faq-spot.js";
+import { faqHtml as faqHtmlSpot, faqLd as faqLdSpot } from "./faq-region.js";
 import {
   REGIONES_MAREAS, nombreCortoSpot, slugEspecie, especiesDeSpot, profundidadDeSpot,
   camarasPublicasDeSpot, rioDeSpot, spotsCercanos, regionEspeciesDeSpot,
@@ -229,6 +231,9 @@ export function paginaSpotPt(spot, todos, d) {
     },
     migasJsonLd(migas),
   ];
+  const porIdFaq = new Map((especiesDatos?.especies || []).map((e) => [e.id, e]));
+  const preguntas = preguntasSpot({ idioma: "pt", nombre, mesTexto: mesLargoPt(mes), especies, nombreDe: (e) => nombrePt(porIdFaq.get(e.id)), prof: profundidad, slug: spot.slug, cercanos: cercanos.slice(0, 3), nombreSpot: (s) => nombreCortoSpot(s.nombre), camaras: camaras.externas.length });
+  if (preguntas.length) ld.push(faqLdSpot(preguntas, "pt"));
   const cuerpo = `${migasHtml(migas, "pt")}
 <h1>Pesca em ${esc(nombre)}</h1>
 <p class="intro">${esc(intro)}</p>
@@ -247,6 +252,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>Com a Costaviva vê a câmara de ${esc(nombre)} junto às condições.</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">Câmaras dos respetivos donos: abrem no site deles.</p>` : ""}
 </section>` : ""}
+${faqHtmlSpot(preguntas, "pt")}
 ${ctaPt(`Pesque melhor em ${nombre}`)}
 ${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">Pesqueiros próximos</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="/pt/spots/${esc(s.slug)}">${esc(nombreCortoSpot(s.nombre))}</a> <span class="nota">${fmt(s.distancia < 10 ? s.distancia : Math.round(s.distancia))} km</span> · <a href="/pt/mareas/${esc(s.slug)}">maré</a></li>`).join("")}</ul>
