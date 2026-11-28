@@ -81,7 +81,8 @@ test("IndexNow: de ficheros cambiados a URLs públicas afectadas", () => {
   const spots = rutas(r(["functions/spots/[slug].js"]));
   // + Nueva Zelanda en español (2026-11-20, espejo de idiomas): sus spots y zonas.
   const zonasNz = new Set(SPOTS_NZ.map((s) => s.zona)).size;
-  assert.ok(spots.length === SPOTS.length + SPOTS_NZ.length + REGIONES_MAREAS.length + zonasNz + 1 && spots.every((p) => p.startsWith("/spots")), "solo /spots");
+  // + la página de licencia de pesca (/spots/fishing-licence, 2026-11-28).
+  assert.ok(spots.length === SPOTS.length + SPOTS_NZ.length + REGIONES_MAREAS.length + zonasNz + 2 && spots.every((p) => p.startsWith("/spots")), "solo /spots");
   assert.ok(rutas(r(["functions/especies/[slug].js"])).every((p) => p.startsWith("/especies")));
   const esp = rutas(r(["assets/datos/especies.json"]));
   assert.ok(esp.includes("/especies/lubina") && esp.includes("/spots/bakio") && !esp.some((p) => p.startsWith("/mareas")));

@@ -6,8 +6,10 @@ import { IB, esSpotIberia } from "../../_lib/seo/paginas-ib.js";
 import { SPOTS, datosPaginaSpot } from "../../_lib/seo/carga.js";
 import { spotNZRespuesta } from "../../_lib/seo/rutas-nz.js";
 
+import { paginaLicencia, SLUG_LICENCIA } from "../../_lib/seo/licencias.js";
 export async function onRequestGet(context) {
   const slug = String(context.params.slug || "");
+  if (slug === SLUG_LICENCIA) return conCache(context, async () => ({ html: paginaLicencia("pt").html, ttl: TTL_CON_DATOS_S }));
   const nz = spotNZRespuesta(context, "pt", slug);
   if (nz) return nz;
   const spot = esSpotIberia(slug) ? SPOTS.find((s) => s.slug === slug) : null;

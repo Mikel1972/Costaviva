@@ -18,6 +18,7 @@
 
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
 import { preguntasSpot } from "./faq-spot.js";
+import { bloqueLicencia } from "./licencias.js";
 import { faqHtml as faqHtmlSpot, faqLd as faqLdSpot } from "./faq-region.js";
 import {
   REGIONES_MAREAS, nombreCortoSpot, slugEspecie, especiesDeSpot, profundidadDeSpot,
@@ -252,6 +253,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>Com a Costaviva vê a câmara de ${esc(nombre)} junto às condições.</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">Câmaras dos respetivos donos: abrem no site deles.</p>` : ""}
 </section>` : ""}
+${bloqueLicencia(spot.slug, "portugal", "pt")}
 ${faqHtmlSpot(preguntas, "pt")}
 ${ctaPt(`Pesque melhor em ${nombre}`)}
 ${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">Pesqueiros próximos</h2>

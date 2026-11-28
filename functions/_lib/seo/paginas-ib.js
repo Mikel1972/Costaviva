@@ -25,6 +25,7 @@ import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
 import { preguntasSpot } from "./faq-spot.js";
+import { bloqueLicencia } from "./licencias.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -439,6 +440,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>${esc(T.spot.camaraApp(nombre))}</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">${T.spot.camarasNota}</p>` : ""}
 </section>` : ""}
+${bloqueLicencia(spot.slug, region?.slug, idioma)}
 ${faqHtml(preguntas, idioma)}
 ${T.cta(T.spot.cta(nombre))}
 ${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${T.spot.cercanos}</h2>
