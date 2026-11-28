@@ -7,8 +7,10 @@ import { SPOTS, spotNZ, datosSpotNZ } from "../../_lib/seo/carga-en.js";
 import { IB, esSpotIberia } from "../../_lib/seo/paginas-ib.js";
 import { datosPaginaSpot } from "../../_lib/seo/carga.js";
 
+import { paginaLicencia, SLUG_LICENCIA } from "../../_lib/seo/licencias.js";
 export async function onRequestGet(context) {
   const slug = String(context.params.slug || "");
+  if (slug === SLUG_LICENCIA) return conCache(context, async () => ({ html: paginaLicencia("en").html, ttl: TTL_CON_DATOS_S }));
   const nz = spotNZ(slug);
   if (nz) {
     return conCache(context, async () => {

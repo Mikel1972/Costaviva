@@ -19,6 +19,7 @@ import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { tituloPescaRegion } from "../../mareas/_regiones.js";
 import { preguntasSpotsRegion, faqHtml, faqLd, lugarRegionEs } from "./faq-region.js";
 import { preguntasSpot } from "./faq-spot.js";
+import { bloqueLicencia } from "./licencias.js";
 
 const nombreRegion = (r) => r.nombre.split(" (")[0];
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -140,6 +141,7 @@ ${camaras.externas.length || camaras.enApp ? `<section class="tarjeta" aria-labe
 ${camaras.enApp ? `<p>Con Costaviva ves la cámara de ${esc(nombre)} junto a las condiciones.</p>` : ""}
 ${camaras.externas.length ? `<ul class="camaras">${camaras.externas.map((c) => `<li><a href="${esc(c.url)}" rel="noopener nofollow" target="_blank">${esc(c.nombre)}</a> <span class="nota">(${esc(c.dueno)})</span></li>`).join("")}</ul><p class="nota">Cámaras de sus dueños: se abren en su web.</p>` : ""}
 </section>` : ""}
+${bloqueLicencia(spot.slug, region?.slug, "es")}
 ${faqHtml(preguntas, "es")}
 ${cta(`Pesca mejor en ${nombre}`)}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Spots cercanos</h2>
