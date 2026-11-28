@@ -344,7 +344,9 @@ export function paginaMareaNZ(spot, todos, d) {
   const bajamar = m?.proximas?.find((e) => e.tipo === "bajamar");
   const b = spotPrev?.bloques?.[0];
   const resumen = [pleamar && `next high tide ${textoEvento(pleamar)}`, bajamar && `low tide ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
-  const titulo = `${spot.nombre} tide times today: high and low tide, waves | Costaviva`;
+  // 2026-11-28 (Search Console): «kawakawa bay tides» (30 impresiones, 0
+  // clics, pos. ~8), «… tides tomorrow», «high tide … tomorrow».
+  const titulo = `${spot.nombre} tides today and tomorrow: high & low tide times | Costaviva`;
   const descripcion = `Tide times today at ${spot.nombre}, New Zealand${resumen ? `: ${resumen}` : ""}${b?.altura ? `; waves ${b.altura[0]}–${b.altura[1]} m` : ""}${b?.viento != null ? `, wind ${b.viento} km/h${b.dirViento ? ` ${b.dirViento}` : ""}` : ""}. LINZ tide predictions, free and without an account.`;
   const migas = [{ nombre: "Tides", ruta: "/en/tides" }, ...(zona ? [{ nombre: zona.nombre, ruta: `/en/tides/region/${zona.slug}` }] : []), { nombre: spot.nombre, ruta: rutaIdioma(ruta, "en") }];
   const ld = [
@@ -360,7 +362,7 @@ ${dias.map((e) => `<tr${e.pasada ? ' class="nota"' : ""}><td>${e.dia === "today"
   const filas = (spotPrev?.bloques || []).map((x) => `<tr><td>${esc(x.hora)}</td><td>${x.altura?.[0]}–${x.altura?.[1]} m</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${x.tempAgua} °C` : "–"}</td></tr>`).join("");
   const cercanos = cercanosNZ(todos, spot, 6);
   const cuerpo = `${migasHtml(migas, "en")}
-<h1>${esc(spot.nombre)} tide times today</h1>
+<h1>${esc(spot.nombre)} tides today and tomorrow</h1>
 ${spot.pueblo ? `<p class="intro">High and low tides at ${esc(spot.nombre)} from the official LINZ predictions for ${esc(spot.puerto_linz.nombre)}, the tide port at ${esc(spot.nombre)} itself.</p>` : ""}
 ${m ? `<section class="tarjeta hoy" aria-labelledby="t-ahora"><h2 id="t-ahora">Tide now</h2>
 <div class="datos"><div class="dato"><span class="dato-etq">Now</span><span class="dato-val">${esc(String(m.altura))} m ${m.tendencia === "subiendo" ? "▲ rising" : m.tendencia === "bajando" ? "▼ falling" : ""}</span></div>

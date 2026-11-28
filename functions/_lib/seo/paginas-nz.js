@@ -62,7 +62,7 @@ const L = {
       mareasH1: (z) => `Mareas hoy en ${z}`, mareasIntro: (n, z, url) => `Mareas de ${n} spots de pesca en ${z}. Guía de pesca de la zona: <a href="${url}">pesca en ${z}</a>.`,
     },
     mareas: {
-      titulo: (n) => `Mareas hoy en ${n} (Nueva Zelanda): pleamar, bajamar y olas | Costaviva`,
+      titulo: (n) => `Mareas hoy y mañana en ${n} (Nueva Zelanda): pleamar y bajamar | Costaviva`,
       desc: (n, r, ola, viento) => `Mareas de hoy en ${n}, Nueva Zelanda${r ? `: ${r}` : ""}${ola ? `; olas ${ola}` : ""}${viento ? `, viento ${viento}` : ""}. Predicciones de LINZ, gratis y sin cuenta.`,
       proxPl: "próxima pleamar", proxBj: "bajamar",
       migas: "Mareas", h1: (n) => `Mareas hoy en ${n}`, ahora: "Marea ahora", ahoraEtq: "Ahora", sigPl: "Próxima pleamar", sigBj: "Próxima bajamar",
@@ -120,7 +120,7 @@ const L = {
       mareasH1: (z) => `Marés hoje em ${z}`, mareasIntro: (n, z, url) => `Marés de ${n} pesqueiros em ${z}. Guia de pesca da zona: <a href="${url}">pesca em ${z}</a>.`,
     },
     mareas: {
-      titulo: (n) => `Marés hoje em ${n} (Nova Zelândia): preia-mar, baixa-mar e ondas | Costaviva`,
+      titulo: (n) => `Marés hoje e amanhã em ${n} (Nova Zelândia): preia-mar e baixa-mar | Costaviva`,
       desc: (n, r, ola, viento) => `Marés de hoje em ${n}, Nova Zelândia${r ? `: ${r}` : ""}${ola ? `; ondas ${ola}` : ""}${viento ? `, vento ${viento}` : ""}. Previsões da LINZ, grátis e sem conta.`,
       proxPl: "próxima preia-mar", proxBj: "baixa-mar",
       migas: "Marés", h1: (n) => `Marés hoje em ${n}`, ahora: "Maré agora", ahoraEtq: "Agora", sigPl: "Próxima preia-mar", sigBj: "Próxima baixa-mar",

@@ -43,7 +43,7 @@ test("página del pueblo: tabla de LINZ y enlace al spot más cercano, no a /en/
   const p = PUEBLOS_NZ.find((x) => x.slug === "nz-opotiki");
   const dias = [{ dia: "today", tipo: "pleamar", hora: "10:00", altura: 1.6 }];
   const { html } = paginaMareaNZ(p, SPOTS, { dias });
-  assert.match(html, /Ōpōtiki tide times today/);
+  assert.match(html, /Ōpōtiki tides today and tomorrow/);
   assert.match(html, /Ōpōtiki Wharf/);
   assert.match(html, new RegExp(`/en/spots/${p.spotCercano.slug}`));
   assert.doesNotMatch(html, /\/en\/spots\/nz-opotiki/);
