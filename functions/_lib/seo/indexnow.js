@@ -46,7 +46,8 @@ export function cambiosSitemap(xmlAntes, xmlDespues) {
 const ruta = (u) => new URL(u).pathname;
 // Con las de Nueva Zelanda en inglés (2026-10-11): /en/spots/<slug> y
 // /en/tides/<slug>.
-const esSpot = (u) => /^(\/en)?\/spots\/(?!region\/)[^/]+$/.test(ruta(u));
+// Sin la página de licencias (2026-11-28): no cambia a diario.
+const esSpot = (u) => /^(\/en)?\/spots\/(?!region\/|fishing-licence$)[^/]+$/.test(ruta(u));
 const esMareaSpot = (u) => /^(\/mareas|\/en\/tides)\/(?!region\/)[^/]+$/.test(ruta(u));
 const empieza = (prefijo) => (u) => ruta(u) === prefijo || ruta(u).startsWith(`${prefijo}/`);
 const exacta = (r) => (u) => ruta(u) === r;

@@ -98,6 +98,13 @@
       "titulo": "Páginas de Nueva Zelanda (en/es/pt): el precio en NZD (11,99 NZD/mes, 97,99 NZD/año), como se cobra; antes decían euros",
       "pr": [],
       "paginas": ["^/en/", "^/spots/nz-", "^/mareas/nz-", "^/especies/nz-", "^/pt/spots/nz-", "^/pt/mareas/nz-", "^/pt/especies/nz-"]
+    },
+    {
+      "id": "licencia-pesca",
+      "fecha": "2026-11-28",
+      "titulo": "Licencia de pesca: bloque en cada ficha de spot de España y Portugal (es/en/pt) con la comunidad que la expide y su página oficial, y página /spots/fishing-licence en los tres idiomas (anglófonos en Canarias, Costa Blanca, Oporto)",
+      "pr": [],
+      "paginas": ["^/spots/", "^/en/spots/", "^/pt/spots/"]
     }
   ]
 }

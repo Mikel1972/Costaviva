@@ -162,7 +162,7 @@ test("sitemap: /pt/ de Portugal y especies, y sitemap.xml al día", () => {
   const pt = urls.filter((u) => u.loc.includes("/pt/"));
   // 2026-11-20 (espejo de idiomas): España y Portugal también en inglés y portugués.
   const n = SPOTS.filter((s) => s.pais !== "nz" && REGIONES_MAREAS.some((r) => r.spots.has(s.slug))).length;
-  assert.equal(pt.filter((u) => /\/pt\/spots\/(?!region|nz-)/.test(u.loc)).length, n);
+  assert.equal(pt.filter((u) => /\/pt\/spots\/(?!region|nz-|fishing-licence)/.test(u.loc)).length, n);
   assert.equal(pt.filter((u) => /\/pt\/mareas\/(?!region|nz-)/.test(u.loc)).length, n);
   assert.equal(pt.filter((u) => /\/pt\/especies\/(?!nz-)/.test(u.loc)).length, especies.especies.length);
   // Nueva Zelanda también en portugués (2026-11-20, espejo de idiomas).

@@ -38,6 +38,8 @@ export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion
     u("/especies", fEsp, "weekly", "0.9"),
     u("/mareas", FECHA_PAGINAS_FIJAS, "daily", "0.8"),
     ...REGIONES_MAREAS.map((r) => u(`/spots/region/${r.slug}`, fIndices, "daily", "0.8")),
+    // Licencia de pesca para visitantes (2026-11-28, licencias.js), en los tres idiomas.
+    ...["", "/en", "/pt"].map((p) => u(`${p}/spots/fishing-licence`, FECHA_PAGINAS_FIJAS, "monthly", "0.6")),
     ...REGIONES_MAREAS.map((r) => u(`/mareas/region/${r.slug}`, FECHA_MAREAS_REGION, "daily", "0.75")),
     ...ordenados.map((s) => u(`/spots/${s.slug}`, fSpot, "daily", "0.7")),
     ...ordenados.map((s) => u(`/mareas/${s.slug}`, FECHA_PAGINAS_FIJAS, "hourly", "0.7")),
