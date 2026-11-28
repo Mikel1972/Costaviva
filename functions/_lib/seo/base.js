@@ -132,9 +132,13 @@ const LOGO = `<svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" foc
 // Precios que enseñan las llamadas a la app (los mismos en todos los idiomas).
 export const PRECIO_MES = "3,99 €";
 export const PRECIO_ANO = "39,99 €";
+// Nueva Zelanda paga en NZD (zona "nz" de precios-zonas.json, ×1,40 manual;
+// CLAUDE.md «Cobro: precios por zonas»: regional 11,99 / 97,99 NZD). Las
+// páginas de NZ decían euros (2026-11-28).
+export const PRECIO_NZ = { mes: "11,99 NZD", ano: "97,99 NZD", mesEn: "NZ$11.99", anoEn: "NZ$97.99" };
 
 // Llamada a la app en portugués (páginas /pt/, 2026-10-11).
-export function ctaPt(titulo = "Experimente a Costaviva 14 dias grátis") {
+export function ctaPt(titulo = "Experimente a Costaviva 14 dias grátis", precios = { mes: PRECIO_MES, ano: PRECIO_ANO }) {
   return `<section class="cta" aria-label="Experimente a Costaviva">
   <p class="cta-titulo">${esc(titulo)}</p>
   <ul class="cta-lista">
@@ -144,7 +148,7 @@ export function ctaPt(titulo = "Experimente a Costaviva 14 dias grátis") {
     <li>Grupos privados para partilhar pesqueiros e saídas</li>
   </ul>
   <a class="cta-boton" href="/login?alta=1">Comece grátis →</a>
-  <p class="cta-sub">Sem cartão. Depois, ${PRECIO_MES}/mês ou ${PRECIO_ANO}/ano.</p>
+  <p class="cta-sub">Sem cartão. Depois, ${precios.mes}/mês ou ${precios.ano}/ano.</p>
 </section>`;
 }
 
@@ -161,7 +165,7 @@ export function ctaArriba(idioma = "es", tipo = "spot") {
 }
 
 // Llamada a la app: siempre a /login?alta=1 (mismo destino que /mareas).
-export function cta(titulo = "Prueba Costaviva 14 días gratis") {
+export function cta(titulo = "Prueba Costaviva 14 días gratis", precios = { mes: PRECIO_MES, ano: PRECIO_ANO }) {
   return `<section class="cta" aria-label="Prueba Costaviva">
   <p class="cta-titulo">${esc(titulo)}</p>
   <ul class="cta-lista">
@@ -171,7 +175,7 @@ export function cta(titulo = "Prueba Costaviva 14 días gratis") {
     <li>Grupos privados para compartir spots y salidas</li>
   </ul>
   <a class="cta-boton" href="/login?alta=1">Empieza gratis →</a>
-  <p class="cta-sub">Sin tarjeta. Después, ${PRECIO_MES}/mes o ${PRECIO_ANO}/año.</p>
+  <p class="cta-sub">Sin tarjeta. Después, ${precios.mes}/mes o ${precios.ano}/año.</p>
 </section>`;
 }
 

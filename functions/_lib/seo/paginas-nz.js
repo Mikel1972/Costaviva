@@ -12,7 +12,7 @@
 // que exige su licencia) y nada interno. Los nombres propios (zonas, áreas de
 // MPI, puertos) se quedan como en Nueva Zelanda.
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
-import { DOMINIO, esc, documento, migasHtml, migasJsonLd, cta, ctaPt, ctaArriba, imagenOg } from "./base.js";
+import { DOMINIO, esc, documento, migasHtml, migasJsonLd, cta, ctaPt, ctaArriba, imagenOg, PRECIO_NZ } from "./base.js";
 import { bloqueProfundidadNZ, bloqueCamarasNZ, bloqueCambiosTemporadaNZ } from "./extra-nz.js";
 import { ZONAS_NZ, zonaDeSpotNZ } from "../nz/zonas-nz.js";
 import { AREAS_MPI, URL_APP_MPI, URL_REGLAS_MPI, normativaArea } from "../../../assets/js/normativa-nz.js";
@@ -82,7 +82,7 @@ const L = {
     },
     seccionNz: "Nueva Zelanda",
     rutaMareas: "mareas", rutaEspecies: "especies",
-    cta: (x) => cta(x),
+    cta: (x) => cta(x, PRECIO_NZ),
   },
   pt: {
     lang: "pt-PT", locale: "pt-PT", y: "e", prefijo: "/pt",
@@ -140,7 +140,7 @@ const L = {
     },
     seccionNz: "Nova Zelândia",
     rutaMareas: "mareas", rutaEspecies: "especies",
-    cta: (x) => ctaPt(x),
+    cta: (x) => ctaPt(x, PRECIO_NZ),
   },
 };
 

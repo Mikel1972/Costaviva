@@ -21,7 +21,7 @@
 
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
 import { rutaIdioma } from "./idiomas.js";
-import { DOMINIO, esc, documento, migasHtml, migasJsonLd, imagenOg, ctaArriba } from "./base.js";
+import { DOMINIO, esc, documento, migasHtml, migasJsonLd, imagenOg, ctaArriba, PRECIO_NZ } from "./base.js";
 import { bloqueProfundidadNZ, bloqueCamarasNZ, bloqueCambiosTemporadaNZ } from "./extra-nz.js";
 import { ZONAS_NZ, zonaDeSpotNZ } from "../nz/zonas-nz.js";
 import { PUEBLOS_NZ } from "../nz/pueblos-nz.js";
@@ -107,7 +107,7 @@ export function especiesDeSpotNZ(datos, spot, mes) {
 // ---------------------------------------------------------------------------
 // Piezas comunes
 // ---------------------------------------------------------------------------
-export function ctaEn(titulo = "Try Costaviva free for 14 days") {
+export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes: "€3.99", ano: "€39.99" }) {
   return `<section class="cta" aria-label="Try Costaviva">
   <p class="cta-titulo">${esc(titulo)}</p>
   <ul class="cta-lista">
@@ -117,9 +117,11 @@ export function ctaEn(titulo = "Try Costaviva free for 14 days") {
     <li>Private groups to share spots and trips</li>
   </ul>
   <a class="cta-boton" href="/login?alta=1">Start free →</a>
-  <p class="cta-sub">No card needed. Then €3.99/month or €39.99/year, charged in euros.</p>
+  <p class="cta-sub">No card needed. Then ${precios.mes}/month or ${precios.ano}/year.</p>
 </section>`;
 }
+// Páginas de NZ: precio en NZD (2026-11-28; antes decía euros).
+const ctaNZ = (titulo) => ctaEn(titulo, { mes: PRECIO_NZ.mesEn, ano: PRECIO_NZ.anoEn });
 
 function bloqueNormativa(region) {
   const n = normativaArea(region);
@@ -245,7 +247,7 @@ ${tablaEspeciesEn(porModalidad)}</section>
 ${bloqueProfundidadNZ(profundidad, spot.slug, "en")}
 ${bloqueCamarasNZ(spot.slug, "en")}
 ${bloqueNormativa(spot.region)}
-${ctaEn(`Fish smarter at ${spot.nombre}`)}
+${ctaNZ(`Fish smarter at ${spot.nombre}`)}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Nearby spots</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="/en/spots/${esc(s.slug)}">${esc(s.nombre)}</a> <span class="nota">${kmTexto(s.km)} km</span> · <a href="/en/tides/${esc(s.slug)}">tides</a></li>`).join("")}</ul>
 ${zona ? `<p><a href="/en/spots/region/${esc(zona.slug)}">All spots in ${esc(zona.nombre)} →</a></p>` : ""}
@@ -275,7 +277,7 @@ ${ZONAS_NZ.map((z) => {
     if (!del.length) return "";
     return `<section aria-labelledby="t-${z.slug}"><h2 id="t-${z.slug}"><a href="/en/spots/region/${z.slug}">${esc(z.nombre)}</a> <small>(${del.length})</small></h2>${listaSpotsEn(del, "/en/spots")}</section>`;
   }).join("\n")}
-${ctaEn()}
+${ctaNZ()}
 <p class="nota">Fishing in Spain or Portugal? <a href="/spots" hreflang="es">Spots in Spain and Portugal (in Spanish)</a>.</p>`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, alternos: ["es", "en", "pt"] }) };
 }
@@ -302,7 +304,7 @@ ${listaSpotsEn(del, "/en/spots")}
 ${bloqueCambiosTemporadaNZ({ especies: especiesNZ(especiesDatos), areas, mes, mesTexto: mesLargoEn(mes), idioma: "en", enlace: (e) => ({ href: `/en/species/${slugEspecie(e.id)}`, nombre: nombreEn(e) }) })}
 ${[...areas].map((a) => bloqueNormativa(a)).slice(0, 1).join("")}
 ${faqHtml(preguntas, "en")}
-${ctaEn()}
+${ctaNZ()}
 <p><a href="/en/spots">All of New Zealand →</a></p>`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, imagenAlt: `Fishing in ${zona.nombre} with Costaviva`, alternos: ALTERNOS_NZ_EN }) };
 }
@@ -371,7 +373,7 @@ ${notaMareaLinz(m?.puerto || (spot.puerto_linz ? { ...spot.puerto_linz, metodo: 
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">Waves and wind for the next hours</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">Time</th><th scope="col">Waves</th><th scope="col">Wind</th><th scope="col">Water</th></tr></thead><tbody>${filas}</tbody></table></div>
 <p class="nota">Marine weather: Open-Meteo (CC BY 4.0). Model forecast, offshore values may differ at the shore.</p></section>` : ""}
-${ctaEn()}
+${ctaNZ()}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Tides at nearby spots</h2>
 <ul class="chips">${cercanos.map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>
 ${zona ? `<p><a href="/en/tides/region/${esc(zona.slug)}">All tides in ${esc(zona.nombre)} →</a></p>` : ""}</section>
@@ -397,7 +399,7 @@ ${ZONAS_NZ.map((z) => {
     return `<section aria-labelledby="t-${z.slug}"><h2 id="t-${z.slug}"><a href="/en/tides/region/${z.slug}">${esc(z.nombre)}</a> <small>(${del.length})</small></h2>${listaSpotsEn(del, "/en/tides")}</section>`;
   }).join("\n")}
 <p class="nota">${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)}</p>
-${ctaEn()}`;
+${ctaNZ()}`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, imagen: imagenOg("mareas"), imagenAlt: "Tide times in New Zealand", alternos: ["es", "en", "pt"] }) };
 }
 
@@ -418,7 +420,7 @@ export function paginaZonaMareasNZ(zona, todos, spotsPrev = []) {
 <ul class="chips">${[...del, ...PUEBLOS_NZ.filter((p) => p.zona === zona.zona)].sort((a, b) => a.nombre.localeCompare(b.nombre, "en")).map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)} tide times</a></li>`).join("")}</ul></section>
 <p class="nota">${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)}</p>
 ${faqHtml(preguntas, "en")}
-${ctaEn()}
+${ctaNZ()}
 <p><a href="/en/tides">All of New Zealand →</a></p>`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, imagen: imagenOg("mareas"), imagenAlt: `${zona.nombre} tide times`, alternos: ALTERNOS_NZ_EN }) };
 }
@@ -472,7 +474,7 @@ ${f.modalidades.length ? `<section aria-labelledby="t-mod"><h2 id="t-mod">How it
 ${f.habitat || f.prof ? `<section aria-labelledby="t-hab"><h2 id="t-hab">Where it lives</h2>
 ${f.habitat ? `<p>${esc(f.habitat)}</p>` : ""}${f.prof ? `<p>Usual depth: ${f.prof.valor[0]}–${f.prof.valor[1]} m${f.prof.maximo ? ` (down to about ${f.prof.maximo} m)` : ""}.</p>` : ""}
 <p class="nota">Source: Fisheries New Zealand / MPI (CC BY 4.0).</p></section>` : ""}
-${ctaEn(`When is ${f.nombre.toLowerCase()} biting today?`)}
+${ctaNZ(`When is ${f.nombre.toLowerCase()} biting today?`)}
 ${f.porZona.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">Where to catch ${esc(f.nombre.toLowerCase())}</h2>
 ${f.porZona.map((z) => `<h3><a href="/en/spots/region/${esc(z.slug)}">${esc(z.nombre)}</a></h3><ul class="chips">${z.spots.map((s) => `<li><a href="/en/spots/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>`).join("")}
 </section>` : ""}
@@ -497,7 +499,7 @@ ${ahora.length ? `<section aria-labelledby="t-ahora"><h2 id="t-ahora">In season 
 <ul class="chips">${ahora.map((e) => `<li><a href="/en/species/${esc(e.slug)}">${esc(e.nombre)}</a></li>`).join("")}</ul></section>` : ""}
 <section aria-labelledby="t-todas"><h2 id="t-todas">All species</h2>
 <ul class="lista-especies">${lista.map((e) => `<li><a href="/en/species/${esc(e.slug)}"><span aria-hidden="true">${esc(e.emoji)}</span> ${esc(e.nombre)}</a>${e.maori ? ` <span class="nota">${esc(e.maori)}</span>` : ""}${e.cientifico ? ` <em class="nota">${esc(e.cientifico)}</em>` : ""}</li>`).join("")}</ul></section>
-${ctaEn()}`;
+${ctaNZ()}`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, imagen: imagenOg("especies"), imagenAlt: "New Zealand fishing species", alternos: ["es", "en", "pt"] }) };
 }
 
