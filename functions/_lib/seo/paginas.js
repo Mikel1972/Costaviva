@@ -77,6 +77,14 @@ function textoCercano(s, tipoFondo) {
   return `${String(km).replace(".", ",")} km${orilla ? ` · ${orilla}` : ""}`;
 }
 
+// Título y descripción según lo que de verdad se busca (Search Console).
+const TITULO_REGION_BUSQUEDA = {
+  galicia: {
+    titulo: (nSpots, nPeces) => `Peces de Galicia: ${nPeces} especies, qué se pesca cada mes | Costaviva`,
+    descripcion: (nPeces, mes, lista) => `Peces y pescados de Galicia: las ${nPeces} especies que se pescan en sus rías y costa, con los meses de cada una. En ${mes}: ${lista}. Spots, mareas e índice de pesca de hoy.`,
+  },
+};
+
 export function paginaSpot(spot, todos, d) {
   const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, cond, indice, mes } = d;
   const nombre = nombreCortoSpot(spot.nombre);
@@ -198,8 +206,11 @@ export function paginaRegionSpots(region, spots, especiesDatos, mes) {
     .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   // Con las zonas donde están los spots (2026-11-19): "golfo de cadiz pesca"
   // pos. 8,7 y "pesca en portugal" pos. 17,7, sin clics.
-  const titulo = tituloPescaRegion(region, del.length) || `Pesca en ${nombre}: ${del.length} spots, especies y temporada | Costaviva`;
-  const descripcion = `Dónde pescar hoy en ${nombre}: índice de pesca de hoy en ${del.length} spots y los peces de ${nombre} con su temporada. En ${mesLargo(mes)}: ${deTemporada.slice(0, 5).map((e) => e.nombre.toLowerCase()).join(", ")}. Fondo, profundidad y condiciones en tiempo real.`;
+  // 2026-11-28 (Search Console, 28 días): Galicia sale por «peces de galicia»
+  // (48 impresiones) y «pescados de galicia» (30), no por «pesca en…».
+  const porBusqueda = TITULO_REGION_BUSQUEDA[region.slug];
+  const titulo = porBusqueda?.titulo(del.length, peces.length) || tituloPescaRegion(region, del.length) || `Pesca en ${nombre}: ${del.length} spots, especies y temporada | Costaviva`;
+  const descripcion = porBusqueda ? porBusqueda.descripcion(peces.length, mesLargo(mes), deTemporada.slice(0, 5).map((e) => e.nombre.toLowerCase()).join(", ")) : `Dónde pescar hoy en ${nombre}: índice de pesca de hoy en ${del.length} spots y los peces de ${nombre} con su temporada. En ${mesLargo(mes)}: ${deTemporada.slice(0, 5).map((e) => e.nombre.toLowerCase()).join(", ")}. Fondo, profundidad y condiciones en tiempo real.`;
   // Preguntas frecuentes (2026-11-23): de los mismos datos que la página.
   const preguntas = preguntasSpotsRegion({ deTemporada, regionSlug: region.slug, lugar: lugarRegionEs(region, "spots"), mes: mesLargo(mes), idioma: "es" });
   const migas = [{ nombre: "Spots", ruta: "/spots" }, { nombre, ruta }];
@@ -239,7 +250,7 @@ export function paginaEspecie(e, especiesDatos, spots, mes) {
   // respuestas verificadas, cada una con su enlace.
   const preguntas = (e.preguntas || []).filter((q) => q?.pregunta && q?.respuesta);
   const tallaTxt = f.tallas.length ? ` Talla mínima desde ${Math.min(...f.tallas.map((t) => t.cm))} cm.` : "";
-  const descripcion = `Pesca de ${n.toLowerCase()}${f.nombres.cientifico ? ` (${f.nombres.cientifico})` : ""}: temporada por zonas de España y Portugal, modalidades, cebos y spots donde se pesca.${tallaTxt}`;
+  const descripcion = e.descripcion_seo || `Pesca de ${n.toLowerCase()}${f.nombres.cientifico ? ` (${f.nombres.cientifico})` : ""}: temporada por zonas de España y Portugal, modalidades, cebos y spots donde se pesca.${tallaTxt}`;
   const migas = [{ nombre: "Especies", ruta: "/especies" }, { nombre: n, ruta }];
   const ld = [
     {

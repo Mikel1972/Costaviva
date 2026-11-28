@@ -84,6 +84,13 @@
       "titulo": "Preguntas frecuentes con datos propios en cada ficha de spot de España y Portugal (es/pt/en): qué se pesca este mes por modalidad, profundidad, especies de submarina, cámaras y spots cercanos; FAQPage en JSON-LD. Botón arriba también en las fichas ib (en/pt)",
       "pr": [],
       "paginas": ["^/spots/", "^/pt/spots/", "^/en/spots/"]
+    },
+    {
+      "id": "titulos-busquedas-gsc",
+      "fecha": "2026-11-28",
+      "titulo": "Título y descripción según lo buscado en Search Console: calamar («chipirón y calamar: diferencias»), lubina (nombre primero) y Galicia («peces de Galicia»)",
+      "pr": [],
+      "paginas": ["^/especies/calamar$", "^/especies/lubina$", "^/spots/region/galicia$"]
     }
   ]
 }

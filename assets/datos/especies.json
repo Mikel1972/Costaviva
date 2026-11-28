@@ -1141,6 +1141,8 @@
  "especies": [
   {
    "id": "lubina",
+   "titulo_seo": "Lubina: dónde y cuándo se pesca, talla mínima y cebos | Costaviva",
+   "descripcion_seo": "La lubina (Dicentrarchus labrax): en qué meses se pesca en cada zona de España y Portugal, desde costa, en embarcación o en submarina, talla mínima, cebos y spots.",
    "grupo": "pez",
    "nombres": {
     "es": "Lubina",
@@ -4585,7 +4587,8 @@
    ],
    "cientifico": "Loligo vulgaris",
    "nombres_nota": "Txipiroi (también xipiroi, xipiron) es el nombre en euskera del Loligo vulgaris según el Egungo Euskararen Hiztegia (fuente eeh_upv_ehu, consultado el 2026-11-20). En el castellano del País Vasco se dice txipirón (Mikel, 2026-11-20).",
-   "titulo_seo": "Calamar, chipirón o txipirón: pesca, temporada, talla mínima y cebos | Costaviva",
+   "titulo_seo": "Chipirón y calamar: diferencias, temporada y cómo se pescan | Costaviva",
+      "descripcion_seo": "¿Chipirón, calamar o txipirón? En qué se diferencian, cuándo se pescan en cada zona de España y Portugal, talla mínima y cebos.",
    "preguntas": [
     {
      "pregunta": "¿Qué diferencia hay entre chipirón y calamar?",
