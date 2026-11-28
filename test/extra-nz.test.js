@@ -55,3 +55,15 @@ test("las páginas NZ (en/es/pt) llevan profundidad, cámaras y el botón arriba
   const zona = ZONAS_NZ.find((z) => SPOTS.some((s) => s.slug === "nz-tairua" && s.zona === z.zona)) || ZONAS_NZ[0];
   assert.doesNotThrow(() => paginaZonaSpotsNZ(zona, SPOTS, ESPECIES, 12));
 });
+
+test("precio en NZD en las páginas de NZ (en/es/pt) y en euros en las de España en inglés", async () => {
+  const { ctaEn } = await import("../functions/_lib/seo/paginas-en.js");
+  const spot = SPOTS.find((s) => s.slug === "nz-tairua");
+  const d = { especiesDatos: ESPECIES, spotPrev: null, reservas: [], profundidad: PROF, mes: 12 };
+  const en = paginaSpotNZ(spot, SPOTS, d).html;
+  assert.match(en, /NZ\$11\.99\/month or NZ\$97\.99\/year/);
+  assert.doesNotMatch(en, /€|euros/);
+  assert.match(NZ.es.paginaSpot(spot, SPOTS, d).html, /11,99 NZD\/mes o 97,99 NZD\/año/);
+  assert.match(NZ.pt.paginaSpot(spot, SPOTS, d).html, /11,99 NZD\/mês ou 97,99 NZD\/ano/);
+  assert.match(ctaEn(), /€3\.99\/month or €39\.99\/year/);
+});
