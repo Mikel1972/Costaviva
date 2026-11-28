@@ -286,3 +286,21 @@ test("alta: cursor en el email, CAPTCHA solo si hace falta y botón claro (2026-
     for (const k of ["login.empezar_prueba", "login.nota_email", "login.placeholder_email"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
   }
 });
+
+test("entrar con Google: botón en alta y entrar, hoja antes del alta y vuelta sin pedir contraseña", () => {
+  const h = leer("login.html");
+  assert.match(h, /id="btnGoogleAlta"/);
+  assert.match(h, /id="btnGoogleLogin"/);
+  assert.match(h, /signInWithOAuth\(\{\s*provider: "google"/);
+  assert.match(h, /redirectTo: `\$\{window\.location\.origin\}\/login\?google=1`/);
+  // La vuelta de Google se trata antes que el ?code= de los enlaces de email.
+  assert.ok(h.indexOf('query.get("google") === "1"') < h.indexOf("mostrarPantallaNuevaContrasena();\n    return;"));
+  // Alta con Google: la hoja de condiciones primero; al volver, se guarda.
+  assert.match(h, /if \(!hojaAceptadaEn\) \{ trasHoja = "google"; abrirHoja\(\); return; \}/);
+  assert.match(h, /updateUser\(\{ data: metadatosAceptacion\(/);
+  assert.match(h, /fijar_uso_capturas_estadisticas", \{ p_usar: true \}/);
+  for (const l of ["es", "en", "pt"]) {
+    const t = leer(`assets/i18n/${l}.js`);
+    for (const k of ["login.google", "login.o_email", "login.google_error"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
+  }
+});
