@@ -110,6 +110,13 @@
       "titulo": "Mareas de NZ: título y h1 «<lugar> tides today and tomorrow: high & low tide times» (es/pt: «hoy y mañana»), por «kawakawa bay tides» (30 impresiones, 0 clics) y búsquedas con «tomorrow»",
       "pr": [],
       "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"]
+    },
+    {
+      "id": "licencia-pesca",
+      "fecha": "2026-11-28",
+      "titulo": "Licencia de pesca: bloque en cada ficha de spot de España y Portugal (es/en/pt) con la comunidad que la expide y su página oficial, y página /spots/fishing-licence en los tres idiomas (anglófonos en Canarias, Costa Blanca, Oporto)",
+      "pr": [],
+      "paginas": ["^/spots/", "^/en/spots/", "^/pt/spots/"]
     }
   ]
 }
