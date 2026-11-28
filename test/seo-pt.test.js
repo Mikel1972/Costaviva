@@ -59,7 +59,7 @@ function comprobarPt(h, ruta) {
   assert.equal((h.match(/<h1[ >]/g) || []).length, 1, "un solo h1");
   assert.doesNotMatch(h, /\son[a-z]+\s*=/i, "sin on*= (CSP)");
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
-  const texto = visible(h).replace(/Puertos del Estado|España \(español\)|\(em espanhol\)|\(espanhol\)/g, "");
+  const texto = visible(h).replace(/Puertos del Estado|España \(español\)|\(em espanhol\)|\(espanhol\)|🌐 Español/g, "");
   assert.doesNotMatch(texto, /[ñ¿¡]|\b(Especies|Mareas hoy|Temporada|Pesca en|desde costa|Talla mínima|pleamar|bajamar|Sin tarjeta|Prueba Costaviva)\b/, "castellano en una página /pt/");
   assert.doesNotMatch(texto, /\b(tela|celular|usuário|contato|isca)\b/i, "brasileñismos");
   assert.doesNotMatch(texto, /pendiente|por confirmar|heur[ií]stic|\bojo\b/i, "notas internas");

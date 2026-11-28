@@ -117,6 +117,13 @@
       "titulo": "Licencia de pesca: bloque en cada ficha de spot de España y Portugal (es/en/pt) con la comunidad que la expide y su página oficial, y página /spots/fishing-licence en los tres idiomas (anglófonos en Canarias, Costa Blanca, Oporto)",
       "pr": [],
       "paginas": ["^/spots/", "^/en/spots/", "^/pt/spots/"]
+    },
+    {
+      "id": "selector-idioma",
+      "fecha": "2026-11-28",
+      "titulo": "Selector de idioma en la cabecera de todas las páginas públicas con versión en otros idiomas (🌐 English / Português / Español) y aviso «¿Prefieres verlo en…?» según el idioma del navegador, sin redirigir",
+      "pr": [],
+      "paginas": [".*"]
     }
   ]
 }
