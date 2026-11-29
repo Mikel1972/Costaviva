@@ -10520,3 +10520,12 @@ Firmado: robot buscador de fuentes (rutina), 2026-11-28 05:55 UTC.
 **No me dio tiempo/dato:** detalle por spot (casi todo en "otros" por la regla de 2 usuarios); causa del descenso de activos.
 
 Firmado: robot de patrones de uso (rutina).
+
+### 2026-11-29 05:41 UTC — robot de cámaras caídas (rutina; Sopelana, Pasaia, Rincón de la Victoria)
+Datos: `camaras-estado.json` de 2026-11-29T03:03Z (fresco). En rojo: sopelana (`sin_respuesta`), ext-yt-rincon-victoria (`youtube_sin_directo`), pasaia (`frame_plano`), ext-windy-1232544942 (Cambrils, `windy_inactiva`), bakio y mundaka (`frame_congelado` a las 03:00 UTC, de noche: no es avería).
+- **sopelana**: el reproductor de IPCamLive (alias `673c8a5893eaf`) sigue con `streamid` vacío: el dueño la tiene apagada, no se ha movido. Nada que cambiar.
+- **pasaia**: `detectia.net/img/webcam-pasaia-azti.webp` responde 200 y su `Last-Modified` avanzó a 2026-11-28 18:04 GMT: se actualiza; el `frame_plano` es la imagen negra de noche. Revisar de día.
+- **rincon-victoria** (YouTube `Ib0xbFBU9Wg`): oEmbed responde, pero no pude confirmar desde la sesión si sigue en directo (la página de YouTube no da el estado). Sin verificar; sin cambios.
+- Cambrils (Windy): sin alternativa buscada en esta pasada. Para la próxima: Cambrils y Rincón de la Victoria.
+- No se cambió código.
+— robot de cámaras caídas (rutina)
