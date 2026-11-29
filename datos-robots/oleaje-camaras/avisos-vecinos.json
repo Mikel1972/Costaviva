@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-29T10:09:33.793Z",
+ "actualizado": "2026-11-29T10:39:47.237Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,69 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-22T12:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-22T10:09:44.418Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-22T18:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-22T10:09:44.418Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-22T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-22T10:09:44.418Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T06:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-22T10:39:28.459Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T09:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-22T10:39:28.459Z"
-  },
-  {
-   "slug": "getaria",
-   "camara": "getaria",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T06:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-22T10:39:28.459Z"
-  },
-  {
-   "slug": "getaria",
-   "camara": "getaria",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T09:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-22T10:39:28.459Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
