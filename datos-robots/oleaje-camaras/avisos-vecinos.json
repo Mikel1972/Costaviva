@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-29T08:40:11.093Z",
+ "actualizado": "2026-11-29T09:10:29.509Z",
  "dias": 7,
  "repetidos": [
   {
@@ -25,54 +25,17 @@
    "spots": [
     "hondarribia"
    ]
+  },
+  {
+   "clave": "zumaia",
+   "alto": 0,
+   "bajo": 5,
+   "spots": [
+    "zumaia"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T09:00",
-   "antes": 1.2,
-   "referencia": 1,
-   "visto": "2026-11-22T09:09:54.839Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-11-22T15:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-22T09:09:54.839Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-11-22T15:00",
-   "antes": 0.8,
-   "referencia": null,
-   "visto": "2026-11-22T09:09:54.839Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T09:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-22T09:09:54.839Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-22T15:00",
-   "antes": 0.7,
-   "referencia": 0.5,
-   "visto": "2026-11-22T09:09:54.839Z"
-  },
   {
    "slug": "donostia",
    "camara": "donostia",
@@ -1899,6 +1862,33 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-11-29T06:37:28.219Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-11-29T09:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-11-29T09:10:29.509Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-11-29T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-11-29T09:10:29.509Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-11-29T15:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-11-29T09:10:29.509Z"
   }
  ]
 }

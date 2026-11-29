@@ -1,6 +1,6 @@
 {
- "fecha": "2026-11-29T08:38:05.065Z",
- "lineasHistorial": 14086,
+ "fecha": "2026-11-29T09:08:03.706Z",
+ "lineasHistorial": 14097,
  "etiquetas": 1753,
  "etiquetasClaude": 312,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.109
   },
   "zarautz/dinamico": {
-   "a": 2.682,
+   "a": 2.6814,
    "p": 0.5,
-   "n": 1167,
+   "n": 1168,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -91,7 +91,7 @@
     "2026-11-25T12",
     "2026-11-25T14"
    ],
-   "dias": 52,
+   "dias": 53,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -183,9 +183,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.7436,
+   "a": 1.7428,
    "p": 0.5,
-   "n": 184,
+   "n": 185,
    "nEtiquetas": 37,
    "nEtiquetasClaude": 14,
    "franjasClaude": [
@@ -203,7 +203,7 @@
     "2026-11-07T14",
     "2026-11-25T12"
    ],
-   "dias": 48,
+   "dias": 49,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
@@ -273,9 +273,9 @@
    "correlacion": 0.015
   },
   "berria/dinamico": {
-   "a": 2.7034,
+   "a": 2.7036,
    "p": 0.5,
-   "n": 611,
+   "n": 612,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
@@ -293,7 +293,7 @@
     "2026-11-25T12",
     "2026-11-25T14"
    ],
-   "dias": 51,
+   "dias": 52,
    "hMin": 0.27,
    "hMax": 4.73,
    "errorRel": 1,
@@ -538,7 +538,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.538,
-    "pares": 763
+    "pares": 764
    }
   },
   "getaria": {
@@ -601,8 +601,8 @@
    "sustituye": true,
    "motivo": "159 etiquetas",
    "ruido": {
-    "ruido": 0.883,
-    "pares": 250
+    "ruido": 0.886,
+    "pares": 251
    }
   },
   "castrourdiales": {
@@ -640,7 +640,7 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 53,
+   "n": 54,
    "suficiente": false,
    "lineas": -0.006,
    "cerca": 0.008
@@ -658,10 +658,10 @@
    "cerca": 0.586
   },
   "hondarribia": {
-   "n": 22,
+   "n": 23,
    "suficiente": false,
-   "lineas": 0.036,
-   "cerca": 0.396
+   "lineas": 0.005,
+   "cerca": 0.421
   },
   "zarautz": {
    "n": 16,
