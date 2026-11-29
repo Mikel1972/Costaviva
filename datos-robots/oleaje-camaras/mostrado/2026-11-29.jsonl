@@ -390,3 +390,17 @@
 {"fecha":"2026-11-29T14:05:50.715Z","camara":"castrourdiales","spot":"castrourdiales","altura":[0.5,0.6],"fuente":"camara"}
 {"fecha":"2026-11-29T14:05:50.715Z","camara":"nz-aramoana","spot":"nz-aramoana","altura":[0.3,0.4],"fuente":"modelo"}
 {"fecha":"2026-11-29T14:05:50.715Z","camara":"nz-riverton","spot":"nz-riverton","altura":[0.3,0.4],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"mundaka","spot":"mundaka","altura":[0.8,1],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"bakio","spot":"bakio","altura":[0.6,0.7],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"sopelana","spot":"sopelana","altura":[0.8,1],"fuente":"camara"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"mutriku","spot":"mutriku","altura":[0.3,0.4],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"deba","spot":"deba","altura":[0.7,0.8],"fuente":"camara"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"zumaia","spot":"zumaia","altura":[0.5,0.6],"fuente":"modelo_corregido_camara"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"getaria","spot":"getaria","altura":[0.3,0.3],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"zarautz","spot":"zarautz","altura":[0.6,0.7],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"orio","spot":"orio","altura":[0.5,0.7],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"donostia","spot":"donostia","altura":[0.5,0.6],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"hondarribia","spot":"hondarribia","altura":[0.3,0.4],"fuente":"camara"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"castrourdiales","spot":"castrourdiales","altura":[0.5,0.6],"fuente":"camara"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"nz-aramoana","spot":"nz-aramoana","altura":[0.3,0.4],"fuente":"modelo"}
+{"fecha":"2026-11-29T14:09:59.235Z","camara":"nz-riverton","spot":"nz-riverton","altura":[0.3,0.4],"fuente":"modelo"}
