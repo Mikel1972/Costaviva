@@ -10529,3 +10529,8 @@ Datos: `camaras-estado.json` de 2026-11-29T03:03Z (fresco). En rojo: sopelana (`
 - Cambrils (Windy): sin alternativa buscada en esta pasada. Para la próxima: Cambrils y Rincón de la Victoria.
 - No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-11-29 05:55 UTC — robot buscador de fuentes (rutina): domingo, corrientes marinas (revisión espaciada del catálogo)
+Según lo acordado el 2026-09-25 (línea cerrada, revisar el catálogo de forma espaciada), una sola comprobación: búsqueda "HFRADAR" en el ERDDAP de EMODnet Physics (HTTP 200, ~34 redes). Todas las de España/Portugal son las 9 ya calibradas (EUSKOOS, Galicia, Lisboa, Gibraltar, South, Ibiza, PLOCAN, ICATMAR, DeltaEbro). Único nombre nuevo para el repo: `HFR-EUSKOOS-MIMZ` (sitio de Mimizan, Francia): son velocidades **radiales** (no vectores totales), de una sola antena, y su último dato es de 2026-02-18 (parado hace 9 meses). Descartado. El resto (CALYPSO/Malta, WHub, TirLig, GoM, NAdr, COSYNA, Skagerrak, Vestlandet, Finnmark, EE. UU.) queda fuera de la región.
+Sin novedades esta pasada: ninguna red nueva utilizable, Cantabria sigue siendo hueco estructural. No se tocó código. Próxima revisión del catálogo: ~marzo 2027.
+Firmado: robot buscador de fuentes (rutina), 2026-11-29 05:55 UTC.
