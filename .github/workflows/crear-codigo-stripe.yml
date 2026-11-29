@@ -1,0 +1,83 @@
+name: Crear código promocional en Stripe
+# Crea un código de descuento de Stripe (cupón + promotion code) para un
+# grupo o colaborador, sin IA (scripts/stripe/crear-codigo.mjs). Se escribe en
+# la pantalla de pago de Stripe (allow_promotion_codes). Idempotente: si el
+# código ya existe no crea nada. live solo desde main.
+on:
+  workflow_dispatch:
+    inputs:
+      codigo:
+        description: "Código (MAYÚSCULAS y números, 4-20), p. ej. PESCAVIZCAYA"
+        required: true
+        type: string
+      porcentaje:
+        description: "Descuento en % (1-50)"
+        required: true
+        default: "10"
+        type: string
+      duracion:
+        description: "once = solo el primer pago; forever = siempre; repeating = N meses"
+        required: true
+        default: "once"
+        type: choice
+        options: [once, forever, repeating]
+      meses:
+        description: "Meses (solo con repeating)"
+        required: false
+        type: string
+      max_usos:
+        description: "Máximo de usos (vacío = sin límite)"
+        required: false
+        type: string
+      caduca:
+        description: "Caduca el AAAA-MM-DD (vacío = no caduca)"
+        required: false
+        type: string
+      modo:
+        description: "test o live"
+        required: true
+        default: "test"
+        type: choice
+        options: [test, live]
+      accion:
+        description: "comprobar (solo leer) o crear"
+        required: true
+        default: "comprobar"
+        type: choice
+        options: [comprobar, crear]
+permissions:
+  contents: read
+jobs:
+  codigo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Comprobar rama y modo
+        env:
+          MODO: ${{ inputs.modo }}
+        run: |
+          if [ "$MODO" = "live" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::El modo live solo se lanza desde main."
+            exit 1
+          fi
+      - name: Crear o comprobar el código
+        env:
+          STRIPE_SECRET_KEY: ${{ inputs.modo == 'live' && secrets.STRIPE_SECRET_KEY || secrets.STRIPE_SECRET_KEY_TEST }}
+          CODIGO: ${{ inputs.codigo }}
+          PORCENTAJE: ${{ inputs.porcentaje }}
+          DURACION: ${{ inputs.duracion }}
+          MESES: ${{ inputs.meses }}
+          MAX_USOS: ${{ inputs.max_usos }}
+          CADUCA: ${{ inputs.caduca }}
+          ACCION: ${{ inputs.accion }}
+        run: |
+          ARGS=(--codigo "$CODIGO" --porcentaje "$PORCENTAJE" --duracion "$DURACION")
+          [ -n "$MESES" ] && ARGS+=(--meses "$MESES")
+          [ -n "$MAX_USOS" ] && ARGS+=(--max-usos "$MAX_USOS")
+          [ -n "$CADUCA" ] && ARGS+=(--caduca "$CADUCA")
+          [ "$ACCION" = "comprobar" ] && ARGS+=(--comprobar)
+          node scripts/stripe/crear-codigo.mjs "${ARGS[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
