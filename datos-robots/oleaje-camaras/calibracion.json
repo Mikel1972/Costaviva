@@ -1,6 +1,6 @@
 {
- "fecha": "2026-11-29T13:37:52.358Z",
- "lineasHistorial": 14199,
+ "fecha": "2026-11-29T14:04:02.518Z",
+ "lineasHistorial": 14211,
  "etiquetas": 1753,
  "etiquetasClaude": 312,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.109
   },
   "zarautz/dinamico": {
-   "a": 2.6813,
+   "a": 2.6828,
    "p": 0.5,
-   "n": 1177,
+   "n": 1178,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -96,7 +96,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.167
+   "correlacion": 0.166
   },
   "zumaia/c": {
    "a": 1.7479,
@@ -133,9 +133,9 @@
    "correlacion": 0.13
   },
   "deba/rompiente": {
-   "a": 2.6905,
+   "a": 2.6878,
    "p": 0.5,
-   "n": 400,
+   "n": 401,
    "nEtiquetas": 102,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -538,7 +538,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.538,
-    "pares": 773
+    "pares": 774
    }
   },
   "getaria": {
@@ -561,8 +561,8 @@
    "sustituye": true,
    "motivo": "107 etiquetas",
    "ruido": {
-    "ruido": 0.848,
-    "pares": 146
+    "ruido": 0.842,
+    "pares": 147
    }
   },
   "mutriku": {
@@ -640,10 +640,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 60,
+   "n": 61,
    "suficiente": true,
-   "lineas": 0.012,
-   "cerca": 0.018
+   "lineas": -0.002,
+   "cerca": 0.034
   },
   "sopelana": {
    "n": 47,
