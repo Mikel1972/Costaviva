@@ -1,6 +1,6 @@
 {
- "fecha": "2026-11-29T07:07:20.584Z",
- "lineasHistorial": 14073,
+ "fecha": "2026-11-29T08:38:05.065Z",
+ "lineasHistorial": 14086,
  "etiquetas": 1753,
  "etiquetasClaude": 312,
  "calibracion": {
@@ -401,9 +401,9 @@
    "correlacion": 0.52
   },
   "nz-riverton/principal": {
-   "a": 5.8022,
+   "a": 5.7979,
    "p": 0.5,
-   "n": 1337,
+   "n": 1338,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 90,
    "franjasClaude": [
@@ -700,10 +700,10 @@
    "cerca": 0.866
   },
   "bakio": {
-   "n": 24,
+   "n": 25,
    "suficiente": false,
-   "lineas": 0.029,
-   "cerca": -0.173
+   "lineas": 0.048,
+   "cerca": -0.135
   },
   "donostia": {
    "n": 1,
