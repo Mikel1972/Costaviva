@@ -1,8 +1,8 @@
 {
- "fecha": "2026-11-29T00:37:23.672Z",
- "lineasHistorial": 14036,
- "etiquetas": 1752,
- "etiquetasClaude": 311,
+ "fecha": "2026-11-29T01:07:27.930Z",
+ "lineasHistorial": 14039,
+ "etiquetas": 1753,
+ "etiquetasClaude": 312,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.2329,
@@ -401,11 +401,11 @@
    "correlacion": 0.52
   },
   "nz-riverton/principal": {
-   "a": 5.8748,
+   "a": 5.8529,
    "p": 0.5,
-   "n": 1323,
+   "n": 1325,
    "nEtiquetas": 0,
-   "nEtiquetasClaude": 89,
+   "nEtiquetasClaude": 90,
    "franjasClaude": [
     "2026-10-11T22",
     "2026-10-15T22",
@@ -634,7 +634,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1120
+    "pares": 1121
    }
   }
  },
@@ -682,7 +682,7 @@
    "cerca": 0.186
   },
   "nz-riverton": {
-   "n": 255,
+   "n": 256,
    "suficiente": true,
    "lineas": null,
    "cerca": null
@@ -722,8 +722,8 @@
   "global": {
    "24-48": {
     "factor": 0.809,
-    "n": 413,
-    "peso": 411.6,
+    "n": 414,
+    "peso": 412.6,
     "mae": 0.26,
     "maeCorregido": 0.23
    },
@@ -735,16 +735,16 @@
     "maeCorregido": 0.23
    },
    "0-6": {
-    "factor": 1.014,
-    "n": 16,
-    "peso": 16,
-    "mae": 0.07,
-    "maeCorregido": 0.07
+    "factor": 1.012,
+    "n": 17,
+    "peso": 17,
+    "mae": 0.06,
+    "maeCorregido": 0.06
    },
    "48-72": {
     "factor": 0.794,
-    "n": 341,
-    "peso": 341,
+    "n": 342,
+    "peso": 342,
     "mae": 0.3,
     "maeCorregido": 0.26
    }
@@ -960,9 +960,9 @@
    "nz-riverton": {
     "0-6": {
      "factor": 0.97,
-     "n": 12,
-     "peso": 12,
-     "mae": 0.07,
+     "n": 13,
+     "peso": 13,
+     "mae": 0.06,
      "maeCorregido": 0.06
     },
     "6-24": {
@@ -973,18 +973,18 @@
      "maeCorregido": 0.05
     },
     "24-48": {
-     "factor": 0.964,
-     "n": 21,
-     "peso": 21,
+     "factor": 0.963,
+     "n": 22,
+     "peso": 22,
      "mae": 0.06,
      "maeCorregido": 0.06
     },
     "48-72": {
-     "factor": 0.967,
-     "n": 8,
-     "peso": 8,
+     "factor": 0.964,
+     "n": 9,
+     "peso": 9,
      "mae": 0.05,
-     "maeCorregido": 0.05
+     "maeCorregido": 0.04
     }
    },
    "castrourdiales": {
