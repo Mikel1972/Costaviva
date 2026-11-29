@@ -1,6 +1,6 @@
 {
- "fecha": "2026-11-29T14:07:49.276Z",
- "lineasHistorial": 14223,
+ "fecha": "2026-11-29T14:37:42.407Z",
+ "lineasHistorial": 14235,
  "etiquetas": 1753,
  "etiquetasClaude": 312,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.109
   },
   "zarautz/dinamico": {
-   "a": 2.6828,
+   "a": 2.684,
    "p": 0.5,
-   "n": 1179,
+   "n": 1180,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -133,9 +133,9 @@
    "correlacion": 0.13
   },
   "deba/rompiente": {
-   "a": 2.6846,
+   "a": 2.6816,
    "p": 0.5,
-   "n": 402,
+   "n": 403,
    "nEtiquetas": 102,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -155,7 +155,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.211
+   "correlacion": 0.21
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -211,9 +211,9 @@
    "correlacion": -0.047
   },
   "sopelana/principal": {
-   "a": 2.2594,
+   "a": 2.2557,
    "p": 0.5,
-   "n": 263,
+   "n": 264,
    "nEtiquetas": 57,
    "nEtiquetasClaude": 11,
    "franjasClaude": [
@@ -234,7 +234,7 @@
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.188
+   "correlacion": 0.187
   },
   "berria/principal": {
    "a": 74.2857,
@@ -538,7 +538,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 775
+    "pares": 776
    }
   },
   "getaria": {
@@ -561,8 +561,8 @@
    "sustituye": true,
    "motivo": "107 etiquetas",
    "ruido": {
-    "ruido": 0.833,
-    "pares": 148
+    "ruido": 0.842,
+    "pares": 149
    }
   },
   "mutriku": {
@@ -640,10 +640,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 62,
+   "n": 63,
    "suficiente": true,
-   "lineas": -0.01,
-   "cerca": 0.034
+   "lineas": 0.009,
+   "cerca": 0.017
   },
   "sopelana": {
    "n": 48,
@@ -664,10 +664,10 @@
    "cerca": 0.431
   },
   "zarautz": {
-   "n": 18,
+   "n": 19,
    "suficiente": false,
-   "lineas": -0.354,
-   "cerca": -0.154
+   "lineas": -0.213,
+   "cerca": -0.223
   },
   "zumaia": {
    "n": 16,
