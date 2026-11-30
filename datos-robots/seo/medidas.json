@@ -124,6 +124,27 @@
       "titulo": "Selector de idioma en la cabecera de todas las páginas públicas con versión en otros idiomas (🌐 English / Português / Español) y aviso «¿Prefieres verlo en…?» según el idioma del navegador, sin redirigir",
       "pr": [],
       "paginas": [".*"]
+    },
+    {
+      "id": "luna-respaldo",
+      "fecha": "2026-11-30",
+      "titulo": "/luna con cálculo propio cuando la USNO no responde (fase, iluminación y horas)",
+      "pr": [681],
+      "paginas": ["^/luna"]
+    },
+    {
+      "id": "mareas-pueblos-nz-es-pt",
+      "fecha": "2026-11-30",
+      "titulo": "Mareas de los 5 pueblos de NZ también en español y portugués (antes solo /en/tides), en el sitemap e IndexNow",
+      "pr": [677],
+      "paginas": ["^/mareas/nz-", "^/pt/mareas/nz-"]
+    },
+    {
+      "id": "enlaces-especies-aprende",
+      "fecha": "2026-11-30",
+      "titulo": "Enlaces cruzados especies ↔ guías de Aprende (es/en/pt): «Equipo y montajes para pescar X» en cada especie y «Especies para las que sirve» en cada guía, para que Google rastree las «Descubiertas: sin indexar»",
+      "pr": [],
+      "paginas": ["^/especies/", "^/aprende/", "^/en/species/", "^/en/aprende/", "^/pt/especies/", "^/pt/aprende/"]
     }
   ]
 }
