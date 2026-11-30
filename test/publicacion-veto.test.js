@@ -129,10 +129,23 @@ test("solo datos reales: un texto con huecos no sale", () => {
   }
 });
 
-test("borrador de Instagram caducado (24 h): no lo intenta y avisa", () => {
+test("borrador de Instagram caducado (24 h) con la pieza en el Issue: publica (publicar-pieza lo rehace)", () => {
+  // Caso real 2026-11-30: pieza preparada el sábado 10:30 para el lunes 09:00.
+  const pieza = { ...PIEZA, creadoEn: "2026-10-11T08:30:00Z" };
+  const d = V.decidir(base({ pieza, creado: new Date("2026-10-11T08:30:00Z"), ahora: new Date("2026-10-13T06:05:00Z") }));
+  assert.equal(d.accion, "publicar");
+});
+
+test("borrador caducado sin la pieza para rehacerlo: avisa", () => {
+  const pieza = { ...PIEZA, creadoEn: "2026-10-11T08:30:00Z", publicUrl: undefined };
+  const d = V.decidir(base({ pieza, creado: new Date("2026-10-11T08:30:00Z"), ahora: new Date("2026-10-13T06:05:00Z") }));
+  assert.notEqual(d.accion, "publicar");
+});
+
+test("más de 6 h tarde: no la publica sola y avisa", () => {
   const d = V.decidir(base({ ahora: new Date("2026-10-13T17:00:00Z") }));
   assert.equal(d.accion, "avisar");
-  assert.equal(d.clave, "caducada");
+  assert.equal(d.clave, "tarde");
 });
 
 test("token: inválido o sin permisos no publica; sin pages_manage_posts, solo Instagram", () => {

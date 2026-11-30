@@ -1030,7 +1030,9 @@ es "automático con veto de 12 h". El publicador manual sigue existiendo.
 - **Barreras** (`scripts/marketing/veto.mjs`, test
   `test/publicacion-veto.test.js`): 12 h de aviso como mínimo (si el Issue
   llega tarde, sale 12 h después del aviso, nunca antes; el contenedor de
-  Instagram caduca a las 24 h y a las 23 h se da por caducado y se avisa);
+  Instagram caduca a las 24 h, pero desde el 2026-11-30 `publicar-pieza.mjs`
+  lo rehace solo con la pieza del Issue; si pasan más de 6 h de su hora, no
+  sale sola y se avisa);
   como mucho 1 publicación al día por red (`posts-publicados.jsonl`,
   `posts-facebook.jsonl`) y nunca repite una ya publicada; solo piezas
   propias servidas desde `costaviva.org/assets/marketing/` (nunca webcams de
