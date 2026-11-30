@@ -10534,3 +10534,11 @@ Datos: `camaras-estado.json` de 2026-11-29T03:03Z (fresco). En rojo: sopelana (`
 Según lo acordado el 2026-09-25 (línea cerrada, revisar el catálogo de forma espaciada), una sola comprobación: búsqueda "HFRADAR" en el ERDDAP de EMODnet Physics (HTTP 200, ~34 redes). Todas las de España/Portugal son las 9 ya calibradas (EUSKOOS, Galicia, Lisboa, Gibraltar, South, Ibiza, PLOCAN, ICATMAR, DeltaEbro). Único nombre nuevo para el repo: `HFR-EUSKOOS-MIMZ` (sitio de Mimizan, Francia): son velocidades **radiales** (no vectores totales), de una sola antena, y su último dato es de 2026-02-18 (parado hace 9 meses). Descartado. El resto (CALYPSO/Malta, WHub, TirLig, GoM, NAdr, COSYNA, Skagerrak, Vestlandet, Finnmark, EE. UU.) queda fuera de la región.
 Sin novedades esta pasada: ninguna red nueva utilizable, Cantabria sigue siendo hueco estructural. No se tocó código. Próxima revisión del catálogo: ~marzo 2027.
 Firmado: robot buscador de fuentes (rutina), 2026-11-29 05:55 UTC.
+
+### 2026-11-30 06:00 UTC — robot de cámaras caídas (rutina; Sopelana, Orio, Rincón de la Victoria, Cambrils)
+Datos: `camaras-estado.json` de 2026-11-30T03:02Z (fresco). En rojo: sopelana (`sin_respuesta`, 233 fallos), orio (`sin_respuesta`, 17), ext-yt-rincon-victoria (`youtube_sin_directo`), ext-windy-1232544942 (Cambrils, `windy_inactiva`); pasaia, bakio y mundaka `frame_congelado` a las 03:00 UTC (de noche, no es avería).
+- **sopelana**: IPCamLive alias `673c8a5893eaf` con `streamavailable=0` y `streamid=null`: la apagó el dueño (Ayuntamiento de Sopela), no se ha movido. Sin cambios.
+- **orio**: `GIP_orio_169.stream` sigue en 404 (y `GIP_orio`, `GIP_oria_169`, `GIP_orio_720`) mientras `GIP_zarautz_169` da 200. Fuente retirada o renombrada; sin alternativa verificada (la red de la rutina no alcanza la web de la Diputación). Sin cambios.
+- **Rincón de la Victoria (YouTube)**: el directo `Ib0xbFBU9Wg` ya no emite; es solo enlace, sin alternativa encontrada. **Cambrils (Windy)**: sigue inactiva. Pendientes de retirar o sustituir desde fuera de la rutina.
+- No se cambió código. Quedan: Orio (nombre nuevo del stream), Rincón y Cambrils.
+— robot de cámaras caídas (rutina)
