@@ -6,6 +6,32 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
+
+Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
+`miembros_grupo_update_columnas` (en `20261130100000_seguridad_auditoria.sql`) (UPDATE de miembros_grupo
+solo en las columnas `compartir_*`; WITH CHECK en salidas_pesca y
+spots_usuario), `contactos_emergencia_maximo` (en `20261130100000_seguridad_auditoria.sql`) (5 contactos
+por usuario), `regalo_black_friday_unico` (en `20261130100000_seguridad_auditoria.sql`) (un regalo BF por
+comprador), `rayos_tope_usuario` (en `20261130100000_seguridad_auditoria.sql`) (60 consultas de Xweather
+por usuario y día; tabla nueva en el baseline),
+`invitaciones_grupo_rpc` (en `20261130100000_seguridad_auditoria.sql`) (las invitaciones de grupo las crea
+`crear_invitacion_grupo`; fuera el INSERT del cliente) y
+`permisos_funciones` (en `20261130100000_seguridad_auditoria.sql`) (es_miembro_de solo responde por uno
+mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
+
+- `/sos-alerta`: 3 avisos por email por hora y usuario, 5 destinatarios
+  como mucho; el aviso lo registra el servidor (alarma.html ya no inserta
+  en alertas_sos). Si no se puede contar, se envía (es una emergencia).
+- `/identificar-captura` falla cerrado (503 `sin_comprobar`) y reserva la
+  fila de uso_claude antes de llamar a Claude (PATCH después).
+- Texto de la base en innerHTML: siempre escapado (`esc` en grupos.html,
+  `escaparHtmlCam` en index.html, `escNombre` en diario.html).
+- Workflows: `permissions` mínimo en todos; inputs por `env:`, nunca
+  `${{ inputs.* }}` dentro de `run:`. Pendiente: fijar acciones a SHA.
+- Test: `test/seguridad-2026-11-30.test.js`, `test/escapar-html.test.js`,
+  `test/sos-limite.test.js`.
+
 ## País de residencia obligatorio antes de pagar (2026-11-25, aprobado por Mikel)
 
 La zona de precio ya **no** sale del país de la conexión: sale del país de
@@ -1040,6 +1066,11 @@ commit están en verde, SOLO si todos los ficheros están en la lista blanca de
   Mikel) y cualquier ruta con cobro, login, suscripción, stripe, checkout,
   auth, pago, referidos, invitaciones o admin. `login.html` e `index.html`
   tampoco entran.
+- **Solo ramas de este repo** (auditoría 2026-11-30): el job exige
+  `workflow_run.head_repository.full_name == github.repository` y el script
+  (`prDeConfianza`) rechaza las PR con `isCrossRepository` o cuyo
+  `headRepositoryOwner` no es el dueño. Una PR desde un fork con rama
+  `robot/palabras-*` no se fusiona nunca.
 - Si algún fichero queda fuera, la PR se queda abierta con la etiqueta
   `revisar` y un comentario con la lista. Límite semanal o checks en rojo:
   abierta, con comentario. Las demás ramas `robot/*` (diseño, especies,

@@ -350,13 +350,6 @@
       "rls_enabled": true,
       "policies": [
         {
-          "name": "un miembro del grupo genera invitaciones",
-          "cmd": "a",
-          "roles": [
-            "-"
-          ]
-        },
-        {
           "name": "ver las invitaciones que yo he creado",
           "cmd": "r",
           "roles": [
@@ -551,6 +544,11 @@
     },
     {
       "tablename": "rayos_xweather_uso",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "rayos_xweather_uso_usuario",
       "rls_enabled": true,
       "policies": []
     },

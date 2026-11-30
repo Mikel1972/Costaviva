@@ -41,6 +41,11 @@ async function contexto(request, env) {
   return { user: sesion.user, db, sub, regalo };
 }
 
+// Choque con invitaciones_un_regalo_bf_por_creador (un regalo por comprador).
+export function esRegaloRepetido(e) {
+  return e?.status === 409 && /invitaciones_un_regalo_bf_por_creador/.test(String(e.cuerpo || ""));
+}
+
 export async function onRequestGet({ request, env }) {
   try {
     const c = await contexto(request, env);
@@ -74,6 +79,9 @@ export async function onRequestPost({ request, env }) {
         const filas = await c.db("invitaciones", { method: "POST", body: { codigo: generarCodigo(), ...invitacionRegalo(email), creada_por: c.user.id }, prefer: "return=representation" });
         inv = filas?.[0] || null;
       } catch (e) {
+        // Dos peticiones a la vez: el índice único parcial
+        // (20261130120000_regalo_black_friday_unico.sql) deja pasar una.
+        if (esRegaloRepetido(e)) return json({ ok: false, codigo: "ya_regalado" }, 409);
         if (intento === 0 && e.status === 409 && /codigo/.test(e.cuerpo || "")) continue;
         throw e;
       }

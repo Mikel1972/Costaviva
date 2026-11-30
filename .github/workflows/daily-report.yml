@@ -81,6 +81,11 @@ on:
         type: boolean
         default: false
 
+# Mínimo por defecto (auditoría 2026-11-30); los jobs que escriben lo
+# piden en su propio bloque permissions.
+permissions:
+  contents: read
+
 jobs:
   decidir_hora:
     # Job corto y barato (unos segundos, sin llamar a ninguna API de pago)

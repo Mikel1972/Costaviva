@@ -1172,6 +1172,7 @@
   "alarma.enviar_a_aria": "Open WhatsApp with the SOS message for {nombre}, {telefono}. You will have to tap Send.",
   "alarma.abierto_para": "✓ Opened for {nombre}: tap Send in WhatsApp",
   "alarma.wa_no_activado": "Saving WhatsApp is not enabled on the server yet. For now, save the contact with email only.",
+  "alarma.max_contactos": "At most 5 emergency contacts. Delete one to add another.",
   "alarma.se_guardara": "It will be saved as {tel}",
   "alarma.wa_de": "{nombre}'s WhatsApp",
   "alarma.quitar": "Remove",

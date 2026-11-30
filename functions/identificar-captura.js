@@ -17,7 +17,6 @@
 // proyecto). El cliente muestra esto siempre como editable, nunca como
 // un dato ya confirmado.
 
-import { registrarUsoClaude } from "./_lib/uso-claude.js";
 // La foto aprende a calcular la talla (2026-11-09): calibración por especie
 // del aprendizaje semanal (assets/js/talla-foto.js).
 import { aplicarCalibracion } from "../assets/js/talla-foto.js";
@@ -121,8 +120,8 @@ function clasificarFalloProveedor(status, textoCrudo) {
 
 // Llamadas de este usuario a este endpoint desde `desde` (ISO), o null si
 // no se puede saber (sin service_role, tabla sin crear, red). Con null se
-// deja pasar y se avisa en el log: los topes son un freno de coste, no
-// pueden tumbar la identificación de todos si falla el contador. `userId`
+// responde 503 (falla cerrado, auditoría 2026-11-30): la identificación es
+// una ayuda opcional y la captura se guarda a mano igual. `userId`
 // sale del JWT verificado por Supabase y aun así se codifica (supabase.md
 // D14).
 async function contarUsos(env, userId, desde, { soloOk = false } = {}) {
@@ -147,6 +146,69 @@ async function contarUsos(env, userId, desde, { soloOk = false } = {}) {
   } catch (e) {
     return null;
   }
+}
+
+// Fila de public.uso_claude (mismas columnas que registrarUsoClaude de
+// functions/_lib/uso-claude.js, comun claude-api.md C5).
+const entero = (v) => (Number.isFinite(v) ? Math.trunc(v) : 0);
+function filaUso({ modelo = MODELO, usage = null, ok = true, codigo = null, userId = null } = {}) {
+  const u = usage || {};
+  return {
+    funcion: FUNCION_USO, modelo,
+    input_tokens: entero(u.input_tokens), output_tokens: entero(u.output_tokens),
+    cache_creation_input_tokens: entero(u.cache_creation_input_tokens),
+    cache_read_input_tokens: entero(u.cache_read_input_tokens),
+    max_tokens: MAX_TOKENS, ok: ok !== false, codigo: codigo ?? null, user_id: userId ?? null,
+  };
+}
+const cabecerasServicio = (env, extra = {}) => ({
+  apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+  Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+  "content-type": "application/json",
+  ...extra,
+});
+
+// Reserva el uso ANTES de llamar a Anthropic (auditoría 2026-11-30): la
+// fila cuenta ya para el tope diario (ok=false, codigo "en_curso"), así
+// que unas cuantas peticiones a la vez no se cuelan todas. Devuelve el id
+// o null; con null no se llama a Claude (falla cerrado).
+async function reservarUso(env, userId) {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/uso_claude?select=id`, {
+      method: "POST",
+      headers: cabecerasServicio(env, { Prefer: "return=representation" }),
+      body: JSON.stringify(filaUso({ ok: false, codigo: "en_curso", userId })),
+    });
+    if (!resp.ok) {
+      console.error(`identificar-captura: no se pudo reservar el uso (HTTP ${resp.status})`);
+      return null;
+    }
+    const filas = await resp.json();
+    return filas?.[0]?.id ?? null;
+  } catch (e) {
+    console.error(`identificar-captura: no se pudo reservar el uso: ${String(e)}`);
+    return null;
+  }
+}
+
+// Completa la fila reservada con el resultado real. Nunca lanza ni cambia la
+// respuesta; si falla, la fila se queda como "en_curso" (cuenta para el día,
+// no para el mes).
+function cerrarUso(env, ctx, id, datos) {
+  const p = (async () => {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/uso_claude?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: cabecerasServicio(env, { Prefer: "return=minimal" }),
+        body: JSON.stringify(filaUso(datos)),
+      });
+      if (!resp.ok) console.warn(`uso_claude: HTTP ${resp.status} al completar la fila ${id}`);
+    } catch (e) {
+      console.warn(`uso_claude: fallo al completar la fila ${id}: ${String(e)}`);
+    }
+  })();
+  if (typeof ctx?.waitUntil === "function") { ctx.waitUntil(p); return Promise.resolve(); }
+  return p;
 }
 
 // Hora de Madrid a propósito (ZONA_NEGOCIO): el cupo mensual es del negocio.
@@ -179,8 +241,9 @@ export function inicioMesMadrid(ahora = new Date()) {
 // así que el bypass del admin, los accesos permanentes, los 14 días de
 // prueba y las suscripciones trialing/active son exactamente los mismos y
 // no hay una segunda copia de la regla que pueda divergir. Devuelve true,
-// false, o null si no se pudo saber (red, RPC caída): con null se deja
-// pasar, igual que hace diario.html, y quedan los topes como freno.
+// false, o null si no se pudo saber (red, RPC caída): con null se responde
+// 503 "sin_comprobar" (falla cerrado desde la auditoría del 2026-11-30;
+// antes se dejaba pasar y cualquiera gastaba mientras la RPC fallaba).
 async function tieneAcceso(token) {
   try {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mi_estado_suscripcion`, {
@@ -328,17 +391,20 @@ export async function onRequestPost(context) {
     return json(403, { codigo: "sin_suscripcion", disponible: false,
       error: "La identificación automática es parte de la suscripción." });
   }
-  if (acceso === null) console.warn("identificar-captura: no se pudo comprobar la suscripción; se deja pasar");
+  // Falla cerrado: sin saber si tiene acceso o cuánto ha gastado, no se
+  // llama a Claude. 503 + codigo: la app lo trata como "la ayuda no está",
+  // y la captura se rellena a mano.
+  if (acceso === null || usosDia === null || usosMes === null || !userId) {
+    console.error(`identificar-captura: no se pudo comprobar ${acceso === null ? "la suscripción" : "el uso"}; no se llama a Claude`);
+    return json(503, { codigo: "sin_comprobar", disponible: false,
+      error: "La identificación automática no está disponible ahora mismo." });
+  }
 
-  if (usosDia === null) {
-    console.warn("identificar-captura: no se pudo contar el uso diario; se deja pasar");
-  } else if (usosDia >= LIMITE_DIARIO) {
+  if (usosDia >= LIMITE_DIARIO) {
     return json(429, { codigo: "limite_diario", disponible: false,
       error: "Has llegado al límite diario de identificaciones automáticas." });
   }
-  if (usosMes === null) {
-    console.warn("identificar-captura: no se pudo contar el uso del mes; se deja pasar");
-  } else if (usosMes >= LIMITE_MENSUAL) {
+  if (usosMes >= LIMITE_MENSUAL) {
     return json(429, { codigo: "limite_mensual", disponible: false,
       limite_mes: LIMITE_MENSUAL, restantes_mes: 0,
       error: `Has usado las ${LIMITE_MENSUAL} identificaciones automáticas de este mes.` });
@@ -352,6 +418,12 @@ export async function onRequestPost(context) {
   }
   const { imagenBase64, tipoMime } = cuerpo;
   if (!imagenBase64) return json(400, { error: "falta la imagen" });
+
+  const idUso = await reservarUso(context.env, userId);
+  if (idUso === null) {
+    return json(503, { codigo: "sin_comprobar", disponible: false,
+      error: "La identificación automática no está disponible ahora mismo." });
+  }
 
   let usoRegistrado = false;
   try {
@@ -371,18 +443,14 @@ export async function onRequestPost(context) {
       console.error(`identificar-captura: Anthropic HTTP ${resp.status}: ${textoCrudo}`);
       const c = clasificarFalloProveedor(resp.status, textoCrudo);
       usoRegistrado = true;
-      await registrarUsoClaude(context.env, context, {
-        funcion: FUNCION_USO, modelo: MODELO, usage: null, maxTokens: MAX_TOKENS,
-        ok: false, codigo: c.codigo, userId,
-      });
+      await cerrarUso(context.env, context, idUso, { usage: null, ok: false, codigo: c.codigo, userId });
       return json(c.status, { codigo: c.codigo, disponible: false, error: c.error });
     }
     const datos = await resp.json();
     const interpretado = interpretarRespuesta(datos);
     usoRegistrado = true;
-    await registrarUsoClaude(context.env, context, {
-      funcion: FUNCION_USO, modelo: datos?.model || MODELO, usage: datos?.usage,
-      maxTokens: MAX_TOKENS, userId,
+    await cerrarUso(context.env, context, idUso, {
+      modelo: datos?.model || MODELO, usage: datos?.usage, userId,
       ...(interpretado.codigo ? { ok: false, codigo: interpretado.codigo } : {}),
     });
     if (interpretado.codigo === "respuesta_cortada") {
@@ -416,10 +484,7 @@ export async function onRequestPost(context) {
     // log y al cliente solo algo que pueda leer sin alarmarse.
     console.error(`identificar-captura: fallo inesperado: ${String(e)}`);
     if (!usoRegistrado) {
-      await registrarUsoClaude(context.env, context, {
-        funcion: FUNCION_USO, modelo: MODELO, usage: null, maxTokens: MAX_TOKENS,
-        ok: false, codigo: "fallo_proveedor", userId,
-      });
+      await cerrarUso(context.env, context, idUso, { usage: null, ok: false, codigo: "fallo_proveedor", userId });
     }
     return json(502, { codigo: "fallo_proveedor", disponible: false,
       error: "La identificación automática ha fallado." });

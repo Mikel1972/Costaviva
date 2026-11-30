@@ -35,10 +35,12 @@ jobs:
       - name: Contraste con DeepL
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          # Por entorno, nunca pegado en el script (inyección).
+          IDIOMA: ${{ inputs.idioma }}
         run: |
-          node scripts/i18n/contraste.mjs "${{ inputs.idioma }}"
-          if [ -f "i18n/contraste-${{ inputs.idioma }}.md" ]; then
-            cat "i18n/contraste-${{ inputs.idioma }}.md" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/i18n/contraste.mjs "$IDIOMA"
+          if [ -f "i18n/contraste-$IDIOMA.md" ]; then
+            cat "i18n/contraste-$IDIOMA.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Guardar el informe

@@ -112,6 +112,11 @@ on:
         type: boolean
         default: false
 
+# Mínimo por defecto (auditoría 2026-11-30); los jobs que escriben lo
+# piden en su propio bloque permissions.
+permissions:
+  contents: read
+
 jobs:
   buscar:
     runs-on: ubuntu-latest
@@ -128,6 +133,9 @@ jobs:
 
       - name: Determinar área de esta pasada
         id: area
+        env:
+          # Por entorno, nunca pegado en el script (inyección).
+          AREA_MANUAL: ${{ github.event.inputs.area }}
         run: |
           # Área según el día de la semana (1=lunes ... 7=domingo). Se traduce
           # a la clave del cron antiguo para reutilizar las descripciones de
@@ -156,7 +164,7 @@ jobs:
             "47 11 * * 3") AREA="buenas prácticas de otras apps de mareas/pesca (Windy, Tides4fishing, Fishbrain, Meteoblue, Puertos del Estado, AEMET...) — qué datos en tiempo real o funciones tienen que nosotros no, solo para PROPONER en ROBOT.md, nunca implementar directo" ;;
             "47 17 * * 4") AREA="migración y cría de las especies ya conocidas por la app (ESPECIES en diario.html) — épocas de migración y rangos de temperatura para reproducción/cría/reposo, para PROPONER cómo enriquecer ESPECIES o el índice de pesca, nunca aplicar directo" ;;
             "47 23 * * 5") AREA="estudios institucionales/académicos reales (tipo DIGIPESCA — universidades, organismos públicos de pesca, proyectos financiados) con datos verificables de especies/lonjas/capturas/precios por zona y fecha, para España y Portugal (ver ROBOT_REGLAS.md, sección 'Buenas prácticas de otras apps y biología de especies', para las reglas obligatorias de bajura/altura, hábitos y localismos antes de proponer nada) — solo propuesta en ROBOT.md, nunca aplicar directo" ;;
-            *) AREA="${{ github.event.inputs.area }}" ;;
+            *) AREA="$AREA_MANUAL" ;;
           esac
 
           # Rotación de zona para la pasada de cámaras (añadido 2026-09-19,

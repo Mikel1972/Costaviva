@@ -4416,7 +4416,7 @@ function crearMarcadorSpot(s) {
   // pinta pintarPuntoCamara() cuando ya se sabe el estado.
   const html = `
     <div style="display:flex; flex-direction:column; align-items:center;">
-      <div class="etiqueta-spot">${s.nombre}${!s.esUsuario ? `<span class="punto-webcam-viva" id="webcam-punto-${s.slug}" style="display:none;"></span>` : ""}</div>
+      <div class="etiqueta-spot">${escaparHtmlCam(s.nombre)}${!s.esUsuario ? `<span class="punto-webcam-viva" id="webcam-punto-${s.slug}" style="display:none;"></span>` : ""}</div>
       <div style="display:flex; align-items:center; gap:3px;">
         ${iconoFlecha(gradosDesdeTexto(s.dirOla), "#2E7BA0")}
         ${iconoFlecha(gradosDesdeTexto(s.dirViento), "#D4A24C")}

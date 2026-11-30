@@ -78,3 +78,16 @@ test("cinta del Black Friday: solo del 27 al 30/11 (hora de España), en la app 
   assert.equal(P.BF_DESDE_MS, BF_DESDE.getTime());
   assert.equal(P.BF_HASTA_MS, BF_HASTA.getTime());
 });
+
+// Auditoría 2026-11-30: dos POST a la vez ya no crean dos regalos.
+test("regalo: el choque con el índice único responde ya_regalado", async () => {
+  const { esRegaloRepetido } = await import("../functions/regalo-black-friday.js");
+  const cuerpo = '{"code":"23505","message":"duplicate key value violates unique constraint \\"invitaciones_un_regalo_bf_por_creador\\""}';
+  assert.equal(esRegaloRepetido({ status: 409, cuerpo }), true);
+  assert.equal(esRegaloRepetido({ status: 409, cuerpo: '{"message":"invitaciones_codigo_key"}' }), false);
+  assert.equal(esRegaloRepetido({ status: 500, cuerpo }), false);
+  assert.equal(esRegaloRepetido(null), false);
+  const sql = readFileSync(new URL("../supabase/migrations/20261130100000_seguridad_auditoria.sql", import.meta.url), "utf8");
+  const { MARCA_BF } = await import("../functions/_lib/black-friday.js");
+  assert.ok(sql.includes(`where nota = '${MARCA_BF}'`));
+});

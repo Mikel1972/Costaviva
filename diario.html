@@ -1395,7 +1395,7 @@ function opcionesSpotsPara(tipoSalida) {
   const todos = todosLosSpotsDiario().filter((s) => spotEncajaConTipoSalida(s, tipoSalida));
   const favoritos = todos.filter((s) => favoritosClaves.has(s.slug));
   const resto = todos.filter((s) => !favoritosClaves.has(s.slug));
-  const opcion = (s) => `<option value="${s.slug}">${s.nombre}${s.esUsuario ? " 📍" : ""}</option>`;
+  const opcion = (s) => `<option value="${escNombre(s.slug)}">${escNombre(s.nombre)}${s.esUsuario ? " 📍" : ""}</option>`;
   const bloqueFavoritos = favoritos.length ? `<optgroup label="${I18n.t("diario.favoritos")}">${favoritos.map(opcion).join("")}</optgroup>` : "";
   const bloqueResto = resto.length
     ? `<optgroup label="${I18n.t("diario.todos_spots")}">${resto.map(opcion).join("")}</optgroup>`
@@ -1742,10 +1742,10 @@ async function tarjetaCapturaHTML(captura, salida) {
     ? `<div class="aviso-talla" role="note">${avisoTallaTexto(minima, captura.talla_cm)}</div>` : "";
   return `
     <div class="tarjeta-captura" data-captura-id="${captura.id}">
-      <div class="fila-titulo"><span class="especie">🐟 ${captura.especie}${cientifico ? ` <i class="cientifico">${escNombre(cientifico)}</i>` : ""}</span><span class="detalle">${captura.hora ? "🕐 " + captura.hora.slice(0, 5) + " " + flechaMareaHtml(captura.marea_tendencia) + " " : ""}${captura.talla_cm ? textoTalla(captura.talla_cm) : ""} ${captura.peso_g ? "· " + textoPeso(captura.peso_g) : ""}</span></div>
+      <div class="fila-titulo"><span class="especie">🐟 ${escNombre(captura.especie)}${cientifico ? ` <i class="cientifico">${escNombre(cientifico)}</i>` : ""}</span><span class="detalle">${captura.hora ? "🕐 " + captura.hora.slice(0, 5) + " " + flechaMareaHtml(captura.marea_tendencia) + " " : ""}${captura.talla_cm ? textoTalla(captura.talla_cm) : ""} ${captura.peso_g ? "· " + textoPeso(captura.peso_g) : ""}</span></div>
       ${captura.tecnica ? `<div class="detalle">🎣 ${textoTecnica(captura.tecnica)}</div>` : ""}
       ${captura.cebo || captura.aparejo || captura.senuelo ? `<div class="detalle">${CondSalida.textoCeboAparejo(captura)}</div>` : ""}
-      ${captura.notas ? `<div class="detalle">${captura.notas}</div>` : ""}
+      ${captura.notas ? `<div class="detalle">${escNombre(captura.notas)}</div>` : ""}
       ${avisoTalla}
       ${avisoDeclaracionHTML(captura, salida, cientifico)}
       ${compartidas.ids.has(captura.id) ? htmlEtiquetaCompartida() : ""}
@@ -1995,7 +1995,7 @@ async function resumenEntradaHTML(entrada, idx) {
     <div class="tarjeta-captura" style="margin-top:0; margin-bottom:14px; border:1px solid ${enCurso ? "var(--acento)" : "var(--linea)"};">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
         <div class="detalle" style="font-size:12px; color:var(--tinta-2); flex:1;">
-          ${enCurso ? `<span style="color:var(--acento); font-weight:600;">${I18n.t("diario.en_curso")}</span> · ` : ""}📍 ${nombreSpotSalida(salida.spot_nombre)}
+          ${enCurso ? `<span style="color:var(--acento); font-weight:600;">${I18n.t("diario.en_curso")}</span> · ` : ""}📍 ${escNombre(nombreSpotSalida(salida.spot_nombre))}
           ${salida.tipo_salida ? ` · ${etiquetaTipoSalida[salida.tipo_salida] || salida.tipo_salida}` : ""}
           ${horaRangoTexto(salida)}
         </div>
@@ -2004,7 +2004,7 @@ async function resumenEntradaHTML(entrada, idx) {
           <button class="borrar-entrada" data-idx="${idx}" style="background:none; border:none; color:var(--peligro); font-size:11px; cursor:pointer; padding:0;">${I18n.t("mapa.panel.borrar")}</button>
         </div>
       </div>
-      ${salida.notas ? `<p style="font-size:13px; margin-top:8px;">${salida.notas}</p>` : ""}
+      ${salida.notas ? `<p style="font-size:13px; margin-top:8px;">${escNombre(salida.notas)}</p>` : ""}
       ${contextoHTML(salida)}
       ${picadasHTML(salida, idx, entrada.picadas || [])}
       <div style="margin-top:14px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.capturas_n", { n: capturas.length })}</div>
@@ -2446,7 +2446,7 @@ async function identificarFotoDesdeArchivo(file) {
     // guarda a mano igual. "rechazada" = el filtro de seguridad del modelo
     // no ha querido analizar esa foto; "sin_suscripcion" no debería verse
     // (la página ya manda a suscripcion.html), pero si pasa, en tono neutro.
-    const NO_DISPONIBLE = ["sin_credito", "saturado", "sin_configurar", "limite_diario", "limite_mensual", "rechazada", "sin_suscripcion"];
+    const NO_DISPONIBLE = ["sin_credito", "saturado", "sin_configurar", "sin_comprobar", "limite_diario", "limite_mensual", "rechazada", "sin_suscripcion"];
     if (!resp.ok && resultado.codigo === "limite_mensual") {
       mensajeEl.className = "mensaje info";
       mensajeEl.textContent = I18n.t("diario.id.limite", { n: resultado.limite_mes || 100 });

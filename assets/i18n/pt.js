@@ -1174,6 +1174,7 @@
   "alarma.enviar_a_aria": "Abrir o WhatsApp com a mensagem de SOS para {nombre}, {telefono}. Vai ter de carregar em Enviar.",
   "alarma.abierto_para": "✓ Aberto para {nombre}: carregue em Enviar no WhatsApp",
   "alarma.wa_no_activado": "Guardar WhatsApp ainda não está ativado no servidor. Por agora, guarde o contacto só com email.",
+  "alarma.max_contactos": "No máximo 5 contactos de emergência. Apague algum para adicionar outro.",
   "alarma.se_guardara": "Será guardado como {tel}",
   "alarma.wa_de": "WhatsApp de {nombre}",
   "alarma.quitar": "Retirar",
