@@ -469,7 +469,8 @@ async function dispararSOS(tipo) {
   // Los botones de WhatsApp salen YA, sin esperar a que se mande el email.
   mostrarPanelWhatsapp(tipo, ultimaPosicion);
 
-  await supabase.from("alertas_sos").insert({ user_id: usuario.id, lat: ultimaPosicion.lat, lon: ultimaPosicion.lon, tipo });
+  // El aviso lo registra /sos-alerta (alertas_sos), que es quien limita
+  // los envíos (auditoría 2026-11-30).
   registrarEvento("pulsar_sos", { tipo });
 
   try {
@@ -589,6 +590,7 @@ function mensaje(el, clase, texto) {
 // columna no existe (PGRST204) y el email sigue siendo obligatorio (23502).
 function errorContacto(error, porDefecto) {
   const texto = `${error?.code || ""} ${error?.message || ""}`;
+  if (/maximo_contactos_emergencia/.test(texto)) return I18n.t("alarma.max_contactos");
   if (/PGRST204|whatsapp|23502|23514/i.test(texto)) {
     return I18n.t("alarma.wa_no_activado");
   }

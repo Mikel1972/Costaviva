@@ -31,9 +31,57 @@ async function usuarioDesdeToken(token) {
   return resp.json();
 }
 
+// Límites contra el abuso (auditoría 2026-11-30): sin ellos cualquiera con
+// cuenta podía mandar emails sin fin desde sos@costaviva.org. Conservadores
+// para no frenar una emergencia de verdad: 3 avisos por hora y como mucho 5
+// destinatarios (los 5 primeros contactos con email). Los botones de WhatsApp
+// de alarma.html no dependen de esto.
+export const MAX_AVISOS_HORA = 3;
+export const MAX_DESTINATARIOS = 5;
+
+// n: avisos de este usuario en la última hora, sin contar el de ahora.
+// null (no se pudo contar) no bloquea: en una emergencia gana enviar.
+export function superaLimiteSos(n, max = MAX_AVISOS_HORA) {
+  return Number.isFinite(n) && n >= max;
+}
+
+const cabeceras = (token, extra = {}) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra });
+
+// Avisos de la última hora (RLS: solo los suyos, con su propio token).
+async function avisosUltimaHora(token, userId) {
+  try {
+    const desde = new Date(Date.now() - 3600 * 1000).toISOString();
+    const resp = await fetch(
+      `${SUPABASE_URL}/rest/v1/alertas_sos?select=id&user_id=eq.${encodeURIComponent(userId)}&creado_en=gte.${encodeURIComponent(desde)}`,
+      { headers: cabeceras(token) }
+    );
+    if (!resp.ok) { console.error("SOS: no se pudieron contar los avisos:", resp.status); return null; }
+    const filas = await resp.json();
+    return Array.isArray(filas) ? filas.length : null;
+  } catch (e) {
+    console.error("SOS: error contando los avisos:", e);
+    return null;
+  }
+}
+
+// El aviso queda registrado aquí (antes lo insertaba alarma.html, y quien
+// llamaba a /sos-alerta sin insertar se saltaba cualquier límite).
+async function registrarAviso(token, userId, lat, lon, tipo) {
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/alertas_sos`, {
+      method: "POST",
+      headers: cabeceras(token, { "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify({ user_id: userId, lat, lon, tipo: tipo === "caida_detectada" ? "caida_detectada" : "manual" }),
+    });
+    if (!resp.ok) console.error("SOS: no se pudo registrar el aviso:", resp.status);
+  } catch (e) {
+    console.error("SOS: error registrando el aviso:", e);
+  }
+}
+
 async function contactosDelUsuario(token) {
   const resp = await fetch(
-    `${SUPABASE_URL}/rest/v1/contactos_emergencia?select=nombre,email&email=not.is.null`,
+    `${SUPABASE_URL}/rest/v1/contactos_emergencia?select=nombre,email&email=not.is.null&order=creado_en.asc&limit=${MAX_DESTINATARIOS}`,
     { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } }
   );
   if (!resp.ok) throw new Error("no se pudieron leer los contactos de emergencia");
@@ -103,7 +151,15 @@ export async function onRequestPost(context) {
 
   try {
     const usuario = await usuarioDesdeToken(token);
-    const contactos = await contactosDelUsuario(token);
+    const previos = await avisosUltimaHora(token, usuario.id);
+    if (superaLimiteSos(previos)) {
+      return new Response(JSON.stringify({
+        error: `ya se han enviado ${MAX_AVISOS_HORA} avisos por email en la última hora; usa los botones de WhatsApp o llama al ${numeroEmergencias(lat, lon)}`,
+        enviados: 0,
+      }), { status: 429, headers: { "content-type": "application/json" } });
+    }
+    await registrarAviso(token, usuario.id, lat, lon, tipo);
+    const contactos = (await contactosDelUsuario(token)).slice(0, MAX_DESTINATARIOS);
     if (!contactos.length) {
       return new Response(JSON.stringify({ error: "no tienes ningún contacto de emergencia con email", enviados: 0 }), {
         status: 200,
@@ -126,7 +182,8 @@ export async function onRequestPost(context) {
       headers: { "content-type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("Fallo en /sos-alerta:", e);
+    return new Response(JSON.stringify({ error: "no se pudo enviar el aviso por email" }), {
       status: 500,
       headers: { "content-type": "application/json" },
     });
