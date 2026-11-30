@@ -175,13 +175,15 @@ test("sitemap.xml: generado de los datos, válido y solo con URLs públicas", ()
   assert.equal(urlsSitemap({ spots: SPOTS_TODOS, especies: json("assets/datos/especies.json"), tipoFondo: null, profundidad: null, formacion, formacionEn: json("assets/datos/formacion.en.json"), formacionPt: json("assets/datos/formacion.pt.json") }).length, locs.length);
 });
 
-test("robots.txt: permite lo público, bloquea la app y apunta al sitemap", () => {
+test("robots.txt: permite todo (las privadas llevan noindex, no Disallow) y apunta al sitemap", () => {
   const r = leer("robots.txt");
   assert.match(r, /^User-agent: \*$/m);
   assert.match(r, /^Allow: \/$/m);
   assert.match(r, /^Sitemap: https:\/\/costaviva\.org\/sitemap\.xml$/m);
   const bloqueadas = [...r.matchAll(/^Disallow:\s*(\S*)$/gm)].map((m) => m[1]);
-  for (const p of ["/diario", "/alarma", "/grupos", "/suscripcion", "/admin", "/etiquetar-olas"]) assert.ok(bloqueadas.includes(p), p);
+  // 2026-11-30: sin Disallow para las privadas; si no, el buscador no ve su
+  // X-Robots-Tag: noindex y puede guardar la dirección (Bing con admin.html).
+  for (const p of ["/diario", "/alarma", "/grupos", "/suscripcion", "/admin", "/etiquetar-olas"]) assert.ok(!bloqueadas.includes(p), p);
   for (const libre of ["/", "/login", "/spots/bakio", "/especies/lubina", "/mareas/bakio", "/assets/css/publico.css", "/prevision", "/meteo/forecast", "/privacidad"]) {
     assert.ok(!bloqueadas.some((b) => b && libre.startsWith(b)), `${libre} no debe bloquearse`);
   }
