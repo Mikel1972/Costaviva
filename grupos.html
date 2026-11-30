@@ -300,6 +300,13 @@ document.getElementById("btnCrearGrupo").addEventListener("click", async () => {
   await cargarGrupos();
 });
 
+// Escapa texto que viene de la base de datos (nombres de grupo, apodos,
+// especies, spots...) antes de meterlo en innerHTML: lo escribe otra
+// persona del grupo (auditoría 2026-11-30, HTML guardado).
+function esc(t) {
+  return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 // ---- Código aleatorio para invitaciones (8 caracteres, sin ambiguos) ----
 function generarCodigo() {
   const alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I
@@ -315,7 +322,7 @@ async function generarInvitacion(grupoId, contenedorEl) {
   const { error } = await supabase.from("invitaciones_grupo").insert({ grupo_id: grupoId, creado_por: usuario.id, codigo });
   if (error) { alert(traducirError(error, I18n.t("grupos.error_invitacion"))); return; }
   const enlace = `${window.location.origin}/grupos.html?codigo=${codigo}`;
-  contenedorEl.innerHTML = `<div class="invitacion-caja">${enlace}</div>`;
+  contenedorEl.innerHTML = `<div class="invitacion-caja">${esc(enlace)}</div>`;
 }
 
 // Fecha de una salida ("AAAA-MM-DD", día local) en el formato de las preferencias.
@@ -331,15 +338,15 @@ async function actividadCompartidaHTML(grupoId) {
   ]);
 
   const filaCalendario = (s) =>
-    `<div class="fila-actividad"><span class="autor">${s.autor_nombre}</span> — ${fechaGrupo(s.fecha)}
-      <div class="detalle">📍 ${s.spot_nombre || I18n.t("grupos.ubicacion_actual")}${s.tipo_salida ? ` · ${I18n.existe(`comun.tipo_salida.${s.tipo_salida}`) ? I18n.t(`comun.tipo_salida.${s.tipo_salida}`) : s.tipo_salida}` : ""}</div>
+    `<div class="fila-actividad"><span class="autor">${esc(s.autor_nombre)}</span> — ${esc(fechaGrupo(s.fecha))}
+      <div class="detalle">📍 ${esc(s.spot_nombre || I18n.t("grupos.ubicacion_actual"))}${s.tipo_salida ? ` · ${esc(I18n.existe(`comun.tipo_salida.${s.tipo_salida}`) ? I18n.t(`comun.tipo_salida.${s.tipo_salida}`) : s.tipo_salida)}` : ""}</div>
     </div>`;
   const filaCaptura = (c) =>
-    `<div class="fila-actividad"><span class="autor">${c.autor_nombre}</span> — 🐟 ${c.especie}
-      <div class="detalle">${c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : ""}${c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : ""}</div>
+    `<div class="fila-actividad"><span class="autor">${esc(c.autor_nombre)}</span> — 🐟 ${esc(c.especie)}
+      <div class="detalle">${esc(c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : "")}${esc(c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : "")}</div>
     </div>`;
   const filaUbicacion = (u) =>
-    `<div class="fila-actividad"><span class="autor">${u.autor_nombre}</span> — 📍 ${u.nombre}</div>`;
+    `<div class="fila-actividad"><span class="autor">${esc(u.autor_nombre)}</span> — 📍 ${esc(u.nombre)}</div>`;
 
   return `
     <div class="actividad-compartida">
@@ -355,8 +362,8 @@ async function actividadCompartidaHTML(grupoId) {
 
 function tarjetaGrupoHTML(grupo, miembro) {
   return `
-    <div class="tarjeta-grupo" data-grupo-id="${grupo.id}">
-      <div class="nombre-grupo">${grupo.nombre}</div>
+    <div class="tarjeta-grupo" data-grupo-id="${esc(grupo.id)}">
+      <div class="nombre-grupo">${esc(grupo.nombre)}</div>
       <div class="compartir-toggles">
         <label><input type="checkbox" class="chk-compartir" data-campo="compartir_ubicaciones" ${miembro.compartir_ubicaciones ? "checked" : ""} /> ${I18n.t("grupos.compartir_ubicaciones")}</label>
         <label><input type="checkbox" class="chk-compartir chk-capturas-master" data-campo="compartir_capturas" ${miembro.compartir_capturas ? "checked" : ""} /> ${I18n.t("grupos.compartir_capturas")}</label>
