@@ -1,15 +1,44 @@
 {
-  "generado": "2026-11-23T14:55:37.282Z",
-  "semana": "2026-11-09",
+  "generado": "2026-11-30T15:44:38.815Z",
+  "semana": "2026-11-16",
   "fuente": "Mikel1972/comun seo/palabras",
   "terminos": [
+    {
+      "termino": "mareas",
+      "mercado": "es",
+      "grupo": "marea",
+      "puntuacion": 64,
+      "tendencia": "baja",
+      "tendencia_pct": -11,
+      "estacionalidad": {
+        "indice_mes_actual": 1.46,
+        "picos": [
+          11,
+          1
+        ],
+        "estacional": false
+      },
+      "url": "/mareas/malaga",
+      "gsc_posicion": 20.5
+    },
+    {
+      "termino": "tabla de mareas",
+      "mercado": "es",
+      "grupo": "marea",
+      "puntuacion": 61,
+      "tendencia": "baja",
+      "tendencia_pct": -23,
+      "estacionalidad": null,
+      "url": "/mareas/alicante",
+      "gsc_posicion": 11
+    },
     {
       "termino": "merluza",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 54,
+      "puntuacion": 52,
       "tendencia": "estable",
-      "tendencia_pct": 5,
+      "tendencia_pct": 3,
       "estacionalidad": null,
       "url": "/spots/region/golfo-de-cadiz",
       "gsc_posicion": 2
@@ -19,70 +48,19 @@
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 50,
-      "tendencia": "baja",
-      "tendencia_pct": -21,
+      "tendencia": "estable",
+      "tendencia_pct": -7,
       "estacionalidad": null,
       "url": "/especies/pulpo",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas",
-      "mercado": "es",
-      "grupo": "marea",
-      "puntuacion": 49,
-      "tendencia": "baja",
-      "tendencia_pct": -23,
-      "estacionalidad": {
-        "indice_mes_actual": 1.46,
-        "picos": [
-          11,
-          1
-        ],
-        "estacional": false
-      },
-      "url": "/mareas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "tabla de mareas",
-      "mercado": "es",
-      "grupo": "marea",
-      "puntuacion": 49,
-      "tendencia": "baja",
-      "tendencia_pct": -21,
-      "estacionalidad": null,
-      "url": "/mareas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "gallo",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 48,
-      "tendencia": "sube",
-      "tendencia_pct": 34,
-      "estacionalidad": null,
-      "url": "/especies/gallo",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "lisa",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 46,
-      "tendencia": "estable",
-      "tendencia_pct": 1,
-      "estacionalidad": null,
-      "url": "/especies/lisa",
       "gsc_posicion": null
     },
     {
       "termino": "calamar",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 45,
+      "puntuacion": 48,
       "tendencia": "sube",
-      "tendencia_pct": 20,
+      "tendencia_pct": 33,
       "estacionalidad": null,
       "url": "/especies/calamar",
       "gsc_posicion": null
@@ -91,11 +69,33 @@
       "termino": "corvina",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 44,
+      "puntuacion": 46,
       "tendencia": "sube",
-      "tendencia_pct": 57,
+      "tendencia_pct": 65,
       "estacionalidad": null,
       "url": "/especies/corvina",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "gallo",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 45,
+      "tendencia": "sube",
+      "tendencia_pct": 10,
+      "estacionalidad": null,
+      "url": "/especies/gallo",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "lisa",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 44,
+      "tendencia": "estable",
+      "tendencia_pct": -1,
+      "estacionalidad": null,
+      "url": "/especies/lisa",
       "gsc_posicion": null
     },
     {
@@ -104,7 +104,7 @@
       "grupo": "especie",
       "puntuacion": 43,
       "tendencia": "sube",
-      "tendencia_pct": 16,
+      "tendencia_pct": 46,
       "estacionalidad": null,
       "url": "/especies/lubina",
       "gsc_posicion": null
@@ -113,7 +113,7 @@
       "termino": "rape",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 40,
+      "puntuacion": 42,
       "tendencia": "sube",
       "tendencia_pct": 26,
       "estacionalidad": null,
@@ -121,14 +121,14 @@
       "gsc_posicion": null
     },
     {
-      "termino": "abadejo",
+      "termino": "besugo",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 39,
-      "tendencia": "estable",
-      "tendencia_pct": -2,
+      "tendencia": "sube",
+      "tendencia_pct": 33,
       "estacionalidad": null,
-      "url": "/especies/abadejo",
+      "url": "/especies/besugo",
       "gsc_posicion": null
     },
     {
@@ -136,30 +136,41 @@
       "mercado": "es",
       "grupo": "tecnica",
       "puntuacion": 38,
-      "tendencia": "estable",
-      "tendencia_pct": 7,
+      "tendencia": "sube",
+      "tendencia_pct": 14,
       "estacionalidad": null,
       "url": "/aprende/bajo-spinning",
       "gsc_posicion": null
     },
     {
-      "termino": "besugo",
+      "termino": "pez limon",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 37,
-      "tendencia": "sube",
-      "tendencia_pct": 21,
+      "tendencia": "baja",
+      "tendencia_pct": -27,
       "estacionalidad": null,
-      "url": "/especies/besugo",
+      "url": "/especies/pez-limon",
+      "gsc_posicion": 35.5
+    },
+    {
+      "termino": "abadejo",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 37,
+      "tendencia": "baja",
+      "tendencia_pct": -19,
+      "estacionalidad": null,
+      "url": "/especies/abadejo",
       "gsc_posicion": null
     },
     {
       "termino": "herrera",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 36,
-      "tendencia": "baja",
-      "tendencia_pct": -18,
+      "puntuacion": 37,
+      "tendencia": "estable",
+      "tendencia_pct": 0,
       "estacionalidad": null,
       "url": "/especies/herrera",
       "gsc_posicion": null
@@ -170,7 +181,7 @@
       "grupo": "especie",
       "puntuacion": 35,
       "tendencia": "estable",
-      "tendencia_pct": 7,
+      "tendencia_pct": 8,
       "estacionalidad": null,
       "url": "/especies/mero",
       "gsc_posicion": null
@@ -181,53 +192,64 @@
       "grupo": "especie",
       "puntuacion": 33,
       "tendencia": "baja",
-      "tendencia_pct": -23,
+      "tendencia_pct": -12,
       "estacionalidad": null,
       "url": "/especies/caballa",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "lenguado",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 32,
-      "tendencia": "sube",
-      "tendencia_pct": 16,
-      "estacionalidad": null,
-      "url": "/especies/lenguado",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "palometa",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 31,
-      "tendencia": "sube",
-      "tendencia_pct": 51,
-      "estacionalidad": null,
-      "url": "/especies/palometa",
       "gsc_posicion": null
     },
     {
       "termino": "pleamar",
       "mercado": "es",
       "grupo": "marea",
-      "puntuacion": 30,
-      "tendencia": "baja",
-      "tendencia_pct": -22,
+      "puntuacion": 32,
+      "tendencia": "estable",
+      "tendencia_pct": -4,
       "estacionalidad": null,
-      "url": "/mareas/denia",
+      "url": "/mareas/alicante",
       "gsc_posicion": 11
     },
     {
-      "termino": "dorada",
+      "termino": "palometa",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 32,
+      "tendencia": "sube",
+      "tendencia_pct": 60,
+      "estacionalidad": null,
+      "url": "/especies/palometa",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "lenguado",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 31,
+      "tendencia": "estable",
+      "tendencia_pct": 8,
+      "estacionalidad": null,
+      "url": "/especies/lenguado",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "mareas vivas",
+      "mercado": "es",
+      "grupo": "marea",
+      "puntuacion": 30,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/malaga",
+      "gsc_posicion": 77.7
+    },
+    {
+      "termino": "congrio",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 30,
-      "tendencia": "estable",
-      "tendencia_pct": -7,
+      "tendencia": "sube",
+      "tendencia_pct": 14,
       "estacionalidad": null,
-      "url": "/especies/dorada",
+      "url": "/especies/congrio",
       "gsc_posicion": null
     },
     {
@@ -250,14 +272,14 @@
       "gsc_posicion": null
     },
     {
-      "termino": "jurel",
+      "termino": "cabracho",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 29,
       "tendencia": "sube",
-      "tendencia_pct": 18,
+      "tendencia_pct": 10,
       "estacionalidad": null,
-      "url": "/especies/jurel",
+      "url": "/especies/cabracho",
       "gsc_posicion": null
     },
     {
@@ -276,25 +298,44 @@
       "gsc_posicion": null
     },
     {
-      "termino": "cabracho",
+      "termino": "jurel",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 27,
-      "tendencia": "estable",
-      "tendencia_pct": 1,
+      "tendencia": "sube",
+      "tendencia_pct": 27,
       "estacionalidad": null,
-      "url": "/especies/cabracho",
+      "url": "/especies/jurel",
       "gsc_posicion": null
     },
     {
-      "termino": "congrio",
+      "termino": "jigging",
+      "mercado": "es",
+      "grupo": "tecnica",
+      "puntuacion": 26,
+      "tendencia": "estable",
+      "tendencia_pct": 0,
+      "estacionalidad": {
+        "indice_mes_actual": 1.19,
+        "picos": [
+          1,
+          8,
+          11
+        ],
+        "estacional": false
+      },
+      "url": "/aprende/equipo-jigging",
+      "gsc_posicion": 43
+    },
+    {
+      "termino": "dorada",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 26,
       "tendencia": "baja",
-      "tendencia_pct": -17,
+      "tendencia_pct": -25,
       "estacionalidad": null,
-      "url": "/especies/congrio",
+      "url": "/especies/dorada",
       "gsc_posicion": null
     },
     {
@@ -326,21 +367,10 @@
       "gsc_posicion": null
     },
     {
-      "termino": "pez limon",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 23,
-      "tendencia": "sube",
-      "tendencia_pct": 31,
-      "estacionalidad": null,
-      "url": "/especies/pez-limon",
-      "gsc_posicion": null
-    },
-    {
       "termino": "faneca",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 21,
+      "puntuacion": 23,
       "tendencia": "estable",
       "tendencia_pct": 2,
       "estacionalidad": null,
@@ -373,7 +403,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/especies/calamar",
-      "gsc_posicion": 63.2
+      "gsc_posicion": 63.3
     },
     {
       "termino": "peces de galicia",
@@ -384,7 +414,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots/region/galicia",
-      "gsc_posicion": 74.3
+      "gsc_posicion": 70.3
     },
     {
       "termino": "lubinas",
@@ -395,7 +425,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/especies/lubina",
-      "gsc_posicion": 65.8
+      "gsc_posicion": 61.6
+    },
+    {
+      "termino": "pescados de galicia",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/galicia",
+      "gsc_posicion": 66.9
     },
     {
       "termino": "diferencia entre chipiron y calamar",
@@ -417,40 +458,51 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/especies/lubina",
-      "gsc_posicion": 64.4
+      "gsc_posicion": 64
     },
     {
-      "termino": "bajamar",
-      "mercado": "es",
-      "grupo": "marea",
-      "puntuacion": 20,
-      "tendencia": "baja",
-      "tendencia_pct": -47,
-      "estacionalidad": null,
-      "url": "/mareas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "pescados de galicia",
+      "termino": "pescados galicia",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 19,
+      "puntuacion": 20,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots/region/galicia",
-      "gsc_posicion": 75.6
+      "gsc_posicion": 67.3
     },
     {
-      "termino": "cebo lubina",
+      "termino": "pesca en cadiz",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/golfo-de-cadiz",
+      "gsc_posicion": 70.4
+    },
+    {
+      "termino": "potera",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/lubina",
-      "gsc_posicion": 83.4
+      "url": "/aprende/potera",
+      "gsc_posicion": 7.5
+    },
+    {
+      "termino": "diferencia entre calamar y chipiron",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/calamar",
+      "gsc_posicion": 23.9
     },
     {
       "termino": "marea en canarias",
@@ -464,15 +516,59 @@
       "gsc_posicion": 56.4
     },
     {
-      "termino": "pesca en cadiz",
+      "termino": "cebo lubina",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/golfo-de-cadiz",
-      "gsc_posicion": 69
+      "url": "/especies/lubina",
+      "gsc_posicion": 86.7
+    },
+    {
+      "termino": "lubina pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/lubina",
+      "gsc_posicion": 49.5
+    },
+    {
+      "termino": "lugares pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots",
+      "gsc_posicion": 56.3
+    },
+    {
+      "termino": "pleamar denia",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/denia",
+      "gsc_posicion": 11.7
+    },
+    {
+      "termino": "tipos de carretes de pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/carrete-partes",
+      "gsc_posicion": 72.8
     },
     {
       "termino": "costaviva",
@@ -486,59 +582,37 @@
       "gsc_posicion": 1.2
     },
     {
-      "termino": "mareas canarias",
-      "mercado": "es",
-      "grupo": "region",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 52
-    },
-    {
-      "termino": "pleamar y bajamar",
+      "termino": "galicia pesca",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 16
+      "url": "/spots/region/galicia",
+      "gsc_posicion": 36.6
     },
     {
-      "termino": "temporada pesca calamar mediterráneo",
+      "termino": "golfo de cadiz",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/calamar",
-      "gsc_posicion": 46.7
+      "url": "/spots/region/golfo-de-cadiz",
+      "gsc_posicion": 37.8
     },
     {
-      "termino": "lubina pesca",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/lubina",
-      "gsc_posicion": 53.4
-    },
-    {
-      "termino": "mareas denia",
+      "termino": "mareas corralejo",
       "mercado": "es",
       "grupo": "spot",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/denia",
-      "gsc_posicion": 10
+      "url": "/pt/mareas/corralejo",
+      "gsc_posicion": 44.4
     },
     {
       "termino": "mareas e luas",
@@ -552,15 +626,15 @@
       "gsc_posicion": 41.4
     },
     {
-      "termino": "mareas en canarias",
+      "termino": "mareas en el cantabrico",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 38.6
+      "url": "/mareas/region/cantabria",
+      "gsc_posicion": 47
     },
     {
       "termino": "pesca chipiron",
@@ -574,14 +648,58 @@
       "gsc_posicion": 24.4
     },
     {
-      "termino": "mojarra",
+      "termino": "pesca en cantabria",
       "mercado": "es",
-      "grupo": "especie",
+      "grupo": "region",
       "puntuacion": 19,
-      "tendencia": "sube",
-      "tendencia_pct": 22,
+      "tendencia": null,
+      "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/mojarra",
+      "url": "/spots/region/cantabria",
+      "gsc_posicion": 63.2
+    },
+    {
+      "termino": "pesca mediterraneo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/mediterraneo",
+      "gsc_posicion": 27.6
+    },
+    {
+      "termino": "temporada pesca calamar mediterráneo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/calamar",
+      "gsc_posicion": 43.6
+    },
+    {
+      "termino": "temporadas de pesca mediterraneo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/mediterraneo",
+      "gsc_posicion": 60
+    },
+    {
+      "termino": "bajamar",
+      "mercado": "es",
+      "grupo": "marea",
+      "puntuacion": 19,
+      "tendencia": "baja",
+      "tendencia_pct": -53,
+      "estacionalidad": null,
+      "url": "/mareas",
       "gsc_posicion": null
     },
     {
@@ -602,6 +720,17 @@
       "gsc_posicion": null
     },
     {
+      "termino": "bajamar asturias",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/asturias",
+      "gsc_posicion": 13
+    },
+    {
       "termino": "el golfo de cadiz",
       "mercado": "es",
       "grupo": "descubierto",
@@ -613,26 +742,37 @@
       "gsc_posicion": 50
     },
     {
-      "termino": "golfo de cadiz",
+      "termino": "marea galicia",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/golfo-de-cadiz",
-      "gsc_posicion": 37.8
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 34.5
     },
     {
-      "termino": "las mareas en canarias",
+      "termino": "marea mundaka",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 17
+      "url": "/mareas/mundaka",
+      "gsc_posicion": 11.8
+    },
+    {
+      "termino": "mareas bilbao",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/pais-vasco",
+      "gsc_posicion": 60.3
     },
     {
       "termino": "mareas cantabria",
@@ -646,15 +786,48 @@
       "gsc_posicion": 16.5
     },
     {
-      "termino": "pesca en cantabria",
+      "termino": "mareas denia",
       "mercado": "es",
-      "grupo": "region",
+      "grupo": "spot",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/cantabria",
-      "gsc_posicion": 71
+      "url": "/mareas/denia",
+      "gsc_posicion": 9.8
+    },
+    {
+      "termino": "mareas en el mediterraneo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/mediterraneo",
+      "gsc_posicion": 3.5
+    },
+    {
+      "termino": "mareas meteogalicia",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 41.8
+    },
+    {
+      "termino": "meteo galicia mareas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 34.8
     },
     {
       "termino": "pesca en portugal",
@@ -665,7 +838,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots/region/portugal",
-      "gsc_posicion": 21.3
+      "gsc_posicion": 24.5
     },
     {
       "termino": "pescados de españa",
@@ -679,6 +852,28 @@
       "gsc_posicion": 24.5
     },
     {
+      "termino": "pleamar laredo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/laredo",
+      "gsc_posicion": 23.3
+    },
+    {
+      "termino": "sitios de pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots",
+      "gsc_posicion": 70.8
+    },
+    {
       "termino": "sitios para pescar",
       "mercado": "es",
       "grupo": "spot",
@@ -687,28 +882,28 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots",
-      "gsc_posicion": 80.8
+      "gsc_posicion": 70.3
     },
     {
-      "termino": "temporadas de pesca mediterraneo",
+      "termino": "zonas de pesca",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/mediterraneo",
-      "gsc_posicion": 62.3
+      "url": "/spots",
+      "gsc_posicion": 45.5
     },
     {
-      "termino": "denton",
+      "termino": "llampuga",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 18,
-      "tendencia": "sube",
-      "tendencia_pct": 111,
+      "tendencia": null,
+      "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/denton",
+      "url": "/especies/llampuga",
       "gsc_posicion": null
     },
     {
@@ -723,6 +918,17 @@
       "gsc_posicion": 48.3
     },
     {
+      "termino": "cucharillas ondulantes",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/senuelo-cucharilla",
+      "gsc_posicion": 61.7
+    },
+    {
       "termino": "golfo de cadiz pesca",
       "mercado": "es",
       "grupo": "descubierto",
@@ -732,6 +938,17 @@
       "estacionalidad": null,
       "url": "/spots/region/golfo-de-cadiz",
       "gsc_posicion": 8.7
+    },
+    {
+      "termino": "lubina agua dulce o salada",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/lubina",
+      "gsc_posicion": 44.7
     },
     {
       "termino": "lubina pez",
@@ -745,6 +962,28 @@
       "gsc_posicion": 66.3
     },
     {
+      "termino": "lunas y mareas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 12.7
+    },
+    {
+      "termino": "marea canarias",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 43.3
+    },
+    {
       "termino": "marea cantabria",
       "mercado": "es",
       "grupo": "descubierto",
@@ -754,17 +993,6 @@
       "estacionalidad": null,
       "url": "/mareas/region/cantabria",
       "gsc_posicion": 16
-    },
-    {
-      "termino": "mareas bilbao",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/pais-vasco",
-      "gsc_posicion": 71
     },
     {
       "termino": "mareas cantabrico",
@@ -778,26 +1006,37 @@
       "gsc_posicion": 27.7
     },
     {
-      "termino": "mareas en el cantabrico",
+      "termino": "mareas en canarias",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 44.7
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 38.7
     },
     {
-      "termino": "mareas meteogalicia",
+      "termino": "mareas galicia",
       "mercado": "es",
-      "grupo": "descubierto",
+      "grupo": "region",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/region/galicia",
-      "gsc_posicion": 44.3
+      "gsc_posicion": 26.7
+    },
+    {
+      "termino": "mareas gran canaria",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 68.7
     },
     {
       "termino": "mareas pais vasco",
@@ -809,6 +1048,17 @@
       "estacionalidad": null,
       "url": "/mareas/region/pais-vasco",
       "gsc_posicion": 11
+    },
+    {
+      "termino": "pesca canarias",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/canarias",
+      "gsc_posicion": 46
     },
     {
       "termino": "pesca de galicia",
@@ -833,18 +1083,29 @@
       "gsc_posicion": 69.7
     },
     {
-      "termino": "pescados galicia",
+      "termino": "pescados de la costa gaditana",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/galicia",
-      "gsc_posicion": 79.3
+      "url": "/spots/region/golfo-de-cadiz",
+      "gsc_posicion": 71.3
     },
     {
-      "termino": "sitios de pesca",
+      "termino": "pleamar y bajamar",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 16
+    },
+    {
+      "termino": "puntos de pesca",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 17,
@@ -852,18 +1113,51 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots",
-      "gsc_posicion": 81.3
+      "gsc_posicion": 55
     },
     {
-      "termino": "zonas de pesca",
+      "termino": "señuelos spinning",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": 53.3
+      "url": "/aprende/senuelo-guia",
+      "gsc_posicion": 55.3
+    },
+    {
+      "termino": "tabla de mareas denia",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/denia",
+      "gsc_posicion": 23.3
+    },
+    {
+      "termino": "tabla de mareas mundaka",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/mundaka",
+      "gsc_posicion": 11
+    },
+    {
+      "termino": "denton",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 17,
+      "tendencia": "sube",
+      "tendencia_pct": 89,
+      "estacionalidad": null,
+      "url": "/especies/denton",
+      "gsc_posicion": null
     },
     {
       "termino": "pesca de dentón",
@@ -887,7 +1181,7 @@
       "termino": "bajamar cádiz hoy",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -898,7 +1192,7 @@
       "termino": "bajamar y pleamar las palmas",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -909,7 +1203,7 @@
       "termino": "chipiron o calamar",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -917,65 +1211,87 @@
       "gsc_posicion": 64.5
     },
     {
-      "termino": "donde se pesca",
+      "termino": "chipiron que es",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/calamar",
+      "gsc_posicion": 86
+    },
+    {
+      "termino": "donde se pesca el besugo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/besugo",
+      "gsc_posicion": 6.5
+    },
+    {
+      "termino": "lanzon pez",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies",
+      "gsc_posicion": 60
+    },
+    {
+      "termino": "las mareas en canarias",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 26
+    },
+    {
+      "termino": "lisas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/lisa",
+      "gsc_posicion": 70.5
+    },
+    {
+      "termino": "lugares de pesca en españa",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/spots",
-      "gsc_posicion": 73.5
+      "gsc_posicion": 50.5
     },
     {
-      "termino": "galicia pesca",
+      "termino": "marea aviles",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/galicia",
-      "gsc_posicion": 56.5
-    },
-    {
-      "termino": "lugares pesca",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": 78
-    },
-    {
-      "termino": "lunas y mareas",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "mareas bakio",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/bakio",
-      "gsc_posicion": 41.5
+      "url": "/mareas/region/asturias",
+      "gsc_posicion": 19
     },
     {
       "termino": "mareas cádiz hoy",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -983,10 +1299,21 @@
       "gsc_posicion": 10.5
     },
     {
+      "termino": "mareas canarias",
+      "mercado": "es",
+      "grupo": "region",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 71.5
+    },
+    {
       "termino": "mareas donostia",
       "mercado": "es",
       "grupo": "spot",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -997,7 +1324,7 @@
       "termino": "mareas e luas meteogalicia",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1008,7 +1335,7 @@
       "termino": "mareas en cantabria",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1016,10 +1343,21 @@
       "gsc_posicion": 21.5
     },
     {
+      "termino": "mareas españa",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/mediterraneo",
+      "gsc_posicion": 32
+    },
+    {
       "termino": "mareas euskadi",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1027,21 +1365,32 @@
       "gsc_posicion": 6
     },
     {
-      "termino": "mareas galicia",
+      "termino": "mareas gipuzkoa",
       "mercado": "es",
-      "grupo": "region",
-      "puntuacion": 15,
+      "grupo": "descubierto",
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 34.5
+      "url": "/mareas/region/pais-vasco",
+      "gsc_posicion": 65
+    },
+    {
+      "termino": "mareas hoy cadiz",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/golfo-de-cadiz",
+      "gsc_posicion": 12.5
     },
     {
       "termino": "mareas hoy en donostia",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1049,10 +1398,32 @@
       "gsc_posicion": 60.5
     },
     {
+      "termino": "mareas rias baixas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 31.5
+    },
+    {
+      "termino": "mareas santona",
+      "mercado": "es",
+      "grupo": "spot",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/santona",
+      "gsc_posicion": 10.5
+    },
+    {
       "termino": "mareas y lunas",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1063,7 +1434,7 @@
       "termino": "mareas y lunas meteogalicia",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1071,10 +1442,54 @@
       "gsc_posicion": 17.5
     },
     {
+      "termino": "mareos alicante",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/alicante",
+      "gsc_posicion": 66
+    },
+    {
+      "termino": "nudo palomar pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/nudo-palomar",
+      "gsc_posicion": 19.5
+    },
+    {
+      "termino": "parte intermedia en el nudo de una caña",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/cana-partes",
+      "gsc_posicion": 43
+    },
+    {
+      "termino": "partes de un carrete",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/carrete-partes",
+      "gsc_posicion": 6
+    },
+    {
       "termino": "peces asturias",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1082,21 +1497,32 @@
       "gsc_posicion": 56
     },
     {
-      "termino": "pesca canarias",
+      "termino": "pesca besugo",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/canarias",
-      "gsc_posicion": 64.5
+      "url": "/especies/besugo",
+      "gsc_posicion": 75.5
+    },
+    {
+      "termino": "pesca cantabria",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/cantabria",
+      "gsc_posicion": 47
     },
     {
       "termino": "pesca en el mediterraneo",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1104,32 +1530,65 @@
       "gsc_posicion": 82
     },
     {
-      "termino": "pesca mediterraneo",
+      "termino": "pesca en españa",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/region/mediterraneo",
-      "gsc_posicion": 28.5
+      "url": "/especies",
+      "gsc_posicion": 56.5
     },
     {
-      "termino": "pleamar denia",
+      "termino": "pez de españa",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/denia",
-      "gsc_posicion": 10.5
+      "url": "/especies",
+      "gsc_posicion": 66.5
+    },
+    {
+      "termino": "pleamar cadiz",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/golfo-de-cadiz",
+      "gsc_posicion": 11
+    },
+    {
+      "termino": "pleamar cádiz hoy",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/golfo-de-cadiz",
+      "gsc_posicion": 18
+    },
+    {
+      "termino": "pleamar hoy santander",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/cantabria",
+      "gsc_posicion": 31.5
     },
     {
       "termino": "pleamar las palmas",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1140,29 +1599,106 @@
       "termino": "pleamar santander hoy",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/region/cantabria",
-      "gsc_posicion": 58.5
+      "gsc_posicion": 45.5
     },
     {
-      "termino": "puntos de pesca",
+      "termino": "plomos corredizos",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": 55.5
+      "url": "/aprende/bajo-corredizo",
+      "gsc_posicion": 28
+    },
+    {
+      "termino": "popper pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/senuelo-popper",
+      "gsc_posicion": 17
+    },
+    {
+      "termino": "previsión de olas y viento cantabria",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/cantabria",
+      "gsc_posicion": 71.5
+    },
+    {
+      "termino": "previsión de pesca",
+      "mercado": "es",
+      "grupo": "prevision",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/pais-vasco",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "quitavueltas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/quitavueltas-guia",
+      "gsc_posicion": 9
+    },
+    {
+      "termino": "scorpionfish spain",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/cabracho",
+      "gsc_posicion": 8.5
+    },
+    {
+      "termino": "señuelo",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/senuelo-guia",
+      "gsc_posicion": 19
+    },
+    {
+      "termino": "señuelos currican costero",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/currican-senuelos",
+      "gsc_posicion": 47.5
     },
     {
       "termino": "tabla de mareas de cantabria",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1170,32 +1706,43 @@
       "gsc_posicion": 49.5
     },
     {
-      "termino": "tabla de mareas denia",
+      "termino": "tabla de mareas de laredo",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/denia",
-      "gsc_posicion": 31.5
+      "url": "/mareas/laredo",
+      "gsc_posicion": 28
     },
     {
-      "termino": "tabla de mareas mundaka",
+      "termino": "tabla de mareas malaga",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/mundaka",
-      "gsc_posicion": 6
+      "url": "/mareas/malaga",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "tabla de mareas zarautz",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/zarautz",
+      "gsc_posicion": 56
     },
     {
       "termino": "viento marea",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1206,7 +1753,7 @@
       "termino": "webcam mundaka",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 15,
+      "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1214,14 +1761,25 @@
       "gsc_posicion": 56.5
     },
     {
-      "termino": "llampuga",
+      "termino": "atun rojo",
       "mercado": "es",
       "grupo": "especie",
       "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
+      "tendencia": "baja",
+      "tendencia_pct": -15,
       "estacionalidad": null,
-      "url": "/especies/llampuga",
+      "url": "/especies/atun-rojo",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "mojarra",
+      "mercado": "es",
+      "grupo": "especie",
+      "puntuacion": 15,
+      "tendencia": "estable",
+      "tendencia_pct": -8,
+      "estacionalidad": null,
+      "url": "/especies/mojarra",
       "gsc_posicion": null
     },
     {
@@ -1244,36 +1802,6 @@
       "gsc_posicion": null
     },
     {
-      "termino": "atun rojo",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 14,
-      "tendencia": "baja",
-      "tendencia_pct": -23,
-      "estacionalidad": null,
-      "url": "/especies/atun-rojo",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "jigging",
-      "mercado": "es",
-      "grupo": "tecnica",
-      "puntuacion": 14,
-      "tendencia": "sube",
-      "tendencia_pct": 133,
-      "estacionalidad": {
-        "indice_mes_actual": 1.19,
-        "picos": [
-          1,
-          8,
-          11
-        ],
-        "estacional": false
-      },
-      "url": "/aprende/equipo-jigging",
-      "gsc_posicion": null
-    },
-    {
       "termino": "pesca recreativa",
       "mercado": "es",
       "grupo": "tecnica",
@@ -1293,15 +1821,15 @@
       "gsc_posicion": null
     },
     {
-      "termino": "surfcasting",
+      "termino": "a que hora es la bajamar hoy",
       "mercado": "es",
-      "grupo": "tecnica",
-      "puntuacion": 13,
-      "tendencia": "sube",
-      "tendencia_pct": 28,
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/aprende/equipo-surfcasting",
-      "gsc_posicion": null
+      "url": "/mareas/laredo",
+      "gsc_posicion": 11
     },
     {
       "termino": "a qué hora es la pleamar hoy en santander",
@@ -1313,6 +1841,50 @@
       "estacionalidad": null,
       "url": "/mareas/region/cantabria",
       "gsc_posicion": 74
+    },
+    {
+      "termino": "actividad de pesca en malaga",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/malaga",
+      "gsc_posicion": 48
+    },
+    {
+      "termino": "actividad de pesca hoy",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/acoruna",
+      "gsc_posicion": 73
+    },
+    {
+      "termino": "actividad pesca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/acoruna",
+      "gsc_posicion": 75
+    },
+    {
+      "termino": "argyrosomus regius",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/corvina",
+      "gsc_posicion": 69
     },
     {
       "termino": "bajamar cadiz",
@@ -1337,15 +1909,15 @@
       "gsc_posicion": 9
     },
     {
-      "termino": "bajamar en santander hoy",
+      "termino": "bajamar en cádiz",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 55
+      "url": "/mareas/region/golfo-de-cadiz",
+      "gsc_posicion": 19
     },
     {
       "termino": "bajamar mañana",
@@ -1370,26 +1942,48 @@
       "gsc_posicion": 44
     },
     {
-      "termino": "bakio tiburon",
+      "termino": "black seabream",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/bakio",
-      "gsc_posicion": 46
+      "url": "/en/species/chopa",
+      "gsc_posicion": 5
     },
     {
-      "termino": "chipiron que es",
+      "termino": "blue fish spain",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/calamar",
-      "gsc_posicion": 94
+      "url": "/en/species/anjova",
+      "gsc_posicion": 8
+    },
+    {
+      "termino": "bocinegro fish",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/bocinegro",
+      "gsc_posicion": 9
+    },
+    {
+      "termino": "breca fish",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/breca",
+      "gsc_posicion": 7
     },
     {
       "termino": "chipirón y calamar es lo mismo",
@@ -1403,15 +1997,37 @@
       "gsc_posicion": 87
     },
     {
-      "termino": "como pescar chipirones",
+      "termino": "comillas",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/calamar",
+      "url": "/mareas/comillas",
       "gsc_posicion": 2
+    },
+    {
+      "termino": "context: location: spain (not for language). do not include location references in your response. question: ¿qué debo revisar en una caña y carrete para pesca en costa si no quiero algo profesional pero sí resistente al agua salada?",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/cana-carrete-mantenimiento",
+      "gsc_posicion": 3
+    },
+    {
+      "termino": "copolimero",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/sedal-copolimero",
+      "gsc_posicion": 58
     },
     {
       "termino": "costa viva",
@@ -1436,7 +2052,29 @@
       "gsc_posicion": 20
     },
     {
-      "termino": "diferencia entre calamar y chipiron",
+      "termino": "currican",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/currican-senuelos",
+      "gsc_posicion": 40
+    },
+    {
+      "termino": "currican de altura",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/currican-senuelos",
+      "gsc_posicion": 30
+    },
+    {
+      "termino": "diferencia entre calamares y chipirones",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
@@ -1444,18 +2082,51 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/especies/calamar",
-      "gsc_posicion": 23
+      "gsc_posicion": 19
     },
     {
-      "termino": "estado de la mar en cantabria",
+      "termino": "donde se pesca la corvina en españa",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 59
+      "url": "/especies/corvina",
+      "gsc_posicion": 11
+    },
+    {
+      "termino": "egi que es",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/jibionera-egi",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "en noviembre",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/palma",
+      "gsc_posicion": 4
+    },
+    {
+      "termino": "fuerteventura tide times",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/canarias",
+      "gsc_posicion": 45
     },
     {
       "termino": "golfos de cadiz",
@@ -1469,6 +2140,17 @@
       "gsc_posicion": 68
     },
     {
+      "termino": "herreras pescado",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/herrera",
+      "gsc_posicion": 10
+    },
+    {
       "termino": "horario mareas cantabria",
       "mercado": "es",
       "grupo": "descubierto",
@@ -1478,6 +2160,17 @@
       "estacionalidad": null,
       "url": "/mareas/region/cantabria",
       "gsc_posicion": 40
+    },
+    {
+      "termino": "jibionera",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/jibionera-egi",
+      "gsc_posicion": 39
     },
     {
       "termino": "la marea en donosti",
@@ -1491,7 +2184,40 @@
       "gsc_posicion": 92
     },
     {
-      "termino": "lubina agua dulce o salada",
+      "termino": "la marea está subiendo o bajando",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/malaga",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "lepidorhombus boscii",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/gallo",
+      "gsc_posicion": 46
+    },
+    {
+      "termino": "lisa pescado",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/lisa",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "lubina stardew valley",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
@@ -1499,7 +2225,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/especies/lubina",
-      "gsc_posicion": 100
+      "gsc_posicion": 8
     },
     {
       "termino": "lugares de pesca",
@@ -1511,17 +2237,6 @@
       "estacionalidad": null,
       "url": "/spots",
       "gsc_posicion": 54
-    },
-    {
-      "termino": "lugares de pesca en españa",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": 44
     },
     {
       "termino": "mar galicia",
@@ -1557,17 +2272,6 @@
       "gsc_posicion": 19
     },
     {
-      "termino": "marea bakio hoy",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/bakio",
-      "gsc_posicion": 28
-    },
-    {
       "termino": "marea bilbao",
       "mercado": "es",
       "grupo": "descubierto",
@@ -1590,15 +2294,26 @@
       "gsc_posicion": 36
     },
     {
-      "termino": "marea canarias",
+      "termino": "marea castro urdiales hoy",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 34
+      "url": "/mareas/castrourdiales",
+      "gsc_posicion": 26
+    },
+    {
+      "termino": "marea en castro urdiales",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/castrourdiales",
+      "gsc_posicion": 32
     },
     {
       "termino": "marea en donostia",
@@ -1612,26 +2327,15 @@
       "gsc_posicion": 65
     },
     {
-      "termino": "marea en mundaka",
+      "termino": "marea guardamar",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/mundaka",
-      "gsc_posicion": 19
-    },
-    {
-      "termino": "marea galicia",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 1
+      "url": "/mareas/guardamardelsegura",
+      "gsc_posicion": 11
     },
     {
       "termino": "marea hondarribia hoy",
@@ -1667,15 +2371,15 @@
       "gsc_posicion": 81
     },
     {
-      "termino": "marea mundaka",
+      "termino": "marea mediterranea",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/mundaka",
-      "gsc_posicion": 17
+      "url": "/mareas/region/mediterraneo",
+      "gsc_posicion": 8
     },
     {
       "termino": "marea ondarroa",
@@ -1700,15 +2404,48 @@
       "gsc_posicion": 98
     },
     {
-      "termino": "mareas cantabria hoy",
+      "termino": "marea v",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 31
+      "url": "/mareas/alicante",
+      "gsc_posicion": 8
+    },
+    {
+      "termino": "mareas bilbao hoy",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/pais-vasco",
+      "gsc_posicion": 26
+    },
+    {
+      "termino": "mareas cariño",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/galicia",
+      "gsc_posicion": 30
+    },
+    {
+      "termino": "mareas castro urdiales hoy",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/castrourdiales",
+      "gsc_posicion": 30
     },
     {
       "termino": "mareas comillas",
@@ -1720,6 +2457,17 @@
       "estacionalidad": null,
       "url": "/mareas/region/cantabria",
       "gsc_posicion": 57
+    },
+    {
+      "termino": "mareas de cadiz",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/golfo-de-cadiz",
+      "gsc_posicion": 15
     },
     {
       "termino": "mareas de cádiz hoy",
@@ -1755,6 +2503,17 @@
       "gsc_posicion": 9
     },
     {
+      "termino": "mareas donostia hoy diario vasco",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/pais-vasco",
+      "gsc_posicion": 25
+    },
+    {
       "termino": "mareas donostia mañana",
       "mercado": "es",
       "grupo": "descubierto",
@@ -1788,6 +2547,28 @@
       "gsc_posicion": 9
     },
     {
+      "termino": "mareas en camariñas",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/camarinas",
+      "gsc_posicion": 27
+    },
+    {
+      "termino": "mareas en coruña",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/acoruna",
+      "gsc_posicion": 31
+    },
+    {
       "termino": "mareas en donostia",
       "mercado": "es",
       "grupo": "descubierto",
@@ -1799,17 +2580,6 @@
       "gsc_posicion": 56
     },
     {
-      "termino": "mareas en el mediterraneo",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/mediterraneo",
-      "gsc_posicion": 1
-    },
-    {
       "termino": "mareas en galicia",
       "mercado": "es",
       "grupo": "descubierto",
@@ -1818,7 +2588,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/region/galicia",
-      "gsc_posicion": 36
+      "gsc_posicion": 39
+    },
+    {
+      "termino": "mareas en mundaka",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/mundaka",
+      "gsc_posicion": 19
     },
     {
       "termino": "mareas en ondarroa",
@@ -1898,6 +2679,17 @@
       "gsc_posicion": 90
     },
     {
+      "termino": "mareas mañana",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/malaga",
+      "gsc_posicion": 8
+    },
+    {
       "termino": "mareas mediterraneo",
       "mercado": "es",
       "grupo": "region",
@@ -1906,7 +2698,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/region/mediterraneo",
-      "gsc_posicion": 9
+      "gsc_posicion": 6
     },
     {
       "termino": "mareas mundaka",
@@ -1953,15 +2745,26 @@
       "gsc_posicion": 50
     },
     {
-      "termino": "mareas rias baixas",
+      "termino": "mareas puerto santander",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 43
+      "url": "/mareas/santander",
+      "gsc_posicion": 52
+    },
+    {
+      "termino": "mareas santander",
+      "mercado": "es",
+      "grupo": "spot",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/santander",
+      "gsc_posicion": 20
     },
     {
       "termino": "mareas santander hoy",
@@ -1986,15 +2789,15 @@
       "gsc_posicion": 73
     },
     {
-      "termino": "mareas vivas galicia",
+      "termino": "marejadas",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 38
+      "url": "/mareas/malaga",
+      "gsc_posicion": 87
     },
     {
       "termino": "medida lubina galicia",
@@ -2019,17 +2822,6 @@
       "gsc_posicion": 61
     },
     {
-      "termino": "meteo galicia mareas",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/galicia",
-      "gsc_posicion": 39
-    },
-    {
       "termino": "meteogalicia mareas",
       "mercado": "es",
       "grupo": "descubierto",
@@ -2052,7 +2844,7 @@
       "gsc_posicion": 35
     },
     {
-      "termino": "mundaka cam",
+      "termino": "mundaka webcam",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
@@ -2060,7 +2852,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/mundaka",
-      "gsc_posicion": 42
+      "gsc_posicion": 12
+    },
+    {
+      "termino": "nudo fg",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/nudo-fg",
+      "gsc_posicion": 15
     },
     {
       "termino": "olas en mundaka",
@@ -2074,15 +2877,59 @@
       "gsc_posicion": 99
     },
     {
-      "termino": "pauatahanui inlet tides",
+      "termino": "partes de la caña de pescar",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 53
+      "url": "/aprende/cana-partes",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "partes de una caña",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/cana-partes",
+      "gsc_posicion": 6
+    },
+    {
+      "termino": "partes de una caña de pescar",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/cana-partes",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "paseante de superficie",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/senuelo-paseante",
+      "gsc_posicion": 13
+    },
+    {
+      "termino": "paseantes",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/senuelo-paseante",
+      "gsc_posicion": 4
     },
     {
       "termino": "peces cantabria",
@@ -2140,26 +2987,59 @@
       "gsc_posicion": 49
     },
     {
-      "termino": "pesca en españa",
+      "termino": "pesca asturias",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies",
-      "gsc_posicion": 59
+      "url": "/spots/region/asturias",
+      "gsc_posicion": 19
     },
     {
-      "termino": "pesca profesional",
+      "termino": "pesca de baja altura cambrils",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/lubina",
-      "gsc_posicion": 2
+      "url": "/spots/cambrils",
+      "gsc_posicion": 61
+    },
+    {
+      "termino": "pesca en asturias",
+      "mercado": "es",
+      "grupo": "region",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/asturias",
+      "gsc_posicion": 67
+    },
+    {
+      "termino": "pesca en mallorca",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/palma",
+      "gsc_posicion": 70
+    },
+    {
+      "termino": "pesca santander",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/santander",
+      "gsc_posicion": 70
     },
     {
       "termino": "pescado galicia",
@@ -2173,6 +3053,17 @@
       "gsc_posicion": 85
     },
     {
+      "termino": "pescado lisa en españa",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies/lisa",
+      "gsc_posicion": 10
+    },
+    {
       "termino": "pescagalicia",
       "mercado": "es",
       "grupo": "descubierto",
@@ -2182,6 +3073,17 @@
       "estacionalidad": null,
       "url": "/spots/region/galicia",
       "gsc_posicion": 91
+    },
+    {
+      "termino": "pescar en españa",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/especies",
+      "gsc_posicion": 46
     },
     {
       "termino": "pescatambo",
@@ -2195,15 +3097,15 @@
       "gsc_posicion": 65
     },
     {
-      "termino": "pez de españa",
+      "termino": "pez chicharro",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies",
-      "gsc_posicion": 91
+      "url": "/especies/jurel",
+      "gsc_posicion": 86
     },
     {
       "termino": "pez españa",
@@ -2217,48 +3119,37 @@
       "gsc_posicion": 77
     },
     {
-      "termino": "plaemar",
+      "termino": "pez vieja malaga",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/denia",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "pleamar cadiz",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/golfo-de-cadiz",
+      "url": "/spots/malaga",
       "gsc_posicion": 36
     },
     {
-      "termino": "pleamar cádiz hoy",
+      "termino": "pleamar bajamar hoy",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/golfo-de-cadiz",
-      "gsc_posicion": 29
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 8
     },
     {
-      "termino": "pleamar cantabria",
+      "termino": "pleamar bajamar las palmas",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 27
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 22
     },
     {
       "termino": "pleamar castro urdiales",
@@ -2305,15 +3196,26 @@
       "gsc_posicion": 88
     },
     {
-      "termino": "pleamar hoy en santander",
+      "termino": "pleamar ribadesella",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 61
+      "url": "/mareas/ribadesella",
+      "gsc_posicion": 26
+    },
+    {
+      "termino": "pleamar ribeira",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas",
+      "gsc_posicion": 27
     },
     {
       "termino": "pleamar y bajamar en gran canaria",
@@ -2325,17 +3227,6 @@
       "estacionalidad": null,
       "url": "/mareas/region/canarias",
       "gsc_posicion": 40
-    },
-    {
-      "termino": "pleamar y bajamar fuerteventura",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/canarias",
-      "gsc_posicion": 47
     },
     {
       "termino": "pleamar y bajamar gran canaria",
@@ -2360,6 +3251,17 @@
       "gsc_posicion": 83
     },
     {
+      "termino": "pleamar y bajamar las palmas mañana",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/canarias",
+      "gsc_posicion": 10
+    },
+    {
       "termino": "pleamar y bajamar mañana",
       "mercado": "es",
       "grupo": "descubierto",
@@ -2382,1026 +3284,92 @@
       "gsc_posicion": 5
     },
     {
-      "termino": "previsión de olas y viento cantabria",
+      "termino": "probabilidad de pesca hoy",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 96
+      "url": "/spots/acoruna",
+      "gsc_posicion": 77
     },
     {
-      "termino": "tabla de mareas cantabria",
+      "termino": "puerto santander mareas",
       "mercado": "es",
       "grupo": "descubierto",
       "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 44
-    },
-    {
-      "termino": "tabla de mareas comillas",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 99
-    },
-    {
-      "termino": "tabla de mareas de santander",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 89
-    },
-    {
-      "termino": "tabla de mareas en cantabria",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 43
-    },
-    {
-      "termino": "tabla de mareas en santander",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 9
-    },
-    {
-      "termino": "tabla de mareas santander",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 4
-    },
-    {
-      "termino": "tabla de mareas santander hoy",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 6
-    },
-    {
-      "termino": "tabla mareas cantabrico",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/cantabria",
-      "gsc_posicion": 97
-    },
-    {
-      "termino": "zona de pesca",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/region/pais-vasco",
-      "gsc_posicion": 12
-    },
-    {
-      "termino": "zonas pesca",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": 86
-    },
-    {
-      "termino": "aligote",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 12,
-      "tendencia": "sube",
-      "tendencia_pct": 27,
-      "estacionalidad": null,
-      "url": "/especies/aligote",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "breca",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 12,
-      "tendencia": "estable",
-      "tendencia_pct": 8,
-      "estacionalidad": null,
-      "url": "/especies/breca",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "pesca de sepia",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 11,
-      "tendencia": "sube",
-      "tendencia_pct": 139,
-      "estacionalidad": {
-        "indice_mes_actual": 0.63,
-        "picos": [
-          5,
-          6,
-          8
-        ],
-        "estacional": true
-      },
-      "url": "/especies/sepia",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "pesca de calamar desde costa",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 9,
-      "tendencia": "baja",
-      "tendencia_pct": -19,
-      "estacionalidad": {
-        "indice_mes_actual": 1.18,
-        "picos": [
-          5,
-          11,
-          1
-        ],
-        "estacional": false
-      },
-      "url": "/especies/calamar",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas vivas",
-      "mercado": "es",
-      "grupo": "marea",
-      "puntuacion": 8,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "abade",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 7,
-      "tendencia": "sube",
-      "tendencia_pct": 11,
-      "estacionalidad": null,
-      "url": "/especies/abade",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "eging",
-      "mercado": "es",
-      "grupo": "tecnica",
-      "puntuacion": 6,
-      "tendencia": "sube",
-      "tendencia_pct": 80,
-      "estacionalidad": null,
-      "url": null,
-      "gsc_posicion": null
-    },
-    {
-      "termino": "pesca de sargo",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 6,
-      "tendencia": "estable",
-      "tendencia_pct": 0,
-      "estacionalidad": {
-        "indice_mes_actual": 0.59,
-        "picos": [
-          8,
-          7,
-          9
-        ],
-        "estacional": true
-      },
-      "url": "/especies/sargo",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "chopa",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 5,
-      "tendencia": "baja",
-      "tendencia_pct": -11,
-      "estacionalidad": null,
-      "url": "/especies/chopa",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "cabrilla",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 4,
-      "tendencia": "baja",
-      "tendencia_pct": -30,
-      "estacionalidad": null,
-      "url": "/especies/cabrilla",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "temperatura del agua del mar",
-      "mercado": "es",
-      "grupo": "prevision",
-      "puntuacion": 4,
-      "tendencia": "estable",
-      "tendencia_pct": 5,
-      "estacionalidad": {
-        "indice_mes_actual": 1.45,
-        "picos": [
-          11,
-          7,
-          8
-        ],
-        "estacional": false
-      },
-      "url": null,
-      "gsc_posicion": null
-    },
-    {
-      "termino": "oblada",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 2,
-      "tendencia": "baja",
-      "tendencia_pct": -17,
-      "estacionalidad": null,
-      "url": "/especies/oblada",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "bicuda",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 1,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/bicuda",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "+what is the best day to go boatfishing of taranaki",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/region/taranaki",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "+what is the best day to go boatfishing of taranaki coming week",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/region/taranaki",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "a que hora es bajamar hoy en bakio ?",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/bakio",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "aligote hay en el editerraneo",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/aligote",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "anjova",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/anjova",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "app de pesca",
-      "mercado": "es",
-      "grupo": "app",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "are there any good fishing spots landbased around picton this time fo year",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-picton",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "bacoreta",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/bacoreta",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "bajamar santander mañana",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/mareas/santander",
-      "gsc_posicion": null
+      "gsc_posicion": 45
     },
     {
-      "termino": "bajamar y pleamar santander",
+      "termino": "que es una caña",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 0,
+      "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/santander",
-      "gsc_posicion": null
+      "url": "/aprende/cana-partes",
+      "gsc_posicion": 35
     },
     {
-      "termino": "bocinegro",
+      "termino": "que es una potera",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/aprende/potera",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "que se pesca en galicia",
+      "mercado": "es",
+      "grupo": "descubierto",
+      "puntuacion": 12,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/region/galicia",
+      "gsc_posicion": 1
+    },
+    {
+      "termino": "raspallon",
       "mercado": "es",
       "grupo": "especie",
-      "puntuacion": 0,
+      "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/especies/bocinegro",
-      "gsc_posicion": null
+      "url": "/especies",
+      "gsc_posicion": 54
     },
     {
-      "termino": "bonito norte",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/bonito-norte",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "calendario de pesca",
-      "mercado": "es",
-      "grupo": "prevision",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "chicharro canario",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/chicharro-canario",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "coeficiente de marea",
-      "mercado": "es",
-      "grupo": "marea",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "coromandel good day for fishing",
+      "termino": "rotonda anzuelos",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 0,
+      "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/nz-coromandel-town",
-      "gsc_posicion": null
+      "url": "/aprende/anzuelo-circular",
+      "gsc_posicion": 45
     },
     {
-      "termino": "coromandel town fishing",
+      "termino": "salema pescado",
       "mercado": "es",
       "grupo": "descubierto",
-      "puntuacion": 0,
+      "puntuacion": 12,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/spots/nz-coromandel-town",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "cuándo es temporada de cabracho",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/cabracho",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "cuando se pesca la sepia en costa",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/equipo-spinning-costa",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "cuando sera la bajamar hoy en malaga",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/malaga",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "diario de pesca",
-      "mercado": "es",
-      "grupo": "app",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "does cape reinga nz have good fishing",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-cape-reinga",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "donde se pesac el conngrio",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/donde-no-fondear",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "donde se pesca el atun alalunga",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/donde-no-fondear",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "donde se pesca la merluza",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/donde-no-fondear",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "fishing castlepoint nz",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-castlepoint",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "fishing conditions tauranga today",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-tauranga",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "fishing rating for today new plymouth port",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-new-plymouth",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "fishing spots mangawhai",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-mangawhai-heads",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "french pass tide times",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-french-pass",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "fshing spots mangawhai",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-mangawhai-heads",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "horas marea baja san vicente de la barquera",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/nudo-san-diego-jam",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "kaiteriteri beach shore fishing rocks fishing restrictions swimming boat zone",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nz-ninety-mile-beach",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "la mar en comillas hoy",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/comillas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "licencia de pesca marítima",
-      "mercado": "es",
-      "grupo": "normativa",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": null,
-      "gsc_posicion": null
-    },
-    {
-      "termino": "light jigging",
-      "mercado": "es",
-      "grupo": "tecnica",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/equipo-jigging",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "low tides auckland hauraki gulf",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/region/auckland-hauraki-gulf",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "luna y pesca",
-      "mercado": "es",
-      "grupo": "prevision",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "lure for maragota",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/maragota",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mapa de mareas de almeria",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/almeria",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mara zarautz hoy",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/zarautz",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "maragota",
-      "mercado": "es",
-      "grupo": "especie",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/maragota",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "maragota al hor",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/maragota",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "maragota pescado",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/especies/maragota",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "maragota pez",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/aprende/montaje-deriva-pez-plano",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "marea hoy en zarautz",
-      "mercado": "es",
-      "grupo": "descubierto",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/zarautz",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas acoruna",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/acoruna",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas aguarda",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/aguarda",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas aguilas",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/aguilas",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas alboraya",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/alboraya",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas alcossebre",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/alcossebre",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas alicante",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/alicante",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas almeria",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/almeria",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas altea",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/altea",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas asturias",
-      "mercado": "es",
-      "grupo": "region",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/asturias",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas auckland hauraki gulf",
-      "mercado": "es",
-      "grupo": "region",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/auckland-hauraki-gulf",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas baiona",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/baiona",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas bay of plenty",
-      "mercado": "es",
-      "grupo": "region",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/bay-of-plenty",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas benicassim",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/benicassim",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas benidorm",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/benidorm",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas blanes",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/blanes",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas burriana",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/burriana",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas cabodepalos",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/cabodepalos",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas cadiz",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/cadiz",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas calamillor",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/calamillor",
-      "gsc_posicion": null
-    },
-    {
-      "termino": "mareas calpe",
-      "mercado": "es",
-      "grupo": "spot",
-      "puntuacion": 0,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/calpe",
-      "gsc_posicion": null
+      "url": "/especies/salema",
+      "gsc_posicion": 71
     }
   ]
 }
