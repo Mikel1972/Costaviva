@@ -2811,8 +2811,9 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
 - **Un solo dominio** (`_lib/seo/indexacion.js`, en `_middleware.js`): GET de
   páginas en `fishnow-59u.pages.dev` → 301 a `costaviva.org` (endpoints y
   POST no se tocan); previews `*.fishnow-59u.pages.dev` con `X-Robots-Tag:
-  noindex`; http → https; páginas privadas de la app con noindex y en
-  `robots.txt`. **Nunca noindex en `/` ni `/login`** (ver arriba).
+  noindex`; http → https; páginas privadas de la app con noindex y **sin** `Disallow` en
+  `robots.txt` (2026-11-30: bloqueadas, el buscador no veía el noindex y
+  Bing indexó `admin.html`). **Nunca noindex en `/` ni `/login`** (ver arriba).
 - Tests: `test/seo-paginas.test.js` (en tests.yml).
 - **Rendimiento (2026-10-08, PageSpeed móvil 87 → objetivo ≥ 95)**: nada
   bloquea el pintado. Sin Google Fonts en ninguna página: letras propias en

@@ -1,17 +1,15 @@
 # robots.txt de https://costaviva.org (2026-10-08).
 # Públicas e indexables: la portada, /spots, /especies, /mareas y /privacidad.
-# Las páginas de la app tras el login no aportan nada a un buscador: además de
-# esto llevan la cabecera X-Robots-Tag: noindex (functions/_middleware.js).
+# Las páginas de la app tras el login (diario, alarma, grupos, suscripcion,
+# admin, etiquetar-olas) llevan la cabecera X-Robots-Tag: noindex
+# (functions/_middleware.js) y NO se bloquean aquí desde el 2026-11-30: si se
+# bloquean, el buscador no entra, no ve el noindex y puede guardar la
+# dirección igualmente (Bing tenía admin.html indexada). No muestran ningún
+# dato sin sesión.
 # /login NO se bloquea: Google renderiza la portada (/) y su JavaScript lleva
 # a /login, cuya canonical es /. Tampoco /assets/ ni los datos que usan las
 # páginas públicas (/prevision, /meteo/), que Google necesita para pintarlas.
 User-agent: *
 Allow: /
-Disallow: /diario
-Disallow: /alarma
-Disallow: /grupos
-Disallow: /suscripcion
-Disallow: /admin
-Disallow: /etiquetar-olas
 
 Sitemap: https://costaviva.org/sitemap.xml
