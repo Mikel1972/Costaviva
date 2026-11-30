@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T06:07:34.281Z",
+ "actualizado": "2026-11-30T06:37:25.080Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "clave": "orio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "orio"
@@ -37,7 +37,7 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 5,
    "spots": [
     "sopelana"
    ]
@@ -1816,6 +1816,24 @@
    "antes": 0.5,
    "referencia": 0.3,
    "visto": "2026-11-30T03:37:27.530Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-01T06:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-11-30T06:37:25.080Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-01T06:00",
+   "antes": 0.5,
+   "referencia": 0.3,
+   "visto": "2026-11-30T06:37:25.080Z"
   }
  ]
 }
