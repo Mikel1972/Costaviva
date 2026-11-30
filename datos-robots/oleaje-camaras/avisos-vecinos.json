@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T10:40:04.654Z",
+ "actualizado": "2026-11-30T11:09:51.966Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-23T12:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-23T10:40:22.813Z"
-  },
   {
    "slug": "zumaia",
    "camara": "zumaia",
