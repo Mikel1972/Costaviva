@@ -6,6 +6,32 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
+
+Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
+`20261130100000_miembros_grupo_update_columnas` (UPDATE de miembros_grupo
+solo en las columnas `compartir_*`; WITH CHECK en salidas_pesca y
+spots_usuario), `20261130110000_contactos_emergencia_maximo` (5 contactos
+por usuario), `20261130120000_regalo_black_friday_unico` (un regalo BF por
+comprador), `20261130130000_rayos_tope_usuario` (60 consultas de Xweather
+por usuario y día; tabla nueva en el baseline),
+`20261130140000_invitaciones_grupo_rpc` (las invitaciones de grupo las crea
+`crear_invitacion_grupo`; fuera el INSERT del cliente) y
+`20261130150000_permisos_funciones` (es_miembro_de solo responde por uno
+mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
+
+- `/sos-alerta`: 3 avisos por email por hora y usuario, 5 destinatarios
+  como mucho; el aviso lo registra el servidor (alarma.html ya no inserta
+  en alertas_sos). Si no se puede contar, se envía (es una emergencia).
+- `/identificar-captura` falla cerrado (503 `sin_comprobar`) y reserva la
+  fila de uso_claude antes de llamar a Claude (PATCH después).
+- Texto de la base en innerHTML: siempre escapado (`esc` en grupos.html,
+  `escaparHtmlCam` en index.html, `escNombre` en diario.html).
+- Workflows: `permissions` mínimo en todos; inputs por `env:`, nunca
+  `${{ inputs.* }}` dentro de `run:`. Pendiente: fijar acciones a SHA.
+- Test: `test/seguridad-2026-11-30.test.js`, `test/escapar-html.test.js`,
+  `test/sos-limite.test.js`.
+
 ## País de residencia obligatorio antes de pagar (2026-11-25, aprobado por Mikel)
 
 La zona de precio ya **no** sale del país de la conexión: sale del país de
