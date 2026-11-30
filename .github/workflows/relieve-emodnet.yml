@@ -37,7 +37,11 @@ jobs:
       - name: Dependencias
         run: pip install numpy tifffile pillow
       - name: Teselas
-        run: python3 scripts/relieve/emodnet_teselas.py /tmp/relieve ${{ inputs.zonas }}
+        # El input va por entorno, nunca pegado en el script (inyección).
+        # $ZONAS sin comillas a propósito: una zona por argumento.
+        env:
+          ZONAS: ${{ inputs.zonas }}
+        run: python3 scripts/relieve/emodnet_teselas.py /tmp/relieve $ZONAS
       - name: Subir a Supabase Storage
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

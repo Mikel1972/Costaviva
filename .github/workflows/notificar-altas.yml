@@ -29,6 +29,11 @@ concurrency:
   group: notificar-altas
   cancel-in-progress: false
 
+# Mínimo por defecto (auditoría 2026-11-30); los jobs que escriben lo
+# piden en su propio bloque permissions.
+permissions:
+  contents: read
+
 jobs:
   notificar:
     # Interruptor de pausa (comun pruebas-y-alertas.md P8): con la variable de

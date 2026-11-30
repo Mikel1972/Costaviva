@@ -110,8 +110,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Comprobar la confirmación
+        env:
+          # Por entorno, nunca pegado en el script (inyección).
+          CONFIRMACION: ${{ github.event.inputs.confirmacion }}
         run: |
-          if [ "${{ github.event.inputs.confirmacion }}" != "aplicar" ]; then
+          if [ "$CONFIRMACION" != "aplicar" ]; then
             echo "::error::Para lanzar esto hay que escribir exactamente 'aplicar' en el campo de confirmación. No se ha tocado nada."
             exit 1
           fi

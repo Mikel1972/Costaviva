@@ -70,4 +70,6 @@ jobs:
         env:
           AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/flota/flota-ais.mjs --minutos "${{ github.event.inputs.minutos || '40' }}"
+          # Por entorno, nunca pegado en el script (inyección).
+          MINUTOS: ${{ github.event.inputs.minutos || '40' }}
+        run: node scripts/flota/flota-ais.mjs --minutos "$MINUTOS"
