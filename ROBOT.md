@@ -7119,6 +7119,25 @@ Dato: `datos-robots/experiencia/ultima.json` generado 2026-11-16 01:16 UTC (7 h,
 
 **Pendiente para la próxima pasada:** (a) que `sondear.mjs` apunte también la hora de Madrid del sondeo y marque como fallo toda `proximas[0]` anterior a esa hora; (b) guardar la respuesta cruda de `moondata` del USNO para diagnosticar el hallazgo 2; (c) que el sondeo mande un POST sin sesión a /identificar-captura para comprobar el 401 de verdad; (d) añadir spots portugueses y de NZ a `muestra_completa` (hoy solo Nazaré y Faro).
 
+### 2026-11-30 08:35 UTC — robot de experiencia de usuario (rutina)
+
+**Qué miré:** `datos-robots/experiencia/ultima.json` (generado 2026-11-30 02:50 UTC, ~6 h: reciente). Los 105 spots compactos (marea, presión, bloque de ahora), /luna en 3 zonas, 9 casos límite y la salida de prueba del diario.
+
+**Todo bien:**
+- Previsión: 105/105 spots sin error, solo Open-Meteo. Mareas con sentido por zona (Cantábrico 3,9–4,4 m de pleamar; Galicia/Portugal 2,2–3,3 m; Mediterráneo y Canarias casi planos, p. ej. Palma 0/0 y Ciutadella −0,11/0,07). Coeficientes en 20–120. Agua 15,1 °C (Santoña) a 23 °C (Santa Cruz): normal para noviembre. Viento 1–15 km/h, ola máx. 2,8 m (Camariñas, Nazaré, Ericeira: coherente con mar de fondo atlántico). Presión 1023–1030 hPa. Sin nulos en temperatura del agua, viento, lluvia ni nubosidad. `coefAbrigo`/`coefCosta` a null en 97/84 spots es por diseño (solo spots abrigados/con coeficiente propio).
+- Diario: enviado = guardado (sin diferencias), B no la ve ni la borra, borrada al final (204, ya no existe).
+- Casos límite: /luna sin lat/lon o con texto → 400 claro; cp inválido → 400; webcam inexistente → 404 JSON; /meteo/marine con parámetro no permitido → 400.
+
+**Hallazgos:**
+1. **/luna falla en las 3 zonas (502)** — mundaka, valencia, laspalmas: `{"error":"Error: HTTP 525 (https://aa.usno.navy.mil/api/rstt/oneday?...)"}`. 525 = fallo del handshake TLS de Cloudflare con el Observatorio Naval de EE.UU. Nace en `functions/luna.js`, `datosLuna()` (una sola fuente externa, sin respaldo; el `catch` del handler devuelve 502). Efecto visible: en el diario la salida guardada lleva `luna_fase: null` y `luna_iluminacion: null` (el cliente hace `.catch(() => null)`, así que no hay error visible: silencio). Para salidas de hoy la luna sale en blanco. Aviso: las reglas del índice usan `iluminacionLunar` calculada en el motor, no /luna, así que el índice no se ve afectado. Sugerencia (no aplicada): calcular fase/iluminación en local como respaldo cuando USNO falle, y no cachear el error.
+2. Menor: `/identificar-captura` sin sesión (GET) devuelve 404 con la página HTML «Página no encontrada», no un 401/403/405. Es seguro (no gasta IA; el endpoint solo exporta `onRequestPost`), pero el sondeo lo pide con GET y el «esperado» no coincide. Es un falso positivo del sondeo, no un bug de la app.
+
+**Pendiente para la próxima pasada:**
+- Comprobar si /luna se recupera (si lleva varios días en 502, escalar: el diario pierde la luna en silencio).
+- Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión para comprobar de verdad el 401/403; y añadir al diario comprobar que `luna_fase` no sea null en salidas de hoy.
+- Sin acceso desde esta sesión a producción: no se verificó en vivo.
+
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
