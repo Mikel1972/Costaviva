@@ -100,21 +100,97 @@ async function fetchJSON(url) {
   return resp.json();
 }
 
+// Longitud eclíptica aparente del sol (fórmula compacta del Almanaque
+// Astronómico, ~0.01°): solo para la elongación luna-sol.
+function longitudSol(jd) {
+  const d = jd - 2451545.0;
+  const L0 = norm360(280.46 + 0.9856474 * d);
+  const g = (norm360(357.528 + 0.9856003 * d) * Math.PI) / 180;
+  return norm360(L0 + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g));
+}
+
+// Fase por la elongación luna-sol (0 = nueva, 180 = llena). Los cuartos y
+// las lunas nueva/llena solo con ±3° (≈ 6 h): comparado con la USNO el
+// 2026-11-30, con más margen llamaba «cuarto» a días que ella da como gibosa.
+export function faseDeElongacion(e) {
+  e = norm360(e);
+  if (e < 3 || e >= 357) return "New Moon";
+  if (e < 87) return "Waxing Crescent";
+  if (e < 93) return "First Quarter";
+  if (e < 177) return "Waxing Gibbous";
+  if (e < 183) return "Full Moon";
+  if (e < 267) return "Waning Gibbous";
+  if (e < 273) return "Last Quarter";
+  return "Waning Crescent";
+}
+
+// Respaldo sin red (2026-11-30): la API de la USNO falla a ratos (502 en el
+// informe diario) y la luna se quedaba vacía. Mismos campos que la USNO,
+// calculados aquí: fase e iluminación por la elongación; salida, puesta y
+// culminación buscando cada 5 min cuándo la altura cruza +0,125° (altura
+// estándar de la luna) o es máxima en el día local. Precisión: minutos.
+export function lunaCalculada(fecha, offsetHoras, lat, lon) {
+  const signo = offsetHoras >= 0 ? "+" : "-";
+  const inicio = new Date(`${fecha}T00:00:00${signo}${String(Math.abs(offsetHoras)).padStart(2, "0")}:00`).getTime();
+  const hhmm = (t) => {
+    const local = new Date(t + offsetHoras * 3600000);
+    return `${String(local.getUTCHours()).padStart(2, "0")}:${String(local.getUTCMinutes()).padStart(2, "0")}`;
+  };
+  const H0 = 0.125, PASO = 5 * 60000;
+  let salida = null, puesta = null, maxAlt = -90, tMax = null;
+  let prev = altAzLuna(new Date(inicio), lat, lon).altitud;
+  for (let t = inicio + PASO; t <= inicio + 86400000; t += PASO) {
+    const alt = altAzLuna(new Date(t), lat, lon).altitud;
+    if (salida == null && prev < H0 && alt >= H0) salida = t;
+    if (puesta == null && prev >= H0 && alt < H0) puesta = t;
+    if (alt > maxAlt) { maxAlt = alt; tMax = t; }
+    prev = alt;
+  }
+  const mediodia = inicio + 43200000;
+  const jd = fechaJuliana(new Date(mediodia));
+  const e = norm360(posicionEclipticaLuna(jd).lon - longitudSol(jd));
+  return {
+    curphase: faseDeElongacion(e),
+    fracillum: Math.round(((1 - Math.cos((e * Math.PI) / 180)) / 2) * 100),
+    horaSalida: salida != null ? hhmm(salida) : null,
+    horaPuesta: puesta != null ? hhmm(puesta) : null,
+    horaCulminacion: maxAlt > H0 && tMax != null ? hhmm(tMax) : null,
+  };
+}
+
 async function datosLuna(lat, lon) {
   // lat/lon deben ser number (no string) — una resta/suma de grados con un
   // string concatena en vez de sumar y da NaN en todos los cálculos.
   lat = Number(lat);
   lon = Number(lon);
   const { fecha, offsetHoras } = fechaLocalActual(lat, lon);
+  let usno = null;
+  try {
+    usno = await datosUsno(fecha, offsetHoras, lat, lon);
+  } catch (e) {
+    console.error("[luna] USNO sin respuesta, cálculo propio:", String(e));
+  }
+  const p = usno || lunaCalculada(fecha, offsetHoras, lat, lon);
+  return armarLuna(p, fecha, offsetHoras, lat, lon, usno ? "usno" : "calculo_propio");
+}
+
+async function datosUsno(fecha, offsetHoras, lat, lon) {
   const url = `https://aa.usno.navy.mil/api/rstt/oneday?date=${fecha}&coords=${lat.toFixed(4)},${lon.toFixed(4)}&tz=${offsetHoras}`;
   const datos = await fetchJSON(url);
   const p = datos?.properties?.data;
   if (!p) throw new Error("sin datos del Observatorio Naval de EE.UU.");
-
   const horaDe = (fen) => (p.moondata || []).find((m) => m.phen === fen)?.time || null;
-  const horaSalida = horaDe("Rise");
-  const horaPuesta = horaDe("Set");
-  const horaCulminacion = horaDe("Upper Transit") || horaDe("Lower Transit");
+  return {
+    curphase: p.curphase,
+    fracillum: p.fracillum,
+    horaSalida: horaDe("Rise"),
+    horaPuesta: horaDe("Set"),
+    horaCulminacion: horaDe("Upper Transit") || horaDe("Lower Transit"),
+  };
+}
+
+function armarLuna(p, fecha, offsetHoras, lat, lon, fuente) {
+  const { horaSalida, horaPuesta, horaCulminacion } = p;
 
   const aFechaHora = (hhmm) => {
     if (!hhmm) return null;
@@ -146,6 +222,7 @@ async function datosLuna(lat, lon) {
     alturaMaxima: fCulminacion ? altAzLuna(fCulminacion, lat, lon).altitud : null,
     rumboSalida: fSalida ? rumboDesdeGrados(altAzLuna(fSalida, lat, lon).azimut) : null,
     rumboPuesta: fPuesta ? rumboDesdeGrados(altAzLuna(fPuesta, lat, lon).azimut) : null,
+    fuente,
   };
 }
 
