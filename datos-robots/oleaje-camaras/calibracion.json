@@ -1,13 +1,13 @@
 {
- "fecha": "2026-11-30T13:07:51.226Z",
- "lineasHistorial": 14445,
+ "fecha": "2026-11-30T13:37:58.258Z",
+ "lineasHistorial": 14455,
  "etiquetas": 1754,
  "etiquetasClaude": 313,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.24,
+   "a": 1.2411,
    "p": 0.5,
-   "n": 404,
+   "n": 405,
    "nEtiquetas": 99,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -24,7 +24,7 @@
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.09
+   "correlacion": -0.091
   },
   "hondarribia/bocana": {
    "a": 2.8871,
@@ -58,9 +58,9 @@
    "correlacion": 0.111
   },
   "zarautz/dinamico": {
-   "a": 2.6855,
+   "a": 2.6858,
    "p": 0.5,
-   "n": 1189,
+   "n": 1190,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -211,9 +211,9 @@
    "correlacion": -0.048
   },
   "sopelana/principal": {
-   "a": 2.2478,
+   "a": 2.2453,
    "p": 0.5,
-   "n": 267,
+   "n": 268,
    "nEtiquetas": 57,
    "nEtiquetasClaude": 11,
    "franjasClaude": [
@@ -234,7 +234,7 @@
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.186
+   "correlacion": 0.185
   },
   "berria/principal": {
    "a": 74.2857,
@@ -251,9 +251,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.4784,
+   "a": 2.4852,
    "p": 0.5,
-   "n": 228,
+   "n": 229,
    "nEtiquetas": 62,
    "nEtiquetasClaude": 7,
    "franjasClaude": [
@@ -270,12 +270,12 @@
    "hMax": 4.51,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.011
+   "correlacion": 0.009
   },
   "berria/dinamico": {
-   "a": 2.6898,
+   "a": 2.6885,
    "p": 0.5,
-   "n": 626,
+   "n": 627,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
@@ -539,7 +539,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 785
+    "pares": 786
    }
   },
   "getaria": {
@@ -602,8 +602,8 @@
    "sustituye": true,
    "motivo": "159 etiquetas",
    "ruido": {
-    "ruido": 0.886,
-    "pares": 259
+    "ruido": 0.893,
+    "pares": 260
    }
   },
   "castrourdiales": {
@@ -665,10 +665,10 @@
    "cerca": 0.346
   },
   "zarautz": {
-   "n": 21,
+   "n": 22,
    "suficiente": false,
-   "lineas": -0.165,
-   "cerca": -0.184
+   "lineas": -0.188,
+   "cerca": -0.234
   },
   "zumaia": {
    "n": 17,
