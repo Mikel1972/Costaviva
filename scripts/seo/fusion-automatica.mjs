@@ -95,6 +95,18 @@ export function estadoChecks(checkRuns = [], estados = [], propio = "") {
   return "verde";
 }
 
+// Solo PR cuya rama vive en este mismo repo (las de los robots). Una PR desde
+// un fork con una rama llamada robot/palabras-* no se fusiona nunca
+// (auditoría 2026-11-30). pr: salida de `gh pr list --json
+// headRepositoryOwner,isCrossRepository,author`; dueno: dueño del repo.
+export function prDeConfianza(pr, dueno) {
+  if (!pr || !dueno) return { ok: false, motivo: "sin PR o sin dueño del repo" };
+  if (pr.isCrossRepository !== false) return { ok: false, motivo: "la rama viene de un fork" };
+  const owner = pr.headRepositoryOwner && pr.headRepositoryOwner.login;
+  if (String(owner || "").toLowerCase() !== String(dueno).toLowerCase()) return { ok: false, motivo: `la rama es de ${owner || "?"}, no de ${dueno}` };
+  return { ok: true };
+}
+
 export const MARCA = (clave) => `<!-- fusion-auto:${clave} -->`;
 
 // ---------------------------------------------------------------------------
@@ -116,12 +128,20 @@ async function main() {
   if (!tipo) return console.log(`${rama}: sin fusión automática.`);
 
   // La PR la abre robot-diseno-pr.yml al recibir el push: se espera un poco.
+  const dueno = process.env.GITHUB_REPOSITORY_OWNER || repo.split("/")[0];
   let pr = null;
-  for (let i = 0; i < 10 && !pr; i++) {
-    pr = JSON.parse(gh(["pr", "list", "--repo", repo, "--head", rama, "--state", "open", "--json", "number,headRefOid"]))[0] || null;
-    if (!pr) await dormir(30000);
+  let prs = [];
+  for (let i = 0; i < 10 && !prs.length; i++) {
+    prs = JSON.parse(gh(["pr", "list", "--repo", repo, "--head", rama, "--state", "open", "--json", "number,headRefOid,headRepositoryOwner,isCrossRepository,author"]));
+    if (!prs.length) await dormir(30000);
   }
-  if (!pr) return console.log(`No hay PR abierta para ${rama}: nada que fusionar.`);
+  if (!prs.length) return console.log(`No hay PR abierta para ${rama}: nada que fusionar.`);
+  // Solo una PR de una rama de este repo; las de forks se ignoran.
+  pr = prs.find((p) => prDeConfianza(p, dueno).ok) || null;
+  if (!pr) {
+    for (const p of prs) console.log(`PR #${p.number} (autor ${p.author && p.author.login}): no se fusiona sola, ${prDeConfianza(p, dueno).motivo}.`);
+    return;
+  }
   if (sha && pr.headRefOid !== sha) return console.log(`La rama ha avanzado (${pr.headRefOid}); se encargará la pasada de ese commit.`);
 
   const ficheros = gh(["api", "--paginate", `repos/${repo}/pulls/${pr.number}/files?per_page=100`, "--jq", ".[] | .filename, (.previous_filename // empty)"])

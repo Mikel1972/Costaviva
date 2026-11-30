@@ -1040,6 +1040,11 @@ commit están en verde, SOLO si todos los ficheros están en la lista blanca de
   Mikel) y cualquier ruta con cobro, login, suscripción, stripe, checkout,
   auth, pago, referidos, invitaciones o admin. `login.html` e `index.html`
   tampoco entran.
+- **Solo ramas de este repo** (auditoría 2026-11-30): el job exige
+  `workflow_run.head_repository.full_name == github.repository` y el script
+  (`prDeConfianza`) rechaza las PR con `isCrossRepository` o cuyo
+  `headRepositoryOwner` no es el dueño. Una PR desde un fork con rama
+  `robot/palabras-*` no se fusiona nunca.
 - Si algún fichero queda fuera, la PR se queda abierta con la etiqueta
   `revisar` y un comentario con la lista. Límite semanal o checks en rojo:
   abierta, con comentario. Las demás ramas `robot/*` (diseño, especies,

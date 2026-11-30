@@ -92,3 +92,25 @@ test("unirLineas: main + lo que añadió la rama, sin repetir", async () => {
   assert.equal(unirLineas(base, rama, main), "a\nb\nc\nd\ne\n");
   assert.ok(SOLO_ANADIR.has("datos-robots/oleaje-camaras/etiquetas-claude.jsonl"));
 });
+
+// Auditoría 2026-11-30: una PR desde un fork con una rama robot/palabras-*
+// no se fusiona nunca.
+test("prDeConfianza: solo ramas del propio repo, nunca de un fork", async () => {
+  const { prDeConfianza } = await import("../scripts/seo/fusion-automatica.mjs");
+  const propia = { number: 1, isCrossRepository: false, headRepositoryOwner: { login: "Mikel1972" }, author: { login: "github-actions" } };
+  assert.equal(prDeConfianza(propia, "Mikel1972").ok, true);
+  assert.equal(prDeConfianza(propia, "mikel1972").ok, true);
+  assert.equal(prDeConfianza({ ...propia, isCrossRepository: true }, "Mikel1972").ok, false);
+  assert.equal(prDeConfianza({ ...propia, headRepositoryOwner: { login: "atacante" } }, "Mikel1972").ok, false);
+  assert.equal(prDeConfianza({ ...propia, isCrossRepository: undefined }, "Mikel1972").ok, false);
+  assert.equal(prDeConfianza({ ...propia, headRepositoryOwner: null }, "Mikel1972").ok, false);
+  assert.equal(prDeConfianza(null, "Mikel1972").ok, false);
+  assert.equal(prDeConfianza(propia, "").ok, false);
+});
+
+test("workflow: el job no corre para ramas de un fork", () => {
+  const yml = readFileSync(new URL("../.github/workflows/fusion-robot-seo.yml", import.meta.url), "utf8");
+  assert.match(yml, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/);
+  const js = readFileSync(new URL("../scripts/seo/fusion-automatica.mjs", import.meta.url), "utf8");
+  assert.match(js, /headRepositoryOwner,isCrossRepository,author/);
+});
