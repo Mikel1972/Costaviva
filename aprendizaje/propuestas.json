@@ -9,12 +9,15 @@
   "evidencia": "ver kpis/costaviva/KPIS.md en comun (aviso bajo suelo: Q1 y Q2). Visitas del país en foco cerca de su objetivo y altas en 0.",
   "riesgo": "bajo: un contador más, sin cookies ni datos personales (misma vía que contar_visita_publica).",
   "requiere_si": true,
-  "estado": "propuesta",
+  "estado": "aplicada",
   "impacto": 4,
   "esfuerzo": "medio",
   "origen": "rutina-kpis",
   "clave": "kpis-bajo-suelo",
-  "pr": null
+  "pr": 646,
+  "fecha_aplicada": "2026-11-26",
+  "fecha_decision": "2026-11-30",
+  "nota_aplicada": "Ya lo hacía la PR #646 (paso_cta, paso_alta y paso_alta_ok en visitas_publicas, con la página de origen en la campaña). Mikel dijo sí el 2026-11-30; primera lectura: del 26 al 30/11, 1 clic en la llamada (desde spots), 1 alta empezada y 1 alta enviada."
  },
  {
   "id": "costaviva-sargo-noche-neutra-costa",
