@@ -322,6 +322,19 @@ jobs:
           TOKEN_B: ${{ steps.login_ab.outputs.token_b }}
           USERID_B: ${{ steps.login_ab.outputs.userid_b }}
         run: |
+          # Restos de una pasada anterior que falló a medias (2026-11-30: quedó
+          # un grupo de prueba sin borrar): se borran antes de empezar.
+          for viejo in $(curl -sS "$SUPABASE_URL/rest/v1/grupos?nombre=like.smoke-test*&select=id" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{for(const g of JSON.parse(d))console.log(g.id)}catch{}})"); do
+            curl -sS -X DELETE "$SUPABASE_URL/rest/v1/miembros_grupo?grupo_id=eq.$viejo&user_id=eq.$USERID_A" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" > /dev/null
+            curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/eliminar_grupo" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" \
+              -H "Content-Type: application/json" -d "{\"p_grupo_id\":\"$viejo\"}" > /dev/null
+            echo "Borrado un grupo de prueba de una pasada anterior: $viejo"
+          done
+
           nombre_grupo="smoke-test $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           grupo_id=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/crear_grupo" \
             -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" \
@@ -331,13 +344,20 @@ jobs:
           if [ -z "$grupo_id" ]; then echo "::error::No se pudo crear el grupo de prueba"; exit 1; fi
           echo "Grupo de prueba creado: $grupo_id ($nombre_grupo)"
 
-          codigo=$(node -e "console.log(require('crypto').randomBytes(8).toString('hex'))")
-          invitacion=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/invitaciones_grupo" \
+          # Desde la auditoría de seguridad del 2026-11-30 el código lo pone el
+          # servidor (crear_invitacion_grupo, como grupos.html) y el INSERT
+          # directo en invitaciones_grupo está prohibido: se comprueban las dos cosas.
+          directo=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$SUPABASE_URL/rest/v1/invitaciones_grupo" \
             -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" \
-            -H "Content-Type: application/json" -H "Prefer: return=representation" \
-            -d "{\"grupo_id\":\"$grupo_id\",\"creado_por\":\"$USERID_A\",\"codigo\":\"$codigo\"}")
-          invitacion_id=$(echo "$invitacion" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d)[0].id||'')}catch{console.log('')}})")
-          if [ -z "$invitacion_id" ]; then echo "::error::No se pudo crear la invitación al grupo: $invitacion"; exit 1; fi
+            -H "Content-Type: application/json" \
+            -d "{\"grupo_id\":\"$grupo_id\",\"creado_por\":\"$USERID_A\",\"codigo\":\"SMOKE$(date +%s)\"}")
+          case "$directo" in 2*) echo "::error::El INSERT directo en invitaciones_grupo vuelve a estar permitido ($directo): debería ir solo por crear_invitacion_grupo"; exit 1 ;; esac
+          invitacion=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/crear_invitacion_grupo" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_A" \
+            -H "Content-Type: application/json" \
+            -d "{\"p_grupo_id\":\"$grupo_id\"}")
+          codigo=$(echo "$invitacion" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const v=JSON.parse(d);console.log(typeof v==='string'?v:'')}catch{console.log('')}})")
+          if [ -z "$codigo" ]; then echo "::error::No se pudo crear la invitación al grupo: $invitacion"; exit 1; fi
 
           union=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/unirse_a_grupo" \
             -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $TOKEN_B" \
