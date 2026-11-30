@@ -5,6 +5,7 @@
 // Sustituye a redireccion-nz.js (antes, 301 a la página inglesa).
 import { conCache, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "./base.js";
 import { NZ } from "./paginas-nz.js";
+import { puebloNZ } from "../nz/pueblos-nz.js";
 import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, previsionNZ } from "./carga-en.js";
 import { zonaPorSlug } from "../nz/zonas-nz.js";
 import { idDeSlugEspecie } from "./datos.js";
@@ -20,10 +21,21 @@ export function spotNZRespuesta(context, idioma, slug) {
 
 export function mareaNZRespuesta(context, idioma, slug) {
   const spot = spotNZ(slug);
-  if (!spot) return null;
+  if (spot) {
+    return conCache(context, async () => {
+      const d = await datosMareaNZ(context, spot);
+      return { html: NZ[idioma].paginaMarea(spot, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    });
+  }
+  // Pueblos de NZ sin spot (2026-11-30): igual que /en/tides/<pueblo>, solo
+  // la tabla de LINZ de su puerto. Antes solo existían en inglés y la
+  // revisión del espejo de idiomas salía en rojo.
+  const pueblo = puebloNZ(slug);
+  if (!pueblo) return null;
   return conCache(context, async () => {
-    const d = await datosMareaNZ(context, spot);
-    return { html: NZ[idioma].paginaMarea(spot, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    let d = await datosMareaNZ(context, pueblo);
+    if (!d.dias.length && pueblo.puerto_linz.tabla) d = await datosMareaNZ(context, { ...pueblo, puerto_linz: { ...pueblo.puerto_linz, tabla: null } });
+    return { html: NZ[idioma].paginaMarea(pueblo, SPOTS, { dias: d.dias }).html, ttl: d.dias.length ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
   });
 }
 

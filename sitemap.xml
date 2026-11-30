@@ -7399,6 +7399,36 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://costaviva.org/mareas/nz-mount-maunganui</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/mareas/nz-opotiki</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/mareas/nz-otaki</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/mareas/nz-helensville</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/mareas/nz-clarks-beach</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
     <loc>https://costaviva.org/especies/nz-arrow-squid</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -8483,6 +8513,36 @@
     <lastmod>2026-11-20</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/mareas/nz-mount-maunganui</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/mareas/nz-opotiki</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/mareas/nz-otaki</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/mareas/nz-helensville</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/mareas/nz-clarks-beach</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.55</priority>
   </url>
   <url>
     <loc>https://costaviva.org/pt/especies/nz-arrow-squid</loc>

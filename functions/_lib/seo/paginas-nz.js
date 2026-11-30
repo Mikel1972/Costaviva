@@ -15,6 +15,7 @@ import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./f
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, cta, ctaPt, ctaArriba, imagenOg, PRECIO_NZ } from "./base.js";
 import { bloqueProfundidadNZ, bloqueCamarasNZ, bloqueCambiosTemporadaNZ } from "./extra-nz.js";
 import { ZONAS_NZ, zonaDeSpotNZ } from "../nz/zonas-nz.js";
+import { PUEBLOS_NZ } from "../nz/pueblos-nz.js";
 import { AREAS_MPI, URL_APP_MPI, URL_REGLAS_MPI, normativaArea } from "../../../assets/js/normativa-nz.js";
 import { ATRIBUCION_LINZ, AVISO_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
@@ -465,6 +466,7 @@ ${porZona.map((z) => `<h3><a href="${esc(rZonaSpots(z.slug))}">${esc(z.nombre)}<
       ...zonas.map((z) => u(rZonaMareas(z.slug), "daily", "0.65")),
       ...nz.map((s) => u(rSpot(s.slug), "daily", "0.6")),
       ...nz.map((s) => u(rMarea(s.slug), "hourly", "0.6")),
+      ...PUEBLOS_NZ.map((pu) => u(rMarea(pu.slug), "hourly", "0.55")),
       ...especiesNZ({ especies }).slice().sort((a, b) => a.id.localeCompare(b.id)).map((e) => u(rEspecie(slugEspecie(e.id)), "monthly", "0.6")),
     ];
   }

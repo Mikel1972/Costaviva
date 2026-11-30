@@ -97,8 +97,10 @@ test("IndexNow: de ficheros cambiados a URLs públicas afectadas", () => {
 test("IndexNow: a diario solo las páginas de cada spot (pesca y marea)", () => {
   const hoy = urlsCondicionesHoy(sitemap).map((u) => new URL(u).pathname);
   // España y Nueva Zelanda, pesca y marea, en español y en inglés (2026-11-20).
-  // + las mareas en inglés de los pueblos de NZ sin spot (pueblos-nz.js, 2026-11-25).
-  assert.equal(hoy.length, (SPOTS.length + SPOTS_NZ.length) * 4 + PUEBLOS_NZ.length);
+  // + las mareas de los pueblos de NZ sin spot (pueblos-nz.js), en inglés
+  // (2026-11-25) y en español (2026-11-30, espejo de idiomas).
+  assert.equal(hoy.length, (SPOTS.length + SPOTS_NZ.length) * 4 + PUEBLOS_NZ.length * 2);
+  assert.ok(hoy.includes("/mareas/nz-clarks-beach") && hoy.includes("/en/tides/nz-clarks-beach"));
   assert.ok(hoy.includes("/spots/nz-leigh") && hoy.includes("/mareas/nz-leigh"));
   assert.ok(hoy.includes("/spots/bakio") && hoy.includes("/mareas/bakio"));
   assert.ok(hoy.includes("/en/spots/nz-leigh") && hoy.includes("/en/tides/nz-leigh"));
