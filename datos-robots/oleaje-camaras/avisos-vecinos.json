@@ -1,26 +1,26 @@
 {
- "actualizado": "2026-11-30T18:07:27.689Z",
+ "actualizado": "2026-11-30T18:37:25.144Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 8,
+   "bajo": 9,
    "spots": [
     "sopelana"
    ]
   },
   {
    "clave": "zumaia",
-   "alto": 0,
-   "bajo": 5,
+   "alto": 1,
+   "bajo": 6,
    "spots": [
     "zumaia"
    ]
   },
   {
    "clave": "orio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "orio"
@@ -1862,6 +1862,42 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-11-30T15:37:55.818Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-01T18:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-11-30T18:37:25.144Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-01T00:00",
+   "antes": 0.9,
+   "referencia": 0.7,
+   "visto": "2026-11-30T18:37:25.144Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-01T18:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-11-30T18:37:25.144Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-01T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-11-30T18:37:25.144Z"
   }
  ]
 }
