@@ -1,6 +1,6 @@
 {
- "generado_en": "2026-11-23T15:20:42.774Z",
- "semana": "2026-W48",
+ "generado_en": "2026-11-30T04:41:50.500Z",
+ "semana": "2026-W49",
  "fuentes": [
   {
    "nombre": "Oleaje por cámara (espuma)",
@@ -17,37 +17,37 @@
   {
    "nombre": "Etiquetas de olas de Claude (rutina diaria)",
    "estado": "ok",
-   "horas": 15,
+   "horas": 4,
    "cadencia_h": 48
   },
   {
    "nombre": "Salud de las cámaras",
-   "estado": "retrasada",
-   "horas": 12,
+   "estado": "ok",
+   "horas": 2,
    "cadencia_h": 6
   },
   {
    "nombre": "Patrones de uso (viernes)",
    "estado": "ok",
-   "horas": 60,
+   "horas": 49,
    "cadencia_h": 168
   },
   {
    "nombre": "Experiencia de usuario (domingo)",
    "estado": "ok",
-   "horas": 13,
+   "horas": 2,
    "cadencia_h": 168
   },
   {
    "nombre": "Observaciones abiertas GBIF (martes)",
    "estado": "ok",
-   "horas": 144,
+   "horas": 132,
    "cadencia_h": 168
   },
   {
    "nombre": "Síntesis del informe diario",
    "estado": "ok",
-   "horas": 9,
+   "horas": 22,
    "cadencia_h": 24
   },
   {
@@ -59,7 +59,7 @@
   {
    "nombre": "Turbidez de las webcams (diaria)",
    "estado": "ok",
-   "horas": 21,
+   "horas": 10,
    "cadencia_h": 24
   },
   {
@@ -82,9 +82,9 @@
    "boya": "Bilbao-coast-buoy",
    "nombre": "Bilbao II (costera)",
    "semana": "2026-W48",
-   "n": 27,
-   "modelo_entre_boya": 0.835,
-   "corregido_entre_boya": 0.835
+   "n": 215,
+   "modelo_entre_boya": 0.824,
+   "corregido_entre_boya": 0.824
   },
   {
    "boya": "Donostia-buoy",
@@ -98,9 +98,9 @@
    "boya": "PasaiaII-coast-buoy",
    "nombre": "Pasaia II (costera)",
    "semana": "2026-W48",
-   "n": 44,
-   "modelo_entre_boya": 0.757,
-   "corregido_entre_boya": 1.044
+   "n": 338,
+   "modelo_entre_boya": 0.75,
+   "corregido_entre_boya": 1.035
   }
  ],
  "avisos_boyas": [
@@ -116,18 +116,18 @@
  "camaras": [
   {
    "camara": "bakio/principal",
-   "n": 154,
-   "etiquetas": 37,
-   "dias": 43,
+   "n": 186,
+   "etiquetas": 51,
+   "dias": 49,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "berria/dinamico",
-   "n": 534,
-   "etiquetas": 143,
-   "dias": 46,
+   "n": 621,
+   "etiquetas": 183,
+   "dias": 52,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -143,27 +143,27 @@
   },
   {
    "camara": "castrourdiales/principal",
-   "n": 199,
-   "etiquetas": 59,
-   "dias": 35,
+   "n": 227,
+   "etiquetas": 69,
+   "dias": 40,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "deba/principal",
-   "n": 22,
-   "etiquetas": 2,
-   "dias": 11,
+   "n": 31,
+   "etiquetas": 6,
+   "dias": 14,
    "error": 1,
-   "error_antes": 0.494,
-   "empeora": true
+   "error_antes": 1,
+   "empeora": false
   },
   {
    "camara": "deba/rompiente",
-   "n": 350,
-   "etiquetas": 86,
-   "dias": 44,
+   "n": 406,
+   "etiquetas": 114,
+   "dias": 50,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -174,41 +174,41 @@
    "etiquetas": 3,
    "dias": 3,
    "error": 1,
-   "error_antes": 0.925,
+   "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "donostia/principal",
-   "n": 75,
+   "n": 76,
    "etiquetas": 18,
-   "dias": 26,
+   "dias": 27,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "getaria/malkorbe",
-   "n": 54,
-   "etiquetas": 18,
-   "dias": 18,
+   "n": 58,
+   "etiquetas": 20,
+   "dias": 19,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "hondarribia/bocana",
-   "n": 47,
-   "etiquetas": 7,
-   "dias": 29,
+   "n": 55,
+   "etiquetas": 11,
+   "dias": 31,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "hondarribia/principal",
-   "n": 370,
-   "etiquetas": 93,
-   "dias": 45,
+   "n": 402,
+   "etiquetas": 108,
+   "dias": 50,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -233,83 +233,83 @@
   },
   {
    "camara": "nz-aramoana/principal",
-   "n": 122,
+   "n": 127,
    "etiquetas": 3,
-   "dias": 36,
+   "dias": 39,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "nz-napier/principal",
-   "n": 124,
+   "n": 134,
    "etiquetas": 15,
-   "dias": 18,
-   "error": 0.767,
-   "error_antes": 0.791,
+   "dias": 23,
+   "error": 0.758,
+   "error_antes": 0.767,
    "empeora": false
   },
   {
    "camara": "nz-riverton/principal",
-   "n": 1164,
-   "etiquetas": 78,
-   "dias": 44,
+   "n": 1360,
+   "etiquetas": 91,
+   "dias": 51,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "orio/principal",
-   "n": 121,
+   "n": 123,
    "etiquetas": 25,
-   "dias": 32,
+   "dias": 33,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "sopelana/principal",
-   "n": 212,
-   "etiquetas": 45,
-   "dias": 32,
+   "n": 265,
+   "etiquetas": 68,
+   "dias": 38,
    "error": 1,
-   "error_antes": 0.99,
+   "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zarautz/dinamico",
-   "n": 1027,
-   "etiquetas": 254,
-   "dias": 47,
+   "n": 1182,
+   "etiquetas": 322,
+   "dias": 53,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zarautz/principal",
-   "n": 77,
-   "etiquetas": 16,
-   "dias": 26,
+   "n": 95,
+   "etiquetas": 21,
+   "dias": 31,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zumaia/a",
-   "n": 114,
+   "n": 120,
    "etiquetas": 28,
-   "dias": 27,
+   "dias": 30,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zumaia/c",
-   "n": 15,
-   "etiquetas": 5,
-   "dias": 6,
-   "error": 0.952,
-   "error_antes": 1,
+   "n": 16,
+   "etiquetas": 6,
+   "dias": 7,
+   "error": 0.903,
+   "error_antes": 0.952,
    "empeora": false
   }
  ],
@@ -336,19 +336,11 @@
  "avisos": [
   {
    "tipo": "fuente",
-   "texto": "Salud de las cámaras: último dato hace 12 h (se espera cada 6 h)"
-  },
-  {
-   "tipo": "fuente",
    "texto": "Presión real por spot (cada hora): último dato hace 5 h (se espera cada 2 h)"
   },
   {
    "tipo": "boya",
    "texto": "el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)"
-  },
-  {
-   "tipo": "camara",
-   "texto": "la calibración de deba/principal empeora: error 49 % → 100 %"
   }
  ]
 }

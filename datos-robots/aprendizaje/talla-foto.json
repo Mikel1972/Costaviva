@@ -1,6 +1,6 @@
 {
- "generado_en": "2026-11-23T15:20:42.774Z",
- "semana": "2026-W48",
+ "generado_en": "2026-11-30T04:41:50.500Z",
+ "semana": "2026-W49",
  "nota": "Acierto de la talla que calcula la foto (identificar-captura) frente a la medida por el pescador (talla_medida). error = foto − medida. Solo especies con 5 personas distintas o más. Código: assets/js/talla-foto.js.",
  "muestras": 3,
  "grupos": [],
