@@ -9,15 +9,15 @@ detectes, no lo dejes para luego.
 ## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
 
 Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
-`20261130100000_miembros_grupo_update_columnas` (UPDATE de miembros_grupo
+`miembros_grupo_update_columnas` (en `20261130100000_seguridad_auditoria.sql`) (UPDATE de miembros_grupo
 solo en las columnas `compartir_*`; WITH CHECK en salidas_pesca y
-spots_usuario), `20261130110000_contactos_emergencia_maximo` (5 contactos
-por usuario), `20261130120000_regalo_black_friday_unico` (un regalo BF por
-comprador), `20261130130000_rayos_tope_usuario` (60 consultas de Xweather
+spots_usuario), `contactos_emergencia_maximo` (en `20261130100000_seguridad_auditoria.sql`) (5 contactos
+por usuario), `regalo_black_friday_unico` (en `20261130100000_seguridad_auditoria.sql`) (un regalo BF por
+comprador), `rayos_tope_usuario` (en `20261130100000_seguridad_auditoria.sql`) (60 consultas de Xweather
 por usuario y día; tabla nueva en el baseline),
-`20261130140000_invitaciones_grupo_rpc` (las invitaciones de grupo las crea
+`invitaciones_grupo_rpc` (en `20261130100000_seguridad_auditoria.sql`) (las invitaciones de grupo las crea
 `crear_invitacion_grupo`; fuera el INSERT del cliente) y
-`20261130150000_permisos_funciones` (es_miembro_de solo responde por uno
+`permisos_funciones` (en `20261130100000_seguridad_auditoria.sql`) (es_miembro_de solo responde por uno
 mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
 
 - `/sos-alerta`: 3 avisos por email por hora y usuario, 5 destinatarios

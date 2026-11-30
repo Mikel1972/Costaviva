@@ -72,7 +72,7 @@ test("alarma.html ya no inserta en alertas_sos; la migración limita a 5 contact
   const html = readFileSync(new URL("../alarma.html", import.meta.url), "utf8");
   assert.doesNotMatch(html, /from\("alertas_sos"\)\.insert/);
   assert.match(html, /maximo_contactos_emergencia/);
-  const sql = readFileSync(new URL("../supabase/migrations/20261130110000_contactos_emergencia_maximo.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261130100000_seguridad_auditoria.sql", import.meta.url), "utf8");
   assert.match(sql, />= 5/);
   assert.match(sql, /before insert on public\.contactos_emergencia/);
 });

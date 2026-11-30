@@ -10,7 +10,7 @@ const baseline = JSON.parse(leer("supabase/baseline-seguridad.json"));
 const tabla = (n) => baseline.tablas.find((t) => t.tablename === n);
 
 test("miembros_grupo: UPDATE solo en las columnas que cambia grupos.html", () => {
-  const sql = mig("20261130100000_miembros_grupo_update_columnas.sql");
+  const sql = mig("20261130100000_seguridad_auditoria.sql");
   assert.match(sql, /revoke update on public\.miembros_grupo from authenticated, anon;/);
   const concedidas = sql.match(/grant update \(([\s\S]*?)\) on public\.miembros_grupo to authenticated/)[1]
     .split(",").map((c) => c.trim()).sort();
@@ -24,7 +24,7 @@ test("miembros_grupo: UPDATE solo en las columnas que cambia grupos.html", () =>
 });
 
 test("invitaciones de grupo: las crea el servidor (RPC) y el cliente ya no inserta", () => {
-  const sql = mig("20261130140000_invitaciones_grupo_rpc.sql");
+  const sql = mig("20261130100000_seguridad_auditoria.sql");
   assert.match(sql, /function public\.crear_invitacion_grupo\(p_grupo_id uuid\)/);
   assert.match(sql, /security definer\s+set search_path = public, extensions/);
   assert.match(sql, /es_miembro_de\(p_grupo_id\)/);
@@ -39,7 +39,7 @@ test("invitaciones de grupo: las crea el servidor (RPC) y el cliente ya no inser
 });
 
 test("es_miembro_de solo responde por uno mismo; rls_auto_enable sin EXECUTE", () => {
-  const sql = mig("20261130150000_permisos_funciones.sql");
+  const sql = mig("20261130100000_seguridad_auditoria.sql");
   assert.match(sql, /es_miembro_de\(p_grupo_id uuid, p_user_id uuid default auth\.uid\(\)\)/);
   assert.match(sql, /p_user_id = auth\.uid\(\)/);
   assert.doesNotMatch(sql, /revoke execute on function public\.es_miembro_de/);

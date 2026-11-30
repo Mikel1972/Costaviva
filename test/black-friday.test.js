@@ -87,7 +87,7 @@ test("regalo: el choque con el índice único responde ya_regalado", async () =>
   assert.equal(esRegaloRepetido({ status: 409, cuerpo: '{"message":"invitaciones_codigo_key"}' }), false);
   assert.equal(esRegaloRepetido({ status: 500, cuerpo }), false);
   assert.equal(esRegaloRepetido(null), false);
-  const sql = readFileSync(new URL("../supabase/migrations/20261130120000_regalo_black_friday_unico.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261130100000_seguridad_auditoria.sql", import.meta.url), "utf8");
   const { MARCA_BF } = await import("../functions/_lib/black-friday.js");
   assert.ok(sql.includes(`where nota = '${MARCA_BF}'`));
 });
