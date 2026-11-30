@@ -85,7 +85,7 @@ function contexto(env = ENV) {
 
 // usosHoy: llamadas en 24 h; usosMes: identificaciones buenas del mes;
 // acceso: lo que devuelve mi_estado_suscripcion() (null = la RPC falla).
-function simularTodo(anthropic, usosHoy = 0, { usosMes = 0, acceso = true } = {}) {
+function simularTodo(anthropic, usosHoy = 0, { usosMes = 0, acceso = true, reservaFalla = false, cuentaFalla = false } = {}) {
   const filas = [];
   const peticiones = [];
   globalThis.fetch = async (url, opt = {}) => {
@@ -98,6 +98,7 @@ function simularTodo(anthropic, usosHoy = 0, { usosMes = 0, acceso = true } = {}
     }
     if (url.includes("/rest/v1/uso_claude?") && opt.method === "HEAD") {
       peticiones.push({ url, opt });
+      if (cuentaFalla) return new Response(null, { status: 500 });
       const n = url.includes("ok=eq.true") ? usosMes : usosHoy;
       return new Response(null, { status: 200, headers: { "content-range": `*/${n}` } });
     }
@@ -105,9 +106,18 @@ function simularTodo(anthropic, usosHoy = 0, { usosMes = 0, acceso = true } = {}
       peticiones.push({ url, opt });
       return anthropic();
     }
-    if (url.endsWith("/rest/v1/uso_claude")) {
-      filas.push(JSON.parse(opt.body));
-      return new Response(null, { status: 201 });
+    // Reserva antes de llamar a Claude (POST con return=representation) y
+    // la fila se completa después (PATCH por id).
+    if (url.endsWith("/rest/v1/uso_claude?select=id") && opt.method === "POST") {
+      peticiones.push({ url, opt, reserva: true, antesDeClaude: !peticiones.some((p) => p.url.includes("api.anthropic.com")) });
+      if (reservaFalla) return new Response("x", { status: 500 });
+      filas.push({ ...JSON.parse(opt.body), id: filas.length + 1 });
+      return Response.json([{ id: filas.length }], { status: 201 });
+    }
+    const parche = url.match(/\/rest\/v1\/uso_claude\?id=eq\.(\d+)$/);
+    if (parche && opt.method === "PATCH") {
+      Object.assign(filas[Number(parche[1]) - 1], JSON.parse(opt.body));
+      return new Response(null, { status: 204 });
     }
     throw new Error(`url inesperada ${url}`);
   };
@@ -239,15 +249,49 @@ test("identificar-captura: sin suscripción activa no llama a Claude", async () 
   assert.equal(filas.length, 0);
 });
 
-test("identificar-captura: si la RPC de suscripción falla se deja pasar", async () => {
-  const filas = simularTodo(() => Response.json({
-    usage: USAGE, content: [{ type: "text", text: '{"especie":"Sargo","talla_cm":null,"peso_g":null,"confianza":"alta"}' }],
-  }), 0, { acceso: null });
+// Auditoría 2026-11-30: falla cerrado (antes se dejaba pasar).
+test("identificar-captura: si la RPC de suscripción falla no se llama a Claude (503)", async () => {
+  let llamadasClaude = 0;
+  const filas = simularTodo(() => { llamadasClaude++; return Response.json({}); }, 0, { acceso: null });
   const { ctx, pendientes } = contexto();
   const r = await onRequestPost(ctx);
   await Promise.all(pendientes);
-  assert.equal(r.status, 200);
+  assert.equal(r.status, 503);
+  assert.equal((await r.json()).codigo, "sin_comprobar");
+  assert.equal(llamadasClaude, 0);
+  assert.equal(filas.length, 0);
+});
+
+test("identificar-captura: si no se puede contar el uso no se llama a Claude (503)", async () => {
+  let llamadasClaude = 0;
+  simularTodo(() => { llamadasClaude++; return Response.json({}); }, 0, { cuentaFalla: true });
+  const { ctx, pendientes } = contexto();
+  const r = await onRequestPost(ctx);
+  await Promise.all(pendientes);
+  assert.equal(r.status, 503);
+  assert.equal(llamadasClaude, 0);
+});
+
+test("identificar-captura: el uso se reserva antes de llamar a Claude; sin reserva no hay llamada", async () => {
+  const filas = simularTodo(() => Response.json({
+    usage: USAGE, content: [{ type: "text", text: '{"especie":"Sargo","talla_cm":null,"peso_g":null,"confianza":"alta"}' }],
+  }));
+  const { ctx, pendientes } = contexto();
+  assert.equal((await onRequestPost(ctx)).status, 200);
+  await Promise.all(pendientes);
+  const reserva = filas.peticiones.find((p) => p.reserva);
+  assert.equal(reserva.antesDeClaude, true);
+  assert.equal(JSON.parse(reserva.opt.body).codigo, "en_curso");
   assert.equal(filas.length, 1);
+  assert.equal(filas[0].ok, true);
+  assert.equal(filas[0].codigo, null);
+
+  let llamadasClaude = 0;
+  simularTodo(() => { llamadasClaude++; return Response.json({}); }, 0, { reservaFalla: true });
+  const c2 = contexto();
+  const r2 = await onRequestPost(c2.ctx);
+  assert.equal(r2.status, 503);
+  assert.equal(llamadasClaude, 0);
 });
 
 test("identificar-captura: con el tope mensual alcanzado no llama a Claude", async () => {

@@ -2446,7 +2446,7 @@ async function identificarFotoDesdeArchivo(file) {
     // guarda a mano igual. "rechazada" = el filtro de seguridad del modelo
     // no ha querido analizar esa foto; "sin_suscripcion" no debería verse
     // (la página ya manda a suscripcion.html), pero si pasa, en tono neutro.
-    const NO_DISPONIBLE = ["sin_credito", "saturado", "sin_configurar", "limite_diario", "limite_mensual", "rechazada", "sin_suscripcion"];
+    const NO_DISPONIBLE = ["sin_credito", "saturado", "sin_configurar", "sin_comprobar", "limite_diario", "limite_mensual", "rechazada", "sin_suscripcion"];
     if (!resp.ok && resultado.codigo === "limite_mensual") {
       mensajeEl.className = "mensaje info";
       mensajeEl.textContent = I18n.t("diario.id.limite", { n: resultado.limite_mes || 100 });
