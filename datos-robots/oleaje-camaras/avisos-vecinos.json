@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T08:40:05.136Z",
+ "actualizado": "2026-11-30T09:09:46.233Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,24 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-23T18:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-23T09:09:43.150Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-23T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-23T09:09:43.150Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
