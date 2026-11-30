@@ -1,6 +1,7 @@
 // functions/en/species/[slug].js — ficha de una especie, en inglés: de Nueva
 // Zelanda (paginas-en.js) o de España y Portugal (paginas-ib.js, 2026-11-20).
-import { conCache, html404 } from "../../_lib/seo/base.js";
+import { conCache, html404, cargarJson } from "../../_lib/seo/base.js";
+import { conGuiasDeEspecie } from "../../_lib/seo/enlaces-aprende.js";
 import { paginaEspecieNZ } from "../../_lib/seo/paginas-en.js";
 import { idDeSlugEspecie } from "../../_lib/seo/datos.js";
 import { SPOTS, cargarEspeciesNZ, mesNZ } from "../../_lib/seo/carga-en.js";
@@ -16,6 +17,6 @@ export async function onRequestGet(context) {
     const todos = await cargarEspecies(context);
     const e = todos.especies.find((x) => !String(x.id).startsWith("nz-") && x.id === idDeSlugEspecie(slug));
     if (!e) return html404({ que: "especie", volver: "/en/species", volverTexto: "See all species" });
-    return { html: IB.en.paginaEspecie(e, todos, SPOTS, mesMadrid()).html };
+    return { html: await conGuiasDeEspecie(IB.en.paginaEspecie(e, todos, SPOTS, mesMadrid()).html, context, cargarJson, e, "en") };
   });
 }

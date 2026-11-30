@@ -6,6 +6,8 @@ import { paginaEspecie } from "../_lib/seo/paginas.js";
 import { idDeSlugEspecie } from "../_lib/seo/datos.js";
 import { SPOTS, cargarEspecies, mesMadrid } from "../_lib/seo/carga.js";
 import { especieNZRespuesta } from "../_lib/seo/rutas-nz.js";
+import { cargarJson } from "../_lib/seo/base.js";
+import { conGuiasDeEspecie } from "../_lib/seo/enlaces-aprende.js";
 
 export async function onRequestGet(context) {
   const slug = String(context.params.slug || "");
@@ -22,6 +24,6 @@ export async function onRequestGet(context) {
     const especiesDatos = await cargarEspecies(context);
     const e = especiesDatos.especies.find((x) => x.id === idDeSlugEspecie(slug));
     if (!e) return html404({ que: "especie", volver: "/especies", volverTexto: "Ver todas las especies" });
-    return { html: paginaEspecie(e, especiesDatos, SPOTS, mesMadrid()).html };
+    return { html: await conGuiasDeEspecie(paginaEspecie(e, especiesDatos, SPOTS, mesMadrid()).html, context, cargarJson, e, "es") };
   });
 }
