@@ -26,13 +26,16 @@ const porTipo = {};
 for (const h of faltan) { const [i, c] = h.split(" "); const t = `${c.split("/")[0]} (${i})`; porTipo[t] = (porTipo[t] || 0) + 1; }
 
 // Todas las páginas del sitemap responden 200 (de 6 en 6, sin agobiar).
+// «Bot» en el user-agent: la portada sin sesión redirige a /login salvo a los
+// robots (_lib/portada-sesion.js), y esto es un robot (2026-11-30: salía
+// «Página rota: 302 /»).
 const rotas = [];
 const cola = [...locs];
 await Promise.all(Array.from({ length: 6 }, async () => {
   while (cola.length) {
     const u = cola.shift();
     try {
-      const r = await fetch(u, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(30000), headers: { "user-agent": "CostavivaEspejo/1.0" } });
+      const r = await fetch(u, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(30000), headers: { "user-agent": "CostavivaEspejoBot/1.0" } });
       if (r.status !== 200) rotas.push(`${r.status} ${u}`);
       await r.arrayBuffer().catch(() => {});
     } catch (e) { rotas.push(`ERROR ${u} (${e.message})`); }
