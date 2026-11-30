@@ -555,6 +555,11 @@
       "policies": []
     },
     {
+      "tablename": "rayos_xweather_uso_usuario",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "referidos",
       "rls_enabled": true,
       "policies": []

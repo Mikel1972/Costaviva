@@ -18,6 +18,11 @@
 //     (reservar_consulta_rayos, atómico). Al llegar a LIMITE_MENSUAL responde
 //     {fuente:"limite"} y el mapa vuelve a EUMETSAT.
 //   - Solo para usuarios con sesión: nadie de fuera puede gastar el cupo.
+//   - Tope por usuario y día (auditoría 2026-11-30): LIMITE_DIARIO_USUARIO
+//     consultas pagadas (las de caché no cuentan), para que una sola cuenta
+//     no agote el cupo de todos. Lo lleva reservar_consulta_rayos_usuario
+//     (20261130130000_rayos_tope_usuario.sql). Hasta aplicar esa migración
+//     se usa la reserva global de siempre (la función nueva da 404).
 //
 // Necesita XWEATHER_CLIENT_ID y XWEATHER_CLIENT_SECRET (Cloudflare Pages) y
 // SUPABASE_SERVICE_ROLE_KEY. Sin ellas responde {fuente:"no_configurado"} y
@@ -27,6 +32,7 @@ const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
 // 1.500 gratis al mes; se deja margen por si alguna llamada se reintenta.
 export const LIMITE_MENSUAL = 1400;
+export const LIMITE_DIARIO_USUARIO = 60;
 const VIGENCIA_CACHE_MS = 60 * 1000;
 const TAM_CELDA = 0.5;
 
@@ -59,6 +65,34 @@ export function rayosDesdeXweather(cuerpo) {
     }));
 }
 
+// Resultado de la reserva -> "ok", "limite" (cupo del mes) o
+// "limite_usuario" (tope diario de esta cuenta). Exportada para el test.
+export function interpretarReserva(valor) {
+  if (valor === true || valor === "ok") return "ok";
+  if (valor === "limite_usuario") return "limite_usuario";
+  return "limite";
+}
+
+// Reserva atómica por usuario y día + cupo global del mes; si la migración
+// aún no está aplicada (404), la reserva global de siempre.
+async function reservarConsulta(cab, userId) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos_usuario`, {
+    method: "POST",
+    headers: cab,
+    body: JSON.stringify({ p_user_id: userId, p_limite: LIMITE_MENSUAL, p_limite_dia: LIMITE_DIARIO_USUARIO }),
+  });
+  if (r.ok) return interpretarReserva(await r.json());
+  if (r.status !== 404) throw new Error(`reserva HTTP ${r.status}`);
+  console.warn("rayos-cerca: falta reservar_consulta_rayos_usuario; solo cupo global");
+  const g = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos`, {
+    method: "POST",
+    headers: cab,
+    body: JSON.stringify({ p_limite: LIMITE_MENSUAL }),
+  });
+  if (!g.ok) throw new Error(`reserva HTTP ${g.status}`);
+  return interpretarReserva(await g.json());
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -74,6 +108,9 @@ export async function onRequestGet(context) {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
   });
   if (!verif.ok) return json(401, { error: "sesión no válida" });
+  let userId = null;
+  try { userId = (await verif.json())?.id || null; } catch { userId = null; }
+  if (!userId) return json(401, { error: "sesión no válida" });
 
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!env.XWEATHER_CLIENT_ID || !env.XWEATHER_CLIENT_SECRET || !serviceKey) {
@@ -92,13 +129,8 @@ export async function onRequestGet(context) {
       return json(200, { fuente: "xweather", consultado_en: fila.consultado_en, centro: celda, rayos: fila.datos });
     }
 
-    const reserva = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservar_consulta_rayos`, {
-      method: "POST",
-      headers: cab,
-      body: JSON.stringify({ p_limite: LIMITE_MENSUAL }),
-    });
-    if (!reserva.ok) throw new Error(`reserva HTTP ${reserva.status}`);
-    if ((await reserva.json()) !== true) return json(200, { fuente: "limite", rayos: [] });
+    const resultado = await reservarConsulta(cab, userId);
+    if (resultado !== "ok") return json(200, { fuente: resultado, rayos: [] });
 
     const xw = await fetch(
       `https://data.api.xweather.com/lightning/closest?p=${celda.lat},${celda.lon}&radius=100km&limit=500` +

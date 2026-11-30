@@ -3,7 +3,7 @@
 // sin romper nada cuando falta configuración.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { celdaDe, rayosDesdeXweather, onRequestGet } from "../functions/rayos-cerca.js";
+import { celdaDe, rayosDesdeXweather, onRequestGet, interpretarReserva, LIMITE_DIARIO_USUARIO } from "../functions/rayos-cerca.js";
 
 const ENV = { XWEATHER_CLIENT_ID: "id", XWEATHER_CLIENT_SECRET: "secreto", SUPABASE_SERVICE_ROLE_KEY: "sr" };
 const pedir = (q, conSesion = true, env = ENV) =>
@@ -15,11 +15,12 @@ const pedir = (q, conSesion = true, env = ENV) =>
   });
 
 // Simula Supabase y Xweather; devuelve la lista de URLs llamadas.
-function simular({ cache = [], reservaOk = true, xweather }) {
+function simular({ cache = [], reservaOk = true, xweather, sinFuncionUsuario = false }) {
   const llamadas = [];
   globalThis.fetch = async (url, opt = {}) => {
     llamadas.push({ url: String(url), metodo: opt.method || "GET", cuerpo: opt.body });
-    if (url.includes("/auth/v1/user")) return new Response("{}", { status: 200 });
+    if (url.includes("/auth/v1/user")) return new Response('{"id":"u1"}', { status: 200 });
+    if (url.includes("reservar_consulta_rayos_usuario") && sinFuncionUsuario) return new Response('{"code":"PGRST202"}', { status: 404 });
     if (url.includes("rayos_xweather_cache?celda=eq")) return new Response(JSON.stringify(cache));
     if (url.includes("reservar_consulta_rayos")) return new Response(JSON.stringify(reservaOk));
     if (url.includes("api.xweather.com")) return new Response(JSON.stringify(xweather));
@@ -89,4 +90,28 @@ test("si Xweather falla responde 'error' sin romper", async () => {
   simular({ xweather: { success: false, error: { code: "invalid_client" } } });
   const r = await (await pedir("lat=43.4&lon=-2.7")).json();
   assert.equal(r.fuente, "error");
+});
+
+// Auditoría 2026-11-30: tope por usuario y día para que una cuenta no agote
+// el cupo de todos.
+test("reserva por usuario: tope diario, cupo del mes y respaldo sin migración", async () => {
+  assert.equal(LIMITE_DIARIO_USUARIO, 60);
+  assert.equal(interpretarReserva("ok"), "ok");
+  assert.equal(interpretarReserva(true), "ok");
+  assert.equal(interpretarReserva("limite_usuario"), "limite_usuario");
+  assert.equal(interpretarReserva("limite"), "limite");
+  assert.equal(interpretarReserva(false), "limite");
+
+  let llamadas = simular({ reservaOk: "limite_usuario" });
+  let r = await (await pedir("lat=43.4&lon=-2.7")).json();
+  assert.equal(r.fuente, "limite_usuario");
+  assert.ok(!llamadas.some((l) => l.url.includes("xweather.com")));
+  const reserva = llamadas.find((l) => l.url.includes("reservar_consulta_rayos_usuario"));
+  assert.deepEqual(JSON.parse(reserva.cuerpo), { p_user_id: "u1", p_limite: 1400, p_limite_dia: 60 });
+
+  llamadas = simular({ sinFuncionUsuario: true, xweather: { success: true, response: [] } });
+  const avisos = console.warn; console.warn = () => {};
+  try { r = await (await pedir("lat=43.4&lon=-2.7")).json(); } finally { console.warn = avisos; }
+  assert.equal(r.fuente, "xweather");
+  assert.ok(llamadas.some((l) => l.url.endsWith("/rpc/reservar_consulta_rayos")));
 });
