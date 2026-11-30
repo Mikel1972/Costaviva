@@ -1,13 +1,13 @@
 {
- "fecha": "2026-11-30T12:07:48.754Z",
- "lineasHistorial": 14425,
+ "fecha": "2026-11-30T12:37:55.444Z",
+ "lineasHistorial": 14434,
  "etiquetas": 1754,
  "etiquetasClaude": 313,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.2383,
+   "a": 1.24,
    "p": 0.5,
-   "n": 403,
+   "n": 404,
    "nEtiquetas": 99,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -58,9 +58,9 @@
    "correlacion": 0.109
   },
   "zarautz/dinamico": {
-   "a": 2.6849,
+   "a": 2.6856,
    "p": 0.5,
-   "n": 1187,
+   "n": 1188,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -183,9 +183,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.7406,
+   "a": 1.7384,
    "p": 0.5,
-   "n": 186,
+   "n": 187,
    "nEtiquetas": 37,
    "nEtiquetasClaude": 14,
    "franjasClaude": [
@@ -203,12 +203,12 @@
     "2026-11-07T14",
     "2026-11-25T12"
    ],
-   "dias": 49,
+   "dias": 50,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.047
+   "correlacion": -0.048
   },
   "sopelana/principal": {
    "a": 2.2478,
@@ -273,9 +273,9 @@
    "correlacion": 0.011
   },
   "berria/dinamico": {
-   "a": 2.6917,
+   "a": 2.6906,
    "p": 0.5,
-   "n": 624,
+   "n": 625,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
@@ -359,16 +359,16 @@
    "correlacion": 0.531
   },
   "zarautz/principal": {
-   "a": 2.1067,
+   "a": 2.1026,
    "p": 0.5,
-   "n": 95,
+   "n": 96,
    "nEtiquetas": 19,
    "nEtiquetasClaude": 2,
    "franjasClaude": [
     "2026-10-19T16",
     "2026-10-20T16"
    ],
-   "dias": 31,
+   "dias": 32,
    "hMin": 0.3,
    "hMax": 6.49,
    "errorRel": 1,
@@ -539,7 +539,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 783
+    "pares": 784
    }
   },
   "getaria": {
@@ -602,8 +602,8 @@
    "sustituye": true,
    "motivo": "159 etiquetas",
    "ruido": {
-    "ruido": 0.9,
-    "pares": 257
+    "ruido": 0.893,
+    "pares": 258
    }
   },
   "castrourdiales": {
@@ -707,7 +707,7 @@
    "cerca": -0.114
   },
   "donostia": {
-   "n": 1,
+   "n": 2,
    "suficiente": false,
    "lineas": null,
    "cerca": null
