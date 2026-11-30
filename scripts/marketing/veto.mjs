@@ -24,6 +24,12 @@ import { hoyMadrid, instanteEn, MERCADOS } from "./calendario.mjs";
 export const HORAS_AVISO = 12;
 // El contenedor de Instagram caduca a las 24 h de crearse: margen de 1 h.
 export const HORAS_CADUCA_INSTAGRAM = 23;
+// Desde 2026-11-30 un borrador caducado ya no frena nada: publicar-pieza.mjs
+// lo rehace con la pieza del Issue (contenedorListo). Caso real: el reel del
+// lunes 30/11 (último día del Black Friday) se preparó el sábado y a las 09:00
+// del lunes no salió porque el borrador tenía más de 24 h. Solo se avisa si la
+// pieza no trae con qué rehacerlo, o si ya es demasiado tarde para publicarla.
+export const HORAS_TARDE = 6;
 export const ETIQUETA_VETO = "veto";
 // Cuando algo sale mal (fallo al publicar, pieza dudosa, caducada), el Issue
 // se marca y el robot no lo vuelve a intentar: decide Mikel.
@@ -136,8 +142,12 @@ export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno,
 
   const notas = [];
   const creadaEn = new Date(pieza.creadoEn || creado);
-  if (redes.includes("instagram") && ahora.getTime() > creadaEn.getTime() + HORAS_CADUCA_INSTAGRAM * H) {
-    return r("avisar", "el borrador de Instagram ha caducado (24 h): vuelve a lanzar el robot para esa fecha", { clave: "caducada", revisar: true });
+  if (ahora.getTime() > momento.getTime() + HORAS_TARDE * H) {
+    return r("avisar", `ya es tarde para publicarla sola (más de ${HORAS_TARDE} h después de su hora): publícala a mano si aún tiene sentido`, { clave: "tarde", revisar: true });
+  }
+  const rehacible = !!(pieza.publicUrl && pieza.captionInstagram);
+  if (redes.includes("instagram") && !rehacible && ahora.getTime() > creadaEn.getTime() + HORAS_CADUCA_INSTAGRAM * H) {
+    return r("avisar", "el borrador de Instagram ha caducado (24 h) y el Issue no trae la pieza para rehacerlo: vuelve a lanzar el robot para esa fecha", { clave: "caducada", revisar: true });
   }
   for (const [red, lista] of [["instagram", ig], ["facebook", fb]]) {
     if (redes.includes(red) && publicadaHoy(lista, ahora, pieza.mercado === "nz" ? "nz" : "es")) {
