@@ -350,13 +350,6 @@
       "rls_enabled": true,
       "policies": [
         {
-          "name": "un miembro del grupo genera invitaciones",
-          "cmd": "a",
-          "roles": [
-            "-"
-          ]
-        },
-        {
           "name": "ver las invitaciones que yo he creado",
           "cmd": "r",
           "roles": [

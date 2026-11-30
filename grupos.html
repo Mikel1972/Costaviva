@@ -317,10 +317,18 @@ function generarCodigo() {
   return codigo;
 }
 
+// El código y la caducidad los pone el servidor (crear_invitacion_grupo,
+// auditoría 2026-11-30). Mientras la migración no esté aplicada (la RPC no
+// existe: PGRST202), el insert de antes.
 async function generarInvitacion(grupoId, contenedorEl) {
-  const codigo = generarCodigo();
-  const { error } = await supabase.from("invitaciones_grupo").insert({ grupo_id: grupoId, creado_por: usuario.id, codigo });
-  if (error) { alert(traducirError(error, I18n.t("grupos.error_invitacion"))); return; }
+  let codigo = null;
+  let { data, error } = await supabase.rpc("crear_invitacion_grupo", { p_grupo_id: grupoId });
+  if (!error) codigo = data;
+  else if (error.code === "PGRST202") {
+    codigo = generarCodigo();
+    ({ error } = await supabase.from("invitaciones_grupo").insert({ grupo_id: grupoId, creado_por: usuario.id, codigo }));
+  }
+  if (error || !codigo) { alert(traducirError(error, I18n.t("grupos.error_invitacion"))); return; }
   const enlace = `${window.location.origin}/grupos.html?codigo=${codigo}`;
   contenedorEl.innerHTML = `<div class="invitacion-caja">${esc(enlace)}</div>`;
 }
