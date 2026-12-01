@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-01T08:38:08.739Z",
- "lineasHistorial": 14579,
+ "fecha": "2026-12-01T08:56:40.714Z",
+ "lineasHistorial": 14588,
  "etiquetas": 1755,
  "etiquetasClaude": 314,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.111
   },
   "zarautz/dinamico": {
-   "a": 2.6882,
+   "a": 2.6888,
    "p": 0.5,
-   "n": 1194,
+   "n": 1195,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -91,7 +91,7 @@
     "2026-11-25T12",
     "2026-11-25T14"
    ],
-   "dias": 54,
+   "dias": 55,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -211,9 +211,9 @@
    "correlacion": -0.048
   },
   "sopelana/principal": {
-   "a": 2.2407,
+   "a": 2.2463,
    "p": 0.5,
-   "n": 270,
+   "n": 271,
    "nEtiquetas": 57,
    "nEtiquetasClaude": 11,
    "franjasClaude": [
@@ -229,12 +229,12 @@
     "2026-11-01T14",
     "2026-11-25T12"
    ],
-   "dias": 39,
+   "dias": 40,
    "hMin": 0.3,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.185
+   "correlacion": 0.186
   },
   "berria/principal": {
    "a": 74.2857,
@@ -539,8 +539,8 @@
    "sustituye": true,
    "motivo": "307 etiquetas",
    "ruido": {
-    "ruido": 0.54,
-    "pares": 792
+    "ruido": 0.541,
+    "pares": 793
    }
   },
   "getaria": {
