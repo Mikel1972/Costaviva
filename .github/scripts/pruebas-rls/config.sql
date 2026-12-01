@@ -1,0 +1,48 @@
+-- Pruebas de RLS: lo propio de Costaviva (el motor es motor.sql).
+--
+-- Modelo: cada usuario ve solo lo suyo (salidas, capturas, contactos de
+-- emergencia, spots...). Se comparte en grupos (grupos, miembros_grupo,
+-- es_miembro_de()), y hay catálogos públicos (mareas, cámaras, flota...).
+-- No hay usuarios "desactivados": la prueba del desactivado no aplica.
+--
+-- Si la prueba sale en rojo por algo que es así a propósito, se declara
+-- aquí con el motivo; nunca se quita una comprobación sin decir por qué.
+
+-- Compartido a propósito ----------------------------------------------------
+
+insert into rls_prueba.compartida (tabla, operacion, actor, motivo) values
+  ('public.especies_comunidad', 'select', 'otro',
+   'la lista de especies que añade la comunidad la ve cualquiera con sesión'),
+  ('public.sinonimos_especie', 'insert', 'anon',
+   'la anon key solo propone sinónimos sin verificar (with check verificado = false)');
+
+-- Tablas sin dueño que anon lee a propósito (datos públicos del mar, sin
+-- nada de usuarios). Cualquier otra tabla que anon pueda leer sale en rojo.
+insert into rls_prueba.publica (tabla, motivo) values
+  ('public.camara_estado', 'estado público de las cámaras'),
+  ('public.coeficiente_marea_actual', 'coeficiente de marea, dato público'),
+  ('public.euskalmet_rios', 'precipitación y presión de ríos (Euskalmet), dato público'),
+  ('public.flota_parados', 'flota parada (AIS), dato público agregado'),
+  ('public.flota_zonas', 'zonas de flota faenando, dato público agregado'),
+  ('public.flota_zonas_dia', 'histórico de zonas de flota, dato público agregado'),
+  ('public.gfw_esfuerzo', 'esfuerzo pesquero de Global Fishing Watch, dato público'),
+  ('public.oleaje_camara_lecturas', 'lecturas de oleaje por cámara, dato público'),
+  ('public.presion_historico', 'presión histórica, dato público'),
+  ('public.sinonimos_especie', 'sinónimos de especies, lectura pública'),
+  ('public.turbidez_historico', 'turbidez histórica, dato público');
+
+-- Valores al sembrar (checks que el motor no adivina) -----------------------
+
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.codigos_referido', 'codigo', $$repeat('{lado}', 8)$$),
+  ('public.referidos', 'email_hash', $$encode(sha256('{lado}'::bytea), 'hex')$$),
+  ('public.contactos_emergencia', 'email', $$'contacto-{lado}@pruebas-rls.invalid'$$),
+  ('public.invitaciones', 'duracion_tipo', $$'siempre'$$),
+  ('public.invitaciones', 'codigo', $$repeat('{lado}', 12)$$),
+  ('public.oleaje_etiquetas', 'origen', $$'spot'$$),
+  ('public.oleaje_etiquetas', 'spot_slug', $$'rlsprueba'$$),
+  ('public.flota_parados', 'tipo', $$'mar'$$),
+  ('public.flota_parados', 'clave', $$'mar:43.00,-2.00'$$),
+  ('public.flota_parados', 'n_barcos', $$3$$),
+  -- Un spot privado: los públicos (publica = true) los ve cualquiera a propósito.
+  ('public.spots_usuario', 'publica', $$false$$);

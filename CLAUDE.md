@@ -6574,6 +6574,39 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
 
+## Pruebas de RLS (2026-12-01, comun seguridad.md ampliación 3)
+
+`pruebas-rls.yml` (sin IA, gratis, los lunes y a mano; nunca en las PR
+contra producción) copia **solo el esquema** de producción (`pg_dump
+--schema-only`, sin datos; más la configuración de los buckets) a un
+`supabase/postgres` local de la misma versión, como `copia-bd.yml`, y allí
+crea tres usuarios de mentira (A, B, C) con una fila inventada en cada tabla.
+Con `set local role authenticated`/`anon` y los claims del JWT comprueba que
+A no ve, cambia, borra ni crea filas de B ni le pasa las suyas; que `anon`
+no ve ni toca nada de nadie ni lee tablas sin dueño que no estén declaradas
+públicas; que un usuario normal no escribe en las tablas sin dueño; storage
+(un objeto por usuario en cada bucket) y que ninguna vista enseñe filas con
+el id de otro. Rojo con un resumen en español: tabla, operación y quién
+puede hacer qué. Nunca escribe en producción.
+
+- Motor (igual en las cuatro apps): `.github/scripts/pruebas-rls/motor.sql`.
+  Lo propio de esta app, en `config.sql`: lo compartido a propósito **con su
+  motivo**, las tablas públicas, valores para sembrar y cómo se desactiva a
+  alguien. Si sale en rojo, o se arregla la policy (flujo de SQL de arriba)
+  o se declara en `config.sql` por qué es a propósito; nunca se quita una
+  comprobación sin motivo.
+- El job `autoprueba` (también en las PR que tocan esos ficheros, sin
+  secrets) carga `autoprueba/esquema.sql`, un esquema de juguete con fallos
+  plantados, y exige encontrar exactamente los de `autoprueba/esperado.txt`.
+  En local: un Postgres 16/17 y `PRUEBA=postgresql://postgres@localhost:5432/x
+  bash .github/scripts/pruebas-rls/ejecutar.sh autoprueba`.
+- Costaviva: cada uno lo suyo; grupos con `es_miembro_de()`. Sin usuarios
+  desactivados (no se prueba). Públicas a propósito: mareas, cámaras,
+  flota, GFW, oleaje, presión, turbidez, ríos y sinónimos; compartido:
+  `especies_comunidad` (lo ve cualquiera con sesión) y la propuesta de
+  sinónimos de anon. Validado el 2026-12-01 con el esquema real (leído del
+  catálogo): 0 fallos.
+
 ## Escaneo de secretos en CI (2026-12-01, ampliación 2 de comun/estandares/seguridad.md)
 
 `.github/workflows/secretos.yml` pasa gitleaks (binario oficial a versión
