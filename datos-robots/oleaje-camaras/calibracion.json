@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-01T10:07:53.255Z",
- "lineasHistorial": 14619,
+ "fecha": "2026-12-01T10:38:05.095Z",
+ "lineasHistorial": 14628,
  "etiquetas": 1755,
  "etiquetasClaude": 314,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.2421,
+   "a": 1.2432,
    "p": 0.5,
-   "n": 406,
+   "n": 407,
    "nEtiquetas": 99,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -58,9 +58,9 @@
    "correlacion": 0.111
   },
   "zarautz/dinamico": {
-   "a": 2.6866,
+   "a": 2.6865,
    "p": 0.5,
-   "n": 1198,
+   "n": 1199,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
