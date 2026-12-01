@@ -14,6 +14,7 @@
 // Fuente por variable (Open-Meteo por defecto; MET Norway / Copernicus si se
 // activan FUENTE_* — ver functions/_lib/fuentes.js, 2026-10-08).
 import { pedirDatosMeteo, fuentesUsadas, fuenteDeVariable } from "./_lib/fuentes.js";
+import { aplicarVientoMet, resumenFuenteViento } from "./_lib/viento-metno.js";
 import { agruparPorZona, horaLocalISO, paramZona, zonaDeSpot, ZONA_POR_DEFECTO } from "../assets/js/regiones.js";
 // Mar abierto frente a "en la playa" para spots abrigados (2026-10-08).
 import { oleajeCostero, zonaOleaje, rangoAltura, acotarMargenesSpots, ajustarMarAbiertoMostrado } from "./_lib/oleaje-costero.js";
@@ -195,6 +196,8 @@ export const SPOTS_ES = [
 // ninguna). Es lo que leen /spots, el sitemap, /registrar-presion y los
 // scripts. /prevision NO lo usa entero: pide región a región.
 export const SPOTS = [...SPOTS_ES, ...spotsRegionesActivas()];
+// Spots que cubre la instantánea de MET Norway (scripts/fuentes/instantanea-met.mjs).
+const SLUGS_ES = new Set(SPOTS_ES.map((s) => s.slug));
 
 // Bloques de 3h que queremos mostrar, igual que el formato anterior
 // (Todosurf), para no tener que tocar el resto de la app.
@@ -762,21 +765,28 @@ async function previsionTodosSpots(spots, env = {}, { mareaOpenMeteo = true } = 
       `forecast_days=2&hourly=${VARIABLES_MARINE}${mareaOpenMeteo ? ",sea_level_height_msl" : ""}`,
       { env }
     ),
+    // El viento de esta petición siempre de Open-Meteo: es el respaldo del
+    // de MET Norway, que se pone encima hora a hora (viento-metno.js,
+    // 2026-12-01). FUENTE_VIENTO=openmeteo apaga MET.
     pedirPorZona(
       spots,
       "forecast",
       "forecast_days=2&hourly=windspeed_10m,winddirection_10m,precipitation,cloudcover,pressure_msl&windspeed_unit=kmh",
-      { env }
+      { env: { ...env, FUENTE_VIENTO: "openmeteo" } }
     ),
     historicoPresionPorSpot(),
     mareaOpenMeteo ? coeficienteMareaCache() : Promise.resolve({}),
   ]);
-  const fuentes = [...new Set([...fuentesUsadas(marinos), ...fuentesUsadas(vientos)])];
+  // Solo España y Portugal: la instantánea de MET no tiene los spots de NZ.
+  const { vientos: vientosMet, aviso: avisoViento } = await aplicarVientoMet(spots, vientos, { env, cubiertos: SLUGS_ES });
+  const usaMet = vientosMet.some((v) => v?.hourly?.fuente_viento?.includes("metno"));
+  const fuentes = [...new Set([...fuentesUsadas(marinos), ...fuentesUsadas(vientos), ...(usaMet ? ["metno"] : [])])];
   const soloOpenMeteo = fuentes.length === 1 && fuentes[0] === "openmeteo";
   const fuenteOleaje = fuenteDeVariable("marine", "wave_height", env);
   return spots.map((spot, i) => {
-    const r = procesarSpot(spot, marinos[i], vientos[i], historicoPresion, coeficientes, fuenteOleaje);
+    const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes, fuenteOleaje);
     if (!soloOpenMeteo) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
+    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de Open-Meteo`;
     return { ...r, fuentesDatos: fuentes };
   });
 }
@@ -818,7 +828,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
   const vientoPorHoraISO = Object.fromEntries(
     horasViento.map((t, i) => [
       t,
-      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i] },
+      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "openmeteo" },
     ])
   );
 
@@ -893,6 +903,9 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       dirOla: dirOlaGrados === null ? null : `${rumboDesdeGrados(dirOlaGrados)} ${Math.round(dirOlaGrados)}°`,
       viento: v ? Math.round(v.viento) : null,
       dirViento: v ? rumboDesdeGrados(v.dirGrados) : null,
+      // De dónde sale el viento de este bloque: "metno" u "openmeteo"
+      // (respaldo, viento-metno.js).
+      fuenteViento: v && Number.isFinite(v.viento) ? v.fuente : null,
       tempAgua: tempAgua === null || tempAgua === undefined ? null : +tempAgua.toFixed(1),
       precipitacion: pn?.precipitacion ?? null,
       nubosidad: pn?.nubosidad ?? null,
@@ -913,6 +926,9 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     actualizado: new Date().toISOString(),
     marea,
     presion,
+    // Fuente del viento de los bloques: "metno", "openmeteo" o
+    // "metno+openmeteo" (2026-12-01, viento-metno.js).
+    fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "openmeteo"),
     // Mar abierto / zona abrigada y dónde cae la celda del modelo.
     zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
     bloques,
