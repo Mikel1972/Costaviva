@@ -414,6 +414,19 @@ Sin IA. No toca los ficheros de la flota.
   isla. IDAPES (Andalucía, CC BY 4.0): sin comprobar a mano. Euskadi,
   Cataluña, MAPA: anuales. Cantabria y Baleares: nada encontrado.
 
+## Dependabot (2026-12-01, seguridad.md de comun, ampliación 4)
+
+`.github/dependabot.yml` (gratis, sin IA) mira las versiones los martes por
+la tarde y abre como mucho una PR agrupada con las acciones de los workflows;
+y otra con las menores de npm de `scripts/camaras`, `marketing`, `seo` y
+`turbidez` (`playwright` se ignora: va fijado a mano). Sin etiquetas. No
+se fusiona sola: se revisa como cualquier PR. Las PR de Dependabot **no
+reciben los secrets de Actions**: todo job de `pull_request` que use uno debe
+saltarse con `github.event.pull_request.user.login == 'dependabot[bot]'`
+(ya lo hace `copia-bd.yml`), o la PR saldrá en rojo. Las librerías que
+las páginas cargan de un CDN no las ve. Las alertas y PR de seguridad se
+encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
+
 ## Copia de seguridad y pruebas en el navegador (2026-10-12, pedido de Mikel)
 
 - **Copia de la base de datos:** Supabase en plan gratuito no hace copias.
