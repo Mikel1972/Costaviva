@@ -33,8 +33,10 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
 #
-# NADA DE ESTO CAMBIA LO QUE VE EL USUARIO: la app sigue en Open-Meteo hasta
-# que se pongan FUENTE_ATMOSFERA / FUENTE_MAR (o por grupo) en Cloudflare.
+# La app sigue en Open-Meteo hasta que se pongan FUENTE_ATMOSFERA / FUENTE_MAR
+# (o por grupo) en Cloudflare, SALVO el viento de /prevision, que desde el
+# 2026-12-01 sale de la instantánea `atmosfera` si tiene menos de 6 h
+# (functions/_lib/viento-metno.js); si no, Open-Meteo.
 #
 # Activación: los `schedule` solo hacen algo con la variable de repositorio
 # FUENTES_GRATUITAS=true (Settings -> Secrets and variables -> Actions ->
