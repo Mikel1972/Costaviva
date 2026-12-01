@@ -7,7 +7,8 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 # cambiar nada en producción (ver CLAUDE.md, "Fuentes gratuitas"). Sin IA.
 #
 # Cuatro partes:
-#   atmosfera   cada 3 h: instantánea de MET Norway Locationforecast para los
+#   atmosfera   cada 3 h (desde el 2026-12-01 la rehace
+#               prevision-precalculada.yml, que sí corre; aquí solo a mano): instantánea de MET Norway Locationforecast para los
 #               spots y una rejilla de 1° -> Supabase Storage
 #               fuentes-gratuitas/atmosfera/todos.json
 #   mar         1 vez al día (tras la pasada de las 02:00 UTC de IBI):
@@ -54,7 +55,6 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 
 on:
   schedule:
-    - cron: "23 */3 * * *"   # atmosfera
     - cron: "47 4 * * *"     # mar
     - cron: "37 6 * * *"     # comparativa
     - cron: "13 8 * * *"     # pasado
@@ -91,10 +91,14 @@ concurrency:
 
 jobs:
   atmosfera:
+    # Solo a mano desde el 2026-12-01: el cron `23 */3` se saltaba muchas
+    # pasadas (trampa 15 de comun). La programada la hace
+    # prevision-precalculada.yml (pg_cron, cada 30 min) cuando la instantánea
+    # pasa de 2 h 45 min. Mismo script y mismo resultado: si coinciden, gana
+    # la última subida, que es igual de válida.
     if: >-
-      vars.AUTOMATION_PAUSED != 'true' && (
-        (github.event_name == 'schedule' && github.event.schedule == '23 */3 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
-        (github.event_name == 'workflow_dispatch' && (inputs.parte == 'atmosfera' || inputs.parte == 'todo')))
+      vars.AUTOMATION_PAUSED != 'true' &&
+        github.event_name == 'workflow_dispatch' && (inputs.parte == 'atmosfera' || inputs.parte == 'todo')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

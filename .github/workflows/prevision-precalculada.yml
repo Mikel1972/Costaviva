@@ -12,6 +12,16 @@ name: Previsión precalculada (cada 30 min)
 # 429, el respaldo de MET Norway / Copernicus (instantáneas del bucket).
 # En rojo si más de la mitad de los spots vienen con error (no se sube).
 # Repo público: los minutos de Actions no cuentan.
+#
+# 2026-12-01 (propuesta costaviva-instantanea-met-fiable, sí de Mikel): este
+# workflow lo lanza pg_cron cada 30 min y SÍ corre; el cron `23 */3` de
+# fuentes-gratuitas.yml se saltaba muchas pasadas (trampa 15 de comun). Así
+# que aquí, antes de calcular, se mira la edad de la instantánea de MET
+# Norway (atmosfera/todos.json, HEAD sin bajarla) y, si tiene 2 h 45 min o
+# más, se rehace con el mismo script (~75 s, cada 3 h). Si pasa de 6 h,
+# ::warning:: en el resumen del run (/prevision estaba en Open-Meteo). Si
+# MET falla, el cálculo sigue (continue-on-error) y se reintenta a los 30 min.
+# Solo con la variable FUENTES_GRATUITAS=true, como el cron de antes.
 
 on:
   schedule:
@@ -35,6 +45,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Edad de la instantánea de MET Norway
+        id: edad
+        if: ${{ vars.FUENTES_GRATUITAS == 'true' }}
+        run: node scripts/fuentes/edad-instantanea-met.mjs
+      - name: Rehacer la instantánea de MET Norway
+        id: met
+        if: ${{ steps.edad.outputs.refrescar == 'true' }}
+        continue-on-error: true
+        env:
+          METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+        run: |
+          mkdir -p /tmp/instantanea/atmosfera
+          node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json
+      - name: Subir la instantánea a Supabase Storage
+        id: subir_met
+        if: ${{ steps.met.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/fuentes/subir-storage.mjs /tmp/instantanea
+      - name: Aviso si no se pudo rehacer
+        if: ${{ steps.met.outcome == 'failure' || steps.subir_met.outcome == 'failure' }}
+        run: |
+          echo "::warning title=Instantánea MET sin rehacer::Falló la instantánea de MET Norway (edad ${{ steps.edad.outputs.edad_horas }} h); se reintenta en la próxima pasada."
+          echo "⚠️ Falló la instantánea de MET Norway; se reintenta en la próxima pasada." >> "$GITHUB_STEP_SUMMARY"
       - name: Calcular
         env:
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
