@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-01T12:09:59.052Z",
+ "actualizado": "2026-12-01T12:40:10.176Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "sopelana",
    "alto": 0,
@@ -21,7 +13,7 @@
   {
    "clave": "zumaia",
    "alto": 2,
-   "bajo": 5,
+   "bajo": 4,
    "spots": [
     "zumaia"
    ]
@@ -44,42 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T09:00",
-   "antes": 1.5,
-   "referencia": 1.2,
-   "visto": "2026-11-24T12:40:03.239Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T03:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-11-24T12:40:03.239Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-11-24T12:40:03.239Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T03:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-24T12:40:03.239Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1888,6 +1844,24 @@
    "antes": 0.5,
    "referencia": 0.3,
    "visto": "2026-12-01T09:39:33.969Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-02T12:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-01T12:40:10.176Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-02T12:00",
+   "antes": 0.5,
+   "referencia": 0.3,
+   "visto": "2026-12-01T12:40:10.176Z"
   }
  ]
 }
