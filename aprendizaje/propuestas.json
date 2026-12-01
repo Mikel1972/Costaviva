@@ -65,5 +65,22 @@
   "clave": "talla-foto-estimada-vs-medida",
   "fecha_aplicada": "2026-11-09",
   "fecha_decision": "2026-11-09"
+ },
+ {
+  "id": "costaviva-instantanea-met-fiable",
+  "fecha": "2026-12-01",
+  "app": "Costaviva",
+  "tipo": "dato",
+  "titulo": "Que la instantánea de MET Norway se genere de verdad cada 3 h",
+  "explicacion_llana": "Desde el 2026-12-01 el viento de los spots sale de MET Norway si su instantánea tiene menos de 6 h; si no, de Open-Meteo. GitHub se salta muchas ejecuciones del cron de 3 h, así que buena parte del día el viento vuelve a Open-Meteo. Propuesta: que el robot de la previsión precalculada (cada 30 min, sin IA) lance la parte «atmosfera» cuando la instantánea pase de 3 h, o mover su cron a otro minuto. Sin coste de API ni IA. Para deshacerlo: quitar ese paso del workflow.",
+  "evidencia": "Del 2026-11-27 al 2026-12-01 hubo 2-4 instantáneas correctas al día en vez de 8, con huecos de hasta ~14 h (la del 2026-12-01 05:56Z seguía siendo la última a las 21:00Z).",
+  "riesgo": "bajo: solo cambia cuándo corre un workflow sin IA; MET pide no pasar de 20 peticiones/s y el script ya va a ~5/s reutilizando lo que no ha caducado.",
+  "requiere_si": true,
+  "estado": "propuesta",
+  "pr": null,
+  "impacto": 2,
+  "esfuerzo": "bajo",
+  "origen": "sesion",
+  "clave": "instantanea-met-fiable"
  }
 ]

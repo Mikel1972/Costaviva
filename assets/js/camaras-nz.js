@@ -102,6 +102,10 @@ export const NZ_ANALISIS_AUTORIZADO = {
   // 2026-11-08: Bowentown, solo enlace a la página de Waihi Beach Coastguard
   // (aprobado por Mikel); sin permiso escrito ni embebido ni análisis.
   waihi_coastguard: false,
+  // 2026-12-01: del buscador de cámaras (Issue #679, aprobado por Mikel).
+  // Directos de YouTube: solo enlace (paywall) y nunca analizados.
+  youtube_livenzcams: false,
+  youtube_oamaru_penguins: false,
 };
 
 export const NZ_EMBED_AUTORIZADO = {
@@ -140,6 +144,10 @@ export const NZ_EMBED_AUTORIZADO = {
   // 2026-11-08: Bowentown, solo enlace a la página de Waihi Beach Coastguard
   // (aprobado por Mikel); sin permiso escrito ni embebido ni análisis.
   waihi_coastguard: false,
+  // 2026-12-01: del buscador de cámaras (Issue #679, aprobado por Mikel).
+  // Directos de YouTube: solo enlace (paywall) y nunca analizados.
+  youtube_livenzcams: false,
+  youtube_oamaru_penguins: false,
 };
 
 // Cómo se embebe cada dueño, si se puede: "imagen_oficial" (la URL de la
@@ -412,6 +420,31 @@ export const CONDICIONES_NZ = {
       "página (decisión de Mikel, 2026-11-08); nada de embebido ni de análisis sin permiso escrito.",
     contacto: "admin@waihibeachcoastguard.co.nz",
   },
+  youtube_livenzcams: {
+    dueno_corto: "LiveNZCams (YouTube)",
+    dueno: "Canal de YouTube LiveNZCams (cámara de Hivismedia New Zealand en Caroline Bay, Timaru)",
+    tipo_dueno: "privado",
+    modos_permitidos: ["enlace"],
+    analisis_permitido: NZ_ANALISIS_AUTORIZADO.youtube_livenzcams,
+    licencia: null,
+    fuentes: ["https://www.youtube.com/watch?v=FgePIvvAE88", "https://developers.google.com/youtube/terms/developer-policies"],
+    cita:
+      "Directo público de YouTube. Su descripción: «This live stream may not be reproduced or restreamed without " +
+      "permission from Hivismedia.co.nz». Solo enlace: Costaviva tiene paywall y YouTube no permite cobrar por ver un " +
+      "reproductor insertado.",
+    contacto: "https://hivismedia.co.nz",
+  },
+  youtube_oamaru_penguins: {
+    dueno_corto: "Ōamaru Penguins (YouTube)",
+    dueno: "Canal de YouTube Ōamaru Penguins (Ōamaru Blue Penguin Colony, con Urban Wildlife Trust)",
+    tipo_dueno: "privado",
+    modos_permitidos: ["enlace"],
+    analisis_permitido: NZ_ANALISIS_AUTORIZADO.youtube_oamaru_penguins,
+    licencia: null,
+    fuentes: ["https://www.youtube.com/watch?v=JLWqo5cX19U", "https://developers.google.com/youtube/terms/developer-policies"],
+    cita: "Directo público de YouTube. Solo enlace: Costaviva tiene paywall y YouTube no permite cobrar por ver un reproductor insertado.",
+    contacto: null,
+  },
 };
 
 // embed: { imagen } o { iframe } que publica el dueño, y refresco_min (cada
@@ -564,6 +597,14 @@ const LISTA = [
     "2026-10-31: directo de YouTube «Gisborne Live Webcam | NZ Weather» encontrado por buscar-camaras.yml", { visto_en: "youtube.com (buscar-camaras)" }),
   cam("bowentown-bar", "nz-waihi-beach", ["Bowentown, barra", "Bowentown bar"], "waihi_coastguard", "https://www.waihibeachcoastguard.co.nz/barcamera", true,
     "2026-11-08: directo de Angelcam activo, fotograma de las 08:48 NZDT: se ven el mar abierto y las olas desde Bowentown Heads", { km: 1 }),
+  // Del buscador de cámaras (Issue #679, aprobadas por Mikel el 2026-12-01).
+  // Revisadas a mano: solo las que ven el mar (descartes y motivos en la PR).
+  cam("windy-muriwai", "nz-muriwai", ["Muriwai, playa", "Muriwai Beach"], "windy", "https://www.windy.com/webcams/1624925278", true,
+    "2026-12-01: imagen de Windy de las 10:00 NZDT, la playa de Muriwai con el mar abierto y las olas rompiendo tras las dunas", { km: 2.0, visto_en: "windy.com (buscar-camaras)" }),
+  cam("livenzcams-caroline-bay", "nz-timaru", ["Timaru, Caroline Bay", "Timaru, Caroline Bay"], "youtube_livenzcams", "https://www.youtube.com/watch?v=FgePIvvAE88", false,
+    "2026-12-01: directo de YouTube «Live Camera - Caroline Bay Timaru New Zealand» activo (isLive), encontrado por buscar-camaras.yml", { visto_en: "youtube.com (buscar-camaras)" }),
+  cam("oamaru-sumpter-wharf", "nz-oamaru", ["Ōamaru, Sumpter Wharf (puerto)", "Ōamaru, Sumpter Wharf (harbour)"], "youtube_oamaru_penguins", "https://www.youtube.com/watch?v=JLWqo5cX19U", false,
+    "2026-12-01: directo de YouTube «Otago Shag Colony, Sumpter Wharf Ōamaru» activo (isLive): la colonia de cormoranes en el muelle con el agua del puerto detrás", { visto_en: "youtube.com (buscar-camaras)" }),
 ];
 
 export const CAMARAS_NZ = LISTA;

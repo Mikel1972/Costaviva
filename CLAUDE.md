@@ -6,6 +6,38 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Viento de /prevision: MET Norway, con Open-Meteo de respaldo (2026-12-01, aprobado por Mikel)
+
+Por la comparativa con las boyas (`datos-robots/fuentes/COMPARATIVA.md`, 14
+días, 4527 horas-boya): velocidad MAE 2,13 m/s MET frente a 2,61 Open-Meteo
+(RMSE 2,70 / 3,27); dirección empatada (MAE 29° / 28°, RMSE 44° / 43°), así
+que velocidad Y dirección salen de MET. Rachas: no se muestran en /prevision
+y el formato compact de MET no las trae. MET es CC BY 4.0 / NLOD, comercial.
+
+- `functions/_lib/viento-metno.js`: /prevision sigue pidiendo todo el forecast
+  a Open-Meteo (con `FUENTE_VIENTO` forzado a openmeteo en esa petición) y pone
+  encima, hora a hora, el viento de la instantánea `atmosfera/todos.json`.
+  **Respaldo por valor**: instantánea que falta, ilegible o con más de 6 h
+  (`MAX_EDAD_VIENTO_MET_HORAS`) → todo Open-Meteo y `avisoViento` en cada
+  spot; spot que no está (Nueva Zelanda: el script solo cubre `SPOTS_ES`, y
+  NZ ni la lee) u hora sin velocidad o dirección → Open-Meteo.
+- Campos nuevos: `fuenteViento` en cada bloque (`metno` | `openmeteo`) y en
+  cada spot (`metno`, `openmeteo` o `metno+openmeteo`). `fuentesDatos` lleva
+  `metno` si algún spot lo usa, y `assets/js/meteo.js` ya pinta su crédito
+  (es/en/pt) junto al de Open-Meteo.
+- **Sesgo conocido, sin corregir a propósito:** MET +1,41 m/s frente a las
+  boyas (Open-Meteo −1,49); las boyas miden a pocos metros y los modelos a
+  10 m. El índice de mar (`mar-bueno.js` e `indiceMar()`, misma fórmula) sube
+  algo con más viento. No aplicar factores sin el sí de Mikel.
+- Vuelta atrás: `FUENTE_VIENTO=openmeteo` en Cloudflare (Production y Preview,
+  y redeploy) y como variable de repositorio (`prevision-precalculada.yml`).
+- Solo /prevision (bloques del spot, mapa, aviso de mar bueno). La hoja hora a
+  hora, las ubicaciones personales (`/meteo/forecast`) y `viento-campo` siguen
+  en Open-Meteo mientras no se ponga `FUENTE_VIENTO=metno`.
+- **Ojo:** el cron `23 */3` de `atmosfera` se salta muchas veces (del
+  2026-11-27 al 12-01, 2-4 instantáneas al día, huecos de hasta ~14 h). En
+  esos huecos el viento vuelve a Open-Meteo. Pruebas: `test/viento-metno.test.js`.
+
 ## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
 
 Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
@@ -413,6 +445,19 @@ Sin IA. No toca los ficheros de la flota.
   Asturias: mensual por lonja sin especie (CC BY 4.0). Canarias: mensual por
   isla. IDAPES (Andalucía, CC BY 4.0): sin comprobar a mano. Euskadi,
   Cataluña, MAPA: anuales. Cantabria y Baleares: nada encontrado.
+
+## Dependabot (2026-12-01, seguridad.md de comun, ampliación 4)
+
+`.github/dependabot.yml` (gratis, sin IA) mira las versiones los martes por
+la tarde y abre como mucho una PR agrupada con las acciones de los workflows;
+y otra con las menores de npm de `scripts/camaras`, `marketing`, `seo` y
+`turbidez` (`playwright` se ignora: va fijado a mano). Sin etiquetas. No
+se fusiona sola: se revisa como cualquier PR. Las PR de Dependabot **no
+reciben los secrets de Actions**: todo job de `pull_request` que use uno debe
+saltarse con `github.event.pull_request.user.login == 'dependabot[bot]'`
+(ya lo hace `copia-bd.yml`), o la PR saldrá en rojo. Las librerías que
+las páginas cargan de un CDN no las ve. Las alertas y PR de seguridad se
+encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
 
 ## Copia de seguridad y pruebas en el navegador (2026-10-12, pedido de Mikel)
 
@@ -2215,8 +2260,9 @@ spots; lo que se paga es eso, no el número de fetches.
 Decisión de Mikel: "por ahora gratis". Se montan dos fuentes gratuitas y
 válidas para uso comercial **en paralelo** a Open-Meteo, se comparan contra
 las boyas y se cambia **variable a variable** solo cuando Mikel vea la
-comparativa. **Hoy producción sigue entera en Open-Meteo** (interruptores
-apagados).
+comparativa. Interruptores apagados; **desde el 2026-12-01 el viento de
+/prevision sale de MET Norway** con Open-Meteo de respaldo (sección "Viento
+de /prevision", arriba); lo demás sigue en Open-Meteo.
 
 **Condiciones verificadas (2026-10-08):**
 - **MET Norway Locationforecast 2.0** (api.met.no/doc/TermsOfService):
@@ -3675,7 +3721,7 @@ explicación.
 
 | Ruta | Fichero | Qué hace | Auth |
 |---|---|---|---|
-| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Open-Meteo + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
+| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Open-Meteo, viento de MET Norway + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
 | `/meteo/forecast`, `/meteo/marine` | `meteo/[api].js` | GET: proxy de Open-Meteo para el navegador, con lista blanca de parámetros, coordenadas a 0,01° y caché en el edge; añade la key comercial si existe `OPEN_METEO_API_KEY`; con los interruptores `FUENTE_*` sirve MET Norway / Copernicus con la misma forma (ver secciones de Open-Meteo y de fuentes gratuitas arriba) | No requiere sesión |
 | `/luna` | `luna.js` | Fase y posición lunar por coordenadas (`?lat=&lon=`) | No requiere sesión |
 | `/rayos-imagen` | `rayos-imagen.js` | Proxy del mapa de rayos de AEMET | No requiere sesión |
@@ -6560,3 +6606,22 @@ puede hacer qué. Nunca escribe en producción.
   `especies_comunidad` (lo ve cualquiera con sesión) y la propuesta de
   sinónimos de anon. Validado el 2026-12-01 con el esquema real (leído del
   catálogo): 0 fallos.
+
+## Escaneo de secretos en CI (2026-12-01, ampliación 2 de comun/estandares/seguridad.md)
+
+`.github/workflows/secretos.yml` pasa gitleaks (binario oficial a versión
+fija con sha256 comprobado; sin IA, sin licencia) en cada PR y en cada push a
+main, **solo sobre los commits nuevos**: una clave vieja ya rotada que siga
+en el historial no lo deja en rojo para siempre. Si encuentra algo, rojo,
+con regla, fichero, línea y commit en el resumen y nunca el valor
+(`--redact`). Lanzado a mano (`workflow_dispatch`) escanea todo el
+historial y solo informa, para auditorías. Repo público: sin límite de minutos.
+
+- Excepciones en `.github/gitleaks.toml` (en `.github/` para que Pages no
+  la sirva), cada una con su porqué: clave publicable de Supabase
+  `sb_publishable_…` y JWT con `role=anon` (una `service_role` sigue
+  saltando). Excepciones propias: el token de Cloudflare Web Analytics (`data-cf-beacon`), las lookup keys de Stripe y un UUID inventado de los tests. El historial completo da 0 hallazgos con estas excepciones (las JWT anon antiguas, ya desactivadas, son públicas por diseño).
+- **Un secreto de verdad se rota, no se añade a las excepciones.** Los
+  comentarios `gitleaks:allow` no valen (`--ignore-gitleaks-allow`).
+- En local: descarga la misma versión y
+  `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
