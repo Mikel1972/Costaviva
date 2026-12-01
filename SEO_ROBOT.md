@@ -77,3 +77,13 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: sin cambios evaluables todavía. Cambios nuevos: ninguno (con visitas cerca del objetivo y altas a cero, el problema no parece de texto; ver propuesta). Propuesta para Mikel: costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - PARTE A y B: ninguna; sin datos que lo justifiquen. PARTE D (DeepL): día 24, no aplica.
 - Esperado próxima pasada: PR fusionada; 40 o más indexadas; primer s1 de /spots (cambio del 20-nov).
+
+## 2026-12-01 06:4x UTC (martes)
+- Aviso: SEO_ESTADO.md es del 2026-11-27 12:56 UTC (no de hoy). Indexadas 115 de 300 inspeccionadas (38 %; antes 39 de 500 el 20-nov: salto grande, la inspección ahora cubre las 300 primeras URLs y todas las páginas de /especies, /aprende y regiones están indexadas; /spots 19/105, /mareas 41/105). Sitemap 1702 URLs. 127 "Descubierta: sin indexar" y 58 "Google no reconoce esta URL"; 185 sin rastrear nunca. Google, semana 16-nov (informe de palabras): 526 impresiones (▲27 %), 4 clics, posición 26,3 (▼6 %, mejora).
+- País priorizado: España (pais_foco; PT y NZ también en rojo y sin huecos trabajables que no sean técnicas).
+- PARTE C: ningún cambio. Los huecos con más puntuación ya tienen cambio reciente o en medición: /spots/region/galicia (título y descripción cambiados el 28-nov), calamar/lubina (23-oct, s4 pos. 54,3 frente a 58,4: mejora leve), /spots (20-nov) y /especies (24-nov) sin medir aún. "mareas"/"mareas vivas" (/mareas/malaga, 2-3 impresiones) no justifican tocar. "diferencia entre chipirón y calamar" (14 impr., pos. 89,6) pediría una respuesta con datos que la app no tiene con fuente: se deja el hueco. Técnicas (jigging, spinning…): sin datos reales con fuente.
+- Veredictos: 12-oct y 20-nov, 24-nov pendientes; 23-oct mejora. Nada que revertir.
+- PARTE A y B: ninguna; sin datos que lo justifiquen.
+- PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
+- KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
+- Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
