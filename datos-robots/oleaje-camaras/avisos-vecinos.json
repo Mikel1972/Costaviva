@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T11:39:47.838Z",
+ "actualizado": "2026-12-01T12:09:59.052Z",
  "dias": 7,
  "repetidos": [
   {
@@ -44,15 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-24T18:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-11-24T11:39:50.135Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
