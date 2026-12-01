@@ -34,9 +34,17 @@ y el formato compact de MET no las trae. MET es CC BY 4.0 / NLOD, comercial.
 - Solo /prevision (bloques del spot, mapa, aviso de mar bueno). La hoja hora a
   hora, las ubicaciones personales (`/meteo/forecast`) y `viento-campo` siguen
   en Open-Meteo mientras no se ponga `FUENTE_VIENTO=metno`.
-- **Ojo:** el cron `23 */3` de `atmosfera` se salta muchas veces (del
-  2026-11-27 al 12-01, 2-4 instantáneas al día, huecos de hasta ~14 h). En
-  esos huecos el viento vuelve a Open-Meteo. Pruebas: `test/viento-metno.test.js`.
+- **Instantánea fiable (2026-12-01, propuesta `costaviva-instantanea-met-fiable`):**
+  el cron `23 */3` de `atmosfera` se saltaba muchas pasadas (trampa 15: del
+  2026-11-27 al 12-01, 2-4 instantáneas al día, huecos de ~14 h, y el viento
+  volvía a Open-Meteo). Ya no existe: la rehace `prevision-precalculada.yml`
+  (pg_cron, cada 30 min), que antes de calcular hace un HEAD del objeto
+  (`scripts/fuentes/edad-instantanea-met.mjs`, Last-Modified) y, con 2 h 45
+  min o más, corre `instantanea-met.mjs` y la sube (~75 s, una vez cada 3 h).
+  Con más de 6 h deja `::warning::` en el resumen del run; si MET o la subida
+  fallan, el cálculo sigue y se reintenta a los 30 min. `fuentes-gratuitas.yml`
+  `atmosfera` queda solo a mano. Requiere `FUENTES_GRATUITAS=true`.
+  Pruebas: `test/viento-metno.test.js` y `test/edad-instantanea-met.test.js`.
 
 ## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
 
