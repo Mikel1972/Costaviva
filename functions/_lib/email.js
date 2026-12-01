@@ -13,7 +13,9 @@
 const RESEND_URL = "https://api.resend.com/emails";
 export const REMITENTE_AVISOS = "Costaviva <avisos@costaviva.org>";
 
-export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo } = {}) {
+// `headers`: cabeceras extra del email (p. ej. List-Unsubscribe del aviso de
+// mar bueno, RFC 8058).
+export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo, headers } = {}) {
   const apiKey = env?.RESEND_API_KEY;
   if (!apiKey) {
     console.error("[email] RESEND_API_KEY no configurada; no se envía:", subject);
@@ -23,6 +25,7 @@ export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, t
   if (text) payload.text = text;
   if (html) payload.html = html;
   if (replyTo) payload.reply_to = replyTo;
+  if (headers && Object.keys(headers).length) payload.headers = headers;
 
   try {
     const res = await fetch(RESEND_URL, {

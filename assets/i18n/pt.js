@@ -1494,6 +1494,13 @@
   "susc.datos_mas": "Mais informação",
   "susc.datos_si": "Feito: voltamos a usar as suas capturas de forma anónima.",
   "susc.datos_no": "Feito: deixamos de usar as suas capturas para as estatísticas e o índice.",
-  "susc.datos_error": "Não foi possível guardar. Tente novamente."
+  "susc.datos_error": "Não foi possível guardar. Tente novamente.",
+  "susc.mar_titulo": "🌊 Aviso de mar bom",
+  "susc.mar_explica": "Se o ativar, enviamos-lhe um email quando a previsão das próximas 24 horas indicar mar calmo no seu pesqueiro favorito. No máximo um por semana, e pode cancelar a qualquer momento.",
+  "susc.mar_casilla": "Avise-me por email quando o mar estiver bom no meu pesqueiro favorito",
+  "susc.mar_sin_favoritos": "Ainda não tem nenhum pesqueiro favorito: marque-o com ☆ na sua ficha do mapa para receber o aviso.",
+  "susc.mar_si": "Feito: avisamos por email quando o mar estiver bom (no máximo uma vez por semana).",
+  "susc.mar_no": "Feito: já não lhe enviaremos o aviso de mar bom.",
+  "susc.mar_error": "Não foi possível guardar. Tente novamente."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

@@ -1492,6 +1492,13 @@
   "susc.datos_mas": "Más información",
   "susc.datos_si": "Hecho: volvemos a usar tus capturas de forma anónima.",
   "susc.datos_no": "Hecho: dejamos de usar tus capturas para las estadísticas y el índice.",
-  "susc.datos_error": "No se ha podido guardar. Inténtalo de nuevo."
+  "susc.datos_error": "No se ha podido guardar. Inténtalo de nuevo.",
+  "susc.mar_titulo": "🌊 Aviso de mar bueno",
+  "susc.mar_explica": "Si lo activas, te enviamos un email cuando la previsión de las próximas 24 horas dé mar tranquilo en tu spot favorito. Como mucho uno por semana, y puedes darte de baja en cualquier momento.",
+  "susc.mar_casilla": "Avísame por email cuando el mar esté bueno en mi spot favorito",
+  "susc.mar_sin_favoritos": "Aún no tienes ningún spot favorito: márcalo con ☆ en su ficha del mapa para recibir el aviso.",
+  "susc.mar_si": "Hecho: te avisaremos por email cuando el mar esté bueno (como mucho una vez por semana).",
+  "susc.mar_no": "Hecho: ya no te enviaremos el aviso de mar bueno.",
+  "susc.mar_error": "No se ha podido guardar. Inténtalo de nuevo."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

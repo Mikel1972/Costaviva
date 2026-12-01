@@ -1492,6 +1492,13 @@
   "susc.datos_mas": "More information",
   "susc.datos_si": "Done: we will use your catches anonymously again.",
   "susc.datos_no": "Done: we have stopped using your catches for statistics and the index.",
-  "susc.datos_error": "Could not save. Please try again."
+  "susc.datos_error": "Could not save. Please try again.",
+  "susc.mar_titulo": "🌊 Good-sea alert",
+  "susc.mar_explica": "If you turn it on, we email you when the forecast for the next 24 hours shows a calm sea at your favourite spot. At most once a week, and you can unsubscribe at any time.",
+  "susc.mar_casilla": "Email me when the sea is good at my favourite spot",
+  "susc.mar_sin_favoritos": "You don't have a favourite spot yet: mark one with ☆ on its card in the map to get the alert.",
+  "susc.mar_si": "Done: we will email you when the sea is good (at most once a week).",
+  "susc.mar_no": "Done: we will not send you the good-sea alert any more.",
+  "susc.mar_error": "Could not save. Please try again."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

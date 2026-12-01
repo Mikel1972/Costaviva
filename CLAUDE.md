@@ -32,6 +32,42 @@ mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
 - Test: `test/seguridad-2026-11-30.test.js`, `test/escapar-html.test.js`,
   `test/sos-limite.test.js`.
 
+## Aviso de mar bueno (2026-12-01, Mikel: «hazlo»; APAGADO hasta que lo encienda)
+
+Retención (robot de patrones de uso, 30/11: cuentas que se enfrían). Email
+«🌊 Mar bueno en <spot>» **solo a quien lo pide** (LSSI): casilla «Avísame
+por email cuando el mar esté bueno en mi spot favorito» en «Tu cuenta»
+(`suscripcion.html#mar-bueno`), **desmarcada por defecto**. Sin IA ni APIs de
+pago.
+
+- **Mar bueno** (`functions/_lib/mar-bueno.js`): en las próximas 24 h de la
+  previsión precalculada (`prevision/es.json`, los 8 bloques de 3 h) hay
+  **2 bloques seguidos de día** (empiezan de 6:00 a 18:00, hora del spot) con
+  **índice de mar < 34**: la fórmula de `indiceMar()` de `index.html` (test
+  que lo compara) y el corte del verde «tranquilo» de `nivelMar()`. Solo
+  spots fijos favoritos (los personalizados no están en `/prevision`; NZ
+  tampoco por ahora). Hasta 3 spots por email.
+- **1 email cada 7 días como mucho**: `reservar_aviso_mar_bueno()` marca
+  `perfiles.aviso_mar_bueno_ultimo_en` antes de enviar y
+  `anular_reserva_aviso_mar_bueno()` la quita si Resend falla.
+- **Baja en un clic**: enlace `/baja-mar-bueno?t=<aviso_mar_bueno_token>`
+  (GET apaga y enseña una página; POST para `List-Unsubscribe-Post`, RFC 8058)
+  + cabeceras `List-Unsubscribe` (`enviarEmail` admite `headers`). El email
+  dice por qué lo recibe. es/en/pt por `user_metadata.idioma`.
+- **Interruptor `AVISO_MAR_BUENO_ACTIVO`** (Cloudflare Pages, solo `true`):
+  apagado, `/avisar-mar-bueno` responde 200 `apagado` sin leer nada.
+- Cron: `aviso-mar-bueno.yml` a las 17:43 UTC (mañana entero en las 24 h),
+  `X-Cron-Secret` con `PRESION_CRON_SECRET`. Guarda: más de 100 de golpe, no
+  envía ninguno. Sin previsión precalculada reciente, no envía.
+- Migración **sin aplicar** `20261201090000_aviso_mar_bueno.sql` (columnas
+  en `perfiles` + RPC `fijar_aviso_mar_bueno` para authenticated y 4
+  funciones solo service_role; sin tablas ni policies nuevas). Sin ella la
+  casilla no sale y el endpoint responde `migracion_pendiente`.
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `AVISO_MAR_BUENO_ACTIVO=true` en Cloudflare Pages Production y
+  redeploy (trampa 1). `CRON_SECRET`, `RESEND_API_KEY` y
+  `SUPABASE_SERVICE_ROLE_KEY` ya existen. Pruebas: `test/mar-bueno.test.js`.
+
 ## País de residencia obligatorio antes de pagar (2026-11-25, aprobado por Mikel)
 
 La zona de precio ya **no** sale del país de la conexión: sale del país de
