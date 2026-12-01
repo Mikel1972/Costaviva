@@ -6540,3 +6540,22 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 `medidas.json`** (fecha, título, PR y patrones de ruta) en la misma PR.
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
+
+## Escaneo de secretos en CI (2026-12-01, ampliación 2 de comun/estandares/seguridad.md)
+
+`.github/workflows/secretos.yml` pasa gitleaks (binario oficial a versión
+fija con sha256 comprobado; sin IA, sin licencia) en cada PR y en cada push a
+main, **solo sobre los commits nuevos**: una clave vieja ya rotada que siga
+en el historial no lo deja en rojo para siempre. Si encuentra algo, rojo,
+con regla, fichero, línea y commit en el resumen y nunca el valor
+(`--redact`). Lanzado a mano (`workflow_dispatch`) escanea todo el
+historial y solo informa, para auditorías. Repo público: sin límite de minutos.
+
+- Excepciones en `.github/gitleaks.toml` (en `.github/` para que Pages no
+  la sirva), cada una con su porqué: clave publicable de Supabase
+  `sb_publishable_…` y JWT con `role=anon` (una `service_role` sigue
+  saltando). Excepciones propias: el token de Cloudflare Web Analytics (`data-cf-beacon`), las lookup keys de Stripe y un UUID inventado de los tests. El historial completo da 0 hallazgos con estas excepciones (las JWT anon antiguas, ya desactivadas, son públicas por diseño).
+- **Un secreto de verdad se rota, no se añade a las excepciones.** Los
+  comentarios `gitleaks:allow` no valen (`--ignore-gitleaks-allow`).
+- En local: descarga la misma versión y
+  `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
