@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-01T12:37:59.554Z",
- "lineasHistorial": 14670,
+ "fecha": "2026-12-01T13:08:00.661Z",
+ "lineasHistorial": 14681,
  "etiquetas": 1755,
  "etiquetasClaude": 314,
  "calibracion": {
@@ -44,9 +44,9 @@
    "correlacion": -0.046
   },
   "donostia/principal": {
-   "a": 3.5056,
+   "a": 3.4856,
    "p": 0.5,
-   "n": 78,
+   "n": 79,
    "nEtiquetas": 18,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
@@ -55,12 +55,12 @@
    "hMax": 5.34,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.107
+   "correlacion": 0.103
   },
   "zarautz/dinamico": {
-   "a": 2.6866,
+   "a": 2.686,
    "p": 0.5,
-   "n": 1202,
+   "n": 1203,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -315,9 +315,9 @@
    "correlacion": -0.279
   },
   "orio/principal": {
-   "a": 2.4348,
+   "a": 2.423,
    "p": 0.5,
-   "n": 125,
+   "n": 126,
    "nEtiquetas": 24,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -328,7 +328,7 @@
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.35
+   "correlacion": 0.347
   },
   "getaria/malkorbe": {
    "a": 2.4741,
@@ -523,8 +523,8 @@
    "sustituye": true,
    "motivo": "21 etiquetas",
    "ruido": {
-    "ruido": 0.684,
-    "pares": 18
+    "ruido": 0.89,
+    "pares": 19
    }
   },
   "orio": {
@@ -539,8 +539,8 @@
    "sustituye": true,
    "motivo": "307 etiquetas",
    "ruido": {
-    "ruido": 0.541,
-    "pares": 799
+    "ruido": 0.54,
+    "pares": 800
    }
   },
   "getaria": {
@@ -642,16 +642,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 74,
+   "n": 75,
    "suficiente": true,
    "lineas": -0.181,
-   "cerca": -0.048
+   "cerca": -0.038
   },
   "sopelana": {
-   "n": 55,
+   "n": 56,
    "suficiente": false,
-   "lineas": -0.29,
-   "cerca": -0.154
+   "lineas": -0.297,
+   "cerca": -0.169
   },
   "castrourdiales": {
    "n": 23,
@@ -702,16 +702,16 @@
    "cerca": 0.828
   },
   "bakio": {
-   "n": 27,
+   "n": 28,
    "suficiente": false,
-   "lineas": 0.06,
-   "cerca": -0.114
+   "lineas": 0.086,
+   "cerca": -0.096
   },
   "donostia": {
-   "n": 4,
+   "n": 5,
    "suficiente": false,
-   "lineas": 0.258,
-   "cerca": -0.333
+   "lineas": 0.354,
+   "cerca": -0.25
   },
   "getaria": {
    "n": 3,
