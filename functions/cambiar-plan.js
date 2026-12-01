@@ -21,9 +21,7 @@ import { VERSION as VERSION_ACEPTACION, IDIOMAS as IDIOMAS_ACEPTACION } from "..
 import CONFIG_PRECIOS from "./_lib/precios-zonas.json";
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 
 const MENSAJE_GENERICO = "No se ha podido cambiar el plan ahora mismo. Vuelve a intentarlo en unos minutos; si sigue fallando, escríbenos.";
 
@@ -55,7 +53,7 @@ async function stripe(clave, metodo, ruta, params) {
 async function supa(token, ruta, init = {}) {
   return fetch(`${SUPABASE_URL}${ruta}`, {
     ...init,
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },
   });
 }
 

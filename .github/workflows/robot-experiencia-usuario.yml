@@ -111,7 +111,8 @@ jobs:
       issues: write
     env:
       SUPABASE_URL: "https://imncbmizxkorotpeisic.supabase.co"
-      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc"
+      # Clave publicable (pública por diseño); la fuente es assets/js/supabase-publica.js.
+      SUPABASE_ANON_KEY: "sb_publishable_lejW5ahh4yJ581PsI4ES4g_blUIkhLG"
       PRODUCCION_URL: "https://costaviva.org"
       TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
       TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}

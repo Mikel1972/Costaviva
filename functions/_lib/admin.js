@@ -13,9 +13,9 @@
 //      "no").
 // Cualquier fallo de red o respuesta rara = no autorizado (fail-closed).
 
-export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-export const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+// URL y clave publicable de Supabase: un solo sitio, ../../assets/js/supabase-publica.js.
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
+export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };
 
 export function tokenDe(request) {
   const auth = request.headers.get("Authorization") || "";
@@ -29,7 +29,7 @@ export async function requireSesion(request) {
   if (!token) return { ok: false, status: 401, error: "Falta la sesión." };
   try {
     const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
     });
     if (!resp.ok) return { ok: false, status: 401, error: "La sesión no es válida o ha caducado." };
     const user = await resp.json();
@@ -48,7 +48,7 @@ export async function requireAdmin(request) {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
       method: "POST",
       headers: {
-        apikey: SUPABASE_ANON_KEY,
+        apikey: SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${sesion.token}`,
         "content-type": "application/json",
       },

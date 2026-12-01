@@ -110,7 +110,7 @@ export async function contarVisita(datos, { url, anonKey, fetchImpl = fetch }) {
   try {
     const r = await fetchImpl(`${url}/rest/v1/rpc/contar_visita_publica`, {
       method: "POST",
-      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, "content-type": "application/json" },
+      headers: { apikey: anonKey, "content-type": "application/json" },
       body: JSON.stringify(datos),
     });
     if (!r.ok && r.status !== 404) console.warn(`contar_visita_publica HTTP ${r.status}`);

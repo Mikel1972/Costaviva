@@ -58,9 +58,7 @@ import { CAMARAS_EXTERNAS, claveSalud, resultadoComprobacionExterna, lecturaSalu
 import { ajustarConApis, consultarYoutube, consultarWindy } from "./apis-externas.mjs";
 
 const BASE_URL = "https://costaviva.org";
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
 const CRON_SECRET = process.env.CRON_SECRET;
 if (!CRON_SECRET) {
   console.error("Falta la variable de entorno CRON_SECRET");
@@ -220,7 +218,7 @@ async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
 // lleva (debounce de fallos/frame plano).
 async function estadoPrevioPorSlug() {
   const resp = await fetch(`${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,ultima_senal_en,hash_frame,hash_desde,fallos_seguidos`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
   });
   if (!resp.ok) return {};
   const filas = await resp.json();

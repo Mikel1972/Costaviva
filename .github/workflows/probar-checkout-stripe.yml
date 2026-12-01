@@ -57,7 +57,7 @@ jobs:
           # Mismo método que smoke-test.yml: sin password, vía API admin. El
           # CAPTCHA de Turnstile bloquea el login por password desde CI (ver
           # CLAUDE.md), así que esta es la única vía que funciona.
-          SUPABASE_ANON_KEY=$(grep -oE "eyJ[A-Za-z0-9_.-]{40,}" index.html | head -1)
+          SUPABASE_ANON_KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" assets/js/supabase-publica.js | head -1)
           enlace=$(curl -sS -X POST "$SUPABASE_URL/auth/v1/admin/generate_link" \
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/json" \

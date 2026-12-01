@@ -90,11 +90,11 @@ jobs:
           HOY=$(date -u +%F)
           if [ "$(date -u +%H)" -lt 3 ]; then echo "Antes de las 03:00 UTC: no toca."; exit 0; fi
           if [ -f "$F" ] && grep -q "\"generado_en\": *\"$HOY" "$F"; then echo "Ya volcado hoy."; exit 0; fi
-          KEY=$(grep -oE "eyJ[A-Za-z0-9_.-]{40,}" scripts/camaras/comprobar-camaras.mjs | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" assets/js/supabase-publica.js | head -1)
           curl -sSf -G "$SUPABASE_URL/rest/v1/camara_estado" \
             --data-urlencode "select=spot_slug,sin_senal,motivo,fallos_seguidos,ultima_senal_en,fuente_usada" \
             --data-urlencode "order=fallos_seguidos.desc" \
-            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -o /tmp/camaras.json
+            -H "apikey: $KEY" -o /tmp/camaras.json
           mkdir -p datos-robots
           node -e '
             const fs = require("fs");

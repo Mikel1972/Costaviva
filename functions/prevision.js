@@ -497,14 +497,13 @@ function calcularPresion(horas, presiones, valorHistorico3h, zona = ZONA_POR_DEF
 // que cualquier fila ahí dentro sirve como aproximación razonable. Si
 // falla o no hay filas (tabla vacía al principio), devuelve {} — cada
 // spot cae de vuelta a la comparación dentro del forecast.
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 async function historicoPresionPorSpot() {
   try {
     const desde = new Date(Date.now() - 3.5 * 3600 * 1000).toISOString();
     const hasta = new Date(Date.now() - 2.5 * 3600 * 1000).toISOString();
     const url = `${SUPABASE_URL}/rest/v1/presion_historico?select=spot_slug,valor_hpa&medido_en=gte.${desde}&medido_en=lte.${hasta}&order=medido_en.desc`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const mapa = {};
@@ -523,7 +522,7 @@ async function historicoPresionPorSpot() {
 async function coeficienteMareaCache() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?select=spot_slug,valor`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const mapa = {};
@@ -550,7 +549,7 @@ async function datosTurbidezPorSpot() {
   try {
     const desde = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     const url = `${SUPABASE_URL}/rest/v1/turbidez_historico?select=spot_slug,fecha,saturacion_media&fecha=gte.${desde}&order=fecha.asc`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const porSpot = {};
@@ -579,7 +578,7 @@ async function datosTurbidezPorSpot() {
 async function datosCamarasPorSpot() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,sin_senal,motivo,ultima_senal_en,comprobado_en,hash_desde`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const resultado = {};
@@ -608,7 +607,7 @@ async function datosOleajeCamaras() {
     const url =
       `${SUPABASE_URL}/rest/v1/oleaje_camara_lecturas?select=camara,fecha,estado,encuadre,espuma,estimacion_camara_m,rango_min_m,rango_max_m,error_rel,modelo_camara_m,mar_abierto_m,sustituye_modelo` +
       `&estado=eq.ok&fecha=gte.${encodeURIComponent(desde)}&order=fecha.desc&limit=600`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return { lecturas: {}, medidas: {} };
     const r = filasLecturas(await resp.json());
     return { ...r, lecturas: lecturasContraOrilla(COEF_COSTA, r.lecturas) };
@@ -633,7 +632,7 @@ async function datosOleajeCamaras() {
 async function datosMonteRios() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/euskalmet_rios?select=rio,punto,precipitacion_mm,estacion_precip_nombre,presion_hpa,estacion_presion_nombre,temperatura_c,humedad_pct,viento_vel_kmh,viento_dir_grados,actualizado_en`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const resultado = {};

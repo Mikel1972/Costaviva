@@ -1209,9 +1209,8 @@
 <script>I18n.aplicarInicio();</script>
 <script type="module">
   import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-  const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
   // Punto verde de "hay novedades" en la pestaña Grupos del menú inferior
   // (pedido explícito del usuario, 2026-09-15) — se comprueba una vez al

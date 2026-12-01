@@ -305,9 +305,8 @@ import { enlaceAmigo, enlaceWhatsapp, mensajeParaCompartir, textoResumen, REGLAS
 import { VERSION as VERSION_ACEPTACION, textoAceptacion, textoSiCerramos, idiomaAceptacion } from "/assets/js/consentimiento.js";
 import { opcionesPaises, paisResidenciaValido, motivoBizumResidencia } from "/assets/js/pais-residencia.js";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const cajaEl = document.getElementById("caja");
 const subEstadoEl = document.getElementById("subEstado");

@@ -19,13 +19,11 @@
 import { enviarEmail as enviarConResend, esc } from "./_lib/email.js";
 import { regionPorCoordenadas, zonaPorCoordenadas } from "../assets/js/regiones.js";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 
 async function usuarioDesdeToken(token) {
   const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
   return resp.json();
@@ -45,7 +43,7 @@ export function superaLimiteSos(n, max = MAX_AVISOS_HORA) {
   return Number.isFinite(n) && n >= max;
 }
 
-const cabeceras = (token, extra = {}) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, ...extra });
+const cabeceras = (token, extra = {}) => ({ apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, ...extra });
 
 // Avisos de la última hora (RLS: solo los suyos, con su propio token).
 async function avisosUltimaHora(token, userId) {
@@ -82,7 +80,7 @@ async function registrarAviso(token, userId, lat, lon, tipo) {
 async function contactosDelUsuario(token) {
   const resp = await fetch(
     `${SUPABASE_URL}/rest/v1/contactos_emergencia?select=nombre,email&email=not.is.null&order=creado_en.asc&limit=${MAX_DESTINATARIOS}`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } }
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
   );
   if (!resp.ok) throw new Error("no se pudieron leer los contactos de emergencia");
   return resp.json();

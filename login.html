@@ -482,7 +482,7 @@
 // 2) "revisa tu email" — cajaRegistroEsperando
 // 3) enlace del email → crear contraseña (updateUser) — cajaNuevaContrasena
 //
-// La anon key de abajo es pública por diseño (va en el cliente), la
+// La clave publicable (assets/js/supabase-publica.js) es pública por diseño (va en el cliente), la
 // seguridad real la da Row Level Security en las tablas de Supabase, no
 // ocultar esta clave.
 // ---------------------------------------------------------------------------
@@ -497,8 +497,7 @@ import { metadatosAceptacion } from "/assets/js/hoja-condiciones.js";
 // datos los copia (origen_altas, referidos). Ver assets/js/origen.js.
 capturarOrigen();
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
 
 // detectSessionInUrl: false — la detección automática de Supabase para
 // el enlace de recuperación (parámetro "?code=" de PKCE) demostró no
@@ -506,7 +505,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // contraseña): con una sesión ya guardada en el navegador, entraba
 // directo al mapa sin procesar el código de recuperación. Se gestiona
 // ese intercambio a mano en su lugar, de forma determinista.
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { detectSessionInUrl: false },
 });
 

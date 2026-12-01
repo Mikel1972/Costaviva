@@ -3208,11 +3208,19 @@ otro usuario". Cualquier cambio que toque `alarma.html`,
 
 - Proyecto real: **`imncbmizxkorotpeisic`** (no lo confundas con el de
   otro proyecto — Pólizas.ai, Etxeapala y Lurnahi tienen el suyo propio).
-- La anon key está hardcodeada en `index.html`, `login.html`,
-  `alarma.html`, `diario.html` y `functions/sos-alerta.js` — **esto es
-  correcto y esperado**, la anon key es pública por diseño. Lo que nunca
-  debe aparecer en el repo es una `service_role` key ni ningún secreto
-  equivalente.
+- Clave pública (2026-12-01): la **publishable** (`sb_publishable_...`),
+  en un solo sitio, `assets/js/supabase-publica.js`, que importan las
+  páginas, las Functions, los scripts y los tests; los workflows la leen de
+  ahí con `grep` (o la llevan escrita en su `env`, con el nombre de variable
+  `SUPABASE_ANON_KEY` de siempre). Es pública por diseño. Lo que nunca debe
+  aparecer en el repo es una `service_role`/`sb_secret_` ni ningún secreto
+  equivalente. No es un JWT: va solo en `apikey`; en peticiones anónimas
+  NO se manda `Authorization: Bearer <clave>` (con un valor distinto del de
+  `apikey` Supabase lo rechaza); con sesión, `Authorization: Bearer <token
+  del usuario>` como siempre. La anon key JWT antigua ya no se usa en el
+  repo; antes de desactivar las claves legacy en Supabase hay que cambiar
+  también `SUPABASE_SERVICE_ROLE_KEY` (GitHub y Cloudflare) por una
+  `sb_secret_`, porque desactivarlas apaga también la service_role JWT.
 - `RESEND_API_KEY` (para el email de SOS) vive solo en Cloudflare Pages
   como variable de entorno tipo "Secret" — nunca en el repo.
 - `EUSKALMET_EMAIL` (2026-11-05): el email de la cuenta asociada a

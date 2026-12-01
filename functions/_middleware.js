@@ -109,11 +109,11 @@ export function conNoindex(respuesta) {
 // cadenas que se metan con innerHTML), URLs javascript: y eval(). Usa
 // addEventListener.
 
-export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-// Clave anon: pública por diseño (va en todas las páginas). Solo puede
-// llamar a contar_visita_publica(), que suma 1 a un recuento agregado.
-export const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+// URL y clave publicable de Supabase: un solo sitio, ../assets/js/supabase-publica.js.
+// La clave es pública por diseño (va en todas las páginas). Aquí solo se
+// usa para contar_visita_publica(), que suma 1 a un recuento agregado.
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };
 
 export function generarNonce() {
   const bytes = new Uint8Array(18);
