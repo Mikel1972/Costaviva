@@ -162,7 +162,7 @@ test("index.html pinta el punto con estadoCamaraSpot en todos los spots del cat�
 
 // --- Nueva Zelanda (2026-10-11, "no veo las cámaras de NZ") ---
 
-test("NZ: los 22 spots con cámara salen en verde con el estado real de hoy; los demás, rojo", async () => {
+test("NZ: los 25 spots con cámara salen en verde con el estado real de hoy; los demás, rojo", async () => {
   const { SPOTS_NZ } = await import("../functions/_lib/nz/spots-nz.js");
   // 9 del 2026-10-11 + 6 del repaso de día del 2026-10-12 (raglan, castlepoint,
   // wellington-harbour, nelson, bluff, halfmoon-bay; whangamata ya tenía).
@@ -173,7 +173,9 @@ test("NZ: los 22 spots con cámara salen en verde con el estado real de hoy; los
     // 2026-11-08: del buscador (Windy, enlace), revisadas a mano.
     "russell", "tauranga", "half-moon-bay", "picton", "lyttelton", "westport",
     // 2026-11-08: Bowentown (Waihi Beach Coastguard, enlace).
-    "waihi-beach"].map((s) => `nz-${s}`);
+    "waihi-beach",
+    // 2026-12-01: del buscador (Issue #679): Muriwai (Windy), Timaru y Oamaru (YouTube, enlace).
+    "muriwai", "timaru", "oamaru"].map((s) => `nz-${s}`);
   // Estado de camara_estado del 2026-10-11 12:17 UTC: CoroLive no verificable, el resto ok.
   const camaras = Object.fromEntries(
     CAMARAS_EXTERNAS.filter((c) => c.spot.startsWith("nz-")).map((c) => [claveSalud(c), c.id.startsWith("nz-corolive") ? { sinSenal: false, motivo: "no_verificable_403" } : ok])
