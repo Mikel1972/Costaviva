@@ -296,6 +296,22 @@
     <p class="detalle" id="mensajeDatos" role="status"></p>
   </div>
 
+  <!-- Aviso de mar bueno (2026-12-01): email como mucho semanal cuando la
+       previsión de un spot favorito sale en «tranquilo». Opt-in: APAGADO por
+       defecto. La casilla es perfiles.aviso_mar_bueno y se cambia con la RPC
+       fijar_aviso_mar_bueno (migración 20261201090000). Sin la columna o sin
+       la RPC, no se ve. -->
+  <div id="bloqueMarBueno" class="amigo" hidden>
+    <h2 data-i18n="susc.mar_titulo">🌊 Aviso de mar bueno</h2>
+    <p class="detalle" data-i18n="susc.mar_explica">Si lo activas, te enviamos un email cuando la previsión de las próximas 24 horas dé mar tranquilo en tu spot favorito. Como mucho uno por semana, y puedes darte de baja en cualquier momento.</p>
+    <label class="casilla-datos">
+      <input type="checkbox" id="checkMarBueno" />
+      <span data-i18n="susc.mar_casilla">Avísame por email cuando el mar esté bueno en mi spot favorito</span>
+    </label>
+    <p class="detalle" id="notaMarBueno" data-i18n="susc.mar_sin_favoritos" hidden>Aún no tienes ningún spot favorito: márcalo con ☆ en su ficha del mapa para recibir el aviso.</p>
+    <p class="detalle" id="mensajeMarBueno" role="status"></p>
+  </div>
+
   <p class="volver"><a href="/terminos" data-i18n="prec.terminos">Términos y condiciones</a> · <a href="/" data-i18n="susc.volver_mapa">← Volver al mapa</a></p>
 </div>
 
@@ -741,6 +757,38 @@ async function iniciar() {
   }
   await mostrarInvitarAmigo();
   await mostrarTusDatos(sesionInicial.session.user.id);
+  await mostrarAvisoMarBueno(sesionInicial.session.user.id);
+}
+
+// Aviso de mar bueno (2026-12-01): opt-in, apagado por defecto. Nunca rompe
+// la página: sin la migración (columna o RPC), el bloque no se ve.
+async function mostrarAvisoMarBueno(userId) {
+  try {
+    const { data, error } = await supabase.from("perfiles").select("aviso_mar_bueno").eq("id", userId).maybeSingle();
+    if (error || !data || typeof data.aviso_mar_bueno !== "boolean") return;
+    const check = document.getElementById("checkMarBueno");
+    const mensaje = document.getElementById("mensajeMarBueno");
+    check.checked = data.aviso_mar_bueno;
+    const { count } = await supabase.from("spots_favoritos").select("id", { count: "exact", head: true }).eq("user_id", userId).not("spot_slug", "is", null);
+    document.getElementById("notaMarBueno").hidden = !(count === 0);
+    check.addEventListener("change", async () => {
+      const activo = check.checked;
+      check.disabled = true;
+      const { error: e } = await supabase.rpc("fijar_aviso_mar_bueno", { p_activo: activo });
+      check.disabled = false;
+      if (e) {
+        check.checked = !activo;
+        mensaje.textContent = I18n.t("susc.mar_error");
+        return;
+      }
+      mensaje.textContent = I18n.t(activo ? "susc.mar_si" : "susc.mar_no");
+      registrarEvento(activo ? "aviso_mar_bueno_si" : "aviso_mar_bueno_no");
+    });
+    document.getElementById("bloqueMarBueno").hidden = false;
+    if (window.location.hash === "#mar-bueno") document.getElementById("bloqueMarBueno").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    console.warn("aviso de mar bueno:", e);
+  }
 }
 
 // Tus datos (2026-10-22): oposición a las estadísticas anónimas. Nunca rompe

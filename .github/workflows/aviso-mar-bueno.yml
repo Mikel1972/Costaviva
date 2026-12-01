@@ -1,0 +1,45 @@
+name: Aviso de mar bueno
+
+# 2026-12-01 (CLAUDE.md "Aviso de mar bueno"). Sin IA ni APIs de pago. Llama
+# una vez al día a /avisar-mar-bueno, que manda el email «mar bueno en tu
+# spot favorito» SOLO a quien lo activó en su cuenta (opt-in), como mucho
+# uno cada 7 días, con la previsión precalculada de las próximas 24 h.
+#
+# A las 17:43 UTC (18:43 en invierno en España): las próximas 24 h son la
+# noche y el día de mañana entero, así que el aviso llega con tiempo para
+# planear la salida.
+#
+# Reutiliza el secret PRESION_CRON_SECRET (mismo valor que CRON_SECRET en
+# Cloudflare Pages), como aviso-renovacion-bizum.yml. Mientras
+# AVISO_MAR_BUENO_ACTIVO no sea "true" en Cloudflare, o sin la migración
+# 20261201090000 aplicada, el endpoint responde 200 sin enviar nada.
+
+on:
+  schedule:
+    - cron: "43 17 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: aviso-mar-bueno
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8).
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      # Sin reintento: cada aviso se reserva antes de enviarlo y se libera si
+      # Resend falla; lo que quede pendiente lo recoge la pasada de mañana.
+      - name: Llamar a /avisar-mar-bueno
+        env:
+          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+        run: |
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            --max-time 120 "https://costaviva.org/avisar-mar-bueno")
+          echo "HTTP $code"; cat /tmp/resp.json; echo
+          [ "$code" = "200" ]
