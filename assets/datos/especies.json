@@ -2905,6 +2905,8 @@
   },
   {
    "id": "jurel",
+   "titulo_seo": "Jurel o chicharro: cuándo y dónde se pesca, cebos y talla | Costaviva",
+   "descripcion_seo": "Jurel o chicharro: en qué meses se pesca en cada zona de España y Portugal, desde costa o en barco, cebos, talla mínima y spots donde se pesca.",
    "grupo": "pez",
    "nombres": {
     "es": "Jurel / chicharro",
@@ -3258,6 +3260,8 @@
   },
   {
    "id": "caballa",
+   "titulo_seo": "Pesca de caballa (verdel): cuándo, dónde y con qué cebos | Costaviva",
+   "descripcion_seo": "Pesca de caballa o verdel: temporada en cada zona de España y Portugal, desde costa o en barco, cebos y señuelos, talla mínima y spots donde se pesca.",
    "grupo": "pez",
    "nombres": {
     "es": "Caballa / verdel",
@@ -4859,6 +4863,8 @@
   },
   {
    "id": "abadejo",
+   "titulo_seo": "Pesca del abadejo: temporada, dónde se pesca, cebos y talla | Costaviva",
+   "descripcion_seo": "Abadejo: en qué meses se pesca en cada zona de España y Portugal, desde costa o en embarcación, cebos y vinilos, talla mínima y spots donde se pesca.",
    "grupo": "pez",
    "nombres": {
     "es": "Abadejo",
@@ -5345,6 +5351,8 @@
   },
   {
    "id": "lisa",
+   "titulo_seo": "Lisa o mújol: dónde y cuándo se pesca, cebos y talla mínima | Costaviva",
+   "descripcion_seo": "Lisa o mújol: en qué meses se pesca en cada zona de España y Portugal, desde costa o en puerto, qué cebos usar, talla mínima y los spots donde se pesca.",
    "grupo": "pez",
    "nombres": {
     "es": "Lisa / mújol",
@@ -8268,6 +8276,8 @@
   },
   {
    "id": "rodaballo",
+   "titulo_seo": "Pesca del rodaballo: temporada, dónde se pesca y montajes | Costaviva",
+   "descripcion_seo": "Rodaballo: cuándo se pesca en cada zona de España y Portugal, desde playa o a la deriva en barco, montajes y cebos, talla mínima y spots.",
    "grupo": "pez",
    "nombres": {
     "es": "Rodaballo",
@@ -14480,6 +14490,8 @@
   },
   {
    "id": "pintarroja",
+   "titulo_seo": "Pintarroja: dónde y cuándo se pesca, cebos y talla mínima | Costaviva",
+   "descripcion_seo": "Pintarroja: en qué meses se pesca en cada zona de España y Portugal, desde costa o en barco, cebos, talla mínima y spots donde se pesca.",
    "grupo": "pez",
    "nombres": {
     "es": "Pintarroja",

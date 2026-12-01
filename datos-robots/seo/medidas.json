@@ -145,6 +145,13 @@
       "titulo": "Enlaces cruzados especies ↔ guías de Aprende (es/en/pt): «Equipo y montajes para pescar X» en cada especie y «Especies para las que sirve» en cada guía, para que Google rastree las «Descubiertas: sin indexar»",
       "pr": [],
       "paginas": ["^/especies/", "^/aprende/", "^/en/species/", "^/en/aprende/", "^/pt/especies/", "^/pt/aprende/"]
+    },
+    {
+      "id": "titulos-especies-dic",
+      "fecha": "2026-12-01",
+      "titulo": "Títulos y descripciones según lo buscado: lisa o mújol, caballa (verdel, «pesca de caballa»), jurel o chicharro, abadejo, rodaballo y pintarroja",
+      "pr": [],
+      "paginas": ["^/especies/(lisa|caballa|jurel|abadejo|rodaballo|pintarroja)$"]
     }
   ]
 }
