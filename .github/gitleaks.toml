@@ -1,0 +1,39 @@
+# Configuración de gitleaks (escaneo de secretos en CI, sin IA).
+# La usa .github/workflows/secretos.yml. Está en .github/ y no en la raíz
+# para que Cloudflare Pages no la sirva (trampa 5 de comun).
+#
+# Parte de las reglas por defecto de gitleaks y solo exime valores que son
+# públicos por diseño. Cada excepción lleva su porqué: si aparece un hallazgo
+# real, se rota la clave; NUNCA se añade aquí para poner el check en verde.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Clave publicable de Supabase (sb_publishable_…): va en el navegador a propósito, la protege RLS"
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+[[allowlists]]
+description = "JWT anon heredado de Supabase (role=anon): pública por diseño como la publicable. Solo casa si el payload lleva \"role\":\"anon\" (en cualquiera de sus 3 alineaciones base64); una service_role sigue saltando"
+regexTarget = "secret"
+regexes = ['''^eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*(InJvbGUiOiJhbm9uI|Jyb2xlIjoiYW5vbi|icm9sZSI6ImFub24i)''']
+
+[[allowlists]]
+description = "Token de Cloudflare Web Analytics (data-cf-beacon): va en el HTML público de todas las páginas"
+regexTarget = "line"
+regexes = ['''data-cf-beacon''']
+
+[[allowlists]]
+description = "Lookup keys de precios de Stripe (cv_…) en los tests: son nombres de precio, no claves"
+condition = "AND"
+paths = ['''^test/''']
+regexTarget = "line"
+regexes = ['''lookup_?[kK]ey''']
+
+[[allowlists]]
+description = "UUID inventado como token de baja en los tests (test/mar-bueno.test.js)"
+condition = "AND"
+paths = ['''^test/[^/]+\.test\.js$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''']
