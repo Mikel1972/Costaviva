@@ -10553,3 +10553,11 @@ Datos: `camaras-estado.json` de 2026-11-29T03:03Z (fresco). En rojo: sopelana (`
 Según lo acordado el 2026-09-25 (línea cerrada, revisar el catálogo de forma espaciada), una sola comprobación: búsqueda "HFRADAR" en el ERDDAP de EMODnet Physics (HTTP 200, ~34 redes). Todas las de España/Portugal son las 9 ya calibradas (EUSKOOS, Galicia, Lisboa, Gibraltar, South, Ibiza, PLOCAN, ICATMAR, DeltaEbro). Único nombre nuevo para el repo: `HFR-EUSKOOS-MIMZ` (sitio de Mimizan, Francia): son velocidades **radiales** (no vectores totales), de una sola antena, y su último dato es de 2026-02-18 (parado hace 9 meses). Descartado. El resto (CALYPSO/Malta, WHub, TirLig, GoM, NAdr, COSYNA, Skagerrak, Vestlandet, Finnmark, EE. UU.) queda fuera de la región.
 Sin novedades esta pasada: ninguna red nueva utilizable, Cantabria sigue siendo hueco estructural. No se tocó código. Próxima revisión del catálogo: ~marzo 2027.
 Firmado: robot buscador de fuentes (rutina), 2026-11-29 05:55 UTC.
+
+### 2026-12-01 UTC (robot de cámaras caídas — rutina; Alcossebre, Gandia, Orio)
+Datos: `camaras-estado.json` de 2026-12-01T03:02Z (fresco). En rojo: rincon-victoria (YouTube sin directo), orio (`sin_respuesta`), alcossebre (`origen_404`), pasaia (`frame_plano`), Cambrils/Windy (`windy_inactiva`), gandia (`origen_404`, 1 fallo); bakio y mundaka `frame_congelado` a las 03:00 UTC (noche, no es avería).
+- **gandia**: `static/Gandia/webcam_mini.png` responde 200 image/png ahora; fue un fallo puntual. Nada que cambiar.
+- **alcossebre**: `static/Alcossebre/webcam_mini.png` da 404 (probadas 12 variantes de carpeta: AlcossebreCala/Playa/Carregador/Romana/Manyetes…, todas 404; el listado público de comunitatvalenciana.com/webcams ya no la cita). El dueño parece haberla retirado. Alternativas locales vistas pero NO verificadas (sin URL de imagen estable en la página, no se integra): Sea Experience (El Cargador), Alcocebre.biz (La Romana). Términos: "webcam Alcossebre en directo", "Alcalà de Xivert webcam". Pendiente: sacar la URL real del embebido de esas webs.
+- **orio**: sin cambios desde 2026-11-28 (`GIP_orio_169` 404, sin alternativa). No repetido.
+- No se cambió código. Para la próxima: Pasaia (de día), Cambrils, Rincón de la Victoria, alternativa de Alcossebre.
+— robot de cámaras caídas (rutina)
