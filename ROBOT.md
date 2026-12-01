@@ -10561,3 +10561,10 @@ Datos: `camaras-estado.json` de 2026-12-01T03:02Z (fresco). En rojo: rincon-vict
 - **orio**: sin cambios desde 2026-11-28 (`GIP_orio_169` 404, sin alternativa). No repetido.
 - No se cambió código. Para la próxima: Pasaia (de día), Cambrils, Rincón de la Victoria, alternativa de Alcossebre.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-01 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin cambios en código. Sin novedades integrables en tiempo real.
+- **Euskadi (hallazgo nuevo)**: el dataset abierto «Estaciones meteorológicas: lecturas recogidas en 2026» de Open Data Euskadi (`opendata.euskadi.eus/contenidos/ds_meteorologicos/met_stations_ds_2026/opendata/2026.zip`, 200, 125 MB, **CC BY 4.0**, lecturas cada 10 min, Last-Modified 2026-11-03) se baja **sin clave**. No es tiempo real (se publica por lotes), pero sirve como histórico de lluvia/presión de estaciones de monte vascas para calibrar o para el aprendizaje, sin esperar a la clave de Euskalmet. Sin descargar ni abrir el contenido; formato por estación variable. Propuesta (decisión de Mikel): ¿lo usamos de histórico de precipitación?
+- **CH Cantábrico (SAI)**: `visor.saichcantabrico.es` 200; la web de la CHC dice que los datos se actualizan cada 5 min (83 estaciones en Asturias, 41 en Cantabria), pero no documenta API ni condiciones de reutilización. MITECO publica solo la localización de estaciones SAIH (WMS/OGC API, CC BY 4.0), no series. Siguen pendientes de Mikel: escribir a la CHC para pedir acceso, clave MeteoGalicia y Euskalmet.
+- `servizos.meteogalicia.gal/.../estacions.action` 200; `saihebro.com` sin respuesta (no se da por caído).
+Firmado: robot buscador de fuentes (rutina), 2026-12-01 05:55 UTC.
