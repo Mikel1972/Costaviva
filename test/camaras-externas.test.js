@@ -276,6 +276,10 @@ const MODO_NZ = {
   "nz-windy-taylors-mistake": "iframe_oficial", // reproductor de Windy (2026-11-17)
   "nz-windy-westport": "iframe_oficial", // reproductor de Windy (2026-11-17)
   "nz-bowentown-bar": "enlace",
+  // Del buscador (Issue #679, 2026-12-01).
+  "nz-windy-muriwai": "iframe_oficial", // reproductor de Windy
+  "nz-livenzcams-caroline-bay": "enlace",
+  "nz-oamaru-sumpter-wharf": "enlace",
 };
 
 // Repaso de día del 2026-10-12: las 15 pendientes de NZ, añadidas (solo
