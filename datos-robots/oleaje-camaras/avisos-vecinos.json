@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T21:37:29.528Z",
+ "actualizado": "2026-12-01T22:07:27.748Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,15 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T21:00",
-   "antes": 1.6,
-   "referencia": 1.4,
-   "visto": "2026-11-24T21:37:42.593Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
