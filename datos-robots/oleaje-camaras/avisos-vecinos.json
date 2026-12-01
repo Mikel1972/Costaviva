@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T18:37:27.818Z",
+ "actualizado": "2026-12-01T19:07:26.864Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,24 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 1.8,
-   "referencia": 1.6,
-   "visto": "2026-11-24T18:37:30.562Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T18:00",
-   "antes": 1.4,
-   "referencia": 1.3,
-   "visto": "2026-11-24T18:37:30.562Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
