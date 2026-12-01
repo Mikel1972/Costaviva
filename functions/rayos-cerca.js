@@ -28,8 +28,7 @@
 // SUPABASE_SERVICE_ROLE_KEY. Sin ellas responde {fuente:"no_configurado"} y
 // la app sigue con EUMETSAT: nunca rompe el mapa.
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 // 1.500 gratis al mes; se deja margen por si alguna llamada se reintenta.
 export const LIMITE_MENSUAL = 1400;
 export const LIMITE_DIARIO_USUARIO = 60;
@@ -105,7 +104,7 @@ export async function onRequestGet(context) {
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return json(401, { error: "falta sesión" });
   const verif = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!verif.ok) return json(401, { error: "sesión no válida" });
   let userId = null;

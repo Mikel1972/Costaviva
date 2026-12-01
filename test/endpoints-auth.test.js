@@ -32,9 +32,10 @@
 // SUPABASE_SERVICE_ROLE_KEY (misma key que ya usa aviso-alta.js, aquí como
 // secret de GitHub Actions, separado del de Cloudflare Pages).
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+// Clave publicable (sb_publishable_...): va solo en `apikey`; sin sesión no
+// se manda Authorization.
+const SUPABASE_ANON_KEY = SUPABASE_PUBLISHABLE_KEY;
 const PRODUCCION_URL = process.env.PRODUCCION_URL || "https://costaviva.org";
 const { TEST_USER_A_EMAIL, TEST_USER_B_EMAIL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 

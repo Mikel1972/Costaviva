@@ -272,9 +272,8 @@ import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 // el del admin (ver cada página, comprobación en JS junto al resto del
 // guard de sesión).
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: sesionInicial } = await supabase.auth.getSession();
 if (!sesionInicial.session) {

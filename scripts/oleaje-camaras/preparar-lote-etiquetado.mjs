@@ -53,10 +53,9 @@ import { medirHls, medirImagen, urlImagen, jpegDeFrame, marAbiertoPorCamara, boy
 import { medirEspuma } from "./espuma.mjs";
 import { CAMARAS_OLEAJE } from "../../functions/_lib/oleaje-camaras.js";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-// Clave anon PÚBLICA (la misma de index.html): solo lectura de
+// Clave publicable PÚBLICA (la misma de las páginas): solo lectura de
 // oleaje_camara_lecturas (policy "anon-ok" de la migración).
-const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
 
 const RAIZ_REFS = join(dirname(fileURLToPath(import.meta.url)), "referencias");
 
@@ -188,7 +187,7 @@ async function desdeBucket(dir, { horas, max }) {
   const r = await fetch(
     `${SUPABASE_URL}/rest/v1/oleaje_camara_lecturas?select=fecha,camara,encuadre,estado,espuma,miniatura,modelo_camara_m,mar_abierto_m,dir_ola,boya,boya_hs_m` +
       `&estado=eq.ok&miniatura=not.is.null&fecha=gte.${encodeURIComponent(desde)}&order=fecha.desc&limit=1000`,
-    { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` }, signal: AbortSignal.timeout(30000) }
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY }, signal: AbortSignal.timeout(30000) }
   );
   if (!r.ok) throw new Error(`Supabase HTTP ${r.status}: ${(await r.text()).slice(0, 200)} (¿migración 20261008180000 sin aplicar?)`);
   const pendientes = sinEtiquetar(await r.json(), leerJsonl(FICHERO_ETIQUETAS_CLAUDE)).slice(0, max);

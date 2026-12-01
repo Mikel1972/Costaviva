@@ -77,14 +77,14 @@ jobs:
             exit 0
           fi
           # La anon key NO es un secret (es pública por diseño, ver CLAUDE.md)
-          # y ya vive hardcodeada en scripts/camaras/comprobar-camaras.mjs,
-          # que es el script de este mismo dominio. Se saca de ahí en vez de
+          # y vive en assets/js/supabase-publica.js (clave publicable desde
+          # 2026-12-01). Se saca de ahí en vez de
           # duplicarla aquí, para que haya un único sitio que actualizar si
           # algún día rota. camara_estado es de lectura pública: no son datos
           # de nadie, es el estado de unas webcams.
-          SUPABASE_ANON_KEY=$(grep -oE "eyJ[A-Za-z0-9_.-]{40,}" scripts/camaras/comprobar-camaras.mjs | head -1)
+          SUPABASE_ANON_KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" assets/js/supabase-publica.js | head -1)
           if [ -z "$SUPABASE_ANON_KEY" ]; then
-            echo "::error::No se pudo leer la anon key de scripts/camaras/comprobar-camaras.mjs — ¿ha cambiado de formato?"
+            echo "::error::No se pudo leer la clave publicable de assets/js/supabase-publica.js — ¿ha cambiado de formato?"
             exit 1
           fi
           # Se piden las marcadas en rojo Y TAMBIÉN las que acumulan algún fallo
@@ -97,7 +97,7 @@ jobs:
             --data-urlencode "select=spot_slug,motivo,fallos_seguidos,ultima_senal_en,fuente_usada" \
             --data-urlencode "or=(sin_senal.is.true,fallos_seguidos.gte.1)" \
             --data-urlencode "order=fallos_seguidos.desc" \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
             -o /tmp/rojas.json
 
           CUANTAS=$(node -e '

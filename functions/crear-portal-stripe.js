@@ -26,7 +26,7 @@
 
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 
 // Configuración del portal que crea scripts/stripe/crear-precios.mjs
 // (cambio de plan entre los precios vigentes, cambio de tarjeta y
@@ -36,12 +36,10 @@ function configuracionPortal(stripeKey) {
   const modo = /^(sk|rk)_live_/.test(stripeKey) ? "live" : "test";
   return STRIPE_IDS?.[modo]?.portal || null;
 }
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
 
 async function usuarioDesdeToken(token) {
   const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
   return resp.json();
@@ -50,7 +48,7 @@ async function usuarioDesdeToken(token) {
 async function clienteStripeDelUsuario(token, userId) {
   const resp = await fetch(
     `${SUPABASE_URL}/rest/v1/suscripciones?select=stripe_customer_id&user_id=eq.${userId}`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } }
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
   );
   if (!resp.ok) return null;
   const filas = await resp.json();

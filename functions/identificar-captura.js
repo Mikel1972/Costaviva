@@ -59,8 +59,7 @@ const MAX_TOKENS = AJUSTES_MODELO[MODELO].maxTokens;
 const LIMITE_DIARIO = 30;
 export const LIMITE_MENSUAL = 100;
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 
 // Degradación cuando la IA no está disponible (añadido 2026-09-25, pedido
 // explícito del usuario: "asegúrate que cuando no hay saldo nada se
@@ -249,7 +248,7 @@ async function tieneAcceso(token) {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mi_estado_suscripcion`, {
       method: "POST",
       headers: {
-        apikey: SUPABASE_ANON_KEY,
+        apikey: SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${token}`,
         "content-type": "application/json",
       },
@@ -357,7 +356,7 @@ export async function onRequestPost(context) {
   const token = auth.slice(7);
 
   const verifResp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!verifResp.ok) return json(401, { error: "sesión no válida" });
   // Para atribuir el gasto de Claude al usuario y contar sus topes; si no se

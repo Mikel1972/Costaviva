@@ -44,9 +44,7 @@ import { leerPaisResidencia, motivoBizumResidencia } from "./_lib/pais-residenci
 import CONFIG_PRECIOS from "./_lib/precios-zonas.json";
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
-const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 
 // Cláusula aceptada (decisión de Mikel, 2026-10-11): renuncia al
 // desistimiento por contenido digital con ejecución inmediata (art. 103.m
@@ -62,7 +60,7 @@ async function guardarAceptacion(token, userId, detalle) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/eventos_uso`, {
       method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", Prefer: "return=minimal" },
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ user_id: userId, tipo: "acepta_condiciones_pago", detalle }),
     });
     if (!r.ok) console.error(`crear-checkout-stripe: no se pudo guardar la aceptación: HTTP ${r.status}`);
@@ -91,7 +89,7 @@ async function idDePrecio(stripeKey, lookupKey) {
 async function plazasFundador(token) {
   const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/plazas_fundador_restantes`, {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: "{}",
   });
   if (!resp.ok) throw new Error(`plazas_fundador_restantes HTTP ${resp.status}`);
@@ -100,7 +98,7 @@ async function plazasFundador(token) {
 
 async function usuarioDesdeToken(token) {
   const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
   return resp.json();
@@ -109,7 +107,7 @@ async function usuarioDesdeToken(token) {
 async function clienteStripeExistente(token, userId) {
   const resp = await fetch(
     `${SUPABASE_URL}/rest/v1/suscripciones?select=stripe_customer_id&user_id=eq.${userId}`,
-    { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } }
+    { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
   );
   if (!resp.ok) return null;
   const filas = await resp.json();
@@ -124,7 +122,7 @@ async function invitacionConDescuento(token) {
   try {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mi_invitacion_descuento`, {
       method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",
     });
     if (!resp.ok) {
@@ -146,7 +144,7 @@ async function mesesDeAmigosPendientes(token) {
   try {
     const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mis_recompensas_referido_pendientes`, {
       method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",
     });
     if (!resp.ok) {
@@ -447,7 +445,7 @@ export async function onRequestPost(context) {
 
 async function filaSuscripcion(token, userId) {
   const resp = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error(`suscripciones HTTP ${resp.status}`);
   return (await resp.json())[0] || null;

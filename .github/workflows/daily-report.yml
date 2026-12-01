@@ -311,7 +311,7 @@ jobs:
           node -e '
             fetch("https://imncbmizxkorotpeisic.supabase.co/rest/v1/camara_estado?select=spot_slug,sin_senal,motivo,fuente_usada,ultima_senal_en&order=spot_slug", {
               headers: {
-                apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltbmNibWl6eGtvcm90cGVpc2ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5MzczMTQsImV4cCI6MjEwNDUxMzMxNH0.QYvtoHQyFRo1SploGPCUyWZqeHNwy6Qdd6IsAbmvHnc",
+                apikey: "sb_publishable_lejW5ahh4yJ581PsI4ES4g_blUIkhLG",
               },
             })
               .then((r) => r.json())

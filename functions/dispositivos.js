@@ -18,7 +18,7 @@
 // en la fila de suscripciones de quien paga con tarjeta, y si lleva días
 // usando la app desde otra zona se le avisa (_lib/corregir-zona.js).
 
-import { requireSesion, SUPABASE_URL, SUPABASE_ANON_KEY } from "./_lib/admin.js";
+import { requireSesion, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./_lib/admin.js";
 import { decidir, LIMITE_DISPOSITIVOS } from "../assets/js/dispositivos.js";
 import { apuntarUsoYCorregir } from "./_lib/corregir-zona.js";
 
@@ -53,7 +53,7 @@ async function esAdmin(token) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/es_admin`, {
       method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",
     });
     return r.ok && (await r.json()) === true;
