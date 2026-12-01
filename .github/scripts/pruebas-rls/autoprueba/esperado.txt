@@ -1,0 +1,16 @@
+public.ajustes_internos|select|anon
+public.catalogo|update|A
+public.facturas|select|desactivado
+public.fuga_anon|select|A
+public.fuga_anon|select|anon
+public.fuga_escritura|delete|A
+public.fuga_escritura|delete|anon
+public.fuga_escritura|mover|A
+public.fuga_escritura|update|A
+public.fuga_insert|insert|A
+public.fuga_lectura|select|A
+public.fuga_mover|mover|A
+public.resumen_notas|select|A
+public.resumen_notas|select|anon
+public.solicitudes|select|A
+storage.objects|select|A

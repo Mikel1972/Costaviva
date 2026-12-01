@@ -1,0 +1,131 @@
+name: Pruebas de RLS
+
+# 2026-12-01 (comun, estandares/seguridad.md, ampliación 3). Comprueba cada
+# semana, sin IA y gratis, que la RLS de PRODUCCIÓN hace lo que debe:
+#   * un usuario A no ve, cambia, borra ni crea filas de otro usuario B, ni
+#     le pasa las suyas;
+#   * anon no ve ni toca nada de los usuarios, ni lee tablas que no estén
+#     declaradas públicas;
+#   * un usuario normal no escribe en las tablas sin dueño (catálogos...);
+#   * un usuario desactivado deja de ver lo que veía (si la app lo tiene);
+#   * lo mismo en storage.objects, y que ninguna vista de public enseñe
+#     filas con el id de otro.
+#
+# NUNCA ESCRIBE EN PRODUCCIÓN. De producción solo se lee el ESQUEMA
+# (pg_dump --schema-only, sin una fila de datos), la configuración de los
+# buckets y la lista de extensiones. Todo eso se restaura en una base de
+# prueba local con la imagen supabase/postgres de la misma versión (como
+# copia-bd.yml), y allí se crean tres usuarios de mentira (A, B y C) con una
+# fila inventada en cada tabla. Las pruebas van con `set local role
+# authenticated` / `anon` y los claims del JWT de cada uno.
+#
+# Ficheros (.github/scripts/pruebas-rls/):
+#   motor.sql      el motor, igual en las cuatro apps
+#   config.sql     lo propio de esta app: lo compartido a propósito (con el
+#                  motivo), las tablas públicas, cómo se desactiva a alguien
+#   ejecutar.sh    restaura y prueba; resumen en español en la ejecución
+#   autoprueba/    esquema de juguete con fallos plantados: el job
+#                  "autoprueba" comprueba que el motor los encuentra todos
+#
+# SI SALE EN ROJO: el resumen de la ejecución dice tabla, operación y quién
+# puede hacer qué. O es un agujero (se arregla la policy con el flujo de SQL
+# de CLAUDE.md) o es a propósito (se declara en config.sql con el motivo).
+#
+# NECESITA el secret SUPABASE_DB_URL (el de vigia-esquema.yml y copia-bd.yml).
+# Sin él acaba en ROJO (comun, estandares/supabase.md D16).
+#
+# No corre en pull_request contra producción: las PR de Dependabot y de
+# forks no tienen secrets. En las PR que tocan estos ficheros solo corre la
+# autoprueba (sin secrets ni red hacia Supabase).
+
+on:
+  schedule:
+    - cron: "37 3 * * 1"
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - .github/workflows/pruebas-rls.yml
+      - .github/scripts/pruebas-rls/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-rls
+  cancel-in-progress: false
+
+jobs:
+  autoprueba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: El motor encuentra los fallos plantados
+        env:
+          PRUEBA: postgresql://postgres:prueba@localhost:5432/postgres
+        run: bash .github/scripts/pruebas-rls/ejecutar.sh autoprueba
+
+  rls:
+    needs: autoprueba
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PRUEBA: postgresql://supabase_admin:prueba@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar el cliente de Postgres 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      # La misma imagen y versión mayor que producción (como copia-bd.yml).
+      # Al subir Supabase de versión, añadir aquí la etiqueta nueva de
+      # https://hub.docker.com/r/supabase/postgres/tags (y en copia-bd.yml).
+      - name: Arrancar una base de prueba como la de producción
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta el secret SUPABASE_DB_URL."
+            echo "### Pruebas de RLS NO hechas: falta el secret \`SUPABASE_DB_URL\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          URL="${SUPABASE_DB_URL/:6543\//:5432/}"
+          MAYOR=$(psql "$URL" -X -tAc "show server_version_num" | cut -c1-2)
+          case "$MAYOR" in
+            15) IMAGEN=supabase/postgres:15.8.1.135 ;;
+            17) IMAGEN=supabase/postgres:17.6.1.169 ;;
+            *) echo "::error::Postgres $MAYOR en producción: añadir su imagen en pruebas-rls.yml."; exit 1 ;;
+          esac
+          echo "Producción: Postgres $MAYOR. Prueba: $IMAGEN."
+          docker run -d --name prueba -e POSTGRES_PASSWORD=prueba -p 5432:5432 "$IMAGEN" > /dev/null
+          for i in $(seq 1 60); do
+            psql "$PRUEBA" -X -tAc "select 1" > /dev/null 2>&1 && exit 0
+            sleep 3
+          done
+          echo "::error::La base de prueba no arrancó."
+          exit 1
+
+      - name: Probar la RLS con el esquema de producción
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: bash .github/scripts/pruebas-rls/ejecutar.sh produccion
+
+      - name: Borrar la base de prueba
+        if: always()
+        run: docker rm -f prueba > /dev/null 2>&1 || true
