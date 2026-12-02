@@ -166,6 +166,13 @@
       "titulo": "Mareas de cada spot de España y Portugal (es/pt/en): descripción sin horas ni valores («Tabla de mareas de X hoy y mañana: horas de pleamar y bajamar, coeficiente…»), porque Google la enseñaba días después («hace 5 días — próxima pleamar 17:55»). Título y h1 sin cambios. Además, sitemap.xml con lastmod de hoy en las páginas que cambian cada día. Fuera: Getxo, Las Palmas, Santander y Santoña (pueblos-mareas, hasta el 2026-12-09) y Nueva Zelanda (mareas-nz-hoy-y-manana, hasta el 2026-12-12)",
       "pr": [716],
       "paginas": ["^/mareas/(?!region/|nz-|getxo$|laspalmas$|santander$|santona$)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
+    },
+    {
+      "id": "fichas-especie-valor-propio",
+      "fecha": "2026-12-02",
+      "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 con datos reales de especies.json — frase propia en el primer párrafo (zonas, temporada más larga y más corta, freza, número de spots), «Mes a mes» (12 meses por zona: temporada, freza, veda y talla mínima de la zona con su norma), «Dónde se pesca» (3-6 spots con su porqué) y «Cómo reconocerla» (nombres con su fuente, grupo, fondo, profundidad verificada). Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     }
   ]
 }
