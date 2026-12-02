@@ -84,6 +84,34 @@ y el formato compact de MET no las trae. MET es CC BY 4.0 / NLOD, comercial.
   `atmosfera` queda solo a mano. Requiere `FUENTES_GRATUITAS=true`.
   Pruebas: `test/viento-metno.test.js` y `test/edad-instantanea-met.test.js`.
 
+## Errores del navegador (2026-12-02)
+
+`assets/js/errores-navegador.js` (primer `<script>` de las páginas de la app;
+en `index.html` y `login.html` justo después del salto `sin-sesion`;
+`test/errores-navegador.test.js` lo comprueba) manda cada error de JS,
+promesa rechazada o script que no carga a `POST /errores-navegador`
+(`functions/errores-navegador.js`): como mucho 5 por carga de página, cada
+uno una vez, y si el envío falla no pasa nada. Gratis y sin terceros. Se
+guarda agregado (una fila por día y error, con contador) en
+`public.errores_navegador` mediante `registrar_error_navegador` (service
+role; RLS sin policies; tope de 200 errores distintos al día; retención de 30
+días dentro de la propia función), migración
+`20261202120000_errores_navegador.sql`. Las páginas SEO generadas
+(`/spots`, `/mareas`, `/especies`…) no lo llevan: casi no tienen JS propio.
+
+- **Privacidad (como el contador de visitas):** mensaje de 300 caracteres
+  como mucho, sin query strings, emails, tokens/JWT, ids ni números largos;
+  fichero y página sin query; familia del navegador («Safari móvil»), nunca
+  el User-Agent; commit (`CF_PAGES_COMMIT_SHA`). Ni IP, ni usuario, ni
+  sesión, ni cookies. El cliente limpia y el servidor vuelve a limpiar
+  (`functions/_lib/errores-navegador.js`).
+- Solo acepta POST con `Origin` de la propia web; robots y extensiones se
+  descartan.
+- **Informe diario:** solo en el EMAIL (`informe-diario-email.js` añade al
+  final «Errores en el navegador (24 h)»: los 5 más repetidos con página y
+  mensaje, «ninguno» o el motivo si no se pudo consultar). **Nunca en el
+  Issue ni en los logs de Actions: el repo es público.**
+
 ## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
 
 Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
@@ -519,6 +547,8 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   JavaScript, el mapa y el ☰, las preferencias y el zoom de la foto. Sesión
   falsa y Supabase contestado en vacío (`test/navegador/web.mjs`): nada llega
   a producción. Al cambiar algo visible, añade su prueba ahí.
+  Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W17) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
+  playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
 
 ## Hoja de condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel)
 

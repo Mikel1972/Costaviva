@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { prepararContexto, abrir } from "./web.mjs";
+import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
 import { zonaDePais, tablaZona } from "../../functions/_lib/precios.js";
 
 const CONFIG_PRECIOS = JSON.parse(readFileSync(new URL("../../functions/_lib/precios-zonas.json", import.meta.url), "utf8"));
@@ -38,7 +39,8 @@ const CON_LOGIN = ["/", "/diario", "/alarma", "/grupos", "/suscripcion", "/etiqu
 const SIN_LOGIN = ["/login", "/privacidad", "/en/privacidad", "/pt/privacidad", "/terminos", "/empieza", "/clubes", "/404"];
 
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
-  test(`${nombre}: cada página carga sin errores de JavaScript`, async () => {
+  test(`${nombre}: cada página carga sin errores de JavaScript y pasa la accesibilidad básica`, async () => {
+    const accesibilidad = [];
     for (const [rutas, conSesion] of [[CON_LOGIN, true], [SIN_LOGIN, false]]) {
       const ctx = await contexto(opciones, { conSesion });
       for (const ruta of rutas) {
@@ -46,10 +48,14 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
         await pagina.waitForTimeout(1500);
         assert.deepEqual(errores, [], `${ruta} (${nombre})`);
         if (conSesion) assert.equal(new URL(pagina.url()).pathname.replace(/\.html$/, ""), ruta, `${ruta} no debe mandar al login`);
+        const a11y = await revisarAccesibilidad(pagina);
+        accesibilidad.push(...a11y.rojo.map((x) => `${ruta}: ${x}`));
+        avisarContraste(`${ruta} (${nombre})`, a11y.avisos);
         await pagina.close();
       }
       await ctx.close();
     }
+    assert.deepEqual(accesibilidad, [], `accesibilidad básica (axe, ${nombre}): ver accesibilidad.mjs`);
   });
 }
 
