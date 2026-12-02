@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02T10:39:46.373Z",
+ "actualizado": "2026-12-02T11:09:44.656Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "clave": "zarautz",
-   "alto": 4,
+   "alto": 5,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -1817,6 +1817,24 @@
    "antes": 0.8,
    "referencia": 0.6,
    "visto": "2026-12-02T09:39:52.574Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-02T18:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-02T11:09:44.656Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-02T18:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-02T11:09:44.656Z"
   }
  ]
 }
