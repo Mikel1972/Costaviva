@@ -559,6 +559,9 @@ export function calcularVentana(especie, reglasDefecto, horas, contexto) {
 
   return horas.map((h, i) => {
     if (contexto.soloIndice !== undefined && contexto.soloIndice !== null && i !== contexto.soloIndice) return null;
+    // Varias horas a la vez (indiceSpotHoras, páginas públicas de mareas): un
+    // Set de índices; el resto de horas no se calcula.
+    if (contexto.soloIndices && !contexto.soloIndices.has(i)) return null;
     const dia = h.hora.slice(0, 10);
     const mes = Number(h.hora.slice(5, 7));
     const minuto = Number(h.hora.slice(11, 13)) * 60 + 30;
@@ -888,6 +891,46 @@ export function indiceSpot(datos, horas, i, contexto) {
     freza: fz?.enFreza ? { texto: t("va.freza.aviso"), meses: fz.meses } : null,
     ranking: ranking.map(({ e, r }) => ({ id: e.id, nombre: I18n.nombre(e), puntuacion: r.puntuacion })),
   };
+}
+
+// El mismo índice de indiceSpot para varias horas a la vez (2026-12-02,
+// «mejor hora para pescar hoy» de /mareas/<spot>): calcula cada especie UNA
+// vez para todas las horas pedidas en vez de una vez por hora, con el mismo
+// resultado hora a hora (test/valor-marea.test.js lo compara). Devuelve, por
+// cada índice de `indices`, { hora, puntuacion, especie, resultado } o null
+// si no hay especies de temporada. La app sigue usando indiceSpot.
+export function indiceSpotHoras(datos, horas, indices, contexto) {
+  const modalidad = contexto.modalidad || "costa";
+  const region = contexto.region || regionPorCoordenadas(contexto.lat, contexto.lon);
+  const validos = indices.filter((i) => horas[i]);
+  if (!validos.length) return [];
+  const porMes = new Map();
+  for (const i of validos) {
+    const mes = Number(horas[i].hora.slice(5, 7));
+    if (!porMes.has(mes)) porMes.set(mes, []);
+    porMes.get(mes).push(i);
+  }
+  const salida = new Map();
+  for (const [mes, idx] of porMes) {
+    const candidatas = especiesDeTemporada(datos, region, mes, modalidad);
+    if (!candidatas.length) { for (const i of idx) salida.set(i, null); continue; }
+    const ctx = {
+      ...contexto, modalidad, region, soloIndice: null, soloIndices: new Set(idx),
+      reglasModalidad: contexto.reglasModalidad ?? datos.reglas_por_modalidad,
+      reglasExpertas: contexto.reglasExpertas ?? datos.reglas_expertas,
+      b0: contexto.b0 ?? datos.indice?.b0_logodds ?? 0,
+    };
+    const porEspecie = candidatas.map((e) => ({ e, rs: calcularVentana(e, datos.reglas_por_defecto, horas, ctx) }));
+    for (const i of idx) {
+      const mejor = porEspecie.map(({ e, rs }) => ({ e, r: rs[i] }))
+        .sort((a, b) => b.r.puntuacion - a.r.puntuacion || datos.especies.indexOf(a.e) - datos.especies.indexOf(b.e))[0];
+      salida.set(i, {
+        hora: horas[i].hora, puntuacion: mejor.r.puntuacion, resultado: mejor.r, avisoOla: mejor.r.avisoOla || null,
+        especie: { id: mejor.e.id, nombre: I18n.nombre(mejor.e), nombreEs: mejor.e.nombres.es },
+      });
+    }
+  }
+  return indices.map((i) => salida.get(i) ?? null);
 }
 
 // ---------------------------------------------------------------------------
