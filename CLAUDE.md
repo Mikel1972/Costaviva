@@ -6395,6 +6395,44 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
 
+## Visitas sin robots (2026-12-02, Mikel: ~3.800 «directo» en 30 días frente a ~150 de buscadores y redes)
+
+Qué pasaba (análisis del código, sin datos personales):
+- Del 2 al 20 de noviembre el contador aún sumaba **cada GET** en el servidor
+  (`_middleware.js`): cualquier robot con user-agent de navegador, y los
+  nuestros sin «bot» en el nombre (`CostaVivaApp/0.1`, el `node` por defecto
+  de `fetch` en Node 22, que la lista no cogía), contaba como «directo». Son
+  19 de los 30 días: la mayor parte de los ~3.800. Desde el 21/11
+  (`CONTADOR_FIABLE_DESDE` del informe) solo cuenta la baliza de
+  `assets/js/visita.js`, que necesita un navegador que ejecute JavaScript.
+- Lo que aún se colaba desde el 21/11, y se cierra aquí:
+  1. **Previews**: la baliza contaba en cualquier `*.pages.dev`, y las previews
+     escriben en la base de datos de producción. Ahora solo
+     `costaviva.org`/`www.costaviva.org` (`HOSTS_CONTADOS`).
+  2. **Páginas precargadas**: Chrome «prerenderiza» páginas desde la barra de
+     direcciones (sin referer = «directo») y ejecuta su JavaScript aunque la
+     persona no llegue a abrirlas. `visita.js` espera a `prerenderingchange` y,
+     en pestañas abiertas en segundo plano, a que se vean; el servidor descarta
+     además `Sec-Purpose: prerender`.
+  3. **Usuarios de la app**: cada vez que alguien con cuenta abría /login (o
+     una página pública) contaba como visita «directo». Con la marca de
+     sesión `cv_sesion=1` (la de `portada-sesion.js`) ya no cuenta como
+     visita; sus pasos del embudo sí.
+  4. **Robots que ejecutan JavaScript sin decir «bot»**: `NO_PERSONA` amplía
+     la lista (GoogleOther, Google-InspectionTool, ChatGPT-User,
+     Perplexity-User, Claude-User, meta-externalagent, YandexRenderResolver,
+     ZAP, Lighthouse/PTST, monitores, librerías HTTP y todo lo que lleve
+     «costaviva») y `esPersona()` exige que el user-agent empiece por
+     `Mozilla/5.0 (` como todos los navegadores.
+- No se guarda el user-agent: se decide en memoria y se descarta. No se
+  reescriben los datos pasados. Los robots que imitan del todo a un navegador
+  (Chrome real, sin `webdriver`) siguen siendo indistinguibles sin guardar
+  nada de la persona: si «directo» vuelve a crecer sin que crezcan las altas,
+  mirar primero qué tipo de página (`pagina`) lo sube.
+- La tabla de visitas del informe diario ya no suma los pasos del embudo
+  (`paso_*`) en el total. Prueba: `test/visitas-sin-robots.test.js` (la
+  importa `test/captacion.test.js`).
+
 ## Pruebas de RLS (2026-12-01, comun seguridad.md ampliación 3)
 
 `pruebas-rls.yml` (sin IA, gratis, los lunes y a mano; nunca en las PR
