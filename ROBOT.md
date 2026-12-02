@@ -10576,3 +10576,10 @@ Datos: `camaras-estado.json` de 2026-12-02T03:03Z (fresco). En rojo: ext-yt-rinc
 - **cambrils** (Windy 1232544942): inactiva. Búsqueda "webcam Cambrils puerto en directo": hay cámara del puerto (Feratel, 3Cat) pero sin URL de imagen estable verificada; no se integra.
 - No se cambió código. Rincón de la Victoria (YouTube) sin verificar desde la sesión; queda para la próxima.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-02 05:55 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Comunidad Valenciana y Murcia
+- Zona de hoy (semana ISO 49, miércoles → N=98 → índice 8). Sin cambios en código.
+- **alcossebre (recuperada)**: `streaming.comunitatvalenciana.com/static/Alcossebre/webcam_mini.png` vuelve a dar 200 image/png (480x270), `Last-Modified` 2026-12-02 05:05 GMT. La miré con Read: playa de Alcossebre con el mar y el paseo iluminados (de noche), sitio correcto. La ficha oficial de Turisme CV (`.../alcala-de-xivert-alcossebre-1`) sigue citando esa misma URL y el manifest DASH `webcam/Alcossebre/manifest.mpd`. La URL ya está en `functions/webcam/[slug].js`, no hace falta tocar nada; el 404 del 1 de diciembre fue una caída temporal del dueño, no una retirada. Descartadas las alternativas de Sea Experience/Alcocebre.biz.
+- **Torrevieja y La Manga**: solo aparecen cámaras de SkylineWebcams (La Mata, Del Cura, Seafront, Manga Mar Menor) y agregadores (Windfinder, balticlivecam, webcamcollections). No hay spot fijo en esas playas y, sin permiso/embed oficial verificado en esta pasada, no se crea nada. Mazarrón: nada. Cartagena sigue sin cámara (`apc.es` no verificable desde la rutina).
+- Para la próxima vez en esta zona: Torrevieja (spot nuevo con cámara Skyline como `enlace`, solo si se mira la imagen), alicante/torreblanca (404 del dueño), cartagena.
+Firmado: robot buscador de fuentes (rutina), 2026-12-02 05:55 UTC.
