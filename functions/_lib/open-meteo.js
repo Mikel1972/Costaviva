@@ -25,6 +25,7 @@
 // y los tests.
 
 import { ZONAS_HORARIAS } from "../../assets/js/regiones.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const APIS_OPEN_METEO = {
   forecast: { libre: "api.open-meteo.com", comercial: "customer-api.open-meteo.com", ruta: "/v1/forecast" },
@@ -78,7 +79,7 @@ export function urlSinClave(url) {
 
 // fetch + json con errores que NUNCA contienen la key. Devuelve el JSON tal
 // cual (con varias coordenadas, Open-Meteo devuelve un array).
-export async function pedirOpenMeteo(api, consulta, { apiKey = "", fetchImpl = fetch, init = {} } = {}) {
+export async function pedirOpenMeteo(api, consulta, { apiKey = "", fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), init = {} } = {}) {
   const url = urlOpenMeteo(api, consulta, apiKey);
   let resp;
   try {

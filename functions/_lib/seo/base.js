@@ -13,6 +13,7 @@
 import { CSS_PUBLICO } from "./estilos.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
+import { fetchConTiempo } from "../fetch-con-tiempo.js";
 
 export const DOMINIO = "https://costaviva.org";
 // Rendimiento (2026-10-08, PageSpeed móvil de /spots/bakio: 87, "solicitudes
@@ -386,7 +387,7 @@ export function vaciarMemoJson() {
 export async function cargarJson(context, ruta) {
   const url = new URL(ruta, context.request.url);
   if (!context.env?.ASSETS) {
-    const r = await fetch(url);
+    const r = await fetchConTiempo(url);
     if (!r.ok) throw new Error(`${ruta}: HTTP ${r.status}`);
     return r.json();
   }
@@ -406,7 +407,7 @@ export async function cargarJson(context, ruta) {
 // tarda, la página sale sin ese dato pero la petición sigue (waitUntil) y
 // deja caliente la caché de /prevision para la siguiente visita.
 export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = null) {
-  const peticion = fetch(url)
+  const peticion = fetchConTiempo(url)
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
   context?.waitUntil?.(peticion);

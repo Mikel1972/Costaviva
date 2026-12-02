@@ -22,6 +22,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SALIDA = join(RAIZ, "datos-robots", "seo", "gsc-consultas.json");
@@ -81,11 +82,11 @@ async function main() {
   const auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/webmasters.readonly"] });
   const token = (await (await auth.getClient()).getAccessToken()).token;
   const cab = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-  const sites = await (await fetch("https://www.googleapis.com/webmasters/v3/sites", { headers: cab })).json();
+  const sites = await (await fetchConTiempo("https://www.googleapis.com/webmasters/v3/sites", { headers: cab }, TIEMPO.lote)).json();
   const sitio = sites.siteEntry?.[0]?.siteUrl;
   if (!sitio) throw new Error("la cuenta de servicio no ve ninguna propiedad");
   const consulta = async (cuerpo) => {
-    const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/searchAnalytics/query`, { method: "POST", headers: cab, body: JSON.stringify(cuerpo) });
+    const r = await fetchConTiempo(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/searchAnalytics/query`, { method: "POST", headers: cab, body: JSON.stringify(cuerpo) }, TIEMPO.lote);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()).rows || [];
   };

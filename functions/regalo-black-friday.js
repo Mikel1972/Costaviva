@@ -14,6 +14,7 @@ import { requireSesion, SUPABASE_URL } from "./_lib/admin.js";
 import { enviarEmail } from "./_lib/email.js";
 import { generarCodigo, normalizarEmail, emailInvitacion, estadoInvitacion } from "./_lib/invitaciones.js";
 import { puedeRegalar, invitacionRegalo, MARCA_BF, REGALO_HASTA } from "./_lib/black-friday.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const QUIEN = "Un compañero de pesca";
 
@@ -24,7 +25,7 @@ function rest(env) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const cab = { apikey: key, Authorization: `Bearer ${key}`, "content-type": "application/json" };
   return async (ruta, { method = "GET", body, prefer } = {}) => {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, { method, headers: prefer ? { ...cab, Prefer: prefer } : cab, body: body === undefined ? undefined : JSON.stringify(body) });
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, { method, headers: prefer ? { ...cab, Prefer: prefer } : cab, body: body === undefined ? undefined : JSON.stringify(body) }, TIEMPO.lote);
     const t = await r.text();
     if (!r.ok) { const e = new Error(`Supabase ${method} ${ruta.split("?")[0]} HTTP ${r.status}: ${t}`); e.status = r.status; e.cuerpo = t; throw e; }
     return t ? JSON.parse(t) : null;

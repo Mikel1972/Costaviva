@@ -27,6 +27,7 @@ import { BOYAS } from "../../functions/prevision.js";
 import { pedirOpenMeteo, claveOpenMeteo } from "../../functions/_lib/open-meteo.js";
 import { pedirMetNorway, serieDesdeMet } from "../../functions/_lib/met-norway.js";
 import { leerInstantanea } from "../../functions/_lib/instantaneas.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIR = join(RAIZ, "datos-robots", "fuentes");
@@ -190,7 +191,7 @@ export function parsearBoya(datos) {
 async function observaciones(boya, desde, hasta) {
   const params = Object.values(VARIABLES).map((v) => v.boya).join(",");
   const url = `https://poem.puertos.es/portus/StationData?code=${boya.codigo}&params=${params}&from=${fechaPortus(desde)}&to=${fechaPortus(hasta)}`;
-  const r = await fetch(url, { headers: { "User-Agent": "Costaviva/1.0 comparativa de fuentes (sin IA)" } });
+  const r = await fetchConTiempo(url, { headers: { "User-Agent": "Costaviva/1.0 comparativa de fuentes (sin IA)" } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`boya ${boya.codigo} HTTP ${r.status}`);
   return parsearBoya(await r.json());
 }

@@ -29,6 +29,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { extraerPieza, redesPedidas, tipoDeError, SALIDA_TOKEN_CADUCADO, SALIDA_SIN_PERMISO } from "./pieza-issue.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const API = "https://graph.facebook.com/v21.0";
@@ -45,7 +46,7 @@ class ErrorMeta extends Error {
 }
 
 async function post(url, params) {
-  const r = await fetch(url, { method: "POST", body: new URLSearchParams(params) });
+  const r = await fetchConTiempo(url, { method: "POST", body: new URLSearchParams(params) }, TIEMPO.lote);
   const d = await r.json().catch(() => ({}));
   if (!r.ok || d.error) throw new ErrorMeta(url.replace(/access_token=[^&]+/, ""), d);
   return d;
@@ -73,7 +74,7 @@ async function publicarInstagram(creationId, pieza = {}) {
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function estadoContenedor(id) {
   if (!id) return null;
-  const r = await fetch(`${API}/${id}?fields=status_code&access_token=${encodeURIComponent(TOKEN)}`);
+  const r = await fetchConTiempo(`${API}/${id}?fields=status_code&access_token=${encodeURIComponent(TOKEN)}`, {}, TIEMPO.lote);
   const d = await r.json().catch(() => ({}));
   if (d.error && tipoDeError(d) === "token") throw new ErrorMeta("estado del borrador de Instagram", d);
   return d.status_code || (d.error ? "NO_EXISTE" : null);
@@ -109,7 +110,7 @@ async function crearContenedor(pieza) {
 // Si Meta no lo da, se sigue sin enlace: la publicación ya está hecha.
 async function enlaceInstagram(id) {
   try {
-    const r = await fetch(`${API}/${id}?fields=permalink&access_token=${encodeURIComponent(TOKEN)}`);
+    const r = await fetchConTiempo(`${API}/${id}?fields=permalink&access_token=${encodeURIComponent(TOKEN)}`, {}, TIEMPO.lote);
     const d = await r.json();
     return d.permalink || null;
   } catch {
@@ -124,7 +125,7 @@ function enlaceFacebook(id, esReel) {
 // Sistema, /{page}?fields=access_token devuelve el de la Página; si el token
 // guardado ya es de Página, se usa tal cual.
 async function tokenDePagina() {
-  const r = await fetch(`${API}/${PAGE_ID}?fields=access_token&access_token=${encodeURIComponent(TOKEN)}`);
+  const r = await fetchConTiempo(`${API}/${PAGE_ID}?fields=access_token&access_token=${encodeURIComponent(TOKEN)}`, {}, TIEMPO.lote);
   const d = await r.json().catch(() => ({}));
   if (d.error && tipoDeError(d) === "token") throw new ErrorMeta("token de Página", d);
   return d.access_token || TOKEN;
@@ -139,10 +140,10 @@ async function publicarFacebook(pieza) {
   }
   // Reels de Página: 1) start -> video_id; 2) subida por URL; 3) finish.
   const inicio = await post(`${API}/${PAGE_ID}/video_reels`, { upload_phase: "start", access_token: tokenPagina });
-  const subida = await fetch(`https://rupload.facebook.com/video-upload/v21.0/${inicio.video_id}`, {
+  const subida = await fetchConTiempo(`https://rupload.facebook.com/video-upload/v21.0/${inicio.video_id}`, {
     method: "POST",
     headers: { Authorization: `OAuth ${tokenPagina}`, file_url: pieza.publicUrl },
-  });
+  }, TIEMPO.lote);
   const ds = await subida.json().catch(() => ({}));
   if (!subida.ok || !ds.success) throw new ErrorMeta("subida del reel a Facebook", ds);
   await post(`${API}/${PAGE_ID}/video_reels`, {

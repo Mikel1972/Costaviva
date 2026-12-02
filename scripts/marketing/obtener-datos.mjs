@@ -10,6 +10,7 @@ import { serieHoraria } from "../../assets/js/condiciones-salida.js";
 import { resumenDelDia, tarjetasCondiciones, bboxMercator } from "./pieza-datos.mjs";
 import { mareaSpotNZ } from "../../functions/_lib/nz/mareas-linz.js";
 import { aniosNecesarios } from "../../functions/_lib/nz/prevision-nz.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const BASE_URL = "https://costaviva.org";
@@ -34,7 +35,7 @@ export function fechaLegible(fecha = new Date()) {
 }
 
 async function json(url) {
-  const r = await fetch(url);
+  const r = await fetchConTiempo(url, {}, TIEMPO.lote);
   if (!r.ok) throw new Error(`${url} respondió ${r.status}`);
   return r.json();
 }
@@ -71,7 +72,7 @@ export async function mapaDeSpot(slug, ancho = 1080, alto = 670) {
   const url = "https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.1.1&request=GetMap&layers=emodnet:mean_atlas_land&styles=&format=image/png"
     + `&srs=EPSG:3857&bbox=${b.minx},${b.miny},${b.maxx},${b.maxy}&width=${ancho}&height=${alto}`;
   try {
-    const r = await fetch(url);
+    const r = await fetchConTiempo(url, {}, TIEMPO.lote);
     if (!r.ok || !(r.headers.get("content-type") || "").startsWith("image/")) throw new Error(`HTTP ${r.status}`);
     const buf = Buffer.from(await r.arrayBuffer());
     return { imagen: `data:image/png;base64,${buf.toString("base64")}`, ancho, alto, bbox: b, fx: (b.x - b.minx) / (b.maxx - b.minx), fy: (b.maxy - b.y) / (b.maxy - b.miny) };

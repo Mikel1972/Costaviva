@@ -20,6 +20,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = new URL("../../", import.meta.url);
 export const UMBRAL = 0.35;
@@ -120,14 +121,14 @@ export function informe({ idioma, filas, total, caracteres, fecha }) {
 
 async function traducir(textos, destino, clave) {
   const url = clave.endsWith(":fx") ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
-  const r = await fetch(url, {
+  const r = await fetchConTiempo(url, {
     method: "POST",
     headers: { Authorization: `DeepL-Auth-Key ${clave}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       text: textos.map(proteger), source_lang: "ES", target_lang: destino,
       tag_handling: "html", ignore_tags: ["x"], preserve_formatting: true,
     }),
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`DeepL respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const j = await r.json();
   return j.translations.map((t) => desproteger(t.text));

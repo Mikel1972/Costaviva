@@ -25,6 +25,7 @@ import { readFileSync, appendFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleAuth } from "google-auth-library";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 300 (antes 500; 2026-11-21): la inspección de URLs de Search Console tiene
@@ -99,10 +100,10 @@ async function rendimiento(sitio, cabecera) {
   // Console aún no ha cerrado (provisionales, pueden subir un poco).
   async function consulta(dimensions, rowLimit, { fresco = false, desde = 28, hasta = 1 } = {}) {
     const cuerpo = { startDate: dia(desde), endDate: dia(hasta), dimensions, rowLimit, ...(fresco ? { dataState: "all" } : {}) };
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/searchAnalytics/query`,
       { method: "POST", headers: cabecera, body: JSON.stringify(cuerpo) }
-    );
+    , TIEMPO.lote);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return (await resp.json()).rows || [];
   }
@@ -172,7 +173,7 @@ async function main() {
   const token = (await (await auth.getClient()).getAccessToken()).token;
   const cabecera = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 
-  const sites = await (await fetch("https://www.googleapis.com/webmasters/v3/sites", { headers: cabecera })).json();
+  const sites = await (await fetchConTiempo("https://www.googleapis.com/webmasters/v3/sites", { headers: cabecera }, TIEMPO.lote)).json();
   const sitio = sites.siteEntry?.[0]?.siteUrl;
   if (!sitio) throw new Error("la cuenta de servicio no ve ninguna propiedad en Search Console");
 
@@ -180,7 +181,7 @@ async function main() {
 
   // Estado del sitemap tal como lo ve Google.
   try {
-    const resp = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/sitemaps`, { headers: cabecera });
+    const resp = await fetchConTiempo(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/sitemaps`, { headers: cabecera }, TIEMPO.lote);
     const { sitemap = [] } = await resp.json();
     if (!sitemap.length) {
       lineas.push("  - ⚠️ Sitemap: Google no tiene ningún sitemap enviado para esta propiedad. Envíalo en Search Console → Sitemaps.");
@@ -200,11 +201,11 @@ async function main() {
   const urls = todas.slice(0, LIMITE_URLS);
 
   async function inspeccionar(url) {
-    const resp = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+    const resp = await fetchConTiempo("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
       method: "POST",
       headers: cabecera,
       body: JSON.stringify({ inspectionUrl: url, siteUrl: sitio, languageCode: "es-ES" }),
-    });
+    }, TIEMPO.lote);
     const datos = await resp.json();
     if (!resp.ok) {
       const error = new Error(datos.error?.message || `HTTP ${resp.status}`);

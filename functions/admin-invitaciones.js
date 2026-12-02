@@ -33,6 +33,7 @@ import {
   emailInvitacion,
   uuidValido,
 } from "./_lib/invitaciones.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 function json(cuerpo, status = 200) {
   return new Response(JSON.stringify(cuerpo), {
@@ -45,7 +46,7 @@ function supabase(env) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const cab = { apikey: key, Authorization: `Bearer ${key}`, "content-type": "application/json" };
   return async function rest(ruta, { method = "GET", body, prefer } = {}) {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, {
       method,
       headers: prefer ? { ...cab, Prefer: prefer } : cab,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -65,11 +66,11 @@ async function stripe(env, metodo, ruta, params, idempotencia) {
   const cab = { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` };
   if (params) cab["Content-Type"] = "application/x-www-form-urlencoded";
   if (idempotencia) cab["Idempotency-Key"] = idempotencia;
-  const resp = await fetch(`https://api.stripe.com/v1/${ruta}`, {
+  const resp = await fetchConTiempo(`https://api.stripe.com/v1/${ruta}`, {
     method: metodo,
     headers: cab,
     body: params ? params.toString() : undefined,
-  });
+  }, TIEMPO.proveedor);
   const texto = await resp.text();
   if (!resp.ok) {
     // Solo al log del Worker (trampa 3).

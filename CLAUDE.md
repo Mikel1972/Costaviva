@@ -6633,3 +6633,13 @@ historial y solo informa, para auditorías. Repo público: sin límite de minuto
   comentarios `gitleaks:allow` no valen (`--ignore-gitleaks-allow`).
 - En local: descarga la misma versión y
   `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
+
+## Tiempo máximo en llamadas salientes (2026-12-02, W16 de comun/estandares/web-y-despliegue.md)
+
+Toda llamada HTTP saliente de las Functions y de los robots de `scripts/` va por `fetchConTiempo(url, opts, ms)` de
+`functions/_lib/fetch-con-tiempo.js` (`AbortSignal.timeout`, sin
+reintentos; al agotarse lanza `TimeoutError` como un fallo de red). Tiempos
+en `TIEMPO`: `usuario` 8 s (por defecto), `proveedor` 15 s (Stripe, Resend), `datos` 20 s (Open-Meteo, MET, AEMET, SAIH), `lote` 30 s (robots y Functions que llaman los workflows), `propia` 100 s (`/prevision`, `/webcam` de la propia web), `claude` 120 s, `descarga` 5 min. Nunca un `fetch(` a pelo ni
+`fetchImpl = fetch` por defecto: `test/fetch-con-tiempo.test.js` falla en
+CI. Si una llamada de verdad no debe tener tiempo, comentario
+`// sin-timeout: motivo` en la misma línea.

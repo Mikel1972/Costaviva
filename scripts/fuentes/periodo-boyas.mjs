@@ -20,6 +20,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BOYAS } from "../../functions/prevision.js";
 import { pedirOpenMeteo, claveOpenMeteo } from "../../functions/_lib/open-meteo.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const FICHERO = join(RAIZ, "functions", "_lib", "periodo-boyas-datos.js");
@@ -90,7 +91,7 @@ const fechaPortus = (ms) => {
 
 async function tpBoya(boya, desde, hasta) {
   const url = `https://poem.puertos.es/portus/StationData?code=${boya.codigo}&params=Tp&from=${fechaPortus(desde)}&to=${fechaPortus(hasta)}`;
-  const r = await fetch(url, { headers: { "User-Agent": "Costaviva/1.0 comparativa de fuentes (sin IA)" } });
+  const r = await fetchConTiempo(url, { headers: { "User-Agent": "Costaviva/1.0 comparativa de fuentes (sin IA)" } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`boya ${boya.codigo} HTTP ${r.status}`);
   const d = await r.json();
   const i = (d?.[0] || []).findIndex((c) => String(c).startsWith("Tp "));

@@ -23,6 +23,7 @@ import {
   API_INDEXNOW, CLAVE_INDEXNOW, FICHERO_CLAVE, ORIGEN, urlsDeCambios, urlsCondicionesHoy, todasLasUrls, rotacionDelDia, limitarAviso,
   peticionesIndexNow, interpretarRespuesta,
 } from "../../functions/_lib/seo/indexnow.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -68,7 +69,7 @@ function urlsSegunModo() {
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 async function textoDe(url) {
   try {
-    const r = await fetch(url, { headers: { "cache-control": "no-cache" } });
+    const r = await fetchConTiempo(url, { headers: { "cache-control": "no-cache" } }, TIEMPO.lote);
     return { status: r.status, tipo: r.headers.get("content-type") || "", texto: await r.text() };
   } catch (e) {
     return { status: 0, tipo: "", texto: String(e) };
@@ -118,11 +119,11 @@ for (const [i, cuerpo] of lotes.entries()) {
   let texto = "";
   for (let intento = 1; intento <= 3; intento++) {
     try {
-      const r = await fetch(API_INDEXNOW, {
+      const r = await fetchConTiempo(API_INDEXNOW, {
         method: "POST",
         headers: { "content-type": "application/json; charset=utf-8" },
         body: JSON.stringify(cuerpo),
-      });
+      }, TIEMPO.lote);
       status = r.status;
       texto = (await r.text()).slice(0, 300);
     } catch (e) {

@@ -11,10 +11,11 @@
 // nada, y el token (UUID aleatorio) no se puede adivinar.
 
 import { paginaBaja, TOKEN_RE } from "./_lib/mar-bueno.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
-export async function darDeBaja(env, token, fetchImpl = fetch) {
+export async function darDeBaja(env, token, fetchImpl = fetchConTiempo) {
   if (!TOKEN_RE.test(String(token || ""))) return false;
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return false;

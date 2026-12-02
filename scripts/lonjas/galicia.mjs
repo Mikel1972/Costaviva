@@ -23,6 +23,7 @@
 //      node scripts/lonjas/galicia.mjs --probar      (solo baja y suma; no escribe)
 // Solo totales en el registro (el repo es público). Lo puro se prueba en
 // test/lonjas-galicia.test.js.
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const URL_FUENTE = "https://www.pescadegalicia.gal/informe-notasventa/agregation";
@@ -175,7 +176,7 @@ export function lonjasSinCoordenadas(filas, catalogo) {
 // ---------- red ----------
 
 export async function sesion() {
-  const r = await fetch(URL_FUENTE, { headers: { "user-agent": UA } });
+  const r = await fetchConTiempo(URL_FUENTE, { headers: { "user-agent": UA } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`pescadegalicia GET ${r.status}`);
   const html = await r.text();
   const token = csrfDe(html);
@@ -185,11 +186,11 @@ export async function sesion() {
 }
 
 async function pedirPagina(s, dia, pagina) {
-  const r = await fetch(URL_FUENTE, {
+  const r = await fetchConTiempo(URL_FUENTE, {
     method: "POST",
     headers: { "content-type": "application/json", "X-CSRF-TOKEN": s.token, cookie: s.cookie, "user-agent": UA },
     body: JSON.stringify(cuerpoPeticion(dia, dia, pagina)),
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`pescadegalicia POST ${r.status} (${dia}, página ${pagina})`);
   return r.text();
 }
@@ -213,10 +214,10 @@ export async function bajarDia(s, dia) {
 
 async function supabase(ruta, opciones = {}) {
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, {
     ...opciones,
     headers: { apikey: clave, Authorization: `Bearer ${clave}`, "content-type": "application/json", ...(opciones.headers || {}) },
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`Supabase ${r.status} ${ruta.split("?")[0]}: ${(await r.text()).slice(0, 200)}`);
   return r;
 }

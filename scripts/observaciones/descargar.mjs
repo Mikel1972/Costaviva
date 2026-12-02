@@ -49,6 +49,7 @@ import { SPOTS_ES as SPOTS } from "../../functions/prevision.js";
 import { pedirOpenMeteo, claveOpenMeteo, ATRIBUCION_OPEN_METEO } from "../../functions/_lib/open-meteo.js";
 import { leerInstantanea } from "../../functions/_lib/instantaneas.js";
 import { ATRIBUCION_COPERNICUS, DOIS_COPERNICUS } from "../../functions/_lib/copernicus-mar.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const API = "https://api.gbif.org/v1";
 const PAUSA_MS = 400;
@@ -82,7 +83,7 @@ function userAgent() {
 
 async function pedirJSON(url) {
   for (let intento = 0; intento < 3; intento++) {
-    const r = await fetch(url, { headers: { "User-Agent": userAgent(), Accept: "application/json" } });
+    const r = await fetchConTiempo(url, { headers: { "User-Agent": userAgent(), Accept: "application/json" } }, TIEMPO.lote);
     await espera(PAUSA_MS);
     if (r.status === 429) {
       // GBIF pide bajar el ritmo: no insistir en bucle.

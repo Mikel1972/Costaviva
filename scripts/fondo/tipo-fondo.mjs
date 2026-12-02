@@ -32,6 +32,7 @@ import {
 import {
   clasificarSustrato, esRocaConAlgas, clasificarOrilla, orillaPrincipal, fracciones, textoFondo, WMS_EMODNET_SEABED,
 } from "../../assets/js/capa-tipo-fondo.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SALIDA = join(RAIZ, "assets", "datos", "tipo-fondo.json");
@@ -72,7 +73,7 @@ async function pedir(url, { intentos = 5, json = true } = {}) {
   let ultimo;
   for (let k = 0; k < intentos; k++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "Costaviva tipo-fondo (precalculo puntual; contacto en costaviva.pages.dev)" } });
+      const r = await fetchConTiempo(url, { headers: { "User-Agent": "Costaviva tipo-fondo (precalculo puntual; contacto en costaviva.pages.dev)" } }, TIEMPO.lote);
       if (r.ok) {
         const t = await r.text();
         const j = json ? JSON.parse(t) : t;
