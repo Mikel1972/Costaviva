@@ -189,6 +189,13 @@
       "titulo": "Mareas de cada spot de España y Portugal (es/en/pt): párrafo propio con los datos de hoy (rango de marea, coeficiente, oleaje, agua, cámara), mejor hora para pescar hoy (índice de la app), sol y luna, curva SVG de la marea, especies de la zona con talla mínima y cerca de aquí con km. Título, descripción y h1 sin cambios. Los bloques salen siempre («temporalmente no disponible» si falta el dato)",
       "pr": [720],
       "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
+    },
+    {
+      "id": "fichas-especie-valor-propio",
+      "fecha": "2026-12-02",
+      "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 con datos reales de especies.json — frase propia en el primer párrafo (zonas, temporada más larga y más corta, freza, número de spots), «Mes a mes» (12 meses por zona: temporada, freza, veda y talla mínima de la zona con su norma), «Dónde se pesca» (3-6 spots con su porqué) y «Cómo reconocerla» (nombres con su fuente, grupo, fondo, profundidad verificada). Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     }
   ]
 }

@@ -2684,6 +2684,28 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   que →, ▲ sigan saliendo en system-ui). `/mareas/*` ya iba con estilos en línea
   y letras del sistema: no se tocó.
 
+## Fichas con valor propio: especies (2026-12-02, Mikel: «que cada página pública sea distinta», solo datos reales)
+
+Debajo del h1 (nunca título, descripción ni h1: regla de las medidas), en
+/especies/<slug>, /en/species/<slug> y /pt/especies/<slug> (España, Portugal
+y NZ): `functions/_lib/seo/fichas-especie.js` (puro) y
+`carga-fichas.js` (tipo-fondo.json por env.ASSETS), aplicado en cada handler
+sobre el HTML ya hecho (`conFichaEspecie`), así no se pisan los ficheros de
+plantilla que tocan otras ramas.
+
+- Frase propia al final del primer párrafo (zonas, temporada más larga y más
+  corta, freza, número de spots), «Mes a mes» (12 meses por zona: ✓ temporada,
+  F freza, V veda, y la talla mínima de la zona con su norma), «Dónde se
+  pesca» (3-6 spots con su porqué: temporada ahora, fondo que prefiere;
+  máximo dos por región y desempate estable por especie) y «Cómo
+  reconocerla» (nombres con su fuente, grupo, fondo, profundidad
+  verificada). especies.json no trae fotos con licencia: sin imagen, y lo dice.
+- **Regla de Mikel: nunca inventar y nunca esconder un bloque.** Sin talla con
+  fuente → «Consulta la talla mínima en…» con el enlace oficial (BOE RD
+  560/1995, tabla de la DGRM o MPI). NZ: ninguna cifra, siempre MPI. Los
+  nombres es/pt de NZ son traducciones nuestras: no salen como «otros nombres».
+- Medida `fichas-especie-valor-propio`. Test `test/fichas-especie.test.js`.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía

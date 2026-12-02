@@ -9,6 +9,7 @@ import { puebloNZ } from "../nz/pueblos-nz.js";
 import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, previsionNZ } from "./carga-en.js";
 import { zonaPorSlug } from "../nz/zonas-nz.js";
 import { idDeSlugEspecie } from "./datos.js";
+import { conFichaEspecie } from "./carga-fichas.js";
 
 export function spotNZRespuesta(context, idioma, slug) {
   const spot = spotNZ(slug);
@@ -62,6 +63,7 @@ export function especieNZRespuesta(context, idioma, slug, noEncontrada) {
     const datos = await cargarEspeciesNZ(context);
     const e = datos.especies.find((x) => x.id === slug || x.id === idDeSlugEspecie(slug));
     if (!e) return noEncontrada();
-    return { html: NZ[idioma].paginaEspecie(e, datos, SPOTS, mesNZ()).html };
+    const mes = mesNZ();
+    return { html: await conFichaEspecie(NZ[idioma].paginaEspecie(e, datos, SPOTS, mes).html, context, e, datos, mes, idioma) };
   });
 }

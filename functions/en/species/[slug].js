@@ -2,6 +2,7 @@
 // Zelanda (paginas-en.js) o de España y Portugal (paginas-ib.js, 2026-11-20).
 import { conCache, html404, cargarJson } from "../../_lib/seo/base.js";
 import { conGuiasDeEspecie } from "../../_lib/seo/enlaces-aprende.js";
+import { conFichaEspecie } from "../../_lib/seo/carga-fichas.js";
 import { paginaEspecieNZ } from "../../_lib/seo/paginas-en.js";
 import { idDeSlugEspecie } from "../../_lib/seo/datos.js";
 import { SPOTS, cargarEspeciesNZ, mesNZ } from "../../_lib/seo/carga-en.js";
@@ -13,10 +14,12 @@ export async function onRequestGet(context) {
   return conCache(context, async () => {
     const datos = await cargarEspeciesNZ(context);
     const nz = datos.especies.find((x) => x.id === slug || x.id === idDeSlugEspecie(slug));
-    if (nz) return { html: paginaEspecieNZ(nz, datos, SPOTS, mesNZ()).html };
+    if (nz) return { html: await conFichaEspecie(paginaEspecieNZ(nz, datos, SPOTS, mesNZ()).html, context, nz, datos, mesNZ(), "en") };
     const todos = await cargarEspecies(context);
     const e = todos.especies.find((x) => !String(x.id).startsWith("nz-") && x.id === idDeSlugEspecie(slug));
     if (!e) return html404({ que: "especie", volver: "/en/species", volverTexto: "See all species" });
-    return { html: await conGuiasDeEspecie(IB.en.paginaEspecie(e, todos, SPOTS, mesMadrid()).html, context, cargarJson, e, "en") };
+    const mes = mesMadrid();
+    const html = await conFichaEspecie(IB.en.paginaEspecie(e, todos, SPOTS, mes).html, context, e, todos, mes, "en");
+    return { html: await conGuiasDeEspecie(html, context, cargarJson, e, "en") };
   });
 }
