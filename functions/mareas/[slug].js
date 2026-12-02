@@ -18,6 +18,8 @@
 // (gratis, sin cuenta) y ofrece un CTA claro hacia /login para ver el
 // mapa completo, las webcams en directo, el diario de pesca, etc.
 
+// Titular propio de la llamada (2026-12-02, _lib/seo/cta-gancho.js).
+import { tituloGancho, spotConCamara } from "../_lib/seo/cta-gancho.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../_lib/black-friday.js";
 import { regionDeSlug, nombreConPueblos, PUEBLOS_ALIAS } from "./_regiones.js";
 import { zonaDeSpot } from "../../assets/js/regiones.js";
@@ -259,6 +261,7 @@ ${cintaBfHtml("es")}
       ${tempAgua != null ? `<div class="tarjeta"><div class="titulo">🌡️ TEMPERATURA DEL AGUA</div><div class="valor">${tempAgua} °C</div></div>` : ""}
     </div>
 
+    <h2 class="gancho">${escaparHtml(tituloGancho({ idioma: "es", tipo: "marea", nombre: spot.nombre, camara: spotConCamara(spot.slug) }))}</h2>
     <a class="cta" href="/login?alta=1">Prueba Costaviva 14 días gratis →</a>
     <p class="cta-sub">Sin tarjeta. Mapa completo, webcams en directo y diario de pesca. Después, 3,99 €/mes.</p>
 

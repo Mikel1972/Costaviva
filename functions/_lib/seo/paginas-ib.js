@@ -14,6 +14,7 @@
 // assets/i18n/<l>.js); lo que no la tiene no sale.
 
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, ctaPt, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
+import { ctaGancho, ganchoPermitido, spotConCamara } from "./cta-gancho.js";
 import { ctaEn } from "./paginas-en.js";
 import {
   REGIONES_MAREAS, nombreCortoSpot, slugEspecie, especiesDeSpot, profundidadDeSpot,
@@ -594,7 +595,7 @@ ${f.tallas.map((x) => `<tr><td><strong>${x.cm} cm</strong></td><td>${esc(x.ambit
 <p class="nota">${esc(aviso)}</p></section>` : ""}
 ${f.modalidades.length ? `<section aria-labelledby="t-mod"><h2 id="t-mod">${E.comoSePesca}</h2><ul class="modos">${f.modalidades.map((m) => `<li><strong>${esc(m.nombre)}</strong>${m.normativa.length ? `<ul>${m.normativa.map((x) => `<li class="nota">${esc(x.texto)}${x.url ? ` <a href="${esc(x.url)}" rel="noopener nofollow" target="_blank">${E.norma}</a>` : ""}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></section>` : ""}
 ${f.cebos.length ? `<section aria-labelledby="t-cebos"><h2 id="t-cebos">${E.cebos}</h2><ul class="chips">${f.cebos.map((c) => `<li>${esc(c.nombre)}${c.modalidades.length ? ` <span class="nota">(${esc(c.modalidades.join(", ").toLowerCase())})</span>` : ""}</li>`).join("")}</ul></section>` : ""}
-${T.cta(E.cta(n.toLowerCase()))}
+${ctaGancho({ idioma, tipo: "especie", nombre: n })}
 ${f.donde.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">${E.donde}</h2>
 <ul class="chips">${f.donde.map((s) => `<li><a href="${esc(rSpot(s.slug))}">${esc(s.nombre)}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="${esc(rEspecies())}">${E.todas}</a></p>`;
@@ -666,7 +667,7 @@ ${actualizado ? `<p class="nota">${esc(M.actualizado(actualizado))}</p>` : ""}
 <div class="datos">${celda(M.pleamar, pleamar ? textoEvento(pleamar) : null)}${celda(M.bajamar, bajamar ? textoEvento(bajamar) : null)}${celda(M.ahora, cond?.marea || null)}${celda(M.ola, cond?.ola || null)}${celda(M.viento, cond?.viento || null)}${celda(M.agua, cond?.tempAgua || null)}</div>
 ${sp.marea?.coeficiente ? `<p class="nota">${esc(M.coef(sp.marea.coeficiente, sp.marea.coeficienteSpot))}</p>` : ""}
 ${sp.marea?.referencia ? `<p class="nota">${esc(M.ref(sp.marea.referencia.puerto))} <a href="${esc(sp.marea.referencia.url)}" rel="noopener">${esc(sp.marea.referencia.fuente)}</a>.</p>` : ""}</section>
-${T.cta()}
+${ganchoPermitido(pub) ? ctaGancho({ idioma, tipo: "marea", nombre, camara: spotConCamara(sp.slug) }) : T.cta()}
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${esc(M.prev(nombre))}</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">${M.hora}</th><th scope="col">${M.ola}</th><th scope="col">${M.viento}</th><th scope="col">${M.agua}</th></tr></thead><tbody>${filas}</tbody></table></div></section>` : ""}
 <p class="nota">${esc(M.nota(nombre))}</p>
