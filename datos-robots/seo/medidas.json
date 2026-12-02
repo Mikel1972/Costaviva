@@ -198,6 +198,20 @@
       "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     },
     {
+      "id": "especies-busquedas",
+      "fecha": "2026-12-02",
+      "titulo": "Fichas de especie (es/en/pt): 2-4 secciones con el título como se busca («Pescar X desde costa», «Cebos y señuelos para X», «Cuándo se pesca X: mejor época y hora», «Pescar X desde embarcación»; en/pt equivalentes), solo con datos de especies.json, guías de Aprende por técnica y spots. Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
+    },
+    {
+      "id": "especies-preguntas-rotacion",
+      "fecha": "2026-12-02",
+      "titulo": "Experimento: «Preguntas frecuentes» de las fichas de especie desde datos/especies-preguntas.json, 3 visibles de 5-6 candidatas, rotando cada 14 días desde el 2026-12-03 (igual para todos, sin cloaking) y en el FAQPage. Empieza cuando llegue el fichero (rama claude/preguntas-especies). Resultados por pregunta en datos-robots/seo/preguntas-resultados.json; tras 2 ciclos completos se fijan las 3 ganadoras",
+      "pr": [],
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
+    },
+    {
       "id": "fichas-spot-valor-propio",
       "fecha": "2026-12-02",
       "titulo": "Fichas de spot (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 — frase de abrigo en el primer párrafo (spots abrigados), «Mejor hora para pescar hoy» (índice de la app hora a hora sobre la serie en caché), «Sol y luna hoy», «Especies de temporada aquí» con la talla mínima de su zona y su norma, «Cámara» más cercana si el spot no tiene, y «Agua hoy» que ya no desaparece (temporalmente no disponible o la lectura más cercana). Título, descripción y h1 sin cambios",

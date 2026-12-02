@@ -1,0 +1,4753 @@
+{
+ "generado": "2026-12-02",
+ "inicio": "2026-12-03",
+ "dias_por_periodo": 14,
+ "por_pagina": 3,
+ "periodo_actual": 0,
+ "especies": {
+  "lubina": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  "sargo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  "dorada": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "salmonete": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "jurel": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "caballa": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "faneca": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "congrio": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "pulpo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "sepia": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  "calamar": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  "abadejo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "bonito_norte": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  "lisa": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "breca": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "lenguado": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "corvina": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "denton": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "urta": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  "bocinegro": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "vieja": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "sama": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "medregal": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "bicuda": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "chicharro_canario": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "salema": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "cabrilla": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "palometa": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "rodaballo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "remol": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "cabracho": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "rascacio": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "maragota": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "besugo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  "aligote": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "mero": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "gallo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "raya": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "merluza": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "rape": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "chopa": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "mojarra": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "herrera": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "raspallon": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "oblada": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "sargo_picudo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "pez_limon": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      2,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      2,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "bacoreta": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "atun_rojo": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  "llampuga": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  "abade": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      5,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  "anjova": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      5,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "pintarroja": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      4,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      4
+     ]
+    }
+   ]
+  },
+  "nz-snapper": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  "nz-kingfish": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "nz-kahawai": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  "nz-trevally": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  "nz-tarakihi": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "nz-blue-cod": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      2,
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  "nz-red-gurnard": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  "nz-john-dory": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "nz-hapuku": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "nz-yellowbelly-flounder": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "nz-sand-flounder": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  "nz-arrow-squid": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  "nz-rock-lobster": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      3,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "nz-paua": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "nz-blue-moki": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      4,
+      0,
+      2
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      3,
+      4,
+      0
+     ]
+    }
+   ]
+  },
+  "nz-butterfish": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "nz-red-cod": {
+   "es": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "en": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ],
+   "pt": [
+    {
+     "periodo": 0,
+     "desde": "2026-12-03",
+     "hasta": "2026-12-16",
+     "preguntas": [
+      0,
+      1,
+      3
+     ]
+    },
+    {
+     "periodo": 1,
+     "desde": "2026-12-17",
+     "hasta": "2026-12-30",
+     "preguntas": [
+      4,
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ }
+}
