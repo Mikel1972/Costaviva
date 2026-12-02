@@ -59,18 +59,25 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
 }
 
 // Índice de pesca desde costa de esta hora, o null (sin datos, sin especie).
-export function indiceDeHoy(especiesDatos, spotPrev, horas, { ahoraISO, tipoFondoEntrada = null, batimetria = null, turbidez = null, caudalRio = null } = {}) {
-  if (!especiesDatos || !horas?.length) return null;
-  const i = horas.findIndex((h) => h.hora.slice(0, 13) === ahoraISO.slice(0, 13));
-  if (i < 0) return null;
+// Contexto del índice desde costa de un spot (el de la ficha de la app).
+// Exportado para mejor-hora.js (la mejor hora del día con la misma cuenta).
+export function contextoIndiceSpot(especiesDatos, spotPrev, { ahoraISO, tipoFondoEntrada = null, batimetria = null, turbidez = null, caudalRio = null } = {}) {
   const rio = RIOS_SPOT[spotPrev.slug] ? { nombre: RIOS_SPOT[spotPrev.slug].rio, distancia_desembocadura_km: null } : null;
-  const contexto = {
+  return {
     lat: spotPrev.lat, lon: spotPrev.lon, modalidad: "costa",
     reglasModalidad: especiesDatos.reglas_por_modalidad, reglasExpertas: especiesDatos.reglas_expertas,
     b0: especiesDatos.indice?.b0_logodds ?? 0,
     fondo: contextoFondo(tipoFondoEntrada, "costa"),
     turbidez, caudalRio, rio, batimetria, horaActual: ahoraISO,
   };
+}
+
+export function indiceDeHoy(especiesDatos, spotPrev, horas, opciones = {}) {
+  const { ahoraISO } = opciones;
+  if (!especiesDatos || !horas?.length) return null;
+  const i = horas.findIndex((h) => h.hora.slice(0, 13) === ahoraISO.slice(0, 13));
+  if (i < 0) return null;
+  const contexto = contextoIndiceSpot(especiesDatos, spotPrev, opciones);
   let ind;
   try {
     ind = VA.indiceSpot(especiesDatos, horas, i, contexto);

@@ -427,7 +427,7 @@ ${agua}<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(s
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(T.spot.h1(nombre))}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos, lineaAguaHoy(turbidez, hoy, idioma))}
+${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos, lineaAguaHoy(turbidez, hoy, idioma, d.aguaAlt))}
 ${ctaArriba(idioma, "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">${esc(T.spot.queSePesca(nombre))}</h2>
 <p class="nota">${esc(T.spot.notaEspecies(T.regionEspecie[especies.region] || T.spot.laZona, mesLargo(mes)))}</p>

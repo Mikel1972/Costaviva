@@ -2740,6 +2740,40 @@ plantilla que tocan otras ramas.
   dejar solo esas 3 en `datos/especies-preguntas.json` (o un `fijas: true`)
   con una PR y una medida nueva. Test `test/busquedas-especie.test.js`.
 
+## Fichas con valor propio: spots (2026-12-02, mismo pedido)
+
+/spots/<slug>, /en/spots/<slug> y /pt/spots/<slug> (España, Portugal y NZ),
+debajo del h1 y antes de «Condiciones de hoy»: `fichas-spot.js` (puro),
+aplicado en cada handler (`conFichaSpotIB`/`conFichaSpotNZ`,
+`carga-fichas-spot.js`). Ayudantes (las mareas tienen los suyos en
+`valor-marea.js`, `mejoresHorasHoy`/`solYLuna`, hechos a la vez; si se unifican,
+que sea sobre `VA.indiceSpotHoras`, que usan los dos):
+
+- `functions/_lib/seo/mejor-hora.js`: `mejorHoraDelDia(especiesDatos, horas,
+  contexto, ahoraISO)` = el índice de la app (mismo resultado que
+  `VA.indiceSpot`, el test lo compara) para cada hora de lo que queda de hoy
+  (o mañana entero si quedan < 3 h), con `VA.indiceSpotHoras` sobre el trozo
+  de serie necesario: decenas de ms de CPU en vez de ~100.
+  `contextoIndiceSpot` (indice-hoy.js) da el contexto;
+  `bloqueMejorHora(m, idioma, especie)` el HTML.
+- `functions/_lib/seo/sol-luna-hoy.js`: `solYLunaHoy(lat, lon, zona)`
+  (solDelDia + lunaCalculada, sin red; con horas de luz y culminación de la
+  luna) y `bloqueSolLuna(x, idioma)`.
+
+España y Portugal reutilizan la serie que ya pide `datosPaginaSpot`
+(devuelve `mejorHora`, `solLuna`, `aguaAlt`); NZ pide /meteo/* en paralelo a
+/prevision (caché en el edge, mismo límite de 4 s). Además: «Especies de
+temporada aquí» con la talla de su zona y su norma (NZ: MPI), «Cámara» solo
+si el spot no tiene (la más cercana con distancia) y frase de abrigo
+(`ABRIGO_SPOTS`) al final del primer párrafo.
+
+**Nunca esconder un bloque** (regla de Mikel): sin datos de hoy,
+«Temporalmente no disponible» (en/pt igual); sin especies este mes, en qué
+mes vuelven y cuáles; «💧 Agua hoy» ya no desaparece: `lineaAguaHoy(…, alt)`
+con `aguaCercana` dice «temporalmente no disponible» si la cámara no ha leído
+hoy ni ayer, o la cámara más cercana con lectura si el spot no tiene.
+Medida `fichas-spot-valor-propio`. Test `test/fichas-spot.test.js`.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía

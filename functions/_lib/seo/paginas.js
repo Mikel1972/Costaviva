@@ -128,7 +128,7 @@ export function paginaSpot(spot, todos, d) {
   const cuerpo = `${migasHtml(migas)}
 <h1>Pesca en ${esc(nombre)}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueCondiciones(cond, indice, spot, lineaAguaHoy(turbidez, hoy, "es"))}
+${bloqueCondiciones(cond, indice, spot, lineaAguaHoy(turbidez, hoy, "es", d.aguaAlt))}
 ${ctaArriba("es", "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">Qué se pesca en ${esc(nombre)}</h2>
 <p class="nota">Especies de ${esc(NOMBRE_REGION_ESPECIES[especies.region] || "la zona")} con su temporada y en qué modalidad se pescan. Resaltadas, las de ${esc(mesLargo(mes))}.</p>
