@@ -58,6 +58,10 @@ export async function datosPaginaSpot(context, spot) {
   return {
     especiesDatos, tipoFondo, profundidad, caudales: prevision?.caudales || null, camarasApp, cond, indice, spotPrev,
     mes: Number(ahoraISO.slice(5, 7)),
+    // Línea «💧 Agua hoy» (agua-hoy.js): la turbidez del spot que ya trae
+    // /prevision y la fecha local del spot para ver si es de hoy o de ayer.
+    turbidez: prevision?.turbidez?.[spot.slug] || null,
+    hoy: ahoraISO.slice(0, 10),
     completa: !!(cond && indice),
   };
 }

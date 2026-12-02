@@ -26,6 +26,7 @@ import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
+import { lineaAguaHoy } from "./agua-hoy.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -363,10 +364,10 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
     return partes.join(" ");
   }
 
-  function bloqueHoy(cond, indice, spot, especiesDatos) {
+  function bloqueHoy(cond, indice, spot, especiesDatos, agua = "") {
     if (!cond && !indice) {
       return `<section class="tarjeta hoy" aria-labelledby="t-hoy"><h2 id="t-hoy">${T.hoy.titulo}</h2>
-<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
+${agua}<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
     }
     const celda = (etq, val, det) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span>${det ? `<span class="dato-det">${esc(det)}</span>` : ""}</div>` : "");
     let indiceHtml = "";
@@ -385,12 +386,12 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
 <h2 id="t-hoy">${T.hoy.titulo}${hora ? ` <small>(${hora})</small>` : ""}</h2>
 ${indiceHtml}
 ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${celda(T.hoy.viento, cond.viento, null)}${celda(T.hoy.marea, cond.marea, cond.mareaDetalle)}${celda(T.hoy.agua, cond.tempAgua, null)}</div>` : ""}
-<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
+${agua}<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
 </section>`;
   }
 
   function paginaSpot(spot, todos, d) {
-    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev } = d;
+    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev, turbidez, hoy } = d;
     const nombre = nombreCortoSpot(spot.nombre);
     const region = regionDeSpot(spot.slug);
     const especies = especiesDeSpot(especiesDatos, spot, mes);
@@ -425,7 +426,7 @@ ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${cel
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(T.spot.h1(nombre))}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos)}
+${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos, lineaAguaHoy(turbidez, hoy, idioma))}
 ${ctaArriba(idioma, "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">${esc(T.spot.queSePesca(nombre))}</h2>
 <p class="nota">${esc(T.spot.notaEspecies(T.regionEspecie[especies.region] || T.spot.laZona, mesLargo(mes)))}</p>

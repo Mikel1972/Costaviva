@@ -152,6 +152,13 @@
       "titulo": "Títulos y descripciones según lo buscado: lisa o mújol, caballa (verdel, «pesca de caballa»), jurel o chicharro, abadejo, rodaballo y pintarroja",
       "pr": [],
       "paginas": ["^/especies/(lisa|caballa|jurel|abadejo|rodaballo|pintarroja)$"]
+    },
+    {
+      "id": "agua-hoy-spots",
+      "fecha": "2026-12-03",
+      "titulo": "Línea «💧 Agua hoy» en las fichas de spot de España y Portugal con cámara (es/en/pt): claridad del agua frente a los últimos 90 días del propio spot, solo con lectura de hoy o de ayer. Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": ["^(/en|/pt)?/spots/(?!region/|nz-|fishing-licence$)[a-z0-9-]+$"]
     }
   ]
 }
