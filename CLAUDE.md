@@ -6,6 +6,44 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Retención de datos (RGPD) (2026-12-02, comun `estandares/datos-personales.md`)
+
+Lo del usuario (diario, fotos, spots, grupos, contactos de emergencia,
+perfil, suscripción) se guarda mientras tenga la cuenta; todas las tablas con
+`user_id` tienen FK a `auth.users` con `on delete cascade` o `set null`
+(comprobado en producción el 2026-12-02), salvo `uso_claude`. Lo que caduca
+antes son datos técnicos, y lo hace `public.limpiar_datos_caducados(p_aplicar)`
+(`supabase/migrations/20261202113700_retencion_datos.sql`, **pendiente del sí
+de Mikel**), que pg_cron lanza cada domingo a las 03:17 UTC (trabajo
+`retencion-datos`). Como mucho 20.000 filas por regla y pasada. El repo es
+público: ni la migración ni ningún workflow imprimen recuentos. La sección
+`#plazos` de `/privacidad` (es, en, pt) dice lo mismo: si cambias un plazo,
+cambia los cuatro sitios. Test: `test/retencion.test.js`.
+
+| Dato | Dónde | Plazo | Cómo se cumple |
+|---|---|---|---|
+| Analítica de uso | `eventos_uso` | 24 meses, salvo `acepta_condiciones_pago` (prueba de la aceptación, mientras exista la cuenta) | la función |
+| Consultas de rayos por usuario y día | `rayos_xweather_uso_usuario` | 90 días | la función |
+| Ids de eventos del webhook | `stripe_eventos` | 90 días | la función |
+| Códigos para unirse a un grupo | `invitaciones_grupo` | 30 días tras caducar | la función |
+| Registro de pg_cron | `cron.job_run_details` | 30 días | la función |
+| Gasto de IA por llamada | `uso_claude` | la fila se queda; `user_id` a NULL a los 13 meses o al borrarse la cuenta | la función |
+| País de uso (pago con tarjeta) | `suscripciones.paises_uso` | 14 días | `apuntarPaisUso` (`functions/_lib/pais-tarjeta.js`) recorta al apuntar; si alguien deja de abrir la app, sus últimos días se quedan (mejora pendiente) |
+| Copia de seguridad | artefacto de `copia-bd.yml` | 30 días | `retention-days` |
+
+Falta (R5 de comun): **no hay borrado de cuenta**. Hoy se pide por email a
+datos@costaviva.org y se borraría a mano en Supabase; el cascade borra las
+filas pero no las fotos del bucket privado `capturas-fotos`
+(`<user_id>/…`), que quedarían huérfanas. Propuesta, decide Mikel: «Borrar mi
+cuenta» en Mi suscripción → «Tus datos» (cancelar Stripe, borrar
+`capturas-fotos/<uid>/`, luego `auth/v1/admin/users`), como
+`eliminar-cuenta.js` de Pólizas.ai. También decide Mikel: plazo de
+`alertas_sos` (ubicación de una alerta SOS; propuesta: 12 meses), de las
+`invitaciones` con email de alguien que nunca se dio de alta (propuesta: 12
+meses tras caducar) y de las cuentas desactivadas o sin entrar (hoy se
+guardan sin plazo por decisión suya del 2026-09-28; propuesta: aviso a los
+24 meses sin entrar, borrado a los 36 tras dos avisos).
+
 ## Viento de /prevision: MET Norway, con Open-Meteo de respaldo (2026-12-01, aprobado por Mikel)
 
 Por la comparativa con las boyas (`datos-robots/fuentes/COMPARATIVA.md`, 14
