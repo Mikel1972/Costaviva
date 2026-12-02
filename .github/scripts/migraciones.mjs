@@ -58,26 +58,33 @@ export function calcularPendientes({ enRepo, aplicadas }) {
 }
 
 export function decidirAplicar({ migracion, enRepo, aplicadas }) {
-  const nombre = (migracion || "").trim();
-  if (!nombre) return { ok: false, pendientes: [], mensaje: "Falta el input 'migracion' (nombre exacto del fichero)." };
-  if (!enRepo.includes(nombre)) {
-    return { ok: false, pendientes: [], mensaje: `'${nombre}' no existe en ${CARPETA} de esta rama. Pon el nombre exacto del fichero, con .sql.` };
+  // Una o varias, separadas por comas (2026-12-02: dos migraciones aprobadas el
+  // mismo día no se podían aplicar, porque cada una veía a la otra pendiente).
+  // Siguen sin aplicarse pendientes que no estén en la lista.
+  const nombres = [...new Set((migracion || "").split(",").map((n) => n.trim()).filter(Boolean))];
+  if (!nombres.length) return { ok: false, pendientes: [], mensaje: "Falta el input 'migracion' (nombre exacto del fichero)." };
+  for (const nombre of nombres) {
+    if (!enRepo.includes(nombre)) {
+      return { ok: false, pendientes: [], mensaje: `'${nombre}' no existe en ${CARPETA} de esta rama. Pon el nombre exacto del fichero, con .sql.` };
+    }
   }
   const pendientes = calcularPendientes({ enRepo, aplicadas });
-  if (!pendientes.includes(nombre)) {
-    return { ok: false, pendientes, mensaje: `'${nombre}' ya consta aplicada en producción. No se ha tocado nada.` };
+  for (const nombre of nombres) {
+    if (!pendientes.includes(nombre)) {
+      return { ok: false, pendientes, mensaje: `'${nombre}' ya consta aplicada en producción. No se ha tocado nada.` };
+    }
   }
-  const otras = pendientes.filter((f) => f !== nombre);
+  const otras = pendientes.filter((f) => !nombres.includes(f));
   if (otras.length > 0) {
     return {
       ok: false,
       pendientes,
       mensaje:
-        `Hay ${otras.length} migración(es) pendiente(s) además de la aprobada; supabase db push las aplicaría todas. ` +
+        `Hay ${otras.length} migración(es) pendiente(s) además de la(s) aprobada(s); supabase db push las aplicaría todas. ` +
         `No se ha tocado nada. Otras pendientes: ${otras.join(", ")}`,
     };
   }
-  return { ok: true, pendientes, mensaje: `Solo está pendiente la aprobada: ${nombre}.` };
+  return { ok: true, pendientes, mensaje: `Solo está pendiente lo aprobado: ${nombres.join(", ")}.` };
 }
 
 function main(argv) {
