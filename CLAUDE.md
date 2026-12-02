@@ -481,6 +481,8 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   JavaScript, el mapa y el ☰, las preferencias y el zoom de la foto. Sesión
   falsa y Supabase contestado en vacío (`test/navegador/web.mjs`): nada llega
   a producción. Al cambiar algo visible, añade su prueba ahí.
+  Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W16) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
+  playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
 
 ## Hoja de condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel)
 
