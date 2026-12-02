@@ -6373,6 +6373,37 @@ En Aprende, `SUFIJO_TEMA` da títulos con sentido a normas, apnea, fondeo y
 material de submarina (antes «General rules in Spain: types, which to use
 and uses from shore and boat»).
 
+## Llamada propia de cada página, debajo del dato (2026-12-02, Mikel: «haz todo»)
+
+En 30 días, ~150 visitas de buscadores y redes y 2 clics en la llamada. La
+genérica («Prueba Costaviva 14 días gratis», «¿Cuándo pica hoy…?») no decía
+qué gana esa persona en esa página. `functions/_lib/seo/cta-gancho.js`:
+
+- **Mareas** de España y Portugal: «Mira la cámara en directo y el índice de
+  pesca de hoy en Bakio» (cámara solo si el spot tiene webcam en la app,
+  `WEBCAMS`), si no «Mira el índice de pesca de hoy y la mejor hora para salir
+  en X». En /mareas/<spot> (español, estilo propio) es un `<h2 class="gancho">`
+  encima del botón de siempre; en /pt/mareas es el bloque entero.
+- **Especies** (es/en/pt de España y Portugal): «Lubina: mira hora a hora
+  cuándo pica hoy en tu spot», en lugar de «¿Cuándo pica hoy…?».
+- Botón «Pruébalo gratis 14 días →» / «Try it free for 14 days →» /
+  «Experimente 14 dias grátis →». **Sin precio**: «Sin tarjeta. Al acabar
+  sigues gratis con las mareas y las condiciones básicas». Mismo destino
+  (`/login?alta=1`, el middleware añade la fuente) y misma medición
+  (`paso_cta` de `visita.js`).
+- **Medidas en curso** (`CONGELADAS` + `ganchoPermitido()`): no se cambia la
+  llamada de una página mientras otra medida mide su llamada.
+  `cta-arriba-y-embudo` y `nz-profundidad-camaras` (26/11) → fichas de spot
+  (es/pt/en, también NZ y regiones), /en/tides y mareas de NZ **hasta el
+  2026-12-10 incluido**. /en/tides de España y Portugal comparte función con
+  /pt/mareas y se enciende sola el 11/12 (medida `cta-gancho-en-tides`). Las
+  fichas de spot y las páginas de NZ (`paginas-en.js`, `paginas-nz.js`,
+  `paginas-pt.js`) **no llevan el gancho**: desde el 11/12 se puede añadir con
+  su PR y su medida. El test exige que cada `hasta` sea el día 14 de su
+  medida.
+- Medida `cta-gancho` en `medidas.json`. Prueba: `test/cta-gancho.test.js` (la
+  importa `test/seo-paginas.test.js`).
+
 ## Cloudflare Web Analytics en las páginas públicas (2026-11-23, Mikel: «ponla»)
 
 `BEACON_CF` de `functions/_lib/seo/base.js` (el mismo token que index.html y

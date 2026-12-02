@@ -72,6 +72,20 @@
       "paginas": ["^/spots/", "^/pt/spots/", "^/en/spots/", "^/en/tides/"]
     },
     {
+      "id": "cta-gancho",
+      "fecha": "2026-12-03",
+      "titulo": "Llamada propia de cada página debajo del dato (es/pt/en): mareas de España y Portugal («Mira la cámara en directo y el índice de pesca de hoy en Bakio», o sin cámara «…y la mejor hora para salir») y especies («Lubina: mira hora a hora cuándo pica hoy en tu spot»); botón «Pruébalo gratis 14 días», sin precio. Medir paso_cta de mareas y especies. Fuera hasta el 2026-12-10 (cta-arriba-y-embudo, nz-profundidad-camaras): fichas de spot, /en/tides y mareas de NZ",
+      "pr": [],
+      "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^(/en|/pt)?/(especies|species)/[a-z0-9-]+$"]
+    },
+    {
+      "id": "cta-gancho-en-tides",
+      "fecha": "2026-12-11",
+      "titulo": "La misma llamada propia en /en/tides de España y Portugal, que se enciende sola el 11/12 al acabar cta-arriba-y-embudo (CONGELADAS de functions/_lib/seo/cta-gancho.js)",
+      "pr": [],
+      "paginas": ["^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
+    },
+    {
       "id": "nz-profundidad-camaras",
       "fecha": "2026-11-26",
       "titulo": "Fichas de spot NZ (en/es/pt): profundidad GEBCO, cámaras cercanas (enlace) y botón arriba; páginas de zona: especies que empiezan o terminan temporada",
