@@ -1,11 +1,11 @@
 {
- "actualizado": "2026-12-02T12:10:30.781Z",
+ "actualizado": "2026-12-02T12:39:51.043Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 8,
+   "bajo": 9,
    "spots": [
     "sopelana"
    ]
@@ -20,7 +20,7 @@
   },
   {
    "clave": "mundaka",
-   "alto": 4,
+   "alto": 5,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -1835,6 +1835,33 @@
    "antes": 0.5,
    "referencia": null,
    "visto": "2026-12-02T12:10:30.781Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-03T12:00",
+   "antes": 1,
+   "referencia": 0.8,
+   "visto": "2026-12-02T12:39:51.043Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-03T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-02T12:39:51.043Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-02T21:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-02T12:39:51.043Z"
   }
  ]
 }
