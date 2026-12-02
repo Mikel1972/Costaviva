@@ -17,6 +17,7 @@
 // X-Cron-Secret, variable de entorno CRON_SECRET).
 
 import { secretoValido } from "./_lib/secreto.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 // Escrituras con SUPABASE_SERVICE_ROLE_KEY (secreto de Cloudflare Pages, el
@@ -78,7 +79,7 @@ export async function onRequestPost(context) {
     });
   }
 
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/turbidez_historico?on_conflict=spot_slug,fecha`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/turbidez_historico?on_conflict=spot_slug,fecha`, {
     method: "POST",
     headers: {
       apikey: serviceRoleKey,
@@ -87,7 +88,7 @@ export async function onRequestPost(context) {
       Prefer: "resolution=merge-duplicates,return=minimal",
     },
     body: JSON.stringify(filas),
-  });
+  }, TIEMPO.lote);
   if (!resp.ok) {
     return new Response(JSON.stringify({ error: `Supabase upsert HTTP ${resp.status}: ${await resp.text()}` }), {
       status: 502,

@@ -65,6 +65,7 @@ import { esPagoBizum, filaPagoBizum } from "./_lib/bizum.js";
 import { zonaTrasPagoConTarjeta } from "./_lib/corregir-zona.js";
 import { paisResidenciaValido } from "./_lib/pais-residencia.js";
 import CONFIG_PRECIOS from "./_lib/precios-zonas.json";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
@@ -130,7 +131,7 @@ async function upsertSuscripcion(serviceRoleKey, fila) {
     console.error("Evento de Stripe sin supabase_user_id, ignorado:", fila);
     return;
   }
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?on_conflict=user_id`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?on_conflict=user_id`, {
     method: "POST",
     headers: {
       apikey: serviceRoleKey,
@@ -142,6 +143,14 @@ async function upsertSuscripcion(serviceRoleKey, fila) {
   });
   if (!resp.ok) {
     const detalle = await resp.text();
+    // La cuenta ya no existe (2026-12-02, «Borrar mi cuenta» o cuentas
+    // inactivas, _lib/borrar-cuenta.js): Stripe avisa de la cancelación
+    // después del borrado y la FK a auth.users lo rechaza (23503). No hay
+    // nada que guardar; sin esto Stripe reintentaría el evento días.
+    if (/23503/.test(detalle) && /suscripciones_user_id_fkey|auth\.users|users/.test(detalle)) {
+      console.log(`stripe-webhook: evento de una cuenta ya borrada (${fila.user_id}); ignorado`);
+      return;
+    }
     throw new Error(`Supabase respondió ${resp.status} al guardar la suscripción: ${detalle}`);
   }
 }
@@ -151,10 +160,10 @@ async function upsertSuscripcion(serviceRoleKey, fila) {
 // manda, pero por si Stripe manda un evento de una suscripción creada
 // de otra forma) — buscar la fila existente por stripe_customer_id.
 async function userIdPorClienteStripe(serviceRoleKey, stripeCustomerId) {
-  const resp = await fetch(
+  const resp = await fetchConTiempo(
     `${SUPABASE_URL}/rest/v1/suscripciones?select=user_id&stripe_customer_id=eq.${stripeCustomerId}`,
     { headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` } }
-  );
+  , TIEMPO.proveedor);
   if (!resp.ok) return null;
   const filas = await resp.json();
   return filas[0]?.user_id || null;
@@ -164,7 +173,7 @@ async function userIdPorClienteStripe(serviceRoleKey, stripeCustomerId) {
 // columnas que una migración aún sin aplicar no tenga.
 async function filaSuscripcion(serviceRoleKey, userId) {
   if (!uuidValido(userId)) return null;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, {
     headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
   });
   if (!r.ok) throw new Error(`suscripciones HTTP ${r.status}: ${await r.text()}`);
@@ -179,7 +188,7 @@ export async function guardarPaisResidencia(serviceRoleKey, userId, metadata) {
   const pais = paisResidenciaValido(String(metadata?.pais_residencia || ""));
   if (!pais || !uuidValido(userId)) return false;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}`, {
       method: "PATCH",
       headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ pais_residencia: pais }),
@@ -202,7 +211,7 @@ export async function guardarPaisResidencia(serviceRoleKey, userId, metadata) {
 //                   procesa igual, los upserts por user_id son idempotentes.
 async function registrarEvento(serviceRoleKey, evento) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/stripe_eventos?on_conflict=id`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/stripe_eventos?on_conflict=id`, {
       method: "POST",
       headers: {
         apikey: serviceRoleKey,
@@ -211,7 +220,7 @@ async function registrarEvento(serviceRoleKey, evento) {
         Prefer: "resolution=ignore-duplicates,return=representation",
       },
       body: JSON.stringify([{ id: evento.id, tipo: evento.type || "?" }]),
-    });
+    }, TIEMPO.proveedor);
     if (!resp.ok) {
       console.error(`stripe_eventos: Supabase respondió ${resp.status}, se procesa sin idempotencia:`, await resp.text());
       return "sin_registro";
@@ -231,13 +240,13 @@ async function registrarEvento(serviceRoleKey, evento) {
 async function marcarInvitacionAplicada(serviceRoleKey, invitacionId) {
   if (!uuidValido(invitacionId)) return;
   const cab = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json" };
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/invitaciones?id=eq.${invitacionId}&select=*`, { headers: cab });
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/invitaciones?id=eq.${invitacionId}&select=*`, { headers: cab });
   if (!r.ok) throw new Error(`invitaciones HTTP ${r.status}: ${await r.text()}`);
   const inv = (await r.json())[0];
   if (!inv || inv.descuento_aplicado_en) return;
   const ahora = new Date();
   const fin = calcularFin(inv, ahora);
-  const u = await fetch(`${SUPABASE_URL}/rest/v1/invitaciones?id=eq.${invitacionId}&descuento_aplicado_en=is.null`, {
+  const u = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/invitaciones?id=eq.${invitacionId}&descuento_aplicado_en=is.null`, {
     method: "PATCH",
     headers: cab,
     body: JSON.stringify({ descuento_aplicado_en: ahora.toISOString(), descuento_hasta: fin ? fin.toISOString() : null }),
@@ -250,7 +259,7 @@ async function marcarInvitacionAplicada(serviceRoleKey, invitacionId) {
 // primer_pago_en=is.null hace que solo cuente la primera vez.
 async function apuntarPrimerPago(serviceRoleKey, userId) {
   if (!uuidValido(userId)) return;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}&primer_pago_en=is.null`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}&primer_pago_en=is.null`, {
     method: "PATCH",
     headers: {
       apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`,
@@ -269,7 +278,7 @@ async function codigoPromocional(stripeKey, sesion) {
   let codigo = null;
   if (stripeKey) {
     try {
-      const r = await fetch(`https://api.stripe.com/v1/promotion_codes/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${stripeKey}` } });
+      const r = await fetchConTiempo(`https://api.stripe.com/v1/promotion_codes/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${stripeKey}` } }, TIEMPO.proveedor);
       if (r.ok) codigo = (await r.json()).code || null;
       else console.error(`stripe-webhook: promotion_code ${id} HTTP ${r.status}`);
     } catch (e) {
@@ -282,7 +291,7 @@ async function codigoPromocional(stripeKey, sesion) {
 // Fundador: la primera vez que tiene ese precio (cuenta para las 500 plazas).
 async function marcarFundadorDesde(serviceRoleKey, userId) {
   if (!uuidValido(userId)) return;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}&fundador_desde=is.null`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?user_id=eq.${userId}&fundador_desde=is.null`, {
     method: "PATCH",
     headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "content-type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ fundador_desde: new Date().toISOString() }),
@@ -362,10 +371,10 @@ export function emailConfirmacionPago(sesion, finBizum = null) {
 // Stripe no se tome por repetido.
 async function olvidarEvento(serviceRoleKey, eventoId) {
   try {
-    await fetch(`${SUPABASE_URL}/rest/v1/stripe_eventos?id=eq.${encodeURIComponent(eventoId)}`, {
+    await fetchConTiempo(`${SUPABASE_URL}/rest/v1/stripe_eventos?id=eq.${encodeURIComponent(eventoId)}`, {
       method: "DELETE",
       headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
-    });
+    }, TIEMPO.proveedor);
   } catch (e) {
     console.error("stripe_eventos: no se pudo borrar el evento fallido", eventoId, e);
   }

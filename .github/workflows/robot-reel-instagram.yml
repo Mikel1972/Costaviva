@@ -43,7 +43,7 @@ on:
         required: false
         type: string
       tipo:
-        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), blackfriday = el 2x1; vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
+        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), visibilidad = ¿dónde está el agua más clara? (reel-visibilidad.mjs, turbidez de las cámaras; sale sola en el hueco del sábado cada 2-4 semanas); blackfriday = el 2x1; vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
         required: false
         type: string
       mercado:
@@ -113,7 +113,15 @@ jobs:
           elif [ "$TIPO_REEL" = "normas" ]; then node reel-normas.mjs
           elif [ "$TIPO_REEL" = "region" ]; then node reel-region.mjs
           elif [ "$TIPO_REEL" = "finde" ]; then node reel-finde.mjs
-          elif [ "$TIPO_REEL" = "peces" ] || { [ "$MERCADO" = "es" ] && [ -z "$TIPO_REEL" ]; }; then node reel-peces.mjs
+          elif [ "$TIPO_REEL" = "visibilidad" ]; then node reel-visibilidad.mjs
+          elif [ "$MERCADO" = "es" ] && [ -z "$TIPO_REEL" ]; then
+            # Sábado de España (2026-12-02, Mikel: «destaquemos la turbidez
+            # de vez en cuando»): cada 2 semanas en temporada (4 en invierno),
+            # o antes si hay agua clara en muchos spots, el reel es "¿Dónde
+            # está el agua más clara?". Si no toca o falla (código 10), el
+            # de peces de siempre.
+            node reel-visibilidad.mjs || { CODIGO=$?; if [ "$CODIGO" -ne 10 ]; then exit "$CODIGO"; fi; node reel-peces.mjs; }
+          elif [ "$TIPO_REEL" = "peces" ]; then node reel-peces.mjs
           else node generar-reel-instagram.mjs; fi
 
       - name: Comitear el reel (y dejar solo los 4 últimos)
@@ -125,7 +133,7 @@ jobs:
           git add assets/marketing/reels/
           # Con spot o clip forzados el generador no escribe todos los ficheros
           # de rotación: añadir solo los que existen (si no, git add falla).
-          for f in scripts/marketing/rotacion-reels.json scripts/marketing/rotacion-reels-peces.json scripts/marketing/rotacion-reels-normas.json scripts/marketing/rotacion-reels-region.json scripts/marketing/rotacion-reels-finde.json scripts/marketing/rotacion-reels-nz.json scripts/marketing/rotacion-zonas.json scripts/marketing/rotacion-zonas-nz.json scripts/marketing/calendario-estado.json; do
+          for f in scripts/marketing/rotacion-reels.json scripts/marketing/rotacion-reels-peces.json scripts/marketing/rotacion-reels-normas.json scripts/marketing/rotacion-reels-region.json scripts/marketing/rotacion-reels-finde.json scripts/marketing/rotacion-reels-visibilidad.json scripts/marketing/rotacion-reels-nz.json scripts/marketing/rotacion-zonas.json scripts/marketing/rotacion-zonas-nz.json scripts/marketing/calendario-estado.json; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then

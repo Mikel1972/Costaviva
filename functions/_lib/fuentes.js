@@ -32,6 +32,7 @@ import {
 import { pedirCopernicusMar, VARIABLES_COPERNICUS, ATRIBUCION_COPERNICUS, ATRIBUCION_COPERNICUS_HTML } from "./copernicus-mar.js";
 import { leerInstantanea, mismoPunto } from "./instantaneas.js";
 import { pedirEra5, ventanaPasada, ATRIBUCION_ERA5, ATRIBUCION_ERA5_HTML } from "./era5.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const GRUPOS = {
   forecast: {
@@ -222,7 +223,7 @@ export async function pedirDatosMeteo(api, consulta, opciones = {}) {
   }
 }
 
-async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = fetch, ahora = Date.now(), cache = null, origen = "" } = {}) {
+async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "" } = {}) {
   const qs = typeof consulta === "string" ? consulta.replace(/^\?/, "") : new URLSearchParams(consulta).toString();
   const sp = new URLSearchParams(qs);
   const hourly = listaVars(sp, "hourly");

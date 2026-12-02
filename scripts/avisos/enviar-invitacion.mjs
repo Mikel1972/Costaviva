@@ -11,8 +11,9 @@ import { pathToFileURL } from "node:url";
 import { enviarEmail } from "../../functions/_lib/email.js";
 import { emailInvitacion, estadoInvitacion, uuidValido } from "../../functions/_lib/invitaciones.js";
 import { SUPABASE_URL } from "../../functions/_lib/admin.js";
+import { fetchConTiempo } from "../../functions/_lib/fetch-con-tiempo.js";
 
-export async function enviarInvitacion({ id, env = process.env, fetchImpl = fetch }) {
+export async function enviarInvitacion({ id, env = process.env, fetchImpl = fetchConTiempo }) {
   if (!uuidValido(id)) throw new Error("id de invitación no válido");
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("Falta SUPABASE_SERVICE_ROLE_KEY");

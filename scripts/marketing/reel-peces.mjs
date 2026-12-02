@@ -24,6 +24,7 @@ import { regionPorCoordenadas as regionDeCoordenadas, REGIONES as REGIONES_APP }
 import { mejorTramo } from "./pieza-datos.mjs";
 import * as VA from "../../assets/js/ventana-actividad.js";
 import { instanteMadrid, campanaDePieza, MARCA_ENLACE, piezaAPreparar, apuntarGenerada } from "./calendario.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RAIZ_REPO = join(__dirname, "..", "..");
@@ -175,7 +176,7 @@ async function main() {
 
   // Spot: el forzado o el siguiente de la rotación en el que haya todos los
   // datos y la lubina esté de temporada.
-  const prevision = await (await fetch(`${BASE_URL}/prevision`)).json();
+  const prevision = await (await fetchConTiempo(`${BASE_URL}/prevision`, {}, TIEMPO.propia)).json();
   const especiesDatos = leerEspecies();
   const forzado = arg("spot", "");
   const candidatos = forzado ? [forzado] : ordenRotacion(spotsEspana(), rotacion.historial || (rotacion.ultimoSpot ? [{ slug: rotacion.ultimoSpot, fecha: (rotacion.fecha || "").slice(0, 10) }] : []), fecha);

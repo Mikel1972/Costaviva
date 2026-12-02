@@ -100,6 +100,11 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/precios-zona",
   // Cambio de plan propio (2026-10-11): exige la sesión del usuario.
   "/cambiar-plan",
+  // «Borrar mi cuenta» (2026-12-02, RGPD R5): exige la sesión del usuario y
+  // la palabra tecleada; solo borra la cuenta del token.
+  "/borrar-cuenta",
+  // Cuentas inactivas (2026-12-02, RGPD R9): X-Cron-Secret.
+  "/cuentas-inactivas",
   // Invitaciones con descuento (2026-10-08): admin-invitaciones exige
   // es_admin() en el servidor; canjear-invitacion, la sesión del invitado.
   "/admin-invitaciones",
@@ -138,6 +143,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/lluvia/tomas",
   "/lluvia/toma",
   "/contar-visita", // baliza del contador de visitas (2026-11-20)
+  "/errores-navegador", // errores de JS de los usuarios (2026-12-02), solo POST same-origin
 ]);
 
 // Prefijos públicos:

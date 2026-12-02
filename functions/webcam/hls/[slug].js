@@ -19,6 +19,7 @@
 //
 // Pública (prefijo /webcam/ en functions/_lib/rutas-publicas.js), igual
 // que el proxy de imagen fija de ../[slug].js.
+import { fetchConTiempo } from "../../_lib/fetch-con-tiempo.js";
 
 const IPCAMLIVE = {
   // Watsay Surf School, playa de Berria: watsaysurfschool.com/webcam/
@@ -44,7 +45,7 @@ export function baseDesdeReproductor(html) {
 
 async function resolverBase(alias) {
   try {
-    const resp = await fetch(`https://ipcamlive.com/player/player.php?alias=${encodeURIComponent(alias)}`, {
+    const resp = await fetchConTiempo(`https://ipcamlive.com/player/player.php?alias=${encodeURIComponent(alias)}`, {
       // 5 min en la caché de Cloudflare: basta para no pedir el reproductor
       // en cada visita, y un cambio de servidor se recoge solo enseguida.
       cf: { cacheTtl: 300, cacheEverything: true },

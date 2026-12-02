@@ -26,6 +26,7 @@
 // Lógica pura + una función de red con caché inyectable (tests sin red).
 
 import { distanciaKm, localAUtc, ZONA_NZ } from "./mareas-linz.js";
+import { fetchConTiempo } from "../fetch-con-tiempo.js";
 
 export const KIWIS_WAIKATO = "http://envdata.waikatoregion.govt.nz:8080/KiWIS/KiWIS";
 export const URL_WAIKATO = "https://www.waikatoregion.govt.nz";
@@ -262,7 +263,7 @@ async function datosEstacion(e, { fetchFn, cache, origen, ahora }) {
 // Las 5 estaciones: { caudales: { waiwawa, tairua }, nivelesMarea: { raglan,
 // whitianga, kawhia } }. Nunca lanza: una estación caída sale con `error`.
 export async function datosWaikato({
-  fetchFn = globalThis.fetch, cache = globalThis.caches?.default, origen = null, ahora = Date.now(),
+  fetchFn = fetchConTiempo, cache = globalThis.caches?.default, origen = null, ahora = Date.now(),
   estaciones = ESTACIONES_WAIKATO,
 } = {}) {
   const res = await Promise.all(estaciones.map((e) =>

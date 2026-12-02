@@ -73,6 +73,8 @@ test("los endpoints de functions/ llegan a su propio código", () => {
     "/crear-portal-stripe",
     "/precios-zona",
     "/cambiar-plan",
+    "/borrar-cuenta",
+    "/cuentas-inactivas",
     "/terminos",
     "/admin-invitaciones",
     "/canjear-invitacion",

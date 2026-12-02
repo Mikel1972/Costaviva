@@ -9,6 +9,7 @@
 // caché del edge 24 h (lo que dura en el bucket), así que el bucket recibe
 // como mucho 3 peticiones por toma y zona de Cloudflare, no por usuario.
 import { S3_BASE, CABECERA_BYTES, VENTANA, VENTANA_FINA, desdeSello, claveToma, parsearIfds, teselasVentana, empaquetar } from "../_lib/radar-opera.js";
+import { fetchConTiempo } from "../_lib/fetch-con-tiempo.js";
 
 const error = (status, reason) =>
   new Response(JSON.stringify({ error: true, reason }), {
@@ -16,7 +17,7 @@ const error = (status, reason) =>
   });
 
 async function rango(url, desde, hasta) {
-  const r = await fetch(url, { headers: { range: `bytes=${desde}-${hasta}` } });
+  const r = await fetchConTiempo(url, { headers: { range: `bytes=${desde}-${hasta}` } });
   if (r.status !== 206 && r.status !== 200) throw Object.assign(new Error(`bucket ${r.status}`), { status: r.status });
   const b = new Uint8Array(await r.arrayBuffer());
   // Si el servidor ignora el Range (200), se recorta aquí.

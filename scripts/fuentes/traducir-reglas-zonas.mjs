@@ -19,6 +19,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const FICHERO = join(RAIZ, "datos", "zonas-sin-pesca-traducciones.json");
@@ -41,11 +42,11 @@ export function leerTraducciones() {
 
 async function deepl(textos, destino, clave) {
   const base = clave.endsWith(":fx") ? "https://api-free.deepl.com" : "https://api.deepl.com";
-  const r = await fetch(`${base}/v2/translate`, {
+  const r = await fetchConTiempo(`${base}/v2/translate`, {
     method: "POST",
     headers: { "Authorization": `DeepL-Auth-Key ${clave}`, "Content-Type": "application/json" },
     body: JSON.stringify({ text: textos, source_lang: "ES", target_lang: destino, preserve_formatting: true, formality: "default" }),
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`DeepL ${destino}: HTTP ${r.status}`);
   return (await r.json()).translations.map((t) => t.text);
 }

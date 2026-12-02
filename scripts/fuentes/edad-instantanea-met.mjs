@@ -23,6 +23,7 @@
 import { appendFileSync } from "node:fs";
 import { baseInstantaneas } from "../../functions/_lib/instantaneas.js";
 import { RUTA_INSTANTANEA_MET, MAX_EDAD_VIENTO_MET_HORAS } from "../../functions/_lib/viento-metno.js";
+import { fetchConTiempo } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const REFRESCAR_HORAS = 2.75;
 
@@ -53,7 +54,7 @@ export function formatearEdad(h) {
 }
 
 // HEAD del objeto público. Devuelve Last-Modified (texto) o null.
-export async function leerLastModified(url, fetchImpl = fetch) {
+export async function leerLastModified(url, fetchImpl = fetchConTiempo) {
   try {
     // ?t= evita una copia en caché de algún intermedio.
     const r = await fetchImpl(`${url}?t=${Date.now()}`, { method: "HEAD", signal: AbortSignal.timeout(20000) });

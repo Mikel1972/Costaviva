@@ -13,6 +13,7 @@
 //
 // Son datos públicos de previsión (ningún dato de usuarios), por eso el
 // bucket es público de lectura; solo el workflow escribe (service_role).
+import { fetchConTiempo } from "./fetch-con-tiempo.js";
 
 export const BASE_INSTANTANEAS_DEFECTO =
   "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas";
@@ -90,7 +91,7 @@ export async function leerInstantanea(ruta, opciones = {}) {
 
 // Baja y parsea la instantánea (Cache API del borde o Supabase); la deja en
 // memoria. null si no existe. Sin comprobar la edad (eso, quien la pide).
-async function bajarInstantanea(url, ruta, { fetchImpl = fetch, ahora = Date.now(), cacheTtl = 900 } = {}) {
+async function bajarInstantanea(url, ruta, { fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
   const ttl = ttlEdge(ruta, cacheTtl);
   const enEdge = await deCacheEdge(url);
   if (enEdge !== undefined) {

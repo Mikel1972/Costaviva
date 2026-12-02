@@ -34,6 +34,7 @@
 // vídeo nueva y hoy solo tiene imagen fija aquí, la decisión de pasarlo a
 // WEBCAMS_HLS (y así ganarle prioridad a la imagen fija) es aparte, no la
 // resuelve el orden de este array.
+import { fetchConTiempo } from "../_lib/fetch-con-tiempo.js";
 export const WEBCAMS = {
   mundaka: "https://www.kostasystem.com/wp-content/uploads/irudiak/mundaka/camara1_snap.jpeg",
   // Reserva de ÚLTIMO RECURSO añadida 2026-09-19 (pedido explícito del
@@ -247,7 +248,7 @@ export async function onRequestGet(context) {
     const url = typeof fuente === "string" ? fuente : fuente.url;
     const esMjpeg = typeof fuente === "object" && fuente.mjpeg === true;
     try {
-      const resp = await fetch(url, {
+      const resp = await fetchConTiempo(url, {
         headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status} del proveedor de la webcam`);

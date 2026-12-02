@@ -10,6 +10,7 @@
 // La fuente sale del utm_source de la URL o, si no hay, del DOMINIO de la
 // cabecera Referer; ambas pasan por la misma lista cerrada que
 // assets/js/origen.js (test/captacion.test.js comprueba que coinciden).
+import { fetchConTiempo } from "./fetch-con-tiempo.js";
 
 export const FUENTES = [
   "instagram", "facebook", "google", "bing", "duckduckgo", "ecosia", "yahoo",
@@ -106,7 +107,7 @@ export function visitaAContar(request, respuesta) {
 
 // Manda el recuento a Supabase. Nunca lanza: un contador caído no puede
 // romper una página.
-export async function contarVisita(datos, { url, anonKey, fetchImpl = fetch }) {
+export async function contarVisita(datos, { url, anonKey, fetchImpl = fetchConTiempo }) {
   try {
     const r = await fetchImpl(`${url}/rest/v1/rpc/contar_visita_publica`, {
       method: "POST",

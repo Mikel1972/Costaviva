@@ -25,6 +25,7 @@ import { mareaNZRespuesta } from "../_lib/seo/rutas-nz.js";
 import { enlacesHreflang } from "../_lib/seo/idiomas.js";
 import { conCache, pedirConLimite, tituloBuscador, BEACON_CF, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "../_lib/seo/base.js";
 import { esSpotIberia } from "../_lib/seo/paginas-ib.js";
+import { descripcionMarea, descripcionCongelada } from "../_lib/seo/descripcion-mareas.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -152,10 +153,15 @@ export function renderizarPagina(spot, todos) {
   const resumenMareas = [pleamar && `pleamar ${textoEvento(pleamar)}`, bajamar && `bajamar ${textoEvento(bajamar)}`]
     .filter(Boolean)
     .join(", ");
-  const descripcion =
-    `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
-    `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
-    `Datos reales actualizados cada hora, gratis y sin cuenta.`;
+  // Sin horas ni valores desde el 2026-12-02 (Google la guarda días y la
+  // hora de la pleamar parecía caducada): _lib/seo/descripcion-mareas.js.
+  // Las de DESCRIPCION_CONGELADA siguen con la de antes hasta que acabe su
+  // medida de SEO.
+  const descripcion = descripcionCongelada(`/mareas/${spot.slug}`)
+    ? `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
+      `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
+      `Datos reales actualizados cada hora, gratis y sin cuenta.`
+    : descripcionMarea(nombreConPueblos(spot), "es");
   // "tabla de mareas X", "mareas X hoy" y "pleamar X" son las búsquedas que
   // traen gente (2026-11-19, Search Console: "mareas denia" pos. 10,
   // "tabla de mareas mundaka" pos. 6, sin clics).
@@ -176,7 +182,10 @@ export function renderizarPagina(spot, todos) {
     ...(region ? [{ name: region.nombre, item: `https://costaviva.org/mareas/region/${region.slug}` }] : []),
     { name: spot.nombre, item: url },
   ];
-  const preguntas = preguntasMarea(spot.nombre, marea, tempAgua);
+  // Los pueblos en medición (pueblos-mareas hasta el 2026-12-09) no reciben aún
+  // la tabla de hoy y mañana ni las preguntas: se suman al acabar la medida.
+  const mareaHoyManana = descripcionCongelada(`/mareas/${spot.slug}`) ? null : marea;
+  const preguntas = preguntasMarea(spot.nombre, mareaHoyManana, tempAgua);
   const jsonLd = JSON.stringify([
     {
       "@context": "https://schema.org",
@@ -212,7 +221,7 @@ export function renderizarPagina(spot, todos) {
       : []),
   ]).replace(/</g, "\\u003c");
 
-  const filasDia = (Array.isArray(marea?.hoyManana) ? marea.hoyManana : [])
+  const filasDia = (Array.isArray(mareaHoyManana?.hoyManana) ? mareaHoyManana.hoyManana : [])
     .map((e) => `<tr><td>${e.manana ? "Mañana" : "Hoy"}</td><td>${e.tipo === "pleamar" ? "Pleamar" : "Bajamar"}</td><td>${escaparHtml(e.hora)}</td><td>${e.altura} m</td></tr>`)
     .join("");
 

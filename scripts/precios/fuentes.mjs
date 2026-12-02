@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const RUTA_CONFIG = join(RAIZ, "functions", "_lib", "precios-zonas.json");
@@ -32,18 +33,18 @@ export function parsearBce(xml) {
 }
 
 export async function descargarBce() {
-  const r = await fetch(URL_BCE);
+  const r = await fetchConTiempo(URL_BCE, {}, TIEMPO.lote);
   if (!r.ok) throw new Error(`BCE HTTP ${r.status}`);
   return parsearBce(await r.text());
 }
 
 // { ES: { rnb: 37120, anio: "2025", nombre: "Spain" }, ... } solo países (sin agregados).
 export async function descargarRenta(indicador) {
-  const rp = await fetch(URL_BM_PAISES);
+  const rp = await fetchConTiempo(URL_BM_PAISES, {}, TIEMPO.lote);
   if (!rp.ok) throw new Error(`Banco Mundial (países) HTTP ${rp.status}`);
   const [, paises] = await rp.json();
   const esPais = new Set(paises.filter((p) => p.region?.id && p.region.id !== "NA").map((p) => p.iso2Code));
-  const ri = await fetch(urlBmIndicador(indicador));
+  const ri = await fetchConTiempo(urlBmIndicador(indicador), {}, TIEMPO.lote);
   if (!ri.ok) throw new Error(`Banco Mundial (${indicador}) HTTP ${ri.status}`);
   const [, filas] = await ri.json();
   const out = {};

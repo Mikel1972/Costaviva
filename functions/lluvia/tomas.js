@@ -5,6 +5,7 @@
 // Caché del edge de 60 s: como mucho una consulta al bucket por minuto y
 // por zona de Cloudflare, y una toma nueva tarda <= 1 min en aparecer.
 import { S3_BASE, prefijosDia, parsearListado, tomasVentana } from "../_lib/radar-opera.js";
+import { fetchConTiempo } from "../_lib/fetch-con-tiempo.js";
 
 const json = (cuerpo, status, extra = {}) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { "content-type": "application/json; charset=utf-8", ...extra } });
@@ -20,7 +21,7 @@ export async function onRequestGet(context) {
   let horas = [];
   try {
     for (const prefijo of prefijosDia(Date.now())) {
-      const r = await fetch(`${S3_BASE}?list-type=2&prefix=${encodeURIComponent(prefijo)}`);
+      const r = await fetchConTiempo(`${S3_BASE}?list-type=2&prefix=${encodeURIComponent(prefijo)}`);
       if (!r.ok) throw new Error(`listado ${r.status}`);
       horas.push(...parsearListado(await r.text()));
     }

@@ -20,9 +20,10 @@ import { enviarEmail as enviarConResend, esc } from "./_lib/email.js";
 import { regionPorCoordenadas, zonaPorCoordenadas } from "../assets/js/regiones.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 async function usuarioDesdeToken(token) {
-  const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
@@ -49,7 +50,7 @@ const cabeceras = (token, extra = {}) => ({ apikey: SUPABASE_PUBLISHABLE_KEY, Au
 async function avisosUltimaHora(token, userId) {
   try {
     const desde = new Date(Date.now() - 3600 * 1000).toISOString();
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `${SUPABASE_URL}/rest/v1/alertas_sos?select=id&user_id=eq.${encodeURIComponent(userId)}&creado_en=gte.${encodeURIComponent(desde)}`,
       { headers: cabeceras(token) }
     );
@@ -66,7 +67,7 @@ async function avisosUltimaHora(token, userId) {
 // llamaba a /sos-alerta sin insertar se saltaba cualquier límite).
 async function registrarAviso(token, userId, lat, lon, tipo) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/alertas_sos`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/alertas_sos`, {
       method: "POST",
       headers: cabeceras(token, { "Content-Type": "application/json", Prefer: "return=minimal" }),
       body: JSON.stringify({ user_id: userId, lat, lon, tipo: tipo === "caida_detectada" ? "caida_detectada" : "manual" }),
@@ -78,7 +79,7 @@ async function registrarAviso(token, userId, lat, lon, tipo) {
 }
 
 async function contactosDelUsuario(token) {
-  const resp = await fetch(
+  const resp = await fetchConTiempo(
     `${SUPABASE_URL}/rest/v1/contactos_emergencia?select=nombre,email&email=not.is.null&order=creado_en.asc&limit=${MAX_DESTINATARIOS}`,
     { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
   );

@@ -36,6 +36,11 @@
       ]
     },
     {
+      "tablename": "avisos_inactividad",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "camara_estado",
       "rls_enabled": true,
       "policies": [
@@ -192,6 +197,16 @@
           ]
         }
       ]
+    },
+    {
+      "tablename": "cuentas_inactivas_pasadas",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "errores_navegador",
+      "rls_enabled": true,
+      "policies": []
     },
     {
       "tablename": "especies_comunidad",

@@ -45,6 +45,7 @@ import CONFIG_PRECIOS from "./_lib/precios-zonas.json";
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 // Cláusula aceptada (decisión de Mikel, 2026-10-11): renuncia al
 // desistimiento por contenido digital con ejecución inmediata (art. 103.m
@@ -58,7 +59,7 @@ const ENLACE_TERMINOS = "https://costaviva.org/terminos";
 // sus eventos). Sin SQL nuevo. Si falla, queda en el log y en Stripe.
 async function guardarAceptacion(token, userId, detalle) {
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/eventos_uso`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/eventos_uso`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ user_id: userId, tipo: "acepta_condiciones_pago", detalle }),
@@ -78,16 +79,16 @@ function modoDeClave(clave) {
 async function idDePrecio(stripeKey, lookupKey) {
   const guardado = STRIPE_IDS?.[modoDeClave(stripeKey)]?.precios?.[lookupKey];
   if (guardado) return guardado;
-  const r = await fetch(`https://api.stripe.com/v1/prices?lookup_keys[]=${encodeURIComponent(lookupKey)}&limit=1`, {
+  const r = await fetchConTiempo(`https://api.stripe.com/v1/prices?lookup_keys[]=${encodeURIComponent(lookupKey)}&limit=1`, {
     headers: { Authorization: `Bearer ${stripeKey}` },
-  });
+  }, TIEMPO.proveedor);
   if (!r.ok) throw new Error(`Stripe prices HTTP ${r.status}: ${await r.text()}`);
   const j = await r.json();
   return j.data?.[0]?.id || null;
 }
 
 async function plazasFundador(token) {
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/plazas_fundador_restantes`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/plazas_fundador_restantes`, {
     method: "POST",
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: "{}",
@@ -97,7 +98,7 @@ async function plazasFundador(token) {
 }
 
 async function usuarioDesdeToken(token) {
-  const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
@@ -105,10 +106,10 @@ async function usuarioDesdeToken(token) {
 }
 
 async function clienteStripeExistente(token, userId) {
-  const resp = await fetch(
+  const resp = await fetchConTiempo(
     `${SUPABASE_URL}/rest/v1/suscripciones?select=stripe_customer_id&user_id=eq.${userId}`,
     { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
-  );
+  , TIEMPO.proveedor);
   if (!resp.ok) return null;
   const filas = await resp.json();
   return filas[0]?.stripe_customer_id || null;
@@ -120,7 +121,7 @@ async function clienteStripeExistente(token, userId) {
 // función no responde, se cobra sin descuento y queda en el log.
 async function invitacionConDescuento(token) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mi_invitacion_descuento`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/mi_invitacion_descuento`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",
@@ -142,7 +143,7 @@ async function invitacionConDescuento(token) {
 // Si la función no responde, se cobra sin ellos (siguen pendientes).
 async function mesesDeAmigosPendientes(token) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mis_recompensas_referido_pendientes`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/mis_recompensas_referido_pendientes`, {
       method: "POST",
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: "{}",
@@ -358,14 +359,14 @@ export async function onRequestPost(context) {
     }
 
     const crearSesion = (cuerpo) =>
-      fetch("https://api.stripe.com/v1/checkout/sessions", {
+      fetchConTiempo("https://api.stripe.com/v1/checkout/sessions", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${stripeKey}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: cuerpo.toString(),
-      });
+      }, TIEMPO.proveedor);
 
     let resp = await crearSesion(params);
 
@@ -444,7 +445,7 @@ export async function onRequestPost(context) {
 // tarjeta). Se rechaza si ya paga con tarjeta (no cobrar dos veces).
 
 async function filaSuscripcion(token, userId) {
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error(`suscripciones HTTP ${resp.status}`);
@@ -521,11 +522,11 @@ async function checkoutBizum({ request, stripeKey, env, token, body, pedido, idi
       params.append("customer_creation", "always");
     }
 
-    const crearSesion = (cuerpo) => fetch("https://api.stripe.com/v1/checkout/sessions", {
+    const crearSesion = (cuerpo) => fetchConTiempo("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: { Authorization: `Bearer ${stripeKey}`, "Content-Type": "application/x-www-form-urlencoded" },
       body: cuerpo.toString(),
-    });
+    }, TIEMPO.proveedor);
     let resp = await crearSesion(params);
     // Cliente guardado que ya no existe (trampa 2): un reintento sin él.
     if (!resp.ok && clienteExistente) {

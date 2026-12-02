@@ -12,6 +12,7 @@ import { enlacesHreflang } from "../../_lib/seo/idiomas.js";
 import { tituloBuscador, BEACON_CF } from "../../_lib/seo/base.js";
 import { zonaMareasNZRespuesta } from "../../_lib/seo/rutas-nz.js";
 import { preguntasMareasRegion, faqHtml, faqLd, lugarRegionEs } from "../../_lib/seo/faq-region.js";
+import { fetchConTiempo, TIEMPO } from "../../_lib/fetch-con-tiempo.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -44,7 +45,7 @@ export async function onRequestGet(context) {
   const previsionUrl = new URL("/prevision", request.url).toString();
   let datos;
   try {
-    const resp = await fetch(previsionUrl);
+    const resp = await fetchConTiempo(previsionUrl, {}, TIEMPO.propia);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     datos = await resp.json();
   } catch (e) {

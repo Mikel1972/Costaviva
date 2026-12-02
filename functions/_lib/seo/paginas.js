@@ -20,6 +20,7 @@ import { tituloPescaRegion } from "../../mareas/_regiones.js";
 import { preguntasSpotsRegion, faqHtml, faqLd, lugarRegionEs } from "./faq-region.js";
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
+import { lineaAguaHoy } from "./agua-hoy.js";
 
 const nombreRegion = (r) => r.nombre.split(" (")[0];
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -27,10 +28,10 @@ const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`,
 // ---------------------------------------------------------------------------
 // /spots/<slug>
 // ---------------------------------------------------------------------------
-function bloqueCondiciones(cond, indice, spot) {
+function bloqueCondiciones(cond, indice, spot, agua = "") {
   if (!cond && !indice) {
     return `<section class="tarjeta hoy" aria-labelledby="t-hoy"><h2 id="t-hoy">Condiciones de hoy</h2>
-<p class="nota">Ahora mismo no tenemos los datos de hoy de este spot. Vuelve a probar en unos minutos o mira la <a href="/mareas/${esc(spot.slug)}">marea de hoy</a>.</p></section>`;
+${agua}<p class="nota">Ahora mismo no tenemos los datos de hoy de este spot. Vuelve a probar en unos minutos o mira la <a href="/mareas/${esc(spot.slug)}">marea de hoy</a>.</p></section>`;
   }
   const celda = (etq, val, det) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span>${det ? `<span class="dato-det">${esc(det)}</span>` : ""}</div>` : "");
   const indiceHtml = indice
@@ -46,7 +47,7 @@ function bloqueCondiciones(cond, indice, spot) {
 <h2 id="t-hoy">Condiciones de hoy${hora ? ` <small>(${hora})</small>` : ""}</h2>
 ${indiceHtml}
 ${cond ? `<div class="datos">${celda("Ola", cond.ola, cond.olaDetalle)}${celda("Viento", cond.viento, cond.vientoDetalle)}${celda("Marea", cond.marea, cond.mareaDetalle)}${celda("Agua", cond.tempAgua, null)}</div>` : ""}
-<p class="nota">La ventana hora a hora, las mejores horas para cada especie y las alarmas, dentro de Costaviva. Mareas de hoy en detalle: <a href="/mareas/${esc(spot.slug)}">marea en ${esc(nombreCortoSpot(spot.nombre))}</a>.</p>
+${agua}<p class="nota">La ventana hora a hora, las mejores horas para cada especie y las alarmas, dentro de Costaviva. Mareas de hoy en detalle: <a href="/mareas/${esc(spot.slug)}">marea en ${esc(nombreCortoSpot(spot.nombre))}</a>.</p>
 </section>`;
 }
 
@@ -87,7 +88,7 @@ const TITULO_REGION_BUSQUEDA = {
 };
 
 export function paginaSpot(spot, todos, d) {
-  const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, cond, indice, mes } = d;
+  const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, cond, indice, mes, turbidez, hoy } = d;
   const nombre = nombreCortoSpot(spot.nombre);
   const region = regionDeSlug(spot.slug);
   const especies = especiesDeSpot(especiesDatos, spot, mes);
@@ -126,7 +127,7 @@ export function paginaSpot(spot, todos, d) {
   const cuerpo = `${migasHtml(migas)}
 <h1>Pesca en ${esc(nombre)}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueCondiciones(cond, indice, spot)}
+${bloqueCondiciones(cond, indice, spot, lineaAguaHoy(turbidez, hoy, "es"))}
 ${ctaArriba("es", "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">Qué se pesca en ${esc(nombre)}</h2>
 <p class="nota">Especies de ${esc(NOMBRE_REGION_ESPECIES[especies.region] || "la zona")} con su temporada y en qué modalidad se pescan. Resaltadas, las de ${esc(mesLargo(mes))}.</p>

@@ -26,6 +26,7 @@ const RUTA_POSTS = join(__dirname, "posts-publicados.jsonl");
 const RUTA_CALIBRACION = join(RAIZ_REPO, "CALIBRACION.jsonl");
 
 import { hashtagsDeTexto } from "./hashtags.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 const PAGE_ACCESS_TOKEN = process.env.META_PAGE_ACCESS_TOKEN;
 if (!PAGE_ACCESS_TOKEN) {
   console.error("Falta META_PAGE_ACCESS_TOKEN");
@@ -77,9 +78,9 @@ async function medirPost(postId) {
   let alcance = null;
   let impresiones = null;
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://graph.facebook.com/v21.0/${postId}/insights?metric=reach&access_token=${PAGE_ACCESS_TOKEN}`
-    );
+    , {}, TIEMPO.lote);
     const datos = await resp.json();
     if (resp.ok) alcance = datos.data?.find((m) => m.name === "reach")?.values?.[0]?.value ?? null;
     // Antes esto solo hacía console.warn y guardaba null: un token muerto
@@ -90,9 +91,9 @@ async function medirPost(postId) {
     console.warn(`Error pidiendo "reach" de ${postId}: ${e.message}`);
   }
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://graph.facebook.com/v21.0/${postId}/insights?metric=impressions&access_token=${PAGE_ACCESS_TOKEN}`
-    );
+    , {}, TIEMPO.lote);
     const datos = await resp.json();
     if (resp.ok) impresiones = datos.data?.find((m) => m.name === "impressions")?.values?.[0]?.value ?? null;
   } catch (e) {
@@ -101,9 +102,9 @@ async function medirPost(postId) {
 
   let likes = null, comentarios = null, guardados = null, hashtags = null, tipoMedia = null;
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://graph.facebook.com/v21.0/${postId}?fields=like_count,comments_count,caption,media_product_type&access_token=${PAGE_ACCESS_TOKEN}`
-    );
+    , {}, TIEMPO.lote);
     const datos = await resp.json();
     if (resp.ok) {
       likes = datos.like_count ?? null;
@@ -117,9 +118,9 @@ async function medirPost(postId) {
     console.warn(`No se pudo leer like_count/comments_count de ${postId}: ${e.message}`);
   }
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://graph.facebook.com/v21.0/${postId}/insights?metric=saved&access_token=${PAGE_ACCESS_TOKEN}`
-    );
+    , {}, TIEMPO.lote);
     const datos = await resp.json();
     if (resp.ok) guardados = datos.data?.find((m) => m.name === "saved")?.values?.[0]?.value ?? null;
   } catch (e) {
@@ -133,7 +134,7 @@ async function medirPost(postId) {
   for (const [metrica, campo] of [["views", "reproducciones"], ["shares", "compartidos"], ["follows", "seguidores_ganados"], ["profile_visits", "visitas_perfil"]]) {
     extra[campo] = null;
     try {
-      const resp = await fetch(`https://graph.facebook.com/v21.0/${postId}/insights?metric=${metrica}&access_token=${PAGE_ACCESS_TOKEN}`);
+      const resp = await fetchConTiempo(`https://graph.facebook.com/v21.0/${postId}/insights?metric=${metrica}&access_token=${PAGE_ACCESS_TOKEN}`, {}, TIEMPO.lote);
       const datos = await resp.json();
       if (resp.ok) extra[campo] = datos.data?.find((m) => m.name === metrica)?.values?.[0]?.value ?? null;
     } catch (e) {
@@ -154,7 +155,7 @@ async function fotoSeguidores() {
   const hoy = new Date().toISOString().slice(0, 10);
   if (leerLineasJsonl(RUTA_CALIBRACION).some((l) => l.tipo === "instagram_cuenta" && String(l.fecha).startsWith(hoy))) return false;
   try {
-    const resp = await fetch(`https://graph.facebook.com/v21.0/${igId}?fields=followers_count,media_count&access_token=${PAGE_ACCESS_TOKEN}`);
+    const resp = await fetchConTiempo(`https://graph.facebook.com/v21.0/${igId}?fields=followers_count,media_count&access_token=${PAGE_ACCESS_TOKEN}`, {}, TIEMPO.lote);
     const datos = await resp.json();
     if (!resp.ok) {
       if (esTokenCaducado(datos)) abortarPorTokenCaducado(datos);

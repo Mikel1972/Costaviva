@@ -9,7 +9,8 @@ import { IB } from "./paginas-ib.js";
 import { NZ } from "./paginas-nz.js";
 
 // Fecha de la última revisión de la portada, privacidad y las páginas de
-// mareas (su contenido de datos cambia cada hora, la plantilla no).
+// mareas (su contenido de datos cambia cada hora, la plantilla no). En
+// producción las de mareas salen con la fecha de hoy (sitemapConFechaDelDia).
 export const FECHA_PAGINAS_FIJAS = "2026-10-08";
 // Última revisión de la plantilla de /spots/<spot> (tabla única de especies,
 // spots cercanos con distancia) y de /mareas/region/<región> (tabla de
@@ -73,4 +74,40 @@ ${urls.map((x) => `  <url>
   </url>`).join("\n")}
 </urlset>
 `;
+}
+
+// lastmod del día (2026-12-02): las páginas de cada spot (mareas, condiciones
+// e índice de hoy) y las de mareas por región y /mareas cambian de contenido
+// cada día de verdad, pero sitemap.xml es estático y decía 2026-10-08. El
+// middleware (functions/_middleware.js) sirve /sitemap.xml con su lastmod
+// cambiado a la fecha de hoy (UTC) solo en esas páginas; el resto (portada,
+// especies, Aprende, índices, licencia...) sigue con la fecha de sus datos.
+// Sin commits diarios: el fichero del repo no cambia (--check sigue igual).
+export const RE_CONTENIDO_DIARIO = [
+  // /spots/<spot>, /mareas/<spot>, /en/tides/<spot>, /pt/spots/<spot>...
+  /^\/(?:(?:en|pt)\/)?(?:spots|mareas|tides)\/(?!region\/|fishing-licence$)[a-z0-9-]+$/,
+  // Mareas por región (tabla de pleamar, bajamar, ola y viento de hoy).
+  /^\/(?:(?:en|pt)\/)?(?:mareas|tides)\/region\/[a-z0-9-]+$/,
+  // /mareas (próximas mareas de cada spot, de /prevision).
+  /^\/mareas$/,
+];
+
+export function contenidoDiario(ruta) {
+  return RE_CONTENIDO_DIARIO.some((re) => re.test(ruta));
+}
+
+export function fechaUTC(d = new Date()) {
+  return d.toISOString().slice(0, 10);
+}
+
+export function sitemapConFechaDelDia(xml, fecha = fechaUTC()) {
+  return String(xml).replace(/(<loc>([^<]+)<\/loc>\s*<lastmod>)([^<]*)(<\/lastmod>)/g, (todo, antes, loc, lastmod, despues) => {
+    let ruta;
+    try {
+      ruta = new URL(loc.replace(/&amp;/g, "&")).pathname;
+    } catch {
+      return todo;
+    }
+    return contenidoDiario(ruta) && lastmod < fecha ? `${antes}${fecha}${despues}` : todo;
+  });
 }

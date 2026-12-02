@@ -101,3 +101,9 @@ test("página de mareas: tabla de hoy y mañana y preguntas visibles iguales a s
   const vacia = renderizarPagina({ slug: "bakio", nombre: "Bakio", lat: 43.43, lon: -2.81, bloques: [], marea: null }, []);
   assert.doesNotMatch(vacia, /FAQPage|Pleamares y bajamares hoy/);
 });
+
+test("los pueblos en medición (pueblos-mareas) no reciben aún la tabla de hoy y mañana", async () => {
+  const { descripcionCongelada } = await import("../functions/_lib/seo/descripcion-mareas.js");
+  assert.equal(descripcionCongelada("/mareas/getxo"), true);
+  assert.equal(descripcionCongelada("/mareas/bakio"), false);
+});
