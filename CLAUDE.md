@@ -6041,6 +6041,46 @@ defecto) y nota interna. Lista con estado y acciones reenviar/anular.
 
 Para dar acceso completo para siempre a una cuenta concreta sin hacerla admin (primer caso: el primer acceso permanente (2026-10-01), pedido del usuario). Por email, así que vale aunque la persona aún no se haya dado de alta. `mi_estado_suscripcion()` devuelve `estado: 'permanente'` y `con_acceso: true`, y `fin_prueba_fuera_de_ciclo()` la excluye de recordatorio y desactivación. Para añadir o quitar a alguien: migración nueva con `insert`/`delete` en `public.accesos_permanentes` (email en minúsculas). Sin políticas RLS: solo la leen funciones security definer. Al añadir a alguien le llega solo, una vez, el email "¡Tienes enchufe!" (paso "acceso permanente" de `avisar-fin-prueba.js`, columna `avisado_en`).
 
+## Consejos durante la prueba (2026-12-02, Mikel: «haz todo»; APAGADO hasta que lo encienda)
+
+4 altas en 30 días, 1 checkout y 0 pagos. Dos emails más en la prueba de 14
+días, **solo a quien está en la prueba que empezó al darse de alta** (email
+confirmado, sin suscripción ni acceso por otra vía: `fin_prueba_fuera_de_ciclo`,
+sin pasar aún a gratis):
+
+| Día | Email |
+|---|---|
+| 3 (hasta el 9 si se retrasa) | «Tu prueba de Costaviva: tres cosas que ya puedes usar»: índice de pesca, cámaras y diario, y la fecha de fin |
+| 10 (hasta el 13) | «Tu prueba de Premium termina el X: qué pasa después»: te quedan N días, no se cobra nada (sin tarjeta, nada que cancelar), pasa solo al plan gratuito, qué sigue gratis, qué necesita Premium, los datos se quedan, y cómo se cancela una suscripción si la hace |
+
+- **LSSI (regla de Mikel: nada comercial)**: emails de servicio sobre su propia
+  prueba. Sin precios, descuentos, ofertas ni urgencia (el test lo comprueba
+  en los tres idiomas). Dicen por qué los recibe y llevan **baja en un clic**:
+  `/baja-consejos-prueba?t=<consejos_prueba_token>` (GET apaga y enseña una
+  página; POST para `List-Unsubscribe-Post`, RFC 8058) + `List-Unsubscribe`.
+  Quien se da de baja sigue recibiendo los avisos de siempre. es/en/pt por
+  `user_metadata.idioma`.
+- **El del día 10 hace de recordatorio**: `marcar_consejo_prueba` pone también
+  `fin_prueba_recordatorio_en` y `desactivar_previsto_en` (la fecha que dice
+  el email, misma regla que el del día 11), así que el del día 11 de
+  `avisar-fin-prueba.js` ya no sale. Sin él (baja o interruptor apagado),
+  todo sigue como antes. La bienvenida dice ahora «te avisaremos unos días
+  antes» (era «3 días»).
+- Se marca **después** de que Resend confirme (E8), nunca dos veces. Guarda de
+  volumen: más de 15 de golpe, no envía ninguno (rojo).
+- Reloj: `notificar-altas.yml` (pg_cron cada 30 min, trampa 15), después de
+  `/avisar-fin-prueba`: `/avisar-consejos-prueba` con `X-Cron-Secret`.
+- Código: `functions/_lib/consejos-prueba.js` (textos),
+  `functions/avisar-consejos-prueba.js`, `functions/baja-consejos-prueba.js`.
+  Migración **sin aplicar** `20261202201000_consejos_prueba.sql` (4 columnas
+  en `perfiles` y 3 funciones solo service_role; sin tablas ni policies). Sin
+  ella, el endpoint responde `migracion_pendiente`. `/privacidad` (es/en/pt)
+  lo cuenta.
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `CONSEJOS_PRUEBA_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1). Pruebas: `test/consejos-prueba.test.js` (la importa
+  `test/mar-bueno.test.js`).
+
 ## Fin de prueba: o se suscribe o su cuenta queda desactivada (2026-09-28)
 
 > **Sustituido el 2026-10-11**: la prueba dura 14 días y al acabar la cuenta
