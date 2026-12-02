@@ -11,6 +11,7 @@
 // subpetición, en segundo plano. Siempre sin cuerpo y sin caché.
 import { errorAGuardar } from "./_lib/errores-navegador.js";
 import { SUPABASE_URL } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SIN_CACHE = { "cache-control": "no-store" };
 
@@ -24,11 +25,11 @@ export async function onRequestPost(context) {
     console.error("[errores-navegador] falta SUPABASE_SERVICE_ROLE_KEY");
     return new Response(null, { status: 503, headers: SIN_CACHE });
   }
-  const guardar = fetch(`${SUPABASE_URL}/rest/v1/rpc/registrar_error_navegador`, {
+  const guardar = fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/registrar_error_navegador`, {
     method: "POST",
     headers: { apikey: K, Authorization: `Bearer ${K}`, "Content-Type": "application/json" },
     body: JSON.stringify(r.datos),
-  }).then((res) => {
+  }, TIEMPO.usuario).then((res) => {
     if (!res.ok) console.error(`[errores-navegador] registrar_error_navegador HTTP ${res.status}`);
   }).catch((e) => console.error("[errores-navegador] no se pudo guardar:", e?.message || e));
   if (context.waitUntil) context.waitUntil(guardar);

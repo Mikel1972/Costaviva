@@ -17,6 +17,7 @@
 // cuerpo lo puede mandar cualquiera.
 
 import { SUPABASE_URL } from "../../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const MAX_MENSAJE = 300;
 export const MAX_RUTA = 150;
@@ -137,7 +138,7 @@ export function topErrores(filas, n = 5) {
 
 // Lee los errores de las últimas `horas` horas para el informe. Nunca
 // lanza: si la tabla aún no existe (migración sin aplicar) lo dice.
-export async function resumenErrores(env, { horas = 24, ahora = Date.now(), fetchImpl = fetch } = {}) {
+export async function resumenErrores(env, { horas = 24, ahora = Date.now(), fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.usuario) } = {}) {
   const SVC = env.SUPABASE_SERVICE_ROLE_KEY;
   const desde = new Date(ahora - horas * 3600000).toISOString();
   const dia = desde.slice(0, 10);
