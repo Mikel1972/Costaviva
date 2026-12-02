@@ -194,6 +194,11 @@
       ]
     },
     {
+      "tablename": "errores_navegador",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "especies_comunidad",
       "rls_enabled": true,
       "policies": [
