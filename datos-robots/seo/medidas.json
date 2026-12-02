@@ -173,7 +173,7 @@
       "id": "mareas-valor-propio",
       "fecha": "2026-12-03",
       "titulo": "Mareas de cada spot de España y Portugal (es/en/pt): párrafo propio con los datos de hoy (rango de marea, coeficiente, oleaje, agua, cámara), mejor hora para pescar hoy (índice de la app), sol y luna, curva SVG de la marea, especies de la zona con talla mínima y cerca de aquí con km. Título, descripción y h1 sin cambios. Los bloques salen siempre («temporalmente no disponible» si falta el dato)",
-      "pr": [],
+      "pr": [720],
       "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
     }
   ]
