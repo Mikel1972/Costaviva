@@ -25,6 +25,7 @@ import { mareaNZRespuesta } from "../_lib/seo/rutas-nz.js";
 import { enlacesHreflang } from "../_lib/seo/idiomas.js";
 import { conCache, pedirConLimite, tituloBuscador, BEACON_CF, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "../_lib/seo/base.js";
 import { esSpotIberia } from "../_lib/seo/paginas-ib.js";
+import { descripcionMarea, descripcionCongelada } from "../_lib/seo/descripcion-mareas.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -116,10 +117,15 @@ export function renderizarPagina(spot, todos) {
   const resumenMareas = [pleamar && `pleamar ${textoEvento(pleamar)}`, bajamar && `bajamar ${textoEvento(bajamar)}`]
     .filter(Boolean)
     .join(", ");
-  const descripcion =
-    `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
-    `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
-    `Datos reales actualizados cada hora, gratis y sin cuenta.`;
+  // Sin horas ni valores desde el 2026-12-02 (Google la guarda días y la
+  // hora de la pleamar parecía caducada): _lib/seo/descripcion-mareas.js.
+  // Las de DESCRIPCION_CONGELADA siguen con la de antes hasta que acabe su
+  // medida de SEO.
+  const descripcion = descripcionCongelada(`/mareas/${spot.slug}`)
+    ? `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
+      `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
+      `Datos reales actualizados cada hora, gratis y sin cuenta.`
+    : descripcionMarea(nombreConPueblos(spot), "es");
   // "tabla de mareas X", "mareas X hoy" y "pleamar X" son las búsquedas que
   // traen gente (2026-11-19, Search Console: "mareas denia" pos. 10,
   // "tabla de mareas mundaka" pos. 6, sin clics).
