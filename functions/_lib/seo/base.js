@@ -132,7 +132,7 @@ const LOGO = `<svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" foc
 
 // Precios que enseñan las llamadas a la app (los mismos en todos los idiomas).
 export const PRECIO_MES = "3,99 €";
-export const PRECIO_ANO = "39,99 €";
+export const PRECIO_ANO = "34,99 €";
 // Nueva Zelanda paga en NZD (zona "nz" de precios-zonas.json, ×1,40 manual;
 // CLAUDE.md «Cobro: precios por zonas»: regional 11,99 / 97,99 NZD). Las
 // páginas de NZ decían euros (2026-11-28).
