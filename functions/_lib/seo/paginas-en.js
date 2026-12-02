@@ -107,7 +107,7 @@ export function especiesDeSpotNZ(datos, spot, mes) {
 // ---------------------------------------------------------------------------
 // Piezas comunes
 // ---------------------------------------------------------------------------
-export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes: "€3.99", ano: "€39.99" }) {
+export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes: "€3.99", ano: "€34.99" }) {
   return `<section class="cta" aria-label="Try Costaviva">
   <p class="cta-titulo">${esc(titulo)}</p>
   <ul class="cta-lista">
