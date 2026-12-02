@@ -345,6 +345,26 @@ jobs:
         continue-on-error: true
         # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
 
+      - name: Frescura de los datos (vigía, sin IA)
+        # Añadido 2026-12-02 (Mikel: «que chequee que todos los campos que
+        # tenemos estén operativos todos los días con datos actuales»). Mismo
+        # código que vigia-frescura.yml (scripts/vigia/frescura.mjs), en vivo
+        # para que el informe no dependa de que el vigía haya corrido antes.
+        # Aquí no se pone en rojo por un dato viejo (eso es del vigía): solo
+        # si el propio script falla.
+        id: frescura
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/vigia/frescura.mjs --sin-rojo --texto /tmp/frescura.txt
+          {
+            echo "resultado<<FIN_FRESCURA"
+            cat /tmp/frescura.txt
+            echo "FIN_FRESCURA"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Último smoke test (external, ver smoke-test.yml)
         # Simplificado 2026-09-20, pedido explícito del usuario: antes
         # mostraba el "conclusion" técnico de GitHub Actions tal cual
@@ -825,6 +845,8 @@ jobs:
               `- Smoke test: ${{ steps.smoke.outputs.resultado }}`,
               `- Robot de datos: ${{ steps.robot.outputs.resultado }}`,
               `- Alarmas SOS (24h): ${{ steps.sos.outputs.resultado }}`,
+              `- Frescura de los datos:`,
+              `${{ steps.frescura.outputs.resultado || '  - No se pudo comprobar esta pasada (ver el paso «Frescura de los datos»).' }}`,
               `- Fuentes externas:`,
               `${{ steps.fuentes.outputs.resultado }}`,
               `- Cámaras/webcams:`,
@@ -907,6 +929,7 @@ jobs:
             indexacion=${{ steps.indexacion.outcome }}
             efectividad=${{ steps.efectividad.outcome }}
             camaras=${{ steps.camaras.outcome }}
+            frescura=${{ steps.frescura.outcome }}
             marketing=${{ steps.marketing.outcome }}
             captacion=${{ steps.captacion.outcome }}
             zonas_tarjeta=${{ steps.zonas_tarjeta.outcome }}
