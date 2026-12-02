@@ -362,3 +362,6 @@ test("/spots/<spot>: cada especie una sola vez, cercanos con distancia y frase d
   assert.match(visible(r.texto), /El spot más cercano que sigue Costaviva es [^,]+, a [\d,]+ km\./);
   assert.doesNotMatch(visible(r.texto), /entre otras \d+ especies|unos 1 m/);
 });
+
+// Llamada propia de cada página (2026-12-02): en su propio fichero, corre aquí.
+import "./cta-gancho.test.js";
