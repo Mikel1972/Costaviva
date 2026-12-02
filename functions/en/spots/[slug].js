@@ -8,20 +8,21 @@ import { IB, esSpotIberia } from "../../_lib/seo/paginas-ib.js";
 import { datosPaginaSpot } from "../../_lib/seo/carga.js";
 
 import { paginaLicencia, SLUG_LICENCIA } from "../../_lib/seo/licencias.js";
+import { conFichaSpotIB, conFichaSpotNZ, meteoSpot } from "../../_lib/seo/carga-fichas-spot.js";
 export async function onRequestGet(context) {
   const slug = String(context.params.slug || "");
   if (slug === SLUG_LICENCIA) return conCache(context, async () => ({ html: paginaLicencia("en").html, ttl: TTL_CON_DATOS_S }));
   const nz = spotNZ(slug);
   if (nz) {
     return conCache(context, async () => {
-      const d = await datosSpotNZ(context, nz);
-      return { html: paginaSpotNZ(nz, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+      const [d, meteo] = await Promise.all([datosSpotNZ(context, nz), meteoSpot(context, nz)]);
+      return { html: conFichaSpotNZ(paginaSpotNZ(nz, SPOTS, d).html, nz, d, meteo, "en"), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
     });
   }
   const spot = esSpotIberia(slug) ? SPOTS.find((s) => s.slug === slug) : null;
   if (!spot) return pagina404({ que: "página de spot", volver: "/en/spots", volverTexto: "See all fishing spots" });
   return conCache(context, async () => {
     const d = await datosPaginaSpot(context, spot);
-    return { html: IB.en.paginaSpot(spot, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    return { html: conFichaSpotIB(IB.en.paginaSpot(spot, SPOTS, d).html, spot, d, "en"), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
   });
 }

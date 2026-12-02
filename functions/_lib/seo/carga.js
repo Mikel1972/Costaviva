@@ -6,7 +6,10 @@
 import { SPOTS_ES } from "../../prevision.js";
 import { WEBCAMS } from "../../webcam/[slug].js";
 import { cargarJson, pedirConLimite, ahoraMadridISO } from "./base.js";
-import { consultasMeteo, serieHorariaSpot, indiceDeHoy, condicionesDePrevision } from "./indice-hoy.js";
+import { consultasMeteo, serieHorariaSpot, indiceDeHoy, condicionesDePrevision, contextoIndiceSpot } from "./indice-hoy.js";
+import { mejorHoraDelDia } from "./mejor-hora.js";
+import { solYLunaHoy } from "./sol-luna-hoy.js";
+import { aguaCercana } from "./agua-hoy.js";
 import { rioDeSpot, REGIONES_MAREAS } from "./datos.js";
 import { horaLocalISO, zonaDeSpot } from "../../../assets/js/regiones.js";
 import { datosEspeciesDePais } from "../regiones-activas.js";
@@ -44,16 +47,24 @@ export async function datosPaginaSpot(context, spot) {
   const spotPrev = prevision?.spots?.find((s) => s.slug === spot.slug && !s.error) || null;
   const cond = condicionesDePrevision(spotPrev);
   let indice = null;
+  let mejorHora = null;
   if (spotPrev && marino && tiempo) {
     const horas = serieHorariaSpot(spotPrev, marino, tiempo);
     const rio = rioDeSpot(spot.slug, prevision?.caudales);
-    indice = indiceDeHoy(especiesDatos, spotPrev, horas, {
+    const opciones = {
       ahoraISO,
       tipoFondoEntrada: tipoFondo?.spots?.[spot.slug] || null,
       batimetria: profundidad?.spots?.[spot.slug] || null,
       turbidez: prevision?.turbidez?.[spot.slug]?.etiqueta || null,
       caudalRio: rio?.caudal?.categoria || null,
-    });
+    };
+    indice = indiceDeHoy(especiesDatos, spotPrev, horas, opciones);
+    // «Mejor hora para pescar hoy» (fichas-spot.js): la misma serie, sin red.
+    try {
+      mejorHora = mejorHoraDelDia(especiesDatos, horas, contextoIndiceSpot(especiesDatos, spotPrev, opciones), ahoraISO);
+    } catch {
+      mejorHora = null;
+    }
   }
   const camarasApp = Object.fromEntries(Object.keys(WEBCAMS).map((k) => [k, true]));
   for (const [k, v] of Object.entries(prevision?.camaras || {})) if (v && v.sinSenal === false) camarasApp[k] = true;
@@ -64,6 +75,10 @@ export async function datosPaginaSpot(context, spot) {
     // /prevision y la fecha local del spot para ver si es de hoy o de ayer.
     turbidez: prevision?.turbidez?.[spot.slug] || null,
     hoy: ahoraISO.slice(0, 10),
+    // Sin lectura de hoy: el spot más cercano con lectura vigente (agua-hoy.js).
+    aguaAlt: aguaCercana(spot, SPOTS, prevision?.turbidez, ahoraISO.slice(0, 10)),
+    mejorHora,
+    solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)),
     completa: !!(cond && indice),
   };
 }

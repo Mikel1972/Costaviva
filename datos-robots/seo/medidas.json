@@ -196,6 +196,13 @@
       "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 con datos reales de especies.json — frase propia en el primer párrafo (zonas, temporada más larga y más corta, freza, número de spots), «Mes a mes» (12 meses por zona: temporada, freza, veda y talla mínima de la zona con su norma), «Dónde se pesca» (3-6 spots con su porqué) y «Cómo reconocerla» (nombres con su fuente, grupo, fondo, profundidad verificada). Título, descripción y h1 sin cambios",
       "pr": [],
       "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
+    },
+    {
+      "id": "fichas-spot-valor-propio",
+      "fecha": "2026-12-02",
+      "titulo": "Fichas de spot (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 — frase de abrigo en el primer párrafo (spots abrigados), «Mejor hora para pescar hoy» (índice de la app hora a hora sobre la serie en caché), «Sol y luna hoy», «Especies de temporada aquí» con la talla mínima de su zona y su norma, «Cámara» más cercana si el spot no tiene, y «Agua hoy» que ya no desaparece (temporalmente no disponible o la lectura más cercana). Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": ["^(/en|/pt)?/spots/(?!region/|fishing-licence$)[a-z0-9-]+$"]
     }
   ]
 }
