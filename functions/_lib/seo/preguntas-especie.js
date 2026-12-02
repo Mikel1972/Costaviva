@@ -20,6 +20,7 @@
 // sección fija no entra en la rotación. Puro: test/busquedas-especie.test.js.
 
 import { esc } from "./base.js";
+import { esPublico } from "./datos.js";
 
 export const PERIODO_INICIO = "2026-12-03";
 export const PERIODO_DIAS = 14;
@@ -36,6 +37,9 @@ const TIPOS_CUBIERTOS = {
   epoca: /^(cuando|hora|epoca|temporada)$/i,
   embarcacion: /^(embarcacion|barco)$/i,
 };
+
+const APP_MPI = /\b(?:la |a |the )?app(?:lication)? oficial NZ Fishing Rules|\bNZ Fishing Rules app\b|\bapp oficial NZ Fishing Rules\b/gi;
+const publica = (t) => esPublico(String(t || "").replace(APP_MPI, "NZ Fishing Rules"));
 
 const DESDE_COSTA = /desde (la )?(costa|orilla|playa)|de terra|da costa|from the shore|land[- ]based|shore/i;
 
@@ -73,6 +77,11 @@ export function candidatas(preguntasDatos, especieId, idioma = "es", tiposFijos 
   return lista
     .map((x, i) => ({ ...x, indice: i }))
     .filter((x) => x?.q?.[idioma] && x?.a?.[idioma])
+    // Misma regla que todo lo público (TEXTO_INTERNO_PUBLICO de datos.js):
+    // una pregunta con una de esas palabras («ojo», «fuente»…) no sale. La
+    // única excepción es el nombre de la app oficial de MPI («NZ Fishing
+    // Rules»), que no es una nota interna.
+    .filter((x) => publica(x.q[idioma]) && publica(x.a[idioma]))
     .filter((x) => !tiposFijos.some((t) => TIPOS_CUBIERTOS[t]?.test(String(x.tipo || ""))))
     // «¿Cómo se pesca X desde costa?» es la sección «Pescar X desde costa».
     .filter((x) => !(tiposFijos.includes("costa") && x.tipo === "como" && DESDE_COSTA.test(x.q[idioma])));

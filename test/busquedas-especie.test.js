@@ -132,3 +132,12 @@ test("formato del fichero real: { version, especies } y tipos que ya tienen secc
   assert.match(html, /<a href="https:\/\/www\.example\.org\/a" [^>]*>example\.org<\/a>/);
   assert.equal(tablaRotacion(d, datos.especies, [0]).lubina.es[0].preguntas.length, 3);
 });
+
+test("preguntas: nada con palabras de nota interna, salvo la app oficial de MPI", () => {
+  const d = { especies: { x: [
+    { tipo: "diferencia", q: { es: "¿Diferencia?" }, a: { es: "Tiene el ojo más grande." } },
+    { tipo: "talla_legal", q: { es: "¿Talla?" }, a: { es: "Consúltalo en la app oficial NZ Fishing Rules." } },
+    { tipo: "otro", q: { es: "¿Otra?" }, a: { es: "Lo dice una fuente." } },
+  ] } };
+  assert.deepEqual(candidatas(d, "x", "es").map((c) => c.tipo), ["talla_legal"]);
+});
