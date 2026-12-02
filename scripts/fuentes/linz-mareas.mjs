@@ -30,6 +30,7 @@ import {
 } from "../../functions/_lib/nz/mareas-linz.js";
 import { SPOTS_NZ } from "../../functions/_lib/nz/spots-nz.js";
 import { PUEBLOS_NZ } from "../../functions/_lib/nz/pueblos-nz.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const URL_LISTA = "https://www.linz.govt.nz/products-services/tides-and-tidal-streams/tide-predictions/tide-predictions-list-view";
@@ -54,7 +55,7 @@ async function descargar(url, cache) {
   if (fichero && existsSync(fichero)) return readFileSync(fichero, "utf8");
   for (let intento = 1; ; intento++) {
     try {
-      const r = await fetch(url, { headers: UA });
+      const r = await fetchConTiempo(url, { headers: UA }, TIEMPO.descarga);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const texto = await r.text();
       if (fichero) { mkdirSync(cache, { recursive: true }); writeFileSync(fichero, texto); }

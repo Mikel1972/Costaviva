@@ -18,6 +18,7 @@
 
 import { requireSesion, SUPABASE_URL } from "./_lib/admin.js";
 import { normalizarCodigo, validarCanje, camposCanje } from "./_lib/invitaciones.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 function json(cuerpo, status = 200) {
   return new Response(JSON.stringify(cuerpo), {
@@ -49,7 +50,7 @@ export async function onRequestPost(context) {
 
   const cab = { apikey: key, Authorization: `Bearer ${key}`, "content-type": "application/json" };
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/invitaciones?codigo=eq.${codigo}&select=*`, { headers: cab });
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/invitaciones?codigo=eq.${codigo}&select=*`, { headers: cab });
     if (!r.ok) throw new Error(`leer invitación HTTP ${r.status}: ${await r.text()}`);
     const inv = (await r.json())[0] || null;
 
@@ -64,7 +65,7 @@ export async function onRequestPost(context) {
     }
 
     const campos = camposCanje(inv, { userId: user.id, ahora });
-    const u = await fetch(
+    const u = await fetchConTiempo(
       `${SUPABASE_URL}/rest/v1/invitaciones?id=eq.${inv.id}&user_id=is.null&anulada_en=is.null`,
       { method: "PATCH", headers: { ...cab, Prefer: "return=representation" }, body: JSON.stringify(campos) }
     );
@@ -75,7 +76,7 @@ export async function onRequestPost(context) {
     // 100 %: si su prueba ya había vencido y la cuenta quedó desactivada por
     // fin de prueba, se quita esa marca (el acceso lo da mi_estado_suscripcion()).
     if (inv.descuento === 100) {
-      const p = await fetch(`${SUPABASE_URL}/rest/v1/perfiles?id=eq.${user.id}&desactivado_en=not.is.null`, {
+      const p = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/perfiles?id=eq.${user.id}&desactivado_en=not.is.null`, {
         method: "PATCH",
         headers: cab,
         body: JSON.stringify({ desactivado_en: null }),

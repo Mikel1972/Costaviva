@@ -37,6 +37,7 @@ import { secretoValido } from "./_lib/secreto.js";
 import { SPOTS, SPOTS_ES, coeficientePorSpot, pedirPorZona } from "./prevision.js";
 import { zonaDeSpot } from "../assets/js/regiones.js";
 import { pedirDatosMeteo } from "./_lib/fuentes.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 // Escrituras con SUPABASE_SERVICE_ROLE_KEY (secreto de Cloudflare Pages, el
@@ -104,7 +105,7 @@ export async function onRequestPost(context) {
 
     if (!filas.length) throw new Error("Open-Meteo no devolvió ninguna presión válida");
 
-    const insertResp = await fetch(`${SUPABASE_URL}/rest/v1/presion_historico`, {
+    const insertResp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/presion_historico`, {
       method: "POST",
       headers: {
         apikey: serviceRoleKey,
@@ -113,7 +114,7 @@ export async function onRequestPost(context) {
         Prefer: "return=minimal",
       },
       body: JSON.stringify(filas),
-    });
+    }, TIEMPO.lote);
     if (!insertResp.ok) throw new Error(`Supabase insert HTTP ${insertResp.status}: ${await insertResp.text()}`);
     resultado.presion = { ok: true, filas: filas.length };
   } catch (e) {
@@ -157,7 +158,7 @@ export async function onRequestPost(context) {
 
       if (!filas.length) throw new Error("no se pudo calcular ningún coeficiente de este lote");
 
-      const upsertResp = await fetch(`${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?on_conflict=spot_slug`, {
+      const upsertResp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?on_conflict=spot_slug`, {
         method: "POST",
         headers: {
           apikey: serviceRoleKey,
@@ -166,7 +167,7 @@ export async function onRequestPost(context) {
           Prefer: "resolution=merge-duplicates,return=minimal",
         },
         body: JSON.stringify(filas.map((f) => ({ ...f, actualizado_en: new Date().toISOString() }))),
-      });
+      }, TIEMPO.lote);
       if (!upsertResp.ok) throw new Error(`Supabase upsert HTTP ${upsertResp.status}: ${await upsertResp.text()}`);
       resultado.coeficientes = { ok: true, lote: numLote, filas: filas.length };
     } catch (e) {

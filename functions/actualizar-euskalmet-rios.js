@@ -42,6 +42,7 @@
 // tenía sensor de viento real (verificado uno a uno, no asumido por el
 // prefijo del id).
 import { secretoValido } from "./_lib/secreto.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const OBJETIVOS = [
   { rio: "Lea", punto: "Cabecera (Munitibar)",
@@ -147,7 +148,7 @@ async function firmarJwtEuskalmet(privateKeyPem, email) {
   return `${entrada}.${base64UrlDesdeBytes(new Uint8Array(firma))}`;
 }
 async function euskalmetGet(endpoint, jwt) {
-  const resp = await fetch(`${EUSKALMET_BASE}${endpoint}`, { headers: { Authorization: `Bearer ${jwt}`, Accept: "application/json" } });
+  const resp = await fetchConTiempo(`${EUSKALMET_BASE}${endpoint}`, { headers: { Authorization: `Bearer ${jwt}`, Accept: "application/json" } }, TIEMPO.lote);
   if (!resp.ok) throw new Error(`Euskalmet HTTP ${resp.status} (${endpoint})`);
   return resp.json();
 }
@@ -281,7 +282,7 @@ export async function onRequestPost(context) {
     })
   );
 
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/euskalmet_rios?on_conflict=rio,punto`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/euskalmet_rios?on_conflict=rio,punto`, {
     method: "POST",
     headers: {
       apikey: serviceRoleKey,
@@ -290,7 +291,7 @@ export async function onRequestPost(context) {
       Prefer: "resolution=merge-duplicates,return=minimal",
     },
     body: JSON.stringify(filas),
-  });
+  }, TIEMPO.lote);
   if (!resp.ok) {
     return new Response(JSON.stringify({ error: `Supabase upsert HTTP ${resp.status}: ${await resp.text()}` }), {
       status: 502,

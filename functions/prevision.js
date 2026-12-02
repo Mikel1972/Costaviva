@@ -501,12 +501,13 @@ function calcularPresion(horas, presiones, valorHistorico3h, zona = ZONA_POR_DEF
 // falla o no hay filas (tabla vacía al principio), devuelve {} — cada
 // spot cae de vuelta a la comparación dentro del forecast.
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 async function historicoPresionPorSpot() {
   try {
     const desde = new Date(Date.now() - 3.5 * 3600 * 1000).toISOString();
     const hasta = new Date(Date.now() - 2.5 * 3600 * 1000).toISOString();
     const url = `${SUPABASE_URL}/rest/v1/presion_historico?select=spot_slug,valor_hpa&medido_en=gte.${desde}&medido_en=lte.${hasta}&order=medido_en.desc`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const mapa = {};
@@ -525,7 +526,7 @@ async function historicoPresionPorSpot() {
 async function coeficienteMareaCache() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/coeficiente_marea_actual?select=spot_slug,valor`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const mapa = {};
@@ -552,7 +553,7 @@ async function datosTurbidezPorSpot() {
   try {
     const desde = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     const url = `${SUPABASE_URL}/rest/v1/turbidez_historico?select=spot_slug,fecha,saturacion_media&fecha=gte.${desde}&order=fecha.asc`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const porSpot = {};
@@ -581,7 +582,7 @@ async function datosTurbidezPorSpot() {
 async function datosCamarasPorSpot() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,sin_senal,motivo,ultima_senal_en,comprobado_en,hash_desde`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const resultado = {};
@@ -610,7 +611,7 @@ async function datosOleajeCamaras() {
     const url =
       `${SUPABASE_URL}/rest/v1/oleaje_camara_lecturas?select=camara,fecha,estado,encuadre,espuma,estimacion_camara_m,rango_min_m,rango_max_m,error_rel,modelo_camara_m,mar_abierto_m,sustituye_modelo` +
       `&estado=eq.ok&fecha=gte.${encodeURIComponent(desde)}&order=fecha.desc&limit=600`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return { lecturas: {}, medidas: {} };
     const r = filasLecturas(await resp.json());
     return { ...r, lecturas: lecturasContraOrilla(COEF_COSTA, r.lecturas) };
@@ -635,7 +636,7 @@ async function datosOleajeCamaras() {
 async function datosMonteRios() {
   try {
     const url = `${SUPABASE_URL}/rest/v1/euskalmet_rios?select=rio,punto,precipitacion_mm,estacion_precip_nombre,presion_hpa,estacion_presion_nombre,temperatura_c,humedad_pct,viento_vel_kmh,viento_dir_grados,actualizado_en`;
-    const resp = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
     if (!resp.ok) return {};
     const filas = await resp.json();
     const resultado = {};
@@ -659,7 +660,7 @@ async function datosMonteRios() {
 }
 
 async function fetchJSON(url) {
-  const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" } });
+  const resp = await fetchConTiempo(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" } }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status} (${url})`);
   return resp.json();
 }
@@ -1023,7 +1024,7 @@ async function datosBoyasCopernicus(env) {
 // página https://monican.hidrografico.pt/boias.nazare — puede romperse si
 // el Instituto Hidrográfico cambia el visor.
 async function fetchJSONPost(url, body) {
-  const resp = await fetch(url, {
+  const resp = await fetchConTiempo(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -1032,7 +1033,7 @@ async function fetchJSONPost(url, body) {
       "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)",
     },
     body,
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status} (${url})`);
   return resp.json();
 }
@@ -1124,11 +1125,11 @@ async function datosBoyaNazare() {
 // Confederación Hidrográfica del Cantábrico — Sella, Besaya, Pas, Asón, Eo.
 // Devuelve una tabla HTML (sin API JSON pública), hay que extraer filas.
 async function datosCaudalCantabrico() {
-  const resp = await fetch("https://visor.saichcantabrico.es/wp-admin/admin-ajax.php", {
+  const resp = await fetchConTiempo("https://visor.saichcantabrico.es/wp-admin/admin-ajax.php", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
     body: "action=tabla_caudal",
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   return parsearCaudalCantabrico(await resp.text());
 }
@@ -1169,9 +1170,9 @@ export function parsearCaudalCantabrico(html) {
 // Confederación Hidrográfica del Júcar — Júcar, Turia, Mijares. Página con
 // un array JS embebido (`let aforos = [...]`), sin API JSON aparte.
 async function datosCaudalJucar() {
-  const resp = await fetch("https://saih.chj.es/mapa-aforos", {
+  const resp = await fetchConTiempo("https://saih.chj.es/mapa-aforos", {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const html = await resp.text();
   const inicio = html.indexOf("let aforos = [") + "let aforos = ".length;
@@ -1197,11 +1198,11 @@ async function datosCaudalJucar() {
 
 // Confederación Hidrográfica del Segura — Segura (cerca de Guardamar).
 async function datosCaudalSegura() {
-  const resp = await fetch("https://saihweb.chsegura.es/apps/iVisor/obtener_datos.php", {
+  const resp = await fetchConTiempo("https://saihweb.chsegura.es/apps/iVisor/obtener_datos.php", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
     body: "action=consultar_cauces_topo",
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const puntos = await resp.json();
   const p = puntos.find((x) => x.NombreCortoPM === "A.Rojales");
@@ -1211,9 +1212,9 @@ async function datosCaudalSegura() {
 
 // Augas de Galicia (vía MeteoGalicia) — río Lagares, Ría de Vigo.
 async function datosCaudalGalicia() {
-  const resp = await fetch("https://servizos.meteogalicia.gal/mgafos/estacions/listUltimosDatos.action?idEstacion=140123", {
+  const resp = await fetchConTiempo("https://servizos.meteogalicia.gal/mgafos/estacions/listUltimosDatos.action?idEstacion=140123", {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const html = await resp.text();
   const m = html.match(/Caudal medio da auga[\s\S]{0,120}?<td>([0-9,]+)&nbsp;\s*m3\/s/);
@@ -1243,9 +1244,9 @@ async function datosCaudalCataluna() {
     $order: "dia DESC",
     $limit: String(CAUDAL_CATALUNYA_ESTACIONES.length * 4),
   });
-  const resp = await fetch(`https://analisi.transparenciacatalunya.cat/resource/2bwe-vgpr.json?${params}`, {
+  const resp = await fetchConTiempo(`https://analisi.transparenciacatalunya.cat/resource/2bwe-vgpr.json?${params}`, {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   return parsearCaudalCataluna(await resp.json());
 }
@@ -1325,13 +1326,13 @@ export const ESTACIONES_AEMET = [
 // volver a pedir.
 async function datosEstacionesAemet(apiKey) {
   if (!apiKey) throw new Error("falta AEMET_API_KEY");
-  const meta = await fetch("https://opendata.aemet.es/opendata/api/observacion/convencional/todas", {
+  const meta = await fetchConTiempo("https://opendata.aemet.es/opendata/api/observacion/convencional/todas", {
     headers: { api_key: apiKey },
-  });
+  }, TIEMPO.datos);
   if (!meta.ok) throw new Error(`HTTP ${meta.status} (metadatos)`);
   const { datos, estado, descripcion } = await meta.json();
   if (!datos) throw new Error(`sin URL de datos (estado ${estado}: ${descripcion})`);
-  const resp = await fetch(datos);
+  const resp = await fetchConTiempo(datos, {}, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status} (datos)`);
   const lecturas = await resp.json();
 
@@ -1396,9 +1397,9 @@ export async function estacionesAemetConRespaldo(apiKey) {
 // solo la hora de la última actualización, para no repetir la llamada al
 // timeline en el navegador.
 async function metaRayos() {
-  const resp = await fetch("https://www.aemet.es/es/api-eltiempo/rayos/timeline", {
+  const resp = await fetchConTiempo("https://www.aemet.es/es/api-eltiempo/rayos/timeline", {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
-  });
+  }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const datos = await resp.json();
   const bloques = datos?.ica_horario?.penbal?.variables?.rayos || [];
@@ -1577,7 +1578,7 @@ export function conEstacionesAemet(texto, estaciones) {
   return String(texto).replace(/\}\s*$/, `,"estacionesAemet":${JSON.stringify(estaciones ?? null)}}`);
 }
 
-export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetch, ahora = Date.now() } = {}) {
+export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now() } = {}) {
   const url = `${baseInstantaneas(env)}/${RUTA_PREVISION_PRECALCULADA}`;
   const clave = new Request(url);
   const cache = globalThis.caches?.default;

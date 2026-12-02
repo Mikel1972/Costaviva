@@ -27,6 +27,7 @@
 // aplicada; SUPABASE_SERVICE_ROLE_KEY; para enviar, RESEND_API_KEY.
 
 import { pathToFileURL } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const REMITENTE = "Costaviva <avisos@costaviva.org>";
@@ -237,9 +238,9 @@ async function leerPerfiles() {
   const filas = [];
   const select = "id,email,consiente_uso_datos_capturas,aviso_condiciones_en,oposicion_estadisticas_en";
   for (let desde = 0; ; desde += 1000) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/perfiles?select=${select}&order=id`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/perfiles?select=${select}&order=id`, {
       headers: { ...cabeceras(k), Range: `${desde}-${desde + 999}` },
-    });
+    }, TIEMPO.lote);
     // Sin el cuerpo: podría citar valores. Solo el código.
     if (!r.ok) throw new Error(`perfiles: HTTP ${r.status} (¿migración 20261023120000 sin aplicar?)`);
     const p = await r.json();
@@ -252,7 +253,7 @@ async function leerUsuarios() {
   const k = clave();
   const usuarios = new Map();
   for (let page = 1; page < 100; page++) {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers: cabeceras(k) });
+    const r = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/admin/users?page=${page}&per_page=1000`, { headers: cabeceras(k) }, TIEMPO.lote);
     if (!r.ok) throw new Error(`auth admin users: HTTP ${r.status}`);
     const us = (await r.json()).users ?? [];
     for (const u of us) usuarios.set(u.id, { email_confirmed_at: u.email_confirmed_at, user_metadata: u.user_metadata || {} });
@@ -272,22 +273,22 @@ function excluidos() {
 
 async function enviarResend(para, correo) {
   const k = (process.env.RESEND_API_KEY || "").trim();
-  const r = await fetch("https://api.resend.com/emails", {
+  const r = await fetchConTiempo("https://api.resend.com/emails", {
     method: "POST",
     headers: { "content-type": "application/json", Authorization: `Bearer ${k}` },
     body: JSON.stringify({ from: REMITENTE, to: [para], reply_to: RESPONDER_A, subject: correo.asunto, text: correo.texto, html: correo.html }),
-  });
+  }, TIEMPO.lote);
   // El cuerpo de error de Resend puede traer el destinatario: no se imprime.
   return r.ok ? { ok: true } : { ok: false, status: r.status };
 }
 
 async function marcarAvisado(id, cuando) {
   const k = clave();
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/perfiles?id=eq.${encodeURIComponent(id)}&aviso_condiciones_en=is.null`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/perfiles?id=eq.${encodeURIComponent(id)}&aviso_condiciones_en=is.null`, {
     method: "PATCH",
     headers: { ...cabeceras(k), Prefer: "return=minimal" },
     body: JSON.stringify({ aviso_condiciones_en: cuando.toISOString() }),
-  });
+  }, TIEMPO.lote);
   return r.ok;
 }
 
@@ -359,11 +360,11 @@ async function incluir(ahora = new Date()) {
     "oposicion_estadisticas_en=is.null",
     `aviso_condiciones_en=lte.${encodeURIComponent(limiteIncluir(ahora).toISOString())}`,
   ].join("&");
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/perfiles?${filtro}&select=id`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/perfiles?${filtro}&select=id`, {
     method: "PATCH",
     headers: { ...cabeceras(k), Prefer: "return=representation" },
     body: JSON.stringify({ consiente_uso_datos_capturas: true }),
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`incluir: HTTP ${r.status}`);
   const filas = await r.json();
   log(`Incluidas en las estadísticas anónimas (interés legítimo, ${DIAS_PREAVISO} días de preaviso cumplidos): ${filas.length}`);

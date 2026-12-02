@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SPOTS } from "../../functions/prevision.js";
 import { pedirDatosMeteo } from "../../functions/_lib/fuentes.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const BASE_URL = "https://costaviva.org";
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -107,7 +108,7 @@ async function bufferAPixeles(buffer) {
 }
 
 async function medirSpotImagen(slug) {
-  const resp = await fetch(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaTurbidezBot/1.0" } });
+  const resp = await fetchConTiempo(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaTurbidezBot/1.0" } }, TIEMPO.propia);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const buffer = Buffer.from(await resp.arrayBuffer());
   const r = await bufferAPixeles(buffer);
@@ -185,11 +186,11 @@ async function main() {
     process.exit(1);
   }
 
-  const resp = await fetch(`${BASE_URL}/registrar-turbidez`, {
+  const resp = await fetchConTiempo(`${BASE_URL}/registrar-turbidez`, {
     method: "POST",
     headers: { "content-type": "application/json", "X-Cron-Secret": CRON_SECRET },
     body: JSON.stringify(lecturas),
-  });
+  }, TIEMPO.propia);
   const texto = await resp.text();
   console.log(`/registrar-turbidez -> HTTP ${resp.status}: ${texto}`);
   if (!resp.ok) process.exit(1);

@@ -16,6 +16,7 @@
 // User-Agent identificando la app en cada petición (política de uso) —
 // los navegadores no dejan fijar ese header desde fetch(), así que tiene
 // que pasar por este proxy en vez de llamarse directo desde el cliente.
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; CostaVivaApp/0.1; +https://costaviva.org)";
 
@@ -47,7 +48,7 @@ export async function onRequestGet(context) {
       });
     }
     try {
-      const resp = await fetch(
+      const resp = await fetchConTiempo(
         `https://nominatim.openstreetmap.org/search?postalcode=${codigoPostal}&country=${pais}&format=jsonv2&limit=1`,
         { headers: { "User-Agent": USER_AGENT } }
       );
@@ -88,7 +89,7 @@ export async function onRequestGet(context) {
   }
 
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=14&addressdetails=1`,
       { headers: { "User-Agent": USER_AGENT } }
     );

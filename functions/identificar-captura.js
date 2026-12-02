@@ -60,6 +60,7 @@ const LIMITE_DIARIO = 30;
 export const LIMITE_MENSUAL = 100;
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 // Degradación cuando la IA no está disponible (añadido 2026-09-25, pedido
 // explícito del usuario: "asegúrate que cuando no hay saldo nada se
@@ -126,7 +127,7 @@ function clasificarFalloProveedor(status, textoCrudo) {
 async function contarUsos(env, userId, desde, { soloOk = false } = {}) {
   if (!userId || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
   try {
-    const resp = await fetch(
+    const resp = await fetchConTiempo(
       `${SUPABASE_URL}/rest/v1/uso_claude?select=id&funcion=eq.${FUNCION_USO}` +
         `&user_id=eq.${encodeURIComponent(userId)}&creado_en=gte.${encodeURIComponent(desde)}` +
         (soloOk ? "&ok=eq.true" : ""),
@@ -173,7 +174,7 @@ const cabecerasServicio = (env, extra = {}) => ({
 // o null; con null no se llama a Claude (falla cerrado).
 async function reservarUso(env, userId) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/uso_claude?select=id`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/uso_claude?select=id`, {
       method: "POST",
       headers: cabecerasServicio(env, { Prefer: "return=representation" }),
       body: JSON.stringify(filaUso({ ok: false, codigo: "en_curso", userId })),
@@ -196,7 +197,7 @@ async function reservarUso(env, userId) {
 function cerrarUso(env, ctx, id, datos) {
   const p = (async () => {
     try {
-      const resp = await fetch(`${SUPABASE_URL}/rest/v1/uso_claude?id=eq.${encodeURIComponent(id)}`, {
+      const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/uso_claude?id=eq.${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: cabecerasServicio(env, { Prefer: "return=minimal" }),
         body: JSON.stringify(filaUso(datos)),
@@ -245,7 +246,7 @@ export function inicioMesMadrid(ahora = new Date()) {
 // antes se dejaba pasar y cualquiera gastaba mientras la RPC fallaba).
 async function tieneAcceso(token) {
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mi_estado_suscripcion`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/mi_estado_suscripcion`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY,
@@ -355,7 +356,7 @@ export async function onRequestPost(context) {
   if (!auth.startsWith("Bearer ")) return json(401, { error: "falta la sesión" });
   const token = auth.slice(7);
 
-  const verifResp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const verifResp = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!verifResp.ok) return json(401, { error: "sesión no válida" });
@@ -426,7 +427,7 @@ export async function onRequestPost(context) {
 
   let usoRegistrado = false;
   try {
-    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    const resp = await fetchConTiempo("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": context.env.ANTHROPIC_API_KEY,
@@ -434,7 +435,7 @@ export async function onRequestPost(context) {
         "content-type": "application/json",
       },
       body: JSON.stringify(cuerpoPeticion({ imagenBase64, tipoMime })),
-    });
+    }, TIEMPO.claude);
     if (!resp.ok) {
       const textoCrudo = await resp.text();
       // El cuerpo del proveedor se queda SOLO en el log del Worker (para

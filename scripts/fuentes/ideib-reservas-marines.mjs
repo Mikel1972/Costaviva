@@ -24,6 +24,7 @@
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SERVICIO_IDEIB = "https://ideib.caib.es/geoserveis/rest/services/public/GOIB_ReservesMarines/";
@@ -85,7 +86,7 @@ async function main() {
     outSR: "4326", f: "geojson",
     maxAllowableOffset: String(TOLERANCIA), geometryPrecision: "5",
   });
-  const r = await fetch(`${CAPA}?${q}`);
+  const r = await fetchConTiempo(`${CAPA}?${q}`, {}, TIEMPO.descarga);
   if (!r.ok) throw new Error(`IDEIB: HTTP ${r.status}`);
   const geo = convertirIDEIB(await r.json());
   geo.generado = new Date().toISOString().slice(0, 10);

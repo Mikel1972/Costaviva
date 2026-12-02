@@ -27,6 +27,7 @@
 import STRIPE_IDS from "./_lib/stripe-ids.json";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 // Configuración del portal que crea scripts/stripe/crear-precios.mjs
 // (cambio de plan entre los precios vigentes, cambio de tarjeta y
@@ -38,7 +39,7 @@ function configuracionPortal(stripeKey) {
 }
 
 async function usuarioDesdeToken(token) {
-  const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` },
   });
   if (!resp.ok) throw new Error("token de sesión inválido o caducado");
@@ -46,10 +47,10 @@ async function usuarioDesdeToken(token) {
 }
 
 async function clienteStripeDelUsuario(token, userId) {
-  const resp = await fetch(
+  const resp = await fetchConTiempo(
     `${SUPABASE_URL}/rest/v1/suscripciones?select=stripe_customer_id&user_id=eq.${userId}`,
     { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } }
-  );
+  , TIEMPO.proveedor);
   if (!resp.ok) return null;
   const filas = await resp.json();
   return filas[0]?.stripe_customer_id || null;
@@ -97,14 +98,14 @@ export async function onRequestPost(context) {
     const conf = configuracionPortal(stripeKey);
     if (conf) params.append("configuration", conf);
 
-    const resp = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    const resp = await fetchConTiempo("https://api.stripe.com/v1/billing_portal/sessions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${stripeKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: params.toString(),
-    });
+    }, TIEMPO.proveedor);
 
     if (!resp.ok) {
       // El cuerpo de error de Stripe va SOLO al log del Worker, nunca al

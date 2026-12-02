@@ -23,6 +23,7 @@ import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { leerPrevisionPrecalculada } from "./prevision.js";
 import { avisoMarBuenoActivo, spotsConMarBueno, emailMarBueno, TOKEN_RE } from "./_lib/mar-bueno.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const LIMITE_POR_PASADA = 100;
@@ -37,7 +38,7 @@ async function leerPrevisionPorDefecto(env) {
 }
 
 // Lógica del endpoint con la red inyectable (test/mar-bueno.test.js).
-export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl = fetch, leerPrevision = leerPrevisionPorDefecto, enviar = enviarEmail }) {
+export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl = fetchConTiempo, leerPrevision = leerPrevisionPorDefecto, enviar = enviarEmail }) {
   if (!avisoMarBuenoActivo(env)) return { status: 200, cuerpo: { omitido: "apagado" } };
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.RESEND_API_KEY) return { status: 501, cuerpo: { error: "no configurado todavía" } };

@@ -14,6 +14,7 @@
 // no vuelva a correr solo. Para repetirla, a mano y con la clave en el entorno.
 
 import { cuerpoPeticion, interpretarRespuesta } from "../../functions/identificar-captura.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const MODELOS = ["claude-haiku-4-5-20251001", "claude-haiku-5-5"];
 // USD por millón de tokens (entrada, salida), prompts de menos de 100K.
@@ -48,7 +49,7 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 async function urlFoto(titulo) {
   const api = "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1" +
     `&prop=pageimages&piprop=thumbnail&pithumbsize=1000&titles=${encodeURIComponent(titulo)}`;
-  const r = await fetch(api, { headers: { "user-agent": UA } });
+  const r = await fetchConTiempo(api, { headers: { "user-agent": UA } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`Wikipedia HTTP ${r.status}`);
   const paginas = Object.values((await r.json())?.query?.pages || {});
   const url = paginas[0]?.thumbnail?.source;
@@ -57,7 +58,7 @@ async function urlFoto(titulo) {
 }
 
 async function descargar(url) {
-  const r = await fetch(url, { headers: { "user-agent": UA } });
+  const r = await fetchConTiempo(url, { headers: { "user-agent": UA } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`imagen HTTP ${r.status}`);
   const tipo = (r.headers.get("content-type") || "").split(";")[0];
   if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(tipo)) throw new Error(`tipo no admitido ${tipo}`);
@@ -65,7 +66,7 @@ async function descargar(url) {
 }
 
 async function identificar(modelo, foto) {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await fetchConTiempo("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "x-api-key": process.env.ANTHROPIC_API_KEY,
@@ -73,7 +74,7 @@ async function identificar(modelo, foto) {
       "content-type": "application/json",
     },
     body: JSON.stringify(cuerpoPeticion({ imagenBase64: foto.base64, tipoMime: foto.tipo, modelo })),
-  });
+  }, TIEMPO.claude);
   // Del error solo se enseña tipo y estado, nunca cabeceras ni la clave.
   if (!r.ok) {
     let tipo = "";

@@ -32,6 +32,7 @@
 // pasado) salen como null: nunca se interpola ni se inventa.
 
 import { ejeHorario, ventanaDeConsulta, etiquetaConDesfase, horaUTC, HORA_MS } from "./eje-horario.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const ATRIBUCION_MET_NORWAY = "Datos meteorológicos: MET Norway (CC BY 4.0)";
 export const ATRIBUCION_MET_NORWAY_HTML =
@@ -186,7 +187,7 @@ export function serieAOpenMeteo(serie, sp, { lat, lon, elevacion = null, hourly 
 // origen propio de la petición (la Cache API de Cloudflare solo guarda
 // claves de su propio dominio). Sin cache/origen, pide siempre.
 // Devuelve el JSON de MET tal cual.
-export async function pedirMetNorway(lat, lon, { env = {}, fetchImpl = fetch, cache = null, origen = "", ahora = Date.now() } = {}) {
+export async function pedirMetNorway(lat, lon, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), cache = null, origen = "", ahora = Date.now() } = {}) {
   const url = urlMetNorway(lat, lon);
   const ua = userAgentMetNorway(env);
   const clave = cache && origen ? new Request(`${origen}/_cache/metno?lat=${r2(lat)}&lon=${r2(lon)}`) : null;

@@ -25,6 +25,7 @@ import { writeFileSync } from "node:fs";
 import { SPOTS_ES as SPOTS } from "../../functions/prevision.js";
 import { urlMetNorway, userAgentMetNorway, serieDesdeMet, COLUMNAS_MET } from "../../functions/_lib/met-norway.js";
 import { baseInstantaneas } from "../../functions/_lib/instantaneas.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 // Rejilla de 1° sobre el mar y la costa de España y Portugal (península y
 // Baleares) y Canarias. viento-campo.js interpola sobre ella.
@@ -61,7 +62,7 @@ export function recortarSerie(serie, ahora = Date.now()) {
 async function leerAnterior() {
   const url = process.env.ANTERIOR_URL || `${baseInstantaneas(process.env)}/atmosfera/todos.json`;
   try {
-    const r = await fetch(url);
+    const r = await fetchConTiempo(url, {}, TIEMPO.lote);
     if (!r.ok) return new Map();
     const d = await r.json();
     return new Map((d.puntos || []).map((p) => [p.id, p]));

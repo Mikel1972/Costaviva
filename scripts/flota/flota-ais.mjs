@@ -43,6 +43,7 @@
 
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const AIS_URL = "wss://stream.aisstream.io/v0/stream";
@@ -436,10 +437,10 @@ function agregarCeldas(filas, clases, grupoDe, min) {
 
 async function supabase(ruta, opciones = {}) {
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/${ruta}`, {
     ...opciones,
     headers: { apikey: clave, Authorization: `Bearer ${clave}`, "content-type": "application/json", ...(opciones.headers || {}) },
-  });
+  }, TIEMPO.lote);
   if (!r.ok) throw new Error(`Supabase ${r.status} ${ruta.split("?")[0]}: ${(await r.text()).slice(0, 200)}`);
   return r;
 }

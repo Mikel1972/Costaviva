@@ -25,6 +25,7 @@ import {
   paisDeTarjeta, zonaDePaisId, planDePrecio, decidirCorreccion, estadoCorreccion, paramsCambioZona, paramsNoRenovar,
   emailCambioZona, yaCorregida, apuntarPaisUso, zonaPorUso,
 } from "./pais-tarjeta.js";
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
@@ -35,7 +36,7 @@ function form(obj) {
 }
 
 async function stripe(clave, metodo, ruta, params, idempotencia) {
-  const r = await fetch(`https://api.stripe.com/v1${ruta}`, {
+  const r = await fetchConTiempo(`https://api.stripe.com/v1${ruta}`, {
     method: metodo,
     headers: {
       Authorization: `Bearer ${clave}`,
@@ -43,7 +44,7 @@ async function stripe(clave, metodo, ruta, params, idempotencia) {
       ...(idempotencia ? { "Idempotency-Key": idempotencia } : {}),
     },
     body: params ? form(params) : undefined,
-  });
+  }, TIEMPO.proveedor);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`Stripe ${metodo} ${ruta.split("?")[0]} HTTP ${r.status}: ${j?.error?.message || "?"}`);
   return j;
@@ -71,13 +72,13 @@ function cab(serviceRoleKey, extra = {}) {
 
 export async function leerFila(serviceRoleKey, userId) {
   if (!uuidValido(userId)) return null;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, { headers: cab(serviceRoleKey) });
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?select=*&user_id=eq.${userId}`, { headers: cab(serviceRoleKey) });
   if (!r.ok) throw new Error(`suscripciones HTTP ${r.status}: ${await r.text()}`);
   return (await r.json())[0] || null;
 }
 
 async function patch(serviceRoleKey, filtro, cuerpo, representacion = false) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/suscripciones?${filtro}`, {
+  const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/suscripciones?${filtro}`, {
     method: "PATCH",
     headers: cab(serviceRoleKey, { Prefer: representacion ? "return=representation" : "return=minimal" }),
     body: JSON.stringify(cuerpo),

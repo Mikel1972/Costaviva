@@ -31,6 +31,7 @@ import { dirname, join } from "node:path";
 import { captionParaRed, campanaDePieza, textoCuando } from "./calendario.mjs";
 import { cuerpoIssue } from "./pieza-issue.mjs";
 import { momentoPublicacion, textoMomento } from "./veto.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PAGE_ID = process.env.META_PAGE_ID || "";
@@ -55,7 +56,7 @@ const MARGEN_PROPAGACION_MS = 45000;
 async function esperarUrlPublica(url, intentosMax = 20, esperaMs = 15000) {
   for (let intento = 1; intento <= intentosMax; intento++) {
     try {
-      const resp = await fetch(url, { method: "HEAD" });
+      const resp = await fetchConTiempo(url, { method: "HEAD" }, TIEMPO.lote);
       if (resp.ok) {
         console.log(`✓ ${url} respondió 200 (intento ${intento}) -- esperando ${MARGEN_PROPAGACION_MS / 1000}s más para que se propague por todo el borde de Cloudflare`);
         await new Promise((r) => setTimeout(r, MARGEN_PROPAGACION_MS));
@@ -103,10 +104,10 @@ async function crearContenedor({ publicUrl, caption, esReel }) {
   const params = new URLSearchParams(esReel
     ? { media_type: "REELS", video_url: publicUrl, caption, share_to_feed: "true", access_token: PAGE_ACCESS_TOKEN }
     : { image_url: publicUrl, caption, access_token: PAGE_ACCESS_TOKEN });
-  const resp = await fetch(`https://graph.facebook.com/v21.0/${IG_BUSINESS_ACCOUNT_ID}/media`, {
+  const resp = await fetchConTiempo(`https://graph.facebook.com/v21.0/${IG_BUSINESS_ACCOUNT_ID}/media`, {
     method: "POST",
     body: params,
-  });
+  }, TIEMPO.lote);
   const datos = await resp.json();
   if (!resp.ok && esTokenCaducado(datos)) abortarPorTokenCaducado(datos);
   if (!resp.ok) throw new Error(`Graph API /media falló: ${JSON.stringify(datos)}`);
@@ -117,7 +118,7 @@ async function crearContenedor({ publicUrl, caption, esReel }) {
 
 async function esperarProcesado(id, intentosMax = 30, esperaMs = 10000) {
   for (let intento = 1; intento <= intentosMax; intento++) {
-    const r = await fetch(`https://graph.facebook.com/v21.0/${id}?fields=status_code,status&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`);
+    const r = await fetchConTiempo(`https://graph.facebook.com/v21.0/${id}?fields=status_code,status&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`, {}, TIEMPO.lote);
     const d = await r.json();
     if (d.status_code === "FINISHED") { console.log(`✓ Vídeo procesado por Instagram (intento ${intento})`); return; }
     if (d.status_code === "ERROR" || d.status_code === "EXPIRED") throw new Error(`Instagram no pudo procesar el reel: ${JSON.stringify(d)}`);
@@ -133,7 +134,7 @@ async function esperarProcesado(id, intentosMax = 30, esperaMs = 10000) {
 async function facebookListo() {
   if (!PAGE_ID) return false;
   try {
-    const r = await fetch(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`);
+    const r = await fetchConTiempo(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}&access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`, {}, TIEMPO.lote);
     const d = await r.json();
     return (d?.data?.scopes || []).includes("pages_manage_posts");
   } catch {
