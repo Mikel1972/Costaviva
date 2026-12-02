@@ -559,6 +559,9 @@ export function calcularVentana(especie, reglasDefecto, horas, contexto) {
 
   return horas.map((h, i) => {
     if (contexto.soloIndice !== undefined && contexto.soloIndice !== null && i !== contexto.soloIndice) return null;
+    // soloIndices (Set, opcional): varias horas en una pasada (mejor hora del
+    // día de las páginas públicas, functions/_lib/seo/mejor-hora.js).
+    if (contexto.soloIndices && !contexto.soloIndices.has(i)) return null;
     const dia = h.hora.slice(0, 10);
     const mes = Number(h.hora.slice(5, 7));
     const minuto = Number(h.hora.slice(11, 13)) * 60 + 30;

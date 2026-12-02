@@ -10,13 +10,14 @@ import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, prev
 import { zonaPorSlug } from "../nz/zonas-nz.js";
 import { idDeSlugEspecie } from "./datos.js";
 import { conFichaEspecie } from "./carga-fichas.js";
+import { conFichaSpotNZ, meteoSpot } from "./carga-fichas-spot.js";
 
 export function spotNZRespuesta(context, idioma, slug) {
   const spot = spotNZ(slug);
   if (!spot) return null;
   return conCache(context, async () => {
-    const d = await datosSpotNZ(context, spot);
-    return { html: NZ[idioma].paginaSpot(spot, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    const [d, meteo] = await Promise.all([datosSpotNZ(context, spot), meteoSpot(context, spot)]);
+    return { html: conFichaSpotNZ(NZ[idioma].paginaSpot(spot, SPOTS, d).html, spot, d, meteo, idioma), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
   });
 }
 
