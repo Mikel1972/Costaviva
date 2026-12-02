@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02T09:39:52.574Z",
+ "actualizado": "2026-12-02T10:09:31.634Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,42 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 1.2,
-   "referencia": 1,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T15:00",
-   "antes": 0.8,
-   "referencia": 0.5,
-   "visto": "2026-11-25T09:40:00.737Z"
-  },
   {
    "slug": "zumaia",
    "camara": "zumaia",
