@@ -37,7 +37,7 @@ const MESES_LARGOS = {
 };
 export const NOMBRE_ZONA_ESPECIE = {
   es: { cantabrico: "Cantábrico", atlantico_norte: "Galicia", portugal: "Portugal", golfo_cadiz: "Golfo de Cádiz", mediterraneo: "Mediterráneo", baleares: "Baleares", canarias: "Canarias", azores: "Azores", madeira: "Madeira" },
-  en: { cantabrico: "Cantabrian Sea", atlantico_norte: "Galicia", portugal: "Portugal", golfo_cadiz: "Gulf of Cádiz", mediterraneo: "Mediterranean", baleares: "Balearic Islands", canarias: "Canary Islands", azores: "Azores", madeira: "Madeira" },
+  en: { cantabrico: "Bay of Biscay", atlantico_norte: "Galicia", portugal: "Portugal", golfo_cadiz: "Gulf of Cádiz", mediterraneo: "Mediterranean", baleares: "Balearic Islands", canarias: "Canary Islands", azores: "Azores", madeira: "Madeira" },
   pt: { cantabrico: "Cantábrico", atlantico_norte: "Galiza", portugal: "Portugal", golfo_cadiz: "Golfo de Cádis", mediterraneo: "Mediterrâneo", baleares: "Baleares", canarias: "Canárias", azores: "Açores", madeira: "Madeira" },
 };
 const esNZ = (e) => e?.pais === "nz" || String(e?.id || "").startsWith("nz-");
