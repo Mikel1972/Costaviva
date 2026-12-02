@@ -2706,6 +2706,36 @@ plantilla que tocan otras ramas.
   nombres es/pt de NZ son traducciones nuestras: no salen como «otros nombres».
 - Medida `fichas-especie-valor-propio`. Test `test/fichas-especie.test.js`.
 
+### Secciones con la redacción de las búsquedas y preguntas rotatorias (2026-12-02)
+
+- `busquedas-especie.js`: 2-4 secciones por especie con el título como se
+  busca (palabras-{es,pt,nz}.json y Search Console: «pesca de lubina»,
+  «pesca ao robalo», «snapper fishing», «spinning», «surfcasting»…): «Pescar
+  X desde costa», «Cebos y señuelos para X», «Cuándo se pesca X: mejor época y
+  hora», «Pescar X desde embarcación» (en: «X fishing from the shore», «Best
+  bait and lures for X»…; pt: «Pescar X de terra», «Iscos e amostras para
+  X»…). Solo datos de especies.json (cebos con su técnica y su fuente,
+  meses pico por zonas, freza, actividad si habla de horas, consejo de
+  profundidad) + guías de Aprende por técnica (`GUIA_TECNICA`) y spots. En
+  en/pt, nada que no tenga su campo traducido. Medida `especies-busquedas`.
+- `preguntas-especie.js`: «Preguntas frecuentes» desde
+  `datos/especies-preguntas.json` (rama `claude/preguntas-especies`; sin el
+  fichero no sale: función pendiente, la excepción a «nunca esconder»). 5-6
+  candidatas por especie; se ven 3, rotando cada 14 días desde el
+  2026-12-03 (`rotacion(id, n, periodo)`, determinista: todo el mundo,
+  Googlebot incluido, ve lo mismo; sin cloaking). Las de un `tipo` que ya
+  tiene sección fija no rotan. Entran en el FAQPage de la página (el que ya
+  haya o uno nuevo) solo las visibles. Medida `especies-preguntas-rotacion`.
+- Análisis sin IA: `scripts/seo/preguntas-resultados.mjs` (en
+  indexacion-google.yml, martes y viernes) escribe
+  `datos-robots/seo/preguntas-rotacion.json` y `preguntas-resultados.json`
+  (por pregunta: periodos visible, impresiones/clics/CTR de las búsquedas que
+  encajan con sus palabras en esa página, totales de la página).
+  **Fijar las ganadoras** (campo `<idioma>_ganadoras`, sale cuando cada
+  candidata ha salido 2 ciclos completos) es un paso de la rutina de SEO:
+  dejar solo esas 3 en `datos/especies-preguntas.json` (o un `fijas: true`)
+  con una PR y una medida nueva. Test `test/busquedas-especie.test.js`.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía

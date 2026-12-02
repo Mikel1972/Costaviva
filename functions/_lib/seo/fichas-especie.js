@@ -308,14 +308,16 @@ export function insertarTrasIntro(html, fraseExtra, bloques) {
 }
 
 // Todo junto, sobre el HTML ya hecho de la ficha.
-export function conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo = null, idioma = "es" }) {
+// `extraHtml`: secciones que van detrás (búsquedas, preguntas; carga-fichas.js).
+export function conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo = null, idioma = "es", extraHtml = "" }) {
   try {
     const { total } = spotsDeEspecie(e, spots, mes, tipoFondo);
     const bloques = [
       bloqueTiraMeses(e, especiesDatos, mes, idioma),
       bloqueDondeSePesca(e, spots, mes, tipoFondo, idioma),
       bloqueReconocer(e, especiesDatos, idioma),
-    ].join("\n");
+      extraHtml,
+    ].filter(Boolean).join("\n");
     return insertarTrasIntro(html, introExtraEspecie(e, total, idioma), bloques);
   } catch {
     return html; // nunca rompe la página
