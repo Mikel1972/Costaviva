@@ -6331,6 +6331,30 @@ menor de 0,5 m dice «marea pequeña», p. ej. el Mediterráneo). Motivo: el pic
 de impresiones del 14/11 vino de las páginas de región. Prueba:
 `test/faq-region.test.js`. Nueva Zelanda igual (mismo día): mareas de LINZ por zona (`/prevision?region=nz`), sin «tabla» en la respuesta porque esas páginas solo tienen la lista.
 
+## Mareas de cada spot con contenido propio (2026-12-02, Mikel: «a la mayor velocidad»)
+
+`functions/_lib/seo/valor-marea.js` (puro; carga en `cargarValorMarea` y
+`valorMareaDe` de `seo/carga.js`) añade a /mareas/<spot>, /en/tides/<spot> y
+/pt/mareas/<spot> de España y Portugal, debajo del h1 y sin tocar título,
+descripción ni h1: párrafo con los datos de hoy (rango de la marea de hoy,
+coeficiente, dirección del mar y si el spot es abierto/abrigado, agua,
+cámara propia o la más cercana con enlace), «Mejor hora para pescar hoy»
+(el índice de pesca desde costa de la app en las horas que quedan, con
+`VA.indiceSpotHoras` = `indiceSpot` hora a hora en un solo paso, tramos de
+`mejoresVentanas` y la especie y motivos de la mejor hora), «Sol y luna»
+(`VA.solDelDia` y `lunaCalculada` de `luna.js`, sin red), curva SVG de hoy
+(coseno entre las pleamares y bajamares de `marea.hoyManana`; antes del primer
+extremo de hoy no se dibuja), «Especies de la zona» (de temporada y desde
+costa, con talla y norma de especies.json) y «Cerca de aquí» (km).
+**Regla de Mikel: nunca inventar y nunca esconder un bloque.** Dato que falla
+hoy → «Temporalmente no disponible»; ausencia estructural → alternativa real
+(sin especies de temporada: el mes en que vuelven y cuáles; sin talla con
+fuente: enlace al RD 347/2011 o a la DGRM; sin cámara: la más cercana).
+La serie horaria sale de las mismas consultas `/meteo/*` que /spots/<slug>
+(caché del edge), pedidas a la vez que /prevision. CPU: `partes()` de
+`regiones.js` memoriza `formatToParts` (era ~30 % del índice). Las páginas de
+Nueva Zelanda aún no lo llevan. Prueba: `test/valor-marea.test.js`.
+
 ## Títulos sin « | Costaviva» (2026-11-23, Mikel: «quítalo»)
 
 Bing Site Scan: 781 avisos «Title too long» (73-93 caracteres; recomienda
