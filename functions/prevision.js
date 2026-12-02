@@ -548,27 +548,48 @@ async function coeficienteMareaCache() {
 // turbia tiende a un tono desaturado/pardusco); percentil de la lectura de
 // hoy dentro de su propio histórico decide el tercio (no turbia / turbia /
 // muy turbia).
-const TURBIDEZ_MIN_LECTURAS = 14;
+export const TURBIDEZ_MIN_LECTURAS = 14;
+// PostgREST devuelve como mucho 1000 filas por petición. Con ~39 cámaras al
+// día, 90 días son ~3500 filas: hasta el 2026-12-02 solo llegaban las 1000
+// más antiguas y la "lectura de hoy" se quedó congelada en la del 2026-10-12
+// (la tabla sí se llenaba a diario). Ahora se pide por páginas.
+const TURBIDEZ_FILAS_PAGINA = 1000;
+const TURBIDEZ_MAX_PAGINAS = 8;
+
+// Clasificación pura (test/turbidez-visibilidad.test.js): filas de
+// turbidez_historico ordenadas por fecha ascendente -> { slug: { etiqueta,
+// actualizado, lecturas, percentil } }. percentil (0-1) = parte de los días
+// del propio spot con el agua igual o más turbia que la última lectura (1 =
+// la más clara de sus 90 días).
+export function clasificarTurbidez(filas, minLecturas = TURBIDEZ_MIN_LECTURAS) {
+  const porSpot = {};
+  for (const f of filas || []) if (Number.isFinite(f?.saturacion_media)) (porSpot[f.spot_slug] ||= []).push(f);
+  const resultado = {};
+  for (const [slug, lista] of Object.entries(porSpot)) {
+    if (lista.length < minLecturas) continue;
+    lista.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+    const ultima = lista[lista.length - 1];
+    const valores = lista.map((f) => f.saturacion_media);
+    const posicion = valores.filter((v) => v <= ultima.saturacion_media).length / valores.length;
+    const etiqueta = posicion >= 0.66 ? "no turbia" : posicion >= 0.33 ? "turbia" : "muy turbia";
+    resultado[slug] = { etiqueta, actualizado: ultima.fecha, lecturas: lista.length, percentil: Math.round(posicion * 100) / 100 };
+  }
+  return resultado;
+}
+
 async function datosTurbidezPorSpot() {
   try {
     const desde = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-    const url = `${SUPABASE_URL}/rest/v1/turbidez_historico?select=spot_slug,fecha,saturacion_media&fecha=gte.${desde}&order=fecha.asc`;
-    const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
-    if (!resp.ok) return {};
-    const filas = await resp.json();
-    const porSpot = {};
-    for (const f of filas) (porSpot[f.spot_slug] ||= []).push(f);
-
-    const resultado = {};
-    for (const [slug, lista] of Object.entries(porSpot)) {
-      if (lista.length < TURBIDEZ_MIN_LECTURAS) continue;
-      const ultima = lista[lista.length - 1];
-      const valores = lista.map((f) => f.saturacion_media).sort((a, b) => a - b);
-      const posicion = valores.filter((v) => v <= ultima.saturacion_media).length / valores.length;
-      const etiqueta = posicion >= 0.66 ? "no turbia" : posicion >= 0.33 ? "turbia" : "muy turbia";
-      resultado[slug] = { etiqueta, actualizado: ultima.fecha, lecturas: lista.length };
+    const filas = [];
+    for (let pagina = 0; pagina < TURBIDEZ_MAX_PAGINAS; pagina++) {
+      const url = `${SUPABASE_URL}/rest/v1/turbidez_historico?select=spot_slug,fecha,saturacion_media&fecha=gte.${desde}&order=fecha.asc,spot_slug.asc&limit=${TURBIDEZ_FILAS_PAGINA}&offset=${pagina * TURBIDEZ_FILAS_PAGINA}`;
+      const resp = await fetchConTiempo(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+      if (!resp.ok) return filas.length ? clasificarTurbidez(filas) : {};
+      const lote = await resp.json();
+      filas.push(...lote);
+      if (lote.length < TURBIDEZ_FILAS_PAGINA) break;
     }
-    return resultado;
+    return clasificarTurbidez(filas);
   } catch (e) {
     return {};
   }

@@ -6390,3 +6390,39 @@ en `TIEMPO`: `usuario` 8 s (por defecto), `proveedor` 15 s (Stripe, Resend), `da
 `fetchImpl = fetch` por defecto: `test/fetch-con-tiempo.test.js` falla en
 CI. Si una llamada de verdad no debe tener tiempo, comentario
 `// sin-timeout: motivo` en la misma línea.
+
+## Visibilidad del agua en redes y turbidez al día (2026-12-02, Mikel: «es importante lo de la turbidez, destaquémoslo de vez en cuando»)
+
+Origen: un comentario en redes («la visibilidad bajo el agua es importante
+para mí»). Nunca se cita ni se nombra a quien lo escribió.
+
+- **Fallo arreglado**: `datosTurbidezPorSpot()` (`functions/prevision.js`)
+  pedía los 90 días de `turbidez_historico` de una vez y PostgREST corta en
+  1000 filas: con ~39 cámaras al día solo llegaban las más antiguas y la
+  turbidez de la app (globo del spot, índice de pesca, páginas públicas) se
+  quedó congelada en la lectura del **2026-10-12** aunque `turbidez.yml`
+  escribía a diario. Ahora va por páginas de 1000 (máx. 8) y la
+  clasificación es pura (`clasificarTurbidez`), con un campo nuevo
+  `percentil` (0-1: parte de los días del spot con el agua igual o más
+  turbia que hoy).
+- **Reel "¿Dónde está el agua más clara para bucear?"**
+  (`scripts/marketing/reel-visibilidad.mjs`, sin IA, plantilla
+  `reel-lista.html` y clip de peces como las demás series). Ocupa el hueco
+  del **sábado de España** (el de peces) solo cuando toca: cada 14 días de
+  mayo a octubre y cada 28 de noviembre a abril; antes (mín. 7/14 días) si
+  la mitad o más de al menos 8 cámaras dan "no turbia"; nunca con menos de 3
+  spots claros. Si no toca o falla, sale con código 10 y
+  `robot-reel-instagram.yml` monta el de peces. A mano: `tipo:
+  visibilidad`. Estado en `rotacion-reels-visibilidad.json` (fecha de la
+  última, truco usado, spots).
+- Contenido: hasta 4 spots "no turbia" con lectura de hoy o de ayer (una
+  cámara caída no cuenta), de más a menos clara respecto a su propio
+  histórico y separados 15 km ("Más clara que 70 de sus últimos 72 días"),
+  un truco para leer la visibilidad (rotan 4, `TRUCOS`) y dónde verlo en la
+  app (globo del spot, línea «💧 Agua»). Siempre avisa de que es el color
+  del agua que ve la cámara, relativo al propio spot, **no metros de
+  visibilidad** (no se miden). Solo España y en español: NZ no tiene
+  turbidez. Mismo flujo con veto de 12 h.
+- Propuesta pendiente del sí de Mikel: `costaviva-visibilidad-visible` en
+  `aprendizaje/propuestas.json` (línea «💧 Agua hoy» en las fichas públicas
+  de los spots con cámara). Test: `test/turbidez-visibilidad.test.js`.
