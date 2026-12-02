@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-02T00:07:31.232Z",
+ "actualizado": "2026-12-02T01:07:24.998Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "mundaka",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "mundaka"
-   ]
-  },
   {
    "clave": "sopelana",
    "alto": 0,
@@ -19,16 +11,8 @@
    ]
   },
   {
-   "clave": "zumaia",
-   "alto": 2,
-   "bajo": 1,
-   "spots": [
-    "zumaia"
-   ]
-  },
-  {
    "clave": "orio",
-   "alto": 8,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "orio"
@@ -36,51 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 1.6,
-   "referencia": 1.2,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T12:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T21:00",
-   "antes": 1.2,
-   "referencia": 1.1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T00:00",
-   "antes": 1.2,
-   "referencia": 1.1,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-25T06:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-25T00:32:40.347Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1871,6 +1810,33 @@
    "antes": 0.5,
    "referencia": 0.3,
    "visto": "2026-12-01T21:37:29.528Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-03T00:00",
+   "antes": 1.1,
+   "referencia": 0.9,
+   "visto": "2026-12-02T00:37:32.424Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-03T00:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-02T00:37:32.424Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-02T06:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-02T00:37:32.424Z"
   }
  ]
 }
