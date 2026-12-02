@@ -1,34 +1,18 @@
 {
- "actualizado": "2026-12-02T00:37:32.424Z",
+ "actualizado": "2026-12-02T01:07:24.998Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "mundaka",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "mundaka"
-   ]
-  },
-  {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 9,
+   "bajo": 8,
    "spots": [
     "sopelana"
    ]
   },
   {
-   "clave": "zumaia",
-   "alto": 2,
-   "bajo": 1,
-   "spots": [
-    "zumaia"
-   ]
-  },
-  {
    "clave": "orio",
-   "alto": 8,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "orio"
