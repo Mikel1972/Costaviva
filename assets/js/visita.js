@@ -4,15 +4,39 @@
 // campaña de listas cerradas (functions/_lib/visitas.js). Sin cookies, sin
 // identificadores. Los navegadores automatizados (navigator.webdriver) no
 // cuentan.
+//
+// 2026-12-02 (visitas sin robots): una página precargada en segundo plano
+// (Chrome la «prerenderiza» desde la barra de direcciones o un buscador) no
+// cuenta hasta que la persona la abre de verdad, y una pestaña abierta en
+// segundo plano no cuenta hasta que se mira. Si nunca se ve, nunca cuenta.
 (() => {
-  try {
-    if (navigator.webdriver) return;
-    const datos = JSON.stringify({ ruta: location.pathname + location.search, referer: document.referrer || "" });
-    const enviado = navigator.sendBeacon && navigator.sendBeacon("/contar-visita", new Blob([datos], { type: "application/json" }));
-    if (!enviado) fetch("/contar-visita", { method: "POST", body: datos, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
-  } catch (e) {
-    // El contador nunca rompe la página.
-  }
+  const contar = () => {
+    try {
+      if (navigator.webdriver) return;
+      const datos = JSON.stringify({ ruta: location.pathname + location.search, referer: document.referrer || "" });
+      const enviado = navigator.sendBeacon && navigator.sendBeacon("/contar-visita", new Blob([datos], { type: "application/json" }));
+      if (!enviado) fetch("/contar-visita", { method: "POST", body: datos, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
+    } catch (e) {
+      // El contador nunca rompe la página.
+    }
+  };
+  const cuandoSeVea = (hacer) => {
+    try {
+      if (document.prerendering) {
+        document.addEventListener("prerenderingchange", () => cuandoSeVea(hacer), { once: true });
+      } else if (document.visibilityState === "hidden") {
+        const alVerse = () => {
+          if (document.visibilityState === "hidden") return;
+          document.removeEventListener("visibilitychange", alVerse);
+          hacer();
+        };
+        document.addEventListener("visibilitychange", alVerse);
+      } else {
+        hacer();
+      }
+    } catch (e) { /* nunca rompe la página */ }
+  };
+  cuandoSeVea(contar);
   // Pasos del embudo (2026-11-26, functions/_lib/visitas.js): mismo envío,
   // con «paso». El referer es el de ESTA página (de dónde llegó la persona).
   const paso = (nombre) => {

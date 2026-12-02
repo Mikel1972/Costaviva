@@ -6383,6 +6383,30 @@ menor de 0,5 m dice «marea pequeña», p. ej. el Mediterráneo). Motivo: el pic
 de impresiones del 14/11 vino de las páginas de región. Prueba:
 `test/faq-region.test.js`. Nueva Zelanda igual (mismo día): mareas de LINZ por zona (`/prevision?region=nz`), sin «tabla» en la respuesta porque esas páginas solo tienen la lista.
 
+## Mareas de cada spot con contenido propio (2026-12-02, Mikel: «a la mayor velocidad»)
+
+`functions/_lib/seo/valor-marea.js` (puro; carga en `cargarValorMarea` y
+`valorMareaDe` de `seo/carga.js`) añade a /mareas/<spot>, /en/tides/<spot> y
+/pt/mareas/<spot> de España y Portugal, debajo del h1 y sin tocar título,
+descripción ni h1: párrafo con los datos de hoy (rango de la marea de hoy,
+coeficiente, dirección del mar y si el spot es abierto/abrigado, agua,
+cámara propia o la más cercana con enlace), «Mejor hora para pescar hoy»
+(el índice de pesca desde costa de la app en las horas que quedan, con
+`VA.indiceSpotHoras` = `indiceSpot` hora a hora en un solo paso, tramos de
+`mejoresVentanas` y la especie y motivos de la mejor hora), «Sol y luna»
+(`VA.solDelDia` y `lunaCalculada` de `luna.js`, sin red), curva SVG de hoy
+(coseno entre las pleamares y bajamares de `marea.hoyManana`; antes del primer
+extremo de hoy no se dibuja), «Especies de la zona» (de temporada y desde
+costa, con talla y norma de especies.json) y «Cerca de aquí» (km).
+**Regla de Mikel: nunca inventar y nunca esconder un bloque.** Dato que falla
+hoy → «Temporalmente no disponible»; ausencia estructural → alternativa real
+(sin especies de temporada: el mes en que vuelven y cuáles; sin talla con
+fuente: enlace al RD 347/2011 o a la DGRM; sin cámara: la más cercana).
+La serie horaria sale de las mismas consultas `/meteo/*` que /spots/<slug>
+(caché del edge), pedidas a la vez que /prevision. CPU: `partes()` de
+`regiones.js` memoriza `formatToParts` (era ~30 % del índice). Las páginas de
+Nueva Zelanda aún no lo llevan. Prueba: `test/valor-marea.test.js`.
+
 ## Títulos sin « | Costaviva» (2026-11-23, Mikel: «quítalo»)
 
 Bing Site Scan: 781 avisos «Title too long» (73-93 caracteres; recomienda
@@ -6400,6 +6424,37 @@ por palabra. El principio («Pesca en X», «Mareas hoy en X») no se toca.
 En Aprende, `SUFIJO_TEMA` da títulos con sentido a normas, apnea, fondeo y
 material de submarina (antes «General rules in Spain: types, which to use
 and uses from shore and boat»).
+
+## Llamada propia de cada página, debajo del dato (2026-12-02, Mikel: «haz todo»)
+
+En 30 días, ~150 visitas de buscadores y redes y 2 clics en la llamada. La
+genérica («Prueba Costaviva 14 días gratis», «¿Cuándo pica hoy…?») no decía
+qué gana esa persona en esa página. `functions/_lib/seo/cta-gancho.js`:
+
+- **Mareas** de España y Portugal: «Mira la cámara en directo y el índice de
+  pesca de hoy en Bakio» (cámara solo si el spot tiene webcam en la app,
+  `WEBCAMS`), si no «Mira el índice de pesca de hoy y la mejor hora para salir
+  en X». En /mareas/<spot> (español, estilo propio) es un `<h2 class="gancho">`
+  encima del botón de siempre; en /pt/mareas es el bloque entero.
+- **Especies** (es/en/pt de España y Portugal): «Lubina: mira hora a hora
+  cuándo pica hoy en tu spot», en lugar de «¿Cuándo pica hoy…?».
+- Botón «Pruébalo gratis 14 días →» / «Try it free for 14 days →» /
+  «Experimente 14 dias grátis →». **Sin precio**: «Sin tarjeta. Al acabar
+  sigues gratis con las mareas y las condiciones básicas». Mismo destino
+  (`/login?alta=1`, el middleware añade la fuente) y misma medición
+  (`paso_cta` de `visita.js`).
+- **Medidas en curso** (`CONGELADAS` + `ganchoPermitido()`): no se cambia la
+  llamada de una página mientras otra medida mide su llamada.
+  `cta-arriba-y-embudo` y `nz-profundidad-camaras` (26/11) → fichas de spot
+  (es/pt/en, también NZ y regiones), /en/tides y mareas de NZ **hasta el
+  2026-12-10 incluido**. /en/tides de España y Portugal comparte función con
+  /pt/mareas y se enciende sola el 11/12 (medida `cta-gancho-en-tides`). Las
+  fichas de spot y las páginas de NZ (`paginas-en.js`, `paginas-nz.js`,
+  `paginas-pt.js`) **no llevan el gancho**: desde el 11/12 se puede añadir con
+  su PR y su medida. El test exige que cada `hasta` sea el día 14 de su
+  medida.
+- Medida `cta-gancho` en `medidas.json`. Prueba: `test/cta-gancho.test.js` (la
+  importa `test/seo-paginas.test.js`).
 
 ## Cloudflare Web Analytics en las páginas públicas (2026-11-23, Mikel: «ponla»)
 
@@ -6422,6 +6477,44 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 `medidas.json`** (fecha, título, PR y patrones de ruta) en la misma PR.
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
+
+## Visitas sin robots (2026-12-02, Mikel: ~3.800 «directo» en 30 días frente a ~150 de buscadores y redes)
+
+Qué pasaba (análisis del código, sin datos personales):
+- Del 2 al 20 de noviembre el contador aún sumaba **cada GET** en el servidor
+  (`_middleware.js`): cualquier robot con user-agent de navegador, y los
+  nuestros sin «bot» en el nombre (`CostaVivaApp/0.1`, el `node` por defecto
+  de `fetch` en Node 22, que la lista no cogía), contaba como «directo». Son
+  19 de los 30 días: la mayor parte de los ~3.800. Desde el 21/11
+  (`CONTADOR_FIABLE_DESDE` del informe) solo cuenta la baliza de
+  `assets/js/visita.js`, que necesita un navegador que ejecute JavaScript.
+- Lo que aún se colaba desde el 21/11, y se cierra aquí:
+  1. **Previews**: la baliza contaba en cualquier `*.pages.dev`, y las previews
+     escriben en la base de datos de producción. Ahora solo
+     `costaviva.org`/`www.costaviva.org` (`HOSTS_CONTADOS`).
+  2. **Páginas precargadas**: Chrome «prerenderiza» páginas desde la barra de
+     direcciones (sin referer = «directo») y ejecuta su JavaScript aunque la
+     persona no llegue a abrirlas. `visita.js` espera a `prerenderingchange` y,
+     en pestañas abiertas en segundo plano, a que se vean; el servidor descarta
+     además `Sec-Purpose: prerender`.
+  3. **Usuarios de la app**: cada vez que alguien con cuenta abría /login (o
+     una página pública) contaba como visita «directo». Con la marca de
+     sesión `cv_sesion=1` (la de `portada-sesion.js`) ya no cuenta como
+     visita; sus pasos del embudo sí.
+  4. **Robots que ejecutan JavaScript sin decir «bot»**: `NO_PERSONA` amplía
+     la lista (GoogleOther, Google-InspectionTool, ChatGPT-User,
+     Perplexity-User, Claude-User, meta-externalagent, YandexRenderResolver,
+     ZAP, Lighthouse/PTST, monitores, librerías HTTP y todo lo que lleve
+     «costaviva») y `esPersona()` exige que el user-agent empiece por
+     `Mozilla/5.0 (` como todos los navegadores.
+- No se guarda el user-agent: se decide en memoria y se descarta. No se
+  reescriben los datos pasados. Los robots que imitan del todo a un navegador
+  (Chrome real, sin `webdriver`) siguen siendo indistinguibles sin guardar
+  nada de la persona: si «directo» vuelve a crecer sin que crezcan las altas,
+  mirar primero qué tipo de página (`pagina`) lo sube.
+- La tabla de visitas del informe diario ya no suma los pasos del embudo
+  (`paso_*`) en el total. Prueba: `test/visitas-sin-robots.test.js` (la
+  importa `test/captacion.test.js`).
 
 ## Pruebas de RLS (2026-12-01, comun seguridad.md ampliación 3)
 

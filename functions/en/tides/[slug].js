@@ -5,6 +5,7 @@ import { conCache, pagina404, pedirConLimite, TTL_CON_DATOS_S, TTL_SIN_DATOS_S }
 import { paginaMareaNZ } from "../../_lib/seo/paginas-en.js";
 import { SPOTS, spotNZ, datosMareaNZ } from "../../_lib/seo/carga-en.js";
 import { IB, esSpotIberia } from "../../_lib/seo/paginas-ib.js";
+import { SPOTS as SPOTS_IB, cargarValorMarea, valorMareaDe } from "../../_lib/seo/carga.js";
 import { puebloNZ } from "../../_lib/nz/pueblos-nz.js";
 
 export async function onRequestGet(context) {
@@ -29,9 +30,17 @@ export async function onRequestGet(context) {
   }
   if (!esSpotIberia(slug)) return pagina404({ que: "página de mareas", volver: "/en/tides", volverTexto: "See all tides" });
   return conCache(context, async () => {
-    const datos = await pedirConLimite(new URL("/prevision", context.request.url).toString(), 8000, context);
+    // /prevision y lo de los bloques propios (valor-marea.js), a la vez.
+    const fijo = SPOTS_IB.find((s) => s.slug === slug) || null;
+    const [datos, cargado] = await Promise.all([
+      pedirConLimite(new URL("/prevision", context.request.url).toString(), 8000, context),
+      cargarValorMarea(context, fijo).catch(() => ({})),
+    ]);
     const sp = datos?.spots?.find((s) => s.slug === slug && !s.error);
-    if (!sp) return { html: IB.en.paginaMarea({ ...((datos?.spots || []).find((s) => s.slug === slug) || { slug, nombre: slug }), bloques: [], marea: null }, datos?.spots || []).html, ttl: TTL_SIN_DATOS_S };
-    return { html: IB.en.paginaMarea(sp, datos.spots).html, ttl: TTL_CON_DATOS_S };
-  });
+    if (!sp) {
+      const vacio = { ...(fijo || {}), ...((datos?.spots || []).find((s) => s.slug === slug) || { slug, nombre: fijo?.nombre || slug }), bloques: [], marea: null };
+      return { html: IB.en.paginaMarea(vacio, datos?.spots || [], valorMareaDe(vacio, datos, cargado), cargado.especiesDatos).html, ttl: TTL_SIN_DATOS_S };
+    }
+    return { html: IB.en.paginaMarea(sp, datos.spots, valorMareaDe(sp, datos, cargado), cargado.especiesDatos).html, ttl: TTL_CON_DATOS_S };
+  }, "valor-marea-1");
 }
