@@ -2684,6 +2684,35 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   que →, ▲ sigan saliendo en system-ui). `/mareas/*` ya iba con estilos en línea
   y letras del sistema: no se tocó.
 
+## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
+
+- Google guarda la meta description días: el resultado de /mareas/bakio decía
+  «hace 5 días — próxima pleamar 17:55», que parece un dato caducado. Desde
+  ahora la descripción (meta, og y twitter) de /mareas/<spot>, /pt/mareas/<spot>
+  y /en/tides/<spot> de España y Portugal no lleva horas ni valores:
+  `descripcionMarea()` en `functions/_lib/seo/descripcion-mareas.js`. Las
+  horas siguen en la página; título y h1 sin cambios. Medida
+  `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
+- **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
+  cambia a mitad de una medida de SEO que mide título o descripción.
+  /mareas/(getxo|laspalmas|santander|santona) siguen con la descripción con
+  datos hasta el **2026-12-09** (`pueblos-mareas`); quien llegue ese día (la
+  tarea programada que fusiona la PR #703 puede hacerlo) quita su línea y
+  añade esas cuatro a una medida nueva. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
+  hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
+  con horas en la descripción: al acabar la medida, pasarlas a
+  `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
+  `test/mareas-descripcion.test.js` comprueba que cada `hasta` = fecha de su
+  medida + 14 días.
+- **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
+  `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
+  sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
+  (`RE_CONTENIDO_DIARIO` en `functions/_lib/seo/sitemap.js`: cada spot en
+  /spots, /mareas y /tides en los tres idiomas, mareas por región y /mareas),
+  sin ETag y con una hora de caché. Sin commits diarios. El resto conserva la
+  fecha de sus datos. `indexnow.mjs --esperar` compara el sitemap servido sin
+  esas fechas.
+
 ## IndexNow, imágenes OG, PWA y 404 (2026-10-08, pedido de Mikel)
 
 Detalle y lo que le queda a Mikel en `SEO.md` ("IndexNow y mejoras
@@ -6301,6 +6330,30 @@ inventado: todo sale de los datos de la página (si la diferencia máxima es
 menor de 0,5 m dice «marea pequeña», p. ej. el Mediterráneo). Motivo: el pico
 de impresiones del 14/11 vino de las páginas de región. Prueba:
 `test/faq-region.test.js`. Nueva Zelanda igual (mismo día): mareas de LINZ por zona (`/prevision?region=nz`), sin «tabla» en la respuesta porque esas páginas solo tienen la lista.
+
+## Mareas de cada spot con contenido propio (2026-12-02, Mikel: «a la mayor velocidad»)
+
+`functions/_lib/seo/valor-marea.js` (puro; carga en `cargarValorMarea` y
+`valorMareaDe` de `seo/carga.js`) añade a /mareas/<spot>, /en/tides/<spot> y
+/pt/mareas/<spot> de España y Portugal, debajo del h1 y sin tocar título,
+descripción ni h1: párrafo con los datos de hoy (rango de la marea de hoy,
+coeficiente, dirección del mar y si el spot es abierto/abrigado, agua,
+cámara propia o la más cercana con enlace), «Mejor hora para pescar hoy»
+(el índice de pesca desde costa de la app en las horas que quedan, con
+`VA.indiceSpotHoras` = `indiceSpot` hora a hora en un solo paso, tramos de
+`mejoresVentanas` y la especie y motivos de la mejor hora), «Sol y luna»
+(`VA.solDelDia` y `lunaCalculada` de `luna.js`, sin red), curva SVG de hoy
+(coseno entre las pleamares y bajamares de `marea.hoyManana`; antes del primer
+extremo de hoy no se dibuja), «Especies de la zona» (de temporada y desde
+costa, con talla y norma de especies.json) y «Cerca de aquí» (km).
+**Regla de Mikel: nunca inventar y nunca esconder un bloque.** Dato que falla
+hoy → «Temporalmente no disponible»; ausencia estructural → alternativa real
+(sin especies de temporada: el mes en que vuelven y cuáles; sin talla con
+fuente: enlace al RD 347/2011 o a la DGRM; sin cámara: la más cercana).
+La serie horaria sale de las mismas consultas `/meteo/*` que /spots/<slug>
+(caché del edge), pedidas a la vez que /prevision. CPU: `partes()` de
+`regiones.js` memoriza `formatToParts` (era ~30 % del índice). Las páginas de
+Nueva Zelanda aún no lo llevan. Prueba: `test/valor-marea.test.js`.
 
 ## Títulos sin « | Costaviva» (2026-11-23, Mikel: «quítalo»)
 

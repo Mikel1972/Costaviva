@@ -198,8 +198,22 @@ export const ZONAS_HORARIAS = new Set([
 // Hora local en una zona
 // ---------------------------------------------------------------------------
 const formateadores = new Map();
+// Memoria de los últimos instantes (2026-12-02): formatToParts es lo más caro
+// de la ventana de actividad (se pide el mismo amanecer en cada hora y
+// especie). Mismo resultado; se vacía al pasar de MAX_MEMO_PARTES.
+const memoPartes = new Map();
+const MAX_MEMO_PARTES = 4000;
 function partes(ms, zona) {
   const z = zona || ZONA_POR_DEFECTO;
+  const clave = `${z}|${ms}`;
+  const guardado = memoPartes.get(clave);
+  if (guardado) return { ...guardado };
+  if (memoPartes.size >= MAX_MEMO_PARTES) memoPartes.clear();
+  const p = partesSinMemo(ms, z);
+  memoPartes.set(clave, p);
+  return { ...p };
+}
+function partesSinMemo(ms, z) {
   let f = formateadores.get(z);
   if (!f) {
     f = new Intl.DateTimeFormat("en-CA", {

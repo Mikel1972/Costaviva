@@ -110,7 +110,10 @@ export async function foto(raiz, { zona = undefined, soloHora = false } = {}) {
         const r = respuesta(zonaDe(s));
         const p = P.procesarSpot(s, r.marino, r.viento, {}, {}, "openmeteo");
         out.prevision[`${slug}@${t}`] = {
-          bloques: p.bloques.map((b) => [b.hora, b.horaISO]), marea: p.marea, presion: p.presion,
+          // hoyManana (2026-12-02, solo para /mareas/<spot>) es posterior al
+          // fixture y sale de los mismos eventos que proximas: se compara
+          // aparte, en test/marea-referencia.test.js.
+          bloques: p.bloques.map((b) => [b.hora, b.horaISO]), marea: p.marea && (({ hoyManana, ...resto }) => resto)(p.marea), presion: p.presion,
         };
       }
     }

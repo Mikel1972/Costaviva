@@ -25,6 +25,12 @@ on:
 permissions:
   contents: read
 
+# pg_cron la lanza a los :07 (20261202190000_programador_vigia_frescura.sql);
+# el `schedule:` es respaldo y no debe solaparse con ella.
+concurrency:
+  group: presion-historico
+  cancel-in-progress: false
+
 jobs:
   registrar:
     # Interruptor de pausa (comun pruebas-y-alertas.md P8): con la variable de
