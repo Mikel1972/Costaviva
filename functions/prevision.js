@@ -437,6 +437,16 @@ export function calcularMarea(horas, alturas, coeficienteCacheado, zona = ZONA_P
     // horario de la ventana: nunca negativa (ni -0).
     .map((e) => ({ ...e, manana: e.hora.slice(0, 10) !== hoyISO, hora: e.hora.slice(11, 16), altura: desplazamiento != null ? +e.altura.toFixed(2) : +Math.max(0, e.altura).toFixed(2) }));
 
+  // Todas las pleamares y bajamares de hoy y mañana (2026-12-02, buenas
+  // prácticas de SEO de comun: las tablas de mareas que salen arriba en
+  // Google dan el día entero, no solo la próxima; /mareas/<spot> promete
+  // «hoy y mañana» en el título). Solo la página pública lo usa; la app
+  // sigue con `proximas`. La ventana es de 2 días (forecast_days=2).
+  const mananaISO = horas.map((h) => h.slice(0, 10)).find((d) => d > hoyISO);
+  const hoyManana = eventos
+    .filter((e) => e.hora.slice(0, 10) === hoyISO || e.hora.slice(0, 10) === mananaISO)
+    .map((e) => ({ tipo: e.tipo, hora: e.hora.slice(11, 16), altura: desplazamiento != null ? +e.altura.toFixed(2) : +Math.max(0, e.altura).toFixed(2), manana: e.hora.slice(0, 10) !== hoyISO }));
+
   const actualRaw = alturas[idxAhora];
   const siguienteRaw = alturas[idxAhora + 1];
   const tendencia = actualRaw === null || siguienteRaw === null ? null : siguienteRaw > actualRaw ? "subiendo" : "bajando";
@@ -445,6 +455,7 @@ export function calcularMarea(horas, alturas, coeficienteCacheado, zona = ZONA_P
     altura: actualRaw === null ? null : +(actualRaw - minVentana).toFixed(2),
     tendencia,
     proximas,
+    hoyManana,
     coeficiente: coeficienteCacheado ?? coeficienteMarea(new Date()),
     // true = el propio del spot (rango de su marea frente a sus últimos ~15
     // días); false = respaldo por la fase de la luna (2026-11-22, Mikel: que no
