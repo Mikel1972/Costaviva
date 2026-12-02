@@ -6438,3 +6438,66 @@ para mí»). Nunca se cita ni se nombra a quien lo escribió.
   pedía `/prevision` (cacheado) en `datosPaginaSpot` (`carga.js`, campos
   `turbidez` y `hoy`). No toca título, descripción ni h1 (medidas de SEO
   en curso en las fichas). Medida `agua-hoy-spots` en `medidas.json`.
+
+## Vigía de frescura de los datos (2026-12-02, Mikel: «que chequee que todos los campos que tenemos estén operativos todos los días con datos actuales»)
+
+Origen: la turbidez de la app estuvo congelada en el 12/10 siete semanas
+(límite de 1000 filas de PostgREST en `/prevision`) mientras `turbidez.yml`
+escribía cada día; nadie lo vio. Sin IA ni API de pago.
+
+- **Un solo sitio con los campos y umbrales**: `scripts/vigia/frescura-campos.mjs`
+  (`CAMPOS`: id, de dónde se lee la fecha, `max_horas` = cadencia × ~2 +
+  margen, productor, ficheros y cómo diagnosticar). Campo nuevo en la app =
+  una entrada ahí. `CLAVES_PREVISION`/`CLAVES_SPOT`/`CLAVES_BLOQUE` dicen qué
+  campo vigila cada clave de `/prevision`: `test/vigia-frescura.test.js` falla
+  si `/prevision` devuelve una clave de primer nivel sin umbral, y el vigía
+  avisa en vivo de claves nuevas de spot o de bloque.
+- **No basta con que el robot escriba**: los campos `*_app` comparan lo que
+  enseña `/prevision` con su fuente (`comparar`): turbidez con
+  `turbidez_historico`, cámaras con `camara_estado`, monte con
+  `euskalmet_rios`; el viento exige `fuenteViento: metno` en la mayoría de
+  spots; la previsión, la cabecera `x-prevision: precalculada`.
+- Lecturas (`scripts/vigia/frescura.mjs`, lógica pura en
+  `frescura-logica.mjs`): GET de costaviva.org, HEAD del bucket público
+  (Last-Modified), `max` de UNA columna de fecha por tabla (con
+  `SUPABASE_SERVICE_ROLE_KEY`; sin ella, las no públicas salen «no
+  comprobable»; nunca filas ni datos personales) y la fecha del último commit
+  de los ficheros de `datos-robots/`.
+- **`vigia-frescura.yml`**: rojo solo si un campo está viejo; tabla en el
+  resumen de la ejecución; deja `datos-robots/frescura.json` (commit
+  `[skip ci]` en main: `{generado, resumen, claves_sin_umbral, campos:[{id,
+  nombre, fuente, edad_horas, max_horas, estado: ok|viejo|no_comprobable,
+  detalle, workflow_productor, ficheros_relevantes, diagnostico}]}`) para la
+  rutina del plan que repara la causa. Hora: pg_cron a las 05:17 UTC
+  (`20261202190000_programador_vigia_frescura.sql`, **pendiente del sí de
+  Mikel**, en su propia PR) y `schedule:` 04:23 UTC de respaldo; acaba antes
+  de las 09:00 de Madrid.
+- `daily-report.yml` ejecuta el mismo script (`--sin-rojo`) y añade
+  «Frescura de los datos» al Issue y al email: «Todo al día» o la lista de
+  campos viejos con su productor.
+- A mano: `node scripts/vigia/frescura.mjs` (solo lectura de producción).
+
+**Cómo diagnosticar cada campo** (el detalle está en `diagnostico` de cada
+entrada de `frescura-campos.mjs`):
+
+| Campo | Lo produce | Lo sirve / lee |
+|---|---|---|
+| prevision_precalculada | `prevision-precalculada.yml` (pg_cron :22/:52) → `scripts/prevision/precalcular.mjs` | `functions/prevision.js` (sin cabecera `x-prevision` = calculada en vivo) |
+| viento_met, met_instantanea | paso MET de `prevision-precalculada.yml` (`scripts/fuentes/instantanea-met.mjs`) | `functions/_lib/viento-metno.js` (más de 6 h → Open-Meteo) |
+| turbidez_app / turbidez_bd | `turbidez.yml` → `/registrar-turbidez` | `datosTurbidezPorSpot` en `prevision.js` |
+| camaras_app / camaras_bd | `camaras-salud.yml` (pg_cron) → `/registrar-estado-camaras` | `datosCamarasPorSpot` |
+| monte_rios_app / monte_rios_bd | `euskalmet-rios.yml` → `/actualizar-euskalmet-rios` | `datosMonteRios` |
+| oleaje_camaras | `espuma-camaras.yml` (pg_cron, de día) | `datosOleajeCamaras` |
+| presion_bd, coeficiente_marea | `presion-historico.yml` (solo `schedule:` horario) → `/registrar-presion` | tendencia de presión y coeficiente de `/prevision` |
+| boyas_app / boyas_storage | `boyas-copernicus.yml` (pg_cron cada 2 h) | `datosBoyasCopernicus` |
+| rayos, caudales, estaciones_aemet | en vivo (AEMET, SAIH, AEMET OpenData) | `metaRayos`, `datosCaudal*`, `estacionesAemetConRespaldo` |
+| flota_ais, gfw_esfuerzo, lonjas | `flota-ais.yml`, `esfuerzo-gfw.yml`, `lonjas-galicia.yml` | capas del mapa y precios |
+| mar_copernicus, capa_*, capas_nz, pasado_era5, comparativa_fuentes | `fuentes-gratuitas.yml` (partes mar, capas_nz, pasado, comparativa) | `functions/_lib/instantaneas.js` (36 h máx.), capas de `index.html`, diario |
+| radar_lluvia, cielo_metar, viento_campo, luna | en vivo | `functions/lluvia/tomas.js`, `cielo.js`, `viento-campo.js`, `luna.js` |
+| observaciones, mareas_nz | `observaciones.yml` (semanal), `linz-mareas.yml` (anual, a mano) | `/especies`, mareas de NZ |
+
+**Estado el 2026-12-02 (primera pasada, 22:00 UTC)**: 4 viejos — turbidez de
+la app (12/10, se arregla al desplegar #711), presión (13 h: el `schedule:`
+horario sale 1-2 veces al día; la migración del vigía la pasa a pg_cron),
+caudales (la web del SAIH del Júcar ya no trae el array de aforos) y radar de
+lluvia (el bucket `openradar-24h` no tiene composiciones OPERA de hoy).
