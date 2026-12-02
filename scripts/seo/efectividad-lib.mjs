@@ -99,7 +99,10 @@ export function tablaDias(filas, hoy) {
 
 // Nuestro contador (visitas_publicas: dia, pagina, fuente, campana, visitas).
 const REDES = new Set(["facebook", "instagram", "x", "whatsapp", "telegram"]);
-export function tablaVisitas(filas, hoy) {
+export function tablaVisitas(filasTodas, hoy) {
+  // Los pasos del embudo (paso_cta, paso_alta, paso_alta_ok) van en la misma
+  // tabla pero no son visitas (2026-12-02): fuera del total.
+  const filas = (filasTodas || []).filter((f) => !String(f.pagina || "").startsWith("paso_"));
   const ayer = sumarDias(hoy, -1);
   const semanaAntes = sumarDias(ayer, -7);
   const de = (dia, cond = () => true) => (filas || []).filter((f) => f.dia === dia && cond(f)).reduce((n, f) => n + (f.visitas || 0), 0);

@@ -9,6 +9,7 @@
 // mareas. Cada una con su canonical.
 
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, cta, ctaArriba, imagenOg, imagenOgRegion } from "./base.js";
+import { ctaGancho } from "./cta-gancho.js";
 import {
   especiesDeSpot, fondoDeSpot, profundidadDeSpot, camarasPublicasDeSpot, rioDeSpot, spotsCercanos, introSpot,
   nombreCortoSpot, regionDeSlug, REGIONES_MAREAS, fichaEspecie, introEspecie, slugEspecie, mesLargo,
@@ -298,7 +299,7 @@ ${f.textos.habitat || f.textos.actividad || f.textos.alimentacion ? `<section ar
 ${f.textos.habitat ? `<p><strong>Dónde vive:</strong> ${esc(f.textos.habitat)}</p>` : ""}
 ${f.textos.actividad ? `<p><strong>Cuándo come:</strong> ${esc(f.textos.actividad)}</p>` : ""}
 ${f.textos.alimentacion ? `<p><strong>Qué come:</strong> ${esc(f.textos.alimentacion)}</p>` : ""}</section>` : ""}
-${cta(`¿Cuándo pica hoy ${n.toLowerCase()}?`)}
+${ctaGancho({ idioma: "es", tipo: "especie", nombre: n })}
 ${f.porRegion.length ? `<section aria-labelledby="t-donde"><h2 id="t-donde">Dónde pescar ${esc(n.toLowerCase())}</h2>
 ${f.porRegion.map((r) => `<h3><a href="/spots/region/${esc(r.slug)}">${esc(r.nombre)}</a></h3><ul class="chips">${r.spots.map((s) => `<li><a href="/spots/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>`).join("")}
 </section>` : ""}

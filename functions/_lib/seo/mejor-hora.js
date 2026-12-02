@@ -15,45 +15,17 @@ import { esc } from "./base.js";
 const nivelDe = (p) => (p >= 60 ? "bueno" : p >= 40 ? "medio" : "malo");
 
 // Lo mismo que VA.indiceSpot(datos, horas, i, contexto) para cada i de `idx`,
-// pero con una sola pasada de calcularVentana por especie (indiceSpot la
-// repite por cada hora: 24 horas costaban ~100 ms de CPU, demasiado para una
-// página). Mismo contexto y mismo desempate; el test compara las dos.
+// con VA.indiceSpotHoras (una pasada por especie, de la rama de mareas) sobre
+// el trozo de serie que hace falta (las reglas miran hasta 24 h atrás y la
+// marea ±12 h): ~100 ms de CPU con indiceSpot hora a hora, unos pocos así.
+// El test lo compara con indiceSpot.
 export function puntuacionesPorHora(datos, horas, contexto, idx) {
   if (!idx.length) return [];
-  const modalidad = contexto.modalidad || "costa";
-  const region = contexto.region || VA.regionPorCoordenadas(contexto.lat, contexto.lon);
-  const ctx = {
-    ...contexto, modalidad, region,
-    reglasModalidad: contexto.reglasModalidad ?? datos.reglas_por_modalidad,
-    reglasExpertas: contexto.reglasExpertas ?? datos.reglas_expertas,
-    b0: contexto.b0 ?? datos.indice?.b0_logodds ?? 0,
-    soloIndices: new Set(idx),
-  };
-  const porMes = new Map();
-  const ventanas = (mes) => {
-    if (!porMes.has(mes)) {
-      porMes.set(mes, VA.especiesDeTemporada(datos, region, mes, modalidad).map((e) => {
-        try {
-          return { e, v: VA.calcularVentana(e, datos.reglas_por_defecto, horas, ctx) };
-        } catch {
-          return null;
-        }
-      }).filter(Boolean));
-    }
-    return porMes.get(mes);
-  };
-  const res = [];
-  for (const i of idx) {
-    const lista = ventanas(Number(horas[i].hora.slice(5, 7)));
-    let mejor = null;
-    for (const { e, v } of lista) {
-      const r = v?.[i];
-      if (!r || !Number.isFinite(r.puntuacion)) continue;
-      if (!mejor || r.puntuacion > mejor.r.puntuacion || (r.puntuacion === mejor.r.puntuacion && datos.especies.indexOf(e) < datos.especies.indexOf(mejor.e))) mejor = { e, r };
-    }
-    if (mejor) res.push({ hora: horas[i].hora, puntuacion: Math.round(mejor.r.puntuacion), especieId: mejor.e.id, avisoOla: !!mejor.r.avisoOla });
-  }
-  return res;
+  const desde = Math.max(0, idx[0] - 24);
+  const hasta = Math.min(horas.length, idx[idx.length - 1] + 13);
+  const res = VA.indiceSpotHoras(datos, horas.slice(desde, hasta), idx.map((i) => i - desde), contexto);
+  return res.filter((r) => r && Number.isFinite(r.puntuacion))
+    .map((r) => ({ hora: r.hora, puntuacion: Math.round(r.puntuacion), especieId: r.especie?.id || null, avisoOla: !!r.avisoOla }));
 }
 
 // horas = serieHorariaSpot(...); contexto = contextoIndiceSpot(...);
