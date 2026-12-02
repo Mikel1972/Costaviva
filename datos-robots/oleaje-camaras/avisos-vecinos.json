@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02T11:40:27.250Z",
+ "actualizado": "2026-12-02T12:10:30.781Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1826,6 +1826,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-02T11:09:44.656Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-02T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-02T12:10:30.781Z"
   }
  ]
 }
