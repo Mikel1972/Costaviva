@@ -65,5 +65,5 @@ test("precio en NZD en las páginas de NZ (en/es/pt) y en euros en las de Españ
   assert.doesNotMatch(en, /€|euros/);
   assert.match(NZ.es.paginaSpot(spot, SPOTS, d).html, /11,99 NZD\/mes o 97,99 NZD\/año/);
   assert.match(NZ.pt.paginaSpot(spot, SPOTS, d).html, /11,99 NZD\/mês ou 97,99 NZD\/ano/);
-  assert.match(ctaEn(), /€3\.99\/month or €39\.99\/year/);
+  assert.match(ctaEn(), /€3\.99\/month or €34\.99\/year/);
 });
