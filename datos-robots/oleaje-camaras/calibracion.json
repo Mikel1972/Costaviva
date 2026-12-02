@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-02T15:37:49.624Z",
- "lineasHistorial": 14957,
+ "fecha": "2026-12-02T17:37:22.735Z",
+ "lineasHistorial": 14958,
  "etiquetas": 1759,
  "etiquetasClaude": 318,
  "calibracion": {
@@ -273,9 +273,9 @@
    "correlacion": 0.009
   },
   "berria/dinamico": {
-   "a": 2.6844,
+   "a": 2.6841,
    "p": 0.5,
-   "n": 638,
+   "n": 639,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
