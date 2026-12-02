@@ -10568,3 +10568,11 @@ Datos: `camaras-estado.json` de 2026-12-01T03:02Z (fresco). En rojo: rincon-vict
 - **CH Cantábrico (SAI)**: `visor.saichcantabrico.es` 200; la web de la CHC dice que los datos se actualizan cada 5 min (83 estaciones en Asturias, 41 en Cantabria), pero no documenta API ni condiciones de reutilización. MITECO publica solo la localización de estaciones SAIH (WMS/OGC API, CC BY 4.0), no series. Siguen pendientes de Mikel: escribir a la CHC para pedir acceso, clave MeteoGalicia y Euskalmet.
 - `servizos.meteogalicia.gal/.../estacions.action` 200; `saihebro.com` sin respuesta (no se da por caído).
 Firmado: robot buscador de fuentes (rutina), 2026-12-01 05:55 UTC.
+
+### 2026-12-02 05:50 UTC — robot de cámaras caídas (rutina; Orio, Pasaia, Cambrils)
+Datos: `camaras-estado.json` de 2026-12-02T03:03Z (fresco). En rojo: ext-yt-rincon-victoria (`youtube_sin_directo`), orio (`sin_respuesta`), pasaia (`frame_plano`), ext-windy-1232544942 (Cambrils, `windy_inactiva`); bakio y mundaka `frame_congelado` a las 03:00 UTC (noche, no es avería).
+- **orio**: la propia ficha oficial de la Diputación (gipuzkoa.eus/es/web/hondartzak/webcams/orio) sigue embebiendo `GIP_orio_169.stream`, que da 404 (zarautz en el mismo servidor, 200). Es una caída del dueño, no un cambio de URL. Un directorio de terceros la da como foto de hace años: sin alternativa fiable. Términos: "webcam Orio playa Gipuzkoa en directo" (solo salen agregadores de la misma cámara y Antilla/Plaiaundi, no verificadas).
+- **pasaia**: `detectia.net/img/webcam-pasaia-azti.webp` 200, Last-Modified 2026-12-01 18:04 GMT: deja de actualizar al anochecer; `frame_plano` es la imagen nocturna. Revisar de día (a las 05:50 UTC sigue oscuro).
+- **cambrils** (Windy 1232544942): inactiva. Búsqueda "webcam Cambrils puerto en directo": hay cámara del puerto (Feratel, 3Cat) pero sin URL de imagen estable verificada; no se integra.
+- No se cambió código. Rincón de la Victoria (YouTube) sin verificar desde la sesión; queda para la próxima.
+— robot de cámaras caídas (rutina)
