@@ -6423,6 +6423,18 @@ para mí»). Nunca se cita ni se nombra a quien lo escribió.
   del agua que ve la cámara, relativo al propio spot, **no metros de
   visibilidad** (no se miden). Solo España y en español: NZ no tiene
   turbidez. Mismo flujo con veto de 12 h.
-- Propuesta pendiente del sí de Mikel: `costaviva-visibilidad-visible` en
-  `aprendizaje/propuestas.json` (línea «💧 Agua hoy» en las fichas públicas
-  de los spots con cámara). Test: `test/turbidez-visibilidad.test.js`.
+- Test: `test/turbidez-visibilidad.test.js`.
+- **Línea «💧 Agua hoy» en las fichas públicas** (propuesta
+  `costaviva-visibilidad-visible`, aceptada por Mikel el 2026-12-02):
+  `functions/_lib/seo/agua-hoy.js` (puro, `test/agua-hoy.test.js`), dentro
+  del bloque «Condiciones de hoy» de `/spots/<slug>`, `/en/spots/<slug>` y
+  `/pt/spots/<slug>` de España y Portugal. Sale solo si `/prevision` trae
+  `turbidez[slug]` con lectura de hoy o de ayer (fecha local del spot); si
+  no, nada. Texto: «más clara de lo normal / normal para este spot / más
+  turbia de lo normal (más clara que 61 de sus 64 días anteriores)», la
+  fecha de la lectura y que es el color del agua que ve la cámara frente a
+  sus 90 días, no metros de visibilidad. Recuentos desde `percentil` y
+  `lecturas`; sin ellos, solo la etiqueta. Sin llamada nueva: la ficha ya
+  pedía `/prevision` (cacheado) en `datosPaginaSpot` (`carga.js`, campos
+  `turbidez` y `hoy`). No toca título, descripción ni h1 (medidas de SEO
+  en curso en las fichas). Medida `agua-hoy-spots` en `medidas.json`.

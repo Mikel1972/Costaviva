@@ -94,11 +94,12 @@
   "evidencia": "Comentario en redes que Mikel trajo el 2026-12-02 («la visibilidad bajo el agua es importante para mí»). turbidez_historico: 2863 filas, 38 spots con lectura del día.",
   "riesgo": "bajo: texto en páginas públicas (se apunta en datos-robots/seo/medidas.json para medir su efecto); el dato es relativo y orientativo y así lo diría la línea.",
   "requiere_si": true,
-  "estado": "propuesta",
+  "estado": "aplicada",
   "impacto": 3,
   "esfuerzo": "bajo",
   "origen": "sesion",
   "clave": "visibilidad-visible",
-  "pr": null
+  "pr": 712,
+  "fecha_aplicada": "2026-12-02"
  }
 ]
