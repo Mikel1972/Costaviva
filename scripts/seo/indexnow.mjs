@@ -24,6 +24,7 @@ import {
   peticionesIndexNow, interpretarRespuesta,
 } from "../../functions/_lib/seo/indexnow.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
+import { sitemapConFechaDelDia } from "../../functions/_lib/seo/sitemap.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -66,6 +67,7 @@ function urlsSegunModo() {
   process.exit(2);
 }
 
+const sinFechaDelDia = (xml) => sitemapConFechaDelDia(xml, "9999-12-31");
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 async function textoDe(url) {
   try {
@@ -84,12 +86,15 @@ async function esperarDespliegue(maxMin = 12) {
     const clave = await textoDe(`${ORIGEN}${FICHERO_CLAVE}?_=${Date.now()}`);
     const sitemap = await textoDe(`${ORIGEN}/sitemap.xml?_=${Date.now()}`);
     const claveOk = clave.status === 200 && clave.texto.trim() === CLAVE_INDEXNOW && clave.tipo.startsWith("text/plain");
-    if (claveOk && sitemap.texto === xmlActual) {
+    // El middleware cambia el lastmod de las páginas diarias a la fecha de
+    // hoy (2026-12-02): se comparan sin esas fechas.
+    const igual = sinFechaDelDia(sitemap.texto) === sinFechaDelDia(xmlActual);
+    if (claveOk && igual) {
       console.log("Despliegue listo: clave y sitemap.xml servidos como en el repo.");
       await pausa(60_000); // margen para que acabe de propagarse el resto
       return true;
     }
-    console.log(`Esperando el despliegue (clave ${clave.status} ${clave.tipo}, sitemap ${sitemap.texto === xmlActual ? "igual" : "distinto"})...`);
+    console.log(`Esperando el despliegue (clave ${clave.status} ${clave.tipo}, sitemap ${igual ? "igual" : "distinto"})...`);
     await pausa(30_000);
   }
   return false;

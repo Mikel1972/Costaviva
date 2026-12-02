@@ -2684,6 +2684,35 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   que →, ▲ sigan saliendo en system-ui). `/mareas/*` ya iba con estilos en línea
   y letras del sistema: no se tocó.
 
+## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
+
+- Google guarda la meta description días: el resultado de /mareas/bakio decía
+  «hace 5 días — próxima pleamar 17:55», que parece un dato caducado. Desde
+  ahora la descripción (meta, og y twitter) de /mareas/<spot>, /pt/mareas/<spot>
+  y /en/tides/<spot> de España y Portugal no lleva horas ni valores:
+  `descripcionMarea()` en `functions/_lib/seo/descripcion-mareas.js`. Las
+  horas siguen en la página; título y h1 sin cambios. Medida
+  `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
+- **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
+  cambia a mitad de una medida de SEO que mide título o descripción.
+  /mareas/(getxo|laspalmas|santander|santona) siguen con la descripción con
+  datos hasta el **2026-12-09** (`pueblos-mareas`); quien llegue ese día (la
+  tarea programada que fusiona la PR #703 puede hacerlo) quita su línea y
+  añade esas cuatro a una medida nueva. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
+  hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
+  con horas en la descripción: al acabar la medida, pasarlas a
+  `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
+  `test/mareas-descripcion.test.js` comprueba que cada `hasta` = fecha de su
+  medida + 14 días.
+- **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
+  `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
+  sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
+  (`RE_CONTENIDO_DIARIO` en `functions/_lib/seo/sitemap.js`: cada spot en
+  /spots, /mareas y /tides en los tres idiomas, mareas por región y /mareas),
+  sin ETag y con una hora de caché. Sin commits diarios. El resto conserva la
+  fecha de sus datos. `indexnow.mjs --esperar` compara el sitemap servido sin
+  esas fechas.
+
 ## IndexNow, imágenes OG, PWA y 404 (2026-10-08, pedido de Mikel)
 
 Detalle y lo que le queda a Mikel en `SEO.md` ("IndexNow y mejoras
