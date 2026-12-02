@@ -105,6 +105,25 @@
   label.checkbox.legal input { margin-top: 2px; accent-color: var(--acento); flex-shrink: 0; }
   label.checkbox.legal a { color: var(--acento); }
   #bloqueSuscrito { margin-bottom: 16px; }
+  /* Borrar mi cuenta (2026-12-02, RGPD R5): botón rojo y ventana propia
+     (nunca confirm()), con la palabra tecleada para confirmar. */
+  button.peligro { background: var(--peligro); color: #fff; }
+  button.secundario.peligro { background: var(--superficie-2); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); }
+  .modal-borrar {
+    position: fixed; inset: 0; background: rgba(11,30,63,0.75); z-index: 1500;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-borrar[hidden] { display: none; }
+  .modal-borrar .caja-modal {
+    background: var(--superficie); border: 1px solid var(--peligro-borde); border-radius: 14px; padding: 20px;
+    width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal-borrar h2 { font-family: var(--f-titulo); font-size: 18px; margin: 0 0 10px; color: var(--peligro-texto); }
+  .modal-borrar p, .modal-borrar li { font-size: 13px; line-height: 1.45; color: var(--tinta); }
+  .modal-borrar ul { padding-left: 18px; margin: 0 0 10px; }
+  .modal-borrar label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 6px; }
+  .modal-borrar input { width: 100%; padding: 10px; border: 1px solid var(--linea); border-radius: 7px; font-size: 15px; color: var(--tinta); background: var(--superficie-2); margin-bottom: 10px; letter-spacing: 1px; }
+  .modal-borrar button + button { margin-top: 8px; }
   label.checkbox.legal[hidden], .nota-legal[hidden] { display: none; }
   .plan.confirmar { border: 2px solid var(--acento); }
   .nota-prueba-gratis { font-weight: 600; color: var(--tinta); }
@@ -313,7 +332,33 @@
     <p class="detalle" id="mensajeMarBueno" role="status"></p>
   </div>
 
+  <!-- Borrar mi cuenta (2026-12-02, RGPD R5, aprobado por Mikel): POST
+       /borrar-cuenta (functions/_lib/borrar-cuenta.js) con la palabra
+       tecleada en la ventana de abajo. Siempre visible con sesión. -->
+  <div id="bloqueBorrarCuenta" class="amigo">
+    <h2 data-i18n="susc.borrar.titulo">🗑 Borrar mi cuenta</h2>
+    <p class="detalle" data-i18n="susc.borrar.explica">Borra tu cuenta y todos tus datos: tu diario, tus fotos, tus spots y tus contactos de emergencia. Si tienes una suscripción, se cancela. No se puede deshacer.</p>
+    <button type="button" class="secundario peligro" id="btnBorrarCuenta" data-i18n="susc.borrar.boton">Borrar mi cuenta</button>
+  </div>
+
   <p class="volver"><a href="/terminos" data-i18n="prec.terminos">Términos y condiciones</a> · <a href="/" data-i18n="susc.volver_mapa">← Volver al mapa</a></p>
+</div>
+
+<div class="modal-borrar" id="modalBorrarCuenta" role="dialog" aria-modal="true" aria-labelledby="tituloBorrarCuenta" hidden>
+  <div class="caja-modal">
+    <h2 id="tituloBorrarCuenta" data-i18n="susc.borrar.modal_titulo">¿Borrar tu cuenta para siempre?</h2>
+    <p data-i18n="susc.borrar.modal_intro">Se borrará al momento, y no se puede deshacer:</p>
+    <ul>
+      <li data-i18n="susc.borrar.modal_diario">tu diario (salidas, capturas, fotos y marcas), tus spots y tus contactos de emergencia;</li>
+      <li data-i18n="susc.borrar.modal_grupos">tu sitio en tus grupos (el grupo sigue para los demás);</li>
+      <li data-i18n="susc.borrar.modal_pago">tu suscripción, si la tienes: se cancela ya, sin devolución del tiempo pagado.</li>
+    </ul>
+    <label for="inputBorrarPalabra" id="etiquetaBorrarPalabra" data-i18n="susc.borrar.escribe_palabra">Escribe la palabra para confirmar</label>
+    <input type="text" id="inputBorrarPalabra" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+    <p class="mensaje error" id="mensajeBorrarCuenta" role="alert" hidden></p>
+    <button type="button" class="peligro" id="btnConfirmarBorrar" disabled data-i18n="susc.borrar.confirmar">Borrar mi cuenta para siempre</button>
+    <button type="button" class="secundario" id="btnCancelarBorrar" data-i18n="comun.cancelar">Cancelar</button>
+  </div>
 </div>
 
 <script type="module">
@@ -879,6 +924,80 @@ async function mostrarDescuentoInvitacion() {
     console.warn("mi_invitacion_descuento:", e);
   }
 }
+
+// Borrar mi cuenta (2026-12-02, RGPD R5). La palabra depende del idioma (la
+// misma lista que PALABRA_CONFIRMAR de functions/_lib/borrar-cuenta.js).
+const PALABRA_BORRAR = { es: "BORRAR", en: "DELETE", pt: "APAGAR" };
+function prepararBorrarCuenta() {
+  const modal = document.getElementById("modalBorrarCuenta");
+  const input = document.getElementById("inputBorrarPalabra");
+  const btn = document.getElementById("btnConfirmarBorrar");
+  const msg = document.getElementById("mensajeBorrarCuenta");
+  const btnAbrir = document.getElementById("btnBorrarCuenta");
+  const palabra = () => PALABRA_BORRAR[I18n.idioma()] || PALABRA_BORRAR.es;
+  let ocupado = false;
+  const cerrar = () => {
+    if (ocupado) return;
+    modal.hidden = true;
+    btnAbrir.focus();
+  };
+  btnAbrir.addEventListener("click", () => {
+    document.getElementById("etiquetaBorrarPalabra").textContent = I18n.t("susc.borrar.escribe", { palabra: palabra() });
+    input.value = "";
+    input.placeholder = palabra();
+    btn.disabled = true;
+    msg.hidden = true;
+    modal.hidden = false;
+    input.focus();
+    registrarEvento("abrir_borrar_cuenta");
+  });
+  input.addEventListener("input", () => {
+    btn.disabled = input.value.trim().toUpperCase() !== palabra();
+  });
+  document.getElementById("btnCancelarBorrar").addEventListener("click", cerrar);
+  modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) cerrar(); });
+  btn.addEventListener("click", async () => {
+    if (input.value.trim().toUpperCase() !== palabra()) return;
+    ocupado = true;
+    btn.disabled = true;
+    btn.textContent = I18n.t("susc.borrar.borrando");
+    msg.hidden = true;
+    let d = {};
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const r = await fetch("/borrar-cuenta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ confirmacion: input.value.trim().toUpperCase(), idioma: I18n.idioma() }),
+      });
+      d = await r.json().catch(() => ({}));
+    } catch (e) {
+      d = { ok: false, codigo: "fallo" };
+    }
+    if (d.ok) {
+      // La sesión ya no vale: se limpia la local sin llamar al servidor.
+      try { await supabase.auth.signOut({ scope: "local" }); } catch (e) { /* da igual */ }
+      const caja = document.querySelector("#modalBorrarCuenta .caja-modal");
+      caja.replaceChildren(
+        Object.assign(document.createElement("h2"), { textContent: I18n.t("susc.borrar.hecho_titulo") }),
+        Object.assign(document.createElement("p"), { textContent: I18n.t("susc.borrar.hecho_texto") }),
+      );
+      const volver = Object.assign(document.createElement("button"), { type: "button", textContent: I18n.t("susc.borrar.hecho_boton") });
+      volver.addEventListener("click", () => { window.location.href = "/"; });
+      caja.append(volver);
+      return;
+    }
+    ocupado = false;
+    const clave = `susc.borrar.error.${d.codigo}`;
+    msg.textContent = I18n.existe(clave) ? I18n.t(clave) : I18n.t("susc.borrar.error.fallo");
+    msg.hidden = false;
+    btn.textContent = I18n.t("susc.borrar.confirmar");
+    btn.disabled = false;
+  });
+  if (window.location.hash === "#borrar-cuenta") document.getElementById("bloqueBorrarCuenta").scrollIntoView({ behavior: "smooth" });
+}
+prepararBorrarCuenta();
 
 iniciar();
 </script>

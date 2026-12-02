@@ -5,10 +5,16 @@
 // motivo, y su fila en /privacidad (es, en y pt) si es un dato personal.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
-const SQL = leer("supabase/migrations/20261202113700_retencion_datos.sql");
+// La última migración que (re)define la función es la que vale (una aplicada
+// no se edita: los cambios van en una nueva con `create or replace`).
+const MIGRACION = readdirSync(new URL("../supabase/migrations/", import.meta.url))
+  .filter((f) => f.endsWith(".sql") && /function public\.limpiar_datos_caducados/.test(leer(`supabase/migrations/${f}`)))
+  .sort()
+  .at(-1);
+const SQL = leer(`supabase/migrations/${MIGRACION}`);
 // Sin comentarios: el texto explicativo nombra tablas que NO se tocan.
 const CODIGO = SQL.replace(/--[^\n]*/g, "");
 
@@ -20,13 +26,16 @@ const PERMITIDAS = {
   "public.invitaciones_grupo": "códigos ya caducados",
   "cron.job_run_details": "registro de ejecuciones de pg_cron",
   "public.uso_claude": "solo se anonimiza el user_id; la fila (gasto) se queda",
+  // 2026-12-02, plazos decididos por Mikel:
+  "public.alertas_sos": "ubicación de una alerta SOS ya enviada: 12 meses",
+  "public.invitaciones": "email de invitados que no la canjearon, o de cuentas ya borradas",
 };
 
 const reglas = [...SQL.matchAll(/\(\s*'([^']+)',\s*'([a-z_]+)',\s*'([a-z_]+)',\s*'(borrar|anonimizar)',\s*(null::text|'[a-z_]+'),\s*\$c\$([\s\S]*?)\$c\$\s*\)/g)]
   .map((m) => ({ nombre: m[1], tabla: `${m[2]}.${m[3]}`, accion: m[4], columna: m[5], cond: m[6] }));
 
 test("hay reglas y todas son de tablas técnicas permitidas", () => {
-  assert.ok(reglas.length >= 7, `se esperaban al menos 7 reglas, hay ${reglas.length}`);
+  assert.ok(reglas.length >= 10, `se esperaban al menos 10 reglas, hay ${reglas.length}`);
   for (const r of reglas) assert.ok(PERMITIDAS[r.tabla], `tabla no permitida en la retención: ${r.tabla}`);
 });
 
@@ -51,8 +60,19 @@ test("uso_claude nunca se borra: solo se anonimiza el user_id", () => {
 
 test("no toca cuentas, diario ni ficheros, y con tope por pasada", () => {
   assert.doesNotMatch(CODIGO, /delete\s+from\s+auth\./i);
-  assert.doesNotMatch(CODIGO, /\b(perfiles|suscripciones|capturas|salidas_pesca|captura_fotos|alertas_sos|storage\.objects)\b/i);
+  assert.doesNotMatch(CODIGO, /\b(perfiles|suscripciones|capturas|salidas_pesca|captura_fotos|storage\.objects)\b/i);
   assert.match(SQL, /tope constant integer := 20000/);
+});
+
+test("las invitaciones canjeadas de cuentas vivas se quedan (sostienen el acceso o el descuento)", () => {
+  const inv = reglas.filter((x) => x.tabla === "public.invitaciones");
+  assert.equal(inv.length, 2);
+  for (const r of inv) assert.match(r.cond, /t\.user_id is null/, `${r.nombre}: solo sin cuenta viva`);
+});
+
+test("alertas SOS: 12 meses", () => {
+  const r = reglas.find((x) => x.tabla === "public.alertas_sos");
+  assert.match(r.cond, /t\.creado_en < now\(\) - interval '12 months'/);
 });
 
 test("nadie la llama desde la API y la lanza pg_cron cada semana", () => {
@@ -66,9 +86,9 @@ test("nadie la llama desde la API y la lanza pg_cron cada semana", () => {
 
 test("las tres páginas de privacidad dicen los plazos", () => {
   for (const [pagina, plazos] of [
-    ["privacidad.html", ["24 meses", "90 días", "30 días después de caducar", "13 meses", "14 días", "30 días"]],
-    ["en/privacidad.html", ["24 months", "90 days", "30 days after they expire", "13 months", "14 days", "30 days"]],
-    ["pt/privacidad.html", ["24 meses", "90 dias", "30 dias depois de expirarem", "13 meses", "14 dias", "30 dias"]],
+    ["privacidad.html", ["24 meses", "90 días", "30 días después de caducar", "13 meses", "14 días", "30 días", "12 meses", "36 meses"]],
+    ["en/privacidad.html", ["24 months", "90 days", "30 days after they expire", "13 months", "14 days", "30 days", "12 months", "36 months"]],
+    ["pt/privacidad.html", ["24 meses", "90 dias", "30 dias depois de expirarem", "13 meses", "14 dias", "30 dias", "12 meses", "36 meses"]],
   ]) {
     const html = leer(pagina);
     const i = html.indexOf('id="plazos"');
