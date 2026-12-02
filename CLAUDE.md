@@ -1016,6 +1016,29 @@ de Mikel); el baseline del vigía ya lleva las 5 tablas nuevas, así que el
 vigía saldrá en rojo hasta aplicarlas. Tests: `test/captacion.test.js`,
 `test/calendario-marketing.test.js`.
 
+## Embudo de 7 días en el email del informe diario (2026-12-02, Mikel: «haz todo»)
+
+Cada día, **solo en el email** (como «Errores en el navegador»; nunca en el
+Issue ni en el log, el repo es público): los 7 últimos días cerrados (hora de
+Madrid, hasta ayer) frente a los 7 anteriores, con el % de cada paso sobre el
+anterior: visitas a páginas públicas (mareas, spots, especies, también /en;
+sin /login ni /empieza) → clic en la llamada (`paso_cta`, sin los clics en
+/empieza) → visitas a /empieza → alta empezada (`paso_alta`, % sobre
+llamada + empieza) → alta enviada (`paso_alta_ok`) → altas (perfiles nuevos)
+→ con el email confirmado → checkout iniciado (personas distintas con
+`iniciar_checkout`) → primer pago (`suscripciones.primer_pago_en`). Debajo,
+las visitas por fuente (buscadores, redes, directo, otros).
+
+- Números: `public.embudo_semanal()` (migración
+  `20261202200000_embudo_semanal.sql`, **sin aplicar**, solo service_role,
+  sin tablas ni policies). Altas, checkouts y pagos excluyen como
+  `metricas_captacion()`: administradores, `admin+`, accesos permanentes e
+  invitaciones del 100 %. Solo recuentos.
+- Texto: `functions/_lib/embudo.js`, lo añade
+  `functions/informe-diario-email.js` tras los errores del navegador. Sin la
+  migración, la línea dice «falta aplicar la migración…». Una subpetición más.
+- Prueba: `test/embudo-informe.test.js` (la importa `test/efectividad.test.js`).
+
 ## KPIs de facturación (2026-10-11)
 
 Objetivo de Mikel: facturación como estrella polar (MRR en €/mes, con los

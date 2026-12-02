@@ -22,6 +22,7 @@ import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { informeAHtml } from "./_lib/informe-html.js";
 import { resumenErrores, seccionInforme } from "./_lib/errores-navegador.js";
+import { resumenEmbudo, seccionEmbudo } from "./_lib/embudo.js";
 
 export async function onRequestPost(context) {
   const { env } = context;
@@ -60,6 +61,8 @@ export async function onRequestPost(context) {
   // Errores en el navegador (24 h), 2026-12-02: solo en el email, nunca en
   // el Issue (el repo es público). Si la consulta falla, la sección lo dice.
   cuerpo = `${cuerpo.trimEnd()}\n${seccionInforme(await resumenErrores(env))}\n`;
+  // Embudo de 7 días (2026-12-02): también solo en el email. Ver _lib/embudo.js.
+  cuerpo = `${cuerpo.trimEnd()}\n${seccionEmbudo(await resumenEmbudo(env))}\n`;
 
   const hoy = new Date().toISOString().slice(0, 10);
   const envio = await enviarEmail(env, {
