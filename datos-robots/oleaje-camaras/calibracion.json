@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-02T12:37:49.983Z",
- "lineasHistorial": 14894,
+ "fecha": "2026-12-02T13:08:01.665Z",
+ "lineasHistorial": 14905,
  "etiquetas": 1759,
  "etiquetasClaude": 318,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.104
   },
   "zarautz/dinamico": {
-   "a": 2.6903,
+   "a": 2.6901,
    "p": 0.5,
-   "n": 1216,
+   "n": 1217,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -135,7 +135,7 @@
   "deba/rompiente": {
    "a": 2.6603,
    "p": 0.5,
-   "n": 418,
+   "n": 419,
    "nEtiquetas": 102,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -273,9 +273,9 @@
    "correlacion": 0.009
   },
   "berria/dinamico": {
-   "a": 2.6834,
+   "a": 2.6831,
    "p": 0.5,
-   "n": 636,
+   "n": 637,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
@@ -301,18 +301,18 @@
    "correlacion": 0.193
   },
   "mutriku/principal": {
-   "a": 6.5823,
-   "p": 1,
-   "n": 11,
+   "a": 1.8161,
+   "p": 0.5,
+   "n": 12,
    "nEtiquetas": 4,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 6,
+   "dias": 7,
    "hMin": 0.3,
    "hMax": 3.56,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.279
+   "correlacion": -0.298
   },
   "orio/principal": {
    "a": 2.4166,
@@ -540,8 +540,8 @@
    "sustituye": true,
    "motivo": "307 etiquetas",
    "ruido": {
-    "ruido": 0.54,
-    "pares": 812
+    "ruido": 0.539,
+    "pares": 813
    }
   },
   "getaria": {
@@ -564,8 +564,8 @@
    "sustituye": true,
    "motivo": "107 etiquetas",
    "ruido": {
-    "ruido": 0.824,
-    "pares": 157
+    "ruido": 0.801,
+    "pares": 158
    }
   },
   "mutriku": {
@@ -643,16 +643,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 79,
+   "n": 80,
    "suficiente": true,
-   "lineas": -0.157,
-   "cerca": -0.064
+   "lineas": -0.173,
+   "cerca": -0.088
   },
   "sopelana": {
-   "n": 60,
+   "n": 61,
    "suficiente": true,
-   "lineas": -0.295,
-   "cerca": -0.181
+   "lineas": -0.296,
+   "cerca": -0.178
   },
   "castrourdiales": {
    "n": 23,
