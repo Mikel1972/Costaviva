@@ -1,21 +1,13 @@
 {
- "actualizado": "2026-12-02T15:36:45.735Z",
+ "actualizado": "2026-12-02T15:37:54.050Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 9,
+   "bajo": 8,
    "spots": [
     "sopelana"
-   ]
-  },
-  {
-   "clave": "orio",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "orio"
    ]
   },
   {
