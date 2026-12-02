@@ -116,6 +116,8 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/avisar-renovacion-bizum", // aviso del año con Bizum (2026-11-25), X-Cron-Secret
   "/avisar-mar-bueno", // aviso de mar bueno (2026-12-01), X-Cron-Secret
   "/baja-mar-bueno", // baja en un clic del aviso de mar bueno: solo apaga, con token
+  "/avisar-consejos-prueba", // consejos de la prueba, días 3 y 10 (2026-12-02), X-Cron-Secret
+  "/baja-consejos-prueba", // baja en un clic de esos consejos: solo apaga, con token
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",
