@@ -6543,3 +6543,35 @@ la app (12/10, se arregla al desplegar #711), presión (13 h: el `schedule:`
 horario sale 1-2 veces al día; la migración del vigía la pasa a pg_cron),
 caudales (la web del SAIH del Júcar ya no trae el array de aforos) y radar de
 lluvia (el bucket `openradar-24h` no tiene composiciones OPERA de hoy).
+
+## Preguntas frecuentes por especie (2026-12-02, Mikel: «busca las preguntas típicas de cada especie»)
+
+`datos/especies-preguntas.json`: 5-6 preguntas candidatas por especie (las
+70 de `especies.json`, también las de NZ), en es/en/pt. La ficha enseña 3 y
+las rota para probar cuáles funcionan (la plantilla es cosa de la rama de
+las fichas, no de este fichero). Cada pregunta: `tipo` (cuando, como, donde,
+cebo_senuelo, hora, talla_legal, comer, diferencia, otro), `demanda`
+(alta/media/baja: fuerza de la evidencia de que la gente lo pregunta), `q` y
+`a` por idioma y `fuentes` (dónde aparece la pregunta: URL o consulta real de
+`datos-robots/seo/`; solo trazabilidad, no se enseña). Ordenadas de más a
+menos demanda.
+
+- **No se edita el JSON a mano.** Lo genera
+  `node scripts/especies-preguntas/generar.mjs` a partir de:
+  `manual-1/2/3.mjs` (escritas a mano tras buscar en la web; respuestas
+  propias, nunca copiadas) y preguntas derivadas de `especies.json`
+  (cuándo = `presencia`, talla mínima = remite a la tabla oficial de la
+  ficha, cebo = `cebos`). Si una especie tiene una manual del mismo tipo, la
+  derivada no se añade.
+- **Reglas de las respuestas:** nada de tallas, cupos, pesos ni récords
+  inventados (las de `talla_legal` no llevan ningún número y remiten a la
+  norma; en NZ, solo MPI); comestibilidad conservadora (ciguatera en
+  Canarias, espinas del cabracho/rascacio, salema, anisakis en crudo).
+- `test/especies-preguntas.test.js` (en `tests.yml`): JSON al día con el
+  generador, 5-6 por especie, ids de `especies.json`, textos completos en los
+  tres idiomas, sin repetir las `preguntas` que ya tiene `especies.json`,
+  ninguna cifra con unidad que no sea una talla de esa especie, fuentes
+  válidas (las de `datos-robots/seo/` deben existir en ese fichero) y avisos
+  de seguridad presentes.
+- Especie nueva en `especies.json`: añade sus preguntas a un `manual-*.mjs`
+  y regenera; el test falla hasta que tenga 5.
