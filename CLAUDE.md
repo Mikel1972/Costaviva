@@ -2537,6 +2537,19 @@ volumen es tan bajo que entra en su umbral de privacidad (pasa con
 veces con `workflow_dispatch` antes de mergear — la propiedad detectada
 es `sc-domain:costaviva.org` (propiedad de dominio, no de prefijo URL).
 
+**Search Console por país en el email diario (2026-12-02, Mikel).** Paso
+`paises` de `daily-report.yml`: tabla fija Nueva Zelanda / España / Portugal
+(clics, impresiones, CTR y posición media, con % frente a los 7 días
+anteriores) y top 3 de búsquedas y de páginas de Nueva Zelanda. Filtro
+`dimensionFilterGroups` por `country` en ISO alfa-3 minúsculas (`nzl`,
+`esp`, `prt`); misma autenticación (Workload Identity, sin clave). Retraso
+de Google: las dos ventanas terminan en el último día **cerrado**
+(`dataState: "final"`), los provisionales no cuentan. **Solo email**: el
+script escribe en `$RUNNER_TEMP/informe-paises.txt` (nada en el log ni en
+el Issue, repo público) y el paso del email lo añade al final. Lógica:
+`scripts/seo/informe-paises.mjs`; formato puro en `informe-paises-lib.mjs`,
+probado en `test/informe-paises.test.js` (en `tests.yml`).
+
 **Indexación en Google (añadido 2026-09-28)**, pedido explícito del
 usuario: además del rendimiento, el informe diario trae qué URLs del
 `sitemap.xml` ha indexado Google y, las que no, agrupadas por motivo
