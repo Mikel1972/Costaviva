@@ -75,7 +75,7 @@
       "id": "cta-gancho",
       "fecha": "2026-12-03",
       "titulo": "Llamada propia de cada página debajo del dato (es/pt/en): mareas de España y Portugal («Mira la cámara en directo y el índice de pesca de hoy en Bakio», o sin cámara «…y la mejor hora para salir») y especies («Lubina: mira hora a hora cuándo pica hoy en tu spot»); botón «Pruébalo gratis 14 días», sin precio. Medir paso_cta de mareas y especies. Fuera hasta el 2026-12-10 (cta-arriba-y-embudo, nz-profundidad-camaras): fichas de spot, /en/tides y mareas de NZ",
-      "pr": [],
+      "pr": [719],
       "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^(/en|/pt)?/(especies|species)/[a-z0-9-]+$"]
     },
     {
