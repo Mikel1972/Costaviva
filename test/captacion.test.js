@@ -304,3 +304,6 @@ test("entrar con Google: botón en alta y entrar, hoja antes del alta y vuelta s
     for (const k of ["login.google", "login.o_email", "login.google_error"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
   }
 });
+
+// Filtro de robots del contador (2026-12-02): en su propio fichero, corre aquí.
+import "./visitas-sin-robots.test.js";
