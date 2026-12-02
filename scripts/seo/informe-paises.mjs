@@ -18,7 +18,8 @@ if (!fichero) {
   console.error("Uso: node informe-paises.mjs <fichero-de-salida>");
   process.exit(2);
 }
-// Hora de Madrid, como efectividad.mjs: el informe sale de mañana en España.
+// Hora de Madrid a propósito, como efectividad.mjs: el informe sale de
+// mañana en España.
 const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
 
 let texto;
