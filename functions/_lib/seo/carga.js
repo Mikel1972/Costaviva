@@ -7,9 +7,11 @@ import { SPOTS_ES } from "../../prevision.js";
 import { WEBCAMS } from "../../webcam/[slug].js";
 import { cargarJson, pedirConLimite, ahoraMadridISO } from "./base.js";
 import { consultasMeteo, serieHorariaSpot, indiceDeHoy, condicionesDePrevision } from "./indice-hoy.js";
-import { rioDeSpot } from "./datos.js";
+import { rioDeSpot, REGIONES_MAREAS } from "./datos.js";
 import { horaLocalISO, zonaDeSpot } from "../../../assets/js/regiones.js";
 import { datosEspeciesDePais } from "../regiones-activas.js";
+import { calcularValorMarea, slugsConCamara } from "./valor-marea.js";
+import { CAMARAS_EXTERNAS, CONDICIONES } from "../../../assets/js/camaras-externas.js";
 
 // Las páginas públicas en español son las de España y Portugal: solo sus
 // spots y sus especies. Nueva Zelanda (activa desde el 2026-10-11) tiene las
@@ -60,4 +62,40 @@ export async function datosPaginaSpot(context, spot) {
     mes: Number(ahoraISO.slice(5, 7)),
     completa: !!(cond && indice),
   };
+}
+
+// Lo que añaden las páginas de mareas de España y Portugal (valor-marea.js):
+// especies, fondo, profundidad (assets, memorizados) y la serie horaria de
+// /meteo del spot (las MISMAS consultas que /spots/<slug>, con caché en el
+// edge por coordenadas). Se pide a la vez que /prevision. Lo que falle o
+// tarde se queda en null y su bloque sale «temporalmente no disponible».
+export async function cargarValorMarea(context, spot) {
+  if (!spot) return {};
+  const base = context.request.url;
+  const q = consultasMeteo(spot);
+  const [especiesDatos, tipoFondo, profundidad, marino, tiempo] = await Promise.all([
+    cargarEspecies(context).catch(() => null),
+    cargarJson(context, "/assets/datos/tipo-fondo.json").catch(() => null),
+    cargarJson(context, "/assets/datos/profundidad-spots.json").catch(() => null),
+    pedirConLimite(new URL(q.marine, base).toString(), undefined, context),
+    pedirConLimite(new URL(q.forecast, base).toString(), undefined, context),
+  ]);
+  return { especiesDatos, tipoFondo, profundidad, marino, tiempo };
+}
+
+// Une lo cargado con el spot de /prevision y calcula los bloques.
+export function valorMareaDe(spotPrev, prevision, cargado, ahora = new Date()) {
+  if (!spotPrev) return null;
+  const { especiesDatos = null, tipoFondo = null, profundidad = null, marino = null, tiempo = null } = cargado || {};
+  // Solo spots con página de mareas (España y Portugal).
+  const conPagina = (s) => REGIONES_MAREAS.some((r) => r.spots.has(s.slug));
+  const todos = (prevision?.spots?.length ? prevision.spots : SPOTS).filter(conPagina);
+  const horas = !spotPrev.error && marino && tiempo ? serieHorariaSpot(spotPrev, marino, tiempo) : null;
+  const rio = rioDeSpot(spotPrev.slug, prevision?.caudales);
+  return calcularValorMarea({
+    spot: spotPrev, todos, especiesDatos, horas, tipoFondo, profundidad,
+    turbidez: prevision?.turbidez?.[spotPrev.slug]?.etiqueta || null, caudalRio: rio?.caudal?.categoria || null,
+    conCamara: slugsConCamara(WEBCAMS, prevision?.camaras, CAMARAS_EXTERNAS.filter((c) => (CONDICIONES[c.condiciones]?.modos_permitidos || []).includes("enlace"))),
+    ahora,
+  });
 }

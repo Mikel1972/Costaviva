@@ -25,6 +25,8 @@ import { mareaNZRespuesta } from "../_lib/seo/rutas-nz.js";
 import { enlacesHreflang } from "../_lib/seo/idiomas.js";
 import { conCache, pedirConLimite, tituloBuscador, BEACON_CF, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "../_lib/seo/base.js";
 import { esSpotIberia } from "../_lib/seo/paginas-ib.js";
+import { SPOTS, cargarValorMarea, valorMareaDe } from "../_lib/seo/carga.js";
+import { htmlValorMarea, CSS_VALOR_MAREA } from "../_lib/seo/valor-marea.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -132,7 +134,9 @@ function fechaISO(valor) {
   return Number.isFinite(d.getTime()) ? d.toISOString() : new Date().toISOString();
 }
 
-export function renderizarPagina(spot, todos) {
+// valor: bloques propios de la página (valor-marea.js, 2026-12-02); null en
+// los tests antiguos que no lo pasan.
+export function renderizarPagina(spot, todos, valor = null, especiesDatos = null) {
   // Spot con error en /prevision (p. ej. Open-Meteo dando 429): sin bloques
   // ni marea. Antes esto lanzaba TypeError (2026-11-21: 61 excepciones/día);
   // ahora la página sale igual, con "sin dato ahora mismo".
@@ -212,6 +216,7 @@ export function renderizarPagina(spot, todos) {
       : []),
   ]).replace(/</g, "\\u003c");
 
+  const propio = htmlValorMarea(valor, { nombre: spot.nombre, idioma: "es", especiesDatos });
   const filasDia = (Array.isArray(marea?.hoyManana) ? marea.hoyManana : [])
     .map((e) => `<tr><td>${e.manana ? "Mañana" : "Hoy"}</td><td>${e.tipo === "pleamar" ? "Pleamar" : "Bajamar"}</td><td>${escaparHtml(e.hora)}</td><td>${e.altura} m</td></tr>`)
     .join("");
@@ -280,6 +285,9 @@ ${region ? `${enlacesHreflang(`/mareas/${spot.slug}`, "https://costaviva.org", [
   tr:last-child td { border-bottom: none; }
   .pregunta { font-size: 16px; margin: 18px 0 4px; }
   .respuesta { margin: 0; font-size: 14px; line-height: 1.5; }
+  .intro { font-size: 15px; line-height: 1.55; }
+  .valor-marea { margin: 8px 0; }
+  ${CSS_VALOR_MAREA}
   .cta-sub { text-align: center; color: ${GRIS}; font-size: 13px; margin: -8px 0 24px; }
 ${CSS_CINTA_BF}</style>
 </head>
@@ -294,6 +302,7 @@ ${cintaBfHtml("es")}
     <div class="migas"><a href="/mareas">Todos los spots</a>${region ? ` → <a href="/mareas/region/${region.slug}">${escaparHtml(region.nombre)}</a>` : ""} → ${nombre}</div>
     <h1>Mareas hoy en ${escaparHtml(nombreBuscado)}: pleamar y bajamar</h1>
     ${PUEBLOS_ALIAS[spot.slug] ? `<p class="intro">${escaparHtml(PUEBLOS_ALIAS[spot.slug].frase)}</p>` : ""}
+    ${propio.intro}
     <div class="actualizado">Datos reales, actualizados: ${new Date(spot.actualizado).toLocaleString("es-ES", { timeZone: zonaDeSpot(spot) })}</div>
 
     ${
@@ -325,6 +334,8 @@ ${cintaBfHtml("es")}
         : ""
     }
 
+    ${propio.bloques}
+
     ${
       filasPrevision
         ? `<h2>Previsión de las próximas horas en ${nombre}</h2>
@@ -345,14 +356,18 @@ ${cintaBfHtml("es")}
     }
     <p class="nota">Costaviva es una app de condiciones costeras en tiempo real (oleaje, mareas, corriente, webcams, radar de lluvia) y diario de pesca, para toda la costa de España y Portugal. La marea, el oleaje y el viento de ${nombre} son gratis y no necesitan cuenta. Con la prueba gratuita de 14 días ves además el mapa completo, las webcams en directo de este spot y de otros, y llevas tu propio diario de pesca con los datos del momento de cada captura.</p>
 
-    <div class="cercanos">
+    ${
+      propio.bloques
+        ? ""
+        : `<div class="cercanos">
       <div class="titulo">SPOTS CERCANOS</div>
       <ul>
         ${spotsCercanos(todos, spot)
           .map((s) => `<li><a href="/mareas/${s.slug}">${escaparHtml(s.nombre)}</a></li>`)
           .join("")}
       </ul>
-    </div>
+    </div>`
+    }
 
     ${
       hermanos.length
@@ -386,14 +401,20 @@ export async function onRequestGet(context) {
   // pedir y leer /prevision entero (CPU, cortes 1102 de Cloudflare) y, si
   // /prevision fallaba, la página daba 502.
   return conCache(context, async () => {
-    const datos = await pedirConLimite(new URL("/prevision", request.url).toString(), 8000, context);
+    // /prevision y lo de los bloques propios (especies, serie de /meteo), a la vez.
+    const fijo = SPOTS.find((s) => s.slug === slug) || null;
+    const [datos, cargado] = await Promise.all([
+      pedirConLimite(new URL("/prevision", request.url).toString(), 8000, context),
+      cargarValorMarea(context, fijo).catch(() => ({})),
+    ]);
     const todos = datos?.spots || [];
     const spot = todos.find((s) => s.slug === slug);
     if (!spot || spot.error) {
-      return { html: renderizarPagina({ ...(spot || { slug, nombre: nombreDeSlug(slug) }), bloques: [], marea: null }, todos), ttl: TTL_SIN_DATOS_S };
+      const vacio = { ...(fijo || {}), ...(spot || { slug, nombre: fijo?.nombre || nombreDeSlug(slug) }), bloques: [], marea: null };
+      return { html: renderizarPagina(vacio, todos, valorMareaDe(vacio, datos, cargado), cargado.especiesDatos), ttl: TTL_SIN_DATOS_S };
     }
-    return { html: renderizarPagina(spot, todos), ttl: TTL_CON_DATOS_S };
-  });
+    return { html: renderizarPagina(spot, todos, valorMareaDe(spot, datos, cargado), cargado.especiesDatos), ttl: TTL_CON_DATOS_S };
+  }, "valor-marea-1");
 }
 
 function nombreDeSlug(slug) {

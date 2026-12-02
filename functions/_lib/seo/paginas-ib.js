@@ -26,6 +26,7 @@ import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
+import { htmlValorMarea, CSS_VALOR_MAREA } from "./valor-marea.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -631,7 +632,8 @@ ${T.cta()}`;
     return `${String((Number(m[1]) % 12) + (m[2] === "pm" ? 12 : 0)).padStart(2, "0")}:00`;
   };
 
-  function paginaMarea(sp, todos) {
+  // valor: bloques propios (valor-marea.js, 2026-12-02).
+  function paginaMarea(sp, todos, valor = null, especiesDatos = null) {
     const M = T.marea;
     const nombre = nombreCortoSpot(sp.nombre);
     const region = regionDeSpot(sp.slug);
@@ -657,19 +659,22 @@ ${T.cta()}`;
     const actualizado = sp.actualizado ? new Date(sp.actualizado).toLocaleString(T.locale, { timeZone: zonaDeSpot(sp) }) : null;
     const filas = (sp.bloques || []).map((x) => `<tr><td>${esc(hora24(x.hora))}</td><td>${x.altura ? `${fmt(x.altura[0])}–${fmt(x.altura[1])} m` : "–"}</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${fmt(x.tempAgua)} °C` : "–"}</td></tr>`).join("");
     const cercanos = spotsCercanos(spotsIberia(todos), sp, 8);
+    const propio = htmlValorMarea(valor, { nombre, idioma, especiesDatos });
     const celda = (etq, val) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span></div>` : "");
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(M.h1(nombre))}</h1>
+${propio.intro}
 ${actualizado ? `<p class="nota">${esc(M.actualizado(actualizado))}</p>` : ""}
 <section class="tarjeta hoy" aria-labelledby="t-marea"><h2 id="t-marea">${M.proximas}</h2>
 <div class="datos">${celda(M.pleamar, pleamar ? textoEvento(pleamar) : null)}${celda(M.bajamar, bajamar ? textoEvento(bajamar) : null)}${celda(M.ahora, cond?.marea || null)}${celda(M.ola, cond?.ola || null)}${celda(M.viento, cond?.viento || null)}${celda(M.agua, cond?.tempAgua || null)}</div>
 ${sp.marea?.coeficiente ? `<p class="nota">${esc(M.coef(sp.marea.coeficiente, sp.marea.coeficienteSpot))}</p>` : ""}
 ${sp.marea?.referencia ? `<p class="nota">${esc(M.ref(sp.marea.referencia.puerto))} <a href="${esc(sp.marea.referencia.url)}" rel="noopener">${esc(sp.marea.referencia.fuente)}</a>.</p>` : ""}</section>
 ${T.cta()}
+${propio.bloques ? `<style>${CSS_VALOR_MAREA}</style>\n${propio.bloques}` : ""}
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${esc(M.prev(nombre))}</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">${M.hora}</th><th scope="col">${M.ola}</th><th scope="col">${M.viento}</th><th scope="col">${M.agua}</th></tr></thead><tbody>${filas}</tbody></table></div></section>` : ""}
 <p class="nota">${esc(M.nota(nombre))}</p>
-${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2><ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
+${cercanos.length && !propio.bloques ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2><ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="${esc(rSpot(sp.slug))}">${esc(M.pescaEn(nombre))}</a></p>
 ${region ? `<p><a href="${esc(rRegionMareas(region.slug))}">${esc(M.todaCosta(nombreRegionCorto(region.slug)))}</a></p>` : ""}`;
     return { titulo, html: documento({ titulo, descripcion, ruta, cuerpo, ld, ...opciones, imagen: imagenOgRegion(region || REGIONES_MAREAS[0]), imagenAlt: M.h1(nombre) }) };
