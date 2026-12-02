@@ -3,7 +3,7 @@
 // misma de la página (functions/_lib/seo/preguntas-especie.js): aquí solo se
 // calcula qué preguntas salieron en cada periodo y cómo les fue en Search
 // Console. Test: test/busquedas-especie.test.js.
-import { candidatas, rotacion, PERIODO_INICIO, PERIODO_DIAS, POR_PAGINA } from "../../functions/_lib/seo/preguntas-especie.js";
+import { candidatas, rotacion, preguntasPorEspecie, PERIODO_INICIO, PERIODO_DIAS, POR_PAGINA } from "../../functions/_lib/seo/preguntas-especie.js";
 import { seccionesBusqueda } from "../../functions/_lib/seo/busquedas-especie.js";
 
 export const IDIOMAS = ["es", "en", "pt"];
@@ -22,7 +22,7 @@ export const tiposFijos = (e) => seccionesBusqueda(e, { idioma: "es" }).map((x) 
 // { especie: { idioma: [ { periodo, desde, hasta, preguntas: [indice...] } ] } }
 export function tablaRotacion(preguntas, especies, periodos) {
   const out = {};
-  for (const [id, lista] of Object.entries(preguntas || {})) {
+  for (const [id, lista] of Object.entries(preguntasPorEspecie(preguntas))) {
     if (!Array.isArray(lista)) continue;
     const e = especies.find((x) => x.id === id);
     if (!e) continue;
@@ -73,7 +73,7 @@ export function resultados(preguntas, especies, rotacionTabla, filasPorPeriodo) 
         const filas = (filasPorPeriodo[per.periodo] || []).filter((f) => f.pagina === ruta);
         if (!filasPorPeriodo[per.periodo]) continue;
         for (const i of per.preguntas) {
-          const q = preguntas[id][i];
+          const q = preguntasPorEspecie(preguntas)[id][i];
           const claves = palabrasClave(q?.q?.[idioma], nombres);
           const s = (stats[i] ||= { indice: i, tipo: q?.tipo || null, pregunta: q?.q?.[idioma] || null, claves, periodos: [], impresiones: 0, clics: 0, impresiones_pagina: 0, clics_pagina: 0 });
           s.periodos.push(per.periodo);

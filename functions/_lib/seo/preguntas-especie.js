@@ -27,12 +27,17 @@ export const POR_PAGINA = 3;
 
 // Tipos de pregunta que ya cubre una sección fija (tipo de la sección →
 // palabras del "tipo" de la pregunta).
+// Tipos del fichero: hora, talla_legal, cuando, como, comer, cebo_senuelo,
+// diferencia, donde, otro. «cuando» y «hora» son la sección «Cuándo se pesca
+// X: mejor época y hora»; «cebo_senuelo», «Cebos y señuelos para X».
 const TIPOS_CUBIERTOS = {
-  costa: /costa|playa|orilla|shore|land|terra|praia/i,
-  cebos: /cebo|señuelo|senuelo|bait|lure|isco|amostra/i,
-  epoca: /epoca|época|temporada|cuando|cuándo|season|when|quando|hora/i,
-  embarcacion: /embarcaci|barco|boat|barco/i,
+  costa: /^(costa|playa|orilla)$/i,
+  cebos: /^(cebo|cebos|cebo_senuelo|senuelo)$/i,
+  epoca: /^(cuando|hora|epoca|temporada)$/i,
+  embarcacion: /^(embarcacion|barco)$/i,
 };
+
+const DESDE_COSTA = /desde (la )?(costa|orilla|playa)|de terra|da costa|from the shore|land[- ]based|shore/i;
 
 export function periodo(fechaISO, inicio = PERIODO_INICIO) {
   const d = Math.floor((Date.parse(`${fechaISO}T12:00:00Z`) - Date.parse(`${inicio}T12:00:00Z`)) / 86400000);
@@ -57,12 +62,20 @@ export function rotacion(especieId, n, p, k = POR_PAGINA) {
 
 // Candidatas válidas de una especie en un idioma (con texto en ese idioma) y
 // sin las de tipos que ya tienen sección fija.
+// El fichero es { version, especies: { id: [...] } } (generado por
+// scripts/especies-preguntas/generar.mjs, ordenado por demanda); también vale
+// el mapa { id: [...] } directamente.
+export const preguntasPorEspecie = (d) => (d?.especies && typeof d.especies === "object" && !Array.isArray(d.especies) ? d.especies : d || {});
+
 export function candidatas(preguntasDatos, especieId, idioma = "es", tiposFijos = []) {
-  const lista = Array.isArray(preguntasDatos?.[especieId]) ? preguntasDatos[especieId] : [];
+  const mapa = preguntasPorEspecie(preguntasDatos);
+  const lista = Array.isArray(mapa?.[especieId]) ? mapa[especieId] : [];
   return lista
     .map((x, i) => ({ ...x, indice: i }))
     .filter((x) => x?.q?.[idioma] && x?.a?.[idioma])
-    .filter((x) => !tiposFijos.some((t) => TIPOS_CUBIERTOS[t]?.test(String(x.tipo || ""))));
+    .filter((x) => !tiposFijos.some((t) => TIPOS_CUBIERTOS[t]?.test(String(x.tipo || ""))))
+    // «¿Cómo se pesca X desde costa?» es la sección «Pescar X desde costa».
+    .filter((x) => !(tiposFijos.includes("costa") && x.tipo === "como" && DESDE_COSTA.test(x.q[idioma])));
 }
 
 export function preguntasActivas(preguntasDatos, especieId, fechaISO, idioma = "es", tiposFijos = []) {
@@ -76,7 +89,13 @@ const FUENTE = { es: "fuente", en: "source", pt: "fonte" };
 function enlaceFuente(f, idioma) {
   const url = typeof f === "string" ? f : f?.url;
   if (!/^https:\/\//.test(String(url || ""))) return "";
-  const txt = (typeof f === "object" && (f.titulo || f.cita || f.nombre)) || FUENTE[idioma] || FUENTE.es;
+  let host = null;
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    host = null;
+  }
+  const txt = (typeof f === "object" && (f.titulo || f.cita || f.nombre)) || host || FUENTE[idioma] || FUENTE.es;
   return ` <span class="nota">(<a href="${esc(url)}" rel="noopener nofollow" target="_blank">${esc(txt)}</a>)</span>`;
 }
 

@@ -2724,7 +2724,11 @@ plantilla que tocan otras ramas.
   candidatas por especie; se ven 3, rotando cada 14 días desde el
   2026-12-03 (`rotacion(id, n, periodo)`, determinista: todo el mundo,
   Googlebot incluido, ve lo mismo; sin cloaking). Las de un `tipo` que ya
-  tiene sección fija no rotan. Entran en el FAQPage de la página (el que ya
+  tiene sección fija no rotan («cuando» y «hora» → «Cuándo se pesca X»,
+  «cebo_senuelo» → «Cebos y señuelos», y «como» si pregunta por pescar desde
+  costa → «Pescar X desde costa»). Formato del fichero: `{ version, especies:
+  { id: [ { tipo, demanda, q, a, fuentes } ] } }`, lo genera
+  `scripts/especies-preguntas/generar.mjs` (no editarlo a mano). Entran en el FAQPage de la página (el que ya
   haya o uno nuevo) solo las visibles. Medida `especies-preguntas-rotacion`.
 - Análisis sin IA: `scripts/seo/preguntas-resultados.mjs` (en
   indexacion-google.yml, martes y viernes) escribe

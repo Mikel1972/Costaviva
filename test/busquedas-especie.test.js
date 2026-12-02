@@ -122,3 +122,13 @@ test("análisis: periodos, palabras clave, encaje y ganadoras", () => {
   const completas = [0, 1, 2, 3, 4, 5].map((i) => ({ indice: i, periodos: [0, 1, 2, 3], impresiones: 10 * (6 - i), ctr: 0.1 }));
   assert.deepEqual(ganadoras(completas, 6), [0, 1, 2]);
 });
+
+test("formato del fichero real: { version, especies } y tipos que ya tienen sección", () => {
+  const d = { version: 1, especies: { lubina: ["hora", "como", "talla_legal", "cebo_senuelo", "diferencia", "cuando"].map((tipo, i) => ({ tipo, q: { es: `P${i}?` }, a: { es: `R${i}.` }, fuentes: ["https://www.example.org/a"] })) } };
+  const c = candidatas(d, "lubina", "es", ["costa", "cebos", "epoca"]);
+  assert.deepEqual(c.map((x) => x.tipo), ["como", "talla_legal", "diferencia"]);
+  assert.equal(candidatas(d, "lubina", "es").length, 6);
+  const html = bloquePreguntas(preguntasActivas(d, "lubina", "2026-12-10", "es"), "es");
+  assert.match(html, /<a href="https:\/\/www\.example\.org\/a" [^>]*>example\.org<\/a>/);
+  assert.equal(tablaRotacion(d, datos.especies, [0]).lubina.es[0].preguntas.length, 3);
+});
