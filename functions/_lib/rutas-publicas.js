@@ -138,6 +138,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/lluvia/tomas",
   "/lluvia/toma",
   "/contar-visita", // baliza del contador de visitas (2026-11-20)
+  "/errores-navegador", // errores de JS de los usuarios (2026-12-02), solo POST same-origin
 ]);
 
 // Prefijos públicos:
