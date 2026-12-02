@@ -299,6 +299,21 @@ jobs:
         continue-on-error: true
         # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
 
+      - name: Search Console -- por país (Nueva Zelanda, España, Portugal), solo email
+        # Añadido 2026-12-02 (Mikel): clics, impresiones, CTR y posición de
+        # cada mercado, 7 días cerrados frente a los 7 anteriores, y top 3
+        # de búsquedas y páginas de Nueva Zelanda. Escribe en un fichero, no
+        # en el log ni en el Issue (repo público): solo lo añade el email.
+        # Lógica en scripts/seo/informe-paises.mjs (+ -lib, con tests).
+        id: paises
+        if: steps.auth_google.outcome == 'success'
+        working-directory: scripts/seo
+        run: |
+          [ -d node_modules ] || npm ci --no-audit --no-fund
+          node informe-paises.mjs "$RUNNER_TEMP/informe-paises.txt"
+        continue-on-error: true
+        # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
+
       - name: Estado de las webcams (camara_estado, tabla pública)
         # Añadido 2026-09-19, pedido explícito del usuario: un informe
         # diario de qué cámaras están fallando (sin señal de verdad, o
@@ -885,7 +900,8 @@ jobs:
           TEXTO: ${{ steps.publicar.outputs.texto_email }}
           CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
         run: |
-          node -e 'process.stdout.write(JSON.stringify({texto: process.env.TEXTO}))' > /tmp/informe-email.json
+          # El bloque por país (paso "paises") va solo aquí, leído del fichero.
+          node -e 'const fs=require("fs");let p="";try{p=fs.readFileSync(process.env.RUNNER_TEMP+"/informe-paises.txt","utf8")}catch{};process.stdout.write(JSON.stringify({texto: process.env.TEXTO+(p?"\n"+p:"")}))' > /tmp/informe-email.json
           curl -sS -X POST "https://costaviva.org/informe-diario-email" \
             -H "X-Cron-Secret: $CRON_SECRET" \
             -H "Content-Type: application/json" \
@@ -905,6 +921,7 @@ jobs:
             auth_google=${{ steps.auth_google.outcome }}
             searchconsole=${{ steps.searchconsole.outcome }}
             indexacion=${{ steps.indexacion.outcome }}
+            paises=${{ steps.paises.outcome }}
             efectividad=${{ steps.efectividad.outcome }}
             camaras=${{ steps.camaras.outcome }}
             marketing=${{ steps.marketing.outcome }}
