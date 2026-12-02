@@ -35,6 +35,7 @@
 import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { emailFinInvitacion } from "./_lib/invitaciones.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const LIMITE_POR_PASADA = 10;
@@ -215,11 +216,11 @@ export async function onRequestPost(context) {
   };
 
   async function rpc(nombre, cuerpo = {}) {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
       method: "POST",
       headers: cabeceras,
       body: JSON.stringify(cuerpo),
-    });
+    }, TIEMPO.lote);
     if (!resp.ok) throw new Error(`rpc ${nombre} HTTP ${resp.status}: ${await resp.text()}`);
     const texto = await resp.text();
     return texto ? JSON.parse(texto) : null;

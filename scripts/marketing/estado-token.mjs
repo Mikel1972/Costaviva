@@ -6,6 +6,7 @@
 
 // Los mismos permisos que exige comprobar-token-instagram.yml (el test
 // comprueba que siguen coincidiendo).
+import { fetchConTiempo } from "../../functions/_lib/fetch-con-tiempo.js";
 export const PERMISOS_INSTAGRAM = [
   "instagram_basic", "instagram_content_publish", "instagram_manage_insights", "pages_show_list", "pages_read_engagement",
 ];
@@ -31,7 +32,7 @@ export function evaluarToken({ debug, cuenta, pagina, pageId }) {
   return { instagram, facebook };
 }
 
-export async function consultarToken({ token, igId, pageId, fetchImpl = fetch }) {
+export async function consultarToken({ token, igId, pageId, fetchImpl = fetchConTiempo }) {
   const API = "https://graph.facebook.com/v21.0";
   const leer = async (url) => {
     try {

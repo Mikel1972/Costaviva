@@ -83,5 +83,23 @@
   "esfuerzo": "bajo",
   "origen": "sesion",
   "clave": "instantanea-met-fiable"
+ },
+ {
+  "id": "costaviva-visibilidad-visible",
+  "fecha": "2026-12-02",
+  "app": "Costaviva",
+  "tipo": "interfaz",
+  "titulo": "Que la claridad del agua se vea sin buscarla: una línea «💧 Agua hoy» en las fichas públicas de los spots con cámara",
+  "explicacion_llana": "La gente de submarina y snorkel pregunta por la visibilidad bajo el agua. La app ya la calcula (turbidez relativa de cada cámara frente a sus 90 días), pero solo se ve en una línea pequeña del globo del spot en el mapa, y hasta el 2026-12-02 estaba congelada en el 12/10 por un fallo (ya arreglado en la PR de este cambio). Propuesta: en /spots/<spot> (es, en, pt) de los ~38 spots con cámara, una línea «💧 Agua hoy: más clara de lo normal / normal / más turbia de lo normal, según su cámara (relativo a este spot)», con el dato que ya trae /prevision; y en el mapa, el mismo texto también en la ficha de submarina. Sin coste de API ni IA. Para deshacerlo: quitar la línea.",
+  "evidencia": "Comentario en redes que Mikel trajo el 2026-12-02 («la visibilidad bajo el agua es importante para mí»). turbidez_historico: 2863 filas, 38 spots con lectura del día.",
+  "riesgo": "bajo: texto en páginas públicas (se apunta en datos-robots/seo/medidas.json para medir su efecto); el dato es relativo y orientativo y así lo diría la línea.",
+  "requiere_si": true,
+  "estado": "aplicada",
+  "impacto": 3,
+  "esfuerzo": "bajo",
+  "origen": "sesion",
+  "clave": "visibilidad-visible",
+  "pr": 712,
+  "fecha_aplicada": "2026-12-02"
  }
 ]

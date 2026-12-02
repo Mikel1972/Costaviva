@@ -17,6 +17,7 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const BUCKET = "fuentes-gratuitas";
@@ -33,7 +34,7 @@ function listar(dir) {
 
 async function subir(rutaRemota, cuerpo, clave) {
   for (let intento = 1; intento <= 3; intento++) {
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${rutaRemota}`, {
+    const r = await fetchConTiempo(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${rutaRemota}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${clave}`,
@@ -44,7 +45,7 @@ async function subir(rutaRemota, cuerpo, clave) {
         "cache-control": `max-age=${Number(process.env.SUBIR_CACHE_SEGUNDOS) || 900}`,
       },
       body: cuerpo,
-    });
+    }, TIEMPO.descarga);
     if (r.ok) return;
     const texto = (await r.text()).slice(0, 200);
     if (r.status < 500 || intento === 3) throw new Error(`Storage HTTP ${r.status} subiendo ${rutaRemota}: ${texto}`);

@@ -27,6 +27,8 @@ import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./f
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
 import { htmlValorMarea, CSS_VALOR_MAREA } from "./valor-marea.js";
+import { lineaAguaHoy } from "./agua-hoy.js";
+import { descripcionMarea } from "./descripcion-mareas.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 // Las de España y Portugal están en los tres idiomas.
@@ -111,7 +113,6 @@ const L = {
     },
     marea: {
       titulo: (n) => `Maré hoje em ${n}: preia-mar, baixa-mar e ondulação | Costaviva`,
-      desc: (n, resumen, ola, viento, agua) => `Maré hoje em ${n}: ${resumen ? `próxima ${resumen}; ` : ""}ondulação ${ola || "sem dados agora"}, vento ${viento || "sem dados agora"}${agua ? `, água a ${agua}` : ""}. Dados reais atualizados a cada hora, grátis e sem conta.`,
       migas: "Marés", h1: (n) => `Maré hoje em ${n}`, actualizado: (x) => `Dados reais, atualizados: ${x}`, proximas: "Próximas marés",
       pleamar: "Próxima preia-mar", bajamar: "Próxima baixa-mar", ahora: "Maré agora", ola: "Ondulação", viento: "Vento", agua: "Água", coef: (c, spot) => (spot === false ? `Coeficiente de maré: ${c}, aproximado pela fase da lua. Não é o coeficiente nacional das tabelas de marés.` : `Coeficiente de maré deste pesqueiro: ${c}, segundo as suas marés dos últimos 15 dias. Não é o coeficiente nacional das tabelas de marés, que é igual para toda a costa.`), ref: (p) => `Alturas acima do zero do porto de ${p}, como na sua tabela de marés. Fonte:`,
       prev: (n) => `Previsão das próximas horas em ${n}`, hora: "Hora",
@@ -203,7 +204,6 @@ const L = {
     },
     marea: {
       titulo: (n) => `Tide today at ${n}: high tide, low tide and swell | Costaviva`,
-      desc: (n, resumen, ola, viento, agua) => `Tide today at ${n}: ${resumen ? `next ${resumen}; ` : ""}swell ${ola || "no data right now"}, wind ${viento || "no data right now"}${agua ? `, water at ${agua}` : ""}. Real data updated every hour, free and without an account.`,
       migas: "Tides", h1: (n) => `Tide today at ${n}`, actualizado: (x) => `Real data, updated: ${x}`, proximas: "Next tides",
       pleamar: "Next high tide", bajamar: "Next low tide", ahora: "Tide now", ola: "Swell", viento: "Wind", agua: "Water", coef: (c, spot) => (spot === false ? `Tidal coefficient: ${c}, approximated from the moon phase. It is not the national coefficient in tide tables.` : `This spot's tidal coefficient: ${c}, from its tides over the last 15 days. It is not the national coefficient in tide tables, which is the same for the whole coast.`), ref: (p) => `Heights above the ${p} port datum, as in its tide table. Source:`,
       prev: (n) => `Forecast for the next hours at ${n}`, hora: "Time",
@@ -364,10 +364,10 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
     return partes.join(" ");
   }
 
-  function bloqueHoy(cond, indice, spot, especiesDatos) {
+  function bloqueHoy(cond, indice, spot, especiesDatos, agua = "") {
     if (!cond && !indice) {
       return `<section class="tarjeta hoy" aria-labelledby="t-hoy"><h2 id="t-hoy">${T.hoy.titulo}</h2>
-<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
+${agua}<p class="nota">${T.hoy.sinDatos(esc(rMarea(spot.slug)))}</p></section>`;
     }
     const celda = (etq, val, det) => (val ? `<div class="dato"><span class="dato-etq">${etq}</span><span class="dato-val">${esc(val)}</span>${det ? `<span class="dato-det">${esc(det)}</span>` : ""}</div>` : "");
     let indiceHtml = "";
@@ -386,12 +386,12 @@ ${ls.map((e) => `<tr${e.deTemporada ? ' class="ahora"' : ""}><th scope="row"><a 
 <h2 id="t-hoy">${T.hoy.titulo}${hora ? ` <small>(${hora})</small>` : ""}</h2>
 ${indiceHtml}
 ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${celda(T.hoy.viento, cond.viento, null)}${celda(T.hoy.marea, cond.marea, cond.mareaDetalle)}${celda(T.hoy.agua, cond.tempAgua, null)}</div>` : ""}
-<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
+${agua}<p class="nota">${T.hoy.pie(esc(rMarea(spot.slug)), esc(nombreCortoSpot(spot.nombre)))}</p>
 </section>`;
   }
 
   function paginaSpot(spot, todos, d) {
-    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev } = d;
+    const { especiesDatos, tipoFondo, profundidad, caudales, camarasApp, indice, mes, spotPrev, turbidez, hoy } = d;
     const nombre = nombreCortoSpot(spot.nombre);
     const region = regionDeSpot(spot.slug);
     const especies = especiesDeSpot(especiesDatos, spot, mes);
@@ -426,7 +426,7 @@ ${cond ? `<div class="datos">${celda(T.hoy.ola, cond.ola, cond.olaDetalle)}${cel
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(T.spot.h1(nombre))}</h1>
 <p class="intro">${esc(intro)}</p>
-${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos)}
+${bloqueHoy(condiciones(spotPrev), indice, spot, especiesDatos, lineaAguaHoy(turbidez, hoy, idioma))}
 ${ctaArriba(idioma, "spot")}
 <section aria-labelledby="t-especies"><h2 id="t-especies">${esc(T.spot.queSePesca(nombre))}</h2>
 <p class="nota">${esc(T.spot.notaEspecies(T.regionEspecie[especies.region] || T.spot.laZona, mesLargo(mes)))}</p>
@@ -643,9 +643,9 @@ ${T.cta()}`;
     const pleamar = proximas.find((e) => e.tipo === "pleamar");
     const bajamar = proximas.find((e) => e.tipo === "bajamar");
     const cond = condiciones(sp);
-    const resumen = [pleamar && `${T.evento.pleamar} ${textoEvento(pleamar)}`, bajamar && `${T.evento.bajamar} ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
     const titulo = M.titulo(nombre);
-    const descripcion = M.desc(nombre, resumen, cond?.ola, cond?.viento, cond?.tempAgua);
+    // Sin horas ni valores (2026-12-02): _lib/seo/descripcion-mareas.js.
+    const descripcion = descripcionMarea(nombre, idioma);
     const migas = [{ nombre: M.migas, ruta: rRegionMareas(region?.slug || "portugal") }, { nombre, ruta: pub }];
     const ld = [
       { "@context": "https://schema.org", "@type": "Place", name: nombre, geo: { "@type": "GeoCoordinates", latitude: sp.lat, longitude: sp.lon }, url: `${DOMINIO}${pub}` },

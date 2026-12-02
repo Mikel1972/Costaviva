@@ -13,6 +13,7 @@
 //
 // Uso: GFW_API_TOKEN=... [SUPABASE_SERVICE_ROLE_KEY=...] node scripts/gfw/esfuerzo-gfw.mjs [--seco]
 // Lo puro se prueba en test/esfuerzo-gfw.test.js.
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 export const API = "https://gateway.api.globalfishingwatch.org/v3/4wings/report";
 export const DATASET = "public-global-fishing-effort:latest";
@@ -137,7 +138,7 @@ const URL_SB = "https://imncbmizxkorotpeisic.supabase.co/rest/v1/gfw_esfuerzo";
 async function diasDelUltimoCalculo() {
   const clave = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!clave) return null;
-  const r = await fetch(`${URL_SB}?select=calculado&order=calculado.desc&limit=1`, { headers: { apikey: clave, Authorization: `Bearer ${clave}` } });
+  const r = await fetchConTiempo(`${URL_SB}?select=calculado&order=calculado.desc&limit=1`, { headers: { apikey: clave, Authorization: `Bearer ${clave}` } }, TIEMPO.lote);
   if (!r.ok) return null;
   const ultimo = (await r.json())?.[0]?.calculado;
   return ultimo ? (Date.now() - Date.parse(ultimo)) / 86400e3 : null;
@@ -190,11 +191,11 @@ async function main() {
   const calculado = new Date().toISOString();
   const filas = todas.map((c) => ({ ...c, calculado }));
   for (let i = 0; i < filas.length; i += 1000) {
-    const r = await fetch(`${URL_SB}?on_conflict=region,periodo,arte,celda_lat,celda_lon`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(filas.slice(i, i + 1000)) });
+    const r = await fetchConTiempo(`${URL_SB}?on_conflict=region,periodo,arte,celda_lat,celda_lon`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(filas.slice(i, i + 1000)) }, TIEMPO.lote);
     if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0, 200)}`);
   }
   // Primero lo nuevo, luego se borra lo de cálculos anteriores.
-  const r = await fetch(`${URL_SB}?calculado=lt.${encodeURIComponent(calculado)}`, { method: "DELETE", headers: { ...h, Prefer: "return=minimal" } });
+  const r = await fetchConTiempo(`${URL_SB}?calculado=lt.${encodeURIComponent(calculado)}`, { method: "DELETE", headers: { ...h, Prefer: "return=minimal" } }, TIEMPO.lote);
   if (!r.ok) throw new Error(`Supabase ${r.status} al borrar: ${(await r.text()).slice(0, 200)}`);
   console.log(`Guardadas ${filas.length} celdas.`);
 }

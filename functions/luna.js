@@ -14,6 +14,7 @@
 // ~0.3-1°, de sobra para saber hacia dónde mirar).
 
 import { desfaseMinutos, fechaLocalISO, zonaPorCoordenadas } from "../assets/js/regiones.js";
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 function rumboDesdeGrados(grados) {
@@ -95,7 +96,7 @@ function fechaLocalActual(lat, lon) {
 }
 
 async function fetchJSON(url) {
-  const resp = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" } });
+  const resp = await fetchConTiempo(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" } });
   if (!resp.ok) throw new Error(`HTTP ${resp.status} (${url})`);
   return resp.json();
 }

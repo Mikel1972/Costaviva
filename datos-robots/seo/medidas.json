@@ -154,6 +154,27 @@
       "titulo": "Mareas de los spots de España y Portugal (/mareas/<spot>): tabla con todas las pleamares y bajamares de hoy y mañana y preguntas frecuentes a la vista («¿A qué hora es la bajamar hoy en X?», coeficiente, agua) con su FAQPage. Pendiente de fusionar: la fecha real es la del merge",
       "pr": [],
       "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$"]
+    },
+    {
+      "id": "agua-hoy-spots",
+      "fecha": "2026-12-03",
+      "titulo": "Línea «💧 Agua hoy» en las fichas de spot de España y Portugal con cámara (es/en/pt): claridad del agua frente a los últimos 90 días del propio spot, solo con lectura de hoy o de ayer. Título, descripción y h1 sin cambios",
+      "pr": [712],
+      "paginas": ["^(/en|/pt)?/spots/(?!region/|nz-|fishing-licence$)[a-z0-9-]+$"]
+    },
+    {
+      "id": "mareas-descripcion-fresca",
+      "fecha": "2026-12-03",
+      "titulo": "Mareas de cada spot de España y Portugal (es/pt/en): descripción sin horas ni valores («Tabla de mareas de X hoy y mañana: horas de pleamar y bajamar, coeficiente…»), porque Google la enseñaba días después («hace 5 días — próxima pleamar 17:55»). Título y h1 sin cambios. Además, sitemap.xml con lastmod de hoy en las páginas que cambian cada día. Fuera: Getxo, Las Palmas, Santander y Santoña (pueblos-mareas, hasta el 2026-12-09) y Nueva Zelanda (mareas-nz-hoy-y-manana, hasta el 2026-12-12)",
+      "pr": [716],
+      "paginas": ["^/mareas/(?!region/|nz-|getxo$|laspalmas$|santander$|santona$)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
+    },
+    {
+      "id": "mareas-valor-propio",
+      "fecha": "2026-12-03",
+      "titulo": "Mareas de cada spot de España y Portugal (es/en/pt): párrafo propio con los datos de hoy (rango de marea, coeficiente, oleaje, agua, cámara), mejor hora para pescar hoy (índice de la app), sol y luna, curva SVG de la marea, especies de la zona con talla mínima y cerca de aquí con km. Título, descripción y h1 sin cambios. Los bloques salen siempre («temporalmente no disponible» si falta el dato)",
+      "pr": [],
+      "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
     }
   ]
 }

@@ -18,6 +18,7 @@
 
 import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail as enviarConResend, esc } from "./_lib/email.js";
+import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 
@@ -57,11 +58,11 @@ export async function onRequestPost(context) {
 
   // 1) Altas activadas de verdad, todavía sin avisar.
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/altas_activadas_pendientes_aviso`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/altas_activadas_pendientes_aviso`, {
       method: "POST",
       headers: cabecerasSupabase,
       body: "{}",
-    });
+    }, TIEMPO.lote);
     if (!resp.ok) throw new Error(`rpc altas_activadas_pendientes_aviso HTTP ${resp.status}: ${await resp.text()}`);
     const filas = await resp.json();
     for (const fila of filas) {
@@ -69,11 +70,11 @@ export async function onRequestPost(context) {
         `Costaviva: alta activada — ${fila.email}`,
         `<p>${esc(fila.email)} confirmó su email y ya tiene acceso a Costaviva.</p><p>No hace falta ninguna acción por tu parte.</p>`
       );
-      const marcar = await fetch(`${SUPABASE_URL}/rest/v1/rpc/marcar_alta_activada_avisada`, {
+      const marcar = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/marcar_alta_activada_avisada`, {
         method: "POST",
         headers: cabecerasSupabase,
         body: JSON.stringify({ p_user_id: fila.id }),
-      });
+      }, TIEMPO.lote);
       if (!marcar.ok) throw new Error(`rpc marcar_alta_activada_avisada HTTP ${marcar.status}: ${await marcar.text()}`);
       resultado.activadas++;
     }
@@ -83,11 +84,11 @@ export async function onRequestPost(context) {
 
   // 2) Altas que llevan más de 48h sin confirmar el email.
   try {
-    const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/altas_sin_confirmar_pendiente_aviso`, {
+    const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/altas_sin_confirmar_pendiente_aviso`, {
       method: "POST",
       headers: cabecerasSupabase,
       body: JSON.stringify({ p_horas: 48 }),
-    });
+    }, TIEMPO.lote);
     if (!resp.ok) throw new Error(`rpc altas_sin_confirmar_pendiente_aviso HTTP ${resp.status}: ${await resp.text()}`);
     const filas = await resp.json();
     for (const fila of filas) {
@@ -95,11 +96,11 @@ export async function onRequestPost(context) {
         `Costaviva: alta sin confirmar — ${fila.email}`,
         `<p>${esc(fila.email)} se registró el ${esc(fila.creado_en)} y sigue sin confirmar su email 48h después.</p><p>Puede ser un problema de entrega del email de confirmación — merece un vistazo.</p>`
       );
-      const marcar = await fetch(`${SUPABASE_URL}/rest/v1/rpc/marcar_alta_fallida_avisada`, {
+      const marcar = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/rpc/marcar_alta_fallida_avisada`, {
         method: "POST",
         headers: cabecerasSupabase,
         body: JSON.stringify({ p_user_id: fila.id }),
-      });
+      }, TIEMPO.lote);
       if (!marcar.ok) throw new Error(`rpc marcar_alta_fallida_avisada HTTP ${marcar.status}: ${await marcar.text()}`);
       resultado.sinConfirmar++;
     }

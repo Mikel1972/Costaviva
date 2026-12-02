@@ -62,8 +62,9 @@ test("hoja: todas las secciones en es, en y pt, y la versión coincide con la fe
   assert.match(DIC.es["hoja.anon_texto"], /interés legítimo \(art\. 6\.1\.f RGPD\)/);
   assert.match(DIC.es["hoja.anon_texto"], /Puedes oponerte cuando quieras/);
   assert.match(DIC.es["hoja.datos_derechos"], /Agencia Española de Protección de Datos/);
-  assert.match(DIC.es["hoja.datos_responsable"], /pendiente de completar/);
+  // Titular dado por Mikel el 2026-12-02 (igual que /privacidad).
   for (const i of ["es", "en", "pt"]) {
+    assert.match(DIC[i]["hoja.datos_responsable"], /Mikel Etxeberria, (tax ID \(NIF\)|NIF) 30658807Z/);
     assert.match(DIC[i]["hoja.datos_responsable"], /datos@costaviva\.org/);
     assert.match(DIC[i]["hoja.enlaces"], /href="\/terminos"[\s\S]*href="\/privacidad"/);
   }

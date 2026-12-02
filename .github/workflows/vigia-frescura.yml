@@ -1,0 +1,72 @@
+name: Vigía de frescura de los datos (sin IA)
+
+# 2026-12-02 (Mikel: «tendría que haber un agente que chequee que todos los
+# campos que tenemos estén operativos todos los días con datos actuales»).
+# Origen: la turbidez de la app estuvo congelada en el 12/10 siete semanas
+# mientras turbidez.yml escribía cada día. Sin IA ni API de pago.
+#
+# Comprueba cada dato que enseña la app (scripts/vigia/frescura-campos.mjs,
+# un solo sitio con los umbrales) y que la app enseña lo último de su fuente.
+# En rojo solo si algún campo está viejo. Deja el resultado en
+# datos-robots/frescura.json (commit [skip ci] en main) para la rutina del plan
+# que repara la causa, y el informe diario (daily-report.yml) añade la sección
+# «Frescura de los datos».
+#
+# Hora: tiene que acabar antes de las 09:00 de Madrid. La lanza pg_cron a las
+# 05:17 UTC (06:17 en invierno, 07:17 en verano) con
+# 20261202190000_programador_vigia_frescura.sql (pendiente del sí de Mikel);
+# el `schedule:` de las 04:23 UTC es el respaldo (trampa 15 de comun: un
+# diario de GitHub puede salir horas tarde).
+#
+# Solo lectura de producción: GET/HEAD de costaviva.org y del bucket público,
+# y una columna de fecha (max) de algunas tablas con SUPABASE_SERVICE_ROLE_KEY.
+# Nunca imprime filas ni datos personales.
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vigia-frescura
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar la frescura de cada campo
+        id: vigia
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node scripts/vigia/frescura.mjs --json datos-robots/frescura.json
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+      - name: Dejar el resultado para la rutina (datos-robots/frescura.json)
+        if: ${{ github.ref == 'refs/heads/main' && hashFiles('datos-robots/frescura.json') != '' }}
+        run: |
+          F=datos-robots/frescura.json
+          git config user.name "Costaviva (vigía)"
+          git config user.email "noreply@anthropic.com"
+          git add "$F"
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Vigía de frescura de los datos [skip ci]"
+          # Si choca con otro volcado, manda este (el más reciente).
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          echo "::warning::No se pudo subir $F"; exit 1
+      - name: En rojo si algún dato está viejo
+        if: ${{ steps.vigia.outputs.codigo != '0' }}
+        run: |
+          echo "Datos viejos: ver el resumen de la ejecución y datos-robots/frescura.json."
+          exit 1

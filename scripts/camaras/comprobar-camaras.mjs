@@ -59,6 +59,7 @@ import { ajustarConApis, consultarYoutube, consultarWindy } from "./apis-externa
 
 const BASE_URL = "https://costaviva.org";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 const CRON_SECRET = process.env.CRON_SECRET;
 if (!CRON_SECRET) {
   console.error("Falta la variable de entorno CRON_SECRET");
@@ -139,7 +140,7 @@ async function motivoFalloProxy(resp) {
 }
 
 async function comprobarImagen(slug) {
-  const resp = await fetch(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaCamarasBot/1.0" } });
+  const resp = await fetchConTiempo(`${BASE_URL}/webcam/${slug}`, { headers: { "User-Agent": "CostaVivaCamarasBot/1.0" } }, TIEMPO.propia);
   if (!resp.ok) return { ok: false, motivo: await motivoFalloProxy(resp) };
   // Índice de la fuente que sirvió de verdad (ver functions/webcam/[slug].js)
   // — >0 significa que la principal falló y el proxy recurrió sola a una de
@@ -217,9 +218,9 @@ async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
 // mismo que el de la anterior (frame congelado), y cuántos fallos seguidos
 // lleva (debounce de fallos/frame plano).
 async function estadoPrevioPorSlug() {
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,ultima_senal_en,hash_frame,hash_desde,fallos_seguidos`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,ultima_senal_en,hash_frame,hash_desde,fallos_seguidos`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
-  });
+  }, TIEMPO.lote);
   if (!resp.ok) return {};
   const filas = await resp.json();
   return Object.fromEntries(
@@ -316,11 +317,11 @@ async function main() {
     writeFileSync(join(tmpdir(), "camaras-vigiladas.json"), JSON.stringify(lecturas.map((l) => l.spot)));
   } catch {}
 
-  const resp = await fetch(`${BASE_URL}/registrar-estado-camaras`, {
+  const resp = await fetchConTiempo(`${BASE_URL}/registrar-estado-camaras`, {
     method: "POST",
     headers: { "content-type": "application/json", "X-Cron-Secret": CRON_SECRET },
     body: JSON.stringify(lecturas),
-  });
+  }, TIEMPO.propia);
   const texto = await resp.text();
   console.log(`/registrar-estado-camaras -> HTTP ${resp.status}: ${texto}`);
   if (!resp.ok) process.exit(1);

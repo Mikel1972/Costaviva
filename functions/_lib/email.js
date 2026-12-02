@@ -9,6 +9,7 @@
 //
 // Remitente por defecto: avisos@costaviva.org (dominio propio verificado en
 // Resend, ver CLAUDE.md). El SOS pasa el suyo (sos@costaviva.org).
+import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 const RESEND_URL = "https://api.resend.com/emails";
 export const REMITENTE_AVISOS = "Costaviva <avisos@costaviva.org>";
@@ -28,11 +29,11 @@ export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, t
   if (headers && Object.keys(headers).length) payload.headers = headers;
 
   try {
-    const res = await fetch(RESEND_URL, {
+    const res = await fetchConTiempo(RESEND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(payload),
-    });
+    }, TIEMPO.proveedor);
     if (!res.ok) {
       let cuerpo = "";
       try { cuerpo = await res.text(); } catch { cuerpo = "(sin cuerpo)"; }

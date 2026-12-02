@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFile
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FUENTE_POR_SPOT, BANDAS_OLA } from "../../functions/_lib/oleaje-camaras.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIR = join(RAIZ, "datos-robots", "oleaje-camaras");
@@ -117,7 +118,7 @@ async function etiquetasUsuarios(desdeIso) {
   if (!clave) return [];
   const url = `https://imncbmizxkorotpeisic.supabase.co/rest/v1/oleaje_etiquetas?select=origen,banda,spot_slug,observado_en&observado_en=gte.${encodeURIComponent(desdeIso)}&spot_slug=not.is.null&limit=5000`;
   try {
-    const r = await fetch(url, { headers: { apikey: clave, authorization: `Bearer ${clave}` } });
+    const r = await fetchConTiempo(url, { headers: { apikey: clave, authorization: `Bearer ${clave}` } }, TIEMPO.lote);
     return r.ok ? await r.json() : [];
   } catch { return []; }
 }
@@ -128,7 +129,7 @@ async function main() {
   const dia = new Date(ahora).toISOString().slice(0, 10);
   for (const u of URLS) {
     try {
-      const r = await fetch(u, { headers: { "user-agent": "costaviva-robot-examen" } });
+      const r = await fetchConTiempo(u, { headers: { "user-agent": "costaviva-robot-examen" } }, TIEMPO.lote);
       if (!r.ok) { console.log(`::warning::${u}: HTTP ${r.status}`); continue; }
       const filas = capturas(await r.json(), ahora);
       if (filas.length) appendFileSync(join(DIR_MOSTRADO, `${dia}.jsonl`), filas.map((x) => JSON.stringify(x)).join("\n") + "\n");

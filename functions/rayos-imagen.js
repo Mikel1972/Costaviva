@@ -10,9 +10,10 @@
 // que respete sus términos de uso), así que no se puede convertir en una
 // capa de puntos sobre nuestro propio mapa — es solo una imagen de
 // referencia nacional, y así se presenta en la app.
+import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 async function ultimoFichero() {
-  const resp = await fetch("https://www.aemet.es/es/api-eltiempo/rayos/timeline", {
+  const resp = await fetchConTiempo("https://www.aemet.es/es/api-eltiempo/rayos/timeline", {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
   });
   if (!resp.ok) throw new Error(`HTTP ${resp.status} (timeline)`);
@@ -26,7 +27,7 @@ async function ultimoFichero() {
 export async function onRequestGet(context) {
   try {
     const { archivo, actualizado } = await ultimoFichero();
-    const resp = await fetch(`https://www.aemet.es/es/api-eltiempo/rayos/imagen/rayos/${archivo}`, {
+    const resp = await fetchConTiempo(`https://www.aemet.es/es/api-eltiempo/rayos/imagen/rayos/${archivo}`, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
     });
     if (!resp.ok) throw new Error(`HTTP ${resp.status} (imagen)`);

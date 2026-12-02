@@ -26,6 +26,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { RAIZ, leerConfig } from "../precios/fuentes.mjs";
 import { preciosStripe } from "../../functions/_lib/precios.js";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RUTA_IDS = join(RAIZ, "functions", "_lib", "stripe-ids.json");
 const API = "https://api.stripe.com/v1";
@@ -59,7 +60,7 @@ async function stripe(metodo, ruta, cuerpo, idempotencia) {
   const headers = { Authorization: `Bearer ${clave}` };
   if (cuerpo) headers["Content-Type"] = "application/x-www-form-urlencoded";
   if (idempotencia) headers["Idempotency-Key"] = idempotencia;
-  const r = await fetch(`${API}${ruta}`, { method: metodo, headers, body: cuerpo ? form(cuerpo).toString() : undefined });
+  const r = await fetchConTiempo(`${API}${ruta}`, { method: metodo, headers, body: cuerpo ? form(cuerpo).toString() : undefined }, TIEMPO.lote);
   const j = await r.json();
   if (!r.ok) throw new Error(`Stripe ${metodo} ${ruta.split("?")[0]} -> ${r.status}: ${j?.error?.message || "?"}`);
   return j;
