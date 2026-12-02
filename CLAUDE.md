@@ -13,8 +13,7 @@ perfil, suscripción) se guarda mientras tenga la cuenta; todas las tablas con
 `user_id` tienen FK a `auth.users` con `on delete cascade` o `set null`
 (comprobado en producción el 2026-12-02), salvo `uso_claude`. Lo que caduca
 antes son datos técnicos, y lo hace `public.limpiar_datos_caducados(p_aplicar)`
-(`supabase/migrations/20261202113700_retencion_datos.sql`, **pendiente del sí
-de Mikel**), que pg_cron lanza cada domingo a las 03:17 UTC (trabajo
+(`supabase/migrations/20261202113700_retencion_datos.sql`, **aplicada en producción**), que pg_cron lanza cada domingo a las 03:17 UTC (trabajo
 `retencion-datos`). Como mucho 20.000 filas por regla y pasada. El repo es
 público: ni la migración ni ningún workflow imprimen recuentos. La sección
 `#plazos` de `/privacidad` (es, en, pt) dice lo mismo: si cambias un plazo,
@@ -31,400 +30,78 @@ cambia los cuatro sitios. Test: `test/retencion.test.js`.
 | País de uso (pago con tarjeta) | `suscripciones.paises_uso` | 14 días | `apuntarPaisUso` (`functions/_lib/pais-tarjeta.js`) recorta al apuntar; si alguien deja de abrir la app, sus últimos días se quedan (mejora pendiente) |
 | Copia de seguridad | artefacto de `copia-bd.yml` | 30 días | `retention-days` |
 
-Falta (R5 de comun): **no hay borrado de cuenta**. Hoy se pide por email a
-datos@costaviva.org y se borraría a mano en Supabase; el cascade borra las
-filas pero no las fotos del bucket privado `capturas-fotos`
-(`<user_id>/…`), que quedarían huérfanas. Propuesta, decide Mikel: «Borrar mi
-cuenta» en Mi suscripción → «Tus datos» (cancelar Stripe, borrar
-`capturas-fotos/<uid>/`, luego `auth/v1/admin/users`), como
-`eliminar-cuenta.js` de Pólizas.ai. También decide Mikel: plazo de
-`alertas_sos` (ubicación de una alerta SOS; propuesta: 12 meses), de las
-`invitaciones` con email de alguien que nunca se dio de alta (propuesta: 12
-meses tras caducar) y de las cuentas desactivadas o sin entrar (hoy se
-guardan sin plazo por decisión suya del 2026-09-28; propuesta: aviso a los
-24 meses sin entrar, borrado a los 36 tras dos avisos).
+Segunda tanda (2026-12-02, plazos y cuentas inactivas decididos por Mikel),
+migración **sin aplicar** `20261202170000_retencion_sos_invitaciones.sql`
+(sustituye la función con `create or replace`: las 7 reglas de antes y 3
+nuevas; el `test/retencion.test.js` lee siempre la última migración que la
+define):
 
-## Viento de /prevision: MET Norway, con Open-Meteo de respaldo (2026-12-01, aprobado por Mikel)
+| Dato | Dónde | Plazo | Cómo se cumple |
+|---|---|---|---|
+| Ubicación de una alerta SOS | `alertas_sos` | 12 meses desde `creado_en` (no tiene "cerrada") | la función |
+| Invitaciones con descuento sin canjear (email del invitado) | `invitaciones` | 30 días tras caducar o anularse | la función |
+| Invitaciones canjeadas de cuentas ya borradas | `invitaciones` (`user_id` a NULL por el SET NULL) | 30 días tras el canje | la función; las de cuentas vivas se quedan (sostienen acceso/descuento) |
+| Cuentas sin usar | toda la cuenta | aviso a 24 meses, 2.º aviso a 35, borrado a 36 | `cuentas-inactivas.yml` (abajo) |
 
-Por la comparativa con las boyas (`datos-robots/fuentes/COMPARATIVA.md`, 14
-días, 4527 horas-boya): velocidad MAE 2,13 m/s MET frente a 2,61 Open-Meteo
-(RMSE 2,70 / 3,27); dirección empatada (MAE 29° / 28°, RMSE 44° / 43°), así
-que velocidad Y dirección salen de MET. Rachas: no se muestran en /prevision
-y el formato compact de MET no las trae. MET es CC BY 4.0 / NLOD, comercial.
+### Borrar mi cuenta (2026-12-02, R5, aprobado por Mikel)
 
-- `functions/_lib/viento-metno.js`: /prevision sigue pidiendo todo el forecast
-  a Open-Meteo (con `FUENTE_VIENTO` forzado a openmeteo en esa petición) y pone
-  encima, hora a hora, el viento de la instantánea `atmosfera/todos.json`.
-  **Respaldo por valor**: instantánea que falta, ilegible o con más de 6 h
-  (`MAX_EDAD_VIENTO_MET_HORAS`) → todo Open-Meteo y `avisoViento` en cada
-  spot; spot que no está (Nueva Zelanda: el script solo cubre `SPOTS_ES`, y
-  NZ ni la lee) u hora sin velocidad o dirección → Open-Meteo.
-- Campos nuevos: `fuenteViento` en cada bloque (`metno` | `openmeteo`) y en
-  cada spot (`metno`, `openmeteo` o `metno+openmeteo`). `fuentesDatos` lleva
-  `metno` si algún spot lo usa, y `assets/js/meteo.js` ya pinta su crédito
-  (es/en/pt) junto al de Open-Meteo.
-- **Sesgo conocido, sin corregir a propósito:** MET +1,41 m/s frente a las
-  boyas (Open-Meteo −1,49); las boyas miden a pocos metros y los modelos a
-  10 m. El índice de mar (`mar-bueno.js` e `indiceMar()`, misma fórmula) sube
-  algo con más viento. No aplicar factores sin el sí de Mikel.
-- Vuelta atrás: `FUENTE_VIENTO=openmeteo` en Cloudflare (Production y Preview,
-  y redeploy) y como variable de repositorio (`prevision-precalculada.yml`).
-- Solo /prevision (bloques del spot, mapa, aviso de mar bueno). La hoja hora a
-  hora, las ubicaciones personales (`/meteo/forecast`) y `viento-campo` siguen
-  en Open-Meteo mientras no se ponga `FUENTE_VIENTO=metno`.
-- **Instantánea fiable (2026-12-01, propuesta `costaviva-instantanea-met-fiable`):**
-  el cron `23 */3` de `atmosfera` se saltaba muchas pasadas (trampa 15: del
-  2026-11-27 al 12-01, 2-4 instantáneas al día, huecos de ~14 h, y el viento
-  volvía a Open-Meteo). Ya no existe: la rehace `prevision-precalculada.yml`
-  (pg_cron, cada 30 min), que antes de calcular hace un HEAD del objeto
-  (`scripts/fuentes/edad-instantanea-met.mjs`, Last-Modified) y, con 2 h 45
-  min o más, corre `instantanea-met.mjs` y la sube (~75 s, una vez cada 3 h).
-  Con más de 6 h deja `::warning::` en el resumen del run; si MET o la subida
-  fallan, el cálculo sigue y se reintenta a los 30 min. `fuentes-gratuitas.yml`
-  `atmosfera` queda solo a mano. Requiere `FUENTES_GRATUITAS=true`.
-  Pruebas: `test/viento-metno.test.js` y `test/edad-instantanea-met.test.js`.
+`suscripcion.html` («Tu cuenta») → «🗑 Borrar mi cuenta» (`#borrar-cuenta`),
+siempre visible con sesión: ventana propia (nunca `confirm()`) en la que hay
+que teclear BORRAR / DELETE / APAGAR según el idioma. `POST /borrar-cuenta`
+(`functions/borrar-cuenta.js`): sesión validada antes de service_role, solo
+la cuenta del token, y la palabra también en el servidor. La lógica es
+`functions/_lib/borrar-cuenta.js` (la usa también el borrado por
+inactividad), en este orden:
 
-## Errores del navegador (2026-12-02)
+1. **Stripe**: cancela ya toda suscripción viva del cliente (si tiene un
+   cambio de plan programado, cancela su schedule). Si no puede (Stripe
+   caído, sin clave con suscripción viva), **no borra nada** y lo dice. El
+   cliente de Stripe y sus facturas se quedan (ley fiscal). Sin devolución
+   del tiempo pagado (lo dice la ventana). El año de Bizum no es
+   recurrente: no hay nada que cancelar.
+2. **Grupos**: el grupo es de sus miembros (se borra cuando sale el último).
+   Como `grupos.creado_por` tiene ON DELETE CASCADE, antes se pasa la
+   autoría al miembro más antiguo que queda; si no queda nadie, fila
+   anónima en `grupos_historico` y se borra el grupo (como
+   `eliminar_grupo()`).
+3. **Fotos**: `capturas-fotos/<uid>/…` (único bucket con ficheros de
+   usuarios), listando la carpeta y por lotes.
+4. `auth/v1/admin/users/<id>`: el cascade se lleva el resto (en producción
+   todas las FK a `auth.users` son CASCADE o SET NULL, comprobado el
+   2026-12-02); `uso_claude` lo anonimiza la retención.
+5. Email de confirmación (es/en/pt) por `_lib/email.js`.
 
-`assets/js/errores-navegador.js` (primer `<script>` de las páginas de la app;
-en `index.html` y `login.html` justo después del salto `sin-sesion`;
-`test/errores-navegador.test.js` lo comprueba) manda cada error de JS,
-promesa rechazada o script que no carga a `POST /errores-navegador`
-(`functions/errores-navegador.js`): como mucho 5 por carga de página, cada
-uno una vez, y si el envío falla no pasa nada. Gratis y sin terceros. Se
-guarda agregado (una fila por día y error, con contador) en
-`public.errores_navegador` mediante `registrar_error_navegador` (service
-role; RLS sin policies; tope de 200 errores distintos al día; retención de 30
-días dentro de la propia función), migración
-`20261202120000_errores_navegador.sql`. Las páginas SEO generadas
-(`/spots`, `/mareas`, `/especies`…) no lo llevan: casi no tienen JS propio.
+Las cuentas de administrador no se borran por aquí. `stripe-webhook.js`
+ignora (200) el evento de cancelación que llega cuando la cuenta ya no
+existe (FK 23503), para que Stripe no lo reintente días. Pruebas:
+`test/borrar-cuenta.test.js`; `test/endpoints-auth.test.js` (producción)
+comprueba que sin sesión o sin secreto responden 401.
 
-- **Privacidad (como el contador de visitas):** mensaje de 300 caracteres
-  como mucho, sin query strings, emails, tokens/JWT, ids ni números largos;
-  fichero y página sin query; familia del navegador («Safari móvil»), nunca
-  el User-Agent; commit (`CF_PAGES_COMMIT_SHA`). Ni IP, ni usuario, ni
-  sesión, ni cookies. El cliente limpia y el servidor vuelve a limpiar
-  (`functions/_lib/errores-navegador.js`).
-- Solo acepta POST con `Origin` de la propia web; robots y extensiones se
-  descartan.
-- **Informe diario:** solo en el EMAIL (`informe-diario-email.js` añade al
-  final «Errores en el navegador (24 h)»: los 5 más repetidos con página y
-  mensaje, «ninguno» o el motivo si no se pudo consultar). **Nunca en el
-  Issue ni en los logs de Actions: el repo es público.**
+### Cuentas inactivas (2026-12-02, R9, decisión de Mikel)
 
-## Auditoría de seguridad (2026-11-30, Mikel: «arréglalo todo»)
+Aviso por email a los **24 meses** sin entrar, segundo aviso a los **35** y
+borrado (el mismo `borrarCuenta`) a los **36**, solo si se enviaron los dos
+avisos (el segundo hace ≥ 30 días) y no ha vuelto. Nunca cuentas con pago
+vivo (Stripe active/trialing/past_due/unpaid/incomplete/paused o año de
+Bizum vigente), de administrador ni con acceso permanente. «Última
+actividad» = la mayor de `last_sign_in_at`, alta, última renovación de
+sesión (`auth.sessions`: con la sesión abierta no se vuelve a iniciar
+sesión) y último `eventos_uso`; un aviso anterior a esa actividad no cuenta.
 
-Migraciones **sin aplicar** (cada una necesita su sí y `sql-aprobado`):
-`miembros_grupo_update_columnas` (en `20261130100000_seguridad_auditoria.sql`) (UPDATE de miembros_grupo
-solo en las columnas `compartir_*`; WITH CHECK en salidas_pesca y
-spots_usuario), `contactos_emergencia_maximo` (en `20261130100000_seguridad_auditoria.sql`) (5 contactos
-por usuario), `regalo_black_friday_unico` (en `20261130100000_seguridad_auditoria.sql`) (un regalo BF por
-comprador), `rayos_tope_usuario` (en `20261130100000_seguridad_auditoria.sql`) (60 consultas de Xweather
-por usuario y día; tabla nueva en el baseline),
-`invitaciones_grupo_rpc` (en `20261130100000_seguridad_auditoria.sql`) (las invitaciones de grupo las crea
-`crear_invitacion_grupo`; fuera el INSERT del cliente) y
-`permisos_funciones` (en `20261130100000_seguridad_auditoria.sql`) (es_miembro_de solo responde por uno
-mismo; rls_auto_enable sin EXECUTE). El código funciona con y sin ellas.
-
-- `/sos-alerta`: 3 avisos por email por hora y usuario, 5 destinatarios
-  como mucho; el aviso lo registra el servidor (alarma.html ya no inserta
-  en alertas_sos). Si no se puede contar, se envía (es una emergencia).
-- `/identificar-captura` falla cerrado (503 `sin_comprobar`) y reserva la
-  fila de uso_claude antes de llamar a Claude (PATCH después).
-- Texto de la base en innerHTML: siempre escapado (`esc` en grupos.html,
-  `escaparHtmlCam` en index.html, `escNombre` en diario.html).
-- Workflows: `permissions` mínimo en todos; inputs por `env:`, nunca
-  `${{ inputs.* }}` dentro de `run:`. Pendiente: fijar acciones a SHA.
-- Test: `test/seguridad-2026-11-30.test.js`, `test/escapar-html.test.js`,
-  `test/sos-limite.test.js`.
-
-## Aviso de mar bueno (2026-12-01, Mikel: «hazlo»; APAGADO hasta que lo encienda)
-
-Retención (robot de patrones de uso, 30/11: cuentas que se enfrían). Email
-«🌊 Mar bueno en <spot>» **solo a quien lo pide** (LSSI): casilla «Avísame
-por email cuando el mar esté bueno en mi spot favorito» en «Tu cuenta»
-(`suscripcion.html#mar-bueno`), **desmarcada por defecto**. Sin IA ni APIs de
-pago.
-
-- **Mar bueno** (`functions/_lib/mar-bueno.js`): en las próximas 24 h de la
-  previsión precalculada (`prevision/es.json`, los 8 bloques de 3 h) hay
-  **2 bloques seguidos de día** (empiezan de 6:00 a 18:00, hora del spot) con
-  **índice de mar < 34**: la fórmula de `indiceMar()` de `index.html` (test
-  que lo compara) y el corte del verde «tranquilo» de `nivelMar()`. Solo
-  spots fijos favoritos (los personalizados no están en `/prevision`; NZ
-  tampoco por ahora). Hasta 3 spots por email.
-- **1 email cada 7 días como mucho**: `reservar_aviso_mar_bueno()` marca
-  `perfiles.aviso_mar_bueno_ultimo_en` antes de enviar y
-  `anular_reserva_aviso_mar_bueno()` la quita si Resend falla.
-- **Baja en un clic**: enlace `/baja-mar-bueno?t=<aviso_mar_bueno_token>`
-  (GET apaga y enseña una página; POST para `List-Unsubscribe-Post`, RFC 8058)
-  + cabeceras `List-Unsubscribe` (`enviarEmail` admite `headers`). El email
-  dice por qué lo recibe. es/en/pt por `user_metadata.idioma`.
-- **Interruptor `AVISO_MAR_BUENO_ACTIVO`** (Cloudflare Pages, solo `true`):
-  apagado, `/avisar-mar-bueno` responde 200 `apagado` sin leer nada.
-- Cron: `aviso-mar-bueno.yml` a las 17:43 UTC (mañana entero en las 24 h),
-  `X-Cron-Secret` con `PRESION_CRON_SECRET`. Guarda: más de 100 de golpe, no
-  envía ninguno. Sin previsión precalculada reciente, no envía.
-- Migración **sin aplicar** `20261201090000_aviso_mar_bueno.sql` (columnas
-  en `perfiles` + RPC `fijar_aviso_mar_bueno` para authenticated y 4
-  funciones solo service_role; sin tablas ni policies nuevas). Sin ella la
-  casilla no sale y el endpoint responde `migracion_pendiente`.
-- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
-  (2) `AVISO_MAR_BUENO_ACTIVO=true` en Cloudflare Pages Production y
-  redeploy (trampa 1). `CRON_SECRET`, `RESEND_API_KEY` y
-  `SUPABASE_SERVICE_ROLE_KEY` ya existen. Pruebas: `test/mar-bueno.test.js`.
-
-## País de residencia obligatorio antes de pagar (2026-11-25, aprobado por Mikel)
-
-La zona de precio ya **no** sale del país de la conexión: sale del país de
-residencia que la persona declara antes de pagar (tarjeta o Bizum). Es
-además una de las tres pruebas de residencia para el IVA (con el país de la
-tarjeta y el de la conexión/uso).
-
-- **Página** (`suscripcion.html`): selector obligatorio «País de residencia»
-  (todos los ISO-2 + XK, `assets/js/pais-residencia.js`, nombres con
-  `Intl.DisplayNames` en es/en/pt), relleno con el país de la conexión
-  (`/precios-zona` devuelve `pais_ip`). Al cambiarlo pide
-  `/precios-zona?pais=XX` (misma lógica: `zonaDePais`) y repinta los
-  precios; el plan elegido se vuelve a elegir. Nota «El precio depende de tu
-  país de residencia (impuestos y moneda locales).» (`prec.nota_residencia`).
-  Bizum solo se enseña con España.
-- **Servidor** (`crear-checkout-stripe.js`): `pais_residencia` obligatorio
-  (400 `falta_pais_residencia` / `pais_residencia_invalido`); zona y precio
-  por ese país. Metadatos del checkout (y de la suscripción o del pago):
-  `pais_residencia`, `pais_ip` (se sigue guardando) y `zona`. Bizum solo con
-  residencia `ES` (403 `bizum_solo_residentes_espana`), aunque la conexión
-  sea española. Lógica pura en `functions/_lib/pais-residencia.js`.
-- **Webhook**: `checkout.session.completed` y el pago de Bizum copian
-  `metadata.pais_residencia` a `suscripciones.pais_residencia` con un PATCH
-  aparte que nunca rompe el evento (`guardarPaisResidencia`).
-- **Tarjeta y uso** (sección siguiente): igual que antes; la zona "cobrada"
-  de referencia es `metadata.zona`, que ahora es la de la residencia.
-- **Informe diario** (`informe-zonas-tarjeta.mjs` → `lineasInforme(filas,
-  config)`): «Residencia declarada ≠ tarjeta» por zonas y las pruebas del
-  IVA (`pruebasResidencia`: ≥2 pruebas que coinciden entre residencia,
-  tarjeta y país de uso más visto), solo recuentos.
-- **Migración `20261126090000_pais_residencia.sql`** (solo la columna y su
-  check ISO-2), **sin aplicar**: hasta entonces todo funciona y la columna
-  simplemente no se escribe. Privacidad (es/en/pt) lo explica.
-- Pruebas: `test/pais-residencia.test.js` (checkout con fetch falso) y la de
-  navegador «Mi suscripción pide el país de residencia…».
-
-## Zona de precio por el país de la tarjeta y por el uso (2026-11-25, Mikel: «móntalo ya»)
-
-La zona se cobra por el país de la conexión al pagar; con una VPN se pagaba
-la zona barata. Ahora (lógica pura en `functions/_lib/pais-tarjeta.js`, red
-en `functions/_lib/corregir-zona.js`, test `test/pais-tarjeta.test.js`):
-
-- **Tarjeta**: en `checkout.session.completed` (suscripción) y en
-  **`invoice.paid`** (evento nuevo: Mikel lo añade en Stripe → Webhooks) se
-  lee `card.country` de la tarjeta por defecto (un GET de la suscripción con
-  `expand`; sin Radar ni productos de pago) y se guarda
-  `suscripciones.pais_tarjeta` / `zona_tarjeta` (`zonaDePais`).
-- **Uso**: `/dispositivos` (cada apertura de la app), tras responder, apunta
-  en `suscripciones.paises_uso` el país de la conexión de hoy (`request.cf`,
-  2 letras, nunca la IP), solo para suscripciones de tarjeta vivas y solo 14
-  días. Umbral `DIAS_OTRA_ZONA` = 3 días distintos en `VENTANA_USO_DIAS` = 14
-  desde otra zona y **ninguno** desde la pagada (un viaje no cuenta).
-- **Si la zona real no es la cobrada**: el pago de hoy no se toca. Mismo plan
-  (ámbito, periodo, fundador) con el precio de la zona real
-  (`precioParaZona` + `lookup_key`, nunca ids a mano),
-  `proration_behavior=none` → vale desde la próxima factura; a la vez, email
-  en es/en/pt («desde tu próxima renovación, X»). **Una vez por suscripción**
-  (`zona_correccion_sub`), reserva con PATCH condicional, `Idempotency-Key`
-  en Stripe; si el email falla, el reintento solo manda el email. Sin
-  `RESEND_API_KEY` no se cambia nada (nunca sin avisar).
-- **Otra moneda (EUR ↔ NZD) no se intenta**: la API de Stripe no deja
-  cambiar la moneda de una suscripción ya creada (`currency` solo existe al
-  crearla). Con el sí de Mikel (2026-11-25): la suscripción **no se renueva al acabar lo pagado** (`cancel_at_period_end`) y le llega un email (es/en/pt) para volver a suscribirse al precio de su país (`zona_correccion='no_renovar_moneda'`). Sin email configurado no se toca nada.
-  **Hoy es el único caso real** (zonas activas: UE/EEE y resto en EUR a 1,0,
-  que dan el mismo precio y no se tocan, y NZ en NZD). Con un cambio de plan
-  programado (schedule): `revisar_programado`.
-- Bizum, admin/permanente/invitación (sin suscripción de Stripe) y pagos sin
-  país: nada. Informe diario: paso «Tarjetas de otra zona»
-  (`scripts/precios/informe-zonas-tarjeta.mjs`), solo recuentos y zonas.
-- Migración `20261125220000_pais_tarjeta.sql` (solo columnas + checks en
-  `suscripciones`, sin tablas ni RLS nuevas). Sin aplicar, todo responde sin
-  hacer nada. Privacidad (es/en/pt) lo explica.
-
-
-## Olas: una lectura de cámara dudosa nunca baja la ola (2026-11-25, Mikel: «haz la A»)
-
-Día de mar de fondo fuerte (boyas: AP Bilbao 3,0 m, Pasaia 2,8 m, Bares 4,8 m).
-Zarautz, con 3,5–3,8 m fuera y el modelo × coeficiente en 0,8–1,0 m, bajó a
-0,5–0,6 m por una lectura de su cámara de las 16:26 con poca luz (0,42 m,
-margen 0,2–0,8: poco segura). Desde ahora, en `aplicarCamarasASpots`
-(`functions/_lib/oleaje-camaras.js`), una lectura **poco segura**
-(`lecturaPocoSegura`, margen x3 o más) solo puede **subir** la ola: si queda
-por debajo del modelo, el bloque de la lectura se queda con el modelo y el
-cociente para los demás bloques (y para los spots vecinos) es como mínimo 1.
-Las lecturas seguras siguen mandando igual, suban o bajen. Pruebas en
-`test/oleaje-camaras.test.js` (caso real de Zarautz).
-## Pagar 1 año con Bizum (2026-11-25, aprobado por Mikel; APAGADO hasta que Stripe apruebe Bizum)
-
-Bizum en Stripe es **solo de pago único**: sin suscripciones, sin
-`setup_future_usage`, solo EUR (0,50–5.000 €), clientes de España, B2C, y hay
-que pedirlo en el Dashboard. Por eso "anual con Bizum" = **un pago único que
-da 12 meses de Premium** + emails de aviso para renovarlo (no se renueva solo).
-
-- **Interruptor `BIZUM_ACTIVO`** (Cloudflare Pages, solo el texto `true`;
-  `bizumActivo()` de `functions/_lib/bizum.js`). Apagado: `/precios-zona` da
-  `bizum_activo: false`, el botón «Pagar 1 año con Bizum» no sale y
-  `/crear-checkout-stripe` con `metodo: "bizum"` responde 403
-  `bizum_no_activo` sin tocar Stripe. Encendido, el botón sale solo con
-  `COBRO_ACTIVO` y conexión desde España (`bizumDisponible`).
-- **Checkout** (`crear-checkout-stripe.js`, `{ metodo: "bizum", ambito, plan: "anual" }`,
-  función `checkoutBizum`): `mode=payment`, `payment_method_types[]=bizum`,
-  `price_data` en EUR por **el anual de la zona UE/EEE** (`precioBizum`, que
-  sale de `precioParaZona`: 34,99 € regional, 52,99 € Mundial; nunca otro
-  importe). Rechaza el mensual y el fundador (el fundador va ligado a seguir
-  suscrito), otras zonas (403 `bizum_solo_espana`) y a quien ya paga con
-  tarjeta (409 `ya_suscrito_tarjeta`). **Sin descuentos**: ni Black Friday
-  (400 `bizum_sin_codigo`), ni códigos de Stripe, ni cupón de invitación, ni
-  meses de «Invita a un amigo» (siguen pendientes para un pago con tarjeta).
-  Casilla con texto propio (`TEXTOS.*.bizum` de `consentimiento.js`, misma
-  `VERSION`). Metadatos: `supabase_user_id`, `metodo=bizum`, `periodo=anual`,
-  zona, ámbito, región, `lookup_key` y la aceptación.
-- **Webhook**: `checkout.session.completed` con `payment_status=paid` (o
-  `checkout.session.async_payment_succeeded`) → fila `active`, `anual`,
-  `metodo_pago='bizum'`, sin `stripe_subscription_id`, y
-  `periodo_actual_fin` = 12 meses desde hoy **o desde el fin de Bizum aún
-  vigente** (renovar antes alarga). Idempotente por `event.id` y por
-  `bizum_sesion_id`. Email de confirmación con «activo hasta el …, no se
-  renueva solo». Un evento de una suscripción de tarjeta no activa no pisa
-  un año de Bizum vigente; una de tarjeta activa sí (y vuelve a `tarjeta`).
-- **Acceso** (`mi_estado_suscripcion()`, migración
-  `20261125200000_bizum_anual.sql`): antes solo miraba `estado`; ahora con
-  `metodo_pago='bizum'` el acceso acaba en `periodo_actual_fin` (estado
-  `caducada`, plan gratis) y devuelve `metodo_pago`. La página enseña «pagado
-  con Bizum hasta el …» y solo ofrece renovarlo con Bizum.
-- **Avisos** (`functions/avisar-renovacion-bizum.js`, `X-Cron-Secret`;
-  `.github/workflows/aviso-renovacion-bizum.yml` cada día; sin IA): 7 días
-  antes y el último día, en es/en/pt (`user_metadata.idioma`), una vez por
-  periodo (`renovacion_avisada_fin` / `renovacion_ultimo_dia_fin` guardan el
-  fin avisado). Sin la migración aplicada responde 200 sin hacer nada.
-- **Lo que tiene que hacer Mikel para encenderlo**: (1) aprobar y aplicar la
-  migración `20261125200000_bizum_anual.sql`; (2) pedir Bizum en Stripe →
-  Settings → Payment methods (Stripe pide DNI/NIF y el número de registro
-  mercantil, que debe verse en la web); (3) en el webhook de Stripe añadir los
-  eventos `checkout.session.async_payment_succeeded` y
-  `checkout.session.async_payment_failed`; (4) poner `BIZUM_ACTIVO=true` en
-  Cloudflare Pages **Production** y redeploy (trampa 1). Nunca encenderlo
-  antes de aplicar la migración.
-- Lógica pura y tests: `functions/_lib/bizum.js`, `test/bizum.test.js`.
-
-## Base por IP: la zona de pesca de cada usuario (2026-11-25, idea de Mikel)
-
-Sin código postal en el alta, la app propone la zona al entrar:
-- `functions/ubicacion-aproximada.js`: devuelve solo lo que Cloudflare ya sabe
-  de la petición (`request.cf`: ciudad, región, país y coordenadas
-  aproximadas). No guarda la IP ni llama a nadie de fuera. `no-store`.
-- `index.html` (`proponerBase`): si el perfil no tiene base ni código postal
-  y la zona cae en una región con datos, sale «📍 Parece que estás cerca de
-  X. ¿Quieres que sea tu zona de pesca?» con «Sí, es mi zona», «Elegir en
-  el mapa» (guarda el siguiente toque) y «Ahora no» (30 días sin preguntar,
-  en ese navegador). La base manda sobre el código postal al abrir el mapa.
-- Migración `20261125180000_perfiles_base.sql`: `perfiles.base_lat`,
-  `base_lon`, `base_nombre`, `base_origen` ('ip' | 'mapa') y
-  `base_fijada_en`, con checks y `grant update` solo en esas columnas (la
-  política de UPDATE de la propia fila ya existía). Sin políticas nuevas.
-- Pruebas: `test/base-ip.test.js` y la de navegador «el mapa propone la zona
-  por IP».
-- **Interior y cambio de zona (2026-11-26, caso real: el móvil de Mikel
-  salía en Madrid, como casi todas las conexiones móviles de España, y
-  pulsó «Sí»):** si la zona aproximada está a más de `BASE_MAX_KM_SPOT`
-  (40 km) de cualquier spot, no se propone: sale «¿Dónde sueles pescar?
-  Elige tu zona en el mapa» sin «Sí». Y en el menú 👤, «📍 Que el mapa
-  empiece aquí» guarda el centro de la vista como base (`base_origen`
-  'mapa'). Prueba de navegador «con la IP en Madrid».
-
-## Hoja de previsión del spot: 24 h gratis, 7 días Premium (2026-11-19 y 2026-11-26)
-
-`assets/js/hoja-prevision.js` + «📋 Previsión hora a hora» en la ficha.
-Selector «Próximas 24 h | 📅 7 días»: los 7 días son Premium (sin Premium,
-«🔒 7 días · Premium» lleva a /suscripcion). En 7 días (`serieSemana`), las
-24 primeras horas una a una y después una columna cada 3 h (00, 03…), con
-el día encima («vie 28») y una raya al cambiar de día; la pleamar/bajamar
-solo se marca con columnas horarias. Los datos de 8 días se piden solo al
-abrir los 7 días (`datosHorariosSpot(s, { dias: 8 })`, caché aparte). El
-resumen «¿mejora o empeora?» es siempre de las próximas 24 h. Pruebas:
-`test/hoja-prevision.test.js` (en tests.yml desde el 2026-11-26).
-## Alta: ventajas arriba y solo el email (2026-11-25, Mikel: «revisa la pantalla de login y mejórala»)
-
-Del 21 al 25/11 llegaron visitas al alta y nadie lo intentó (ni un intento
-en los logs de Auth). Cambios en `login.html`:
-- Tres ventajas encima del formulario (`login.ventaja_*`): 14 días de
-  Premium, sin tarjeta y al acabar plan gratis sin cargos, solo el email.
-  Todo cierto (`mi_estado_suscripcion`); si cambia el cobro, cambiarlas.
-- **Sin código postal en el alta** (Mikel: solo servía para centrar el mapa;
-  obligatorio con 5 cifras dejaba fuera a quien no es de España, NZ o
-  Portugal). El alta pide solo el email. Los 9 perfiles que ya lo tienen siguen
-  centrando el mapa con él (`index.html`, `/geocodificar`). Siguiente paso
-  acordado: proponer la «base» dentro de la app con la ubicación aproximada
-  por IP de Cloudflare (`request.cf`) y preguntar si la quiere como su zona.
-- En el móvil no sale «Llévatela contigo» (el QR no sirve en el propio móvil).
-- Alarma SOS «(muy pronto)» en vez de «(no disponible todavía)».
-## Al abrir la app, solo los spots (2026-11-07, pedido de Mikel)
-
-Mikel: "Cuando se abre la app, sale por defecto la profundidad. No debe ser
-así. Cuando se entra en la app, solamente deben aparecer marcados los spots.
-Todo lo demás desactivado." Causa: la modalidad se recuerda (`va_modalidad`)
-y Embarcación encendía sola las isóbatas y la flota faenando; Submarina, el
-tipo de fondo; GFW y las capas de mar restauraban su "encendido" guardado.
-
-Regla desde hoy: al abrir `index.html` solo se ven los spots (con el resumen
-por regiones a zoom bajo) y las zonas sin pesca (aviso legal, orden de Mikel
-del 2026-10-12: no se tocan). Todas las demás capas empiezan APAGADAS y solo
-se encienden a mano en esta visita; su encendido no se guarda ni se restaura.
-- Isóbatas (`capa-batimetria.js`): `capaVisible({ manual })` = solo
-  `manual === true`; ya no hay `porModalidad`. Solo "Profundidad" del
-  selector "Fondo". La profundidad de cada spot para el índice no cambia.
-- Tipo de fondo: Submarina ya no lo enciende (se quitó
-  `aplicarCapasModalidad` de index.html). La modalidad no enciende capas.
-- Flota faenando (`capa-flota.js`): en Embarcación sale el chip "🚤 Flota ▾"
-  plegado (móvil y ordenador); la capa (calor y parados) y la petición de
-  datos solo con la casilla "Ver en el mapa" (`data-flota-ver`, clave
-  `flota.ver` en es/en/pt) o al tocar Hoy/Ayer, eslora o ▶️.
-  `controlVisible(m)` / `capaVisible(m, ver)`, `ponerVer(v)`.
-- GFW (`capa-gfw.js`): `estadoInicial(guardado)` recuerda periodo y arte de
-  `va_gfw`, pero `ver` siempre `false`; ya no se guarda `ver`.
-- Capas de mar (🌿 🌡 〰 🌊): `cv_capas_mar` solo devuelve el fondo elegido;
-  las activas guardadas no se vuelven a encender.
-- Se siguen recordando (no son capas): modalidad, unidades, idioma, vista de
-  región y menú de capas plegado.
-Tests: `test/batimetria.test.js`, `test/capa-flota.test.js`,
-`test/capa-gfw.test.js`, `test/modalidad-mapa.test.js`,
-`test/capas-combinadas.test.js` y en `test/navegador/` "al abrir con
-embarcacion/submarina recordada solo se ven los spots" (con `va_gfw`
-`{ver:true}` y `cv_capas_mar` guardados). Capa nueva: que empiece apagada.
-
-## Coordenadas al tocar el mapa en Embarcación (2026-11-07, pedido de Mikel)
-
-Mikel: "Cuando esté en embarcación, el toque en pantalla debe permitir ver
-las coordenadas. Si quiero ir a un punto en concreto debo saber cuál es."
-Con la modalidad `embarcacion` (`vaEstado.modalidad`), tocar un punto vacío
-del mapa abre un globo con "📍 Coordenadas de este punto": grados y minutos
-decimales del GPS/plotter (`43° 24,123′ N · 2° 41,456′ W`; coma en es/pt,
-punto en en; N/S/E/W en los tres idiomas, como `formatoCoordenadas`) y grados
-decimales para pegar (`43.40205, -2.69093`, siempre con punto), cada línea
-con «Copiar» (portapapeles; si no, `execCommand`; si tampoco, selecciona la
-línea y dice "Selecciona y copia") y la × de Leaflet ("Cerrar coordenadas").
-- Puro en `assets/js/coordenadas.js` (`formatoMinutos`, `formatoDecimal`,
-  `normalizarLon` para Nueva Zelanda más allá de 180°, `copiarTexto`,
-  `contenidoGlobo`), `window.Coordenadas`. Claves `coords.*` en es/en/pt.
-- El toque en index.html (`map.on("click")` junto a "Añadir ubicación"):
-  un solo globo (el nuevo toque lo mueve); espera 280 ms y se anula con
-  doble toque, zoom o arrastre. Añadir ubicación manda (ese toque crea el
-  punto). Los spots no cambian (sus marcadores no pasan el toque al mapa).
-  Las capas con globo propio (zonas sin pesca, celdas de GFW, barcos
-  parados: `L.Path` marcado en `marcarToqueCapa`) se quedan con su globo.
-  Con capas de mar encendidas sale su globo de siempre y, en Embarcación,
-  las coordenadas debajo en el mismo globo.
-- En Costa y Submarina el toque hace exactamente lo de antes (nada, o el
-  globo de las capas de mar).
-- Profundidad del punto: no, porque necesitaría pedirla al WCS de EMODnet.
-Tests: `test/coordenadas.test.js` (en tests.yml) y en `test/navegador/`
-"tocar el mapa en embarcacion/costa".
+- Migración **sin aplicar** `20261202171000_cuentas_inactivas.sql`:
+  `avisos_inactividad` (fechas de los avisos, cascade),
+  `cuentas_inactivas_pasadas` (solo números por pasada) y
+  `cuentas_inactivas_candidatas()` (definer, solo service_role). Ambas
+  tablas en `baseline-seguridad.json`, RLS sin policies.
+- `cuentas-inactivas.yml` (martes 09:47 UTC, `AUTOMATION_PAUSED`, solo main,
+  `PRESION_CRON_SECRET`) → `POST /cuentas-inactivas`
+  (`functions/_lib/cuentas-inactivas.js`). **Por defecto solo cuenta**; para
+  escribir hacen falta las dos llaves: modo `aplicar` (a mano o variable
+  `CUENTAS_INACTIVAS_MODO=aplicar`) **y** `CUENTAS_INACTIVAS_ACTIVO=true` en
+  Cloudflare Pages (+ redeploy). Topes por semana: 50 avisos de cada tipo y
+  10 borrados. El aviso se apunta tras el 2xx de Resend. Repo público: la
+  respuesta y el registro no llevan recuentos; están en el log de
+  Cloudflare y en `cuentas_inactivas_pasadas`.
 
 ## Migraciones: solo se aplica la que Mikel aprobó (2026-10-11, incidente)
 
@@ -3809,6 +3486,8 @@ explicación.
 | `/crear-checkout-stripe` | `crear-checkout-stripe.js` | POST: crea una Stripe Checkout Session (suscripción mensual/anual, con prueba) para el usuario que llama | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/crear-portal-stripe` | `crear-portal-stripe.js` | POST: crea una sesión del Billing Portal de Stripe para gestionar/cancelar la suscripción propia | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/admin-invitaciones` | `admin-invitaciones.js` | GET/POST: lista, crea (cupón de Stripe + email), reenvía y anula invitaciones | **Admin**: token + `es_admin()` comprobados en el servidor antes de `service_role` |
+| `/borrar-cuenta` | `borrar-cuenta.js` | POST: borra la cuenta del token y todos sus datos (Stripe, grupos, fotos, auth), con la palabra tecleada | **Requiere** `Authorization: Bearer <token de sesión>` |
+| `/cuentas-inactivas` | `cuentas-inactivas.js` | POST semanal: avisos y borrado de cuentas inactivas (por defecto solo cuenta) | `X-Cron-Secret` |
 | `/canjear-invitacion` | `canjear-invitacion.js` | POST: canjea un código de invitación para el email de la sesión, una sola vez | **Requiere** `Authorization: Bearer <token de sesión>` |
 | `/stripe-webhook` | `stripe-webhook.js` | POST: recibe eventos de Stripe (checkout/suscripción/`invoice.payment_failed`) y actualiza `suscripciones`; idempotente por `event.id` (tabla `stripe_eventos`, 2026-10-07) | Sin sesión — verifica la firma `Stripe-Signature` con `STRIPE_WEBHOOK_SECRET` |
 

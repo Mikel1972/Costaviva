@@ -143,6 +143,14 @@ async function upsertSuscripcion(serviceRoleKey, fila) {
   });
   if (!resp.ok) {
     const detalle = await resp.text();
+    // La cuenta ya no existe (2026-12-02, «Borrar mi cuenta» o cuentas
+    // inactivas, _lib/borrar-cuenta.js): Stripe avisa de la cancelación
+    // después del borrado y la FK a auth.users lo rechaza (23503). No hay
+    // nada que guardar; sin esto Stripe reintentaría el evento días.
+    if (/23503/.test(detalle) && /suscripciones_user_id_fkey|auth\.users|users/.test(detalle)) {
+      console.log(`stripe-webhook: evento de una cuenta ya borrada (${fila.user_id}); ignorado`);
+      return;
+    }
     throw new Error(`Supabase respondió ${resp.status} al guardar la suscripción: ${detalle}`);
   }
 }
