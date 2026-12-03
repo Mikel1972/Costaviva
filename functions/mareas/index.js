@@ -13,6 +13,7 @@ import { enlacesHreflang } from "../_lib/seo/idiomas.js";
 import { ZONAS_NZ } from "../_lib/nz/zonas-nz.js";
 import { SPOTS } from "../prevision.js";
 import { BEACON_CF } from "../_lib/seo/base.js";
+import { bloqueMasBuscado } from "../_lib/seo/mas-buscado.js";
 import { fetchConTiempo, TIEMPO } from "../_lib/fetch-con-tiempo.js";
 
 const DORADO = "#A8792A";
@@ -115,6 +116,7 @@ ${cintaBfHtml("es")}
     <ul class="lista">
       ${spots.map((s) => `<li><a href="/mareas/${s.slug}">${escaparHtml(s.nombre)}</a></li>`).join("\n      ")}
     </ul>
+    ${bloqueMasBuscado(new URL(request.url).pathname, { claseLista: "lista" })}
   </div>
 ${BEACON_CF}
 </body>

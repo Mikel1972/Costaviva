@@ -2797,6 +2797,36 @@ con `aguaCercana` dice «temporalmente no disponible» si la cámara no ha leíd
 hoy ni ayer, o la cámara más cercana con lectura si el spot no tiene.
 Medida `fichas-spot-valor-propio`. Test `test/fichas-spot.test.js`.
 
+## Páginas «a un paso» de la primera página (2026-12-03)
+
+Páginas que Google ya enseña en las posiciones 8-20 (o con 20+ impresiones y
+CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
+`datos-robots/seo/gsc-consultas.json`.
+
+- **Lista sin IA**: `scripts/seo/a-un-paso.mjs` (en `indexacion-google.yml`,
+  justo después de `gsc-palabras.mjs`, martes y viernes) escribe
+  `datos-robots/seo/a-un-paso.json` (privado: cada página con sus búsquedas,
+  impresiones y posición) y `functions/_lib/seo/a-un-paso-enlaces.js`
+  (GENERADO: solo ruta, idioma y texto del enlace; no editar a mano, el test
+  comprueba que corresponde al JSON). Máximo 15 páginas; solo las que existen
+  (el texto sale de los mismos datos que la página).
+- **«Lo más buscado»** (`mas-buscado.js`): hasta 8 enlaces a esas páginas, en
+  el idioma de la página, al final de `/spots`, `/especies`, `/mareas`,
+  `/aprende` y las páginas de región (es/en/pt). Se pone en `conCache`
+  (base.js) y a mano en `/mareas` y `/mareas/region/*`. No va en `/` ni en
+  `/login` (portada = login, ver arriba).
+- **Mareas de NZ** (`mareas-nz-extra.js`, /en/tides/nz-*, /mareas/nz-*,
+  /pt/mareas/nz-*, spots y pueblos): frase con las pleamares y bajamares de
+  hoy y mañana debajo del h1, «Sol y luna hoy» y preguntas frecuentes (pleamar
+  hoy, bajamar hoy, mañana) con FAQPage. Sin datos de LINZ: «Temporalmente no
+  disponible» y sin preguntas.
+- **Fichas de spot** (es/en/pt, España, Portugal y NZ): «Mareas para pescar
+  hoy» (`bloqueMareasPesca` en `fichas-spot.js`) detrás de «Mejor hora»:
+  mareas del día, marea ahora y si a la mejor hora sube o baja (el siguiente
+  extremo tras esa hora), con enlace a la página de mareas del spot.
+- Título, descripción y h1 sin tocar. Medida `a-un-paso`. Test
+  `test/a-un-paso.test.js`.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía
@@ -6455,6 +6485,8 @@ Plan gratis de Pages Functions: **10 ms de CPU por petición**; si se pasa, Clou
 - Nada de `Intl.formatToParts` dentro de bucles: memorizar por minuto (`horaActualISO`).
 - `vigia-paginas.yml` (diario, sin IA, `scripts/vigia/paginas.mjs`) recorre todo el sitemap y `/prevision`: en rojo si una página falla dos veces o si la mayoría de spots están en error. Se identifica como robot (`UA_VIGIA`, 2026-11-26): ve lo que ven Google y Bing; sin «bot» la portada sin sesión daba 302 al login y el vigía salía en rojo cada día (24-26/11). `cpu-cloudflare.yml` del repo polizas-ai mide la CPU de las cuatro webs (token de Cloudflare con Account Analytics Read).
 - Lo que queda por encima de 10 ms en frío es `/prevision` (~100-150 ms) y las fichas de spot la primera vez: la solución de fondo es precalcular `/prevision` en un workflow y que la Function solo la sirva.
+
+- **Copia vieja mientras se rehace (2026-12-03)**: `conCache` guarda cada página `ttl` + `vidaVieja(ttl)` (45 min las de datos de hoy, 23 h las fijas) con `x-cv-generado`/`x-cv-ttl`; pasado `ttl` sirve la copia (`x-cv-cache: vieja`, max-age 60) y la rehace con `waitUntil`, una vez por isolate. `/prevision?region=nz` igual (30 min fresca + 45 min vieja, como los 75 min de la precalculada de España). Antes, la primera visita tras caducar esperaba a /prevision y /meteo (2-4 s). Test `test/cache-vieja.test.js`. Medida `cache-vieja`.
 
 ## Previsión precalculada (2026-11-22)
 

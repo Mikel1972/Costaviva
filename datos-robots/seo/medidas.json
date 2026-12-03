@@ -217,6 +217,32 @@
       "titulo": "Fichas de spot (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 — frase de abrigo en el primer párrafo (spots abrigados), «Mejor hora para pescar hoy» (índice de la app hora a hora sobre la serie en caché), «Sol y luna hoy», «Especies de temporada aquí» con la talla mínima de su zona y su norma, «Cámara» más cercana si el spot no tiene, y «Agua hoy» que ya no desaparece (temporalmente no disponible o la lectura más cercana). Título, descripción y h1 sin cambios",
       "pr": [],
       "paginas": ["^(/en|/pt)?/spots/(?!region/|fishing-licence$)[a-z0-9-]+$"]
+    },
+    {
+      "id": "a-un-paso",
+      "fecha": "2026-12-03",
+      "titulo": "Páginas a un paso de la primera página (posición 8-20 o CTR < 2 %, de Search Console, sin IA): mareas de NZ (en/es/pt) con la frase «pleamares y bajamares de hoy y mañana» bajo el h1, «Sol y luna hoy» y preguntas frecuentes con FAQPage; fichas de spot (es/en/pt) con «Mareas para pescar hoy» (mareas del día, marea ahora y si sube o baja a la mejor hora); bloque «Lo más buscado» en /spots, /especies, /mareas, /aprende y páginas de región (es/en/pt) enlazando las páginas a un paso. Título, descripción y h1 sin cambios",
+      "pr": [730],
+      "paginas": [
+        "^/en/tides/nz-[a-z0-9-]+$",
+        "^(/pt)?/mareas/nz-[a-z0-9-]+$",
+        "^(/en|/pt)?/spots/(?!region/|fishing-licence$)[a-z0-9-]+$",
+        "^(/en|/pt)?/(spots|especies|species|mareas|tides|aprende)(/region/[a-z0-9-]+)?$",
+        "^/mareas/malaga$",
+        "^/en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku)$",
+        "^/aprende/(potera|carrete-partes)$",
+        "^/en/species/chopa$",
+        "^/pt/aprende/(nudo-fg|nudo-albright)$"
+      ]
+    },
+    {
+      "id": "cache-vieja",
+      "fecha": "2026-12-03",
+      "titulo": "Páginas públicas más rápidas en la primera visita tras caducar: se sirve la copia guardada (hasta 45 min de más las de datos de hoy, un día las fijas) y se rehace detrás; la previsión de Nueva Zelanda igual (30 + 45 min). Sin cambios de contenido",
+      "pr": [731],
+      "paginas": [
+        "^(/en|/pt)?/(spots|especies|species|mareas|tides|aprende)(/[a-z0-9-]+)*$"
+      ]
     }
   ]
 }

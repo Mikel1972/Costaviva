@@ -1,0 +1,724 @@
+{
+ "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
+ "generado": "2026-12-03T07:30:08.549Z",
+ "hasta": "2026-11-30",
+ "paginas": [
+  {
+   "ruta": "/en/tides/nz-kawakawa-bay",
+   "impresiones": 203,
+   "clics": 0,
+   "posicion": 10.1,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "kawakawa bay tides",
+     "impresiones": 56,
+     "clics": 0,
+     "posicion": 9.9
+    },
+    {
+     "q": "high tide kawakawa bay today",
+     "impresiones": 17,
+     "clics": 0,
+     "posicion": 10.3
+    },
+    {
+     "q": "kawakawa tides today",
+     "impresiones": 13,
+     "clics": 0,
+     "posicion": 10.2
+    },
+    {
+     "q": "kawakawa bay low tide today",
+     "impresiones": 12,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "kawakawa bay tide",
+     "impresiones": 12,
+     "clics": 0,
+     "posicion": 9.4
+    },
+    {
+     "q": "kawakawa bay tides tomorrow",
+     "impresiones": 12,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "tide times kawakawa bay",
+     "impresiones": 12,
+     "clics": 0,
+     "posicion": 10.5
+    },
+    {
+     "q": "kawakawa bay tides today",
+     "impresiones": 11,
+     "clics": 0,
+     "posicion": 10.3
+    }
+   ],
+   "idioma": "en",
+   "texto": "Kawakawa Bay tides"
+  },
+  {
+   "ruta": "/mareas/malaga",
+   "impresiones": 61,
+   "clics": 1,
+   "posicion": 19.5,
+   "ctr": 1.6,
+   "consultas": [
+    {
+     "q": "tabla de mareas",
+     "impresiones": 27,
+     "clics": 0,
+     "posicion": 8.5
+    },
+    {
+     "q": "mareas benalmadena",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "mareas vivas",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 77.7
+    },
+    {
+     "q": "tabla de mareas malaga",
+     "impresiones": 3,
+     "clics": 1,
+     "posicion": 18
+    },
+    {
+     "q": "mareas",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 20.5
+    },
+    {
+     "q": "mareas de málaga",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 60
+    },
+    {
+     "q": "tabla de marea",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "tabla de mareas en málaga",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 21.5
+    }
+   ],
+   "idioma": "es",
+   "texto": "Mareas en Málaga"
+  },
+  {
+   "ruta": "/en/spots/region/portugal",
+   "impresiones": 59,
+   "clics": 0,
+   "posicion": 10.9,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "fishing",
+     "impresiones": 52,
+     "clics": 0,
+     "posicion": 9.1
+    },
+    {
+     "q": "portugal fisheries",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 17.5
+    },
+    {
+     "q": "common fish in portugal",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "peche en mer portugal",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "peche portugal",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "portugal fish species",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 46
+    },
+    {
+     "q": "portuguese fishing",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 64
+    }
+   ],
+   "idioma": "en",
+   "texto": "Fishing in Portugal"
+  },
+  {
+   "ruta": "/en/aprende/anzuelo-circular",
+   "impresiones": 39,
+   "clics": 0,
+   "posicion": 7.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "circle hook",
+     "impresiones": 38,
+     "clics": 0,
+     "posicion": 7
+    },
+    {
+     "q": "anzuelo circle hook",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 12
+    }
+   ],
+   "idioma": "en",
+   "texto": "Circle hook"
+  },
+  {
+   "ruta": "/en/aprende/cana-carrete-mantenimiento",
+   "impresiones": 35,
+   "clics": 0,
+   "posicion": 6.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "how to clean fishing rod",
+     "impresiones": 19,
+     "clics": 0,
+     "posicion": 6.5
+    },
+    {
+     "q": "maintain fishing rod at home",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 4.3
+    },
+    {
+     "q": "difference between fishing rod and moisturizer",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 7
+    },
+    {
+     "q": "fishing rod vs hand cream",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 8.3
+    },
+    {
+     "q": "how to maintain fishing rod",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 4
+    },
+    {
+     "q": "moisturizer vs fishing rod",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    }
+   ],
+   "idioma": "en",
+   "texto": "Rod and reel maintenance"
+  },
+  {
+   "ruta": "/aprende/potera",
+   "impresiones": 27,
+   "clics": 0,
+   "posicion": 9.8,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "potera",
+     "impresiones": 14,
+     "clics": 0,
+     "posicion": 11.1
+    },
+    {
+     "q": "que es una potera de pesca",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 9.6
+    },
+    {
+     "q": "potera que es",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 5
+    },
+    {
+     "q": "pootera",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "poteras",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 2
+    },
+    {
+     "q": "que es potera",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "que es una potera",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    }
+   ],
+   "idioma": "es",
+   "texto": "Potera"
+  },
+  {
+   "ruta": "/aprende/carrete-partes",
+   "impresiones": 26,
+   "clics": 0,
+   "posicion": 14.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "partes de un carrete",
+     "impresiones": 12,
+     "clics": 0,
+     "posicion": 7.8
+    },
+    {
+     "q": "el carrete",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 40.2
+    },
+    {
+     "q": "carrete",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 6.5
+    },
+    {
+     "q": "que son carretes",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 4
+    },
+    {
+     "q": "que son los carretes",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 2.5
+    },
+    {
+     "q": "partes de un carrete de pesca",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 3
+    },
+    {
+     "q": "qué es un carrete",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 7
+    }
+   ],
+   "idioma": "es",
+   "texto": "El carrete: tipos y partes"
+  },
+  {
+   "ruta": "/en/species/chopa",
+   "impresiones": 26,
+   "clics": 0,
+   "posicion": 11.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "chopa fish",
+     "impresiones": 24,
+     "clics": 0,
+     "posicion": 10.6
+    },
+    {
+     "q": "black seabream",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 5
+    },
+    {
+     "q": "chopas fish",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 30
+    }
+   ],
+   "idioma": "en",
+   "texto": "Black seabream"
+  },
+  {
+   "ruta": "/en/tides/nz-waihi-beach",
+   "impresiones": 25,
+   "clics": 0,
+   "posicion": 18.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "high tide bowentown today",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 10.3
+    },
+    {
+     "q": "bowentown tides today",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 11.3
+    },
+    {
+     "q": "high tide waihi beach",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 29.7
+    },
+    {
+     "q": "bowentown tides tomorrow",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 10.5
+    },
+    {
+     "q": "high tide bowentown",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 12.5
+    },
+    {
+     "q": "tide bowentown",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 14
+    },
+    {
+     "q": "tide times waihi beach",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 20
+    },
+    {
+     "q": "bowentown fishing tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 26
+    }
+   ],
+   "idioma": "en",
+   "texto": "Waihi Beach / Bowentown tides"
+  },
+  {
+   "ruta": "/pt/aprende/nudo-fg",
+   "impresiones": 25,
+   "clics": 0,
+   "posicion": 7.8,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "nó fg",
+     "impresiones": 14,
+     "clics": 0,
+     "posicion": 8.1
+    },
+    {
+     "q": "no fg",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 6.6
+    },
+    {
+     "q": "nó fg como fazer",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "no fg pesca",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 8
+    }
+   ],
+   "idioma": "pt",
+   "texto": "Nó FG"
+  },
+  {
+   "ruta": "/en/tides/nz-gulf-harbour",
+   "impresiones": 22,
+   "clics": 0,
+   "posicion": 9.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "gulf harbour tides",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 9.7
+    },
+    {
+     "q": "high tide gulf harbour",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "gulf harbour tide",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 8.5
+    },
+    {
+     "q": "high tide whangaparaoa today",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 11.7
+    },
+    {
+     "q": "high tide whangaparaoa",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 6
+    }
+   ],
+   "idioma": "en",
+   "texto": "Gulf Harbour (Whangaparaoa) tides"
+  },
+  {
+   "ruta": "/en/tides/nz-mangawhai-heads",
+   "impresiones": 22,
+   "clics": 0,
+   "posicion": 18.7,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "high tide mangawhai",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.3
+    },
+    {
+     "q": "mangawhai heads tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 23.5
+    },
+    {
+     "q": "mangawhai tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 27.5
+    },
+    {
+     "q": "tide mangawhai heads",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 22
+    },
+    {
+     "q": "hi tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "high tide low tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "high tide mangawhai today",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 21
+    },
+    {
+     "q": "low tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    }
+   ],
+   "idioma": "en",
+   "texto": "Mangawhai Heads tides"
+  },
+  {
+   "ruta": "/en/spots/nz-tairua",
+   "impresiones": 21,
+   "clics": 0,
+   "posicion": 19.7,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "tairua tides for fishing",
+     "impresiones": 13,
+     "clics": 0,
+     "posicion": 8.8
+    },
+    {
+     "q": "tairua",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 25
+    },
+    {
+     "q": "tairua fishing",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 22
+    },
+    {
+     "q": "tairua fishing charters",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 48
+    },
+    {
+     "q": "tairua marine forecast",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 20
+    },
+    {
+     "q": "tairua shores",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "tairua surf forecast",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 84
+    },
+    {
+     "q": "tairua tide times",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 41
+    }
+   ],
+   "idioma": "en",
+   "texto": "Fishing at Tairua"
+  },
+  {
+   "ruta": "/en/aprende/inchiku",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 13.1,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "inchiku",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 13.4
+    },
+    {
+     "q": "inchiku fishing",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 15.4
+    },
+    {
+     "q": "inchiku jigs",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "inchiku jig",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 12
+    },
+    {
+     "q": "inchiku varalice",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    }
+   ],
+   "idioma": "en",
+   "texto": "Inchiku"
+  },
+  {
+   "ruta": "/pt/aprende/nudo-albright",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 9.5,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "nó albright",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 9.2
+    },
+    {
+     "q": "albright knot",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 8.7
+    },
+    {
+     "q": "no albright pesca",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "bright knot",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 12
+    },
+    {
+     "q": "knot albright",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 16
+    },
+    {
+     "q": "nó albright união de linhas",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 4
+    }
+   ],
+   "idioma": "pt",
+   "texto": "Nó Albright"
+  }
+ ]
+}
