@@ -2684,6 +2684,125 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   que →, ▲ sigan saliendo en system-ui). `/mareas/*` ya iba con estilos en línea
   y letras del sistema: no se tocó.
 
+## Fichas con valor propio: especies (2026-12-02, Mikel: «que cada página pública sea distinta», solo datos reales)
+
+Debajo del h1 (nunca título, descripción ni h1: regla de las medidas), en
+/especies/<slug>, /en/species/<slug> y /pt/especies/<slug> (España, Portugal
+y NZ): `functions/_lib/seo/fichas-especie.js` (puro) y
+`carga-fichas.js` (tipo-fondo.json por env.ASSETS), aplicado en cada handler
+sobre el HTML ya hecho (`conFichaEspecie`), así no se pisan los ficheros de
+plantilla que tocan otras ramas.
+
+- Frase propia al final del primer párrafo (zonas, temporada más larga y más
+  corta, freza, número de spots), «Mes a mes» (12 meses por zona: ✓ temporada,
+  F freza, V veda, y la talla mínima de la zona con su norma), «Dónde se
+  pesca» (3-6 spots con su porqué: temporada ahora, fondo que prefiere;
+  máximo dos por región y desempate estable por especie) y «Cómo
+  reconocerla» (nombres con su fuente, grupo, fondo, profundidad
+  verificada). especies.json no trae fotos con licencia: sin imagen, y lo dice.
+- **Regla de Mikel: nunca inventar y nunca esconder un bloque.** Sin talla con
+  fuente → «Consulta la talla mínima en…» con el enlace oficial (BOE RD
+  560/1995, tabla de la DGRM o MPI). NZ: ninguna cifra, siempre MPI. Los
+  nombres es/pt de NZ son traducciones nuestras: no salen como «otros nombres».
+- Medida `fichas-especie-valor-propio`. Test `test/fichas-especie.test.js`.
+
+### Secciones con la redacción de las búsquedas y preguntas rotatorias (2026-12-02)
+
+- `busquedas-especie.js`: 2-4 secciones por especie con el título como se
+  busca (palabras-{es,pt,nz}.json y Search Console: «pesca de lubina»,
+  «pesca ao robalo», «snapper fishing», «spinning», «surfcasting»…): «Pescar
+  X desde costa», «Cebos y señuelos para X», «Cuándo se pesca X: mejor época y
+  hora», «Pescar X desde embarcación» (en: «X fishing from the shore», «Best
+  bait and lures for X»…; pt: «Pescar X de terra», «Iscos e amostras para
+  X»…). Solo datos de especies.json (cebos con su técnica y su fuente,
+  meses pico por zonas, freza, actividad si habla de horas, consejo de
+  profundidad) + guías de Aprende por técnica (`GUIA_TECNICA`) y spots. En
+  en/pt, nada que no tenga su campo traducido. Medida `especies-busquedas`.
+- `preguntas-especie.js`: «Preguntas frecuentes» desde
+  `datos/especies-preguntas.json` (rama `claude/preguntas-especies`; sin el
+  fichero no sale: función pendiente, la excepción a «nunca esconder»). 5-6
+  candidatas por especie; se ven 3, rotando cada 14 días desde el
+  2026-12-03 (`rotacion(id, n, periodo)`, determinista: todo el mundo,
+  Googlebot incluido, ve lo mismo; sin cloaking). Las de un `tipo` que ya
+  tiene sección fija no rotan («cuando» y «hora» → «Cuándo se pesca X»,
+  «cebo_senuelo» → «Cebos y señuelos», y «como» si pregunta por pescar desde
+  costa → «Pescar X desde costa»). Formato del fichero: `{ version, especies:
+  { id: [ { tipo, demanda, q, a, fuentes } ] } }`, lo genera
+  `scripts/especies-preguntas/generar.mjs` (no editarlo a mano). Entran en el FAQPage de la página (el que ya
+  haya o uno nuevo) solo las visibles. Medida `especies-preguntas-rotacion`.
+- Análisis sin IA: `scripts/seo/preguntas-resultados.mjs` (en
+  indexacion-google.yml, martes y viernes) escribe
+  `datos-robots/seo/preguntas-rotacion.json` y `preguntas-resultados.json`
+  (por pregunta: periodos visible, impresiones/clics/CTR de las búsquedas que
+  encajan con sus palabras en esa página, totales de la página).
+  **Fijar las ganadoras** (campo `<idioma>_ganadoras`, sale cuando cada
+  candidata ha salido 2 ciclos completos) es un paso de la rutina de SEO:
+  dejar solo esas 3 en `datos/especies-preguntas.json` (o un `fijas: true`)
+  con una PR y una medida nueva. Test `test/busquedas-especie.test.js`.
+
+## Fichas con valor propio: spots (2026-12-02, mismo pedido)
+
+/spots/<slug>, /en/spots/<slug> y /pt/spots/<slug> (España, Portugal y NZ),
+debajo del h1 y antes de «Condiciones de hoy»: `fichas-spot.js` (puro),
+aplicado en cada handler (`conFichaSpotIB`/`conFichaSpotNZ`,
+`carga-fichas-spot.js`). Ayudantes (las mareas tienen los suyos en
+`valor-marea.js`, `mejoresHorasHoy`/`solYLuna`, hechos a la vez; si se unifican,
+que sea sobre `VA.indiceSpotHoras`, que usan los dos):
+
+- `functions/_lib/seo/mejor-hora.js`: `mejorHoraDelDia(especiesDatos, horas,
+  contexto, ahoraISO)` = el índice de la app (mismo resultado que
+  `VA.indiceSpot`, el test lo compara) para cada hora de lo que queda de hoy
+  (o mañana entero si quedan < 3 h), con `VA.indiceSpotHoras` sobre el trozo
+  de serie necesario: decenas de ms de CPU en vez de ~100.
+  `contextoIndiceSpot` (indice-hoy.js) da el contexto;
+  `bloqueMejorHora(m, idioma, especie)` el HTML.
+- `functions/_lib/seo/sol-luna-hoy.js`: `solYLunaHoy(lat, lon, zona)`
+  (solDelDia + lunaCalculada, sin red; con horas de luz y culminación de la
+  luna) y `bloqueSolLuna(x, idioma)`.
+
+España y Portugal reutilizan la serie que ya pide `datosPaginaSpot`
+(devuelve `mejorHora`, `solLuna`, `aguaAlt`); NZ pide /meteo/* en paralelo a
+/prevision (caché en el edge, mismo límite de 4 s). Además: «Especies de
+temporada aquí» con la talla de su zona y su norma (NZ: MPI), «Cámara» solo
+si el spot no tiene (la más cercana con distancia) y frase de abrigo
+(`ABRIGO_SPOTS`) al final del primer párrafo.
+
+**Nunca esconder un bloque** (regla de Mikel): sin datos de hoy,
+«Temporalmente no disponible» (en/pt igual); sin especies este mes, en qué
+mes vuelven y cuáles; «💧 Agua hoy» ya no desaparece: `lineaAguaHoy(…, alt)`
+con `aguaCercana` dice «temporalmente no disponible» si la cámara no ha leído
+hoy ni ayer, o la cámara más cercana con lectura si el spot no tiene.
+Medida `fichas-spot-valor-propio`. Test `test/fichas-spot.test.js`.
+
+## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
+
+- Google guarda la meta description días: el resultado de /mareas/bakio decía
+  «hace 5 días — próxima pleamar 17:55», que parece un dato caducado. Desde
+  ahora la descripción (meta, og y twitter) de /mareas/<spot>, /pt/mareas/<spot>
+  y /en/tides/<spot> de España y Portugal no lleva horas ni valores:
+  `descripcionMarea()` en `functions/_lib/seo/descripcion-mareas.js`. Las
+  horas siguen en la página; título y h1 sin cambios. Medida
+  `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
+- **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
+  cambia a mitad de una medida de SEO que mide título o descripción.
+  /mareas/(getxo|laspalmas|santander|santona) siguen con la descripción con
+  datos hasta el **2026-12-09** (`pueblos-mareas`); quien llegue ese día (la
+  tarea programada que fusiona la PR #703 puede hacerlo) quita su línea y
+  añade esas cuatro a una medida nueva. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
+  hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
+  con horas en la descripción: al acabar la medida, pasarlas a
+  `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
+  `test/mareas-descripcion.test.js` comprueba que cada `hasta` = fecha de su
+  medida + 14 días.
+- **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
+  `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
+  sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
+  (`RE_CONTENIDO_DIARIO` en `functions/_lib/seo/sitemap.js`: cada spot en
+  /spots, /mareas y /tides en los tres idiomas, mareas por región y /mareas),
+  sin ETag y con una hora de caché. Sin commits diarios. El resto conserva la
+  fecha de sus datos. `indexnow.mjs --esperar` compara el sitemap servido sin
+  esas fechas.
+
 ## IndexNow, imágenes OG, PWA y 404 (2026-10-08, pedido de Mikel)
 
 Detalle y lo que le queda a Mikel en `SEO.md` ("IndexNow y mejoras
@@ -6342,6 +6461,30 @@ menor de 0,5 m dice «marea pequeña», p. ej. el Mediterráneo). Motivo: el pic
 de impresiones del 14/11 vino de las páginas de región. Prueba:
 `test/faq-region.test.js`. Nueva Zelanda igual (mismo día): mareas de LINZ por zona (`/prevision?region=nz`), sin «tabla» en la respuesta porque esas páginas solo tienen la lista.
 
+## Mareas de cada spot con contenido propio (2026-12-02, Mikel: «a la mayor velocidad»)
+
+`functions/_lib/seo/valor-marea.js` (puro; carga en `cargarValorMarea` y
+`valorMareaDe` de `seo/carga.js`) añade a /mareas/<spot>, /en/tides/<spot> y
+/pt/mareas/<spot> de España y Portugal, debajo del h1 y sin tocar título,
+descripción ni h1: párrafo con los datos de hoy (rango de la marea de hoy,
+coeficiente, dirección del mar y si el spot es abierto/abrigado, agua,
+cámara propia o la más cercana con enlace), «Mejor hora para pescar hoy»
+(el índice de pesca desde costa de la app en las horas que quedan, con
+`VA.indiceSpotHoras` = `indiceSpot` hora a hora en un solo paso, tramos de
+`mejoresVentanas` y la especie y motivos de la mejor hora), «Sol y luna»
+(`VA.solDelDia` y `lunaCalculada` de `luna.js`, sin red), curva SVG de hoy
+(coseno entre las pleamares y bajamares de `marea.hoyManana`; antes del primer
+extremo de hoy no se dibuja), «Especies de la zona» (de temporada y desde
+costa, con talla y norma de especies.json) y «Cerca de aquí» (km).
+**Regla de Mikel: nunca inventar y nunca esconder un bloque.** Dato que falla
+hoy → «Temporalmente no disponible»; ausencia estructural → alternativa real
+(sin especies de temporada: el mes en que vuelven y cuáles; sin talla con
+fuente: enlace al RD 347/2011 o a la DGRM; sin cámara: la más cercana).
+La serie horaria sale de las mismas consultas `/meteo/*` que /spots/<slug>
+(caché del edge), pedidas a la vez que /prevision. CPU: `partes()` de
+`regiones.js` memoriza `formatToParts` (era ~30 % del índice). Las páginas de
+Nueva Zelanda aún no lo llevan. Prueba: `test/valor-marea.test.js`.
+
 ## Títulos sin « | Costaviva» (2026-11-23, Mikel: «quítalo»)
 
 Bing Site Scan: 781 avisos «Title too long» (73-93 caracteres; recomienda
@@ -6359,6 +6502,37 @@ por palabra. El principio («Pesca en X», «Mareas hoy en X») no se toca.
 En Aprende, `SUFIJO_TEMA` da títulos con sentido a normas, apnea, fondeo y
 material de submarina (antes «General rules in Spain: types, which to use
 and uses from shore and boat»).
+
+## Llamada propia de cada página, debajo del dato (2026-12-02, Mikel: «haz todo»)
+
+En 30 días, ~150 visitas de buscadores y redes y 2 clics en la llamada. La
+genérica («Prueba Costaviva 14 días gratis», «¿Cuándo pica hoy…?») no decía
+qué gana esa persona en esa página. `functions/_lib/seo/cta-gancho.js`:
+
+- **Mareas** de España y Portugal: «Mira la cámara en directo y el índice de
+  pesca de hoy en Bakio» (cámara solo si el spot tiene webcam en la app,
+  `WEBCAMS`), si no «Mira el índice de pesca de hoy y la mejor hora para salir
+  en X». En /mareas/<spot> (español, estilo propio) es un `<h2 class="gancho">`
+  encima del botón de siempre; en /pt/mareas es el bloque entero.
+- **Especies** (es/en/pt de España y Portugal): «Lubina: mira hora a hora
+  cuándo pica hoy en tu spot», en lugar de «¿Cuándo pica hoy…?».
+- Botón «Pruébalo gratis 14 días →» / «Try it free for 14 days →» /
+  «Experimente 14 dias grátis →». **Sin precio**: «Sin tarjeta. Al acabar
+  sigues gratis con las mareas y las condiciones básicas». Mismo destino
+  (`/login?alta=1`, el middleware añade la fuente) y misma medición
+  (`paso_cta` de `visita.js`).
+- **Medidas en curso** (`CONGELADAS` + `ganchoPermitido()`): no se cambia la
+  llamada de una página mientras otra medida mide su llamada.
+  `cta-arriba-y-embudo` y `nz-profundidad-camaras` (26/11) → fichas de spot
+  (es/pt/en, también NZ y regiones), /en/tides y mareas de NZ **hasta el
+  2026-12-10 incluido**. /en/tides de España y Portugal comparte función con
+  /pt/mareas y se enciende sola el 11/12 (medida `cta-gancho-en-tides`). Las
+  fichas de spot y las páginas de NZ (`paginas-en.js`, `paginas-nz.js`,
+  `paginas-pt.js`) **no llevan el gancho**: desde el 11/12 se puede añadir con
+  su PR y su medida. El test exige que cada `hasta` sea el día 14 de su
+  medida.
+- Medida `cta-gancho` en `medidas.json`. Prueba: `test/cta-gancho.test.js` (la
+  importa `test/seo-paginas.test.js`).
 
 ## Cloudflare Web Analytics en las páginas públicas (2026-11-23, Mikel: «ponla»)
 
@@ -6381,6 +6555,44 @@ posición). **Cada cambio nuevo que toque páginas públicas se apunta en
 `medidas.json`** (fecha, título, PR y patrones de ruta) en la misma PR.
 La captación (`metricas_captacion`) también sale a diario desde ese día.
 Prueba: `test/efectividad.test.js`. Desde el mismo día (Mikel: «los temas en cuadros»), visitas, Google y efectividad salen como tablas Markdown (`tablaMd`) y el email las pinta como `<table>` (`functions/_lib/informe-html.js`); la captación lleva su tabla semana a semana.
+
+## Visitas sin robots (2026-12-02, Mikel: ~3.800 «directo» en 30 días frente a ~150 de buscadores y redes)
+
+Qué pasaba (análisis del código, sin datos personales):
+- Del 2 al 20 de noviembre el contador aún sumaba **cada GET** en el servidor
+  (`_middleware.js`): cualquier robot con user-agent de navegador, y los
+  nuestros sin «bot» en el nombre (`CostaVivaApp/0.1`, el `node` por defecto
+  de `fetch` en Node 22, que la lista no cogía), contaba como «directo». Son
+  19 de los 30 días: la mayor parte de los ~3.800. Desde el 21/11
+  (`CONTADOR_FIABLE_DESDE` del informe) solo cuenta la baliza de
+  `assets/js/visita.js`, que necesita un navegador que ejecute JavaScript.
+- Lo que aún se colaba desde el 21/11, y se cierra aquí:
+  1. **Previews**: la baliza contaba en cualquier `*.pages.dev`, y las previews
+     escriben en la base de datos de producción. Ahora solo
+     `costaviva.org`/`www.costaviva.org` (`HOSTS_CONTADOS`).
+  2. **Páginas precargadas**: Chrome «prerenderiza» páginas desde la barra de
+     direcciones (sin referer = «directo») y ejecuta su JavaScript aunque la
+     persona no llegue a abrirlas. `visita.js` espera a `prerenderingchange` y,
+     en pestañas abiertas en segundo plano, a que se vean; el servidor descarta
+     además `Sec-Purpose: prerender`.
+  3. **Usuarios de la app**: cada vez que alguien con cuenta abría /login (o
+     una página pública) contaba como visita «directo». Con la marca de
+     sesión `cv_sesion=1` (la de `portada-sesion.js`) ya no cuenta como
+     visita; sus pasos del embudo sí.
+  4. **Robots que ejecutan JavaScript sin decir «bot»**: `NO_PERSONA` amplía
+     la lista (GoogleOther, Google-InspectionTool, ChatGPT-User,
+     Perplexity-User, Claude-User, meta-externalagent, YandexRenderResolver,
+     ZAP, Lighthouse/PTST, monitores, librerías HTTP y todo lo que lleve
+     «costaviva») y `esPersona()` exige que el user-agent empiece por
+     `Mozilla/5.0 (` como todos los navegadores.
+- No se guarda el user-agent: se decide en memoria y se descarta. No se
+  reescriben los datos pasados. Los robots que imitan del todo a un navegador
+  (Chrome real, sin `webdriver`) siguen siendo indistinguibles sin guardar
+  nada de la persona: si «directo» vuelve a crecer sin que crezcan las altas,
+  mirar primero qué tipo de página (`pagina`) lo sube.
+- La tabla de visitas del informe diario ya no suma los pasos del embudo
+  (`paso_*`) en el total. Prueba: `test/visitas-sin-robots.test.js` (la
+  importa `test/captacion.test.js`).
 
 ## Pruebas de RLS (2026-12-01, comun seguridad.md ampliación 3)
 
@@ -6554,3 +6766,35 @@ la app (12/10, se arregla al desplegar #711), presión (13 h: el `schedule:`
 horario sale 1-2 veces al día; la migración del vigía la pasa a pg_cron),
 caudales (la web del SAIH del Júcar ya no trae el array de aforos) y radar de
 lluvia (el bucket `openradar-24h` no tiene composiciones OPERA de hoy).
+
+## Preguntas frecuentes por especie (2026-12-02, Mikel: «busca las preguntas típicas de cada especie»)
+
+`datos/especies-preguntas.json`: 5-6 preguntas candidatas por especie (las
+70 de `especies.json`, también las de NZ), en es/en/pt. La ficha enseña 3 y
+las rota para probar cuáles funcionan (la plantilla es cosa de la rama de
+las fichas, no de este fichero). Cada pregunta: `tipo` (cuando, como, donde,
+cebo_senuelo, hora, talla_legal, comer, diferencia, otro), `demanda`
+(alta/media/baja: fuerza de la evidencia de que la gente lo pregunta), `q` y
+`a` por idioma y `fuentes` (dónde aparece la pregunta: URL o consulta real de
+`datos-robots/seo/`; solo trazabilidad, no se enseña). Ordenadas de más a
+menos demanda.
+
+- **No se edita el JSON a mano.** Lo genera
+  `node scripts/especies-preguntas/generar.mjs` a partir de:
+  `manual-1/2/3.mjs` (escritas a mano tras buscar en la web; respuestas
+  propias, nunca copiadas) y preguntas derivadas de `especies.json`
+  (cuándo = `presencia`, talla mínima = remite a la tabla oficial de la
+  ficha, cebo = `cebos`). Si una especie tiene una manual del mismo tipo, la
+  derivada no se añade.
+- **Reglas de las respuestas:** nada de tallas, cupos, pesos ni récords
+  inventados (las de `talla_legal` no llevan ningún número y remiten a la
+  norma; en NZ, solo MPI); comestibilidad conservadora (ciguatera en
+  Canarias, espinas del cabracho/rascacio, salema, anisakis en crudo).
+- `test/especies-preguntas.test.js` (en `tests.yml`): JSON al día con el
+  generador, 5-6 por especie, ids de `especies.json`, textos completos en los
+  tres idiomas, sin repetir las `preguntas` que ya tiene `especies.json`,
+  ninguna cifra con unidad que no sea una talla de esa especie, fuentes
+  válidas (las de `datos-robots/seo/` deben existir en ese fichero) y avisos
+  de seguridad presentes.
+- Especie nueva en `especies.json`: añade sus preguntas a un `manual-*.mjs`
+  y regenera; el test falla hasta que tenga 5.

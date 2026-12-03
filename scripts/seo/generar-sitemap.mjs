@@ -14,7 +14,10 @@
 // Volver a ejecutarlo al añadir spots, especies o regiones (el test
 // test/seo-paginas.test.js avisa si falta alguna URL). lastmod = fecha de los
 // datos de los que sale la página (no la de hoy: Google ignora los lastmod
-// que cambian sin que cambie la página).
+// que cambian sin que cambie la página). Las páginas que sí cambian cada día
+// (mareas y condiciones de cada spot, mareas por región) se sirven con el
+// lastmod de hoy: lo pone el middleware al servir /sitemap.xml
+// (sitemapConFechaDelDia en functions/_lib/seo/sitemap.js, 2026-12-02).
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

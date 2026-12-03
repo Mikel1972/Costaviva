@@ -60,12 +60,20 @@ jobs:
         working-directory: scripts/seo
         run: node gsc-palabras.mjs
 
+      # Preguntas rotatorias de las fichas de especie (2026-12-02): qué
+      # preguntas salieron en cada periodo de 14 días y cómo les fue en
+      # Search Console. Sin IA; sin datos/especies-preguntas.json no hace nada.
+      - name: Preguntas rotatorias de las especies (resultados)
+        working-directory: scripts/seo
+        run: node preguntas-resultados.mjs
+
       - name: Guardar SEO_ESTADO.md en el repo
         run: |
           git config user.name "Costaviva (indexación)"
           git config user.email "actions@github.com"
           git add SEO_ESTADO.md
           [ -f datos-robots/seo/gsc-consultas.json ] && git add datos-robots/seo/gsc-consultas.json
+          for f in preguntas-rotacion preguntas-resultados; do [ -f "datos-robots/seo/$f.json" ] && git add "datos-robots/seo/$f.json"; done
           if git diff --cached --quiet; then
             echo "SEO_ESTADO.md sin cambios."
           else

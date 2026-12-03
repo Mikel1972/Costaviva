@@ -19,6 +19,8 @@
 // Puro: test/agua-hoy.test.js.
 
 import { esc } from "./base.js";
+import { rutaIdioma } from "./idiomas.js";
+import { REGIONES } from "../../mareas/_regiones.js";
 
 const ETIQUETAS = { "no turbia": "clara", turbia: "normal", "muy turbia": "turbia" };
 
@@ -35,6 +37,9 @@ const T = {
     masClara: (a, n) => (a >= n ? `más clara que todos sus ${n} días anteriores` : `más clara que ${a} de sus ${n} días anteriores`),
     masTurbia: (b, n) => (b >= n ? `más turbia que todos sus ${n} días anteriores` : `más turbia que ${b} de sus ${n} días anteriores`),
     fecha: (d, m) => `Lectura de la cámara del ${d} de ${m}.`,
+    noDisp: '💧 Agua hoy: temporalmente no disponible (la cámara de este spot no ha dado lectura hoy ni ayer).',
+    sinCamara: '💧 Agua hoy: este spot no tiene cámara que mida el color del agua; la más cercana con lectura de hoy está en',
+    sinNinguna: '💧 Agua hoy: este spot no tiene cámara que mida el color del agua y hoy no hay ninguna cerca con lectura.',
     nota: "Es el color del agua que ve la cámara, comparado con los últimos 90 días de este spot; no son metros de visibilidad.",
   },
   en: {
@@ -43,6 +48,9 @@ const T = {
     masClara: (a, n) => (a >= n ? `clearer than all of its previous ${n} days` : `clearer than ${a} of its previous ${n} days`),
     masTurbia: (b, n) => (b >= n ? `murkier than all of its previous ${n} days` : `murkier than ${b} of its previous ${n} days`),
     fecha: (d, m) => `Camera reading from ${d} ${m}.`,
+    noDisp: "💧 Water today: temporarily unavailable (this spot's camera has not given a reading today or yesterday).",
+    sinCamara: '💧 Water today: this spot has no camera that measures the water colour; the nearest one with a reading today is at',
+    sinNinguna: '💧 Water today: this spot has no camera that measures the water colour and there is no nearby reading today.',
     nota: "This is the water colour seen by the camera, compared with this spot's last 90 days; it is not metres of visibility.",
   },
   pt: {
@@ -51,6 +59,9 @@ const T = {
     masClara: (a, n) => (a >= n ? `mais limpa do que todos os seus ${n} dias anteriores` : `mais limpa do que ${a} dos seus ${n} dias anteriores`),
     masTurbia: (b, n) => (b >= n ? `mais turva do que todos os seus ${n} dias anteriores` : `mais turva do que ${b} dos seus ${n} dias anteriores`),
     fecha: (d, m) => `Leitura da câmara de ${d} de ${m}.`,
+    noDisp: '💧 Água hoje: temporariamente indisponível (a câmara deste pesqueiro não deu leitura hoje nem ontem).',
+    sinCamara: '💧 Água hoje: este pesqueiro não tem câmara que meça a cor da água; a mais próxima com leitura de hoje está em',
+    sinNinguna: '💧 Água hoje: este pesqueiro não tem câmara que meça a cor da água e hoje não há nenhuma perto com leitura.',
     nota: "É a cor da água vista pela câmara, comparada com os últimos 90 dias deste pesqueiro; não são metros de visibilidade.",
   },
 };
@@ -88,8 +99,38 @@ export function textoAguaHoy(t, hoy, idioma = "es") {
 
 // HTML de la línea, para meter en el bloque «Condiciones de hoy»; "" si no
 // hay lectura de hoy o de ayer.
-export function lineaAguaHoy(t, hoy, idioma = "es") {
+//
+// Con `alt` (aguaCercana, 2026-12-02, regla de Mikel «nunca esconder un
+// bloque»): sin lectura vigente, la línea sale igual con «temporalmente no
+// disponible» (cámara con lecturas, pero ninguna de hoy ni de ayer) o con la
+// cámara más cercana que sí tiene lectura (spot sin lecturas de agua).
+// Sin `alt`, como antes: "".
+export function lineaAguaHoy(t, hoy, idioma = "es", alt = null) {
   const x = textoAguaHoy(t, hoy, idioma);
+  if (!x && alt) {
+    const L = T[idioma] || T.es;
+    if (alt.tieneLecturas) return `<p class="agua-hoy">${esc(L.noDisp)}</p>`;
+    if (alt.cercana) {
+      const km = alt.cercana.km < 10 ? Math.round(alt.cercana.km * 10) / 10 : Math.round(alt.cercana.km);
+      return `<p class="agua-hoy">${esc(L.sinCamara)} <a href="${esc(rutaIdioma(`/spots/${alt.cercana.slug}`, idioma))}">${esc(alt.cercana.nombre)}</a> (${idioma === "en" ? km : String(km).replace(".", ",")} km).</p>`;
+    }
+    return `<p class="agua-hoy">${esc(L.sinNinguna)}</p>`;
+  }
   if (!x) return "";
   return `<p class="agua-hoy"><strong>${esc(x.principal)}</strong> <span class="nota">${esc(x.fecha)} ${esc(x.nota)}</span></p>`;
+}
+
+// Alternativa para lineaAguaHoy: ¿tiene el spot lecturas de agua? y, si no,
+// el spot más cercano (de España y Portugal, con página) con lectura vigente.
+export function aguaCercana(spot, spots, turbidez, hoy) {
+  if (!spot) return null;
+  const tieneLecturas = !!turbidez?.[spot.slug];
+  const publicos = (spots || []).filter((s) => s.slug !== spot.slug && s.pais !== "nz" && REGIONES.some((r) => r.spots.has(s.slug)));
+  const rad = Math.PI / 180;
+  const km = (a, b) => {
+    const x = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  };
+  const c = publicos.filter((s) => lecturaVigente(turbidez?.[s.slug], hoy)).map((s) => ({ s, km: km(spot, s) })).sort((a, b) => a.km - b.km)[0];
+  return { tieneLecturas, cercana: c ? { slug: c.s.slug, nombre: String(c.s.nombre).replace(/\s*\(PT\)\s*$/, ""), km: c.km } : null };
 }

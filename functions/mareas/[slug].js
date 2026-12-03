@@ -18,6 +18,8 @@
 // (gratis, sin cuenta) y ofrece un CTA claro hacia /login para ver el
 // mapa completo, las webcams en directo, el diario de pesca, etc.
 
+// Titular propio de la llamada (2026-12-02, _lib/seo/cta-gancho.js).
+import { tituloGancho, spotConCamara } from "../_lib/seo/cta-gancho.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../_lib/black-friday.js";
 import { regionDeSlug, nombreConPueblos, PUEBLOS_ALIAS } from "./_regiones.js";
 import { zonaDeSpot } from "../../assets/js/regiones.js";
@@ -25,6 +27,9 @@ import { mareaNZRespuesta } from "../_lib/seo/rutas-nz.js";
 import { enlacesHreflang } from "../_lib/seo/idiomas.js";
 import { conCache, pedirConLimite, tituloBuscador, BEACON_CF, TTL_CON_DATOS_S, TTL_SIN_DATOS_S } from "../_lib/seo/base.js";
 import { esSpotIberia } from "../_lib/seo/paginas-ib.js";
+import { SPOTS, cargarValorMarea, valorMareaDe } from "../_lib/seo/carga.js";
+import { htmlValorMarea, CSS_VALOR_MAREA } from "../_lib/seo/valor-marea.js";
+import { descripcionMarea, descripcionCongelada } from "../_lib/seo/descripcion-mareas.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -74,6 +79,42 @@ function textoEvento(e) {
   return `${e.manana ? "mañana " : ""}${e.hora} (${e.altura} m)`;
 }
 
+// Tabla «Pleamares y bajamares hoy y mañana» y preguntas con su respuesta
+// a la vista (2026-12-02, comun seo/buenas-practicas.md: las páginas de
+// mareas que salen arriba dan el día entero y responden a «¿a qué hora es la
+// bajamar hoy?», que ya aparece en Search Console). Solo datos de
+// /prevision (marea.hoyManana); sin datos, no sale nada.
+function listaHoras(eventos) {
+  const t = eventos.map((e) => `${e.hora} (${e.altura} m)`);
+  return t.length > 1 ? `${t.slice(0, -1).join(", ")} y ${t[t.length - 1]}` : t[0];
+}
+
+export function preguntasMarea(nombre, marea, tempAgua) {
+  const dia = Array.isArray(marea?.hoyManana) ? marea.hoyManana : [];
+  const hoy = dia.filter((e) => !e.manana);
+  const pr = [];
+  for (const [tipo, nombreTipo] of [["pleamar", "pleamar"], ["bajamar", "bajamar"]]) {
+    const deHoy = hoy.filter((e) => e.tipo === tipo);
+    const deManana = dia.filter((e) => e.manana && e.tipo === tipo);
+    if (!deHoy.length && !deManana.length) continue;
+    const plural = deHoy.length > 1 ? (tipo === "pleamar" ? "las pleamares" : "las bajamares") : `la ${nombreTipo}`;
+    pr.push({
+      q: `¿A qué hora es la ${nombreTipo} hoy en ${nombre}?`,
+      a: `${deHoy.length ? `Hoy ${plural} en ${nombre} ${deHoy.length > 1 ? "son" : "es"} a las ${listaHoras(deHoy)}.` : `Hoy ya no hay más ${nombreTipo}s en ${nombre}.`}${deManana.length ? ` Mañana: ${listaHoras(deManana)}.` : ""}`,
+    });
+  }
+  if (marea?.coeficiente != null && marea.coeficienteSpot !== undefined) {
+    pr.push({
+      q: `¿Qué coeficiente de marea hay hoy en ${nombre}?`,
+      a: marea.coeficienteSpot
+        ? `${marea.coeficiente}, el de este spot según su marea de los últimos 15 días (de 20, mareas muertas, a 120, mareas vivas). No es el coeficiente nacional de las tablas de mareas.`
+        : `Unos ${marea.coeficiente}, aproximado por la fase de la luna. No es el coeficiente nacional de las tablas de mareas.`,
+    });
+  }
+  if (tempAgua != null) pr.push({ q: `¿A qué temperatura está el agua en ${nombre}?`, a: `Ahora, a ${tempAgua} °C.` });
+  return pr;
+}
+
 // "12am"/"3pm" de /prevision -> "00:00"/"15:00", más natural en español.
 function hora24(etiqueta) {
   const m = /^(\d+)(am|pm)$/.exec(etiqueta || "");
@@ -96,7 +137,9 @@ function fechaISO(valor) {
   return Number.isFinite(d.getTime()) ? d.toISOString() : new Date().toISOString();
 }
 
-export function renderizarPagina(spot, todos) {
+// valor: bloques propios de la página (valor-marea.js, 2026-12-02); null en
+// los tests antiguos que no lo pasan.
+export function renderizarPagina(spot, todos, valor = null, especiesDatos = null) {
   // Spot con error en /prevision (p. ej. Open-Meteo dando 429): sin bloques
   // ni marea. Antes esto lanzaba TypeError (2026-11-21: 61 excepciones/día);
   // ahora la página sale igual, con "sin dato ahora mismo".
@@ -116,10 +159,15 @@ export function renderizarPagina(spot, todos) {
   const resumenMareas = [pleamar && `pleamar ${textoEvento(pleamar)}`, bajamar && `bajamar ${textoEvento(bajamar)}`]
     .filter(Boolean)
     .join(", ");
-  const descripcion =
-    `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
-    `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
-    `Datos reales actualizados cada hora, gratis y sin cuenta.`;
+  // Sin horas ni valores desde el 2026-12-02 (Google la guarda días y la
+  // hora de la pleamar parecía caducada): _lib/seo/descripcion-mareas.js.
+  // Las de DESCRIPCION_CONGELADA siguen con la de antes hasta que acabe su
+  // medida de SEO.
+  const descripcion = descripcionCongelada(`/mareas/${spot.slug}`)
+    ? `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
+      `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
+      `Datos reales actualizados cada hora, gratis y sin cuenta.`
+    : descripcionMarea(nombreConPueblos(spot), "es");
   // "tabla de mareas X", "mareas X hoy" y "pleamar X" son las búsquedas que
   // traen gente (2026-11-19, Search Console: "mareas denia" pos. 10,
   // "tabla de mareas mundaka" pos. 6, sin clics).
@@ -140,6 +188,7 @@ export function renderizarPagina(spot, todos) {
     ...(region ? [{ name: region.nombre, item: `https://costaviva.org/mareas/region/${region.slug}` }] : []),
     { name: spot.nombre, item: url },
   ];
+  const preguntas = preguntasMarea(spot.nombre, marea, tempAgua);
   const jsonLd = JSON.stringify([
     {
       "@context": "https://schema.org",
@@ -163,7 +212,22 @@ export function renderizarPagina(spot, todos) {
       "@type": "BreadcrumbList",
       itemListElement: migas.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.name, item: m.item })),
     },
+    ...(preguntas.length
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            inLanguage: "es",
+            mainEntity: preguntas.map((p) => ({ "@type": "Question", name: p.q, acceptedAnswer: { "@type": "Answer", text: p.a } })),
+          },
+        ]
+      : []),
   ]).replace(/</g, "\\u003c");
+
+  const propio = htmlValorMarea(valor, { nombre: spot.nombre, idioma: "es", especiesDatos });
+  const filasDia = (Array.isArray(marea?.hoyManana) ? marea.hoyManana : [])
+    .map((e) => `<tr><td>${e.manana ? "Mañana" : "Hoy"}</td><td>${e.tipo === "pleamar" ? "Pleamar" : "Bajamar"}</td><td>${escaparHtml(e.hora)}</td><td>${e.altura} m</td></tr>`)
+    .join("");
 
   const filasPrevision = bloques
     .map(
@@ -227,6 +291,11 @@ ${region ? `${enlacesHreflang(`/mareas/${spot.slug}`, "https://costaviva.org", [
   th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid ${BORDE}; white-space: nowrap; }
   th { font-size: 12px; color: ${GRIS}; letter-spacing: 0.5px; }
   tr:last-child td { border-bottom: none; }
+  .pregunta { font-size: 16px; margin: 18px 0 4px; }
+  .respuesta { margin: 0; font-size: 14px; line-height: 1.5; }
+  .intro { font-size: 15px; line-height: 1.55; }
+  .valor-marea { margin: 8px 0; }
+  ${CSS_VALOR_MAREA}
   .cta-sub { text-align: center; color: ${GRIS}; font-size: 13px; margin: -8px 0 24px; }
 ${CSS_CINTA_BF}</style>
 </head>
@@ -241,6 +310,7 @@ ${cintaBfHtml("es")}
     <div class="migas"><a href="/mareas">Todos los spots</a>${region ? ` → <a href="/mareas/region/${region.slug}">${escaparHtml(region.nombre)}</a>` : ""} → ${nombre}</div>
     <h1>Mareas hoy en ${escaparHtml(nombreBuscado)}: pleamar y bajamar</h1>
     ${PUEBLOS_ALIAS[spot.slug] ? `<p class="intro">${escaparHtml(PUEBLOS_ALIAS[spot.slug].frase)}</p>` : ""}
+    ${propio.intro}
     <div class="actualizado">Datos reales, actualizados: ${new Date(spot.actualizado).toLocaleString("es-ES", { timeZone: zonaDeSpot(spot) })}</div>
 
     ${
@@ -259,8 +329,21 @@ ${cintaBfHtml("es")}
       ${tempAgua != null ? `<div class="tarjeta"><div class="titulo">🌡️ TEMPERATURA DEL AGUA</div><div class="valor">${tempAgua} °C</div></div>` : ""}
     </div>
 
+    <h2 class="gancho">${escaparHtml(tituloGancho({ idioma: "es", tipo: "marea", nombre: spot.nombre, camara: spotConCamara(spot.slug) }))}</h2>
     <a class="cta" href="/login?alta=1">Prueba Costaviva 14 días gratis →</a>
     <p class="cta-sub">Sin tarjeta. Mapa completo, webcams en directo y diario de pesca. Después, 3,99 €/mes.</p>
+
+    ${
+      filasDia
+        ? `<h2>Pleamares y bajamares hoy y mañana en ${nombre}</h2>
+    <div class="tabla-envoltorio"><table>
+      <thead><tr><th>DÍA</th><th>MAREA</th><th>HORA</th><th>ALTURA</th></tr></thead>
+      <tbody>${filasDia}</tbody>
+    </table></div>`
+        : ""
+    }
+
+    ${propio.bloques}
 
     ${
       filasPrevision
@@ -274,16 +357,26 @@ ${cintaBfHtml("es")}
 
     ${marea?.coeficiente != null && marea.coeficienteSpot !== undefined ? `<p class="nota">${marea.coeficienteSpot ? `Coeficiente de este spot: ${escaparHtml(marea.coeficiente)}, según su marea de los últimos 15 días. No es el coeficiente nacional de las tablas de mareas, que es el mismo para toda la costa.` : `Coeficiente ${escaparHtml(marea.coeficiente)}, aproximado por la fase de la luna. No es el coeficiente nacional de las tablas de mareas.`}</p>` : ""}
     ${marea?.referencia ? `<p class="nota">Alturas sobre el cero del puerto de ${escaparHtml(marea.referencia.puerto)}, como en su tabla de mareas. Fuente: <a href="${escaparHtml(marea.referencia.url)}" rel="noopener">${escaparHtml(marea.referencia.fuente)}</a>.</p>` : ""}
+    ${
+      preguntas.length
+        ? `<h2>Preguntas frecuentes sobre las mareas de ${nombre}</h2>
+    ${preguntas.map((p) => `<h3 class="pregunta">${escaparHtml(p.q)}</h3><p class="respuesta">${escaparHtml(p.a)}</p>`).join("\n    ")}`
+        : ""
+    }
     <p class="nota">Costaviva es una app de condiciones costeras en tiempo real (oleaje, mareas, corriente, webcams, radar de lluvia) y diario de pesca, para toda la costa de España y Portugal. La marea, el oleaje y el viento de ${nombre} son gratis y no necesitan cuenta. Con la prueba gratuita de 14 días ves además el mapa completo, las webcams en directo de este spot y de otros, y llevas tu propio diario de pesca con los datos del momento de cada captura.</p>
 
-    <div class="cercanos">
+    ${
+      propio.bloques
+        ? ""
+        : `<div class="cercanos">
       <div class="titulo">SPOTS CERCANOS</div>
       <ul>
         ${spotsCercanos(todos, spot)
           .map((s) => `<li><a href="/mareas/${s.slug}">${escaparHtml(s.nombre)}</a></li>`)
           .join("")}
       </ul>
-    </div>
+    </div>`
+    }
 
     ${
       hermanos.length
@@ -317,14 +410,20 @@ export async function onRequestGet(context) {
   // pedir y leer /prevision entero (CPU, cortes 1102 de Cloudflare) y, si
   // /prevision fallaba, la página daba 502.
   return conCache(context, async () => {
-    const datos = await pedirConLimite(new URL("/prevision", request.url).toString(), 8000, context);
+    // /prevision y lo de los bloques propios (especies, serie de /meteo), a la vez.
+    const fijo = SPOTS.find((s) => s.slug === slug) || null;
+    const [datos, cargado] = await Promise.all([
+      pedirConLimite(new URL("/prevision", request.url).toString(), 8000, context),
+      cargarValorMarea(context, fijo).catch(() => ({})),
+    ]);
     const todos = datos?.spots || [];
     const spot = todos.find((s) => s.slug === slug);
     if (!spot || spot.error) {
-      return { html: renderizarPagina({ ...(spot || { slug, nombre: nombreDeSlug(slug) }), bloques: [], marea: null }, todos), ttl: TTL_SIN_DATOS_S };
+      const vacio = { ...(fijo || {}), ...(spot || { slug, nombre: fijo?.nombre || nombreDeSlug(slug) }), bloques: [], marea: null };
+      return { html: renderizarPagina(vacio, todos, valorMareaDe(vacio, datos, cargado), cargado.especiesDatos), ttl: TTL_SIN_DATOS_S };
     }
-    return { html: renderizarPagina(spot, todos), ttl: TTL_CON_DATOS_S };
-  });
+    return { html: renderizarPagina(spot, todos, valorMareaDe(spot, datos, cargado), cargado.especiesDatos), ttl: TTL_CON_DATOS_S };
+  }, "valor-marea-1");
 }
 
 function nombreDeSlug(slug) {
