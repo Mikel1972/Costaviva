@@ -243,6 +243,17 @@
       "paginas": [
         "^(/en|/pt)?/(spots|especies|species|mareas|tides|aprende)(/[a-z0-9-]+)*$"
       ]
+    },
+    {
+      "id": "especies-fotos",
+      "fecha": "2026-12-03",
+      "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): foto con licencia libre de Wikimedia Commons (CC0, dominio público, CC BY o CC BY-SA) en «Cómo reconocer X», alojada en Costaviva (WebP de 800 px, carga diferida), con autor, licencia y enlace a Commons, y su ImageObject en JSON-LD. Título, descripción y h1 sin cambios",
+      "pr": [],
+      "paginas": [
+        "^/especies/[a-z0-9-]+$",
+        "^/en/species/[a-z0-9-]+$",
+        "^/pt/especies/[a-z0-9-]+$"
+      ]
     }
   ]
 }

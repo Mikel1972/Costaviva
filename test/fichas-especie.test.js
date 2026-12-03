@@ -66,7 +66,7 @@ test("dónde se pesca: 3-6 spots con página, enlazados y con su porqué", () =>
   assert.notEqual(a, b);
 });
 
-test("cómo reconocerla: solo campos que existen, sin foto (no hay licencia)", () => {
+test("cómo reconocerla: solo campos que existen; sin foto, lo dice", () => {
   const html = bloqueReconocer(especie("lubina"), datos, "es");
   assert.match(html, /Dicentrarchus labrax/);
   assert.match(html, /No tenemos una foto con licencia libre/);

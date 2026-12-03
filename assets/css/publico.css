@@ -73,6 +73,10 @@ body.publica { margin: 0; background: var(--fondo); color: var(--tinta); font-fa
 }
 .tarjeta.aviso { background: var(--aviso-fondo); border-color: var(--aviso-borde); color: var(--aviso-texto); }
 .tarjeta h2 { margin-top: 14px; }
+/* Foto de la especie en «Cómo reconocer X» (2026-12-03, Wikimedia Commons) */
+.foto-especie { margin: 12px 0 4px; }
+.foto-especie img { display: block; width: 100%; max-width: 800px; height: auto; border-radius: 12px; background: var(--mar-2); }
+.foto-especie figcaption { color: var(--tinta-2); font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
 
 /* Condiciones de hoy */
 .hoy { background: var(--mar); border: 0; color: var(--blanco); }
