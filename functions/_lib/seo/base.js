@@ -14,6 +14,7 @@ import { CSS_PUBLICO } from "./estilos.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
 import { fetchConTiempo } from "../fetch-con-tiempo.js";
+import { conMasBuscado } from "./mas-buscado.js";
 
 export const DOMINIO = "https://costaviva.org";
 // Rendimiento (2026-10-08, PageSpeed móvil de /spots/bakio: 87, "solicitudes
@@ -437,7 +438,8 @@ export async function conCache(context, generar, version = "") {
     if (hit) return hit;
   }
   const { html, status = 200, ttl = TTL_FIJA_S, noindex = false } = await generar();
-  const resp = respuestaHtml(html, { status, ttl, noindex });
+  // «Lo más buscado» en los índices y páginas de región (mas-buscado.js).
+  const resp = respuestaHtml(status === 200 ? conMasBuscado(html, url.pathname) : html, { status, ttl, noindex });
   if (cache && status === 200) context.waitUntil?.(cache.put(clave, resp.clone()));
   return resp;
 }

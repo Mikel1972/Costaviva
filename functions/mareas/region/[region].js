@@ -10,6 +10,7 @@ import { cintaBfHtml, CSS_CINTA_BF } from "../../_lib/black-friday.js";
 import { REGIONES, tituloMareasRegion, nombreConPueblos } from "../_regiones.js";
 import { enlacesHreflang } from "../../_lib/seo/idiomas.js";
 import { tituloBuscador, BEACON_CF } from "../../_lib/seo/base.js";
+import { bloqueMasBuscado } from "../../_lib/seo/mas-buscado.js";
 import { zonaMareasNZRespuesta } from "../../_lib/seo/rutas-nz.js";
 import { preguntasMareasRegion, faqHtml, faqLd, lugarRegionEs } from "../../_lib/seo/faq-region.js";
 import { fetchConTiempo, TIEMPO } from "../../_lib/fetch-con-tiempo.js";
@@ -175,6 +176,7 @@ ${cintaBfHtml("es")}
     <p class="nota">Horas locales de cada spot, calculadas con los mismos datos que la app (Open-Meteo, CC BY 4.0). Orientativo: no sirve para navegar.</p>
     ${faqHtml(preguntas, "es")}
     <p class="cta-sub"><a href="/spots/region/${region.slug}">Qué se pesca en ${nombre}: especies y temporada por spot →</a></p>
+    ${bloqueMasBuscado(new URL(request.url).pathname, { claseLista: "lista" })}
   </div>
 ${BEACON_CF}
 </body>

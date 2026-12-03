@@ -175,9 +175,70 @@ export function bloqueCamaraCercana(spot, todos, camarasApp = {}, idioma = "es")
   return `<section class="tarjeta" aria-labelledby="t-cam"><h2 id="t-cam">${esc(L.camara)}</h2><p>${txt}</p></section>`;
 }
 
+// «Mareas para pescar hoy» (2026-12-03, páginas «a un paso»: «tairua tides
+// for fishing», 13 impresiones en posición 8,8 y ningún clic). Las mareas del
+// día que ya trae /prevision para el spot (hoyManana en España y Portugal,
+// las próximas de LINZ en NZ), la marea ahora y, si hay «mejor hora» hoy, si
+// a esa hora la marea sube o baja (el siguiente extremo después de esa hora:
+// hacia una bajamar, baja; hacia una pleamar, sube). Enlace a la página de
+// mareas del spot. Sin datos: «Temporalmente no disponible».
+const TM = {
+  es: {
+    titulo: "Mareas para pescar hoy", noDisp: "Temporalmente no disponible: ahora mismo no tenemos las mareas de este spot.",
+    hoy: "Mareas de hoy:", prox: "Próximas mareas:", pl: "pleamar", bj: "bajamar", man: "mañana",
+    ahora: (a, t) => `Ahora: ${a} m${t ? `, ${t}` : ""}.`, sube: "subiendo", baja: "bajando",
+    mejor: (h, t, e, eh, man) => `A la mejor hora de hoy (${h}) la marea está ${t}, hacia la ${e} ${man ? "de mañana a las" : "de las"} ${eh}.`,
+    todas: (n, href) => `Todas las pleamares y bajamares de hoy y mañana: <a href="${href}">mareas en ${n}</a>.`,
+  },
+  en: {
+    titulo: "Tides for fishing today", noDisp: "Temporarily unavailable: we don't have this spot's tides right now.",
+    hoy: "Today's tides:", prox: "Next tides:", pl: "high tide", bj: "low tide", man: "tomorrow",
+    ahora: (a, t) => `Now: ${a} m${t ? `, ${t}` : ""}.`, sube: "rising", baja: "falling",
+    mejor: (h, t, e, eh, man) => `At today's best time (${h}) the tide is ${t}, towards ${e} at ${eh}${man ? " tomorrow" : ""}.`,
+    todas: (n, href) => `All high and low tides today and tomorrow: <a href="${href}">${n} tides</a>.`,
+  },
+  pt: {
+    titulo: "Marés para pescar hoje", noDisp: "Temporariamente indisponível: neste momento não temos as marés deste pesqueiro.",
+    hoy: "Marés de hoje:", prox: "Próximas marés:", pl: "preia-mar", bj: "baixa-mar", man: "amanhã",
+    ahora: (a, t) => `Agora: ${a} m${t ? `, ${t}` : ""}.`, sube: "a encher", baja: "a vazar",
+    mejor: (h, t, e, eh, man) => `À melhor hora de hoje (${h}) a maré está ${t}, rumo à ${e} ${man ? "de amanhã às" : "das"} ${eh}.`,
+    todas: (n, href) => `Todas as preia-mares e baixa-mares de hoje e amanhã: <a href="${href}">marés em ${n}</a>.`,
+  },
+};
+
+// Siguiente extremo después de la hora `hh` ("HH:MM") de hoy, de una lista
+// ordenada de eventos { tipo, hora, manana }.
+export function extremoTras(eventos, hh) {
+  const hoy = (eventos || []).filter((e) => !e.manana && e.hora > hh);
+  return hoy[0] || (eventos || []).find((e) => e.manana) || null;
+}
+
+export function bloqueMareasPesca(marea, mejorHora, spot, idioma = "es") {
+  const L = TM[idioma] || TM.es;
+  const alt = (x) => (idioma === "en" ? String(x) : String(x).replace(".", ","));
+  const cab = `<section class="tarjeta" aria-labelledby="t-mareas-pesca"><h2 id="t-mareas-pesca">${esc(L.titulo)}</h2>`;
+  const hoyManana = Array.isArray(marea?.hoyManana) && marea.hoyManana.length ? marea.hoyManana : null;
+  const eventos = hoyManana || (Array.isArray(marea?.proximas) ? marea.proximas : []);
+  if (!marea || !eventos.length) return `${cab}\n<p class="nota">${esc(L.noDisp)}</p></section>`;
+  const tipo = (e) => (e.tipo === "pleamar" ? L.pl : L.bj);
+  const evTxt = (e) => `${tipo(e)} ${e.manana ? `${L.man} ` : ""}${e.hora}${Number.isFinite(e.altura) ? ` (${alt(e.altura)} m)` : ""}`;
+  const lista = hoyManana ? hoyManana.filter((e) => !e.manana) : eventos;
+  const lineas = [`<p><strong>${esc(hoyManana ? L.hoy : L.prox)}</strong> ${esc((lista.length ? lista : eventos).map(evTxt).join(", "))}.</p>`];
+  if (Number.isFinite(marea.altura)) {
+    const t = marea.tendencia === "subiendo" ? L.sube : marea.tendencia === "bajando" ? L.baja : "";
+    lineas.push(`<p>${esc(L.ahora(alt(marea.altura), t))}</p>`);
+  }
+  const hh = mejorHora?.dia === "hoy" ? mejorHora?.mejor?.hora : null;
+  const sig = hh ? extremoTras(eventos, hh) : null;
+  if (sig) lineas.push(`<p>${esc(L.mejor(hh, sig.tipo === "pleamar" ? L.sube : L.baja, tipo(sig), sig.hora, !!sig.manana))}</p>`);
+  const n = esNZ(spot) ? spot.nombre : nombreCortoSpot(spot.nombre);
+  lineas.push(`<p>${L.todas(esc(n), esc(rutaIdioma(`/mareas/${spot.slug}`, idioma)))}</p>`);
+  return `${cab}\n${lineas.join("\n")}</section>`;
+}
+
 // Todo junto, sobre el HTML ya hecho de la ficha del spot.
-// opts: { spot, todos, especiesDatos, mes, mejorHora, solLuna, camarasApp, idioma }
-export function conBloquesSpot(html, { spot, todos, especiesDatos, mes, mejorHora = null, solLuna = null, camarasApp = {}, idioma = "es" }) {
+// opts: { spot, todos, especiesDatos, mes, mejorHora, solLuna, camarasApp, marea, idioma }
+export function conBloquesSpot(html, { spot, todos, especiesDatos, mes, mejorHora = null, solLuna = null, camarasApp = {}, marea = null, idioma = "es" }) {
   try {
     const especie = (id) => {
       const e = (especiesDatos?.especies || []).find((x) => x.id === id);
@@ -185,6 +246,7 @@ export function conBloquesSpot(html, { spot, todos, especiesDatos, mes, mejorHor
     };
     const bloques = [
       bloqueMejorHora(mejorHora, idioma, especie),
+      bloqueMareasPesca(marea, mejorHora, spot, idioma),
       bloqueSolLuna(solLuna, idioma),
       bloqueEspeciesTemporada(especiesDatos, spot, mes, idioma),
       bloqueCamaraCercana(spot, todos, camarasApp, idioma),

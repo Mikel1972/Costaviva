@@ -15,7 +15,7 @@ import { horaLocalISO, zonaDeSpot } from "../../../assets/js/regiones.js";
 // Ficha de spot de España/Portugal: `d` = datosPaginaSpot (ya trae
 // mejorHora y solLuna).
 export function conFichaSpotIB(html, spot, d, idioma = "es") {
-  return conBloquesSpot(html, { spot, todos: SPOTS_IB, especiesDatos: d.especiesDatos, mes: d.mes, mejorHora: d.mejorHora, solLuna: d.solLuna, camarasApp: d.camarasApp, idioma });
+  return conBloquesSpot(html, { spot, todos: SPOTS_IB, especiesDatos: d.especiesDatos, mes: d.mes, mejorHora: d.mejorHora, solLuna: d.solLuna, camarasApp: d.camarasApp, marea: d.spotPrev?.marea || null, idioma });
 }
 
 // Serie /meteo de un spot de NZ (null si tarda o falla).
@@ -42,5 +42,5 @@ export function conFichaSpotNZ(html, spot, d, meteo, idioma = "en") {
   } catch {
     mejorHora = null;
   }
-  return conBloquesSpot(html, { spot, todos: SPOTS_NZ, especiesDatos: d?.especiesDatos, mes: d?.mes, mejorHora, solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)), idioma });
+  return conBloquesSpot(html, { spot, todos: SPOTS_NZ, especiesDatos: d?.especiesDatos, mes: d?.mes, mejorHora, solLuna: solYLunaHoy(spot.lat, spot.lon, zonaDeSpot(spot)), marea: d?.spotPrev?.marea || null, idioma });
 }

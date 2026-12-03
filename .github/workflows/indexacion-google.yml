@@ -60,6 +60,15 @@ jobs:
         working-directory: scripts/seo
         run: node gsc-palabras.mjs
 
+      # Páginas «a un paso» de la primera página (2026-12-03): posición 8-20
+      # o CTR bajo, de gsc-consultas.json. Escribe datos-robots/seo/a-un-paso.json
+      # y functions/_lib/seo/a-un-paso-enlaces.js, que enlaza el bloque «Lo más
+      # buscado» de los índices y regiones. Sin IA ni red; si falla, se queda
+      # la lista anterior.
+      - name: Páginas a un paso de la primera página
+        working-directory: scripts/seo
+        run: node a-un-paso.mjs
+
       # Preguntas rotatorias de las fichas de especie (2026-12-02): qué
       # preguntas salieron en cada periodo de 14 días y cómo les fue en
       # Search Console. Sin IA; sin datos/especies-preguntas.json no hace nada.
@@ -73,6 +82,7 @@ jobs:
           git config user.email "actions@github.com"
           git add SEO_ESTADO.md
           [ -f datos-robots/seo/gsc-consultas.json ] && git add datos-robots/seo/gsc-consultas.json
+          for f in datos-robots/seo/a-un-paso.json functions/_lib/seo/a-un-paso-enlaces.js; do [ -f "$f" ] && git add "$f"; done
           for f in preguntas-rotacion preguntas-resultados; do [ -f "datos-robots/seo/$f.json" ] && git add "datos-robots/seo/$f.json"; done
           if git diff --cached --quiet; then
             echo "SEO_ESTADO.md sin cambios."
