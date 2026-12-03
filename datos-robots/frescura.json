@@ -1,0 +1,519 @@
+{
+ "generado": "2026-12-03T05:17:19.727Z",
+ "resumen": {
+  "ok": 22,
+  "viejo": 2,
+  "no_comprobable": 9
+ },
+ "claves_sin_umbral": [],
+ "campos": [
+  {
+   "id": "prevision_precalculada",
+   "nombre": "Previsión de los spots (/prevision precalculada)",
+   "fuente": "/prevision · previsionGenerada",
+   "max_horas": 2,
+   "workflow_productor": "prevision-precalculada.yml (pg_cron :22 y :52)",
+   "ficheros_relevantes": [
+    "scripts/prevision/precalcular.mjs",
+    "functions/prevision.js",
+    "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
+   ],
+   "diagnostico": "Mirar las últimas ejecuciones de prevision-precalculada.yml. Si no se lanza, el trabajo de pg_cron o la clave github_lanzar_workflows de Vault (guardar-token-programador.yml). Si /prevision no trae la cabecera x-prevision: precalculada, la Function la está calculando en vivo (más de 75 min) y gasta CPU de Cloudflare.",
+   "edad_horas": 0.4,
+   "estado": "ok",
+   "detalle": "105 spots, 0 con error, servida precalculada",
+   "fecha": "2026-12-03T04:52:19.897Z"
+  },
+  {
+   "id": "viento_met",
+   "nombre": "Viento de los spots desde MET Norway (fuenteViento)",
+   "fuente": "/prevision · vientoMet",
+   "max_horas": 2,
+   "workflow_productor": "prevision-precalculada.yml (paso de la instantánea de MET)",
+   "ficheros_relevantes": [
+    "functions/_lib/viento-metno.js",
+    "scripts/fuentes/instantanea-met.mjs",
+    "functions/prevision.js"
+   ],
+   "diagnostico": "Con la instantánea de MET de menos de 6 h la app debe dar fuenteViento \"metno\". Si la instantánea es fresca y la app dice openmeteo, el fallo está en viento-metno.js; si la instantánea es vieja, en el paso de MET de prevision-precalculada.yml.",
+   "edad_horas": 0.4,
+   "estado": "ok",
+   "detalle": "105 de 105 spots con viento de MET Norway",
+   "fecha": "2026-12-03T04:52:19.897Z"
+  },
+  {
+   "id": "turbidez_app",
+   "nombre": "Turbidez del agua que enseña la app",
+   "fuente": "/prevision · turbidezApp",
+   "max_horas": 54,
+   "workflow_productor": "turbidez.yml → prevision-precalculada.yml",
+   "ficheros_relevantes": [
+    "functions/prevision.js (datosTurbidezPorSpot, clasificarTurbidez)"
+   ],
+   "diagnostico": "Si turbidez_historico tiene días más nuevos que la app, el fallo está en la lectura de /prevision (límite de 1000 filas de PostgREST: caso real del 12/10 al 02/12). Si la tabla también es vieja, ver turbidez_bd.",
+   "edad_horas": 17.3,
+   "estado": "ok",
+   "detalle": "41 cámaras con turbidez; la más nueva del 2026-12-02",
+   "fecha": "2026-12-02T12:00:00.000Z"
+  },
+  {
+   "id": "camaras_app",
+   "nombre": "Estado de las cámaras que enseña la app",
+   "fuente": "/prevision · camarasApp",
+   "max_horas": 3,
+   "workflow_productor": "camaras-salud.yml → prevision-precalculada.yml",
+   "ficheros_relevantes": [
+    "functions/prevision.js (datosCamarasPorSpot)"
+   ],
+   "diagnostico": "Si camara_estado es fresca y la app no, revisar datosCamarasPorSpot (límite de filas, filtro). Si no, ver camaras_bd.",
+   "edad_horas": 0.8,
+   "estado": "ok",
+   "detalle": "158 cámaras, 14 sin señal",
+   "fecha": "2026-12-03T04:31:42.832Z"
+  },
+  {
+   "id": "monte_rios_app",
+   "nombre": "Estaciones de monte de Euskalmet que enseña la app",
+   "fuente": "/prevision · monteRiosApp",
+   "max_horas": 54,
+   "workflow_productor": "euskalmet-rios.yml → prevision-precalculada.yml",
+   "ficheros_relevantes": [
+    "functions/prevision.js (datosMonteRios)"
+   ],
+   "diagnostico": "Si euskalmet_rios es fresca y la app no, revisar datosMonteRios. Si no, ver monte_rios_bd.",
+   "edad_horas": 29.1,
+   "estado": "ok",
+   "detalle": "12 puntos de monte",
+   "fecha": "2026-12-02T00:10:26.937Z"
+  },
+  {
+   "id": "boyas_app",
+   "nombre": "Boyas (Puertos del Estado vía Copernicus) en la app",
+   "fuente": "/prevision · boyasApp",
+   "max_horas": 9,
+   "workflow_productor": "boyas-copernicus.yml (pg_cron cada 2 h)",
+   "ficheros_relevantes": [
+    "scripts/oleaje-camaras/boyas-copernicus.py",
+    "functions/prevision.js (datosBoyasCopernicus)"
+   ],
+   "diagnostico": "La medida más nueva de las boyas. Si boyas_storage es fresco pero esto no, Copernicus no ha publicado (esperar) o el filtro de horas del script. Si boyas_storage es viejo, el workflow no corre.",
+   "edad_horas": 1.3,
+   "estado": "ok",
+   "detalle": "27 boyas, 1 sin dato",
+   "fecha": "2026-12-03T04:00:00.000Z"
+  },
+  {
+   "id": "rayos",
+   "nombre": "Rayos (AEMET, en vivo)",
+   "fuente": "/prevision · rayos",
+   "max_horas": 3,
+   "workflow_productor": "ninguno: en vivo desde aemet.es",
+   "ficheros_relevantes": [
+    "functions/prevision.js (metaRayos)",
+    "functions/rayos-imagen.js"
+   ],
+   "diagnostico": "AEMET no responde o cambió el formato de /api-eltiempo/rayos/timeline.",
+   "edad_horas": 2.3,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T03:00:00.000Z"
+  },
+  {
+   "id": "caudales",
+   "nombre": "Caudales de los ríos (SAIH, en vivo)",
+   "fuente": "/prevision · caudales",
+   "max_horas": 6,
+   "workflow_productor": "ninguno: en vivo desde las confederaciones (SAIH)",
+   "ficheros_relevantes": [
+    "functions/prevision.js (datosCaudalTodos y los datosCaudal* de cada cuenca)"
+   ],
+   "diagnostico": "Una cuenca con `error` es que su web cambió (p. ej. «no se encontró el array de aforos» = saih.chj.es, Júcar). Mirar la función de esa cuenca.",
+   "edad_horas": 0.5,
+   "estado": "viejo",
+   "detalle": "una cuenca falla: Error: no se encontró el array de aforos; 6 de 9 ríos con dato (sin dato: sella)",
+   "fecha": "2026-12-03T04:45:00.000Z"
+  },
+  {
+   "id": "estaciones_aemet",
+   "nombre": "Estaciones de AEMET (presión y lluvia medidas)",
+   "fuente": "/prevision · estacionesAemet",
+   "max_horas": 3,
+   "workflow_productor": "ninguno: en vivo desde AEMET OpenData (la Function lo añade a la precalculada)",
+   "ficheros_relevantes": [
+    "functions/prevision.js (estacionesAemetConRespaldo)"
+   ],
+   "diagnostico": "AEMET_API_KEY de Cloudflare caducada o AEMET caído. Sin la clave, el campo no aparece (no comprobable).",
+   "edad_horas": 1.3,
+   "estado": "ok",
+   "detalle": "25 estaciones",
+   "fecha": "2026-12-03T04:00:00.000Z"
+  },
+  {
+   "id": "turbidez_bd",
+   "nombre": "Turbidez medida por las cámaras (turbidez_historico)",
+   "fuente": "Supabase turbidez_historico.fecha",
+   "max_horas": 54,
+   "workflow_productor": "turbidez.yml (diario 11:00 UTC, schedule)",
+   "ficheros_relevantes": [
+    "scripts/turbidez/medir-turbidez.mjs",
+    "functions/registrar-turbidez.js"
+   ],
+   "diagnostico": "Mirar las ejecuciones de turbidez.yml; si no arranca, el schedule de GitHub (trampa 15): lanzarlo a mano o pasarlo a pg_cron.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "camaras_bd",
+   "nombre": "Comprobación de las cámaras (camara_estado)",
+   "fuente": "Supabase camara_estado.comprobado_en",
+   "max_horas": 3,
+   "workflow_productor": "camaras-salud.yml (pg_cron cada 30 min)",
+   "ficheros_relevantes": [
+    "scripts/camaras/comprobar-camaras.mjs",
+    "functions/registrar-estado-camaras.js"
+   ],
+   "diagnostico": "Mirar camaras-salud.yml y el trabajo lanzar-camaras-salud de pg_cron.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "oleaje_camaras",
+   "nombre": "Oleaje medido por las cámaras (oleaje_camara_lecturas)",
+   "fuente": "Supabase oleaje_camara_lecturas.fecha",
+   "max_horas": 14,
+   "workflow_productor": "espuma-camaras.yml (pg_cron cada 30 min de día en España y en NZ)",
+   "ficheros_relevantes": [
+    "scripts/oleaje-camaras/",
+    "functions/prevision.js (datosOleajeCamaras)"
+   ],
+   "diagnostico": "De noche en España no hay lecturas (hueco normal de ~11 h). Más de 14 h: espuma-camaras.yml no corre o falla.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "monte_rios_bd",
+   "nombre": "Estaciones de monte de Euskalmet (euskalmet_rios)",
+   "fuente": "Supabase euskalmet_rios.actualizado_en",
+   "max_horas": 54,
+   "workflow_productor": "euskalmet-rios.yml (diario 05:30 UTC, schedule)",
+   "ficheros_relevantes": [
+    "functions/actualizar-euskalmet-rios.js"
+   ],
+   "diagnostico": "Mirar euskalmet-rios.yml (POST a /actualizar-euskalmet-rios) y la clave de Euskalmet en Cloudflare.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "presion_bd",
+   "nombre": "Presión real de los spots (presion_historico, tendencia)",
+   "fuente": "Supabase presion_historico.medido_en",
+   "max_horas": 3,
+   "workflow_productor": "presion-historico.yml (cada hora, SOLO schedule de GitHub)",
+   "ficheros_relevantes": [
+    "functions/registrar-presion.js",
+    ".github/workflows/presion-historico.yml"
+   ],
+   "diagnostico": "El schedule horario de GitHub sale 1-2 veces al día (trampa 15). Arreglo: lanzarlo con pg_cron (lanzar_workflow_github), migración con el sí de Mikel.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "coeficiente_marea",
+   "nombre": "Coeficiente de marea por spot (coeficiente_marea_actual)",
+   "fuente": "Supabase coeficiente_marea_actual.actualizado_en",
+   "max_horas": 30,
+   "workflow_productor": "presion-historico.yml (lotes de coeficientes)",
+   "ficheros_relevantes": [
+    "functions/registrar-presion.js"
+   ],
+   "diagnostico": "Lo recalcula presion-historico.yml por lotes; si su schedule no sale, se queda viejo.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "flota_ais",
+   "nombre": "Flota faenando (AIS, flota_zonas)",
+   "fuente": "Supabase flota_zonas.calculado",
+   "max_horas": 6,
+   "workflow_productor": "flota-ais.yml (pg_cron cada 2 h)",
+   "ficheros_relevantes": [
+    "scripts/flota/flota-ais.mjs"
+   ],
+   "diagnostico": "Mirar flota-ais.yml y la clave de AISStream.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "gfw_esfuerzo",
+   "nombre": "Esfuerzo pesquero de Global Fishing Watch (gfw_esfuerzo)",
+   "fuente": "Supabase gfw_esfuerzo.calculado",
+   "max_horas": 54,
+   "workflow_productor": "esfuerzo-gfw.yml (diario 05:37 UTC, schedule)",
+   "ficheros_relevantes": [
+    "scripts/gfw/esfuerzo-gfw.mjs"
+   ],
+   "diagnostico": "Mirar esfuerzo-gfw.yml y el token de GFW.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "lonjas",
+   "nombre": "Ventas de las lonjas de Galicia (lonja_ventas)",
+   "fuente": "Supabase lonja_ventas.fecha",
+   "max_horas": 120,
+   "workflow_productor": "lonjas-galicia.yml (diario 10:17 UTC) y lonjas-historico.yml (pg_cron 02:41)",
+   "ficheros_relevantes": [
+    "scripts/lonjas/galicia.mjs"
+   ],
+   "diagnostico": "Sin subastas los fines de semana y festivos: hasta 5 días es normal. Más: mirar lonjas-galicia.yml.",
+   "edad_horas": null,
+   "estado": "no_comprobable",
+   "detalle": "HTTP 401",
+   "fecha": null
+  },
+  {
+   "id": "met_instantanea",
+   "nombre": "Instantánea de MET Norway (atmosfera/todos.json)",
+   "fuente": "Storage fuentes-gratuitas/atmosfera/todos.json",
+   "max_horas": 3,
+   "workflow_productor": "prevision-precalculada.yml (paso de MET)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/instantanea-met.mjs"
+   ],
+   "diagnostico": "Con más de 6 h la app vuelve al viento de Open-Meteo. Mirar prevision-precalculada.yml.",
+   "edad_horas": 1.4,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T03:53:34.000Z"
+  },
+  {
+   "id": "mar_copernicus",
+   "nombre": "Mar de Copernicus IBI (mar/spots.json)",
+   "fuente": "Storage fuentes-gratuitas/mar/spots.json",
+   "max_horas": 36,
+   "workflow_productor": "fuentes-gratuitas.yml (parte mar, diario 04:47 UTC)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-ibi.py",
+    "functions/_lib/instantaneas.js (MAX_EDAD_HORAS = 36)"
+   ],
+   "diagnostico": "Con más de 36 h la app deja de usarla. Mirar fuentes-gratuitas.yml (variable FUENTES_GRATUITAS, cuenta de Copernicus).",
+   "edad_horas": 0.6,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T04:41:38.000Z"
+  },
+  {
+   "id": "boyas_storage",
+   "nombre": "Instantánea de boyas (boyas/copernicus.json)",
+   "fuente": "Storage fuentes-gratuitas/boyas/copernicus.json",
+   "max_horas": 6,
+   "workflow_productor": "boyas-copernicus.yml (pg_cron cada 2 h)",
+   "ficheros_relevantes": [
+    "scripts/oleaje-camaras/boyas-copernicus.py"
+   ],
+   "diagnostico": "Mirar boyas-copernicus.yml y el trabajo lanzar-boyas-copernicus de pg_cron.",
+   "edad_horas": 1,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T04:14:42.000Z"
+  },
+  {
+   "id": "capa_frentes",
+   "nombre": "Capa 〰 Frentes y corrientes (capas/frentes.json)",
+   "fuente": "Storage fuentes-gratuitas/capas/frentes.json",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte mar)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-capas.py"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (paso de capas).",
+   "edad_horas": 0.6,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T04:43:02.000Z"
+  },
+  {
+   "id": "capa_clorofila",
+   "nombre": "Capa 🌿 Clorofila (capas/clorofila.json)",
+   "fuente": "Storage fuentes-gratuitas/capas/clorofila.json",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte mar)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-capas.py"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (paso de capas).",
+   "edad_horas": 0.6,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T04:43:02.000Z"
+  },
+  {
+   "id": "capa_temperatura",
+   "nombre": "Capa 🌡 Temperatura del agua (capas/temperatura-agua.json)",
+   "fuente": "Storage fuentes-gratuitas/capas/temperatura-agua.json",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte mar)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-capas.py"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (paso de capas).",
+   "edad_horas": 0.6,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-03T04:43:02.000Z"
+  },
+  {
+   "id": "capas_nz",
+   "nombre": "Capas del mar de Nueva Zelanda (capas/nz/frentes.json)",
+   "fuente": "Storage fuentes-gratuitas/capas/nz/frentes.json",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte capas_nz, diario 16:53 UTC)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-capas.py --region nz"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (job capas_nz).",
+   "edad_horas": 15.1,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-02T14:11:39.000Z"
+  },
+  {
+   "id": "pasado_era5",
+   "nombre": "Días pasados del diario (ERA5, pasado/indice.json)",
+   "fuente": "Storage fuentes-gratuitas/pasado/indice.json",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte pasado, diario 08:13 UTC)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/descargar-era5.py"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (job pasado).",
+   "edad_horas": 23.5,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-02T05:45:49.000Z"
+  },
+  {
+   "id": "radar_lluvia",
+   "nombre": "Radar de lluvia (EUMETNET OPERA, /lluvia/tomas)",
+   "fuente": "/lluvia/tomas",
+   "max_horas": 1,
+   "workflow_productor": "ninguno: en vivo desde el bucket openradar-24h",
+   "ficheros_relevantes": [
+    "functions/lluvia/tomas.js",
+    "functions/_lib/radar-opera.js"
+   ],
+   "diagnostico": "Sin tomas: el bucket s3.waw3-1.cloudferro.com/openradar-24h no tiene la composición OPERA/COMP de hoy (cambio de ruta o de proveedor). Mirar el listado del bucket a mano.",
+   "edad_horas": null,
+   "estado": "viejo",
+   "detalle": "sin tomas de radar en las últimas horas; 0 tomas",
+   "fecha": null
+  },
+  {
+   "id": "cielo_metar",
+   "nombre": "Nubosidad observada (METAR, /cielo)",
+   "fuente": "/cielo",
+   "max_horas": 3,
+   "workflow_productor": "ninguno: en vivo",
+   "ficheros_relevantes": [
+    "functions/cielo.js"
+   ],
+   "diagnostico": "El servicio de METAR no responde o cambió el formato.",
+   "edad_horas": 0.3,
+   "estado": "ok",
+   "detalle": "estación Bilbao",
+   "fecha": "2026-12-03T05:00:00.000Z"
+  },
+  {
+   "id": "viento_campo",
+   "nombre": "Campo de viento del mapa (/viento-campo)",
+   "fuente": "/viento-campo",
+   "max_horas": 3,
+   "workflow_productor": "ninguno: en vivo (Open-Meteo)",
+   "ficheros_relevantes": [
+    "functions/viento-campo.js"
+   ],
+   "diagnostico": "Open-Meteo en 429 o sin clave (OPEN_METEO_API_KEY de Cloudflare).",
+   "edad_horas": 0.3,
+   "estado": "ok",
+   "detalle": "24 horas",
+   "fecha": "2026-12-03T05:00:00.000Z"
+  },
+  {
+   "id": "luna",
+   "nombre": "Luna (/luna)",
+   "fuente": "/luna",
+   "max_horas": 1,
+   "workflow_productor": "ninguno: en vivo (USNO o cálculo propio)",
+   "ficheros_relevantes": [
+    "functions/luna.js"
+   ],
+   "diagnostico": "Si no trae la fase, mirar functions/luna.js.",
+   "edad_horas": 0,
+   "estado": "ok",
+   "detalle": "Menguante, 28 %",
+   "fecha": "2026-12-03T05:17:19.727Z"
+  },
+  {
+   "id": "comparativa_fuentes",
+   "nombre": "Comparativa de fuentes contra boyas (COMPARATIVA.md)",
+   "fuente": "repo datos-robots/fuentes/COMPARATIVA.md",
+   "max_horas": 54,
+   "workflow_productor": "fuentes-gratuitas.yml (parte comparativa, diario 06:37 UTC)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/comparar-boyas.mjs"
+   ],
+   "diagnostico": "Mirar fuentes-gratuitas.yml (job comparativa).",
+   "edad_horas": 25.8,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-02T03:26:44.000Z"
+  },
+  {
+   "id": "observaciones",
+   "nombre": "Observaciones abiertas (GBIF/iNaturalist)",
+   "fuente": "repo datos-robots/observaciones/recuento.json",
+   "max_horas": 384,
+   "workflow_productor": "observaciones.yml (martes 05:41 UTC)",
+   "ficheros_relevantes": [
+    "scripts/observaciones/"
+   ],
+   "diagnostico": "Mirar observaciones.yml.",
+   "edad_horas": 28.9,
+   "estado": "ok",
+   "detalle": "",
+   "fecha": "2026-12-02T00:24:17.000Z"
+  },
+  {
+   "id": "mareas_nz",
+   "nombre": "Mareas de Nueva Zelanda (LINZ, cobertura del año)",
+   "fuente": "repo (coberturaLinz)",
+   "max_horas": 0,
+   "workflow_productor": "linz-mareas.yml (a mano, una vez al año)",
+   "ficheros_relevantes": [
+    "scripts/fuentes/linz-mareas.mjs",
+    "datos/nz/"
+   ],
+   "diagnostico": "Falta datos/nz/linz-mareas-<año>.json del año que entra en los próximos 60 días: lanzar linz-mareas.yml con ese año (LINZ publica el CSV hacia junio).",
+   "edad_horas": 0,
+   "estado": "ok",
+   "detalle": "años 2026, 2027 cubiertos",
+   "fecha": "2026-12-03T05:17:19.727Z"
+  }
+ ]
+}

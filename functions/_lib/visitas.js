@@ -11,6 +11,7 @@
 // cabecera Referer; ambas pasan por la misma lista cerrada que
 // assets/js/origen.js (test/captacion.test.js comprueba que coinciden).
 import { fetchConTiempo } from "./fetch-con-tiempo.js";
+import { tieneMarcaSesion } from "./portada-sesion.js";
 
 export const FUENTES = [
   "instagram", "facebook", "google", "bing", "duckduckgo", "ecosia", "yahoo",
@@ -39,7 +40,40 @@ export function esVisitaInterna(cookies) {
 }
 
 // Robots, previsualizaciones de enlaces y comprobaciones propias no cuentan.
-const NO_PERSONA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|node-fetch|undici|headless|lighthouse|pingdom|uptime|monitor|playwright/i;
+// Ampliada el 2026-12-02 (Mikel: «visitas sin robots»): agentes de Google y
+// de IA que no dicen «bot» (GoogleOther, Google-InspectionTool,
+// Mediapartners-Google, ChatGPT-User, Perplexity-User, Claude-User,
+// meta-externalagent), renderizadores (YandexRenderResolver), escáneres y
+// librerías HTTP (ZAP, Nuclei, Go, Java, okhttp, axios, Scrapy...), medidores
+// de rendimiento (GTmetrix, PageSpeed, WebPageTest) y monitores conocidos.
+// Ninguno de estos textos sale en el user-agent de un navegador de verdad
+// (test/visitas-sin-robots.test.js lo comprueba con los más comunes).
+export const NO_PERSONA = new RegExp([
+  "bot", "crawl", "spider", "slurp", "preview", "facebookexternalhit", "whatsapp", "telegram", "discord",
+  "curl", "wget", "python", "node-fetch", "undici", "headless", "lighthouse", "pingdom", "uptime", "monitor", "playwright",
+  "puppeteer", "selenium", "phantomjs", "googleother", "google-", "mediapartners", "apis-google", "feedfetcher",
+  "chatgpt", "openai", "perplexity", "claude-", "anthropic", "meta-external", "yandexrender", "bytespider",
+  "ahrefs", "semrush", "screaming frog", "sitebulb", "siteimprove", "dataforseo", "gtmetrix", "pagespeed", "webpagetest", "ptst/",
+  "zap", "nuclei", "nikto", "sqlmap", "go-http-client", "java/", "okhttp", "axios", "scrapy", "httpx", "aiohttp", "libwww",
+  "cloudflare", "statuscake", "site24x7", "checkly", "datadog", "newrelic", "cypress",
+  // Nuestros propios robots (CostaVivaApp, Costaviva-relieve...): todos llevan el nombre.
+  "costaviva",
+].map((t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|"), "i");
+
+// Todos los navegadores de verdad (Chrome, Safari, Firefox, Edge, Samsung, los
+// navegadores dentro de Instagram o Facebook...) empiezan su user-agent así.
+// Un cliente que no lo hace es un programa (2026-12-02).
+const NAVEGADOR = /^Mozilla\/5\.0 \(/;
+export function esPersona(ua) {
+  const t = String(ua || "");
+  return NAVEGADOR.test(t) && !NO_PERSONA.test(t);
+}
+
+// Solo se cuentan las visitas a la web de verdad (2026-12-02). Las previews
+// de Cloudflare Pages (*.pages.dev) usan la misma base de datos que
+// producción: las visitas de quien revisa una PR, o de un escáner que la
+// recorre, se contaban como «directo».
+export const HOSTS_CONTADOS = new Set(["costaviva.org", "www.costaviva.org"]);
 
 export function paginaContada(pathname) {
   const p = String(pathname || "");
@@ -87,8 +121,7 @@ export function visitaAContar(request, respuesta) {
   if (!respuesta || respuesta.status !== 200) return null;
   if (!(respuesta.headers.get("content-type") || "").includes("text/html")) return null;
   const h = request.headers;
-  const ua = h.get("user-agent") || "";
-  if (!ua || NO_PERSONA.test(ua)) return null;
+  if (!esPersona(h.get("user-agent"))) return null;
   if (esVisitaInterna(h.get("cookie"))) return null;
   // Precargas del navegador: no son visitas.
   if (/prefetch|prerender/i.test(h.get("sec-purpose") || h.get("purpose") || "")) return null;
@@ -185,10 +218,25 @@ export function conScriptVisita(respuesta, Rewriter) {
 // Cuerpo de la baliza ({ ruta, referer }) -> datos a contar, o null.
 // Solo desde nuestra propia web (cabecera Origin) y con la misma lógica que
 // una visita servida.
+//
+// Además (2026-12-02): solo en costaviva.org (no en las previews), nunca una
+// baliza de una página precargada en segundo plano (Sec-Purpose: prerender;
+// visita.js ya espera a que se vea) y, en las visitas, nunca la de un
+// navegador con la marca de sesión de la app (cv_sesion=1: ya tiene cuenta,
+// no es alguien que llega de fuera; p. ej. quien abre /login a diario).
+export function balizaContable(request) {
+  const url = new URL(request.url);
+  if (!HOSTS_CONTADOS.has(url.hostname)) return false;
+  if ((request.headers.get("origin") || "") !== url.origin) return false;
+  if (/prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "")) return false;
+  return true;
+}
+
 export function visitaDeBaliza(cuerpo, request) {
   const url = new URL(request.url);
-  if ((request.headers.get("origin") || "") !== url.origin) return null;
+  if (!balizaContable(request)) return null;
   if (cuerpo?.paso !== undefined) return pasoDeBaliza(cuerpo, request, url);
+  if (tieneMarcaSesion(request.headers.get("cookie") || "")) return null;
   const ruta = String(cuerpo?.ruta || "");
   if (!ruta.startsWith("/") || ruta.startsWith("//") || ruta.length > 600) return null;
   const referer = String(cuerpo?.referer || "").slice(0, 600);
@@ -216,8 +264,7 @@ export const PASOS = { cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_o
 function pasoDeBaliza(cuerpo, request, url) {
   const pagina = PASOS[cuerpo.paso];
   if (!pagina) return null;
-  const ua = request.headers.get("user-agent") || "";
-  if (!ua || NO_PERSONA.test(ua)) return null;
+  if (!esPersona(request.headers.get("user-agent"))) return null;
   if (esVisitaInterna(request.headers.get("cookie") || "")) return null;
   const ruta = String(cuerpo?.ruta || "");
   if (!ruta.startsWith("/") || ruta.startsWith("//") || ruta.length > 600) return null;

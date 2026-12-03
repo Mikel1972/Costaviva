@@ -9,13 +9,15 @@ import { puebloNZ } from "../nz/pueblos-nz.js";
 import { SPOTS, spotNZ, datosSpotNZ, datosMareaNZ, cargarEspeciesNZ, mesNZ, previsionNZ } from "./carga-en.js";
 import { zonaPorSlug } from "../nz/zonas-nz.js";
 import { idDeSlugEspecie } from "./datos.js";
+import { conFichaEspecie } from "./carga-fichas.js";
+import { conFichaSpotNZ, meteoSpot } from "./carga-fichas-spot.js";
 
 export function spotNZRespuesta(context, idioma, slug) {
   const spot = spotNZ(slug);
   if (!spot) return null;
   return conCache(context, async () => {
-    const d = await datosSpotNZ(context, spot);
-    return { html: NZ[idioma].paginaSpot(spot, SPOTS, d).html, ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    const [d, meteo] = await Promise.all([datosSpotNZ(context, spot), meteoSpot(context, spot)]);
+    return { html: conFichaSpotNZ(NZ[idioma].paginaSpot(spot, SPOTS, d).html, spot, d, meteo, idioma), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
   });
 }
 
@@ -62,6 +64,7 @@ export function especieNZRespuesta(context, idioma, slug, noEncontrada) {
     const datos = await cargarEspeciesNZ(context);
     const e = datos.especies.find((x) => x.id === slug || x.id === idDeSlugEspecie(slug));
     if (!e) return noEncontrada();
-    return { html: NZ[idioma].paginaEspecie(e, datos, SPOTS, mesNZ()).html };
+    const mes = mesNZ();
+    return { html: await conFichaEspecie(NZ[idioma].paginaEspecie(e, datos, SPOTS, mes).html, context, e, datos, mes, idioma) };
   });
 }
