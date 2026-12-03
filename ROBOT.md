@@ -10576,3 +10576,12 @@ Datos: `camaras-estado.json` de 2026-12-02T03:03Z (fresco). En rojo: ext-yt-rinc
 - **cambrils** (Windy 1232544942): inactiva. Búsqueda "webcam Cambrils puerto en directo": hay cámara del puerto (Feratel, 3Cat) pero sin URL de imagen estable verificada; no se integra.
 - No se cambió código. Rincón de la Victoria (YouTube) sin verificar desde la sesión; queda para la próxima.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-03 05:45 UTC — robot de cámaras caídas (rutina; Orio, Pasaia, Rincón de la Victoria)
+Datos: `camaras-estado.json` de 2026-12-03T03:02Z (fresco). En rojo: ext-yt-rincon-victoria (`youtube_sin_directo`), orio (`sin_respuesta`), pasaia (`frame_plano`), ext-windy-1232544942 (Cambrils, `windy_inactiva`); bakio y mundaka `frame_congelado` a las 03:00 UTC (noche, no es avería).
+- **orio**: `GIP_orio_169.stream` sigue dando 404 y zarautz (mismo servidor) 200: caída del dueño, no un cambio de URL. Sin alternativa fiable (ya buscada el 01 y 02/12; no se repite).
+- **pasaia**: `detectia.net/img/webcam-pasaia-azti.webp` 200, Last-Modified 2026-12-02 18:04 GMT: deja de actualizar al anochecer, el `frame_plano` es la imagen nocturna. Aún es de noche: revisar de día.
+- **rincon-victoria** (YouTube `Ib0xbFBU9Wg`): oEmbed responde, pero YouTube pide captcha desde la sesión: sin verificar, dominio bloqueado por la red de la rutina (youtube.com). 334 fallos seguidos del monitor (sin directo desde el 26/11): candidata a retirarla; decisión de Mikel.
+- Cambrils (Windy): sin cambios; queda para la próxima.
+- No se cambió código.
+— robot de cámaras caídas (rutina)
