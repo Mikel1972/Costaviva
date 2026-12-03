@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-03T13:37:58.436Z",
- "lineasHistorial": 15155,
+ "fecha": "2026-12-03T14:07:48.169Z",
+ "lineasHistorial": 15165,
  "etiquetas": 1765,
  "etiquetasClaude": 324,
  "calibracion": {
@@ -60,7 +60,7 @@
   "zarautz/dinamico": {
    "a": 2.6934,
    "p": 0.5,
-   "n": 1233,
+   "n": 1234,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -345,18 +345,18 @@
    "correlacion": -0.031
   },
   "donostia/playa": {
-   "a": 3.2506,
+   "a": 3.4694,
    "p": 1,
-   "n": 7,
+   "n": 8,
    "nEtiquetas": 3,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 3,
+   "dias": 4,
    "hMin": 0.3,
    "hMax": 2.33,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.531
+   "correlacion": 0.509
   },
   "zarautz/principal": {
    "a": 2.1075,
@@ -542,7 +542,7 @@
    "motivo": "307 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 829
+    "pares": 830
    }
   },
   "getaria": {
@@ -650,10 +650,10 @@
    "cerca": -0.011
   },
   "sopelana": {
-   "n": 64,
+   "n": 65,
    "suficiente": true,
-   "lineas": -0.29,
-   "cerca": -0.203
+   "lineas": -0.295,
+   "cerca": -0.206
   },
   "castrourdiales": {
    "n": 23,
