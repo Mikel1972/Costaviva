@@ -222,7 +222,7 @@
       "id": "a-un-paso",
       "fecha": "2026-12-03",
       "titulo": "Páginas a un paso de la primera página (posición 8-20 o CTR < 2 %, de Search Console, sin IA): mareas de NZ (en/es/pt) con la frase «pleamares y bajamares de hoy y mañana» bajo el h1, «Sol y luna hoy» y preguntas frecuentes con FAQPage; fichas de spot (es/en/pt) con «Mareas para pescar hoy» (mareas del día, marea ahora y si sube o baja a la mejor hora); bloque «Lo más buscado» en /spots, /especies, /mareas, /aprende y páginas de región (es/en/pt) enlazando las páginas a un paso. Título, descripción y h1 sin cambios",
-      "pr": [],
+      "pr": [730],
       "paginas": [
         "^/en/tides/nz-[a-z0-9-]+$",
         "^(/pt)?/mareas/nz-[a-z0-9-]+$",
