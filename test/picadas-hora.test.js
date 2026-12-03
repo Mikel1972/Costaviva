@@ -54,3 +54,13 @@ test("la hora de una picada se puede corregir: formatos admitidos y día de la j
   assert.equal(fechaDePicada(salida, "01:28"), "2026-11-16", "cruzó la medianoche");
   assert.match(html, /contEl\.querySelectorAll\("\.hora-picada"\)/);
 });
+
+test("+1 guarda la hora con minutos (HH:MM), no solo la hora", async () => {
+  // 2026-12-03: horaActualISO da "AAAA-MM-DDTHH" y .slice(11, 16) dejaba "23":
+  // Postgres rechazaba la picada (invalid input syntax for type time).
+  const { isoLocal } = await import("../assets/js/regiones.js");
+  const ahora = isoLocal(Date.parse("2026-12-03T22:44:20Z"), "Europe/Madrid");
+  assert.equal(ahora.slice(11, 16), "23:44");
+  assert.match(html, /const ahora = Regiones\.isoLocal\(Date\.now\(\), Regiones\.zonaPorCoordenadas\(salida\.lat, salida\.lon\)\);/);
+  assert.doesNotMatch(html, /horaActualISO\([^)]*\)\);\s*const hora = horaDada \|\| ahora\.slice\(11, 16\)/);
+});
