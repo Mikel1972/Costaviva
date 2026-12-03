@@ -95,3 +95,6 @@ test("medidas.json: fechas, títulos y patrones válidos", () => {
   assert.ok(nz.some((r) => r.test("/en/tides/region/northland")));
   assert.ok(!nz.some((r) => r.test("/mareas/region/cantabria")));
 });
+
+// Embudo de 7 días del email (2026-12-02): en su propio fichero, corre aquí.
+import "./embudo-informe.test.js";
