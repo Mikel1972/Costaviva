@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T21:07:31.818Z",
+ "actualizado": "2026-12-03T21:37:29.290Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 7,
+   "bajo": 8,
    "spots": [
     "sopelana"
    ]
@@ -1790,6 +1790,15 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-03T18:37:27.318Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-04T21:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-03T21:37:29.290Z"
   }
  ]
 }
