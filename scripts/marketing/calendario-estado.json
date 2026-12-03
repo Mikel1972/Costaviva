@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-10-31-reel-nz": {
-      "tipo": "reel-condiciones",
-      "campana": "20261031-reel-condiciones-nz-napier",
-      "en": "2026-10-30T05:21:46.218Z"
-    },
     "2026-11-01-post": {
       "tipo": "especies",
       "campana": "20261101-especies-calamar-chipiron",
@@ -199,6 +194,11 @@
       "tipo": "reel-region-mediterraneo",
       "campana": "20261203-reel-region-mediterraneo",
       "en": "2026-12-02T17:34:01.756Z"
+    },
+    "2026-12-04-reel": {
+      "tipo": "reel-finde",
+      "campana": "20261204-reel-finde-mediterraneo",
+      "en": "2026-12-03T17:35:39.943Z"
     }
   },
   "ultimaFuncion": "alarma"
