@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-03T15:07:43.060Z",
- "lineasHistorial": 15185,
+ "fecha": "2026-12-03T15:38:05.360Z",
+ "lineasHistorial": 15187,
  "etiquetas": 1765,
  "etiquetasClaude": 324,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.106
   },
   "zarautz/dinamico": {
-   "a": 2.6935,
+   "a": 2.6932,
    "p": 0.5,
-   "n": 1236,
+   "n": 1237,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
