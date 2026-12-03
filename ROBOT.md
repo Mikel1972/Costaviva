@@ -10576,3 +10576,10 @@ Datos: `camaras-estado.json` de 2026-12-02T03:03Z (fresco). En rojo: ext-yt-rinc
 - **cambrils** (Windy 1232544942): inactiva. Búsqueda "webcam Cambrils puerto en directo": hay cámara del puerto (Feratel, 3Cat) pero sin URL de imagen estable verificada; no se integra.
 - No se cambió código. Rincón de la Victoria (YouTube) sin verificar desde la sesión; queda para la próxima.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-03 05:50 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (`sustrato`)
+- Sin cambios en `especies.json`. Candidatas sin `sustrato` revisadas: rape y salmonete.
+- **rape**: las fuentes encontradas dicen fondos blandos/fangosos, a veces rocosos con vegetación (MAPA, ficha de pescado; Mercasa `Rape.pdf` 200, línea «semienterrado y camuflado en fondos fangosos, a veces en fondos rocosos»). Mercasa es divulgación comercial sin licencia de reutilización y el MAPA (`servicio.mapama.gob.es/.../rape_tcm38-102823.pdf`) da 404 ahora; el PDF de la Junta de Andalucía (`42_rapes.pdf`, 200) no trae texto extraíble. Sin fuente abierta citable: no se añade (además vive sobre todo > 100 m, irrelevante desde costa).
+- **salmonete**: ambiguo (el de roca también en fondos rocosos y arena; el de fango en fondos blandos; ficha MAPA `salmonete_tcm38-102849.pdf` da 404; FishBase prohibida). No se añade: poner `sustrato` limitaría mal el índice.
+- Pendiente para el próximo jueves: pulpo, sepia, gallo, mero (buscar IEO/MITECO/IPMA con licencia clara).
+Firmado: robot buscador de fuentes (rutina), 2026-12-03 05:50 UTC.
