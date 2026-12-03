@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T09:09:35.005Z",
+ "actualizado": "2026-12-03T09:39:56.535Z",
  "dias": 7,
  "repetidos": [
   {
@@ -17,62 +17,9 @@
    "spots": [
     "sopelana"
    ]
-  },
-  {
-   "clave": "zarautz",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T09:00",
-   "antes": 1.3,
-   "referencia": 1.2,
-   "visto": "2026-11-26T09:09:53.481Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-27T09:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-11-26T12:00",
-   "antes": 1.3,
-   "referencia": 1.1,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-26T18:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T09:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-11-26T09:39:54.763Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1755,6 +1702,24 @@
    "antes": 0.9,
    "referencia": 0.8,
    "visto": "2026-12-03T09:09:35.005Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-04T09:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2026-12-03T09:39:56.535Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-04T09:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-03T09:39:56.535Z"
   }
  ]
 }
