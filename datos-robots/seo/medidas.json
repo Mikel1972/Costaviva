@@ -234,6 +234,15 @@
         "^/en/species/chopa$",
         "^/pt/aprende/(nudo-fg|nudo-albright)$"
       ]
+    },
+    {
+      "id": "cache-vieja",
+      "fecha": "2026-12-03",
+      "titulo": "Páginas públicas más rápidas en la primera visita tras caducar: se sirve la copia guardada (hasta 45 min de más las de datos de hoy, un día las fijas) y se rehace detrás; la previsión de Nueva Zelanda igual (30 + 45 min). Sin cambios de contenido",
+      "pr": [],
+      "paginas": [
+        "^(/en|/pt)?/(spots|especies|species|mareas|tides|aprende)(/[a-z0-9-]+)*$"
+      ]
     }
   ]
 }

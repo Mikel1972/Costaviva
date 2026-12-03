@@ -6486,6 +6486,8 @@ Plan gratis de Pages Functions: **10 ms de CPU por petición**; si se pasa, Clou
 - `vigia-paginas.yml` (diario, sin IA, `scripts/vigia/paginas.mjs`) recorre todo el sitemap y `/prevision`: en rojo si una página falla dos veces o si la mayoría de spots están en error. Se identifica como robot (`UA_VIGIA`, 2026-11-26): ve lo que ven Google y Bing; sin «bot» la portada sin sesión daba 302 al login y el vigía salía en rojo cada día (24-26/11). `cpu-cloudflare.yml` del repo polizas-ai mide la CPU de las cuatro webs (token de Cloudflare con Account Analytics Read).
 - Lo que queda por encima de 10 ms en frío es `/prevision` (~100-150 ms) y las fichas de spot la primera vez: la solución de fondo es precalcular `/prevision` en un workflow y que la Function solo la sirva.
 
+- **Copia vieja mientras se rehace (2026-12-03)**: `conCache` guarda cada página `ttl` + `vidaVieja(ttl)` (45 min las de datos de hoy, 23 h las fijas) con `x-cv-generado`/`x-cv-ttl`; pasado `ttl` sirve la copia (`x-cv-cache: vieja`, max-age 60) y la rehace con `waitUntil`, una vez por isolate. `/prevision?region=nz` igual (30 min fresca + 45 min vieja, como los 75 min de la precalculada de España). Antes, la primera visita tras caducar esperaba a /prevision y /meteo (2-4 s). Test `test/cache-vieja.test.js`. Medida `cache-vieja`.
+
 ## Previsión precalculada (2026-11-22)
 
 `prevision-precalculada.yml` (sin IA; la lanza pg_cron a las :22 y :52 de cada hora,

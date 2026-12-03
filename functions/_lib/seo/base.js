@@ -428,19 +428,81 @@ export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = nu
 // vieja deja de servirse al momento en vez de esperar a que caduque (caso
 // real 2026-11-20: /aprende siguió una hora «en preparación» tras publicar
 // los sedales, porque la caché de Cloudflare no se borra al desplegar).
+//
+// Servir la copia vieja y rehacerla detrás (stale-while-revalidate,
+// 2026-12-03): la primera visita tras caducar tardaba 2-4 s (regenerar la
+// página esperando a /prevision y /meteo, hasta ESPERA_MAX_DATOS_MS) y la
+// segunda 0,1-0,2 s. Ahora la copia se guarda `ttl` + VIEJA_MAX y, pasado
+// `ttl`, se sirve tal cual (cache-control corto, `x-cv-cache: vieja`) y la
+// página se rehace con context.waitUntil, una sola vez por isolate. Las de
+// datos de hoy solo se sirven viejas hasta VIEJA_MAX_DATOS_S (como la
+// previsión precalculada, que vale hasta 75 min); las fijas, hasta un día.
+export const VIEJA_MAX_DATOS_S = 45 * 60;
+export const VIEJA_MAX_FIJA_S = 23 * 3600;
+export const vidaVieja = (ttl) => (ttl >= TTL_FIJA_S ? VIEJA_MAX_FIJA_S : VIEJA_MAX_DATOS_S);
+const regenerando = new Map();
+
+// Edad y ttl de una copia guardada por conCache (null si es de antes del
+// 2026-12-03 y no las lleva: se sirve como siempre hasta que caduque).
+export function estadoCopia(resp, ahora = Date.now()) {
+  const generado = Number(resp?.headers?.get("x-cv-generado"));
+  const ttl = Number(resp?.headers?.get("x-cv-ttl"));
+  if (!(generado > 0) || !(ttl > 0)) return null;
+  const edad = Math.max(0, (ahora - generado) / 1000);
+  return { edad, ttl, fresca: edad <= ttl, servible: edad <= ttl + vidaVieja(ttl) };
+}
+
+// La copia guardada, con el cache-control que toca para el navegador.
+function servirCopia(hit, maxAge, estado) {
+  const h = new Headers(hit.headers);
+  h.set("cache-control", `public, max-age=${Math.max(60, Math.round(maxAge))}`);
+  h.set("x-cv-cache", estado);
+  return new Response(hit.body, { status: hit.status, headers: h });
+}
+
 export async function conCache(context, generar, version = "") {
   const url = new URL(context.request.url);
   url.search = version ? `?v=${encodeURIComponent(version)}` : "";
   const clave = new Request(url.toString(), { method: "GET" });
   const cache = typeof caches !== "undefined" ? caches.default : null;
+  // Genera la página; si sale bien, la guarda (con su hora) y devuelve
+  // { resp, guardar } (guardar: la promesa de cache.put, o null).
+  const generarYGuardar = async () => {
+    const { html, status = 200, ttl = TTL_FIJA_S, noindex = false } = await generar();
+    // «Lo más buscado» en los índices y páginas de región (mas-buscado.js).
+    const cuerpo = status === 200 ? conMasBuscado(html, url.pathname) : html;
+    const resp = respuestaHtml(cuerpo, { status, ttl, noindex });
+    resp.headers.set("x-cv-cache", "nueva");
+    let guardar = null;
+    if (cache && status === 200) {
+      const copia = respuestaHtml(cuerpo, { status, ttl: ttl + vidaVieja(ttl), noindex });
+      copia.headers.set("x-cv-generado", String(Date.now()));
+      copia.headers.set("x-cv-ttl", String(ttl));
+      guardar = cache.put(clave, copia);
+    }
+    return { resp, guardar };
+  };
   if (cache) {
     const hit = await cache.match(clave);
-    if (hit) return hit;
+    if (hit) {
+      const e = estadoCopia(hit);
+      if (!e) return hit;
+      if (e.fresca) return servirCopia(hit, e.ttl - e.edad, "fresca");
+      if (e.servible) {
+        if (!regenerando.has(clave.url)) {
+          const p = generarYGuardar()
+            .then(({ guardar }) => guardar)
+            .catch(() => null)
+            .finally(() => regenerando.delete(clave.url));
+          regenerando.set(clave.url, p);
+          context.waitUntil?.(p);
+        }
+        return servirCopia(hit, 60, "vieja");
+      }
+    }
   }
-  const { html, status = 200, ttl = TTL_FIJA_S, noindex = false } = await generar();
-  // «Lo más buscado» en los índices y páginas de región (mas-buscado.js).
-  const resp = respuestaHtml(status === 200 ? conMasBuscado(html, url.pathname) : html, { status, ttl, noindex });
-  if (cache && status === 200) context.waitUntil?.(cache.put(clave, resp.clone()));
+  const { resp, guardar } = await generarYGuardar();
+  if (guardar) context.waitUntil?.(guardar);
   return resp;
 }
 

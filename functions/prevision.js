@@ -1529,19 +1529,55 @@ async function responderRegion(context, region) {
   }
   const cache = caches.default;
   const cacheKey = new Request(`${url.origin}/prevision?region=${region}${auth.publica ? "" : "&vista-previa=1"}`);
+  // Calcula y guarda (con su hora). Devuelve { cuerpo, guardar }.
+  const calcularYGuardar = async () => {
+    const datos = await previsionRegionNZ(spots, env, url.origin);
+    const cuerpo = JSON.stringify(datos, null, 2);
+    const conError = datos.spots.filter((s) => s.error).length;
+    let guardar = null;
+    if (conError < datos.spots.length / 2) {
+      guardar = cache.put(cacheKey, new Response(cuerpo, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": `public, max-age=${TTL_REGION_S + VIEJA_MAX_REGION_S}`,
+          "x-cv-generado": String(Date.now()),
+        },
+      }));
+    }
+    return { cuerpo, guardar };
+  };
   const cacheada = await cache.match(cacheKey);
   if (cacheada) {
-    return new Response(cacheada.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": cacheControl } });
+    // Servir la copia vieja y recalcular detrás (2026-12-03): la primera
+    // página de NZ tras caducar esperaba el cálculo entero (~2 s, hasta el
+    // límite de 4 s de las páginas públicas, que entonces salían sin datos).
+    const estado = estadoCopiaRegion(cacheada);
+    if (estado !== "caducada") {
+      if (estado === "vieja" && !recalculandoRegion.has(cacheKey.url)) {
+        const p = calcularYGuardar().then(({ guardar }) => guardar).catch(() => null).finally(() => recalculandoRegion.delete(cacheKey.url));
+        recalculandoRegion.set(cacheKey.url, p);
+        context.waitUntil(p);
+      }
+      return new Response(cacheada.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": cacheControl, "x-cv-cache": estado } });
+    }
   }
-  const datos = await previsionRegionNZ(spots, env, url.origin);
-  const cuerpo = JSON.stringify(datos, null, 2);
-  const conError = datos.spots.filter((s) => s.error).length;
-  if (conError < datos.spots.length / 2) {
-    context.waitUntil(cache.put(cacheKey, new Response(cuerpo, {
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=1800" },
-    })));
-  }
+  const { cuerpo, guardar } = await calcularYGuardar();
+  if (guardar) context.waitUntil(guardar);
   return new Response(cuerpo, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": cacheControl } });
+}
+
+// Previsión de una región (NZ) en la Cache API: fresca 30 min y, como la
+// precalculada de España (MAX_EDAD_PRECALCULADA_MIN = 75), servible vieja
+// hasta 45 min más mientras se recalcula detrás. Las copias de antes del
+// 2026-12-03 (sin x-cv-generado) se sirven como frescas hasta que caducan.
+export const TTL_REGION_S = 1800;
+export const VIEJA_MAX_REGION_S = 45 * 60;
+const recalculandoRegion = new Map();
+export function estadoCopiaRegion(resp, ahora = Date.now()) {
+  const generado = Number(resp?.headers?.get("x-cv-generado"));
+  if (!(generado > 0)) return "fresca";
+  const edad = (ahora - generado) / 1000;
+  return edad <= TTL_REGION_S ? "fresca" : edad <= TTL_REGION_S + VIEJA_MAX_REGION_S ? "vieja" : "caducada";
 }
 
 // Toda la previsión de España (2026-11-21: sacada de onRequestGet para que
