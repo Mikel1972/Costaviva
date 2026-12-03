@@ -2087,7 +2087,9 @@ function numeroPicadas(texto) {
 // contextoAmbiental) se añaden después sin hacer esperar al pescador.
 async function registrarPicada(salida, horaDada = null) {
   if (!Number.isFinite(salida.lat) || !Number.isFinite(salida.lon)) return;
-  const ahora = horaActualISO(Regiones.zonaPorCoordenadas(salida.lat, salida.lon));
+  // "AAAA-MM-DDTHH:MM" con minutos: horaActualISO solo da la hora ("…T23") y
+  // la picada se perdía con un 400 (2026-12-03, Mikel en Lemoiz: "no se ven").
+  const ahora = Regiones.isoLocal(Date.now(), Regiones.zonaPorCoordenadas(salida.lat, salida.lon));
   const hora = horaDada || ahora.slice(11, 16);
   const fecha = horaDada ? fechaDePicada(salida, horaDada) : ahora.slice(0, 10);
   let data = null, error = null;
@@ -2100,7 +2102,7 @@ async function registrarPicada(salida, horaDada = null) {
       .then(() => pintarAvisoPendientes()).catch((e) => console.warn("Picada sin conexión:", e?.message));
     return;
   }
-  if (error || !data) { console.warn("Picada:", error?.message); return; }
+  if (error || !data) { console.warn("Picada:", error?.message); alert(I18n.t("diario.picadas_error")); return; }
   completarPicada(data.id, salida, fecha, hora);
 }
 // Todo lo de un momento (picada o captura): lo que guarda la salida para esa
