@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-03T00:37:29.671Z",
+ "generado": "2026-12-03T01:07:30.611Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 431,
+  "examenes": 432,
   "suspensos": 22
  },
  "suspensos24h": [],
@@ -10,20 +10,11 @@
  "camaras": {
   "nz-riverton": {
    "spot": "nz-riverton",
-   "examenes": 18,
+   "examenes": 19,
    "suspensos": 0,
    "errorMedio": 0.07,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-11-29T00:02:14.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
     {
      "fecha": "2026-11-29T00:32:12.000Z",
      "banda": "<0.5",
@@ -53,6 +44,15 @@
     },
     {
      "fecha": "2026-12-03T00:02:14.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-03T00:32:12.000Z",
      "banda": "<0.5",
      "mostrado": [
       0.5,
