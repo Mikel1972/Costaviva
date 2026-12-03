@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-03T13:09:28.759Z",
+ "actualizado": "2026-12-03T13:40:04.154Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 8,
@@ -32,6 +24,14 @@
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
    ]
   }
  ],
