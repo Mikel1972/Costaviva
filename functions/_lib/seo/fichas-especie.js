@@ -13,7 +13,9 @@
 //     (temporada ahora en su zona, fondo que prefiere la especie).
 //   - «Cómo reconocerla»: SOLO campos que existen (nombre científico,
 //     nombres por idioma con su fuente, grupo, fondo preferido, profundidad
-//     verificada). especies.json no trae fotos con licencia: sin imagen.
+//     verificada) y una foto con licencia libre de Wikimedia Commons con su
+//     atribución (datos/especies-fotos.json, scripts/especies-fotos/; desde
+//     el 2026-12-03). Sin foto válida, lo dice.
 //
 // Regla de Mikel: nunca inventar y nunca esconder un bloque; sin dato, una
 // alternativa real (p. ej. sin talla con fuente → enlace a la norma oficial).
@@ -67,6 +69,7 @@ const T = {
     grupos: { pez: "pez", cefalopodo: "cefalópodo", crustaceo: "crustáceo", molusco: "molusco" },
     prefiere: "Fondo que prefiere", prof: "Profundidad habitual", hasta: (m) => `hasta unos ${m} m`,
     fuenteNombres: "Nombres según", sinFoto: "No tenemos una foto con licencia libre de esta especie.",
+    foto: "Foto", fotoFuente: "Wikimedia Commons", fotoLicencias: { "Dominio público": "Dominio público" },
     idiomas: { es: "español", en: "inglés", pt: "portugués", eu: "euskera", gl: "gallego", ca: "catalán", mi: "maorí" },
   },
   en: {
@@ -90,6 +93,7 @@ const T = {
     grupos: { pez: "fish", cefalopodo: "cephalopod", crustaceo: "crustacean", molusco: "mollusc" },
     prefiere: "Preferred seabed", prof: "Usual depth", hasta: (m) => `down to about ${m} m`,
     fuenteNombres: "Names from", sinFoto: "We don't have a freely licensed photo of this species.",
+    foto: "Photo", fotoFuente: "Wikimedia Commons", fotoLicencias: { "Dominio público": "Public domain" },
     idiomas: { es: "Spanish", en: "English", pt: "Portuguese", eu: "Basque", gl: "Galician", ca: "Catalan", mi: "Māori" },
   },
   pt: {
@@ -113,6 +117,7 @@ const T = {
     grupos: { pez: "peixe", cefalopodo: "cefalópode", crustaceo: "crustáceo", molusco: "molusco" },
     prefiere: "Fundo preferido", prof: "Profundidade habitual", hasta: (m) => `até cerca de ${m} m`,
     fuenteNombres: "Nomes segundo", sinFoto: "Não temos uma fotografia com licença livre desta espécie.",
+    foto: "Fotografia", fotoFuente: "Wikimedia Commons", fotoLicencias: { "Dominio público": "Domínio público" },
     idiomas: { es: "espanhol", en: "inglês", pt: "português", eu: "basco", gl: "galego", ca: "catalão", mi: "maori" },
   },
 };
@@ -268,7 +273,55 @@ export function bloqueDondeSePesca(e, spots, mes, tipoFondo, idioma = "es") {
   return `<section class="tarjeta" aria-labelledby="t-donde-unico"><h2 id="t-donde-unico">${esc(L.donde(n))}</h2>\n${cuerpo}</section>`;
 }
 
-export function bloqueReconocer(e, especiesDatos, idioma = "es") {
+// Foto de la especie (datos/especies-fotos.json) válida para publicar: ruta
+// propia, autor, licencia libre (sin NC/ND) y página de Commons.
+const LICENCIA_LIBRE = /^(CC0|Dominio público|CC BY(-SA)? \d(\.\d)?)$/;
+export function fotoValida(f) {
+  return Boolean(f && /^\/assets\/img\/especies\/[a-z0-9-]+\.(webp|jpg)$/.test(f.archivo || "") && String(f.autor || "").trim()
+    && LICENCIA_LIBRE.test(f.licencia || "") && /^https:\/\//.test(f.licencia_url || "")
+    && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(f.fuente_url || "")
+    && Number.isFinite(f.ancho) && Number.isFinite(f.alto));
+}
+const ORGANIZACION = /\b(Ifremer|NOAA|Museum|Museu|Museo|Institut\w*|Agency|Service|Survey|University|Universidad|Government|Department)\b/i;
+const licenciaTexto = (f, idioma) => textos(idioma).fotoLicencias[f.licencia] || f.licencia;
+
+export function figuraFoto(e, foto, idioma = "es") {
+  if (!fotoValida(foto)) return "";
+  const L = textos(idioma);
+  const cientifico = foto.taxon || String(e.cientifico || "").split(" (")[0].trim();
+  const alt = `${nombreEspecieIdioma(e, idioma)} (${cientifico})`;
+  return `<figure class="foto-especie"><img src="${esc(foto.archivo)}" alt="${esc(alt)}" width="${foto.ancho}" height="${foto.alto}" loading="lazy" decoding="async">
+<figcaption>${esc(L.foto)}: ${esc(foto.autor)} · <a href="${esc(foto.licencia_url)}" rel="noopener nofollow license" target="_blank">${esc(licenciaTexto(foto, idioma))}</a> · <a href="${esc(foto.fuente_url)}" rel="noopener nofollow" target="_blank">${esc(L.fotoFuente)}</a></figcaption></figure>`;
+}
+
+// JSON-LD ImageObject de la foto (o null). `origen` = https://costaviva.org.
+export function imagenLd(e, foto, idioma = "es", origen = "https://costaviva.org") {
+  if (!fotoValida(foto)) return null;
+  const L = textos(idioma);
+  const credito = `${L.foto}: ${foto.autor} · ${licenciaTexto(foto, idioma)} · ${L.fotoFuente}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ImageObject",
+    contentUrl: `${origen}${foto.archivo}`,
+    name: `${nombreEspecieIdioma(e, idioma)} (${foto.taxon || String(e.cientifico || "").split(" (")[0].trim()})`,
+    width: foto.ancho,
+    height: foto.alto,
+    creator: { "@type": ORGANIZACION.test(foto.autor) ? "Organization" : "Person", name: foto.autor },
+    license: foto.licencia_url,
+    acquireLicensePage: foto.fuente_url,
+    creditText: credito,
+    copyrightNotice: foto.licencia === "CC0" || foto.licencia === "Dominio público" ? licenciaTexto(foto, idioma) : `© ${foto.autor}`,
+  };
+}
+
+// Añade el ImageObject al <head>, junto al JSON-LD que ya haya.
+export function conImagenLd(html, ld) {
+  if (!ld) return html;
+  const i = html.indexOf("</head>");
+  return i < 0 ? html : `${html.slice(0, i)}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n${html.slice(i)}`;
+}
+
+export function bloqueReconocer(e, especiesDatos, idioma = "es", foto = null) {
   const L = textos(idioma);
   const n = nombreEspecieIdioma(e, idioma).toLowerCase();
   const filas = [];
@@ -290,7 +343,7 @@ export function bloqueReconocer(e, especiesDatos, idioma = "es") {
   return `<section class="tarjeta" aria-labelledby="t-reconocer"><h2 id="t-reconocer">${esc(L.reconocer(n))}</h2>
 <dl class="ficha-datos">${filas.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
 ${fuentes.length ? `<p class="nota">${esc(L.fuenteNombres)}: ${fuentes.map((f) => `<a href="${esc(f.url)}" rel="noopener nofollow" target="_blank">${esc(f.cita || f.titulo)}</a>`).join(" · ")}.</p>` : ""}
-<p class="nota">${esc(L.sinFoto)}</p></section>`;
+${fotoValida(foto) ? figuraFoto(e, foto, idioma) : `<p class="nota">${esc(L.sinFoto)}</p>`}</section>`;
 }
 
 // Mete una frase al final del primer <p class="intro"> y los bloques justo
@@ -309,16 +362,17 @@ export function insertarTrasIntro(html, fraseExtra, bloques) {
 
 // Todo junto, sobre el HTML ya hecho de la ficha.
 // `extraHtml`: secciones que van detrás (búsquedas, preguntas; carga-fichas.js).
-export function conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo = null, idioma = "es", extraHtml = "" }) {
+// `foto`: entrada de datos/especies-fotos.json (o null).
+export function conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo = null, idioma = "es", extraHtml = "", foto = null, origen = "https://costaviva.org" }) {
   try {
     const { total } = spotsDeEspecie(e, spots, mes, tipoFondo);
     const bloques = [
       bloqueTiraMeses(e, especiesDatos, mes, idioma),
       bloqueDondeSePesca(e, spots, mes, tipoFondo, idioma),
-      bloqueReconocer(e, especiesDatos, idioma),
+      bloqueReconocer(e, especiesDatos, idioma, foto),
       extraHtml,
     ].filter(Boolean).join("\n");
-    return insertarTrasIntro(html, introExtraEspecie(e, total, idioma), bloques);
+    return conImagenLd(insertarTrasIntro(html, introExtraEspecie(e, total, idioma), bloques), imagenLd(e, foto, idioma, origen));
   } catch {
     return html; // nunca rompe la página
   }

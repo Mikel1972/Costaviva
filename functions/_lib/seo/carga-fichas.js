@@ -16,6 +16,9 @@ import { ahoraMadridISO } from "./base.js";
 const FORMACION = { es: "/assets/datos/formacion.json", en: "/assets/datos/formacion.en.json", pt: "/assets/datos/formacion.pt.json" };
 // datos/ no es público (lista blanca de rutas): solo por env.ASSETS.
 export const RUTA_PREGUNTAS = "/datos/especies-preguntas.json";
+// Fotos con licencia libre (scripts/especies-fotos/generar.mjs); las
+// imágenes sí son públicas, en /assets/img/especies/.
+export const RUTA_FOTOS = "/datos/especies-fotos.json";
 
 export const SPOTS_IB = spotsIberia(TODOS);
 export const SPOTS_NZ = spotsNZ(TODOS);
@@ -25,12 +28,14 @@ const esEspecieNZ = (e) => e?.pais === "nz" || String(e?.id || "").startsWith("n
 // porqué del fondo).
 export async function conFichaEspecie(html, context, e, especiesDatos, mes, idioma = "es") {
   const nz = esEspecieNZ(e);
-  const [tipoFondo, formEs, formLoc, preguntas] = await Promise.all([
+  const [tipoFondo, formEs, formLoc, preguntas, fotos] = await Promise.all([
     nz ? null : cargarJson(context, "/assets/datos/tipo-fondo.json").catch(() => null),
     cargarJson(context, FORMACION.es).catch(() => null),
     idioma === "es" ? null : cargarJson(context, FORMACION[idioma]).catch(() => null),
     leerAssetJson(context.env, new URL(RUTA_PREGUNTAS, context.request.url).toString()).catch(() => null),
+    leerAssetJson(context.env, new URL(RUTA_FOTOS, context.request.url).toString()).catch(() => null),
   ]);
+  const foto = fotos?.fotos?.[e.id] || null;
   const spots = nz ? SPOTS_NZ : SPOTS_IB;
   let extraHtml = "";
   let activas = [];
@@ -42,6 +47,6 @@ export async function conFichaEspecie(html, context, e, especiesDatos, mes, idio
     extraHtml = "";
     activas = [];
   }
-  return conFaqLd(conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo, idioma, extraHtml }), activas, idioma);
+  return conFaqLd(conBloquesEspecie(html, { e, especiesDatos, spots, mes, tipoFondo, idioma, extraHtml, foto }), activas, idioma);
 }
 

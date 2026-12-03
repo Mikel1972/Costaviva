@@ -28,6 +28,10 @@
 # cambian, cambia el nombre del fichero (scripts/inicio/).
 /assets/inicio/*
   Cache-Control: public, max-age=604800
+# Fotos de las especies (2026-12-03, Wikimedia Commons, scripts/especies-fotos/).
+# Una semana: si se rehace una foto, tarda como mucho eso en verse.
+/assets/img/especies/*
+  Cache-Control: public, max-age=604800
 
 # Letras propias (2026-10-08, rendimiento: fuera Google Fonts). Un año e
 # immutable: los ficheros no cambian nunca. Si hay que cambiar uno, cambia su

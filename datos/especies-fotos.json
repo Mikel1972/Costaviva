@@ -1,0 +1,619 @@
+{
+  "version": 1,
+  "descripcion": "Una foto por especie, de Wikimedia Commons (Wikidata P18 o búsqueda por nombre científico), solo CC0, dominio público, CC BY o CC BY-SA. Generado por scripts/especies-fotos/generar.mjs: no editar a mano.",
+  "generado": "2026-12-03",
+  "fotos": {
+    "abade": {
+      "archivo": "/assets/img/especies/abade.webp",
+      "autor": "Julien Renoult",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Mycteroperca_fusca_121409305.jpg",
+      "ancho": 720,
+      "alto": 480,
+      "taxon": "Mycteroperca fusca"
+    },
+    "abadejo": {
+      "archivo": "/assets/img/especies/abadejo.webp",
+      "autor": "Tino Strauss",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pollachius_pollachius_02.jpg",
+      "ancho": 800,
+      "alto": 499,
+      "taxon": "Pollachius pollachius"
+    },
+    "aligote": {
+      "archivo": "/assets/img/especies/aligote.webp",
+      "autor": "jujurenoult",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pagellus_acarne_France.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Pagellus acarne"
+    },
+    "anjova": {
+      "archivo": "/assets/img/especies/anjova.webp",
+      "autor": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC.",
+      "licencia": "Dominio público",
+      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Fish4397_-_Flickr_-_NOAA_Photo_Library.jpg",
+      "ancho": 800,
+      "alto": 299,
+      "taxon": "Pomatomus saltatrix"
+    },
+    "atun_rojo": {
+      "archivo": "/assets/img/especies/atun-rojo.webp",
+      "autor": "Takashi Hososhima",
+      "licencia": "CC BY-SA 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Tuna_1.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Thunnus thynnus"
+    },
+    "bacoreta": {
+      "archivo": "/assets/img/especies/bacoreta.webp",
+      "autor": "robbieedun",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Euthynnus_alletteratus_USA.jpg",
+      "ancho": 800,
+      "alto": 653,
+      "taxon": "Euthynnus alletteratus"
+    },
+    "besugo": {
+      "archivo": "/assets/img/especies/besugo.webp",
+      "autor": "Isabelle Cheret, null",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Dorade_rose_(Pagellus_bogaraveo)_(Ifremer_00710-82225).jpg",
+      "ancho": 800,
+      "alto": 298,
+      "taxon": "Pagellus bogaraveo"
+    },
+    "bocinegro": {
+      "archivo": "/assets/img/especies/bocinegro.webp",
+      "autor": "Etrusko25",
+      "licencia": "Dominio público",
+      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pagrus_pagrus_20-10-06.jpg",
+      "ancho": 610,
+      "alto": 407,
+      "taxon": "Pagrus pagrus"
+    },
+    "bonito_norte": {
+      "archivo": "/assets/img/especies/bonito-norte.webp",
+      "autor": "Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE), F-97…",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Thon_germon_(Thunnus_alalunga)_(Ifremer_00764-87615).jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Thunnus alalunga"
+    },
+    "breca": {
+      "archivo": "/assets/img/especies/breca.webp",
+      "autor": "Julien Renoult",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pagellus_erythrinus_48205315.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Pagellus erythrinus"
+    },
+    "caballa": {
+      "archivo": "/assets/img/especies/caballa.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Scomber_scombrus.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Scomber scombrus"
+    },
+    "cabracho": {
+      "archivo": "/assets/img/especies/cabracho.webp",
+      "autor": "Vicmicallef",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Red_Scorpionfish.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Scorpaena scrofa"
+    },
+    "cabrilla": {
+      "archivo": "/assets/img/especies/cabrilla.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pez_cabra_(Serranus_cabrilla),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2021-09-09,_DD_52.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Serranus cabrilla"
+    },
+    "calamar": {
+      "archivo": "/assets/img/especies/calamar.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Loligo_vulgaris.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Loligo vulgaris"
+    },
+    "congrio": {
+      "archivo": "/assets/img/especies/congrio.webp",
+      "autor": "West Brom 4ever",
+      "licencia": "Dominio público",
+      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:European_conger.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Conger conger"
+    },
+    "corvina": {
+      "archivo": "/assets/img/especies/corvina.webp",
+      "autor": "Mario Lepage",
+      "licencia": "Dominio público",
+      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Maigre11.jpg",
+      "ancho": 800,
+      "alto": 581,
+      "taxon": "Argyrosomus regius"
+    },
+    "denton": {
+      "archivo": "/assets/img/especies/denton.webp",
+      "autor": "michael_bommerer",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Dentex_dentex_Canary.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Dentex dentex"
+    },
+    "dorada": {
+      "archivo": "/assets/img/especies/dorada.webp",
+      "autor": "David Blaikie",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:SardinianFish.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Sparus aurata"
+    },
+    "faneca": {
+      "archivo": "/assets/img/especies/faneca.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Faneca_(Trisopterus_luscus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2022-07-29,_DD_43.jpg",
+      "ancho": 800,
+      "alto": 392,
+      "taxon": "Trisopterus luscus"
+    },
+    "gallo": {
+      "archivo": "/assets/img/especies/gallo.webp",
+      "autor": "Etrusko25",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Lepidorhombus_whiffiagonis_4G.jpg",
+      "ancho": 800,
+      "alto": 325,
+      "taxon": "Lepidorhombus whiffiagonis"
+    },
+    "herrera": {
+      "archivo": "/assets/img/especies/herrera.webp",
+      "autor": "Marrabbio2",
+      "licencia": "CC BY 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Mormora.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Lithognathus mormyrus"
+    },
+    "jurel": {
+      "archivo": "/assets/img/especies/jurel.webp",
+      "autor": "jujurenoult",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Trachurus_trachurus_France_1.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Trachurus trachurus"
+    },
+    "lenguado": {
+      "archivo": "/assets/img/especies/lenguado.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Solea_solea_1.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Solea solea"
+    },
+    "lisa": {
+      "archivo": "/assets/img/especies/lisa.webp",
+      "autor": "Roberto Pillon",
+      "licencia": "CC BY 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Chelon_labrosus.jpg",
+      "ancho": 640,
+      "alto": 480,
+      "taxon": "Chelon labrosus"
+    },
+    "llampuga": {
+      "archivo": "/assets/img/especies/llampuga.webp",
+      "autor": "(c) Nick Tobler (Cowturtle), some rights reserved (CC BY)",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Common_Dolphinfish,_Bali_Sea,_Bali,_ID_imported_from_iNaturalist_photo_540579538_(cropped).jpg",
+      "ancho": 800,
+      "alto": 400,
+      "taxon": "Coryphaena hippurus"
+    },
+    "lubina": {
+      "archivo": "/assets/img/especies/lubina.webp",
+      "autor": "Julien Renoult",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Dicentrarchus_labrax_177025102.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Dicentrarchus labrax"
+    },
+    "maragota": {
+      "archivo": "/assets/img/especies/maragota.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Maragota_(Labrus_bergylta),_isla_de_Mouro,_Santander,_Espa%C3%B1a,_2019-08-15,_DD_55.jpg",
+      "ancho": 720,
+      "alto": 480,
+      "taxon": "Labrus bergylta"
+    },
+    "merluza": {
+      "archivo": "/assets/img/especies/merluza.webp",
+      "autor": "Fernando Losada Rodríguez",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Merluccius_merluccius.002_-_Aquarium_Finisterrae.JPG",
+      "ancho": 640,
+      "alto": 480,
+      "taxon": "Merluccius merluccius"
+    },
+    "mero": {
+      "archivo": "/assets/img/especies/mero.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Mero_(Epinephelus_marginatus),_Madeira,_Portugal,_2019-05-31,_DD_24.jpg",
+      "ancho": 800,
+      "alto": 590,
+      "taxon": "Epinephelus marginatus"
+    },
+    "mojarra": {
+      "archivo": "/assets/img/especies/mojarra.webp",
+      "autor": "Anders Finn Jørgensen from Copenhagen, Denmark",
+      "licencia": "CC BY-SA 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Diplodus_vulgaris.jpg",
+      "ancho": 800,
+      "alto": 574,
+      "taxon": "Diplodus vulgaris"
+    },
+    "nz-blue-cod": {
+      "archivo": "/assets/img/especies/nz-blue-cod.webp",
+      "autor": "Daan Hoffmann",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Parapercis_colias_Blue_Cod_Closeup.jpg",
+      "ancho": 800,
+      "alto": 561,
+      "taxon": "Parapercis colias"
+    },
+    "nz-blue-moki": {
+      "archivo": "/assets/img/especies/nz-blue-moki.webp",
+      "autor": "Panfylova",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:New_Zealand_Blue_Moki.JPG",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Latridopsis ciliaris"
+    },
+    "nz-butterfish": {
+      "archivo": "/assets/img/especies/nz-butterfish.webp",
+      "autor": "Shaun Lee",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Odax_pullus_191237471.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Odax pullus"
+    },
+    "nz-hapuku": {
+      "archivo": "/assets/img/especies/nz-hapuku.webp",
+      "autor": "Nholtzha",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Hapuka.jpg",
+      "ancho": 800,
+      "alto": 310,
+      "taxon": "Polyprion oxygeneios"
+    },
+    "nz-john-dory": {
+      "archivo": "/assets/img/especies/nz-john-dory.webp",
+      "autor": "de:Benutzer:Kleines.Opossum",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Zeus.faber.jpg",
+      "ancho": 800,
+      "alto": 800,
+      "taxon": "Zeus faber"
+    },
+    "nz-kahawai": {
+      "archivo": "/assets/img/especies/nz-kahawai.webp",
+      "autor": "Lek Khauv",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Arripis_trutta_99690716.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Arripis trutta"
+    },
+    "nz-kingfish": {
+      "archivo": "/assets/img/especies/nz-kingfish.webp",
+      "autor": "Nholtzha",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Kingfish.jpg",
+      "ancho": 800,
+      "alto": 341,
+      "taxon": "Seriola lalandi"
+    },
+    "nz-paua": {
+      "archivo": "/assets/img/especies/nz-paua.webp",
+      "autor": "H. Zell",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Haliotis_iris_01.JPG",
+      "ancho": 800,
+      "alto": 538,
+      "taxon": "Haliotis iris"
+    },
+    "nz-red-cod": {
+      "archivo": "/assets/img/especies/nz-red-cod.webp",
+      "autor": "Brian Gratwicke",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Red_codling_-_Pseudophycis_bachus.jpg",
+      "ancho": 800,
+      "alto": 382,
+      "taxon": "Pseudophycis bachus"
+    },
+    "nz-red-gurnard": {
+      "archivo": "/assets/img/especies/nz-red-gurnard.webp",
+      "autor": "Brian Gratwicke",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Chelidonichthys_kumu.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Chelidonichthys kumu"
+    },
+    "nz-rock-lobster": {
+      "archivo": "/assets/img/especies/nz-rock-lobster.webp",
+      "autor": "Stemonitis",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Jasus_edwardsii.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Jasus edwardsii"
+    },
+    "nz-sand-flounder": {
+      "archivo": "/assets/img/especies/nz-sand-flounder.webp",
+      "autor": "Peter de Lange",
+      "licencia": "CC0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Rhombosolea_plebeia_202379425.jpg",
+      "ancho": 800,
+      "alto": 523,
+      "taxon": "Rhombosolea plebeia"
+    },
+    "nz-snapper": {
+      "archivo": "/assets/img/especies/nz-snapper.webp",
+      "autor": "brian gratwicke",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pagrus_auratus.jpg",
+      "ancho": 800,
+      "alto": 486,
+      "taxon": "Chrysophrys auratus"
+    },
+    "nz-tarakihi": {
+      "archivo": "/assets/img/especies/nz-tarakihi.webp",
+      "autor": "Jaco Grundling",
+      "licencia": "CC0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Nemadactylus_macropterus_7395510.jpg",
+      "ancho": 800,
+      "alto": 452,
+      "taxon": "Nemadactylus macropterus"
+    },
+    "nz-trevally": {
+      "archivo": "/assets/img/especies/nz-trevally.webp",
+      "autor": "Shaun Lee",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Pseudocaranx_georgianus_12669043.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Pseudocaranx georgianus"
+    },
+    "nz-yellowbelly-flounder": {
+      "archivo": "/assets/img/especies/nz-yellowbelly-flounder.webp",
+      "autor": "Lisa Bennett",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Rhombosolea_leporina_(underbelly).jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Rhombosolea leporina"
+    },
+    "oblada": {
+      "archivo": "/assets/img/especies/oblada.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Oblada_(Oblada_melanura),_%C4%8Airkewwa,_Malta,_Malta,_2021-08-24,_DD_26.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Oblada melanura"
+    },
+    "pez_limon": {
+      "archivo": "/assets/img/especies/pez-limon.webp",
+      "autor": "NOAA Photo Library",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Seriola_dumerili_-_Sanc2431.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Seriola dumerili"
+    },
+    "pintarroja": {
+      "archivo": "/assets/img/especies/pintarroja.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Scyliorhinus_canicula.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Scyliorhinus canicula"
+    },
+    "pulpo": {
+      "archivo": "/assets/img/especies/pulpo.webp",
+      "autor": "Beckmannjan",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Octopus_vulgaris2.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Octopus vulgaris"
+    },
+    "rape": {
+      "archivo": "/assets/img/especies/rape.webp",
+      "autor": "User Meocrisis on de.wikipedia",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Seeteufel.jpg",
+      "ancho": 800,
+      "alto": 316,
+      "taxon": "Lophius piscatorius"
+    },
+    "rascacio": {
+      "archivo": "/assets/img/especies/rascacio.webp",
+      "autor": "George Chernilevsky",
+      "licencia": "Dominio público",
+      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Scorpaena_porcus_2009_G1.jpg",
+      "ancho": 640,
+      "alto": 384,
+      "taxon": "Scorpaena porcus"
+    },
+    "raya": {
+      "archivo": "/assets/img/especies/raya.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Raja_clavata_(juv).jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Raja clavata"
+    },
+    "remol": {
+      "archivo": "/assets/img/especies/remol.webp",
+      "autor": "Holger Krisp",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Glattbutt_Scophthalmus_rhombus_1.jpg",
+      "ancho": 640,
+      "alto": 427,
+      "taxon": "Scophthalmus rhombus"
+    },
+    "rodaballo": {
+      "archivo": "/assets/img/especies/rodaballo.webp",
+      "autor": "Luc Viatour",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Psetta_maxima_Luc_Viatour.jpg",
+      "ancho": 560,
+      "alto": 416,
+      "taxon": "Scophthalmus maximus"
+    },
+    "salema": {
+      "archivo": "/assets/img/especies/salema.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Salema_(Sarpa_salpa),_Catania,_Sicilia,_Italia,_2025-04-04,_DD_90.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Sarpa salpa"
+    },
+    "salmonete": {
+      "archivo": "/assets/img/especies/salmonete.webp",
+      "autor": "Hans Hillewaert",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Mullus_surmuletus.jpg",
+      "ancho": 800,
+      "alto": 450,
+      "taxon": "Mullus surmuletus"
+    },
+    "sargo": {
+      "archivo": "/assets/img/especies/sargo.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Sargo_com%C3%BAn_(Diplodus_sargus),_Madeira,_Portugal,_2019-05-31,_DD_29.jpg",
+      "ancho": 800,
+      "alto": 484,
+      "taxon": "Diplodus sargus"
+    },
+    "sargo_picudo": {
+      "archivo": "/assets/img/especies/sargo-picudo.webp",
+      "autor": "Anders Finn Jørgensen",
+      "licencia": "CC BY-SA 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Diplodus_puntazzo_Italy.jpg",
+      "ancho": 800,
+      "alto": 600,
+      "taxon": "Diplodus puntazzo"
+    },
+    "sepia": {
+      "archivo": "/assets/img/especies/sepia.webp",
+      "autor": "Diego Delso",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-21,_DD_62.jpg",
+      "ancho": 800,
+      "alto": 533,
+      "taxon": "Sepia officinalis"
+    }
+  },
+  "sin_foto": {
+    "bicuda": "especies.json no tiene nombre científico",
+    "chicharro_canario": "nombre científico de género o familia sin especie concreta (Trachurus spp.)",
+    "chopa": "descarga fallida: volver a ejecutar",
+    "medregal": "especies.json no tiene nombre científico",
+    "nz-arrow-squid": "descarga fallida: volver a ejecutar",
+    "palometa": "especies.json no tiene nombre científico",
+    "raspallon": "descarga fallida: volver a ejecutar",
+    "sama": "descarga fallida: volver a ejecutar",
+    "urta": "especies.json no tiene nombre científico",
+    "vieja": "descarga fallida: volver a ejecutar"
+  }
+}

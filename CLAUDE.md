@@ -2722,12 +2722,36 @@ plantilla que tocan otras ramas.
   pesca» (3-6 spots con su porqué: temporada ahora, fondo que prefiere;
   máximo dos por región y desempate estable por especie) y «Cómo
   reconocerla» (nombres con su fuente, grupo, fondo, profundidad
-  verificada). especies.json no trae fotos con licencia: sin imagen, y lo dice.
+  verificada) y una foto con licencia libre (ver abajo); sin foto válida, lo dice.
 - **Regla de Mikel: nunca inventar y nunca esconder un bloque.** Sin talla con
   fuente → «Consulta la talla mínima en…» con el enlace oficial (BOE RD
   560/1995, tabla de la DGRM o MPI). NZ: ninguna cifra, siempre MPI. Los
   nombres es/pt de NZ son traducciones nuestras: no salen como «otros nombres».
 - Medida `fichas-especie-valor-propio`. Test `test/fichas-especie.test.js`.
+
+### Fotos de especies con licencia libre (2026-12-03)
+
+- En «Cómo reconocer X» (es/en/pt, España, Portugal y NZ): `<figure>` con la
+  foto (`loading="lazy"`, ancho y alto puestos) y pie «Foto: autor · licencia
+  (enlace) · Wikimedia Commons (enlace)», más un `ImageObject` en JSON-LD
+  (contentUrl, creator, license, acquireLicensePage, creditText,
+  copyrightNotice). Sin foto válida, la nota de siempre.
+- Datos en `datos/especies-fotos.json` (privado, se lee por env.ASSETS en
+  `carga-fichas.js`); imágenes propias en `assets/img/especies/<slug>.webp`
+  (800 px, WebP ~75, < 80 KB; caché de una semana en `_headers`). Nunca
+  enlazar a Wikimedia (CSP y velocidad).
+- Los genera, sin IA y a mano, `scripts/especies-fotos/generar.mjs`
+  (`NODE_USE_ENV_PROXY=1` en la nube; con ids, solo esas especies): Wikidata
+  P225 → P18, si no, búsqueda en Commons. Solo CC0, dominio público, CC BY o
+  CC BY-SA; autor en texto; la categoría o descripción del fichero nombra el
+  nombre científico (o un sinónimo de `SINONIMOS`); sin dibujos ni personas.
+  Revisión a ojo: lo que no sirve va a `DESCARTADAS` con su motivo. Sin
+  nombre científico concreto (urta, medregal, bicuda, palometa, «Trachurus
+  spp.») no se elige especie: sin foto. Wikimedia limita mucho desde las IP
+  de la nube (429 con Retry-After de 10 min): el script reintenta, prueba la
+  miniatura de 500 px y el original, y guarda lo descargado en una caché
+  (`FOTOS_CACHE`) para volver a ejecutarlo.
+- Medida `especies-fotos`. Test `test/especies-fotos.test.js`.
 
 ### Secciones con la redacción de las búsquedas y preguntas rotatorias (2026-12-02)
 
