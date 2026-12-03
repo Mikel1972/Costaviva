@@ -265,3 +265,6 @@ test("rutas, workflow, opt-in en la base de datos y casilla apagada por defecto"
   assert.match(html, /<input type="checkbox" id="checkMarBueno" \/>/); // sin checked
   assert.match(html, /supabase\.rpc\("fijar_aviso_mar_bueno"/);
 });
+
+// Consejos de la prueba (2026-12-02): en su propio fichero, corre aquí.
+import "./consejos-prueba.test.js";

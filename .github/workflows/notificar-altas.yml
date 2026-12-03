@@ -48,7 +48,7 @@ jobs:
       # se podría mandar algún email dos veces. Un reintento tras un 1101/1102
       # no añade riesgo: cada email se marca solo tras confirmarlo Resend, y
       # lo que quedara a medias lo recogería igual la pasada siguiente.
-      - name: Llamar a /notificar-altas y /avisar-fin-prueba
+      - name: Llamar a /notificar-altas, /avisar-fin-prueba y /avisar-consejos-prueba
         run: |
           llamar() {
             for intento in 1 2; do
@@ -69,4 +69,8 @@ jobs:
           fallo=0
           llamar notificar-altas || fallo=1
           llamar avisar-fin-prueba || fallo=1
+          # Consejos de la prueba, días 3 y 10 (2026-12-02): después de
+          # avisar-fin-prueba. Apagado (200 "apagado") mientras
+          # CONSEJOS_PRUEBA_ACTIVO no sea "true" en Cloudflare.
+          llamar avisar-consejos-prueba || fallo=1
           exit $fallo
