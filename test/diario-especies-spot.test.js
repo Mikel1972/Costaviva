@@ -70,7 +70,7 @@ test("las 7 de siempre siguen con su nombre exacto y no se duplican con especies
   const r = ordenar({ capturas: [] });
   const todos = nombres([...r.enSpot, ...r.resto]);
   for (const l of ESPECIES_LEGADO) assert.equal(todos.filter((n) => n === l.nombre).length, 1, l.nombre);
-  for (const duplicado of ["Calamar", "Jurel / chicharro", "Caballa / verdel", "Bonito del norte / atún blanco"]) {
+  for (const duplicado of ["Calamar", "Bonito del norte / atún blanco", "Txitxarro / verdel"]) {
     assert.ok(!todos.includes(duplicado), duplicado);
   }
   assert.equal(new Set(todos).size, todos.length, "ninguna repetida");
@@ -103,7 +103,9 @@ test("«Otra» con un nombre de la lista se guarda con el de la lista (sin mayú
   assert.equal(nombreDeLista(datos, "remol"), "Rémol");
   assert.equal(nombreDeLista(datos, "calamar"), "Calamar / chipirón");
   assert.equal(nombreDeLista(datos, "chipiron"), "Calamar / chipirón");
-  assert.equal(nombreDeLista(datos, "verdel"), "Txitxarro / verdel");
+  assert.equal(nombreDeLista(datos, "verdel"), "Caballa / verdel");
+  assert.equal(nombreDeLista(datos, "txitxarro"), "Jurel / chicharro");
+  assert.equal(nombreDeLista(datos, "berdel"), "Caballa / verdel");
   assert.equal(nombreDeLista(datos, "Scyliorhinus canicula"), "Pintarroja");
   assert.equal(nombreDeLista(datos, "pez ballesta"), null);
   assert.equal(nombreDeLista(datos, "pez ballesta", [{ nombre: "Pez ballesta" }]), "Pez ballesta");
@@ -133,4 +135,12 @@ test("diario.html usa el orden por bloques, no salta a «Otra» si la foto no re
     const d = readFileSync(new URL(`../assets/i18n/${l}.js`, import.meta.url), "utf8");
     for (const k of ["elige", "en_spot", "resto", "no_esta", "no_reconoce"]) assert.match(d, new RegExp(`"diario\\.esp\\.${k}"`), `${l}: ${k}`);
   }
+});
+
+test("jurel y caballa salen por separado (2026-12-04, Mikel)", () => {
+  const r = ordenar({ capturas: [] });
+  const todos = nombres([...r.enSpot, ...r.resto]);
+  assert.equal(todos.filter((n) => n === "Jurel / chicharro").length, 1);
+  assert.equal(todos.filter((n) => n === "Caballa / verdel").length, 1);
+  assert.ok(!todos.includes("Txitxarro / verdel"));
 });
