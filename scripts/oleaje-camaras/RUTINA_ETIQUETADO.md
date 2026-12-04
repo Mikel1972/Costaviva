@@ -21,6 +21,15 @@ captura solo con el sol ≥ 8° en SU sitio:
 | España | Europe/Madrid | 07-17 en otoño, 05:30-19 en junio | `--region es` |
 | Nueva Zelanda | Pacific/Auckland | ~18-06 (de 17:30 a 08 en diciembre; de 20:30 a 04 en junio) | `--region nz` |
 
+**Horas fijas que valen todo el año (2026-12-04):** España **12:00 UTC**
+(mediodía solar; con sol ≥ 8° en cualquier estación: en diciembre la luz va
+de ~07:45 a ~15:45 UTC y en junio de ~05:30 a ~19:00, y las 3 capturas caen
+en 11:30-13:00) y NZ **23:00 UTC** (12:00 NZDT en verano, 11:00 NZST en
+invierno; luz de 17:30 a 08:00 UTC en diciembre y de 20:30 a 04:00 en
+junio). No hace falta cambiarlas con el cambio de hora: sigue habiendo luz.
+La rutina de las 17:00 UTC de antes no tenía luz en ninguna de las dos en
+diciembre.
+
 Por eso hay **dos rutinas** con el mismo texto (abajo) y distinta hora: la
 de España (p. ej. 14:00 UTC) y la de NZ (p. ej. 23:00 UTC = 12:00 en
 Auckland en verano). Cada una solo encuentra con luz las cámaras de su
