@@ -7,6 +7,9 @@ name: Matriz de momentos (sin IA)
 # guarda en la tabla privada matriz_momentos (service_role; solo la lee el
 # admin). Detalle: CLAUDE.md, «Matriz de momentos».
 #
+# Después, scripts/aprendizaje/matriz-relaciones.mjs busca relaciones (sin
+# IA) y las deja en la tabla privada matriz_relaciones (solo el admin).
+#
 # Los domingos, además, scripts/aprendizaje/matriz-exportar.mjs deja en main
 # aprendizaje/matriz-anonima.json (anónima: sin usuario, lugar ni fecha; ver
 # la cabecera del script) para la rutina rutinas/matriz-semanal.md.
@@ -83,6 +86,15 @@ jobs:
         run: |
           if [ -z "$OPEN_METEO_API_KEY" ]; then echo "::warning::Sin OPEN_METEO_API_KEY: los momentos lejos de un spot con serie se quedan sin condiciones."; fi
           node scripts/aprendizaje/matriz.mjs --max-momentos "$MAX_MOMENTOS"
+
+      # «Lo que va encontrando el robot» (2026-12-04): relaciones por especie,
+      # modalidad y estación, sin IA, en la tabla privada matriz_relaciones
+      # (solo la lee el admin). Sin la tabla, termina en verde sin hacer nada.
+      - name: Buscar relaciones (sin IA)
+        if: steps.ya.outputs.saltar != 'true'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/aprendizaje/matriz-relaciones.mjs
 
       - name: Exportar la matriz anónima (domingos o a mano)
         if: steps.ya.outputs.saltar != 'true'

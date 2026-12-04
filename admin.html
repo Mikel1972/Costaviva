@@ -74,6 +74,13 @@
   #ltGrafico { color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 0; margin: 0 -8px; }
   #ltGrafico:empty { display: none; }
   #ltLeyenda { font-size: 11.5px; margin: 4px 0; line-height: 1.7; }
+  .lista-relaciones { font-size: 13px; margin: 4px 0 0; padding-left: 20px; }
+  .lista-relaciones li { margin-bottom: 10px; }
+  .lista-relaciones .meta { font-size: 11.5px; color: var(--tinta-2); }
+  .fiab { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 700; }
+  .fiab.alta { background: var(--ok-fondo); color: var(--ok-texto); }
+  .fiab.media { background: var(--aviso-fondo); color: var(--aviso-texto); }
+  .fiab.baja { background: var(--superficie-2); color: var(--tinta-2); }
 
   /* Invitaciones (2026-10-08) */
   .barra-invitar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
@@ -263,6 +270,13 @@
   <div id="matrizParalelas" style="margin-top:12px;"></div>
   <div id="matrizFicha" style="margin-top:10px; font-size:12.5px;"></div>
   </section>
+  <!-- Lo que va encontrando el robot (2026-12-04): relaciones sin IA de
+       matriz-relaciones.mjs, tabla privada matriz_relaciones, la lee
+       admin_matriz_relaciones() (es_admin()). -->
+  <h3 style="font-size:14px; margin:22px 0 6px;">🤖 Lo que va encontrando el robot</h3>
+  <p class="resumen" style="margin:0 0 6px;">Cada noche, sin IA, un robot compara las condiciones de las capturas de cada especie con dos cosas: los intentos sin captura en que se buscaba esa especie, y todas las horas de esos spots en esos meses (lo normal allí). Prueba cada condición y cada pareja de condiciones (por ejemplo, marea subiendo y de noche) y descarta lo que puede ser casualidad teniendo en cuenta que prueba muchas cosas a la vez. Arriba, lo más fuerte. «Fiabilidad baja» quiere decir que todavía son pocos datos: es una pista, no una regla.</p>
+  <p class="resumen" id="resumenRelaciones">Cargando…</p>
+  <ol id="listaRelaciones" class="lista-relaciones"></ol>
   <h2 style="font-size:15px; margin:28px 0 6px;">🎣 Reglas expertas del índice de pesca</h2>
   <p class="resumen" id="resumenReglas">Cargando reglas…</p>
   <div style="overflow-x:auto;">
@@ -771,6 +785,38 @@ async function cargarMatriz() {
   });
   pintar();
 }
+// Lo que va encontrando el robot (2026-12-04): relaciones de la noche
+// (matriz-relaciones.mjs), ordenadas por fuerza. Mientras la migración
+// 20261205090000 no esté aplicada, la función no existe y solo se dice.
+async function cargarRelaciones() {
+  const resumen = document.getElementById("resumenRelaciones");
+  let lista;
+  try {
+    const { data, error } = await supabase.rpc("admin_matriz_relaciones", { p_limite: 60 });
+    if (error) throw error;
+    lista = Array.isArray(data) ? data : [];
+  } catch (e) {
+    resumen.textContent = /admin_matriz_relaciones|function|404|PGRST202/i.test(e?.message || e?.code || "")
+      ? "Aún no hay robot: falta aplicar la migración 20261205090000_matriz_relaciones.sql."
+      : "No se pudo cargar lo que va encontrando el robot.";
+    return;
+  }
+  if (!lista.length) { resumen.textContent = "Todavía no ha encontrado nada (hacen falta al menos 5 capturas de una especie)."; return; }
+  const n = (f) => lista.filter((r) => r.fiabilidad === f).length;
+  resumen.textContent = `${lista.length} relaciones: ${n("alta")} de fiabilidad alta, ${n("media")} media y ${n("baja")} baja. Calculado el ${String(lista[0].calculado_en || "").slice(0, 10)}.`;
+  const num = (x) => String(x ?? "–").replace(".", ",");
+  document.getElementById("listaRelaciones").innerHTML = lista.map((r) => {
+    const f = r.filtro || {};
+    const enlace = f.spot ? LT.enlaceLinea({ spot: f.spot, especies: f.especie ? [f.especie] : [], modalidad: f.modalidad || null, periodo: f.periodo || "mes", fecha: f.fecha || null }) : null;
+    return `<li><div>${escHtml(r.frase)}</div>`
+      + `<div class="meta"><span class="fiab ${escHtml(r.fiabilidad)}">Fiabilidad ${escHtml(r.fiabilidad)}</span> · n = ${escHtml(r.n_con)} capturas de ${escHtml(r.n_personas)} persona${r.n_personas === 1 ? "" : "s"} · ${r.comparacion === "base" ? "frente a lo normal allí" : "frente a los intentos sin captura"} · probabilidad de casualidad (corregida) ${escHtml(num(r.q_valor))}</div>`
+      + `<div class="meta">${escHtml(r.falta)}</div>`
+      + (enlace ? `<div class="meta"><a href="${escHtml(enlace)}">Ver en la línea de tiempo</a></div>` : "")
+      + `</li>`;
+  }).join("");
+}
+cargarRelaciones();
+
 // Pestañas: línea de tiempo (principal) y dispersión (secundaria).
 for (const [tab, vista] of [["matrizTabLinea", "vistaLinea"], ["matrizTabDispersion", "vistaDispersion"]]) {
   document.getElementById(tab).addEventListener("click", () => {

@@ -155,7 +155,7 @@ const CLOROFILA = { baja: 1, moderada: 2, alta: 3 };
 
 // Altura del sol -12° (fin del crepúsculo náutico): la misma fórmula de
 // solDelDia (ventana-actividad.js) con otro umbral.
-function solAUmbral(fechaISO, lat, lon, umbralGrados) {
+export function solAUmbral(fechaISO, lat, lon, umbralGrados) {
   const RAD = Math.PI / 180;
   const [a, m, d] = fechaISO.split("-").map(Number);
   const n = Math.round(Date.UTC(a, m - 1, d, 12) / 864e5 + 2440587.5 - 2451545.0 + 0.0008);
