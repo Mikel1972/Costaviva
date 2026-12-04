@@ -288,5 +288,11 @@ export function asignarPaso(candidatos, pasos) {
 export function planB(candidatos, dirOlaDominante, max = 3) {
   if (!Number.isFinite(dirOlaDominante)) return [];
   const r = rumbo16(dirOlaDominante);
-  return candidatos.filter((c) => c.abrigado_de?.includes(r)).slice(0, max).map((c) => ({ ...c, por_que: `abrigado del mar del ${r}` }));
+  const vistos = new Set();
+  return candidatos.filter((c) => {
+    const k = `${c.lat},${c.lon}`;
+    if (!c.abrigado_de?.includes(r) || vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  }).slice(0, max).map((c) => ({ ...c, por_que: `abrigado del mar del ${r}` }));
 }
