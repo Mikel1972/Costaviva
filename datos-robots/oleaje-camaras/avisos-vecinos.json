@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-04T08:40:21.331Z",
+ "actualizado": "2026-12-04T09:09:36.983Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 6,
@@ -24,6 +16,14 @@
    "bajo": 8,
    "spots": [
     "sopelana"
+   ]
+  },
+  {
+   "clave": "bakio",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "bakio"
    ]
   },
   {
