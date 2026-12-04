@@ -77,7 +77,7 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
   const html = await pagina.innerHTML("#ltGrafico");
   assert.match(html, /<title>Clorofila: (baja|moderada|alta)<\/title>/);
   assert.match(html, /<title>Turbidez: (no turbia|turbia|muy turbia)<\/title>/);
-  assert.match(html, /<title>Fondo largo: periodo de 10 s o más<\/title>/);
+  assert.match(html, /<title>Fondo largo: periodo de 11 s o más<\/title>/);
   assert.ok(pedidos.includes("ribadesella/2026-10.json"), "baja el mes anterior para la turbidez");
   assert.doesNotMatch(texto, /Índice de la especie · sin datos/, "con «Todas», el índice de las especies capturadas");
   assert.equal(await pagina.locator("#ltGrafico g[data-clave]").count(), 7, "5 capturas, la observación y la picada");
