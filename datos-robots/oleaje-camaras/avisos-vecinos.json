@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-04T15:10:11.195Z",
+ "actualizado": "2026-12-04T15:38:02.832Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 6,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -13,7 +13,7 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 8,
+   "bajo": 9,
    "spots": [
     "sopelana"
    ]
@@ -1736,6 +1736,24 @@
    "antes": 0.8,
    "referencia": 0.7,
    "visto": "2026-12-04T13:09:50.816Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-05T15:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2026-12-04T15:38:02.832Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-05T15:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-04T15:38:02.832Z"
   }
  ]
 }

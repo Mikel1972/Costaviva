@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-04T15:07:59.810Z",
- "lineasHistorial": 15413,
+ "fecha": "2026-12-04T15:37:57.264Z",
+ "lineasHistorial": 15415,
  "etiquetas": 1766,
  "etiquetasClaude": 325,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.107
   },
   "zarautz/dinamico": {
-   "a": 2.6973,
+   "a": 2.6982,
    "p": 0.5,
-   "n": 1251,
+   "n": 1252,
    "nEtiquetas": 288,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -273,9 +273,9 @@
    "correlacion": 0.008
   },
   "berria/dinamico": {
-   "a": 2.6675,
+   "a": 2.6668,
    "p": 0.5,
-   "n": 656,
+   "n": 657,
    "nEtiquetas": 159,
    "nEtiquetasClaude": 24,
    "franjasClaude": [
