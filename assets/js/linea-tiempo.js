@@ -30,6 +30,7 @@ import { coeficienteMareaAstronomico } from "./reglas-expertas.js";
 import { solLuna } from "./sol-luna.js";
 import { msDeEtiqueta } from "./regiones.js";
 import { buscoEspecie } from "./objetivo-salida.js";
+import { PERIODO_LARGO_S } from "./mar-de-fondo.js";
 
 export const URL_SERIES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/series/";
 
@@ -156,10 +157,11 @@ export function rioDeSpot(rios, slug) {
 const num = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
 const CLOROFILA = { baja: 1, moderada: 2, alta: 3 };
 
-// Mar de fondo «largo»: periodo de 10 s o más (Mikel, 2026-12-04). Se mira el
+// Mar de fondo «largo»: el mismo umbral que el resto de la app (PERIODO_LARGO_S
+// de mar-de-fondo.js, 11 s; Mikel, 2026-12-04: igualarlos). Se mira el
 // periodo de pico (el que clava las boyas, mar-de-fondo.js) y, donde el
 // modelo no lo da, el medio, que se queda corto: nunca se exagera.
-export const FONDO_LARGO_S = 10;
+export const FONDO_LARGO_S = PERIODO_LARGO_S;
 
 // Turbidez en palabras, igual que /prevision (clasificarTurbidez) y la matriz
 // (turbidezDelDia de scripts/aprendizaje/matriz.mjs): la lectura del día

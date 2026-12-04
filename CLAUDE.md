@@ -7124,7 +7124,7 @@ queda como pestaña secundaria). Solo admin: el módulo
   un mes), marea (nivel, pleamares ● y bajamares ○, coeficiente), presión y
   barras de su cambio en 3 h, viento con rachas y flechas, oleaje con periodo
   y flechas, mar de fondo (altura gruesa, periodo discontinuo, flechas y
-  sombra en los tramos de fondo largo, periodo de pico ≥ 10 s o el medio si no
+  sombra en los tramos de fondo largo, periodo de pico ≥ 11 s (`PERIODO_LARGO_S`, igualado con la app el 2026-12-04) o el medio si no
   hay pico), agua y aire, lluvia y nubes, turbidez y clorofila como **bandas
   de color por día** con la palabra dentro si cabe (clorofila baja / moderada
   / alta de la capa 〰; turbidez no turbia / turbia / muy turbia como
