@@ -87,3 +87,11 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
+
+## 2026-12-04 06:4x UTC (viernes)
+- SEO_ESTADO.md es de hoy (2026-12-04 02:14 UTC). Indexadas 142 de 300 inspeccionadas (47 %; antes 115: +27). 121 "Descubierta: sin indexar" (antes 127) y 37 "Google no reconoce esta URL" (antes 58); 158 sin rastrear nunca (antes 185). Sitemap 1720 URLs. Google, 28 días: 75 clics, 9480 impresiones, CTR 0,8 %, posición 20,8; últimos 7 días 42 clics y 6047 impresiones frente a 32 y 3166 los 7 anteriores.
+- PARTE A, B y C: ningún cambio. Entre el 30-nov y el 3-dic entraron 12 medidas nuevas (fichas de especie y spot, mareas con valor propio, "a un paso", fotos de especies, títulos de especies...) que cubren casi todas las páginas con datos; tocarlas ahora impediría medirlas. Veredictos de comun/seo/palabras/costaviva-es-cambios.json: 12-oct, 20-nov y 24-nov siguen pendientes; 23-oct mejora; nada que revertir. País priorizado: España (pais_foco), sin huecos nuevos trabajables fuera de las zonas congeladas.
+- Lote semanal (PARTE E): solo martes; y no consta lote del 2-dic en medidas.json, así que no hay "Pedir indexación (Mikel)" esta pasada.
+- PARTE D (DeepL): día 4, lanzado "Contraste de traducciones con DeepL" con idioma=en (run 47280290587, success). El de pt (1-dic) dio 306 claves a revisar de 1504 comparadas; sin aplicar todavía (requiere revisión una a una con el glosario; pendiente para una pasada con margen).
+- Esperado próxima pasada (martes): 142 indexadas o más; "Descubierta" a la baja; primer lote semanal con las medidas de diciembre ya descongeladas a partir del 14-dic; primeros veredictos de /spots y /especies.
+- Nota: esta sesión escribe en la rama claude/confident-ritchie-j8rzki, no en main.
