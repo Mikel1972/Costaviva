@@ -213,6 +213,7 @@
        sin nada, con todas las variables (tabla privada matriz_momentos, la
        lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
   <h2 style="font-size:15px; margin:28px 0 6px;">🧭 Matriz de momentos</h2>
+  <p class="resumen" style="margin:0 0 6px;">Cada punto es un momento de pesca (una captura, una picada o un rato sin nada). Eliges dos condiciones, por ejemplo la temperatura del agua y la presión, y ves dónde caen las capturas (en color) y los intentos sin captura (en gris). Si con los meses las capturas de una especie se juntan en una zona del gráfico, esa combinación es la que funciona. Ahora hay pocos datos: el histórico se termina de rellenar en unas dos semanas.</p>
   <p class="resumen" id="resumenMatriz">Cargando…</p>
   <div class="controles-matriz" id="controlesMatriz" hidden>
     <label>Especie <select id="matrizEspecie"></select></label>
@@ -697,9 +698,13 @@ async function cargarMatriz() {
   const opciones = (lista, valor) => lista.map(([v, t]) => `<option value="${v}"${v === valor ? " selected" : ""}>${t}</option>`).join("");
   const especies = MatrizMapa.especiesPresentes(filas);
   sel("matrizEspecie").innerHTML = `<option value="">Todas</option>` + opciones(especies.map((e) => [e, e]), especies[0] || "");
-  const vars = MatrizMapa.VARIABLES.map(([id, t]) => [id, t]);
-  sel("matrizX").innerHTML = opciones(vars, "ola_max_5d");
-  sel("matrizY").innerHTML = opciones(vars, "agua");
+  // Solo variables con datos, con cuántos puntos tienen; por defecto las dos
+  // con más datos (2026-12-04, Mikel: «no entiendo nada»).
+  const nombreVar = new Map(MatrizMapa.VARIABLES.map(([id, t]) => [id, t]));
+  const conDatos = MatrizMapa.variablesConDatos(filas, [...nombreVar.keys()]);
+  const vars = conDatos.map(([id, n]) => [id, `${nombreVar.get(id)} (${n})`]);
+  sel("matrizX").innerHTML = opciones(vars, conDatos[0]?.[0]);
+  sel("matrizY").innerHTML = opciones(vars, conDatos[1]?.[0]);
   sel("matrizMes").innerHTML += opciones(Array.from({ length: 12 }, (_, i) => [String(i + 1), ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][i]]), "");
   sel("controlesMatriz").hidden = false;
   const tipos = filas.reduce((n, f) => ((n[f.tipo] = (n[f.tipo] || 0) + 1), n), {});

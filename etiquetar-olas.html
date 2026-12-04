@@ -13,8 +13,8 @@
   Mikel). Solo para administradores: la página comprueba es_admin(), y
   aunque alguien se la saltara, la policy de oleaje_etiquetas solo deja
   insertar etiquetas de foto a es_admin() (migración 20261008180000).
-  Pensada para el móvil: una foto, cinco botones grandes, un toque y pasa a
-  la siguiente. Las etiquetas entran en la calibración de las cámaras con
+  Cuadrícula de 20 fotos agrupadas por cámara: se seleccionan varias y se
+  les pone la misma altura de una vez (2026-12-04, Mikel: «es muy lenta»). Las etiquetas entran en la calibración de las cámaras con
   más peso que las lecturas automáticas (scripts/oleaje-camaras/
   calibracion.mjs). No se enseña la estimación de la app para no influir.
 -->
@@ -34,6 +34,25 @@
   .bandas button { font-family: inherit; font-size: 17px; font-weight: 600; padding: 16px 8px; border-radius: 12px; border: 1px solid var(--linea); box-shadow: 0 2px 8px rgba(26,21,51,0.06); background: var(--superficie); color: var(--tinta); cursor: pointer; }
   .bandas button:active { background: var(--degradado-fuerte); color: var(--sobre-acento); }
   .bandas button.saltar { grid-column: 1 / -1; font-size: 14px; font-weight: 500; color: var(--tinta-2); background: var(--superficie-2); padding: 12px 8px; }
+  /* Cuadrícula (2026-12-04, Mikel: «cuadrículas de 20, seleccionar varias y
+     asignarles una altura, para ir más rápido»). */
+  main { max-width: 1100px; padding-bottom: 190px; }
+  .barra-sel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+  .barra-sel button { font-family: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .celda { position: relative; border-radius: 10px; overflow: hidden; background: var(--linea); border: 3px solid transparent; cursor: pointer; padding: 0; }
+  .celda img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .celda .pie { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10.5px; padding: 2px 5px; background: rgba(0,0,0,0.55); color: #fff; text-align: left; }
+  .celda.sel { border-color: var(--acento, #ff7a45); }
+  .celda.sel::after { content: "✓"; position: absolute; top: 4px; right: 6px; background: var(--acento, #ff7a45); color: #fff; border-radius: 999px; width: 22px; height: 22px; font-size: 14px; line-height: 22px; text-align: center; }
+  .celda .lupa { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.55); color: #fff; border: 0; border-radius: 6px; font-size: 13px; padding: 2px 6px; cursor: zoom-in; }
+  .panel-bandas { position: fixed; left: 0; right: 0; bottom: 0; background: var(--fondo); border-top: 1px solid var(--linea); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .panel-bandas .bandas { max-width: 1100px; margin: 0 auto; grid-template-columns: repeat(3, 1fr); }
+  .panel-bandas .bandas button { font-size: 15px; padding: 12px 6px; }
+  .panel-bandas .bandas button:disabled { opacity: 0.45; cursor: default; }
+  .panel-bandas .cuenta { max-width: 1100px; margin: 0 auto 6px; font-size: 12.5px; color: var(--tinta-2); }
+  .grande { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .grande img { max-width: 100%; max-height: 100%; }
   .estado { text-align: center; font-size: 14px; color: var(--tinta-2); margin-top: 40px; }
   .oculto { display: none; }
 </style>
@@ -46,21 +65,29 @@
   <span id="contador" class="info" style="margin:0;"></span>
 </header>
 <main>
-  <p class="info">¿Qué altura de ola rompiendo ves en la foto? Un toque y pasa a la siguiente. Si no se ve bien (niebla, sol, otra zona), «No se puede saber».</p>
+  <p class="info">Toca las fotos que tengan la misma ola rompiendo (se marcan con ✓) y pulsa su altura abajo. 🔍 para verla en grande. Si no se ve bien (niebla, sol, otra zona), «No se puede saber». Van agrupadas por cámara.</p>
   <div id="zonaFoto" class="oculto">
-    <div class="foto"><img id="foto" alt="Fotograma de la cámara" /></div>
-    <div class="meta"><strong id="camara"></strong><span id="hora"></span></div>
-    <div class="bandas" id="bandas">
-      <button type="button" data-banda="<0.5">&lt; 0,5 m</button>
-      <button type="button" data-banda="0.5-1">0,5 – 1 m</button>
-      <button type="button" data-banda="1-2">1 – 2 m</button>
-      <button type="button" data-banda="2-3">2 – 3 m</button>
-      <button type="button" data-banda=">3">&gt; 3 m</button>
-      <button type="button" data-banda="" class="saltar">No se puede saber</button>
+    <div class="barra-sel">
+      <button type="button" id="selTodas">Seleccionar las 20</button>
+      <button type="button" id="selNinguna">Quitar selección</button>
+      <span id="camaraActual"></span>
     </div>
+    <div class="rejilla" id="rejilla"></div>
   </div>
   <div id="estado" class="estado">Comprobando acceso…</div>
 </main>
+<div class="panel-bandas oculto" id="panelBandas">
+  <div class="cuenta" id="cuentaSel">Nada seleccionado</div>
+  <div class="bandas" id="bandas">
+    <button type="button" data-banda="<0.5">&lt; 0,5 m</button>
+    <button type="button" data-banda="0.5-1">0,5 – 1 m</button>
+    <button type="button" data-banda="1-2">1 – 2 m</button>
+    <button type="button" data-banda="2-3">2 – 3 m</button>
+    <button type="button" data-banda=">3">&gt; 3 m</button>
+    <button type="button" data-banda="" class="saltar">No se puede saber</button>
+  </div>
+</div>
+<div class="grande oculto" id="grande"><img id="imgGrande" alt="Fotograma en grande" /></div>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -71,14 +98,23 @@ const NOMBRES = {
   zumaia: "Zumaia", deba: "Deba", mutriku: "Mutriku", mundaka: "Mundaka", bakio: "Bakio", sopelana: "Sopela",
   berria: "Berria (Santoña)", castrourdiales: "Castro Urdiales",
 };
+const POR_PAGINA = 20;
 const estado = document.getElementById("estado");
 const zonaFoto = document.getElementById("zonaFoto");
-const foto = document.getElementById("foto");
-let cola = [];
-let saltadas = new Set();
+const panel = document.getElementById("panelBandas");
+const rejilla = document.getElementById("rejilla");
+let cola = [];          // pendientes, agrupadas por cámara y en orden de hora
+let pagina = [];        // las ≤ 20 que se ven
+const seleccion = new Set();
+const saltadas = new Set();
+
+const urlFoto = (l) => `${SUPABASE_URL}/storage/v1/object/public/oleaje-camaras/${l.miniatura.split("/").map(encodeURIComponent).join("/")}`;
+// Hora de Madrid a propósito: las cámaras de oleaje están en la Península.
+const hora = (f) => new Date(f).toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function mostrar(texto) {
   zonaFoto.classList.add("oculto");
+  panel.classList.add("oculto");
   estado.classList.remove("oculto");
   estado.textContent = texto;
 }
@@ -98,7 +134,7 @@ async function cargar() {
     supabase.from("oleaje_camara_lecturas")
       .select("id,fecha,camara,spot_slug,encuadre,miniatura")
       .eq("estado", "ok").not("miniatura", "is", null)
-      .order("fecha", { ascending: false }).limit(300),
+      .order("fecha", { ascending: false }).limit(1000),
     supabase.from("oleaje_etiquetas").select("lectura_id").eq("origen", "foto"),
   ]);
   if (lect.error) {
@@ -106,50 +142,105 @@ async function cargar() {
     return;
   }
   const hechas = new Set((mias.data || []).map((e) => e.lectura_id));
-  // Mezcla cámaras y horas: primero una de cada cámara, luego el resto.
   const pendientes = lect.data.filter((l) => !hechas.has(l.id) && !saltadas.has(l.id));
-  const porCamara = {};
-  for (const l of pendientes) (porCamara[l.camara] ||= []).push(l);
-  cola = [];
-  while (Object.values(porCamara).some((v) => v.length)) {
-    for (const v of Object.values(porCamara)) if (v.length) cola.push(v.shift());
-  }
-  siguiente();
+  // Agrupadas por cámara (fotos parecidas juntas = se seleccionan de golpe),
+  // y dentro de cada cámara en orden de hora.
+  pendientes.sort((a, b) => a.camara.localeCompare(b.camara) || a.fecha.localeCompare(b.fecha));
+  cola = pendientes;
+  rellenar();
 }
 
-function siguiente() {
+function rellenar() {
+  seleccion.clear();
+  pagina = cola.slice(0, POR_PAGINA);
   document.getElementById("contador").textContent = cola.length ? `${cola.length} pendientes` : "";
-  const l = cola[0];
-  if (!l) {
+  if (!pagina.length) {
     mostrar("¡Hecho! No quedan fotos sin etiquetar.");
     return;
   }
   estado.classList.add("oculto");
   zonaFoto.classList.remove("oculto");
-  foto.src = `${SUPABASE_URL}/storage/v1/object/public/oleaje-camaras/${l.miniatura.split("/").map(encodeURIComponent).join("/")}`;
-  document.getElementById("camara").textContent = NOMBRES[l.camara] || l.camara;
-  // Hora de Madrid a propósito: las cámaras de oleaje están en la Península.
-  document.getElementById("hora").textContent = new Date(l.fecha).toLocaleString("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  panel.classList.remove("oculto");
+  const camaras = [...new Set(pagina.map((l) => NOMBRES[l.camara] || l.camara))];
+  document.getElementById("camaraActual").textContent = camaras.join(" · ");
+  rejilla.replaceChildren(...pagina.map((l) => {
+    const celda = document.createElement("div");
+    celda.className = "celda";
+    celda.dataset.id = l.id;
+    celda.setAttribute("role", "button");
+    celda.tabIndex = 0;
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = `Fotograma de ${NOMBRES[l.camara] || l.camara}`;
+    img.src = urlFoto(l);
+    const pie = document.createElement("span");
+    pie.className = "pie";
+    pie.textContent = `${NOMBRES[l.camara] || l.camara} · ${hora(l.fecha)}`;
+    const lupa = document.createElement("button");
+    lupa.type = "button";
+    lupa.className = "lupa";
+    lupa.textContent = "🔍";
+    lupa.setAttribute("aria-label", "Ver en grande");
+    lupa.addEventListener("click", (ev) => { ev.stopPropagation(); verGrande(l); });
+    celda.append(img, pie, lupa);
+    celda.addEventListener("click", () => alternar(celda));
+    celda.addEventListener("keydown", (ev) => { if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); alternar(celda); } });
+    return celda;
+  }));
+  pintarSeleccion();
 }
+
+function alternar(celda) {
+  const id = celda.dataset.id;
+  if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
+  pintarSeleccion();
+}
+
+function pintarSeleccion() {
+  rejilla.querySelectorAll(".celda").forEach((c) => c.classList.toggle("sel", seleccion.has(c.dataset.id)));
+  const n = seleccion.size;
+  document.getElementById("cuentaSel").textContent = n ? `${n} ${n === 1 ? "foto seleccionada" : "fotos seleccionadas"}: elige la altura` : "Toca las fotos con la misma ola";
+  document.querySelectorAll("#bandas button").forEach((b) => { b.disabled = n === 0; });
+}
+
+function verGrande(l) {
+  document.getElementById("imgGrande").src = urlFoto(l);
+  document.getElementById("grande").classList.remove("oculto");
+}
+document.getElementById("grande").addEventListener("click", (ev) => ev.currentTarget.classList.add("oculto"));
+document.getElementById("selTodas").addEventListener("click", () => { pagina.forEach((l) => seleccion.add(String(l.id))); pintarSeleccion(); });
+document.getElementById("selNinguna").addEventListener("click", () => { seleccion.clear(); pintarSeleccion(); });
 
 document.querySelectorAll("#bandas button").forEach((b) => {
   b.addEventListener("click", async () => {
-    const l = cola.shift();
-    if (!l) return;
+    const elegidas = pagina.filter((l) => seleccion.has(String(l.id)));
+    if (!elegidas.length) return;
+    document.querySelectorAll("#bandas button").forEach((x) => { x.disabled = true; });
     if (b.dataset.banda) {
-      const { error } = await supabase.from("oleaje_etiquetas").insert({
-        origen: "foto", lectura_id: l.id, spot_slug: l.spot_slug, banda: b.dataset.banda,
-      });
-      if (error && !/duplicate/i.test(error.message)) {
-        cola.unshift(l);
-        mostrar(`No se pudo guardar: ${error.message}`);
-        setTimeout(siguiente, 2500);
-        return;
+      // Todas de una vez (un solo insert). Si falla, p. ej. porque alguna ya
+      // estaba etiquetada (índice único parcial por usuario y foto), se
+      // prueba una a una y las duplicadas se dan por buenas.
+      const { error } = await supabase.from("oleaje_etiquetas").insert(
+        elegidas.map((l) => ({ origen: "foto", lectura_id: l.id, spot_slug: l.spot_slug, banda: b.dataset.banda })),
+      );
+      if (error) {
+        const fallos = [];
+        for (const l of elegidas) {
+          const r = await supabase.from("oleaje_etiquetas").insert({ origen: "foto", lectura_id: l.id, spot_slug: l.spot_slug, banda: b.dataset.banda });
+          if (r.error && !/duplicate/i.test(r.error.message)) fallos.push(r.error.message);
+        }
+        if (fallos.length) {
+          document.getElementById("cuentaSel").textContent = `No se pudieron guardar ${fallos.length}: ${fallos[0]}`;
+          pintarSeleccion();
+          return;
+        }
       }
     } else {
-      saltadas.add(l.id);
+      elegidas.forEach((l) => saltadas.add(l.id));
     }
-    siguiente();
+    const ids = new Set(elegidas.map((l) => l.id));
+    cola = cola.filter((l) => !ids.has(l.id));
+    rellenar();
   });
 });
 
