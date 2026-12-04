@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-04T21:37:25.892Z",
+ "actualizado": "2026-12-04T22:07:26.598Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "sopelana",
-   "alto": 0,
-   "bajo": 10,
-   "spots": [
-    "sopelana"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 7,
@@ -17,27 +9,17 @@
    "spots": [
     "mundaka"
    ]
+  },
+  {
+   "clave": "sopelana",
+   "alto": 0,
+   "bajo": 9,
+   "spots": [
+    "sopelana"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-27T21:37:37.333Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-27T21:37:37.333Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
