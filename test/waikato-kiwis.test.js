@@ -229,10 +229,13 @@ test("cita obligatoria: Waikato Regional Council, enlace a su web y a la CC BY 4
 
 test("ríos de NZ en el mapa: Waiwawa y Tairua con su clave de caudal; el spot de la desembocadura lo manda el servidor", () => {
   const html = leer("index.html");
-  assert.match(html, /rio: "Waiwawa",\n/);
-  assert.match(html, /rio: "Tairua",\n/);
-  assert.match(html, /slugCaudal: "waiwawa"/);
-  assert.match(html, /slugCaudal: "tairua"/);
+  const { rios } = JSON.parse(leer("assets/datos/rios.json"));
+  for (const [nombre, clave] of [["Waiwawa", "waiwawa"], ["Tairua", "tairua"]]) {
+    const r = rios.find((x) => x.rio === nombre);
+    assert.ok(r, nombre);
+    assert.equal(r.spotCosta, undefined, `${nombre}: el spot lo manda el servidor`);
+    assert.ok(r.puntos.some((p) => p.slugCaudal === clave), clave);
+  }
   assert.match(html, /if \(c\.spotCosta && !r\.spotCosta\) r\.spotCosta = c\.spotCosta;/);
   assert.equal(ESTACIONES_WAIKATO.find((e) => e.clave === "waiwawa").spotCosta, "nz-whitianga");
   assert.equal(ESTACIONES_WAIKATO.find((e) => e.clave === "tairua").spotCosta, "nz-tairua");
