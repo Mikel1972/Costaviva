@@ -142,23 +142,23 @@ test("turbidez en palabras como /prevision: 90 días de la cámara, mínimo 14 l
   assert.match(svg, /comparada con sus 90 días anteriores/);
 });
 
-test("mar de fondo: altura gruesa, periodo discontinuo, flechas de dirección y sombra de fondo largo (≥ 10 s)", () => {
+test("mar de fondo: altura gruesa, periodo discontinuo, flechas de dirección y sombra de fondo largo (≥ 11 s, el de la app)", () => {
   const m = mesSintetico("2026-11");
   const mod = LT.construirModelo(LT.horasDeMeses([m], "2026-11-01", "2026-11-30"), { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" });
   assert.ok(mod.v.fondo_dir.every(Number.isFinite));
   assert.equal(mod.v.fondo_tp[5], mod.v.fondo_pico[5], "el periodo de pico manda");
   const fr = LT.franjasDe(mod).find((f) => f.id === "fondo");
   assert.equal(fr.flechas, "fondo_dir");
-  assert.equal(LT.FONDO_LARGO_S, 10);
-  const largos = LT.tramosSobre(mod.v.fondo_tp, 10);
-  assert.ok(largos.length >= 1 && largos.every((t) => mod.v.fondo_tp.slice(t.desde, t.hasta).every((v) => v >= 10)));
+  assert.equal(LT.FONDO_LARGO_S, 11);
+  const largos = LT.tramosSobre(mod.v.fondo_tp, LT.FONDO_LARGO_S);
+  assert.ok(largos.length >= 1 && largos.every((t) => mod.v.fondo_tp.slice(t.desde, t.hasta).every((v) => v >= LT.FONDO_LARGO_S)));
   assert.ok(mod.v.fondo_tp.some((v) => v < 10), "también hay tramos cortos sin sombra");
   const svg = LT.svgLineaTiempo(mod, { ancho: 360 });
   // Cabecera en castellano llano, partida en el móvil, con leyenda.
   assert.match(svg, /Mar de fondo:<\/tspan><tspan[^>]*> olas que vienen de lejos/);
   assert.match(svg, /de dónde vienen\)/);
-  assert.match(svg, /fondo largo \(≥ 10 s\)/);
-  assert.equal((svg.match(/<title>Fondo largo: periodo de 10 s o más<\/title>/g) || []).length, largos.length);
+  assert.match(svg, /fondo largo \(≥ 11 s\)/);
+  assert.equal((svg.match(/<title>Fondo largo: periodo de 11 s o más<\/title>/g) || []).length, largos.length);
   assert.match(svg, /stroke="#2A9D8F" stroke-width="2.6"/, "altura en línea gruesa");
   assert.match(svg, /stroke="#6FB7AD" stroke-width="1.6" stroke-dasharray="3 2"/, "periodo discontinuo");
   // Flechas del mar de fondo (como en el oleaje), en su color.
