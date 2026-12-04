@@ -3,7 +3,7 @@
 // cociente histórico orilla A / orilla B entre cámaras cercanas, por tamaño
 // de mar. Lo usa la regla de vecinos (coherencia-vecinos.js). No editar a mano.
 export default {
- "generado": "2026-12-04T22:26:11.871Z",
+ "generado": "2026-12-04T22:37:27.549Z",
  "radioKm": 40,
  "nMin": 8,
  "pares": {
@@ -32,10 +32,15 @@ export default {
    }
   },
   "bakio|sopelana": {
+   "pequeno": {
+    "log": 0,
+    "mad": 0,
+    "n": 11
+   },
    "medio": {
     "log": 0,
     "mad": 0,
-    "n": 19
+    "n": 23
    }
   },
   "berria|castrourdiales": {
@@ -57,9 +62,9 @@ export default {
   },
   "berria|sopelana": {
    "pequeno": {
-    "log": 0,
-    "mad": 0.805,
-    "n": 22
+    "log": -0.916,
+    "mad": 0,
+    "n": 27
    },
    "grande": {
     "log": 0,
@@ -67,16 +72,16 @@ export default {
     "n": 14
    },
    "medio": {
-    "log": 0,
-    "mad": 0.916,
-    "n": 50
+    "log": -0.916,
+    "mad": 0,
+    "n": 76
    }
   },
   "castrourdiales|sopelana": {
    "pequeno": {
-    "log": -0.693,
-    "mad": 0.223,
-    "n": 27
+    "log": -0.916,
+    "mad": 0,
+    "n": 40
    },
    "grande": {
     "log": -0.916,
@@ -86,7 +91,7 @@ export default {
    "medio": {
     "log": -0.916,
     "mad": 0,
-    "n": 12
+    "n": 24
    }
   },
   "deba|donostia": {
@@ -131,12 +136,12 @@ export default {
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 46
+    "n": 59
    },
    "medio": {
-    "log": 0,
-    "mad": 0,
-    "n": 47
+    "log": -0.693,
+    "mad": 0.223,
+    "n": 76
    },
    "grande": {
     "log": 0,
@@ -147,8 +152,8 @@ export default {
   "deba|zumaia": {
    "medio": {
     "log": 0,
-    "mad": 0.458,
-    "n": 20
+    "mad": 0.916,
+    "n": 31
    },
    "grande": {
     "log": 0,
@@ -171,13 +176,13 @@ export default {
   "donostia|zarautz": {
    "medio": {
     "log": 0,
-    "mad": 0.916,
-    "n": 13
+    "mad": 0.458,
+    "n": 18
    },
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 17
+    "n": 22
    }
   },
   "getaria|hondarribia": {
@@ -203,7 +208,7 @@ export default {
    "medio": {
     "log": -0.916,
     "mad": 0,
-    "n": 10
+    "n": 12
    },
    "pequeno": {
     "log": 0,
@@ -232,43 +237,58 @@ export default {
    "medio": {
     "log": -0.916,
     "mad": 0,
-    "n": 163
+    "n": 268
    },
    "grande": {
     "log": -0.916,
     "mad": 0,
-    "n": 90
+    "n": 115
    },
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 163
+    "n": 187
    }
   },
   "hondarribia|zumaia": {
    "medio": {
     "log": -0.916,
     "mad": 0,
-    "n": 24
+    "n": 33
+   },
+   "pequeno": {
+    "log": 0,
+    "mad": 0,
+    "n": 9
    },
    "grande": {
     "log": -0.916,
     "mad": 0,
-    "n": 36
+    "n": 49
    }
   },
   "orio|zarautz": {
+   "medio": {
+    "log": 0,
+    "mad": 0.458,
+    "n": 8
+   },
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 20
+    "n": 21
    }
   },
   "zarautz|zumaia": {
    "medio": {
     "log": 0,
     "mad": 0,
-    "n": 29
+    "n": 59
+   },
+   "pequeno": {
+    "log": 0,
+    "mad": 0,
+    "n": 15
    },
    "grande": {
     "log": 0,
