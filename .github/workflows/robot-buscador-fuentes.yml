@@ -21,7 +21,7 @@ name: Robot buscador de fuentes
 #
 # Ampliado de nuevo el 2026-09-15 con dos áreas más, pedidas también
 # explícitamente: "caudal de ríos" (se une a las 4 originales de datos en
-# tiempo real — era un hueco real, ver functions/prevision.js/RIOS) y
+# tiempo real — era un hueco real, ver functions/prevision.js y assets/datos/rios.json) y
 # "estudios institucionales/académicos tipo DIGIPESCA" (se une a las de
 # investigación/contenido, 1x/día — ver ROBOT_REGLAS.md).
 #
@@ -160,7 +160,7 @@ jobs:
             "47 8 * * *")  AREA="fuentes de mareas y oleaje — comparar contra CALIBRACION.jsonl, buscar puntos de calibración nuevos" ;;
             "47 14 * * *") AREA="fuentes de corrientes marinas por zona" ;;
             "47 20 * * *") AREA="fuentes de presión atmosférica e histórico por zona" ;;
-            "47 5 * * 2")  AREA="fuentes de caudal de ríos por zona (huecos conocidos: caudal:null en los ríos vascos de RIOS en index.html, ver el comentario en functions/prevision.js sobre URA/Bizkaia bloqueando acceso automático) y nuevas estaciones de monte (precipitación/presión real, estilo ESTACIONES_AEMET en functions/prevision.js) para España y Portugal, no solo Euskadi" ;;
+            "47 5 * * 2")  AREA="fuentes de caudal de ríos por zona (huecos conocidos: ríos vascos sin slugCaudal en assets/datos/rios.json, ver el comentario en functions/prevision.js sobre URA/Bizkaia bloqueando acceso automático) y nuevas estaciones de monte (precipitación/presión real, estilo ESTACIONES_AEMET en functions/prevision.js) para España y Portugal, no solo Euskadi" ;;
             "47 11 * * 3") AREA="buenas prácticas de otras apps de mareas/pesca (Windy, Tides4fishing, Fishbrain, Meteoblue, Puertos del Estado, AEMET...) — qué datos en tiempo real o funciones tienen que nosotros no, solo para PROPONER en ROBOT.md, nunca implementar directo" ;;
             "47 17 * * 4") AREA="migración y cría de las especies ya conocidas por la app (ESPECIES en diario.html) — épocas de migración y rangos de temperatura para reproducción/cría/reposo, para PROPONER cómo enriquecer ESPECIES o el índice de pesca, nunca aplicar directo" ;;
             "47 23 * * 5") AREA="estudios institucionales/académicos reales (tipo DIGIPESCA — universidades, organismos públicos de pesca, proyectos financiados) con datos verificables de especies/lonjas/capturas/precios por zona y fecha, para España y Portugal (ver ROBOT_REGLAS.md, sección 'Buenas prácticas de otras apps y biología de especies', para las reglas obligatorias de bajura/altura, hábitos y localismos antes de proponer nada) — solo propuesta en ROBOT.md, nunca aplicar directo" ;;

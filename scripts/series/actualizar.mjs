@@ -27,8 +27,12 @@ import { SPOTS, factorOleaje } from "../../functions/prevision.js";
 import { zonaDeSpot, agruparPorZona, fechaLocalISO, ZONA_NEGOCIO } from "../../assets/js/regiones.js";
 import { contextoFrentes } from "../../assets/js/frentes.js";
 import { decodificarHistorico } from "../aprendizaje/frentes-sombra.mjs";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
 import * as S from "./series.mjs";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const BUCKET = "fuentes-gratuitas";
@@ -51,6 +55,19 @@ export async function leerMes(slug, mes, { pedir = fetchConTiempo } = {}) {
   const r = await pedir(`${PUBLICA}${S.rutaMes(slug, mes)}?v=${Date.now()}`, {}, TIEMPO.lote);
   if (r.status === 400 || r.status === 404) return null;
   if (!r.ok) throw new Error(`Storage HTTP ${r.status} leyendo ${S.rutaMes(slug, mes)}`);
+  return S.decodificar(Buffer.from(await r.arrayBuffer()));
+}
+
+// Lista de ríos (la misma de index.html): assets/datos/rios.json.
+export function leerRios(raiz = RAIZ) {
+  return JSON.parse(readFileSync(join(raiz, S.RUTA_RIOS_JSON), "utf8")).rios || [];
+}
+
+// Foto de caudales de un mes (series/rios/<AAAA-MM>.json). null si no hay.
+export async function leerRiosMes(mes, { pedir = fetchConTiempo } = {}) {
+  const r = await pedir(`${PUBLICA}${S.rutaRios(mes)}?v=${Date.now()}`, {}, TIEMPO.lote);
+  if (r.status === 400 || r.status === 404) return null;
+  if (!r.ok) throw new Error(`Storage HTTP ${r.status} leyendo ${S.rutaRios(mes)}`);
   return S.decodificar(Buffer.from(await r.arrayBuffer()));
 }
 
@@ -196,16 +213,18 @@ async function alDia({ apiKey, clave, hoy, dias = 3 }) {
       }
     }
   }
-  // Caudales de los ríos: instantánea de la previsión precalculada.
+  // Caudales de los ríos: instantánea de la previsión precalculada, solo de
+  // los ríos de assets/datos/rios.json (con su spot en `rios`).
   try {
     const r = await fetchConTiempo(`${PUBLICA}prevision/es.json`, {}, TIEMPO.lote);
     if (r.ok) {
       const p = await r.json();
-      const dia = {};
-      for (const [rio, v] of Object.entries(p.caudales || {})) if (v && Number.isFinite(v.caudal)) dia[rio] = { caudal: v.caudal, umbral_bajo: v.umbralBajo ?? null, umbral_alto: v.umbralAlto ?? null };
+      const rios = leerRios();
+      const { dia, fuera } = S.fotoCaudales(p.caudales, rios);
+      if (fuera.length) log(`::warning::caudales sin río en ${S.RUTA_RIOS_JSON}: ${fuera.join(", ")}`);
       const mes = hoy.slice(0, 7);
-      const rp = await fetchConTiempo(`${PUBLICA}${S.rutaRios(mes)}?v=${Date.now()}`, {}, TIEMPO.lote);
-      const previo = rp.ok ? S.decodificar(Buffer.from(await rp.arrayBuffer())) : { v: S.VERSION_SERIE, mes, nota: "Caudal (m³/s) de los ríos con aforo en tiempo real, una lectura al día (la de la noche). Solo desde que se guarda.", dias: {} };
+      const previo = (await leerRiosMes(mes)) || { v: S.VERSION_SERIE, mes, nota: "Caudal (m³/s) de los ríos con aforo en tiempo real, una lectura al día (la de la noche). Solo desde que se guarda. Río y spot de cada clave: `rios` (de assets/datos/rios.json).", dias: {} };
+      previo.rios = S.clavesCaudal(rios);
       previo.dias[hoy] = dia;
       bytes += await subir(S.rutaRios(mes), S.codificar(previo), "application/json", clave);
     }

@@ -36,11 +36,13 @@ import { deducirObjetivo, especiesDeCebo } from "../../assets/js/objetivo-salida
 import { mapaNombres, idsEspecie, MODALIDAD_DE_TIPO, usuariosExcluidos } from "./casos.mjs";
 import { normalizarEspecie } from "./momentos.mjs";
 import { contextoSerie, climatologia, CONFIG_VENTANAS, percentil } from "./ventanas.mjs";
-import { distanciaKm, serieDeMeses, mesSiguiente, sumarDias } from "../series/series.mjs";
+import { distanciaKm, serieDeMeses, mesSiguiente, sumarDias, caudalDeSpot, riosPorSpot, mesesRiosDe } from "../series/series.mjs";
 import "../../assets/js/nivel-indice.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-export const VERSION_MATRIZ = 1;
+// 2 (2026-12-04): río y caudal del día (momento.rio) desde assets/datos/rios.json
+// y la foto diaria de series/rios/.
+export const VERSION_MATRIZ = 2;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
   radio_spot_km: 15,
@@ -221,7 +223,10 @@ export function indicesEspecies(datos, serie, i, ctx, extraIds = [], max = CONFI
 // 3. Una fila (puro)
 // ---------------------------------------------------------------------------
 // ctx: { serie, fuenteSerie ("spot:<slug>" | "punto"), clima, datos, extras,
-// hoy, cfg }
+// hoy, cfg }. extras.rios: riosPorSpot(rios.json); extras.mesesRios: Map
+// "AAAA-MM" -> mes de series/rios/; extras.spotRio: spot cuyo río se usa (por
+// defecto el de la serie). Sin extras.rios no se sabe si hay río: «caudal» en
+// faltan, como antes.
 export function construirFila(m, { serie, fuenteSerie = null, clima = null, datos, extras = {}, hoy, cfg = CONFIG_MATRIZ }) {
   const zona = zonaPorCoordenadas(m.lat, m.lon);
   const etiqueta = `${m.fecha}T${m.hora.slice(0, 2)}:00`;
@@ -256,7 +261,12 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
       }, [m.especie, ...(m.objetivo?.especies || [])]);
     }
   }
-  faltan.push("caudal"); // sin histórico de aforos asociado al spot (CLAUDE.md)
+  // Río del spot y caudal del día (foto nocturna de series/rios/; no hay
+  // histórico de aforos anterior). Spot sin río: null, no aplica. Río sin
+  // aforo real (los vascos) o día sin foto: caudal null y «caudal» en faltan.
+  const spotRio = extras.spotRio ?? (fuenteSerie?.startsWith("spot:") ? fuenteSerie.slice(5) : null);
+  const rio = extras.rios && spotRio ? caudalDeSpot({ slug: spotRio, lat: m.lat, lon: m.lon }, m.fecha, extras.rios, extras.mesesRios) : null;
+  if (!extras.rios || (rio && rio.caudal_m3s === null)) faltan.push("caudal");
   // Pronóstico que guardó la app al crear la salida, frente a lo medido.
   let prevision = null;
   if (m.salida) {
@@ -287,7 +297,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
     datos: {
       que: { ...m.que, hora_estimada: !!m.hora_estimada, especie_en_indice: m.especie_en_indice ?? null },
       objetivo: m.objetivo ? { especies: m.objetivo.especies, lo_que_salga: m.objetivo.lo_que_salga, origen: m.objetivo.origen, por: m.objetivo.por, tecnicas: m.objetivo.tecnicas, cebo_delata: m.cebo_delata ?? null } : null,
-      momento: ctxSerie ? { ...ctxSerie.durante, astro, turbidez, frentes } : { astro },
+      momento: ctxSerie ? { ...ctxSerie.durante, astro, turbidez, frentes, rio } : { astro, rio },
       antes: ctxSerie?.antes || null,
       despues: ctxSerie?.despues || null,
       anomalia: ctxSerie?.anomalia || null,
@@ -341,7 +351,7 @@ async function main() {
   const { fetchConTiempo, TIEMPO } = await import("../../functions/_lib/fetch-con-tiempo.js");
   const { pedirOpenMeteo } = await import("../../functions/_lib/open-meteo.js");
   const { SPOTS, factorOleaje } = await import("../../functions/prevision.js");
-  const { leerMes, leerIndice, spotsConSerie, pedirTramo, mesesDeRespuesta, SUPABASE_URL } = await import("../series/actualizar.mjs");
+  const { leerMes, leerIndice, spotsConSerie, pedirTramo, mesesDeRespuesta, leerRios, leerRiosMes, SUPABASE_URL } = await import("../series/actualizar.mjs");
   const { leerJSONL } = await import("./datos.mjs");
   const { fechaLocalISO, ZONA_NEGOCIO } = await import("../../assets/js/regiones.js");
   const url = process.env.SUPABASE_URL || SUPABASE_URL;
@@ -387,7 +397,10 @@ async function main() {
   const excluir = usuariosExcluidos({ perfiles, emailsPrueba: [process.env.TEST_USER_A_EMAIL, process.env.TEST_USER_B_EMAIL].filter(Boolean), propios });
   const datos = leerJ("assets/datos/especies.json", null);
   const tabla = leerJ("assets/datos/objetivo-tecnica.json", null);
-  const extras = { tipoFondo: leerJ("assets/datos/tipo-fondo.json", null) };
+  // Ríos: la misma lista de index.html (assets/datos/rios.json) y la foto
+  // diaria de caudales (series/rios/<AAAA-MM>.json), por mes.
+  const extras = { tipoFondo: leerJ("assets/datos/tipo-fondo.json", null), rios: riosPorSpot(leerRios()), mesesRios: new Map() };
+  const cargarRiosMes = async (mes) => { if (!extras.mesesRios.has(mes)) extras.mesesRios.set(mes, await leerRiosMes(mes).catch(() => null)); };
   const { momentos, descartes } = momentosDeDiario({ salidas, capturas, picadas, excluir, propios, datos, tabla, hoy });
   momentos.push(...momentosObservados(leerJSONL(join(RAIZ, "CALIBRACION.jsonl"))));
 
@@ -408,7 +421,7 @@ async function main() {
     if (!cacheMes.has(k)) cacheMes.set(k, indice?.spots?.[slug]?.[mes] !== undefined ? await leerMes(slug, mes).catch(() => null) : null);
     return cacheMes.get(k);
   };
-  let llamadas = 0, conSerie = 0, sinSerie = 0;
+  let llamadas = 0, conSerie = 0, sinSerie = 0, conCaudal = 0;
   const filas = [];
   for (const m of lista) {
     const meses = mesesNecesarios(m.fecha, cfg);
@@ -442,7 +455,10 @@ async function main() {
       } catch { llamadas += 2; }
     }
     if (serie) conSerie++; else sinSerie++;
-    filas.push(construirFila(m, { serie, fuenteSerie: fuente, clima, datos, extras, hoy, cfg }));
+    for (const mes of mesesRiosDe(m.fecha)) await cargarRiosMes(mes);
+    const fila = construirFila(m, { serie, fuenteSerie: fuente, clima, datos, extras: { ...extras, spotRio: sp?.slug ?? null }, hoy, cfg });
+    if (Number.isFinite(fila.datos.momento?.rio?.caudal_m3s)) conCaudal++;
+    filas.push(fila);
   }
   for (let k = 0; k < filas.length; k += 200) {
     const r = await fetchConTiempo(`${url}/rest/v1/matriz_momentos?on_conflict=clave`, {
@@ -452,7 +468,7 @@ async function main() {
     if (!r.ok) throw new Error(`guardar matriz_momentos: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
   // Solo recuentos (repo público).
-  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin), ${fuera.length} borrados, ${llamadas} llamadas a Open-Meteo. Fuera: ${JSON.stringify(descartes)}.`;
+  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin, ${conCaudal} con caudal del río), ${fuera.length} borrados, ${llamadas} llamadas a Open-Meteo. Fuera: ${JSON.stringify(descartes)}.`;
   console.log(resumen);
   if (process.env.GITHUB_STEP_SUMMARY) { const { appendFileSync } = await import("node:fs"); appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${resumen}\n`); }
 }

@@ -305,9 +305,9 @@ test("404 de verdad con noindex, y redirecciones a la URL única", async () => {
   assert.equal(guion.headers.get("location"), "https://costaviva.org/especies/bonito-norte");
 });
 
-test("ríos de los spots: la copia sigue igual que RIOS de index.html", () => {
-  const indexHtml = leer("index.html");
-  const pares = [...indexHtml.matchAll(/rio: "([^"]+)", spotCosta: "([^"]+)"/g)].map((m) => [m[2], m[1]]);
+test("ríos de los spots: la copia sigue igual que assets/datos/rios.json", () => {
+  const { rios } = JSON.parse(leer("assets/datos/rios.json"));
+  const pares = rios.filter((r) => r.spotCosta).map((r) => [r.spotCosta, r.rio]);
   assert.ok(pares.length > 0);
   assert.deepEqual(Object.fromEntries(pares), Object.fromEntries(Object.entries(RIOS_SPOT).map(([k, v]) => [k, v.rio])));
 });

@@ -304,3 +304,92 @@ export function hechosDeIndice(indice, minimo = 0.9) {
   for (const [slug, meses] of Object.entries(indice?.spots || {})) out[slug] = Object.entries(meses).filter(([, c]) => c >= minimo).map(([m]) => m);
   return out;
 }
+
+// ---------------------------------------------------------------------------
+// Ríos y caudal diario (2026-12-04). La lista es assets/datos/rios.json (la
+// misma de la capa Ríos de index.html): cada río con `spotCosta` (el spot al
+// que vierte) y, si tiene aforo en tiempo real, `slugCaudal` en uno de sus
+// puntos (la clave de `caudales` en /prevision y en series/rios/<AAAA-MM>.json,
+// `dias[fecha][clave] = { caudal, umbral_bajo, umbral_alto }`). No hay
+// histórico de aforos: el caudal de un día solo existe si esa noche se guardó
+// la foto. Un río sin aforo real (los vascos) da «sin dato»; nunca se inventa.
+// ---------------------------------------------------------------------------
+export const RUTA_RIOS_JSON = "assets/datos/rios.json";
+
+// slug del spot -> { rio, clave (slugCaudal o null), boca: {lat, lon} }.
+export function riosPorSpot(rios = []) {
+  const out = new Map();
+  for (const r of rios || []) {
+    if (!r?.spotCosta || !r.puntos?.length) continue;
+    const boca = r.puntos.find((p) => /^desembocadura/i.test(p.tramo || "")) || r.puntos[r.puntos.length - 1];
+    const clave = r.puntos.find((p) => p.slugCaudal)?.slugCaudal || null;
+    out.set(r.spotCosta, { rio: r.rio, clave, boca: { lat: boca.lat, lon: boca.lon } });
+  }
+  return out;
+}
+
+// Claves de caudal real de la lista (slugCaudal) -> nombre del río y spot.
+export function clavesCaudal(rios = []) {
+  const out = {};
+  for (const r of rios || []) for (const p of r.puntos || []) if (p.slugCaudal) out[p.slugCaudal] = { rio: r.rio, spot: r.spotCosta || null };
+  return out;
+}
+
+// Foto de un día a partir de `caudales` de /prevision: solo los ríos de la
+// lista y con un número real. `fuera`: claves que /prevision trae y la lista
+// no conoce (aviso: falta añadirlas a rios.json).
+export function fotoCaudales(caudales = {}, rios = []) {
+  const conocidas = clavesCaudal(rios);
+  const dia = {}, fuera = [];
+  for (const [clave, v] of Object.entries(caudales || {})) {
+    if (!conocidas[clave]) { fuera.push(clave); continue; }
+    if (v && Number.isFinite(v.caudal)) dia[clave] = { caudal: v.caudal, umbral_bajo: v.umbralBajo ?? null, umbral_alto: v.umbralAlto ?? null };
+  }
+  return { dia, fuera };
+}
+
+// Igual que categoriaCaudal() de index.html: sin umbral oficial, null.
+export function nivelCaudal(caudal, bajo, alto) {
+  if (!Number.isFinite(caudal) || bajo == null || alto == null) return null;
+  return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+}
+
+// Lectura del río para un día: la foto de esa noche (03:37 UTC, antes del
+// día de pesca) y, si falta, la de la noche siguiente.
+function lecturaRio(clave, fecha, mesesRios) {
+  for (const f of [fecha, sumarDias(fecha, 1)]) {
+    const v = mesesRios?.get?.(f.slice(0, 7))?.dias?.[f]?.[clave];
+    if (v && Number.isFinite(v.caudal)) return { ...v, fecha: f };
+  }
+  return null;
+}
+
+// Río y caudal de un momento en un spot. null = el spot no tiene río
+// asociado (no aplica). Con río: `caudal_m3s` null y `sin_dato` con el motivo
+// si no hay lectura real. mesesRios: Map "AAAA-MM" -> mes de series/rios/.
+export function caudalDeSpot({ slug, lat, lon }, fecha, porSpot, mesesRios) {
+  const r = porSpot?.get?.(slug);
+  if (!r) return null;
+  const base = {
+    nombre: r.rio, clave: r.clave,
+    distancia_desembocadura_km: Number.isFinite(lat) && Number.isFinite(lon) ? +distanciaKm({ lat, lon }, r.boca).toFixed(2) : null,
+    caudal_m3s: null, nivel: null, umbral_bajo: null, umbral_alto: null, cambio_3d_m3s: null, fecha_lectura: null, sin_dato: null,
+  };
+  if (!r.clave) return { ...base, sin_dato: "sin aforo real" };
+  const hoy = lecturaRio(r.clave, fecha, mesesRios);
+  if (!hoy) return { ...base, sin_dato: "sin foto de ese día" };
+  const antes = lecturaRio(r.clave, sumarDias(hoy.fecha, -3), mesesRios);
+  return {
+    ...base,
+    caudal_m3s: hoy.caudal, nivel: nivelCaudal(hoy.caudal, hoy.umbral_bajo, hoy.umbral_alto),
+    umbral_bajo: hoy.umbral_bajo ?? null, umbral_alto: hoy.umbral_alto ?? null,
+    cambio_3d_m3s: antes && antes.fecha === sumarDias(hoy.fecha, -3) ? +(hoy.caudal - antes.caudal).toFixed(2) : null,
+    fecha_lectura: hoy.fecha,
+  };
+}
+
+// Meses de series/rios/ que hacen falta para un momento (el día, el
+// siguiente y 3 días antes).
+export function mesesRiosDe(fecha) {
+  return [...new Set([sumarDias(fecha, -3), fecha, sumarDias(fecha, 1)].map((f) => f.slice(0, 7)))];
+}

@@ -31,7 +31,7 @@ const RAIZ_REPO = join(__dirname, "..", "..");
 const PLANTILLA = pathToFileURL(join(__dirname, "plantillas", "reel-peces.html")).href;
 const DURACION = 13; // segundos
 const FPS = 30;
-// Río de cada spot (copia de RIOS[].spotCosta de index.html para los que tienen caudal real).
+// Río de cada spot (subconjunto de assets/datos/rios.json: los del reel, con caudal real).
 const RIO_SPOT = { ribadesella: ["sella", "Sella"], suances: ["besaya", "Besaya"], santander: ["pas", "Pas"], santona: ["ason", "Asón"], ribadeo: ["eo", "Eo"], cullera: ["jucar", "Júcar"], valencia: ["turia", "Turia"], burriana: ["mijares", "Mijares"] };
 
 // Argumentos --nombre valor; en el workflow llegan por variables de entorno.
