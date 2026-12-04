@@ -104,6 +104,23 @@ export function indiceHoraSalida(listaHoras, fecha, hhmm, { hoy, horaActual } = 
   return { i: busca(fecha, 12), estimada: true };
 }
 
+// Marea en el minuto exacto (2026-12-04, Mikel en Lemoiz: picada a las 23:30
+// marcada «bajando» con la pleamar a las ~00:30). indiceHoraSalida redondea a
+// la hora más cercana, y comparar esa hora con la siguiente daba la tendencia
+// de la hora de DESPUÉS: a las 23:30 miraba 00:00→01:00, ya bajando. Aquí se
+// usa el tramo que contiene el minuto (HH:00→HH+1:00) y se interpola la altura.
+// Devuelve { i, altura, tendencia } (altura cruda de la serie) o null.
+export function mareaEnMinuto(listaHoras, serie, fecha, hhmm) {
+  if (!hhmm || !Array.isArray(listaHoras) || !Array.isArray(serie)) return null;
+  const [h, m] = String(hhmm).split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const i = listaHoras.findIndex((t) => t.startsWith(fecha) && Number(t.slice(11, 13)) === h);
+  if (i < 0) return null;
+  const a = serie[i], b = serie[i + 1];
+  if (a == null || b == null) return a == null ? null : { i, altura: a, tendencia: null };
+  return { i, altura: a + (b - a) * (m / 60), tendencia: b > a ? "subiendo" : "bajando" };
+}
+
 // Luna de una fecha cualquiera (astronomía pura, ver faseLunar): mismos
 // nombres que /luna (USNO) y la iluminación en %, como luna_iluminacion.
 // `zona`: la del punto (regiones.js); la hora local se pasa a UTC con su
