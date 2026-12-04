@@ -6917,3 +6917,51 @@ menos demanda.
   de seguridad presentes.
 - Especie nueva en `especies.json`: añade sus preguntas a un `manual-*.mjs`
   y regenera; el test falla hasta que tenga 5.
+
+## Series históricas por spot (2026-12-04, Mikel: «series continuas de todo el año, y de años anteriores»)
+
+Base de la matriz de momentos: cada momento de pesca apunta a una serie
+continua de su spot y el «antes / durante / después» se calcula desde ella
+con la ventana que haga falta. Sin IA, sin datos de usuarios.
+
+- **Qué:** por cada spot público de `SPOTS` (173; nunca spots de usuarios: el
+  bucket es público y una serie con nombre diría dónde pesca alguien), hora a
+  hora: ola, periodo y dirección, mar de fondo (altura y periodo), agua,
+  nivel del mar, corriente (velocidad y dirección), presión, lluvia, aire,
+  viento, dirección, rachas y nubes (Open-Meteo, CC BY 4.0; la ola sin
+  `factorOleaje`, que va en el fichero). Día a día: saturación de la cámara
+  (`turbidez_historico`, desde 2026-09) y de la capa 〰 Frentes de su día
+  (distancia al frente y al de clorofila, nivel de clorofila, corriente de la
+  capa; desde 2026-10-09). Sol, luna, coeficiente y pleamar/bajamar NO se
+  guardan: se calculan al leer. Caudales: una instantánea diaria de
+  `prevision/es.json` en `series/rios/`, solo desde que se guarda (no hay
+  histórico de aforos).
+- **Dónde y por qué:** Supabase Storage, bucket público `fuentes-gratuitas`,
+  `series/<spot>/<AAAA-MM>.json` (el mes en gzip + base64 dentro de un JSON,
+  porque el bucket solo admite `application/json` y PNG; como el histórico de
+  frentes) e índice `series/indice.json` (cobertura por spot y mes). Hora a
+  hora en Postgres serían ~1,5 M filas por año: no cabe en el plan gratuito.
+  Tamaño medido con datos sintéticos: ~215 KB por spot y año → **~37 MB por
+  año** para los 173 spots, ~185 MB con 2022-2026. Código puro en
+  `scripts/series/series.mjs`; red en `scripts/series/actualizar.mjs`; test
+  `test/series-spots.test.js`.
+- **Desde cuándo:** 2022-01 (el histórico marino de Open-Meteo empieza ahí:
+  MFWAM 10/2021, mareas/corrientes SMOC y agua 01/2022). La atmósfera sale de
+  `historical-forecast` (los mismos modelos de la app) y, si falla, de
+  `archive` (ERA5).
+- **Workflow `series-spots.yml`** (03:37 UTC, solo main, `AUTOMATION_PAUSED`;
+  el `schedule:` de GitHub puede saltarse días, trampa 15: si pasa, el
+  relleno y el «al día» de 3 días se ponen al día solos): 1) al día, últimos 3
+  días de todos los spots (todas las coordenadas de una zona en una petición)
+  + turbidez + frentes de ayer + caudales; ~350 unidades de cuota por noche
+  (~10.500 al mes, ~1 % del plan Standard); 2) relleno hacia atrás por tramos
+  de 3 meses, primero los spots con salidas en el diario (se cuentan con la
+  service_role solo para ordenar; no se escribe ni se imprime) y sus vecinos
+  a ≤ 30 km, del tramo más reciente al más antiguo, hasta
+  `max_unidades` (3000 por defecto, variable `SERIES_MAX_UNIDADES`). Todo el
+  relleno 2022-01 → 2026-11 son ~44.400 unidades (3.460 tramos): ~15 noches.
+  Cuota: unidades ≈ max(1, variables/10) × max(1, días/14) por ubicación
+  (`unidadesOpenMeteo`). A mano, modo `capas-historicas`: vuelca una vez la
+  turbidez y los frentes ya guardados.
+- **Sin `OPEN_METEO_API_KEY`** sale en rojo sin pedir nada (el plan gratuito
+  es no comercial).
