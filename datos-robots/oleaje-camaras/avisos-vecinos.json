@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-04T03:07:27.778Z",
+ "actualizado": "2026-12-04T03:37:32.725Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 7,
+   "alto": 6,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -36,24 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-27T03:37:31.216Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-27T03:37:31.216Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1763,6 +1745,15 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-04T00:37:28.075Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-05T03:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-04T03:37:32.725Z"
   }
  ]
 }
