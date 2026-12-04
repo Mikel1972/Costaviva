@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-04T14:43:06.836Z",
+ "actualizado": "2026-12-04T15:10:11.195Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,15 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T03:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-27T14:55:41.902Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
