@@ -10585,3 +10585,10 @@ Datos: `camaras-estado.json` de 2026-12-04T03:01Z (fresco). En rojo: ext-yt-rinc
 - **rincon-victoria** (YouTube `Ib0xbFBU9Wg`): oEmbed responde pero no se puede saber desde la sesión si sigue en directo. Sin verificar; la app ya la oculta tras 24 h sin señal.
 - Cambrils sin cambios (ver 2026-12-02). No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-04 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (presión atmosférica y temperatura del agua)
+- Factores mirados: tendencia de presión atmosférica y capturas desde costa; variación de temperatura del agua y CPUE (lubina, dorada, sargos) en Iberia. Concursos: no se revisó ninguna federación (sin margen).
+- Resultado: sin novedades. Presión: solo prensa de pesca y un seguimiento anecdótico en agua dulce (lubina negra de Texas, 52 % de picadas con presión baja frente a 39 % con alta, según In-Fisherman); ningún estudio revisado por pares con pesca marina desde costa en Iberia. Temperatura: solo estudios comerciales (brecas en el Estrecho/Cabo San Vicente con NAO y anomalía térmica; Setúbal 1927-2012 con SST), no recreativos ni de nuestras especies objetivo. Nada usable para una regla con fuente.
+- Pista no verificada: tesis de la Universidad del Algarve (sapientia.ualg.pt) sobre pesca desde costa; no se leyó el texto.
+- Reglas existentes (presión por defecto y de Mikel): sin contraste nuevo; no se tocó nada. Sin cambios en código ni en `especies.json`; no se creó rama.
+Firmado: robot buscador de fuentes (rutina), 2026-12-04 05:55 UTC.
