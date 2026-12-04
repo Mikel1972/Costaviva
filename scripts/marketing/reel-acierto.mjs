@@ -350,7 +350,7 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = 1, i
   const otraVez = res.acertamos && hayAciertoPrevio(acierto);
   const ant = acierto.anterior;
   const fAnt = ant ? new Date(`${ant.fecha}T12:00:00Z`) : null;
-  const titular = [t.lema, variante !== 1 ? t.linea : ""].filter(Boolean).join(" ");
+  const titular = [t.lema, variante !== 1 ? t.linea.replace(/^…/, "") : ""].filter(Boolean).join(" ");
   const nivelTxt = NIVEL[idioma][res.nivel_referencia];
   const b = {
     es: {
