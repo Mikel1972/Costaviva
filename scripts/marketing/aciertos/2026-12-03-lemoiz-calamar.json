@@ -1,0 +1,68 @@
+{
+  "id": "2026-12-03-lemoiz-calamar",
+  "_nota": "Fichero interno (scripts/ no se sirve en la web). El nombre del sitio solo puede estar aquí: el reel, el texto del post y los hashtags dicen «el spot» / «un spot de la costa vasca» (Mikel, 2026-12-04). Sin coordenadas, ids, emails ni nombres de personas: la posición se lee de la entrada de CALIBRACION.jsonl. Lo comprueba test/reel-acierto.test.js.",
+  "fecha": "2026-12-03",
+  "zona": "Europe/Madrid",
+  "lugar_interno": { "nombre": "Lemoiz (Bizkaia)", "calibracion": { "tipo": "captura_observada", "fecha": "2026-12-03T22:10:00Z" } },
+  "modalidad": "costa",
+  "especie": "calamar",
+  "nombres": {
+    "es": { "singular": "txipirón", "plural": "txipirones" },
+    "en": { "singular": "squid", "plural": "squid" },
+    "pt": { "singular": "lula", "plural": "lulas" }
+  },
+  "fuente_hechos": "CALIBRACION.jsonl, entrada captura_observada del 2026-12-03T22:10:00Z (visto en persona por Mikel; el pescador de los txipirones es un tercero del que no se guarda nada), y lo que Mikel pescó esa noche en el mismo spot (2026-12-04).",
+  "hechos": {
+    "cantidad": 10,
+    "franja_local": [20, 24],
+    "pico": { "desde": "22:45", "hasta": "22:55", "cantidad": 6 },
+    "luna": { "iluminada_pct": 31, "fase": "menguante", "sin_luna_en_la_franja": true },
+    "cielo": "despejado",
+    "mar_de_fondo": { "altura_m": 1.2, "dir": "NO", "periodo_s": 12 },
+    "venia_de_mar_fuerte": "2,5 m el 28/11, bajando hasta 1,2 m el 3/12"
+  },
+  "frase_lema": {
+    "horas": 3,
+    "remate": { "es": "no está mal 😉", "en": "not bad 😉", "pt": "nada mau 😉" },
+    "_nota": "Frase de Mikel bajo el lema: «10 txipirones en 3 horas… no está mal 😉». La franja registrada es de 20:00 a 24:00; Mikel dice que fueron 3 horas (2026-12-04). Se cambia aquí sin tocar código."
+  },
+  "capturas_noche": {
+    "_nota": "Lo que salió esa noche en el spot (Mikel, 2026-12-04). Solo cantidades y especies: nada de quién. No hubo mojarras (el «fueron 3» de Mikel eran 3 horas).",
+    "lista": [
+      { "id": "calamar", "cantidad": 10, "nombres": { "es": ["txipirón", "txipirones"], "en": ["squid", "squid"], "pt": ["lula", "lulas"] } },
+      { "id": "pintarroja", "cantidad": 2, "nombres": { "es": ["pintarroja", "pintarrojas"], "en": ["small-spotted catshark", "small-spotted catsharks"], "pt": ["pata-roxa", "pata-roxas"] } },
+      { "id": "pulpo", "cantidad": 1, "nombres": { "es": ["pulpo", "pulpos"], "en": ["octopus", "octopuses"], "pt": ["polvo", "polvos"] } }
+    ]
+  },
+  "hora_referencia": "22",
+  "hora_referencia_motivo": "La hora que contiene el pico (22:45-22:55). La clasificación de especies se calcula a esa hora, como la lista de la ventana de actividad de la app.",
+  "datos": {
+    "marino": "datos/2026-12-03-lemoiz-marino.json",
+    "tiempo": "datos/2026-12-03-lemoiz-tiempo.json",
+    "origen": "Open-Meteo, pedidos el 2026-12-04 con start_date=2026-11-28 y end_date=2026-12-04, timezone=Europe/Madrid, en el punto de la entrada de CALIBRACION.jsonl (se quitaron latitud y longitud de la respuesta). Marino: marine-api.open-meteo.com (wave_height, wave_direction, sea_surface_temperature, sea_level_height_msl). Tiempo: la API de forecast por el proxy /meteo/forecast de costaviva.org (windspeed_10m, winddirection_10m, pressure_msl, precipitation; km/h). Son las variables que pide la app (obtener-datos.mjs, serieHoraria)."
+  },
+  "limitaciones": "Sin tipo de fondo, batimetría, río, turbidez ni frentes (la app los pide a la red en el momento y no se pueden reconstruir para un día pasado). Tampoco hay ajuste de boya. Es el índice con mar, marea, agua, viento, presión, lluvia y luz, con el motor y las reglas de especies.json que había el 3/12 (no cambiaron hasta el 4/12).",
+  "resaltar": [
+    { "id": "calamar", "motivo": "10 txipirones de un tercero, vistos por Mikel." },
+    { "id": "pintarroja", "motivo": "2 pintarrojas en el mismo spot, a las 00:05 y a la 01:00 del 4/12." },
+    { "id": "pulpo", "motivo": "1 pulpo de ~1 kg en el mismo spot, a las 23:30." }
+  ],
+  "resaltar_puesto_maximo": 10,
+  "indice_app_en_el_momento": {
+    "_nota": "Lo que guardó la app en tiempo real en el diario (solo lectura, 2026-12-04). Solo referencia: el vídeo enseña el cálculo del motor y no mezcla las dos fuentes en la misma pantalla.",
+    "salida": { "indice": 82, "mejor_especie": "lubina" },
+    "capturas": [
+      { "especie": "pulpo", "hora": "23:30", "indice": 73 },
+      { "especie": "pintarroja", "hora": "00:05", "indice": 73 },
+      { "especie": "pintarroja", "hora": "01:00", "indice": 72 }
+    ]
+  },
+  "anterior": {
+    "fecha": "2026-11-08",
+    "indice": 81,
+    "capturas": ["pulpo", "sargo"],
+    "destacada": { "id": "pulpo", "peso_g": 850 },
+    "fuente": "Diario de la app, mismo spot: pulpo de 850 g a las 23:45 con el índice en 81/100 (mejor especie esa noche: calamar) y sargo de 560 g a la 01:28 con el índice en 81. Índice guardado por la app en el momento de cada captura.",
+    "_nota": "Justifica «otra vez» (coordinador, 2026-12-04). Ojo: 81 es el índice del spot (la mejor especie era el calamar), no la nota del pulpo ni la del sargo."
+  }
+}

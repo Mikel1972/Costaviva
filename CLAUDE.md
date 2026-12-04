@@ -1372,6 +1372,26 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   Martes, jueves, viernes y sábado salen en vídeo, a las 09:00. NZ y los
   tipos forzados a mano siguen como antes. Con solo 2 clips de peces se
   repiten mucho: cuantos más vídeos con `"tema": "peces"`, mejor.
+- **Reel «Acertamos… otra vez!!» (2026-12-04, Mikel)**: `scripts/marketing/reel-acierto.mjs`
+  + `plantillas/reel-acierto.html` (15 s, montado con `montarVideo` de `reel-comun.mjs`).
+  Cada acierto es un JSON de `scripts/marketing/aciertos/` (hechos reales; los datos
+  de Open-Meteo del día en `aciertos/datos/`, sin latitud ni longitud; la posición se
+  lee de la entrada de `CALIBRACION.jsonl`). La nota NO se escribe a mano: el motor de
+  la app (`calcularVentana`/clasificación de la ventana de actividad) la calcula y la
+  deja en `<id>.resultado.json`; `test/reel-acierto.test.js` la recalcula. Gancho
+  (lema + frase de Mikel del JSON: «10 txipirones en 3 horas… no está mal 😉»),
+  clasificación de especies a la hora del pico con lo pescado resaltado (solo si sale
+  en el top 10 y no en «malo»; nunca a la fuerza), franja con marea, pico y nota por
+  hora, y cierre «¿Dónde? No te lo decimos». Reglas: «Acertamos» solo si la nota de
+  la especie a la hora del pico es «bueno» (≥ 60); «otra vez» solo con `anterior`
+  (índice guardado por la app ≥ 60); **nunca el nombre del sitio, coordenadas ni
+  personas** en vídeo, texto o hashtags («un spot de la costa vasca»); nunca «gracias
+  a la app se pescó». Tres idiomas con el mismo código (`--idioma`, o el input
+  `idioma` del workflow): es (España), en (mercado nz, 07:00 NZ, «a spot on Spain's
+  Basque coast») y pt (no hay cuenta portuguesa: MP4 + texto como artefacto
+  `reel-portugues` para subir a mano). A mano: `tipo: acierto`, `acierto: <fichero>`,
+  `variante` 1-3 (1 = la elegida por Mikel). Primer acierto: txipirón, 3/12/2026,
+  nota 63 a las 22 h (bueno, 6.ª de 21 desde costa; la lubina, 76).
 - **Piezas de Nueva Zelanda (2026-10-11)**, en inglés: lógica pura en
   `scripts/marketing/pieza-nz.mjs`, red y disco en `generar-nz.mjs` (se
   importa solo con `MERCADO=nz`: fija `I18n.fijarIdioma("en")` para que los
