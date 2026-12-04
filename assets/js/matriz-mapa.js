@@ -150,8 +150,20 @@ export function leyendaHTML(puntos) {
 
 // Coordenadas paralelas (opcional): una línea por punto con todas las
 // variables elegidas, cada eje normalizado a su rango.
-export function svgParalelas(filas, vars, { especie = null, soloBuscada = false, ancho = 760, alto = 300 } = {}) {
-  const ml = 60, mr = 60, mt = 28, mb = 16;
+// Variables con al menos `minimo` valores en las filas (2026-12-04, Mikel:
+// «no entiendo nada»: no se ofrecen ejes vacíos), de más a menos datos.
+export function variablesConDatos(filas, ids, { especie = null, minimo = 3 } = {}) {
+  return ids
+    .map((id) => [id, filas.reduce((n, f) => n + (valorDe(f, id, especie) === null ? 0 : 1), 0)])
+    .filter(([, n]) => n >= minimo)
+    .sort((a, b) => b[1] - a[1]);
+}
+
+export function svgParalelas(filas, varsPedidas, { especie = null, soloBuscada = false, ancho = 760, alto = 320 } = {}) {
+  // Solo ejes con datos; etiquetas en dos filas alternas para que no se pisen.
+  const vars = variablesConDatos(filas, varsPedidas, { especie, minimo: 2 }).map(([id]) => id);
+  if (vars.length < 2) return `<p class="resumen" style="margin:8px;">Todavía no hay datos suficientes para comparar todas las variables.</p>`;
+  const ml = 60, mr = 60, mt = 44, mb = 16;
   const lineas = [];
   for (const f of filas) {
     const clase = claseFila(f, especie, { soloBuscada });
@@ -164,7 +176,7 @@ export function svgParalelas(filas, vars, { especie = null, soloBuscada = false,
   const ex = (k) => ml + (k * (ancho - ml - mr)) / Math.max(1, vars.length - 1);
   const ey = (k, v) => alto - mb - ((v - rangos[k][0]) / (rangos[k][1] - rangos[k][0])) * (alto - mt - mb);
   const partes = [`<svg viewBox="0 0 ${ancho} ${alto}" width="100%" role="img" aria-label="Coordenadas paralelas" style="max-width:${ancho}px; display:block;">`];
-  vars.forEach((v, k) => partes.push(`<line x1="${ex(k)}" x2="${ex(k)}" y1="${mt}" y2="${alto - mb}" stroke="currentColor" opacity="0.35"/><text x="${ex(k)}" y="${mt - 8}" font-size="10" text-anchor="middle" fill="currentColor">${esc(etiquetaVariable(v).replace(/ \(.*\)$/, ""))}</text>`));
+  vars.forEach((v, k) => partes.push(`<line x1="${ex(k)}" x2="${ex(k)}" y1="${mt}" y2="${alto - mb}" stroke="currentColor" opacity="0.35"/><text x="${ex(k)}" y="${k % 2 ? mt - 8 : mt - 24}" font-size="10" text-anchor="middle" fill="currentColor">${esc(etiquetaVariable(v).replace(/ \(.*\)$/, ""))}</text>`));
   const orden = ["desconocido", "generico", "esfuerzo", "picada", "captura"];
   for (const l of lineas.sort((a, b) => orden.indexOf(a.clase) - orden.indexOf(b.clase))) {
     const pts = l.vs.map((v, k) => (v === null ? null : `${ex(k).toFixed(1)},${ey(k, v).toFixed(1)}`)).filter(Boolean).join(" ");
