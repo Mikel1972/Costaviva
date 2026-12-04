@@ -82,3 +82,9 @@ test("nada de la matriz en páginas de usuarios, públicas, sitemap ni marketing
   assert.deepEqual(importan, []);
   assert.match(leer("admin.html"), /import \* as MatrizMapa from "\/assets\/js\/matriz-mapa\.js"/);
 });
+
+test("solo se ofrecen variables con datos, de más a menos (2026-12-04)", () => {
+  const filas = [{ datos: {} }, { datos: {} }];
+  assert.deepEqual(MM.variablesConDatos(filas, ["ola", "agua"]), []);
+  assert.match(MM.svgParalelas(filas, ["ola", "agua"]), /Todavía no hay datos suficientes/);
+});

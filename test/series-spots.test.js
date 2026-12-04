@@ -160,3 +160,45 @@ test("workflow: sin IA, solo main, pausa y sin imprimir datos de usuarios", () =
   const src = readFileSync(new URL("../scripts/series/actualizar.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /log\([^)]*actividad/);
 });
+
+// Ríos y caudal diario (2026-12-04): assets/datos/rios.json + series/rios/.
+test("caudal diario: foto solo de los ríos de la lista y lectura por momento", () => {
+  const rios = JSON.parse(readFileSync(new URL("../assets/datos/rios.json", import.meta.url), "utf8")).rios;
+  const { dia, fuera } = S.fotoCaudales({ sella: { caudal: 40, umbralBajo: 10, umbralAlto: 100 }, segura: { caudal: 3 }, jucar: { error: "x" }, inventado: { caudal: 1 } }, rios);
+  assert.deepEqual(dia, { sella: { caudal: 40, umbral_bajo: 10, umbral_alto: 100 }, segura: { caudal: 3, umbral_bajo: null, umbral_alto: null } });
+  assert.deepEqual(fuera, ["inventado"]);
+  const porSpot = S.riosPorSpot(rios);
+  const meses = new Map([["2026-12", { dias: { "2026-12-01": { sella: { caudal: 30, umbral_bajo: 10, umbral_alto: 100 } }, "2026-12-04": dia, "2026-12-06": { sella: { caudal: 150, umbral_bajo: 10, umbral_alto: 100 } } } }]]);
+  const c = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-04", porSpot, meses);
+  assert.equal(c.nombre, "Sella");
+  assert.equal(c.caudal_m3s, 40);
+  assert.equal(c.nivel, "normal");
+  assert.equal(c.cambio_3d_m3s, 10);
+  assert.equal(c.fecha_lectura, "2026-12-04");
+  assert.ok(c.distancia_desembocadura_km < 1);
+  // Día sin foto: la de la noche siguiente.
+  const c5 = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-05", porSpot, meses);
+  assert.equal(c5.fecha_lectura, "2026-12-06");
+  assert.equal(c5.nivel, "alto");
+  assert.equal(c5.cambio_3d_m3s, null, "sin la foto de 3 días antes, no se inventa");
+  // Sin ninguna foto: sin dato.
+  const sin = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-11-20", porSpot, meses);
+  assert.equal(sin.caudal_m3s, null);
+  assert.equal(sin.sin_dato, "sin foto de ese día");
+  // Vascos: río sin aforo real, nunca un número.
+  const vasco = S.caudalDeSpot({ slug: "mundaka", lat: 43.40, lon: -2.70 }, "2026-12-04", porSpot, meses);
+  assert.equal(vasco.nombre, "Oka");
+  assert.equal(vasco.caudal_m3s, null);
+  assert.equal(vasco.sin_dato, "sin aforo real");
+  // Spot sin río: no aplica.
+  assert.equal(S.caudalDeSpot({ slug: "zarautz", lat: 43.28, lon: -2.17 }, "2026-12-04", porSpot, meses), null);
+  // Segura: número real pero sin umbral oficial -> sin nivel.
+  assert.equal(S.caudalDeSpot({ slug: "guardamardelsegura", lat: 38.09, lon: -0.65 }, "2026-12-04", porSpot, meses).nivel, null);
+  assert.deepEqual(S.mesesRiosDe("2027-01-02"), ["2026-12", "2027-01"]);
+});
+
+test("actualizar.mjs guarda la foto con la lista de rios.json", () => {
+  const src = readFileSync(new URL("../scripts/series/actualizar.mjs", import.meta.url), "utf8");
+  assert.match(src, /S\.fotoCaudales\(p\.caudales, rios\)/);
+  assert.match(src, /previo\.rios = S\.clavesCaudal\(rios\)/);
+});

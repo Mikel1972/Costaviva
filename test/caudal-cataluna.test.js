@@ -37,10 +37,10 @@ test("caudal vacío o no numérico: se usa el día anterior; sin filas, null", (
   assert.deepEqual(parsearCaudalCataluna({ error: "x" }), { tordera: null, muga: null });
 });
 
-test("cada estación tiene su río en RIOS (index.html) y en RIOS_SPOT", () => {
-  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+test("cada estación tiene su río en assets/datos/rios.json y en RIOS_SPOT", () => {
+  const { rios } = JSON.parse(readFileSync(new URL("../assets/datos/rios.json", import.meta.url), "utf8"));
   for (const e of CAUDAL_CATALUNYA_ESTACIONES) {
-    assert.ok(html.includes(`slugCaudal: "${e.slugRio}"`), e.slugRio);
+    assert.ok(rios.some((r) => r.puntos.some((p) => p.slugCaudal === e.slugRio)), e.slugRio);
     assert.ok(Object.values(RIOS_SPOT).some((r) => r.clave === e.slugRio), e.slugRio);
   }
   assert.equal(RIOS_SPOT.blanes?.rio, "Tordera");

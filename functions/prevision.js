@@ -654,7 +654,7 @@ async function datosOleajeCamaras() {
 
 // Precipitación/presión real de estaciones de monte de Euskalmet, para
 // los 6 ríos vascos que no tienen caudal real (URA/Diputación de Bizkaia
-// bloquean el acceso automático a su catálogo, ver RIOS en index.html —
+// bloquean el acceso automático a su catálogo, ver assets/datos/rios.json —
 // esos 6 se quedan con "caudal: null" a propósito). Pedido explícito del
 // usuario 2026-09-14, credenciales resueltas 2026-09-18.
 //
@@ -1147,7 +1147,7 @@ async function datosBoyaNazare() {
 
 // ---------------------------------------------------------------------------
 // Caudal real de ríos — a diferencia del caso vasco (URA/Bizkaia, bloqueado
-// y ~5 meses de retraso, ver RIOS en index.html), estas 4 fuentes SÍ dan
+// y ~5 meses de retraso, ver assets/datos/rios.json), estas 4 fuentes SÍ dan
 // datos de hoy sin login. Cada una se verificó a mano con una petición real
 // el 2026-09-09 antes de escribir el parser. Devuelven un objeto
 // { <slugRio>: { caudal, actualizado, estacion } } que el cliente cruza con
@@ -1314,7 +1314,7 @@ async function datosCaudalTodos() {
 // Estaciones meteorológicas reales (AEMET OpenData) — precipitación/presión
 // medidas de verdad, no el modelo de Open-Meteo. Pedido explícito del
 // usuario 2026-09-14 tras investigar el hueco de caudal real en los ríos
-// vascos (ver RIOS en index.html): "Euskalmet para Euskadi, AEMET para el
+// vascos (ver assets/datos/rios.json): "Euskalmet para Euskadi, AEMET para el
 // resto". Esta es la parte AEMET — cubre el resto de la costa española con
 // estaciones ya existentes (aeropuertos/climatológicas), no la red densa de
 // monte de Euskadi (eso depende de la key de Euskalmet, todavía pendiente,

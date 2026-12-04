@@ -2193,203 +2193,24 @@ const ESTACIONES_METEO = [
   hr: null, vv: null, vmax: null, dv: null, ts: null, actualizado: null,
 }));
 
-const RIOS = [
-  // Cada río con 3 puntos aproximados (cabecera / medio / desembocadura),
-  // NO son las estaciones oficiales exactas de URA/Diputación de Bizkaia
-  // (su catálogo bloquea el acceso automático) — posiciones ilustrativas
-  // basadas en la geografía real del curso de cada río.
-  {
-    rio: "Lea", spotCosta: "lekeitio",
-    puntos: [
-      { tramo: "Cabecera (Munitibar)", lat: 43.2967, lon: -2.5389, caudal: null },
-      { tramo: "Medio (Amoroto)", lat: 43.335, lon: -2.515, caudal: null },
-      { tramo: "Desembocadura (Lekeitio)", lat: 43.3652, lon: -2.501, caudal: null },
-    ],
-  },
-  {
-    rio: "Oka", spotCosta: "mundaka",
-    puntos: [
-      { tramo: "Cabecera (Muxika)", lat: 43.2467, lon: -2.6733, caudal: null },
-      { tramo: "Medio (Gernika-Lumo)", lat: 43.3167, lon: -2.6767, caudal: null },
-      { tramo: "Desembocadura (Urdaibai/Mundaka)", lat: 43.4055, lon: -2.6965, caudal: null },
-    ],
-  },
-  {
-    rio: "Estepona (Zarraga)", spotCosta: "bakio",
-    puntos: [
-      { tramo: "Cabecera (Meñaka, estribaciones del Sollube)", lat: 43.399, lon: -2.762, caudal: null },
-      { tramo: "Medio (núcleo urbano de Bakio)", lat: 43.421, lon: -2.798, caudal: null },
-      { tramo: "Desembocadura (playa de Bakio)", lat: 43.432, lon: -2.812, caudal: null },
-    ],
-  },
-  {
-    rio: "Butroe", spotCosta: "plentzia",
-    puntos: [
-      { tramo: "Cabecera (Fruiz)", lat: 43.3267, lon: -2.8867, caudal: null },
-      { tramo: "Medio (Gatika)", lat: 43.365, lon: -2.92, caudal: null },
-      { tramo: "Desembocadura (Plentzia)", lat: 43.4065, lon: -2.958, caudal: null },
-    ],
-  },
-  {
-    rio: "Arroyo Sopelana", spotCosta: "sopelana",
-    puntos: [
-      { tramo: "Cabecera (pinar, tres regatos afluentes)", lat: 43.376, lon: -2.978, caudal: null },
-      { tramo: "Medio (canalizado bajo el núcleo urbano)", lat: 43.383, lon: -2.985, caudal: null },
-      { tramo: "Desembocadura (playa de Atxabiribil)", lat: 43.3904, lon: -2.9933, caudal: null },
-    ],
-  },
-  {
-    rio: "Nervión", spotCosta: "getxo",
-    puntos: [
-      { tramo: "Cabecera (Orduña, fuera de mapa)", lat: 43.15, lon: -3.0, caudal: null },
-      { tramo: "Medio (Bilbao)", lat: 43.26, lon: -2.925, caudal: null },
-      { tramo: "Desembocadura (Getxo/Portugalete)", lat: 43.353, lon: -3.033, caudal: null },
-    ],
-  },
-
-  // --- Ríos con caudal REAL (ver functions/prevision.js datosCaudalTodos)
-  // — a diferencia de los 6 de arriba, aquí el punto de desembocadura sí
-  // lleva "slugCaudal" y actualizarDesdeBackend() lo rellena con el dato
-  // real de la estación más cercana verificada. Cabecera/medio siguen
-  // siendo posiciones ilustrativas sin dato, igual que en los ríos vascos. ---
-  {
-    rio: "Sella", spotCosta: "ribadesella",
-    puntos: [
-      { tramo: "Cabecera (Sajambre)", lat: 43.220, lon: -4.980, caudal: null },
-      { tramo: "Medio (Cangas de Onís)", lat: 43.351, lon: -5.132, caudal: null },
-      { tramo: "Desembocadura (Ribadesella) — estación Arriondas", lat: 43.463, lon: -5.057, caudal: null, slugCaudal: "sella" },
-    ],
-  },
-  {
-    rio: "Besaya", spotCosta: "suances",
-    puntos: [
-      { tramo: "Cabecera (Bárcena de Pie de Concha)", lat: 43.196, lon: -4.084, caudal: null },
-      { tramo: "Medio (Torrelavega)", lat: 43.354, lon: -4.048, caudal: null },
-      { tramo: "Desembocadura (Suances) — estación Puente de Torres", lat: 43.440, lon: -4.040, caudal: null, slugCaudal: "besaya" },
-    ],
-  },
-  {
-    rio: "Pas", spotCosta: "santander",
-    puntos: [
-      { tramo: "Cabecera (Vega de Pas)", lat: 43.169, lon: -3.836, caudal: null },
-      { tramo: "Medio (Puente Viesgo)", lat: 43.297, lon: -3.958, caudal: null },
-      { tramo: "Desembocadura (Mogro, ría de Santander) — estación Puente Viesgo", lat: 43.454, lon: -3.897, caudal: null, slugCaudal: "pas" },
-    ],
-  },
-  {
-    rio: "Asón", spotCosta: "santona",
-    puntos: [
-      { tramo: "Cabecera (Collados del Asón)", lat: 43.232, lon: -3.478, caudal: null },
-      { tramo: "Medio (Ramales de la Victoria)", lat: 43.264, lon: -3.459, caudal: null },
-      { tramo: "Desembocadura (marismas de Santoña) — estación Ramales", lat: 43.441, lon: -3.451, caudal: null, slugCaudal: "ason" },
-    ],
-  },
-  {
-    rio: "Eo", spotCosta: "ribadeo",
-    puntos: [
-      { tramo: "Cabecera (A Fonsagrada)", lat: 43.130, lon: -7.196, caudal: null },
-      { tramo: "Medio (A Pontenova)", lat: 43.343, lon: -7.249, caudal: null },
-      { tramo: "Desembocadura (Ribadeo) — estación A Pontenova", lat: 43.539, lon: -7.041, caudal: null, slugCaudal: "eo" },
-    ],
-  },
-  {
-    rio: "Júcar", spotCosta: "cullera",
-    puntos: [
-      { tramo: "Cabecera (Antella)", lat: 39.089, lon: -0.590, caudal: null },
-      { tramo: "Medio (Algemesí) — estación Huerto Mulet", lat: 39.190, lon: -0.435, caudal: null },
-      { tramo: "Desembocadura (Cullera)", lat: 39.160, lon: -0.252, caudal: null, slugCaudal: "jucar" },
-    ],
-  },
-  {
-    rio: "Turia", spotCosta: "valencia",
-    puntos: [
-      { tramo: "Cabecera (Villamarchante)", lat: 39.556, lon: -0.598, caudal: null },
-      { tramo: "Medio (Manises) — estación Aguas Potables", lat: 39.489, lon: -0.462, caudal: null },
-      { tramo: "Desembocadura (Valencia)", lat: 39.441, lon: -0.325, caudal: null, slugCaudal: "turia" },
-    ],
-  },
-  {
-    rio: "Mijares", spotCosta: "burriana",
-    puntos: [
-      { tramo: "Cabecera (Montanejos)", lat: 39.981, lon: -0.517, caudal: null },
-      { tramo: "Medio (Vila-real) — estación Presa de Vila-real", lat: 39.928, lon: -0.101, caudal: null },
-      { tramo: "Desembocadura (Burriana)", lat: 39.889, lon: -0.081, caudal: null, slugCaudal: "mijares" },
-    ],
-  },
-  {
-    rio: "Segura", spotCosta: "guardamardelsegura",
-    puntos: [
-      { tramo: "Cabecera (Orihuela)", lat: 38.085, lon: -0.947, caudal: null },
-      { tramo: "Medio (Rojales) — estación A.Rojales", lat: 38.088, lon: -0.720, caudal: null },
-      { tramo: "Desembocadura (Guardamar del Segura)", lat: 38.087, lon: -0.653, caudal: null, slugCaudal: "segura" },
-    ],
-  },
-  {
-    rio: "Lagares", spotCosta: "cangas",
-    puntos: [
-      { tramo: "Cabecera (A Madroa, Vigo)", lat: 42.211, lon: -8.683, caudal: null },
-      { tramo: "Medio (Vigo)", lat: 42.225, lon: -8.700, caudal: null },
-      { tramo: "Desembocadura (Ría de Vigo)", lat: 42.238, lon: -8.720, caudal: null, slugCaudal: "lagares" },
-    ],
-  },
-
-  // --- Ríos de Cataluña con caudal REAL vía la Agència Catalana de l'Aigua
-  // (dades obertes de la Generalitat, dataset diario "2bwe-vgpr") — ver
-  // datosCaudalCataluna en functions/prevision.js. Igual que en los ríos de
-  // arriba, el punto exacto de la estación real no coincide con el de
-  // "Desembocadura" (posición ilustrativa de la propia desembocadura),
-  // solo su dato de caudal. ---
-  {
-    rio: "Tordera", spotCosta: "blanes",
-    puntos: [
-      { tramo: "Cabecera (Montseny)", lat: 41.753, lon: 2.398, caudal: null },
-      { tramo: "Medio (Fogars de la Selva) — estación ACA Can Simó", lat: 41.739, lon: 2.694, caudal: null },
-      { tramo: "Desembocadura (Blanes/Malgrat de Mar)", lat: 41.681, lon: 2.799, caudal: null, slugCaudal: "tordera" },
-    ],
-  },
-  {
-    rio: "Muga", spotCosta: "roses",
-    puntos: [
-      { tramo: "Cabecera (embassament de Darnius Boadella)", lat: 42.341, lon: 2.833, caudal: null },
-      { tramo: "Medio (Castelló d'Empúries) — estación ACA", lat: 42.254, lon: 3.072, caudal: null },
-      { tramo: "Desembocadura (golf de Roses)", lat: 42.238, lon: 3.123, caudal: null, slugCaudal: "muga" },
-    ],
-  },
-
-  // --- Nueva Zelanda (2026-11-09): caudal REAL de Waikato Regional Council
-  // (KiWIS, permiso escrito CC BY 4.0, dato provisional; ver
-  // functions/_lib/nz/kiwis-waikato.js). Llega con /prevision?region=nz
-  // (cargarRegion). Aquí el dato va en el punto de la estación, no en la
-  // desembocadura; las dos posiciones son APROXIMADAS (por afinar con
-  // getStationList de KiWIS). Sin umbrales oficiales: bajo/normal/alto según
-  // la mediana de 30 días de la propia estación (2026-11-09), que también usa
-  // el índice de pesca (reglas rio_crecido_*).
-  // Sin spotCosta escrito aquí (ningún slug de NZ en el HTML,
-  // test/nz-region.test.js): lo manda el servidor con el caudal. ---
-  {
-    rio: "Waiwawa",
-    puntos: [
-      { tramo: "Medio (Coroglen) — estación WRC", lat: -36.935, lon: 175.640, caudal: null, slugCaudal: "waiwawa" },
-      { tramo: "Entrada al estuario (Whitianga Harbour)", lat: -36.870, lon: 175.690, caudal: null },
-      // El Waiwawa vierte en el estuario de Whitianga, que sale a Mercury Bay
-      // por la boca del puerto, junto al spot: el agua dulce llega al mar por
-      // ahí. Esa es la "desembocadura" que usa la regla rio_crecido_* (≤ 3 km;
-      // 2026-11-09, Mikel: "amplíalo para la bahía de Whitianga").
-      { tramo: "Desembocadura (Whitianga Harbour → Mercury Bay)", lat: -36.8285, lon: 175.7105, caudal: null },
-    ],
-  },
-  {
-    rio: "Tairua",
-    puntos: [
-      { tramo: "Medio (Broken Hills) — estación WRC", lat: -37.112, lon: 175.730, caudal: null, slugCaudal: "tairua" },
-      { tramo: "Desembocadura (Tairua Harbour)", lat: -37.005, lon: 175.850, caudal: null },
-    ],
-  },
-];
-// Lista plana de todos los puntos, para dibujar en el mapa
-const RIO_PUNTOS = RIOS.flatMap((r) =>
-  r.puntos.map((p) => ({ ...p, rio: r.rio }))
-);
+// Ríos (capa Ríos del mapa y regla rio_crecido_* del índice): la lista vive
+// en assets/datos/rios.json (2026-12-04), la misma que leen los scripts de
+// series por spot (scripts/series/). Cada río con `spotCosta` y sus puntos
+// (cabecera / medio / desembocadura, posiciones ilustrativas); los que tienen
+// caudal real llevan `slugCaudal` en el punto donde se enseña el dato. Hasta
+// que llega el JSON, RIOS está vacío: el caudal que llegue antes se guarda en
+// caudalesRecibidos y se aplica al cargar, y el mapa se vuelve a pintar.
+let RIOS = [];
+const caudalesRecibidos = {};
+const riosCargados = fetch("/assets/datos/rios.json", { cache: "no-cache" })
+  .then((r) => { if (!r.ok) throw new Error(`rios.json HTTP ${r.status}`); return r.json(); })
+  .then((d) => {
+    RIOS = Array.isArray(d?.rios) ? d.rios : [];
+    aplicarCaudales(caudalesRecibidos);
+    if (marcadoresListos) pintarRios(); // ya se pintó vacío: otra vez con los ríos
+    return RIOS;
+  })
+  .catch((e) => { console.warn("rios.json:", e.message); return RIOS; });
 
 // Categoriza el caudal real (m3/s) contra los umbrales de aviso oficiales
 // de esa estación en concreto (cada río tiene su propia escala — el Eo
@@ -2409,8 +2230,10 @@ function categoriaCaudal(caudal, umbralBajo, umbralAlto) {
 
 // Caudal real de /prevision (España) o /prevision?region=nz (Waikato
 // Regional Council: `valor` en vez de `caudal`, con hora y aviso de dato
-// provisional) en los puntos de RIOS que lo esperan (slugCaudal).
+// provisional) en los puntos de RIOS que lo esperan (slugCaudal). Si
+// rios.json aún no ha llegado, se queda en caudalesRecibidos (riosCargados).
 function aplicarCaudales(caudales) {
+  if (caudales !== caudalesRecibidos) Object.assign(caudalesRecibidos, caudales);
   RIOS.forEach((r) => {
     r.puntos.forEach((p) => {
       if (!p.slugCaudal) return;
@@ -6222,9 +6045,13 @@ function escVA(t) {
 
 async function cargarEspeciesDatos() {
   if (especiesDatos) return especiesDatos;
-  especiesCargando ||= fetch("/assets/datos/especies.json", { cache: "no-cache" })
-    .then((r) => { if (!r.ok) throw new Error(`especies.json HTTP ${r.status}`); return r.json(); })
-    .then((d) => (especiesDatos = d))
+  // También espera a rios.json (nunca falla): el índice usa rioDeSpot(s, RIOS).
+  especiesCargando ||= Promise.all([
+    fetch("/assets/datos/especies.json", { cache: "no-cache" })
+      .then((r) => { if (!r.ok) throw new Error(`especies.json HTTP ${r.status}`); return r.json(); }),
+    riosCargados,
+  ])
+    .then(([d]) => (especiesDatos = d))
     .finally(() => { especiesCargando = null; });
   return especiesCargando;
 }

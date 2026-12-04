@@ -491,8 +491,8 @@ el dato es provisional. Acceso KiWIS y `ts_path` de Ross Jones (WRC).
   1 h un fallo) → como mucho una petición por estación cada 2 h y centro de
   datos de Cloudflare. Sin tabla ni robot: no hace falta SQL.
 - Llega con `/prevision?region=nz`: `caudales` (capa Ríos: Waiwawa y Tairua
-  en `RIOS` de index.html, sin umbrales oficiales → número sin color; el
-  `spotCosta` lo manda el servidor porque el HTML no lleva slugs de NZ),
+  en `assets/datos/rios.json`, sin umbrales oficiales → número sin color; el
+  `spotCosta` lo manda el servidor porque la lista no lleva slugs de NZ),
   `nivelesMarea` y `mareaMedida` en los spots a ≤ 20 km de un mareógrafo
   (ficha: "Nivel medido…" bajo la marea de LINZ, sobre el cero de la estación,
   no comparable con la prevista). Ríos ya no está en `BOTONES_SOLO_IBERIA`.
@@ -2695,8 +2695,8 @@ Detalle y pasos de Search Console/Bing en `SEO.md`.
   fijas); si un dato tarda > 4 s sale sin ese bloque y se guarda 5 min.
 - **Nada interno en público**: `TEXTO_INTERNO_PUBLICO` (datos.js) filtra
   notas de especies.json; el test recorre las 158 páginas. Cámaras de
-  terceros solo como enlace a su dueño. `RIOS_SPOT` es copia de `RIOS` de
-  index.html (el test avisa si se desvía).
+  terceros solo como enlace a su dueño. `RIOS_SPOT` es copia de
+  `assets/datos/rios.json` (el test avisa si se desvía).
 - **`sitemap.xml` generado**: `node scripts/seo/generar-sitemap.mjs` (284
   URLs); no editarlo a mano, el test falla si está desfasado.
 - **Un solo dominio** (`_lib/seo/indexacion.js`, en `_middleware.js`): GET de
@@ -4235,7 +4235,7 @@ cientifica`, del top 10 de evidencia que aprobó Mikel, ver más abajo):
    por encima de 2,5 m sale el aviso de ola peligrosa (sin tope).
 3. Río crecido (caudal "alto" con umbral oficial) a ≤ 3 km de la
    desembocadura: suma a la lubina y resta al resto (salvo la lisa). Río del
-   spot = `RIOS[].spotCosta` de `index.html` (`rioDeSpot`); spot sin río
+   spot = `spotCosta` de `assets/datos/rios.json` (`rioDeSpot`); spot sin río
    asociado o río sin caudal real (los vascos) = sin dato, no aplica.
 4. Levante en el Cantábrico (al menos media ventana de 6 h con viento del
    sector 33,75°-146,25° = NE..SE, y 8 km/h o más de media): resta.
@@ -6947,8 +6947,9 @@ con la ventana que haga falta. Sin IA, sin datos de usuarios.
   (distancia al frente y al de clorofila, nivel de clorofila, corriente de la
   capa; desde 2026-10-09). Sol, luna, coeficiente y pleamar/bajamar NO se
   guardan: se calculan al leer. Caudales: una instantánea diaria de
-  `prevision/es.json` en `series/rios/`, solo desde que se guarda (no hay
-  histórico de aforos).
+  `prevision/es.json` en `series/rios/<AAAA-MM>.json` (`dias[fecha][clave]`,
+  solo los ríos de `assets/datos/rios.json` y con `rios`: clave → río y spot),
+  solo desde que se guarda (no hay histórico de aforos).
 - **Dónde y por qué:** Supabase Storage, bucket público `fuentes-gratuitas`,
   `series/<spot>/<AAAA-MM>.json` (el mes en gzip + base64 dentro de un JSON,
   porque el bucket solo admite `application/json` y PNG; como el histórico de
@@ -7008,9 +7009,19 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
 - **De dónde:** cada momento apunta a la serie del spot público más cercano a
   ≤ 15 km (`series/`, sección «Series históricas por spot»); si no hay, una
   petición propia a Open-Meteo en el punto (tope `max_llamadas_open_meteo`;
-  nunca se guarda en Storage). Caudal: falta (no hay histórico de aforos
-  asociado al spot; desde el 2026-12-04 se guarda la instantánea diaria en
-  `series/rios/`). `faltan` dice qué faltó en cada fila.
+  nunca se guarda en Storage). **Caudal** (`momento.rio`, desde
+  `VERSION_MATRIZ` 2): el río del spot de la serie (o del más cercano a
+  ≤ 15 km) sale de `assets/datos/rios.json` y su caudal de la foto nocturna
+  de `series/rios/` del día (si falta, la de la noche siguiente; queda en
+  `fecha_lectura`): `caudal_m3s`, `nivel` (bajo/normal/alto solo con umbral
+  oficial), `cambio_3d_m3s` y `distancia_desembocadura_km`
+  (`caudalDeSpot` de `scripts/series/series.mjs`). Ríos vascos (sin aforo
+  real) y días anteriores a la primera foto: `caudal_m3s: null` con
+  `sin_dato` y «caudal» en `faltan`; nunca se inventa. Spot sin río:
+  `rio: null` (no aplica). En el mapa del admin, ejes «Caudal», «Cambio del
+  caudal en 3 días» y «Distancia a la desembocadura»; en la exportación
+  anónima, solo `caudal_nivel` (el número diría qué río es).
+  `faltan` dice qué faltó en cada fila.
 - **Objetivo de la salida** («¿Qué buscabas?», Mikel: «el que va al chipirón
   no pesca lubina»): columnas `salidas_pesca.especies_objetivo text[]` (ids
   de especies.json y/o `lo_que_salga`), `tecnicas_objetivo text[]` y
@@ -7086,3 +7097,27 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
   `propuestas.json` con `requiere_si`. Rama `robot/aprendizaje-matriz-*`
   (la PR la abre `robot-diseno-pr.yml`). **Pendiente (Mikel): crearla en
   claude.ai/code/routines.**
+
+## Lista de ríos en `assets/datos/rios.json` (2026-12-04)
+
+La lista `RIOS` que vivía dentro de `index.html` es ahora
+`assets/datos/rios.json` (`{ nota, rios: [{ rio, spotCosta?, puntos: [{ tramo,
+lat, lon, caudal: null, slugCaudal? }] }] }`), con la misma información. La
+leen:
+
+- `index.html`: `riosCargados` (fetch al cargar). Hasta que llega, `RIOS` está
+  vacío; el caudal que llegue antes de `/prevision` se guarda en
+  `caudalesRecibidos` y se aplica al cargar, y la capa se repinta. El índice
+  (`cargarEspeciesDatos`) espera a la lista junto con `especies.json`, así
+  `rioDeSpot` y `caudalRioSpot` no ven una lista vacía.
+- `scripts/series/actualizar.mjs` (`leerRios`, `fotoCaudales`): la foto diaria
+  de `series/rios/` solo guarda ríos de la lista y avisa de claves nuevas.
+- `scripts/aprendizaje/matriz.mjs` (`riosPorSpot` + `caudalDeSpot`): caudal
+  de cada momento (sección «Matriz de momentos»).
+- Copias a mano: `RIOS_SPOT` en `functions/_lib/seo/datos.js` (el test
+  comprueba que no se desvía) y `RIO_SPOT` de
+  `scripts/marketing/reel-peces.mjs` (subconjunto a propósito, los ríos del reel).
+
+Río nuevo: se añade al JSON (con `spotCosta` si tiene spot y `slugCaudal` si
+tiene aforo real) y a `RIOS_SPOT`. Test: `test/rios-datos.test.js` (en
+`tests.yml`); el diario no usa la lista.

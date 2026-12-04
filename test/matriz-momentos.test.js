@@ -114,6 +114,34 @@ test("fila completa: variables, índice de cada especie, pronóstico contra seri
   assert.ok(f.datos.faltan.includes("caudal"));
 });
 
+test("caudal del río: real donde hay foto, «sin dato» en los vascos, nada si el spot no tiene río", () => {
+  const rios = JSON.parse(readFileSync(new URL("../assets/datos/rios.json", import.meta.url), "utf8")).rios;
+  const meses = serieInventada();
+  const serie = S.serieDeMeses([...meses.values()]);
+  const { momentos } = M.momentosDeDiario({ salidas: [SALIDA], capturas: [{ id: "c1", salida_id: "s1", especie: "Lubina", hora: "22:50:00" }], datos: DATOS, tabla: TABLA, hoy: "2026-12-04" });
+  const mesesRios = new Map([["2026-11", { dias: { "2026-11-17": { sella: { caudal: 20, umbral_bajo: 10, umbral_alto: 100 } }, "2026-11-20": { sella: { caudal: 120, umbral_bajo: 10, umbral_alto: 100 } } } }]]);
+  const extras = { rios: S.riosPorSpot(rios), mesesRios };
+  // Sella (caudal real): el momento lleva el número, el nivel y el cambio.
+  const f = M.construirFila(momentos[0], { serie, fuenteSerie: "spot:bakio", datos: DATOS, extras: { ...extras, spotRio: "ribadesella" }, hoy: "2026-12-04" });
+  assert.equal(f.datos.momento.rio.nombre, "Sella");
+  assert.equal(f.datos.momento.rio.caudal_m3s, 120);
+  assert.equal(f.datos.momento.rio.nivel, "alto");
+  assert.equal(f.datos.momento.rio.cambio_3d_m3s, 100);
+  assert.ok(!f.datos.faltan.includes("caudal"));
+  // Bakio: río vasco sin aforo real -> sin dato, nunca inventado.
+  const v = M.construirFila(momentos[0], { serie, fuenteSerie: "spot:bakio", datos: DATOS, extras, hoy: "2026-12-04" });
+  assert.equal(v.datos.momento.rio.nombre, "Estepona (Zarraga)");
+  assert.equal(v.datos.momento.rio.caudal_m3s, null);
+  assert.equal(v.datos.momento.rio.sin_dato, "sin aforo real");
+  assert.ok(v.datos.faltan.includes("caudal"));
+  // Spot sin río: no aplica (ni número ni «falta»).
+  const n = M.construirFila(momentos[0], { serie, fuenteSerie: "spot:bakio", datos: DATOS, extras: { ...extras, spotRio: "zarautz" }, hoy: "2026-12-04" });
+  assert.equal(n.datos.momento.rio, null);
+  assert.ok(!n.datos.faltan.includes("caudal"));
+  // El caudal no cambia si la fila está completa (solo serie y ventanas).
+  assert.equal(f.completo, v.completo);
+});
+
 test("sin serie: fila incompleta que se reintenta; vieja de más de 40 días se da por cerrada", () => {
   const { momentos } = M.momentosDeDiario({ salidas: [SALIDA], datos: DATOS, tabla: TABLA, hoy: "2026-12-04" });
   const f = M.construirFila(momentos[0], { serie: null, datos: DATOS, hoy: "2026-12-04" });

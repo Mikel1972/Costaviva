@@ -90,6 +90,9 @@ const CATEGORIAS = {
   marea: (d) => d.momento?.marea?.tendencia,
   clorofila: (d) => d.momento?.frentes?.clorofila_nivel,
   turbidez_etiqueta: (d) => d.momento?.turbidez?.etiqueta,
+  // Solo el nivel (bajo/normal/alto con umbral oficial): el número en m³/s
+  // diría de qué río es, y la exportación no lleva lugar.
+  caudal_nivel: (d) => d.momento?.rio?.nivel,
 };
 export const ESTACION = (mes) => (mes === 12 || mes <= 2 ? "invierno" : mes <= 5 ? "primavera" : mes <= 8 ? "verano" : "otoño");
 
