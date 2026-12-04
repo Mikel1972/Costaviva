@@ -7,8 +7,10 @@
 //
 // Franjas apiladas con el mismo eje de tiempo (small multiples), una por
 // variable: sol (sombreado de fondo en todas), luna, marea, presión, viento,
-// oleaje, mar de fondo, agua y aire, lluvia y nubes, turbidez, clorofila y
-// frentes, corriente, caudal del río y el índice de las especies elegidas.
+// oleaje, mar de fondo (con flechas y los tramos de fondo largo), agua y aire,
+// lluvia y nubes, turbidez y clorofila (bandas de color por día con el nivel
+// en palabras, 2026-12-04), frentes (km), corriente, caudal del río y el
+// índice de las especies elegidas.
 // Encima, las capturas: una línea vertical fina que cruza todas las franjas,
 // color = especie, forma = modalidad (costa ●, barco ▲, submarina ◆); picadas
 // en pequeño; intentos sin captura como banda gris tenue; observaciones de
@@ -130,6 +132,7 @@ export function horasDeMeses(meses, desde, hasta, factorOla = 1) {
         hora: `${d}T${pad(h)}:00`, nivelMar: g("nivel"), ola: ola === null ? null : +(ola * factorOla).toFixed(2), tempAgua: g("agua"),
         viento: g("viento"), vientoDir: g("viento_dir"), presion: g("presion"), lluvia: g("lluvia"),
         olaPeriodo: g("ola_periodo"), olaDir: g("ola_dir"), fondo: g("fondo"), fondoPeriodo: g("fondo_periodo"),
+        fondoDir: g("fondo_dir"), fondoPico: g("fondo_pico"),
         corrienteMs: corr === null ? null : +(corr / 3.6).toFixed(2), corrienteDir: g("corriente_dir"),
         aire: g("aire"), racha: g("racha"), nubes: g("nubes"),
         dia: m?.dias?.[d] || null,
@@ -152,6 +155,36 @@ export function rioDeSpot(rios, slug) {
 // ---------------------------------------------------------------------------
 const num = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
 const CLOROFILA = { baja: 1, moderada: 2, alta: 3 };
+
+// Mar de fondo «largo»: periodo de 10 s o más (Mikel, 2026-12-04). Se mira el
+// periodo de pico (el que clava las boyas, mar-de-fondo.js) y, donde el
+// modelo no lo da, el medio, que se queda corto: nunca se exagera.
+export const FONDO_LARGO_S = 10;
+
+// Turbidez en palabras, igual que /prevision (clasificarTurbidez) y la matriz
+// (turbidezDelDia de scripts/aprendizaje/matriz.mjs): la lectura del día
+// frente a las de los 90 días anteriores de esa misma cámara (incluido el
+// día); con menos de 14 lecturas no se pone nombre. Es relativa a la cámara:
+// «muy turbia» es «de lo más turbio que ha visto esa cámara últimamente».
+export const TURBIDEZ_MIN_LECTURAS = 14;
+export function nivelesTurbidez(lecturas, minLecturas = TURBIDEZ_MIN_LECTURAS) {
+  const out = new Map();
+  const todas = [...(lecturas || new Map())].filter(([, v]) => Number.isFinite(v)).sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [fecha, hoy] of todas) {
+    const desde = sumarDias(fecha, -89);
+    const ventana = todas.filter(([f]) => f >= desde && f <= fecha);
+    if (ventana.length < minLecturas) { out.set(fecha, null); continue; }
+    const pos = ventana.filter(([, v]) => v <= hoy).length / ventana.length;
+    out.set(fecha, pos >= 0.66 ? "no turbia" : pos >= 0.33 ? "turbia" : "muy turbia");
+  }
+  return out;
+}
+// Lecturas de turbidez (fecha -> saturación) de unos meses de la serie.
+export function turbidezDeMeses(meses) {
+  const out = new Map();
+  for (const m of meses || []) for (const [f, d] of Object.entries(m?.dias || {})) if (Number.isFinite(d?.turbidez_sat)) out.set(f, d.turbidez_sat);
+  return out;
+}
 
 // Altura del sol -12° (fin del crepúsculo náutico): la misma fórmula de
 // solDelDia (ventana-actividad.js) con otro umbral.
@@ -202,10 +235,15 @@ export function extremosMarea(niveles) {
 export const iluminacionLuna = (fraccion) => Math.round(((1 - Math.cos(2 * Math.PI * fraccion)) / 2) * 100);
 
 // horas: horasDeMeses(...). lugar: { lat, lon, zona }. caudales: Map fecha ->
-// m³/s (o null). indices: { especieId: [p por hora] }.
-export function construirModelo(horas, { lat, lon, zona }, { caudales = null, indices = {}, lunaSalidas = true } = {}) {
+// m³/s (o null). indices: { especieId: [p por hora] }. turbidezPrevia: Map
+// fecha -> saturación de los 90 días antes del periodo (para poner nombre a
+// la turbidez de los primeros días; turbidezDeMeses).
+export function construirModelo(horas, { lat, lon, zona }, { caudales = null, indices = {}, lunaSalidas = true, turbidezPrevia = null } = {}) {
   const n = horas.length;
   const dias = [];
+  const lecturasTurbidez = new Map(turbidezPrevia || []);
+  for (let k = 0; k < n; k += 24) { const v = num(horas[k].dia?.turbidez_sat); if (v !== null) lecturasTurbidez.set(horas[k].hora.slice(0, 10), v); }
+  const nivelTurbidez = nivelesTurbidez(lecturasTurbidez);
   for (let k = 0; k < n; k += 24) {
     const fecha = horas[k].hora.slice(0, 10);
     const ms12 = msDeEtiqueta(`${fecha}T12:00`, zona);
@@ -221,8 +259,8 @@ export function construirModelo(horas, { lat, lon, zona }, { caudales = null, in
       luna_pct: iluminacionLuna(fase.fraccion), luna_fase: fase.nombre, luna_fraccion: fase.fraccion,
       coeficiente: coeficienteMareaAstronomico(ms12),
       caudal: caudales?.get?.(fecha) ?? null,
-      turbidez: num(horas[k].dia?.turbidez_sat), frente_km: num(horas[k].dia?.frente_km), frente_clorofila_km: num(horas[k].dia?.frente_clorofila_km),
-      clorofila: CLOROFILA[horas[k].dia?.clorofila_nivel] ?? null, clorofila_texto: horas[k].dia?.clorofila_nivel ?? null,
+      turbidez: num(horas[k].dia?.turbidez_sat), turbidez_nivel: nivelTurbidez.get(fecha) ?? null, frente_km: num(horas[k].dia?.frente_km), frente_clorofila_km: num(horas[k].dia?.frente_clorofila_km),
+      clorofila: CLOROFILA[horas[k].dia?.clorofila_nivel] ?? null, clorofila_texto: CLOROFILA[horas[k].dia?.clorofila_nivel] ? horas[k].dia.clorofila_nivel : null,
     };
     if (lunaSalidas) {
       const sl = solLuna(ms12, lat, lon);
@@ -235,8 +273,11 @@ export function construirModelo(horas, { lat, lon, zona }, { caudales = null, in
   const v = {
     nivel: col("nivelMar"), presion: col("presion"), viento: col("viento"), racha: col("racha"), viento_dir: col("vientoDir"),
     ola: col("ola"), ola_periodo: col("olaPeriodo"), ola_dir: col("olaDir"), fondo: col("fondo"), fondo_periodo: col("fondoPeriodo"),
+    fondo_dir: col("fondoDir"), fondo_pico: col("fondoPico"),
     agua: col("tempAgua"), aire: col("aire"), lluvia: col("lluvia"), nubes: col("nubes"), corriente: col("corrienteMs"), corriente_dir: col("corrienteDir"),
   };
+  // Periodo del mar de fondo que se pinta: el de pico si lo hay; si no, el medio.
+  v.fondo_tp = v.fondo_pico.map((p, i) => (p !== null && p > 0 ? p : v.fondo_periodo[i]));
   v.presion_3h = v.presion.map((p, i) => (p !== null && v.presion[i - 3] !== null && v.presion[i - 3] !== undefined ? +(p - v.presion[i - 3]).toFixed(1) : null));
   // Lo diario, extendido a cada hora del día (para pintarlo como escalón).
   const porHora = (k) => horas.map((_, i) => dias[Math.floor(i / 24)]?.[k] ?? null);
@@ -262,24 +303,42 @@ export function indicesDeEspecies(datos, horas, ids, ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// Franjas: qué se pinta en cada una. `lineas`: [clave, color, estilo]; eje
-// propio por línea si `eje: "propio"`. Las que no tienen ningún dato en el
-// periodo salen plegadas con «sin datos».
+// Franjas: qué se pinta en cada una. `lineas`: [clave, color, estilo, eje];
+// eje propio por línea si `eje: "propio"`. `bandas`: un color por día según
+// un nivel en palabras (clorofila, turbidez), con la palabra dentro cuando
+// cabe. `sombra`: tramos sombreados donde una variable pasa de un umbral.
+// Cabecera en castellano llano: `titulo` en negrita, `explica` y la leyenda
+// (`leyenda`: [marca, color, texto]); se parte en líneas si no cabe en el
+// móvil. Las franjas sin ningún dato en el periodo salen plegadas con «sin
+// datos».
 // ---------------------------------------------------------------------------
+export const NIVELES_CLOROFILA = [
+  ["baja", "#E3F1D6", "#2F5D24"],
+  ["moderada", "#86BC5F", "#18330F"],
+  ["alta", "#2F6B2F", "#FFFFFF"],
+];
+export const NIVELES_TURBIDEZ = [
+  ["no turbia", "#EFE5D3", "#5A3D1E"],
+  ["turbia", "#C79B69", "#2E1D0B"],
+  ["muy turbia", "#7A5230", "#FFFFFF"],
+];
+const leyendaNiveles = (niveles) => niveles.map(([t, c]) => ["cuadro", c, t]);
+
 export const FRANJAS = [
-  { id: "luna", titulo: "Luna", unidad: "% iluminada", lineas: [["luna_pct", "#8E7CC3"]], min: 0, max: 100 },
-  { id: "marea", titulo: "Marea", unidad: "m · coeficiente", lineas: [["nivel", "#2E86AB"], ["coeficiente", "#9DB4C0", "discontinua", "propio"]] },
-  { id: "presion", titulo: "Presión", unidad: "hPa · barras: cambio en 3 h", lineas: [["presion", "#5C4D7D"]], barras: "presion_3h" },
-  { id: "viento", titulo: "Viento", unidad: "km/h · rachas · dirección", lineas: [["viento", "#3B8B5A"], ["racha", "#9CCBAA", "fina"]], flechas: "viento_dir", min: 0 },
-  { id: "oleaje", titulo: "Oleaje", unidad: "m · periodo (s) · dirección", lineas: [["ola", "#1F6FB2"], ["ola_periodo", "#8FB8DE", "discontinua", "propio"]], flechas: "ola_dir", min: 0 },
-  { id: "fondo", titulo: "Mar de fondo", unidad: "m · periodo (s)", lineas: [["fondo", "#2A9D8F"], ["fondo_periodo", "#9AD1C9", "discontinua", "propio"]], min: 0 },
-  { id: "temperatura", titulo: "Temperatura", unidad: "agua · aire (°C)", lineas: [["agua", "#E07A5F"], ["aire", "#F2B5A0", "discontinua"]] },
-  { id: "lluvia", titulo: "Lluvia y nubes", unidad: "mm · nubes %", lineas: [["nubes", "#B8B8C0", "area", "propio"]], barras_valor: "lluvia", min: 0 },
-  { id: "turbidez", titulo: "Turbidez", unidad: "saturación de la cámara", lineas: [["turbidez", "#A0785A", "escalon"]] },
-  { id: "frentes", titulo: "Clorofila y frentes", unidad: "km al frente · clorofila 1-3", lineas: [["frente_km", "#6A994E", "escalon"], ["clorofila", "#A7C957", "escalon", "propio"]], min: 0 },
-  { id: "corriente", titulo: "Corriente", unidad: "m/s · dirección", lineas: [["corriente", "#4D908E"]], flechas: "corriente_dir", min: 0 },
-  { id: "caudal", titulo: "Caudal del río", unidad: "m³/s", lineas: [["caudal", "#277DA1", "escalon"]], min: 0 },
-  { id: "indice", titulo: "Índice de la especie", unidad: "0-100", lineas: [], min: 0, max: 100 },
+  { id: "luna", titulo: "Luna", explica: "cuánta se ve (%)", leyenda: [["texto", "#8E7CC3", "● nueva · ○ llena · ↑ sale · ↓ se pone"]], lineas: [["luna_pct", "#8E7CC3"]], min: 0, max: 100 },
+  { id: "marea", titulo: "Marea", explica: "altura del agua (m) y fuerza de la marea", leyenda: [["linea", "#2E86AB", "nivel"], ["discontinua", "#9DB4C0", "coeficiente"], ["texto", "#2E86AB", "● pleamar ○ bajamar"]], lineas: [["nivel", "#2E86AB"], ["coeficiente", "#9DB4C0", "discontinua", "propio"]] },
+  { id: "presion", titulo: "Presión", explica: "hPa", leyenda: [["cuadro", "#2E86AB", "sube"], ["cuadro", "#C5283D", "baja (cambio en 3 h)"]], lineas: [["presion", "#5C4D7D"]], barras: "presion_3h" },
+  { id: "viento", titulo: "Viento", explica: "fuerza (km/h) y hacia dónde sopla", leyenda: [["linea", "#3B8B5A", "media"], ["fina", "#9CCBAA", "rachas"], ["flecha", "#3B8B5A", "hacia dónde va"]], lineas: [["viento", "#3B8B5A"], ["racha", "#9CCBAA", "fina"]], flechas: "viento_dir", min: 0 },
+  { id: "oleaje", titulo: "Oleaje", explica: "todas las olas juntas (altura, periodo y dirección)", leyenda: [["linea", "#1F6FB2", "altura (m)"], ["discontinua", "#8FB8DE", "periodo (s)"], ["flecha", "#1F6FB2", "hacia dónde van"]], lineas: [["ola", "#1F6FB2"], ["ola_periodo", "#8FB8DE", "discontinua", "propio"]], flechas: "ola_dir", min: 0 },
+  { id: "fondo", titulo: "Mar de fondo", explica: "olas que vienen de lejos (altura, periodo y de dónde vienen)", leyenda: [["gruesa", "#2A9D8F", "altura (m)"], ["discontinua", "#6FB7AD", "periodo (s)"], ["flecha", "#2A9D8F", "hacia dónde van"], ["sombra", "#2A9D8F", `fondo largo (≥ ${FONDO_LARGO_S} s)`]], lineas: [["fondo", "#2A9D8F", "gruesa"], ["fondo_tp", "#6FB7AD", "discontinua", "propio"]], flechas: "fondo_dir", sombra: { clave: "fondo_tp", desde: FONDO_LARGO_S, color: "#2A9D8F" }, min: 0 },
+  { id: "temperatura", titulo: "Temperatura", explica: "°C", leyenda: [["linea", "#E07A5F", "agua"], ["discontinua", "#F2B5A0", "aire"]], lineas: [["agua", "#E07A5F"], ["aire", "#F2B5A0", "discontinua"]] },
+  { id: "lluvia", titulo: "Lluvia y nubes", explica: "", leyenda: [["cuadro", "#3A6EA5", "lluvia (mm)"], ["fina", "#B8B8C0", "nubes (%)"]], lineas: [["nubes", "#B8B8C0", "area", "propio"]], barras_valor: "lluvia", min: 0 },
+  { id: "turbidez", titulo: "Turbidez", explica: "¿agua clara o turbia? Según la cámara, comparada con sus 90 días anteriores", leyenda: [...leyendaNiveles(NIVELES_TURBIDEZ), ["fina", "#8A8A8A", "color que ve la cámara"]], bandas: { clave: "turbidez_nivel", niveles: NIVELES_TURBIDEZ }, lineas: [["turbidez", "#8A8A8A", "fina", "propio"]], alto: 30 },
+  { id: "clorofila", titulo: "Clorofila", explica: "alimento en el agua (baja / moderada / alta)", leyenda: leyendaNiveles(NIVELES_CLOROFILA), bandas: { clave: "clorofila_texto", niveles: NIVELES_CLOROFILA }, datos: ["clorofila"], lineas: [], alto: 18 },
+  { id: "frentes", titulo: "Frentes (km)", explica: "a qué distancia está el borde entre dos aguas (más bajo = más cerca)", leyenda: [["linea", "#6A994E", "el más cercano (de temperatura o de clorofila)"], ["discontinua", "#A7C957", "solo de clorofila"]], lineas: [["frente_km", "#6A994E", "escalon"], ["frente_clorofila_km", "#A7C957", "escalon-discontinua"]], min: 0 },
+  { id: "corriente", titulo: "Corriente", explica: "velocidad (m/s) y hacia dónde va", leyenda: [["flecha", "#4D908E", "hacia dónde va"]], lineas: [["corriente", "#4D908E"]], flechas: "corriente_dir", min: 0 },
+  { id: "caudal", titulo: "Caudal del río", explica: "m³/s, una lectura al día", leyenda: [], lineas: [["caudal", "#277DA1", "escalon"]], min: 0 },
+  { id: "indice", titulo: "Índice de la especie", explica: "0-100, con el cálculo de la app", leyenda: [], lineas: [], min: 0, max: 100 },
 ];
 
 export const COLORES_ESPECIE = ["#E4572E", "#1B998B", "#C5283D", "#F2A541", "#6A4C93", "#2E86AB", "#8AC926", "#FF595E", "#3D405B", "#B56576"];
@@ -297,7 +356,7 @@ const tieneDatos = (arr) => (arr || []).some((x) => x !== null && x !== undefine
 export function franjasDe(modelo, especiesIndice = []) {
   return FRANJAS.map((f) => {
     const lineas = f.id === "indice" ? especiesIndice.map((id, k) => [`indice:${id}`, colorEspecie(id, especiesIndice), k ? "normal" : "normal", null, id]) : f.lineas;
-    const claves = [...lineas.map((l) => l[0]), f.barras, f.barras_valor].filter(Boolean);
+    const claves = [...lineas.map((l) => l[0]), f.barras, f.barras_valor, ...(f.datos || [])].filter(Boolean);
     const conDatos = claves.some((k) => tieneDatos(modelo.v[k]));
     return { ...f, lineas, conDatos };
   });
@@ -401,6 +460,72 @@ function flecha(x, y, grados, color, largo = 7) {
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(grados + 180) % 360})"><path d="M0 ${-largo / 2}V${largo / 2}M-2.5 ${largo / 2 - 3}L0 ${largo / 2}L2.5 ${largo / 2 - 3}" stroke="${color}" stroke-width="1.2" fill="none"/></g>`;
 }
 
+// Cabecera de una franja partida en líneas para el ancho disponible (el SVG
+// no parte el texto solo). Ancho de letra estimado: 0,56 del tamaño (0,62 en
+// negrita), con algo de holgura para no montar texto sobre texto.
+export const LETRA = { titulo: 11, leyenda: 9.5 };
+const anchoTexto = (t, fs, negrita = false) => String(t).length * fs * (negrita ? 0.62 : 0.56);
+export function lineasCabecera(f, ancho) {
+  const max = Math.max(120, ancho);
+  // Línea (o líneas) del título: «Título:» en negrita y la explicación.
+  const titulo = [];
+  let actual = [{ texto: f.explica ? `${f.titulo}:` : f.titulo, negrita: true }];
+  let x = anchoTexto(actual[0].texto, LETRA.titulo, true);
+  for (const palabra of String(f.explica || "").split(/\s+/).filter(Boolean)) {
+    const w = anchoTexto(` ${palabra}`, LETRA.titulo);
+    if (x + w > max && actual.length) { titulo.push(actual); actual = [{ texto: palabra }]; x = anchoTexto(palabra, LETRA.titulo); continue; }
+    const ultimo = actual[actual.length - 1];
+    if (ultimo.negrita) actual.push({ texto: ` ${palabra}` });
+    else ultimo.texto += ` ${palabra}`;
+    x += w;
+  }
+  titulo.push(actual);
+  // Leyenda: cada entrada (marca + texto) va entera en una línea.
+  const leyenda = [];
+  let fila = [], xf = 0;
+  for (const [marca, color, texto] of f.leyenda || []) {
+    const w = (marca === "texto" ? 0 : 13) + anchoTexto(texto, LETRA.leyenda) + 10;
+    if (xf + w > max && fila.length) { leyenda.push(fila); fila = []; xf = 0; }
+    fila.push({ marca, color, texto, x: xf });
+    xf += w;
+  }
+  if (fila.length) leyenda.push(fila);
+  return { titulo, leyenda, alto: titulo.length * 12 + leyenda.length * 11 + 4 };
+}
+
+function marcaLeyenda(marca, color, x, y) {
+  const y0 = (y - 3).toFixed(1), x0 = x.toFixed(1), x1 = (x + 10).toFixed(1);
+  if (marca === "cuadro") return `<rect x="${x0}" y="${(y - 7.5).toFixed(1)}" width="9" height="8" fill="${color}" stroke="currentColor" stroke-opacity="0.25" stroke-width="0.5"/>`;
+  if (marca === "sombra") return `<rect x="${x0}" y="${(y - 7.5).toFixed(1)}" width="10" height="8" fill="${color}" fill-opacity="0.16"/>`;
+  if (marca === "flecha") return `<path d="M${x0} ${y0}H${(x + 9).toFixed(1)}M${(x + 6).toFixed(1)} ${(y - 5.5).toFixed(1)}L${(x + 9).toFixed(1)} ${y0}L${(x + 6).toFixed(1)} ${(y - 0.5).toFixed(1)}" stroke="${color}" stroke-width="1.2" fill="none"/>`;
+  const ancho = { gruesa: 2.6, fina: 0.9 }[marca] || 1.6;
+  return `<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="${color}" stroke-width="${ancho}"${marca === "discontinua" ? ` stroke-dasharray="3 2"` : ""}/>`;
+}
+
+// Días seguidos con el mismo nivel en palabras: [{ desde (hora), hasta, nivel }].
+export function tramosDeNivel(dias, clave) {
+  const out = [];
+  for (const d of dias || []) {
+    const nivel = d?.[clave] ?? null;
+    const ultimo = out[out.length - 1];
+    if (nivel === null) continue;
+    if (ultimo && ultimo.nivel === nivel && ultimo.hasta === d.i) ultimo.hasta = d.i + 24;
+    else out.push({ desde: d.i, hasta: d.i + 24, nivel });
+  }
+  return out;
+}
+// Horas seguidas en las que una variable llega al umbral: [{ desde, hasta }].
+export function tramosSobre(valores, umbral) {
+  const out = [];
+  (valores || []).forEach((v, i) => {
+    if (v === null || v === undefined || v < umbral) return;
+    const ultimo = out[out.length - 1];
+    if (ultimo && ultimo.hasta === i) ultimo.hasta = i + 1;
+    else out.push({ desde: i, hasta: i + 1 });
+  });
+  return out;
+}
+
 // Marcas del eje de tiempo según la duración.
 function marcasTiempo(modelo) {
   const dias = modelo.dias;
@@ -415,7 +540,7 @@ function marcasTiempo(modelo) {
 // todas las franjas). opciones: { ancho, especiesIndice, marcadores,
 // ordenEspecies, altoFranja }.
 export function svgLineaTiempo(modelo, { ancho = 360, especiesIndice = [], marcadores = [], ordenEspecies = [], altoFranja = 62 } = {}) {
-  const ml = 6, mr = 34, cabecera = 34, titulo = 15, plegada = 20;
+  const ml = 6, mr = 34, cabecera = 34, plegada = 20;
   const w = Math.max(200, ancho), util = w - ml - mr;
   const n = Math.max(1, modelo.n);
   const px = (x) => ml + (x / n) * util;
@@ -425,8 +550,9 @@ export function svgLineaTiempo(modelo, { ancho = 360, especiesIndice = [], marca
   let y = cabecera;
   const zonas = [];
   for (const f of franjas) {
-    const alto = f.conDatos ? titulo + altoFranja : plegada;
-    zonas.push({ f, y0: y, y1: y + alto });
+    const cab = f.conDatos ? lineasCabecera(f, w - ml - 4) : null;
+    const alto = f.conDatos ? cab.alto + (f.alto ?? altoFranja) : plegada;
+    zonas.push({ f, cab, y0: y, y1: y + alto });
     y += alto + 4;
   }
   const altoTotal = y + 4;
@@ -444,14 +570,45 @@ export function svgLineaTiempo(modelo, { ancho = 360, especiesIndice = [], marca
     partes.push(`<text x="${(px(m.x) + 2).toFixed(1)}" y="${cabecera - 8}" font-size="10" fill="currentColor" fill-opacity="0.7">${esc(m.texto)}</text>`);
   }
   // 3) Franjas.
-  for (const { f, y0, y1 } of zonas) {
+  for (const { f, cab, y0, y1 } of zonas) {
     partes.push(`<line x1="${ml}" x2="${w - mr}" y1="${y1 + 2}" y2="${y1 + 2}" stroke="currentColor" stroke-opacity="0.12"/>`);
     if (!f.conDatos) {
       partes.push(`<text x="${ml + 2}" y="${y0 + 13}" font-size="11" fill="currentColor" fill-opacity="0.55"><tspan font-weight="700">${esc(f.titulo)}</tspan> · sin datos</text>`);
       continue;
     }
-    const top = y0 + titulo, bot = y1 - 2;
-    partes.push(`<text x="${ml + 2}" y="${y0 + 11}" font-size="11" fill="currentColor"><tspan font-weight="700">${esc(f.titulo)}</tspan><tspan fill-opacity="0.6"> · ${esc(f.unidad)}</tspan></text>`);
+    const top = y0 + cab.alto, bot = y1 - 2;
+    // Cabecera: título y explicación, luego la leyenda.
+    let yc = y0 + 11;
+    for (const linea of cab.titulo) {
+      partes.push(`<text x="${ml + 2}" y="${yc}" font-size="${LETRA.titulo}" fill="currentColor">${linea.map((t) => (t.negrita ? `<tspan font-weight="700">${esc(t.texto)}</tspan>` : `<tspan fill-opacity="0.75">${esc(t.texto)}</tspan>`)).join("")}</text>`);
+      yc += 12;
+    }
+    for (const fila of cab.leyenda) {
+      yc -= 1;
+      for (const e of fila) {
+        const x0 = ml + 2 + e.x;
+        if (e.marca !== "texto") partes.push(marcaLeyenda(e.marca, e.color, x0, yc));
+        partes.push(`<text x="${(x0 + (e.marca === "texto" ? 0 : 13)).toFixed(1)}" y="${yc}" font-size="${LETRA.leyenda}" fill="${e.marca === "texto" ? e.color : "currentColor"}" fill-opacity="${e.marca === "texto" ? 1 : 0.8}">${esc(e.texto)}</text>`);
+      }
+      yc += 12;
+    }
+    // Tramos sombreados (mar de fondo largo) y bandas de color por día
+    // (clorofila, turbidez), debajo de las líneas.
+    if (f.sombra) {
+      for (const t of tramosSobre(modelo.v[f.sombra.clave], f.sombra.desde)) {
+        partes.push(`<rect x="${px(t.desde).toFixed(1)}" y="${top}" width="${Math.max(0.6, px(t.hasta) - px(t.desde)).toFixed(1)}" height="${(bot - top).toFixed(1)}" fill="${f.sombra.color}" fill-opacity="0.14"><title>Fondo largo: periodo de ${FONDO_LARGO_S} s o más</title></rect>`);
+      }
+    }
+    if (f.bandas) {
+      const colores = new Map(f.bandas.niveles.map(([t, c, tc]) => [t, { c, tc }]));
+      for (const t of tramosDeNivel(modelo.dias, f.bandas.clave)) {
+        const c = colores.get(t.nivel);
+        if (!c) continue;
+        const x0 = px(t.desde), x1 = px(Math.min(n, t.hasta));
+        partes.push(`<rect x="${x0.toFixed(1)}" y="${top}" width="${Math.max(0.6, x1 - x0 - 0.4).toFixed(1)}" height="${(bot - top).toFixed(1)}" fill="${c.c}"><title>${esc(`${f.titulo}: ${t.nivel}`)}</title></rect>`);
+        if (x1 - x0 >= anchoTexto(t.nivel, 9) + 6 && bot - top >= 11) partes.push(`<text x="${((x0 + x1) / 2).toFixed(1)}" y="${((top + bot) / 2 + 3).toFixed(1)}" font-size="9" text-anchor="middle" fill="${c.tc}">${esc(t.nivel)}</text>`);
+      }
+    }
     const principales = f.lineas.filter((l) => l[3] !== "propio");
     const [a, b] = rangoDe(principales.map((l) => modelo.v[l[0]] || []), f.min ?? null, f.max ?? null);
     const py = (v) => bot - ((v - a) / (b - a)) * (bot - top);
@@ -477,7 +634,7 @@ export function svgLineaTiempo(modelo, { ancho = 360, especiesIndice = [], marca
         if (estilo !== "area") partes.push(`<text x="${w - mr + 3}" y="${(top + bot) / 2 + 3}" font-size="9" fill="${color}">${fmt(c)}-${fmt(d)}</text>`);
       }
       const pts = reducir(arr, horasPorPunto, clave === "ola" || clave === "racha" ? "max" : "media");
-      const d = camino(pts, px, pyL, estilo === "escalon");
+      const d = camino(pts, px, pyL, estilo.startsWith("escalon"));
       if (!d) continue;
       if (estilo === "area") {
         const [c, dd] = [0, 100];
@@ -485,7 +642,8 @@ export function svgLineaTiempo(modelo, { ancho = 360, especiesIndice = [], marca
         partes.push(`<path d="${camino(pts, px, pyA)}" stroke="${color}" stroke-width="1" fill="none" stroke-opacity="0.9"/>`);
         continue;
       }
-      partes.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${estilo === "fina" ? 0.9 : 1.6}"${estilo === "discontinua" ? ` stroke-dasharray="3 2"` : ""} stroke-linejoin="round"/>`);
+      const grosor = { fina: 0.9, gruesa: 2.6 }[estilo] || 1.6;
+      partes.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${grosor}"${/discontinua/.test(estilo) ? ` stroke-dasharray="3 2"` : ""} stroke-linejoin="round"/>`);
     }
     if (f.barras) {
       const pts = reducir(modelo.v[f.barras], horasPorPunto);

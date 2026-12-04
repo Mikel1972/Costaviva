@@ -6,7 +6,8 @@
 //
 // Qué se guarda, por spot público (functions/prevision.js SPOTS) y por mes:
 //   - hora a hora (modelo de Open-Meteo, CC BY 4.0): ola, periodo y dirección,
-//     mar de fondo (altura y periodo), temperatura del agua, nivel del mar
+//     mar de fondo (altura, periodo medio, periodo de pico y dirección; los
+//     dos últimos desde 2026-12-04), temperatura del agua, nivel del mar
 //     (marea), corriente (velocidad y dirección), presión, lluvia,
 //     temperatura del aire, viento (velocidad, dirección y rachas) y nubes;
 //   - día a día, lo que tenemos a esa resolución: turbidez de la cámara del
@@ -46,6 +47,13 @@ export const VARIABLES_MAR = {
   ola_dir: { om: "wave_direction", d: 0 },
   fondo: { om: "swell_wave_height", d: 2 },
   fondo_periodo: { om: "swell_wave_period", d: 1 },
+  // 2026-12-04 (Mikel: flechas del mar de fondo en la línea de tiempo). La
+  // dirección entra gratis (10 variables = 1 unidad, como con 9); el periodo
+  // de pico pasa a 11 (×1,1 en la petición marina, +5 % del tramo) y es el
+  // que clava las boyas (assets/js/mar-de-fondo.js). Cuota: CLAUDE.md,
+  // «Series históricas por spot».
+  fondo_dir: { om: "swell_wave_direction", d: 0 },
+  fondo_pico: { om: "swell_wave_peak_period", d: 1 },
   agua: { om: "sea_surface_temperature", d: 1 },
   nivel: { om: "sea_level_height_msl", d: 2 },
   corriente: { om: "ocean_current_velocity", d: 2 }, // km/h (Open-Meteo)
@@ -152,10 +160,14 @@ export function fusionarMes(previo, nuevo) {
 }
 
 // Horas con dato de mar Y de atmósfera (para saber si un mes está completo).
+// Desde 2026-12-04 una hora con mar de fondo sin su dirección no cuenta: un
+// mes guardado antes de pedir swell_wave_direction vuelve a entrar en el
+// relleno y se completa solo (no había ninguno guardado ese día).
 export function cobertura(m) {
   if (!m) return 0;
   let ok = 0;
-  for (let i = 0; i < m.n_horas; i++) if (m.vars.ola?.[i] !== null && m.vars.presion?.[i] !== null) ok++;
+  const fondo = (i) => (m.vars.fondo?.[i] ?? null) === null || (m.vars.fondo_dir?.[i] ?? null) !== null;
+  for (let i = 0; i < m.n_horas; i++) if (m.vars.ola?.[i] !== null && m.vars.presion?.[i] !== null && fondo(i)) ok++;
   return +(ok / m.n_horas).toFixed(3);
 }
 
@@ -192,6 +204,7 @@ export function serieDeMeses(meses, factorOla = 1) {
         hora, nivelMar: g("nivel"), ola: ola === null ? null : +(ola * factorOla).toFixed(2), tempAgua: g("agua"),
         viento: g("viento"), vientoDir: g("viento_dir"), presion: g("presion"), lluvia: g("lluvia"),
         olaPeriodo: g("ola_periodo"), olaDir: g("ola_dir"), fondo: g("fondo"), fondoPeriodo: g("fondo_periodo"),
+        fondoDir: g("fondo_dir"), fondoPico: g("fondo_pico"),
         corrienteMs: g("corriente") === null ? null : +(g("corriente") / 3.6).toFixed(2), corrienteDir: g("corriente_dir"),
         aire: g("aire"), racha: g("racha"), nubes: g("nubes"),
         dia: m.dias?.[hora.slice(0, 10)] || null,

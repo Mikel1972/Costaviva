@@ -14,7 +14,7 @@ const horas = (desde, n) => Array.from({ length: n }, (_, i) => {
 
 function respuestaMar(desde, n) {
   const time = horas(desde, n);
-  return { hourly: { time, wave_height: time.map((_, i) => 1 + (i % 10) / 10), wave_period: time.map(() => 11.24), wave_direction: time.map(() => 300), swell_wave_height: time.map(() => 0.9), swell_wave_period: time.map(() => 12), sea_surface_temperature: time.map(() => 15.46), sea_level_height_msl: time.map((_, i) => Math.sin(i / 2)), ocean_current_velocity: time.map(() => 0.9), ocean_current_direction: time.map(() => 90) } };
+  return { hourly: { time, wave_height: time.map((_, i) => 1 + (i % 10) / 10), wave_period: time.map(() => 11.24), wave_direction: time.map(() => 300), swell_wave_height: time.map(() => 0.9), swell_wave_period: time.map(() => 12), swell_wave_direction: time.map(() => 315), swell_wave_peak_period: time.map(() => 14.04), sea_surface_temperature: time.map(() => 15.46), sea_level_height_msl: time.map((_, i) => Math.sin(i / 2)), ocean_current_velocity: time.map(() => 0.9), ocean_current_direction: time.map(() => 90) } };
 }
 function respuestaAtm(desde, n) {
   const time = horas(desde, n);
@@ -32,6 +32,45 @@ test("un mes: todas las horas, redondeo y cobertura", () => {
   assert.equal(m.vars.presion[0], 1020);
   assert.equal(S.cobertura(m), 1);
   assert.deepEqual(S.decodificar(S.codificar(m)), m);
+});
+
+test("mar de fondo: dirección y periodo de pico se piden y se guardan; la dirección no cuesta cuota", () => {
+  assert.match(S.HOURLY_MAR, /swell_wave_direction/);
+  assert.match(S.HOURLY_MAR, /swell_wave_peak_period/);
+  const meses = new Map();
+  S.volcarRespuesta(meses, SPOT, "Europe/Madrid", respuestaMar("2025-02-01", 24), "mar", "marine");
+  const m = meses.get("2025-02");
+  assert.equal(m.vars.fondo_dir[3], 315);
+  assert.equal(m.vars.fondo_pico[3], 14);
+  const h = S.serieDeMeses([m])[3];
+  assert.equal(h.fondoDir, 315);
+  assert.equal(h.fondoPico, 14);
+  // Cuota: 10 variables marinas cuestan lo mismo que 9; la 11.ª, un 10 % más
+  // de la petición marina (+5 % del tramo con la atmósfera).
+  assert.equal(S.unidadesOpenMeteo(10, 92), S.unidadesOpenMeteo(9, 92));
+  assert.equal(S.N_VARS_MAR, 11);
+  const antes = S.unidadesOpenMeteo(9, 92) + S.unidadesOpenMeteo(S.N_VARS_ATM, 92);
+  assert.ok(S.unidadesTramo(92) / antes < 1.06, `${S.unidadesTramo(92)} / ${antes}`);
+});
+
+test("un mes guardado sin la dirección del mar de fondo no está hecho: el relleno lo vuelve a pedir", () => {
+  const meses = new Map();
+  const viejo = respuestaMar("2025-02-01", 28 * 24);
+  delete viejo.hourly.swell_wave_direction;
+  S.volcarRespuesta(meses, SPOT, "Europe/Madrid", viejo, "mar", "marine");
+  S.volcarRespuesta(meses, SPOT, "Europe/Madrid", respuestaAtm("2025-02-01", 28 * 24), "atm", "historical-forecast");
+  assert.equal(S.cobertura(meses.get("2025-02")), 0);
+  const nuevo = new Map();
+  S.volcarRespuesta(nuevo, SPOT, "Europe/Madrid", respuestaMar("2025-02-01", 28 * 24), "mar", "marine");
+  assert.equal(S.cobertura(S.fusionarMes(meses.get("2025-02"), nuevo.get("2025-02"))), 1);
+  // Sin mar de fondo en el modelo (null), la hora sí cuenta.
+  const sinFondo = respuestaMar("2025-02-01", 28 * 24);
+  sinFondo.hourly.swell_wave_height = sinFondo.hourly.time.map(() => null);
+  delete sinFondo.hourly.swell_wave_direction;
+  const m3 = new Map();
+  S.volcarRespuesta(m3, SPOT, "Europe/Madrid", sinFondo, "mar", "marine");
+  S.volcarRespuesta(m3, SPOT, "Europe/Madrid", respuestaAtm("2025-02-01", 28 * 24), "atm", "historical-forecast");
+  assert.equal(S.cobertura(m3.get("2025-02")), 1);
 });
 
 test("una respuesta que cruza de mes va a los dos meses", () => {
