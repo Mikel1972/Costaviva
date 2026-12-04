@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-04T14:37:50.585Z",
+ "fecha": "2026-12-04T14:40:56.180Z",
  "lineasHistorial": 15403,
  "etiquetas": 1766,
  "etiquetasClaude": 325,
@@ -542,7 +542,7 @@
    "sustituye": true,
    "motivo": "307 etiquetas",
    "ruido": {
-    "ruido": 0.54,
+    "ruido": 0.541,
     "pares": 846
    }
   },
@@ -606,7 +606,7 @@
    "sustituye": true,
    "motivo": "159 etiquetas",
    "ruido": {
-    "ruido": 0.886,
+    "ruido": 0.9,
     "pares": 273
    }
   },
