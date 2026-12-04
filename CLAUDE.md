@@ -4717,7 +4717,7 @@ DÍA, no un acumulado de 30 días.
   foto de la ÚLTIMA escucha en `flota_parados` (migración
   `20261023130000_flota_parados.sql`): pesqueros con velocidad mediana
   < 0,5 nudos, contados en el puerto a menos de 2 km
-  (`scripts/flota/puertos.json`, aproximados ~1 km, + las lonxas de
+  (`assets/datos/puertos.json`, aproximados ~1 km, + las lonxas de
   `scripts/lonjas/lonjas-galicia.json`) o por celda en el mar; solo ≥ 3
   barcos, sin desglose por eslora. Círculos rojos con la cifra en su panel
   (encima de los spots), casilla "🔴 Parados" encendida por defecto y
@@ -7212,3 +7212,91 @@ leen:
 Río nuevo: se añade al JSON (con `spotCosta` si tiene spot y `slugCaudal` si
 tiene aforo real) y a `RIOS_SPOT`. Test: `test/rios-datos.test.js` (en
 `tests.yml`); el diario no usa la lista.
+
+## Planificador de pesca (2026-12-04, Mikel: «el lunes voy a Getaria y el martes vuelvo, ¿dónde tendría que intentar pescar? ¿qué?»)
+
+Fase 1, **sin IA ni API de pago**. Reúne lo que la app ya calcula; la nota
+es SIEMPRE la del motor (`VA.calcularVentana`, la de la ficha del spot):
+el planificador no puntúa nada por su cuenta.
+
+- **Lógica pura** `assets/js/planificador.js`: puntos del radio (spots de
+  `/prevision`; en embarcación, también veriles de 20/50/100 m de
+  `isobatas.json` y celdas de `flota_zonas_dia` con 3 barcos o más), cada
+  especie de temporada de la modalidad (`VA.especiesDeTemporada`, sin las
+  que descarta `VA.topeHabitat`) y cada hora. **Ventana** = horas seguidas
+  del mismo día en «bueno» (≥ 60) y a no más de `margen_dia` (8) puntos de
+  la mejor hora de ese día (como `VA.mejoresVentanas`; sin esto, con mar
+  en calma, todo el día salía «bueno»). De cada una: nota y nivel, porqué
+  (motivos de `VA.paraUsuario` + condiciones llanas: marea, luna, agua, ola,
+  viento), avisos (`seguridadHora`: ola sobre `max_seguro_m`, mar corta
+  ≥ 1,5 m con < 7 s, mar de fondo ≥ 3 m, viento, rachas > 30/40 km/h; en
+  barco los niveles kayak/embarcación pequeña de `especies.json`), zonas sin
+  pesca a ≤ 2 km (dentro de una reserva: no se recomienda), técnica/cebo
+  (`VA.cebosParaRegion` + `consejoProfundidad`), freza y **confianza**:
+  capturas reales parecidas (ola ± 0,6 m, agua ± 1,5 °C, ± 1 mes) en la
+  matriz de momentos — privada en el admin (`admin_matriz_momentos()`, por
+  spot) o anónima en el CLI (`aprendizaje/matriz-anonima.json`, por
+  región) —, si no «solo modelo». Con usuario (`perfilUsuario`: sus
+  salidas, `especies_objetivo` y capturas) cambia el ORDEN, nunca la nota.
+  Agrupado por día y franja («Lunes 7 al atardecer»). Umbrales propios en
+  `CONFIG_PLAN` (criterio de diseño, sin norma oficial).
+- **Serie** (`serieHoraria`): `/meteo/marine` + `/meteo/forecast` como
+  `datosHorariosSpot` de index.html; en barco, la ola de MAR ABIERTO (con el
+  factor de Gipuzkoa), no la de la orilla. Copias literales de
+  `factorOleaje`, `coeficienteDesdeParametros` y `coefOrillaDesdeTabla`
+  (el test las compara con las de `functions/`).
+- **Ruta en barco** (Mikel sale de Armintza a Getaria el lunes y vuelve el
+  martes): `puntosDePaso` (puertos de `assets/datos/puertos.json` —movido
+  desde `scripts/flota/` para que el navegador lo lea— y spots a ≤ 12 km
+  de la línea, desplazados 1,5 mn hacia el veril de 50 m; tramos de 5 mn
+  como mucho; rumbo aproximado, no es cartografía náutica), `pasada` (hora
+  de paso a la velocidad de tránsito, por defecto 11 nudos, con el rango a
+  10-12; ola, periodo, mar de fondo, viento y rachas respecto al rumbo: de
+  proa / popa / través; a ≥ 9 nudos con mar de proa ≥ 1 m, aviso de bajar a
+  6-8; puertos de refugio), `mejorSalida` (sin hora: la de menos riesgo y
+  con luz), `paradasEnRuta` (en orden; solo si la ventana buena empieza
+  durante la parada, nota ≥ 75, a 3 mn de la anterior y llegando antes del
+  anochecer; cada parada suma su tiempo, 1-1,5 h según la técnica o
+  `--parada`, y las horas siguientes se recalculan), plan en destino hasta
+  la vuelta, **plan B** (abrigos del mar dominante del día),
+  `loQueSeComenta` (especies que «se comentan», sin comprobar: dónde, con
+  qué técnica, mejor ventana y la normativa de `especies.json` sin inventar;
+  `normativaEspecie`), `flotaEnRuta` (AIS sin identificar barcos) y el aviso
+  de que en Euskadi no hay lonja diaria pública. Siempre: «NO sustituye a la
+  previsión oficial de navegación (AEMET, aviso costero de Euskalmet,
+  Salvamento Marítimo)».
+- **Puntos de pesca del camino** (`assets/js/planificador-candidatos.js`):
+  cantiles (veril de 50 m a ≤ 1 km del de 20 m), calas y puntas por la
+  forma de la costa (16 rayos contra `assets/datos/tierra/es.geojson`, OSM
+  simplificado a 0,003°: no ve calas pequeñas), bocas de ría (`rios.json`),
+  fondo de `tipo-fondo.json` solo junto a un spot, frentes del día
+  (`capas/frentes.json`). Nombres solo de datos (spots, puertos, ríos); si
+  no, «cala sin nombre a 1,2 mn al E de Lekeitio». Coordenadas a 0,01°.
+  Dentro de una reserva: excluido y avisado. Zonas pendientes sin
+  coordenadas (`ZONAS_SIN_CARTOGRAFIAR`: Gaztelugatxe) solo avisan.
+- **Orquestación compartida** `assets/js/planificador-datos.js` (red
+  inyectada): la usan el CLI y la vista, sin copias.
+- **CLI** `scripts/planificador/planificar.mjs` (sin secretos: `/prevision`
+  y `/meteo/*` públicos de costaviva.org + `assets/datos/`): `--spot getaria
+  --desde … --hasta … [--radio 25] [--modalidad costa,embarcacion]
+  [--especie calamar]` o `--ruta armintza,getaria --ida 2026-12-07[THH:MM]
+  [--vuelta …] [--velocidad 11] [--parada 1.5] [--paradas 4] [--comentadas
+  jurel,besugo] [--geojson ruta.geojson]`; `--json`. `--usuario <uuid>`
+  necesita `SUPABASE_SERVICE_ROLE_KEY` y no imprime nada de esa persona.
+  Una ruta Armintza-Getaria ida y vuelta son ~58 consultas a `/meteo`
+  (cuota de Open-Meteo de la app; caché en el edge por coordenada).
+- **Admin** «🧭 Planificador» (`assets/js/planificador-vista.js`, solo lo
+  importa `admin.html`, que solo se enseña con `es_admin()`): modo Ruta /
+  Lugar, tarjetas, y en la ruta un **mapa Leaflet** (el de index.html, ya en
+  la CSP; sin teselas: costa OSM del repo) con tramos por seguridad (verde,
+  ámbar, rojo; vuelta discontinua), paradas numeradas con su ficha,
+  candidatos tenues, plan B, zonas sin pesca en rojo suave y refugios ⚓.
+  «Abrir JSON del CLI» pinta un resultado sin recalcular. Sin `on*=`.
+  Abrirlo a usuarios de pago: más adelante, no ahora.
+- El proxy `/meteo/` admite desde ahora `wind_gusts_10m` y
+  `swell_wave_direction` (rachas y dirección del mar de fondo). Hasta que
+  se despliegue, el planificador pide sin ellas y dice «rachas sin dato».
+- Tests: `test/planificador.test.js` (tests.yml) y
+  `test/navegador/planificador.test.mjs` (móvil, datos inventados; con
+  `CAPTURA_PLANIFICADOR`, `PLAN_JSON` y `PREVISION_JSON` guarda capturas de
+  un resultado real).

@@ -232,7 +232,7 @@ test("parado: al menos 3 posiciones con velocidad mediana < 0,5 nudos", () => {
 });
 
 test("puertos: los de puertos.json + las lonxas de Galicia, todos dentro de la caja del AIS y aproximados", () => {
-  const json = JSON.parse(readFileSync(new URL("../scripts/flota/puertos.json", import.meta.url), "utf8"));
+  const json = JSON.parse(readFileSync(new URL("../assets/datos/puertos.json", import.meta.url), "utf8"));
   assert.equal(json.aproximado, true);
   assert.match(json._nota, /APROXIMADAS/);
   const ps = cargarPuertos();

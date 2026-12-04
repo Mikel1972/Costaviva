@@ -115,6 +115,8 @@ export const PROXY_PERMITIDO = {
     hourly: new Set([
       "windspeed_10m", "winddirection_10m", "wind_speed_10m", "wind_direction_10m",
       "pressure_msl", "cloudcover", "cloud_cover", "precipitation", "temperature_2m",
+      // Rachas (2026-12-04, planificador: seguridad para navegar).
+      "wind_gusts_10m",
     ]),
     current: new Set(["pressure_msl", "cloud_cover", "cloudcover", "temperature_2m", "windspeed_10m", "winddirection_10m"]),
     // Minutos de caché en el edge. El modelo se actualiza cada pocas horas.
@@ -128,6 +130,9 @@ export const PROXY_PERMITIDO = {
       // proxy respondía 400 y la ventana, el índice y la hoja se quedaban sin
       // horas en todos los spots.
       "swell_wave_height", "swell_wave_period", "swell_wave_peak_period",
+      // Dirección del mar de fondo (2026-12-04, planificador: de proa, de
+      // popa o de través respecto al rumbo).
+      "swell_wave_direction",
     ]),
     current: new Set(["wave_height", "sea_surface_temperature", "sea_level_height_msl"]),
     ttlMin: 60,
