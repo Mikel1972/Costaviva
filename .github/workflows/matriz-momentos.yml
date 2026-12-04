@@ -2,7 +2,7 @@ name: Matriz de momentos (sin IA)
 
 # Mikel (2026-12-04): un mapa de N variables con un punto por cada momento de
 # pesca (captura, picada, salida sin nada, observación). Cada noche, SIN IA,
-# después de las series por spot (series-spots.yml, 03:37 UTC): calcula los
+# después de las series por spot (series-spots.yml, 01:03 UTC): calcula los
 # momentos nuevos o incompletos con scripts/aprendizaje/matriz.mjs y los
 # guarda en la tabla privada matriz_momentos (service_role; solo la lee el
 # admin). Detalle: CLAUDE.md, «Matriz de momentos».
@@ -18,10 +18,16 @@ name: Matriz de momentos (sin IA)
 # Actions (la leerían las PR de forks). Si la migración
 # 20261204220000_matriz_momentos.sql aún no está aplicada, termina en verde
 # sin hacer nada.
+#
+# Hora (trampa 15 de comun): la lanza pg_cron a las 03:03 UTC (04:03 en
+# invierno, 05:03 en verano en Madrid), dos horas después de las series (su
+# tope de tiempo), con 20261204230000_programador_series_matriz.sql
+# (pendiente del sí de Mikel). El `schedule:` de las 05:23 UTC queda de
+# respaldo, como en flota-ais.yml: si pg_cron ya la lanzó hoy, no se repite.
 
 on:
   schedule:
-    - cron: "23 5 * * *" # 05:23 UTC (respaldo de GitHub, trampa 15)
+    - cron: "23 5 * * *" # respaldo: 05:23 UTC (lo normal es pg_cron a las 03:03; trampa 15)
   workflow_dispatch:
     inputs:
       max_momentos:
@@ -34,6 +40,7 @@ on:
 
 permissions:
   contents: write # solo para subir aprendizaje/matriz-anonima.json (anónima) a main
+  actions: read # ¿ya la lanzó pg_cron hoy? (respaldo)
 
 concurrency:
   group: matriz-momentos
@@ -46,13 +53,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - name: ¿Ya corrió hoy? (solo el respaldo del schedule)
+        id: ya
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          desde=$(date -u +%Y-%m-%dT00:00:00Z)
+          n=$(curl -sfS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/matriz-momentos.yml/runs?event=workflow_dispatch&created=%3E%3D$desde&per_page=5" \
+            | jq '[.workflow_runs[] | select(.conclusion != "failure" and .conclusion != "cancelled")] | length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "pg_cron ya la lanzó hoy (UTC): el respaldo no la repite."
+            echo "saltar=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.ya.outputs.saltar != 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.ya.outputs.saltar != 'true'
         with:
           node-version: "20"
 
       - name: Calcular los momentos nuevos o incompletos
+        if: steps.ya.outputs.saltar != 'true'
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
@@ -72,6 +96,7 @@ jobs:
         run: node scripts/aprendizaje/matriz-relaciones.mjs
 
       - name: Exportar la matriz anónima (domingos o a mano)
+        if: steps.ya.outputs.saltar != 'true'
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           EXPORTAR: ${{ inputs.exportar || 'false' }}
