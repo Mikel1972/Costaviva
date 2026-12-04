@@ -354,7 +354,7 @@ export function nivelCaudal(caudal, bajo, alto) {
   return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
 }
 
-// Lectura del río para un día: la foto de esa noche (03:37 UTC, antes del
+// Lectura del río para un día: la foto de esa noche (series-spots.yml, antes del
 // día de pesca) y, si falta, la de la noche siguiente.
 function lecturaRio(clave, fecha, mesesRios) {
   for (const f of [fecha, sumarDias(fecha, 1)]) {
