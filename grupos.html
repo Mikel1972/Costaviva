@@ -351,7 +351,7 @@ async function actividadCompartidaHTML(grupoId) {
     </div>`;
   const filaCaptura = (c) =>
     `<div class="fila-actividad"><span class="autor">${esc(c.autor_nombre)}</span> — 🐟 ${esc(c.especie)}
-      <div class="detalle">${c.hora ? `🕐 ${esc(String(c.hora).slice(0, 5))} · ` : ""}${esc(c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : "")}${esc(c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : "")}</div>
+      <div class="detalle">${c.fecha ? `${esc(fechaGrupo(c.fecha))} · ` : ""}${c.hora ? `🕐 ${esc(String(c.hora).slice(0, 5))} · ` : ""}${esc(c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : "")}${esc(c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : "")}</div>
     </div>`;
   const filaUbicacion = (u) =>
     `<div class="fila-actividad"><span class="autor">${esc(u.autor_nombre)}</span> — 📍 ${esc(u.nombre)}</div>`;
