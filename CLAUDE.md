@@ -1373,7 +1373,7 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   tipos forzados a mano siguen como antes. Con solo 2 clips de peces se
   repiten mucho: cuantos más vídeos con `"tema": "peces"`, mejor.
 - **Reel «Acertamos… otra vez!!» (2026-12-04, Mikel)**: `scripts/marketing/reel-acierto.mjs`
-  + `plantillas/reel-acierto.html` (15 s, montado con `montarVideo` de `reel-comun.mjs`).
+  + `plantillas/reel-acierto.html` (9 s desde el 2026-12-04; montado con `montarVideo` de `reel-comun.mjs`).
   Cada acierto es un JSON de `scripts/marketing/aciertos/` (hechos reales; los datos
   de Open-Meteo del día en `aciertos/datos/`, sin latitud ni longitud; la posición se
   lee de la entrada de `CALIBRACION.jsonl`). La nota NO se escribe a mano: el motor de
@@ -1390,8 +1390,29 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   `idioma` del workflow): es (España), en (mercado nz, 07:00 NZ, «a spot on Spain's
   Basque coast») y pt (no hay cuenta portuguesa: MP4 + texto como artefacto
   `reel-portugues` para subir a mano). A mano: `tipo: acierto`, `acierto: <fichero>`,
-  `variante` 1-3 (1 = la elegida por Mikel). Primer acierto: txipirón, 3/12/2026,
+  `variante`. Primer acierto: txipirón, 3/12/2026,
   nota 63 a las 22 h (bueno, 6.ª de 21 desde costa; la lubina, 76).
+  **Plantilla corta (2026-12-04, Mikel: «cambia la plantilla ya, probemos cosas»)**: el
+  reel en inglés de 15 s se veía 3 s de media y la retención caía a cero al salir la
+  lista de 10 especies. Ahora 9 s: 0-2 s el gancho enorme con el clip en movimiento
+  y zoom suave («ACERTAMOS… OTRA VEZ!!» pequeño arriba, con las mismas reglas);
+  2-6 s tres tarjetas que entran una a una (nota del motor con la barra llenándose,
+  «🌊 Marea subiendo · 🌑 Sin luna · 🌡 15,5 °C» solo si son verdad, y el pico) y una
+  línea «6.º de 21 especies esa noche»; 6-9 s «¿Y en TU spot esta noche?» + «Míralo
+  en la app» + costaviva.org. Nada de la lista de especies. Algo se mueve cada
+  segundo y unas 6 palabras por pantalla (el test lo vigila). **Variantes de gancho
+  para A/B** (`--variante`, input `variante` del workflow): **B, por defecto** (elegida
+  por Mikel): «¿Cómo sabíamos que hoy salía el txipirón?» / «How did we know the squid
+  would bite tonight?»; «hoy»/«tonight» solo si se publica el mismo día del acierto, si
+  no «esa noche»/«that night» (el vídeo sale al día siguiente). **A**: «10 txipirones en
+  3 h 🦑» (emoji en `emoji` del JSON del acierto). Sin nota buena, B no pregunta
+  «¿cómo sabíamos?» y sale como A. **lista**, lista-2 y lista-3 = la de 15 s de antes
+  (`plantillas/reel-acierto-lista.html`, ganchos 1-3; 1-3 se siguen aceptando). La
+  variante va en la campaña (`20261205-reel-acierto-b-calamar`), en
+  `reel-pendiente.json`, en la pieza del Issue, en `posts-publicados.jsonl` y en la
+  entrada `instagram_metricas` de las 48 h, para comparar A y B. En local, solo el
+  MP4 sin tocar el calendario: `--sin-apuntar` (ojo: escribe en
+  `assets/marketing/reels/`, usa una `--fecha` que no pise uno publicado).
 - **Piezas de Nueva Zelanda (2026-10-11)**, en inglés: lógica pura en
   `scripts/marketing/pieza-nz.mjs`, red y disco en `generar-nz.mjs` (se
   importa solo con `MERCADO=nz`: fija `I18n.fijarIdioma("en")` para que los

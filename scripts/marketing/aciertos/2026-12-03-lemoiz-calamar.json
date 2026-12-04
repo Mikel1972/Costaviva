@@ -6,6 +6,7 @@
   "lugar_interno": { "nombre": "Lemoiz (Bizkaia)", "calibracion": { "tipo": "captura_observada", "fecha": "2026-12-03T22:10:00Z" } },
   "modalidad": "costa",
   "especie": "calamar",
+  "emoji": "🦑",
   "nombres": {
     "es": { "singular": "txipirón", "plural": "txipirones" },
     "en": { "singular": "squid", "plural": "squid" },

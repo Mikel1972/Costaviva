@@ -80,11 +80,13 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
 // calamar): no se toca rotacion-reels-peces.json.
 // mercado/idioma: los del reel (por defecto España); el del acierto en inglés
 // va a Nueva Zelanda (reel-acierto.mjs).
-export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es" }) {
+// variante: el gancho usado (A/B del reel del acierto); llega hasta
+// posts-publicados.jsonl y la medida de las 48 h para compararlas.
+export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null }) {
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
-    campana, mercado, idioma, clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
+    campana, mercado, idioma, ...(variante ? { variante } : {}), clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
   }, null, 2));
   if (!sinRotacionPeces) {
     const rot = leerJson(RUTA_ROTACION_PECES);

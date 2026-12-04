@@ -7,7 +7,10 @@
 //   - que nada visible (vídeo, texto del post, hashtags) nombra el sitio, da
 //     coordenadas o nombra a personas, ni hace claims indemostrables;
 //   - que el JSON del acierto no lleva coordenadas, emails ni ids;
-//   - que solo se resaltan las especies que el motor pone arriba.
+//   - que solo se resaltan las especies que el motor pone arriba;
+//   - la plantilla corta (variantes A y B, 2026-12-04): 3 tarjetas como
+//     máximo, sin la lista de especies, pocas palabras por pantalla, y que la
+//     variante llega a la campaña y a posts-publicados.jsonl.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -17,6 +20,7 @@ import { serieHoraria } from "../assets/js/condiciones-salida.js";
 import {
   DIR_ACIERTOS, CLIP_ACIERTO, VARIANTES, IDIOMAS, TEXTOS, cargarAcierto, calcularAcierto, rutaResultado, piezaAcierto,
   captionAcierto, textosVisibles, hayAciertoPrevio, fraseLema, textoCapturas, cuandoFue,
+  VARIANTE_POR_DEFECTO, DURACION_ACIERTO, normalizarVariante, esLista, campanaDeAcierto,
 } from "../scripts/marketing/reel-acierto.mjs";
 
 const especiesDatos = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
@@ -78,15 +82,22 @@ for (const f of ficheros) {
     assert.equal(acierto.capturas_noche.lista.find((c) => c.id === acierto.especie).cantidad, h.cantidad);
     for (const c of combinaciones(acierto)) {
       const { p, cap } = visibles(c);
-      assert.equal(p.franja.nota.valor, res.nota_referencia, "la nota que se ve es la calculada");
-      assert.equal(p.franja.nota.nivel, res.nivel_referencia);
-      assert.deepEqual(p.franja.horas.map((x) => x.nota), res.franja.map((x) => x.nota));
-      assert.deepEqual(p.clasificacion.lista.map((x) => x.nota), res.clasificacion.slice(0, p.clasificacion.lista.length).map((x) => x.nota));
       assert.match(cap, new RegExp(`\\b${res.nota_referencia} (sobre|out of|em) 100\\b`), `${c.idioma}: el post da la nota calculada`);
       for (const x of acierto.capturas_noche.lista) {
         const [sing, plur] = x.nombres[c.idioma];
         assert.ok(cap.includes(`${x.cantidad} ${x.cantidad === 1 ? sing : plur}`), `${c.idioma}: falta «${x.cantidad} ${plur}»`);
       }
+      if (!esLista(c.variante)) {
+        assert.equal(p.tarjetas.nota.valor, res.nota_referencia, "la nota que se ve es la calculada");
+        assert.equal(p.tarjetas.nota.nivel, res.nivel_referencia);
+        assert.equal(p.tarjetas.pico.numero, h.pico.cantidad);
+        assert.equal(p.gancho.resultado.numero, h.cantidad);
+        continue;
+      }
+      assert.equal(p.franja.nota.valor, res.nota_referencia, "la nota que se ve es la calculada");
+      assert.equal(p.franja.nota.nivel, res.nivel_referencia);
+      assert.deepEqual(p.franja.horas.map((x) => x.nota), res.franja.map((x) => x.nota));
+      assert.deepEqual(p.clasificacion.lista.map((x) => x.nota), res.clasificacion.slice(0, p.clasificacion.lista.length).map((x) => x.nota));
       // Los nombres de la clasificación son los de especies.json en ese idioma.
       const top = res.clasificacion.slice(0, p.clasificacion.lista.length);
       p.clasificacion.lista.forEach((fila, k) => {
@@ -115,10 +126,22 @@ for (const f of ficheros) {
       if (!otraVez || !res.acertamos) assert.doesNotMatch(todo, OTRA_VEZ_RE, "«otra vez» necesita un acierto anterior comprobable");
     }
     if (res.acertamos) {
-      const v1 = (idioma) => visibles({ idioma, variante: 1, fecha: fechasPub(acierto.fecha)[0] }).p.gancho.lema;
+      const v1 = (idioma) => visibles({ idioma, variante: "lista", fecha: fechasPub(acierto.fecha)[0] }).p.gancho.lema;
       assert.equal(v1("es"), otraVez ? "Acertamos… otra vez!!" : "Acertamos!!");
       assert.equal(v1("en"), otraVez ? "We nailed it… again!!" : "We nailed it!!");
       assert.equal(v1("pt"), otraVez ? "Acertámos… outra vez!!" : "Acertámos!!");
+      // Plantilla corta: la línea pequeña de arriba, igual.
+      for (const v of ["A", "B"]) assert.equal(visibles({ idioma: "es", variante: v, fecha: fechasPub(acierto.fecha)[0] }).p.arriba, v1("es"));
+    }
+    // Sin nota buena, ni «acertamos» ni «¿cómo sabíamos?» (con un resultado de mentira).
+    const flojo = { ...res, acertamos: false, nivel_referencia: "medio" };
+    for (const idioma of IDIOMAS) for (const variante of ["A", "B"]) {
+      const p = piezaAcierto(acierto, flojo, especiesDatos, { fechaPublicacion: fechasPub(acierto.fecha)[0], variante, idioma });
+      const cap = captionAcierto(acierto, flojo, { fechaPublicacion: fechasPub(acierto.fecha)[0], variante, idioma, credito: CREDITO });
+      const todo = textosVisibles(p, cap);
+      assert.doesNotMatch(todo, ACIERTO_RE[idioma]);
+      assert.doesNotMatch(todo, /sab[ií]amos|did we know/i);
+      assert.equal(p.gancho.tipo, "resultado");
     }
   });
 
@@ -147,8 +170,10 @@ for (const f of ficheros) {
       if (c.idioma === "es") assert.ok(hashtags.includes("#txipiron"));
     }
     // En inglés y portugués se dice que es España (el mercado no es el suyo).
-    assert.match(visibles({ idioma: "en", variante: 1, fecha: fechasPub(acierto.fecha)[0] }).cap, /Basque coast of Spain/);
-    assert.match(visibles({ idioma: "pt", variante: 1, fecha: fechasPub(acierto.fecha)[0] }).cap, /costa basca \(Espanha\)/);
+    for (const variante of VARIANTES) {
+      assert.match(visibles({ idioma: "en", variante, fecha: fechasPub(acierto.fecha)[0] }).cap, /Basque coast of Spain/);
+      assert.match(visibles({ idioma: "pt", variante, fecha: fechasPub(acierto.fecha)[0] }).cap, /costa basca \(Espanha\)/);
+    }
   });
 
   test(`${f}: solo se resaltan las especies que el motor pone arriba`, () => {
@@ -158,7 +183,7 @@ for (const f of ficheros) {
       assert.equal(r.resaltada, !!fila && fila.puesto <= max && fila.nivel !== "malo", r.id);
     }
     for (const idioma of IDIOMAS) {
-      const { p } = visibles({ idioma, variante: 1, fecha: fechasPub(acierto.fecha)[0] });
+      const { p } = visibles({ idioma, variante: "lista", fecha: fechasPub(acierto.fecha)[0] });
       assert.equal(p.clasificacion.lista.filter((c) => c.marca).length, res.resaltadas.filter((r) => r.resaltada).length);
       assert.ok(p.clasificacion.lista.filter((c) => c.marca).every((c) => c.marca === TEXTOS[idioma].marca));
       assert.ok(p.clasificacion.lista.length <= max);
@@ -188,4 +213,78 @@ test("Portugal no tiene mercado en el robot (se sube a mano); NZ va con su merca
   assert.equal(TEXTOS.pt.mercado, null);
   assert.equal(TEXTOS.en.mercado, "nz");
   assert.equal(TEXTOS.es.mercado, "es");
+});
+
+for (const f of ficheros) {
+  const { acierto, marino, tiempo, posicion } = cargarAcierto(f);
+  const res = calcularAcierto(acierto, especiesDatos, marino, tiempo, posicion);
+  const pub = fechasPub(acierto.fecha)[0];
+  // Palabras de una pantalla (sin contar emojis ni signos sueltos).
+  const palabras = (t) => String(t).replace(/\*/g, "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+  test(`${f}: plantilla corta (A y B): 3 tarjetas como máximo, sin la lista de especies y pocas palabras`, () => {
+    for (const idioma of IDIOMAS) for (const variante of ["A", "B"]) {
+      const p = piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante, idioma });
+      assert.equal(p.plantilla, "corta");
+      assert.equal(p.clasificacion, undefined, "nada de la lista de especies");
+      assert.equal(Object.keys(p.tarjetas).length, 3, "3 tarjetas");
+      assert.ok(p.tarjetas.factores.length <= 3);
+      const visibles = textosVisibles(p, "");
+      // Ningún otro nombre de especie de la clasificación (solo la pescada).
+      for (const c of res.clasificacion.filter((c) => c.id !== acierto.especie)) {
+        const e = especiesDatos.especies.find((x) => x.id === c.id);
+        const nom = e.nombres[idioma] || e.nombres.es;
+        assert.ok(!visibles.toLowerCase().includes(nom.toLowerCase()), `${idioma}: sale «${nom}»`);
+      }
+      const fila = res.clasificacion.find((c) => c.id === acierto.especie);
+      assert.ok(p.puesto.includes(String(fila.puesto)) && p.puesto.includes(String(res.clasificacion.length)), p.puesto);
+      // Unas 6 palabras por pantalla (la pregunta de B, hasta 9: «¿Cómo sabíamos que esa noche salía el txipirón?»).
+      assert.ok(palabras(p.arriba) <= 6, p.arriba);
+      assert.ok(palabras(p.gancho.resultado.texto) <= 6, p.gancho.resultado.texto);
+      if (p.gancho.pregunta) assert.ok(palabras(p.gancho.pregunta) <= 10, p.gancho.pregunta);
+      assert.ok(palabras(p.cierre.pregunta) <= 6, p.cierre.pregunta);
+      assert.ok(palabras(p.cierre.cta) <= 6, p.cierre.cta);
+      assert.equal(p.cierre.web, "costaviva.org");
+      assert.equal(p.gancho.emoji, acierto.emoji);
+    }
+    const es = (variante, fecha = pub) => piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: fecha, variante, idioma: "es" });
+    assert.equal(es("A").gancho.resultado.texto, `${acierto.hechos.cantidad} txipirones en ${acierto.frase_lema.horas} h`);
+    assert.equal(es("A").gancho.tipo, "resultado");
+    assert.equal(es("B").gancho.tipo, "pregunta");
+    assert.equal(es("B").tarjetas.nota.antes, "La app le daba un");
+    assert.equal(es("B").cierre.pregunta.replace(/\*/g, ""), "¿Y en TU spot esta noche?");
+    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante: "A", idioma: "en" }).cierre.pregunta.replace(/\*/g, ""), "What about YOUR spot tonight?");
+    // «Hoy» / «tonight» solo si se publica el mismo día; si no, «esa noche».
+    assert.equal(es("B", acierto.fecha).gancho.pregunta, "¿Cómo sabíamos que hoy salía el txipirón?");
+    assert.equal(es("B").gancho.pregunta, "¿Cómo sabíamos que esa noche salía el txipirón?");
+    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: acierto.fecha, variante: "B", idioma: "en" }).gancho.pregunta, "How did we know the squid would bite tonight?");
+    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante: "B", idioma: "en" }).gancho.pregunta, "How did we know the squid would bite that night?");
+    // Los factores solo si son verdad.
+    const factores = es("A").tarjetas.factores.map((x) => x.texto);
+    assert.equal(factores.includes("Marea subiendo"), res.marea_subiendo_toda_la_franja);
+    assert.equal(factores.includes("Sin luna"), acierto.hechos.luna.sin_luna_en_la_franja);
+    assert.ok(factores.includes(`${String(res.temp_agua[0]).replace(".", ",")} °C`));
+  });
+}
+
+test("variantes: B por defecto, A para la prueba A/B y la lista de antes", () => {
+  assert.equal(VARIANTE_POR_DEFECTO, "B");
+  assert.equal(normalizarVariante(""), "B");
+  assert.equal(normalizarVariante(undefined), "B");
+  assert.equal(normalizarVariante("a"), "A");
+  assert.equal(normalizarVariante("1"), "lista");
+  assert.equal(normalizarVariante("3"), "lista-3");
+  assert.throws(() => normalizarVariante("C"));
+  assert.ok(DURACION_ACIERTO >= 8 && DURACION_ACIERTO <= 9);
+  assert.equal(campanaDeAcierto("2026-12-05", "calamar", "es", "B"), "20261205-reel-acierto-b-calamar");
+  assert.equal(campanaDeAcierto("2026-12-05", "calamar", "en", "A"), "20261205-reel-acierto-nz-a-calamar");
+});
+
+test("la variante llega de reel-pendiente.json a posts-publicados.jsonl y a la medida de las 48 h", () => {
+  const leer = (r) => readFileSync(new URL(`../scripts/marketing/${r}`, import.meta.url), "utf8");
+  assert.match(leer("reel-comun.mjs"), /\.\.\.\(variante \? \{ variante \} : \{\}\)/);
+  assert.match(leer("publicar-borrador-instagram.mjs"), /pendiente\.variante \? \{ variante: pendiente\.variante \}/);
+  assert.match(leer("publicar-pieza.mjs"), /"posts-publicados\.jsonl", \{[^}]*pieza\.variante \? \{ variante: pieza\.variante \}/);
+  assert.match(leer("medir-metricas-instagram.mjs"), /post\.variante \? \{ variante: post\.variante \}/);
+  assert.match(leer("reel-acierto.mjs"), /apuntarReel\(\{[\s\S]*?variante,[\s\S]*?\}\)/);
 });

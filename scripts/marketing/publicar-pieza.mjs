@@ -182,12 +182,12 @@ async function main() {
       if (red === "instagram") {
         if (!creationId && !pieza.publicUrl) throw new Error("No hay borrador de Instagram para esta pieza");
         const id = await publicarInstagram(creationId, pieza);
-        apuntar("posts-publicados.jsonl", { postId: id, red: "instagram", fecha: new Date().toISOString(), issueNumber: ISSUE || null, campana: pieza.campana || null, medido: false });
+        apuntar("posts-publicados.jsonl", { postId: id, red: "instagram", fecha: new Date().toISOString(), issueNumber: ISSUE || null, campana: pieza.campana || null, ...(pieza.variante ? { variante: pieza.variante } : {}), medido: false });
         const enlace = await enlaceInstagram(id);
         hechos.push(`Instagram (id ${id})${enlace ? `: ${enlace}` : ""}`);
       } else {
         const id = await publicarFacebook(pieza);
-        apuntar("posts-facebook.jsonl", { postId: id, red: "facebook", fecha: new Date().toISOString(), issueNumber: ISSUE || null, campana: pieza.campana || null, reel: !!pieza.esReel });
+        apuntar("posts-facebook.jsonl", { postId: id, red: "facebook", fecha: new Date().toISOString(), issueNumber: ISSUE || null, campana: pieza.campana || null, ...(pieza.variante ? { variante: pieza.variante } : {}), reel: !!pieza.esReel });
         hechos.push(`Facebook (id ${id}): ${enlaceFacebook(id, pieza.esReel)}`);
       }
     } catch (e) {

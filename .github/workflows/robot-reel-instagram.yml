@@ -65,7 +65,7 @@ on:
         required: false
         type: string
       variante:
-        description: "Solo con tipo acierto: variante del gancho y del texto (1, 2 o 3; vacío = 1)"
+        description: "Solo con tipo acierto: variante del gancho para pruebas A/B (B = «¿Cómo sabíamos que…?», A = «10 txipirones en 3 h 🦑», ambas de 9 s; lista, lista-2 o lista-3 = la de 15 s con la lista de especies; vacío = B)"
         required: false
         type: string
       clip:
