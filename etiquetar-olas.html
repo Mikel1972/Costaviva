@@ -52,7 +52,9 @@
   .panel-bandas .bandas button:disabled { opacity: 0.45; cursor: default; }
   .panel-bandas .cuenta { max-width: 1100px; margin: 0 auto 6px; font-size: 12.5px; color: var(--tinta-2); }
   .grande { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .grande img { max-width: 100%; max-height: 100%; }
+  /* La lupa ocupa toda la pantalla (2026-12-04, Mikel: «tiene que ser más grande»). */
+  .grande { padding: 0; cursor: zoom-out; }
+  .grande img { width: 100vw; height: 100dvh; object-fit: contain; image-rendering: auto; }
   .estado { text-align: center; font-size: 14px; color: var(--tinta-2); margin-top: 40px; }
   .oculto { display: none; }
 </style>
