@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-02-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261102-especies-nz-kingfish",
-      "en": "2026-11-01T05:16:22.102Z"
-    },
     "2026-11-02-reel": {
       "tipo": "reel-peces",
       "campana": "20261102-reel-peces-burriana",
@@ -194,6 +189,11 @@
       "tipo": "reel-visibilidad",
       "campana": "20261205-reel-visibilidad",
       "en": "2026-12-04T17:14:28.186Z"
+    },
+    "2026-12-05-reel-acierto": {
+      "tipo": "reel-acierto-calamar",
+      "campana": "20261205-reel-acierto-calamar",
+      "en": "2026-12-04T18:15:00.575Z"
     },
     "2026-12-05-reel-nz": {
       "tipo": "reel-condiciones",
