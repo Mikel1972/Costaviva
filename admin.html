@@ -63,6 +63,17 @@
   #matrizParalelas:empty { display: none; }
   table.ficha-matriz { font-size: 12px; margin: 4px 0 8px; }
   table.ficha-matriz td { padding: 3px 8px; }
+  /* Línea de tiempo de la matriz (2026-12-04): franjas a todo el ancho. */
+  .pestanas-matriz { display: flex; gap: 6px; margin: 4px 0 10px; }
+  .pestanas-matriz button { font: inherit; font-size: 12.5px; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+  .pestanas-matriz button[aria-selected="true"] { background: var(--mar-2); color: var(--blanco); border-color: var(--mar-2); }
+  .controles-matriz select[multiple] { min-height: 64px; }
+  .nav-periodo { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .nav-periodo button { font: inherit; font-size: 18px; width: 44px; height: 36px; border-radius: 8px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+  .nav-periodo span { flex: 1; text-align: center; font-weight: 700; font-size: 13.5px; }
+  #ltGrafico { color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 0; margin: 0 -8px; }
+  #ltGrafico:empty { display: none; }
+  #ltLeyenda { font-size: 11.5px; margin: 4px 0; line-height: 1.7; }
 
   /* Invitaciones (2026-10-08) */
   .barra-invitar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
@@ -212,7 +223,30 @@
   <!-- Matriz de momentos (2026-12-04): un punto por captura, picada o rato
        sin nada, con todas las variables (tabla privada matriz_momentos, la
        lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
-  <h2 style="font-size:15px; margin:28px 0 6px;">🧭 Matriz de momentos</h2>
+  <h2 style="font-size:15px; margin:28px 0 6px;" id="matriz">🧭 Matriz de momentos</h2>
+  <div class="pestanas-matriz" role="tablist">
+    <button type="button" role="tab" id="matrizTabLinea" aria-selected="true" aria-controls="vistaLinea">Línea de tiempo</button>
+    <button type="button" role="tab" id="matrizTabDispersion" aria-selected="false" aria-controls="vistaDispersion">Dispersión</button>
+  </div>
+  <!-- Línea de tiempo (2026-12-04, Mikel: «que TODAS las variables, fases
+       lunares, TODO, esté recogido ahí, y que se superpongan las capturas,
+       por especialidad»). assets/js/linea-tiempo.js; series de Storage. -->
+  <section id="vistaLinea" role="tabpanel" aria-labelledby="matrizTabLinea">
+    <p class="resumen" style="margin:0 0 6px;">Cómo leerlo: cada franja es una condición (luna, marea, presión, viento, olas, agua…) y todas comparten el mismo eje de tiempo, de izquierda a derecha. Lo sombreado es la noche y, más claro, el crepúsculo. Cada captura es una línea vertical que cruza todas las franjas, con un símbolo arriba: el color dice la especie y la forma cómo se pescó (● costa, ▲ barco, ◆ submarina). Las picadas van en pequeño y los intentos sin captura, como una banda gris. Mira qué tienen en común las líneas de una especie: si caen siempre con la marea subiendo o con la presión bajando, ahí hay algo. Toca una línea para ver su ficha. Cambia de periodo con las flechas o deslizando el dedo.</p>
+    <div class="controles-matriz">
+      <label>Spot <select id="ltSpot"></select></label>
+      <label>Capturas de <select id="ltAmbito"><option value="spot">Ese spot</option><option value="region">Toda su región</option></select></label>
+      <label>Especie <select id="ltEspecie" multiple></select></label>
+      <label>Modalidad <select id="ltModalidad"><option value="">Todas</option><option value="costa">Costa</option><option value="embarcacion">Barco / embarcación</option><option value="submarina">Submarina</option></select></label>
+      <label>Periodo <select id="ltPeriodo"></select></label>
+    </div>
+    <div class="nav-periodo"><button type="button" id="ltAtras" aria-label="Periodo anterior">←</button><span id="ltEtiqueta"></span><button type="button" id="ltAdelante" aria-label="Periodo siguiente">→</button></div>
+    <p class="resumen" id="ltEstado">Cargando…</p>
+    <div id="ltLeyenda"></div>
+    <div id="ltGrafico"></div>
+    <div id="ltFicha" style="margin-top:10px; font-size:12.5px;"></div>
+  </section>
+  <section id="vistaDispersion" role="tabpanel" aria-labelledby="matrizTabDispersion" hidden>
   <p class="resumen" style="margin:0 0 6px;">Cada punto es un momento de pesca (una captura, una picada o un rato sin nada). Eliges dos condiciones, por ejemplo la temperatura del agua y la presión, y ves dónde caen las capturas (en color) y los intentos sin captura (en gris). Si con los meses las capturas de una especie se juntan en una zona del gráfico, esa combinación es la que funciona. Ahora hay pocos datos: el histórico se termina de rellenar en unas dos semanas.</p>
   <p class="resumen" id="resumenMatriz">Cargando…</p>
   <div class="controles-matriz" id="controlesMatriz" hidden>
@@ -228,6 +262,7 @@
   <div id="matrizGrafico"></div>
   <div id="matrizParalelas" style="margin-top:12px;"></div>
   <div id="matrizFicha" style="margin-top:10px; font-size:12.5px;"></div>
+  </section>
   <h2 style="font-size:15px; margin:28px 0 6px;">🎣 Reglas expertas del índice de pesca</h2>
   <p class="resumen" id="resumenReglas">Cargando reglas…</p>
   <div style="overflow-x:auto;">
@@ -288,6 +323,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { COLUMNAS, filasTabla, textoPct } from "/assets/js/metricas-captacion.js";
 import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 import * as MatrizMapa from "/assets/js/matriz-mapa.js";
+import * as LT from "/assets/js/linea-tiempo.js";
+import { regionPorCoordenadas, zonaPorCoordenadas } from "/assets/js/regiones.js";
 
 // Panel de administrador (2026-09-13), pedido explícito del usuario:
 // ver quién está inscrito, pudiendo pausarlo o eliminarlo — "como en
@@ -681,18 +718,23 @@ cargarAprendizaje();
 // aplicada, la función no existe y solo se dice.
 async function cargarMatriz() {
   const resumen = document.getElementById("resumenMatriz");
-  let filas;
+  let filas = [], avisoFilas = "";
   try {
     const { data, error } = await supabase.rpc("admin_matriz_momentos", { p_limite: 5000 });
     if (error) throw error;
     filas = Array.isArray(data) ? data : [];
+    if (!filas.length) avisoFilas = "Todavía no hay momentos calculados (lo hace matriz-momentos.yml cada noche).";
   } catch (e) {
-    resumen.textContent = /admin_matriz_momentos|function|404|PGRST202/i.test(e?.message || e?.code || "")
+    avisoFilas = /admin_matriz_momentos|function|404|PGRST202/i.test(e?.message || e?.code || "")
       ? "La matriz aún no existe: falta aplicar la migración 20261204220000_matriz_momentos.sql."
       : "No se pudo cargar la matriz de momentos.";
-    return;
   }
-  if (!filas.length) { resumen.textContent = "Todavía no hay momentos calculados (lo hace matriz-momentos.yml cada noche)."; return; }
+  // La línea de tiempo sale aunque no haya momentos: las series son públicas.
+  iniciarLineaTiempo(filas, avisoFilas).catch((e) => {
+    document.getElementById("ltEstado").textContent = "No se pudo cargar la línea de tiempo.";
+    console.warn("línea de tiempo:", e);
+  });
+  if (avisoFilas) { resumen.textContent = avisoFilas; return; }
   const porClave = new Map(filas.map((f) => [f.clave, f]));
   const sel = (id) => document.getElementById(id);
   const opciones = (lista, valor) => lista.map(([v, t]) => `<option value="${v}"${v === valor ? " selected" : ""}>${t}</option>`).join("");
@@ -729,6 +771,172 @@ async function cargarMatriz() {
   });
   pintar();
 }
+// Pestañas: línea de tiempo (principal) y dispersión (secundaria).
+for (const [tab, vista] of [["matrizTabLinea", "vistaLinea"], ["matrizTabDispersion", "vistaDispersion"]]) {
+  document.getElementById(tab).addEventListener("click", () => {
+    for (const [t, v] of [["matrizTabLinea", "vistaLinea"], ["matrizTabDispersion", "vistaDispersion"]]) {
+      document.getElementById(t).setAttribute("aria-selected", String(t === tab));
+      document.getElementById(v).hidden = v !== vista;
+    }
+    if (vista === "vistaLinea") window.dispatchEvent(new Event("resize"));
+  });
+}
+
+// Línea de tiempo (2026-12-04). Las series de cada spot y mes son públicas
+// (Storage, gzip + base64, se descomprimen aquí con DecompressionStream); las
+// capturas, picadas e intentos vienen de admin_matriz_momentos() (es_admin()).
+async function iniciarLineaTiempo(filas, avisoFilas) {
+  const sel = (id) => document.getElementById(id);
+  const estado = sel("ltEstado");
+  const hoy = new Date().toISOString().slice(0, 10);
+  const r = await fetch(`${LT.URL_SERIES}indice.json?v=${hoy}`).catch(() => null);
+  const indice = r && r.ok ? await r.json().catch(() => null) : null;
+  const spotsIndice = indice?.spots || {};
+  if (!Object.keys(spotsIndice).length) {
+    estado.textContent = "Todavía no hay series guardadas (las llena series-spots.yml cada noche; el histórico se completa en unas dos semanas).";
+    return;
+  }
+  const [datos, rios] = await Promise.all([
+    fetch("/assets/datos/especies.json").then((x) => x.json()).catch(() => null),
+    fetch("/assets/datos/rios.json").then((x) => x.json()).then((x) => x.rios || []).catch(() => []),
+  ]);
+  const porClave = new Map(filas.map((f) => [f.clave, f]));
+  const usoSpot = new Map();
+  for (const f of filas) if (f.spot_serie) usoSpot.set(f.spot_serie, (usoSpot.get(f.spot_serie) || 0) + 1);
+  const slugs = Object.keys(spotsIndice).sort((a, b) => (usoSpot.get(b) || 0) - (usoSpot.get(a) || 0) || a.localeCompare(b));
+  const conMomentos = slugs.filter((s) => usoSpot.get(s)), resto = slugs.filter((s) => !usoSpot.get(s));
+  const opt = (v, t) => `<option value="${escHtml(v)}">${escHtml(t)}</option>`;
+  sel("ltSpot").innerHTML = (conMomentos.length ? `<optgroup label="Con momentos de pesca">${conMomentos.map((s) => opt(s, `${LT.nombreSpot(s)} (${usoSpot.get(s)})`)).join("")}</optgroup>` : "")
+    + `<optgroup label="${conMomentos.length ? "Resto" : "Spots con serie"}">${resto.map((s) => opt(s, LT.nombreSpot(s))).join("")}</optgroup>`;
+  const presentes = MatrizMapa.especiesPresentes(filas);
+  const nombreEsp = new Map((datos?.especies || []).map((e) => [e.id, e.nombres?.es || e.id]));
+  const ordenEspecies = [...presentes, ...[...nombreEsp.keys()].filter((id) => !presentes.includes(id))];
+  sel("ltEspecie").innerHTML = opt("", "Todas") + ordenEspecies.map((id) => opt(id, `${nombreEsp.get(id) || id}${presentes.includes(id) ? " ●" : ""}`)).join("");
+  sel("ltPeriodo").innerHTML = LT.PERIODOS.map(([v, t]) => opt(v, t)).join("");
+  sel("ltPeriodo").value = "mes";
+
+  const ultimoMes = (slug) => Object.keys(spotsIndice[slug] || {}).sort().pop() || hoy.slice(0, 7);
+  const st = { spot: slugs[0], ambito: "spot", especies: [], modalidad: "", periodo: "mes", ancla: null };
+  const anclaDe = (slug) => { const m = ultimoMes(slug); return m === hoy.slice(0, 7) ? hoy : `${m}-01`; };
+  st.ancla = anclaDe(st.spot);
+
+  // Caché de meses descargados (spot|mes y rios|mes).
+  const cache = new Map();
+  const bajar = (ruta) => {
+    if (!cache.has(ruta)) cache.set(ruta, fetch(`${LT.URL_SERIES}${ruta}`).then((x) => (x.ok ? x.text() : null)).then((t) => (t ? LT.decodificarMes(t) : null)).catch(() => null));
+    return cache.get(ruta);
+  };
+  const cacheIndices = new Map();
+  let vez = 0, ultimo = null;
+
+  const aplicarControles = () => {
+    sel("ltSpot").value = st.spot;
+    sel("ltAmbito").value = st.ambito;
+    sel("ltModalidad").value = st.modalidad;
+    sel("ltPeriodo").value = st.periodo;
+    for (const o of sel("ltEspecie").options) o.selected = o.value ? st.especies.includes(o.value) : !st.especies.length;
+  };
+
+  const dibujar = () => {
+    if (!ultimo) return;
+    const ancho = sel("ltGrafico").clientWidth || 360;
+    sel("ltGrafico").innerHTML = LT.svgLineaTiempo(ultimo.modelo, { ancho, especiesIndice: ultimo.especiesIndice, marcadores: ultimo.marcadores, ordenEspecies });
+  };
+
+  const pintar = async () => {
+    const mia = ++vez;
+    const rango = LT.rangoPeriodo(st.periodo, st.ancla);
+    sel("ltEtiqueta").textContent = rango.etiqueta;
+    estado.textContent = "Cargando la serie…";
+    const meses = LT.mesesDeRango(rango.desde, rango.hasta);
+    const delSpot = (await Promise.all(meses.map((m) => (spotsIndice[st.spot]?.[m] !== undefined ? bajar(LT.rutaMes(st.spot, m)) : null)))).filter(Boolean);
+    if (mia !== vez) return;
+    const ref = delSpot[0] || (await bajar(LT.rutaMes(st.spot, ultimoMes(st.spot))));
+    if (!ref) { estado.textContent = "No se pudo leer la serie de ese spot."; sel("ltGrafico").innerHTML = ""; return; }
+    const lugar = { lat: ref.lat, lon: ref.lon, zona: ref.zona || zonaPorCoordenadas(ref.lat, ref.lon) };
+    const region = regionPorCoordenadas(lugar.lat, lugar.lon);
+    const horas = LT.horasDeMeses(delSpot, rango.desde, rango.hasta, ref.factor_ola ?? 1);
+    // Caudal del río del spot (foto diaria de series/rios/), si tiene aforo real.
+    let caudales = null;
+    const rio = LT.rioDeSpot(rios, st.spot);
+    if (rio?.clave) {
+      caudales = new Map();
+      for (const m of await Promise.all(meses.map((x) => bajar(LT.rutaRios(x))))) {
+        for (const [fecha, v] of Object.entries(m?.dias || {})) if (Number.isFinite(v?.[rio.clave]?.caudal)) caudales.set(fecha, v[rio.clave].caudal);
+      }
+    }
+    const marcadores = LT.marcadoresDe(filas, horas.map((h) => h.hora), { spot: st.spot, region: st.ambito === "region" ? region : null, especies: st.especies, modalidad: st.modalidad || null });
+    // Índice de las especies elegidas (como mucho 4; el motor de la app). Con
+    // «Todas», el de las 3 especies con más capturas en el periodo.
+    const especiesIndice = st.especies.length ? st.especies.slice(0, 4) : LT.especiesDeMarcadores(marcadores).slice(0, 3);
+    if (especiesIndice.length && datos) estado.textContent = "Calculando el índice…";
+    await new Promise((ok) => setTimeout(ok, 0));
+    if (mia !== vez) return;
+    const indices = {};
+    for (const id of especiesIndice) {
+      const k = `${st.spot}|${rango.desde}|${rango.hasta}|${st.modalidad || "costa"}|${id}`;
+      if (!cacheIndices.has(k)) cacheIndices.set(k, LT.indicesDeEspecies(datos, horas, [id], { ...lugar, region, modalidad: st.modalidad || "costa" })[id] || null);
+      if (cacheIndices.get(k)) indices[id] = cacheIndices.get(k);
+    }
+    const modelo = LT.construirModelo(horas, lugar, { caudales, indices, lunaSalidas: horas.length <= 24 * 93 });
+    ultimo = { modelo, especiesIndice, marcadores };
+    const sinDatos = LT.franjasDe(modelo, especiesIndice).filter((f) => !f.conDatos).map((f) => f.titulo.toLowerCase());
+    const cap = marcadores.filter((m) => m.tipo === "captura").length, obs = marcadores.filter((m) => m.tipo === "observada").length;
+    estado.textContent = `${LT.nombreSpot(st.spot)} (${region}) · ${cap} captura${cap === 1 ? "" : "s"}${obs ? ` y ${obs} observaci${obs === 1 ? "ón" : "ones"}` : ""} en este periodo${avisoFilas ? ` · ${avisoFilas}` : ""}${sinDatos.length ? ` · Sin datos: ${sinDatos.join(", ")}.` : ""}`;
+    sel("ltLeyenda").innerHTML = LT.leyendaMarcadores(marcadores, ordenEspecies);
+    dibujar();
+  };
+
+  const mover = (paso) => { st.ancla = LT.moverPeriodo(st.periodo, st.ancla, paso); pintar(); };
+  sel("ltAtras").addEventListener("click", () => mover(-1));
+  sel("ltAdelante").addEventListener("click", () => mover(1));
+  sel("ltSpot").addEventListener("change", () => { st.spot = sel("ltSpot").value; st.ancla = anclaDe(st.spot); pintar(); });
+  sel("ltAmbito").addEventListener("change", () => { st.ambito = sel("ltAmbito").value; pintar(); });
+  sel("ltModalidad").addEventListener("change", () => { st.modalidad = sel("ltModalidad").value; pintar(); });
+  sel("ltPeriodo").addEventListener("change", () => { st.periodo = sel("ltPeriodo").value; pintar(); });
+  sel("ltEspecie").addEventListener("change", () => {
+    const elegidas = [...sel("ltEspecie").selectedOptions].map((o) => o.value);
+    st.especies = elegidas.includes("") ? [] : elegidas;
+    pintar();
+  });
+  // Deslizar el dedo a izquierda o derecha cambia de periodo.
+  let toque = null;
+  sel("ltGrafico").addEventListener("touchstart", (e) => { const t = e.touches[0]; toque = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  sel("ltGrafico").addEventListener("touchend", (e) => {
+    if (!toque) return;
+    const t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 40) mover(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  sel("ltGrafico").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-clave]");
+    if (!c) return;
+    sel("ltFicha").innerHTML = MatrizMapa.fichaHTML(porClave.get(c.getAttribute("data-clave")));
+    sel("ltFicha").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  let espera = null;
+  window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(dibujar, 150); });
+  // Enlace filtrado (#linea?spot=...&especie=...): lo usa la lista de lo que
+  // va encontrando el robot.
+  const desdeEnlace = () => {
+    const e = LT.leerEnlace(location.hash);
+    if (!e) return false;
+    if (e.spot && spotsIndice[e.spot]) st.spot = e.spot;
+    st.especies = (e.especies || []).filter((id) => ordenEspecies.includes(id));
+    st.modalidad = e.modalidad || "";
+    st.periodo = LT.PERIODOS.some(([v]) => v === e.periodo) ? e.periodo : "mes";
+    st.ambito = e.region ? "region" : "spot";
+    st.ancla = /^\d{4}-\d\d-\d\d$/.test(e.fecha || "") ? e.fecha : anclaDe(st.spot);
+    aplicarControles();
+    sel("matrizTabLinea").click();
+    sel("matriz").scrollIntoView({ behavior: "smooth" });
+    pintar();
+    return true;
+  };
+  window.addEventListener("hashchange", desdeEnlace);
+  if (!desdeEnlace()) { aplicarControles(); pintar(); }
+}
+
 cargarMatriz();
 
 // Tu sonda frente al modelo (2026-10-10): sesgo medio (sonda − modelo) de TUS

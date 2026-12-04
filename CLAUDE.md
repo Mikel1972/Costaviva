@@ -7098,6 +7098,40 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
   (la PR la abre `robot-diseno-pr.yml`). **Pendiente (Mikel): crearla en
   claude.ai/code/routines.**
 
+### Línea de tiempo de la matriz (2026-12-04, Mikel: «que TODAS las variables, fases lunares, TODO, esté recogido ahí, y que se superpongan las capturas, por especialidad»)
+
+Vista principal de «🧭 Matriz de momentos» en `admin.html` (la dispersión
+queda como pestaña secundaria). Solo admin: el módulo
+`assets/js/linea-tiempo.js` solo lo importa `admin.html` y no sale en i18n
+(test `test/linea-tiempo.test.js`).
+
+- **Controles:** spot de los que tienen serie (`series/indice.json`; arriba
+  los que tienen momentos), «Capturas de» ese spot o toda su región, especie
+  (todas, una o varias), modalidad y periodo (semana, mes, 3 meses,
+  temporada, año) con flechas ← → y gesto de deslizar.
+- **Franjas apiladas, mismo eje de tiempo:** sol (noche y crepúsculo náutico
+  sombreados en todas), luna (% iluminada, fases, salida ↑ y puesta ↓ hasta
+  un mes), marea (nivel, pleamares ● y bajamares ○, coeficiente), presión y
+  barras de su cambio en 3 h, viento con rachas y flechas, oleaje con periodo
+  y flechas, mar de fondo, agua y aire, lluvia y nubes, turbidez, clorofila y
+  frentes, corriente con flechas, caudal del río (foto diaria de
+  `series/rios/`, solo ríos con aforo) y el índice de las especies elegidas
+  (con «Todas», el de las 3 con más capturas del periodo; motor
+  `calcularVentana`). Sin datos en el periodo → franja plegada «sin datos».
+- **Encima:** línea vertical por captura (color = especie, forma = modalidad:
+  ● costa, ▲ barco, ◆ submarina), picadas en pequeño, intentos sin captura
+  como banda gris durante la salida (`datos.salida`, desde `VERSION_MATRIZ` 3;
+  antes, ±2 h), observaciones de `CALIBRACION.jsonl` con borde discontinuo.
+  Al tocar, la ficha de `matriz-mapa.js`.
+- **Rendimiento:** el navegador baja solo los meses del periodo (caché en
+  memoria) y los descomprime con `DecompressionStream("gzip")`; SVG propio,
+  ~1 punto por píxel (`reducir`). Un año sintético se pinta en < 1 s.
+- **Enlace filtrado:** `admin.html#linea?spot=…&especie=…&modalidad=…&periodo=…&fecha=…`
+  (`enlaceLinea` / `leerEnlace`).
+- **Prueba en Chromium móvil** con series y momentos INVENTADOS
+  (`test/serie-sintetica.mjs`, `test/navegador/linea-tiempo.test.mjs`); con
+  `CAPTURA_LINEA_TIEMPO=<png>` guarda una captura de pantalla.
+
 ## Lista de ríos en `assets/datos/rios.json` (2026-12-04)
 
 La lista `RIOS` que vivía dentro de `index.html` es ahora
