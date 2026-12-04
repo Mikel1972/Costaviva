@@ -15,10 +15,19 @@ name: Series históricas por spot (sin IA)
 #
 # A mano: modo `capas-historicas` vuelca una vez la turbidez y los frentes que
 # ya teníamos guardados.
+#
+# Hora (trampa 15 de comun: un `schedule:` diario de GitHub puede salir horas
+# tarde o saltarse días): la lanza pg_cron a las 01:03 UTC (02:03 en invierno,
+# 03:03 en verano en Madrid) con
+# 20261204230000_programador_series_matriz.sql (pendiente del sí de Mikel),
+# antes de matriz-momentos.yml (03:03 UTC), que lee estas series. El
+# `schedule:` de las 03:37 UTC queda de respaldo, como en flota-ais.yml: si
+# pg_cron ya la lanzó hoy, no se repite (gastaría dos veces la cuota de
+# Open-Meteo del relleno).
 
 on:
   schedule:
-    - cron: "37 3 * * *" # 03:37 UTC (respaldo de GitHub, trampa 15: puede saltarse días; el relleno se pone al día solo)
+    - cron: "37 3 * * *" # respaldo: 03:37 UTC (lo normal es pg_cron a las 01:03; trampa 15)
   workflow_dispatch:
     inputs:
       modo:
@@ -32,6 +41,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # ¿ya la lanzó pg_cron hoy? (respaldo)
 
 concurrency:
   group: series-spots
@@ -49,20 +59,36 @@ jobs:
       MODO: ${{ inputs.modo || 'todo' }}
       MAX_UNIDADES: ${{ inputs.max_unidades || vars.SERIES_MAX_UNIDADES || '3000' }}
     steps:
+      - name: ¿Ya corrió hoy? (solo el respaldo del schedule)
+        id: ya
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          desde=$(date -u +%Y-%m-%dT00:00:00Z)
+          n=$(curl -sfS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/series-spots.yml/runs?event=workflow_dispatch&created=%3E%3D$desde&per_page=5" \
+            | jq '[.workflow_runs[] | select(.conclusion != "failure" and .conclusion != "cancelled")] | length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "pg_cron ya la lanzó hoy (UTC): el respaldo no la repite."
+            echo "saltar=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.ya.outputs.saltar != 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.ya.outputs.saltar != 'true'
         with:
           node-version: "20"
 
       - name: Al día (últimos 3 días, turbidez, frentes y caudales)
-        if: ${{ env.MODO == 'todo' || env.MODO == 'al-dia' }}
+        if: ${{ steps.ya.outputs.saltar != 'true' && (env.MODO == 'todo' || env.MODO == 'al-dia') }}
         run: node scripts/series/actualizar.mjs --al-dia
 
       - name: Relleno hacia atrás (dentro del tope de cuota)
-        if: ${{ always() && (env.MODO == 'todo' || env.MODO == 'relleno') }}
+        if: ${{ always() && steps.ya.outputs.saltar != 'true' && (env.MODO == 'todo' || env.MODO == 'relleno') }}
         run: node scripts/series/actualizar.mjs --relleno --max-unidades "$MAX_UNIDADES"
 
       - name: Turbidez y frentes ya guardados (una vez)
-        if: ${{ env.MODO == 'capas-historicas' }}
+        if: ${{ steps.ya.outputs.saltar != 'true' && env.MODO == 'capas-historicas' }}
         run: node scripts/series/actualizar.mjs --capas-historicas

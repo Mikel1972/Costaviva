@@ -5406,6 +5406,20 @@ GitHub trata los `schedule:` como "cuando pueda": `camaras-salud.yml` y `notific
 - El `schedule:` de los dos workflows se queda como respaldo, con `concurrency` para que dos ejecuciones no se solapen.
 - Para añadir otra tarea: añadir su fichero a la lista de `lanzar_workflow_github()` y un `cron.schedule` nuevo, en una migración.
 - **Estado:** hasta el 2026-10-08 no funcionaba (sin clave en Vault: camaras-salud.yml corrió 50 veces por `schedule` y 6 a mano en 10 días, en vez de ~480). La clave ya está guardada (prueba 204 del 2026-10-08, 16:09 UTC); cada trabajo nuevo de pg_cron solo empieza a correr cuando se aplica su migración. `espuma-camaras.yml` se añade a la lista en `20261008210000_programador_espuma_camaras.sql`, y `robot-marketing-instagram.yml`/`robot-reel-instagram.yml` en `20261009130000_programador_marketing.sql` (calendario de redes; misma lista de seis que `20261009140000_programador_aprendizaje.sql`, que añade `aprendizaje-semanal.yml`). La clave ya está en Vault (prueba 204 del 2026-10-08, 16:09 UTC).
+- **Robots nocturnos de la matriz (2026-12-04)**: `series-spots.yml` a las
+  01:03 UTC y `matriz-momentos.yml` a las 03:03 UTC, en
+  `20261204230000_programador_series_matriz.sql` (**sin aplicar**, pendiente
+  del sí de Mikel; misma clave de Vault, ningún secreto nuevo). Horas elegidas
+  para no coincidir con los pesados de la noche: copia-bd 02:17,
+  lonjas-historico 02:41, retención (domingos) 03:17, vigía del esquema 03:41.
+  El `schedule:` de cada uno se queda de respaldo, pero con el paso
+  «¿Ya corrió hoy?» de `flota-ais.yml` (si hay un `workflow_dispatch` de hoy,
+  UTC, que no falló, no hace nada): las series gastan cuota de Open-Meteo y
+  no deben correr dos veces. Test: `test/programador-series-matriz.test.js`
+  (la lista cerrada es la anterior más estos dos, y todo lo que lanza pg_cron
+  está en ella). Si se aplica antes que `20261202190000_programador_vigia_frescura.sql`,
+  la lista ya incluye el vigía y la presión, pero sus trabajos de pg_cron no
+  existirán hasta aplicar la suya.
 
 ## Cámaras caídas: fuera de la vista a las 24 h, e IPCamLive resuelto en vivo (2026-09-28)
 
@@ -6949,9 +6963,12 @@ con la ventana que haga falta. Sin IA, sin datos de usuarios.
   MFWAM 10/2021, mareas/corrientes SMOC y agua 01/2022). La atmósfera sale de
   `historical-forecast` (los mismos modelos de la app) y, si falla, de
   `archive` (ERA5).
-- **Workflow `series-spots.yml`** (03:37 UTC, solo main, `AUTOMATION_PAUSED`;
-  el `schedule:` de GitHub puede saltarse días, trampa 15: si pasa, el
-  relleno y el «al día» de 3 días se ponen al día solos): 1) al día, últimos 3
+- **Workflow `series-spots.yml`** (pg_cron a las 01:03 UTC con
+  `20261204230000_programador_series_matriz.sql`, **pendiente del sí de
+  Mikel**; `schedule:` de las 03:37 UTC de respaldo, que no repite si pg_cron
+  ya la lanzó ese día, para no gastar dos veces la cuota; solo main,
+  `AUTOMATION_PAUSED`; si aun así se salta un día, el relleno y el «al día» de
+  3 días se ponen al día solos): 1) al día, últimos 3
   días de todos los spots (todas las coordenadas de una zona en una petición)
   + turbidez + frentes de ayer + caudales; ~350 unidades de cuota por noche
   (~10.500 al mes, ~1 % del plan Standard); 2) relleno hacia atrás por tramos
@@ -7020,7 +7037,9 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
   security definer con `es_admin()`). FK con cascade a la cuenta, la salida,
   la captura y la picada; quien se opuso a las estadísticas no entra y sus
   filas se borran en cada pasada. El robot no imprime nada de nadie.
-- **Workflow `matriz-momentos.yml`** (05:23 UTC, solo main, pausa): solo
+- **Workflow `matriz-momentos.yml`** (pg_cron a las 03:03 UTC, dos horas
+  después de las series, con la misma migración; `schedule:` de las 05:23 UTC
+  de respaldo que no repite; solo main, pausa): solo
   momentos nuevos, de versión vieja (`VERSION_MATRIZ`) o incompletos de antes
   de ayer (los recientes se completan cuando la serie cubre las 48 h de
   «después»; a los 40 días se dan por cerrados). Sin la tabla, termina en
