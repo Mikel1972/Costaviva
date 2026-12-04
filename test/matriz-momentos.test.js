@@ -207,3 +207,10 @@ test("la regla de un solo caso del calamar queda retirada (Mikel: un caso no bas
   assert.deepEqual(validarPropuesta(p), []);
   assert.ok(validarPropuesta({ ...p, motivo_retirada: undefined }).length);
 });
+
+test("horas de la salida para la línea de tiempo (VERSION_MATRIZ 3): cruce de medianoche", () => {
+  assert.deepEqual(M.horasSalida(SALIDA), { fecha: "2026-11-20", inicio: "21:00", fin: "01:00", fin_fecha: "2026-11-21" });
+  assert.deepEqual(M.horasSalida({ fecha: "2026-11-20", hora_inicio: "07:00:00", hora_fin: "10:30:00" }).fin_fecha, "2026-11-20");
+  assert.equal(M.horasSalida({ fecha: "2026-11-20" }), null);
+  assert.ok(M.VERSION_MATRIZ >= 3);
+});

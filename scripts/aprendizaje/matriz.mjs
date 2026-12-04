@@ -41,8 +41,9 @@ import "../../assets/js/nivel-indice.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 2 (2026-12-04): río y caudal del día (momento.rio) desde assets/datos/rios.json
-// y la foto diaria de series/rios/.
-export const VERSION_MATRIZ = 2;
+// y la foto diaria de series/rios/. 3 (2026-12-04): horas de la salida
+// (datos.salida) para la banda «sin captura» de la línea de tiempo del admin.
+export const VERSION_MATRIZ = 3;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
   radio_spot_km: 15,
@@ -303,6 +304,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
       anomalia: ctxSerie?.anomalia || null,
       dias_desde_temporal: ctxSerie?.dias_desde_temporal ?? null,
       prevision,
+      salida: horasSalida(m.salida),
       app: m.app ? Object.fromEntries(Object.entries(m.app).filter(([, v]) => typeof v !== "object")) : null,
       indices,
       fase: { mes: Number(m.fecha.slice(5, 7)), agua_c: agua, agua_anomalia: ctxSerie?.anomalia?.agua_c ?? null, agua_cambio_5d: ctxSerie?.antes?.["5d"]?.tempAgua_cambio ?? null, talla_cm: m.que?.talla_cm ?? null, peso_g: m.que?.peso_g ?? null, horas_luz: astro.horas_luz },
@@ -317,6 +319,16 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
   const viejo = hoy && sumarDias(m.fecha, 40) < hoy;
   fila.completo = pendientesDeDatos.length === 0 || !!viejo;
   return fila;
+}
+
+// Inicio y fin de la salida (línea de tiempo del admin: la banda gris de un
+// intento sin captura dura lo que la salida). fin_fecha: el día siguiente si
+// la jornada cruzó la medianoche.
+export function horasSalida(s) {
+  if (!s?.fecha) return null;
+  const inicio = hhmm(s.hora_inicio), fin = hhmm(s.hora_fin);
+  if (!inicio && !fin) return null;
+  return { fecha: s.fecha, inicio, fin, fin_fecha: fin ? (inicio && fin <= inicio ? sumarDias(s.fecha, 1) : s.fecha) : null };
 }
 
 // Qué momentos hay que (re)calcular esta noche.
