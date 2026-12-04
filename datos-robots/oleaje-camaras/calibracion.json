@@ -1,8 +1,8 @@
 {
- "fecha": "2026-12-04T00:07:22.743Z",
- "lineasHistorial": 15228,
- "etiquetas": 1765,
- "etiquetasClaude": 324,
+ "fecha": "2026-12-04T00:37:21.501Z",
+ "lineasHistorial": 15230,
+ "etiquetas": 1766,
+ "etiquetasClaude": 325,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.2462,
@@ -401,11 +401,11 @@
    "correlacion": 0.522
   },
   "nz-riverton/principal": {
-   "a": 5.3145,
+   "a": 5.2976,
    "p": 0.5,
-   "n": 1465,
+   "n": 1467,
    "nEtiquetas": 0,
-   "nEtiquetasClaude": 98,
+   "nEtiquetasClaude": 99,
    "franjasClaude": [
     "2026-10-11T22",
     "2026-10-15T22",
@@ -468,9 +468,10 @@
     "2026-11-30T00",
     "2026-12-01T00",
     "2026-12-02T00",
-    "2026-12-03T00"
+    "2026-12-03T00",
+    "2026-12-04T00"
    ],
-   "dias": 54,
+   "dias": 55,
    "hMin": 0.23,
    "hMax": 4.42,
    "errorRel": 1,
@@ -732,15 +733,15 @@
   "global": {
    "24-48": {
     "factor": 0.81,
-    "n": 426,
-    "peso": 424.6,
+    "n": 427,
+    "peso": 425.6,
     "mae": 0.26,
     "maeCorregido": 0.23
    },
    "6-24": {
-    "factor": 0.76,
-    "n": 544,
-    "peso": 543.3,
+    "factor": 0.761,
+    "n": 545,
+    "peso": 544.3,
     "mae": 0.27,
     "maeCorregido": 0.22
    },
@@ -976,17 +977,17 @@
      "maeCorregido": 0.06
     },
     "6-24": {
-     "factor": 0.942,
-     "n": 14,
-     "peso": 14,
+     "factor": 0.95,
+     "n": 15,
+     "peso": 15,
      "mae": 0.06,
      "maeCorregido": 0.05
     },
     "24-48": {
-     "factor": 0.929,
-     "n": 30,
-     "peso": 30,
-     "mae": 0.07,
+     "factor": 0.933,
+     "n": 31,
+     "peso": 31,
+     "mae": 0.06,
      "maeCorregido": 0.06
     },
     "48-72": {

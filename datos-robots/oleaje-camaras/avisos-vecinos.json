@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-04T00:07:29.008Z",
+ "actualizado": "2026-12-04T00:37:28.075Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 7,
+   "bajo": 8,
    "spots": [
     "sopelana"
    ]
@@ -36,42 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-27T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-27T00:37:26.946Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1754,6 +1718,51 @@
    "antes": 0.4,
    "referencia": null,
    "visto": "2026-12-03T21:37:29.290Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-04T21:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-04T00:37:28.075Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-04T18:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-04T00:37:28.075Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-05T00:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-04T00:37:28.075Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-04T18:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-04T00:37:28.075Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-04T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-04T00:37:28.075Z"
   }
  ]
 }
