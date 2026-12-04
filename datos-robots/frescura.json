@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-04T05:17:18.737Z",
+ "generado": "2026-12-04T05:21:44.101Z",
  "resumen": {
   "ok": 22,
   "viejo": 2,
@@ -19,7 +19,7 @@
     "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
    ],
    "diagnostico": "Mirar las últimas ejecuciones de prevision-precalculada.yml. Si no se lanza, el trabajo de pg_cron o la clave github_lanzar_workflows de Vault (guardar-token-programador.yml). Si /prevision no trae la cabecera x-prevision: precalculada, la Function la está calculando en vivo (más de 75 min) y gasta CPU de Cloudflare.",
-   "edad_horas": 0.4,
+   "edad_horas": 0.5,
    "estado": "ok",
    "detalle": "105 spots, 0 con error, servida precalculada",
    "fecha": "2026-12-04T04:52:25.869Z"
@@ -36,7 +36,7 @@
     "functions/prevision.js"
    ],
    "diagnostico": "Con la instantánea de MET de menos de 6 h la app debe dar fuenteViento \"metno\". Si la instantánea es fresca y la app dice openmeteo, el fallo está en viento-metno.js; si la instantánea es vieja, en el paso de MET de prevision-precalculada.yml.",
-   "edad_horas": 0.4,
+   "edad_horas": 0.5,
    "estado": "ok",
    "detalle": "105 de 105 spots con viento de MET Norway",
    "fecha": "2026-12-04T04:52:25.869Z"
@@ -51,7 +51,7 @@
     "functions/prevision.js (datosTurbidezPorSpot, clasificarTurbidez)"
    ],
    "diagnostico": "Si turbidez_historico tiene días más nuevos que la app, el fallo está en la lectura de /prevision (límite de 1000 filas de PostgREST: caso real del 12/10 al 02/12). Si la tabla también es vieja, ver turbidez_bd.",
-   "edad_horas": 17.3,
+   "edad_horas": 17.4,
    "estado": "ok",
    "detalle": "41 cámaras con turbidez; la más nueva del 2026-12-03",
    "fecha": "2026-12-03T12:00:00.000Z"
@@ -66,7 +66,7 @@
     "functions/prevision.js (datosCamarasPorSpot)"
    ],
    "diagnostico": "Si camara_estado es fresca y la app no, revisar datosCamarasPorSpot (límite de filas, filtro). Si no, ver camaras_bd.",
-   "edad_horas": 0.5,
+   "edad_horas": 0.6,
    "estado": "ok",
    "detalle": "158 cámaras, 14 sin señal",
    "fecha": "2026-12-04T04:44:41.159Z"
@@ -97,7 +97,7 @@
     "functions/prevision.js (datosBoyasCopernicus)"
    ],
    "diagnostico": "La medida más nueva de las boyas. Si boyas_storage es fresco pero esto no, Copernicus no ha publicado (esperar) o el filtro de horas del script. Si boyas_storage es viejo, el workflow no corre.",
-   "edad_horas": 1.3,
+   "edad_horas": 1.4,
    "estado": "ok",
    "detalle": "27 boyas, 0 sin dato",
    "fecha": "2026-12-04T04:00:00.000Z"
@@ -113,7 +113,7 @@
     "functions/rayos-imagen.js"
    ],
    "diagnostico": "AEMET no responde o cambió el formato de /api-eltiempo/rayos/timeline.",
-   "edad_horas": 2.3,
+   "edad_horas": 2.4,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-04T03:00:00.000Z"
@@ -128,7 +128,7 @@
     "functions/prevision.js (datosCaudalTodos y los datosCaudal* de cada cuenca)"
    ],
    "diagnostico": "Una cuenca con `error` es que su web cambió (p. ej. «no se encontró el array de aforos» = saih.chj.es, Júcar). Mirar la función de esa cuenca.",
-   "edad_horas": 0.5,
+   "edad_horas": 0.6,
    "estado": "viejo",
    "detalle": "una cuenca falla: Error: no se encontró el array de aforos; 6 de 9 ríos con dato (sin dato: sella)",
    "fecha": "2026-12-04T04:45:00.000Z"
@@ -143,7 +143,7 @@
     "functions/prevision.js (estacionesAemetConRespaldo)"
    ],
    "diagnostico": "AEMET_API_KEY de Cloudflare caducada o AEMET caído. Sin la clave, el campo no aparece (no comprobable).",
-   "edad_horas": 1.3,
+   "edad_horas": 1.4,
    "estado": "ok",
    "detalle": "25 estaciones",
    "fecha": "2026-12-04T04:00:00.000Z"
@@ -297,7 +297,7 @@
     "scripts/fuentes/instantanea-met.mjs"
    ],
    "diagnostico": "Con más de 6 h la app vuelve al viento de Open-Meteo. Mirar prevision-precalculada.yml.",
-   "edad_horas": 1.4,
+   "edad_horas": 1.5,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-04T03:53:30.000Z"
@@ -313,7 +313,7 @@
     "functions/_lib/instantaneas.js (MAX_EDAD_HORAS = 36)"
    ],
    "diagnostico": "Con más de 36 h la app deja de usarla. Mirar fuentes-gratuitas.yml (variable FUENTES_GRATUITAS, cuenta de Copernicus).",
-   "edad_horas": 24.6,
+   "edad_horas": 24.7,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-03T04:41:38.000Z"
@@ -434,7 +434,7 @@
     "functions/cielo.js"
    ],
    "diagnostico": "El servicio de METAR no responde o cambió el formato.",
-   "edad_horas": 0.3,
+   "edad_horas": 0.4,
    "estado": "ok",
    "detalle": "estación Bilbao",
    "fecha": "2026-12-04T05:00:00.000Z"
@@ -449,7 +449,7 @@
     "functions/viento-campo.js"
    ],
    "diagnostico": "Open-Meteo en 429 o sin clave (OPEN_METEO_API_KEY de Cloudflare).",
-   "edad_horas": 0.3,
+   "edad_horas": 0.4,
    "estado": "ok",
    "detalle": "24 horas",
    "fecha": "2026-12-04T05:00:00.000Z"
@@ -467,7 +467,7 @@
    "edad_horas": 0,
    "estado": "ok",
    "detalle": "Menguante, 19 %",
-   "fecha": "2026-12-04T05:17:18.737Z"
+   "fecha": "2026-12-04T05:21:44.101Z"
   },
   {
    "id": "comparativa_fuentes",
@@ -479,7 +479,7 @@
     "scripts/fuentes/comparar-boyas.mjs"
    ],
    "diagnostico": "Mirar fuentes-gratuitas.yml (job comparativa).",
-   "edad_horas": 21.1,
+   "edad_horas": 21.2,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-03T08:08:36.000Z"
@@ -494,7 +494,7 @@
     "scripts/observaciones/"
    ],
    "diagnostico": "Mirar observaciones.yml.",
-   "edad_horas": 52.9,
+   "edad_horas": 53,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-02T00:24:17.000Z"
@@ -513,7 +513,7 @@
    "edad_horas": 0,
    "estado": "ok",
    "detalle": "años 2026, 2027 cubiertos",
-   "fecha": "2026-12-04T05:17:18.737Z"
+   "fecha": "2026-12-04T05:21:44.101Z"
   }
  ]
 }
