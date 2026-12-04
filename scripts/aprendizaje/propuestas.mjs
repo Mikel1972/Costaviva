@@ -22,7 +22,10 @@
 
 export const APP = "Costaviva";
 export const TIPOS = ["dato", "peso", "regla", "interfaz", "coste", "esquema"];
-export const ESTADOS = ["propuesta", "aceptada", "rechazada", "aplicada"];
+// "retirada" (2026-12-04, Costaviva): la retira quien la propuso antes de
+// que Mikel decida (p. ej. una regla sacada de un solo caso, sustituida por la
+// matriz de momentos). Lleva motivo_retirada y fecha_retirada; no vuelve.
+export const ESTADOS = ["propuesta", "aceptada", "rechazada", "aplicada", "retirada"];
 export const OBLIGATORIOS = ["id", "fecha", "app", "tipo", "titulo", "explicacion_llana", "evidencia", "riesgo", "requiere_si", "estado", "pr"];
 export const MAX_NUEVAS_SEMANA = 5;
 
@@ -40,6 +43,7 @@ export function validarPropuesta(p) {
   if (!/^(bajo|medio|alto)\b/.test(p.riesgo || "")) e.push("riesgo empieza por bajo, medio o alto");
   if (typeof p.requiere_si !== "boolean") e.push("requiere_si debe ser true o false");
   if (!ESTADOS.includes(p.estado)) e.push(`estado debe ser ${ESTADOS.join(" | ")}`);
+  if (p.estado === "retirada" && (!p.motivo_retirada || !/^\d{4}-\d{2}-\d{2}$/.test(p.fecha_retirada || ""))) e.push("retirada: motivo_retirada y fecha_retirada AAAA-MM-DD");
   if (!(p.pr === null || Number.isInteger(p.pr) || typeof p.pr === "string")) e.push("pr: número, url o null");
   if (p.impacto !== undefined && !(Number.isInteger(p.impacto) && p.impacto >= 1 && p.impacto <= 5)) e.push("impacto 1-5");
   if (p.esfuerzo !== undefined && !["bajo", "medio", "alto"].includes(p.esfuerzo)) e.push("esfuerzo bajo|medio|alto");

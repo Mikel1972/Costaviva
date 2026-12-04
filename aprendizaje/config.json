@@ -31,6 +31,15 @@
   "z_min": 3,
   "fraccion_prueba": 0.3
  },
+ "matriz": {
+  "descripcion": "Matriz de momentos (scripts/aprendizaje/matriz.mjs y ventanas.mjs). Ventanas de «antes» y «después» en horas (5d, 10d y 30d = 120, 240 y 720 h), percentil de ola que cuenta como temporal en ese spot y mes, radio para usar la serie del spot público más cercano y topes por noche. Cambiar una ventana obliga a subir VERSION_MATRIZ para recalcular lo ya guardado.",
+  "ventanas_antes_h": [6, 24, 72, 120, 240, 720],
+  "ventanas_despues_h": [6, 24, 48],
+  "percentil_temporal": 0.9,
+  "radio_spot_km": 15,
+  "max_momentos_noche": 400,
+  "max_llamadas_open_meteo": 120
+ },
  "retadores": {
   "semanas_min_para_promover": 4,
   "victorias_min_ultimas_4": 3,

@@ -118,6 +118,11 @@
   .tarjeta-captura { background: var(--superficie-2); border-radius: 10px; padding: 12px; margin-top: 10px; }
   .fila-picadas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; font-weight: 600; }
   .fila-picadas button { margin-top: 0; width: auto; padding: 8px 14px; }
+  /* ¿Qué buscabas? (2026-12-04, matriz de momentos): casillas en pastilla. */
+  .chips-objetivo { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .chip-objetivo { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); font-size: 13px; cursor: pointer; margin: 0; }
+  .chip-objetivo input { width: auto; margin: 0; }
+  .chip-objetivo:has(input:checked) { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); font-weight: 600; }
   .marcas-pesca { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
   .marca-pesca { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; padding: 6px 8px; border-radius: 8px; background: var(--superficie); }
   .marca-pesca button { background: none; border: none; color: var(--tinta-2); font-size: 11px; cursor: pointer; padding: 0; }
@@ -321,6 +326,8 @@ import * as Regiones from "/assets/js/regiones.js";
 import * as ColaSinConexion from "/assets/js/cola-sin-conexion.js";
 // Desplegable de especie por bloques: «En este spot», resto y «Otra» (2026-12-04).
 import * as EspeciesCaptura from "/assets/js/especies-captura.js";
+// ¿Qué buscabas? de la salida (2026-12-04, matriz de momentos).
+import * as Objetivo from "/assets/js/objetivo-salida.js";
 import { declaracionNecesaria, puntoEnEspanaOPortugal, textoParaDeclarar, etiquetaFinActividad, icsRecordatorio, leerDeclaradas, marcarDeclarada } from "/assets/js/declaracion-capturas.js";
 import { solLuna } from "/assets/js/sol-luna.js";
 import { extrasMomento, HOURLY_MARINO_EXTRAS, HOURLY_TIEMPO_EXTRAS } from "/assets/js/extras-momento.js";
@@ -1427,6 +1434,14 @@ function formularioSalida() {
     <select id="salidaSpot">
       ${opcionesSpotsPara("costa")}
     </select>
+    <label>${I18n.t("diario.salida.objetivo")}</label>
+    <div class="nota-ficha" style="margin:2px 0 4px;">${I18n.t("diario.salida.objetivo_ayuda")}</div>
+    <div class="chips-objetivo" id="objetivoEspecies"></div>
+    <select id="objetivoOtra" aria-label="${I18n.t("diario.salida.objetivo_otra")}"></select>
+    <label>${I18n.t("diario.salida.tecnicas")}</label>
+    <div class="chips-objetivo" id="objetivoTecnicas"></div>
+    <label for="salidaCebo">${I18n.t("diario.salida.cebo")}</label>
+    <input type="text" id="salidaCebo" maxlength="80" autocomplete="off" placeholder="${I18n.t("diario.salida.cebo_ph")}" />
     <label>${I18n.t("diario.salida.hora_inicio")}</label>
     <div class="hora-select" id="ruedaSalidaInicio"></div>
     <label>${I18n.t("diario.salida.hora_fin")}</label>
@@ -1485,6 +1500,58 @@ async function ibiDeLaSalida(lat, lon, fecha) {
   if (bytes.length !== capa.filas * capa.columnas) return null;
   return TempSonda.ibiParaSalida(capa, bytes, lat, lon, fecha);
 }
+
+// ¿Qué buscabas? (2026-12-04, Mikel: «el que va al chipirón no pesca
+// lubina»). Especies del spot (las mismas de «En este spot» del desplegable
+// de la captura) + «Lo que salga» + un desplegable con el resto; técnicas y
+// cebo o señuelo. Todo opcional: en blanco se guarda igual (la matriz lo
+// deduce o lo marca como desconocido, assets/js/objetivo-salida.js).
+let objetivoSeleccion = new Set();
+let tecnicasSeleccion = new Set();
+function salidaDelFormulario(fecha) {
+  const slug = document.getElementById("salidaSpot")?.value;
+  const spot = slug ? todosLosSpotsDiario().find((s) => s.slug === slug) : null;
+  return { lat: spot?.lat ?? null, lon: spot?.lon ?? null, spot_slug: spot?.slug ?? null, tipo_salida: document.getElementById("salidaTipo")?.value || "costa", fecha };
+}
+async function pintarObjetivo(fecha) {
+  const caja = document.getElementById("objetivoEspecies");
+  if (!caja) return;
+  await prepararEspeciesCaptura();
+  if (!document.getElementById("objetivoEspecies")) return;
+  const { enSpot, resto } = especiesParaCaptura(salidaDelFormulario(fecha));
+  const catalogo = EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad);
+  const opciones = Objetivo.opcionesObjetivo(enSpot, catalogo, EspeciesCaptura.buscarEspecie);
+  const restoOps = Objetivo.opcionesObjetivo(resto, catalogo, EspeciesCaptura.buscarEspecie, 1000);
+  for (const id of objetivoSeleccion) {
+    if (id === Objetivo.LO_QUE_SALGA || opciones.some((o) => o.id === id)) continue;
+    opciones.push(restoOps.find((o) => o.id === id) || { id, nombre: id });
+  }
+  const chip = (id, nombre, sel) => `<label class="chip-objetivo"><input type="checkbox" value="${escNombre(id)}" ${sel.has(id) ? "checked" : ""}>${escNombre(nombre)}</label>`;
+  caja.innerHTML = opciones.map((o) => chip(o.id, o.nombre, objetivoSeleccion)).join("")
+    + chip(Objetivo.LO_QUE_SALGA, I18n.t("diario.salida.lo_que_salga"), objetivoSeleccion);
+  document.getElementById("objetivoOtra").innerHTML = `<option value="">${I18n.t("diario.salida.objetivo_otra")}</option>`
+    + restoOps.filter((o) => !opciones.some((x) => x.id === o.id)).map((o) => `<option value="${escNombre(o.id)}">${escNombre(o.nombre)}</option>`).join("");
+  document.getElementById("objetivoTecnicas").innerHTML = TECNICAS.map((t) => chip(t, textoTecnica(t), tecnicasSeleccion)).join("");
+}
+function engancharObjetivo(fecha) {
+  document.getElementById("objetivoEspecies").addEventListener("change", (e) => {
+    if (e.target.type !== "checkbox") return;
+    if (e.target.checked) objetivoSeleccion.add(e.target.value); else objetivoSeleccion.delete(e.target.value);
+  });
+  document.getElementById("objetivoTecnicas").addEventListener("change", (e) => {
+    if (e.target.type !== "checkbox") return;
+    if (e.target.checked) tecnicasSeleccion.add(e.target.value); else tecnicasSeleccion.delete(e.target.value);
+  });
+  document.getElementById("objetivoOtra").addEventListener("change", (e) => {
+    if (!e.target.value) return;
+    objetivoSeleccion.add(e.target.value);
+    pintarObjetivo(fecha);
+  });
+  document.getElementById("salidaSpot").addEventListener("change", () => pintarObjetivo(fecha));
+  document.getElementById("salidaTipo").addEventListener("change", () => pintarObjetivo(fecha));
+  pintarObjetivo(fecha).catch((e) => console.warn("¿Qué buscabas?:", e?.message));
+}
+const COLUMNAS_OBJETIVO = ["especies_objetivo", "tecnicas_objetivo", "cebo_objetivo"];
 
 // idExistente null -> crea una entrada nueva ese día; con id -> actualiza
 // la entrada existente (mismo formulario, ver formularioSalida).
@@ -1549,6 +1616,10 @@ async function guardarSalida(fecha, idExistente) {
     user_id: usuario.id, fecha, spot_slug: spot?.slug ?? null, spot_nombre: spot?.nombre ?? "Ubicación actual",
     lat, lon, notas, hora_inicio: horaInicio, hora_fin: horaFin, tipo_salida: tipoSalida, ...contexto,
     picadas,
+    // ¿Qué buscabas? (opcional; migración 20261204220000_matriz_momentos.sql).
+    especies_objetivo: Objetivo.limpiarSeleccion([...objetivoSeleccion]),
+    tecnicas_objetivo: tecnicasSeleccion.size ? TECNICAS.filter((t) => tecnicasSeleccion.has(t)) : null,
+    cebo_objetivo: document.getElementById("salidaCebo")?.value.trim().slice(0, 80) || null,
   };
   // Una entrada nueva empieza "en curso" (pedido explícito del usuario:
   // abrirla al salir a pescar y dejarla así mientras dura la jornada,
@@ -1566,6 +1637,12 @@ async function guardarSalida(fecha, idExistente) {
     ? supabase.from("salidas_pesca").update(d).eq("id", idExistente)
     : supabase.from("salidas_pesca").insert(d));
   let { error } = await escribir(datos);
+  // ¿Qué buscabas? (migración 20261204220000): hasta que se aplique, PostgREST
+  // rechaza las columnas nuevas; se guarda sin ellas para no perder la salida.
+  if (error && COLUMNAS_OBJETIVO.some((k) => (error.message || "").includes(k))) {
+    for (const k of COLUMNAS_OBJETIVO) delete datos[k];
+    ({ error } = await escribir(datos));
+  }
   // Columnas del índice v2 (migración 20261008120000_indice_pesca_salida.sql):
   // hasta que se aplique en producción, PostgREST rechaza el insert entero
   // ("Could not find the 'indice_factores' column", PGRST204). Se reintenta
@@ -2303,7 +2380,11 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
     alert(`${I18n.t("diario.falta.titulo")}\n\n${faltan.map((f) => `• ${I18n.t(f.clave, f.vars)}`).join("\n")}\n\n${I18n.t("diario.falta.pie")}`);
     return;
   }
-  if (!confirm(I18n.t("diario.confirmar_concluir"))) return;
+  // Recordatorio suave, nunca bloquea (Mikel, 2026-12-04): sin «¿Qué
+  // buscabas?» la matriz no puede saber si un rato sin picar fue un intento
+  // fallido.
+  const recordatorio = Objetivo.faltaObjetivo(salida) ? `\n\n${I18n.t("diario.objetivo_recordatorio")}` : "";
+  if (!confirm(`${I18n.t("diario.confirmar_concluir")}${recordatorio}`)) return;
   const marea = await mareaDeConclusion(salida.lat, salida.lon, salida.hora_inicio?.slice(0, 5), salida.hora_fin.slice(0, 5), salida.fecha);
   // Histórico previsto/real (2026-11-08, Mikel: "analiza todos los elementos
   // con nuestras predicciones y vete adaptándolas; crea los históricos").
@@ -2345,7 +2426,10 @@ function mostrarFormularioNuevaEntrada(iso) {
   zona.innerHTML = formularioSalida();
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", null);
+  objetivoSeleccion = new Set();
+  tecnicasSeleccion = new Set();
   engancharFormularioSalida(iso, null);
+  engancharObjetivo(iso);
   zona.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
@@ -2361,7 +2445,11 @@ function mostrarFormularioEditarEntrada(iso, salida) {
   document.getElementById("salidaPicadas").value = Number.isInteger(salida.picadas) ? String(salida.picadas) : "";
   document.getElementById("salidaTempSonda").value = TempSonda.textoCampo(salida.indice_factores?.temp_agua_sonda?.medida_c, I18n.usaComa());
   document.getElementById("btnGuardarSalida").textContent = I18n.t("diario.guardar_cambios");
+  objetivoSeleccion = new Set(Array.isArray(salida.especies_objetivo) ? salida.especies_objetivo : []);
+  tecnicasSeleccion = new Set(Array.isArray(salida.tecnicas_objetivo) ? salida.tecnicas_objetivo : []);
+  document.getElementById("salidaCebo").value = salida.cebo_objetivo || "";
   engancharFormularioSalida(iso, salida.id);
+  engancharObjetivo(iso);
   zona.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
