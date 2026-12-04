@@ -26,6 +26,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleAuth } from "google-auth-library";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
+import { semanaContraAnterior } from "./semana-anterior-lib.mjs";
 
 const RAIZ_REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 300 (antes 500; 2026-11-21): la inspección de URLs de Search Console tiene
@@ -142,6 +143,11 @@ async function rendimiento(sitio, cabecera) {
       const ult = suma(orden.slice(-7)), prev = suma(orden.slice(-14, -7));
       if (orden.length >= 14) l.push("", `Últimos 7 días: ${ult.c} clics y ${ult.i} impresiones (los 7 anteriores: ${prev.c} y ${prev.i}).`);
     }
+    // Esta semana (de lunes a ayer) frente a los mismos días de la anterior,
+    // por página y por país (2026-12-04, Mikel: «vamos peor esta semana»,
+    // «mira qué ha perdido clics»). Datos frescos: el final es provisional.
+    const comparacion = await semanaContraAnterior(consulta, dia, ruta).catch(() => null);
+    if (comparacion) l.push(...comparacion);
     if (paginas.length) {
       l.push("", "| Página | Clics | Impresiones | CTR | Posición |", "|---|---|---|---|---|");
       for (const r of paginas) l.push(`| ${ruta(r.keys[0])} | ${fila(r)} |`);
