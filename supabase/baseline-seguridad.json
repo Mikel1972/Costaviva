@@ -413,6 +413,11 @@
       ]
     },
     {
+      "tablename": "matriz_momentos",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "miembros_grupo",
       "rls_enabled": true,
       "policies": [

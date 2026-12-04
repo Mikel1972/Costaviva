@@ -6965,3 +6965,67 @@ con la ventana que haga falta. Sin IA, sin datos de usuarios.
   turbidez y los frentes ya guardados.
 - **Sin `OPEN_METEO_API_KEY`** sale en rojo sin pedir nada (el plan gratuito
   es no comercial).
+
+## Matriz de momentos (2026-12-04, Mikel: «un mapa de N variables, no reglas sacadas de un caso»)
+
+Una fila por **momento** de pesca en la tabla privada `matriz_momentos`
+(migración `20261204220000_matriz_momentos.sql`, **SIN APLICAR**): cada
+captura, cada picada, cada salida sin nada (un momento a mitad de la salida)
+y las observaciones de terceros de `CALIBRACION.jsonl` (`captura_observada`).
+Sin IA. No hay reglas: solo puntos con todas sus variables, para que el
+análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
+
+- **Qué lleva cada fila** (`datos` jsonb): qué pasó (especie, cantidad,
+  talla, peso, técnica); el objetivo de la salida; el momento (todas las
+  variables de la serie de su spot, marea con horas a pleamar/bajamar, sol,
+  luna, coeficiente, turbidez de la cámara con su etiqueta como /prevision,
+  frentes y clorofila del día); «antes» y «después» con **ventanas
+  configurables** (`aprendizaje/config.json` → `matriz`: 6 h, 24 h, 72 h, 5,
+  10 y 30 días antes; 6, 24 y 48 h después), tendencias, anomalía frente a la
+  media de ese mes en ese spot (todos los años guardados) y días desde el
+  último temporal (ola sobre el percentil `percentil_temporal` de ese spot y
+  mes, no un umbral fijo); el pronóstico que guardó la app al crear la salida
+  (`salidas_pesca` + `indice_factores.real`) contra la serie; el índice de
+  **cada** especie de temporada (motor `calcularVentana`, nivel y 5 factores);
+  y la fase (mes, agua y su anomalía, cambio del agua en 5 días, talla, peso,
+  horas de luz). No se inventan fases: se guardan los datos para verlas.
+- **De dónde:** cada momento apunta a la serie del spot público más cercano a
+  ≤ 15 km (`series/`, sección «Series históricas por spot»); si no hay, una
+  petición propia a Open-Meteo en el punto (tope `max_llamadas_open_meteo`;
+  nunca se guarda en Storage). Caudal: falta (no hay histórico de aforos
+  asociado al spot; desde el 2026-12-04 se guarda la instantánea diaria en
+  `series/rios/`). `faltan` dice qué faltó en cada fila.
+- **Objetivo de la salida** («¿Qué buscabas?», Mikel: «el que va al chipirón
+  no pesca lubina»): columnas `salidas_pesca.especies_objetivo text[]` (ids
+  de especies.json y/o `lo_que_salga`), `tecnicas_objetivo text[]` y
+  `cebo_objetivo text` (la misma migración). En el formulario de la salida:
+  casillas con las especies del spot (las de «En este spot» del desplegable
+  de la captura), «Lo que salga», un desplegable con el resto, técnicas y
+  cebo o señuelo. **Regla si se deja en blanco** (`assets/js/objetivo-salida.js`,
+  tabla `assets/datos/objetivo-tecnica.json`, test `test/objetivo-salida.test.js`):
+  1) se deduce de la técnica (eging → calamar, sepia y pulpo; surfcasting o
+  fondo → las de fondo y orilla de temporada en el spot; spinning →
+  depredadores costeros…) y del cebo o señuelo (potera → calamar), con
+  `objetivo_origen: "deducido"`; 2) lo capturado cuenta como buscado en esa
+  salida; 3) sin técnica, ni cebo, ni nada: `"desconocido"`: capturas y
+  picadas cuentan como puntos positivos, pero un momento sin captura **no es
+  un intento fallido de ninguna especie** (`buscoEspecie` → "desconocido"; en
+  el mapa, otro gris; el análisis lo excluye de «con / sin captura»); 4)
+  guardar en blanco nunca se bloquea; al concluir la jornada, un recordatorio
+  suave en la confirmación («¿Qué buscabas hoy? (ayuda a que la app
+  aprenda)»). Hasta que se aplique la migración, el diario guarda la salida
+  sin esas columnas.
+- **Privacidad:** la tabla es solo backend (RLS sin policies, sin permisos
+  para anon ni authenticated; la lee el admin con `admin_matriz_momentos()`,
+  security definer con `es_admin()`). FK con cascade a la cuenta, la salida,
+  la captura y la picada; quien se opuso a las estadísticas no entra y sus
+  filas se borran en cada pasada. El robot no imprime nada de nadie.
+- **Workflow `matriz-momentos.yml`** (05:23 UTC, solo main, pausa): solo
+  momentos nuevos, de versión vieja (`VERSION_MATRIZ`) o incompletos de antes
+  de ayer (los recientes se completan cuando la serie cubre las 48 h de
+  «después»; a los 40 días se dan por cerrados). Sin la tabla, termina en
+  verde sin hacer nada. Tests: `test/matriz-momentos.test.js`.
+- La propuesta `costaviva-calamar-oleaje-fondo-largo` (un solo caso) quedó
+  `retirada` («sustituida por la matriz de momentos: un caso no basta»):
+  estado nuevo de Costaviva en `propuestas.mjs`, con `motivo_retirada` y
+  `fecha_retirada`.

@@ -45,4 +45,7 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.flota_parados', 'clave', $$'mar:43.00,-2.00'$$),
   ('public.flota_parados', 'n_barcos', $$3$$),
   -- Un spot privado: los públicos (publica = true) los ve cualquiera a propósito.
-  ('public.spots_usuario', 'publica', $$false$$);
+  ('public.spots_usuario', 'publica', $$false$$),
+  -- Matriz de momentos (solo backend): una clave por lado y un tipo válido.
+  ('public.matriz_momentos', 'clave', $$'prueba:{lado}'$$),
+  ('public.matriz_momentos', 'tipo', $$'nada'$$);

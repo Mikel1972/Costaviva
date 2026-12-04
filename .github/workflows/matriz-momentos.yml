@@ -1,0 +1,53 @@
+name: Matriz de momentos (sin IA)
+
+# Mikel (2026-12-04): un mapa de N variables con un punto por cada momento de
+# pesca (captura, picada, salida sin nada, observación). Cada noche, SIN IA,
+# después de las series por spot (series-spots.yml, 03:37 UTC): calcula los
+# momentos nuevos o incompletos con scripts/aprendizaje/matriz.mjs y los
+# guarda en la tabla privada matriz_momentos (service_role; solo la lee el
+# admin). Detalle: CLAUDE.md, «Matriz de momentos».
+#
+# Datos personales: nada se imprime (solo recuentos) y nada va a la caché de
+# Actions (la leerían las PR de forks). Si la migración
+# 20261204220000_matriz_momentos.sql aún no está aplicada, termina en verde
+# sin hacer nada.
+
+on:
+  schedule:
+    - cron: "23 5 * * *" # 05:23 UTC (respaldo de GitHub, trampa 15)
+  workflow_dispatch:
+    inputs:
+      max_momentos:
+        description: "Tope de momentos que se (re)calculan en esta pasada"
+        default: "400"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matriz-momentos
+  cancel-in-progress: false
+
+jobs:
+  matriz:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8). Solo en main.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Calcular los momentos nuevos o incompletos
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+          TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
+          TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
+          MAX_MOMENTOS: ${{ inputs.max_momentos || '400' }}
+        run: |
+          if [ -z "$OPEN_METEO_API_KEY" ]; then echo "::warning::Sin OPEN_METEO_API_KEY: los momentos lejos de un spot con serie se quedan sin condiciones."; fi
+          node scripts/aprendizaje/matriz.mjs --max-momentos "$MAX_MOMENTOS"
