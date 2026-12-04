@@ -294,12 +294,16 @@ import { entradaDeSpot, urlPunto, entradaDePunto, contextoFondo } from "/assets/
 // mapa. Mismo criterio que capa-tipo-fondo.js: el spot fijo con dato a 1,5 km
 // o menos; si no, el sustrato de EMODnet en el propio punto. Sin dato, null.
 let tipoFondoDatos;
+async function cargarTipoFondo() {
+  if (tipoFondoDatos === undefined) {
+    tipoFondoDatos = await fetch("/assets/datos/tipo-fondo.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  return tipoFondoDatos;
+}
 async function fondoSalida(lat, lon, modalidad) {
   if (modalidad === "embarcacion" || !Number.isFinite(+lat) || !Number.isFinite(+lon)) return null;
   try {
-    if (tipoFondoDatos === undefined) {
-      tipoFondoDatos = await fetch("/assets/datos/tipo-fondo.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    }
+    await cargarTipoFondo();
     let e = entradaDeSpot(tipoFondoDatos, { lat: +lat, lon: +lon, esUsuario: true });
     if (!e) {
       const ctrl = new AbortController();
@@ -315,6 +319,8 @@ async function fondoSalida(lat, lon, modalidad) {
 import * as CondSalida from "/assets/js/condiciones-salida.js";
 import * as Regiones from "/assets/js/regiones.js";
 import * as ColaSinConexion from "/assets/js/cola-sin-conexion.js";
+// Desplegable de especie por bloques: «En este spot», resto y «Otra» (2026-12-04).
+import * as EspeciesCaptura from "/assets/js/especies-captura.js";
 import { declaracionNecesaria, puntoEnEspanaOPortugal, textoParaDeclarar, etiquetaFinActividad, icsRecordatorio, leerDeclaradas, marcarDeclarada } from "/assets/js/declaracion-capturas.js";
 import { solLuna } from "/assets/js/sol-luna.js";
 import { extrasMomento, HOURLY_MARINO_EXTRAS, HOURLY_TIEMPO_EXTRAS } from "/assets/js/extras-momento.js";
@@ -553,20 +559,10 @@ const SPOTS = [
   ["muro", "Platja de Muro (Mallorca)", 39.762, 3.108],
 ].map(([slug, nombre, lat, lon]) => ({ slug, nombre, lat, lon }));
 
-// Nombre científico entre paréntesis, verificado por especie (no de
-// memoria). "Txitxarro / verdel" agrupa dos peces distintos bajo un
-// mismo nombre coloquial de toda la vida — se muestran los dos
-// científicos en vez de elegir uno solo, sería inventar cuál es "el
-// bueno".
-const ESPECIES = [
-  { nombre: "Lubina", cientifico: "Dicentrarchus labrax" },
-  { nombre: "Sargo", cientifico: "Diplodus sargus" },
-  { nombre: "Abadejo", cientifico: "Pollachius pollachius" },
-  { nombre: "Calamar / chipirón", cientifico: "Loligo vulgaris" },
-  { nombre: "Congrio", cientifico: "Conger conger" },
-  { nombre: "Bonito del norte", cientifico: "Thunnus alalunga" },
-  { nombre: "Txitxarro / verdel", cientifico: "Trachurus trachurus / Scomber scombrus" },
-];
+// Las 7 especies de siempre (nombre exacto: hay capturas guardadas con ese
+// texto) viven en assets/js/especies-captura.js (ESPECIES_LEGADO), junto con
+// el orden del desplegable de la captura.
+const ESPECIES = EspeciesCaptura.ESPECIES_LEGADO;
 // Especies dadas de alta por la comunidad al escribir un nombre bajo
 // "Otra" (ver guardarCaptura) — se cargan una vez al entrar y se suman
 // a las de arriba en el desplegable, para que a partir de la siguiente
@@ -1314,9 +1310,12 @@ const escNombre = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 // especies.json para el índice de la salida (una vez por página).
 let especiesIndicePromesa = null;
+// Lo último cargado, para pintar el desplegable sin esperar (y sin red).
+let especiesIndiceCargado = null;
 function cargarEspeciesIndice() {
   especiesIndicePromesa ||= fetch("/assets/datos/especies.json", { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(`especies.json HTTP ${r.status}`); return r.json(); })
+    .then((j) => { especiesIndiceCargado = j; return j; })
     .catch((e) => { especiesIndicePromesa = null; throw e; });
   return especiesIndicePromesa;
 }
@@ -1767,10 +1766,49 @@ async function tarjetaCapturaHTML(captura, salida) {
   `;
 }
 
-function formularioCaptura() {
-  const opcionesEspecies = todasLasEspecies()
-    .map((e) => `<option value="${e.nombre}">${e.nombre === "Otra" ? I18n.t("diario.otra") : e.nombre}${e.cientifico ? ` (${e.cientifico})` : ""}</option>`)
-    .join("");
+// Desplegable de especie por bloques (2026-12-04, Mikel: «Ayer que pesqué
+// pintarrojas debe aparecer ya en Lemoiz»): «En este spot» (lo que el
+// usuario ya pescó aquí o a menos de 2 km, y lo que la ficha del spot da de
+// temporada), «Resto de especies» y «Otra». El orden lo decide
+// assets/js/especies-captura.js; aquí solo se juntan los datos que ya hay en
+// memoria (capturas del diario, también la copia sin conexión).
+function salidaDeEntrada(iso, salidaId) {
+  return (salidasPorFecha[iso] || []).find((e) => e.salida.id === salidaId)?.salida || null;
+}
+function capturasConSitio() {
+  return Object.values(salidasPorFecha).flat().flatMap((e) =>
+    (e.capturas || []).map((c) => ({ especie: c.especie, lat: e.salida.lat, lon: e.salida.lon, spot_slug: e.salida.spot_slug || null })));
+}
+function especiesParaCaptura(salida) {
+  const modalidad = CondSalida.TIPO_SALIDA_A_MODALIDAD[salida?.tipo_salida] || "costa";
+  const entradaFondo = salida && tipoFondoDatos && modalidad !== "embarcacion"
+    ? entradaDeSpot(tipoFondoDatos, { lat: +salida.lat, lon: +salida.lon, esUsuario: true }) : null;
+  const mes = /^\d{4}-\d{2}/.test(salida?.fecha || "") ? Number(salida.fecha.slice(5, 7)) : new Date().getMonth() + 1;
+  return EspeciesCaptura.ordenarEspeciesCaptura({
+    datos: especiesIndiceCargado, comunidad: especiesComunidad, salida, capturas: capturasConSitio(), mes,
+    fondo: entradaFondo ? contextoFondo(entradaFondo, modalidad) : null,
+  });
+}
+// Antes de pintar el formulario: especies.json y el fondo, con un tope
+// corto (sin cobertura se pinta con lo que haya en memoria).
+async function prepararEspeciesCaptura() {
+  await Promise.race([
+    Promise.all([cargarEspeciesIndice().catch(() => null), cargarTipoFondo().catch(() => null)]),
+    new Promise((r) => setTimeout(r, 2500)),
+  ]);
+}
+function opcionesEspeciesHTML(salida) {
+  const { enSpot, resto } = especiesParaCaptura(salida);
+  const opcion = (e) => `<option value="${escNombre(e.nombre)}">${escNombre(e.nombre)}${e.cientifico ? ` (${escNombre(e.cientifico)})` : ""}</option>`;
+  const grupo = (clave, lista) => (lista.length ? `<optgroup label="${escNombre(I18n.t(clave))}">${lista.map(opcion).join("")}</optgroup>` : "");
+  return `<option value="">${I18n.t("diario.esp.elige")}</option>`
+    + grupo("diario.esp.en_spot", enSpot)
+    + grupo("diario.esp.resto", resto)
+    + `<optgroup label="${escNombre(I18n.t("diario.esp.no_esta"))}"><option value="Otra">${I18n.t("diario.otra")}</option></optgroup>`;
+}
+
+function formularioCaptura(salida = null) {
+  const opcionesEspecies = opcionesEspeciesHTML(salida);
   const opcionesTecnicas = TECNICAS.map((t) => `<option value="${t}">${textoTecnica(t)}</option>`).join("");
   return `
     <div class="tarjeta-captura" style="border:1px dashed var(--linea);">
@@ -1778,6 +1816,7 @@ function formularioCaptura() {
       <div class="mensaje" id="mensajeIdentificarFoto"></div>
       <label for="capturaEspecie">${I18n.t("mapa.va.especie")}</label>
       <select id="capturaEspecie">${opcionesEspecies}</select>
+      <div class="mensaje" id="avisoEspecieSpot" role="status"></div>
       <div id="capturaEspecieOtraBox" style="display:none;">
         <label for="capturaEspecieOtra">${I18n.t("diario.cap.cual")}</label>
         <input type="text" id="capturaEspecieOtra" />
@@ -1839,7 +1878,12 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
   const mensajeEl = document.getElementById("mensajeCaptura");
   btn.disabled = true;
   const especieSel = document.getElementById("capturaEspecie").value;
-  const especie = especieSel === "Otra" ? document.getElementById("capturaEspecieOtra").value.trim() : especieSel;
+  let especie = especieSel === "Otra" ? document.getElementById("capturaEspecieOtra").value.trim() : especieSel;
+  // Escrita bajo «Otra» pero ya está en la lista (sin mayúsculas ni
+  // acentos, p. ej. «pintarroja»): se guarda con el nombre de la lista y no
+  // se da de alta en la comunidad (2026-12-04).
+  const deLista = especieSel === "Otra" ? EspeciesCaptura.nombreDeLista(especiesIndiceCargado, especie, especiesComunidad) : null;
+  if (deLista) especie = deLista;
   if (!especie) {
     mensajeEl.className = "mensaje error";
     mensajeEl.textContent = I18n.t("diario.indica_especie");
@@ -1849,7 +1893,7 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
   // Especie escrita a mano bajo "Otra": se da de alta para la comunidad
   // (si no existe ya) para que aparezca como opción real la próxima vez
   // — sin nombre científico, eso se revisa/añade aparte.
-  if (especieSel === "Otra" && !todasLasEspecies().some((e) => e.nombre.toLowerCase() === especie.toLowerCase())) {
+  if (especieSel === "Otra" && !deLista && navigator.onLine !== false && !todasLasEspecies().some((e) => e.nombre.toLowerCase() === especie.toLowerCase())) {
     const { error: errEspecie } = await supabase
       .from("especies_comunidad")
       .upsert({ nombre: especie, creado_por: usuario.id }, { onConflict: "nombre", ignoreDuplicates: true });
@@ -2325,6 +2369,8 @@ function engancharFormularioCaptura(iso, salidaId, idExistente, ordenFotoBase) {
   const especieSel = document.getElementById("capturaEspecie");
   especieSel.addEventListener("change", () => {
     document.getElementById("capturaEspecieOtraBox").style.display = especieSel.value === "Otra" ? "block" : "none";
+    const aviso = document.getElementById("avisoEspecieSpot");
+    if (aviso && especieSel.value) { aviso.className = "mensaje"; aviso.textContent = ""; }
     actualizarAvisoTalla();
   });
   // Aviso de talla mínima mientras se rellena (2026-11-19).
@@ -2397,21 +2443,32 @@ function anadirArchivoAInputFotos(file) {
   inputFotos.files = dt.files;
 }
 
-// Pone la especie identificada en el desplegable si coincide con una
-// conocida (ESPECIES + especies_comunidad); si no, cae en "Otra" con el
-// nombre en el campo de texto libre — mismo criterio que
-// mostrarFormularioEditarCaptura().
+// Pone la especie identificada en el desplegable si está en la lista (sin
+// mayúsculas ni acentos, también por sus otros nombres). Si la foto no la
+// reconoce, o dice una que no está en la lista, ya NO salta a «Otra»
+// (2026-12-04, Mikel): el desplegable se queda sin elegir, con «En este
+// spot» arriba y un aviso corto. Un nombre que no está se deja escrito en
+// «¿Cuál?» por si se elige «Otra».
 function aplicarEspecieIdentificada(nombreEspecie) {
   const especieSel = document.getElementById("capturaEspecie");
-  const especieConocida = todasLasEspecies().some((e) => e.nombre.toLowerCase() === nombreEspecie.toLowerCase());
-  if (especieConocida) {
-    especieSel.value = todasLasEspecies().find((e) => e.nombre.toLowerCase() === nombreEspecie.toLowerCase()).nombre;
+  const aviso = document.getElementById("avisoEspecieSpot");
+  const valores = new Set(Array.from(especieSel.options).map((o) => o.value).filter((v) => v && v !== "Otra"));
+  const enLista = nombreEspecie
+    ? EspeciesCaptura.buscarEspecie(EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad), nombreEspecie)
+    : null;
+  const valor = enLista && valores.has(enLista.nombre) ? enLista.nombre
+    : [...valores].find((v) => EspeciesCaptura.normNombre(v) === EspeciesCaptura.normNombre(nombreEspecie)) || null;
+  if (valor) {
+    especieSel.value = valor;
     document.getElementById("capturaEspecieOtraBox").style.display = "none";
+    if (aviso) { aviso.className = "mensaje"; aviso.textContent = ""; }
   } else {
-    especieSel.value = "Otra";
-    document.getElementById("capturaEspecieOtraBox").style.display = "block";
-    document.getElementById("capturaEspecieOtra").value = nombreEspecie;
+    especieSel.value = "";
+    document.getElementById("capturaEspecieOtraBox").style.display = "none";
+    if (nombreEspecie) document.getElementById("capturaEspecieOtra").value = nombreEspecie;
+    if (aviso) { aviso.className = "mensaje info"; aviso.textContent = I18n.t("diario.esp.no_reconoce"); }
   }
+  actualizarAvisoTalla();
 }
 
 // La confianza llega en español del servidor (alta/media/baja).
@@ -2472,7 +2529,7 @@ async function identificarFotoDesdeArchivo(file) {
     }
     if (!resp.ok) throw new Error(resultado.error || `HTTP ${resp.status}`);
 
-    if (resultado.especie) aplicarEspecieIdentificada(resultado.especie);
+    aplicarEspecieIdentificada(resultado.especie || "");
     estimacionFoto = {
       especie_estimada: resultado.especie ? String(resultado.especie).slice(0, 80) : null,
       talla_estimada_cm: resultado.talla_foto_cm ?? resultado.talla_cm ?? null,
@@ -2505,9 +2562,10 @@ async function identificarFotoDesdeArchivo(file) {
   }
 }
 
-function mostrarFormularioNuevaCaptura(iso, salidaId) {
+async function mostrarFormularioNuevaCaptura(iso, salidaId) {
   const zona = document.getElementById("zonaFormulario");
-  zona.innerHTML = formularioCaptura();
+  await prepararEspeciesCaptura();
+  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId));
   estimacionFoto = null;
   selectorHoraCaptura = crearSelectorHora("ruedaCapturaHora", null);
   engancharFormularioCaptura(iso, salidaId, null, 0);
@@ -2516,8 +2574,12 @@ function mostrarFormularioNuevaCaptura(iso, salidaId) {
 
 async function mostrarFormularioEditarCaptura(iso, salidaId, captura) {
   const zona = document.getElementById("zonaFormulario");
-  zona.innerHTML = formularioCaptura();
-  const especieConocida = todasLasEspecies().some((e) => e.nombre === captura.especie);
+  await prepararEspeciesCaptura();
+  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId));
+  // Capturas antiguas: el valor guardado es el nombre exacto de la opción
+  // (las 7 de siempre siguen con su texto); si no está, «Otra» con el texto.
+  const especieConocida = !!captura.especie && captura.especie !== "Otra"
+    && Array.from(document.getElementById("capturaEspecie").options).some((o) => o.value === captura.especie);
   document.getElementById("capturaEspecie").value = especieConocida ? captura.especie : "Otra";
   if (!especieConocida) {
     document.getElementById("capturaEspecieOtraBox").style.display = "block";
