@@ -91,6 +91,7 @@ jobs:
       # modalidad y estación, sin IA, en la tabla privada matriz_relaciones
       # (solo la lee el admin). Sin la tabla, termina en verde sin hacer nada.
       - name: Buscar relaciones (sin IA)
+        if: steps.ya.outputs.saltar != 'true'
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/aprendizaje/matriz-relaciones.mjs
