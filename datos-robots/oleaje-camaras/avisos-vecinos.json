@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-04T12:40:34.637Z",
+ "actualizado": "2026-12-04T13:09:50.816Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 6,
@@ -1744,6 +1736,15 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-04T12:40:34.637Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-04T15:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2026-12-04T13:09:50.816Z"
   }
  ]
 }
