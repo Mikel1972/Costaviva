@@ -3411,9 +3411,12 @@ da como de temporada: `VA.especiesDeTemporada` con región, mes de la salida y
 modalidad, sin las que el fondo descarta con `VA.topeHabitat`), «Resto de
 especies» (especies.json + `especies_comunidad`, alfabético) y «Otra». Lógica
 pura en `assets/js/especies-captura.js` (test
-`test/diario-especies-spot.test.js`). Las 7 de siempre conservan su nombre
-exacto (`ESPECIES_LEGADO`) y absorben su id de especies.json («Txitxarro /
-verdel» = jurel + caballa). Si la foto no reconoce la especie, el desplegable
+`test/diario-especies-spot.test.js`). Las de siempre conservan su nombre
+exacto (`ESPECIES_LEGADO`) y absorben su id de especies.json. «Txitxarro /
+verdel» se separó en «Jurel / chicharro» y «Caballa / verdel» (2026-12-04,
+Mikel); las capturas antiguas con ese texto se editan sin perderlo. Las
+especies de Nueva Zelanda no salen en salidas de España/Portugal ni al revés
+(Mikel, 2026-12-04: «sí»). Si la foto no reconoce la especie, el desplegable
 se queda sin elegir con un aviso, no salta a «Otra». Lo escrito bajo «Otra»
 que ya está en la lista (sin mayúsculas ni acentos) se guarda con el nombre
 de la lista y no se da de alta en la comunidad. Sin cobertura usa lo que haya

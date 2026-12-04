@@ -2578,8 +2578,18 @@ async function mostrarFormularioEditarCaptura(iso, salidaId, captura) {
   zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId));
   // Capturas antiguas: el valor guardado es el nombre exacto de la opción
   // (las 7 de siempre siguen con su texto); si no está, «Otra» con el texto.
+  const selEspecie = document.getElementById("capturaEspecie");
+  // Nombre que ya no está en la lista (p. ej. «Txitxarro / verdel», separado
+  // en jurel y caballa el 2026-12-04): se añade solo para esta captura, para
+  // que se edite sin perder su especie.
+  if (captura.especie && captura.especie !== "Otra" && captura.especie === "Txitxarro / verdel"
+    && !Array.from(selEspecie.options).some((o) => o.value === captura.especie)) {
+    const op = document.createElement("option");
+    op.value = op.textContent = captura.especie;
+    selEspecie.insertBefore(op, selEspecie.firstChild);
+  }
   const especieConocida = !!captura.especie && captura.especie !== "Otra"
-    && Array.from(document.getElementById("capturaEspecie").options).some((o) => o.value === captura.especie);
+    && Array.from(selEspecie.options).some((o) => o.value === captura.especie);
   document.getElementById("capturaEspecie").value = especieConocida ? captura.especie : "Otra";
   if (!especieConocida) {
     document.getElementById("capturaEspecieOtraBox").style.display = "block";

@@ -26,10 +26,11 @@ export const RADIO_SPOT_KM = 2;
 
 // Las 7 de siempre, con su nombre EXACTO: hay capturas guardadas con ese
 // texto. Nombre científico entre paréntesis, verificado por especie (no de
-// memoria). "Txitxarro / verdel" agrupa dos peces distintos bajo un mismo
-// nombre coloquial de toda la vida — se muestran los dos científicos en vez
-// de elegir uno solo, sería inventar cuál es "el bueno". `ids` = las
-// especies de especies.json que cubre cada una (no salen dos veces).
+// memoria). `ids` = las especies de especies.json que cubre cada una (no
+// salen dos veces). «Txitxarro / verdel» se separó en jurel y caballa
+// (2026-12-04, Mikel: «sepáralos en jurel y caballa»): ahora salen como
+// «Jurel / chicharro» y «Caballa / verdel» de especies.json; las capturas
+// antiguas con ese texto se siguen viendo y editando (ver diario.html).
 export const ESPECIES_LEGADO = [
   { nombre: "Lubina", cientifico: "Dicentrarchus labrax", ids: ["lubina"] },
   { nombre: "Sargo", cientifico: "Diplodus sargus", ids: ["sargo"] },
@@ -37,7 +38,6 @@ export const ESPECIES_LEGADO = [
   { nombre: "Calamar / chipirón", cientifico: "Loligo vulgaris", ids: ["calamar"] },
   { nombre: "Congrio", cientifico: "Conger conger", ids: ["congrio"] },
   { nombre: "Bonito del norte", cientifico: "Thunnus alalunga", ids: ["bonito_norte"] },
-  { nombre: "Txitxarro / verdel", cientifico: "Trachurus trachurus / Scomber scombrus", ids: ["jurel", "caballa"] },
 ];
 
 export const normNombre = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
