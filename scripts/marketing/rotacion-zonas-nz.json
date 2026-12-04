@@ -10,11 +10,12 @@
     "wellington",
     "nelson-marlborough",
     "canterbury",
-    "otago"
+    "otago",
+    "southland"
   ],
   "ciclo": 1,
-  "ultimaZona": "otago",
-  "ultimaRegion": "nz_south_east",
-  "ultimoSpot": "nz-moeraki",
-  "fecha": "2026-11-27T05:20:55.686Z"
+  "ultimaZona": "southland",
+  "ultimaRegion": "nz_southland",
+  "ultimoSpot": "nz-te-waewae-bay",
+  "fecha": "2026-12-04T05:21:50.304Z"
 }
