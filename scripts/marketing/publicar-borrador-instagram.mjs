@@ -179,6 +179,8 @@ async function main() {
   const pieza = {
     tipo, esReel: !!pendiente.esReel, publicUrl, campana, fecha: pendiente.fecha || null, hora: pendiente.hora || null, dia: pendiente.dia || null,
     mercado: pendiente.mercado || "es",
+    // Variante del gancho (A/B, reel del acierto): sigue hasta posts-publicados.jsonl.
+    ...(pendiente.variante ? { variante: pendiente.variante } : {}),
     // Reels: de qué clip sale el gancho (null = sin clip). Los posts no llevan.
     ...(pendiente.esReel ? { clip: pendiente.clip === undefined ? undefined : pendiente.clip } : {}),
     creationId, captionInstagram, captionFacebook, creadoEn: new Date().toISOString(),

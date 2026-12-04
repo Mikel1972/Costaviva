@@ -200,6 +200,8 @@ async function main() {
       publicadoEn: post.fecha,
       issueNumber: post.issueNumber ?? null,
       campana: post.campana ?? null,
+      // Variante del gancho (A/B del reel del acierto), para comparar las 48 h.
+      ...(post.variante ? { variante: post.variante } : {}),
       ...metricas,
       nota: "medido 48h después de publicar, para que las métricas de Instagram ya estén asentadas",
     };

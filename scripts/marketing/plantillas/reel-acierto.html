@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Reel acierto Costaviva</title>
-<!-- Reel «¡Acertamos!» (2026-12-04, reel-acierto.mjs). Mismo estilo que
-     reel-lista.html: gancho, clasificación de especies del índice (como la
-     lista de la ventana de actividad de la app) con lo que se pescó
-     resaltado, la franja con la marea y la nota hora a hora, y el cierre.
-     Lo pinta reel-comun.mjs (montarVideo) con Playwright. Sin red. Nada del
-     sitio: todos los textos vienen de piezaAcierto(). -->
+<!-- Reel «Acertamos… otra vez!!» corto (2026-12-04, reel-acierto.mjs,
+     variantes A y B). 9 s: el resultado (o la pregunta) primero y enorme,
+     la prueba en 3 tarjetas que entran una a una y el cierre. Sustituye a la
+     de la lista de especies (reel-acierto-lista.html, variante «lista»):
+     en NZ la retención caía casi a cero al salir la lista de 10 especies.
+     Ritmo: algo se mueve cada segundo, texto grande y pocas palabras por
+     pantalla. Lo pinta reel-comun.mjs (montarVideo) con Playwright. Sin red.
+     Nada del sitio: todos los textos vienen de piezaAcierto(). -->
 <style>
   @font-face { font-family: "Unbounded"; src: url("../../../assets/fonts/Unbounded-latin.woff2") format("woff2"); font-weight: 200 900; }
   @font-face { font-family: "Manrope"; src: url("../../../assets/fonts/Manrope-latin.woff2") format("woff2"); font-weight: 200 800; }
@@ -18,72 +20,62 @@
     --degradado-fuerte: linear-gradient(100deg, #C2410C 0%, #BE185D 55%, #6D28D9 100%);
     --degradado-texto: linear-gradient(100deg, #FFB067 0%, #FF7FA8 60%, #B79BFF 100%);
     --f-titulo: "Unbounded", sans-serif; --f-texto: "Manrope", sans-serif;
+    --emoji: "Noto Color Emoji", "Apple Color Emoji", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--mar); }
   body { font-family: var(--f-texto); color: var(--blanco); }
-  #fondo { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
-  #velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,30,63,.55) 0%, rgba(11,30,63,.05) 30%, rgba(11,30,63,.15) 55%, rgba(11,30,63,.85) 100%); }
-  #velo-datos { position: absolute; inset: 0; background: rgba(11,30,63,.72); opacity: 0; }
-  #velo-final { position: absolute; inset: 0; background: rgba(11,30,63,.86); opacity: 0; }
+  #fondo { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 45%; }
+  #velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,30,63,.6) 0%, rgba(11,30,63,.3) 30%, rgba(11,30,63,.35) 60%, rgba(11,30,63,.85) 100%); }
+  #velo-datos { position: absolute; inset: 0; background: rgba(11,30,63,.62); opacity: 0; }
+  #velo-final { position: absolute; inset: 0; background: rgba(11,30,63,.8); opacity: 0; }
   .capa { position: absolute; left: 64px; right: 64px; }
+  .emoji { font-family: var(--emoji); }
 
   .marca { top: 70px; display: flex; align-items: center; gap: 16px; }
   .marca svg { width: 60px; height: 60px; }
   .marca .nombre { font-family: var(--f-titulo); font-weight: 800; font-size: 36px; text-transform: uppercase; background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .marca .spot { margin-left: auto; text-align: right; font-weight: 800; font-size: 26px; line-height: 1.25; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
-  /* top 290 (como reel-lista): Instagram tapa la franja ~110-240 px. */
-  .cinta { position: absolute; left: 0; right: 0; top: 290px; padding: 12px 64px; background: #000; color: #FFC24B; font-family: var(--f-titulo); font-weight: 800; font-size: 34px; letter-spacing: 1px; text-align: center; border-top: 3px solid #FFC24B; border-bottom: 3px solid #FFC24B; }
+  /* Instagram tapa ~110-240 px arriba y ~1550-1920 abajo (texto y botones). */
+  .cinta { position: absolute; left: 0; right: 0; top: 1460px; padding: 10px 64px; background: #000; color: #FFC24B; font-family: var(--f-titulo); font-weight: 800; font-size: 30px; letter-spacing: 1px; text-align: center; border-top: 3px solid #FFC24B; border-bottom: 3px solid #FFC24B; }
   .cinta[hidden] { display: none; }
 
-  /* Gancho */
-  .gancho { top: 560px; display: flex; flex-direction: column; gap: 36px; }
-  .gancho .lema { font-family: var(--f-titulo); font-weight: 900; font-size: 104px; line-height: 1; letter-spacing: -3px; text-transform: uppercase; text-shadow: 0 8px 40px rgba(0,0,0,.45); }
-  .gancho .lema span { background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,.55)); }
-  .gancho .lema.largo { font-size: 84px; letter-spacing: -2px; }
-  .gancho .linea { align-self: flex-start; font-family: var(--f-titulo); font-weight: 800; font-size: 56px; line-height: 1.12; padding: 18px 30px; border-radius: 28px; background: rgba(11,30,63,.78); border: 2px solid rgba(255,255,255,.2); }
+  /* 0-2 s: el resultado (A) o la pregunta (B) */
+  .arriba { top: 330px; text-align: center; font-family: var(--f-titulo); font-weight: 800; font-size: 44px; letter-spacing: 1px; text-transform: uppercase; color: var(--sol); text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+  .heroe { top: 560px; text-align: center; }
+  .heroe .num { font-family: var(--f-titulo); font-weight: 900; font-size: 360px; line-height: .9; letter-spacing: -14px; background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 40px rgba(0,0,0,.6)); }
+  .heroe .resto { font-family: var(--f-titulo); font-weight: 900; font-size: 92px; line-height: 1.05; letter-spacing: -3px; text-transform: uppercase; text-shadow: 0 8px 40px rgba(0,0,0,.6); margin-top: 10px; }
+  .heroe .em { display: inline-block; font-size: 230px; line-height: 1; margin-top: 30px; }
+  .heroe .pregunta { font-family: var(--f-titulo); font-weight: 900; font-size: 96px; line-height: 1.05; letter-spacing: -3px; text-shadow: 0 6px 30px rgba(0,0,0,.85), 0 0 80px rgba(11,30,63,.9); }
+  .heroe .solucion { display: inline-block; margin-top: 54px; padding: 22px 40px; border-radius: 999px; background: rgba(11,30,63,.82); border: 3px solid rgba(255,255,255,.3); font-family: var(--f-titulo); font-weight: 800; font-size: 64px; }
 
-  .gancho .frase { font-weight: 800; font-size: 44px; line-height: 1.2; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
-  .gancho .frase[hidden] { display: none; }
-  /* Clasificación */
-  .clasif { top: 400px; }
-  .titulo-bloque { font-family: var(--f-titulo); font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -1px; }
-  .sub-bloque { font-weight: 700; font-size: 28px; color: var(--gris-mar); margin-top: 8px; }
-  .lista { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
-  .fila { position: relative; display: flex; align-items: center; gap: 22px; height: 92px; padding: 0 26px; border-radius: 24px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.14); }
-  .fila .pos { width: 46px; font-family: var(--f-titulo); font-weight: 800; font-size: 30px; color: var(--gris-mar); text-align: right; }
-  .fila .punto { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
-  .fila .nom { font-weight: 800; font-size: 38px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fila .num { font-family: var(--f-titulo); font-weight: 800; font-size: 44px; }
-  .fila .ok { position: absolute; right: 120px; top: -22px; padding: 6px 18px; border-radius: 999px; background: var(--nivel-bueno); color: #06281A; font-weight: 800; font-size: 24px; opacity: 0; transform: scale(.6); white-space: nowrap; }
-  .fila.destacada { border: 4px solid transparent; background: linear-gradient(#1A2E57, #1A2E57) padding-box, linear-gradient(100deg, #FF8A3D, #E8467C, #7B3FE4) border-box; }
-  .fila.destacada .nom { font-size: 40px; }
-  .capturas { margin-top: 14px; font-weight: 800; font-size: 30px; color: var(--sol); }
-  .resto { margin-top: 18px; font-weight: 700; font-size: 28px; color: var(--gris-mar); }
+  /* 2-6 s: la prueba, 3 tarjetas como máximo */
+  .tarjetas { top: 420px; display: flex; flex-direction: column; gap: 40px; }
+  .tarjeta { border-radius: 40px; padding: 40px 44px; background: rgba(11,30,63,.86); border: 3px solid rgba(255,255,255,.18); box-shadow: 0 20px 60px rgba(0,0,0,.35); opacity: 0; }
+  .t-nota .antes { font-weight: 800; font-size: 46px; color: var(--gris-mar); }
+  .t-nota .valor { font-family: var(--f-titulo); font-weight: 900; font-size: 150px; line-height: 1.05; letter-spacing: -6px; color: var(--nivel-bueno); }
+  .t-nota .valor small { font-size: 70px; letter-spacing: -2px; color: var(--blanco); opacity: .8; }
+  .t-nota[data-nivel="medio"] .valor { color: var(--nivel-medio); } .t-nota[data-nivel="malo"] .valor { color: var(--nivel-malo); }
+  .barra { height: 34px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 14px; }
+  .barra i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #FF8A3D, #E8467C 55%, #4ADE80); }
+  .t-nota .despues { margin-top: 18px; font-weight: 800; font-size: 46px; }
+  .t-nota .despues b { padding: 4px 22px; border-radius: 999px; background: var(--nivel-bueno); color: #06281A; }
+  .t-nota[data-nivel="medio"] .despues b { background: var(--nivel-medio); }
+  .t-factores { display: flex; justify-content: space-between; gap: 18px; }
+  .t-factores .f { flex: 1; text-align: center; opacity: 0; }
+  .t-factores .f .emoji { font-size: 96px; line-height: 1.1; display: block; }
+  .t-factores .f span { display: block; font-weight: 800; font-size: 40px; line-height: 1.15; margin-top: 8px; }
+  .t-pico { font-family: var(--f-titulo); font-weight: 800; font-size: 72px; line-height: 1.1; letter-spacing: -2px; }
+  .t-pico b { display: inline-block; font-size: 120px; color: var(--sol); }
+  .puesto { margin-top: 6px; text-align: center; font-weight: 700; font-size: 36px; color: var(--gris-mar); opacity: 0; }
 
-  /* Franja */
-  .franja { top: 440px; }
-  .cabeza { display: flex; align-items: center; gap: 30px; margin-top: 26px; }
-  .nota { width: 190px; height: 190px; flex-shrink: 0; border-radius: 50%; border: 13px solid transparent;
-    background: linear-gradient(#0B1E3F, #0B1E3F) padding-box, conic-gradient(#FF8A3D, #E8467C, #7B3FE4, #FF8A3D) border-box;
-    display: flex; align-items: center; justify-content: center; }
-  .nota b { font-family: var(--f-titulo); font-weight: 800; font-size: 82px; letter-spacing: -3px; color: var(--nivel-bueno); }
-  .nota[data-nivel="medio"] b { color: var(--nivel-medio); } .nota[data-nivel="malo"] b { color: var(--nivel-malo); }
-  .cabeza .txt { font-weight: 800; font-size: 36px; line-height: 1.2; }
-  svg.grafica { display: block; width: 952px; height: 640px; margin-top: 24px; overflow: visible; }
-  .chips { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
-  .chips span { border-radius: 999px; padding: 14px 26px; font-weight: 800; font-size: 32px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.25); opacity: 0; }
-
-  /* Cierre */
-  .final { top: 560px; display: flex; flex-direction: column; gap: 48px; opacity: 0; }
-  .final .curiosidad { font-family: var(--f-titulo); font-weight: 800; font-size: 54px; line-height: 1.12; letter-spacing: -1px; }
-  .final .curiosidad b { background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .final .lema { font-weight: 700; font-size: 42px; line-height: 1.3; color: var(--gris-mar); }
-  .final .lema em { font-style: normal; color: var(--blanco); font-weight: 800; }
-  .final .cta { align-self: flex-start; border-radius: 999px; padding: 30px 52px; background: var(--degradado-fuerte); font-weight: 800; font-size: 44px; }
-  .final .web { font-family: var(--f-titulo); font-weight: 800; font-size: 52px; }
+  /* 6-9 s: cierre */
+  .final { top: 600px; display: flex; flex-direction: column; align-items: center; gap: 60px; text-align: center; opacity: 0; }
+  .final .preg { font-family: var(--f-titulo); font-weight: 900; font-size: 112px; line-height: 1.04; letter-spacing: -3px; }
+  .final .preg em { font-style: normal; background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .final .cta { border-radius: 999px; padding: 34px 60px; background: var(--degradado-fuerte); font-weight: 800; font-size: 58px; opacity: 0; }
+  .final .web { font-family: var(--f-titulo); font-weight: 800; font-size: 64px; opacity: 0; }
   .credito { bottom: 40px; font-weight: 700; font-size: 18px; color: rgba(255,255,255,.7); }
-  .ap { opacity: 0; }
 </style>
 </head>
 <body>
@@ -99,32 +91,25 @@
   <span class="spot" id="spot"></span>
 </div>
 
-<div class="capa gancho ap" id="gancho">
-  <div class="lema" id="lema"></div>
-  <div class="linea" id="linea"></div>
-  <div class="frase" id="frase" hidden></div>
-</div>
+<div class="capa arriba" id="arriba"></div>
+<div class="capa heroe" id="heroe"></div>
 
-<div class="capa clasif ap" id="clasif">
-  <div class="titulo-bloque" id="cTitulo"></div>
-  <div class="sub-bloque" id="cSub"></div>
-  <div class="lista" id="lista"></div>
-  <div class="resto" id="resto"></div>
-  <div class="capturas" id="capturas"></div>
-</div>
-
-<div class="capa franja ap" id="franja">
-  <div class="titulo-bloque" id="fTitulo"></div>
-  <div class="cabeza"><div class="nota" id="nota"><b id="notaNum"></b></div><div class="txt" id="notaTxt"></div></div>
-  <svg class="grafica" id="grafica" viewBox="0 0 952 640"></svg>
-  <div class="chips" id="chips"></div>
+<div class="capa tarjetas" id="tarjetas">
+  <div class="tarjeta t-nota" id="tNota">
+    <div class="antes" id="notaAntes"></div>
+    <div class="valor"><span id="notaNum">0</span><small>/100</small></div>
+    <div class="barra"><i id="notaBarra"></i></div>
+    <div class="despues" id="notaDespues"></div>
+  </div>
+  <div class="tarjeta t-factores" id="tFactores"></div>
+  <div class="tarjeta t-pico" id="tPico"></div>
+  <div class="puesto" id="puesto"></div>
 </div>
 
 <div class="capa final" id="final">
-  <div class="curiosidad" id="curiosidad"></div>
-  <div class="lema" id="lemaFinal"></div>
+  <div class="preg" id="preg"></div>
   <div class="cta" id="cta"></div>
-  <div class="web">costaviva.org</div>
+  <div class="web" id="web"></div>
 </div>
 
 <div class="capa credito" id="credito"></div>
@@ -132,113 +117,91 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const suave = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+  // Entrada con rebote (para que «salte» a la vista).
+  const rebote = (x) => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const COLOR = { bueno: "#4ADE80", medio: "#FFC24B", malo: "#FF6B6B" };
-  let D = null, N = 0, LARGO = 0;
+  let D = null;
 
-  // Gráfica: marea (curva) de desde-2 a hasta+1 h, la franja sombreada, el
-  // pico marcado y la nota de cada hora en barras.
-  function pintarGrafica(f) {
-    const W = 952, top = 40, alto = 300, base = 600, barH = 190;
-    const h0 = f.curva[0].h, h1 = f.curva[f.curva.length - 1].h;
-    const x = (h) => ((h - h0) / (h1 - h0)) * W;
-    const vals = f.curva.map((c) => c.nivelMar).filter((v) => v !== null);
-    const lo = Math.min(...vals), hi = Math.max(...vals);
-    const y = (v) => top + alto - ((v - lo) / (hi - lo || 1)) * alto;
-    const pts = f.curva.filter((c) => c.nivelMar !== null).map((c) => `${x(c.h).toFixed(1)},${y(c.nivelMar).toFixed(1)}`);
-    LARGO = 0;
-    for (let k = 1; k < pts.length; k++) { const [a, b] = pts[k - 1].split(",").map(Number), [c, d] = pts[k].split(",").map(Number); LARGO += Math.hypot(c - a, d - b); }
-    const pico = x(f.pico.minutos / 60);
-    const ancho = x(f.desde + 1) - x(f.desde);
-    const barras = f.horas.map((b, k) => {
-      const bx = x(Number(b.hora)) + ancho * 0.14, bw = ancho * 0.72, bh = barH * b.nota / 100;
-      return `<g class="barra" data-k="${k}"><rect x="${bx}" y="${base - bh}" width="${bw}" height="${bh}" rx="14" fill="${COLOR[b.nivel] || "#A9B4D0"}"/>`
-        + `<text x="${bx + bw / 2}" y="${base - bh - 14}" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="34" fill="#fff">${esc(b.nota)}</text></g>`;
-    }).join("");
-    const etiquetas = f.curva.filter((c) => (c.h - h0) % 1 === 0).map((c) => `<text x="${x(c.h)}" y="${base + 36}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="24" fill="#C9CFE3">${String(c.h % 24).padStart(2, "0")}</text>`).join("");
-    $("grafica").innerHTML = `
-      <rect x="${x(f.desde)}" y="0" width="${x(f.hasta) - x(f.desde)}" height="${base}" rx="18" fill="rgba(255,194,75,.12)" stroke="rgba(255,194,75,.55)" stroke-width="2" stroke-dasharray="8 8"/>
-      <text x="${x(f.desde) + 16}" y="30" font-family="Manrope" font-weight="800" font-size="24" fill="#FFC24B">${esc(f.etiquetaMarea)}</text>
-      <polyline id="curva" points="${pts.join(" ")}" fill="none" stroke="url(#gc)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <defs><linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset=".55" stop-color="#E8467C"/><stop offset="1" stop-color="#7B3FE4"/></linearGradient></defs>
-      <g id="pico" opacity="0"><line x1="${pico}" y1="40" x2="${pico}" y2="${base}" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>
-        <rect x="${pico - 150}" y="${top + alto + 6}" width="300" height="60" rx="30" fill="#fff"/>
-        <text x="${pico}" y="${top + alto + 46}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="28" fill="#0B1E3F">${esc(f.pico.hora)} · ${esc(f.pico.texto)}</text></g>
-      ${barras}
-      <line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
-      ${etiquetas}`;
-    $("curva").style.strokeDasharray = `${LARGO}`;
-    $("curva").style.strokeDashoffset = `${LARGO}`;
-  }
-
-  // d: piezaAcierto() + credito
+  // d: piezaAcierto() (variante A o B) + credito
   window.preparar = (d) => {
     D = d;
     if (d.cinta) { $("cinta").textContent = d.cinta; $("cinta").hidden = false; }
     $("spot").textContent = d.spot;
-    $("lema").innerHTML = `<span>${esc(d.gancho.lema)}</span>`;
-    if (d.gancho.lema.length > 13) $("lema").classList.add("largo");
-    $("linea").textContent = d.gancho.linea;
-    if (d.gancho.frase) { $("frase").textContent = d.gancho.frase; $("frase").hidden = false; }
-    $("cTitulo").textContent = d.clasificacion.titulo;
-    $("cSub").textContent = d.clasificacion.sub;
-    $("resto").textContent = d.clasificacion.resto;
-    $("capturas").textContent = d.clasificacion.capturas || "";
-    $("lista").innerHTML = d.clasificacion.lista.map((c, i) => `<div class="fila ap${c.marca ? " destacada" : ""}" id="r${i}">`
-      + `<span class="pos">${esc(c.puesto)}</span><span class="punto" style="background:${COLOR[c.nivel] || "#A9B4D0"}"></span>`
-      + `<span class="nom">${esc(c.nombre)}</span><span class="num" style="color:${COLOR[c.nivel] || "#fff"}">${esc(c.nota)}</span>`
-      + (c.marca ? `<span class="ok" id="ok${i}">${esc(c.marca)}</span>` : "") + `</div>`).join("");
-    N = d.clasificacion.lista.length;
-    const f = d.franja;
-    $("fTitulo").textContent = f.titulo;
-    $("nota").dataset.nivel = f.nota.nivel;
-    $("notaTxt").textContent = f.nota.texto;
-    $("chips").innerHTML = f.chips.map((c, i) => `<span id="ch${i}">${esc(c)}</span>`).join("");
-    pintarGrafica(f);
-    $("curiosidad").innerHTML = d.cierre.curiosidad;
-    $("lemaFinal").innerHTML = d.cierre.lema;
+    $("arriba").textContent = d.arriba;
+    const g = d.gancho;
+    $("heroe").innerHTML = g.tipo === "pregunta"
+      ? `<div class="pregunta" id="hPreg"><span>${esc(g.pregunta)}</span></div>`
+        + `<div class="solucion" id="hSol">${esc(g.resultado.numero)} ${esc(g.resultado.resto)} <span class="emoji">${esc(g.emoji)}</span></div>`
+      : `<div class="num" id="hNum">0</div><div class="resto" id="hResto">${esc(g.resultado.resto)}</div><div class="em emoji" id="hEm">${esc(g.emoji)}</div>`;
+    const t = d.tarjetas;
+    $("tNota").dataset.nivel = t.nota.nivel;
+    $("notaAntes").textContent = t.nota.antes;
+    $("notaDespues").innerHTML = `${esc(t.nota.despues)} <b>${esc(t.nota.nivelTexto)}</b>`;
+    $("tFactores").innerHTML = t.factores.map((f, i) => `<div class="f" id="fa${i}"><b class="emoji">${esc(f.emoji)}</b><span>${esc(f.texto)}</span></div>`).join("");
+    $("tPico").innerHTML = `${esc(t.pico.antes)} <b id="picoNum">0</b> ${esc(t.pico.despues)}`;
+    $("puesto").textContent = d.puesto || "";
+    $("preg").innerHTML = esc(d.cierre.pregunta).replace(/\*([^*]+)\*/g, "<em>$1</em>");
     $("cta").textContent = d.cierre.cta;
+    $("web").textContent = d.cierre.web;
     document.documentElement.lang = d.idioma || "es";
     $("credito").textContent = d.credito;
   };
 
-  // Tiempos (s): gancho, clasificación, franja y cierre (15 s en total).
-  const G = [0.2, 3.4], C = [3.6, 8.4], F = [8.6, 12.4], FIN = 12.6;
-  const entra = (t, t0, d = 0.45) => suave((t - t0) / d);
-  const ver = (el, a, dy = 40) => { el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * dy}px)`; };
+  // Tiempos (s): gancho 0-2, tarjetas 2-6 (una por segundo), cierre 6-9.
+  const G = [0.05, 2.0], T = [2.1, 3.1, 4.1], PUESTO = 4.9, T_FIN = 5.9, FIN = 6.1;
+  const entra = (t, t0, d = 0.4) => suave((t - t0) / d);
+  const salta = (t, t0, d = 0.5) => rebote((t - t0) / d);
   window.fotograma = ({ t, fondo }) => {
     if (fondo) $("fondo").src = fondo;
+    // Fondo: zoom suave continuo, un poco más rápido en el gancho.
+    $("fondo").style.transform = `scale(${1.12 + 0.08 * suave(t / 2) + 0.1 * (t / 9)})`;
+
     // Gancho
-    const g = $("gancho");
-    const ga = entra(t, G[0], 0.5) * (1 - entra(t, G[1], 0.35));
-    g.style.opacity = ga; g.style.transform = `translateY(${(1 - entra(t, G[0], 0.5)) * 40}px) scale(${1 + 0.04 * entra(t, G[0] + 0.3, 0.4) - 0.04 * entra(t, G[0] + 0.7, 0.4)})`;
-    $("velo-datos").style.opacity = entra(t, C[0] - 0.2, 0.5);
-    // Clasificación
-    const ca = entra(t, C[0], 0.4) * (1 - entra(t, C[1], 0.35));
-    $("clasif").style.opacity = ca;
-    for (let i = 0; i < N; i++) {
-      ver($(`r${i}`), entra(t, C[0] + 0.15 + i * 0.11, 0.35), 30);
-      const ok = $(`ok${i}`);
-      if (ok) {
-        const a = entra(t, C[0] + 1.9, 0.35);
-        ok.style.opacity = a; ok.style.transform = `scale(${0.6 + 0.4 * a})`;
-        const brillo = 0.5 + 0.5 * Math.sin((t - C[0] - 1.9) * 5);
-        $(`r${i}`).style.boxShadow = a ? `0 0 ${30 + 30 * brillo}px rgba(232,70,124,${0.35 + 0.35 * brillo * a})` : "none";
-      }
+    const fuera = entra(t, G[1], 0.3);
+    const ar = entra(t, G[0], 0.35) * (1 - fuera);
+    $("arriba").style.opacity = ar; $("arriba").style.transform = `translateY(${(1 - ar) * -30}px)`;
+    const h = $("heroe");
+    h.style.opacity = 1 - fuera; h.style.transform = `scale(${1 - 0.15 * fuera})`;
+    const g = D.gancho;
+    if (g.tipo === "pregunta") {
+      const s = salta(t, G[0] + 0.1, 0.55);
+      $("hPreg").style.opacity = Math.min(1, s * 1.5); $("hPreg").style.transform = `scale(${0.6 + 0.4 * s})`;
+      const so = salta(t, 1.05, 0.45);
+      $("hSol").style.opacity = Math.min(1, so * 1.5); $("hSol").style.transform = `scale(${0.5 + 0.5 * so}) rotate(${-3 * (1 - so)}deg)`;
+    } else {
+      const s = salta(t, G[0] + 0.1, 0.5);
+      $("hNum").textContent = Math.round(g.resultado.numero * suave((t - 0.15) / 0.8));
+      $("hNum").style.transform = `scale(${0.5 + 0.5 * s})`; $("hNum").style.opacity = Math.min(1, s * 2);
+      const r = entra(t, 0.5, 0.35); $("hResto").style.opacity = r; $("hResto").style.transform = `translateY(${(1 - r) * 40}px)`;
+      const e = salta(t, 0.9, 0.5);
+      $("hEm").style.opacity = Math.min(1, e * 2);
+      $("hEm").style.transform = `scale(${e}) rotate(${12 * Math.sin(t * 6) * (t > 1.2 ? 1 : 0)}deg)`;
     }
-    // Franja
-    const fa = entra(t, F[0], 0.4) * (1 - entra(t, F[1], 0.35));
-    $("franja").style.opacity = fa;
-    const curva = $("curva");
-    if (curva) curva.style.strokeDashoffset = `${LARGO * (1 - entra(t, F[0] + 0.2, 1.4))}`;
-    document.querySelectorAll(".barra").forEach((b, k) => { const a = entra(t, F[0] + 0.5 + k * 0.25, 0.35); b.style.opacity = a; b.style.transform = `translateY(${(1 - a) * 30}px)`; });
-    const p = $("pico"); if (p) p.setAttribute("opacity", entra(t, F[0] + 1.7, 0.3));
-    $("notaNum").textContent = Math.round((D?.franja.nota.valor || 0) * entra(t, F[0] + 0.2, 1.2));
-    document.querySelectorAll(".chips span").forEach((c, k) => { c.style.opacity = entra(t, F[0] + 2.0 + k * 0.2, 0.3); });
+
+    // Tarjetas (una a una) y la línea del puesto
+    $("velo-datos").style.opacity = entra(t, T[0] - 0.15, 0.4);
+    const tf = entra(t, T_FIN, 0.3);
+    $("tarjetas").style.opacity = 1 - tf;
+    ["tNota", "tFactores", "tPico"].forEach((id, k) => {
+      const a = salta(t, T[k], 0.45);
+      $(id).style.opacity = Math.min(1, a * 1.6); $(id).style.transform = `translateX(${(1 - a) * 220}px)`;
+    });
+    const nota = D.tarjetas.nota.valor, lleno = suave((t - T[0] - 0.2) / 0.9);
+    $("notaNum").textContent = Math.round(nota * lleno);
+    $("notaBarra").style.width = `${nota * lleno}%`;
+    D.tarjetas.factores.forEach((_, i) => { const a = salta(t, T[1] + 0.15 + i * 0.22, 0.4); const f = $(`fa${i}`); f.style.opacity = Math.min(1, a * 1.6); f.style.transform = `scale(${0.4 + 0.6 * a})`; });
+    $("picoNum").textContent = Math.round(D.tarjetas.pico.numero * suave((t - T[2] - 0.15) / 0.5));
+    $("picoNum").style.transform = `scale(${1 + 0.18 * Math.max(0, Math.sin((t - T[2] - 0.6) * 7)) * (t > T[2] + 0.6 && t < T[2] + 1.6 ? 1 : 0)})`;
+    $("puesto").style.opacity = D.puesto ? entra(t, PUESTO, 0.35) : 0;
+
     // Cierre
-    $("velo-final").style.opacity = entra(t, FIN, 0.6);
-    const fi = $("final"); const fia = entra(t, FIN + 0.2, 0.6);
-    fi.style.opacity = fia; fi.style.transform = `translateY(${(1 - fia) * 40}px)`;
+    $("velo-final").style.opacity = entra(t, FIN - 0.1, 0.5);
+    const fi = salta(t, FIN, 0.55);
+    $("final").style.opacity = Math.min(1, fi * 1.6); $("final").style.transform = `scale(${0.85 + 0.15 * fi})`;
+    const c = salta(t, FIN + 0.6, 0.45);
+    $("cta").style.opacity = Math.min(1, c * 1.6);
+    $("cta").style.transform = `scale(${(0.6 + 0.4 * c) * (1 + (t > FIN + 1.1 ? 0.05 * Math.sin((t - FIN - 1.1) * 5) : 0))})`;
+    const w = entra(t, FIN + 1.0, 0.4); $("web").style.opacity = w; $("web").style.transform = `translateY(${(1 - w) * 30}px)`;
   };
 </script>
 </body>
