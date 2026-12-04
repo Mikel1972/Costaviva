@@ -1,0 +1,19 @@
+{
+ "descripcion": "Hipótesis (no reglas) de la rutina «Costaviva - Matriz semanal» (rutinas/matriz-semanal.md) a partir de aprendizaje/matriz-anonima.json: combinaciones de variables que separan los momentos con captura de los de esfuerzo sin captura, por especie y fase. Cada una con su evidencia (a favor, en contra, personas) y lo que falta para los mínimos de aprendizaje/config.json → matriz.hipotesis. Solo las que los cumplen pasan a propuestas.json (requiere_si). Nunca activa nada.",
+ "esquema": {
+  "id": "estable, sin fecha: matriz-<especie>-<fase>-<variables>",
+  "especie": "id de especies.json",
+  "fase": "estación, mes o tramo de talla/agua que la define (sin inventar fases: solo lo que digan los datos)",
+  "condicion": "texto llano + [{ variable, op, valor }] con las variables de matriz-anonima.json",
+  "a_favor": "momentos con captura que la cumplen",
+  "en_contra": "momentos de esfuerzo sin captura (objetivo no «desconocido») que la cumplen",
+  "con_captura_sin_cumplirla": "momentos con captura que no la cumplen",
+  "personas": "número, solo si sale de agregados publicables",
+  "linea_base": "qué parte de todas las horas de esos spots y meses la cumple",
+  "falta_para_proponer": "qué mínimo no se cumple y cuánto falta",
+  "estado": "abierta | descartada | propuesta",
+  "primera_vez": "AAAA-MM-DD",
+  "ultima_revision": "AAAA-MM-DD"
+ },
+ "hipotesis": []
+}

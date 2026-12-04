@@ -54,6 +54,16 @@
   .mensaje.error { display: block; background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); }
   .mensaje.ok { display: block; background: var(--ok-fondo); color: var(--ok-texto); border: 1px solid var(--ok-borde); }
 
+  /* Matriz de momentos (2026-12-04) */
+  .controles-matriz { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12.5px; margin: 6px 0; }
+  .controles-matriz label { display: flex; flex-direction: column; gap: 3px; }
+  .controles-matriz label.casilla { flex-direction: row; align-items: center; }
+  .controles-matriz select { font: inherit; padding: 4px 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--superficie); color: var(--tinta); max-width: 220px; }
+  #matrizGrafico, #matrizParalelas { color: var(--tinta); background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 6px; }
+  #matrizParalelas:empty { display: none; }
+  table.ficha-matriz { font-size: 12px; margin: 4px 0 8px; }
+  table.ficha-matriz td { padding: 3px 8px; }
+
   /* Invitaciones (2026-10-08) */
   .barra-invitar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
   .barra-invitar h2 { font-size: 15px; margin: 0; }
@@ -199,6 +209,24 @@
        este navegador. El agregado público exige 5 personas o más. -->
   <p class="resumen" id="resumenSondaPropia" style="margin-top:12px;"></p>
   <ul id="listaSondaPropia" style="font-size:13px; margin:4px 0 0; padding-left:18px;"></ul>
+  <!-- Matriz de momentos (2026-12-04): un punto por captura, picada o rato
+       sin nada, con todas las variables (tabla privada matriz_momentos, la
+       lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
+  <h2 style="font-size:15px; margin:28px 0 6px;">🧭 Matriz de momentos</h2>
+  <p class="resumen" id="resumenMatriz">Cargando…</p>
+  <div class="controles-matriz" id="controlesMatriz" hidden>
+    <label>Especie <select id="matrizEspecie"></select></label>
+    <label>Eje X <select id="matrizX"></select></label>
+    <label>Eje Y <select id="matrizY"></select></label>
+    <label>Mes <select id="matrizMes"><option value="">Todos</option></select></label>
+    <label>Modalidad <select id="matrizModalidad"><option value="">Todas</option><option value="costa">Costa</option><option value="embarcacion">Embarcación</option><option value="submarina">Submarina</option></select></label>
+    <label class="casilla"><input type="checkbox" id="matrizSoloBuscada"> Solo cuando se buscaba esa especie</label>
+    <label class="casilla"><input type="checkbox" id="matrizParalelasVer"> Todas las variables (coordenadas paralelas)</label>
+  </div>
+  <div id="matrizLeyenda" style="font-size:12px; margin:6px 0;"></div>
+  <div id="matrizGrafico"></div>
+  <div id="matrizParalelas" style="margin-top:12px;"></div>
+  <div id="matrizFicha" style="margin-top:10px; font-size:12.5px;"></div>
   <h2 style="font-size:15px; margin:28px 0 6px;">🎣 Reglas expertas del índice de pesca</h2>
   <p class="resumen" id="resumenReglas">Cargando reglas…</p>
   <div style="overflow-x:auto;">
@@ -258,6 +286,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { COLUMNAS, filasTabla, textoPct } from "/assets/js/metricas-captacion.js";
 import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
+import * as MatrizMapa from "/assets/js/matriz-mapa.js";
 
 // Panel de administrador (2026-09-13), pedido explícito del usuario:
 // ver quién está inscrito, pudiendo pausarlo o eliminarlo — "como en
@@ -645,6 +674,57 @@ async function cargarAprendizaje() {
   }
 }
 cargarAprendizaje();
+
+// Matriz de momentos (2026-12-04): solo el admin (admin_matriz_momentos()
+// comprueba es_admin()). Mientras la migración 20261204220000 no esté
+// aplicada, la función no existe y solo se dice.
+async function cargarMatriz() {
+  const resumen = document.getElementById("resumenMatriz");
+  let filas;
+  try {
+    const { data, error } = await supabase.rpc("admin_matriz_momentos", { p_limite: 5000 });
+    if (error) throw error;
+    filas = Array.isArray(data) ? data : [];
+  } catch (e) {
+    resumen.textContent = /admin_matriz_momentos|function|404|PGRST202/i.test(e?.message || e?.code || "")
+      ? "La matriz aún no existe: falta aplicar la migración 20261204220000_matriz_momentos.sql."
+      : "No se pudo cargar la matriz de momentos.";
+    return;
+  }
+  if (!filas.length) { resumen.textContent = "Todavía no hay momentos calculados (lo hace matriz-momentos.yml cada noche)."; return; }
+  const porClave = new Map(filas.map((f) => [f.clave, f]));
+  const sel = (id) => document.getElementById(id);
+  const opciones = (lista, valor) => lista.map(([v, t]) => `<option value="${v}"${v === valor ? " selected" : ""}>${t}</option>`).join("");
+  const especies = MatrizMapa.especiesPresentes(filas);
+  sel("matrizEspecie").innerHTML = `<option value="">Todas</option>` + opciones(especies.map((e) => [e, e]), especies[0] || "");
+  const vars = MatrizMapa.VARIABLES.map(([id, t]) => [id, t]);
+  sel("matrizX").innerHTML = opciones(vars, "ola_max_5d");
+  sel("matrizY").innerHTML = opciones(vars, "agua");
+  sel("matrizMes").innerHTML += opciones(Array.from({ length: 12 }, (_, i) => [String(i + 1), ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][i]]), "");
+  sel("controlesMatriz").hidden = false;
+  const tipos = filas.reduce((n, f) => ((n[f.tipo] = (n[f.tipo] || 0) + 1), n), {});
+  resumen.textContent = `${filas.length} momentos: ${tipos.captura || 0} capturas, ${tipos.picada || 0} picadas, ${tipos.nada || 0} salidas sin nada, ${tipos.observada || 0} observaciones. Toca un punto para ver todas sus variables.`;
+  const pintar = () => {
+    const opts = {
+      especie: sel("matrizEspecie").value || null, x: sel("matrizX").value, y: sel("matrizY").value,
+      mes: Number(sel("matrizMes").value) || null, modalidad: sel("matrizModalidad").value || null, soloBuscada: sel("matrizSoloBuscada").checked,
+    };
+    const puntos = MatrizMapa.puntosMapa(filas, opts);
+    sel("matrizGrafico").innerHTML = puntos.length ? MatrizMapa.svgDispersion(puntos, opts) : `<p class="resumen" style="margin:8px;">Sin puntos con esas dos variables y esos filtros.</p>`;
+    sel("matrizLeyenda").innerHTML = MatrizMapa.leyendaHTML(puntos);
+    sel("matrizParalelas").innerHTML = sel("matrizParalelasVer").checked
+      ? MatrizMapa.svgParalelas(filas.filter((f) => (!opts.mes || f.datos?.fase?.mes === opts.mes) && (!opts.modalidad || f.modalidad === opts.modalidad)), ["hora", "ola", "ola_periodo", "viento", "presion_72h", "agua", "agua_anomalia", "marea_altura", "luna", "turbidez", "ola_max_5d", "lluvia_72h", "temporal", "indice"], opts)
+      : "";
+  };
+  for (const id of ["matrizEspecie", "matrizX", "matrizY", "matrizMes", "matrizModalidad", "matrizSoloBuscada", "matrizParalelasVer"]) sel(id).addEventListener("change", pintar);
+  sel("matrizGrafico").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-clave]");
+    if (!c) return;
+    sel("matrizFicha").innerHTML = MatrizMapa.fichaHTML(porClave.get(c.getAttribute("data-clave")));
+  });
+  pintar();
+}
+cargarMatriz();
 
 // Tu sonda frente al modelo (2026-10-10): sesgo medio (sonda − modelo) de TUS
 // salidas con temperatura del agua medida. Solo en este navegador (RLS: cada

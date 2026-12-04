@@ -118,7 +118,7 @@
   .tarjeta-captura { background: var(--superficie-2); border-radius: 10px; padding: 12px; margin-top: 10px; }
   .fila-picadas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; font-weight: 600; }
   .fila-picadas button { margin-top: 0; width: auto; padding: 8px 14px; }
-  /* ¿Qué buscabas? (2026-12-04, matriz de momentos): casillas en pastilla. */
+  /* ¿Qué buscabas? (2026-12-04, aprendizaje por momentos): casillas en pastilla. */
   .chips-objetivo { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   .chip-objetivo { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 16px; border: 1px solid var(--linea); background: var(--superficie); font-size: 13px; cursor: pointer; margin: 0; }
   .chip-objetivo input { width: auto; margin: 0; }
@@ -326,7 +326,7 @@ import * as Regiones from "/assets/js/regiones.js";
 import * as ColaSinConexion from "/assets/js/cola-sin-conexion.js";
 // Desplegable de especie por bloques: «En este spot», resto y «Otra» (2026-12-04).
 import * as EspeciesCaptura from "/assets/js/especies-captura.js";
-// ¿Qué buscabas? de la salida (2026-12-04, matriz de momentos).
+// ¿Qué buscabas? de la salida (2026-12-04, aprendizaje por momentos).
 import * as Objetivo from "/assets/js/objetivo-salida.js";
 import { declaracionNecesaria, puntoEnEspanaOPortugal, textoParaDeclarar, etiquetaFinActividad, icsRecordatorio, leerDeclaradas, marcarDeclarada } from "/assets/js/declaracion-capturas.js";
 import { solLuna } from "/assets/js/sol-luna.js";
@@ -1504,7 +1504,7 @@ async function ibiDeLaSalida(lat, lon, fecha) {
 // ¿Qué buscabas? (2026-12-04, Mikel: «el que va al chipirón no pesca
 // lubina»). Especies del spot (las mismas de «En este spot» del desplegable
 // de la captura) + «Lo que salga» + un desplegable con el resto; técnicas y
-// cebo o señuelo. Todo opcional: en blanco se guarda igual (la matriz lo
+// cebo o señuelo. Todo opcional: en blanco se guarda igual (el robot lo
 // deduce o lo marca como desconocido, assets/js/objetivo-salida.js).
 let objetivoSeleccion = new Set();
 let tecnicasSeleccion = new Set();
@@ -2381,7 +2381,7 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
     return;
   }
   // Recordatorio suave, nunca bloquea (Mikel, 2026-12-04): sin «¿Qué
-  // buscabas?» la matriz no puede saber si un rato sin picar fue un intento
+  // buscabas?» el aprendizaje no puede saber si un rato sin picar fue un intento
   // fallido.
   const recordatorio = Objetivo.faltaObjetivo(salida) ? `\n\n${I18n.t("diario.objetivo_recordatorio")}` : "";
   if (!confirm(`${I18n.t("diario.confirmar_concluir")}${recordatorio}`)) return;
