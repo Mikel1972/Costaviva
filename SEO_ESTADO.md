@@ -1,6 +1,6 @@
 # SEO_ESTADO.md — estado real en Google de costaviva.org
 
-Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC. Se reescribe entero en cada pasada: no es historial.
+Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 13:56 UTC. Se reescribe entero en cada pasada: no es historial.
 
 ## Indexación
 
@@ -8,12 +8,12 @@ Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC.
   - Sitemap https://costaviva.org/sitemap.xml: 1720 URLs, leído por última vez 2026-12-02
   - Páginas indexadas: /, /aprende, /aprende/nudo-albright, /aprende/nudo-clinch-mejorado, /aprende/nudo-fg, /aprende/nudo-lazo-bajo, /aprende/nudo-lazo-perfeccion, /aprende/nudo-pala, /aprende/nudo-palomar, /aprende/nudo-san-diego-jam, /aprende/nudo-uni, /aprende/sedal-copolimero, /aprende/sedal-fluorocarbono, /aprende/sedal-nylon, /aprende/sedal-trenzado, /especies, /especies/abade, /especies/abadejo, /especies/aligote, /especies/anjova, /especies/besugo, /especies/breca, /especies/caballa, /especies/cabracho, /especies/calamar, /especies/chopa, /especies/congrio, /especies/corvina, /especies/denton, /especies/dorada y 114 más (lista completa en el workflow "Comprobar indexación en Google")
   - No indexadas, por motivo:
-    - Descubierta: actualmente sin indexar: 111
-    - Google no reconoce esta URL: 45
-  - Ejemplos sin indexar: /en/spots/fishing-licence, /pt/spots/fishing-licence, /spots/aguarda, /spots/alboraya, /spots/aguilas, /spots/alicante, /spots/altea, /spots/almeria, /spots/aveiro, /spots/baiona y 146 más
+    - Descubierta: actualmente sin indexar: 119
+    - Google no reconoce esta URL: 37
+  - Ejemplos sin indexar: /en/spots/fishing-licence, /pt/spots/fishing-licence, /spots/aguarda, /spots/aguilas, /spots/alboraya, /spots/alicante, /spots/almeria, /spots/aveiro, /spots/baiona, /spots/altea y 146 más
   - Rastreadas alguna vez por Google: 144 de 300. Sin rastrear nunca: 156 (si son casi todas las no indexadas, el freno es la autoridad o el presupuesto de rastreo, no la calidad).
   - Por tipo (indexadas / rastreadas / total): /spots/* 31/31/106 · /mareas/* 41/41/105 · /especies/* 38/38/53 · /aprende/* 13/13/13 · /spots/region 8/8/8 · /mareas/region 8/8/8 · / 1/1/1 · /especies 1/1/1 · /spots 1/1/1 · /mareas 1/1/1 · /en/spots/* 0/0/1 · /pt/* 0/0/1 · /aprende 1/1/1
-  - Google las conoce por el sitemap: 225; con enlaces que Google ha visto: 245; por ninguna de las dos: 46.
+  - Google las conoce por el sitemap: 213; con enlaces que Google ha visto: 253; por ninguna de las dos: 39.
   - El sitemap tiene 1720 URLs; solo se inspeccionan las 300 primeras (límite de cuota).
 
 | | URL | Estado en Google | Último rastreo | Nota |
@@ -162,38 +162,38 @@ Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC.
 | ✅ | /spots/sopelana | Enviada e indexada | 2026-12-03 |  |
 | ✅ | /spots/vilajoiosa | Enviada e indexada | 2026-12-04 |  |
 | ✅ | /spots/zarautz | Enviada e indexada | 2026-12-03 |  |
-| — | /en/spots/fishing-licence | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /en/spots/fishing-licence | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/atun-rojo | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/bacoreta | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /especies/bicuda | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/bocinegro | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/bonito-norte | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/cabrilla | Descubierta: actualmente sin indexar | nunca |  |
-| — | /especies/chicharro-canario | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /especies/chicharro-canario | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/llampuga | Descubierta: actualmente sin indexar | nunca |  |
-| — | /especies/medregal | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /especies/medregal | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/mojarra | Descubierta: actualmente sin indexar | nunca |  |
-| — | /especies/oblada | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /especies/rascacio | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /especies/remol | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /especies/oblada | Descubierta: actualmente sin indexar | nunca |  |
+| — | /especies/rascacio | Descubierta: actualmente sin indexar | nunca |  |
+| — | /especies/remol | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/sargo-picudo | Descubierta: actualmente sin indexar | nunca |  |
 | — | /especies/vieja | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/acoruna | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/aguarda | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/alboraya | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/alcossebre | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/alboraya | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/alcossebre | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/almeria | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/altea | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/altea | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/aveiro | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/baiona | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/benicassim | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/benidorm | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/blanes | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/calamillor | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/cambrils | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/blanes | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/calamillor | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/cambrils | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/canetdeberenguer | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/cartagena | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/cascais | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/cascais | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/castellon | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/chipiona | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/ciutadella | Descubierta: actualmente sin indexar | nunca |  |
@@ -201,72 +201,72 @@ Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC.
 | — | /mareas/corrubedo | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/costadacaparica | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/deba | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/elmedano | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/elmedano | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/ericeira | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/faro | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/figueiradafoz | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/figueiradafoz | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/formentera | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/gandia | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/getaria | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/javea | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/javea | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/lekeitio | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/llanes | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/llanes | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/milfontes | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/moledo | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/muro | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/muro | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/mutriku | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/nerja | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /mareas/oliva | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /mareas/orio | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/nerja | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/oliva | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/orio | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/oropesa | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/palma | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/palma | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/pasaia | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/peniche | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /mareas/peniscola | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/peniche | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/peniscola | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/pilardelahoradada | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/plentzia | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/plentzia | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/povoadevarzim | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /mareas/puntaumbria | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/puntaumbria | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/roquetas | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/roses | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /mareas/sagres | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/roses | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/sagres | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/santacruztenerife | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/santapola | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/sines | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/sonbou | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/sopelana | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/torreblanca | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/valencia | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /mareas/valencia | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/vianadocastelo | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/vinaros | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/vinaros | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /mareas/xilxes | Descubierta: actualmente sin indexar | nunca |  |
 | — | /mareas/zarautz | Descubierta: actualmente sin indexar | nunca |  |
-| — | /mareas/zumaia | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /pt/spots/fishing-licence | Descubierta: actualmente sin indexar | nunca |  |
+| — | /mareas/zumaia | Descubierta: actualmente sin indexar | nunca |  |
+| — | /pt/spots/fishing-licence | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/aguarda | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/aguilas | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/aguilas | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/alboraya | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/alicante | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/almeria | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/altea | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/aveiro | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/alicante | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/almeria | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/altea | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/aveiro | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/baiona | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/benicassim | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/benicassim | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/blanes | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/burriana | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/cabodepalos | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/calamillor | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/calamillor | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/camarinas | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/cascais | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/cascais | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/castellon | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/castrourdiales | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/chipiona | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/ciutadella | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/comillas | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/conil | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/corrubedo | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/conil | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/corrubedo | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/costadacaparica | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/cullera | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/cullera | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/deba | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/denia | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/elmedano | Descubierta: actualmente sin indexar | nunca |  |
@@ -276,44 +276,44 @@ Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC.
 | — | /spots/formentera | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/gandia | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/getaria | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/guardamardelsegura | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/guardamardelsegura | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/javea | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/lagos | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/laredo | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/lagos | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/laredo | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/llanes | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/matosinhos | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/milfontes | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/matosinhos | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/milfontes | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/muro | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/mutriku | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/nerja | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/oliva | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/oliva | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/ondarroa | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/ons | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/orihuelacosta | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/orio | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/orio | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/oropesa | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/pasaia | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/peniche | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/peniscola | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/pilardelahoradada | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/peniche | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/peniscola | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/pilardelahoradada | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/piles | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/pobladefarnals | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/portosin | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/povoadevarzim | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/povoadevarzim | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/puntaumbria | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/ribadeo | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/ribadeo | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/ribadesella | Descubierta: actualmente sin indexar | nunca |  |
-| — | /spots/roquetas | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/roquetas | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/roses | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/sagres | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/santapola | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/santona | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/sines | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
+| — | /spots/sines | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/sonbou | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/suances | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/torreblanca | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/troia | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
-| — | /spots/valencia | Descubierta: actualmente sin indexar | nunca |  |
+| — | /spots/valencia | Google no reconoce esta URL | nunca | ni sitemap ni enlaces vistos |
 | — | /spots/vianadocastelo | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/vinaros | Descubierta: actualmente sin indexar | nunca |  |
 | — | /spots/xilxes | Descubierta: actualmente sin indexar | nunca |  |
@@ -324,21 +324,21 @@ Generado por scripts/seo/indexacion-google.mjs (sin IA) el 2026-12-04 10:39 UTC.
 
 Total: 79 clics, 10059 impresiones, CTR 0.8%, posición media 20.6.
 
-Total desde el principio (primer día con datos: 2026-09-15): 112 clics y 11854 impresiones.
+Total desde el principio (primer día con datos: 2026-09-15): 112 clics y 11925 impresiones.
 
 | Mes | Clics | Impresiones |
 |---|---|---|
 | 2026-09 | 3 | 15 |
 | 2026-10 | 16 | 880 |
 | 2026-11 | 78 | 9011 |
-| 2026-12 | 15 | 1948 |
+| 2026-12 | 15 | 2019 |
 
 ### Día a día (lo más reciente que da Google)
 
 | Día | Clics | Impresiones | Posición |
 |---|---|---|---|
-| 2026-12-04 (provisional) | 0 | 0 | 0.0 |
-| 2026-12-03 (provisional) | 6 | 557 | 16.1 |
+| 2026-12-04 (provisional) | 0 | 41 | 18.1 |
+| 2026-12-03 (provisional) | 6 | 587 | 15.9 |
 | 2026-12-02 (provisional) | 4 | 579 | 16.0 |
 | 2026-12-01 | 5 | 812 | 19.2 |
 | 2026-11-30 | 8 | 1244 | 24.8 |
@@ -352,11 +352,11 @@ Total desde el principio (primer día con datos: 2026-09-15): 112 clics y 11854 
 | 2026-11-22 | 3 | 302 | 13.8 |
 | 2026-11-21 | 0 | 106 | 23.0 |
 
-Últimos 7 días: 41 clics y 5604 impresiones (los 7 anteriores: 34 y 3752).
+Últimos 7 días: 41 clics y 5675 impresiones (los 7 anteriores: 34 y 3752).
 
 ### Esta semana frente a la anterior (mismos días: 2026-11-30 a 2026-12-03 contra 2026-11-23 a 2026-11-26; lo último, provisional)
 
-Clics: 23 (antes 28). Impresiones: 2101 (antes 1492).
+Clics: 23 (antes 28). Impresiones: 2119 (antes 1492).
 
 Páginas que pierden clics:
 
@@ -378,7 +378,7 @@ Páginas que ganan clics:
 | Página | Clics | Impresiones | Posición ahora |
 |---|---|---|---|
 | /en/aprende/potera | 0 → 1 | 6 → 3 | 3.3 |
-| /en/species/nz-rock-lobster | 0 → 1 | 22 → 126 | 18.8 |
+| /en/species/nz-rock-lobster | 0 → 1 | 22 → 128 | 18.5 |
 | /en/spots/figueiradafoz | 0 → 1 | 2 → 1 | 1.0 |
 | /en/spots/nz-waihi-beach | 0 → 1 | 12 → 31 | 11.7 |
 | /en/spots/vianadocastelo | 0 → 1 | 8 → 1 | 1.0 |
@@ -392,9 +392,9 @@ Por país:
 
 | País | Clics | Impresiones | Posición ahora |
 |---|---|---|---|
-| esp | 7 → 9 | 747 → 1230 | 18.1 |
-| nzl | 5 → 7 | 545 → 1167 | 21.7 |
-| prt | 6 → 5 | 331 → 140 | 12.0 |
+| esp | 7 → 9 | 747 → 1241 | 18.0 |
+| nzl | 5 → 7 | 545 → 1182 | 21.6 |
+| prt | 6 → 5 | 331 → 141 | 12.2 |
 | gbr | 2 → 0 | 163 → 58 | 19.8 |
 | bra | 0 → 0 | 156 → 65 | 39.2 |
 | usa | 1 → 0 | 119 → 0 | — |
