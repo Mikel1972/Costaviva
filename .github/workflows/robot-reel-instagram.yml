@@ -43,7 +43,7 @@ on:
         required: false
         type: string
       tipo:
-        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), visibilidad = ¿dónde está el agua más clara? (reel-visibilidad.mjs, turbidez de las cámaras; sale sola en el hueco del sábado cada 2-4 semanas); blackfriday = el 2x1; vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
+        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), visibilidad = ¿dónde está el agua más clara? (reel-visibilidad.mjs, turbidez de las cámaras; sale sola en el hueco del sábado cada 2-4 semanas); blackfriday = el 2x1; acierto = «Acertamos!!» con una captura real y la nota del índice de esa noche (reel-acierto.mjs; pon también el input acierto); vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
         required: false
         type: string
       mercado:
@@ -54,6 +54,18 @@ on:
         options: ["es", "nz"]
       spot:
         description: "Forzar un spot en los reels de condiciones (slug, p. ej. bakio; de NZ si mercado es nz); vacío = el de la rotación de zonas"
+        required: false
+        type: string
+      acierto:
+        description: "Solo con tipo acierto: fichero de scripts/marketing/aciertos/ (p. ej. 2026-12-03-lemoiz-calamar.json)"
+        required: false
+        type: string
+      idioma:
+        description: "Solo con tipo acierto: es (España), en (Nueva Zelanda, 07:00 de NZ) o pt (Portugal: no hay cuenta portuguesa, deja el vídeo y el texto como artefacto para subirlos a mano); vacío = es, o en con mercado nz"
+        required: false
+        type: string
+      variante:
+        description: "Solo con tipo acierto: variante del gancho y del texto (1, 2 o 3; vacío = 1)"
         required: false
         type: string
       clip:
@@ -100,6 +112,9 @@ jobs:
           TIPO_REEL: ${{ inputs.tipo }}
           SPOT_REEL: ${{ inputs.spot }}
           CLIP_REEL: ${{ inputs.clip }}
+          ACIERTO_REEL: ${{ inputs.acierto }}
+          VARIANTE_ACIERTO: ${{ inputs.variante }}
+          IDIOMA_INPUT: ${{ inputs.idioma }}
           MERCADO: ${{ inputs.mercado || (github.event.schedule == '20 6 * * 5' && 'nz') || 'es' }}
         run: |
           # España: desde el 2026-10-18 el reel es siempre el de peces con datos
@@ -109,6 +124,12 @@ jobs:
           # región desde el 2026-11-26.
           if [ "$TIPO_REEL" = "blackfriday" ]; then node reel-bf.mjs
           elif [ "$TIPO_REEL" = "calamar" ]; then node reel-calamar.mjs
+          elif [ "$TIPO_REEL" = "acierto" ]; then
+            if [ -z "$ACIERTO_REEL" ]; then echo "::error::Con tipo acierto hay que poner el input acierto (fichero de scripts/marketing/aciertos/)."; exit 1; fi
+            # Idioma: el input idioma (es, en, pt) o, si va vacío, el del mercado.
+            IDIOMA="$IDIOMA_INPUT"
+            if [ -z "$IDIOMA" ]; then if [ "$MERCADO" = "nz" ]; then IDIOMA=en; else IDIOMA=es; fi; fi
+            node reel-acierto.mjs --acierto "$ACIERTO_REEL" --idioma "$IDIOMA"
           elif [ "$TIPO_REEL" = "galicia" ]; then node reel-galicia.mjs
           elif [ "$TIPO_REEL" = "normas" ]; then node reel-normas.mjs
           elif [ "$TIPO_REEL" = "region" ]; then node reel-region.mjs
@@ -123,6 +144,18 @@ jobs:
             node reel-visibilidad.mjs || { CODIGO=$?; if [ "$CODIGO" -ne 10 ]; then exit "$CODIGO"; fi; node reel-peces.mjs; }
           elif [ "$TIPO_REEL" = "peces" ]; then node reel-peces.mjs
           else node generar-reel-instagram.mjs; fi
+
+      # Portugal (reel del acierto): sin cuenta en el robot. El MP4 y el texto
+      # quedan como artefacto para que Mikel los suba a mano; no se comitean.
+      - name: Guardar el reel en portugués para subirlo a mano
+        if: steps.generar.outputs.manual == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-portugues
+          path: |
+            ${{ steps.generar.outputs.mp4 }}
+            ${{ steps.generar.outputs.texto }}
+          retention-days: 14
 
       - name: Comitear el reel (y dejar solo los 4 últimos)
         if: steps.generar.outputs.generada == 'true'

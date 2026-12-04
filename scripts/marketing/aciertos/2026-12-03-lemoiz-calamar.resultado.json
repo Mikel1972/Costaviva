@@ -1,0 +1,250 @@
+{
+  "version_indice": "v2-logistica-2026-10-08",
+  "region": "cantabrico",
+  "modalidad": "costa",
+  "especie": "calamar",
+  "hora_referencia": "22",
+  "nota_referencia": 63,
+  "nivel_referencia": "bueno",
+  "acertamos": true,
+  "motivos_referencia": [
+    "▲▲ agua a 15,5 °C, cerca de su óptimo (13-20)",
+    "▲▲ de noche",
+    "▼▼ viento de levante (NE-E-SE): en el Cantábrico se pesca peor",
+    "▲ marea subiendo",
+    "▼ mar de 1-1,5 m",
+    "▲ presión estable"
+  ],
+  "franja": [
+    {
+      "hora": "20",
+      "nota": 63,
+      "nivel": "bueno",
+      "luz": "noche",
+      "marea": "subiendo",
+      "nivelMar": -1.03,
+      "tempAgua": 15.5,
+      "ola": 1.16
+    },
+    {
+      "hora": "21",
+      "nota": 61,
+      "nivel": "bueno",
+      "luz": "noche",
+      "marea": "subiendo",
+      "nivelMar": -0.54,
+      "tempAgua": 15.5,
+      "ola": 1.16
+    },
+    {
+      "hora": "22",
+      "nota": 63,
+      "nivel": "bueno",
+      "luz": "noche",
+      "marea": "subiendo",
+      "nivelMar": -0.04,
+      "tempAgua": 15.5,
+      "ola": 1.16
+    },
+    {
+      "hora": "23",
+      "nota": 57,
+      "nivel": "medio",
+      "luz": "noche",
+      "marea": "subiendo",
+      "nivelMar": 0.36,
+      "tempAgua": 15.5,
+      "ola": 1.16
+    }
+  ],
+  "curva": [
+    {
+      "h": 18,
+      "nivelMar": -1.59
+    },
+    {
+      "h": 19,
+      "nivelMar": -1.42
+    },
+    {
+      "h": 20,
+      "nivelMar": -1.03
+    },
+    {
+      "h": 21,
+      "nivelMar": -0.54
+    },
+    {
+      "h": 22,
+      "nivelMar": -0.04
+    },
+    {
+      "h": 23,
+      "nivelMar": 0.36
+    },
+    {
+      "h": 24,
+      "nivelMar": 0.58
+    },
+    {
+      "h": 25,
+      "nivelMar": 0.54
+    }
+  ],
+  "clasificacion": [
+    {
+      "puesto": 1,
+      "id": "lubina",
+      "nota": 76,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 2,
+      "id": "dorada",
+      "nota": 70,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 3,
+      "id": "lisa",
+      "nota": 70,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 4,
+      "id": "congrio",
+      "nota": 68,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 5,
+      "id": "lenguado",
+      "nota": 68,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 6,
+      "id": "calamar",
+      "nota": 63,
+      "nivel": "bueno"
+    },
+    {
+      "puesto": 7,
+      "id": "salmonete",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 8,
+      "id": "faneca",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 9,
+      "id": "abadejo",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 10,
+      "id": "rodaballo",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 11,
+      "id": "remol",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 12,
+      "id": "rascacio",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 13,
+      "id": "maragota",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 14,
+      "id": "raya",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 15,
+      "id": "chopa",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 16,
+      "id": "mojarra",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 17,
+      "id": "herrera",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 18,
+      "id": "pintarroja",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 19,
+      "id": "sargo",
+      "nota": 58,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 20,
+      "id": "jurel",
+      "nota": 54,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 21,
+      "id": "pulpo",
+      "nota": 50,
+      "nivel": "medio"
+    }
+  ],
+  "resaltadas": [
+    {
+      "id": "calamar",
+      "puesto": 6,
+      "nota": 63,
+      "nivel": "bueno",
+      "resaltada": true
+    },
+    {
+      "id": "pintarroja",
+      "puesto": 18,
+      "nota": 59,
+      "nivel": "medio",
+      "resaltada": false
+    },
+    {
+      "id": "pulpo",
+      "puesto": 21,
+      "nota": 50,
+      "nivel": "medio",
+      "resaltada": false
+    }
+  ],
+  "luna_motor": "menguante",
+  "marea_subiendo_toda_la_franja": true,
+  "temp_agua": [
+    15.5
+  ]
+}

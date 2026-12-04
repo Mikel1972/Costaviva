@@ -34,7 +34,10 @@ export function elegirClip(forzado = "") {
   return { fichero, ruta, licencia, credito: `Vídeo: ${new URL(licencia.origen).hostname.replace(/^www\./, "")}` };
 }
 
-export async function montarVideo({ datos, clip, rutaRelativa }) {
+// plantilla/duracion: otra plantilla con el mismo contrato (preparar y
+// fotograma), p. ej. la del reel del acierto (reel-acierto.mjs, 15 s).
+export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION }) {
+  const DURACION = duracion;
   const salida = join(RAIZ_REPO, rutaRelativa);
   mkdirSync(dirname(salida), { recursive: true });
   const dir = mkdtempSync(join(tmpdir(), "reel-lista-"));
@@ -48,7 +51,7 @@ export async function montarVideo({ datos, clip, rutaRelativa }) {
       const ctx = await navegador.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
       await ctx.route(/^https?:\/\//, (r) => r.abort());
       const page = await ctx.newPage();
-      await page.goto(PLANTILLA_LISTA);
+      await page.goto(plantilla);
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate((d) => window.preparar(d), datos);
       for (let n = 0; n < DURACION * FPS; n++) {
@@ -75,11 +78,13 @@ export async function montarVideo({ datos, clip, rutaRelativa }) {
 // la rotación del clip y apunta la pieza en el calendario.
 // sinRotacionPeces: el clip no es de la rotación de peces (p. ej. el del
 // calamar): no se toca rotacion-reels-peces.json.
-export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false }) {
+// mercado/idioma: los del reel (por defecto España); el del acierto en inglés
+// va a Nueva Zelanda (reel-acierto.mjs).
+export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es" }) {
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
-    campana, mercado: "es", idioma: "es", clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
+    campana, mercado, idioma, clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
   }, null, 2));
   if (!sinRotacionPeces) {
     const rot = leerJson(RUTA_ROTACION_PECES);
