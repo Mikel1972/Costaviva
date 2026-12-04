@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-01-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261101-reel-peces-valencia",
-      "en": "2026-11-01T07:58:40.202Z"
-    },
     "2026-11-02-post-nz": {
       "tipo": "especies-nz",
       "campana": "20261102-especies-nz-kingfish",
@@ -194,6 +189,11 @@
       "tipo": "reel-finde",
       "campana": "20261204-reel-finde-mediterraneo",
       "en": "2026-12-03T17:35:39.943Z"
+    },
+    "2026-12-05-reel": {
+      "tipo": "reel-visibilidad",
+      "campana": "20261205-reel-visibilidad",
+      "en": "2026-12-04T17:14:28.186Z"
     },
     "2026-12-05-reel-nz": {
       "tipo": "reel-condiciones",
