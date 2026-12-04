@@ -3403,6 +3403,23 @@ corrección); captura con técnica Spinning → campo de señuelo apareció y
 se guardó bien; hora exacta (07:40 y 08:15) guardada y mostrada
 correctamente tanto en la salida como en la captura.
 
+**Especie de la captura por bloques (2026-12-04, Mikel: «Ayer que pesqué
+pintarrojas debe aparecer ya en Lemoiz»):** el desplegable tiene tres
+`<optgroup>`: «En este spot» (lo que el usuario ya pescó en ese spot o a
+menos de 2 km, de más a menos veces; después lo que la ficha pública del spot
+da como de temporada: `VA.especiesDeTemporada` con región, mes de la salida y
+modalidad, sin las que el fondo descarta con `VA.topeHabitat`), «Resto de
+especies» (especies.json + `especies_comunidad`, alfabético) y «Otra». Lógica
+pura en `assets/js/especies-captura.js` (test
+`test/diario-especies-spot.test.js`). Las 7 de siempre conservan su nombre
+exacto (`ESPECIES_LEGADO`) y absorben su id de especies.json («Txitxarro /
+verdel» = jurel + caballa). Si la foto no reconoce la especie, el desplegable
+se queda sin elegir con un aviso, no salta a «Otra». Lo escrito bajo «Otra»
+que ya está en la lista (sin mayúsculas ni acentos) se guarda con el nombre
+de la lista y no se da de alta en la comunidad. Sin cobertura usa lo que haya
+en memoria (las capturas de la copia y, si el service worker lo tiene,
+especies.json).
+
 ## Sesión de pesca "en curso" (2026-09-13)
 
 Pedido explícito del usuario: poder abrir una entrada de salida al
