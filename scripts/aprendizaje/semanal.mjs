@@ -561,7 +561,7 @@ export function ejecutar(p) {
       reglas_bloqueadas_para_auto: [...bloqueadas],
     },
   };
-  const resumenMd = escribirResumen({ sesgoTemp, muestrasSonda: muestrasSonda.length, sombraFrentes, avisoFrentes, senales, enEspera, semana, hoy, totales, fuentes, backtest, aplicar, reversiones, motivoNoAplicar, seguros, propuestas, deriva, avisosDeriva, evalRetadores, etiquetar, decisiones, silenciadas, config, avisoSeries, errores });
+  const resumenMd = escribirResumen({ sesgoTemp, muestrasSonda: muestrasSonda.length, sombraFrentes, avisoFrentes, senales, enEspera, semana, hoy, totales, fuentes, backtest, aplicar, reversiones, motivoNoAplicar, seguros, propuestas, deriva, avisosDeriva, evalRetadores, etiquetar, decisiones, silenciadas, config, avisoSeries, errores, matriz: p.matrizAnonima ?? null });
 
   const ficheros = {
     [RUTAS.backtest]: JSON.stringify(backtest, null, 1) + "\n",
@@ -700,6 +700,20 @@ export function escribirResumen(r) {
   if (r.silenciadas.length) L.push(`- No se vuelven a proponer (las rechazaste y la evidencia no se ha duplicado): ${r.silenciadas.join(", ")}.`);
   L.push("");
 
+  // Matriz de momentos (2026-12-04): el análisis sin IA de la exportación
+  // anónima (scripts/aprendizaje/matriz-exportar.mjs), para que se vea aquí.
+  L.push("## Matriz de momentos", "");
+  const mz = r.matriz;
+  if (!mz?.analisis_sin_ia?.length) L.push(`Todavía sin análisis (${mz?.totales?.momentos ?? 0} momentos en la última exportación). La matriz la rellena matriz-momentos.yml cada noche y la exporta (anónima) los domingos.`);
+  else {
+    L.push(`Última exportación ${mz.generado}: ${mz.totales.momentos} momentos, ${mz.totales.publicados} publicados (anónimos). Hipótesis en aprendizaje/hipotesis-matriz.json (rutina rutinas/matriz-semanal.md).`);
+    for (const g of mz.analisis_sin_ia.filter((x) => !x.oculto && x.estacion === "todo el año").slice(0, 8)) {
+      const ola = g.variables?.ola;
+      L.push(`- ${g.especie}: ${g.n_con_captura} con captura, ${g.n_esfuerzo_sin_captura} buscándola sin captura, ${g.n_sin_saber_que_se_buscaba} sin saber qué se buscaba (fuera de la comparación)${ola ? `; ola mediana ${fmt(ola.con_captura.mediana)} m con captura${ola.esfuerzo_sin_captura ? ` frente a ${fmt(ola.esfuerzo_sin_captura.mediana)} sin` : ""}${ola.todas_las_horas ? ` y ${fmt(ola.todas_las_horas.mediana)} en todas las horas` : ""}` : ""}.`);
+    }
+  }
+  L.push("");
+
   L.push("## Ideas para más adelante", "");
   for (const i of r.config.ideas || []) L.push(`- ${i}`);
   L.push("");
@@ -831,6 +845,7 @@ async function main() {
   const r = ejecutar({
     datos, textoEspecies: readFileSync(join(RAIZ, RUTAS.especies), "utf8"), casosBase, descartes, series, avisoSeries, extras,
     config, decisiones: leer(RUTAS.decisiones, []), propuestasExistentes: leer(RUTAS.propuestas, []),
+    matrizAnonima: leer("aprendizaje/matriz-anonima.json", null),
     retadores: leerRetadores(join(RAIZ, RUTAS.retadores)), historial: leerJSONL(join(RAIZ, RUTAS.historial)),
     espuma: leerJSONL(join(RAIZ, RUTAS.espuma)), calibracionCamaras: leer(RUTAS.calibracionCamaras, null),
     fuentesRepo, fuentesTablas, vigia, observaciones: leerObservaciones(RAIZ), comunidad, hoy, pausado, errores,

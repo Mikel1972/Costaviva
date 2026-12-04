@@ -7,6 +7,10 @@ name: Matriz de momentos (sin IA)
 # guarda en la tabla privada matriz_momentos (service_role; solo la lee el
 # admin). Detalle: CLAUDE.md, «Matriz de momentos».
 #
+# Los domingos, además, scripts/aprendizaje/matriz-exportar.mjs deja en main
+# aprendizaje/matriz-anonima.json (anónima: sin usuario, lugar ni fecha; ver
+# la cabecera del script) para la rutina rutinas/matriz-semanal.md.
+#
 # Datos personales: nada se imprime (solo recuentos) y nada va a la caché de
 # Actions (la leerían las PR de forks). Si la migración
 # 20261204220000_matriz_momentos.sql aún no está aplicada, termina en verde
@@ -20,9 +24,13 @@ on:
       max_momentos:
         description: "Tope de momentos que se (re)calculan en esta pasada"
         default: "400"
+      exportar:
+        description: "Exportar también la matriz anónima (lo normal: solo los domingos)"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write # solo para subir aprendizaje/matriz-anonima.json (anónima) a main
 
 concurrency:
   group: matriz-momentos
@@ -51,3 +59,19 @@ jobs:
         run: |
           if [ -z "$OPEN_METEO_API_KEY" ]; then echo "::warning::Sin OPEN_METEO_API_KEY: los momentos lejos de un spot con serie se quedan sin condiciones."; fi
           node scripts/aprendizaje/matriz.mjs --max-momentos "$MAX_MOMENTOS"
+
+      - name: Exportar la matriz anónima (domingos o a mano)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EXPORTAR: ${{ inputs.exportar || 'false' }}
+        run: |
+          if [ "$EXPORTAR" != "true" ] && [ "$(date -u +%u)" != "7" ]; then echo "Hoy no toca exportar."; exit 0; fi
+          node scripts/aprendizaje/matriz-exportar.mjs
+          [ -f aprendizaje/matriz-anonima.json ] || exit 0
+          git config user.name "Costaviva (matriz)"
+          git config user.email "noreply@anthropic.com"
+          git add aprendizaje/matriz-anonima.json
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Matriz de momentos anónima $(date -u +%F) [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::No se pudo subir la matriz anónima"; exit 1

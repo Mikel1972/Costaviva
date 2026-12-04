@@ -7029,3 +7029,42 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
   `retirada` («sustituida por la matriz de momentos: un caso no basta»):
   estado nuevo de Costaviva en `propuestas.mjs`, con `motivo_retirada` y
   `fecha_retirada`.
+
+### Mapa, exportación anónima y rutina de la matriz (2026-12-04)
+
+- **El mapa es para nosotros y para el algoritmo, no para la gente**
+  (Mikel). Solo en `admin.html` («🧭 Matriz de momentos»; página privada con
+  `noindex`, `PAGINAS_PRIVADAS`): elige especie, eje X, eje Y, mes,
+  modalidad y «solo cuando se buscaba esa especie». Capturas en color,
+  picadas en naranja, «se buscaba y no salió» en gris, «lo que salga» en gris
+  claro y «sin captura, no se sabe qué se buscaba» en otro gris, aparte. Al
+  tocar un punto, su ficha con todas las variables; casilla de coordenadas
+  paralelas. SVG propio (`assets/js/matriz-mapa.js`, test
+  `test/matriz-mapa.test.js`). Los datos solo llegan por
+  `admin_matriz_momentos()` (es_admin() en el servidor); ningún endpoint de
+  `functions/` toca la matriz, ninguna página de usuarios ni pública la
+  enlaza, no está en el sitemap ni en los textos de marketing (el test lo
+  comprueba). Para los usuarios, lo único visible es «¿Qué buscabas?».
+  `admin.html` sigue en la lista blanca de rutas porque la página tiene que
+  servirse; su seguridad es la de Supabase, como el resto del admin.
+- **Exportación anónima** (`scripts/aprendizaje/matriz-exportar.mjs`, los
+  domingos en `matriz-momentos.yml`, a `aprendizaje/matriz-anonima.json` en
+  main): sin usuario, sin lugar (solo región), sin fecha ni hora (mes y
+  franja de 3 h), variables en rejillas gruesas, cantidad topada en 10, orden
+  por huella del contenido. Filas de otros usuarios solo con 5 personas o más
+  (`K_USUARIOS`); las del dueño y sus observaciones, sí
+  (`matriz.publicar_filas_del_dueno`, a false para no publicarlas);
+  agregados con 3 personas o más (`CONFIG_MOMENTOS`). `comprobarPublicable`
+  aborta si ve algo personal. Incluye el **análisis sin IA**: por especie y
+  estación, mediana de cada variable con captura, en el esfuerzo sin captura
+  buscándola (nunca los «desconocido») y en **todas las horas** de las series
+  de esos spots y meses (línea base). El RESUMEN.md semanal lo resume.
+- **Rutina del plan «Costaviva - Matriz semanal»**: prompt en
+  `rutinas/matriz-semanal.md` (lunes 09:17 Madrid, sin conectores). Lee la
+  exportación y escribe **hipótesis** (no reglas) en
+  `aprendizaje/hipotesis-matriz.json` con su evidencia; solo las que cumplen
+  `matriz.hipotesis` de `aprendizaje/config.json` (los mínimos del ajuste:
+  80 momentos, 15 con y 15 sin captura, 5 personas, z ≥ 3) pasan a
+  `propuestas.json` con `requiere_si`. Rama `robot/aprendizaje-matriz-*`
+  (la PR la abre `robot-diseno-pr.yml`). **Pendiente (Mikel): crearla en
+  claude.ai/code/routines.**
