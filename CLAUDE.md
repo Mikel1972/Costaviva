@@ -5417,9 +5417,8 @@ GitHub trata los `schedule:` como "cuando pueda": `camaras-salud.yml` y `notific
   UTC, que no falló, no hace nada): las series gastan cuota de Open-Meteo y
   no deben correr dos veces. Test: `test/programador-series-matriz.test.js`
   (la lista cerrada es la anterior más estos dos, y todo lo que lanza pg_cron
-  está en ella). Si se aplica antes que `20261202190000_programador_vigia_frescura.sql`,
-  la lista ya incluye el vigía y la presión, pero sus trabajos de pg_cron no
-  existirán hasta aplicar la suya.
+  está en ella). `probar` del 2026-12-04: era la única pendiente; crea la
+  función y los trabajos 27 y 28, y ROLLBACK.
 
 ## Cámaras caídas: fuera de la vista a las 24 h, e IPCamLive resuelto en vivo (2026-09-28)
 
