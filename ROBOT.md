@@ -10576,3 +10576,12 @@ Datos: `camaras-estado.json` de 2026-12-02T03:03Z (fresco). En rojo: ext-yt-rinc
 - **cambrils** (Windy 1232544942): inactiva. Búsqueda "webcam Cambrils puerto en directo": hay cámara del puerto (Feratel, 3Cat) pero sin URL de imagen estable verificada; no se integra.
 - No se cambió código. Rincón de la Victoria (YouTube) sin verificar desde la sesión; queda para la próxima.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-04 05:50 UTC — robot de cámaras caídas (rutina; Orio, Roses/Windy, Rincón de la Victoria)
+Datos: `camaras-estado.json` de 2026-12-04T03:01Z (fresco). En rojo: ext-yt-rincon-victoria (`youtube_sin_directo`, última señal 26-nov), orio (`sin_respuesta`), ext-windy-1718287201 y ext-windy-1600352745 (Roses, `windy_no_existe` desde ayer), ext-windy-1232544942 (Cambrils, `windy_inactiva`); getaria 1 fallo; pasaia, bakio y mundaka `frame_congelado` a las 03:00 UTC (noche, no es avería).
+- **orio**: `GIP_orio_169.stream` sigue en 404 y `GIP_zarautz_169.stream` del mismo servidor da 200: caída del dueño, sin cambios respecto a ayer. No repetida la búsqueda de alternativa (ver 2026-12-02).
+- **Roses (Windy 1718287201 y 1600352745)**: las páginas públicas de windy.com/webcams/<id> responden 200; sin la clave de la API de Windy en esta sesión no puedo confirmar el estado. Ya se recuperó sola otra vez (ver 2026-11-2x): probablemente transitorio. Sin cambios; revisar mañana.
+- **pasaia**: la imagen de detectia.net tiene Last-Modified 2026-12-03 18:04 GMT (deja de actualizar al anochecer); `frame_congelado`/`frame_plano` es nocturno. Revisar de día.
+- **rincon-victoria** (YouTube `Ib0xbFBU9Wg`): oEmbed responde pero no se puede saber desde la sesión si sigue en directo. Sin verificar; la app ya la oculta tras 24 h sin señal.
+- Cambrils sin cambios (ver 2026-12-02). No se cambió código.
+— robot de cámaras caídas (rutina)
