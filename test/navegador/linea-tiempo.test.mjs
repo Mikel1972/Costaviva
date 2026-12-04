@@ -43,7 +43,9 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
   // Las rutas registradas después mandan: Storage y las RPC del admin.
   const serie = S.codificar(mesSintetico(MES)).toString("utf8");
   const rios = S.codificar(riosSintetico(MES)).toString("utf8");
-  const indice = { v: 1, spots: { ribadesella: { [MES]: 1 }, lekeitio: { [MES]: 1 } } };
+  // El mes anterior, para que la turbidez tenga sus 90 días de historial.
+  const previo = S.codificar(mesSintetico("2026-10")).toString("utf8");
+  const indice = { v: 1, spots: { ribadesella: { "2026-10": 1, [MES]: 1 }, lekeitio: { [MES]: 1 } } };
   const pedidos = [];
   await ctx.route(`${SUPABASE}/**`, (route) => {
     const url = new URL(route.request().url());
@@ -54,6 +56,7 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
       pedidos.push(p.split("/series/")[1]);
       if (p.endsWith("/series/indice.json")) return json(indice);
       if (p.endsWith(`/series/ribadesella/${MES}.json`)) return json(serie);
+      if (p.endsWith("/series/ribadesella/2026-10.json")) return json(previo);
       if (p.endsWith(`/series/rios/${MES}.json`)) return json(rios);
       return json({ error: "not_found" }, 400);
     }
@@ -67,8 +70,15 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
   await pagina.waitForTimeout(500);
   assert.deepEqual(errores, []);
   const texto = await pagina.textContent("#ltGrafico");
-  for (const t of ["Luna", "Marea", "Presión", "Viento", "Oleaje", "Mar de fondo", "Temperatura", "Lluvia y nubes", "Turbidez", "Clorofila y frentes", "Corriente", "Caudal del río"]) assert.match(texto, new RegExp(t), t);
+  for (const t of ["Luna", "Marea", "Presión", "Viento", "Oleaje", "Mar de fondo", "Temperatura", "Lluvia y nubes", "Turbidez", "Clorofila", "Frentes \\(km\\)", "Corriente", "Caudal del río"]) assert.match(texto, new RegExp(t), t);
   assert.match(await pagina.textContent("#ltEtiqueta"), /Noviembre de 2026/);
+  // Clorofila y turbidez en bandas con su nivel (la turbidez ya con el mes
+  // anterior de historial); mar de fondo con sus tramos de fondo largo.
+  const html = await pagina.innerHTML("#ltGrafico");
+  assert.match(html, /<title>Clorofila: (baja|moderada|alta)<\/title>/);
+  assert.match(html, /<title>Turbidez: (no turbia|turbia|muy turbia)<\/title>/);
+  assert.match(html, /<title>Fondo largo: periodo de 10 s o más<\/title>/);
+  assert.ok(pedidos.includes("ribadesella/2026-10.json"), "baja el mes anterior para la turbidez");
   assert.doesNotMatch(texto, /Índice de la especie · sin datos/, "con «Todas», el índice de las especies capturadas");
   assert.equal(await pagina.locator("#ltGrafico g[data-clave]").count(), 7, "5 capturas, la observación y la picada");
   assert.ok(pedidos.includes(`ribadesella/${MES}.json`));

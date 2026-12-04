@@ -6939,7 +6939,8 @@ con la ventana que haga falta. Sin IA, sin datos de usuarios.
 
 - **Qué:** por cada spot público de `SPOTS` (173; nunca spots de usuarios: el
   bucket es público y una serie con nombre diría dónde pesca alguien), hora a
-  hora: ola, periodo y dirección, mar de fondo (altura y periodo), agua,
+  hora: ola, periodo y dirección, mar de fondo (altura, periodo medio y, desde
+  el 2026-12-04, periodo de pico y dirección), agua,
   nivel del mar, corriente (velocidad y dirección), presión, lluvia, aire,
   viento, dirección, rachas y nubes (Open-Meteo, CC BY 4.0; la ola sin
   `factorOleaje`, que va en el fichero). Día a día: saturación de la cámara
@@ -6980,6 +6981,15 @@ con la ventana que haga falta. Sin IA, sin datos de usuarios.
   Cuota: unidades ≈ max(1, variables/10) × max(1, días/14) por ubicación
   (`unidadesOpenMeteo`). A mano, modo `capas-historicas`: vuelca una vez la
   turbidez y los frentes ya guardados.
+- **Dirección y periodo de pico del mar de fondo (2026-12-04, para las
+  flechas de la línea de tiempo):** `swell_wave_direction` y
+  `swell_wave_peak_period`. La dirección no cuesta nada (10 variables marinas
+  = 1 unidad, como 9); el pico pasa a 11 (×1,1 en la petición marina, +5 %
+  del tramo): «al día» 346 → ~363 unidades por noche (~+520 al mes) y el
+  relleno completo 44.360 → ~46.580 (menos de una noche más). Un mes sin
+  `fondo_dir` donde hay mar de fondo no cuenta como hecho (`cobertura`): si
+  se guardó alguno antes, el relleno lo vuelve a pedir solo (el día del
+  cambio no había ninguno).
 - **Sin `OPEN_METEO_API_KEY`** sale en rojo sin pedir nada (el plan gratuito
   es no comercial).
 
@@ -7113,11 +7123,21 @@ queda como pestaña secundaria). Solo admin: el módulo
   sombreados en todas), luna (% iluminada, fases, salida ↑ y puesta ↓ hasta
   un mes), marea (nivel, pleamares ● y bajamares ○, coeficiente), presión y
   barras de su cambio en 3 h, viento con rachas y flechas, oleaje con periodo
-  y flechas, mar de fondo, agua y aire, lluvia y nubes, turbidez, clorofila y
-  frentes, corriente con flechas, caudal del río (foto diaria de
+  y flechas, mar de fondo (altura gruesa, periodo discontinuo, flechas y
+  sombra en los tramos de fondo largo, periodo de pico ≥ 10 s o el medio si no
+  hay pico), agua y aire, lluvia y nubes, turbidez y clorofila como **bandas
+  de color por día** con la palabra dentro si cabe (clorofila baja / moderada
+  / alta de la capa 〰; turbidez no turbia / turbia / muy turbia como
+  /prevision: la lectura del día frente a los 90 días anteriores de la
+  cámara, mínimo 14 lecturas, `nivelesTurbidez`, igual que `turbidezDelDia`
+  de la matriz; admin.html baja los 3 meses anteriores solo si el spot tiene
+  turbidez), frentes (km) en franja propia, corriente con flechas, caudal del río (foto diaria de
   `series/rios/`, solo ríos con aforo) y el índice de las especies elegidas
   (con «Todas», el de las 3 con más capturas del periodo; motor
   `calcularVentana`). Sin datos en el periodo → franja plegada «sin datos».
+  Cabeceras en castellano llano («Mar de fondo: olas que vienen de lejos
+  (altura, periodo y de dónde vienen)») con su leyenda, partidas en líneas
+  para el móvil (`lineasCabecera`).
 - **Encima:** línea vertical por captura (color = especie, forma = modalidad:
   ● costa, ▲ barco, ◆ submarina), picadas en pequeño, intentos sin captura
   como banda gris durante la salida (`datos.salida`, desde `VERSION_MATRIZ` 3;

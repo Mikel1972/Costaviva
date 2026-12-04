@@ -878,7 +878,15 @@ async function iniciarLineaTiempo(filas, avisoFilas) {
       if (!cacheIndices.has(k)) cacheIndices.set(k, LT.indicesDeEspecies(datos, horas, [id], { ...lugar, region, modalidad: st.modalidad || "costa" })[id] || null);
       if (cacheIndices.get(k)) indices[id] = cacheIndices.get(k);
     }
-    const modelo = LT.construirModelo(horas, lugar, { caudales, indices, lunaSalidas: horas.length <= 24 * 93 });
+    // Turbidez en palabras: como /prevision, la lectura del día frente a los
+    // 90 días anteriores de la cámara. Solo si el spot tiene cámara con lecturas.
+    let turbidezPrevia = null;
+    if (LT.turbidezDeMeses(delSpot).size) {
+      const antes = LT.mesesDeRango(LT.sumarDias(rango.desde, -90), LT.sumarDias(rango.desde, -1));
+      turbidezPrevia = LT.turbidezDeMeses((await Promise.all(antes.map((m) => (spotsIndice[st.spot]?.[m] !== undefined ? bajar(LT.rutaMes(st.spot, m)) : null)))).filter(Boolean));
+      if (mia !== vez) return;
+    }
+    const modelo = LT.construirModelo(horas, lugar, { caudales, indices, lunaSalidas: horas.length <= 24 * 93, turbidezPrevia });
     ultimo = { modelo, especiesIndice, marcadores };
     const sinDatos = LT.franjasDe(modelo, especiesIndice).filter((f) => !f.conDatos).map((f) => f.titulo.toLowerCase());
     const cap = marcadores.filter((m) => m.tipo === "captura").length, obs = marcadores.filter((m) => m.tipo === "observada").length;

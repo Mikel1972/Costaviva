@@ -1,7 +1,8 @@
 // Series INVENTADAS para las pruebas de la línea de tiempo (test/linea-tiempo.test.js
 // y test/navegador/linea-tiempo.test.mjs). Nada de usuarios ni de Storage:
 // marea semidiurna (M2 + S2), presión con borrascas, viento, olas, agua,
-// lluvia, nubes, turbidez, frentes, clorofila y corriente sintéticos.
+// lluvia, nubes, turbidez, frentes, clorofila y corriente sintéticos; el mar
+// de fondo con periodo de pico y dirección.
 import * as S from "../scripts/series/series.mjs";
 
 const ZONA = "Europe/Madrid";
@@ -24,7 +25,11 @@ export function mesSintetico(mes, { slug = "ribadesella", lat = 43.4633, lon = -
     h.wave_period.push(+(8 + 3 * Math.sin(k / 50)).toFixed(1));
     h.wave_direction.push(Math.round(310 + 15 * Math.sin(k / 40)));
     h.swell_wave_height.push(+(0.7 + 0.6 * Math.max(0, Math.sin(k / 90))).toFixed(2));
-    h.swell_wave_period.push(+(11 + 2 * Math.sin(k / 60)).toFixed(1));
+    // Periodo de 7 a 13 s: tramos «de fondo largo» (≥ 10 s) y tramos cortos.
+    const tFondo = 10 + 3 * Math.sin(k / 45);
+    h.swell_wave_period.push(+(tFondo / 1.2).toFixed(1));
+    h.swell_wave_peak_period.push(+tFondo.toFixed(1));
+    h.swell_wave_direction.push(Math.round(300 + 25 * Math.sin(k / 70)));
     h.sea_surface_temperature.push(+(15.5 - (i / n) * 1.2 + 0.1 * Math.sin(k / 12)).toFixed(1));
     h.ocean_current_velocity.push(+(0.6 + 0.4 * Math.sin((2 * Math.PI * k) / 12.42)).toFixed(2));
     h.ocean_current_direction.push(Math.round(Math.sin((2 * Math.PI * k) / 12.42) > 0 ? 80 : 260));
@@ -40,7 +45,9 @@ export function mesSintetico(mes, { slug = "ribadesella", lat = 43.4633, lon = -
       const f = `${mes}-${String(d).padStart(2, "0")}`;
       S.ponerDia(meses, spot, ZONA, f, {
         turbidez_sat: +(0.35 + 0.15 * Math.sin(d / 3)).toFixed(2), frente_km: +(4 + 3 * Math.sin(d / 4)).toFixed(1),
-        clorofila_nivel: ["baja", "moderada", "alta"][d % 3],
+        // Clorofila por rachas de días, con días sin dato (nubes sobre el satélite).
+        clorofila_nivel: d % 9 === 0 ? null : ["baja", "baja", "moderada", "moderada", "alta", "alta", "moderada"][Math.floor(d / 4) % 7],
+        frente_clorofila_km: d % 9 === 0 ? null : +(7 + 4 * Math.cos(d / 5)).toFixed(1),
       });
     }
   }

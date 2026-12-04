@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as LT from "../assets/js/linea-tiempo.js";
 import * as S from "../scripts/series/series.mjs";
 import { mesSintetico } from "./serie-sintetica.mjs";
+import { turbidezDelDia } from "../scripts/aprendizaje/matriz.mjs";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -62,7 +63,8 @@ test("modelo: sol, luna con fase y % iluminada, coeficiente, pleamares y bajamar
   assert.ok(ple >= 12 && ple <= 15, `pleamares ${ple}`);
   assert.equal(mod.v.presion_3h[2], null);
   assert.ok(Number.isFinite(mod.v.presion_3h[10]));
-  assert.equal(mod.v.clorofila[1 * 24 + 5], 3, "clorofila alta del día 2");
+  assert.equal(mod.v.clorofila[1 * 24 + 5], 1, "clorofila baja del día 2");
+  assert.equal(mod.dias[1].clorofila_texto, "baja");
 });
 
 test("franjas: todas las variables pedidas; las que no tienen datos salen plegadas con «sin datos»", () => {
@@ -78,6 +80,105 @@ test("franjas: todas las variables pedidas; las que no tienen datos salen plegad
   assert.match(svg, /Caudal del río<\/tspan> · sin datos/);
   assert.match(svg, /Turbidez<\/tspan> · sin datos/);
   assert.doesNotMatch(svg, /\son[a-z]+=/i, "sin on*= (CSP)");
+});
+
+test("clorofila: una banda de color por día (baja, moderada, alta), vacía sin dato, con la palabra si cabe y la leyenda arriba", () => {
+  const m = mesSintetico("2026-11");
+  const mod = LT.construirModelo(LT.horasDeMeses([m], "2026-11-01", "2026-11-30"), { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" });
+  const tramos = LT.tramosDeNivel(mod.dias, "clorofila_texto");
+  // Días 1-7 baja; el 9 sin dato (hueco); los tramos no se solapan.
+  assert.deepEqual(tramos[0], { desde: 0, hasta: 7 * 24, nivel: "baja" });
+  assert.ok(!tramos.some((t) => t.desde < 9 * 24 && t.hasta > 8 * 24), "el día 9 (sin dato) queda vacío");
+  for (let k = 1; k < tramos.length; k++) assert.ok(tramos[k].desde >= tramos[k - 1].hasta);
+  const fr = LT.franjasDe(mod).find((f) => f.id === "clorofila");
+  assert.equal(fr.conDatos, true);
+  assert.deepEqual(fr.lineas, [], "ya no es una línea de 1 a 3");
+  const svg = LT.svgLineaTiempo(mod, { ancho: 900 });
+  assert.match(svg, /Clorofila:<\/tspan><tspan[^>]*> alimento en el agua \(baja \/ moderada \/ alta\)<\/tspan>/);
+  for (const [nivel, color] of LT.NIVELES_CLOROFILA) {
+    assert.match(svg, new RegExp(`<rect[^>]*fill="${color}"><title>Clorofila: ${nivel}</title>`), `banda ${nivel}`);
+    assert.match(svg, new RegExp(`fill="${color}" stroke="currentColor"[^>]*/><text[^>]*>${nivel}</text>`), `leyenda ${nivel}`);
+  }
+  assert.match(svg, /text-anchor="middle" fill="#[0-9A-F]{6}">moderada<\/text>/, "la palabra dentro cuando cabe");
+  // En el móvil y con un mes, un día no deja sitio a «moderada»: solo color.
+  const estrecho = LT.svgLineaTiempo(LT.construirModelo(LT.horasDeMeses([m], "2026-11-01", "2026-11-30"), { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" }), { ancho: 360 });
+  const dentro = (estrecho.match(/text-anchor="middle" fill="#[0-9A-F]{6}">(baja|moderada|alta)<\/text>/g) || []).length;
+  assert.ok(dentro < tramos.length, "no se escribe donde no cabe");
+});
+
+test("frentes: franja propia en km, al más cercano y al de clorofila", () => {
+  const m = mesSintetico("2026-11");
+  const mod = LT.construirModelo(LT.horasDeMeses([m], "2026-11-01", "2026-11-30"), { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" });
+  const fr = LT.franjasDe(mod).find((f) => f.id === "frentes");
+  assert.equal(fr.titulo, "Frentes (km)");
+  assert.deepEqual(fr.lineas.map((l) => l[0]), ["frente_km", "frente_clorofila_km"]);
+  assert.ok(mod.v.frente_clorofila_km.some(Number.isFinite));
+  assert.match(LT.svgLineaTiempo(mod, { ancho: 360 }), /Frentes \(km\):/);
+});
+
+test("turbidez en palabras como /prevision: 90 días de la cámara, mínimo 14 lecturas, igual que la matriz", () => {
+  const lect = new Map();
+  for (let d = 0; d < 40; d++) lect.set(LT.sumarDias("2026-10-01", d), +(0.3 + 0.2 * Math.sin(d * 1.7)).toFixed(2));
+  const niveles = LT.nivelesTurbidez(lect);
+  assert.equal(niveles.get("2026-10-05"), null, "con menos de 14 lecturas, sin nombre");
+  // La misma etiqueta que turbidezDelDia (scripts/aprendizaje/matriz.mjs).
+  const serie = [];
+  for (const [f, v] of lect) for (let h = 0; h < 24; h++) serie.push({ hora: `${f}T${String(h).padStart(2, "0")}:00`, dia: h === 0 ? { turbidez_sat: v } : { turbidez_sat: v } });
+  for (const [f] of lect) {
+    const i = serie.findIndex((x) => x.hora === `${f}T12:00`);
+    assert.equal(niveles.get(f), turbidezDelDia(serie, i)?.etiqueta ?? null, f);
+  }
+  assert.ok(new Set(niveles.values()).size >= 3);
+  // Los 90 días de antes del periodo cuentan (admin.html los baja aparte).
+  const m = mesSintetico("2026-11");
+  const horas = LT.horasDeMeses([m], "2026-11-01", "2026-11-07");
+  const sin = LT.construirModelo(horas, { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" });
+  assert.equal(sin.dias[0].turbidez_nivel, null, "el día 1 sin historial no tiene nombre");
+  const previa = LT.turbidezDeMeses([mesSintetico("2026-10")]);
+  const con = LT.construirModelo(horas, { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" }, { turbidezPrevia: previa });
+  assert.ok(["no turbia", "turbia", "muy turbia"].includes(con.dias[0].turbidez_nivel));
+  const svg = LT.svgLineaTiempo(con, { ancho: 900 });
+  assert.match(svg, /<title>Turbidez: (no turbia|turbia|muy turbia)<\/title>/);
+  assert.match(svg, /comparada con sus 90 días anteriores/);
+});
+
+test("mar de fondo: altura gruesa, periodo discontinuo, flechas de dirección y sombra de fondo largo (≥ 10 s)", () => {
+  const m = mesSintetico("2026-11");
+  const mod = LT.construirModelo(LT.horasDeMeses([m], "2026-11-01", "2026-11-30"), { lat: 43.29, lon: -2.17, zona: "Europe/Madrid" });
+  assert.ok(mod.v.fondo_dir.every(Number.isFinite));
+  assert.equal(mod.v.fondo_tp[5], mod.v.fondo_pico[5], "el periodo de pico manda");
+  const fr = LT.franjasDe(mod).find((f) => f.id === "fondo");
+  assert.equal(fr.flechas, "fondo_dir");
+  assert.equal(LT.FONDO_LARGO_S, 10);
+  const largos = LT.tramosSobre(mod.v.fondo_tp, 10);
+  assert.ok(largos.length >= 1 && largos.every((t) => mod.v.fondo_tp.slice(t.desde, t.hasta).every((v) => v >= 10)));
+  assert.ok(mod.v.fondo_tp.some((v) => v < 10), "también hay tramos cortos sin sombra");
+  const svg = LT.svgLineaTiempo(mod, { ancho: 360 });
+  // Cabecera en castellano llano, partida en el móvil, con leyenda.
+  assert.match(svg, /Mar de fondo:<\/tspan><tspan[^>]*> olas que vienen de lejos/);
+  assert.match(svg, /de dónde vienen\)/);
+  assert.match(svg, /fondo largo \(≥ 10 s\)/);
+  assert.equal((svg.match(/<title>Fondo largo: periodo de 10 s o más<\/title>/g) || []).length, largos.length);
+  assert.match(svg, /stroke="#2A9D8F" stroke-width="2.6"/, "altura en línea gruesa");
+  assert.match(svg, /stroke="#6FB7AD" stroke-width="1.6" stroke-dasharray="3 2"/, "periodo discontinuo");
+  // Flechas del mar de fondo (como en el oleaje), en su color.
+  assert.ok((svg.match(/rotate\([\d.]+\)"><path d="[^"]+" stroke="#2A9D8F"/g) || []).length >= 4);
+  // Sin el periodo de pico (Canarias), el medio.
+  const sinPico = { ...m, vars: { ...m.vars, fondo_pico: m.vars.fondo_pico.map(() => null) } };
+  const mod2 = LT.construirModelo(LT.horasDeMeses([sinPico], "2026-11-01", "2026-11-02"), { lat: 28.1, lon: -15.4, zona: "Atlantic/Canary" });
+  assert.equal(mod2.v.fondo_tp[3], mod2.v.fondo_periodo[3]);
+});
+
+test("cabeceras: se parten para que quepan en el móvil", () => {
+  const f = LT.FRANJAS.find((x) => x.id === "fondo");
+  const c = LT.lineasCabecera(f, 340);
+  assert.ok(c.titulo.length >= 2, "el título largo ocupa dos líneas en el móvil");
+  for (const linea of c.titulo) {
+    const ancho = linea.reduce((s, t) => s + t.texto.length * LT.LETRA.titulo * (t.negrita ? 0.62 : 0.56), 0);
+    assert.ok(ancho <= 340, `línea de ${ancho}`);
+  }
+  assert.equal(LT.lineasCabecera(f, 2000).titulo.length, 1);
+  for (const fr of LT.FRANJAS) assert.ok(fr.titulo && fr.explica !== undefined, fr.id);
 });
 
 test("capturas encima: color por especie, forma por modalidad, picadas, intentos sin captura y observaciones", () => {
