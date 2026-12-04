@@ -7114,6 +7114,43 @@ queda como pestaña secundaria). Solo admin: el módulo
   (`test/serie-sintetica.mjs`, `test/navegador/linea-tiempo.test.mjs`); con
   `CAPTURA_LINEA_TIEMPO=<png>` guarda una captura de pantalla.
 
+### Lo que va encontrando el robot (2026-12-04, Mikel: «que un robot/agente busque permanentemente una relación»)
+
+- **Cada noche, sin IA**, en `matriz-momentos.yml` justo después de
+  `matriz.mjs`: `scripts/aprendizaje/matriz-relaciones.mjs` busca
+  relaciones por especie, modalidad (o todas) y estación (o todo el año).
+  Compara las capturas con (a) los intentos sin captura buscando esa especie
+  (nunca los «desconocido» ni los que iban a otra especie; Fisher exacta) y
+  (b) todas las horas de esos spots en esos meses, todos los años guardados
+  (binomial exacta frente a la proporción de horas). Rasgos simples
+  (`RASGOS`: marea subiendo/bajando, repunte, día/crepúsculo/noche, fase de
+  la luna, coeficiente, presión bajando/estable/subiendo, tramos de ola y
+  viento, lluvia de 72 h, nubes, agua frente a lo normal, turbidez, caudal,
+  días tras un temporal; los cuatro últimos solo contra el esfuerzo) y pares
+  de rasgos de variables distintas con ≥ 3 capturas. Todas las pruebas de la
+  noche se corrigen juntas (Benjamini-Hochberg, `q_valor`). Mínimo 5
+  capturas por grupo. Fiabilidad alta: q < 0,01, ≥ 30 capturas, ≥ 5 personas
+  y ≥ 30 de referencia; media: q < 0,05, 15, 3 y 15; si no, baja. Se guardan
+  las 500 más fuertes (|diferencia| × −log10 q) y se rehace todo cada noche.
+- **Dónde:** tabla PRIVADA `matriz_relaciones` (migración
+  `20261205090000_matriz_relaciones.sql`, **SIN APLICAR**): RLS sin
+  policies, `revoke` a anon y authenticated; el admin la lee con
+  `admin_matriz_relaciones()` (security definer, `search_path` fijo,
+  `es_admin()`). No va al repo: una relación puede ser el caso de una sola
+  persona y su filtro lleva spot y fecha. Sin la tabla, el paso termina en
+  verde sin hacer nada.
+- **En admin**, «🤖 Lo que va encontrando el robot» (bajo la matriz): frase
+  en castellano llano («Calamar desde costa: 11 de 12 capturas con marea
+  subiendo (92 %), frente al 50 % de todas las horas de noviembre en ese
+  spot»), n, personas, fiabilidad, qué falta y enlace a la línea de tiempo
+  filtrada (`#linea?...`).
+- **A la rutina semanal** solo llega `relaciones_sin_ia` en
+  `aprendizaje/matriz-anonima.json` (los domingos, `matriz-exportar.mjs`):
+  solo las de 3 personas o más (o solo del dueño) y, contra el esfuerzo,
+  con 3 personas o más también en la referencia; sin spot, fecha, frase ni
+  enlace. Las propuestas siguen exigiendo los mínimos de `matriz.hipotesis`.
+- Test: `test/matriz-relaciones.test.js` (en `tests.yml`).
+
 ## Lista de ríos en `assets/datos/rios.json` (2026-12-04)
 
 La lista `RIOS` que vivía dentro de `index.html` es ahora

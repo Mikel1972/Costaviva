@@ -38,6 +38,7 @@ import { K_USUARIOS, comprobarPublicable } from "./privacidad.mjs";
 import { CONFIG_MOMENTOS, franja } from "./momentos.mjs";
 import { buscoEspecie } from "../../assets/js/objetivo-salida.js";
 import { percentil } from "./ventanas.mjs";
+import { buscarRelaciones, relacionesPublicables, cargarBases } from "./matriz-relaciones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const RUTA = "aprendizaje/matriz-anonima.json";
@@ -175,7 +176,7 @@ export function analisisSinIA(filas, propios, { lineaBase = new Map(), min = CON
   return out;
 }
 
-export function exportar(filas, propios, { lineaBase = new Map(), hoy, cfg = {} } = {}) {
+export function exportar(filas, propios, { lineaBase = new Map(), relaciones = [], hoy, cfg = {} } = {}) {
   const { sale, retenidas, personas_otros_suficientes } = filasPublicables(filas, propios, { publicarDueno: cfg.publicar_filas_del_dueno !== false });
   const anon = sale.map(anonimizarFila).map((x) => ({ x, h: huella(x) })).sort((a, b) => a.h.localeCompare(b.h)).map((o) => o.x);
   const salida = {
@@ -184,6 +185,9 @@ export function exportar(filas, propios, { lineaBase = new Map(), hoy, cfg = {} 
     variables: Object.keys(VARIABLES), categorias: Object.keys(CATEGORIAS),
     totales: { momentos: filas.length, publicados: anon.length, retenidos: retenidas, filas_de_otros_usuarios: personas_otros_suficientes ? "publicadas" : "retenidas (menos de 5 personas): solo agregados" },
     analisis_sin_ia: analisisSinIA(filas, propios, { lineaBase }),
+    // Relaciones del robot nocturno (matriz-relaciones.mjs), solo las de 3
+    // personas o más (o solo del dueño), sin spot, fecha ni enlace.
+    relaciones_sin_ia: relacionesPublicables(relaciones, { min: CONFIG_MOMENTOS.min_personas }),
     filas: anon,
   };
   const problemas = comprobarPublicable(salida);
@@ -252,9 +256,14 @@ async function main() {
     series.set(k, (await Promise.all(meses.map((m) => leerMes(f.spot_serie, m).catch(() => null)))).filter(Boolean).map((m) => serieDeMeses([m], m.factor_ola ?? 1)));
   }
   const hoy = fechaLocalISO(ZONA_NEGOCIO);
-  const salida = exportar(filas, propios, { lineaBase: lineaBaseDe(filas, series), hoy, cfg });
+  let relaciones = [];
+  try {
+    const bases = await cargarBases(filas, { leerMes, leerIndice, serieDeMeses });
+    relaciones = buscarRelaciones(filas, { bases, propios });
+  } catch (e) { console.log(`::warning::Relaciones no calculadas: ${e.message}`); }
+  const salida = exportar(filas, propios, { lineaBase: lineaBaseDe(filas, series), relaciones, hoy, cfg });
   writeFileSync(join(RAIZ, RUTA), JSON.stringify(salida, null, 1) + "\n");
-  console.log(`Matriz anónima ${hoy}: ${salida.totales.publicados} filas publicadas, ${salida.totales.retenidos} retenidas, ${salida.analisis_sin_ia.length} grupos de análisis.`);
+  console.log(`Matriz anónima ${hoy}: ${salida.totales.publicados} filas publicadas, ${salida.totales.retenidos} retenidas, ${salida.analisis_sin_ia.length} grupos de análisis, ${salida.relaciones_sin_ia.length} relaciones publicables.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) main().catch((e) => { console.error(e.message); process.exit(1); });

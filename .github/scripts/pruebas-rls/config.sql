@@ -49,3 +49,8 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   -- Matriz de momentos (solo backend): una clave por lado y un tipo válido.
   ('public.matriz_momentos', 'clave', $$'prueba:{lado}'$$),
   ('public.matriz_momentos', 'tipo', $$'nada'$$);
+-- Relaciones de la matriz (solo backend, se rehacen cada noche): valores válidos.
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.matriz_relaciones', 'clave', $$'prueba:{lado}'$$),
+  ('public.matriz_relaciones', 'comparacion', $$'base'$$),
+  ('public.matriz_relaciones', 'fiabilidad', $$'baja'$$);

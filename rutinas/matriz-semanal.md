@@ -28,6 +28,19 @@ combinaciones de 2 o 3 variables (umbrales, tramos, tendencias: «antes» de 72
 h a 30 días, días desde el temporal, anomalías, marea, luz, luna, índice de
 cada especie).
 
+**Lo que va encontrando el robot nocturno:** `relaciones_sin_ia` de la
+exportación es un resumen anónimo de lo que busca cada noche, sin IA,
+`scripts/aprendizaje/matriz-relaciones.mjs` (rasgos simples y pares de
+rasgos, frente al esfuerzo sin captura y frente a todas las horas, con
+`q_valor` ya corregido por comparaciones múltiples y `fiabilidad`). Solo
+trae las de 3 personas o más (o solo del dueño). Razona sobre ellas: ¿son
+coherentes con la biología de la especie y con `analisis_sin_ia`? ¿Una es
+la misma que otra con otro nombre (noche y marea subiendo, por ejemplo)?
+¿La diferencia se debe a dónde o cuándo se pesca más? Úsalas como punto de
+partida de hipótesis, nunca como regla: una relación solo pasa a
+`propuestas.json` si cumple los mismos mínimos de `matriz.hipotesis` que el
+resto.
+
 **Reglas que no se saltan:**
 - Un momento con `objetivo.origen` = `desconocido` y sin captura **no es un
   intento fallido de ninguna especie**: no lo cuentes en contra. Una salida a
