@@ -3,7 +3,7 @@
 // cociente histórico orilla A / orilla B entre cámaras cercanas, por tamaño
 // de mar. Lo usa la regla de vecinos (coherencia-vecinos.js). No editar a mano.
 export default {
- "generado": "2026-11-26T21:07:23.255Z",
+ "generado": "2026-12-04T22:07:24.736Z",
  "radioKm": 40,
  "nMin": 8,
  "pares": {
@@ -37,7 +37,7 @@ export default {
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 64
+    "n": 67
    },
    "grande": {
     "log": 0.805,
@@ -88,7 +88,7 @@ export default {
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 9
+    "n": 10
    },
    "grande": {
     "log": 0,
@@ -220,7 +220,7 @@ export default {
    "pequeno": {
     "log": 0,
     "mad": 0,
-    "n": 159
+    "n": 163
    }
   },
   "hondarribia|zumaia": {
