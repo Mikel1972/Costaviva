@@ -288,3 +288,10 @@ test("la variante llega de reel-pendiente.json a posts-publicados.jsonl y a la m
   assert.match(leer("medir-metricas-instagram.mjs"), /post\.variante \? \{ variante: post\.variante \}/);
   assert.match(leer("reel-acierto.mjs"), /apuntarReel\(\{[\s\S]*?variante,[\s\S]*?\}\)/);
 });
+
+test("el texto del post no repite el resultado bajo la pregunta (2026-12-05)", async () => {
+  const M = await import("../scripts/marketing/reel-acierto.mjs");
+  const src = (await import("node:fs")).readFileSync(new URL("../scripts/marketing/reel-acierto.mjs", import.meta.url), "utf8");
+  assert.match(src, /const bajoTitular = t\.frase \? \[t\.frase\]/);
+  assert.ok(M.captionAcierto);
+});
