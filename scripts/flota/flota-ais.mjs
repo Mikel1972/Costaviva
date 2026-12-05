@@ -23,7 +23,7 @@
 // pg_cron cada 2 h (migración 20261022120000_flota_zonas_dia.sql).
 // Flota PARADA (2026-10-23, pedido de Mikel): de la ÚLTIMA escucha, los
 // pesqueros con velocidad mediana < 0,5 nudos se cuentan en el puerto
-// conocido a menos de 2 km (scripts/flota/puertos.json + las lonxas de
+// conocido a menos de 2 km (assets/datos/puertos.json + las lonxas de
 // scripts/lonjas/lonjas-galicia.json) o, si no hay puerto cerca, por celda
 // de 0,05° en el mar. Solo puertos y celdas con 3 barcos o más, sin
 // desglose por eslora (así no hay restas que delaten a nadie). Tabla
@@ -133,7 +133,7 @@ export function puertoCercano(lat, lon, puertos, radio = RADIO_PUERTO_KM) {
 // coordenadas (id "gal-<id>"). Todos aproximados (~1 km).
 export function cargarPuertos() {
   const leer = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), "utf8"));
-  const propios = leer("./puertos.json").puertos;
+  const propios = leer("../../assets/datos/puertos.json").puertos;
   const galicia = leer("../lonjas/lonjas-galicia.json").lonjas
     .filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lon) && !l.antigua)
     .map((l) => ({ id: `gal-${l.id}`, nombre: l.nombre.replace(/\.$/, ""), zona: "Galicia", lat: l.lat, lon: l.lon }));

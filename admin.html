@@ -12,6 +12,8 @@
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
+<!-- Leaflet (el mismo de index.html) para el mapa del planificador. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 <style>
   * { box-sizing: border-box; }
   body {
@@ -133,8 +135,41 @@
   .modal .mensaje { margin: 10px 0 0; }
 
   .no-admin { max-width: 420px; margin: 80px auto; text-align: center; font-size: 14px; color: var(--tinta-2); }
+  /* Planificador (2026-12-04): tarjetas y mapa de la ruta, solo admin. */
+  .pl-form { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12.5px; margin: 6px 0; }
+  .pl-form label { display: flex; flex-direction: column; gap: 3px; }
+  .pl-form label.casilla { flex-direction: row; align-items: center; gap: 5px; }
+  .pl-form input, .pl-form select { font: inherit; padding: 4px 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--superficie); color: var(--tinta); max-width: 200px; }
+  .pl-form[hidden] { display: none; }
+  .pl-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .pl-tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: var(--superficie); font-size: 13px; }
+  .pl-tarjeta header { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+  .pl-nota { min-width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0B1E3F; }
+  .pl-linea { margin: 3px 0; }
+  .pl-meta { font-size: 11.5px; color: var(--tinta-2); margin: 3px 0; }
+  .pl-aviso { margin: 3px 0; font-size: 12.5px; color: var(--tinta); }
+  .pl-aviso.pl-no { font-weight: 700; }
+  .pl-grupo { font-size: 14px; margin: 16px 0 4px; }
+  .pl-resumen { border-left: 4px solid var(--mar-2); padding: 4px 10px; font-size: 13px; }
+  .pl-resumen p { margin: 3px 0; }
+  .pl-mapa { height: 420px; border-radius: 10px; margin: 8px 0; background: #CFE3F2; }
+  @media (max-width: 600px) { .pl-mapa { height: 360px; } }
+  .pl-tramos { font-size: 12.5px; padding-left: 18px; }
+  .pl-tramo { margin-bottom: 6px; padding-left: 6px; border-left: 4px solid #8A94A6; }
+  .pl-tramo.pl-ok { border-color: #2E9E4F; } .pl-tramo.pl-ojo { border-color: #E0A100; } .pl-tramo.pl-no { border-color: #D0342C; }
+  .pl-lista { font-size: 12.5px; padding-left: 18px; }
+  .pl-icono { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; }
+  .pl-parada { background: #0B1E3F; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); flex-direction: column; }
+  .pl-parada.pl-vuelta { background: #5B3A9E; }
+  .pl-parada small { font-size: 9px; }
+  .pl-candidato { background: rgba(11,30,63,.35); color: #fff; width: 12px !important; height: 12px !important; margin: -6px 0 0 -6px !important; }
+  .pl-planb { background: #1C7C8C; color: #fff; border: 2px solid #fff; }
+  .pl-refugio { background: #fff; color: #0B1E3F; border: 1px solid #0B1E3F; }
+  .pl-excluido { background: #fff; }
+  .pl-ficha { font-size: 12.5px; display: grid; gap: 2px; max-width: 240px; }
 </style>
 <script src="/assets/js/errores-navegador.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
@@ -227,6 +262,47 @@
        este navegador. El agregado público exige 5 personas o más. -->
   <p class="resumen" id="resumenSondaPropia" style="margin-top:12px;"></p>
   <ul id="listaSondaPropia" style="font-size:13px; margin:4px 0 0; padding-left:18px;"></ul>
+  <!-- Planificador (2026-12-04, Mikel: «el lunes voy a Getaria y el martes
+       vuelvo, ¿dónde pesco? ¿qué?»). SOLO ADMIN por ahora (esta página solo
+       se enseña si es_admin()). Sin IA: assets/js/planificador-vista.js. -->
+  <h2 style="font-size:15px; margin:28px 0 6px;" id="planificador">🧭 Planificador</h2>
+  <p class="resumen" style="margin:0 0 6px;">Dices dónde y cuándo vas, y te dice dónde, qué y a qué hora intentarlo, con el porqué, los avisos de seguridad y la técnica. En barco, con una ruta: la hora de paso por cada tramo, si es seguro, los puertos de refugio y las paradas de pesca del camino. Es la misma cuenta que el índice de la app. No sustituye a la previsión oficial de navegación.</p>
+  <div class="pl-form">
+    <fieldset role="radiogroup" aria-label="Modo">
+      <label class="casilla"><input type="radio" name="plModo" value="ruta" checked> Ruta en barco</label>
+      <label class="casilla"><input type="radio" name="plModo" value="lugar"> Lugar</label>
+    </fieldset>
+  </div>
+  <div class="pl-form" id="plRuta">
+    <label>Sale de <select id="plOrigen"></select></label>
+    <label>Va a <select id="plDestino"></select></label>
+    <label>Día de ida <input type="date" id="plIda"></label>
+    <label>Hora (vacía: la más segura) <input type="time" id="plIdaHora"></label>
+    <label>Día de vuelta <input type="date" id="plVuelta"></label>
+    <label>Hora de vuelta <input type="time" id="plVueltaHora"></label>
+    <label>Velocidad (nudos) <input type="number" id="plVelocidad" value="11" min="2" max="40" step="1" inputmode="numeric"></label>
+    <label>Horas por parada (vacío: según técnica) <input type="number" id="plParada" min="0" max="6" step="0.5" inputmode="decimal"></label>
+    <label>Se comenta que hay… <input type="text" id="plComentadas" placeholder="jurel, besugo"></label>
+  </div>
+  <div class="pl-form" id="plLugar" hidden>
+    <label>Spot <select id="plSpot"></select></label>
+    <label>Radio (km) <input type="number" id="plRadio" value="25" min="1" max="80" inputmode="numeric"></label>
+    <label>Desde <input type="datetime-local" id="plDesde"></label>
+    <label>Hasta <input type="datetime-local" id="plHasta"></label>
+    <fieldset aria-label="Modalidad">
+      <label class="casilla"><input type="checkbox" name="plModalidad" value="embarcacion" checked> Barco</label>
+      <label class="casilla"><input type="checkbox" name="plModalidad" value="costa"> Costa</label>
+      <label class="casilla"><input type="checkbox" name="plModalidad" value="submarina"> Submarina</label>
+    </fieldset>
+  </div>
+  <div class="pl-form">
+    <label>Especie <select id="plEspecie"><option value="">Todas</option></select></label>
+    <label class="casilla"><input type="checkbox" id="plParaMi"> Para mí (lo que suelo pescar)</label>
+    <button type="button" class="btn-principal" id="plCalcular">Calcular</button>
+    <label>Abrir JSON del CLI <input type="file" id="plAbrirJson" accept="application/json,.json"></label>
+  </div>
+  <p class="resumen" id="plEstado" role="status">Cargando…</p>
+  <div id="plResultado"></div>
   <!-- Matriz de momentos (2026-12-04): un punto por captura, picada o rato
        sin nada, con todas las variables (tabla privada matriz_momentos, la
        lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
@@ -339,6 +415,7 @@ import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 import * as MatrizMapa from "/assets/js/matriz-mapa.js";
 import * as LT from "/assets/js/linea-tiempo.js";
 import { regionPorCoordenadas, zonaPorCoordenadas } from "/assets/js/regiones.js";
+import { montarPlanificador } from "/assets/js/planificador-vista.js";
 
 // Panel de administrador (2026-09-13), pedido explícito del usuario:
 // ver quién está inscrito, pudiendo pausarlo o eliminarlo — "como en
@@ -490,6 +567,17 @@ async function cargarUsuarios() {
 }
 
 await cargarUsuarios();
+
+// Planificador (2026-12-04): fechas por defecto (mañana y pasado) y montaje.
+// Hora de Madrid a propósito: el admin (Mikel) está en España.
+{
+  const dia = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  document.getElementById("plIda").value = dia(1);
+  document.getElementById("plVuelta").value = dia(2);
+  document.getElementById("plDesde").value = `${dia(1)}T08:00`;
+  document.getElementById("plHasta").value = `${dia(2)}T20:00`;
+  montarPlanificador({ supabase }).catch((e) => console.error("Planificador:", e));
+}
 
 // ---------------------------------------------------------------------------
 // Invitaciones con descuento (2026-10-08). /admin-invitaciones comprueba en
