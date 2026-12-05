@@ -10592,3 +10592,11 @@ Datos: `camaras-estado.json` de 2026-12-04T03:01Z (fresco). En rojo: ext-yt-rinc
 - Pista no verificada: tesis de la Universidad del Algarve (sapientia.ualg.pt) sobre pesca desde costa; no se leyó el texto.
 - Reglas existentes (presión por defecto y de Mikel): sin contraste nuevo; no se tocó nada. Sin cambios en código ni en `especies.json`; no se creó rama.
 Firmado: robot buscador de fuentes (rutina), 2026-12-04 05:55 UTC.
+
+### 2026-12-05 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Orio, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-05T03:02Z (fresco). En rojo: valencia (`origen_404`, 32 fallos, última señal 4-dic 12:00 UTC), orio (`sin_respuesta`), pasaia (`frame_plano`), xilxes (`origen_404`, 1 fallo; ya responde 200: transitorio), ext-yt-rincon-victoria, tres de Windy (Roses y Cambrils); getaria 1 fallo; bakio y mundaka `frame_congelado` a las 03:00 UTC (noche).
+- **valencia** (Las Arenas): `streaming.comunitatvalenciana.com/static/ValenciaLasArenas/webcam_mini.png` y `/webcam/ValenciaLasArenas/manifest.mpd` dan 404; la web de webcams del dueño ya no la lista (sí otras, p. ej. Penyiscola, ParadorJavea). Probadas variantes del nombre (ValenciaArenas, Malvarrosa, Patacona, LasArenas…): todas 404. Parece retirada por el dueño, no movida. Términos: "webcam Valencia playa Las Arenas / Malvarrosa en directo". Sin alternativa verificada; no se cambió código. Revisar en la próxima pasada si vuelve.
+- **orio**: sin cambios, 404 del dueño (ver 2026-12-02/04).
+- **pasaia**: nocturna, revisar de día.
+- No se cambió código. Quedan para la próxima: Roses/Cambrils (Windy) y Rincón de la Victoria (sin clave/verificación desde la sesión).
+— robot de cámaras caídas (rutina)
