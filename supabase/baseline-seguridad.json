@@ -550,6 +550,11 @@
       ]
     },
     {
+      "tablename": "predicciones_guardadas",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "presion_historico",
       "rls_enabled": true,
       "policies": [

@@ -1,0 +1,79 @@
+name: Predicciones y aciertos del índice (sin IA)
+
+# Verificador de aciertos (2026-12-04, fase 2 del planificador). Cada día,
+# SIN IA: guarda lo que el índice predice para mañana en los spots con
+# actividad (scripts/aprendizaje/predicciones.mjs guardar) y cruza las
+# predicciones de los últimos 10 días con las capturas, picadas, salidas y
+# observaciones (verificar). Todo va a la tabla privada
+# predicciones_guardadas (service_role; el admin la lee con
+# admin_aciertos_indice()). Previsión: /prevision y /meteo/* públicos de
+# costaviva.org (los de la app). Detalle: CLAUDE.md, «Verificador de aciertos».
+#
+# Datos personales: nada se imprime (solo recuentos), nada va a la caché de
+# Actions. Si la migración 20261205100000_predicciones_guardadas.sql aún no
+# está aplicada, termina en verde sin hacer nada.
+#
+# Hora (trampa 15 de comun): la lanza pg_cron a las 17:41 UTC con la misma
+# migración. El `schedule:` de las 19:07 UTC queda de respaldo: si pg_cron
+# ya la lanzó hoy, no se repite.
+
+on:
+  schedule:
+    - cron: "7 19 * * *" # respaldo: 19:07 UTC (lo normal es pg_cron a las 17:41; trampa 15)
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Días hacia atrás que se verifican"
+        default: "10"
+
+permissions:
+  contents: read
+  actions: read # ¿ya la lanzó pg_cron hoy? (respaldo)
+
+concurrency:
+  group: predicciones-indice
+  cancel-in-progress: false
+
+jobs:
+  predicciones:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8). Solo en main.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: ¿Ya corrió hoy? (solo el respaldo del schedule)
+        id: ya
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          desde=$(date -u +%Y-%m-%dT00:00:00Z)
+          n=$(curl -sfS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/predicciones-indice.yml/runs?event=workflow_dispatch&created=%3E%3D$desde&per_page=5" \
+            | jq '[.workflow_runs[] | select(.conclusion != "failure" and .conclusion != "cancelled")] | length' || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "pg_cron ya la lanzó hoy (UTC): el respaldo no la repite."
+            echo "saltar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ya.outputs.saltar != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ya.outputs.saltar != 'true'
+        with:
+          node-version: "20"
+
+      - name: Guardar lo que el índice predice para mañana
+        if: steps.ya.outputs.saltar != 'true'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/aprendizaje/predicciones.mjs guardar
+
+      - name: Verificar los últimos días con capturas, picadas y salidas
+        if: steps.ya.outputs.saltar != 'true'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
+          TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
+          DIAS: ${{ inputs.dias || '10' }}
+        run: node scripts/aprendizaje/predicciones.mjs verificar --dias "$DIAS"

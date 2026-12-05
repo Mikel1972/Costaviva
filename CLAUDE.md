@@ -7321,3 +7321,39 @@ el planificador no puntúa nada por su cuenta.
   `test/navegador/planificador.test.mjs` (móvil, datos inventados; con
   `CAPTURA_PLANIFICADOR`, `PLAN_JSON` y `PREVISION_JSON` guarda capturas de
   un resultado real).
+
+### Verificador de aciertos del índice (2026-12-04, fase 2 del planificador)
+
+Sin IA. `predicciones-indice.yml` (pg_cron a las 17:41 UTC con
+`20261205100000_predicciones_guardadas.sql`, **SIN APLICAR**; `schedule:`
+de las 19:07 UTC de respaldo que no repite; solo main, pausa) lanza
+`scripts/aprendizaje/predicciones.mjs`:
+
+- **guardar**: en los spots con actividad (los públicos con alguna salida
+  del último año u observación de `CALIBRACION.jsonl` a ≤ 15 km; 40 como
+  mucho) y para MAÑANA, por modalidad (costa y barco) y especie de
+  temporada, la nota de cada hora del motor y las ventanas buenas (≥ 60 y a
+  ≤ 8 de la mejor hora del día, como el planificador). Solo lo que tiene
+  ventana (lo que la app «afirma»). Previsión: `/prevision` y `/meteo/*`
+  públicos. Retención: 400 días.
+- **verificar** (últimos 10 días): momentos de `momentosDeDiario` y
+  `momentosObservados` (matriz.mjs; fuera cuentas de prueba y quien se
+  opuso) al spot público más cercano a ≤ 15 km. **Acierto**: captura (u
+  observación) dentro de una ventana buena. **Fallo**: captura fuera de la
+  ventana, captura de una especie sin ventana ese día (se apunta una fila
+  sin ventanas, `version: "sin_ventana"`) o salida que buscaba esa especie
+  (declarado o deducido; nunca «desconocido») durante una ventana buena sin
+  sacarla. **Sin dato**: nadie fue. Capturas sin hora no cuentan.
+- Tabla PRIVADA `predicciones_guardadas` (RLS sin policies, `revoke`, sin
+  nada que identifique a nadie: solo horas, tipo y cantidad); el admin la
+  lee con `admin_aciertos_indice()` (security definer, `es_admin()`).
+  Sin la tabla, el robot termina en verde sin hacer nada. La migración
+  redefine `lanzar_workflow_github()` con la lista de
+  `20261204230000_programador_series_matriz.sql` más
+  `predicciones-indice.yml`: **si aquella se aplica después de esta, hay
+  que volver a añadirlo** (comprobar con `pg_get_functiondef`).
+- **Admin «🎯 Aciertos del índice»**: % por especie y modalidad (90 días) y
+  aciertos recientes. Es material para preparar A MANO un reel «Acertamos»
+  (`scripts/marketing/aciertos/`, con permiso de quien pescó): nada se
+  publica solo.
+- Tests: `test/predicciones.test.js` (en `tests.yml`).

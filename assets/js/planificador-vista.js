@@ -236,3 +236,43 @@ export async function montarPlanificador({ supabase = null } = {}) {
     } catch (e) { estado.textContent = `Ese fichero no es un resultado del planificador: ${e.message}`; }
   });
 }
+
+// ---------------------------------------------------------------------------
+// «🎯 Aciertos del índice» (2026-12-04, fase 2): % por especie y modalidad y
+// aciertos recientes, de admin_aciertos_indice() (es_admin() en Postgres;
+// tabla privada predicciones_guardadas). Nada se publica solo: la lista es
+// material para preparar a mano un reel «Acertamos» (scripts/marketing/aciertos/).
+// ---------------------------------------------------------------------------
+const MOD = { costa: "costa", embarcacion: "barco", submarina: "submarina" };
+export function filasAciertos(porEspecie, nombres = {}) {
+  return (porEspecie || []).map((x) => {
+    const n = (x.aciertos || 0) + (x.fallos || 0);
+    return { especie: nombres[x.especie] || x.especie, modalidad: MOD[x.modalidad] || x.modalidad, aciertos: x.aciertos || 0, fallos: x.fallos || 0, pct: n ? Math.round((100 * x.aciertos) / n) : null, n };
+  }).sort((a, b) => b.n - a.n || a.especie.localeCompare(b.especie, "es"));
+}
+export async function montarAciertos({ supabase }) {
+  const estado = $("aciertosEstado"), cuerpo = $("filasAciertos"), lista = $("listaAciertos");
+  let res;
+  try {
+    const { data, error } = await supabase.rpc("admin_aciertos_indice", { p_dias: 90 });
+    if (error) throw error;
+    res = data;
+  } catch (e) {
+    estado.textContent = /admin_aciertos_indice|does not exist|PGRST202/.test(e?.message || e?.code || "")
+      ? "Todavía no hay datos: falta aplicar la migración 20261205100000 (predicciones del índice)."
+      : "No se han podido leer los aciertos.";
+    return;
+  }
+  const especies = await fetch("/assets/datos/especies.json").then((r) => r.json()).catch(() => null);
+  const nombres = Object.fromEntries((especies?.especies || []).map((e) => [e.id, e.nombres?.es || e.id]));
+  const t = res?.totales || {};
+  estado.textContent = `Desde el ${res?.desde || "?"}: ${t.predicciones || 0} predicciones guardadas, ${t.verificadas || 0} verificadas (${t.sin_dato || 0} sin dato: nadie fue). Acierto = captura dentro de una ventana buena; fallo = captura fuera, o se buscaba esa especie en una ventana buena y no salió.`;
+  const filas = filasAciertos(res?.por_especie, nombres);
+  cuerpo.replaceChildren(...(filas.length ? filas.map((f) => el("tr", {}, el("td", { text: f.especie }), el("td", { text: f.modalidad }), el("td", { text: f.pct === null ? "—" : `${f.pct} %` }), el("td", { text: `${f.aciertos} de ${f.n}` })))
+    : [el("tr", {}, el("td", { colspan: "4", text: "Aún no hay capturas ni intentos cruzados con una predicción." }))]));
+  lista.replaceChildren(...(res?.recientes || []).slice(0, 30).map((x) => {
+    const v = (x.ventanas || []).map((w) => `${w.desde}-${w.hasta}`).join(", ") || "sin ventana";
+    const ev = (x.resultado?.eventos || []).filter((e) => e.dentro && e.tipo !== "intento");
+    return el("li", { text: `${x.fecha} · ${x.spot} · ${nombres[x.especie] || x.especie} (${MOD[x.modalidad] || x.modalidad}): ventana ${v}, nota ${x.nota_max ?? "—"}; ${ev.map((e) => `${e.cantidad} a las ${e.hora}`).join(", ")}` });
+  }));
+}

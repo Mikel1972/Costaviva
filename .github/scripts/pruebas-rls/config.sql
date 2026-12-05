@@ -54,3 +54,9 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.matriz_relaciones', 'clave', $$'prueba:{lado}'$$),
   ('public.matriz_relaciones', 'comparacion', $$'base'$$),
   ('public.matriz_relaciones', 'fiabilidad', $$'baja'$$);
+-- Predicciones del índice y su verificación (solo backend, sin user_id):
+-- valores válidos para sembrar.
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.predicciones_guardadas', 'spot', $$'prueba-{lado}'$$),
+  ('public.predicciones_guardadas', 'modalidad', $$'costa'$$),
+  ('public.predicciones_guardadas', 'especie', $$'lubina'$$);
