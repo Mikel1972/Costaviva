@@ -19,8 +19,8 @@ jobs:
       TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Sesión de la cuenta de prueba (sin contraseña, vía API admin)
@@ -38,7 +38,7 @@ jobs:
           { echo "SESION_JSON<<FIN"; echo "$sesion" | jq -c '. + {expires_at: ((now|floor) + .expires_in)}'; echo "FIN"; } >> "$GITHUB_ENV"
       - run: npm i --no-save --no-package-lock playwright@1.56.1 && npx playwright install --with-deps chromium
       - run: node scripts/capturas/gfw.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: capturas-gfw
