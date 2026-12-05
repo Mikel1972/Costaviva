@@ -484,7 +484,9 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
   // Corta: la línea de arriba y el gancho (B: la pregunta, y debajo el resultado).
   const emoji = acierto.emoji || "🎣";
   const titular = corta ? `${t.lema} ${t.linea}${t.pregunta ? "" : ` ${emoji}`}` : [t.lema, k !== 1 ? t.linea.replace(/^…/, "") : ""].filter(Boolean).join(" ");
-  const bajoTitular = [...(corta && t.pregunta ? [`${t.resultado} ${emoji}`] : []), ...(t.frase ? [t.frase] : [])];
+  // Sin repetir el resultado: si hay frase de Mikel («10 txipirones en 3 horas…
+  // no está mal 😉»), ya lo dice; la línea corta solo va sin ella (2026-12-05).
+  const bajoTitular = t.frase ? [t.frase] : (corta && t.pregunta ? [`${t.resultado} ${emoji}`] : []);
   const nivelTxt = NIVEL[idioma][res.nivel_referencia];
   const b = {
     es: {
