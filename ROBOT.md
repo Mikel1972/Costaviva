@@ -10600,3 +10600,12 @@ Datos: `camaras-estado.json` de 2026-12-05T03:02Z (fresco). En rojo: valencia (`
 - **pasaia**: nocturna, revisar de día.
 - No se cambió código. Quedan para la próxima: Roses/Cambrils (Windy) y Rincón de la Victoria (sin clave/verificación desde la sesión).
 — robot de cámaras caídas (rutina)
+
+### 2026-12-05 05:58 UTC — robot buscador de fuentes (rutina): cámaras, zona Cataluña, Baleares, Andalucía y Canarias
+- Sábado, semana ISO 49 → N=99 → zona 9. Sin novedades esta pasada: no se integra ni crea nada.
+- Canarias ("webcam puerto deportivo Tenerife Gran Canaria"): solo agregadores (SkylineWebcams, canariaslife.com, concanarias.com); ninguna cámara oficial de autoridad portuaria con imagen fija o HLS directa. `puertosdetenerife.org` responde 200 pero la búsqueda no apuntó a ninguna cámara propia.
+- Cataluña ("càmera en directe platja port Costa Brava Tarragona"): solo agregadores (webcamscatalunya.com, webcamtaxi, ojodetortuga.com). Salou (Platja Llarga) es del Ajuntament pero no la publica en abierto; Cambrils tiene cámara de 3Cat en el puerto, sin URL directa verificada. `meteo.cat` responde 200, sin cámaras de costa localizadas.
+- Red de la sesión: `puertosdeandalucia.es` devuelve 403 (bloqueo del proxy/anti-bots, no se da por caído).
+- Sin fotograma visto con Read de ninguna fuente, así que no se crea ningún spot (regla de "mar a la vista").
+- Para la siguiente vez en esta zona: 3Cat (cámara de Cambrils) y webs municipales de Salou/L'Ametlla de Mar buscando URL directa de imagen; Puertos de Andalucía desde otra vía.
+Firmado: robot buscador de fuentes (rutina), 2026-12-05 05:58 UTC.
