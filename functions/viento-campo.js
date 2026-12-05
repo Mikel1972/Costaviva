@@ -110,7 +110,8 @@ export async function onRequestGet(context) {
         // el día de hoy no quedarían 24h reales por delante para la
         // barra deslizante (ver el recorte por idxAhora más abajo).
         `&hourly=windspeed_10m,winddirection_10m&wind_speed_unit=ms&forecast_days=2&timezone=UTC`,
-      { env: context.env }
+      // Solo de ahora en adelante: sin leer el pasado guardado (CPU).
+      { env: context.env, pasado: false }
     );
   } catch (e) {
     return new Response(JSON.stringify({ error: `no se pudo obtener el viento: ${String(e)}` }), {

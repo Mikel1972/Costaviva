@@ -40,6 +40,7 @@ import { pedirCopernicusMar, VARIABLES_COPERNICUS, ATRIBUCION_COPERNICUS, ATRIBU
 import { leerInstantanea, mismoPunto } from "./instantaneas.js";
 import { pedirEra5, ventanaPasada, ATRIBUCION_ERA5, ATRIBUCION_ERA5_HTML } from "./era5.js";
 import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
+import { rellenarPasadoMet } from "./pasado-met.js";
 
 export const GRUPOS = {
   forecast: {
@@ -191,14 +192,21 @@ async function seriesMetNorway(coords, opciones) {
 }
 
 async function pedirAdaptador(api, fuente, coords, sp, hourly, current, opciones) {
+  // Horas pasadas que MET no tiene y ERA5 aún no ha publicado (~6 días): lo
+  // que MET preveía para ellas, guardado al vuelo (pasado-met.js, 2026-12-05).
+  const region = rutaInstantaneaMet(coords) === "atmosfera/nz.json" ? "nz" : "es";
   if (api === "forecast" && fuente === "era5") {
-    return pedirEra5(coords, sp, { ...opciones, hourly, current });
+    const lista = await pedirEra5(coords, sp, { ...opciones, hourly, current });
+    if (opciones.pasado !== false) await rellenarPasadoMet(Array.isArray(lista) ? lista : [lista], coords, sp, hourly, { ...opciones, region });
+    return lista;
   }
   if (api === "forecast" && fuente === "metno") {
     const series = await seriesMetNorway(coords, opciones);
-    return coords.map((c, i) =>
+    const lista = coords.map((c, i) =>
       serieAOpenMeteo(series[i].serie, sp, { lat: c.lat, lon: c.lon, elevacion: series[i].elevacion, hourly, current, ahora: opciones.ahora })
     );
+    if (opciones.pasado !== false) await rellenarPasadoMet(lista, coords, sp, hourly, { ...opciones, region });
+    return lista;
   }
   if (api === "marine" && fuente === "copernicus") {
     return pedirCopernicusMar(coords, sp, { ...opciones, hourly, current });
@@ -231,7 +239,9 @@ function mezclar(base, otra, hourly, current) {
 
 // Sustituto de pedirOpenMeteo(api, consulta, { apiKey }) que respeta los
 // interruptores. Opciones: env (obligatorio para leer interruptores y
-// claves), fetchImpl, ahora, cache + origen (caché de MET en el proxy).
+// claves), fetchImpl, ahora, cache + origen (caché de MET en el proxy),
+// pasado (false: no rellenar horas pasadas con lo guardado, pasado-met.js;
+// para quien solo mira de ahora en adelante, como /viento-campo).
 //
 // Respaldo entre fuentes (solo si hay a dónde ir):
 //   - Open-Meteo (con key) responde 429/5xx o no responde -> fuentes libres
@@ -278,7 +288,7 @@ function marcarFallo(e, fuente) {
   return e;
 }
 
-async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "" } = {}) {
+async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "", pasado = true } = {}) {
   const qs = typeof consulta === "string" ? consulta.replace(/^\?/, "") : new URLSearchParams(consulta).toString();
   const sp = new URLSearchParams(qs);
   const hourly = listaVars(sp, "hourly");
@@ -325,7 +335,7 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   }
 
   const coords = coordenadas(sp);
-  const opciones = { env, fetchImpl, ahora, cache, origen };
+  const opciones = { env, fetchImpl, ahora, cache, origen, pasado };
   const partes = await Promise.all(
     [...reparto.entries()].map(async ([fuente, vars]) => {
       try {
@@ -344,11 +354,13 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   // primera fuente.
   partes.sort((a, b) => (a.fuente === "openmeteo" ? -1 : b.fuente === "openmeteo" ? 1 : 0));
   const [primera, ...resto] = partes;
-  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [primera.fuente], fuentes_variables: fuentesVariables }));
+  // fuentes_datos: la de cada parte y las que el adaptador añadió (p. ej.
+  // "metno" si rellenó horas pasadas de ERA5 con lo guardado).
+  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [...new Set([primera.fuente, ...(o?.fuentes_datos || [])])], fuentes_variables: fuentesVariables }));
   for (const p of resto) {
     salida.forEach((o, i) => {
       if (p.lista[i]) mezclar(o, p.lista[i], p.vars.hourly, p.vars.current);
-      if (!o.fuentes_datos.includes(p.fuente)) o.fuentes_datos.push(p.fuente);
+      for (const f of [p.fuente, ...(p.lista[i]?.fuentes_datos || [])]) if (!o.fuentes_datos.includes(f)) o.fuentes_datos.push(f);
     });
   }
   return coords.length === 1 ? salida[0] : salida;

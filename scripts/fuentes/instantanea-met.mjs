@@ -28,6 +28,8 @@ import { SPOTS_NZ } from "../../functions/_lib/nz/spots-nz.js";
 import { urlMetNorway, userAgentMetNorway, serieDesdeMet, COLUMNAS_MET } from "../../functions/_lib/met-norway.js";
 import { baseInstantaneas } from "../../functions/_lib/instantaneas.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
+import { archivarInstantanea, rutaPasado, diaUTC } from "../../functions/_lib/pasado-met.js";
+import { mkdirSync } from "node:fs";
 
 // Rejilla de 1° sobre el mar y la costa de España y Portugal (península y
 // Baleares) y Canarias. viento-campo.js interpola sobre ella.
@@ -140,6 +142,22 @@ export async function pedirPunto(p, anterior, ua, ahora, stats) {
   throw new Error(`MET Norway no respondió en ${p.id}${ultimoError ? `: ${ultimoError.message}` : ""}`);
 }
 
+// Ficheros de pasado ya subidos (los que haya; 404 = vacío).
+async function leerPasados(region, dias) {
+  const m = new Map();
+  for (const dia of dias) {
+    for (const tipo of ["spots", "rejilla"]) {
+      try {
+        const r = await fetchConTiempo(`${baseInstantaneas(process.env)}/${rutaPasado(region, dia, tipo)}?t=${Date.now()}`, {}, TIEMPO.lote);
+        if (r.ok) m.set(`${dia}-${tipo}`, await r.json());
+      } catch {
+        // Sin el anterior se empieza de cero ese día: solo se pierden horas ya guardadas.
+      }
+    }
+  }
+  return m;
+}
+
 export async function generarInstantanea({ ahora = Date.now(), puntos = puntosInstantanea(), ruta = "atmosfera/todos.json", rejilla = { paso: PASO, cajas: CAJAS_REJILLA } } = {}) {
   const ua = userAgentMetNorway(process.env);
   const anterior = await leerAnterior(ruta);
@@ -180,6 +198,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const nz = await generarInstantanea({ puntos: puntosNZ, ruta: RUTA_NZ, rejilla: { paso: PASO_NZ, cajas: CAJAS_REJILLA_NZ } });
   writeFileSync(join(dirname(destino), "nz.json"), JSON.stringify(nz));
   console.log(`Instantánea MET Norway NZ: ${nz.puntos.length} puntos`, nz.stats);
+  // Pasado reciente (2026-12-05, functions/_lib/pasado-met.js): lo que MET
+  // prevé para la hora anterior a ahora y las 3 siguientes queda guardado por
+  // día UTC, para rellenar las horas pasadas sin Open-Meteo.
+  const ahora = Date.now();
+  for (const [region, datos] of [["es", inst], ["nz", nz]]) {
+    const dias = [diaUTC(ahora - 2 * 3600e3), diaUTC(ahora), diaUTC(ahora + 4 * 3600e3)];
+    const existentes = await leerPasados(region, [...new Set(dias)]);
+    const archivo = archivarInstantanea(datos, existentes, ahora);
+    for (const [clave, f] of archivo) {
+      const [dia, tipo] = [clave.slice(0, 10), clave.slice(11)];
+      const ruta = join(dirname(destino), "..", rutaPasado(region, dia, tipo));
+      mkdirSync(dirname(ruta), { recursive: true });
+      writeFileSync(ruta, JSON.stringify(f));
+    }
+    console.log(`Pasado MET ${region}: ${[...archivo.keys()].join(", ")}`);
+  }
   // Más de un 10 % de fallos: en rojo (no se sube una instantánea a medias
   // sin que se note, comun pruebas-y-alertas.md P4).
   if (inst.stats.fallos > puntosInstantanea().length * 0.1 || nz.stats.fallos > puntosNZ.length * 0.1) {

@@ -2073,7 +2073,18 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   leen el bucket público. Si algún día hay plan comercial:
   `OPEN_METEO_API_KEY` como Secret en Cloudflare Pages (Production y Preview)
   + redeploy (trampa 1) y en GitHub Actions.
-- Comparación al hacer el cambio (5/12): ver la descripción de la PR.
+- **Pasado reciente guardado al vuelo** (`functions/_lib/pasado-met.js`):
+  MET no tiene pasado y ERA5T llega con ~6 días de retraso. Cada pasada de
+  `instantanea-met.mjs` guarda lo que MET prevé desde la hora anterior a
+  ahora hasta ahora + 3 h en `atmosfera/pasado/<es|nz>/<día UTC>-spots.json`
+  y `-rejilla.json` (la pasada siguiente lo pisa con algo más reciente).
+  `fuentes.js` rellena con eso las horas pasadas que hayan quedado null (MET
+  en vivo y ERA5 sin publicar), de los últimos 8 días, sin pisar nada; un
+  punto suelto usa el spot guardado a ≤ 15 km o la rejilla interpolada.
+  `/viento-campo` no lo lee (`pasado: false`). Empieza a llenarse al
+  fusionar: antes de esa fecha no hay nada guardado. Es previsión de corto
+  plazo, no observación. Tests: `test/pasado-met.test.js`.
+- Comparación al hacer el cambio (5/12): ver la descripción de la PR #773.
 
 **Pendiente (paso 2 y siguientes):**
 - Series históricas por spot (`series-spots.yml`, `scripts/series/`),
@@ -2081,13 +2092,6 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   observaciones (`scripts/observaciones/descargar.mjs`): siguen pidiendo
   Open-Meteo **solo con key** (sin ella ya se saltan); pasarlas a ERA5
   (`descargar-era5.py`) + Copernicus reanálisis.
-- **Pasado reciente de la atmósfera** (propuesta): MET no tiene pasado y
-  ERA5T llega con ~6 días de retraso, así que el diario de los últimos días,
-  `past_days` del panel, el planificador y la regla de «lluvia de las 24 h
-  previas» y la tendencia de presión 3 h del índice en la hora actual se
-  quedan con huecos. Solución: guardar al vuelo lo que MET preveía para cada
-  hora (`atmosfera/pasado/<día>.json` desde `instantanea-met.mjs`, spots y
-  rejilla) y rellenar con eso las horas pasadas en `fuentes.js` antes de ERA5.
 - Rachas: ECMWF Open Data (`10fg`, CC BY 4.0, GRIB cada 3 h) en un job sin IA.
 
 ## Open-Meteo: licencia comercial, API key y proxy `/meteo/` (2026-10-08)

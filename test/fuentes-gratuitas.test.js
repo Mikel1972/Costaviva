@@ -318,8 +318,9 @@ test("proxy /meteo con MET Norway: misma forma, fuentes_datos y clave de caché 
     const d = await r.json();
     assert.deepEqual(d.fuentes_datos, ["metno"]);
     assert.equal(d.hourly.time.length, 24);
-    assert.ok(pedidas.every((u) => u.startsWith("https://api.met.no/")));
-    assert.match(pedidas[0], /lat=43\.40&lon=-2\.70$/);
+    // MET en vivo y, para las horas de hoy ya pasadas, lo guardado (pasado-met.js).
+    assert.ok(pedidas.every((u) => u.startsWith("https://api.met.no/") || u.includes("/atmosfera/pasado/")), pedidas.join("\n"));
+    assert.match(pedidas.find((u) => u.startsWith("https://api.met.no/")), /lat=43\.40&lon=-2\.70$/);
   } finally {
     globalThis.fetch = original;
   }
