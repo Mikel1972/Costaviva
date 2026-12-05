@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-03-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261103-reel-peces-suances",
-      "en": "2026-11-02T17:36:10.228Z"
-    },
     "2026-11-04-post-nz": {
       "tipo": "condiciones-nz",
       "campana": "20261104-condiciones-nz-kawhia",
@@ -194,6 +189,11 @@
       "tipo": "reel-condiciones",
       "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
       "en": "2026-12-04T05:22:36.455Z"
+    },
+    "2026-12-06-reel-acierto": {
+      "tipo": "reel-acierto-calamar",
+      "campana": "20261206-reel-acierto-b-calamar",
+      "en": "2026-12-05T20:25:42.973Z"
     },
     "2026-12-06-reel-acierto-nz": {
       "tipo": "reel-acierto-nz-calamar",
