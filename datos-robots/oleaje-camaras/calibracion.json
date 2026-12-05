@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-05T07:07:17.906Z",
- "lineasHistorial": 15499,
+ "fecha": "2026-12-05T08:38:04.707Z",
+ "lineasHistorial": 15511,
  "etiquetas": 2387,
  "etiquetasClaude": 327,
  "calibracion": {
@@ -401,9 +401,9 @@
    "correlacion": 0.501
   },
   "nz-riverton/principal": {
-   "a": 5.1658,
+   "a": 5.164,
    "p": 0.5,
-   "n": 1509,
+   "n": 1510,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 101,
    "franjasClaude": [
@@ -664,10 +664,10 @@
    "cerca": 0.34
   },
   "hondarribia": {
-   "n": 40,
+   "n": 42,
    "suficiente": false,
-   "lineas": 0.097,
-   "cerca": 0.429
+   "lineas": 0.129,
+   "cerca": 0.439
   },
   "zarautz": {
    "n": 32,
@@ -706,10 +706,10 @@
    "cerca": 0.791
   },
   "bakio": {
-   "n": 35,
+   "n": 36,
    "suficiente": false,
-   "lineas": 0.231,
-   "cerca": 0.007
+   "lineas": 0.241,
+   "cerca": 0.015
   },
   "donostia": {
    "n": 8,
