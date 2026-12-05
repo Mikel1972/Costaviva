@@ -10609,3 +10609,23 @@ Datos: `camaras-estado.json` de 2026-12-05T03:02Z (fresco). En rojo: valencia (`
 - Sin fotograma visto con Read de ninguna fuente, así que no se crea ningún spot (regla de "mar a la vista").
 - Para la siguiente vez en esta zona: 3Cat (cámara de Cambrils) y webs municipales de Salou/L'Ametlla de Mar buscando URL directa de imagen; Puertos de Andalucía desde otra vía.
 Firmado: robot buscador de fuentes (rutina), 2026-12-05 05:58 UTC.
+
+### 2026-12-05 UTC — robot de patrones de uso (rutina)
+
+**Datos:** `datos-robots/patrones-uso/ultima.json`, generado el 2026-12-05 03:37 UTC (fresco, `errores` vacío). Perfiles: 14 (0 altas en 7 días, 3 en 28). Usuarios activos: 5 en 7 días y 9 en 28 (igual que el 28-nov). De 14 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad (igual que el 28-nov). `eventos_uso`: 46 filas/5 usuarios en 7 días (33 el 28-nov); 288 filas/9 usuarios en 28 días; 988 filas desde 2026-09-17. **Muestra muy pequeña: indicios, no patrones.**
+
+**Qué se usa (7 días):** `ver_mapa` 5 de 5 usuarios (33 filas). Diario: `crear_salida` 3 filas/2 usuarios y `crear_captura` 3 filas/1 usuario (la última captura el 4-dic): vuelve a haber uso tras dos semanas a 0, pero son los mismos 2 usuarios de todo el histórico (19 salidas y 14 capturas en total). Capas: viento 2 filas/1 usuario, estaciones 1/1; boyas, radar, ríos, clorofila, frentes, corriente, isóbatas y sustrato 0 en 7 días (en 28 días las probaron entre 2 y 4 usuarios cada una). Pago: `ver_suscripcion` 3 filas/2 usuarios en 7 días; `iniciar_checkout` 0 en 28 días (último el 5-nov, 13 filas/3 usuarios en total). Evento nuevo: `aviso_mar_bueno_si` (1 fila, 1 usuario, 1-dic), el primero de ese aviso.
+
+**Propuestas (todas con sí/no de Mikel; no he tocado nada):**
+1. **Retención sigue siendo el problema, no las funciones:** 0 altas en 7 días y 6 de 14 perfiles (43 %) sin actividad en 7 días más 3 que nunca hicieron nada: 9 de 14 cuentas no vuelven. Los activos se mantienen en 5, así que hay un núcleo pequeño estable. Seguir con la idea (ya en entradas anteriores) de un aviso que traiga de vuelta a las cuentas enfriadas; el evento `aviso_mar_bueno_si` es el primer indicio de que alguien lo ha activado: vigilar si se repite antes de invertir más.
+2. **Diario:** no quitar ni rediseñar; con 2 usuarios en todo el histórico no hay base para decidir. Sí conviene medir la visibilidad: si siguen sin aparecer más usuarios en 4 semanas, valorar un enlace al diario desde la ficha del spot.
+3. **Capas de mar:** uso de curiosidad (picos 8-9 y 19-20 nov), 0 en 7 días salvo viento/estaciones. Sin propuesta de quitar; la capa de batimetría (`ver_capa_batimetria`) lleva 0 en 28 días, sustituida por isóbatas y sustrato: candidata a retirar del código solo si Mikel quiere limpiar.
+4. **Embudo de pago:** 2 usuarios ven la suscripción esta semana pero 0 checkouts en 28 días. Con tan pocos casos no hay conclusión; seguir observando.
+
+**Sin propuesta de quitar:** SOS y WhatsApp (1 uso cada uno en total; función de seguridad).
+
+**Puntos ciegos (grep de `registrarEvento`):** `ver_capa_*` se registra con una plantilla dinámica (index.html:4070), no con literales. Siguen sin aparecer en el JSON `elegir_pais_residencia`, `contactos_agenda`, `compartir_enlace_amigo`, `sos_whatsapp_grupo`, `abrir_borrar_cuenta` y `crear_grupo` (o no se usan, o `agregar.mjs` no los recoge: confirmar). Sin evento: cambio de modalidad costa/embarcación/submarina, flota AIS, ventana de actividad/índice de pesca, planificador y Aprende. Instrumentación propuesta (no aplicada): `cambiar_modalidad`, `ver_capa_flota`, `ver_ventana_actividad`.
+
+**No me dio tiempo/dato:** detalle por spot (casi todo en "otros" por la regla de 2 usuarios) y causa del estancamiento de altas.
+
+Firmado: robot de patrones de uso (rutina).
