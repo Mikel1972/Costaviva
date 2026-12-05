@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-11-24T18:14:49.818Z",
+ "generado": "2026-12-05T15:54:17.520Z",
  "dias": 30,
  "global": {
-  "pico": 0.984,
-  "medio": 1.278
+  "pico": 0.987,
+  "medio": 1.281
  },
  "boyas": [
   {
@@ -12,17 +12,17 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 691,
+   "n": 674,
    "pico": 0.956,
-   "medio": 1.29
+   "medio": 1.287
   },
   {
    "codigo": 1101,
    "nombre": "Pasaia II",
    "lat": 43.36,
    "lon": -1.89,
-   "n": 720,
-   "pico": 0.985,
+   "n": 721,
+   "pico": 0.987,
    "medio": 1.304
   },
   {
@@ -30,36 +30,36 @@ export default {
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 717,
-   "pico": 0.956,
-   "medio": 1.301
+   "n": 719,
+   "pico": 0.959,
+   "medio": 1.286
   },
   {
    "codigo": 1239,
    "nombre": "Langosteira (A Coruña)",
    "lat": 43.35,
    "lon": -8.56,
-   "n": 720,
-   "pico": 0.966,
-   "medio": 1.279
+   "n": 721,
+   "pico": 0.976,
+   "medio": 1.266
   },
   {
    "codigo": 1414,
    "nombre": "Las Palmas Este",
    "lat": 28.05,
    "lon": -15.39,
-   "n": 705,
+   "n": 717,
    "pico": null,
-   "medio": 1.268
+   "medio": 1.271
   },
   {
    "codigo": 1421,
    "nombre": "Sta. Cruz de Tenerife",
    "lat": 28.46,
    "lon": -16.23,
-   "n": 719,
+   "n": 720,
    "pico": null,
-   "medio": 1.245
+   "medio": 1.28
   },
   {
    "codigo": 1500,
@@ -67,17 +67,17 @@ export default {
    "lat": 36,
    "lon": -5.59,
    "n": 720,
-   "pico": 0.76,
-   "medio": 0.763
+   "pico": 0.724,
+   "medio": 0.783
   },
   {
    "codigo": 1504,
    "nombre": "Algeciras-Pta. Carnero",
    "lat": 36.07,
    "lon": -5.42,
-   "n": 720,
-   "pico": 0.883,
-   "medio": 0.693
+   "n": 721,
+   "pico": 0.878,
+   "medio": 0.634
   },
   {
    "codigo": 1512,
@@ -85,35 +85,35 @@ export default {
    "lat": 35.9,
    "lon": -5.33,
    "n": 715,
-   "pico": 0.905,
-   "medio": 1.02
+   "pico": 0.904,
+   "medio": 0.978
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 713,
-   "pico": 1.011,
-   "medio": 1.268
+   "n": 708,
+   "pico": 0.974,
+   "medio": 1.325
   },
   {
    "codigo": 1712,
    "nombre": "Tarragona",
    "lat": 41.07,
    "lon": 1.19,
-   "n": 719,
-   "pico": 1,
-   "medio": 1.28
+   "n": 721,
+   "pico": 1.009,
+   "medio": 1.264
   },
   {
    "codigo": 1731,
    "nombre": "Barcelona II",
    "lat": 41.32,
    "lon": 2.2,
-   "n": 709,
-   "pico": 1.019,
-   "medio": 1.317
+   "n": 711,
+   "pico": 1.007,
+   "medio": 1.288
   },
   {
    "codigo": 2136,
@@ -122,7 +122,7 @@ export default {
    "lon": -3.04,
    "n": 712,
    "pico": 0.985,
-   "medio": 1.286
+   "medio": 1.274
   },
   {
    "codigo": 2242,
@@ -130,7 +130,7 @@ export default {
    "lat": 43.72,
    "lon": -6.16,
    "n": 712,
-   "pico": 0.996,
+   "pico": 0.998,
    "medio": 1.302
   },
   {
@@ -138,9 +138,9 @@ export default {
    "nombre": "Estaca de Bares",
    "lat": 43.79,
    "lon": -7.69,
-   "n": 713,
-   "pico": 0.981,
-   "medio": 1.275
+   "n": 712,
+   "pico": 0.996,
+   "medio": 1.296
   },
   {
    "codigo": 2246,
@@ -148,17 +148,17 @@ export default {
    "lat": 43.16,
    "lon": -9.21,
    "n": 710,
-   "pico": 0.971,
-   "medio": 1.277
+   "pico": 0.987,
+   "medio": 1.307
   },
   {
    "codigo": 2248,
    "nombre": "Cabo Silleiro",
    "lat": 42.11,
    "lon": -8.9,
-   "n": 597,
-   "pico": 0.984,
-   "medio": 1.309
+   "n": 383,
+   "pico": 1,
+   "medio": 1.349
   },
   {
    "codigo": 2342,
@@ -166,8 +166,8 @@ export default {
    "lat": 36.48,
    "lon": -7,
    "n": 710,
-   "pico": 0.946,
-   "medio": 1.229
+   "pico": 0.953,
+   "medio": 1.236
   },
   {
    "codigo": 2442,
@@ -176,7 +176,7 @@ export default {
    "lon": -15.6,
    "n": 713,
    "pico": null,
-   "medio": 1.294
+   "medio": 1.283
   },
   {
    "codigo": 2446,
@@ -185,7 +185,7 @@ export default {
    "lon": -16.6,
    "n": 712,
    "pico": null,
-   "medio": 0.984
+   "medio": 0.949
   },
   {
    "codigo": 2548,
@@ -193,8 +193,8 @@ export default {
    "lat": 36.72,
    "lon": -2.19,
    "n": 714,
-   "pico": 0.945,
-   "medio": 1.203
+   "pico": 0.905,
+   "medio": 1.168
   },
   {
    "codigo": 2610,
@@ -202,17 +202,17 @@ export default {
    "lat": 37.63,
    "lon": -0.7,
    "n": 713,
-   "pico": 1.044,
-   "medio": 1.355
+   "pico": 1,
+   "medio": 1.315
   },
   {
    "codigo": 2720,
    "nombre": "Tarragona (exterior)",
    "lat": 40.68,
    "lon": 1.47,
-   "n": 713,
-   "pico": 1,
-   "medio": 1.257
+   "n": 712,
+   "pico": 0.992,
+   "medio": 1.216
   },
   {
    "codigo": 2798,
@@ -220,8 +220,8 @@ export default {
    "lat": 41.95,
    "lon": 3.23,
    "n": 715,
-   "pico": 0.987,
-   "medio": 1.303
+   "pico": 0.992,
+   "medio": 1.302
   },
   {
    "codigo": 2820,
@@ -229,8 +229,8 @@ export default {
    "lat": 39.58,
    "lon": 2.32,
    "n": 715,
-   "pico": 1,
-   "medio": 1.267
+   "pico": 0.992,
+   "medio": 1.234
   },
   {
    "codigo": 2838,
@@ -238,8 +238,8 @@ export default {
    "lat": 39.87,
    "lon": 4.29,
    "n": 717,
-   "pico": 1.044,
-   "medio": 1.33
+   "pico": 1.046,
+   "medio": 1.288
   }
  ]
 };
