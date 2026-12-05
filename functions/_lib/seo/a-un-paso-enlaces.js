@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-01). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-02). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -48,14 +48,14 @@ export const A_UN_PASO = [
   "texto": "Nó FG"
  },
  {
-  "ruta": "/en/tides/nz-gulf-harbour",
-  "idioma": "en",
-  "texto": "Gulf Harbour (Whangaparaoa) tides"
- },
- {
   "ruta": "/en/tides/nz-waihi-beach",
   "idioma": "en",
   "texto": "Waihi Beach / Bowentown tides"
+ },
+ {
+  "ruta": "/en/tides/nz-gulf-harbour",
+  "idioma": "en",
+  "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
   "ruta": "/en/tides/nz-mangawhai-heads",

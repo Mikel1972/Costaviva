@@ -1,32 +1,44 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-04T13:56:14.969Z",
- "hasta": "2026-12-01",
+ "generado": "2026-12-05T07:25:45.669Z",
+ "hasta": "2026-12-02",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
-   "impresiones": 196,
+   "impresiones": 206,
    "clics": 0,
    "posicion": 10.2,
    "ctr": 0,
    "consultas": [
     {
      "q": "kawakawa bay tides",
-     "impresiones": 61,
+     "impresiones": 62,
      "clics": 0,
      "posicion": 10.2
     },
     {
      "q": "high tide kawakawa bay today",
-     "impresiones": 17,
+     "impresiones": 19,
      "clics": 0,
      "posicion": 10.3
     },
     {
      "q": "kawakawa tides today",
-     "impresiones": 14,
+     "impresiones": 15,
      "clics": 0,
      "posicion": 10.1
+    },
+    {
+     "q": "kawakawa bay tides today",
+     "impresiones": 14,
+     "clics": 0,
+     "posicion": 10.2
+    },
+    {
+     "q": "kawakawa bay tides tomorrow",
+     "impresiones": 13,
+     "clics": 0,
+     "posicion": 9
     },
     {
      "q": "kawakawa bay low tide today",
@@ -39,18 +51,6 @@
      "impresiones": 12,
      "clics": 0,
      "posicion": 9.4
-    },
-    {
-     "q": "kawakawa bay tides tomorrow",
-     "impresiones": 12,
-     "clics": 0,
-     "posicion": 9
-    },
-    {
-     "q": "kawakawa bay tides today",
-     "impresiones": 11,
-     "clics": 0,
-     "posicion": 10.3
     },
     {
      "q": "high tide kawakawa bay",
@@ -117,20 +117,20 @@
   },
   {
    "ruta": "/aprende/cana-partes",
-   "impresiones": 53,
+   "impresiones": 58,
    "clics": 0,
-   "posicion": 19.8,
+   "posicion": 18.8,
    "ctr": 0,
    "consultas": [
     {
      "q": "partes de una caña de pescar",
-     "impresiones": 18,
+     "impresiones": 19,
      "clics": 0,
-     "posicion": 14.5
+     "posicion": 14.3
     },
     {
      "q": "partes de una caña",
-     "impresiones": 8,
+     "impresiones": 11,
      "clics": 0,
      "posicion": 7.6
     },
@@ -246,14 +246,14 @@
   },
   {
    "ruta": "/aprende/carrete-partes",
-   "impresiones": 28,
+   "impresiones": 32,
    "clics": 0,
-   "posicion": 14.7,
+   "posicion": 15.1,
    "ctr": 0,
    "consultas": [
     {
      "q": "partes de un carrete",
-     "impresiones": 12,
+     "impresiones": 13,
      "clics": 0,
      "posicion": 7.8
     },
@@ -265,9 +265,15 @@
     },
     {
      "q": "carrete",
-     "impresiones": 2,
+     "impresiones": 3,
      "clics": 0,
-     "posicion": 6.5
+     "posicion": 5.7
+    },
+    {
+     "q": "que son los carretes",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 2.3
     },
     {
      "q": "que son carretes",
@@ -276,28 +282,22 @@
      "posicion": 4
     },
     {
-     "q": "que son los carretes",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 2.5
-    },
-    {
      "q": "partes de un carrete de pesca",
      "impresiones": 1,
      "clics": 0,
      "posicion": 3
     },
     {
+     "q": "qué es carrete",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 58
+    },
+    {
      "q": "que es un carrete",
      "impresiones": 1,
      "clics": 0,
      "posicion": 5
-    },
-    {
-     "q": "qué es un carrete",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 7
     }
    ],
    "idioma": "es",
@@ -305,20 +305,20 @@
   },
   {
    "ruta": "/aprende/potera",
-   "impresiones": 28,
+   "impresiones": 31,
    "clics": 0,
-   "posicion": 10.1,
+   "posicion": 9.9,
    "ctr": 0,
    "consultas": [
     {
      "q": "potera",
-     "impresiones": 15,
+     "impresiones": 17,
      "clics": 0,
-     "posicion": 11.6
+     "posicion": 11.1
     },
     {
      "q": "que es una potera de pesca",
-     "impresiones": 7,
+     "impresiones": 8,
      "clics": 0,
      "posicion": 9.6
     },
@@ -421,6 +421,65 @@
    "texto": "Nó FG"
   },
   {
+   "ruta": "/en/tides/nz-waihi-beach",
+   "impresiones": 24,
+   "clics": 0,
+   "posicion": 17.9,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "high tide bowentown today",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 10.3
+    },
+    {
+     "q": "bowentown tides today",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 11.3
+    },
+    {
+     "q": "bowentown tides tomorrow",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 10.7
+    },
+    {
+     "q": "high tide waihi beach",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 29.7
+    },
+    {
+     "q": "bowentown tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 14
+    },
+    {
+     "q": "high tide bowentown",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 12.5
+    },
+    {
+     "q": "bowentown fishing tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 26
+    },
+    {
+     "q": "high tide sandspit beach waiuku",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 47
+    }
+   ],
+   "idioma": "en",
+   "texto": "Waihi Beach / Bowentown tides"
+  },
+  {
    "ruta": "/en/tides/nz-gulf-harbour",
    "impresiones": 23,
    "clics": 0,
@@ -462,69 +521,10 @@
    "texto": "Gulf Harbour (Whangaparaoa) tides"
   },
   {
-   "ruta": "/en/tides/nz-waihi-beach",
+   "ruta": "/en/tides/nz-mangawhai-heads",
    "impresiones": 23,
    "clics": 0,
-   "posicion": 18.2,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "high tide bowentown today",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 10.3
-    },
-    {
-     "q": "bowentown tides today",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 11.3
-    },
-    {
-     "q": "high tide waihi beach",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 29.7
-    },
-    {
-     "q": "bowentown tides",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 14
-    },
-    {
-     "q": "bowentown tides tomorrow",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 10.5
-    },
-    {
-     "q": "high tide bowentown",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 12.5
-    },
-    {
-     "q": "bowentown fishing tides",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 26
-    },
-    {
-     "q": "high tide sandspit beach waiuku",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 47
-    }
-   ],
-   "idioma": "en",
-   "texto": "Waihi Beach / Bowentown tides"
-  },
-  {
-   "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 22,
-   "clics": 0,
-   "posicion": 17.5,
+   "posicion": 16.9,
    "ctr": 0,
    "consultas": [
     {
@@ -541,9 +541,9 @@
     },
     {
      "q": "mangawhai tides",
-     "impresiones": 2,
+     "impresiones": 3,
      "clics": 0,
-     "posicion": 27.5
+     "posicion": 19.3
     },
     {
      "q": "hi tide",

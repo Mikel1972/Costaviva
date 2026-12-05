@@ -1,7 +1,7 @@
 {
- "generado": "2026-12-04T13:56:14.829Z",
+ "generado": "2026-12-05T07:25:45.559Z",
  "propiedad": "sc-domain:costaviva.org",
- "hasta": "2026-12-01",
+ "hasta": "2026-12-02",
  "semanas": [
   {
    "semana": "2026-09-14",
@@ -72,11 +72,11 @@
  ],
  "semana_en_curso": {
   "semana": "2026-11-30",
-  "dias": 2,
-  "hasta": "2026-12-01",
-  "clics": 13,
-  "impresiones": 2056,
-  "posicion": 22.6
+  "dias": 3,
+  "hasta": "2026-12-02",
+  "clics": 17,
+  "impresiones": 2635,
+  "posicion": 21.2
  },
  "semanas_por_pais": {
   "nzl": [
@@ -2346,7 +2346,7 @@
    "pagina": "/",
    "pais": "esp",
    "clics": 2,
-   "impresiones": 8,
+   "impresiones": 7,
    "posicion": 1.1
   },
   {
@@ -2424,6 +2424,22 @@
   {
    "query": "\"breca\"",
    "pagina": "/especies/breca",
+   "pais": "bgd",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 4
+  },
+  {
+   "query": "\"breca\"",
+   "pagina": "/especies/breca",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 7
+  },
+  {
+   "query": "\"breca\"",
+   "pagina": "/especies/breca",
    "pais": "tha",
    "clics": 0,
    "impresiones": 1,
@@ -2462,6 +2478,14 @@
    "posicion": 11
   },
   {
+   "query": "a que hora sube la marea hoy",
+   "pagina": "/mareas/matosinhos",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
    "query": "abade",
    "pagina": "/especies/abade",
    "pais": "esp",
@@ -2492,6 +2516,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 73
+  },
+  {
+   "query": "actividad de pesca hoy",
+   "pagina": "/spots/region/pais-vasco",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "actividad peces",
@@ -2982,6 +3014,22 @@
    "posicion": 19
   },
   {
+   "query": "bajamar gran canaria",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 25
+  },
+  {
+   "query": "bajamar gran canaria",
+   "pagina": "/mareas/region/canarias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 42
+  },
+  {
    "query": "bajamar hoy",
    "pagina": "/mareas/region/asturias",
    "pais": "esp",
@@ -3222,6 +3270,14 @@
    "posicion": 1
   },
   {
+   "query": "besugo fish",
+   "pagina": "/en/species/besugo",
+   "pais": "tur",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 47
+  },
+  {
    "query": "besugo wikipedia",
    "pagina": "/especies/besugo",
    "pais": "esp",
@@ -3394,8 +3450,16 @@
    "pagina": "/en/species/nz-blue-cod",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 55.5
+   "impresiones": 3,
+   "posicion": 58
+  },
+  {
+   "query": "blue cod",
+   "pagina": "/especies/nz-blue-cod",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
   },
   {
    "query": "blue cod",
@@ -3634,8 +3698,8 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 10.5
+   "impresiones": 3,
+   "posicion": 10.7
   },
   {
    "query": "boya corrediza",
@@ -3658,8 +3722,8 @@
    "pagina": "/especies/breca",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 5
+   "impresiones": 3,
+   "posicion": 35.7
   },
   {
    "query": "breca fish",
@@ -3684,6 +3748,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 12
+  },
+  {
+   "query": "browns bay tides",
+   "pagina": "/en/tides/region/auckland-hauraki-gulf",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 49
   },
   {
    "query": "butterfish new zealand",
@@ -3772,6 +3844,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 60.5
+  },
+  {
+   "query": "calamar",
+   "pagina": "/en/species/calamar",
+   "pais": "swe",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 71
   },
   {
    "query": "calamar galicia",
@@ -3906,8 +3986,8 @@
    "pagina": "/aprende/carrete-partes",
    "pais": "per",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 5
+   "impresiones": 2,
+   "posicion": 4.5
   },
   {
    "query": "carrete",
@@ -4026,8 +4106,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 82.3
+   "impresiones": 9,
+   "posicion": 80.4
   },
   {
    "query": "cebo sedal",
@@ -4075,7 +4155,7 @@
    "pais": "esp",
    "clics": 0,
    "impresiones": 55,
-   "posicion": 68
+   "posicion": 68.8
   },
   {
    "query": "chipiron que es",
@@ -4270,6 +4350,14 @@
    "posicion": 7
   },
   {
+   "query": "coeficiente de mareas cadiz",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 40
+  },
+  {
    "query": "coeficiente mareas santander",
    "pagina": "/mareas/region/cantabria",
    "pais": "ind",
@@ -4366,6 +4454,14 @@
    "posicion": 47
   },
   {
+   "query": "congrio donde se pesca",
+   "pagina": "/especies/congrio",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
    "query": "congrio fish",
    "pagina": "/en/species/congrio",
    "pais": "gbr",
@@ -4394,8 +4490,8 @@
    "pagina": "/aprende/sedal-copolimero",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 58
+   "impresiones": 2,
+   "posicion": 57
   },
   {
    "query": "copolímero",
@@ -4426,8 +4522,8 @@
    "pagina": "/en/spots/nz-coromandel-town",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 40
+   "impresiones": 2,
+   "posicion": 44
   },
   {
    "query": "coromandel fishing spots",
@@ -4572,6 +4668,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 40
+  },
+  {
+   "query": "corvina fisch",
+   "pagina": "/especies/corvina",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 19
   },
   {
    "query": "corvina pez",
@@ -4898,8 +5002,8 @@
    "pagina": "/aprende/equipo-currican",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 44.5
+   "impresiones": 7,
+   "posicion": 46.6
   },
   {
    "query": "currican de altura",
@@ -5034,32 +5138,32 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 11,
-   "posicion": 26.2
+   "impresiones": 12,
+   "posicion": 25.4
   },
   {
    "query": "diferencia entre calamar y chipirón",
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
+   "impresiones": 2,
+   "posicion": 10.5
   },
   {
    "query": "diferencia entre calamares y chipirones",
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 28
+   "impresiones": 4,
+   "posicion": 27.3
   },
   {
    "query": "diferencia entre chipiron y calamar",
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 27.8
+   "impresiones": 10,
+   "posicion": 27
   },
   {
    "query": "diferencia entre chipirones y calamares",
@@ -5170,16 +5274,16 @@
    "pagina": "/especies/merluza",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 5
+   "impresiones": 3,
+   "posicion": 3.7
   },
   {
    "query": "donde se pesca la merluza en españa",
    "pagina": "/especies/merluza",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 4.7
+   "impresiones": 5,
+   "posicion": 3.8
   },
   {
    "query": "donostia mareas",
@@ -5278,14 +5382,6 @@
    "posicion": 39.6
   },
   {
-   "query": "el chipiron es un calamar pequeño",
-   "pagina": "/especies/calamar",
-   "pais": "arg",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 62
-  },
-  {
    "query": "el golfo de cadiz",
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
@@ -5332,6 +5428,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 39
+  },
+  {
+   "query": "estado marea",
+   "pagina": "/mareas/malaga",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 43
   },
   {
    "query": "euro bass fish",
@@ -5574,6 +5678,14 @@
    "posicion": 7
   },
   {
+   "query": "fish in tenerife",
+   "pagina": "/en/spots/santacruztenerife",
+   "pais": "gbr",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 45
+  },
+  {
    "query": "fish new zealand",
    "pagina": "/en/species",
    "pais": "usa",
@@ -5698,8 +5810,8 @@
    "pagina": "/en/spots/nz-coromandel-town",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 48.4
+   "impresiones": 6,
+   "posicion": 47.2
   },
   {
    "query": "fishing corralejo",
@@ -6018,8 +6130,8 @@
    "pagina": "/en/spots/nz-whangarei-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 19
+   "impresiones": 3,
+   "posicion": 19.3
   },
   {
    "query": "fishing spots near me",
@@ -6294,6 +6406,14 @@
    "posicion": 74.7
   },
   {
+   "query": "fortrose tides",
+   "pagina": "/en/tides",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "french bay tide",
    "pagina": "/en/tides",
    "pais": "nzl",
@@ -6466,8 +6586,8 @@
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 9
+   "impresiones": 1,
+   "posicion": 7
   },
   {
    "query": "golfo de cádiz",
@@ -6914,7 +7034,7 @@
    "pagina": "/en/spots/nz-hokitika-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 2,
    "posicion": 6
   },
   {
@@ -6978,7 +7098,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 17,
+   "impresiones": 19,
    "posicion": 10.3
   },
   {
@@ -7574,6 +7694,14 @@
    "posicion": 30
   },
   {
+   "query": "high tide,",
+   "pagina": "/en/tides/nz-raglan",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 12
+  },
+  {
    "query": "hokitika fishing",
    "pagina": "/en/spots/nz-hokitika-beach",
    "pais": "nld",
@@ -7700,6 +7828,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 22
+  },
+  {
+   "query": "horario mareas hoy",
+   "pagina": "/mareas/sanvicente",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 8
   },
   {
    "query": "horse mackerel vs maasbanker",
@@ -8114,8 +8250,8 @@
    "pagina": "/en/species/nz-kahawai",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 51
+   "impresiones": 2,
+   "posicion": 56
   },
   {
    "query": "kahawai fish",
@@ -8242,8 +8378,16 @@
    "pagina": "/en/tides/nz-kaikoura",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 23.5
+   "impresiones": 3,
+   "posicion": 23
+  },
+  {
+   "query": "kaiapoi tides",
+   "pagina": "/en/tides/nz-kawhia",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 19
   },
   {
    "query": "kaiapoi tides today",
@@ -8296,10 +8440,18 @@
   {
    "query": "kaikoura fishing",
    "pagina": "/en/spots/nz-kaikoura",
+   "pais": "aus",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 22
+  },
+  {
+   "query": "kaikoura fishing",
+   "pagina": "/en/spots/nz-kaikoura",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 50.5
+   "impresiones": 4,
+   "posicion": 54.8
   },
   {
    "query": "kaikoura fishing spots",
@@ -8562,8 +8714,8 @@
    "pagina": "/en/spots/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 2
+   "impresiones": 2,
+   "posicion": 6.5
   },
   {
    "query": "kawakawa bay beach",
@@ -8650,7 +8802,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 5,
+   "impresiones": 6,
    "posicion": 10.2
   },
   {
@@ -8690,15 +8842,15 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 10.8
+   "impresiones": 6,
+   "posicion": 10.7
   },
   {
    "query": "kawakawa bay tides",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 61,
+   "impresiones": 62,
    "posicion": 10.2
   },
   {
@@ -8762,15 +8914,15 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 11,
-   "posicion": 10.3
+   "impresiones": 14,
+   "posicion": 10.2
   },
   {
    "query": "kawakawa bay tides tomorrow",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 12,
+   "impresiones": 13,
    "posicion": 9
   },
   {
@@ -8810,7 +8962,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 14,
+   "impresiones": 15,
    "posicion": 10.1
   },
   {
@@ -8958,6 +9110,22 @@
    "posicion": 26
   },
   {
+   "query": "la corvina tiene anisakis",
+   "pagina": "/especies/corvina",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 5
+  },
+  {
+   "query": "la marea en las canteras",
+   "pagina": "/spots/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 62
+  },
+  {
    "query": "la marea está subiendo o bajando",
    "pagina": "/mareas/malaga",
    "pais": "esp",
@@ -9050,8 +9218,8 @@
    "pagina": "/mareas/region/canarias",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 26
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "lead core",
@@ -9172,6 +9340,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 70.5
+  },
+  {
+   "query": "llobarro pez",
+   "pagina": "/especies/lubina",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 95
   },
   {
    "query": "lobster nz",
@@ -9770,8 +9946,8 @@
    "pagina": "/especies/lubina",
    "pais": "bra",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 8.5
+   "impresiones": 3,
+   "posicion": 27
   },
   {
    "query": "lubina",
@@ -9780,14 +9956,6 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 98
-  },
-  {
-   "query": "lubina",
-   "pagina": "/especies/lubina",
-   "pais": "ury",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 89
   },
   {
    "query": "lubina agua dulce o salada",
@@ -9822,6 +9990,14 @@
    "posicion": 1
   },
   {
+   "query": "lubina em português",
+   "pagina": "/pt/especies/lubina",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 34.5
+  },
+  {
    "query": "lubina fish",
    "pagina": "/en/species/lubina",
    "pais": "gbr",
@@ -9834,8 +10010,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 41.6
+   "impresiones": 6,
+   "posicion": 43.7
   },
   {
    "query": "lubina pescado",
@@ -9874,8 +10050,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 31,
-   "posicion": 64.7
+   "impresiones": 32,
+   "posicion": 65.3
   },
   {
    "query": "lubinas",
@@ -9914,8 +10090,8 @@
    "pagina": "/spots",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 51.4
+   "impresiones": 4,
+   "posicion": 45.5
   },
   {
    "query": "lunas y mareas",
@@ -10146,8 +10322,8 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 27.5
+   "impresiones": 3,
+   "posicion": 19.3
   },
   {
    "query": "mangawhai tides for fishing",
@@ -10518,12 +10694,36 @@
    "posicion": 34
   },
   {
+   "query": "marea en tarifa",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 67
+  },
+  {
    "query": "marea ereaga",
    "pagina": "/en/tides/getxo",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
    "posicion": 65
+  },
+  {
+   "query": "marea ereaga",
+   "pagina": "/mareas/getxo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 20
+  },
+  {
+   "query": "marea ereaga",
+   "pagina": "/mareas/region/pais-vasco",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 39
   },
   {
    "query": "marea galicia",
@@ -10798,6 +10998,22 @@
    "posicion": 8
   },
   {
+   "query": "mareas",
+   "pagina": "/mareas/region/taranaki",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
+  },
+  {
+   "query": "mareas alicante",
+   "pagina": "/mareas/alicante",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 28
+  },
+  {
    "query": "mareas altas y bajas",
    "pagina": "/mareas/malaga",
    "pais": "esp",
@@ -10858,8 +11074,8 @@
    "pagina": "/mareas/region/pais-vasco",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 60.3
+   "impresiones": 3,
+   "posicion": 53
   },
   {
    "query": "mareas bilbao hoy",
@@ -10882,8 +11098,8 @@
    "pagina": "/mareas/region/canarias",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 51
+   "impresiones": 5,
+   "posicion": 42.2
   },
   {
    "query": "mareas canarias",
@@ -11142,22 +11358,6 @@
    "posicion": 63
   },
   {
-   "query": "mareas del cantábrico",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
-  },
-  {
-   "query": "mareas denia",
-   "pagina": "/mareas/denia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
    "query": "mareas donosti hoy",
    "pagina": "/mareas/donostia",
    "pais": "esp",
@@ -11218,8 +11418,16 @@
    "pagina": "/mareas/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 46
+   "impresiones": 3,
+   "posicion": 38
+  },
+  {
+   "query": "mareas en bakio",
+   "pagina": "/mareas/bakio",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 12
   },
   {
    "query": "mareas en bilbao",
@@ -11487,11 +11695,19 @@
   },
   {
    "query": "mareas gran canaria",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 31
+  },
+  {
+   "query": "mareas gran canaria",
    "pagina": "/mareas/region/canarias",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 68.7
+   "impresiones": 4,
+   "posicion": 69
   },
   {
    "query": "mareas hondarribia",
@@ -11516,6 +11732,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 7
+  },
+  {
+   "query": "mareas hoy",
+   "pagina": "/mareas/mundaka",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "mareas hoy cadiz",
@@ -11750,6 +11974,14 @@
    "posicion": 54
   },
   {
+   "query": "mareas para mañana",
+   "pagina": "/mareas/cangas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 7
+  },
+  {
    "query": "mareas plentzia",
    "pagina": "/en/tides/plentzia",
    "pais": "esp",
@@ -11831,6 +12063,14 @@
   },
   {
    "query": "mareas santander",
+   "pagina": "/mareas/region/cantabria",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 39
+  },
+  {
+   "query": "mareas santander",
    "pagina": "/spots/santander",
    "pais": "esp",
    "clics": 0,
@@ -11879,11 +12119,19 @@
   },
   {
    "query": "mareas sanxenxo",
-   "pagina": "/mareas/sanxenxo",
+   "pagina": "/mareas/region/galicia",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
-   "posicion": 11
+   "posicion": 27
+  },
+  {
+   "query": "mareas sanxenxo",
+   "pagina": "/mareas/sanxenxo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 25
   },
   {
    "query": "mareas suances hoy",
@@ -11892,6 +12140,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 26.5
+  },
+  {
+   "query": "mareas vigo",
+   "pagina": "/mareas/cies",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 52
   },
   {
    "query": "mareas vistahermosa",
@@ -12018,8 +12274,8 @@
    "pagina": "/mareas/alicante",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 64.2
+   "impresiones": 10,
+   "posicion": 66
   },
   {
    "query": "mares em peniche",
@@ -12198,6 +12454,14 @@
    "posicion": 51
   },
   {
+   "query": "marés matosinhos",
+   "pagina": "/mareas/matosinhos",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 49
+  },
+  {
    "query": "marés matosinhos hoje",
    "pagina": "/mareas/matosinhos",
    "pais": "col",
@@ -12340,6 +12604,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 61
+  },
+  {
+   "query": "merluza donde se pesca",
+   "pagina": "/especies/merluza",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 2.7
   },
   {
    "query": "merluza fish",
@@ -12534,6 +12806,14 @@
    "posicion": 68.2
   },
   {
+   "query": "monofilamento",
+   "pagina": "/aprende/sedal-nylon",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 80
+  },
+  {
    "query": "montage tandem",
    "pagina": "/en/aprende/montaje-pennell",
    "pais": "fra",
@@ -12554,7 +12834,7 @@
    "pagina": "/en/tides/nz-motunau-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 2,
    "posicion": 9
   },
   {
@@ -12682,8 +12962,8 @@
    "pagina": "/en/tides/nz-muriwai",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 21.1
+   "impresiones": 11,
+   "posicion": 19.5
   },
   {
    "query": "muriwai high tide",
@@ -13206,6 +13486,14 @@
    "posicion": 17
   },
   {
+   "query": "nudo duncan pesca",
+   "pagina": "/aprende/nudo-uni",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "nudo fg",
    "pagina": "/aprende/nudo-fg",
    "pais": "cub",
@@ -13250,8 +13538,8 @@
    "pagina": "/aprende/nudo-palomar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 16.7
+   "impresiones": 4,
+   "posicion": 16.3
   },
   {
    "query": "nudo perfection loop",
@@ -13742,14 +14030,6 @@
    "posicion": 25
   },
   {
-   "query": "otarawairere bay tide",
-   "pagina": "/en/tides",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 37
-  },
-  {
    "query": "p de mana mare",
    "pagina": "/pt/spots/nz-mana",
    "pais": "bra",
@@ -13958,6 +14238,14 @@
    "posicion": 11
   },
   {
+   "query": "partes de la caña",
+   "pagina": "/aprende/cana-partes",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 7
+  },
+  {
    "query": "partes de la caña de pescar",
    "pagina": "/aprende/cana-partes",
    "pais": "chl",
@@ -14026,8 +14314,8 @@
    "pagina": "/aprende/carrete-partes",
    "pais": "col",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 10
+   "impresiones": 3,
+   "posicion": 9.3
   },
   {
    "query": "partes de un carrete",
@@ -14072,9 +14360,17 @@
   {
    "query": "partes de una caña",
    "pagina": "/aprende/cana-partes",
+   "pais": "ecu",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
+   "query": "partes de una caña",
+   "pagina": "/aprende/cana-partes",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
+   "impresiones": 5,
    "posicion": 7
   },
   {
@@ -14082,8 +14378,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "mex",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 4
+   "impresiones": 2,
+   "posicion": 6
   },
   {
    "query": "partes de una caña de pescar",
@@ -14114,8 +14410,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "cri",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 7
+   "impresiones": 3,
+   "posicion": 8
   },
   {
    "query": "partes de una caña de pescar",
@@ -14242,8 +14538,8 @@
    "pagina": "/en/species/nz-paua",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 7.5
+   "impresiones": 3,
+   "posicion": 25.3
   },
   {
    "query": "paua",
@@ -14314,8 +14610,8 @@
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 46,
-   "posicion": 64
+   "impresiones": 47,
+   "posicion": 61
   },
   {
    "query": "peces del cantabrico",
@@ -14550,14 +14846,6 @@
    "posicion": 56
   },
   {
-   "query": "pesca cadiz",
-   "pagina": "/spots/region/golfo-de-cadiz",
-   "pais": "ita",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 30
-  },
-  {
    "query": "pesca cambrils",
    "pagina": "/spots/cambrils",
    "pais": "esp",
@@ -14642,8 +14930,8 @@
    "pagina": "/especies/besugo",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 56.5
+   "impresiones": 3,
+   "posicion": 57
   },
   {
    "query": "pesca em portugal",
@@ -14674,24 +14962,24 @@
    "pagina": "/spots/cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 69.4
+   "impresiones": 8,
+   "posicion": 57.1
   },
   {
    "query": "pesca en cadiz",
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 11,
-   "posicion": 64.7
+   "impresiones": 12,
+   "posicion": 64.4
   },
   {
    "query": "pesca en cantabria",
    "pagina": "/spots/region/cantabria",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 63.2
+   "impresiones": 6,
+   "posicion": 50.2
   },
   {
    "query": "pesca en coruña",
@@ -14706,8 +14994,16 @@
    "pagina": "/spots/cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 70
+   "impresiones": 2,
+   "posicion": 43
+  },
+  {
+   "query": "pesca en cádiz",
+   "pagina": "/spots/region/golfo-de-cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 27
   },
   {
    "query": "pesca en el mediterraneo",
@@ -14738,8 +15034,8 @@
    "pagina": "/spots/malaga",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 49
+   "impresiones": 3,
+   "posicion": 36.7
   },
   {
    "query": "pesca en mallorca",
@@ -14770,7 +15066,7 @@
    "pagina": "/especies/lenguado",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 2,
    "posicion": 27
   },
   {
@@ -14890,8 +15186,8 @@
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 26,
-   "posicion": 59.9
+   "impresiones": 30,
+   "posicion": 56.9
   },
   {
    "query": "pescados de la costa gaditana",
@@ -14914,8 +15210,8 @@
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 15,
-   "posicion": 59.7
+   "impresiones": 18,
+   "posicion": 57.3
   },
   {
    "query": "pescagalicia",
@@ -14930,8 +15226,8 @@
    "pagina": "/aprende/equipo-fondo-barco",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 61
+   "impresiones": 2,
+   "posicion": 63
   },
   {
    "query": "pescar en españa",
@@ -14954,8 +15250,8 @@
    "pagina": "/pt/spots/region/portugal",
    "pais": "prt",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 86
+   "impresiones": 2,
+   "posicion": 66
   },
   {
    "query": "pesqueiro",
@@ -14980,6 +15276,14 @@
    "clics": 0,
    "impresiones": 7,
    "posicion": 8.1
+  },
+  {
+   "query": "pez breca",
+   "pagina": "/especies/breca",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 94
   },
   {
    "query": "pez chicharro",
@@ -15066,8 +15370,8 @@
    "pagina": "/mareas/alicante",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 27.8
+   "impresiones": 7,
+   "posicion": 25
   },
   {
    "query": "pleamar",
@@ -15095,11 +15399,27 @@
   },
   {
    "query": "pleamar",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
+   "query": "pleamar",
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
    "impresiones": 3,
    "posicion": 58
+  },
+  {
+   "query": "pleamar",
+   "pagina": "/mareas/region/cantabria",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 12
   },
   {
    "query": "pleamar",
@@ -15114,8 +15434,24 @@
    "pagina": "/mareas/region/asturias",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 2,
    "posicion": 26
+  },
+  {
+   "query": "pleamar asturias",
+   "pagina": "/mareas/ribadesella",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 28.5
+  },
+  {
+   "query": "pleamar asturias",
+   "pagina": "/spots/region/asturias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 45
   },
   {
    "query": "pleamar bajamar hoy",
@@ -15194,7 +15530,7 @@
    "pagina": "/mareas/corralejo",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
+   "impresiones": 7,
    "posicion": 11
   },
   {
@@ -15254,6 +15590,14 @@
    "posicion": 28
   },
   {
+   "query": "pleamar donostia",
+   "pagina": "/mareas/donostia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 25
+  },
+  {
    "query": "pleamar en asturias",
    "pagina": "/mareas/region/asturias",
    "pais": "esp",
@@ -15308,6 +15652,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 5
+  },
+  {
+   "query": "pleamar hoy",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "pleamar hoy",
@@ -15426,8 +15778,8 @@
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 29
+   "impresiones": 2,
+   "posicion": 16.5
   },
   {
    "query": "pleamar plentzia",
@@ -15514,8 +15866,8 @@
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
+   "impresiones": 2,
+   "posicion": 10
   },
   {
    "query": "pleamar y bajamar",
@@ -15628,6 +15980,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 7
+  },
+  {
+   "query": "plomo de grapa",
+   "pagina": "/aprende/plomo-grapa",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
   },
   {
    "query": "plomo piramide",
@@ -15810,8 +16170,8 @@
    "pagina": "/aprende/potera",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 13,
-   "posicion": 8.1
+   "impresiones": 15,
+   "posicion": 8
   },
   {
    "query": "potera que es",
@@ -16046,6 +16406,14 @@
    "posicion": 5
   },
   {
+   "query": "que es un tope",
+   "pagina": "/aprende/topes",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 80
+  },
+  {
    "query": "que es una caña",
    "pagina": "/aprende/cana-partes",
    "pais": "esp",
@@ -16066,7 +16434,7 @@
    "pagina": "/aprende/potera",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 7,
+   "impresiones": 8,
    "posicion": 9.6
   },
   {
@@ -16098,8 +16466,16 @@
    "pagina": "/aprende/carrete-partes",
    "pais": "mex",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 2.5
+   "impresiones": 3,
+   "posicion": 2.3
+  },
+  {
+   "query": "quitavueltas",
+   "pagina": "/aprende/quitavueltas-barril",
+   "pais": "ecu",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "quitavueltas",
@@ -16172,6 +16548,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 22
+  },
+  {
+   "query": "qué es carrete",
+   "pagina": "/aprende/carrete-partes",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 58
   },
   {
    "query": "qué es un carrete",
@@ -16350,6 +16734,14 @@
    "posicion": 29
   },
   {
+   "query": "raglan todes",
+   "pagina": "/en/spots/nz-raglan",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "raglan wharf fishing",
    "pagina": "/en/spots/nz-raglan",
    "pais": "nzl",
@@ -16410,8 +16802,8 @@
    "pagina": "/en/species/nz-rock-lobster",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 129,
-   "posicion": 7
+   "impresiones": 133,
+   "posicion": 7.1
   },
   {
    "query": "red lobster",
@@ -16550,6 +16942,14 @@
    "posicion": 10
   },
   {
+   "query": "rodaballo donde se pesca",
+   "pagina": "/especies/rodaballo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 3
+  },
+  {
    "query": "roquetas de mar onde fica",
    "pagina": "/pt/spots/roquetas",
    "pais": "prt",
@@ -16618,8 +17018,8 @@
    "pagina": "/aprende/bajo-sabiki",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 25.5
+   "impresiones": 5,
+   "posicion": 31.4
   },
   {
    "query": "sabikis",
@@ -16634,8 +17034,8 @@
    "pagina": "/especies/salema",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 29.3
+   "impresiones": 8,
+   "posicion": 32.1
   },
   {
    "query": "salema pescado",
@@ -16870,6 +17270,14 @@
    "posicion": 77
   },
   {
+   "query": "sargo pesca",
+   "pagina": "/especies/sargo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 26
+  },
+  {
    "query": "scomber scombrus",
    "pagina": "/en/species/caballa",
    "pais": "prt",
@@ -16946,8 +17354,8 @@
    "pagina": "/especies/sepia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 67
+   "impresiones": 5,
+   "posicion": 64
   },
   {
    "query": "serra da pescaria",
@@ -17010,24 +17418,24 @@
    "pagina": "/aprende/currican-senuelos",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 49.1
+   "impresiones": 11,
+   "posicion": 49.7
   },
   {
    "query": "señuelos de spinning",
    "pagina": "/aprende/senuelo-guia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 56.5
+   "impresiones": 5,
+   "posicion": 55.6
   },
   {
    "query": "señuelos spinning",
    "pagina": "/aprende/senuelo-guia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 57
+   "impresiones": 6,
+   "posicion": 55.5
   },
   {
    "query": "señuelos spinning",
@@ -17074,8 +17482,8 @@
    "pagina": "/aprende/senuelo-lapiz-hundido",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 5
+   "impresiones": 2,
+   "posicion": 5.5
   },
   {
    "query": "sinking pencil",
@@ -17407,6 +17815,14 @@
   },
   {
    "query": "tabla de marea",
+   "pagina": "/mareas/aguilas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 7
+  },
+  {
+   "query": "tabla de marea",
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
@@ -17426,16 +17842,16 @@
    "pagina": "/mareas/aguilas",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 4
+   "impresiones": 2,
+   "posicion": 5.5
   },
   {
    "query": "tabla de mareas",
    "pagina": "/mareas/alicante",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 9.4
+   "impresiones": 6,
+   "posicion": 9.2
   },
   {
    "query": "tabla de mareas",
@@ -17458,8 +17874,8 @@
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 29,
-   "posicion": 8.4
+   "impresiones": 32,
+   "posicion": 8.5
   },
   {
    "query": "tabla de mareas",
@@ -17490,8 +17906,8 @@
    "pagina": "/mareas/aguilas",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 11.5
+   "impresiones": 4,
+   "posicion": 10.3
   },
   {
    "query": "tabla de mareas ajo",
@@ -17742,6 +18158,14 @@
    "posicion": 43
   },
   {
+   "query": "tabla de mareas en galicia",
+   "pagina": "/mareas/region/galicia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 28
+  },
+  {
    "query": "tabla de mareas en gran canaria",
    "pagina": "/mareas/laspalmas",
    "pais": "esp",
@@ -17916,430 +18340,6 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 50.5
-  },
-  {
-   "query": "tabla de mareas peñiscola",
-   "pagina": "/pt/mareas/peniscola",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 47
-  },
-  {
-   "query": "tabla de mareas playa de las catedrales",
-   "pagina": "/mareas/ribadeo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 30
-  },
-  {
-   "query": "tabla de mareas ribadesella",
-   "pagina": "/mareas/ribadesella",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
-  },
-  {
-   "query": "tabla de mareas ribadesella 2026",
-   "pagina": "/mareas/ribadesella",
-   "pais": "arg",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 50
-  },
-  {
-   "query": "tabla de mareas ribadesella 2026",
-   "pagina": "/mareas/ribadesella",
-   "pais": "aze",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 87
-  },
-  {
-   "query": "tabla de mareas santander",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 34
-  },
-  {
-   "query": "tabla de mareas santander 2026",
-   "pagina": "/mareas/santander",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 40.3
-  },
-  {
-   "query": "tabla de mareas santander hoy",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "tabla de mareas santoña",
-   "pagina": "/mareas/santona",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 19
-  },
-  {
-   "query": "tabla de mareas suances",
-   "pagina": "/mareas/suances",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 29
-  },
-  {
-   "query": "tabla de mareas torre del mar",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "tabla de mareas vigo hoy",
-   "pagina": "/mareas/cies",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 44
-  },
-  {
-   "query": "tabla de mareas zarautz",
-   "pagina": "/en/spots/zarautz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 56
-  },
-  {
-   "query": "tabla de maria",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
-  },
-  {
-   "query": "tabla de nareas",
-   "pagina": "/mareas/alicante",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "tabla mareas",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "tabla mareas",
-   "pagina": "/mareas/vilajoiosa",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 8
-  },
-  {
-   "query": "tabla mareas cadiz",
-   "pagina": "/mareas/cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 42
-  },
-  {
-   "query": "tabla mareas cadiz",
-   "pagina": "/mareas/region/golfo-de-cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 25
-  },
-  {
-   "query": "tabla mareas cantabria",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 32
-  },
-  {
-   "query": "tabla mareas cantabria",
-   "pagina": "/mareas/santander",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 50
-  },
-  {
-   "query": "tabla mareas cantabrico",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 30
-  },
-  {
-   "query": "tabla mareas cádiz",
-   "pagina": "/mareas/cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 53
-  },
-  {
-   "query": "tabla mareas donostia",
-   "pagina": "/mareas/donostia",
-   "pais": "col",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 32
-  },
-  {
-   "query": "tabla mareas hondarribia",
-   "pagina": "/pt/mareas/hondarribia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 47
-  },
-  {
-   "query": "tabla mareas las canteras",
-   "pagina": "/mareas/laspalmas",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 30
-  },
-  {
-   "query": "tabla mareas lekeitio",
-   "pagina": "/en/tides/lekeitio",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 44
-  },
-  {
-   "query": "tabla mareas llanes",
-   "pagina": "/mareas/region/asturias",
-   "pais": "bih",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 91
-  },
-  {
-   "query": "tabla mareas malaga",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 46
-  },
-  {
-   "query": "tabla mareas san vicente de la barquera",
-   "pagina": "/spots/sanvicente",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 3
-  },
-  {
-   "query": "tabla mareas sanxenxo",
-   "pagina": "/mareas/sanxenxo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 20
-  },
-  {
-   "query": "tabla mareas sanxenxo",
-   "pagina": "/spots/sanxenxo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 64
-  },
-  {
-   "query": "tablademareas",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 10
-  },
-  {
-   "query": "tablas de mareas",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 10
-  },
-  {
-   "query": "tablas de mareas de santander",
-   "pagina": "/mareas/santander",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 38.5
-  },
-  {
-   "query": "tablas de mareas santander",
-   "pagina": "/mareas/santander",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "tablas mareas",
-   "pagina": "/mareas/sanxenxo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "tablas solunares cartagena",
-   "pagina": "/spots/cartagena",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 45
-  },
-  {
-   "query": "tabua de mares matosinhos",
-   "pagina": "/mareas/matosinhos",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 39.5
-  },
-  {
-   "query": "tabua de mares nazare",
-   "pagina": "/mareas/nazare",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 53
-  },
-  {
-   "query": "tabua de mares nazaré",
-   "pagina": "/mareas/nazare",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 38
-  },
-  {
-   "query": "tabua de mares vila nova de milfontes",
-   "pagina": "/en/tides/milfontes",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 57
-  },
-  {
-   "query": "tabua mares nazare",
-   "pagina": "/mareas/nazare",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 53.5
-  },
-  {
-   "query": "taharoa tides",
-   "pagina": "/en/tides/nz-akaroa",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 53
-  },
-  {
-   "query": "taharoa tides",
-   "pagina": "/en/tides/nz-tairua",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 45
-  },
-  {
-   "query": "tahunanui beach tides",
-   "pagina": "/en/tides/region/nelson-marlborough",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 50
-  },
-  {
-   "query": "tahunanui tides",
-   "pagina": "/en/tides/region/nelson-marlborough",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 40
-  },
-  {
-   "query": "tai kabura",
-   "pagina": "/en/aprende/tai-rubber",
-   "pais": "bhs",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 12
-  },
-  {
-   "query": "tai kabura",
-   "pagina": "/en/aprende/tai-rubber",
-   "pais": "gha",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 7
-  },
-  {
-   "query": "tai rubber",
-   "pagina": "/en/aprende/tai-rubber",
-   "pais": "svn",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 10
-  },
-  {
-   "query": "tai rubber",
-   "pagina": "/pt/aprende/tai-rubber",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 7
-  },
-  {
-   "query": "tai rubber jig",
-   "pagina": "/en/aprende/tai-rubber",
-   "pais": "gbr",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
-  },
-  {
-   "query": "taiharuru tides",
-   "pagina": "/en/tides",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 23
   }
  ],
  "consultas_semana": {
