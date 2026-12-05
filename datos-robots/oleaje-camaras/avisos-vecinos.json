@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-05T00:07:25.809Z",
+ "actualizado": "2026-12-05T00:37:25.795Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 7,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -21,14 +21,22 @@
   {
    "clave": "deba",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "deba"
    ]
   },
   {
+   "clave": "donostia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "donostia"
+   ]
+  },
+  {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -1781,6 +1789,42 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-04T23:07:25.225Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-06T00:00",
+   "antes": 1,
+   "referencia": 0.9,
+   "visto": "2026-12-05T00:37:25.795Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-06T00:00",
+   "antes": 0.7,
+   "referencia": 0.5,
+   "visto": "2026-12-05T00:37:25.795Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-05T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-05T00:37:25.795Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-05T21:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-05T00:37:25.795Z"
   }
  ]
 }
