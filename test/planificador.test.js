@@ -222,7 +222,7 @@ test("proxy /meteo: admite rachas y la dirección del mar de fondo", () => {
 
 test("solo admin: la vista del planificador solo la carga admin.html, sin on*= y detrás de es_admin()", () => {
   const admin = leer("admin.html");
-  assert.match(admin, /import \{ montarPlanificador \} from "\/assets\/js\/planificador-vista\.js"/);
+  assert.match(admin, /import \{ montarPlanificador[^}]*\} from "\/assets\/js\/planificador-vista\.js"/);
   assert.match(admin, /id="planificador">🧭 Planificador/);
   assert.doesNotMatch(admin.slice(admin.indexOf('id="planificador"'), admin.indexOf('id="plResultado"')), /\son[a-z]+=/i);
   for (const f of readdirSync(RAIZ).filter((x) => x.endsWith(".html") && x !== "admin.html")) assert.doesNotMatch(leer(f), /planificador-vista|Planificador/, f);

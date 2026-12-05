@@ -303,6 +303,19 @@
   </div>
   <p class="resumen" id="plEstado" role="status">Cargando…</p>
   <div id="plResultado"></div>
+  <!-- Aciertos del índice (2026-12-04, fase 2 del planificador): tabla
+       privada predicciones_guardadas, la lee admin_aciertos_indice()
+       (es_admin()). Nada se publica solo. -->
+  <h2 style="font-size:15px; margin:28px 0 6px;" id="aciertos">🎯 Aciertos del índice</h2>
+  <p class="resumen" style="margin:0 0 6px;">Cada día se guarda lo que el índice dice para mañana en los spots donde se pesca, y luego se mira qué pasó. Sirve para saber en qué especies y modalidades acierta y para tener casos demostrables. La lista de aciertos es material para preparar a mano un reel «Acertamos» (con el permiso de quien pescó): no se publica nada solo.</p>
+  <p class="resumen" id="aciertosEstado">Cargando…</p>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Especie</th><th>Modalidad</th><th>Acierto</th><th>Casos</th></tr></thead>
+      <tbody id="filasAciertos"></tbody>
+    </table>
+  </div>
+  <ul id="listaAciertos" class="pl-lista"></ul>
   <!-- Matriz de momentos (2026-12-04): un punto por captura, picada o rato
        sin nada, con todas las variables (tabla privada matriz_momentos, la
        lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
@@ -415,7 +428,7 @@ import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 import * as MatrizMapa from "/assets/js/matriz-mapa.js";
 import * as LT from "/assets/js/linea-tiempo.js";
 import { regionPorCoordenadas, zonaPorCoordenadas } from "/assets/js/regiones.js";
-import { montarPlanificador } from "/assets/js/planificador-vista.js";
+import { montarPlanificador, montarAciertos } from "/assets/js/planificador-vista.js";
 
 // Panel de administrador (2026-09-13), pedido explícito del usuario:
 // ver quién está inscrito, pudiendo pausarlo o eliminarlo — "como en
@@ -577,6 +590,7 @@ await cargarUsuarios();
   document.getElementById("plDesde").value = `${dia(1)}T08:00`;
   document.getElementById("plHasta").value = `${dia(2)}T20:00`;
   montarPlanificador({ supabase }).catch((e) => console.error("Planificador:", e));
+  montarAciertos({ supabase }).catch((e) => console.error("Aciertos:", e));
 }
 
 // ---------------------------------------------------------------------------
