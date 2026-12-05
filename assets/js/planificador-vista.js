@@ -89,7 +89,7 @@ export function pintarMapa(ruta, contenedor, { tierra = null, zonas = [] } = {})
   contenedor.replaceChildren();
   mapa = L.map(contenedor, { zoomControl: true, attributionControl: true, preferCanvas: false });
   mapa.attributionControl.setPrefix(false);
-  mapa.attributionControl.addAttribution("Costa © OpenStreetMap (ODbL) · Batimetría EMODnet · Previsión Open-Meteo");
+  mapa.attributionControl.addAttribution("Costa © OpenStreetMap (ODbL) · Batimetría EMODnet · Previsión MET Norway · E.U. Copernicus Marine Service");
   if (tierra) L.geoJSON(tierra, { style: { color: "#9C8F74", weight: 0.8, fillColor: "#E9E1CE", fillOpacity: 1 }, interactive: false }).addTo(mapa);
   const g = ruta.geojson;
   const lineas = L.geoJSON({ type: "FeatureCollection", features: g.features.filter((f) => f.properties.tipo === "tramo") }, {

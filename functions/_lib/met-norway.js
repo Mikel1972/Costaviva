@@ -52,8 +52,13 @@ const VARIABLES = {
   cloudcover: "c", cloud_cover: "c",
   temperature_2m: "t",
   precipitation: "pr1",
+  // Rachas (2026-12-05): Locationforecast solo da wind_speed_of_gust en
+  // Escandinavia (comprobado en /complete para Bizkaia y Auckland). Se
+  // devuelven null con su unidad para no romper la forma; no cuentan como
+  // cubiertas (con OPEN_METEO_API_KEY salen de Open-Meteo, fuentes.js).
+  wind_gusts_10m: "g",
 };
-export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES));
+export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v] !== "g"));
 
 // Contacto del proyecto (Mikel, 2026-10-08): dirección de Costaviva, no
 // personal; llega al buzón del proyecto por Cloudflare Email Routing.
@@ -130,7 +135,7 @@ const red1 = (v) => (v === null || v === undefined ? null : Math.round(v * 10) /
 
 function valorVariable(serie, variable, ms, unidadViento) {
   const col = VARIABLES[variable];
-  if (!col) return null;
+  if (!col || col === "g") return null;
   if (col === "pr1") return red1(valorEn(serie, "pr", ms - HORA_MS));
   const v = valorEn(serie, col, ms);
   if (v === null) return null;
@@ -141,7 +146,7 @@ function valorVariable(serie, variable, ms, unidadViento) {
 
 function unidadDe(variable, unidadViento) {
   const col = VARIABLES[variable];
-  return col === "ws" ? UNIDAD_VIENTO[unidadViento] : UNIDADES[col] ?? "";
+  return col === "ws" || col === "g" ? UNIDAD_VIENTO[unidadViento] : UNIDADES[col] ?? "";
 }
 
 // Serie compacta + consulta (URLSearchParams) -> objeto con la forma de

@@ -23,7 +23,9 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               Google, SIN cuenta) para el diario de días pasados ->
 #               pasado/<fecha>/<caja>.json (fase 2)
 #   capas_nz    1 vez al día (16:53 UTC, de madrugada en NZ) y a mano:
-#               capas del mar de Nueva Zelanda con Copernicus GLOBAL ->
+#               mar de los spots de NZ (olas, mar de fondo, agua, corriente)
+#               con Copernicus GLOBAL -> mar/nz/spots.json y mar/celdas/
+#               (2026-12-05) y capas del mar de Nueva Zelanda ->
 #               capas/nz/*.json (NZ activa desde el 2026-10-11, PR #176)
 #   historico_frentes  solo a mano (workflow_dispatch): histórico hacia atrás
 #               de 〰 Frentes para el aprendizaje, un fichero por día
@@ -34,10 +36,9 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
 #
-# La app sigue en Open-Meteo hasta que se pongan FUENTE_ATMOSFERA / FUENTE_MAR
-# (o por grupo) en Cloudflare, SALVO el viento de /prevision, que desde el
-# 2026-12-01 sale de la instantánea `atmosfera` si tiene menos de 6 h
-# (functions/_lib/viento-metno.js); si no, Open-Meteo.
+# Desde el 2026-12-05 la app usa por defecto estas fuentes (MET Norway y
+# Copernicus Marine): Open-Meteo solo con OPEN_METEO_API_KEY (plan comercial).
+# Si estas instantáneas faltan o caducan, la web se queda sin ese dato.
 #
 # Activación: los `schedule` solo hacen algo con la variable de repositorio
 # FUENTES_GRATUITAS=true (Settings -> Secrets and variables -> Actions ->
@@ -249,7 +250,7 @@ jobs:
         (github.event_name == 'schedule' && github.event.schedule == '53 16 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
         (github.event_name == 'workflow_dispatch' && inputs.parte == 'capas_nz'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -260,7 +261,25 @@ jobs:
           python-version: "3.11"
       - name: Instalar el toolbox de Copernicus Marine
         run: pip install --quiet -r scripts/fuentes/requirements.txt
+      # Mar de los spots de NZ (2026-12-05: sin Open-Meteo, la previsión
+      # de olas, agua y corriente de NZ sale de aquí; mar/nz/spots.json y
+      # celdas de la costa en mar/celdas/). Va antes que las capas y se sube
+      # aparte: si fallan las capas, el mar ya está subido.
+      - name: Mar de los spots de NZ (Copernicus GLOBAL)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region nz > /tmp/puntos-nz.json
+          python -I scripts/fuentes/descargar-ibi.py --region nz --puntos /tmp/puntos-nz.json --salida /tmp/mar-nz
+          du -sh /tmp/mar-nz/mar
+      - name: Subir el mar de NZ a Supabase Storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/fuentes/subir-storage.mjs /tmp/mar-nz
       - name: Capas de NZ (Copernicus GLOBAL)
+        if: ${{ !cancelled() }}
         env:
           PYTHONUNBUFFERED: "1"
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}

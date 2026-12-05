@@ -7,9 +7,12 @@ name: Previsión precalculada (cada 30 min)
 # Storage fuentes-gratuitas/prevision/es.json. /prevision la sirve tal cual;
 # si falta o tiene más de 75 min, la calcula como antes. Sin IA.
 #
-# Usa las mismas fuentes que la web: OPEN_METEO_API_KEY y los interruptores
-# FUENTE_* (variables del repo, como espuma-camaras.yml) y, si Open-Meteo da
-# 429, el respaldo de MET Norway / Copernicus (instantáneas del bucket).
+# Usa las mismas fuentes que la web: desde el 2026-12-05, MET Norway y
+# Copernicus Marine (instantáneas del bucket); Open-Meteo solo si existe el
+# secret OPEN_METEO_API_KEY (plan comercial), con los interruptores FUENTE_*
+# (variables del repo, como espuma-camaras.yml). Sin key no se llama nunca a
+# Open-Meteo. El paso de MET rehace a la vez atmosfera/todos.json (España y
+# Portugal) y atmosfera/nz.json (NZ).
 # En rojo si más de la mitad de los spots vienen con error (no se sube).
 # Repo público: los minutos de Actions no cuentan.
 #

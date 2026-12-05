@@ -234,7 +234,7 @@ test("pedirPorZona: una consulta por zona y la respuesta en el orden de los spot
     const lats = sp.get("latitude").split(",");
     return new Response(JSON.stringify(lats.map((lat) => ({ latitude: +lat, timezone: sp.get("timezone"), hourly: { time: [] } }))), { status: 200, headers: { "content-type": "application/json" } });
   };
-  const r = await pedirPorZona(lista, "marine", "forecast_days=2&hourly=wave_height", { env: {}, fetchImpl });
+  const r = await pedirPorZona(lista, "marine", "forecast_days=2&hourly=wave_height", { env: { OPEN_METEO_API_KEY: "k", FUENTE_MAR: "openmeteo" }, fetchImpl });
   assert.equal(urls.length, 3);
   assert.deepEqual(r.map((x) => x.timezone), ["Europe/Madrid", "Atlantic/Canary", "Europe/Madrid", "Atlantic/Canary", "Europe/Lisbon"]);
   assert.deepEqual(r.map((x) => x.latitude), lista.map((s) => s.lat));

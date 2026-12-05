@@ -42,44 +42,56 @@ function respuestaJSON(obj, extra = {}) {
 
 // --- Interruptores --------------------------------------------------------
 
-test("interruptores: por defecto todo en Open-Meteo", () => {
-  for (const v of ["windspeed_10m", "pressure_msl", "cloudcover", "precipitation", "temperature_2m"]) {
-    assert.equal(fuenteDeVariable("forecast", v, {}), "openmeteo");
+test("interruptores: por defecto, fuentes libres (MET Norway y Copernicus), con o sin key", () => {
+  for (const env of [{}, { OPEN_METEO_API_KEY: "k" }]) {
+    for (const v of ["windspeed_10m", "pressure_msl", "cloudcover", "precipitation", "temperature_2m"]) {
+      assert.equal(fuenteDeVariable("forecast", v, env), "metno");
+    }
+    for (const v of ["wave_height", "sea_surface_temperature", "sea_level_height_msl", "ocean_current_velocity", "swell_wave_height", "swell_wave_period", "swell_wave_direction"]) {
+      assert.equal(fuenteDeVariable("marine", v, env), "copernicus");
+    }
   }
-  for (const v of ["wave_height", "sea_surface_temperature", "sea_level_height_msl", "ocean_current_velocity"]) {
-    assert.equal(fuenteDeVariable("marine", v, {}), "openmeteo");
-  }
-  assert.equal(firmaFuentes("forecast", {}), "");
-  assert.equal(firmaFuentes("marine", {}), "");
+  // Lo que las libres no dan: con key, Open-Meteo; sin key, la libre (null).
+  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", {}), "metno");
+  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
+  assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", {}), "copernicus");
+  assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
+  assert.notEqual(firmaFuentes("forecast", {}), "");
+  assert.notEqual(firmaFuentes("forecast", {}), firmaFuentes("forecast", { OPEN_METEO_API_KEY: "k" }));
 });
 
-test("interruptores: general, por grupo y valores raros", () => {
+test("interruptores: general, por grupo y valores raros; openmeteo solo con key", () => {
   const env = { FUENTE_ATMOSFERA: "metno", FUENTE_PRESION: "openmeteo", FUENTE_MAR: "copernicus", FUENTE_MAREA: "OpenMeteo" };
-  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", env), "metno");
-  assert.equal(fuenteDeVariable("forecast", "pressure_msl", env), "openmeteo");
-  assert.equal(fuenteDeVariable("marine", "wave_height", env), "copernicus");
-  assert.equal(fuenteDeVariable("marine", "sea_level_height_msl", env), "openmeteo");
-  // Fuente de otra API o inventada -> openmeteo.
-  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", { FUENTE_ATMOSFERA: "copernicus" }), "openmeteo");
-  assert.equal(fuenteDeVariable("marine", "wave_height", { FUENTE_OLEAJE: "ecmwf" }), "openmeteo");
+  const conKey = { ...env, OPEN_METEO_API_KEY: "k" };
+  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", conKey), "metno");
+  assert.equal(fuenteDeVariable("forecast", "pressure_msl", conKey), "openmeteo");
+  assert.equal(fuenteDeVariable("marine", "wave_height", conKey), "copernicus");
+  assert.equal(fuenteDeVariable("marine", "sea_level_height_msl", conKey), "openmeteo");
+  // Sin key, "openmeteo" cuenta como la libre.
+  assert.equal(fuenteDeVariable("forecast", "pressure_msl", env), "metno");
+  assert.equal(fuenteDeVariable("marine", "sea_level_height_msl", env), "copernicus");
+  // Fuente de otra API o inventada -> se ignora (la libre).
+  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", { FUENTE_ATMOSFERA: "copernicus" }), "metno");
+  assert.equal(fuenteDeVariable("marine", "wave_height", { FUENTE_OLEAJE: "ecmwf" }), "copernicus");
   assert.notEqual(firmaFuentes("forecast", env), "");
 });
 
-test("sin interruptores, pedirDatosMeteo hace la misma llamada a Open-Meteo de siempre", async () => {
+test("con key y FUENTE_*=openmeteo, pedirDatosMeteo hace la llamada de siempre al host comercial", async () => {
   const pedidas = [];
   const fetchImpl = async (url) => {
     pedidas.push(String(url));
     return respuestaJSON([{ hourly: { time: ["2026-10-08T00:00"], wave_height: [1] } }, { hourly: { time: ["2026-10-08T00:00"], wave_height: [2] } }]);
   };
   const consulta = "latitude=43.1,43.2&longitude=-2.1,-2.2&timezone=Europe%2FMadrid&forecast_days=2&hourly=wave_height";
-  const d = await pedirDatosMeteo("marine", consulta, { env: {}, fetchImpl });
-  assert.deepEqual(pedidas, [`https://marine-api.open-meteo.com/v1/marine?${consulta}`]);
+  const d = await pedirDatosMeteo("marine", consulta, { env: { OPEN_METEO_API_KEY: "k", FUENTE_MAR: "openmeteo" }, fetchImpl });
+  assert.equal(pedidas.length, 1);
+  assert.match(pedidas[0], /^https:\/\/customer-marine-api\.open-meteo\.com\/v1\/marine\?.*&apikey=k$/);
   assert.equal(d.length, 2);
   assert.deepEqual(d[0].fuentes_datos, ["openmeteo"]);
-  // Con la key comercial, el host customer- como siempre.
+  // Sin key, el mismo interruptor no llama a Open-Meteo.
   pedidas.length = 0;
-  await pedirDatosMeteo("marine", consulta, { env: { OPEN_METEO_API_KEY: "k" }, fetchImpl });
-  assert.match(pedidas[0], /^https:\/\/customer-marine-api\.open-meteo\.com\/.*&apikey=k$/);
+  await pedirDatosMeteo("marine", consulta, { env: { FUENTE_MAR: "openmeteo" }, fetchImpl }).catch(() => {});
+  assert.ok(pedidas.every((u) => !/open-meteo\.com/.test(u)), pedidas.join("\n"));
 });
 
 // --- Eje horario ------------------------------------------------------------
@@ -190,7 +202,7 @@ test("mezcla de fuentes: cada variable a su fuente y casadas por hora", async ()
     const time = Array.from({ length: 24 }, (_, i) => `2026-10-08T${String(i).padStart(2, "0")}:00`);
     return respuestaJSON({ latitude: 43.4, longitude: -2.7, utc_offset_seconds: 0, hourly_units: { time: "iso8601", pressure_msl: "hPa" }, hourly: { time, pressure_msl: time.map(() => 1000) }, _vars: u.searchParams.get("hourly") });
   };
-  const env = { ...CONTACTO, FUENTE_ATMOSFERA: "metno", FUENTE_PRESION: "openmeteo" };
+  const env = { ...CONTACTO, FUENTE_ATMOSFERA: "metno", FUENTE_PRESION: "openmeteo", OPEN_METEO_API_KEY: "k" };
   const d = await pedirDatosMeteo("forecast", "latitude=43.40&longitude=-2.70&timezone=GMT&forecast_days=1&hourly=windspeed_10m,pressure_msl&windspeed_unit=kmh", { env, fetchImpl, ahora: AHORA_MET });
   const om = pedidas.find((u) => u.includes("open-meteo.com"));
   assert.match(om, /hourly=pressure_msl(&|$)/); // a Open-Meteo solo le pide lo suyo
@@ -330,10 +342,12 @@ test("atribución del navegador = la de functions/_lib/fuentes.js, y se actualiz
   };
   vm.runInNewContext(readFileSync("assets/js/meteo.js", "utf8"), ctx);
   for (const f of Object.keys(ATRIBUCIONES_HTML)) assert.equal(ventana.ATRIBUCIONES_METEO_HTML[f], ATRIBUCIONES_HTML[f], f);
-  assert.equal(ventana.ATRIBUCION_METEO_HTML, ATRIBUCIONES_HTML.openmeteo);
+  assert.equal(ventana.ATRIBUCION_METEO_HTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.copernicus}`);
+  ventana.registrarFuentesMeteo(["openmeteo"]);
+  assert.equal(nodos[0].innerHTML, ATRIBUCIONES_HTML.openmeteo);
   ventana.registrarFuentesMeteo(["metno", "copernicus"]);
-  assert.equal(nodos[0].innerHTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.copernicus}`);
-  assert.equal(eventos.length, 1);
+  assert.equal(nodos[0].innerHTML, `${ATRIBUCIONES_HTML.openmeteo} · ${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.copernicus}`);
+  assert.equal(eventos.length, 2);
   assert.match(ATRIBUCIONES_HTML.copernicus, /Generated using E\.U\. Copernicus Marine Service Information/);
   assert.match(ATRIBUCIONES_HTML.metno, /MET Norway.*CC BY 4\.0/);
 });
@@ -390,16 +404,17 @@ test("respaldo de Open-Meteo: 429 prueba las gratuitas (una o varias coordenadas
     throw new Error("sin red en la prueba");
   };
   const q = (lat) => `latitude=${lat}&longitude=-3.02&timezone=Europe%2FMadrid&forecast_days=1&hourly=windspeed_10m`;
-  await assert.rejects(pedirDatosMeteo("forecast", q("43.39"), { env: {}, fetchImpl }), (e) => e.status === 429);
+  const env = { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo" };
+  await assert.rejects(pedirDatosMeteo("forecast", q("43.39"), { env, fetchImpl }), (e) => e.status === 429);
   assert.ok(pedidas.some((u) => !u.includes("open-meteo.com")), "intentó el respaldo");
   pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("forecast", q("13.39"), { env: {}, fetchImpl }), (e) => e.status === 400);
+  await assert.rejects(pedirDatosMeteo("forecast", q("13.39"), { env, fetchImpl }), (e) => e.status === 400);
   assert.ok(pedidas.every((u) => u.includes("open-meteo.com")), "un 400 no usa respaldo");
   pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("forecast", q("43.39,43.5").replace("longitude=-3.02", "longitude=-3.02,-3.1"), { env: {}, fetchImpl }), (e) => e.status === 429);
+  await assert.rejects(pedirDatosMeteo("forecast", q("43.39,43.5").replace("longitude=-3.02", "longitude=-3.02,-3.1"), { env, fetchImpl }), (e) => e.status === 429);
   assert.ok(pedidas.some((u) => u.endsWith("/atmosfera/todos.json")), "varias coordenadas de atmósfera prueban la instantánea de MET (2026-11-21)");
   pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("marine", "latitude=43.39,43.5&longitude=-3.02,-3.1&timezone=Europe%2FMadrid&forecast_days=1&hourly=sea_level_height_msl", { env: {}, fetchImpl }), (e) => e.status === 429);
+  await assert.rejects(pedirDatosMeteo("marine", "latitude=43.39,43.5&longitude=-3.02,-3.1&timezone=Europe%2FMadrid&forecast_days=1&hourly=sea_level_height_msl", { env, fetchImpl }), (e) => e.status === 429);
   assert.ok(pedidas.some((u) => !u.includes("open-meteo.com")), "el mar con varias coordenadas sí prueba Copernicus");
 });
 
@@ -414,7 +429,7 @@ test("respaldo de /prevision: 429 con varias coordenadas → instantánea de MET
   ] };
   const fetchImpl = async (url) => String(url).includes("open-meteo.com") ? new Response("{}", { status: 429 }) : respuestaJSON(inst);
   const d = await pedirDatosMeteo("forecast", "latitude=43.4047,43.4297&longitude=-2.6989,-2.8103&timezone=GMT&forecast_days=1&hourly=windspeed_10m&windspeed_unit=ms", {
-    env: { ...CONTACTO }, fetchImpl, ahora: AHORA_MET,
+    env: { ...CONTACTO, OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo" }, fetchImpl, ahora: AHORA_MET,
   });
   assert.equal(d.length, 2);
   assert.equal(d[0].hourly.windspeed_10m[0], 11.1);
@@ -433,7 +448,7 @@ test("respaldo de /prevision: Open-Meteo sin respuesta → instantánea de MET c
   ] };
   const fetchImpl = async (url) => { if (String(url).includes("open-meteo.com")) throw new TypeError("fetch failed"); return respuestaJSON(inst); };
   const d = await pedirDatosMeteo("forecast", "latitude=43.4047,43.4297&longitude=-2.6989,-2.8103&timezone=GMT&forecast_days=1&hourly=windspeed_10m&windspeed_unit=ms", {
-    env: { ...CONTACTO }, fetchImpl, ahora: AHORA_MET,
+    env: { ...CONTACTO, OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo" }, fetchImpl, ahora: AHORA_MET,
   });
   assert.equal(d.length, 2);
   assert.equal(d[1].aviso_respaldo, "Open-Meteo sin respuesta: fuentes gratuitas");

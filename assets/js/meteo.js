@@ -3,9 +3,9 @@
 //
 // El navegador NUNCA habla con open-meteo.com ni con las otras fuentes: pide
 // a nuestro proxy /meteo/<api> (functions/meteo/[api].js), que valida la
-// consulta, la cachea en el edge y la sirve desde Open-Meteo (con la API key
-// comercial si existe) o, si se activan los interruptores FUENTE_*, desde MET
-// Norway / Copernicus Marine con la misma forma (functions/_lib/fuentes.js).
+// consulta, la cachea en el edge y la sirve desde MET Norway (atmósfera) y
+// Copernicus Marine (mar) con la forma de Open-Meteo; Open-Meteo solo con la
+// API key comercial y los interruptores FUENTE_* (functions/_lib/fuentes.js).
 //
 // Uso: pedirMeteo("marine", "latitude=43.4&longitude=-2.7&hourly=wave_height")
 //      -> Promise con el JSON en formato Open-Meteo (igual que antes).
@@ -27,14 +27,17 @@
     metno: 'Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (' + CC_BY + ', adaptados)',
     copernicus: 'Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; ' +
       '<a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, ' +
-      '<a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>',
+      '<a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, ' +
+      '<a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, ' +
+      '<a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a>',
     era5: 'Tiempo pasado: <a href="https://doi.org/10.24381/cds.adbb2d47" target="_blank" rel="noopener">ERA5</a>, ' +
       'contiene información modificada del Servicio de Cambio Climático de Copernicus (C3S) (' + CC_BY + ')',
   };
   var ORDEN = ["openmeteo", "metno", "era5", "copernicus"];
-  // Hasta que llegue la primera respuesta se cita Open-Meteo, la fuente por
-  // defecto (el HTML ya lo trae escrito así).
-  var vistas = { openmeteo: true };
+  // Hasta que llegue la primera respuesta se citan las fuentes por defecto
+  // (desde el 2026-12-05, MET Norway y Copernicus Marine; el HTML ya lo trae
+  // escrito así). Open-Meteo solo si una respuesta dice que salió de allí.
+  var vistas = { metno: true, copernicus: true };
   var vistasReales = false;
 
   // Idiomas (2026-10-09): en inglés, el texto de assets/i18n/en.js; en
@@ -56,7 +59,7 @@
     if (!vistasReales) { vistas = {}; vistasReales = true; }
     lista.forEach(function (f) { if (ATRIBUCIONES[f]) vistas[f] = true; });
     var ahora = htmlAtribucion();
-    if (!ahora) { vistas = { openmeteo: true }; ahora = htmlAtribucion(); }
+    if (!ahora) { vistas = { metno: true, copernicus: true }; ahora = htmlAtribucion(); }
     window.ATRIBUCION_METEO_HTML = ahora;
     if (ahora === antes) return;
     var nodos = document.querySelectorAll(".atribucion-meteo");

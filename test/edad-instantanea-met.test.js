@@ -40,7 +40,7 @@ test("más de 6 h: se rehace y avisa; 6 h exactas, aún no avisa", () => {
   const d = decidirRefresco({ lastModified: hace(14), ahora: AHORA });
   assert.equal(d.refrescar, true);
   assert.equal(d.alerta, true);
-  assert.match(d.motivo, /Open-Meteo/);
+  assert.match(d.motivo, /no podía usar el viento/);
   assert.equal(decidirRefresco({ lastModified: hace(6), ahora: AHORA }).alerta, false);
 });
 

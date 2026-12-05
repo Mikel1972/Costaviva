@@ -1,0 +1,219 @@
+// Sin OPEN_METEO_API_KEY no se llama NUNCA a Open-Meteo (2026-12-05, Mikel:
+// no hay plan comercial y Costaviva cobra suscripciones; el host gratuito
+// es solo para uso no comercial). La web sale de MET Norway (atmósfera) y
+// Copernicus Marine (mar, IBI en España y GLOBAL en NZ), con la misma forma.
+// Sin red: fetch, caché y ASSETS simulados.
+
+import { test, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { pedirOpenMeteo, PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
+import { pedirDatosMeteo, fuenteDeVariable } from "../functions/_lib/fuentes.js";
+import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
+import { onRequestGet as proxy } from "../functions/meteo/[api].js";
+import { onRequestGet as prevision, SPOTS_ES } from "../functions/prevision.js";
+import { onRequestGet as vientoCampo } from "../functions/viento-campo.js";
+import { SPOTS_NZ } from "../functions/_lib/nz/spots-nz.js";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const HORA = 3600e3;
+const HOSTS_OPEN_METEO = /(^|\/\/|\.)((customer-)?(api|marine-api|archive-api|historical-forecast-api|air-quality-api|ensemble-api|seasonal-api|climate-api|flood-api|geocoding-api)\.)?open-meteo\.com/;
+
+// --- Instantáneas sintéticas, alrededor de "ahora" --------------------------
+const AHORA = Date.now();
+const INICIO_MET = Math.floor(AHORA / HORA) * HORA - 2 * HORA;
+const serieMet = (k = 0) => {
+  const n = 96;
+  const col = (f) => Array.from({ length: n }, (_, i) => f(i));
+  return { inicio: INICIO_MET, horas: n, p: col((i) => 1015 + k * 0.1 + i * 0.01), t: col(() => 14), c: col(() => 50), ws: col(() => 5), wd: col(() => 270), pr: col(() => 0) };
+};
+function instMet(spots, cajas, paso) {
+  const puntos = spots.map((s, k) => ({ id: s.slug, tipo: "spot", lat: s.lat, lon: s.lon, serie: serieMet(k) }));
+  for (const c of cajas) for (let la = c.latMin; la <= c.latMax; la += paso) for (let lo = c.lonMin; lo <= c.lonMax; lo += paso) {
+    puntos.push({ id: `r${la}_${lo}`, tipo: "rejilla", lat: la, lon: lo, serie: serieMet() });
+  }
+  return { generado_en: new Date(AHORA - HORA).toISOString(), rejilla: { paso, cajas }, puntos };
+}
+const INICIO_MAR = Math.floor(AHORA / 86400e3) * 86400e3 - 2 * 86400e3;
+function puntoMar(id, lat, lon) {
+  const n = 24 * 8;
+  const col = (v) => Array.from({ length: n }, () => v);
+  return { id, tipo: "spot", lat, lon, wh: col(1.4), wd: col(300), wp: col(9), wpp: col(12), sst: col(15.2), sl: col(0.4), cv: col(0.5), cd: col(90), swh: col(1.1), swp: col(10), swd: col(310) };
+}
+function instMar(spots) {
+  return { generado_en: new Date(AHORA - 3 * HORA).toISOString(), inicio: new Date(INICIO_MAR).toISOString(), horas: 24 * 8, puntos: spots.map((s) => puntoMar(s.slug, s.lat, s.lon)) };
+}
+const BUCKET = {
+  "atmosfera/todos.json": instMet(SPOTS_ES, [{ latMin: 35, latMax: 44, lonMin: -10, lonMax: 5 }, { latMin: 27, latMax: 30, lonMin: -19, lonMax: -13 }], 1),
+  "atmosfera/nz.json": instMet(SPOTS_NZ, [{ latMin: -50, latMax: -32, lonMin: 162, lonMax: 180 }, { latMin: -50, latMax: -32, lonMin: -180, lonMax: -174 }], 2),
+  "mar/spots.json": instMar(SPOTS_ES),
+  "mar/nz/spots.json": instMar(SPOTS_NZ),
+};
+const MET_VIVO = JSON.parse(readFileSync(join(RAIZ, "test/fixtures/metno-locationforecast.json"), "utf8"));
+
+// --- Simulación de red ------------------------------------------------------
+const pedidas = [];
+const fetchOriginal = globalThis.fetch;
+const cachesOriginal = globalThis.caches;
+after(() => {
+  globalThis.fetch = fetchOriginal;
+  if (cachesOriginal === undefined) delete globalThis.caches;
+  else globalThis.caches = cachesOriginal;
+});
+async function fetchFalso(url) {
+  const u = String(url);
+  pedidas.push(u);
+  const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json" } });
+  if (HOSTS_OPEN_METEO.test(u)) return json({ hourly: { time: [] } }); // no debería llegar nunca
+  const m = u.match(/\/fuentes-gratuitas\/([^?]+)/);
+  if (m) return BUCKET[m[1]] ? json(BUCKET[m[1]]) : new Response("{}", { status: 404 });
+  if (u.startsWith("https://api.met.no/")) return json(MET_VIVO, 200);
+  return new Response("[]", { status: 404 });
+}
+function instalar() {
+  const guardado = new Map();
+  globalThis.caches = { default: { match: async (k) => guardado.get(k.url)?.clone(), put: async (k, r) => { guardado.set(k.url, r.clone()); } } };
+  globalThis.fetch = fetchFalso;
+}
+beforeEach(() => {
+  pedidas.length = 0;
+  vaciarMemoriaInstantaneas();
+  instalar();
+});
+const ASSETS = { fetch: async (url) => { try { return new Response(readFileSync(join(RAIZ, new URL(url).pathname.slice(1)))); } catch { return new Response("", { status: 404 }); } } };
+const contexto = (url, env = {}) => ({ request: new Request(url), env: { ASSETS, ...env }, params: {}, waitUntil: () => {} });
+const sinOpenMeteo = () => {
+  const malas = pedidas.filter((u) => HOSTS_OPEN_METEO.test(u));
+  assert.deepEqual(malas, [], `pidió a Open-Meteo:\n${malas.join("\n")}`);
+};
+
+// --- Pruebas ----------------------------------------------------------------
+
+test("pedirOpenMeteo sin key: error sin_clave y ninguna petición; con key, host comercial", async () => {
+  const urls = [];
+  const f = async (u) => { urls.push(String(u)); return new Response("{}"); };
+  for (const api of ["forecast", "marine", "archive", "historical-forecast", "air-quality"]) {
+    await assert.rejects(pedirOpenMeteo(api, "latitude=1&longitude=2&hourly=x", { fetchImpl: f }), (e) => e.codigo === "sin_clave");
+  }
+  assert.deepEqual(urls, []);
+  await pedirOpenMeteo("marine", "latitude=1&longitude=2&hourly=x", { apiKey: "k", fetchImpl: f });
+  assert.match(urls[0], /^https:\/\/customer-marine-api\.open-meteo\.com\//);
+});
+
+test("sin key, ninguna variable del proxy sale de Open-Meteo, ni con FUENTE_*=openmeteo", () => {
+  const envs = [{}, { FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo", FUENTE_VIENTO: "openmeteo", FUENTE_OLEAJE: "openmeteo" }];
+  for (const env of envs) {
+    for (const api of Object.keys(PROXY_PERMITIDO)) {
+      for (const tipo of ["hourly", "current"]) {
+        for (const v of PROXY_PERMITIDO[api][tipo]) assert.notEqual(fuenteDeVariable(api, v, env), "openmeteo", `${api} ${v}`);
+      }
+    }
+  }
+});
+
+test("proxy /meteo: todas las variables permitidas, una coordenada, sin Open-Meteo y con la forma de siempre", async () => {
+  for (const api of ["forecast", "marine"]) {
+    // El proxy admite 10 variables por petición: de 6 en 6.
+    const todas = [...PROXY_PERMITIDO[api].hourly];
+    const d = { hourly: {}, hourly_units: {}, fuentes_datos: [] };
+    for (let i = 0; i < todas.length; i += 6) {
+      const vars = todas.slice(i, i + 6).join(",");
+      const r = await proxy({ ...contexto(`https://costaviva.org/meteo/${api}?latitude=${SPOTS_ES[0].lat}&longitude=${SPOTS_ES[0].lon}&hourly=${vars}&timezone=Europe%2FMadrid&past_days=1&forecast_days=3`), params: { api } });
+      assert.equal(r.status, 200, `${api} ${vars}`);
+      const parte = await r.json();
+      Object.assign(d.hourly, parte.hourly);
+      Object.assign(d.hourly_units, parte.hourly_units);
+      d.fuentes_datos.push(...parte.fuentes_datos);
+    }
+    assert.ok(Array.isArray(d.hourly.time) && d.hourly.time.length === 96);
+    for (const v of todas) assert.equal(d.hourly[v].length, 96, v);
+    assert.ok(!d.fuentes_datos.includes("openmeteo"));
+    if (api === "forecast") {
+      // Rachas: ninguna fuente libre las da -> null, nunca inventadas.
+      assert.ok(d.hourly.wind_gusts_10m.every((x) => x === null));
+      assert.equal(d.hourly_units.wind_gusts_10m, "km/h");
+    } else {
+      assert.ok(d.hourly.swell_wave_height.some((x) => x === 1.1), "mar de fondo de Copernicus");
+      assert.ok(d.hourly.swell_wave_peak_period.every((x) => x === null));
+    }
+  }
+  sinOpenMeteo();
+});
+
+test("pedirDatosMeteo con muchos puntos (prevision, turbidez, espuma): instantáneas, sin Open-Meteo", async () => {
+  const s = SPOTS_ES.slice(0, 5);
+  const q = `latitude=${s.map((x) => x.lat).join(",")}&longitude=${s.map((x) => x.lon).join(",")}&timezone=Europe%2FMadrid&forecast_days=2`;
+  const atm = await pedirDatosMeteo("forecast", `${q}&hourly=windspeed_10m,winddirection_10m,precipitation,cloudcover,pressure_msl&windspeed_unit=kmh`, { env: {} });
+  const mar = await pedirDatosMeteo("marine", `${q}&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_peak_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction,sea_level_height_msl`, { env: {} });
+  assert.equal(atm.length, 5);
+  assert.equal(mar.length, 5);
+  assert.deepEqual(atm[0].fuentes_datos, ["metno"]);
+  assert.deepEqual(mar[0].fuentes_datos, ["copernicus"]);
+  assert.ok(atm[0].hourly.pressure_msl.some(Number.isFinite));
+  assert.ok(mar[4].hourly.wave_height.some((x) => x === 1.4));
+  // Si falta una instantánea, error (sin Open-Meteo al que volver).
+  vaciarMemoriaInstantaneas();
+  const nz = SPOTS_NZ.slice(0, 2);
+  const guardada = BUCKET["mar/nz/spots.json"];
+  delete BUCKET["mar/nz/spots.json"];
+  try {
+    const r = await pedirDatosMeteo("marine", `latitude=${nz.map((x) => x.lat).join(",")}&longitude=${nz.map((x) => x.lon).join(",")}&forecast_days=2&hourly=wave_height`, { env: {} });
+    assert.ok(r.every((o) => o.hourly.wave_height.every((x) => x === null)));
+  } finally {
+    BUCKET["mar/nz/spots.json"] = guardada;
+  }
+  sinOpenMeteo();
+});
+
+test("/prevision de España y de NZ sin key: bloques de MET Norway + Copernicus, sin Open-Meteo", async () => {
+  const r = await prevision(contexto("https://costaviva.org/prevision"));
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.spots.length, 105);
+  assert.ok(d.fuentesDatos.includes("metno") && d.fuentesDatos.includes("copernicus"));
+  assert.ok(!d.fuentesDatos.includes("openmeteo"));
+  const conBloques = d.spots.filter((s) => s.bloques?.length);
+  assert.ok(conBloques.length > 100, `spots con bloques: ${conBloques.length}`);
+  const b = conBloques[0].bloques[0];
+  assert.equal(b.fuenteViento, "metno");
+  assert.ok(b.marDeFondo && Number.isFinite(b.tempAgua));
+  const rn = await prevision(contexto("https://costaviva.org/prevision?region=nz"));
+  const dn = await rn.json();
+  assert.equal(dn.spots.length, SPOTS_NZ.length);
+  assert.ok(dn.spots.every((s) => s.bloques?.length > 0), "NZ con bloques (Copernicus GLOBAL + MET de NZ)");
+  assert.ok(!dn.fuentesDatos.includes("openmeteo"));
+  assert.ok(pedidas.some((u) => u.endsWith("/atmosfera/nz.json")));
+  assert.ok(pedidas.some((u) => u.endsWith("/mar/nz/spots.json")));
+  sinOpenMeteo();
+});
+
+test("/viento-campo (España y NZ) sin key: de las instantáneas de MET, sin Open-Meteo", async () => {
+  for (const bbox of ["42,-4,44,-1", "-48,162,-34,186"]) {
+    const r = await vientoCampo(contexto(`https://costaviva.org/viento-campo?bbox=${bbox}`));
+    assert.equal(r.status, 200, bbox);
+    const d = await r.json();
+    assert.ok(d.snapshots.length > 0);
+    assert.ok(d.snapshots[0].data[0].data.some((x) => x !== 0), `viento con dato en ${bbox}`);
+  }
+  sinOpenMeteo();
+});
+
+test("ningún fichero de la web ni de las Functions escribe un host de Open-Meteo, salvo open-meteo.js", () => {
+  const ficheros = [];
+  const recorrer = (dir) => {
+    for (const n of readdirSync(join(RAIZ, dir))) {
+      const r = join(dir, n);
+      if (statSync(join(RAIZ, r)).isDirectory()) recorrer(r);
+      else if (/\.(m?js|html)$/.test(n)) ficheros.push(r);
+    }
+  };
+  recorrer("functions");
+  recorrer("assets/js");
+  for (const n of readdirSync(RAIZ)) if (n.endsWith(".html")) ficheros.push(n);
+  const malos = ficheros.filter((f) => f !== join("functions", "_lib", "open-meteo.js"))
+    .filter((f) => /\b(customer-)?(api|marine-api|archive-api|historical-forecast-api|air-quality-api)\.open-meteo\.com/.test(readFileSync(join(RAIZ, f), "utf8")));
+  assert.deepEqual(malos, []);
+});

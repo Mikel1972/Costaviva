@@ -234,6 +234,7 @@ test("endpoint /meteo: con key usa el host comercial y la key no llega al navega
     const r = await onRequestGet(
       contexto("https://costaviva.org/meteo/marine?latitude=43.4123&longitude=-2.6849&hourly=wave_height&forecast_days=2", {
         OPEN_METEO_API_KEY: CLAVE,
+        FUENTE_MAR: "openmeteo",
       })
     );
     assert.equal(r.status, 200);

@@ -9,10 +9,14 @@
 // `&apikey=`). El resto de la URL es idéntico.
 //
 // Cómo funciona: si existe OPEN_METEO_API_KEY (secret de Cloudflare Pages o
-// de GitHub Actions), se usa el host comercial con la key; si no, el host
-// gratuito de siempre. Así el código funciona hoy y pasa a comercial en
-// cuanto Mikel ponga el secret (y haga un redeploy: un secret nuevo no llega
-// a lo ya desplegado, trampa 1 de comun).
+// de GitHub Actions), se usa el host comercial con la key. SIN la key no se
+// llama nunca a Open-Meteo (2026-12-05, Mikel: no hay plan comercial): la web
+// usa MET Norway y Copernicus Marine (functions/_lib/fuentes.js) y
+// pedirOpenMeteo lanza un error `sin_clave` sin hacer ninguna petición. Solo
+// los scripts internos del paso 2 (series, aprendizaje, observaciones y la
+// comparativa con las boyas) pueden pedir el host gratuito, y tienen que
+// decirlo con `permitirHostGratuito: true` (test/sin-open-meteo.test.js
+// comprueba que nada de la web lo hace).
 //
 // LA KEY NUNCA SALE AL NAVEGADOR: el navegador habla con /meteo/<api>
 // (functions/meteo/[api].js), nunca con Open-Meteo. Y los mensajes de error
@@ -79,7 +83,15 @@ export function urlSinClave(url) {
 
 // fetch + json con errores que NUNCA contienen la key. Devuelve el JSON tal
 // cual (con varias coordenadas, Open-Meteo devuelve un array).
-export async function pedirOpenMeteo(api, consulta, { apiKey = "", fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), init = {} } = {}) {
+// Sin key, error `sin_clave` SIN llamar a nadie, salvo que quien llama
+// diga `permitirHostGratuito: true` (solo scripts internos del paso 2,
+// nunca la web ni lo que se publica en ella).
+export async function pedirOpenMeteo(api, consulta, { apiKey = "", fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), init = {}, permitirHostGratuito = false } = {}) {
+  if (!apiKey && !permitirHostGratuito) {
+    const err = new Error(`Open-Meteo (${api}) sin OPEN_METEO_API_KEY: no se llama al host gratuito (uso no comercial)`);
+    err.codigo = "sin_clave";
+    throw err;
+  }
   const url = urlOpenMeteo(api, consulta, apiKey);
   let resp;
   try {

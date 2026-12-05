@@ -145,11 +145,11 @@ test("capas: index.html las pinta con atribución de Copernicus y explicación",
 // --- Selector de administrador ------------------------------------------------
 
 const TOKEN = "aaa.bbb.ccc";
-function pedirProxy(qs, { auth = null } = {}) {
+function pedirProxy(qs, { auth = null, env = {} } = {}) {
   const headers = auth ? { Authorization: auth } : {};
   return onRequestGet({
     request: new Request(`https://costaviva.org/meteo/forecast?${qs}`, { headers }),
-    env: {},
+    env,
     params: { api: "forecast" },
     waitUntil: () => {},
   });
@@ -228,10 +228,15 @@ test("admin: con es_admin true se honra la fuente y no se cachea en el navegador
     assert.deepEqual(d.fuentes_datos, ["metno"]);
     assert.ok(pedidas.some((u) => u.includes("api.met.no")));
     assert.ok(!pedidas.some((u) => u.includes("open-meteo.com")));
-    // Forzar Open-Meteo con los interruptores de producción encendidos.
+    // Forzar Open-Meteo: solo con la key comercial (2026-12-05).
     pedidas.length = 0;
-    const r2 = await pedirProxy(QS.replace("gratuitas", "openmeteo"), { auth: `Bearer ${TOKEN}` });
+    const r2 = await pedirProxy(QS.replace("gratuitas", "openmeteo"), { auth: `Bearer ${TOKEN}`, env: { OPEN_METEO_API_KEY: "k" } });
     assert.deepEqual((await r2.json()).fuentes_datos, ["openmeteo"]);
+    // Sin key, forzar Open-Meteo da las libres y no llama a Open-Meteo.
+    pedidas.length = 0;
+    const r3 = await pedirProxy(QS.replace("gratuitas", "openmeteo"), { auth: `Bearer ${TOKEN}` });
+    assert.deepEqual((await r3.json()).fuentes_datos, ["metno"]);
+    assert.ok(!pedidas.some((u) => u.includes("open-meteo.com")));
   });
   const e = envConFuenteForzada({ FUENTE_VIENTO: "openmeteo", FUENTE_MAREA: "openmeteo", OTRA: "x" }, "gratuitas");
   assert.deepEqual(e, { OTRA: "x", FUENTE_ATMOSFERA: "metno", FUENTE_MAR: "copernicus" });

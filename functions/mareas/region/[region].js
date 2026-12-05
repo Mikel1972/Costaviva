@@ -173,7 +173,7 @@ ${cintaBfHtml("es")}
         .join("\n      ")}
       </tbody>
     </table></div>
-    <p class="nota">Horas locales de cada spot, calculadas con los mismos datos que la app (Open-Meteo, CC BY 4.0). Orientativo: no sirve para navegar.</p>
+    <p class="nota">Horas locales de cada spot, calculadas con los mismos datos que la app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: no sirve para navegar.</p>
     ${faqHtml(preguntas, "es")}
     <p class="cta-sub"><a href="/spots/region/${region.slug}">Qué se pesca en ${nombre}: especies y temporada por spot →</a></p>
     ${bloqueMasBuscado(new URL(request.url).pathname, { claseLista: "lista" })}

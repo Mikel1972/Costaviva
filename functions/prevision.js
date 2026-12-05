@@ -789,18 +789,19 @@ const VARIABLES_MARINE = "wave_height,wave_period,wave_direction,swell_wave_heig
 
 async function previsionTodosSpots(spots, env = {}, { mareaOpenMeteo = true } = {}) {
   const [marinos, vientos, historicoPresion, coeficientes] = await Promise.all([
-    // Host gratuito o comercial (con key) según OPEN_METEO_API_KEY, ver
-    // functions/_lib/open-meteo.js. Los errores salen sin la key: van al
-    // JSON público de cada spot.
+    // Copernicus Marine por defecto; Open-Meteo comercial solo con
+    // OPEN_METEO_API_KEY (functions/_lib/fuentes.js). Los errores salen sin
+    // la key: van al JSON público de cada spot.
     pedirPorZona(
       spots,
       "marine",
       `forecast_days=2&hourly=${VARIABLES_MARINE}${mareaOpenMeteo ? ",sea_level_height_msl" : ""}`,
       { env }
     ),
-    // El viento de esta petición siempre de Open-Meteo: es el respaldo del
-    // de MET Norway, que se pone encima hora a hora (viento-metno.js,
-    // 2026-12-01). FUENTE_VIENTO=openmeteo apaga MET.
+    // El viento de esta petición, de Open-Meteo SOLO con OPEN_METEO_API_KEY
+    // (es el respaldo del de MET Norway, que se pone encima hora a hora,
+    // viento-metno.js, 2026-12-01); sin key ya es MET Norway (fuentes.js,
+    // 2026-12-05). FUENTE_VIENTO=openmeteo apaga la capa de MET solo con key.
     pedirPorZona(
       spots,
       "forecast",
@@ -816,10 +817,11 @@ async function previsionTodosSpots(spots, env = {}, { mareaOpenMeteo = true } = 
   const fuentes = [...new Set([...fuentesUsadas(marinos), ...fuentesUsadas(vientos), ...(usaMet ? ["metno"] : [])])];
   const soloOpenMeteo = fuentes.length === 1 && fuentes[0] === "openmeteo";
   const fuenteOleaje = fuenteDeVariable("marine", "wave_height", env);
+  const baseViento = vientos.find((v) => v?.fuentes_variables)?.fuentes_variables?.windspeed_10m || "openmeteo";
   return spots.map((spot, i) => {
     const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes, fuenteOleaje);
     if (!soloOpenMeteo) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
-    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de Open-Meteo`;
+    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de ${baseViento === "openmeteo" ? "Open-Meteo" : "la previsión general de MET Norway"}`;
     return { ...r, fuentesDatos: fuentes };
   });
 }
@@ -955,7 +957,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // Zona horaria de las horas de este spot (bloques, mareas): la app la usa
     // para su "ahora" (index.html, zonaSpot).
     zona,
-    fuente: "Open-Meteo (Marine + Forecast API) — cálculo propio, no Todosurf",
+    fuente: "MET Norway + Copernicus Marine — cálculo propio, no Todosurf",
     actualizado: new Date().toISOString(),
     marea,
     presion,

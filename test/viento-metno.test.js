@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ponerVientoMet, aplicarVientoMet, leerVientoMet, vientoMetActivo, resumenFuenteViento,
+  fuenteBase, ponerVientoMet, aplicarVientoMet, leerVientoMet, vientoMetActivo, resumenFuenteViento,
   MAX_EDAD_VIENTO_MET_HORAS,
 } from "../functions/_lib/viento-metno.js";
 import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
@@ -53,11 +53,21 @@ test("ponerVientoMet sin serie: todo Open-Meteo; con aviso_respaldo (fuentes gra
   assert.deepEqual(ponerVientoMet(resp, null).hourly.fuente_viento, ["metno", "metno", "metno"]);
 });
 
-test("vientoMetActivo: MET por defecto; solo FUENTE_VIENTO=openmeteo lo apaga", () => {
+test("vientoMetActivo: MET por defecto; solo FUENTE_VIENTO=openmeteo CON key lo apaga", () => {
   assert.equal(vientoMetActivo({}), true);
   assert.equal(vientoMetActivo({ FUENTE_VIENTO: "" }), true);
   assert.equal(vientoMetActivo({ FUENTE_VIENTO: "metno" }), true);
-  assert.equal(vientoMetActivo({ FUENTE_VIENTO: " OpenMeteo " }), false);
+  assert.equal(vientoMetActivo({ FUENTE_VIENTO: " OpenMeteo ", OPEN_METEO_API_KEY: "k" }), false);
+  // Sin key no hay Open-Meteo al que volver (2026-12-05).
+  assert.equal(vientoMetActivo({ FUENTE_VIENTO: " OpenMeteo " }), true);
+});
+
+test("fuenteBase: lo dice fuentes_variables (sin key, MET Norway)", () => {
+  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "metno" } }), "metno");
+  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "era5" } }), "metno");
+  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "openmeteo" } }), "openmeteo");
+  assert.equal(fuenteBase({}), "openmeteo");
+  assert.equal(fuenteBase({ aviso_respaldo: "x" }), "metno");
 });
 
 const SPOTS2 = [{ slug: "a" }, { slug: "b" }];
@@ -83,7 +93,7 @@ test("aplicarVientoMet: instantánea que falta o caducada -> todo Open-Meteo con
 test("aplicarVientoMet: apagado o sin spots cubiertos (NZ) no lee la instantánea", async () => {
   let lecturas = 0;
   const leer = async () => { lecturas++; return { inst: null, aviso: null }; };
-  await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], { env: { FUENTE_VIENTO: "openmeteo" }, leer });
+  await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], { env: { FUENTE_VIENTO: "openmeteo", OPEN_METEO_API_KEY: "k" }, leer });
   await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], { cubiertos: new Set(["x"]), leer });
   assert.equal(lecturas, 0);
 });

@@ -9,22 +9,29 @@
 // boyas de Puertos del Estado (scripts/fuentes/comparar-boyas.mjs) y cambiar
 // variable a variable solo después de ver la comparativa.
 //
-// POR DEFECTO TODO SIGUE EN OPEN-METEO: sin variables de entorno, la llamada
-// es exactamente la de siempre (pedirOpenMeteo con OPEN_METEO_API_KEY).
+// POR DEFECTO, FUENTES LIBRES (2026-12-05, Mikel: no hay plan comercial de
+// Open-Meteo): atmósfera de MET Norway y mar de Copernicus Marine (IBI en
+// España y Portugal, GLOBAL en Nueva Zelanda). Open-Meteo SOLO con
+// OPEN_METEO_API_KEY (host comercial): entonces vale FUENTE_*=openmeteo y,
+// sin interruptores, Open-Meteo da lo que las libres no tienen (rachas y
+// periodo de pico de la mar de fondo). Sin la key, "openmeteo" en un
+// interruptor cuenta como la fuente libre y nunca se llama a Open-Meteo
+// (test/sin-open-meteo.test.js). Lo que ninguna fuente libre da sale null.
 //
 // Variables de entorno (Cloudflare Pages, Production y Preview van por
 // separado, y hace falta redeploy; en GitHub Actions, variables del repo):
-//   FUENTE_ATMOSFERA = openmeteo | metno         (todas las de /forecast)
-//   FUENTE_MAR       = openmeteo | copernicus    (todas las de /marine)
+//   FUENTE_ATMOSFERA = metno (defecto) | openmeteo (solo con key)
+//   FUENTE_MAR       = copernicus (defecto) | openmeteo (solo con key)
 //   y, por encima de esas, por grupo de variables:
 //   FUENTE_VIENTO, FUENTE_PRESION, FUENTE_NUBES_LLUVIA, FUENTE_TEMPERATURA
 //   FUENTE_OLEAJE, FUENTE_TEMP_AGUA, FUENTE_MAREA, FUENTE_CORRIENTE
-// Un valor que no se entiende cuenta como openmeteo (y se avisa en el log).
+// Un valor que no se entiende se ignora (y se avisa en el log).
 //
 // Cada respuesta lleva `fuentes_datos` (lista de fuentes usadas) para que la
 // página muestre la atribución CC BY / Copernicus de lo que de verdad pinta.
 
 import { pedirOpenMeteo, claveOpenMeteo, ATRIBUCION_OPEN_METEO } from "./open-meteo.js";
+export { claveOpenMeteo };
 import {
   pedirMetNorway, serieDesdeMet, serieAOpenMeteo, interpolarSerie,
   VARIABLES_MET_NORWAY, ATRIBUCION_MET_NORWAY, ATRIBUCION_MET_NORWAY_HTML,
@@ -36,13 +43,21 @@ import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 
 export const GRUPOS = {
   forecast: {
-    viento: ["windspeed_10m", "wind_speed_10m", "winddirection_10m", "wind_direction_10m"],
+    // Rachas en el grupo del viento: MET Norway no las da fuera de Escandinavia
+    // (comprobado el 2026-12-05 en /complete para Bizkaia y Auckland), así
+    // que sin key salen null.
+    viento: ["windspeed_10m", "wind_speed_10m", "winddirection_10m", "wind_direction_10m", "wind_gusts_10m"],
     presion: ["pressure_msl"],
     nubes_lluvia: ["cloudcover", "cloud_cover", "precipitation"],
     temperatura: ["temperature_2m"],
   },
   marine: {
-    oleaje: ["wave_height", "wave_direction", "wave_period", "wave_peak_period"],
+    oleaje: [
+      "wave_height", "wave_direction", "wave_period", "wave_peak_period",
+      // Mar de fondo: primer tren de mar de fondo de Copernicus (VHM0_SW1,
+      // VTM01_SW1, VMDR_SW1). Sin periodo de pico propio: null sin key.
+      "swell_wave_height", "swell_wave_period", "swell_wave_direction", "swell_wave_peak_period",
+    ],
     temp_agua: ["sea_surface_temperature"],
     marea: ["sea_level_height_msl"],
     corriente: ["ocean_current_velocity", "ocean_current_direction"],
@@ -51,6 +66,15 @@ export const GRUPOS = {
 
 const FUENTES_VALIDAS = { forecast: new Set(["openmeteo", "metno"]), marine: new Set(["openmeteo", "copernicus"]) };
 const VARIABLE_GENERAL = { forecast: "FUENTE_ATMOSFERA", marine: "FUENTE_MAR" };
+// Fuente libre (uso comercial permitido) de cada API: la de por defecto.
+export const FUENTE_LIBRE = { forecast: "metno", marine: "copernicus" };
+// Variables que la fuente libre da de verdad. Las demás, con key, de
+// Open-Meteo; sin key, null.
+const CUBIERTAS_LIBRE = { forecast: VARIABLES_MET_NORWAY, marine: VARIABLES_COPERNICUS };
+
+export function hayClaveOpenMeteo(env) {
+  return Boolean(claveOpenMeteo(env));
+}
 
 export const ATRIBUCIONES = {
   openmeteo: ATRIBUCION_OPEN_METEO,
@@ -71,31 +95,43 @@ function leerFuente(env, nombre, api) {
   const v = env && typeof env[nombre] === "string" ? env[nombre].trim().toLowerCase() : "";
   if (!v) return null;
   if (FUENTES_VALIDAS[api].has(v)) return v;
-  console.warn(`${nombre}=${v} no es una fuente válida para ${api}; se usa openmeteo`);
-  return "openmeteo";
+  console.warn(`${nombre}=${v} no es una fuente válida para ${api}; se ignora`);
+  return null;
 }
 
-// Fuente de cada variable según las variables de entorno.
+// Fuente de cada variable según las variables de entorno (2026-12-05):
+//   1. FUENTE_<GRUPO> y luego FUENTE_ATMOSFERA / FUENTE_MAR;
+//   2. "openmeteo" solo vale con OPEN_METEO_API_KEY; sin ella, la libre;
+//   3. sin interruptor, la libre; con key, lo que la libre no da, Open-Meteo.
+// Con una API que no sea forecast/marine (archive...), Open-Meteo con key;
+// sin key, null (nadie la pide así desde la web).
 export function fuenteDeVariable(api, variable, env = {}) {
   const grupos = GRUPOS[api];
-  if (!grupos) return "openmeteo";
+  const clave = hayClaveOpenMeteo(env);
+  if (!grupos) return clave ? "openmeteo" : null;
+  let elegida = null;
   for (const [grupo, vars] of Object.entries(grupos)) {
     if (vars.includes(variable)) {
-      const f = leerFuente(env, `FUENTE_${grupo.toUpperCase()}`, api);
-      if (f) return f;
+      elegida = leerFuente(env, `FUENTE_${grupo.toUpperCase()}`, api);
       break;
     }
   }
-  return leerFuente(env, VARIABLE_GENERAL[api], api) || "openmeteo";
+  elegida ||= leerFuente(env, VARIABLE_GENERAL[api], api);
+  const libre = FUENTE_LIBRE[api];
+  if (elegida === "openmeteo") return clave ? "openmeteo" : libre;
+  if (elegida) return elegida;
+  if (clave && !CUBIERTAS_LIBRE[api].has(variable)) return "openmeteo";
+  return libre;
 }
 
 // Firma corta de las fuentes en uso para una API (para la clave de caché del
-// proxy). "" si todo va por Open-Meteo, así la clave no cambia en producción.
+// proxy): cambia si cambia la fuente de algún grupo o si aparece la key.
 export function firmaFuentes(api, env = {}) {
   const grupos = GRUPOS[api];
   if (!grupos) return "";
   const partes = Object.keys(grupos).map((g) => `${g}:${fuenteDeVariable(api, grupos[g][0], env)}`);
-  return partes.every((p) => p.endsWith(":openmeteo")) ? "" : partes.join(",");
+  if (hayClaveOpenMeteo(env)) partes.push("om");
+  return partes.join(",");
 }
 
 function listaVars(sp, tipo) {
@@ -122,13 +158,21 @@ function consultaCon(sp, hourly, current) {
 
 // --- MET Norway: un punto en vivo, varios desde la instantánea -------------
 
+// Instantánea de MET de cada región (2026-12-05): España y Portugal en
+// atmosfera/todos.json; Nueva Zelanda (spots y rejilla de 2°) aparte, en
+// atmosfera/nz.json, para no hacer más grande lo que parsea /prevision.
+export function rutaInstantaneaMet(coords) {
+  return coords.length && coords.every((c) => c.lat < 0) ? "atmosfera/nz.json" : "atmosfera/todos.json";
+}
+
 async function seriesMetNorway(coords, opciones) {
   if (coords.length === 1) {
     const json = await pedirMetNorway(coords[0].lat, coords[0].lon, opciones);
     return [{ serie: serieDesdeMet(json), elevacion: json?.geometry?.coordinates?.[2] ?? null }];
   }
-  const inst = await leerInstantanea("atmosfera/todos.json", opciones);
-  if (!inst) throw new Error("instantánea de MET Norway no disponible (atmosfera/todos.json)");
+  const ruta = rutaInstantaneaMet(coords);
+  const inst = await leerInstantanea(ruta, opciones);
+  if (!inst) throw new Error(`instantánea de MET Norway no disponible (${ruta})`);
   const porId = new Map((inst.puntos || []).map((p) => [p.id, p]));
   const paso = inst.rejilla?.paso || 1;
   return coords.map((c) => {
@@ -188,39 +232,50 @@ function mezclar(base, otra, hourly, current) {
 // Sustituto de pedirOpenMeteo(api, consulta, { apiKey }) que respeta los
 // interruptores. Opciones: env (obligatorio para leer interruptores y
 // claves), fetchImpl, ahora, cache + origen (caché de MET en el proxy).
-// Respaldo automático (2026-10-20, Mikel: ubicación personal "Sopela" toda
-// en "sin datos"): Open-Meteo gratis devolvía 429 (cuota diaria agotada) y
-// el proxy /meteo/ dejaba los puntos personales sin nada. Si Open-Meteo
-// responde 429 o 5xx, la misma consulta sale de las fuentes gratuitas (MET
-// Norway + Copernicus Marine, misma forma) con un aviso. Si el respaldo
-// también falla, se devuelve el error ORIGINAL de Open-Meteo.
-export const ESTADOS_RESPALDO = new Set([429, 500, 502, 503, 504]);
+//
+// Respaldo entre fuentes (solo si hay a dónde ir):
+//   - Open-Meteo (con key) responde 429/5xx o no responde -> fuentes libres
+//     (2026-10-20, caso "Sopela"; 2026-11-21 también con varios puntos).
+//   - Una fuente libre falla (instantánea que falta o caducada, MET caído) y
+//     HAY key -> Open-Meteo comercial (2026-12-05).
+//   - Sin key, el error de la fuente libre sube tal cual: nunca Open-Meteo.
+// La respuesta de respaldo lleva `aviso_respaldo`. Si el respaldo también
+// falla, se devuelve el error ORIGINAL.
+// 401/403: key caducada o mal puesta (2026-12-05): mejor las libres que nada.
+export const ESTADOS_RESPALDO = new Set([401, 403, 429, 500, 502, 503, 504]);
 export async function pedirDatosMeteo(api, consulta, opciones = {}) {
   try {
     return await pedirDatosMeteoSinRespaldo(api, consulta, opciones);
   } catch (e) {
     const env = opciones.env || {};
-    const yaGratuitas = env.FUENTE_ATMOSFERA === "metno" && env.FUENTE_MAR === "copernicus";
-    // Con varias coordenadas también (2026-11-21, Mikel: "sí" al respaldo de
-    // /prevision): la atmósfera de varios puntos sale de la instantánea
-    // diaria de MET Norway (atmosfera/todos.json, 1 sola lectura; cubre los
-    // 105 spots de España y Portugal), no de una petición por punto; el mar,
-    // de las cajas de Copernicus. Antes /prevision se quedaba con los 105
-    // spots "sin dato" mientras Open-Meteo daba 429. La comparativa con las
-    // boyas (datos-robots/fuentes/COMPARATIVA.md) da errores casi iguales.
-    // También sin respuesta (fetch failed, 2026-11-23): el robot de la
-    // previsión se quedaba con los 105 spots en error.
-    if (!(ESTADOS_RESPALDO.has(e.status) || e.sinRespuesta) || !GRUPOS[api] || yaGratuitas) throw e;
+    if (!GRUPOS[api]) throw e;
+    let forzada = null;
+    let aviso = "";
+    if (e.fuenteFallida === "openmeteo") {
+      if (!(ESTADOS_RESPALDO.has(e.status) || e.sinRespuesta)) throw e;
+      forzada = "gratuitas";
+      aviso = `Open-Meteo ${e.status || "sin respuesta"}: fuentes gratuitas`;
+    } else if (e.fuenteFallida && hayClaveOpenMeteo(env)) {
+      forzada = "openmeteo";
+      aviso = `${e.fuenteFallida} no disponible: Open-Meteo (plan comercial)`;
+    }
+    if (!forzada) throw e;
     try {
-      const datos = await pedirDatosMeteoSinRespaldo(api, consulta, { ...opciones, env: envConFuenteForzada(env, "gratuitas") });
+      const datos = await pedirDatosMeteoSinRespaldo(api, consulta, { ...opciones, env: envConFuenteForzada(env, forzada) });
       for (const o of Array.isArray(datos) ? datos : [datos]) {
-        if (o && typeof o === "object") o.aviso_respaldo = `Open-Meteo ${e.status || "sin respuesta"}: fuentes gratuitas`;
+        if (o && typeof o === "object") o.aviso_respaldo = aviso;
       }
       return datos;
     } catch {
       throw e;
     }
   }
+}
+
+// Marca de qué fuente salió el error (para decidir el respaldo).
+function marcarFallo(e, fuente) {
+  if (e && typeof e === "object" && !e.fuenteFallida) e.fuenteFallida = fuente;
+  return e;
 }
 
 async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "" } = {}) {
@@ -234,6 +289,7 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   for (const [tipo, vars] of [["hourly", hourly], ["current", current]]) {
     for (const v of vars) {
       const f = fuenteDeVariable(api, v, env);
+      if (!f) throw new Error(`${api}: sin fuente para ${v} (sin OPEN_METEO_API_KEY)`);
       if (!reparto.has(f)) reparto.set(f, { hourly: [], current: [] });
       reparto.get(f)[tipo].push(v);
     }
@@ -247,11 +303,24 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
     reparto.delete("metno");
   }
 
+  // Fuente de cada variable horaria, para quien necesite saberlo hora a hora
+  // (viento-metno.js etiqueta el viento de cada bloque de /prevision).
+  const fuentesVariables = {};
+  for (const [f, vars] of reparto) for (const v of [...vars.hourly, ...vars.current]) fuentesVariables[v] = f;
+
   const soloOpenMeteo = !GRUPOS[api] || reparto.size === 0 || (reparto.size === 1 && reparto.has("openmeteo"));
   if (soloOpenMeteo) {
-    // Exactamente lo de siempre (producción hoy).
-    const datos = await pedirOpenMeteo(api, qs, { apiKey: claveOpenMeteo(env), fetchImpl });
-    for (const o of Array.isArray(datos) ? datos : [datos]) if (o && typeof o === "object") o.fuentes_datos = ["openmeteo"];
+    // Solo con key (fuenteDeVariable no elige Open-Meteo sin ella; y
+    // pedirOpenMeteo, sin key, no llama a nadie).
+    let datos;
+    try {
+      datos = await pedirOpenMeteo(api, qs, { apiKey: claveOpenMeteo(env), fetchImpl });
+    } catch (e) {
+      throw marcarFallo(e, "openmeteo");
+    }
+    for (const o of Array.isArray(datos) ? datos : [datos]) {
+      if (o && typeof o === "object") { o.fuentes_datos = ["openmeteo"]; o.fuentes_variables = fuentesVariables; }
+    }
     return datos;
   }
 
@@ -259,11 +328,15 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   const opciones = { env, fetchImpl, ahora, cache, origen };
   const partes = await Promise.all(
     [...reparto.entries()].map(async ([fuente, vars]) => {
-      if (fuente === "openmeteo") {
-        const d = await pedirOpenMeteo(api, consultaCon(sp, vars.hourly, vars.current), { apiKey: claveOpenMeteo(env), fetchImpl });
-        return { fuente, vars, lista: Array.isArray(d) ? d : [d] };
+      try {
+        if (fuente === "openmeteo") {
+          const d = await pedirOpenMeteo(api, consultaCon(sp, vars.hourly, vars.current), { apiKey: claveOpenMeteo(env), fetchImpl });
+          return { fuente, vars, lista: Array.isArray(d) ? d : [d] };
+        }
+        return { fuente, vars, lista: await pedirAdaptador(api, fuente, coords, sp, vars.hourly, vars.current, opciones) };
+      } catch (e) {
+        throw marcarFallo(e, fuente);
       }
-      return { fuente, vars, lista: await pedirAdaptador(api, fuente, coords, sp, vars.hourly, vars.current, opciones) };
     })
   );
 
@@ -271,7 +344,7 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   // primera fuente.
   partes.sort((a, b) => (a.fuente === "openmeteo" ? -1 : b.fuente === "openmeteo" ? 1 : 0));
   const [primera, ...resto] = partes;
-  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [primera.fuente] }));
+  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [primera.fuente], fuentes_variables: fuentesVariables }));
   for (const p of resto) {
     salida.forEach((o, i) => {
       if (p.lista[i]) mezclar(o, p.lista[i], p.vars.hourly, p.vars.current);

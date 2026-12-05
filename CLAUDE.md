@@ -2015,7 +2015,84 @@ UTC).
   sol dentro del ROI; con luz cálida la espuma tiene color de arena y la
   guarda la marca `orilla` (Mundaka 17:50 local).
 
+## Sin Open-Meteo: MET Norway y Copernicus Marine por defecto (2026-12-05)
+
+Mikel confirma que **no tiene el plan comercial de Open-Meteo** y Costaviva
+cobra suscripciones: el host gratuito (solo uso no comercial) no se puede
+usar. Desde este cambio la web y las Functions **no llaman nunca a
+Open-Meteo sin `OPEN_METEO_API_KEY`** (paso 1; las series con ERA5 son el
+paso 2, más abajo). Antes de esto producción ya iba a medias: la cuota
+gratuita daba 429 casi siempre y el respaldo servía MET/Copernicus; los
+spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
+
+- **Por defecto** (`functions/_lib/fuentes.js`, `FUENTE_LIBRE`): atmósfera
+  de MET Norway (un punto en vivo, muchos desde `atmosfera/todos.json` y,
+  para NZ, `atmosfera/nz.json`); mar de Copernicus Marine (IBI en
+  `mar/spots.json` para España y Portugal; GLOBAL en `mar/nz/spots.json` para
+  NZ; celdas de costa de las dos en `mar/celdas/`). Misma forma de Open-Meteo:
+  el motor del índice no cambia. Cada respuesta trae `fuentes_datos` y
+  `fuentes_variables` (de dónde salió cada variable).
+- **Open-Meteo solo con key**: `pedirOpenMeteo` sin key lanza `sin_clave` sin
+  pedir nada (salvo `permitirHostGratuito: true`, que hoy no usa nadie).
+  `FUENTE_*=openmeteo` solo vale con key; sin ella cuenta como la libre. Con
+  key y sin interruptores, Open-Meteo da solo lo que las libres no tienen.
+  Respaldo: libre que falla + key -> Open-Meteo; Open-Meteo con
+  401/403/429/5xx -> libres; sin key, el error sube (nunca Open-Meteo).
+  `test/sin-open-meteo.test.js` lo garantiza (proxy con todas las variables,
+  /prevision de España y NZ, /viento-campo, ningún host de Open-Meteo en la
+  web).
+- **Lo que no tiene alternativa libre sale `null`** (nunca inventado):
+  `wind_gusts_10m` (MET solo da rachas en Escandinavia, comprobado en
+  `/complete` para Bizkaia y Auckland) y `swell_wave_peak_period`
+  (Copernicus no lo da; `periodoFondoPico` usa el periodo medio con el
+  cociente de las boyas). Mar de fondo: `VHM0_SW1`/`VTM01_SW1`/`VMDR_SW1`
+  (columnas `swh`/`swp`/`swd` de `descargar-ibi.py`; hasta la primera pasada
+  del job `mar` tras el merge, la mar de fondo de España sale null).
+- **NZ**: `descargar-ibi.py --region nz` (job `capas_nz`, 16:53 UTC) con
+  `cmems_mod_glo_wav_anfc_0.083deg_PT3H-i` (oleaje cada 3 h; las horas de en
+  medio, interpoladas en línea recta entre dos valores del modelo, las
+  direcciones por vectores, nunca extrapoladas) y
+  `cmems_mod_glo_phy_anfc_0.083deg_PT1H-m` (sin marea: la de NZ es LINZ).
+  DOIs 10.48670/moi-00017 y moi-00016 (comprobados en el STAC el
+  2026-12-05). `instantanea-met.mjs` hace en la misma pasada
+  `atmosfera/nz.json` (68 spots + rejilla de 2° que cruza el antimeridiano
+  para `/viento-campo`; ~0,6 MB, ~55 s medidos).
+- **×1,38 de Gipuzkoa solo con oleaje de Open-Meteo** también en el
+  navegador y en las fichas (`fuenteOla(marino)` en index.html y
+  diario.html, `planificador.js`, `seo/indice-hoy.js`): IBI no tiene ese
+  sesgo (MAE en Pasaia II 0,20 m frente a 0,53 de Open-Meteo, COMPARATIVA.md).
+- **Atribución**: por defecto «MET Norway» + «Generated using E.U. Copernicus
+  Marine Service Information» con los 4 DOIs (`meteo.js`, i18n
+  `mapa.atrib.meteo*`, `meteo.atrib.copernicus`, pies de las páginas
+  públicas y de los reels). Open-Meteo solo si una respuesta sale de allí.
+- `scripts/fuentes/periodo-boyas.mjs` sin key no recalcula (la tabla
+  guardada sigue). `comparar-boyas.mjs` sin key se queda sin la columna de
+  Open-Meteo (cada fuente va en su try).
+- **Secretos**: ninguno nuevo. Copernicus solo se usa en GitHub Actions
+  (`COPERNICUSMARINE_USERNAME`/`_PASSWORD`, ya puestos); las Functions solo
+  leen el bucket público. Si algún día hay plan comercial:
+  `OPEN_METEO_API_KEY` como Secret en Cloudflare Pages (Production y Preview)
+  + redeploy (trampa 1) y en GitHub Actions.
+- Comparación al hacer el cambio (5/12): ver la descripción de la PR.
+
+**Pendiente (paso 2 y siguientes):**
+- Series históricas por spot (`series-spots.yml`, `scripts/series/`),
+  aprendizaje (`scripts/aprendizaje/datos.mjs`, `matriz.mjs`) y
+  observaciones (`scripts/observaciones/descargar.mjs`): siguen pidiendo
+  Open-Meteo **solo con key** (sin ella ya se saltan); pasarlas a ERA5
+  (`descargar-era5.py`) + Copernicus reanálisis.
+- **Pasado reciente de la atmósfera** (propuesta): MET no tiene pasado y
+  ERA5T llega con ~6 días de retraso, así que el diario de los últimos días,
+  `past_days` del panel, el planificador y la regla de «lluvia de las 24 h
+  previas» y la tendencia de presión 3 h del índice en la hora actual se
+  quedan con huecos. Solución: guardar al vuelo lo que MET preveía para cada
+  hora (`atmosfera/pasado/<día>.json` desde `instantanea-met.mjs`, spots y
+  rejilla) y rellenar con eso las horas pasadas en `fuentes.js` antes de ERA5.
+- Rachas: ECMWF Open Data (`10fg`, CC BY 4.0, GRIB cada 3 h) en un job sin IA.
+
 ## Open-Meteo: licencia comercial, API key y proxy `/meteo/` (2026-10-08)
+
+> **Superado el 2026-12-05**: sin plan comercial, Open-Meteo solo con key; ver la sección de arriba.
 
 **Situación de la licencia.** Costaviva tiene suscripciones de pago, así que
 es una app **comercial** para Open-Meteo ("Subscriptions or ads make a site or
@@ -2073,6 +2150,9 @@ spots; lo que se paga es eso, no el número de fetches.
   llegado.
 
 ## Fuentes gratuitas: MET Norway y Copernicus Marine en paralelo (2026-10-08)
+
+> **Desde el 2026-12-05 son las fuentes por defecto** (sección "Sin
+> Open-Meteo" más arriba); lo de abajo es cómo se montaron.
 
 Decisión de Mikel: "por ahora gratis". Se montan dos fuentes gratuitas y
 válidas para uso comercial **en paralelo** a Open-Meteo, se comparan contra
@@ -3744,8 +3824,8 @@ explicación.
 
 | Ruta | Fichero | Qué hace | Auth |
 |---|---|---|---|
-| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Open-Meteo, viento de MET Norway + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
-| `/meteo/forecast`, `/meteo/marine` | `meteo/[api].js` | GET: proxy de Open-Meteo para el navegador, con lista blanca de parámetros, coordenadas a 0,01° y caché en el edge; añade la key comercial si existe `OPEN_METEO_API_KEY`; con los interruptores `FUENTE_*` sirve MET Norway / Copernicus con la misma forma (ver secciones de Open-Meteo y de fuentes gratuitas arriba) | No requiere sesión |
+| `/prevision` | `prevision.js` | Oleaje/viento/marea/corriente (Copernicus Marine + MET Norway desde el 2026-12-05; Open-Meteo solo con key; + boyas Puertos del Estado) + caudal de ríos por spot | No requiere sesión |
+| `/meteo/forecast`, `/meteo/marine` | `meteo/[api].js` | GET: proxy de datos meteorológicos para el navegador (MET Norway y Copernicus por defecto desde el 2026-12-05, forma de Open-Meteo), con lista blanca de parámetros, coordenadas a 0,01° y caché en el edge; añade la key comercial si existe `OPEN_METEO_API_KEY`; con los interruptores `FUENTE_*` sirve MET Norway / Copernicus con la misma forma (ver secciones de Open-Meteo y de fuentes gratuitas arriba) | No requiere sesión |
 | `/luna` | `luna.js` | Fase y posición lunar por coordenadas (`?lat=&lon=`) | No requiere sesión |
 | `/rayos-imagen` | `rayos-imagen.js` | Proxy del mapa de rayos de AEMET | No requiere sesión |
 | `/webcam/<slug>` | `webcam/[slug].js` | Proxy de imagen de webcam (evita CORS/hotlinking) | No requiere sesión |
@@ -6600,8 +6680,8 @@ añade `estacionesAemet` (la clave de AEMET está solo en Cloudflare). Si falta
 o tiene más de 75 min (`MAX_EDAD_PRECALCULADA_MIN`), la Function la calcula
 como antes. `generado_en` tiene que ser la PRIMERA clave del JSON: la edad se
 lee de los primeros caracteres. El robot usa las mismas fuentes que la web
-(`OPEN_METEO_API_KEY` y las variables `FUENTE_*` del repo, que deben coincidir
-con las de Cloudflare) y sale en rojo sin subir nada si más de la mitad de
+(desde el 2026-12-05 MET Norway y Copernicus; `OPEN_METEO_API_KEY` y las
+variables `FUENTE_*` del repo, que deben coincidir con las de Cloudflare) y sale en rojo sin subir nada si más de la mitad de
 los spots vienen con error. Pruebas: `test/prevision-precalculada.test.js`.
 
 ## Preguntas frecuentes en las páginas de región (2026-11-23, pedido de Mikel)

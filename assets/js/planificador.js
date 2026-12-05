@@ -88,8 +88,10 @@ const nivelDe = (p) => globalThis.NivelIndice?.nivelPesca(p) ?? (p >= 60 ? "buen
 // ---------------------------------------------------------------------------
 const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
 const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-// = factorOleaje() de functions/prevision.js (Open-Meteo)
-export function factorOleaje(lat, lon) {
+// = factorOleaje() de functions/prevision.js: solo con oleaje de Open-Meteo
+// (con Copernicus, por defecto desde el 2026-12-05, es 1).
+export function factorOleaje(lat, lon, fuente = "openmeteo") {
+  if (fuente !== "openmeteo") return 1;
   const c = CAJA_OLEAJE_GIPUZKOA;
   const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
   return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
@@ -228,7 +230,7 @@ export function puntosDeMar({ centro, radioKm = CONFIG_PLAN.radio_km, isobatas =
 export function serieHoraria(punto, marino, tiempo, { orilla = true } = {}) {
   const zo = orilla && punto.tipo !== "mar" ? punto.zonaOleaje || null : null;
   const abrigo = zo?.parametros || null, tabla = zo?.orilla || null;
-  const factor = factorOleaje(punto.lat, punto.lon);
+  const factor = factorOleaje(punto.lat, punto.lon, marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo");
   const porHora = {};
   const th = tiempo?.hourly || {};
   (th.time || []).forEach((t, i) => {
@@ -879,7 +881,7 @@ export function textoRuta(ruta) {
   if (ruta.limites?.length) l.push(`  Límites de los datos: ${ruta.limites.join("; ")}.`);
   if (ruta.flota) l.push("", ruta.flota.texto);
   l.push(SIN_LONJA_VASCA);
-  l.push(`Previsión: Open-Meteo (CC BY 4.0) vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL). ${ruta.llamadas_meteo} consultas a /meteo.`);
+  l.push(`Previsión: MET Norway (CC BY 4.0) y E.U. Copernicus Marine Service vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL). ${ruta.llamadas_meteo} consultas a /meteo.`);
   return l.join("\n");
 }
 
