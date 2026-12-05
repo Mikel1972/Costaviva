@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-05T12:39:32.772Z",
+ "actualizado": "2026-12-05T13:09:44.204Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -13,17 +13,9 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "sopelana"
-   ]
-  },
-  {
-   "clave": "deba",
-   "alto": 0,
    "bajo": 3,
    "spots": [
-    "deba"
+    "sopelana"
    ]
   },
   {
