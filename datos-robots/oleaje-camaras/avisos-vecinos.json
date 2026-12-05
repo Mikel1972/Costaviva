@@ -1,37 +1,29 @@
 {
- "actualizado": "2026-12-05T00:37:25.795Z",
+ "actualizado": "2026-12-05T01:07:24.423Z",
  "dias": 7,
  "repetidos": [
   {
+   "clave": "sopelana",
+   "alto": 0,
+   "bajo": 7,
+   "spots": [
+    "sopelana"
+   ]
+  },
+  {
    "clave": "mundaka",
-   "alto": 8,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "mundaka"
    ]
   },
   {
-   "clave": "sopelana",
-   "alto": 0,
-   "bajo": 9,
-   "spots": [
-    "sopelana"
-   ]
-  },
-  {
    "clave": "deba",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 3,
    "spots": [
     "deba"
-   ]
-  },
-  {
-   "clave": "donostia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "donostia"
    ]
   },
   {
@@ -44,60 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T00:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T12:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-28T21:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T00:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T06:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-28T00:37:26.527Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",

@@ -1,121 +1,13 @@
 {
- "generado": "2026-12-05T00:37:31.563Z",
+ "generado": "2026-12-05T01:07:27.136Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 906,
+  "examenes": 905,
   "suspensos": 19
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
-  "nz-aramoana": {
-   "spot": "nz-aramoana",
-   "examenes": 11,
-   "suspensos": 0,
-   "errorMedio": 0,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-11-27T00:40:08.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-28T00:05:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-28T00:35:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.2
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-29T00:05:04.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-11-30T00:10:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "nz-riverton": {
-   "spot": "nz-riverton",
-   "examenes": 20,
-   "suspensos": 0,
-   "errorMedio": 0.06,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-03T00:02:14.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-03T00:32:12.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-03T01:02:14.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-04T00:02:14.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-05T00:02:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    }
-   ]
-  },
   "hondarribia": {
    "spot": "hondarribia",
    "examenes": 294,
@@ -588,6 +480,114 @@
      "mostrado": [
       0.3,
       0.4
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "nz-riverton": {
+   "spot": "nz-riverton",
+   "examenes": 20,
+   "suspensos": 0,
+   "errorMedio": 0.06,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-03T00:32:12.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-03T01:02:14.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-04T00:02:14.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-05T00:02:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-05T00:32:11.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    }
+   ]
+  },
+  "nz-aramoana": {
+   "spot": "nz-aramoana",
+   "examenes": 10,
+   "suspensos": 0,
+   "errorMedio": 0.01,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-11-27T00:40:08.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.2
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-11-28T00:05:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.2
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-11-28T00:35:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.2
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-11-29T00:05:04.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-11-30T00:10:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
      ],
      "error": 0
     }
