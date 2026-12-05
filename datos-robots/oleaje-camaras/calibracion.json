@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-05T08:38:04.707Z",
- "lineasHistorial": 15511,
+ "fecha": "2026-12-05T09:07:58.845Z",
+ "lineasHistorial": 15521,
  "etiquetas": 2387,
  "etiquetasClaude": 327,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3178,
+   "a": 1.3169,
    "p": 0.5,
-   "n": 454,
+   "n": 455,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -19,7 +19,7 @@
     "2026-11-26T08",
     "2026-11-26T14"
    ],
-   "dias": 55,
+   "dias": 56,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
@@ -27,16 +27,16 @@
    "correlacion": -0.094
   },
   "hondarribia/bocana": {
-   "a": 2.7643,
+   "a": 2.7537,
    "p": 0.5,
-   "n": 60,
+   "n": 61,
    "nEtiquetas": 13,
    "nEtiquetasClaude": 2,
    "franjasClaude": [
     "2026-10-08T16",
     "2026-10-12T16"
    ],
-   "dias": 32,
+   "dias": 33,
    "hMin": 0.05,
    "hMax": 1.05,
    "errorRel": 1,
@@ -58,9 +58,9 @@
    "correlacion": 0.168
   },
   "zarautz/dinamico": {
-   "a": 2.663,
+   "a": 2.6627,
    "p": 0.5,
-   "n": 1390,
+   "n": 1391,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -91,7 +91,7 @@
     "2026-11-25T12",
     "2026-11-25T14"
    ],
-   "dias": 58,
+   "dias": 59,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -183,9 +183,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.6628,
+   "a": 1.6605,
    "p": 0.5,
-   "n": 218,
+   "n": 219,
    "nEtiquetas": 60,
    "nEtiquetasClaude": 14,
    "franjasClaude": [
@@ -203,12 +203,12 @@
     "2026-11-07T14",
     "2026-11-25T12"
    ],
-   "dias": 53,
+   "dias": 54,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.05
+   "correlacion": -0.051
   },
   "sopelana/principal": {
    "a": 2.182,
@@ -543,8 +543,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.541,
-    "pares": 847
+    "ruido": 0.54,
+    "pares": 848
    }
   },
   "getaria": {
@@ -589,10 +589,10 @@
   },
   "bakio": {
    "sustituye": true,
-   "motivo": "estable (±29 % entre lecturas cercanas)",
+   "motivo": "estable (±25 % entre lecturas cercanas)",
    "ruido": {
-    "ruido": 0.291,
-    "pares": 41
+    "ruido": 0.249,
+    "pares": 42
    }
   },
   "sopelana": {
@@ -706,10 +706,10 @@
    "cerca": 0.791
   },
   "bakio": {
-   "n": 36,
+   "n": 37,
    "suficiente": false,
-   "lineas": 0.241,
-   "cerca": 0.015
+   "lineas": 0.202,
+   "cerca": -0.023
   },
   "donostia": {
    "n": 8,
