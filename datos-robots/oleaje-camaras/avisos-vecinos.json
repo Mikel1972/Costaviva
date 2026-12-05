@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-05T03:07:24.996Z",
+ "actualizado": "2026-12-05T03:37:25.520Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "clave": "mundaka",
-   "alto": 7,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -28,7 +28,7 @@
   },
   {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 10,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -36,33 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T03:00",
-   "antes": 1.2,
-   "referencia": 0.8,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-29T03:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-11-28T09:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-11-28T03:37:23.888Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1763,6 +1736,24 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-05T00:37:25.795Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-06T03:00",
+   "antes": 1.1,
+   "referencia": 0.9,
+   "visto": "2026-12-05T03:37:25.520Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-06T03:00",
+   "antes": 0.8,
+   "referencia": 0.5,
+   "visto": "2026-12-05T03:37:25.520Z"
   }
  ]
 }
