@@ -1389,7 +1389,7 @@
   "diario.marca_sin_gps": "Não foi possível obter a tua posição. Liga a localização do telemóvel e tenta novamente.",
   "diario.marca_pide_nombre": "Nome da marca (o peixe, o pico, a pedra…). Podes deixá-lo em branco.",
   "diario.marca_error": "Não foi possível guardar a marca.",
-  "diario.marca_nombre": "Nome",
+  "diario.marca_nombre": "✏️ Editar",
   "diario.marca_sin_nombre": "Marca {n}",
   "diario.confirmar_borrar_marca": "Apagar esta marca?",
   "mapa.marcas.titulo": "As minhas marcas",

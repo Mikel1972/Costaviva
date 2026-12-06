@@ -1873,6 +1873,23 @@ function marcasDeEntrada(iso, salidaId) {
 // "marca" } o null (= puerto de salida). puntoCapturaInicial: el que tenía
 // la captura al abrirla para editar (para saber si hay que borrarlo).
 let puntoCaptura = null, puntoCapturaInicial = null;
+// La captura tal como estaba al abrirla para editar (especie y creado_en):
+// para cambiar también el nombre de su marca automática.
+let capturaAlAbrir = null;
+// Marca que dejó sola una captura en barco (mismo nombre que el pez, creada
+// a la vez que la captura; ver guardarCaptura). Al cambiar el pez se
+// renombra con él (2026-12-06, Mikel: «¿por qué pone pargo?»: se guardó como
+// Pargo con la foto y luego se corrigió a Breca). Si la captura no tenía
+// punto, toma el de esa marca, que es donde se pescó.
+async function marcaDeCaptura(salidaId, captura) {
+  if (!captura?.especie || !captura?.creado_en) return null;
+  const { data, error } = await supabase.from("marcas_pesca").select("id, lat, lon, creado_en")
+    .eq("salida_id", salidaId).eq("nombre", String(captura.especie).slice(0, 60));
+  if (error || !data?.length) return null;
+  const t = Date.parse(captura.creado_en);
+  const cerca = data.map((m) => ({ m, d: Math.abs(Date.parse(m.creado_en) - t) })).filter((x) => x.d <= 120000).sort((a, b) => a.d - b.d);
+  return cerca[0]?.m || null;
+}
 function engancharPuntoCaptura(iso, salidaId, inicial) {
   puntoCaptura = inicial ? { ...inicial, origen: "guardado" } : null;
   puntoCapturaInicial = inicial;
@@ -2131,6 +2148,19 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
       return;
     }
     // La hora pudo cambiar: se recalculan sus condiciones.
+    if (enBarco && capturaAlAbrir && capturaAlAbrir.especie !== especie) {
+      try {
+        const marca = await marcaDeCaptura(salidaId, capturaAlAbrir);
+        if (marca) {
+          await supabase.from("marcas_pesca").update({ nombre: especie.slice(0, 60) }).eq("id", marca.id);
+          const deMarca = PuntoCaptura.puntoValido(marca);
+          if (!punto && !puntoCapturaInicial && deMarca) {
+            const { error: errPunto } = await supabase.from("capturas").update(PuntoCaptura.columnasPunto(deMarca)).eq("id", idExistente);
+            if (!errPunto) punto = deMarca;
+          }
+        }
+      } catch (e) { console.warn("Marca de la captura:", e?.message); }
+    }
     if (hora && salidaDelDia) completarCaptura(idExistente, salidaDelDia, hora, punto);
   } else {
     // Sin cobertura (2026-11-19): se guarda en el móvil con las fotos y se
@@ -2781,6 +2811,7 @@ async function mostrarFormularioNuevaCaptura(iso, salidaId) {
   estimacionFoto = null;
   selectorHoraCaptura = crearSelectorHora("ruedaCapturaHora", null);
   engancharPuntoCaptura(iso, salidaId, null);
+  capturaAlAbrir = null;
   engancharFormularioCaptura(iso, salidaId, null, 0);
   zona.scrollIntoView({ behavior: "smooth", block: "end" });
 }
@@ -2790,6 +2821,7 @@ async function mostrarFormularioEditarCaptura(iso, salidaId, captura) {
   await prepararEspeciesCaptura();
   zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId), marcasDeEntrada(iso, salidaId));
   engancharPuntoCaptura(iso, salidaId, PuntoCaptura.puntoValido(captura));
+  capturaAlAbrir = { especie: captura.especie, creado_en: captura.creado_en };
   // Capturas antiguas: el valor guardado es el nombre exacto de la opción
   // (las 7 de siempre siguen con su texto); si no está, «Otra» con el texto.
   const selEspecie = document.getElementById("capturaEspecie");
