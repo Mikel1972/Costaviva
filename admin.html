@@ -56,6 +56,16 @@
   .mensaje.error { display: block; background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); }
   .mensaje.ok { display: block; background: var(--ok-fondo); color: var(--ok-texto); border: 1px solid var(--ok-borde); }
 
+  /* Ideas y mejoras (2026-12-06) */
+  .buzon-admin-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .buzon-admin-item { background: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+  .buzon-admin-item[data-estado="hecha"], .buzon-admin-item[data-estado="descartada"] { opacity: 0.65; }
+  .buzon-admin-cab { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; font-size: 13px; }
+  .buzon-admin-texto { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .buzon-admin-resp { font-size: 12.5px; overflow-wrap: anywhere; }
+  .buzon-admin-item textarea { width: 100%; box-sizing: border-box; font: 13px/1.4 var(--f-texto); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 8px; background: var(--fondo); color: var(--tinta); }
+  .buzon-admin-item select { font-size: 12px; }
+  .buzon-admin-msg { font-size: 12px; color: var(--tinta-2); align-self: center; }
   /* Matriz de momentos (2026-12-04) */
   .controles-matriz { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12.5px; margin: 6px 0; }
   .controles-matriz label { display: flex; flex-direction: column; gap: 3px; }
@@ -316,6 +326,17 @@
     </table>
   </div>
   <ul id="listaAciertos" class="pl-lista"></ul>
+  <!-- «💬 Ideas y mejoras» (2026-12-06): lo que mandan los usuarios desde la
+       app (tabla privada sugerencias). Lo leen admin_sugerencias() y
+       admin_marcar_sugerencia() (es_admin()). assets/js/buzon-admin.js. -->
+  <h2 style="font-size:15px; margin:28px 0 6px;" id="ideas">💬 Ideas y mejoras</h2>
+  <p class="resumen" style="margin:0 0 6px;">Lo que escriben los usuarios desde el menú 👤 o el pie de las pantallas. El email sale solo si marcaron «Podéis responderme por email». Las nuevas de cada día llegan también en el email del informe diario.</p>
+  <div class="controles-matriz">
+    <label>Tipo <select id="buzonFiltroTipo"><option value="">Todos</option><option value="mejora">🔧 Algo no va bien</option><option value="otra">💬 Algo más</option></select></label>
+    <label>Estado <select id="buzonFiltroEstado"><option value="">Todos</option><option value="nueva" selected>Nuevas</option><option value="vista">Vistas</option><option value="hecha">Hechas</option><option value="descartada">Descartadas</option></select></label>
+  </div>
+  <p class="resumen" id="buzonEstado" role="status">Cargando…</p>
+  <ul id="buzonLista" class="buzon-admin-lista"></ul>
   <!-- Matriz de momentos (2026-12-04): un punto por captura, picada o rato
        sin nada, con todas las variables (tabla privada matriz_momentos, la
        lee admin_matriz_momentos(); solo el admin). assets/js/matriz-mapa.js. -->
@@ -429,6 +450,7 @@ import * as MatrizMapa from "/assets/js/matriz-mapa.js";
 import * as LT from "/assets/js/linea-tiempo.js";
 import { regionPorCoordenadas, zonaPorCoordenadas } from "/assets/js/regiones.js";
 import { montarPlanificador, montarAciertos } from "/assets/js/planificador-vista.js";
+import { montarBuzonAdmin } from "/assets/js/buzon-admin.js";
 
 // Panel de administrador (2026-09-13), pedido explícito del usuario:
 // ver quién está inscrito, pudiendo pausarlo o eliminarlo — "como en
@@ -591,6 +613,7 @@ await cargarUsuarios();
   document.getElementById("plHasta").value = `${dia(2)}T20:00`;
   montarPlanificador({ supabase }).catch((e) => console.error("Planificador:", e));
   montarAciertos({ supabase }).catch((e) => console.error("Aciertos:", e));
+  montarBuzonAdmin({ supabase }).catch((e) => console.error("Ideas y mejoras:", e));
 }
 
 // ---------------------------------------------------------------------------

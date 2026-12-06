@@ -1348,6 +1348,7 @@
       <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
         <button type="button" id="btnInvitarAmigo" data-i18n="comun.menu.invitar">🎁 Invita a un amigo: 1 mes gratis</button>
         <button type="button" id="btnGuia" data-i18n="comun.menu.guia">📖 Cómo funciona</button>
+        <button type="button" id="btnBuzon" data-i18n="buzon.menu">💬 Ideas y mejoras</button>
         <a class="menu-enlace" href="/spots" data-i18n="comun.menu.guias">🧭 Spots, especies y mareas por zona</a>
         <a class="menu-enlace" href="/aprende" data-i18n="comun.menu.aprende">📚 Aprende a pescar</a>
         <!-- 2026-11-26 (Mikel): cambiar dónde se abre el mapa (perfiles.base_*). -->
@@ -1733,6 +1734,8 @@
     <!-- Atribución obligatoria de las fuentes (CC BY 4.0 de MET Norway y de ECMWF Open Data, licencia de Copernicus Marine); meteo.js la cambia por las que de verdad se pintan. -->
     <div class="atribucion-boyas" style="margin-top:6px; font-size:10.5px; line-height:1.4; color:var(--tinta-2); text-align:center;" data-i18n-html="mapa.atrib.boyas">Boyas: Puertos del Estado vía <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener" style="color:inherit;">E.U. Copernicus Marine Service</a> (Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener" style="color:inherit;">doi:10.48670/moi-00043</a>)</div>
     <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
+    <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la ficha del spot. -->
+    <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
   </div>
 </div>
 
@@ -7587,6 +7590,7 @@ function comprobarAvisoRayos() {
 </nav>
 
 <script type="module" src="/assets/js/guia.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
 <script type="module" src="/assets/js/guia-botones.js"></script>
 <!-- Hoja de previsión del spot (2026-11-19, assets/js/hoja-prevision.js). -->
 <div class="hoja-prev" id="hojaPrevision" role="dialog" aria-modal="true" aria-labelledby="hpTitulo" hidden>

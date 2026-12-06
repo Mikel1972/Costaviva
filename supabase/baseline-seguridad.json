@@ -708,6 +708,26 @@
       "policies": []
     },
     {
+      "tablename": "sugerencias",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada usuario inserta solo sus sugerencias",
+          "cmd": "a",
+          "roles": [
+            "authenticated"
+          ]
+        },
+        {
+          "name": "cada usuario ve solo sus sugerencias",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
       "tablename": "suscripciones",
       "rls_enabled": true,
       "policies": [

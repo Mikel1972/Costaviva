@@ -134,6 +134,56 @@ Cómo se lanza ahora (desde main, con `actions_run_trigger`):
 `{"confirmacion": "aplicar", "migracion": "20261011230000_cobro_prueba_14_dias_plan_gratis.sql"}`.
 Lógica en `.github/scripts/migraciones.mjs`, test en `test/migraciones.test.js`.
 
+## «💬 Ideas y mejoras»: buzón de los usuarios (2026-12-06, Mikel: «igual deberíamos crear un textual para que nos sugieran ideas, propongan cosas o comenten fallos»)
+
+Nombre y textos decididos por Mikel: el botón es **«💬 Ideas y mejoras»**
+(en «Ideas & improvements», pt «Ideias e melhorias»; nunca «fallos») y hay
+**solo dos opciones**: «🔧 Algo no va bien» (tipo `mejora`, ayuda «cuéntanos
+qué pasó y en qué pantalla») y «💬 ¿Algo más que quieras contarnos?» (tipo
+`otra`, «ideas, propuestas, lo que sea»). La tabla admite también `idea`
+(primer diseño), pero la ventana no lo ofrece. Sin IA.
+
+- **App** (`assets/js/buzon.js`, módulo cargado en index, diario, alarma y
+  grupos junto a `guia.js`): `#btnBuzon` en el menú 👤 (tras «Cómo
+  funciona») y un enlace pequeño `.enlace-buzon[data-buzon-abrir]` al pie de
+  `.contenido` (en el mapa, al pie de la ficha del spot). Ventana propia
+  (nunca `confirm()`), sin `on*=`: tipo, texto ≤ 2.000, «Podéis responderme
+  por email» marcada, la frase RGPD, y se guardan solos la página (sin query),
+  el idioma, dispositivo (movil/tableta/ordenador), navegador en corto
+  («Safari 18 · iOS 18») y `version_app` si hay `<meta name="costaviva-version">`
+  (hoy no hay: va null). Envía por REST a `/rest/v1/sugerencias` con el token
+  de la sesión del localStorage (`return=minimal`). Sin red, a la cola de
+  `cola-sin-conexion.js` (tipo `"sugerencia"`) y se sube sola al volver la
+  red o al abrir otra pantalla; el diario no la cuenta como apunte. Sin la
+  migración (404 PGRST205) dice «Todavía no disponible» y lo escrito queda de
+  borrador (`localStorage` `cv-buzon-borrador`). Límite superado: lo dice.
+  Textos `buzon.*` en es/en/pt. El CSS va dentro del módulo (no en
+  costaviva.css, que se copia a las páginas públicas).
+- **Base de datos**: `20261206120000_sugerencias.sql` (**sin aplicar**).
+  Tabla privada `sugerencias`, FK a `auth.users` ON DELETE CASCADE (se va con
+  la cuenta). RLS: insertar y ver solo lo suyo (`to authenticated`); sin
+  UPDATE ni DELETE; anon nada. Permisos por columna: el usuario no ve
+  `nota_admin`. Trigger `sugerencias_antes_insertar` (definer): fuerza
+  `estado='nueva'`, sin nota, y como mucho **10 por usuario en 24 h**
+  (`limite_diario_sugerencias`). Admin: `admin_sugerencias(p_estado, p_tipo,
+  p_limite)` (email solo si `responder`) y `admin_marcar_sugerencia(p_id,
+  p_estado, p_nota)` (null deja la nota, '' la borra); ambas definer,
+  `search_path` fijo y `es_admin()`. En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` («estricta»).
+- **Admin**: sección `#ideas` de `admin.html` (`assets/js/buzon-admin.js`):
+  filtros por tipo y estado (por defecto, nuevas), texto, fecha, página,
+  dispositivo, navegador, si se puede responder (con `mailto:`), botones
+  Vista / Hecha / Descartar, nota interna y Guardar. Todo con `textContent`.
+- **Aviso a Mikel**: una línea en el email del informe diario, **solo en el
+  email** (nunca Issue ni repo: es público), `functions/_lib/sugerencias.js`:
+  «Ideas y mejoras nuevas: N (X «algo no va bien», Y otras)» de las últimas
+  24 h, con el texto recortado (160) de los «algo no va bien» (10 como mucho).
+- **RGPD**: sección `#ideas-y-mejoras` y fila en `#plazos` («mientras tengas
+  la cuenta») de `/privacidad` (es, en, pt).
+- Pruebas: `test/buzon.test.js` (tests.yml) y
+  `test/navegador/buzon.test.mjs` (navegador.yml: enviar, sin migración, sin
+  cobertura y en inglés; `CAPTURA_BUZON=<png>` guarda la ventana en el móvil).
+
 ## Lonjas de Galicia: primera venta por día, lonja y especie (2026-10-22, aprobado por Mikel)
 
 Para etiquetar después las zonas calientes de la flota (AIS) como

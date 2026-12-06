@@ -213,6 +213,7 @@
     <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
       <button type="button" id="btnInvitarAmigo" data-i18n="comun.menu.invitar_amigo">📤 Invitar a un amigo</button>
       <button type="button" id="btnGuia" data-i18n="comun.menu.guia">📖 Cómo funciona</button>
+      <button type="button" id="btnBuzon" data-i18n="buzon.menu">💬 Ideas y mejoras</button>
       <button type="button" id="btnMiSuscripcion" data-i18n="comun.menu.suscripcion">💳 Mi suscripción</button>
       <button type="button" id="btnCerrarSesion" data-i18n="comun.menu.cerrar_sesion">🚪 Cerrar sesión</button>
       <div data-i18n-selector></div>
@@ -288,6 +289,8 @@
     </div>
     <div class="mensaje" id="mensajeCaida"></div>
   </div>
+  <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la pantalla. -->
+  <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
 </div>
 
 <div class="cuenta-atras-overlay" id="overlayCaida">
@@ -1001,5 +1004,6 @@ document.addEventListener("visibilitychange", () => {
 </script>
 
 <script type="module" src="/assets/js/guia.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
 </body>
 </html>
