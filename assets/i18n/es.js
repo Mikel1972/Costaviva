@@ -1534,6 +1534,27 @@
   "susc.borrar.error.admin": "Las cuentas de administrador no se pueden borrar desde aquí.",
   "susc.borrar.error.stripe": "No hemos podido cancelar tu suscripción en el sistema de pagos, así que no hemos borrado nada. Inténtalo en unos minutos; si sigue fallando, escríbenos a datos@costaviva.org.",
   "susc.borrar.error.sin_configurar": "Ahora mismo no podemos borrar cuentas desde la app. Escríbenos a datos@costaviva.org y lo hacemos nosotros.",
-  "susc.borrar.error.fallo": "No se ha podido borrar la cuenta. Inténtalo de nuevo en unos minutos; si sigue fallando, escríbenos a datos@costaviva.org."
+  "susc.borrar.error.fallo": "No se ha podido borrar la cuenta. Inténtalo de nuevo en unos minutos; si sigue fallando, escríbenos a datos@costaviva.org.",
+  "buzon.menu": "💬 Ideas y mejoras",
+  "buzon.titulo": "💬 Ideas y mejoras",
+  "buzon.intro": "¿Algo no va bien o se te ocurre cómo mejorar la app? Cuéntanoslo.",
+  "buzon.tipo": "¿Qué nos cuentas?",
+  "buzon.tipo.mejora": "🔧 Algo no va bien",
+  "buzon.tipo.otra": "💬 ¿Algo más que quieras contarnos?",
+  "buzon.ayuda.mejora": "Cuéntanos qué pasó y en qué pantalla.",
+  "buzon.ayuda.otra": "Ideas, propuestas, lo que sea.",
+  "buzon.texto_aria": "Tu mensaje",
+  "buzon.contador": "{n}/2000 caracteres",
+  "buzon.responder": "Podéis responderme por email",
+  "buzon.rgpd": "Guardamos tu mensaje para mejorar la app. Si marcas la casilla, podremos escribirte.",
+  "buzon.enviar": "Enviar",
+  "buzon.enviando": "Enviando…",
+  "buzon.gracias": "¡Gracias! Lo leemos todo.",
+  "buzon.en_cola": "Sin cobertura: lo enviaremos solo en cuanto vuelva la señal.",
+  "buzon.vacio": "Escribe algo antes de enviar.",
+  "buzon.no_disponible": "Todavía no disponible. Lo que has escrito se queda guardado aquí; inténtalo más tarde.",
+  "buzon.limite": "Has llegado al máximo de 10 mensajes en un día. Lo que has escrito se queda guardado; mañana podrás enviarlo.",
+  "buzon.sin_sesion": "Tienes que volver a entrar en tu cuenta para enviarlo. Lo que has escrito se queda guardado.",
+  "buzon.error": "No se ha podido enviar. Lo que has escrito se queda guardado; inténtalo de nuevo."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

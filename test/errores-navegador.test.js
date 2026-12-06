@@ -182,13 +182,15 @@ test("informe-diario-email.js añade la sección al email (y la escapa en el HTM
     if (String(url).includes("api.resend.com")) { enviados.push(JSON.parse(init.body)); return Response.json({ id: "e1" }); }
     // Embudo de 7 días (2026-12-02, _lib/embudo.js), detrás de los errores.
     if (String(url).includes("/rest/v1/rpc/embudo_semanal")) return Response.json({ code: "PGRST202" }, { status: 404 });
+    // Ideas y mejoras (2026-12-06, _lib/sugerencias.js), detrás del embudo.
+    if (String(url).includes("/rest/v1/sugerencias")) return Response.json({ code: "PGRST205" }, { status: 404 });
     throw new Error("fetch inesperado: " + url);
   };
   const env = { CRON_SECRET: "c", RESEND_API_KEY: "r", ADMIN_EMAIL: "admin@costaviva.invalid", RESEND_FROM_EMAIL: "avisos@costaviva.invalid", SUPABASE_SERVICE_ROLE_KEY: "svc" };
   try {
     const res = await informeEmail.onRequestPost({ env, request: new Request(`${ORIGEN}/informe-diario-email`, { method: "POST", headers: { "X-Cron-Secret": "c", "Content-Type": "application/json" }, body: JSON.stringify({ texto: "### 2026-12-02\n- Smoke test: OK\n" }) }) });
     assert.equal(res.status, 200);
-    assert.match(enviados[0].text, /- Smoke test: OK\n- Errores en el navegador \(24 h\): 1 distintos, 4 veces\.\n  - 4× \/diario: <b>boom<\/b>\n- Embudo de 7 días \(solo email\): sin datos \(falta aplicar la migración 20261202200000_embudo_semanal\.sql\)\.\n$/);
+    assert.match(enviados[0].text, /- Smoke test: OK\n- Errores en el navegador \(24 h\): 1 distintos, 4 veces\.\n  - 4× \/diario: <b>boom<\/b>\n- Embudo de 7 días \(solo email\): sin datos \(falta aplicar la migración 20261202200000_embudo_semanal\.sql\)\.\n- Ideas y mejoras nuevas: sin datos \(falta aplicar la migración 20261206120000_sugerencias\.sql\)\.\n$/);
     assert.match(enviados[0].html, /&lt;b&gt;boom&lt;\/b&gt;/);
     assert.doesNotMatch(enviados[0].html, /<b>boom/);
   } finally {

@@ -1534,6 +1534,27 @@
   "susc.borrar.error.admin": "Administrator accounts cannot be deleted from here.",
   "susc.borrar.error.stripe": "We could not cancel your subscription in the payment system, so nothing has been deleted. Try again in a few minutes; if it keeps failing, write to us at datos@costaviva.org.",
   "susc.borrar.error.sin_configurar": "We cannot delete accounts from the app right now. Write to us at datos@costaviva.org and we will do it for you.",
-  "susc.borrar.error.fallo": "The account could not be deleted. Try again in a few minutes; if it keeps failing, write to us at datos@costaviva.org."
+  "susc.borrar.error.fallo": "The account could not be deleted. Try again in a few minutes; if it keeps failing, write to us at datos@costaviva.org.",
+  "buzon.menu": "💬 Ideas & improvements",
+  "buzon.titulo": "💬 Ideas & improvements",
+  "buzon.intro": "Something not working right, or an idea to make the app better? Tell us.",
+  "buzon.tipo": "What would you like to tell us?",
+  "buzon.tipo.mejora": "🔧 Something isn't working right",
+  "buzon.tipo.otra": "💬 Anything else you'd like to tell us?",
+  "buzon.ayuda.mejora": "Tell us what happened and on which screen.",
+  "buzon.ayuda.otra": "Ideas, suggestions, anything.",
+  "buzon.texto_aria": "Your message",
+  "buzon.contador": "{n}/2000 characters",
+  "buzon.responder": "You can reply to me by email",
+  "buzon.rgpd": "We keep your message to improve the app. If you tick the box, we may write to you.",
+  "buzon.enviar": "Send",
+  "buzon.enviando": "Sending…",
+  "buzon.gracias": "Thank you! We read everything.",
+  "buzon.en_cola": "No signal: we'll send it automatically as soon as you're back online.",
+  "buzon.vacio": "Write something before sending.",
+  "buzon.no_disponible": "Not available yet. What you've written is kept here; please try again later.",
+  "buzon.limite": "You've reached the limit of 10 messages a day. What you've written is kept; you can send it tomorrow.",
+  "buzon.sin_sesion": "You need to sign in again to send it. What you've written is kept.",
+  "buzon.error": "It couldn't be sent. What you've written is kept; please try again."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

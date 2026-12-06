@@ -60,3 +60,12 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.predicciones_guardadas', 'spot', $$'prueba-{lado}'$$),
   ('public.predicciones_guardadas', 'modalidad', $$'costa'$$),
   ('public.predicciones_guardadas', 'especie', $$'lubina'$$);
+-- Ideas y mejoras (2026-12-06): cada uno solo lo suyo, sin excepciones (ni
+-- siquiera una futura compartida con '*'). El usuario solo inserta y lee;
+-- valores válidos para sembrar.
+insert into rls_prueba.estricta (tabla, motivo) values
+  ('public.sugerencias', 'mensajes privados al equipo: cada uno ve solo los suyos, nadie edita ni borra');
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.sugerencias', 'tipo', $$'idea'$$),
+  ('public.sugerencias', 'texto', $$'mensaje de prueba {lado}'$$),
+  ('public.sugerencias', 'estado', $$'nueva'$$);

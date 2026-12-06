@@ -124,6 +124,7 @@
     <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
       <button type="button" id="btnInvitarAmigo" data-i18n="comun.menu.invitar_amigo">📤 Invitar a un amigo</button>
       <button type="button" id="btnGuia" data-i18n="comun.menu.guia">📖 Cómo funciona</button>
+      <button type="button" id="btnBuzon" data-i18n="buzon.menu">💬 Ideas y mejoras</button>
       <button type="button" id="btnMiSuscripcion" data-i18n="comun.menu.suscripcion">💳 Mi suscripción</button>
       <button type="button" id="btnCerrarSesion" data-i18n="comun.menu.cerrar_sesion">🚪 Cerrar sesión</button>
       <div data-i18n-selector></div>
@@ -163,6 +164,8 @@
     <h2 data-i18n="grupos.mis_grupos">Mis grupos</h2>
     <div id="listaGrupos"><p style="font-size:12px; color:var(--tinta-3);" data-i18n="comun.cargando">Cargando…</p></div>
   </div>
+  <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la pantalla. -->
+  <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
 </div>
 
 <nav class="tabs-nav">
@@ -476,5 +479,6 @@ await cargarGrupos();
 </script>
 
 <script type="module" src="/assets/js/guia.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
 </body>
 </html>

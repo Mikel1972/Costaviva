@@ -230,6 +230,7 @@
     <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
       <button type="button" id="btnInvitarAmigo" data-i18n="comun.menu.invitar_amigo">📤 Invitar a un amigo</button>
       <button type="button" id="btnGuia" data-i18n="comun.menu.guia">📖 Cómo funciona</button>
+      <button type="button" id="btnBuzon" data-i18n="buzon.menu">💬 Ideas y mejoras</button>
       <button type="button" id="btnMiSuscripcion" data-i18n="comun.menu.suscripcion">💳 Mi suscripción</button>
       <button type="button" id="btnCerrarSesion" data-i18n="comun.menu.cerrar_sesion">🚪 Cerrar sesión</button>
       <div data-i18n-selector></div>
@@ -254,6 +255,8 @@
     <span><span class="chip" style="background:var(--ok);"></span><span data-i18n="diario.leyenda.con_captura">con captura</span></span>
     <span><span class="chip" style="background:var(--superficie); border:1px solid var(--linea);"></span><span data-i18n="diario.leyenda.sin_registrar">sin registrar</span></span>
   </div>
+  <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la pantalla. -->
+  <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
 </div>
 
 <div class="panel-dia" id="panelDia">
@@ -424,7 +427,7 @@ document.getElementById("btnCerrarSesion").addEventListener("click", async (e) =
   e.preventDefault();
   // Lo apuntado sin cobertura y aún sin subir se perdería: se avisa antes.
   let pendientes = 0;
-  try { pendientes = (await ColaSinConexion.listar()).filter((i) => !i.usuario || i.usuario === usuario.id).length; } catch {}
+  try { pendientes = (await ColaSinConexion.listar()).filter((i) => i.tipo !== "sugerencia" && (!i.usuario || i.usuario === usuario.id)).length; } catch {}
   if (pendientes && !confirm(I18n.t("diario.sin_conexion.cerrar_sesion", { n: pendientes }))) return;
   try { await ColaSinConexion.borrarTodo(); } catch {}
   try { localStorage.removeItem(CLAVE_ULTIMO_USUARIO); } catch {}
@@ -2843,7 +2846,8 @@ async function pintarAvisoPendientes() {
   const el = document.getElementById("avisoPendientes");
   if (!el) return;
   let n = 0;
-  try { n = (await ColaSinConexion.listar()).filter((i) => !i.usuario || i.usuario === usuario.id).length; } catch { n = 0; }
+  // Los mensajes de «Ideas y mejoras» van en la misma cola pero no son apuntes (assets/js/buzon.js).
+  try { n = (await ColaSinConexion.listar()).filter((i) => i.tipo !== "sugerencia" && (!i.usuario || i.usuario === usuario.id)).length; } catch { n = 0; }
   el.hidden = n === 0;
   el.textContent = n ? "⏳ " + I18n.t("diario.sin_conexion.pendientes", { n }) : "";
 }
@@ -2906,5 +2910,6 @@ renderCalendario();
 </script>
 
 <script type="module" src="/assets/js/guia.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
 </body>
 </html>
