@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-06T08:46:51.015Z",
- "lineasHistorial": 15755,
+ "fecha": "2026-12-06T09:08:04.640Z",
+ "lineasHistorial": 15765,
  "etiquetas": 2391,
  "etiquetasClaude": 331,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.171
   },
   "zarautz/dinamico": {
-   "a": 2.6611,
+   "a": 2.6612,
    "p": 0.5,
-   "n": 1405,
+   "n": 1406,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 34,
    "franjasClaude": [
@@ -91,7 +91,7 @@
     "2026-11-25T12",
     "2026-11-25T14"
    ],
-   "dias": 59,
+   "dias": 60,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -133,9 +133,9 @@
    "correlacion": 0.045
   },
   "deba/rompiente": {
-   "a": 2.2534,
+   "a": 2.2526,
    "p": 0.5,
-   "n": 467,
+   "n": 468,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -301,18 +301,18 @@
    "correlacion": 0.15
   },
   "mutriku/principal": {
-   "a": 1.8469,
+   "a": 1.8459,
    "p": 0.5,
-   "n": 17,
+   "n": 18,
    "nEtiquetas": 7,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 8,
+   "dias": 9,
    "hMin": 0.3,
    "hMax": 3.56,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.072
+   "correlacion": -0.062
   },
   "orio/principal": {
    "a": 2.1903,
@@ -359,9 +359,9 @@
    "correlacion": 0.408
   },
   "zarautz/principal": {
-   "a": 1.9685,
+   "a": 1.9682,
    "p": 0.5,
-   "n": 131,
+   "n": 132,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 2,
    "franjasClaude": [
@@ -371,7 +371,7 @@
    "dias": 36,
    "hMin": 0.3,
    "hMax": 6.49,
-   "errorRel": 0.999,
+   "errorRel": 0.997,
    "pocosDatos": false,
    "correlacion": 0.051
   },
@@ -546,7 +546,7 @@
    "motivo": "468 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 862
+    "pares": 863
    }
   },
   "getaria": {
@@ -648,15 +648,15 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 91,
+   "n": 92,
    "suficiente": true,
-   "lineas": -0.142,
-   "cerca": -0.006
+   "lineas": -0.145,
+   "cerca": 0.006
   },
   "sopelana": {
-   "n": 66,
+   "n": 67,
    "suficiente": true,
-   "lineas": -0.294,
+   "lineas": -0.291,
    "cerca": -0.207
   },
   "castrourdiales": {
