@@ -1,6 +1,6 @@
 // Generado por scripts/oleaje-camaras/medir-espuma.mjs (sesgo-plazo.mjs). No editar a mano.
 export default {
- "generado": "2026-12-04T22:37:27.619Z",
+ "generado": "2026-12-06T00:37:22.215Z",
  "k": 10,
  "nMin": 20,
  "camaras": {
@@ -243,31 +243,31 @@ export default {
   },
   "nz-riverton": {
    "0-6": {
-    "factor": 0.943,
-    "n": 17,
-    "peso": 17,
+    "factor": 0.935,
+    "n": 18,
+    "peso": 18,
     "mae": 0.07,
     "maeCorregido": 0.06
    },
    "6-24": {
-    "factor": 0.95,
-    "n": 15,
-    "peso": 15,
-    "mae": 0.06,
-    "maeCorregido": 0.05
+    "factor": 0.912,
+    "n": 17,
+    "peso": 17,
+    "mae": 0.08,
+    "maeCorregido": 0.07
    },
    "24-48": {
-    "factor": 0.933,
-    "n": 31,
-    "peso": 31,
-    "mae": 0.06,
-    "maeCorregido": 0.06
+    "factor": 0.903,
+    "n": 34,
+    "peso": 34,
+    "mae": 0.08,
+    "maeCorregido": 0.07
    },
    "48-72": {
-    "factor": 0.928,
-    "n": 13,
-    "peso": 13,
-    "mae": 0.06,
+    "factor": 0.915,
+    "n": 14,
+    "peso": 14,
+    "mae": 0.07,
     "maeCorregido": 0.05
    }
   },
@@ -367,29 +367,29 @@ export default {
  "global": {
   "24-48": {
    "factor": 0.809,
-   "n": 1091,
-   "peso": 1089.6,
+   "n": 1094,
+   "peso": 1092.6,
    "mae": 0.2,
    "maeCorregido": 0.18
   },
   "6-24": {
-   "factor": 0.783,
-   "n": 1164,
-   "peso": 1163.3,
+   "factor": 0.782,
+   "n": 1166,
+   "peso": 1165.3,
    "mae": 0.22,
    "maeCorregido": 0.18
   },
   "0-6": {
-   "factor": 0.958,
-   "n": 25,
-   "peso": 25,
+   "factor": 0.951,
+   "n": 26,
+   "peso": 26,
    "mae": 0.07,
    "maeCorregido": 0.06
   },
   "48-72": {
    "factor": 0.806,
-   "n": 924,
-   "peso": 924,
+   "n": 925,
+   "peso": 925,
    "mae": 0.22,
    "maeCorregido": 0.19
   }
