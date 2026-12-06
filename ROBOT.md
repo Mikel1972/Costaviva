@@ -10616,3 +10616,10 @@ Datos: `camaras-estado.json` de 2026-12-06T03:02Z (fresco). En rojo: valencia (`
 - **pasaia**: la imagen de detectia.net tiene Last-Modified 2026-12-05 18:04 GMT (para al anochecer) y son las 05:4x UTC, aún de noche: nocturna, revisar de día. Bakio y Mundaka, igual.
 - Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión; quedan para la siguiente.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-06 05:55 UTC — robot buscador de fuentes (rutina): domingo, presión atmosférica e histórico (semana ISO 49 % 3 = 1)
+- Sin cambios de código; solo propuesta (tocar `functions/prevision.js` es decisión de Mikel).
+- IPMA (Portugal) sigue respondiendo: `observations.json` 200 (~1 MB), última hora 2026-12-06T05:00, 227 estaciones, **80 con `pressao` real**; `stations.json` 200. Sigue válido como presión medida para los spots de Portugal (estilo `ESTACIONES_AEMET`). Licencia aún sin confirmar: `ipma.pt/pt/siteinfo/` da 200 (29 KB) pero no localicé texto de licencia abierta con una búsqueda rápida; pedir/confirmar antes de integrar.
+- MeteoGalicia: `servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action` responde 200 (alternativa a la ruta antigua en 404); sin comprobar aún que traiga presión ni su licencia. Siguiente pasada: mirar variables y términos.
+- Nada que añadir a ROBOT_REGLAS.md.
+Firmado: robot buscador de fuentes (rutina), 2026-12-06 05:55 UTC.
