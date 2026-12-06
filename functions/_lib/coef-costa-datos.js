@@ -1,11 +1,11 @@
 // Generado por scripts/oleaje-camaras/medir-espuma.mjs (coef-costa.js). No editar a mano.
 export default {
- "generado": "2026-12-06T14:19:51.225Z",
- "n": 2347,
+ "generado": "2026-12-06T23:37:25.884Z",
+ "n": 2352,
  "k": 8,
  "global": {
   "coef": 0.263,
-  "n": 2347
+  "n": 2352
  },
  "camaras": {
   "zarautz": {
@@ -376,7 +376,7 @@ export default {
    "n": 20,
    "tamanos": {
     "pequeno": {
-     "coef": 0.629,
+     "coef": 0.628,
      "n": 9,
      "periodos": {
       "corto": {
@@ -420,7 +420,7 @@ export default {
    "n": 50,
    "tamanos": {
     "pequeno": {
-     "coef": 0.524,
+     "coef": 0.523,
      "n": 5,
      "periodos": {
       "corto": {
@@ -560,7 +560,7 @@ export default {
      "n": 6,
      "periodos": {
       "corto": {
-       "coef": 0.329,
+       "coef": 0.328,
        "n": 1
       },
       "largo": {
@@ -596,31 +596,31 @@ export default {
    }
   },
   "nz-aramoana": {
-   "coef": 0.304,
-   "n": 21,
+   "coef": 0.298,
+   "n": 23,
    "tamanos": {
     "pequeno": {
-     "coef": 0.347,
-     "n": 19,
+     "coef": 0.334,
+     "n": 21,
      "periodos": {
       "corto": {
-       "coef": 0.347,
-       "n": 19
+       "coef": 0.334,
+       "n": 21
       }
      }
     },
     "medio": {
-     "coef": 0.2,
+     "coef": 0.195,
      "n": 2,
      "periodos": {
       "corto": {
-       "coef": 0.19,
+       "coef": 0.187,
        "n": 2
       }
      }
     },
     "grande": {
-     "coef": 0.192,
+     "coef": 0.187,
      "n": 0,
      "periodos": {}
     }
@@ -653,11 +653,11 @@ export default {
    }
   },
   "nz-riverton": {
-   "coef": 0.179,
-   "n": 102,
+   "coef": 0.177,
+   "n": 105,
    "tamanos": {
     "pequeno": {
-     "coef": 0.269,
+     "coef": 0.268,
      "n": 34,
      "periodos": {
       "corto": {
@@ -671,16 +671,16 @@ export default {
      }
     },
     "medio": {
-     "coef": 0.152,
-     "n": 58,
+     "coef": 0.15,
+     "n": 61,
      "periodos": {
       "corto": {
        "coef": 0.151,
        "n": 50
       },
       "largo": {
-       "coef": 0.152,
-       "n": 8
+       "coef": 0.147,
+       "n": 11
       }
      }
     },
@@ -707,7 +707,7 @@ export default {
   "grande": 0.78
  },
  "globalTamanos": {
-  "pequeno": 0.432,
+  "pequeno": 0.431,
   "medio": 0.239,
   "grande": 0.203
  }
