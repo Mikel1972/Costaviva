@@ -1387,7 +1387,7 @@
   "diario.marca_sin_gps": "Could not get your position. Turn on location on your phone and try again.",
   "diario.marca_pide_nombre": "Mark name (the fish, the pinnacle, the rock…). You can leave it blank.",
   "diario.marca_error": "The mark could not be saved.",
-  "diario.marca_nombre": "Name",
+  "diario.marca_nombre": "✏️ Edit",
   "diario.marca_sin_nombre": "Mark {n}",
   "diario.confirmar_borrar_marca": "Delete this mark?",
   "mapa.marcas.titulo": "My marks",

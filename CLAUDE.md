@@ -7560,11 +7560,13 @@ de las 19:07 UTC de respaldo que no repite; solo main, pausa) lanza
 Mikel: «cuando es embarcación, el spot de salida es uno pero el de capturas irá
 variando». En barco el spot de la salida es el **puerto de salida**; cada
 captura y picada guarda su propio `lat/lon` (`capturas`, `picadas_pesca`;
-migración `20261206150000_punto_captura_picada.sql`, **sin aplicar**).
+migración `20261206150000_punto_captura_picada.sql`, aplicada el 2026-12-06).
 
 - Captura: «¿Dónde?» con puerto, las marcas de la salida o **«📍 Estoy aquí»**
   (GPS al pulsar). Con la jornada en curso y sin elegir nada, el GPS lo pone
-  solo (y deja la marca con el nombre del pez, como antes).
+  solo (y deja la marca con el nombre del pez, como antes). Si luego se
+  cambia el pez, la marca cambia de nombre con él (y, si la captura no tenía
+  punto, toma el de la marca).
 - Picada «+1» en directo: GPS sin hacer esperar; la pastilla enseña 📍.
 - La marea, las condiciones del momento y la matriz (`matriz.mjs`) se calculan
   en ese punto. Sin punto, en el puerto. Lógica pura en

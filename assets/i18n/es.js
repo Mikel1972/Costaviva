@@ -1387,7 +1387,7 @@
   "diario.marca_sin_gps": "No se ha podido saber dónde estás. Activa la ubicación del móvil y vuelve a probar.",
   "diario.marca_pide_nombre": "Nombre de la marca (el pez, el pico, la piedra…). Puedes dejarlo en blanco.",
   "diario.marca_error": "No se ha podido guardar la marca.",
-  "diario.marca_nombre": "Nombre",
+  "diario.marca_nombre": "✏️ Editar",
   "diario.marca_sin_nombre": "Marca {n}",
   "diario.confirmar_borrar_marca": "¿Borrar esta marca?",
   "mapa.marcas.titulo": "Mis marcas",

@@ -89,3 +89,14 @@ test("migración: columnas con su check y los grupos sin el punto exacto", () =>
   const conGrupo = readdirSync(dir).filter((x) => readFileSync(new URL(x, dir), "utf8").includes("function public.obtener_capturas_grupo")).sort();
   assert.equal(conGrupo.at(-1), f);
 });
+
+test("al cambiar el pez de una captura en barco, su marca automática cambia de nombre (Pargo -> Breca)", () => {
+  const html = readFileSync(new URL("../diario.html", import.meta.url), "utf8");
+  assert.match(html, /async function marcaDeCaptura\(salidaId, captura\)/);
+  assert.match(html, /capturaAlAbrir\.especie !== especie/);
+  assert.match(html, /from\("marcas_pesca"\)\.update\(\{ nombre: especie\.slice\(0, 60\) \}\)\.eq\("id", marca\.id\)/);
+  for (const idioma of ["es", "en", "pt"]) {
+    const t = readFileSync(new URL(`../assets/i18n/${idioma}.js`, import.meta.url), "utf8");
+    assert.match(t, /"diario\.marca_nombre": "✏️ /, idioma);
+  }
+});

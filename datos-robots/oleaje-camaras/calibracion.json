@@ -1,8 +1,8 @@
 {
- "fecha": "2026-12-06T14:07:53.912Z",
- "lineasHistorial": 15869,
- "etiquetas": 2399,
- "etiquetasClaude": 339,
+ "fecha": "2026-12-06T23:07:20.976Z",
+ "lineasHistorial": 15935,
+ "etiquetas": 2402,
+ "etiquetasClaude": 342,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.3177,
@@ -60,9 +60,9 @@
   "zarautz/dinamico": {
    "a": 2.6624,
    "p": 0.5,
-   "n": 1418,
+   "n": 1423,
    "nEtiquetas": 426,
-   "nEtiquetasClaude": 36,
+   "nEtiquetasClaude": 37,
    "franjasClaude": [
     "2026-10-08T14",
     "2026-10-08T16",
@@ -90,14 +90,15 @@
     "2026-11-05T16",
     "2026-11-25T12",
     "2026-11-25T14",
-    "2026-12-06T12"
+    "2026-12-06T12",
+    "2026-12-06T14"
    ],
    "dias": 60,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.17
+   "correlacion": 0.171
   },
   "zumaia/c": {
    "a": 1.6676,
@@ -184,11 +185,11 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.651,
+   "a": 1.6516,
    "p": 0.5,
-   "n": 229,
+   "n": 231,
    "nEtiquetas": 60,
-   "nEtiquetasClaude": 16,
+   "nEtiquetasClaude": 17,
    "franjasClaude": [
     "2026-10-08T16",
     "2026-10-15T14",
@@ -404,9 +405,9 @@
    "correlacion": 0.501
   },
   "nz-riverton/principal": {
-   "a": 5.1059,
+   "a": 5.0824,
    "p": 0.5,
-   "n": 1542,
+   "n": 1553,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 104,
    "franjasClaude": [
@@ -549,7 +550,7 @@
    "motivo": "468 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 873
+    "pares": 876
    }
   },
   "getaria": {
@@ -645,7 +646,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1304
+    "pares": 1315
    }
   }
  },
@@ -693,7 +694,7 @@
    "cerca": -0.191
   },
   "nz-riverton": {
-   "n": 458,
+   "n": 470,
    "suficiente": true,
    "lineas": null,
    "cerca": null
@@ -738,16 +739,16 @@
  "previstoVsReal": {
   "global": {
    "24-48": {
-    "factor": 0.812,
-    "n": 1105,
-    "peso": 1103.6,
+    "factor": 0.813,
+    "n": 1108,
+    "peso": 1106.6,
     "mae": 0.2,
     "maeCorregido": 0.18
    },
    "6-24": {
-    "factor": 0.785,
-    "n": 1175,
-    "peso": 1174.3,
+    "factor": 0.786,
+    "n": 1178,
+    "peso": 1177.3,
     "mae": 0.22,
     "maeCorregido": 0.19
    },
@@ -759,9 +760,9 @@
     "maeCorregido": 0.08
    },
    "48-72": {
-    "factor": 0.81,
-    "n": 936,
-    "peso": 936,
+    "factor": 0.811,
+    "n": 939,
+    "peso": 939,
     "mae": 0.22,
     "maeCorregido": 0.19
    }
@@ -770,22 +771,22 @@
    "hondarribia": {
     "24-48": {
      "factor": 0.728,
-     "n": 308,
-     "peso": 308,
+     "n": 309,
+     "peso": 309,
      "mae": 0.16,
      "maeCorregido": 0.08
     },
     "6-24": {
-     "factor": 0.671,
-     "n": 324,
-     "peso": 324,
+     "factor": 0.672,
+     "n": 325,
+     "peso": 325,
      "mae": 0.2,
      "maeCorregido": 0.09
     },
     "48-72": {
-     "factor": 0.692,
-     "n": 260,
-     "peso": 260,
+     "factor": 0.693,
+     "n": 261,
+     "peso": 261,
      "mae": 0.18,
      "maeCorregido": 0.09
     }
@@ -839,22 +840,22 @@
    "zarautz": {
     "24-48": {
      "factor": 0.964,
-     "n": 277,
-     "peso": 277,
+     "n": 278,
+     "peso": 278,
      "mae": 0.19,
      "maeCorregido": 0.19
     },
     "6-24": {
      "factor": 0.936,
-     "n": 292,
-     "peso": 292,
+     "n": 293,
+     "peso": 293,
      "mae": 0.18,
      "maeCorregido": 0.18
     },
     "48-72": {
      "factor": 0.98,
-     "n": 231,
-     "peso": 231,
+     "n": 232,
+     "peso": 232,
      "mae": 0.2,
      "maeCorregido": 0.2
     }
@@ -907,25 +908,25 @@
    },
    "bakio": {
     "6-24": {
-     "factor": 0.947,
-     "n": 46,
-     "peso": 46,
-     "mae": 0.29,
-     "maeCorregido": 0.29
-    },
-    "24-48": {
-     "factor": 0.922,
+     "factor": 0.959,
      "n": 47,
      "peso": 47,
-     "mae": 0.29,
-     "maeCorregido": 0.28
+     "mae": 0.3,
+     "maeCorregido": 0.3
+    },
+    "24-48": {
+     "factor": 0.935,
+     "n": 48,
+     "peso": 48,
+     "mae": 0.3,
+     "maeCorregido": 0.29
     },
     "48-72": {
-     "factor": 0.918,
-     "n": 41,
-     "peso": 41,
-     "mae": 0.32,
-     "maeCorregido": 0.32
+     "factor": 0.932,
+     "n": 42,
+     "peso": 42,
+     "mae": 0.33,
+     "maeCorregido": 0.33
     }
    },
    "sopelana": {
