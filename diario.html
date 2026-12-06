@@ -329,6 +329,7 @@ import * as Regiones from "/assets/js/regiones.js";
 import * as ColaSinConexion from "/assets/js/cola-sin-conexion.js";
 // Desplegable de especie por bloques: «En este spot», resto y «Otra» (2026-12-04).
 import * as EspeciesCaptura from "/assets/js/especies-captura.js";
+import * as PuntoCaptura from "/assets/js/punto-captura.js";
 // ¿Qué buscabas? de la salida (2026-12-04, aprendizaje por momentos).
 import * as Objetivo from "/assets/js/objetivo-salida.js";
 import { declaracionNecesaria, puntoEnEspanaOPortugal, textoParaDeclarar, etiquetaFinActividad, icsRecordatorio, leerDeclaradas, marcarDeclarada } from "/assets/js/declaracion-capturas.js";
@@ -765,11 +766,12 @@ async function cargarDatos() {
   // aún no existe o falla, el diario sigue igual con el número.
   const picadasPorSalida = {};
   if (idsSalidas.length) {
-    const { data: picadas, error: errPicadas } = await supabase
-      .from("picadas_pesca")
-      .select("id, salida_id, hora, marea_tendencia, condiciones, creado_en")
-      .in("salida_id", idsSalidas)
-      .order("creado_en", { ascending: true });
+    // lat/lon: punto de la picada en barco (20261206150000); sin la columna
+    // (migración aún sin aplicar) se pide lo de antes.
+    const pedirPicadas = (cols) => supabase.from("picadas_pesca").select(cols).in("salida_id", idsSalidas).order("creado_en", { ascending: true });
+    const COLS_PICADA = "id, salida_id, hora, marea_tendencia, condiciones, creado_en";
+    let { data: picadas, error: errPicadas } = await pedirPicadas(COLS_PICADA + ", lat, lon");
+    if (errPicadas) ({ data: picadas, error: errPicadas } = await pedirPicadas(COLS_PICADA));
     if (errPicadas) console.warn("Picadas:", errPicadas.message);
     (picadas || []).forEach((p) => {
       (picadasPorSalida[p.salida_id] = picadasPorSalida[p.salida_id] || []).push(p);
@@ -795,11 +797,11 @@ async function cargarDatos() {
   Object.values(capturasPorSalida).flat()
     .filter((c) => "condiciones" in c && c.condiciones == null && c.hora)
     .slice(0, 4)
-    .forEach((c) => completarCaptura(c.id, salidaPorId.get(c.salida_id), c.hora));
+    .forEach((c) => completarCaptura(c.id, salidaPorId.get(c.salida_id), c.hora, PuntoCaptura.puntoValido(c)));
   Object.values(picadasPorSalida).flat().filter((p) => p.condiciones == null || p.condiciones.sol_momento === undefined).slice(0, 6).forEach((p) => {
     const s = salidaPorId.get(p.salida_id);
     const hora = String(p.hora).slice(0, 5);
-    if (s) completarPicada(p.id, s, fechaDePicada(s, hora), hora);
+    if (s) completarPicada(p.id, s, fechaDePicada(s, hora), hora, PuntoCaptura.puntoValido(p));
   });
   construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida });
   mostrarAvisoSinRed(null);
@@ -1442,7 +1444,7 @@ function formularioSalida() {
       <option value="embarcacion">${I18n.t("mapa.ubic.tipo_embarcacion")}</option>
       <option value="submarinismo">${I18n.t("grupos.submarinismo")}</option>
     </select>
-    <label for="salidaSpot">Spot</label>
+    <label for="salidaSpot" id="etiquetaSalidaSpot">${I18n.t("diario.salida.spot")}</label>
     <select id="salidaSpot">
       ${opcionesSpotsPara("costa")}
     </select>
@@ -1864,6 +1866,58 @@ async function tarjetaCapturaHTML(captura, salida) {
 function salidaDeEntrada(iso, salidaId) {
   return (salidasPorFecha[iso] || []).find((e) => e.salida.id === salidaId)?.salida || null;
 }
+function marcasDeEntrada(iso, salidaId) {
+  return (salidasPorFecha[iso] || []).find((e) => e.salida.id === salidaId)?.marcas || [];
+}
+// Punto elegido en el formulario de captura: { lat, lon, origen: "gps" |
+// "marca" } o null (= puerto de salida). puntoCapturaInicial: el que tenía
+// la captura al abrirla para editar (para saber si hay que borrarlo).
+let puntoCaptura = null, puntoCapturaInicial = null;
+function engancharPuntoCaptura(iso, salidaId, inicial) {
+  puntoCaptura = inicial ? { ...inicial, origen: "guardado" } : null;
+  puntoCapturaInicial = inicial;
+  const sel = document.getElementById("capturaPunto");
+  if (!sel) return;
+  const salida = salidaDeEntrada(iso, salidaId);
+  const marcas = marcasDeEntrada(iso, salidaId);
+  const textoEl = document.getElementById("capturaPuntoTexto");
+  const opGps = sel.querySelector('option[value="gps"]');
+  const pintar = () => {
+    const d = PuntoCaptura.describirPunto(puntoCaptura, salida);
+    textoEl.textContent = d
+      ? (d.millas === null ? d.coords : I18n.t("diario.cap.punto_texto", { coords: d.coords, millas: d.millas }))
+      : I18n.t("diario.cap.donde_ayuda");
+  };
+  if (inicial) {
+    const m = PuntoCaptura.marcaCercana(inicial, marcas, 0.01);
+    if (m) sel.value = `marca:${m.id}`;
+    else { opGps.hidden = false; sel.value = "gps"; }
+  }
+  pintar();
+  sel.addEventListener("change", () => {
+    if (sel.value.startsWith("marca:")) {
+      const m = marcas.find((x) => `marca:${x.id}` === sel.value);
+      puntoCaptura = m ? { ...PuntoCaptura.puntoValido(m), origen: "marca" } : null;
+    } else if (sel.value === "") puntoCaptura = null;
+    pintar();
+  });
+  const btn = document.getElementById("btnCapturaGPS");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const texto = btn.textContent;
+    btn.textContent = I18n.t("diario.marcando");
+    try {
+      const pos = PuntoCaptura.puntoValido(await posicionGPS());
+      if (!pos) throw new Error("sin_gps");
+      puntoCaptura = { ...pos, origen: "gps" };
+      opGps.hidden = false;
+      sel.value = "gps";
+      pintar();
+    } catch { alert(I18n.t("diario.marca_sin_gps")); }
+    btn.disabled = false;
+    btn.textContent = texto;
+  });
+}
 function capturasConSitio() {
   return Object.values(salidasPorFecha).flat().flatMap((e) =>
     (e.capturas || []).map((c) => ({ especie: c.especie, lat: e.salida.lat, lon: e.salida.lon, spot_slug: e.salida.spot_slug || null })));
@@ -1896,7 +1950,26 @@ function opcionesEspeciesHTML(salida) {
     + `<optgroup label="${escNombre(I18n.t("diario.esp.no_esta"))}"><option value="Otra">${I18n.t("diario.otra")}</option></optgroup>`;
 }
 
-function formularioCaptura(salida = null) {
+// «¿Dónde?» de la captura en barco: puerto, una marca de la salida o el GPS
+// del móvil con «📍 Estoy aquí» (2026-12-06, Mikel).
+function bloquePuntoCaptura(salida, marcas = []) {
+  if (!PuntoCaptura.conPuntoPropio(salida)) return "";
+  const opcionesMarcas = marcas.filter((m) => PuntoCaptura.puntoValido(m)).map((m, k) =>
+    `<option value="marca:${m.id}">📍 ${escaparMarca(m.nombre || I18n.t("diario.marca_sin_nombre", { n: k + 1 }))}</option>`).join("");
+  return `
+      <label for="capturaPunto">${I18n.t("diario.cap.donde")}</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="capturaPunto" style="flex:1;">
+          <option value="">${I18n.t("diario.cap.puerto")}</option>
+          ${opcionesMarcas}
+          <option value="gps" hidden>${I18n.t("diario.cap.punto_gps")}</option>
+        </select>
+        <button type="button" class="secundario" id="btnCapturaGPS" style="margin:0; width:auto; white-space:nowrap;">${I18n.t("diario.cap.estoy_aqui")}</button>
+      </div>
+      <div class="nota-ficha" id="capturaPuntoTexto" role="status" style="margin-top:4px;"></div>`;
+}
+
+function formularioCaptura(salida = null, marcas = []) {
   const opcionesEspecies = opcionesEspeciesHTML(salida);
   const opcionesTecnicas = TECNICAS.map((t) => `<option value="${t}">${textoTecnica(t)}</option>`).join("");
   return `
@@ -1912,6 +1985,7 @@ function formularioCaptura(salida = null) {
       </div>
       <label>${I18n.t("diario.cap.hora")}</label>
       <div class="hora-select" id="ruedaCapturaHora"></div>
+      ${bloquePuntoCaptura(salida, marcas)}
       <label for="capturaTalla">${I18n.t("diario.cap.talla")}</label>
       <input type="number" id="capturaTalla" step="0.5" min="0" />
       <div class="aviso-talla" id="avisoTallaFormulario" role="status" hidden></div>
@@ -2021,8 +2095,12 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
   // Marea en el momento exacto de la captura (2026-09-19, pedido
   // explícito del usuario) — reutiliza el lat/lon y la fecha ya
   // conocidos de la salida a la que pertenece esta captura.
+  // En barco, en el punto de la captura si lo hay (2026-12-06).
+  const enBarco = PuntoCaptura.conPuntoPropio(salidaDelDia);
+  let punto = enBarco ? PuntoCaptura.puntoValido(puntoCaptura) : null;
+  const lugar = PuntoCaptura.lugarDeMomento(salidaDelDia, punto);
   const marea = hora && salidaDelDia && navigator.onLine !== false
-    ? await mareaEnMomento(salidaDelDia.lat, salidaDelDia.lon, hora, fecha)
+    ? await mareaEnMomento(lugar.lat, lugar.lon, hora, fecha)
     : { altura: null, tendencia: null };
 
   const datos = {
@@ -2034,6 +2112,10 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
     talla_medida: talla ? tallaMedida : null,
     peso_medido: peso ? pesoMedido : null,
     ...(estimacionFoto || {}),
+    // Punto propio (solo en barco). Sin punto no se manda nada, salvo al
+    // editar una que lo tenía y se vuelve al puerto (lat/lon a null).
+    ...PuntoCaptura.columnasPunto(punto),
+    ...(enBarco && idExistente && !punto && puntoCapturaInicial ? { lat: null, lon: null } : {}),
   };
   let capturaId = idExistente;
   if (idExistente) {
@@ -2049,7 +2131,7 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
       return;
     }
     // La hora pudo cambiar: se recalculan sus condiciones.
-    if (hora && salidaDelDia) completarCaptura(idExistente, salidaDelDia, hora);
+    if (hora && salidaDelDia) completarCaptura(idExistente, salidaDelDia, hora, punto);
   } else {
     // Sin cobertura (2026-11-19): se guarda en el móvil con las fotos y se
     // sube sola al volver la red (assets/js/cola-sin-conexion.js).
@@ -2079,17 +2161,25 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
     if (error) { mensajeEl.className = "mensaje error"; mensajeEl.textContent = traducirError(error, I18n.t("diario.error_captura")); btn.disabled = false; return; }
     capturaId = captura.id;
     registrarEvento("crear_captura", { especie, tecnica: tecnica || null });
-    if (hora && salidaDelDia) completarCaptura(capturaId, salidaDelDia, hora);
     // En barco y con la jornada en curso, la captura deja sola una marca
     // en el punto donde se está (GPS), con el nombre del pez (2026-11-08,
     // Mikel: "detectar el punto en el que se está, ya que normalmente no
     // sabes el punto exacto"). Si no hay GPS, la captura se guarda igual.
-    if (salidaDelDia?.tipo_salida === "embarcacion" && salidaDelDia.concluida === false) {
+    // Desde el 2026-12-06 ese punto es también el de la captura (si no se
+    // eligió otro); si se eligió una marca ya existente, no se repite.
+    if (enBarco && salidaDelDia.concluida === false && puntoCaptura?.origen !== "marca") {
       try {
-        const pos = await posicionGPS();
+        const pos = punto || PuntoCaptura.puntoValido(await posicionGPS());
+        if (!pos) throw new Error("sin_gps");
+        if (!punto) {
+          punto = pos;
+          const { error: errPunto } = await supabase.from("capturas").update(PuntoCaptura.columnasPunto(pos)).eq("id", capturaId);
+          if (errPunto) console.warn("Punto de la captura:", errPunto.message);
+        }
         await supabase.from("marcas_pesca").insert({ salida_id: salidaDelDia.id, user_id: usuario.id, nombre: especie.slice(0, 60), lat: pos.lat, lon: pos.lon });
       } catch (e) { console.warn("Marca automática sin GPS:", e?.message); }
     }
+    if (hora && salidaDelDia) completarCaptura(capturaId, salidaDelDia, hora, punto);
   }
   // El panel se repinta entero justo después de guardar (abrirDia más
   // abajo), así que un mensaje en mensajeEl no llegaría a verse — de ahí
@@ -2245,6 +2335,19 @@ async function registrarPicada(salida, horaDada = null) {
     return;
   }
   if (error || !data) { console.warn("Picada:", error?.message); alert(I18n.t("diario.picadas_error")); return; }
+  // En barco y en directo, el punto de la picada es donde se está (GPS), sin
+  // hacer esperar: la picada ya está guardada (2026-12-06, Mikel).
+  if (!horaDada && PuntoCaptura.conPuntoPropio(salida) && salida.concluida === false) {
+    posicionGPS().then(async (pos) => {
+      const punto = PuntoCaptura.puntoValido(pos);
+      if (punto) {
+        const { error: errPunto } = await supabase.from("picadas_pesca").update(PuntoCaptura.columnasPunto(punto)).eq("id", data.id);
+        if (errPunto) console.warn("Punto de la picada:", errPunto.message);
+      }
+      return punto;
+    }).catch(() => null).then((punto) => completarPicada(data.id, salida, fecha, hora, punto));
+    return;
+  }
   completarPicada(data.id, salida, fecha, hora);
 }
 // Todo lo de un momento (picada o captura): lo que guarda la salida para esa
@@ -2267,9 +2370,9 @@ async function extrasDeMomento(salida, fecha, hora) {
   ]);
   return extrasMomento({ etiqueta: `${fecha}T${hora}`, marino, tiempo });
 }
-async function completarPicada(id, salida, fecha, hora) {
+async function completarPicada(id, salida, fecha, hora, punto = null) {
   try {
-    const { c, condiciones } = await condicionesMomento(salida, fecha, hora);
+    const { c, condiciones } = await condicionesMomento(PuntoCaptura.lugarDeMomento(salida, punto), fecha, hora);
     await supabase.from("picadas_pesca").update({
       marea_altura: c.marea_altura, marea_tendencia: c.marea_tendencia, condiciones,
     }).eq("id", id);
@@ -2278,11 +2381,11 @@ async function completarPicada(id, salida, fecha, hora) {
 // Las capturas guardan lo mismo (capturas.condiciones, migración
 // 20261116120000): "y a las especies pescadas" (Mikel, 2026-11-16). Si la
 // columna aún no existe, el update falla sin más y la captura queda igual.
-async function completarCaptura(id, salida, hora) {
+async function completarCaptura(id, salida, hora, punto = null) {
   if (!salida || !hora || !Number.isFinite(salida.lat) || !Number.isFinite(salida.lon)) return;
   const h = String(hora).slice(0, 5);
   try {
-    const { condiciones } = await condicionesMomento(salida, fechaDePicada(salida, h), h);
+    const { condiciones } = await condicionesMomento(PuntoCaptura.lugarDeMomento(salida, punto), fechaDePicada(salida, h), h);
     const { error } = await supabase.from("capturas").update({ condiciones }).eq("id", id);
     if (error) console.warn("Condiciones de la captura:", error.message);
   } catch (e) { console.warn("Condiciones de la captura:", e?.message || e); }
@@ -2309,12 +2412,12 @@ function fechaDePicada(salida, hora) {
   const inicio = salida.hora_inicio ? String(salida.hora_inicio).slice(0, 5) : null;
   return inicio && hora < inicio ? CondSalida.sumarDias(salida.fecha, 1) : salida.fecha;
 }
-async function cambiarHoraPicada(id, salida, horaActual) {
+async function cambiarHoraPicada(id, salida, horaActual, punto = null) {
   const h = horaPicadaValida(prompt(I18n.t("diario.picada_pide_hora"), horaActual));
   if (!h || h === horaActual) return false;
   const { error } = await supabase.from("picadas_pesca").update({ hora: h, marea_altura: null, marea_tendencia: null, condiciones: null }).eq("id", id);
   if (error) { alert(I18n.t("diario.picadas_error")); return false; }
-  await completarPicada(id, salida, fechaDePicada(salida, h), h);
+  await completarPicada(id, salida, fechaDePicada(salida, h), h, punto);
   return true;
 }
 // Lo que se guarda en picadas_pesca.condiciones: TODO lo que calcula
@@ -2338,7 +2441,7 @@ function picadasHTML(salida, idx, lista = []) {
   // cada picada se deben visualizar y poder editar"): una pastilla por
   // picada con la hora, la flecha de la marea y ✏️; tocarla cambia la hora.
   const horas = lista.length
-    ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${lista.map((p) => `<button type="button" class="hora-picada secundario" data-idx="${idx}" data-id="${p.id}" data-hora="${String(p.hora).slice(0, 5)}" title="${I18n.t("diario.picada_cambiar_hora")}" style="margin:0; width:auto; padding:5px 10px; font-size:13px; font-weight:600;">🕐 ${String(p.hora).slice(0, 5)} ${flechaMareaHtml(p.marea_tendencia)} ✏️</button>`).join("")}</div>`
+    ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${lista.map((p) => `<button type="button" class="hora-picada secundario" data-idx="${idx}" data-id="${p.id}" data-hora="${String(p.hora).slice(0, 5)}"${PuntoCaptura.puntoValido(p) ? ` data-lat="${p.lat}" data-lon="${p.lon}"` : ""} title="${I18n.t("diario.picada_cambiar_hora")}" style="margin:0; width:auto; padding:5px 10px; font-size:13px; font-weight:600;">🕐 ${String(p.hora).slice(0, 5)} ${flechaMareaHtml(p.marea_tendencia)}${PuntoCaptura.puntoValido(p) ? " 📍" : ""} ✏️</button>`).join("")}</div>`
     : "";
   return `<div class="fila-picadas">
       <span>🎣 ${n === null ? I18n.t("diario.picadas_sin") : I18n.t(n === 1 ? "diario.picadas_1" : "diario.picadas_n", { n })}</span>
@@ -2425,9 +2528,17 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
   abrirDia(iso, fechaObj);
 }
 
+// En barco el spot de la salida es el puerto (2026-12-06, Mikel): cada
+// captura y picada lleva luego su propio punto (assets/js/punto-captura.js).
+function pintarEtiquetaSpot(tipo) {
+  const el = document.getElementById("etiquetaSalidaSpot");
+  if (el) el.textContent = I18n.t(tipo === "embarcacion" ? "diario.salida.puerto" : "diario.salida.spot");
+}
+
 function engancharFormularioSalida(iso, idExistente) {
   document.getElementById("salidaTipo").addEventListener("change", (e) => {
     document.getElementById("salidaSpot").innerHTML = opcionesSpotsPara(e.target.value);
+    pintarEtiquetaSpot(e.target.value);
   });
   document.getElementById("btnCancelarSalida").addEventListener("click", cancelarFormulario);
   document.getElementById("btnGuardarSalida").addEventListener("click", () => guardarSalida(iso, idExistente));
@@ -2451,6 +2562,7 @@ function mostrarFormularioEditarEntrada(iso, salida) {
   document.getElementById("salidaTipo").value = salida.tipo_salida || "costa";
   document.getElementById("salidaSpot").innerHTML = opcionesSpotsPara(document.getElementById("salidaTipo").value);
   document.getElementById("salidaSpot").value = salida.spot_slug || "";
+  pintarEtiquetaSpot(salida.tipo_salida);
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", salida.hora_inicio ? salida.hora_inicio.slice(0, 5) : null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", salida.hora_fin ? salida.hora_fin.slice(0, 5) : null);
   document.getElementById("salidaNotas").value = salida.notas || "";
@@ -2665,9 +2777,10 @@ async function identificarFotoDesdeArchivo(file) {
 async function mostrarFormularioNuevaCaptura(iso, salidaId) {
   const zona = document.getElementById("zonaFormulario");
   await prepararEspeciesCaptura();
-  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId));
+  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId), marcasDeEntrada(iso, salidaId));
   estimacionFoto = null;
   selectorHoraCaptura = crearSelectorHora("ruedaCapturaHora", null);
+  engancharPuntoCaptura(iso, salidaId, null);
   engancharFormularioCaptura(iso, salidaId, null, 0);
   zona.scrollIntoView({ behavior: "smooth", block: "end" });
 }
@@ -2675,7 +2788,8 @@ async function mostrarFormularioNuevaCaptura(iso, salidaId) {
 async function mostrarFormularioEditarCaptura(iso, salidaId, captura) {
   const zona = document.getElementById("zonaFormulario");
   await prepararEspeciesCaptura();
-  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId));
+  zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId), marcasDeEntrada(iso, salidaId));
+  engancharPuntoCaptura(iso, salidaId, PuntoCaptura.puntoValido(captura));
   // Capturas antiguas: el valor guardado es el nombre exacto de la opción
   // (las 7 de siempre siguen con su texto); si no está, «Otra» con el texto.
   const selEspecie = document.getElementById("capturaEspecie");
@@ -2773,7 +2887,7 @@ async function abrirDia(iso, fechaObj) {
   });
   contEl.querySelectorAll(".hora-picada").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      if (await cambiarHoraPicada(btn.dataset.id, entradas[+btn.dataset.idx].salida, btn.dataset.hora)) recargarDia();
+      if (await cambiarHoraPicada(btn.dataset.id, entradas[+btn.dataset.idx].salida, btn.dataset.hora, PuntoCaptura.puntoValido(btn.dataset))) recargarDia();
     });
   });
   contEl.querySelectorAll(".marcar-aqui").forEach((btn) => {
@@ -2867,7 +2981,7 @@ async function subirApunte(item) {
     const { data: captura, error } = await supabase.from("capturas").insert({ ...item.datos, user_id: usuario.id }).select().single();
     if (error || !captura) return fallo(error);
     registrarEvento("crear_captura", { especie: item.datos.especie, tecnica: item.datos.tecnica || null, sin_conexion: true });
-    if (item.datos.hora && item.salida) completarCaptura(captura.id, item.salida, item.datos.hora);
+    if (item.datos.hora && item.salida) completarCaptura(captura.id, item.salida, item.datos.hora, PuntoCaptura.puntoValido(item.datos));
     if (item.compartir) {
       await sincronizarCompartida(supabase, { capturaId: captura.id, userId: usuario.id, compartir: true, yaCompartida: false }).catch(() => {});
     }
