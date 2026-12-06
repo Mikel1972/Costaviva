@@ -38,6 +38,7 @@ import { normalizarEspecie } from "./momentos.mjs";
 import { contextoSerie, climatologia, CONFIG_VENTANAS, percentil } from "./ventanas.mjs";
 import { distanciaKm, serieDeMeses, mesSiguiente, sumarDias, caudalDeSpot, riosPorSpot, mesesRiosDe } from "../series/series.mjs";
 import "../../assets/js/nivel-indice.js";
+import { puntoValido, conPuntoPropio } from "../../assets/js/punto-captura.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 2 (2026-12-04): río y caudal del día (momento.rio) desde assets/datos/rios.json
@@ -111,11 +112,18 @@ export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], ex
     const ceboDelata = s.cebo_objetivo ? especiesDeCebo(tabla, s.cebo_objetivo).length > 0 : null;
     const base = { user_id: s.user_id, propio: propios.has(s.user_id), salida: s, salida_id: s.id, lat, lon, modalidad, region, objetivo, cebo_delata: ceboDelata };
     const mitad = mitadSalida(s);
+    // En barco, cada captura/picada en su punto si lo tiene (capturas.lat/lon,
+    // picadas_pesca.lat/lon; 2026-12-06, assets/js/punto-captura.js). Sin
+    // punto, el de la salida (el puerto). El momento "nada" va al puerto.
+    const enSuPunto = (x) => {
+      const p = conPuntoPropio(s) ? puntoValido(x) : null;
+      return p ? { lat: p.lat, lon: p.lon, region: regionPorCoordenadas(p.lat, p.lon), punto_propio: true } : {};
+    };
     for (const c of cs) {
       const hora = hhmm(c.hora) || mitad.hora;
       const ids = idsEspecie(mapa, c.especie);
       out.push({
-        ...base, clave: `captura:${c.id}`, tipo: "captura", captura_id: c.id, hora, hora_estimada: !hhmm(c.hora) || (!c.hora && mitad.estimada),
+        ...base, ...enSuPunto(c), clave: `captura:${c.id}`, tipo: "captura", captura_id: c.id, hora, hora_estimada: !hhmm(c.hora) || (!c.hora && mitad.estimada),
         fecha: fechaDeHora(s, hora), especie: ids[0] || normalizarEspecie(c.especie), especie_en_indice: !!ids[0], cantidad: 1,
         que: { talla_cm: r(c.talla_cm ?? c.talla_estimada_cm, 1), talla_medida: c.talla_medida ?? null, peso_g: r(c.peso_g ?? c.peso_estimado_g, 0), tecnica: c.tecnica || null },
         app: c.condiciones && typeof c.condiciones === "object" ? c.condiciones : null,
@@ -124,7 +132,7 @@ export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], ex
     for (const p of ps) {
       const hora = hhmm(p.hora);
       if (!hora) continue;
-      out.push({ ...base, clave: `picada:${p.id}`, tipo: "picada", picada_id: p.id, hora, hora_estimada: false, fecha: fechaDeHora(s, hora), especie: null, cantidad: 1, que: {}, app: p.condiciones && typeof p.condiciones === "object" ? p.condiciones : null });
+      out.push({ ...base, ...enSuPunto(p), clave: `picada:${p.id}`, tipo: "picada", picada_id: p.id, hora, hora_estimada: false, fecha: fechaDeHora(s, hora), especie: null, cantidad: 1, que: {}, app: p.condiciones && typeof p.condiciones === "object" ? p.condiciones : null });
     }
     if (!cs.length) {
       out.push({ ...base, clave: `nada:${s.id}`, tipo: "nada", hora: mitad.hora, hora_estimada: mitad.estimada, fecha: fechaDeHora(s, mitad.hora), especie: null, cantidad: 0, que: {}, app: null });
@@ -296,7 +304,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
     fecha: m.fecha, hora_local: m.hora, region: m.region, modalidad: m.modalidad, spot_serie: fuenteSerie?.startsWith("spot:") ? fuenteSerie.slice(5) : null,
     especie: m.especie ?? null, cantidad: m.cantidad ?? null, objetivo_origen: m.objetivo?.origen ?? null,
     datos: {
-      que: { ...m.que, hora_estimada: !!m.hora_estimada, especie_en_indice: m.especie_en_indice ?? null },
+      que: { ...m.que, hora_estimada: !!m.hora_estimada, especie_en_indice: m.especie_en_indice ?? null, punto_propio: !!m.punto_propio },
       objetivo: m.objetivo ? { especies: m.objetivo.especies, lo_que_salga: m.objetivo.lo_que_salga, origen: m.objetivo.origen, por: m.objetivo.por, tecnicas: m.objetivo.tecnicas, cebo_delata: m.cebo_delata ?? null } : null,
       momento: ctxSerie ? { ...ctxSerie.durante, astro, turbidez, frentes, rio } : { astro, rio },
       antes: ctxSerie?.antes || null,
@@ -399,10 +407,19 @@ async function main() {
   try { salidas = await get(`salidas_pesca?select=${COLS_S},especies_objetivo,tecnicas_objetivo,cebo_objetivo&order=fecha.asc`); }
   catch (e) { if (e.status !== 400) throw e; salidas = await get(`salidas_pesca?select=${COLS_S}&order=fecha.asc`); }
   let capturas;
-  try { capturas = await get("capturas?select=id,salida_id,especie,hora,talla_cm,talla_estimada_cm,talla_medida,peso_g,peso_estimado_g,tecnica,cebo,senuelo,aparejo,condiciones"); }
-  catch (e) { if (e.status !== 400) throw e; capturas = await get("capturas?select=id,salida_id,especie,hora,talla_cm,peso_g,tecnica,cebo,aparejo"); }
+  const COLS_C = "id,salida_id,especie,hora,talla_cm,talla_estimada_cm,talla_medida,peso_g,peso_estimado_g,tecnica,cebo,senuelo,aparejo,condiciones";
+  try { capturas = await get(`capturas?select=${COLS_C},lat,lon`); }
+  catch (e) {
+    if (e.status !== 400) throw e;
+    try { capturas = await get(`capturas?select=${COLS_C}`); }
+    catch (e2) { if (e2.status !== 400) throw e2; capturas = await get("capturas?select=id,salida_id,especie,hora,talla_cm,peso_g,tecnica,cebo,aparejo"); }
+  }
   let picadas = [];
-  try { picadas = await get("picadas_pesca?select=id,salida_id,hora,condiciones"); } catch (e) { if (e.status !== 400 && e.status !== 404) throw e; }
+  try { picadas = await get("picadas_pesca?select=id,salida_id,hora,condiciones,lat,lon"); }
+  catch (e) {
+    if (e.status !== 400 && e.status !== 404) throw e;
+    try { picadas = await get("picadas_pesca?select=id,salida_id,hora,condiciones"); } catch (e2) { if (e2.status !== 400 && e2.status !== 404) throw e2; }
+  }
   let perfiles;
   try { perfiles = await get("perfiles?select=id,email,consiente_uso_datos_capturas"); } catch { perfiles = await get("perfiles?select=id,email"); }
   const propios = new Set((await get("administradores?select=user_id").catch(() => [])).map((x) => x.user_id));

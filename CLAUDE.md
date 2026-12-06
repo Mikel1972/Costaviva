@@ -7554,3 +7554,20 @@ de las 19:07 UTC de respaldo que no repite; solo main, pausa) lanza
   (`scripts/marketing/aciertos/`, con permiso de quien pescó): nada se
   publica solo.
 - Tests: `test/predicciones.test.js` (en `tests.yml`).
+
+## Punto de cada captura y picada en barco (2026-12-06)
+
+Mikel: «cuando es embarcación, el spot de salida es uno pero el de capturas irá
+variando». En barco el spot de la salida es el **puerto de salida**; cada
+captura y picada guarda su propio `lat/lon` (`capturas`, `picadas_pesca`;
+migración `20261206150000_punto_captura_picada.sql`, **sin aplicar**).
+
+- Captura: «¿Dónde?» con puerto, las marcas de la salida o **«📍 Estoy aquí»**
+  (GPS al pulsar). Con la jornada en curso y sin elegir nada, el GPS lo pone
+  solo (y deja la marca con el nombre del pez, como antes).
+- Picada «+1» en directo: GPS sin hacer esperar; la pastilla enseña 📍.
+- La marea, las condiciones del momento y la matriz (`matriz.mjs`) se calculan
+  en ese punto. Sin punto, en el puerto. Lógica pura en
+  `assets/js/punto-captura.js`; test `test/punto-captura.test.js`.
+- Privado: `obtener_capturas_grupo()` quita `lat/lon` (los grupos no ven el
+  punto). La comunidad sigue con la salida difuminada a 5 km.
