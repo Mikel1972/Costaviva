@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-06T00:37:23.571Z",
+ "actualizado": "2026-12-06T00:55:11.860Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1657,6 +1657,24 @@
    "antes": 0.7,
    "referencia": 0.5,
    "visto": "2026-12-05T21:37:26.398Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-07T00:00",
+   "antes": 0.9,
+   "referencia": 0.8,
+   "visto": "2026-12-06T00:55:11.860Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-07T00:00",
+   "antes": 0.7,
+   "referencia": 0.5,
+   "visto": "2026-12-06T00:55:11.860Z"
   }
  ]
 }
