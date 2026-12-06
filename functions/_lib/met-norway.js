@@ -55,7 +55,8 @@ const VARIABLES = {
   // Rachas (2026-12-05): Locationforecast solo da wind_speed_of_gust en
   // Escandinavia (comprobado en /complete para Bizkaia y Auckland). Se
   // devuelven null con su unidad para no romper la forma; no cuentan como
-  // cubiertas (con OPEN_METEO_API_KEY salen de Open-Meteo, fuentes.js).
+  // cubiertas. Desde el 2026-12-06 salen de ECMWF Open Data
+  // (rachas-ecmwf.js; con OPEN_METEO_API_KEY, de Open-Meteo; fuentes.js).
   wind_gusts_10m: "g",
 };
 export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v] !== "g"));
@@ -127,8 +128,8 @@ function valorEn(serie, col, ms) {
   return v === undefined ? null : v;
 }
 
-const FACTOR_VIENTO = { kmh: 3.6, ms: 1, kn: 1.943844, mph: 2.236936 };
-const UNIDAD_VIENTO = { kmh: "km/h", ms: "m/s", kn: "kn", mph: "mp/h" };
+export const FACTOR_VIENTO = { kmh: 3.6, ms: 1, kn: 1.943844, mph: 2.236936 };
+export const UNIDAD_VIENTO = { kmh: "km/h", ms: "m/s", kn: "kn", mph: "mp/h" };
 const UNIDADES = { p: "hPa", t: "°C", c: "%", wd: "°", pr1: "mm" };
 
 const red1 = (v) => (v === null || v === undefined ? null : Math.round(v * 10) / 10);

@@ -1,0 +1,5 @@
+# Dependencias de descargar-rachas-ecmwf.py (fuentes-gratuitas.yml, parte
+# rachas). Versión fija. eccodes trae la librería ecCodes de ECMWF dentro de
+# la rueda (libeccodes + libaec para el empaquetado CCSDS de los GRIB2).
+eccodes==2.41.0
+numpy==2.2.6

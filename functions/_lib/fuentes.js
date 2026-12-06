@@ -18,6 +18,11 @@
 // interruptor cuenta como la fuente libre y nunca se llama a Open-Meteo
 // (test/sin-open-meteo.test.js). Lo que ninguna fuente libre da sale null.
 //
+// Rachas (2026-12-06): MET Norway no las da fuera de Escandinavia; salen de
+// ECMWF Open Data (rachas-ecmwf.js, instantánea del bucket cada 12 h) cuando
+// la atmósfera va por la libre. Si esa instantánea falta, null y la
+// petición sigue (nunca tumban el resto).
+//
 // Variables de entorno (Cloudflare Pages, Production y Preview van por
 // separado, y hace falta redeploy; en GitHub Actions, variables del repo):
 //   FUENTE_ATMOSFERA = metno (defecto) | openmeteo (solo con key)
@@ -41,12 +46,13 @@ import { leerInstantanea, mismoPunto } from "./instantaneas.js";
 import { pedirEra5, ventanaPasada, ATRIBUCION_ERA5, ATRIBUCION_ERA5_HTML } from "./era5.js";
 import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 import { rellenarPasadoMet } from "./pasado-met.js";
+import { pedirRachasEcmwf, VARIABLES_ECMWF, ATRIBUCION_ECMWF, ATRIBUCION_ECMWF_HTML } from "./rachas-ecmwf.js";
 
 export const GRUPOS = {
   forecast: {
     // Rachas en el grupo del viento: MET Norway no las da fuera de Escandinavia
-    // (comprobado el 2026-12-05 en /complete para Bizkaia y Auckland), así
-    // que sin key salen null.
+    // (comprobado el 2026-12-05 en /complete para Bizkaia y Auckland); con
+    // la fuente libre salen de ECMWF Open Data (2026-12-06).
     viento: ["windspeed_10m", "wind_speed_10m", "winddirection_10m", "wind_direction_10m", "wind_gusts_10m"],
     presion: ["pressure_msl"],
     nubes_lluvia: ["cloudcover", "cloud_cover", "precipitation"],
@@ -80,6 +86,7 @@ export function hayClaveOpenMeteo(env) {
 export const ATRIBUCIONES = {
   openmeteo: ATRIBUCION_OPEN_METEO,
   metno: ATRIBUCION_MET_NORWAY,
+  ecmwf: ATRIBUCION_ECMWF,
   copernicus: `Datos de mar: ${ATRIBUCION_COPERNICUS}`,
   era5: ATRIBUCION_ERA5,
 };
@@ -88,6 +95,7 @@ export const ATRIBUCIONES_HTML = {
     'Datos meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> ' +
     '(<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)',
   metno: ATRIBUCION_MET_NORWAY_HTML,
+  ecmwf: ATRIBUCION_ECMWF_HTML,
   copernicus: ATRIBUCION_COPERNICUS_HTML,
   era5: ATRIBUCION_ERA5_HTML,
 };
@@ -106,7 +114,13 @@ function leerFuente(env, nombre, api) {
 //   3. sin interruptor, la libre; con key, lo que la libre no da, Open-Meteo.
 // Con una API que no sea forecast/marine (archive...), Open-Meteo con key;
 // sin key, null (nadie la pide así desde la web).
+// Las rachas, cuando tocaría MET Norway (que no las da), van a "ecmwf".
 export function fuenteDeVariable(api, variable, env = {}) {
+  const f = fuenteDeVariableBase(api, variable, env);
+  return f === "metno" && VARIABLES_ECMWF.has(variable) ? "ecmwf" : f;
+}
+
+function fuenteDeVariableBase(api, variable, env) {
   const grupos = GRUPOS[api];
   const clave = hayClaveOpenMeteo(env);
   if (!grupos) return clave ? "openmeteo" : null;
@@ -207,6 +221,10 @@ async function pedirAdaptador(api, fuente, coords, sp, hourly, current, opciones
     );
     if (opciones.pasado !== false) await rellenarPasadoMet(lista, coords, sp, hourly, { ...opciones, region });
     return lista;
+  }
+  if (api === "forecast" && fuente === "ecmwf") {
+    // Nunca lanza: sin instantánea, null (conDatos = false).
+    return pedirRachasEcmwf(coords, sp, { ...opciones, hourly, current });
   }
   if (api === "marine" && fuente === "copernicus") {
     return pedirCopernicusMar(coords, sp, { ...opciones, hourly, current });
@@ -343,7 +361,10 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
           const d = await pedirOpenMeteo(api, consultaCon(sp, vars.hourly, vars.current), { apiKey: claveOpenMeteo(env), fetchImpl });
           return { fuente, vars, lista: Array.isArray(d) ? d : [d] };
         }
-        return { fuente, vars, lista: await pedirAdaptador(api, fuente, coords, sp, vars.hourly, vars.current, opciones) };
+        const r = await pedirAdaptador(api, fuente, coords, sp, vars.hourly, vars.current, opciones);
+        // ECMWF devuelve { lista, conDatos }: sin datos no se cita la fuente.
+        if (r && !Array.isArray(r) && Array.isArray(r.lista)) return { fuente, vars, lista: r.lista, sinDatos: !r.conDatos };
+        return { fuente, vars, lista: r };
       } catch (e) {
         throw marcarFallo(e, fuente);
       }
@@ -351,19 +372,38 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   );
 
   // Base: la respuesta de Open-Meteo si la hay (su eje y metadatos), si no la
-  // primera fuente.
-  partes.sort((a, b) => (a.fuente === "openmeteo" ? -1 : b.fuente === "openmeteo" ? 1 : 0));
+  // primera fuente; ECMWF (solo rachas, sin elevación) la última.
+  const orden = (f) => (f === "openmeteo" ? 0 : f === "ecmwf" ? 2 : 1);
+  partes.sort((a, b) => orden(a.fuente) - orden(b.fuente));
   const [primera, ...resto] = partes;
+  const propias = (p) => (p.sinDatos ? [] : [p.fuente]);
   // fuentes_datos: la de cada parte y las que el adaptador añadió (p. ej.
   // "metno" si rellenó horas pasadas de ERA5 con lo guardado).
-  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [...new Set([primera.fuente, ...(o?.fuentes_datos || [])])], fuentes_variables: fuentesVariables }));
+  const salida = primera.lista.map((o) => ({ ...o, fuentes_datos: [...new Set([...propias(primera), ...(o?.fuentes_datos || [])])], fuentes_variables: fuentesVariables }));
   for (const p of resto) {
     salida.forEach((o, i) => {
       if (p.lista[i]) mezclar(o, p.lista[i], p.vars.hourly, p.vars.current);
-      for (const f of [p.fuente, ...(p.lista[i]?.fuentes_datos || [])]) if (!o.fuentes_datos.includes(f)) o.fuentes_datos.push(f);
+      for (const f of [...propias(p), ...(p.lista[i]?.fuentes_datos || [])]) if (!o.fuentes_datos.includes(f)) o.fuentes_datos.push(f);
     });
   }
+  if (fuentesVariables.wind_gusts_10m === "ecmwf") for (const o of salida) rachaNoMenorQueViento(o);
   return coords.length === 1 ? salida[0] : salida;
+}
+
+// La racha nunca por debajo del viento medio de la misma respuesta
+// (2026-12-06). Con ECMWF (0,25°) para la racha y MET Norway para el viento
+// medio, en algún spot de costa los dos modelos no casan (Cádiz: viento de
+// MET 32 km/h y racha de ECMWF 23 a la misma hora) y la app enseñaría
+// "viento 32 (rachas de 23)". Una racha es, por definición, al menos el
+// viento medio: se sube hasta él. Solo cuando la respuesta trae los dos y en
+// las mismas unidades (la misma consulta); nunca se inventa una racha donde
+// ECMWF no da nada.
+export function rachaNoMenorQueViento(o) {
+  const h = o?.hourly;
+  const g = h?.wind_gusts_10m;
+  const w = h?.windspeed_10m || h?.wind_speed_10m;
+  if (!Array.isArray(g) || !Array.isArray(w)) return;
+  for (let i = 0; i < g.length; i++) if (g[i] !== null && w[i] !== null && w[i] !== undefined && w[i] > g[i]) g[i] = w[i];
 }
 
 // Fuentes usadas en una respuesta (objeto o array), para la atribución.

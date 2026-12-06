@@ -32,6 +32,14 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               capas/historico/frentes-AAAA-MM-DD.json con el mismo cálculo
 #               (descargar-capas.py --desde/--hasta); salta los días que ya
 #               están en el bucket; como mucho `max_dias` por ejecución
+#   rachas      2 veces al día (09:13 y 21:13 UTC, ~1 h después de que ECMWF
+#               publique las ejecuciones de 00 y 12 UTC) y a mano: rachas de
+#               viento a 10 m de ECMWF Open Data (IFS 0,25°, 10fg/10fg3, CC BY
+#               4.0) en las celdas de los spots de España, Portugal y NZ ->
+#               atmosfera/rachas-es.json y atmosfera/rachas-nz.json
+#               (2026-12-06; MET Norway no da rachas fuera de Escandinavia).
+#               Sin cuenta ni clave; ~28 MB y ~2-3 min por pasada; si la
+#               última ejecución ya está subida, no baja nada.
 #   comparativa 1 vez al día: archiva lo que prevé cada fuente para las
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
@@ -60,10 +68,12 @@ on:
     - cron: "37 6 * * *"     # comparativa
     - cron: "13 8 * * *"     # pasado
     - cron: "53 16 * * *"    # capas_nz (≈ 5-6 h de la mañana en NZ)
+    - cron: "13 9 * * *"     # rachas (ejecución de 00 UTC de ECMWF)
+    - cron: "13 21 * * *"    # rachas (ejecución de 12 UTC de ECMWF)
   workflow_dispatch:
     inputs:
       parte:
-        description: "atmosfera, mar, pasado, comparativa, todo, historico_frentes o capas_nz (estos dos solo a mano y nunca con todo)"
+        description: "atmosfera, mar, pasado, rachas, comparativa, todo, historico_frentes o capas_nz (estos dos solo a mano y nunca con todo)"
         required: true
         default: "todo"
       dias_pasado:
@@ -195,6 +205,46 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/fuentes/subir-storage.mjs /tmp/pasado
 
+
+  rachas:
+    # Rachas de ECMWF Open Data (2026-12-06, pedido de Mikel). Sin IA, sin
+    # cuenta. Condiciones de ECMWF (www.ecmwf.int/en/forecasts/datasets/
+    # open-data): CC BY 4.0 + ECMWF Terms of Use, uso comercial permitido con
+    # atribución; el portal limita las conexiones simultáneas, así que el
+    # script usa UNA a la vez, con pausa, y solo baja el campo de racha de
+    # cada paso (HTTP Range sobre el .grib2, con el .index). Si un cron se
+    # salta (trampa 15 de comun), la instantánea anterior sigue valiendo
+    # hasta 36 h (instantaneas.js); pasarlo a pg_cron si pasa a menudo.
+    if: >-
+      vars.AUTOMATION_PAUSED != 'true' && (
+        (github.event_name == 'schedule' && (github.event.schedule == '13 9 * * *' || github.event.schedule == '13 21 * * *') && vars.FUENTES_GRATUITAS == 'true') ||
+        (github.event_name == 'workflow_dispatch' && (inputs.parte == 'rachas' || inputs.parte == 'todo')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar ecCodes (versión fija)
+        run: pip install --quiet -r scripts/fuentes/requirements-rachas.txt
+      - name: Rachas de ECMWF Open Data para los spots
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          node scripts/fuentes/puntos.mjs > /tmp/puntos-es.json
+          node scripts/fuentes/puntos.mjs --region nz > /tmp/puntos-nz.json
+          python -I scripts/fuentes/descargar-rachas-ecmwf.py --puntos-es /tmp/puntos-es.json --puntos-nz /tmp/puntos-nz.json \
+            --salida /tmp/rachas --anterior-url https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas
+      - name: Subir a Supabase Storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ ! -d /tmp/rachas/atmosfera ]; then echo "Nada nuevo que subir."; exit 0; fi
+          node scripts/fuentes/subir-storage.mjs /tmp/rachas
 
   historico_frentes:
     # Histórico hacia atrás de 〰 Frentes (2026-10-09): solo a mano. Lanzar

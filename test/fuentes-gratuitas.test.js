@@ -51,8 +51,10 @@ test("interruptores: por defecto, fuentes libres (MET Norway y Copernicus), con 
       assert.equal(fuenteDeVariable("marine", v, env), "copernicus");
     }
   }
-  // Lo que las libres no dan: con key, Open-Meteo; sin key, la libre (null).
-  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", {}), "metno");
+  // Lo que MET no da: las rachas, de ECMWF Open Data (2026-12-06); con key,
+  // Open-Meteo. El periodo de pico del mar de fondo: sin key, la libre (null).
+  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", {}), "ecmwf");
+  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { FUENTE_VIENTO: "metno", OPEN_METEO_API_KEY: "k" }), "ecmwf");
   assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
   assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", {}), "copernicus");
   assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
@@ -343,7 +345,7 @@ test("atribución del navegador = la de functions/_lib/fuentes.js, y se actualiz
   };
   vm.runInNewContext(readFileSync("assets/js/meteo.js", "utf8"), ctx);
   for (const f of Object.keys(ATRIBUCIONES_HTML)) assert.equal(ventana.ATRIBUCIONES_METEO_HTML[f], ATRIBUCIONES_HTML[f], f);
-  assert.equal(ventana.ATRIBUCION_METEO_HTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.copernicus}`);
+  assert.equal(ventana.ATRIBUCION_METEO_HTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.ecmwf} · ${ATRIBUCIONES_HTML.copernicus}`);
   ventana.registrarFuentesMeteo(["openmeteo"]);
   assert.equal(nodos[0].innerHTML, ATRIBUCIONES_HTML.openmeteo);
   ventana.registrarFuentesMeteo(["metno", "copernicus"]);
@@ -351,6 +353,7 @@ test("atribución del navegador = la de functions/_lib/fuentes.js, y se actualiz
   assert.equal(eventos.length, 2);
   assert.match(ATRIBUCIONES_HTML.copernicus, /Generated using E\.U\. Copernicus Marine Service Information/);
   assert.match(ATRIBUCIONES_HTML.metno, /MET Norway.*CC BY 4\.0/);
+  assert.match(ATRIBUCIONES_HTML.ecmwf, /ECMWF Open Data.*CC BY 4\.0/);
 });
 
 // --- Instantánea MET y comparativa ------------------------------------------

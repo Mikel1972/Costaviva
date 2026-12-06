@@ -2042,8 +2042,9 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   /prevision de España y NZ, /viento-campo, ningún host de Open-Meteo en la
   web).
 - **Lo que no tiene alternativa libre sale `null`** (nunca inventado):
-  `wind_gusts_10m` (MET solo da rachas en Escandinavia, comprobado en
-  `/complete` para Bizkaia y Auckland) y `swell_wave_peak_period`
+  ~~`wind_gusts_10m`~~ (MET solo da rachas en Escandinavia, comprobado en
+  `/complete` para Bizkaia y Auckland; **desde el 2026-12-06 salen de ECMWF
+  Open Data**, sección siguiente) y `swell_wave_peak_period`
   (Copernicus no lo da; `periodoFondoPico` usa el periodo medio con el
   cociente de las boyas). Mar de fondo: `VHM0_SW1`/`VTM01_SW1`/`VMDR_SW1`
   (columnas `swh`/`swp`/`swd` de `descargar-ibi.py`; hasta la primera pasada
@@ -2092,7 +2093,69 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   observaciones (`scripts/observaciones/descargar.mjs`): siguen pidiendo
   Open-Meteo **solo con key** (sin ella ya se saltan); pasarlas a ERA5
   (`descargar-era5.py`) + Copernicus reanálisis.
-- Rachas: ECMWF Open Data (`10fg`, CC BY 4.0, GRIB cada 3 h) en un job sin IA.
+- ~~Rachas: ECMWF Open Data~~: hecho el 2026-12-06 (sección siguiente).
+
+## Rachas de viento: ECMWF Open Data (2026-12-06, pedido de Mikel)
+
+Desde la PR #773 `wind_gusts_10m` salía null (MET Norway solo da rachas en
+Escandinavia). Ahora sale del modelo IFS de ECMWF, sin IA, sin cuenta ni
+clave y sin Open-Meteo.
+
+- **Datos** (comprobados en los `.index` y con eccodes el 2026-12-06):
+  `data.ecmwf.int/forecasts/<día>/<00|12>z/ifs/0p25/oper/`, ejecuciones de
+  00 y 12 UTC, pasos 3..144 cada 3 h. `10fg` (pasos 3-90, stepRange
+  "2-3": racha máxima de la hora anterior, lo mismo que `wind_gusts_10m` de
+  Open-Meteo) y `10fg3` (pasos 93-144: la máxima de las 3 h anteriores). El
+  paso 0 no tiene racha. Se baja solo ese campo de cada paso (HTTP Range con
+  el `.index`, ~0,6 MB) y la máscara `lsm` del paso 0: ~28 MB por ejecución.
+- **Licencia y condiciones** (ecmwf.int/en/forecasts/datasets/open-data):
+  "governed by the Creative Commons CC-BY-4.0 licence and the ECMWF Terms of
+  Use ... may be redistributed and used commercially, subject to appropriate
+  attribution". El portal limita las conexiones simultáneas y guarda las
+  últimas 12 ejecuciones: el script usa una conexión, con pausa, dos veces
+  al día, y no baja nada si la ejecución ya está en el bucket. Crédito
+  «Rachas: ECMWF Open Data (CC BY 4.0)» en `ATRIBUCIONES_HTML.ecmwf`,
+  `assets/js/meteo.js` (sale por defecto, con MET y Copernicus), i18n
+  `meteo.atrib.ecmwf`, `mapa.atrib.meteo*`, `index.html` y el planificador.
+  Las páginas públicas y los reels no enseñan rachas: no lo citan.
+- **Robot**: `scripts/fuentes/descargar-rachas-ecmwf.py` (eccodes 2.41.0 y
+  numpy fijos en `requirements-rachas.txt`), job `rachas` de
+  `fuentes-gratuitas.yml`, `schedule` 09:13 y 21:13 UTC (ECMWF publica ~8 h
+  después de cada ejecución; si aún no está, usa la anterior) y a mano
+  (`parte=rachas`). Si los cron de GitHub se saltan a menudo (trampa 15),
+  pasarlo a pg_cron. Medido: ~2-2,5 min por pasada, ~470 MB de RAM antes de
+  recortar por paso (ahora solo guarda las celdas). Repo público: minutos de
+  Actions gratis.
+- **Instantáneas** `atmosfera/rachas-es.json` (España, Portugal, boyas) y
+  `atmosfera/rachas-nz.json`: celdas de 0,25° a ≤ 2 celdas de algún spot
+  (1.092 y 928 celdas, ~190 kB cada una), racha en m/s × 10 cada 3 h,
+  `ejecucion`, `generado_en`, `inicio` y `tierra` (celdas con lsm ≥ 0,5).
+  Cada pasada añade delante hasta 24 h de la instantánea anterior para que
+  las horas ya pasadas de hoy no se queden en blanco. Caché del borde: 1 h
+  (`ttlEdge`). Vigía de frescura: `rachas_ecmwf` y `rachas_ecmwf_nz` (26 h).
+- **Lectura** (`functions/_lib/rachas-ecmwf.js`): `fuenteDeVariable` manda
+  `wind_gusts_10m` a `ecmwf` cuando la atmósfera va por MET (con
+  `OPEN_METEO_API_KEY`, como antes, a Open-Meteo). Vale para el proxy
+  `/meteo/forecast` (planificador, diario) y para `pedirDatosMeteo` con
+  muchos puntos (`/prevision`, que hoy no pide rachas). Hora a hora: lineal
+  entre dos pasos de 3 h, nunca fuera del primero ni del último ni sobre un
+  hueco. Espacio: bilineal entre las 4 celdas, **solo con las de mar si hay
+  alguna** (en Getaria y Bakio la bilineal con celdas de tierra daba rachas
+  por debajo del viento medio). Punto lejos de los spots, instantánea que
+  falta, caducada (> 36 h) o rota: null, y la petición sigue sin citar a
+  ECMWF. **La racha nunca menor que el viento medio de la misma respuesta**
+  (`rachaNoMenorQueViento` de `fuentes.js`): en Cádiz MET y ECMWF no casan.
+- **Comprobación al hacerlo** (6-12-2026, noche de calma; ejecución de las
+  12 UTC del día 5): contra la racha máxima de 25 estaciones de AEMET
+  (`estacionesAemet` de `/prevision`, `vmax`), sesgo +0,8 m/s, MAE 1,3 m/s,
+  RMSE 1,7 m/s (medido 3,9 de media, ECMWF 4,8). Coherencia con el viento
+  medio de MET en las 66 h siguientes: con solo mar, la racha ≥ viento en
+  todas las horas de Bakio, Getaria y A Coruña; Tutukaka 1 hora y Cape Reinga
+  4 de 66 por debajo; Cádiz 22 de 66 (de ahí el suelo). Factor racha/viento
+  mediano de 1,1 a 2,0; rachas máximas de 29-52 km/h. Falta validarlo en un
+  día de temporal.
+- Tests: `test/rachas-ecmwf.test.js` y `test/rachas_ecmwf_test.py` (en
+  `tests.yml`).
 
 ## Open-Meteo: licencia comercial, API key y proxy `/meteo/` (2026-10-08)
 
