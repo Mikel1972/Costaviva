@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-06T21:37:27.451Z",
+ "actualizado": "2026-12-06T22:01:38.295Z",
  "dias": 7,
  "repetidos": [
   {
@@ -37,33 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-29T21:37:33.758Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
