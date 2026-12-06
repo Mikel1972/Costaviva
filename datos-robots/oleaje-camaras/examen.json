@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-06T12:40:16.194Z",
+ "generado": "2026-12-06T14:10:02.709Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 839,
+  "examenes": 842,
   "suspensos": 15
  },
  "suspensos24h": [],
@@ -118,29 +118,11 @@
   },
   "hondarribia": {
    "spot": "hondarribia",
-   "examenes": 266,
+   "examenes": 268,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:25:49.491647+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-04T22:25:49.577538+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-04T22:25:49.658149+00:00",
      "banda": "<0.5",
@@ -165,6 +147,24 @@
      "mostrado": [
       0.4,
       0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-06T13:07:15.750Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-06T13:40:06.748Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
      ],
      "error": 0
     }
@@ -334,20 +334,11 @@
   },
   "sopelana": {
    "spot": "sopelana",
-   "examenes": 67,
+   "examenes": 68,
    "suspensos": 8,
-   "errorMedio": 0.12,
+   "errorMedio": 0.13,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:26:18.840109+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.4
-     ],
-     "error": 0.1
-    },
     {
      "fecha": "2026-12-04T22:26:18.925424+00:00",
      "banda": "0.5-1",
@@ -383,6 +374,15 @@
       0.4
      ],
      "error": 0.1
+    },
+    {
+     "fecha": "2026-12-06T13:04:12.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.6,
+      0.8
+     ],
+     "error": 0.3
     }
    ]
   },
