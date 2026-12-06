@@ -30,14 +30,16 @@
       '<a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, ' +
       '<a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, ' +
       '<a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a>',
+    ecmwf: 'Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (' + CC_BY + ')',
     era5: 'Tiempo pasado: <a href="https://doi.org/10.24381/cds.adbb2d47" target="_blank" rel="noopener">ERA5</a>, ' +
       'contiene información modificada del Servicio de Cambio Climático de Copernicus (C3S) (' + CC_BY + ')',
   };
-  var ORDEN = ["openmeteo", "metno", "era5", "copernicus"];
+  var ORDEN = ["openmeteo", "metno", "ecmwf", "era5", "copernicus"];
   // Hasta que llegue la primera respuesta se citan las fuentes por defecto
-  // (desde el 2026-12-05, MET Norway y Copernicus Marine; el HTML ya lo trae
-  // escrito así). Open-Meteo solo si una respuesta dice que salió de allí.
-  var vistas = { metno: true, copernicus: true };
+  // (desde el 2026-12-05, MET Norway y Copernicus Marine; desde el
+  // 2026-12-06, rachas de ECMWF Open Data; el HTML ya lo trae escrito así).
+  // Open-Meteo solo si una respuesta dice que salió de allí.
+  var vistas = { metno: true, ecmwf: true, copernicus: true };
   var vistasReales = false;
 
   // Idiomas (2026-10-09): en inglés, el texto de assets/i18n/en.js; en
@@ -59,7 +61,7 @@
     if (!vistasReales) { vistas = {}; vistasReales = true; }
     lista.forEach(function (f) { if (ATRIBUCIONES[f]) vistas[f] = true; });
     var ahora = htmlAtribucion();
-    if (!ahora) { vistas = { metno: true, copernicus: true }; ahora = htmlAtribucion(); }
+    if (!ahora) { vistas = { metno: true, ecmwf: true, copernicus: true }; ahora = htmlAtribucion(); }
     window.ATRIBUCION_METEO_HTML = ahora;
     if (ahora === antes) return;
     var nodos = document.querySelectorAll(".atribucion-meteo");

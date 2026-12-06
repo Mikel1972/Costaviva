@@ -836,7 +836,7 @@ export function textoRuta(ruta) {
   const ojos = [...new Set([...(ida?.tramos || []), ...(vuelta?.tramos || [])].flatMap((t) => t.avisos.filter((a) => a.nivel === "ojo").map((a) => a.texto.replace(/\d+([,.]\d+)?/g, "#"))))];
   if (ojos.length) l.push(`  ⚠️ Con precaución en algún tramo: ${ojos.length} tipo${ojos.length === 1 ? "" : "s"} de aviso (detalle tramo a tramo).`);
   if (ruta.nota_paradas) l.push(`  ⚠️ ${ruta.nota_paradas}`);
-  if (ruta.sin_rachas) l.push("  ❔ Rachas: el servidor aún no da rachas en la previsión; míralas en el aviso costero.");
+  if (ruta.sin_rachas) l.push("  ❔ Rachas: sin dato en la previsión (ECMWF Open Data no disponible ahora); míralas en el aviso costero.");
   l.push(`  ${NO_SUSTITUYE}`);
   const bloque = (titulo, p, paradas, nota, planB) => {
     if (!p) return;
@@ -881,7 +881,7 @@ export function textoRuta(ruta) {
   if (ruta.limites?.length) l.push(`  Límites de los datos: ${ruta.limites.join("; ")}.`);
   if (ruta.flota) l.push("", ruta.flota.texto);
   l.push(SIN_LONJA_VASCA);
-  l.push(`Previsión: MET Norway (CC BY 4.0) y E.U. Copernicus Marine Service vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL). ${ruta.llamadas_meteo} consultas a /meteo.`);
+  l.push(`Previsión: MET Norway (CC BY 4.0), rachas de ECMWF Open Data (CC BY 4.0) y E.U. Copernicus Marine Service vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL). ${ruta.llamadas_meteo} consultas a /meteo.`);
   return l.join("\n");
 }
 

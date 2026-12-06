@@ -132,7 +132,8 @@ test("proxy /meteo: todas las variables permitidas, una coordenada, sin Open-Met
     for (const v of todas) assert.equal(d.hourly[v].length, 96, v);
     assert.ok(!d.fuentes_datos.includes("openmeteo"));
     if (api === "forecast") {
-      // Rachas: ninguna fuente libre las da -> null, nunca inventadas.
+      // Rachas: de ECMWF Open Data (test/rachas-ecmwf.test.js); aquí el
+      // bucket simulado no tiene su instantánea -> null, nunca inventadas.
       assert.ok(d.hourly.wind_gusts_10m.every((x) => x === null));
       assert.equal(d.hourly_units.wind_gusts_10m, "km/h");
     } else {

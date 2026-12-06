@@ -3,7 +3,8 @@
 // y /meteo/marine?... (2026-10-08), con las consultas y la forma de
 // Open-Meteo. Desde el 2026-12-05 sirve MET Norway (atmósfera) y Copernicus
 // Marine (mar) por defecto; Open-Meteo solo con OPEN_METEO_API_KEY (plan
-// comercial). Rachas y periodo de pico del mar de fondo: null sin key.
+// comercial). Rachas: de ECMWF Open Data (2026-12-06, rachas-ecmwf.js).
+// Periodo de pico del mar de fondo: null sin key.
 //
 // Por qué: Costaviva es comercial (suscripciones) y Open-Meteo de pago da una
 // API key que NO puede llegar al navegador. index.html y diario.html piden

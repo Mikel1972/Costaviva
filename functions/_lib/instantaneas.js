@@ -48,8 +48,10 @@ export function vaciarMemoriaInstantaneas() {
 // web lo guarda con la Cache API de Cloudflare (gratis) y solo vuelve a
 // Supabase cuando caduca. mar/ se regenera una vez al día (04:47 UTC): 6 h
 // de caché la dejan siempre muy por debajo de MAX_EDAD_HORAS.
+// Las rachas de ECMWF (atmosfera/rachas-*.json) cambian cada 12 h: 1 h.
 export function ttlEdge(ruta, cacheTtl = 900) {
   if (String(ruta).startsWith("mar/")) return Math.max(cacheTtl, 6 * 3600);
+  if (String(ruta).startsWith("atmosfera/rachas-")) return Math.max(cacheTtl, 3600);
   return cacheTtl;
 }
 
