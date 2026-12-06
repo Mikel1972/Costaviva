@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-06T18:37:31.041Z",
+ "actualizado": "2026-12-06T19:07:26.737Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 4,
+   "alto": 3,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -12,7 +12,7 @@
   },
   {
    "clave": "bakio",
-   "alto": 11,
+   "alto": 10,
    "bajo": 1,
    "spots": [
     "bakio",
