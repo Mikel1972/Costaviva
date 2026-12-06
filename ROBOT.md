@@ -10609,3 +10609,10 @@ Datos: `camaras-estado.json` de 2026-12-05T03:02Z (fresco). En rojo: valencia (`
 - Sin fotograma visto con Read de ninguna fuente, así que no se crea ningún spot (regla de "mar a la vista").
 - Para la siguiente vez en esta zona: 3Cat (cámara de Cambrils) y webs municipales de Salou/L'Ametlla de Mar buscando URL directa de imagen; Puertos de Andalucía desde otra vía.
 Firmado: robot buscador de fuentes (rutina), 2026-12-05 05:58 UTC.
+
+### 2026-12-06 05:45 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-06T03:02Z (fresco). En rojo: valencia (`origen_404`, 83 fallos), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria, ext-windy (Roses x2 `windy_no_existe`, Cambrils `windy_inactiva`). Orio ya está en `ok`.
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404 (comprobado hoy); sin cambios desde la pasada de ayer, sin alternativa verificada. No se cambió código.
+- **pasaia**: la imagen de detectia.net tiene Last-Modified 2026-12-05 18:04 GMT (para al anochecer) y son las 05:4x UTC, aún de noche: nocturna, revisar de día. Bakio y Mundaka, igual.
+- Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión; quedan para la siguiente.
+— robot de cámaras caídas (rutina)
