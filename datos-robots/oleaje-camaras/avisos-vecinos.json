@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-06T08:40:12.773Z",
+ "actualizado": "2026-12-06T08:49:17.032Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1774,6 +1774,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-06T06:37:33.437Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-06T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-06T08:49:17.032Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-06T12:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-06T08:49:17.032Z"
   }
  ]
 }
