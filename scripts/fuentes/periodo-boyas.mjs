@@ -122,6 +122,9 @@ export async function aprender({ env = process.env, ahora = Date.now() } = {}) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Sin OPEN_METEO_API_KEY no se llama a Open-Meteo (2026-12-05, sin plan
+  // comercial): la tabla guardada se queda como está.
+  if (!claveOpenMeteo(process.env)) { console.log("::warning::Sin OPEN_METEO_API_KEY: no se recalcula el periodo (la tabla guardada sigue)"); process.exit(0); }
   const { tabla, avisos } = await aprender();
   for (const a of avisos) console.log(`::warning::${a}`);
   const viejo = existsSync(FICHERO) ? leerDatos(readFileSync(FICHERO, "utf8")) : null;

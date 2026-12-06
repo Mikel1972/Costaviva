@@ -26,6 +26,14 @@
 //   sl  sea_level_height_msl     zos (m, sobre el geoide, CON marea)
 //   cv  ocean_current_velocity   |uo,vo| (km/h, como Open-Meteo)
 //   cd  ocean_current_direction  hacia donde va (°, como Open-Meteo)
+//   swh swell_wave_height        VHM0_SW1 (m, primer tren de mar de fondo)
+//   swp swell_wave_period        VTM01_SW1 (s, periodo medio del mar de fondo)
+//   swd swell_wave_direction     VMDR_SW1 (° de donde viene)
+//   (swell_wave_peak_period: Copernicus no lo da; sale null)
+// Nueva Zelanda (2026-12-05): mismo formato con Copernicus GLOBAL (oleaje
+// GLO WAV cada 3 h, pasado a horario en el script; física GLO PHY horaria,
+// SIN marea: la marea de NZ es de LINZ) en mar/nz/spots.json y en las mismas
+// cajas mar/celdas/<k>.json (latitudes negativas, no se pisan con España).
 // La forma de la respuesta y las etiquetas de hora salen de eje-horario.js,
 // idénticas a Open-Meteo. Las horas fuera de lo descargado salen null.
 
@@ -33,7 +41,8 @@ import { ejeHorario, ventanaDeConsulta, etiquetaConDesfase, horaUTC, HORA_MS } f
 import { leerInstantanea, distanciaKm, mismoPunto } from "./instantaneas.js";
 
 export const ATRIBUCION_COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
-export const DOIS_COPERNICUS = ["10.48670/moi-00025", "10.48670/moi-00027"];
+// IBI oleaje y física (España y Portugal) y GLOBAL oleaje y física (NZ).
+export const DOIS_COPERNICUS = ["10.48670/moi-00025", "10.48670/moi-00027", "10.48670/moi-00017", "10.48670/moi-00016"];
 export const ATRIBUCION_COPERNICUS_HTML =
   'Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; ' +
   DOIS_COPERNICUS.map((d) => `<a href="https://doi.org/${d}" target="_blank" rel="noopener">${d}</a>`).join(", ");
@@ -47,8 +56,18 @@ const VARIABLES = {
   sea_level_height_msl: { col: "sl", unidad: "m" },
   ocean_current_velocity: { col: "cv", unidad: "km/h" },
   ocean_current_direction: { col: "cd", unidad: "°" },
+  swell_wave_height: { col: "swh", unidad: "m" },
+  swell_wave_period: { col: "swp", unidad: "s" },
+  swell_wave_direction: { col: "swd", unidad: "°" },
+  // Sin columna: Copernicus no da el periodo de pico del mar de fondo.
+  swell_wave_peak_period: { col: null, unidad: "s" },
 };
-export const VARIABLES_COPERNICUS = new Set(Object.keys(VARIABLES));
+export const VARIABLES_COPERNICUS = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v].col));
+
+// Instantánea de spots de cada región: España y Portugal (IBI) o NZ (GLOBAL).
+export function rutaSpotsMar(coords) {
+  return coords.length && coords.every((c) => c.lat < 0) ? "mar/nz/spots.json" : "mar/spots.json";
+}
 
 // Distancia máxima a una celda de mar para dar dato a un punto suelto. Con
 // la franja costera (una celda cada ~8 km) cualquier punto de costa tiene
@@ -72,6 +91,7 @@ export function cajasCercanas(lat, lon) {
 }
 
 function valor(punto, inicio, col, ms) {
+  if (!col) return null;
   const i = Math.round((ms - inicio) / HORA_MS);
   const arr = punto?.[col];
   if (!arr || i < 0 || i >= arr.length) return null;
@@ -137,7 +157,7 @@ export async function resolverPuntosMar(coords, opciones = {}) {
     const c = await celdaCercana(coords[0].lat, coords[0].lon, opciones);
     if (c) return [c];
   }
-  const spots = await leerInstantanea("mar/spots.json", opciones);
+  const spots = await leerInstantanea(rutaSpotsMar(coords), opciones);
   const inicioSpots = spots ? Date.parse(spots.inicio) : null;
   const salida = [];
   let sueltos = 0;

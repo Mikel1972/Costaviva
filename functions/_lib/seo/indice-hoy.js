@@ -38,7 +38,8 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
       presion: tiempo.hourly.pressure_msl?.[i] ?? null, lluvia: tiempo.hourly.precipitation?.[i] ?? null,
     };
   });
-  const factor = factorOleaje(spotPrev.lat, spotPrev.lon);
+  // El ×1,38 de Gipuzkoa solo con oleaje de Open-Meteo (2026-12-05).
+  const factor = factorOleaje(spotPrev.lat, spotPrev.lon, marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo");
   const mar = {};
   (marino?.hourly?.time || []).forEach((t, i) => {
     const ola = marino.hourly.wave_height?.[i];

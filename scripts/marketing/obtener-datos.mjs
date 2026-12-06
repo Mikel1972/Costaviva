@@ -121,4 +121,4 @@ export function nombreSpot(slug) {
 export function datosTarjetas(spot) {
   return tarjetasCondiciones(spot.bloques[0], spot.marea);
 }
-export const FUENTES_TEXTO = "Datos: Open-Meteo (CC BY 4.0)<br>Batimetría: EMODnet Bathymetry";
+export const FUENTES_TEXTO = "Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service<br>Batimetría: EMODnet Bathymetry";

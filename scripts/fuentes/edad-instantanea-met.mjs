@@ -42,7 +42,7 @@ export function decidirRefresco({
   const refrescar = edadHoras >= refrescarHoras;
   const alerta = edadHoras > alertaHoras;
   const motivo = alerta
-    ? `más de ${alertaHoras} h: /prevision estaba sacando el viento de Open-Meteo`
+    ? `más de ${alertaHoras} h: /prevision no podía usar el viento de esta instantánea (sin OPEN_METEO_API_KEY, NZ y el viento-campo se quedan sin datos a las 36 h)`
     : refrescar ? `${refrescarHoras} h o más: toca rehacerla` : "reciente";
   return { edadHoras, refrescar, alerta, motivo };
 }
@@ -66,10 +66,15 @@ export async function leerLastModified(url, fetchImpl = fetchConTiempo) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const url = `${baseInstantaneas(process.env)}/${RUTA_INSTANTANEA_MET}`;
-  const d = decidirRefresco({ lastModified: await leerLastModified(url) });
+  // España (todos.json) y, desde el 2026-12-05, NZ (nz.json): se rehacen
+  // juntas, así que manda la más vieja (o la que falte).
+  const rutas = [RUTA_INSTANTANEA_MET, "atmosfera/nz.json"];
+  const fechas = await Promise.all(rutas.map((r) => leerLastModified(`${baseInstantaneas(process.env)}/${r}`)));
+  const ms = fechas.map((f) => Date.parse(f || ""));
+  const k = ms.findIndex((x) => !Number.isFinite(x)) >= 0 ? ms.findIndex((x) => !Number.isFinite(x)) : ms.indexOf(Math.min(...ms));
+  const d = decidirRefresco({ lastModified: fechas[k] });
   const edad = formatearEdad(d.edadHoras);
-  const linea = `Instantánea MET Norway (${RUTA_INSTANTANEA_MET}): edad ${edad}, ${d.motivo}; ${d.refrescar ? "se rehace" : "no se toca"}.`;
+  const linea = `Instantánea MET Norway (${rutas[k]}): edad ${edad}, ${d.motivo}; ${d.refrescar ? "se rehace" : "no se toca"}.`;
   console.log(linea);
   if (d.alerta) console.log(`::warning title=Instantánea MET vieja::${linea}`);
   if (process.env.GITHUB_OUTPUT) {

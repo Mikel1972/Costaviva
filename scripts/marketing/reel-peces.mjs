@@ -197,7 +197,7 @@ async function main() {
     ola: { val: `${num(bloque.altura[0])}–${num(bloque.altura[1])} m`, sub: `periodo ${bloque.periodo} s · ${bloque.dirOla.split(" ")[0]}` },
     agua: { val: `${num(bloque.tempAgua)} °C`, sub: `viento ${bloque.viento} km/h ${bloque.dirViento}` },
     indice: { puntuacion: resumen.puntuacion, nivel: resumen.nivel, especie: resumen.especie, tramo: resumen.mejorTramo ? `Mejores horas: ${resumen.mejorTramo.texto}` : "" },
-    credito: `${creditoVideo} · Datos: Open-Meteo (CC BY 4.0)${rio ? " · Confederación Hidrográfica" : ""}`,
+    credito: `${creditoVideo} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service${rio ? " · Confederación Hidrográfica" : ""}`,
   };
   console.log(JSON.stringify({ ...datos, marea: { ...datos.marea, serie: `${dia.length} horas` } }, null, 1));
 
@@ -258,7 +258,7 @@ async function main() {
     `🔗 Mareas, olas, cámaras e índice de pesca en tiempo real, 14 días gratis: ${MARCA_ENLACE}`,
     "",
     "El índice es una orientación con reglas públicas, no una garantía.",
-    `${creditoVideo} · Datos: Open-Meteo (CC BY 4.0)`,
+    `${creditoVideo} · Datos: MET Norway (CC BY 4.0) · E.U. Copernicus Marine Service`,
     "",
     // Pocos y con público (2026-11-19): Instagram recomienda unos 5. #pesca
     // (~3,7 M publicaciones) y #surfcasting (~280 mil); fuera #spinning, que

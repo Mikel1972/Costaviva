@@ -1730,9 +1730,9 @@
       </label>
       <div id="adminFuentesTabla"></div>
     </div>
-    <!-- Atribución obligatoria de Open-Meteo (licencia CC BY 4.0 de sus datos). -->
+    <!-- Atribución obligatoria de las fuentes (CC BY 4.0 de MET Norway, licencia de Copernicus Marine); meteo.js la cambia por las que de verdad se pintan. -->
     <div class="atribucion-boyas" style="margin-top:6px; font-size:10.5px; line-height:1.4; color:var(--tinta-2); text-align:center;" data-i18n-html="mapa.atrib.boyas">Boyas: Puertos del Estado vía <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener" style="color:inherit;">E.U. Copernicus Marine Service</a> (Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener" style="color:inherit;">doi:10.48670/moi-00043</a>)</div>
-    <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
   </div>
 </div>
 
@@ -4438,10 +4438,19 @@ function mareaParaSpotUsuario(horas, alturas, zona = ZONA_POR_DEFECTO) {
 // y por ese lado la boya de referencia no muestra sesgo).
 const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
 const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-function factorOleaje(lat, lon) {
+// Solo con oleaje de Open-Meteo (con el que se calibró contra la boya de
+// Pasaia): con Copernicus IBI (por defecto desde el 2026-12-05) es 1, igual
+// que factorOleaje() de functions/prevision.js. `fuente`: fuenteOla(marino).
+function factorOleaje(lat, lon, fuente = "openmeteo") {
+  if (fuente !== "openmeteo") return 1;
   const c = CAJA_OLEAJE_GIPUZKOA;
   const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
   return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
+}
+
+// De qué fuente salió la altura de ola de una respuesta de /meteo/marine.
+function fuenteOla(marino) {
+  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo";
 }
 
 // Coeficiente de abrigo — copia literal de coeficienteDesdeParametros() de
@@ -4522,7 +4531,7 @@ async function datosAmbientalesPunto(lat, lon, opciones) {
   let idx = horas.findIndex((h) => h.startsWith(ahoraISO));
   if (idx === -1) idx = 0;
   const idxFin = Math.min(idx + 12, horas.length - 1);
-  const factorOla = factorOleaje(lat, lon);
+  const factorOla = factorOleaje(lat, lon, fuenteOla(marino));
   const alturasVentana = (marino.hourly?.wave_height || [])
     .slice(idx, idxFin + 1)
     .filter((v) => v != null)
@@ -6179,7 +6188,7 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
         presion: tiempo.hourly.pressure_msl?.[i] ?? null, lluvia: tiempo.hourly.precipitation?.[i] ?? null,
       };
     });
-    const factor = factorOleaje(s.lat, s.lon);
+    const factor = factorOleaje(s.lat, s.lon, fuenteOla(marino));
     const horaAhoraSpot = horaActualISO(zona).slice(0, 13) + ":00";
     // Corrección desde la boya (assets/js/correccion-boya.js): la boya más
     // cercana frente al modelo en la hora de su medida. La cámara manda: si

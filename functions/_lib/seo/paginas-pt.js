@@ -462,7 +462,7 @@ ${sp.marea?.coeficiente ? `<p class="nota">${sp.marea.coeficienteSpot === false 
 ${ctaPt()}
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">Previsão das próximas horas em ${esc(nombre)}</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">Hora</th><th scope="col">Ondulação</th><th scope="col">Vento</th><th scope="col">Água</th></tr></thead><tbody>${filas}</tbody></table></div></section>` : ""}
-<p class="nota">A Costaviva é uma app de condições costeiras em tempo real (ondulação, marés, corrente, webcams, radar de chuva) e diário de pesca para a costa de Portugal e Espanha. A maré, a ondulação e o vento de ${esc(nombre)} são grátis e não precisam de conta. Horas locais, calculadas com os mesmos dados da app (Open-Meteo, CC BY 4.0). Orientativo: não serve para navegar.</p>
+<p class="nota">A Costaviva é uma app de condições costeiras em tempo real (ondulação, marés, corrente, webcams, radar de chuva) e diário de pesca para a costa de Portugal e Espanha. A maré, a ondulação e o vento de ${esc(nombre)} são grátis e não precisam de conta. Horas locais, calculadas com os mesmos dados da app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: não serve para navegar.</p>
 ${cercanos.length ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">Pesqueiros próximos</h2><ul class="chips">${cercanos.map((s) => `<li><a href="/pt/mareas/${esc(s.slug)}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="/pt/spots/${esc(sp.slug)}">Pesca em ${esc(nombre)}: espécies, época, fundo e profundidade →</a></p>
 <p><a href="/pt/mareas/region/portugal">Marés em toda a costa portuguesa →</a></p>`;
@@ -491,7 +491,7 @@ ${del.map((s) => {
   return `<tr><th scope="row"><a href="/pt/mareas/${esc(s.slug)}">${esc(nombreCortoSpot(s.nombre))}</a> <small><a href="/pt/spots/${esc(s.slug)}">pesca</a></small></th><td>${p ? esc(textoEvento(p)) : "–"}</td><td>${b ? esc(textoEvento(b)) : "–"}</td><td>${o?.altura ? `${fmt(o.altura[0])}–${fmt(o.altura[1])} m` : "–"}</td><td>${o?.viento != null ? `${o.viento} km/h ${esc(o.dirViento || "")}` : "–"}</td></tr>`;
 }).join("\n")}
 </tbody></table></div>
-<p class="nota">Horas locais de cada pesqueiro, calculadas com os mesmos dados da app (Open-Meteo, CC BY 4.0). Orientativo: não serve para navegar.</p></section>
+<p class="nota">Horas locais de cada pesqueiro, calculadas com os mesmos dados da app (MET Norway, CC BY 4.0; E.U. Copernicus Marine Service). Orientativo: não serve para navegar.</p></section>
 <p><a href="/pt/spots/region/portugal">O que se pesca em Portugal: espécies e época por pesqueiro →</a></p>`;
   return { titulo, html: documento({ titulo, descripcion, ruta, cuerpo, ld, idioma: "pt", alternos: ALTERNOS, imagen: imagenOgRegion(REGION_PT), imagenAlt: "Marés hoje em Portugal" }) };
 }

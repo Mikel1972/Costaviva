@@ -45,7 +45,7 @@ const AVISO_RAHUI = "Rāhui (temporary closures placed by tangata whenua) can ap
 export const ATRIBUCION_LINZ_HTML = `${esc(ATRIBUCION_LINZ)} Licence: <a href="${esc(URL_LICENCIA_LINZ)}" rel="noopener" target="_blank">CC BY 4.0</a>.`;
 
 // Créditos del pie de todas las páginas /en/.
-export const PIE_EN = `Marine weather: Open-Meteo (CC BY 4.0). Tides: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Map data © OpenStreetMap contributors (ODbL). Fishing rules change: always check the official <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">MPI fishing rules</a>.`;
+export const PIE_EN = `Marine weather: MET Norway (CC BY 4.0) and Generated using E.U. Copernicus Marine Service Information. Tides: ${ATRIBUCION_LINZ_HTML} ${esc(AVISO_LINZ)} ${esc(ATRIBUCION_DOC)}. Map data © OpenStreetMap contributors (ODbL). Fishing rules change: always check the official <a href="${esc(URL_REGLAS_MPI)}" rel="noopener" target="_blank">MPI fishing rules</a>.`;
 
 // Spots de NZ = los de pais "nz". Especies de NZ = las de pais "nz".
 export const spotsNZ = (spots) => (spots || []).filter((s) => s.pais === "nz");
@@ -374,7 +374,7 @@ ${tabla}
 ${notaMareaLinz(m?.puerto || (spot.puerto_linz ? { ...spot.puerto_linz, metodo: spot.puerto_linz.tabla ? "tabla" : "secundario" } : null))}</section>
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">Waves and wind for the next hours</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">Time</th><th scope="col">Waves</th><th scope="col">Wind</th><th scope="col">Water</th></tr></thead><tbody>${filas}</tbody></table></div>
-<p class="nota">Marine weather: Open-Meteo (CC BY 4.0). Model forecast, offshore values may differ at the shore.</p></section>` : ""}
+<p class="nota">Marine weather: MET Norway (CC BY 4.0) and Generated using E.U. Copernicus Marine Service Information. Model forecast, offshore values may differ at the shore.</p></section>` : ""}
 ${ctaNZ()}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Tides at nearby spots</h2>
 <ul class="chips">${cercanos.map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>

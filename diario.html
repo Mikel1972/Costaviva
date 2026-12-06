@@ -1072,10 +1072,19 @@ function picoDeMareaEnIntervalo(serieAltura, horas, idxInicio, idxFin) {
 // y por ese lado la boya de referencia no muestra sesgo).
 const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
 const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-function factorOleaje(lat, lon) {
+// Solo con oleaje de Open-Meteo (con el que se calibró contra la boya de
+// Pasaia): con Copernicus IBI (por defecto desde el 2026-12-05) es 1, igual
+// que factorOleaje() de functions/prevision.js. `fuente`: fuenteOla(marino).
+function factorOleaje(lat, lon, fuente = "openmeteo") {
+  if (fuente !== "openmeteo") return 1;
   const c = CAJA_OLEAJE_GIPUZKOA;
   const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
   return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
+}
+
+// De qué fuente salió la altura de ola de una respuesta de /meteo/marine.
+function fuenteOla(marino) {
+  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo";
 }
 
 async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaFinSalida) {
@@ -1144,7 +1153,7 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     if (idx >= 0) {
       const alturaCruda = marino.hourly?.wave_height?.[idx];
       const alturaOla =
-        alturaCruda === undefined || alturaCruda === null ? alturaCruda : alturaCruda * factorOleaje(lat, lon);
+        alturaCruda === undefined || alturaCruda === null ? alturaCruda : alturaCruda * factorOleaje(lat, lon, fuenteOla(marino));
       if (alturaOla !== undefined && alturaOla !== null) {
         resultado.oleaje_altura_min = +(alturaOla * 0.9).toFixed(1);
         resultado.oleaje_altura_max = +(alturaOla * 1.1).toFixed(1);
@@ -1261,7 +1270,7 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     // con cada factor y regla guardados en indice_factores.
     if (datosEspecies) {
       try {
-        let serie = CondSalida.serieHoraria(marino, viento, factorOleaje(lat, lon));
+        let serie = CondSalida.serieHoraria(marino, viento, factorOleaje(lat, lon, fuenteOla(marino)));
         const r = CondSalida.indiceHoraSalida(serie.map((h) => h.hora), fechaRef, horaElegida, opcionesHora);
         if (r.i >= 0) {
           serie = CondSalida.aplicarBoyaASerie(serie, r.i, boya);

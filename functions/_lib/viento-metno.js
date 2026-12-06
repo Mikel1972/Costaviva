@@ -16,8 +16,9 @@
 // altura, no de error. No se aplica ningún factor: decisión pendiente de
 // más datos.
 //
-// CÓMO: /prevision sigue pidiendo a Open-Meteo todo el forecast (presión,
-// nubes, lluvia y también viento) y, encima, pone el viento de la
+// CÓMO: /prevision pide todo el forecast (presión, nubes, lluvia y también
+// viento; desde el 2026-12-05 a MET Norway salvo que haya OPEN_METEO_API_KEY)
+// y, encima, pone el viento de la
 // instantánea atmosfera/todos.json (fuentes-gratuitas.yml, MET Norway para
 // los spots de España y Portugal) hora a hora. Respaldo por valor:
 //   - instantánea que falta, que no se puede leer o con más de
@@ -33,6 +34,7 @@
 // para prevision-precalculada.yml) deja el viento entero en Open-Meteo.
 
 import { leerInstantanea } from "./instantaneas.js";
+import { claveOpenMeteo } from "./open-meteo.js";
 
 export const RUTA_INSTANTANEA_MET = "atmosfera/todos.json";
 // La instantánea se genera cada 3 h; más vieja que esto, Open-Meteo (más
@@ -42,10 +44,11 @@ export const MAX_EDAD_VIENTO_MET_HORAS = 6;
 const FACTOR_VIENTO = { kmh: 3.6, ms: 1, kn: 1.943844, mph: 2.236936 };
 const HORA_MS = 3600 * 1000;
 
-// MET Norway salvo que FUENTE_VIENTO valga "openmeteo" explícitamente.
+// MET Norway salvo que FUENTE_VIENTO valga "openmeteo" explícitamente Y
+// haya OPEN_METEO_API_KEY (sin key no hay Open-Meteo al que volver).
 export function vientoMetActivo(env = {}) {
   const v = env && typeof env.FUENTE_VIENTO === "string" ? env.FUENTE_VIENTO.trim().toLowerCase() : "";
-  return v !== "openmeteo";
+  return v !== "openmeteo" || !claveOpenMeteo(env);
 }
 
 // Etiqueta local de Open-Meteo ("2026-12-01T10:00") + desfase -> ms UTC.
@@ -61,10 +64,14 @@ function valorSerie(serie, col, ms) {
   return Number.isFinite(v) ? v : null;
 }
 
-// Fuente del viento que ya trae la respuesta de forecast: Open-Meteo, salvo
-// que pedirDatosMeteo tirara del respaldo de fuentes gratuitas (Open-Meteo
-// 429/5xx), que también es MET Norway.
-function fuenteBase(resp) {
+// Fuente del viento que ya trae la respuesta de forecast. Desde el
+// 2026-12-05 pedirDatosMeteo dice de dónde salió cada variable
+// (`fuentes_variables`): sin OPEN_METEO_API_KEY es MET Norway (o ERA5 en el
+// pasado, que aquí cuenta como "metno": no es Open-Meteo). Respuestas sin ese
+// campo (tests antiguos): Open-Meteo salvo respaldo de fuentes gratuitas.
+export function fuenteBase(resp) {
+  const f = resp?.fuentes_variables?.windspeed_10m;
+  if (f) return f === "openmeteo" ? "openmeteo" : "metno";
   return resp?.aviso_respaldo ? "metno" : "openmeteo";
 }
 

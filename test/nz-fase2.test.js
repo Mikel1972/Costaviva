@@ -109,6 +109,9 @@ function montarEntorno({ admin = false } = {}) {
 }
 
 const lats = (u) => new URL(u).searchParams.get("latitude").split(",").map(Number);
+// Estas pruebas miran la forma de las consultas con Open-Meteo comercial
+// (key + interruptores). Sin key, test/sin-open-meteo.test.js.
+const ENV_OPEN_METEO = { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo" };
 
 // ---------------------------------------------------------------------------
 // /prevision por región
@@ -130,7 +133,7 @@ test("región de la URL: es por defecto, nz conocida, el resto no existe", () =>
 
 test("/prevision sin región: solo España, mismas variables de siempre y caché por URL", async () => {
   const e = montarEntorno();
-  const r = await onRequestGet(e.contexto("https://costaviva.org/prevision"));
+  const r = await onRequestGet(e.contexto("https://costaviva.org/prevision", { env: ENV_OPEN_METEO }));
   assert.equal(r.status, 200);
   const datos = await r.json();
   assert.equal(datos.spots.length, 105);
@@ -157,7 +160,7 @@ test("/prevision?region=nz es pública: sin sesión ni clave; una región invent
 });
 test("/prevision?region=nz: solo los spots de NZ, hora de Auckland, marea LINZ, normativa y reservas del DOC", async () => {
   const e = montarEntorno();
-  const r = await onRequestGet(e.contexto("https://c.org/prevision?region=nz"));
+  const r = await onRequestGet(e.contexto("https://c.org/prevision?region=nz", { env: ENV_OPEN_METEO }));
   assert.equal(r.status, 200);
   assert.match(r.headers.get("cache-control"), /public, max-age=1800/);
   const datos = await r.json();
