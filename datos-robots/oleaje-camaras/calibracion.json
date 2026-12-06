@@ -1,8 +1,8 @@
 {
- "fecha": "2026-12-06T07:07:19.614Z",
- "lineasHistorial": 15731,
- "etiquetas": 2390,
- "etiquetasClaude": 330,
+ "fecha": "2026-12-06T08:38:04.806Z",
+ "lineasHistorial": 15743,
+ "etiquetas": 2391,
+ "etiquetasClaude": 331,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.3178,
@@ -401,11 +401,11 @@
    "correlacion": 0.501
   },
   "nz-riverton/principal": {
-   "a": 5.1183,
+   "a": 5.1059,
    "p": 0.5,
-   "n": 1540,
+   "n": 1542,
    "nEtiquetas": 0,
-   "nEtiquetasClaude": 103,
+   "nEtiquetasClaude": 104,
    "franjasClaude": [
     "2026-10-11T22",
     "2026-10-15T22",
@@ -471,7 +471,8 @@
     "2026-12-03T00",
     "2026-12-04T00",
     "2026-12-05T00",
-    "2026-12-06T00"
+    "2026-12-06T00",
+    "2026-12-06T06"
    ],
    "dias": 57,
    "hMin": 0.23,
@@ -647,16 +648,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 89,
+   "n": 90,
    "suficiente": true,
-   "lineas": -0.14,
-   "cerca": 0.013
+   "lineas": -0.137,
+   "cerca": 0.002
   },
   "sopelana": {
-   "n": 65,
+   "n": 66,
    "suficiente": true,
-   "lineas": -0.295,
-   "cerca": -0.206
+   "lineas": -0.294,
+   "cerca": -0.207
   },
   "castrourdiales": {
    "n": 26,
@@ -671,10 +672,10 @@
    "cerca": 0.435
   },
   "zarautz": {
-   "n": 32,
+   "n": 33,
    "suficiente": false,
-   "lineas": -0.282,
-   "cerca": -0.443
+   "lineas": -0.281,
+   "cerca": -0.462
   },
   "zumaia": {
    "n": 20,
@@ -707,10 +708,10 @@
    "cerca": 0.791
   },
   "bakio": {
-   "n": 39,
+   "n": 40,
    "suficiente": false,
-   "lineas": 0.106,
-   "cerca": -0.048
+   "lineas": 0.114,
+   "cerca": -0.044
   },
   "donostia": {
    "n": 9,
@@ -734,16 +735,16 @@
  "previstoVsReal": {
   "global": {
    "24-48": {
-    "factor": 0.809,
-    "n": 1096,
-    "peso": 1094.6,
+    "factor": 0.808,
+    "n": 1097,
+    "peso": 1095.6,
     "mae": 0.2,
     "maeCorregido": 0.18
    },
    "6-24": {
     "factor": 0.782,
-    "n": 1166,
-    "peso": 1165.3,
+    "n": 1167,
+    "peso": 1166.3,
     "mae": 0.22,
     "maeCorregido": 0.18
    },
@@ -756,8 +757,8 @@
    },
    "48-72": {
     "factor": 0.806,
-    "n": 927,
-    "peso": 927,
+    "n": 928,
+    "peso": 928,
     "mae": 0.22,
     "maeCorregido": 0.19
    }
@@ -1009,25 +1010,25 @@
      "maeCorregido": 0.07
     },
     "6-24": {
-     "factor": 0.912,
-     "n": 17,
-     "peso": 17,
-     "mae": 0.08,
-     "maeCorregido": 0.07
+     "factor": 0.891,
+     "n": 18,
+     "peso": 18,
+     "mae": 0.1,
+     "maeCorregido": 0.08
     },
     "24-48": {
-     "factor": 0.889,
-     "n": 35,
-     "peso": 35,
-     "mae": 0.09,
-     "maeCorregido": 0.07
+     "factor": 0.876,
+     "n": 36,
+     "peso": 36,
+     "mae": 0.1,
+     "maeCorregido": 0.08
     },
     "48-72": {
-     "factor": 0.887,
-     "n": 15,
-     "peso": 15,
-     "mae": 0.09,
-     "maeCorregido": 0.07
+     "factor": 0.867,
+     "n": 16,
+     "peso": 16,
+     "mae": 0.11,
+     "maeCorregido": 0.08
     }
    },
    "castrourdiales": {
