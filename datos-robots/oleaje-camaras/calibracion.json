@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-06T14:37:44.426Z",
- "lineasHistorial": 15888,
+ "fecha": "2026-12-06T15:07:54.885Z",
+ "lineasHistorial": 15897,
  "etiquetas": 2402,
  "etiquetasClaude": 342,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.171
   },
   "zarautz/dinamico": {
-   "a": 2.6619,
+   "a": 2.6622,
    "p": 0.5,
-   "n": 1421,
+   "n": 1422,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 37,
    "franjasClaude": [
@@ -550,7 +550,7 @@
    "motivo": "468 etiquetas",
    "ruido": {
     "ruido": 0.539,
-    "pares": 875
+    "pares": 876
    }
   },
   "getaria": {
