@@ -13,7 +13,25 @@
   "falta_para_proponer": "qué mínimo no se cumple y cuánto falta",
   "estado": "abierta | descartada | propuesta",
   "primera_vez": "AAAA-MM-DD",
-  "ultima_revision": "AAAA-MM-DD"
+  "ultima_revision": "AAAA-MM-DD",
+  "revisiones": "una entrada por pasada de la rutina: fecha, exportación leída, por qué no salió ninguna hipótesis o qué cambió"
  },
- "hipotesis": []
+ "hipotesis": [],
+ "revisiones": [
+  {
+   "fecha": "2026-12-07",
+   "exportacion": "2026-12-06",
+   "momentos": 35,
+   "publicados": 29,
+   "resultado": "sin hipótesis: no hay datos para separar captura de esfuerzo sin captura",
+   "motivos": [
+    "Las 29 filas solo traen variables astronómicas (coeficiente, luna, altura del sol, horas de luz): ola, viento, presión, agua, marea, turbidez, antes/después y temporal faltan en todas. Las series de esos spots aún no cubren esas fechas o la fila no encontró serie a 15 km.",
+    "Sin línea base (todas_las_horas) en ninguna especie: no se puede saber si una condición distingue algo.",
+    "Esfuerzo sin captura buscando la especie: 0 en breca, cabrilla, calamar y sargo; 1 en pintarroja; 3 en pulpo. Lo demás son momentos con objetivo desconocido, que no cuentan en contra.",
+    "Capturas por especie: 5 como mucho (cabrilla), todas del Cantábrico y de muy pocas salidas; congrio oculto por menos de 3 personas.",
+    "Pulpo (2 con captura frente a 3 sin): la diferencia de coeficiente (66 frente a 42) es la de otoño frente a invierno (una captura en cada estación), no una condición: en cada estación los valores coinciden."
+   ],
+   "falta": "min_momentos 80 (hay 35), min_con_captura 15 por especie (máx. 5), min_sin_captura 15 (máx. 3), min_personas 5, variables del mar en las filas, línea base y momentos con fecha suficiente para el 30 % de prueba."
+  }
+ ]
 }
