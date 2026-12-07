@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-07T00:07:29.839Z",
+ "actualizado": "2026-12-07T00:37:30.740Z",
  "dias": 7,
  "repetidos": [
   {
@@ -37,24 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-11-30T00:37:24.114Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-11-30T00:37:24.114Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
