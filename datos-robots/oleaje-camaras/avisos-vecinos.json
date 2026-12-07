@@ -1,11 +1,11 @@
 {
- "actualizado": "2026-12-07T05:37:26.883Z",
+ "actualizado": "2026-12-07T06:07:48.020Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 10,
-   "bajo": 1,
+   "alto": 9,
+   "bajo": 0,
    "spots": [
     "bakio",
     "plentzia"
@@ -14,17 +14,9 @@
   {
    "clave": "deba",
    "alto": 0,
-   "bajo": 11,
+   "bajo": 5,
    "spots": [
     "deba"
-   ]
-  },
-  {
-   "clave": "hondarribia",
-   "alto": 0,
-   "bajo": 7,
-   "spots": [
-    "hondarribia"
    ]
   },
   {
@@ -33,6 +25,14 @@
    "bajo": 0,
    "spots": [
     "donostia"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 0,
+   "bajo": 6,
+   "spots": [
+    "hondarribia"
    ]
   }
  ],
