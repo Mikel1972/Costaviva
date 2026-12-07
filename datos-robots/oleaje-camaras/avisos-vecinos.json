@@ -1,23 +1,7 @@
 {
- "actualizado": "2026-12-07T12:39:57.277Z",
+ "actualizado": "2026-12-07T13:09:49.916Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 9,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
-  {
-   "clave": "deba",
-   "alto": 0,
-   "bajo": 5,
-   "spots": [
-    "deba"
-   ]
-  },
   {
    "clave": "donostia",
    "alto": 5,
@@ -29,9 +13,25 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 6,
+   "bajo": 7,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "bakio",
+   "alto": 8,
+   "bajo": 0,
+   "spots": [
+    "bakio"
+   ]
+  },
+  {
+   "clave": "deba",
+   "alto": 0,
+   "bajo": 4,
+   "spots": [
+    "deba"
    ]
   }
  ],
@@ -1727,6 +1727,15 @@
    "antes": 0.5,
    "referencia": 0.3,
    "visto": "2026-12-07T12:39:57.277Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-08T03:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-07T13:09:49.916Z"
   }
  ]
 }
