@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-07T13:09:49.916Z",
+ "actualizado": "2026-12-07T13:39:31.348Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1736,6 +1736,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-07T13:09:49.916Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-07T15:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-07T13:39:31.348Z"
   }
  ]
 }
