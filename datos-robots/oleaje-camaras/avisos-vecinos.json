@@ -1,26 +1,10 @@
 {
- "actualizado": "2026-12-07T15:09:47.455Z",
+ "actualizado": "2026-12-07T15:37:49.824Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "donostia",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "donostia"
-   ]
-  },
-  {
-   "clave": "hondarribia",
-   "alto": 0,
-   "bajo": 7,
-   "spots": [
-    "hondarribia"
-   ]
-  },
-  {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -29,9 +13,25 @@
   {
    "clave": "deba",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 5,
    "spots": [
     "deba"
+   ]
+  },
+  {
+   "clave": "donostia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "donostia"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 0,
+   "bajo": 6,
+   "spots": [
+    "hondarribia"
    ]
   }
  ],
@@ -1745,6 +1745,24 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-07T13:39:31.348Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-08T15:00",
+   "antes": 0.5,
+   "referencia": 0.2,
+   "visto": "2026-12-07T15:37:49.824Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-08T15:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-07T15:37:49.824Z"
   }
  ]
 }
