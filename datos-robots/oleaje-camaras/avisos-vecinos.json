@@ -1,13 +1,12 @@
 {
- "actualizado": "2026-12-07T10:39:27.306Z",
+ "actualizado": "2026-12-07T11:10:11.543Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
-    "plentzia",
     "bakio"
    ]
   },
