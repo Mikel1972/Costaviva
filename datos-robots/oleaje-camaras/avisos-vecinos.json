@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-07T12:09:31.592Z",
+ "actualizado": "2026-12-07T12:39:57.277Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -36,60 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T18:00",
-   "antes": 1.2,
-   "referencia": 0.9,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-11-30T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T00:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-11-30T12:39:55.205Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
@@ -1772,6 +1718,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-07T10:31:39.462Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-08T12:00",
+   "antes": 0.5,
+   "referencia": 0.3,
+   "visto": "2026-12-07T12:39:57.277Z"
   }
  ]
 }
