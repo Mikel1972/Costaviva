@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-06T23:37:27.421Z",
+ "actualizado": "2026-12-07T00:07:29.839Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 10,
+   "alto": 11,
    "bajo": 1,
    "spots": [
     "bakio",
@@ -1791,6 +1791,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-06T21:37:27.451Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-08T00:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-07T00:07:29.839Z"
   }
  ]
 }

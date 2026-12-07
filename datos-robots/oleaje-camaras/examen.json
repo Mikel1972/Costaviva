@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-06T23:37:31.461Z",
+ "generado": "2026-12-07T00:07:36.503Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 847,
+  "examenes": 846,
   "suspensos": 15
  },
  "suspensos24h": [],
@@ -10,7 +10,7 @@
  "camaras": {
   "nz-riverton": {
    "spot": "nz-riverton",
-   "examenes": 23,
+   "examenes": 22,
    "suspensos": 0,
    "errorMedio": 0.09,
    "racha": 0,
