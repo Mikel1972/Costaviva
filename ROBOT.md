@@ -7138,6 +7138,32 @@ Dato: `datos-robots/experiencia/ultima.json` generado 2026-11-16 01:16 UTC (7 h,
 - Sin acceso desde esta sesión a producción: no se verificó en vivo.
 
 
+
+### 2026-12-07 ~08:45 UTC — robot de experiencia de usuario (rutina)
+
+Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad, dentro de lo razonable). Sin acceso en vivo a producción desde esta sesión.
+
+**Qué miré**
+- `/prevision`: 105 spots compactos (marea, coeficiente, presión, bloque de ahora), 12 completos, boyas, caudales, turbidez, ríos de monte. `spots_con_error` = 0.
+- `/luna` en 3 zonas, 8 casos límite y el ciclo del diario (crear, leer, cuenta B, borrar).
+
+**Todo bien**
+- Los 105 spots traen marea, coeficiente, presión, ola, agua, viento, nubes, lluvia y corriente: 0 nulos. Viento de MET Norway en todos, fuentes `copernicus + metno`.
+- Mareas con sentido: Cantábrico ~2,9 m de rango; Cádiz 2,2 m; Las Palmas 1,6 m; Alicante, Calpe, Altea, Benidorm y Vilajoiosa ~0 m; Palma 0,07 m. Presión 1024–1036 hPa, agua de 12,4 a 22,7 °C (22,4 en Las Palmas), coherente con diciembre.
+- `/luna` responde 200 en las 3 zonas (fuente usno, fase menguante 2 %); se recuperó respecto a la pasada anterior (que daba 502).
+- Diario: lo guardado coincide con lo enviado (0 diferencias), la cuenta B ni lo ve ni lo borra, y la salida de prueba se borró (204, ya no existe).
+- Casos límite con errores claros (400 en JSON; 404 en webcam inexistente).
+
+**Hallazgos**
+1. **Turbidez vieja en la respuesta de /prevision**: `alicante` (lectura del 2026-10-06, «muy turbia») y `torreblanca` (2026-10-10, «no turbia») llevan 2 meses sin lectura nueva, pero siguen en `turbidez` con su etiqueta. Si la app no filtra por fecha, enseñaría un dato de octubre como actual. Conviene comprobar en `datosTurbidezPorSpot` (functions/prevision.js) y en el consumidor de index.html que solo se usa una lectura de hoy o ayer; `orio` (2026-11-29) también va atrasada. Los otros 39 spots están al día (2026-12-06).
+2. **Caudales: Júcar sin dato**: `caudales.error = "Error: no se encontró el array de aforos"` (ya conocido, el SAIH del Júcar cambió su web) y `sella` = null. El resto (besaya, pas, ason, eo, segura) sí trae dato.
+3. **Coeficiente de marea llamativo en el Mediterráneo**: Valencia 110 con rango de 0,19 m; Málaga 120 con 0,46 m; Alicante 69 con 0,00 m. Es el diseño documentado (coeficiente normalizado contra la propia ventana del spot), pero un usuario puede leer «coeficiente 120» como mareas vivas fuertes donde casi no hay marea. No es un fallo de cálculo; sí de lectura.
+4. Menor, ya visto: `/identificar-captura` pedido con GET sin sesión devuelve 404 con la página HTML «Página no encontrada» (la función solo exporta `onRequestPost`, functions/identificar-captura.js:354). No gasta IA; solo es un mensaje poco claro. Con POST el sondeo mediría el 401 real.
+
+**Pendiente para la próxima pasada**
+- Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
+- Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
