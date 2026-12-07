@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-07T15:37:43.960Z",
- "lineasHistorial": 16117,
+ "fecha": "2026-12-07T17:37:18.325Z",
+ "lineasHistorial": 16118,
  "etiquetas": 2412,
  "etiquetasClaude": 352,
  "calibracion": {
@@ -278,9 +278,9 @@
    "correlacion": 0.01
   },
   "berria/dinamico": {
-   "a": 2.2168,
+   "a": 2.2177,
    "p": 0.5,
-   "n": 758,
+   "n": 759,
    "nEtiquetas": 235,
    "nEtiquetasClaude": 26,
    "franjasClaude": [
@@ -305,7 +305,7 @@
    "hMax": 4.73,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.15
+   "correlacion": 0.151
   },
   "mutriku/principal": {
    "a": 1.8459,
