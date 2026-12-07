@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-07T10:09:44.487Z",
+ "actualizado": "2026-12-07T10:31:39.462Z",
  "dias": 7,
  "repetidos": [
   {
@@ -30,7 +30,7 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "hondarribia"
    ]
@@ -1764,6 +1764,15 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-07T09:40:24.668Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-08T00:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-07T10:31:39.462Z"
   }
  ]
 }
