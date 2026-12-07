@@ -1,6 +1,6 @@
 {
- "generado_en": "2026-11-30T16:10:22.036Z",
- "semana": "2026-W49",
+ "generado_en": "2026-12-07T04:41:42.984Z",
+ "semana": "2026-W50",
  "nota": "Histórico previsto/real: error medio (previsto − real) por zona y variable. Previsto = lo que guardó la salida al apuntarse (al menos 1 h antes de empezar); real = análisis del modelo y boya al concluir la jornada (indice_factores.real). Solo grupos de 5 personas distintas o más. Código: scripts/aprendizaje/sesgo-condiciones.mjs.",
  "muestras": 4,
  "grupos": [],

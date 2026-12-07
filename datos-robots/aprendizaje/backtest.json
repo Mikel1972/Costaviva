@@ -1,12 +1,12 @@
 {
- "generado_en": "2026-11-30T16:10:22.036Z",
- "semana": "2026-W49",
+ "generado_en": "2026-12-07T04:41:42.984Z",
+ "semana": "2026-W50",
  "nota": "Solo agregados de 5 usuarios distintos o más (o solo del dueño). p = índice/100 de la mejor especie a la hora de la salida; y = se pescó algo. Sin ids, fechas, horas, spots ni coordenadas.",
  "datos": {
-  "casos": 10,
+  "casos": 14,
   "por_fuente": {
    "recalculado": 0,
-   "guardado": 10,
+   "guardado": 14,
    "sin_indice": 3
   },
   "descartes": {
@@ -31,15 +31,15 @@
     "motivo": "menos de 5 usuarios distintos"
    },
    "embarcacion": {
-    "n": 4,
-    "positivos": 4,
+    "n": 5,
+    "positivos": 5,
     "tasa": 1,
-    "brier": 0.1177,
+    "brier": 0.1237,
     "brier_referencia": 0,
     "habilidad_brier": null,
-    "logloss": 0.4112,
+    "logloss": 0.426,
     "auc": null,
-    "ece_puntos": 33.1,
+    "ece_puntos": 34.16,
     "calibracion": [
      {
       "desde": 0,
@@ -65,8 +65,8 @@
      {
       "desde": 60,
       "hasta": 80,
-      "n": 3,
-      "indice_medio": 71.2,
+      "n": 4,
+      "indice_medio": 68.8,
       "tasa_real": 100
      },
      {
@@ -113,27 +113,27 @@
    "aporte_medio_logodds": 0.21,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00769
+   "ablacion_logloss": 0.00549
   },
   "regla:coeficientes_altos": {
    "oculto": true,
    "motivo": "menos de 5 usuarios distintos"
   },
-  "regla:lubina_noche_invierno": {
-   "n": 2,
+  "regla:levante_cantabrico": {
+   "n": 1,
    "usuarios": "solo Mikel",
-   "aporte_medio_logodds": 0.12,
-   "tasa_pesca_si_suma": 0,
-   "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.01803
+   "aporte_medio_logodds": -0.35,
+   "tasa_pesca_si_suma": null,
+   "tasa_pesca_si_resta": 1,
+   "ablacion_logloss": -0.00861
+  },
+  "regla:lubina_noche_invierno": {
+   "oculto": true,
+   "motivo": "menos de 5 usuarios distintos"
   },
   "regla:mar_movida_depredadores_costa": {
-   "n": 2,
-   "usuarios": "solo Mikel",
-   "aporte_medio_logodds": 0.3,
-   "tasa_pesca_si_suma": 0,
-   "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.04404
+   "oculto": true,
+   "motivo": "menos de 5 usuarios distintos"
   },
   "regla:presion_bajando_24h": {
    "n": 1,
@@ -141,7 +141,7 @@
    "aporte_medio_logodds": 0.14,
    "tasa_pesca_si_suma": 0,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.01033
+   "ablacion_logloss": -0.00738
   },
   "regla:presion_bajando_6h": {
    "n": 1,
@@ -149,7 +149,7 @@
    "aporte_medio_logodds": 0.072,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00153
+   "ablacion_logloss": 0.00109
   },
   "temperatura": {
    "oculto": true,
@@ -157,14 +157,19 @@
   }
  },
  "ajuste": {
-  "casos_ajuste": 7,
-  "casos_prueba": 3,
+  "casos_ajuste": 10,
+  "casos_prueba": 4,
   "b0": null,
   "automaticos": [],
   "no_aplicados": null,
   "validacion": null,
   "panel": null,
-  "descartados": []
+  "descartados": [
+   {
+    "u": "temperatura",
+    "motivo": "pocos casos"
+   }
+  ]
  },
  "comunidad": {
   "error": null,

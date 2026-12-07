@@ -1,6 +1,6 @@
 {
  "nota": "Aprendizaje semanal del índice (scripts/aprendizaje/semanal.mjs). Solo agregados. Lo enseña admin.html.",
- "semana": "2026-W49",
+ "semana": "2026-W50",
  "version": "v2-logistica-2026-10-08",
  "global": {
   "oculto": true,
@@ -29,27 +29,27 @@
    "aporte_medio_logodds": 0.21,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00769
+   "ablacion_logloss": 0.00549
   },
   "regla:coeficientes_altos": {
    "oculto": true,
    "motivo": "menos de 5 usuarios distintos"
   },
-  "regla:lubina_noche_invierno": {
-   "n": 2,
+  "regla:levante_cantabrico": {
+   "n": 1,
    "usuarios": "solo Mikel",
-   "aporte_medio_logodds": 0.12,
-   "tasa_pesca_si_suma": 0,
-   "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.01803
+   "aporte_medio_logodds": -0.35,
+   "tasa_pesca_si_suma": null,
+   "tasa_pesca_si_resta": 1,
+   "ablacion_logloss": -0.00861
+  },
+  "regla:lubina_noche_invierno": {
+   "oculto": true,
+   "motivo": "menos de 5 usuarios distintos"
   },
   "regla:mar_movida_depredadores_costa": {
-   "n": 2,
-   "usuarios": "solo Mikel",
-   "aporte_medio_logodds": 0.3,
-   "tasa_pesca_si_suma": 0,
-   "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.04404
+   "oculto": true,
+   "motivo": "menos de 5 usuarios distintos"
   },
   "regla:presion_bajando_24h": {
    "n": 1,
@@ -57,7 +57,7 @@
    "aporte_medio_logodds": 0.14,
    "tasa_pesca_si_suma": 0,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.01033
+   "ablacion_logloss": -0.00738
   },
   "regla:presion_bajando_6h": {
    "n": 1,
@@ -65,7 +65,7 @@
    "aporte_medio_logodds": 0.072,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00153
+   "ablacion_logloss": 0.00109
   },
   "temperatura": {
    "oculto": true,

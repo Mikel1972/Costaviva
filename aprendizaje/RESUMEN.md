@@ -1,22 +1,22 @@
-# Aprendizaje de Costaviva — semana 2026-W49
+# Aprendizaje de Costaviva — semana 2026-W50
 
-Generado el 2026-11-30 por el aprendizaje semanal (sin IA, `aprendizaje-semanal.yml`). Contrato de comun: `estandares/aprendizaje.md`. Detalle técnico en `datos-robots/aprendizaje/`; propuestas en `aprendizaje/propuestas.json`; señales en `aprendizaje/senales.json`.
+Generado el 2026-12-07 por el aprendizaje semanal (sin IA, `aprendizaje-semanal.yml`). Contrato de comun: `estandares/aprendizaje.md`. Detalle técnico en `datos-robots/aprendizaje/`; propuestas en `aprendizaje/propuestas.json`; señales en `aprendizaje/senales.json`.
 
 ## Estado del bucle
 
-- Aprendizaje semanal: corrió el 2026-11-30 (ok). Salidas usadas: 10.
-- Banco de pruebas: 0 salidas recalculadas con el tiempo de su día y 10 con lo que guardó el diario. sin OPEN_METEO_API_KEY: no se recalcula con series (solo términos guardados).
+- Aprendizaje semanal: corrió el 2026-12-07 (ok). Salidas usadas: 14.
+- Banco de pruebas: 0 salidas recalculadas con el tiempo de su día y 14 con lo que guardó el diario. sin OPEN_METEO_API_KEY: no se recalcula con series (solo términos guardados).
 - Retadores en la sombra: 3. Reglas con peso ajustado por los datos: 0.
-- Propuestas abiertas: 1. Las decides en el Issue semanal de comun.
+- Propuestas abiertas: 0. Las decides en el Issue semanal de comun.
 
 ## En una frase
 
-Hay 10 salidas con índice, pero de menos de 5 personas distintas: se aprende con ellas, pero aquí no se publican sus números (privacidad).
-0 cambio(s) aplicados solos y 1 pregunta(s) para ti.
+Hay 14 salidas con índice, pero de menos de 5 personas distintas: se aprende con ellas, pero aquí no se publican sus números (privacidad).
+0 cambio(s) aplicados solos y 0 pregunta(s) para ti.
 
 ## Te pregunto (sí o no)
 
-- **Altas: miles de visitas y ninguna alta; medir de dónde vienen antes de cambiar textos** (`costaviva-kpis-bajo-suelo`, impacto 4, riesgo bajo: un contador más, sin cookies ni datos personales (misma vía que contar_visita_publica).). El paso en rojo es visita → alta en España (también Portugal y Nueva Zelanda). Hay visitas cerca del objetivo y 0 altas, así que el problema parece no ser el texto del botón sino que esas visitas no son de pescadores (rastreadores, o páginas públicas sin botón visible). Propuesta: antes de tocar textos, separar en el recuento de visitas las que pulsan «Prueba gratis» (clic en el botón de las páginas públicas hacia /login?alta=1) de las que no, y ver desde qué página salen. Sin eso cualquier cambio de texto sería a ciegas. _Evidencia:_ ver kpis/costaviva/KPIS.md en comun (aviso bajo suelo: Q1 y Q2). Visitas del país en foco cerca de su objetivo y altas en 0..
+Nada esta semana.
 
 ## Cambios que se han aplicado solos
 
@@ -29,8 +29,6 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 
 ## Vigilancia de los datos
 
-- Salud de las cámaras: último dato hace 13 h (se espera cada 6 h)
-- Presión real por spot (cada hora): último dato hace 8 h (se espera cada 2 h)
 - el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)
 
 ## Retadores en la sombra
@@ -42,13 +40,13 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 ## Frentes, clorofila y corrientes (en la sombra)
 
 Se mira, para cada modalidad y cada especie, si pescar cerca de un borde de clorofila, de un cambio de temperatura, de una corriente que junta el agua (o con agua azul, verdosa o con floración, o con corriente fuerte) cambia lo que ya decía el índice, sin suponer de antemano si ayuda o estorba. No toca el índice en vivo.
-- Salidas con la capa de su día: 10 de 10. 3 fechas de salida sin capa de frentes (la copia diaria empezó el 2026-10-09 o falló ese día): esas salidas no cuentan en la sombra de frentes.
+- Salidas con la capa de su día: 14 de 14. 3 fechas de salida sin capa de frentes (la copia diaria empezó el 2026-10-09 o falló ese día): esas salidas no cuentan en la sombra de frentes.
 - Ninguna combinación supera todavía las barreras (80 salidas, 15 con y 15 sin captura, 30 con y 30 sin el rasgo, 5 personas o más, efecto de 3 desviaciones y mejora en las salidas recientes). Todas siguen en la sombra, acumulando salidas.
 
 ## Temperatura del agua: sonda frente al modelo
 
 Quien mide el agua con su sonda la apunta en el diario. Se compara con lo que decía el modelo a esa hora y en ese punto (Open-Meteo, la capa IBI de Copernicus y la boya si se usó), por zona. No cambia nada solo.
-- Medidas con sonda: 3.
+- Medidas con sonda: 5.
 - Ninguna zona supera todavía las barreras (30 medidas, 5 personas o más, sesgo de 0,3 °C o más, 3 errores típicos y que se mantenga en las medidas recientes).
 
 ## Para etiquetar (lo que más enseña)
@@ -61,6 +59,16 @@ Se etiquetan en `etiquetar-olas.html` (admin) o con la rutina de etiquetado.
 
 - regla: 1 sí y 0 no (peso para ordenar: 0,67).
 - esquema: 1 sí y 0 no (peso para ordenar: 0,67).
+
+## Matriz de momentos
+
+Última exportación 2026-12-06: 35 momentos, 29 publicados (anónimos). Hipótesis en aprendizaje/hipotesis-matriz.json (rutina rutinas/matriz-semanal.md).
+- breca: 2 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+- cabrilla: 5 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+- calamar: 1 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+- pintarroja: 2 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+- pulpo: 2 con captura, 3 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+- sargo: 1 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
 
 ## Ideas para más adelante
 
