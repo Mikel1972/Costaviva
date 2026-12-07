@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-07T12:40:01.307Z",
+ "generado": "2026-12-07T22:07:24.414Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 844,
+  "examenes": 845,
   "suspensos": 15
  },
  "suspensos24h": [],
@@ -226,20 +226,11 @@
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 74,
+   "examenes": 75,
    "suspensos": 2,
    "errorMedio": 0.02,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:20:59.660409+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-04T22:20:59.726195+00:00",
      "banda": "<0.5",
@@ -269,6 +260,15 @@
     },
     {
      "fecha": "2026-12-04T22:20:59.951578+00:00",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-07T13:01:49.000Z",
      "banda": "<0.5",
      "mostrado": [
       0.3,

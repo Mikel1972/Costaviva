@@ -29,6 +29,7 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 
 ## Vigilancia de los datos
 
+- Salud de las cámaras: último dato hace 13 h (se espera cada 6 h)
 - el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)
 
 ## Retadores en la sombra
