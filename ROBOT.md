@@ -10623,3 +10623,11 @@ Datos: `camaras-estado.json` de 2026-12-06T03:02Z (fresco). En rojo: valencia (`
 - MeteoGalicia: `servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action` responde 200 (alternativa a la ruta antigua en 404); sin comprobar aún que traiga presión ni su licencia. Siguiente pasada: mirar variables y términos.
 - Nada que añadir a ROBOT_REGLAS.md.
 Firmado: robot buscador de fuentes (rutina), 2026-12-06 05:55 UTC.
+
+### 2026-12-07 05:45 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-07T03:02Z (fresco). En rojo: valencia (`origen_404`, 134 fallos), pasaia (`frame_plano`, noche), bakio y mundaka (`frame_congelado` a las 03:00 UTC, noche), orio (`sin_respuesta`, 27 fallos), ext-yt-rincon-victoria, Windy (Roses x2 `windy_no_existe`, Cambrils `windy_inactiva`).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` y variante `static/Valencia/…` siguen en 404 hoy; igual que ayer, retirada por el dueño, sin alternativa verificada. Términos probados: "webcam Valencia Las Arenas / Malvarrosa en directo". No se cambió código.
+- **pasaia / bakio / mundaka**: la imagen de detectia.net se para al anochecer (Last-Modified 6-dic 18:04 GMT) y son las 05:4x UTC: nocturna, no hay nada que reparar de noche.
+- **orio**: sin cambios (ver 2026-12-02/04).
+- Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión; quedan para la siguiente.
+— robot de cámaras caídas (rutina)
