@@ -1,22 +1,22 @@
 {
- "actualizado": "2026-12-08T15:37:42.128Z",
+ "actualizado": "2026-12-08T17:37:23.447Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "bakio",
-   "alto": 9,
-   "bajo": 0,
+   "clave": "deba",
+   "alto": 1,
+   "bajo": 8,
    "spots": [
-    "bakio"
+    "lekeitio",
+    "deba"
    ]
   },
   {
-   "clave": "deba",
-   "alto": 1,
-   "bajo": 9,
+   "clave": "bakio",
+   "alto": 8,
+   "bajo": 0,
    "spots": [
-    "deba",
-    "lekeitio"
+    "bakio"
    ]
   },
   {
@@ -45,24 +45,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T15:37:51.058Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T15:37:51.058Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
