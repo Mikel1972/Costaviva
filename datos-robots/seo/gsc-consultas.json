@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-08T07:12:50.574Z",
+ "generado": "2026-12-08T07:33:42.158Z",
  "propiedad": "sc-domain:costaviva.org",
  "hasta": "2026-12-05",
  "semanas": [
@@ -2340,6 +2340,1816 @@
   "uga": [],
   "gum": [],
   "imn": []
+ },
+ "dias": [
+  {
+   "fecha": "2026-09-15",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-16",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 3,
+   "posicion": 1
+  },
+  {
+   "fecha": "2026-09-17",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-18",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-19",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-20",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-21",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-22",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-23",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-24",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-25",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-26",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 3,
+   "posicion": 21
+  },
+  {
+   "fecha": "2026-09-27",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 18
+  },
+  {
+   "fecha": "2026-09-28",
+   "dia": "lunes",
+   "clics": 1,
+   "impresiones": 2,
+   "posicion": 1
+  },
+  {
+   "fecha": "2026-09-29",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 20.3
+  },
+  {
+   "fecha": "2026-09-30",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 51
+  },
+  {
+   "fecha": "2026-10-01",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-02",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 61.5
+  },
+  {
+   "fecha": "2026-10-03",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 4,
+   "posicion": 46.5
+  },
+  {
+   "fecha": "2026-10-04",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 10,
+   "posicion": 26
+  },
+  {
+   "fecha": "2026-10-05",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
+   "fecha": "2026-10-06",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-07",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-08",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 2,
+   "posicion": 2.5
+  },
+  {
+   "fecha": "2026-10-09",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 30
+  },
+  {
+   "fecha": "2026-10-10",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 12,
+   "posicion": 17.9
+  },
+  {
+   "fecha": "2026-10-11",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 19,
+   "posicion": 11.3
+  },
+  {
+   "fecha": "2026-10-12",
+   "dia": "lunes",
+   "clics": 2,
+   "impresiones": 24,
+   "posicion": 14.8
+  },
+  {
+   "fecha": "2026-10-13",
+   "dia": "martes",
+   "clics": 2,
+   "impresiones": 15,
+   "posicion": 18.4
+  },
+  {
+   "fecha": "2026-10-14",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 19,
+   "posicion": 34
+  },
+  {
+   "fecha": "2026-10-15",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 15,
+   "posicion": 23.8
+  },
+  {
+   "fecha": "2026-10-16",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 21,
+   "posicion": 13.5
+  },
+  {
+   "fecha": "2026-10-17",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 21,
+   "posicion": 17.7
+  },
+  {
+   "fecha": "2026-10-18",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 16,
+   "posicion": 16.8
+  },
+  {
+   "fecha": "2026-10-19",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 32,
+   "posicion": 30.9
+  },
+  {
+   "fecha": "2026-10-20",
+   "dia": "martes",
+   "clics": 2,
+   "impresiones": 39,
+   "posicion": 24.7
+  },
+  {
+   "fecha": "2026-10-21",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 37,
+   "posicion": 27.1
+  },
+  {
+   "fecha": "2026-10-22",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 43,
+   "posicion": 31.9
+  },
+  {
+   "fecha": "2026-10-23",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 59,
+   "posicion": 28.8
+  },
+  {
+   "fecha": "2026-10-24",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 54,
+   "posicion": 30
+  },
+  {
+   "fecha": "2026-10-25",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 44,
+   "posicion": 24.2
+  },
+  {
+   "fecha": "2026-10-26",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 41,
+   "posicion": 28.8
+  },
+  {
+   "fecha": "2026-10-27",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 38,
+   "posicion": 30.3
+  },
+  {
+   "fecha": "2026-10-28",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 44,
+   "posicion": 21.8
+  },
+  {
+   "fecha": "2026-10-29",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 54,
+   "posicion": 20
+  },
+  {
+   "fecha": "2026-10-30",
+   "dia": "viernes",
+   "clics": 2,
+   "impresiones": 155,
+   "posicion": 52.6
+  },
+  {
+   "fecha": "2026-10-31",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 57,
+   "posicion": 25.7
+  },
+  {
+   "fecha": "2026-11-01",
+   "dia": "domingo",
+   "clics": 1,
+   "impresiones": 62,
+   "posicion": 29.3
+  },
+  {
+   "fecha": "2026-11-02",
+   "dia": "lunes",
+   "clics": 3,
+   "impresiones": 79,
+   "posicion": 32.2
+  },
+  {
+   "fecha": "2026-11-03",
+   "dia": "martes",
+   "clics": 1,
+   "impresiones": 78,
+   "posicion": 26.3
+  },
+  {
+   "fecha": "2026-11-04",
+   "dia": "miércoles",
+   "clics": 2,
+   "impresiones": 60,
+   "posicion": 22.8
+  },
+  {
+   "fecha": "2026-11-05",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 64,
+   "posicion": 22.7
+  },
+  {
+   "fecha": "2026-11-06",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 90,
+   "posicion": 40
+  },
+  {
+   "fecha": "2026-11-07",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 68,
+   "posicion": 34.9
+  },
+  {
+   "fecha": "2026-11-08",
+   "dia": "domingo",
+   "clics": 3,
+   "impresiones": 73,
+   "posicion": 17.3
+  },
+  {
+   "fecha": "2026-11-09",
+   "dia": "lunes",
+   "clics": 2,
+   "impresiones": 65,
+   "posicion": 25.8
+  },
+  {
+   "fecha": "2026-11-10",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 84,
+   "posicion": 27.4
+  },
+  {
+   "fecha": "2026-11-11",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 68,
+   "posicion": 24.9
+  },
+  {
+   "fecha": "2026-11-12",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 57,
+   "posicion": 30.2
+  },
+  {
+   "fecha": "2026-11-13",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 74,
+   "posicion": 26.2
+  },
+  {
+   "fecha": "2026-11-14",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 133,
+   "posicion": 31.4
+  },
+  {
+   "fecha": "2026-11-15",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 105,
+   "posicion": 27
+  },
+  {
+   "fecha": "2026-11-16",
+   "dia": "lunes",
+   "clics": 1,
+   "impresiones": 95,
+   "posicion": 34
+  },
+  {
+   "fecha": "2026-11-17",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 94,
+   "posicion": 30.4
+  },
+  {
+   "fecha": "2026-11-18",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 83,
+   "posicion": 27.4
+  },
+  {
+   "fecha": "2026-11-19",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 73,
+   "posicion": 23.5
+  },
+  {
+   "fecha": "2026-11-20",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 98,
+   "posicion": 23.8
+  },
+  {
+   "fecha": "2026-11-21",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 106,
+   "posicion": 23
+  },
+  {
+   "fecha": "2026-11-22",
+   "dia": "domingo",
+   "clics": 3,
+   "impresiones": 302,
+   "posicion": 13.8
+  },
+  {
+   "fecha": "2026-11-23",
+   "dia": "lunes",
+   "clics": 4,
+   "impresiones": 619,
+   "posicion": 15.7
+  },
+  {
+   "fecha": "2026-11-24",
+   "dia": "martes",
+   "clics": 8,
+   "impresiones": 733,
+   "posicion": 15.4
+  },
+  {
+   "fecha": "2026-11-25",
+   "dia": "miércoles",
+   "clics": 8,
+   "impresiones": 700,
+   "posicion": 14.9
+  },
+  {
+   "fecha": "2026-11-26",
+   "dia": "jueves",
+   "clics": 8,
+   "impresiones": 608,
+   "posicion": 21.9
+  },
+  {
+   "fecha": "2026-11-27",
+   "dia": "viernes",
+   "clics": 3,
+   "impresiones": 684,
+   "posicion": 17.4
+  },
+  {
+   "fecha": "2026-11-28",
+   "dia": "sábado",
+   "clics": 9,
+   "impresiones": 981,
+   "posicion": 16.3
+  },
+  {
+   "fecha": "2026-11-29",
+   "dia": "domingo",
+   "clics": 9,
+   "impresiones": 1431,
+   "posicion": 24.9
+  },
+  {
+   "fecha": "2026-11-30",
+   "dia": "lunes",
+   "clics": 8,
+   "impresiones": 1244,
+   "posicion": 24.8
+  },
+  {
+   "fecha": "2026-12-01",
+   "dia": "martes",
+   "clics": 5,
+   "impresiones": 812,
+   "posicion": 19.2
+  },
+  {
+   "fecha": "2026-12-02",
+   "dia": "miércoles",
+   "clics": 4,
+   "impresiones": 579,
+   "posicion": 16
+  },
+  {
+   "fecha": "2026-12-03",
+   "dia": "jueves",
+   "clics": 6,
+   "impresiones": 601,
+   "posicion": 15.7
+  },
+  {
+   "fecha": "2026-12-04",
+   "dia": "viernes",
+   "clics": 7,
+   "impresiones": 828,
+   "posicion": 17.9
+  },
+  {
+   "fecha": "2026-12-05",
+   "dia": "sábado",
+   "clics": 6,
+   "impresiones": 810,
+   "posicion": 16.2
+  },
+  {
+   "fecha": "2026-12-06",
+   "dia": "domingo",
+   "clics": 7,
+   "impresiones": 912,
+   "posicion": 17,
+   "provisional": true
+  },
+  {
+   "fecha": "2026-12-07",
+   "dia": "lunes",
+   "clics": 11,
+   "impresiones": 830,
+   "posicion": 14,
+   "provisional": true
+  }
+ ],
+ "dias_por_pais": {
+  "esp": [
+   {
+    "fecha": "2026-09-16",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 3,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-09-26",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 3,
+    "posicion": 21
+   },
+   {
+    "fecha": "2026-09-27",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 18
+   },
+   {
+    "fecha": "2026-09-28",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 2,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-09-29",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 20.3
+   },
+   {
+    "fecha": "2026-09-30",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 51
+   },
+   {
+    "fecha": "2026-10-02",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 61.5
+   },
+   {
+    "fecha": "2026-10-03",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 46.5
+   },
+   {
+    "fecha": "2026-10-04",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 10,
+    "posicion": 26
+   },
+   {
+    "fecha": "2026-10-05",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-10-08",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 4
+   },
+   {
+    "fecha": "2026-10-09",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 30
+   },
+   {
+    "fecha": "2026-10-10",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 11,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 14.5
+   },
+   {
+    "fecha": "2026-10-12",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 24,
+    "posicion": 14.8
+   },
+   {
+    "fecha": "2026-10-13",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 14,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-10-14",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 28.9
+   },
+   {
+    "fecha": "2026-10-15",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 15,
+    "posicion": 23.8
+   },
+   {
+    "fecha": "2026-10-16",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 17,
+    "posicion": 15.5
+   },
+   {
+    "fecha": "2026-10-17",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 19,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-10-18",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 15,
+    "posicion": 15.6
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 19,
+    "posicion": 24.9
+   },
+   {
+    "fecha": "2026-10-21",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 24,
+    "posicion": 20.8
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 23,
+    "posicion": 22.4
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 27,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 31,
+    "posicion": 21.2
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 27,
+    "posicion": 16.8
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 28,
+    "posicion": 26
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 23,
+    "posicion": 23.4
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 32,
+    "posicion": 16.1
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 42,
+    "posicion": 18.9
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 48,
+    "posicion": 18.4
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 46,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 41,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 43,
+    "posicion": 20.8
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 50,
+    "posicion": 21.6
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 35,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-05",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 41,
+    "posicion": 17.8
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 59,
+    "posicion": 36.5
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 46,
+    "posicion": 37.4
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 42,
+    "posicion": 16.5
+   },
+   {
+    "fecha": "2026-11-09",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 43,
+    "posicion": 21.4
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 54,
+    "posicion": 26.2
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 46,
+    "posicion": 29
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 42,
+    "posicion": 29.5
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 49,
+    "posicion": 21.5
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 109,
+    "posicion": 33.4
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 72,
+    "posicion": 28.3
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 70,
+    "posicion": 38.5
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 74,
+    "posicion": 31.9
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 59,
+    "posicion": 30.1
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 60,
+    "posicion": 27.3
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 74,
+    "posicion": 22
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 73,
+    "posicion": 25.4
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 116,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 211,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 204,
+    "posicion": 15.2
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 4,
+    "impresiones": 206,
+    "posicion": 17.1
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 126,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 131,
+    "posicion": 29.1
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 2,
+    "impresiones": 265,
+    "posicion": 14.9
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 3,
+    "impresiones": 261,
+    "posicion": 20.6
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 261,
+    "posicion": 18.1
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 3,
+    "impresiones": 361,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 323,
+    "posicion": 16.8
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 300,
+    "posicion": 17.9
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 3,
+    "impresiones": 499,
+    "posicion": 20.2
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 4,
+    "impresiones": 477,
+    "posicion": 16.6
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 4,
+    "impresiones": 450,
+    "posicion": 15.9,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 7,
+    "impresiones": 437,
+    "posicion": 13.6,
+    "provisional": true
+   }
+  ],
+  "nzl": [
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-10-18",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 34
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 37.7
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 36.7
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 35.3
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 6,
+    "posicion": 33.2
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 11,
+    "posicion": 35.5
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 15
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 44.5
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 23.3
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 56
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 100,
+    "posicion": 70.2
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 25
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 22.5
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 15,
+    "posicion": 64.5
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 10,
+    "posicion": 15.2
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 10,
+    "posicion": 9.9
+   },
+   {
+    "fecha": "2026-11-05",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 50.2
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 77
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 2,
+    "impresiones": 14,
+    "posicion": 12.9
+   },
+   {
+    "fecha": "2026-11-09",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 45.5
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 14,
+    "posicion": 14.6
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 8.3
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 21.4
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 15.5
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 12,
+    "posicion": 31.2
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 17,
+    "posicion": 26.5
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 14,
+    "posicion": 24.3
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 7
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 7,
+    "posicion": 18.9
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 26.2
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 49,
+    "posicion": 11.4
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 99,
+    "posicion": 18.2
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 158,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 129,
+    "posicion": 14
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 159,
+    "posicion": 12.7
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 257,
+    "posicion": 13
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 5,
+    "impresiones": 293,
+    "posicion": 10.9
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 719,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 605,
+    "posicion": 28.5
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 223,
+    "posicion": 15.7
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 160,
+    "posicion": 14.4
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 3,
+    "impresiones": 202,
+    "posicion": 12.7
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 3,
+    "impresiones": 236,
+    "posicion": 11.7
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 226,
+    "posicion": 12.8
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 221,
+    "posicion": 12.9,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 191,
+    "posicion": 12,
+    "provisional": true
+   }
+  ],
+  "prt": [
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 5
+   },
+   {
+    "fecha": "2026-10-14",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 72.5
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 7.5
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 7.8
+   },
+   {
+    "fecha": "2026-10-21",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 20.4
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 10
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 28
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 8.8
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 12.3
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 10.8
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 7.5
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 6
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 41.2
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 6.8
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 20
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 9.5
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 25.8
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 8.5
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 34.7
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 6
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 11.5
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 7.3
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 98
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 11.2
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 7
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 61
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 6,
+    "posicion": 38.7
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 12.5
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 41.1
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 36,
+    "posicion": 12.2
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 67,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 111,
+    "posicion": 19.4
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 87,
+    "posicion": 9.1
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 66,
+    "posicion": 10.2
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 68,
+    "posicion": 10.4
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 2,
+    "impresiones": 77,
+    "posicion": 10.7
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 3,
+    "impresiones": 96,
+    "posicion": 10.1
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 3,
+    "impresiones": 69,
+    "posicion": 10.3
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 26,
+    "posicion": 7.7
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 16,
+    "posicion": 14.9
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 30,
+    "posicion": 18.8
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 29,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 29,
+    "posicion": 5.7
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 2,
+    "impresiones": 89,
+    "posicion": 11.2,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 94,
+    "posicion": 14.3,
+    "provisional": true
+   }
+  ]
  },
  "consultas": [
   {
