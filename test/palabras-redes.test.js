@@ -105,3 +105,17 @@ test("semanaEnCurso: la semana sin cerrar, con sus días (Mikel 2026-11-24: «fa
   assert.deepEqual(agruparSemanas(filas, "2026-11-21").map((x) => x.semana), ["2026-11-09"]);
   assert.deepEqual(semanaEnCurso(filas, "2026-11-21"), { semana: "2026-11-16", dias: 2, hasta: "2026-11-21", clics: 3, impresiones: 80, posicion: 13.8 });
 });
+
+test("porDia y diasPorPais: cada día con su día de la semana; los recientes, provisionales (Mikel 2026-12-08: «compárame lunes solo»)", async () => {
+  const { porDia, diasPorPais } = await import("../scripts/seo/gsc-palabras.mjs");
+  const fila = (k, c, i, p) => ({ keys: k, clicks: c, impressions: i, position: p });
+  const dias = porDia([fila(["2026-12-07"], 11, 847, 13.04), fila(["2026-11-30"], 8, 1140, 19.26)], "2026-12-05");
+  assert.deepEqual(dias, [
+    { fecha: "2026-11-30", dia: "lunes", clics: 8, impresiones: 1140, posicion: 19.3 },
+    { fecha: "2026-12-07", dia: "lunes", clics: 11, impresiones: 847, posicion: 13, provisional: true },
+  ]);
+  const p = diasPorPais([fila(["2026-12-07", "esp"], 7, 436, 13.5), fila(["2026-12-07", "usa"], 1, 7, 14.6)], "2026-12-05");
+  assert.deepEqual(Object.keys(p), ["esp", "nzl", "prt"]);
+  assert.equal(p.esp[0].clics, 7);
+  assert.deepEqual(p.nzl, []);
+});
