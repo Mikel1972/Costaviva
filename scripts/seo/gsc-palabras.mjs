@@ -12,6 +12,10 @@
 //   semanas: clics, impresiones y posición por semana (lunes a domingo) de
 //            las últimas 16 semanas completas; semanas_por_pais, lo mismo
 //            por país de Search Console ("esp", "prt", "nzl"...).
+//   dias: clics, impresiones y posición de cada día de los últimos 120 días
+//         (Mikel 2026-12-08: «compárame lunes solo»), con el día de la
+//         semana; los de después de `hasta` van con provisional: true (Google
+//         aún puede corregirlos). dias_por_pais: lo mismo para esp, nzl y prt.
 //   consultas: búsqueda + página + país de los últimos 28 días.
 //   consultas_semana: búsqueda + página + país de la última semana completa.
 // comun hace un informe por país (España, Portugal y Nueva Zelanda).
@@ -69,6 +73,26 @@ export function semanaEnCurso(filas, hasta, iFecha = 0) {
 const ruta = (u) => String(u).replace(/^https?:\/\/[^/]+/, "").replace(/\/$/, "") || "/";
 export const filaConsulta = (r) => ({ query: r.keys[0], pagina: ruta(r.keys[1]), pais: r.keys[2] ?? null, clics: r.clicks, impresiones: r.impressions, posicion: +r.position.toFixed(1) });
 
+// Filas diarias {keys:[fecha]} → días ordenados con su día de la semana
+// (lunes, martes...). provisional: después de `hasta` (Google aún los asienta).
+const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+export function porDia(filas, hasta, iFecha = 0) {
+  return filas
+    .map((r) => ({
+      fecha: r.keys[iFecha],
+      dia: DIAS_SEMANA[new Date(`${r.keys[iFecha]}T00:00:00Z`).getUTCDay()],
+      clics: r.clicks, impresiones: r.impressions, posicion: +r.position.toFixed(1),
+      ...(r.keys[iFecha] > hasta ? { provisional: true } : {}),
+    }))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+export const PAISES_DIA = ["esp", "nzl", "prt"];
+export function diasPorPais(filas, hasta) {
+  const por = {};
+  for (const r of filas) if (PAISES_DIA.includes(r.keys[1])) (por[r.keys[1]] ||= []).push(r);
+  return Object.fromEntries(PAISES_DIA.map((p) => [p, porDia(por[p] || [], hasta)]));
+}
+
 // Filas diarias con [fecha, país] → { país: semanas }.
 export function semanasPorPais(filas, hasta) {
   const por = {};
@@ -96,11 +120,18 @@ async function main() {
   const semanas = agruparSemanas(diarias, hasta).slice(-16);
   const enCurso = semanaEnCurso(diarias, hasta);
   const porPais = semanasPorPais(await consulta({ startDate: iso(hoy - 120 * DIA), endDate: hasta, dimensions: ["date", "country"], rowLimit: 5000 }), hasta);
+  // Día a día hasta ayer, con los últimos aún provisionales (dataState all).
+  const ayer = iso(hoy - DIA);
+  let dias = [], diasPais = {};
+  try {
+    dias = porDia(await consulta({ startDate: iso(hoy - 120 * DIA), endDate: ayer, dimensions: ["date"], dataState: "all", rowLimit: 200 }), hasta);
+    diasPais = diasPorPais(await consulta({ startDate: iso(hoy - 120 * DIA), endDate: ayer, dimensions: ["date", "country"], dataState: "all", rowLimit: 5000 }), hasta);
+  } catch (e) { console.log(`::warning::Search Console día a día: ${e.message}`); }
   const consultas = (await consulta({ startDate: iso(hoy - 30 * DIA), endDate: hasta, dimensions: ["query", "page", "country"], rowLimit: 2000 })).map(filaConsulta);
   const ult = semanas.at(-1)?.semana;
   const consultasSemana = ult ? (await consulta({ startDate: ult, endDate: iso(Date.parse(`${ult}T00:00:00Z`) + 6 * DIA), dimensions: ["query", "page", "country"], rowLimit: 2000 })).map(filaConsulta) : [];
   mkdirSync(dirname(SALIDA), { recursive: true });
-  writeFileSync(SALIDA, JSON.stringify({ generado: new Date().toISOString(), propiedad: sitio, hasta, semanas, semana_en_curso: enCurso, semanas_por_pais: porPais, consultas, consultas_semana: ult ? { semana: ult, filas: consultasSemana } : null }, null, 1) + "\n");
+  writeFileSync(SALIDA, JSON.stringify({ generado: new Date().toISOString(), propiedad: sitio, hasta, semanas, semana_en_curso: enCurso, semanas_por_pais: porPais, dias, dias_por_pais: diasPais, consultas, consultas_semana: ult ? { semana: ult, filas: consultasSemana } : null }, null, 1) + "\n");
   console.log(`Search Console para palabras clave: ${semanas.length} semanas, ${consultas.length} búsquedas (28 días), ${consultasSemana.length} en la semana ${ult ?? "—"}.`);
 }
 

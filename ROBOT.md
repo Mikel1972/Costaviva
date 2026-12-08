@@ -7138,6 +7138,32 @@ Dato: `datos-robots/experiencia/ultima.json` generado 2026-11-16 01:16 UTC (7 h,
 - Sin acceso desde esta sesión a producción: no se verificó en vivo.
 
 
+
+### 2026-12-07 ~08:45 UTC — robot de experiencia de usuario (rutina)
+
+Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad, dentro de lo razonable). Sin acceso en vivo a producción desde esta sesión.
+
+**Qué miré**
+- `/prevision`: 105 spots compactos (marea, coeficiente, presión, bloque de ahora), 12 completos, boyas, caudales, turbidez, ríos de monte. `spots_con_error` = 0.
+- `/luna` en 3 zonas, 8 casos límite y el ciclo del diario (crear, leer, cuenta B, borrar).
+
+**Todo bien**
+- Los 105 spots traen marea, coeficiente, presión, ola, agua, viento, nubes, lluvia y corriente: 0 nulos. Viento de MET Norway en todos, fuentes `copernicus + metno`.
+- Mareas con sentido: Cantábrico ~2,9 m de rango; Cádiz 2,2 m; Las Palmas 1,6 m; Alicante, Calpe, Altea, Benidorm y Vilajoiosa ~0 m; Palma 0,07 m. Presión 1024–1036 hPa, agua de 12,4 a 22,7 °C (22,4 en Las Palmas), coherente con diciembre.
+- `/luna` responde 200 en las 3 zonas (fuente usno, fase menguante 2 %); se recuperó respecto a la pasada anterior (que daba 502).
+- Diario: lo guardado coincide con lo enviado (0 diferencias), la cuenta B ni lo ve ni lo borra, y la salida de prueba se borró (204, ya no existe).
+- Casos límite con errores claros (400 en JSON; 404 en webcam inexistente).
+
+**Hallazgos**
+1. **Turbidez vieja en la respuesta de /prevision**: `alicante` (lectura del 2026-10-06, «muy turbia») y `torreblanca` (2026-10-10, «no turbia») llevan 2 meses sin lectura nueva, pero siguen en `turbidez` con su etiqueta. Si la app no filtra por fecha, enseñaría un dato de octubre como actual. Conviene comprobar en `datosTurbidezPorSpot` (functions/prevision.js) y en el consumidor de index.html que solo se usa una lectura de hoy o ayer; `orio` (2026-11-29) también va atrasada. Los otros 39 spots están al día (2026-12-06).
+2. **Caudales: Júcar sin dato**: `caudales.error = "Error: no se encontró el array de aforos"` (ya conocido, el SAIH del Júcar cambió su web) y `sella` = null. El resto (besaya, pas, ason, eo, segura) sí trae dato.
+3. **Coeficiente de marea llamativo en el Mediterráneo**: Valencia 110 con rango de 0,19 m; Málaga 120 con 0,46 m; Alicante 69 con 0,00 m. Es el diseño documentado (coeficiente normalizado contra la propia ventana del spot), pero un usuario puede leer «coeficiente 120» como mareas vivas fuertes donde casi no hay marea. No es un fallo de cálculo; sí de lectura.
+4. Menor, ya visto: `/identificar-captura` pedido con GET sin sesión devuelve 404 con la página HTML «Página no encontrada» (la función solo exporta `onRequestPost`, functions/identificar-captura.js:354). No gasta IA; solo es un mensaje poco claro. Con POST el sondeo mediría el 401 real.
+
+**Pendiente para la próxima pasada**
+- Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
+- Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
@@ -10631,3 +10657,20 @@ Datos: `camaras-estado.json` de 2026-12-07T03:02Z (fresco). En rojo: valencia (`
 - **orio**: sin cambios (ver 2026-12-02/04).
 - Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión; quedan para la siguiente.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-08 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Orio, Mundaka, Xilxes)
+Datos: `camaras-estado.json` de 2026-12-08T03:02Z (fresco). En rojo: valencia (`origen_404`, 184 fallos), orio (`sin_respuesta`, 77), mundaka (`origen_sin_respuesta`, 3), xilxes (`origen_404`, 2), ext-yt-rincon-victoria, Windy (Roses x2 `windy_no_existe`, Cambrils `windy_inactiva`), pasaia y bakio (`frame_congelado` a las 03:00 UTC, noche).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404; sin cambios, retirada por el dueño, sin alternativa verificada.
+- **orio**: `GIP_orio_169.stream` sigue en 404 y `GIP_zarautz_169.stream` del mismo servidor da 200: caída del dueño, sin cambios.
+- **xilxes**: ya responde 200 (transitorio).
+- **mundaka**: `kostasystem.com` no respondió (timeout) desde la sesión: sin verificar, dominio inaccesible desde la red de la rutina; no se da por caída ni por arreglada.
+- **pasaia / bakio**: detectia.net Last-Modified 7-dic 18:04 GMT, se para al anochecer; nocturna, revisar de día.
+- Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión. No se cambió código.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-08 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin cambios de código; solo propuesta (tocar `functions/prevision.js` es decisión de Mikel).
+- **MeteoGalicia (seguimiento del 6/12)**: `ultimos10minEstacionsMeteo.action` responde 200 sin clave (~320 KB, 166 estaciones, última lectura 2026-12-08T05:30 UTC). Trae `Chuvia` (PP_SUM_1.5m, L/m2), `Presión` y `Presión reducida`, viento, humedad y radiación, con código de validación. Sirve para precipitación y presión real de monte en Galicia, estilo `ESTACIONES_AEMET`. **Licencia sin confirmar**: la página de aviso legal responde 200 pero no se localizó mención de reutilización/CC BY; pendiente de Mikel (consultar a MeteoGalicia) antes de integrar.
+- IPMA `observations.json` sigue 200. Euskalmet (`api.euskadi.eus/euskalmet/stations`) 403 sin clave: pendiente de la clave de Mikel, como antes.
+- Nada que añadir a ROBOT_REGLAS.md.
+Firmado: robot buscador de fuentes (rutina), 2026-12-08 05:55 UTC.

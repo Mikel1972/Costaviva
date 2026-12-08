@@ -1,5 +1,5 @@
 {
- "generado_en": "2026-12-07T04:41:42.984Z",
+ "generado_en": "2026-12-07T16:14:21.403Z",
  "semana": "2026-W50",
  "nota": "Solo agregados de 5 usuarios distintos o más (o solo del dueño). p = índice/100 de la mejor especie a la hora de la salida; y = se pescó algo. Sin ids, fechas, horas, spots ni coordenadas.",
  "datos": {
@@ -10,7 +10,7 @@
    "sin_indice": 3
   },
   "descartes": {
-   "en_curso": 0,
+   "en_curso": 1,
    "prueba": 1,
    "futuro": 0,
    "sin_condiciones": 0,

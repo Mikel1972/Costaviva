@@ -1,6 +1,6 @@
 {
  "app": "Costaviva",
- "generado": "2026-12-07T04:41:42.984Z",
+ "generado": "2026-12-07T16:14:21.403Z",
  "ventana_dias": 59,
  "estado": "ok",
  "metricas": {
@@ -11,8 +11,8 @@
   "cambios_automaticos_semana": 0,
   "retadores_en_sombra": 3,
   "propuestas_abiertas": 0,
-  "fuentes_no_ok": 0,
-  "avisos_deriva": 1,
+  "fuentes_no_ok": 1,
+  "avisos_deriva": 2,
   "boyas_sesgo_max_pct": 30,
   "camaras_error_medio_pct": 94,
   "panel_indice_medio": 52.2,

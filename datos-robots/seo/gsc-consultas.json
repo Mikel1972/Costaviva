@@ -1,7 +1,7 @@
 {
- "generado": "2026-12-07T07:17:45.334Z",
+ "generado": "2026-12-08T14:49:09.118Z",
  "propiedad": "sc-domain:costaviva.org",
- "hasta": "2026-12-04",
+ "hasta": "2026-12-05",
  "semanas": [
   {
    "semana": "2026-09-14",
@@ -72,11 +72,11 @@
  ],
  "semana_en_curso": {
   "semana": "2026-11-30",
-  "dias": 5,
-  "hasta": "2026-12-04",
-  "clics": 30,
-  "impresiones": 4064,
-  "posicion": 19.7
+  "dias": 6,
+  "hasta": "2026-12-05",
+  "clics": 36,
+  "impresiones": 4874,
+  "posicion": 19.1
  },
  "semanas_por_pais": {
   "nzl": [
@@ -631,6 +631,44 @@
     "posicion": 7.5
    }
   ],
+  "arg": [
+   {
+    "semana": "2026-10-19",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 38.5
+   },
+   {
+    "semana": "2026-10-26",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 54
+   },
+   {
+    "semana": "2026-11-02",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 49
+   },
+   {
+    "semana": "2026-11-09",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 19
+   },
+   {
+    "semana": "2026-11-16",
+    "clics": 0,
+    "impresiones": 7,
+    "posicion": 9.1
+   },
+   {
+    "semana": "2026-11-23",
+    "clics": 0,
+    "impresiones": 69,
+    "posicion": 23.3
+   }
+  ],
   "mar": [
    {
     "semana": "2026-10-05",
@@ -951,44 +989,6 @@
     "clics": 0,
     "impresiones": 12,
     "posicion": 45.9
-   }
-  ],
-  "arg": [
-   {
-    "semana": "2026-10-19",
-    "clics": 0,
-    "impresiones": 2,
-    "posicion": 38.5
-   },
-   {
-    "semana": "2026-10-26",
-    "clics": 0,
-    "impresiones": 4,
-    "posicion": 54
-   },
-   {
-    "semana": "2026-11-02",
-    "clics": 0,
-    "impresiones": 2,
-    "posicion": 49
-   },
-   {
-    "semana": "2026-11-09",
-    "clics": 0,
-    "impresiones": 2,
-    "posicion": 19
-   },
-   {
-    "semana": "2026-11-16",
-    "clics": 0,
-    "impresiones": 7,
-    "posicion": 9.1
-   },
-   {
-    "semana": "2026-11-23",
-    "clics": 0,
-    "impresiones": 69,
-    "posicion": 23.3
    }
   ],
   "ind": [
@@ -2341,6 +2341,1816 @@
   "gum": [],
   "imn": []
  },
+ "dias": [
+  {
+   "fecha": "2026-09-15",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-16",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 3,
+   "posicion": 1
+  },
+  {
+   "fecha": "2026-09-17",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-18",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-19",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-20",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-21",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-22",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-23",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-24",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-25",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-09-26",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 3,
+   "posicion": 21
+  },
+  {
+   "fecha": "2026-09-27",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 18
+  },
+  {
+   "fecha": "2026-09-28",
+   "dia": "lunes",
+   "clics": 1,
+   "impresiones": 2,
+   "posicion": 1
+  },
+  {
+   "fecha": "2026-09-29",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 20.3
+  },
+  {
+   "fecha": "2026-09-30",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 51
+  },
+  {
+   "fecha": "2026-10-01",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-02",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 61.5
+  },
+  {
+   "fecha": "2026-10-03",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 4,
+   "posicion": 46.5
+  },
+  {
+   "fecha": "2026-10-04",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 10,
+   "posicion": 26
+  },
+  {
+   "fecha": "2026-10-05",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
+   "fecha": "2026-10-06",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-07",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 0,
+   "posicion": 0
+  },
+  {
+   "fecha": "2026-10-08",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 2,
+   "posicion": 2.5
+  },
+  {
+   "fecha": "2026-10-09",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 30
+  },
+  {
+   "fecha": "2026-10-10",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 12,
+   "posicion": 17.9
+  },
+  {
+   "fecha": "2026-10-11",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 19,
+   "posicion": 11.3
+  },
+  {
+   "fecha": "2026-10-12",
+   "dia": "lunes",
+   "clics": 2,
+   "impresiones": 24,
+   "posicion": 14.8
+  },
+  {
+   "fecha": "2026-10-13",
+   "dia": "martes",
+   "clics": 2,
+   "impresiones": 15,
+   "posicion": 18.4
+  },
+  {
+   "fecha": "2026-10-14",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 19,
+   "posicion": 34
+  },
+  {
+   "fecha": "2026-10-15",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 15,
+   "posicion": 23.8
+  },
+  {
+   "fecha": "2026-10-16",
+   "dia": "viernes",
+   "clics": 0,
+   "impresiones": 21,
+   "posicion": 13.5
+  },
+  {
+   "fecha": "2026-10-17",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 21,
+   "posicion": 17.7
+  },
+  {
+   "fecha": "2026-10-18",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 16,
+   "posicion": 16.8
+  },
+  {
+   "fecha": "2026-10-19",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 32,
+   "posicion": 30.9
+  },
+  {
+   "fecha": "2026-10-20",
+   "dia": "martes",
+   "clics": 2,
+   "impresiones": 39,
+   "posicion": 24.7
+  },
+  {
+   "fecha": "2026-10-21",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 37,
+   "posicion": 27.1
+  },
+  {
+   "fecha": "2026-10-22",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 43,
+   "posicion": 31.9
+  },
+  {
+   "fecha": "2026-10-23",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 59,
+   "posicion": 28.8
+  },
+  {
+   "fecha": "2026-10-24",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 54,
+   "posicion": 30
+  },
+  {
+   "fecha": "2026-10-25",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 44,
+   "posicion": 24.2
+  },
+  {
+   "fecha": "2026-10-26",
+   "dia": "lunes",
+   "clics": 0,
+   "impresiones": 41,
+   "posicion": 28.8
+  },
+  {
+   "fecha": "2026-10-27",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 38,
+   "posicion": 30.3
+  },
+  {
+   "fecha": "2026-10-28",
+   "dia": "miércoles",
+   "clics": 1,
+   "impresiones": 44,
+   "posicion": 21.8
+  },
+  {
+   "fecha": "2026-10-29",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 54,
+   "posicion": 20
+  },
+  {
+   "fecha": "2026-10-30",
+   "dia": "viernes",
+   "clics": 2,
+   "impresiones": 155,
+   "posicion": 52.6
+  },
+  {
+   "fecha": "2026-10-31",
+   "dia": "sábado",
+   "clics": 1,
+   "impresiones": 57,
+   "posicion": 25.7
+  },
+  {
+   "fecha": "2026-11-01",
+   "dia": "domingo",
+   "clics": 1,
+   "impresiones": 62,
+   "posicion": 29.3
+  },
+  {
+   "fecha": "2026-11-02",
+   "dia": "lunes",
+   "clics": 3,
+   "impresiones": 79,
+   "posicion": 32.2
+  },
+  {
+   "fecha": "2026-11-03",
+   "dia": "martes",
+   "clics": 1,
+   "impresiones": 78,
+   "posicion": 26.3
+  },
+  {
+   "fecha": "2026-11-04",
+   "dia": "miércoles",
+   "clics": 2,
+   "impresiones": 60,
+   "posicion": 22.8
+  },
+  {
+   "fecha": "2026-11-05",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 64,
+   "posicion": 22.7
+  },
+  {
+   "fecha": "2026-11-06",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 90,
+   "posicion": 40
+  },
+  {
+   "fecha": "2026-11-07",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 68,
+   "posicion": 34.9
+  },
+  {
+   "fecha": "2026-11-08",
+   "dia": "domingo",
+   "clics": 3,
+   "impresiones": 73,
+   "posicion": 17.3
+  },
+  {
+   "fecha": "2026-11-09",
+   "dia": "lunes",
+   "clics": 2,
+   "impresiones": 65,
+   "posicion": 25.8
+  },
+  {
+   "fecha": "2026-11-10",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 84,
+   "posicion": 27.4
+  },
+  {
+   "fecha": "2026-11-11",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 68,
+   "posicion": 24.9
+  },
+  {
+   "fecha": "2026-11-12",
+   "dia": "jueves",
+   "clics": 0,
+   "impresiones": 57,
+   "posicion": 30.2
+  },
+  {
+   "fecha": "2026-11-13",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 74,
+   "posicion": 26.2
+  },
+  {
+   "fecha": "2026-11-14",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 133,
+   "posicion": 31.4
+  },
+  {
+   "fecha": "2026-11-15",
+   "dia": "domingo",
+   "clics": 0,
+   "impresiones": 105,
+   "posicion": 27
+  },
+  {
+   "fecha": "2026-11-16",
+   "dia": "lunes",
+   "clics": 1,
+   "impresiones": 95,
+   "posicion": 34
+  },
+  {
+   "fecha": "2026-11-17",
+   "dia": "martes",
+   "clics": 0,
+   "impresiones": 94,
+   "posicion": 30.4
+  },
+  {
+   "fecha": "2026-11-18",
+   "dia": "miércoles",
+   "clics": 0,
+   "impresiones": 83,
+   "posicion": 27.4
+  },
+  {
+   "fecha": "2026-11-19",
+   "dia": "jueves",
+   "clics": 1,
+   "impresiones": 73,
+   "posicion": 23.5
+  },
+  {
+   "fecha": "2026-11-20",
+   "dia": "viernes",
+   "clics": 1,
+   "impresiones": 98,
+   "posicion": 23.8
+  },
+  {
+   "fecha": "2026-11-21",
+   "dia": "sábado",
+   "clics": 0,
+   "impresiones": 106,
+   "posicion": 23
+  },
+  {
+   "fecha": "2026-11-22",
+   "dia": "domingo",
+   "clics": 3,
+   "impresiones": 302,
+   "posicion": 13.8
+  },
+  {
+   "fecha": "2026-11-23",
+   "dia": "lunes",
+   "clics": 4,
+   "impresiones": 619,
+   "posicion": 15.7
+  },
+  {
+   "fecha": "2026-11-24",
+   "dia": "martes",
+   "clics": 8,
+   "impresiones": 733,
+   "posicion": 15.4
+  },
+  {
+   "fecha": "2026-11-25",
+   "dia": "miércoles",
+   "clics": 8,
+   "impresiones": 700,
+   "posicion": 14.9
+  },
+  {
+   "fecha": "2026-11-26",
+   "dia": "jueves",
+   "clics": 8,
+   "impresiones": 608,
+   "posicion": 21.9
+  },
+  {
+   "fecha": "2026-11-27",
+   "dia": "viernes",
+   "clics": 3,
+   "impresiones": 684,
+   "posicion": 17.4
+  },
+  {
+   "fecha": "2026-11-28",
+   "dia": "sábado",
+   "clics": 9,
+   "impresiones": 981,
+   "posicion": 16.3
+  },
+  {
+   "fecha": "2026-11-29",
+   "dia": "domingo",
+   "clics": 9,
+   "impresiones": 1431,
+   "posicion": 24.9
+  },
+  {
+   "fecha": "2026-11-30",
+   "dia": "lunes",
+   "clics": 8,
+   "impresiones": 1244,
+   "posicion": 24.8
+  },
+  {
+   "fecha": "2026-12-01",
+   "dia": "martes",
+   "clics": 5,
+   "impresiones": 812,
+   "posicion": 19.2
+  },
+  {
+   "fecha": "2026-12-02",
+   "dia": "miércoles",
+   "clics": 4,
+   "impresiones": 579,
+   "posicion": 16
+  },
+  {
+   "fecha": "2026-12-03",
+   "dia": "jueves",
+   "clics": 6,
+   "impresiones": 601,
+   "posicion": 15.7
+  },
+  {
+   "fecha": "2026-12-04",
+   "dia": "viernes",
+   "clics": 7,
+   "impresiones": 828,
+   "posicion": 17.9
+  },
+  {
+   "fecha": "2026-12-05",
+   "dia": "sábado",
+   "clics": 6,
+   "impresiones": 810,
+   "posicion": 16.2
+  },
+  {
+   "fecha": "2026-12-06",
+   "dia": "domingo",
+   "clics": 7,
+   "impresiones": 912,
+   "posicion": 17,
+   "provisional": true
+  },
+  {
+   "fecha": "2026-12-07",
+   "dia": "lunes",
+   "clics": 12,
+   "impresiones": 980,
+   "posicion": 14.7,
+   "provisional": true
+  }
+ ],
+ "dias_por_pais": {
+  "esp": [
+   {
+    "fecha": "2026-09-16",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 3,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-09-26",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 3,
+    "posicion": 21
+   },
+   {
+    "fecha": "2026-09-27",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 18
+   },
+   {
+    "fecha": "2026-09-28",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 2,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-09-29",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 20.3
+   },
+   {
+    "fecha": "2026-09-30",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 51
+   },
+   {
+    "fecha": "2026-10-02",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 61.5
+   },
+   {
+    "fecha": "2026-10-03",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 46.5
+   },
+   {
+    "fecha": "2026-10-04",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 10,
+    "posicion": 26
+   },
+   {
+    "fecha": "2026-10-05",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-10-08",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 4
+   },
+   {
+    "fecha": "2026-10-09",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 30
+   },
+   {
+    "fecha": "2026-10-10",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 11,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 14.5
+   },
+   {
+    "fecha": "2026-10-12",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 24,
+    "posicion": 14.8
+   },
+   {
+    "fecha": "2026-10-13",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 14,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-10-14",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 28.9
+   },
+   {
+    "fecha": "2026-10-15",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 15,
+    "posicion": 23.8
+   },
+   {
+    "fecha": "2026-10-16",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 17,
+    "posicion": 15.5
+   },
+   {
+    "fecha": "2026-10-17",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 19,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-10-18",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 15,
+    "posicion": 15.6
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 19,
+    "posicion": 24.9
+   },
+   {
+    "fecha": "2026-10-21",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 24,
+    "posicion": 20.8
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 23,
+    "posicion": 22.4
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 27,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 31,
+    "posicion": 21.2
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 27,
+    "posicion": 16.8
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 28,
+    "posicion": 26
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 23,
+    "posicion": 23.4
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 32,
+    "posicion": 16.1
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 42,
+    "posicion": 18.9
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 48,
+    "posicion": 18.4
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 46,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 41,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 43,
+    "posicion": 20.8
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 50,
+    "posicion": 21.6
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 35,
+    "posicion": 22.1
+   },
+   {
+    "fecha": "2026-11-05",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 41,
+    "posicion": 17.8
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 59,
+    "posicion": 36.5
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 46,
+    "posicion": 37.4
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 42,
+    "posicion": 16.5
+   },
+   {
+    "fecha": "2026-11-09",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 43,
+    "posicion": 21.4
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 54,
+    "posicion": 26.2
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 46,
+    "posicion": 29
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 42,
+    "posicion": 29.5
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 49,
+    "posicion": 21.5
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 109,
+    "posicion": 33.4
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 72,
+    "posicion": 28.3
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 70,
+    "posicion": 38.5
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 74,
+    "posicion": 31.9
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 59,
+    "posicion": 30.1
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 60,
+    "posicion": 27.3
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 74,
+    "posicion": 22
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 73,
+    "posicion": 25.4
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 116,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 211,
+    "posicion": 16.3
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 2,
+    "impresiones": 204,
+    "posicion": 15.2
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 4,
+    "impresiones": 206,
+    "posicion": 17.1
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 126,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 131,
+    "posicion": 29.1
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 2,
+    "impresiones": 265,
+    "posicion": 14.9
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 3,
+    "impresiones": 261,
+    "posicion": 20.6
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 261,
+    "posicion": 18.1
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 3,
+    "impresiones": 361,
+    "posicion": 19.1
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 323,
+    "posicion": 16.8
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 300,
+    "posicion": 17.9
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 3,
+    "impresiones": 499,
+    "posicion": 20.2
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 4,
+    "impresiones": 477,
+    "posicion": 16.6
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 4,
+    "impresiones": 450,
+    "posicion": 15.9,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 7,
+    "impresiones": 496,
+    "posicion": 15,
+    "provisional": true
+   }
+  ],
+  "nzl": [
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 1
+   },
+   {
+    "fecha": "2026-10-18",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 34
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 37.7
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 36.7
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 35.3
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 6,
+    "posicion": 33.2
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 11,
+    "posicion": 35.5
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 15
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 44.5
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 23.3
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 56
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 100,
+    "posicion": 70.2
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 25
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 22.5
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 15,
+    "posicion": 64.5
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 10,
+    "posicion": 15.2
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 10,
+    "posicion": 9.9
+   },
+   {
+    "fecha": "2026-11-05",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 19.5
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 50.2
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 77
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 2,
+    "impresiones": 14,
+    "posicion": 12.9
+   },
+   {
+    "fecha": "2026-11-09",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 45.5
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 14,
+    "posicion": 14.6
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 13,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 8.3
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 21.4
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 15.5
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 12,
+    "posicion": 31.2
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 17,
+    "posicion": 26.5
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 14,
+    "posicion": 24.3
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 7
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 7,
+    "posicion": 18.9
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 16,
+    "posicion": 26.2
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 49,
+    "posicion": 11.4
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 99,
+    "posicion": 18.2
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 158,
+    "posicion": 13.9
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 129,
+    "posicion": 14
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 159,
+    "posicion": 12.7
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 257,
+    "posicion": 13
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 5,
+    "impresiones": 293,
+    "posicion": 10.9
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 1,
+    "impresiones": 719,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 605,
+    "posicion": 28.5
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 223,
+    "posicion": 15.7
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 160,
+    "posicion": 14.4
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 3,
+    "impresiones": 202,
+    "posicion": 12.7
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 3,
+    "impresiones": 236,
+    "posicion": 11.7
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 1,
+    "impresiones": 226,
+    "posicion": 12.8
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 221,
+    "posicion": 12.9,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 251,
+    "posicion": 12.3,
+    "provisional": true
+   }
+  ],
+  "prt": [
+   {
+    "fecha": "2026-10-11",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 5
+   },
+   {
+    "fecha": "2026-10-14",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 72.5
+   },
+   {
+    "fecha": "2026-10-19",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 7.5
+   },
+   {
+    "fecha": "2026-10-20",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 7.8
+   },
+   {
+    "fecha": "2026-10-21",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 20.4
+   },
+   {
+    "fecha": "2026-10-22",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 10
+   },
+   {
+    "fecha": "2026-10-23",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 28
+   },
+   {
+    "fecha": "2026-10-24",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-10-25",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 8.8
+   },
+   {
+    "fecha": "2026-10-26",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 12.3
+   },
+   {
+    "fecha": "2026-10-27",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 10.8
+   },
+   {
+    "fecha": "2026-10-28",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 7.5
+   },
+   {
+    "fecha": "2026-10-29",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 6
+   },
+   {
+    "fecha": "2026-10-30",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-10-31",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-11-01",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 9,
+    "posicion": 41.2
+   },
+   {
+    "fecha": "2026-11-02",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 6.8
+   },
+   {
+    "fecha": "2026-11-03",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 20
+   },
+   {
+    "fecha": "2026-11-04",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 9.5
+   },
+   {
+    "fecha": "2026-11-06",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 28.4
+   },
+   {
+    "fecha": "2026-11-07",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 25.8
+   },
+   {
+    "fecha": "2026-11-08",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 8.5
+   },
+   {
+    "fecha": "2026-11-10",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 34.7
+   },
+   {
+    "fecha": "2026-11-11",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 4,
+    "posicion": 6
+   },
+   {
+    "fecha": "2026-11-12",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 11.5
+   },
+   {
+    "fecha": "2026-11-13",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 7.3
+   },
+   {
+    "fecha": "2026-11-14",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 98
+   },
+   {
+    "fecha": "2026-11-15",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 5,
+    "posicion": 11.2
+   },
+   {
+    "fecha": "2026-11-16",
+    "dia": "lunes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 7
+   },
+   {
+    "fecha": "2026-11-17",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 1,
+    "posicion": 61
+   },
+   {
+    "fecha": "2026-11-18",
+    "dia": "miércoles",
+    "clics": 0,
+    "impresiones": 6,
+    "posicion": 38.7
+   },
+   {
+    "fecha": "2026-11-19",
+    "dia": "jueves",
+    "clics": 0,
+    "impresiones": 2,
+    "posicion": 12.5
+   },
+   {
+    "fecha": "2026-11-20",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 8,
+    "posicion": 41.1
+   },
+   {
+    "fecha": "2026-11-21",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 3,
+    "posicion": 9
+   },
+   {
+    "fecha": "2026-11-22",
+    "dia": "domingo",
+    "clics": 0,
+    "impresiones": 36,
+    "posicion": 12.2
+   },
+   {
+    "fecha": "2026-11-23",
+    "dia": "lunes",
+    "clics": 1,
+    "impresiones": 67,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-11-24",
+    "dia": "martes",
+    "clics": 1,
+    "impresiones": 111,
+    "posicion": 19.4
+   },
+   {
+    "fecha": "2026-11-25",
+    "dia": "miércoles",
+    "clics": 2,
+    "impresiones": 87,
+    "posicion": 9.1
+   },
+   {
+    "fecha": "2026-11-26",
+    "dia": "jueves",
+    "clics": 2,
+    "impresiones": 66,
+    "posicion": 10.2
+   },
+   {
+    "fecha": "2026-11-27",
+    "dia": "viernes",
+    "clics": 1,
+    "impresiones": 68,
+    "posicion": 10.4
+   },
+   {
+    "fecha": "2026-11-28",
+    "dia": "sábado",
+    "clics": 2,
+    "impresiones": 77,
+    "posicion": 10.7
+   },
+   {
+    "fecha": "2026-11-29",
+    "dia": "domingo",
+    "clics": 3,
+    "impresiones": 96,
+    "posicion": 10.1
+   },
+   {
+    "fecha": "2026-11-30",
+    "dia": "lunes",
+    "clics": 3,
+    "impresiones": 69,
+    "posicion": 10.3
+   },
+   {
+    "fecha": "2026-12-01",
+    "dia": "martes",
+    "clics": 0,
+    "impresiones": 26,
+    "posicion": 7.7
+   },
+   {
+    "fecha": "2026-12-02",
+    "dia": "miércoles",
+    "clics": 1,
+    "impresiones": 16,
+    "posicion": 14.9
+   },
+   {
+    "fecha": "2026-12-03",
+    "dia": "jueves",
+    "clics": 1,
+    "impresiones": 30,
+    "posicion": 18.8
+   },
+   {
+    "fecha": "2026-12-04",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 29,
+    "posicion": 11
+   },
+   {
+    "fecha": "2026-12-05",
+    "dia": "sábado",
+    "clics": 0,
+    "impresiones": 29,
+    "posicion": 5.7
+   },
+   {
+    "fecha": "2026-12-06",
+    "dia": "domingo",
+    "clics": 2,
+    "impresiones": 89,
+    "posicion": 11.2,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-07",
+    "dia": "lunes",
+    "clics": 2,
+    "impresiones": 106,
+    "posicion": 15.5,
+    "provisional": true
+   }
+  ]
+ },
  "consultas": [
   {
    "query": "costaviva",
@@ -2397,6 +4207,14 @@
    "clics": 1,
    "impresiones": 1,
    "posicion": 1
+  },
+  {
+   "query": "tabla de mareas",
+   "pagina": "/mareas/alicante",
+   "pais": "esp",
+   "clics": 1,
+   "impresiones": 8,
+   "posicion": 9.4
   },
   {
    "query": "tabla de mareas malaga",
@@ -2504,6 +4322,14 @@
   },
   {
    "query": "a que hora es la pleamar hoy",
+   "pagina": "/mareas/sanvicente",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
+   "query": "a que hora es la pleamar hoy",
    "pagina": "/mareas/vilajoiosa",
    "pais": "esp",
    "clics": 0,
@@ -2517,6 +4343,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 8
+  },
+  {
+   "query": "a qué hora es la pleamar hoy",
+   "pagina": "/mareas/ondarroa",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
   },
   {
    "query": "a qué hora es la pleamar?",
@@ -2775,6 +4609,14 @@
    "posicion": 46.5
   },
   {
+   "query": "aque hora sube la marea hoy",
+   "pagina": "/mareas/nz-nelson",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
    "query": "aramoana tide times",
    "pagina": "/en/tides/nz-aramoana",
    "pais": "nzl",
@@ -2909,6 +4751,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 11
+  },
+  {
+   "query": "atlantic mackerel",
+   "pagina": "/en/species/jurel",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 34.5
   },
   {
    "query": "atlantic mackerel:",
@@ -3059,8 +4909,8 @@
    "pagina": "/mareas/sanvicente",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 8
+   "impresiones": 4,
+   "posicion": 8.5
   },
   {
    "query": "bajamar en castro urdiales",
@@ -3199,6 +5049,14 @@
    "posicion": 74
   },
   {
+   "query": "bajamar zarautz",
+   "pagina": "/spots/zarautz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 31
+  },
+  {
    "query": "bajo plomo",
    "pagina": "/aprende/bajo-polea",
    "pais": "cri",
@@ -3305,6 +5163,14 @@
   {
    "query": "best fishing spots nz",
    "pagina": "/en/spots",
+   "pais": "arg",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 37
+  },
+  {
+   "query": "best fishing spots nz",
+   "pagina": "/en/spots",
    "pais": "nzl",
    "clics": 0,
    "impresiones": 1,
@@ -3383,12 +5249,20 @@
    "posicion": 47
   },
   {
+   "query": "besugo in english",
+   "pagina": "/en/species/besugo",
+   "pais": "gbr",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 47
+  },
+  {
    "query": "besugo pez",
    "pagina": "/especies/besugo",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 76
+   "impresiones": 6,
+   "posicion": 95.7
   },
   {
    "query": "besugo wikipedia",
@@ -3623,6 +5497,14 @@
    "posicion": 8
   },
   {
+   "query": "blue maomao fish nz",
+   "pagina": "/en/species/nz-blue-moki",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 95
+  },
+  {
    "query": "blue maori cod",
    "pagina": "/en/species/nz-blue-cod",
    "pais": "bra",
@@ -3665,6 +5547,14 @@
   {
    "query": "blue moki fish",
    "pagina": "/en/species/nz-blue-moki",
+   "pais": "aus",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 53
+  },
+  {
+   "query": "blue moki fish",
+   "pagina": "/en/species/nz-blue-moki",
    "pais": "nzl",
    "clics": 0,
    "impresiones": 1,
@@ -3701,6 +5591,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 41
+  },
+  {
+   "query": "boating forecast kaikoura",
+   "pagina": "/en/spots/nz-kaikoura",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 27
   },
   {
    "query": "boating forecast lyttelton",
@@ -3851,8 +5749,8 @@
    "pagina": "/especies/breca",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 21.8
+   "impresiones": 11,
+   "posicion": 15.2
   },
   {
    "query": "breca fish",
@@ -3975,6 +5873,14 @@
    "posicion": 40
   },
   {
+   "query": "cabracho",
+   "pagina": "/especies/cabracho",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "cadiz fishing",
    "pagina": "/en/spots/cadiz",
    "pais": "aus",
@@ -3997,6 +5903,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 71
+  },
+  {
+   "query": "calamar de potera que es",
+   "pagina": "/aprende/potera",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 49
   },
   {
    "query": "calamar galicia",
@@ -4231,6 +6145,14 @@
    "posicion": 1
   },
   {
+   "query": "caña de pescar partes",
+   "pagina": "/aprende/cana-partes",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "cañas jigging embarcación",
    "pagina": "/aprende/equipo-jigging",
    "pais": "esp",
@@ -4271,6 +6193,14 @@
    "posicion": 51
   },
   {
+   "query": "chepa pescado",
+   "pagina": "/especies/chopa",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 75
+  },
+  {
    "query": "chicharro fish",
    "pagina": "/en/species/chicharro-canario",
    "pais": "pol",
@@ -4300,7 +6230,7 @@
    "pais": "esp",
    "clics": 0,
    "impresiones": 56,
-   "posicion": 69.4
+   "posicion": 70.3
   },
   {
    "query": "chipiron que es",
@@ -4333,6 +6263,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 92
+  },
+  {
+   "query": "chipirones que son",
+   "pagina": "/especies/calamar",
+   "pais": "mex",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 83
   },
   {
    "query": "chipirones que son",
@@ -4379,8 +6317,8 @@
    "pagina": "/especies/sepia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 81
+   "impresiones": 2,
+   "posicion": 82.5
   },
   {
    "query": "choco y sepia es lo mismo",
@@ -4639,6 +6577,14 @@
    "posicion": 55
   },
   {
+   "query": "componentes de una caña de pescar",
+   "pagina": "/aprende/cana-partes",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "conger rigs",
    "pagina": "/en/aprende/montaje-congrio",
    "pais": "gbr",
@@ -4653,6 +6599,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 53
+  },
+  {
+   "query": "congida",
+   "pagina": "/especies/congrio",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 88
   },
   {
    "query": "congrio",
@@ -4701,6 +6655,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 3
+  },
+  {
+   "query": "coopers beach tides",
+   "pagina": "/en/tides",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 33
   },
   {
    "query": "copolimero",
@@ -5251,8 +7213,8 @@
    "pagina": "/aprende/equipo-currican",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 10,
-   "posicion": 46.6
+   "impresiones": 11,
+   "posicion": 46.5
   },
   {
    "query": "currican de altura",
@@ -5427,8 +7389,8 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 14,
-   "posicion": 23.9
+   "impresiones": 15,
+   "posicion": 23.4
   },
   {
    "query": "diferencia entre calamar y chipirón",
@@ -5443,16 +7405,16 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 25.5
+   "impresiones": 7,
+   "posicion": 25.9
   },
   {
    "query": "diferencia entre chipiron y calamar",
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 12,
-   "posicion": 25.4
+   "impresiones": 13,
+   "posicion": 24.6
   },
   {
    "query": "diferencia entre chipirones y calamares",
@@ -5468,7 +7430,7 @@
    "pais": "esp",
    "clics": 0,
    "impresiones": 11,
-   "posicion": 84.5
+   "posicion": 76.7
   },
   {
    "query": "diferencia entre sepia y choco",
@@ -5551,6 +7513,14 @@
    "posicion": 6.3
   },
   {
+   "query": "donde se pesca el rodaballo",
+   "pagina": "/especies/rodaballo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
+  },
+  {
    "query": "donde se pesca la corvina en españa",
    "pagina": "/especies/corvina",
    "pais": "esp",
@@ -5563,15 +7533,15 @@
    "pagina": "/especies/merluza",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 5
+   "impresiones": 5,
+   "posicion": 5.8
   },
   {
    "query": "donde se pesca la merluza en españa",
    "pagina": "/especies/merluza",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
+   "impresiones": 6,
    "posicion": 3.8
   },
   {
@@ -5717,6 +7687,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 4
+  },
+  {
+   "query": "erla pez",
+   "pagina": "/especies/herrera",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 80
   },
   {
    "query": "espécies peixes da costa portuguesa",
@@ -6115,8 +8093,8 @@
    "pagina": "/en/spots/nz-coromandel-town",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 48.2
+   "impresiones": 11,
+   "posicion": 47.1
   },
   {
    "query": "fishing corralejo",
@@ -6287,6 +8265,14 @@
    "posicion": 12
   },
   {
+   "query": "fishing lagos portugal",
+   "pagina": "/en/spots/lagos",
+   "pais": "gbr",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 20.5
+  },
+  {
    "query": "fishing locations",
    "pagina": "/spots",
    "pais": "esp",
@@ -6443,16 +8429,8 @@
    "pagina": "/en/spots/nz-whangarei-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 19.4
-  },
-  {
-   "query": "fishing spots near me",
-   "pagina": "/en/spots",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 98
+   "impresiones": 7,
+   "posicion": 17.9
   },
   {
    "query": "fishing spots near me",
@@ -6783,6 +8761,14 @@
    "posicion": 28.8
   },
   {
+   "query": "gallo de mar",
+   "pagina": "/especies/gallo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 85
+  },
+  {
    "query": "gallo pescado",
    "pagina": "/especies/gallo",
    "pais": "esp",
@@ -6999,6 +8985,14 @@
    "posicion": 44
   },
   {
+   "query": "greenbone",
+   "pagina": "/en/species/nz-butterfish",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 39.5
+  },
+  {
    "query": "greenbone fish",
    "pagina": "/en/species/nz-butterfish",
    "pais": "aus",
@@ -7059,16 +9053,16 @@
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 8.8
+   "impresiones": 7,
+   "posicion": 8.6
   },
   {
    "query": "gulf harbour tides",
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 12,
-   "posicion": 9.5
+   "impresiones": 13,
+   "posicion": 9.4
   },
   {
    "query": "gulf harbour tides",
@@ -7111,12 +9105,28 @@
    "posicion": 40
   },
   {
+   "query": "half moon bay tide",
+   "pagina": "/en/tides/nz-half-moon-bay",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "half moon bay tide chart",
    "pagina": "/en/tides/nz-halfmoon-bay",
    "pais": "nzl",
    "clics": 0,
    "impresiones": 1,
    "posicion": 22
+  },
+  {
+   "query": "half moon bay tides",
+   "pagina": "/en/spots/nz-half-moon-bay",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "half moon bay tides",
@@ -7231,6 +9241,14 @@
    "posicion": 46
   },
   {
+   "query": "high tide",
+   "pagina": "/en/tides/nz-mangawhai-heads",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "high tide akaroa",
    "pagina": "/en/tides/nz-akaroa",
    "pais": "nzl",
@@ -7291,8 +9309,8 @@
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 21
+   "impresiones": 2,
+   "posicion": 16.5
   },
   {
    "query": "high tide coromandel",
@@ -7371,8 +9389,8 @@
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 9.1
+   "impresiones": 9,
+   "posicion": 9.2
   },
   {
    "query": "high tide hokitika",
@@ -7451,7 +9469,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 24,
+   "impresiones": 29,
    "posicion": 10.4
   },
   {
@@ -7459,7 +9477,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 12,
+   "impresiones": 13,
    "posicion": 9.7
   },
   {
@@ -8007,6 +10025,14 @@
    "posicion": 6
   },
   {
+   "query": "high tide whangaparaoa",
+   "pagina": "/en/tides/nz-gulf-harbour",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "high tide whangaparaoa today",
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
@@ -8111,6 +10137,14 @@
    "posicion": 86
   },
   {
+   "query": "hokitika tides",
+   "pagina": "/en/spots/nz-hokitika-beach",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
+  },
+  {
    "query": "hook number size",
    "pagina": "/en/aprende/anzuelo-tamanos",
    "pais": "arg",
@@ -8175,12 +10209,36 @@
    "posicion": 11
   },
   {
+   "query": "horario de marea en cádiz",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 42.5
+  },
+  {
+   "query": "horario de marea en cádiz",
+   "pagina": "/mareas/region/golfo-de-cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 57
+  },
+  {
    "query": "horario de mareas bilbao",
    "pagina": "/mareas/getxo",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
    "posicion": 49
+  },
+  {
+   "query": "horario de mareas en chiclana",
+   "pagina": "/mareas/region/golfo-de-cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 26
   },
   {
    "query": "horario de mareas santander",
@@ -8535,6 +10593,14 @@
    "posicion": 8
   },
   {
+   "query": "inchiku pesca",
+   "pagina": "/aprende/inchiku",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 22
+  },
+  {
    "query": "inchiku varalice",
    "pagina": "/en/aprende/inchiku",
    "pais": "ind",
@@ -8807,6 +10873,22 @@
    "posicion": 26
   },
   {
+   "query": "kaiapoi tide",
+   "pagina": "/en/tides",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 6,
+   "posicion": 41.7
+  },
+  {
+   "query": "kaiapoi tide",
+   "pagina": "/en/tides/nz-kaikoura",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "kaiapoi tides",
    "pagina": "/en/tides",
    "pais": "nzl",
@@ -9031,6 +11113,14 @@
    "posicion": 34
   },
   {
+   "query": "kaiteri tides",
+   "pagina": "/en/tides/nz-kaiteriteri",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 31
+  },
+  {
    "query": "kaiteriteri tide",
    "pagina": "/en/tides/nz-kaiteriteri",
    "pais": "nzl",
@@ -9061,6 +11151,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 17
+  },
+  {
+   "query": "kaka point",
+   "pagina": "/spots/nz-kaka-point",
+   "pais": "arg",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 23
   },
   {
    "query": "kaka point tide times",
@@ -9147,8 +11245,8 @@
    "pagina": "/en/tides/nz-karitane",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 10.9
+   "impresiones": 10,
+   "posicion": 10.8
   },
   {
    "query": "kaupokonui beach tides",
@@ -9235,8 +11333,8 @@
    "pagina": "/en/spots/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 17.5
+   "impresiones": 5,
+   "posicion": 18
   },
   {
    "query": "kawakawa bay fishing spots",
@@ -9267,8 +11365,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 10.2
+   "impresiones": 7,
+   "posicion": 10.1
   },
   {
    "query": "kawakawa bay low tide",
@@ -9299,23 +11397,23 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 15,
-   "posicion": 9.3
+   "impresiones": 17,
+   "posicion": 9.2
   },
   {
    "query": "kawakawa bay tide times",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 7,
-   "posicion": 10.7
+   "impresiones": 8,
+   "posicion": 10.4
   },
   {
    "query": "kawakawa bay tides",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 65,
+   "impresiones": 66,
    "posicion": 10.1
   },
   {
@@ -9347,8 +11445,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 26
+   "impresiones": 2,
+   "posicion": 17.5
   },
   {
    "query": "kawakawa bay tides metservice",
@@ -9379,8 +11477,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 17,
-   "posicion": 10.1
+   "impresiones": 18,
+   "posicion": 10
   },
   {
    "query": "kawakawa bay tides tomorrow",
@@ -9411,8 +11509,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
+   "impresiones": 2,
+   "posicion": 9.5
   },
   {
    "query": "kawakawa tides",
@@ -9427,8 +11525,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 17,
-   "posicion": 9.9
+   "impresiones": 22,
+   "posicion": 9.5
   },
   {
    "query": "kawhi fish",
@@ -9623,6 +11721,14 @@
    "posicion": 10
   },
   {
+   "query": "labrus bergylta",
+   "pagina": "/especies/maragota",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 46
+  },
+  {
    "query": "lagos fish",
    "pagina": "/en/spots/lagos",
    "pais": "bel",
@@ -9787,8 +11893,16 @@
    "pagina": "/especies/gallo",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 46
+   "impresiones": 3,
+   "posicion": 48.7
+  },
+  {
+   "query": "les horaires de marée",
+   "pagina": "/en/tides/nz-tolaga-bay-wharf",
+   "pais": "fra",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 5
   },
   {
    "query": "libro de mareas cadiz",
@@ -9797,6 +11911,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 57
+  },
+  {
+   "query": "licencia de pesca maritima asturias",
+   "pagina": "/spots/fishing-licence",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
   },
   {
    "query": "licencias de pesca en españa",
@@ -9837,6 +11959,14 @@
    "clics": 0,
    "impresiones": 3,
    "posicion": 78.7
+  },
+  {
+   "query": "little barrier island fishing",
+   "pagina": "/en/spots",
+   "pais": "arg",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 83
   },
   {
    "query": "llobarro pez",
@@ -10059,8 +12189,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 9.3
+   "impresiones": 10,
+   "posicion": 9.1
   },
   {
    "query": "low tide kawakawa bay tomorrow",
@@ -10399,6 +12529,14 @@
    "posicion": 19
   },
   {
+   "query": "low tide whangaparaoa",
+   "pagina": "/en/tides/nz-gulf-harbour",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "low tide whangarei",
    "pagina": "/en/spots/nz-whangarei-heads",
    "pais": "nzl",
@@ -10467,8 +12605,8 @@
    "pagina": "/especies/lubina",
    "pais": "bra",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 27
+   "impresiones": 4,
+   "posicion": 35.3
   },
   {
    "query": "lubina",
@@ -10483,8 +12621,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 51.6
+   "impresiones": 4,
+   "posicion": 39.5
   },
   {
    "query": "lubina de rio",
@@ -10527,28 +12665,36 @@
    "posicion": 67
   },
   {
+   "query": "lubina fish",
+   "pagina": "/especies/lubina",
+   "pais": "deu",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 82
+  },
+  {
    "query": "lubina peixe",
    "pagina": "/pt/especies/lubina",
    "pais": "prt",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 7
+   "impresiones": 2,
+   "posicion": 9
   },
   {
    "query": "lubina pesca",
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 43.7
+   "impresiones": 5,
+   "posicion": 37.6
   },
   {
    "query": "lubina pescado",
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 14,
-   "posicion": 64
+   "impresiones": 13,
+   "posicion": 61.8
   },
   {
    "query": "lubina pescado",
@@ -10563,8 +12709,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 51
+   "impresiones": 1,
+   "posicion": 7
   },
   {
    "query": "lubina stardew valley",
@@ -10579,8 +12725,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 33,
-   "posicion": 66.2
+   "impresiones": 32,
+   "posicion": 62.7
   },
   {
    "query": "lubinas",
@@ -10653,6 +12799,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 26
+  },
+  {
+   "query": "lyttelton harbour tides",
+   "pagina": "/en/tides/nz-lyttelton",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 39
   },
   {
    "query": "lyttelton marine forecast",
@@ -10871,6 +13025,14 @@
    "posicion": 22
   },
   {
+   "query": "mangawhai tides tomorrow",
+   "pagina": "/en/tides/nz-mangawhai-heads",
+   "pais": "ukr",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 14
+  },
+  {
    "query": "mangere bridge fishing",
    "pagina": "/en/spots",
    "pais": "bra",
@@ -10973,14 +13135,6 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 8.5
-  },
-  {
-   "query": "mar galicia",
-   "pagina": "/spots/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 79
   },
   {
    "query": "maragota pescado",
@@ -11263,6 +13417,22 @@
    "posicion": 56
   },
   {
+   "query": "marea costa ballena",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 41.5
+  },
+  {
+   "query": "marea costa ballena",
+   "pagina": "/mareas/region/golfo-de-cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 48.5
+  },
+  {
    "query": "marea cádiz hoy",
    "pagina": "/mareas/cadiz",
    "pais": "esp",
@@ -11360,6 +13530,14 @@
   },
   {
    "query": "marea en donostia",
+   "pagina": "/mareas/donostia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 23
+  },
+  {
+   "query": "marea en donostia",
    "pagina": "/mareas/region/pais-vasco",
    "pais": "esp",
    "clics": 0,
@@ -11373,6 +13551,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 23
+  },
+  {
+   "query": "marea en playa del ingles",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 67
   },
   {
    "query": "marea en ribadesella",
@@ -11536,11 +13722,19 @@
   },
   {
    "query": "marea islares",
+   "pagina": "/mareas/castrourdiales",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 4,
+   "posicion": 59.5
+  },
+  {
+   "query": "marea islares",
    "pagina": "/mareas/region/cantabria",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 33
+   "impresiones": 3,
+   "posicion": 32
   },
   {
    "query": "marea laredo hoy",
@@ -11567,12 +13761,28 @@
    "posicion": 30
   },
   {
+   "query": "marea las palmas",
+   "pagina": "/mareas/region/canarias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 43.5
+  },
+  {
    "query": "marea lastres",
    "pagina": "/mareas/region/asturias",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
    "posicion": 86
+  },
+  {
+   "query": "marea llanes",
+   "pagina": "/mareas/region/asturias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 29
   },
   {
    "query": "marea mediterranea",
@@ -11827,8 +14037,8 @@
    "pagina": "/mareas/bakio",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 10,
-   "posicion": 11.9
+   "impresiones": 11,
+   "posicion": 11.8
   },
   {
    "query": "mareas bakio",
@@ -12023,6 +14233,14 @@
    "posicion": 57
   },
   {
+   "query": "mareas comillas hoy",
+   "pagina": "/mareas/region/cantabria",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 23.5
+  },
+  {
    "query": "mareas conil",
    "pagina": "/mareas/region/golfo-de-cadiz",
    "pais": "esp",
@@ -12069,6 +14287,22 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 45
+  },
+  {
+   "query": "mareas coruña",
+   "pagina": "/mareas/region/galicia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 3.5
+  },
+  {
+   "query": "mareas costa da morte",
+   "pagina": "/mareas/region/galicia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 4
   },
   {
    "query": "mareas cádiz",
@@ -12127,6 +14361,14 @@
    "posicion": 19
   },
   {
+   "query": "mareas de laredo",
+   "pagina": "/spots/laredo",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 31
+  },
+  {
    "query": "mareas de las palmas",
    "pagina": "/mareas/laspalmas",
    "pais": "esp",
@@ -12165,6 +14407,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 63
+  },
+  {
+   "query": "mareas deba mañana",
+   "pagina": "/en/tides/deba",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 62
   },
   {
    "query": "mareas donosti hoy",
@@ -12208,6 +14458,14 @@
   },
   {
    "query": "mareas donostia hoy diario vasco",
+   "pagina": "/mareas/donostia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
+  },
+  {
+   "query": "mareas donostia hoy diario vasco",
    "pagina": "/mareas/region/pais-vasco",
    "pais": "esp",
    "clics": 0,
@@ -12245,6 +14503,14 @@
    "clics": 0,
    "impresiones": 3,
    "posicion": 38
+  },
+  {
+   "query": "mareas en",
+   "pagina": "/mareas/region/canarias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "mareas en a coruña hoy",
@@ -12285,6 +14551,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 18
+  },
+  {
+   "query": "mareas en cadiz hoy",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 47
   },
   {
    "query": "mareas en camariñas",
@@ -12875,8 +15149,8 @@
    "pagina": "/mareas/lekeitio",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
+   "impresiones": 2,
+   "posicion": 9.5
   },
   {
    "query": "mareas llanes",
@@ -12949,6 +15223,22 @@
    "clics": 0,
    "impresiones": 3,
    "posicion": 11
+  },
+  {
+   "query": "mareas palmas",
+   "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 48
+  },
+  {
+   "query": "mareas palmas",
+   "pagina": "/mareas/region/canarias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 69.7
   },
   {
    "query": "mareas para hoy",
@@ -13067,8 +15357,8 @@
    "pagina": "/mareas/ribadeo",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 7
+   "impresiones": 5,
+   "posicion": 11.6
   },
   {
    "query": "mareas ribadeo hoy",
@@ -13077,6 +15367,22 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 10
+  },
+  {
+   "query": "mareas ribadesella",
+   "pagina": "/mareas/region/asturias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 35
+  },
+  {
+   "query": "mareas ribadesella",
+   "pagina": "/mareas/ribadesella",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 45
   },
   {
    "query": "mareas rojas galicia",
@@ -13167,6 +15473,14 @@
    "posicion": 26.5
   },
   {
+   "query": "mareas tabla",
+   "pagina": "/mareas/malaga",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "mareas valdelagrana",
    "pagina": "/mareas/cadiz",
    "pais": "esp",
@@ -13208,11 +15522,19 @@
   },
   {
    "query": "mareas vivas",
+   "pagina": "/mareas/donostia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 3,
+   "posicion": 46
+  },
+  {
+   "query": "mareas vivas",
    "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 55.4
+   "impresiones": 8,
+   "posicion": 64.6
   },
   {
    "query": "mareas y lunas",
@@ -13247,6 +15569,22 @@
    "posicion": 15
   },
   {
+   "query": "mareas zarautz",
+   "pagina": "/mareas/zarautz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 34
+  },
+  {
+   "query": "mareas zarautz",
+   "pagina": "/spots/zarautz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 41
+  },
+  {
    "query": "mareas zumaia",
    "pagina": "/en/tides/zumaia",
    "pais": "prt",
@@ -13279,14 +15617,6 @@
    "posicion": 32
   },
   {
-   "query": "maree portugal",
-   "pagina": "/mareas/region/portugal",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 76
-  },
-  {
    "query": "maree santander",
    "pagina": "/mareas/region/cantabria",
    "pais": "esp",
@@ -13315,8 +15645,8 @@
    "pagina": "/mareas/alicante",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 12,
-   "posicion": 64.4
+   "impresiones": 13,
+   "posicion": 64.8
   },
   {
    "query": "mares em peniche",
@@ -13381,6 +15711,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 32
+  },
+  {
+   "query": "mares milfontes",
+   "pagina": "/pt/mareas/milfontes",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
   },
   {
    "query": "mares peniche",
@@ -13915,7 +16253,7 @@
    "pagina": "/en/tides/nz-motunau-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 6,
+   "impresiones": 12,
    "posicion": 9.3
   },
   {
@@ -14179,7 +16517,7 @@
    "pagina": "/pt/spots/nazare",
    "pais": "prt",
    "clics": 0,
-   "impresiones": 2,
+   "impresiones": 3,
    "posicion": 1
   },
   {
@@ -14353,6 +16691,14 @@
   {
    "query": "new zealand fish",
    "pagina": "/en/species",
+   "pais": "aus",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 76
+  },
+  {
+   "query": "new zealand fish",
+   "pagina": "/en/species",
    "pais": "can",
    "clics": 0,
    "impresiones": 1,
@@ -14477,6 +16823,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 10
+  },
+  {
+   "query": "nodo clinch",
+   "pagina": "/aprende/nudo-clinch-mejorado",
+   "pais": "ita",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 42
   },
   {
    "query": "nodo d'ancora",
@@ -15051,8 +17405,8 @@
    "pagina": "/en/tides",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 44.5
+   "impresiones": 1,
+   "posicion": 33
   },
   {
    "query": "oleaje cabo de palos",
@@ -15061,6 +17415,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 7
+  },
+  {
+   "query": "oleaje calpe",
+   "pagina": "/mareas/calpe",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "oleaje castro urdiales",
@@ -15419,8 +17781,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 7
+   "impresiones": 2,
+   "posicion": 7.5
   },
   {
    "query": "partes de la caña de pescar",
@@ -15507,8 +17869,8 @@
    "pagina": "/aprende/carrete-partes",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 6
+   "impresiones": 3,
+   "posicion": 5.7
   },
   {
    "query": "partes de un carrete",
@@ -15547,8 +17909,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "ecu",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 8
+   "impresiones": 2,
+   "posicion": 8.5
   },
   {
    "query": "partes de una caña",
@@ -15563,8 +17925,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "mex",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 7
+   "impresiones": 5,
+   "posicion": 7.8
   },
   {
    "query": "partes de una caña",
@@ -15619,8 +17981,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "mex",
    "clics": 0,
-   "impresiones": 7,
-   "posicion": 22.4
+   "impresiones": 8,
+   "posicion": 27.8
   },
   {
    "query": "partes de una caña de pescar",
@@ -15819,8 +18181,8 @@
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 46,
-   "posicion": 57.5
+   "impresiones": 47,
+   "posicion": 55.1
   },
   {
    "query": "peces del cantabrico",
@@ -16107,8 +18469,8 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 24.3
+   "impresiones": 5,
+   "posicion": 24.4
   },
   {
    "query": "pesca con inchiku",
@@ -16127,6 +18489,14 @@
    "posicion": 13
   },
   {
+   "query": "pesca curry",
+   "pagina": "/aprende/equipo-currican",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
+  },
+  {
    "query": "pesca de baja altura cambrils",
    "pagina": "/pt/spots/cambrils",
    "pais": "idn",
@@ -16141,6 +18511,14 @@
    "clics": 0,
    "impresiones": 13,
    "posicion": 72
+  },
+  {
+   "query": "pesca de dorada",
+   "pagina": "/especies/dorada",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 34
   },
   {
    "query": "pesca de galicia",
@@ -16219,8 +18597,8 @@
    "pagina": "/spots/region/cantabria",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 45.3
+   "impresiones": 5,
+   "posicion": 38.8
   },
   {
    "query": "pesca en coruña",
@@ -16243,8 +18621,8 @@
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 21.3
+   "impresiones": 4,
+   "posicion": 17
   },
   {
    "query": "pesca en el mediterraneo",
@@ -16291,8 +18669,16 @@
    "pagina": "/spots/region/portugal",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 28.7
+   "impresiones": 4,
+   "posicion": 28.5
+  },
+  {
+   "query": "pesca en tenerife sur",
+   "pagina": "/spots/santacruztenerife",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 70
   },
   {
    "query": "pesca galicia",
@@ -16435,40 +18821,40 @@
    "pagina": "/especies",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 24.5
+   "impresiones": 3,
+   "posicion": 2.7
   },
   {
    "query": "pescados de galicia",
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 39,
-   "posicion": 54.5
+   "impresiones": 44,
+   "posicion": 53.5
   },
   {
    "query": "pescados de la costa gaditana",
    "pagina": "/spots/cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 82.5
+   "impresiones": 3,
+   "posicion": 77
   },
   {
    "query": "pescados de la costa gaditana",
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 71.3
+   "impresiones": 4,
+   "posicion": 78.8
   },
   {
    "query": "pescados galicia",
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 22,
-   "posicion": 53.7
+   "impresiones": 25,
+   "posicion": 52.4
   },
   {
    "query": "pescagalicia",
@@ -16524,7 +18910,7 @@
    "pais": "prt",
    "clics": 0,
    "impresiones": 21,
-   "posicion": 9.1
+   "posicion": 9.3
   },
   {
    "query": "pesqueiros portugal",
@@ -16563,8 +18949,8 @@
    "pagina": "/especies",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 66.5
+   "impresiones": 1,
+   "posicion": 42
   },
   {
    "query": "pez españa",
@@ -16752,6 +19138,14 @@
   },
   {
    "query": "pleamar bajamar hoy",
+   "pagina": "/mareas/alicante",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
+   "query": "pleamar bajamar hoy",
    "pagina": "/mareas/region/canarias",
    "pais": "esp",
    "clics": 0,
@@ -16903,6 +19297,14 @@
    "posicion": 31
   },
   {
+   "query": "pleamar en cádiz",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 42.5
+  },
+  {
    "query": "pleamar en laredo",
    "pagina": "/mareas/laredo",
    "pais": "esp",
@@ -16977,6 +19379,14 @@
   {
    "query": "pleamar hoy",
    "pagina": "/mareas/laspalmas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
+   "query": "pleamar hoy",
+   "pagina": "/mareas/malaga",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
@@ -17367,6 +19777,14 @@
    "posicion": 35.5
   },
   {
+   "query": "pleamares y bajamares",
+   "pagina": "/mareas/cangas",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
    "query": "plomo corredizo",
    "pagina": "/aprende/plomo-corredizo",
    "pais": "nic",
@@ -17591,6 +20009,14 @@
    "posicion": 8.1
   },
   {
+   "query": "potera para calamar",
+   "pagina": "/aprende/potera",
+   "pais": "arg",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 15
+  },
+  {
    "query": "potera que es",
    "pagina": "/aprende/potera",
    "pais": "nld",
@@ -17719,628 +20145,12 @@
    "posicion": 45
   },
   {
-   "query": "pukenui tides",
+   "query": "pukehina tide times",
    "pagina": "/en/tides",
    "pais": "nzl",
    "clics": 0,
    "impresiones": 1,
-   "posicion": 35
-  },
-  {
-   "query": "pulley dropper rig",
-   "pagina": "/en/aprende/bajo-polea",
-   "pais": "per",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
-  },
-  {
-   "query": "pulley rig",
-   "pagina": "/aprende/bajo-polea",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 1
-  },
-  {
-   "query": "punakaiki tide times",
-   "pagina": "/en/tides/nz-port-fitzroy",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 48
-  },
-  {
-   "query": "puntos de pesca",
-   "pagina": "/spots",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 43.5
-  },
-  {
-   "query": "puntos de pesca",
-   "pagina": "/spots/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 45
-  },
-  {
-   "query": "pāua",
-   "pagina": "/en/species/nz-paua",
-   "pais": "hkg",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 48
-  },
-  {
-   "query": "pāua",
-   "pagina": "/en/species/nz-paua",
-   "pais": "nor",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 52
-  },
-  {
-   "query": "qual a diferença",
-   "pagina": "/pt/aprende/boya-fija-corrediza",
-   "pais": "prt",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 1
-  },
-  {
-   "query": "que cañ",
-   "pagina": "/aprende/cana-partes",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "que caña",
-   "pagina": "/aprende/cana-partes",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 68
-  },
-  {
-   "query": "que caña es",
-   "pagina": "/aprende/cana-partes",
-   "pais": "pak",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 40
-  },
-  {
-   "query": "que es carrete",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "col",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 61
-  },
-  {
-   "query": "que es carrete",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 46
-  },
-  {
-   "query": "que es carretes",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 70
-  },
-  {
-   "query": "que es el egi",
-   "pagina": "/aprende/jibionera-egi",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
-  },
-  {
-   "query": "que es el fluorocarbono",
-   "pagina": "/aprende/sedal-fluorocarbono",
-   "pais": "per",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
-  },
-  {
-   "query": "que es potera",
-   "pagina": "/aprende/potera",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "que es un carrete",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 34
-  },
-  {
-   "query": "que es un señuelo",
-   "pagina": "/aprende/senuelo-guia",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 71
-  },
-  {
-   "query": "que es un tope",
-   "pagina": "/aprende/topes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 80
-  },
-  {
-   "query": "que es una caña",
-   "pagina": "/aprende/cana-partes",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 35
-  },
-  {
-   "query": "que es una potera",
-   "pagina": "/aprende/potera",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "que es una potera de pesca",
-   "pagina": "/aprende/potera",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 9,
-   "posicion": 9.7
-  },
-  {
-   "query": "que se pesca en galicia",
-   "pagina": "/spots/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 1
-  },
-  {
-   "query": "que señuelos usar para pesca de orilla mar",
-   "pagina": "/aprende/senuelo-guia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 49
-  },
-  {
-   "query": "que son carretes",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "per",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 4
-  },
-  {
-   "query": "que son los carretes",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 2.3
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-barril",
-   "pais": "ecu",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "bol",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 7
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "col",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 8
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 6,
-   "posicion": 12.5
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "gtm",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 8
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-rolling",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "quitavueltas",
-   "pagina": "/aprende/quitavueltas-triple",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 7
-  },
-  {
-   "query": "quitavueltas pesca",
-   "pagina": "/aprende/quitavueltas-guia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 21.5
-  },
-  {
-   "query": "quitavueltas pesca",
-   "pagina": "/aprende/quitavueltas-triple",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 22
-  },
-  {
-   "query": "qué es carrete",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "mex",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 58
-  },
-  {
-   "query": "qué es un carrete",
-   "pagina": "/aprende/carrete-partes",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 7
-  },
-  {
-   "query": "qué es una caña",
-   "pagina": "/aprende/cana-partes",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 68
-  },
-  {
-   "query": "raglan fishing",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 6,
-   "posicion": 30.7
-  },
-  {
-   "query": "raglan fishing charters",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 3
-  },
-  {
-   "query": "raglan fishing spots",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 22
-  },
-  {
-   "query": "raglan fishing tides",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 29
-  },
-  {
-   "query": "raglan fishing tides",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 48
-  },
-  {
-   "query": "raglan harbour fishing",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 14
-  },
-  {
-   "query": "raglan high tide today",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 24
-  },
-  {
-   "query": "raglan high tide tomorrow",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 24
-  },
-  {
-   "query": "raglan sport fishing club",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 36
-  },
-  {
-   "query": "raglan tide",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 63
-  },
-  {
-   "query": "raglan tide",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 27
-  },
-  {
-   "query": "raglan tide times",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 26
-  },
-  {
-   "query": "raglan tides",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 4,
-   "posicion": 24
-  },
-  {
-   "query": "raglan tides",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 34
-  },
-  {
-   "query": "raglan tides for fishing",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 21
-  },
-  {
-   "query": "raglan tides for fishing",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 49
-  },
-  {
-   "query": "raglan tides metservice",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 52
-  },
-  {
-   "query": "raglan tides metservice",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 64
-  },
-  {
-   "query": "raglan tides today",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 29
-  },
-  {
-   "query": "raglan tides tomorrow",
-   "pagina": "/en/tides/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 29
-  },
-  {
-   "query": "raglan todes",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "raglan wharf fishing",
-   "pagina": "/en/spots/nz-raglan",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 34
-  },
-  {
-   "query": "raspallon",
-   "pagina": "/especies",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 54
-  },
-  {
-   "query": "rayado fish",
-   "pagina": "/en/species/raya",
-   "pais": "phl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 63
-  },
-  {
-   "query": "red cod",
-   "pagina": "/en/species/nz-red-cod",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 66
-  },
-  {
-   "query": "red cod nz",
-   "pagina": "/en/species/nz-red-cod",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 50
-  },
-  {
-   "query": "red crayfish",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 61
-  },
-  {
-   "query": "red crayfish nz",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 59
-  },
-  {
-   "query": "red lobster",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 139,
-   "posicion": 7.2
-  },
-  {
-   "query": "red lobster",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "twn",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 5.7
-  },
-  {
-   "query": "red lobster",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "usa",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 6.5
-  },
-  {
-   "query": "red lobsters",
-   "pagina": "/en/species/nz-rock-lobster",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 5
-  },
-  {
-   "query": "red mullet",
-   "pagina": "/en/species/salmonete",
-   "pais": "ago",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
-  },
-  {
-   "query": "redes de pesca de baja altura cambrils",
-   "pagina": "/pt/spots/cambrils",
-   "pais": "phl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
-  },
-  {
-   "query": "redes de pesca de baja altura cambrils",
-   "pagina": "/spots/cambrils",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 12,
-   "posicion": 72.8
-  },
-  {
-   "query": "reel components",
-   "pagina": "/en/aprende/carrete-partes",
-   "pais": "mda",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
-  },
-  {
-   "query": "reel drag",
-   "pagina": "/en/aprende/carrete-freno",
-   "pais": "nld",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 3
+   "posicion": 32
   }
  ],
  "consultas_semana": {
