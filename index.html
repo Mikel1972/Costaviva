@@ -1637,6 +1637,18 @@
       <div class="etq" data-i18n="mapa.panel.temp_agua">TEMPERATURA DEL AGUA</div>
       <div class="val" id="panelTempAgua" style="font-size:18px;" data-i18n="mapa.sin_datos">sin datos</div>
     </div>
+    <!-- Avisos del agua (2026-12-08): ola de calor marina / agua más fría de
+         lo normal (serie del spot frente a las mismas fechas de otros años,
+         Hobday) y agua dulce de un río crecido. Solo salen cuando el dato lo
+         sostiene; si no, la tarjeta queda oculta. assets/js/avisos-agua.js.
+         El de temperatura solo usa series de Copernicus/ERA5, nunca de
+         Open-Meteo: con las series de hoy no sale (CLAUDE.md). -->
+    <div class="tarjeta" id="panelAvisosAgua" hidden style="margin-top:10px; font-family:var(--f-texto); font-size:12px; line-height:1.45;">
+      <div class="etq" data-i18n="mapa.avisos_agua.titulo">AVISOS DEL AGUA</div>
+      <div id="panelAvisoTemp" hidden></div>
+      <div id="panelAvisoTempNota" hidden style="margin-top:3px; color:var(--tinta-2); font-size:10.5px;"></div>
+      <div id="panelAvisoRio" hidden style="margin-top:6px;"></div>
+    </div>
     <div class="grid2" style="margin-top:10px;">
       <div class="tarjeta">
         <div class="etq" data-i18n="mapa.panel.nubosidad">NUBOSIDAD</div>
@@ -5838,6 +5850,7 @@ function abrirPanel(s) {
   document.getElementById("panelIndiceNota").textContent = textoVigencia(s);
 
   document.getElementById("panelTempAgua").textContent = (s.tempAgua === null || s.tempAgua === undefined) ? I18n.t("mapa.sin_datos") : I18n.temp(s.tempAgua, null);
+  pintarAvisosAgua(s).catch((e) => console.warn("avisos del agua:", e.message));
   document.getElementById("panelNubosidad").textContent = s.nubosidad === null ? I18n.t("mapa.sin_datos") : `${s.nubosidad}%`;
   pintarCieloObservado(s);
   document.getElementById("panelPrecipitacion").textContent = s.precipitacion === null ? I18n.t("mapa.sin_datos") : `${s.precipitacion} mm/h`;
@@ -6036,6 +6049,55 @@ document.querySelectorAll('#modalidadPildora [role="radio"]').forEach((b) => {
     elegirModalidad(destino, true);
   });
 });
+
+// Avisos del agua (2026-12-08, assets/js/avisos-agua.js, sin IA ni llamadas
+// de pago): 1) ola de calor marina / agua más fría de lo normal, con la serie
+// del spot (Storage público series/<spot>/, solo spots públicos) frente a las
+// mismas fechas de los otros años; 2) río crecido (caudal real ≥ su umbral
+// alto). Si el dato no lo sostiene, no sale nada. La serie se pide una vez
+// por spot y día (avisosAguaCache).
+const avisosAguaCache = new Map();
+function hoyDelSpot(s) {
+  try { return window.Regiones.fechaLocalISO(window.Regiones.zonaPorCoordenadas(s.lat, s.lon)); }
+  catch { return new Date().toISOString().slice(0, 10); }
+}
+function mostrarAvisoAgua(id, texto) {
+  const el = document.getElementById(id);
+  el.textContent = texto || "";
+  el.hidden = !texto;
+}
+function actualizarTarjetaAvisosAgua() {
+  const visible = ["panelAvisoTemp", "panelAvisoRio"].some((id) => !document.getElementById(id).hidden);
+  document.getElementById("panelAvisosAgua").hidden = !visible;
+}
+async function pintarAvisosAgua(s) {
+  mostrarAvisoAgua("panelAvisoTemp", "");
+  mostrarAvisoAgua("panelAvisoTempNota", "");
+  mostrarAvisoAgua("panelAvisoRio", "");
+  actualizarTarjetaAvisosAgua();
+  let A;
+  try { A = await import("/assets/js/avisos-agua.js"); } catch { return; }
+  if (spotAbiertoActual !== s) return;
+  const rio = A.rioDelSpot(RIOS, s.slug);
+  if (rio?.crecido) {
+    mostrarAvisoAgua("panelAvisoRio", I18n.t("mapa.avisos_agua.rio", { rio: rio.rio, caudal: `${I18n.num(rio.caudal_m3s)} m³/s`, umbral: `${I18n.num(rio.umbral_alto_m3s)} m³/s` }));
+  }
+  actualizarTarjetaAvisosAgua();
+  if (s.esUsuario || !s.slug) return; // las series son solo de spots públicos
+  const hoy = hoyDelSpot(s);
+  const clave = `${s.slug}|${hoy}`;
+  if (!avisosAguaCache.has(clave)) avisosAguaCache.set(clave, A.avisoAguaDeSpot(s.slug, hoy).catch(() => null));
+  const e = await avisosAguaCache.get(clave);
+  if (spotAbiertoActual !== s || !e || e.estado === "normal") return;
+  const dias = e.racha_tope ? `${e.dias_seguidos}+` : String(e.dias_seguidos);
+  const anomalia = I18n.difTemp(Math.abs(e.anomalia_c));
+  mostrarAvisoAgua("panelAvisoTemp", I18n.t(e.estado === "calor" ? "mapa.avisos_agua.calor" : "mapa.avisos_agua.frio", { anomalia, dias }));
+  mostrarAvisoAgua("panelAvisoTempNota", I18n.t("mapa.avisos_agua.nota_temp", {
+    fecha: I18n.fecha(Date.parse(`${e.fecha}T12:00:00`), { day: "numeric", month: "short" }),
+    anios: e.anios.join(", "),
+  }));
+  actualizarTarjetaAvisosAgua();
+}
 
 // Caudal del río asociado al spot (bajo/normal/alto), solo si hay dato real
 // con umbrales oficiales; si no, null (no se inventa).
