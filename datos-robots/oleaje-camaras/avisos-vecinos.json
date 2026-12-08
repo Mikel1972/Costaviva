@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T00:37:28.617Z",
+ "actualizado": "2026-12-08T01:07:31.243Z",
  "dias": 7,
  "repetidos": [
   {
@@ -37,69 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T09:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T12:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T15:00",
-   "antes": 1.1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T18:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-01T00:37:33.174Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
