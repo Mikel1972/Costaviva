@@ -11,6 +11,7 @@
 // robot de SEO y no hay que romperle el terreno.
 
 import { CSS_PUBLICO } from "./estilos.js";
+import { tituloAUnPaso } from "./titulos-a-un-paso.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
 import { fetchConTiempo } from "../fetch-con-tiempo.js";
@@ -236,6 +237,10 @@ ${cuerpo}
 // por defecto el HTML es el de siempre.
 export function documento({ titulo, descripcion, ruta, cuerpo, ld = [], ogTipo = "website", noindex = false, imagen = IMAGEN_OG, imagenAlt = "Costaviva: condiciones de pesca en tiempo real", idioma = "es", alternos = ["es"], pie = "" }) {
   const cfg = IDIOMAS_SEO[idioma] || IDIOMAS_SEO.es;
+  // Título y descripción propios de las páginas «a un paso» (desde el 9/12;
+  // functions/_lib/seo/titulos-a-un-paso.js).
+  const propio = noindex ? null : tituloAUnPaso(rutaIdioma(ruta, idioma));
+  if (propio) { titulo = propio.titulo; if (propio.descripcion) descripcion = propio.descripcion; }
   const url = `${DOMINIO}${rutaIdioma(ruta, idioma)}`;
   const hreflang = noindex ? "" : enlacesHreflang(ruta, DOMINIO, alternos);
   // Cinta del Black Friday (solo en sus fechas). No en las noindex: la 404
