@@ -1,6 +1,6 @@
 # Comparativa de fuentes contra boyas de Puertos del Estado
 
-Generado sin IA por `scripts/fuentes/comparar-boyas.mjs` el 2026-12-07T20:08Z.
+Generado sin IA por `scripts/fuentes/comparar-boyas.mjs` el 2026-12-08T18:59Z.
 Ventana: últimos 14 días, 14 pronóstico(s) archivado(s) (cada uno, las 24 h siguientes a su hora).
 
 Cómo leerlo: **sesgo** = previsión − boya (negativo = la fuente se queda corta); **MAE** = error medio absoluto;
@@ -12,84 +12,85 @@ El viento de las boyas se mide a pocos metros sobre el mar y los modelos lo dan 
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 7218 | -0.19 | 0.30 | 0.41 |
-| Copernicus IBI | 7218 | -0.14 | 0.28 | 0.38 |
+| Open-Meteo | 6621 | -0.19 | 0.31 | 0.42 |
+| Copernicus IBI | 6621 | -0.14 | 0.28 | 0.39 |
 
 ## Periodo de pico (s)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Copernicus IBI | 7851 | +0.5 | 1.6 | 2.7 |
+| Copernicus IBI | 7859 | +0.5 | 1.5 | 2.7 |
 
 ## Temperatura del agua (°C)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 7226 | +0.40 | 0.75 | 1.05 |
-| Copernicus IBI | 7226 | +0.23 | 0.67 | 0.87 |
+| Open-Meteo | 6629 | +0.41 | 0.74 | 1.04 |
+| Copernicus IBI | 6629 | +0.23 | 0.66 | 0.85 |
 
 ## Viento (m/s)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 4094 | -1.31 | 2.27 | 2.89 |
-| MET Norway | 4094 | +1.02 | 1.74 | 2.16 |
+| Open-Meteo | 3758 | -1.29 | 2.25 | 2.86 |
+| MET Norway | 3758 | +1.03 | 1.72 | 2.13 |
 
 ## Dirección del viento (°)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 4140 | -3 | 34 | 51 |
-| MET Norway | 4140 | +2 | 33 | 49 |
+| Open-Meteo | 3804 | -3 | 35 | 50 |
+| MET Norway | 3804 | +2 | 33 | 48 |
 
 ## Presión (hPa)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 3811 | +0.3 | 0.5 | 0.7 |
-| MET Norway | 3811 | +0.4 | 0.5 | 0.7 |
+| Open-Meteo | 3499 | +0.3 | 0.5 | 0.6 |
+| MET Norway | 3499 | +0.4 | 0.5 | 0.7 |
 
 ## Temperatura del aire (°C)
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Open-Meteo | 4336 | -1.78 | 2.23 | 3.56 |
-| MET Norway | 4336 | -1.62 | 1.98 | 3.68 |
+| Open-Meteo | 3976 | -1.84 | 2.27 | 3.65 |
+| MET Norway | 3976 | -1.67 | 2.01 | 3.75 |
 
 ## Altura de ola por boya (MAE en m, n entre paréntesis)
 
 | Boya | Open-Meteo | MET Norway | Copernicus IBI |
 |---|---:|---:|---:|
-| 1101 Pasaia II | 0.53 (288) | — | 0.19 (288) |
-| 1103 AP Bilbao | 0.40 (287) | — | 0.20 (287) |
-| 1117 Gijón | 0.17 (264) | — | 0.30 (264) |
-| 1239 Langosteira (A Coruña) | 0.71 (288) | — | 0.24 (288) |
-| 1414 Las Palmas Este | 0.16 (287) | — | 0.22 (287) |
-| 1421 Sta. Cruz de Tenerife | 0.14 (287) | — | 0.40 (287) |
-| 1500 Tarifa | 0.30 (287) | — | 0.21 (287) |
-| 1504 Algeciras-Pta. Carnero | 0.16 (288) | — | 0.19 (288) |
-| 1512 Ceuta | 0.17 (286) | — | 0.17 (286) |
-| 1514 Málaga | 0.07 (280) | — | 0.13 (280) |
-| 1712 Tarragona | 0.09 (288) | — | 0.11 (288) |
-| 1731 Barcelona II | 0.14 (283) | — | 0.17 (283) |
-| 2136 Bilbao-Vizcaya | 0.29 (288) | — | 0.25 (288) |
-| 2242 Cabo Peñas | 0.55 (288) | — | 0.31 (288) |
-| 2244 Estaca de Bares | 0.40 (287) | — | 0.43 (287) |
-| 2246 Villano-Sisargas | 0.47 (288) | — | 0.37 (288) |
+| 1101 Pasaia II | 0.55 (264) | — | 0.20 (264) |
+| 1103 AP Bilbao | 0.40 (263) | — | 0.21 (263) |
+| 1117 Gijón | 0.17 (240) | — | 0.30 (240) |
+| 1239 Langosteira (A Coruña) | 0.74 (264) | — | 0.25 (264) |
+| 1414 Las Palmas Este | 0.17 (263) | — | 0.23 (263) |
+| 1421 Sta. Cruz de Tenerife | 0.15 (263) | — | 0.40 (263) |
+| 1500 Tarifa | 0.30 (263) | — | 0.22 (263) |
+| 1504 Algeciras-Pta. Carnero | 0.16 (264) | — | 0.19 (264) |
+| 1512 Ceuta | 0.17 (262) | — | 0.18 (262) |
+| 1514 Málaga | 0.07 (257) | — | 0.14 (257) |
+| 1712 Tarragona | 0.09 (264) | — | 0.10 (264) |
+| 1731 Barcelona II | 0.13 (261) | — | 0.16 (261) |
+| 2136 Bilbao-Vizcaya | 0.30 (264) | — | 0.26 (264) |
+| 2242 Cabo Peñas | 0.55 (264) | — | 0.30 (264) |
+| 2244 Estaca de Bares | 0.40 (263) | — | 0.41 (263) |
+| 2246 Villano-Sisargas | 0.49 (264) | — | 0.37 (264) |
 | 2248 Cabo Silleiro | 0.34 (63) | — | 0.31 (63) |
-| 2342 Golfo de Cádiz | 0.13 (288) | — | 0.16 (288) |
-| 2442 Gran Canaria | 0.47 (288) | — | 0.43 (288) |
-| 2446 Tenerife Sur | 0.31 (288) | — | 0.14 (288) |
-| 2548 Cabo de Gata | 0.20 (288) | — | 0.36 (288) |
-| 2610 Cabo de Palos | 0.29 (288) | — | 0.37 (288) |
-| 2720 Tarragona (exterior) | 0.25 (287) | — | 0.27 (287) |
-| 2798 Cabo de Begur | 0.51 (288) | — | 0.55 (288) |
-| 2820 Dragonera (Mallorca) | 0.27 (288) | — | 0.33 (288) |
-| 2838 Mahón (Menorca) | 0.32 (288) | — | 0.44 (288) |
+| 2342 Golfo de Cádiz | 0.12 (264) | — | 0.14 (264) |
+| 2442 Gran Canaria | 0.47 (264) | — | 0.42 (264) |
+| 2446 Tenerife Sur | 0.32 (264) | — | 0.13 (264) |
+| 2548 Cabo de Gata | 0.21 (264) | — | 0.36 (264) |
+| 2610 Cabo de Palos | 0.31 (264) | — | 0.39 (264) |
+| 2720 Tarragona (exterior) | 0.25 (263) | — | 0.27 (263) |
+| 2798 Cabo de Begur | 0.52 (264) | — | 0.57 (264) |
+| 2820 Dragonera (Mallorca) | 0.29 (264) | — | 0.35 (264) |
+| 2838 Mahón (Menorca) | 0.31 (264) | — | 0.45 (264) |
 
 ## Avisos de esta pasada
 
 - 2026-12-06 Open-Meteo: Open-Meteo (forecast) sin OPEN_METEO_API_KEY: no se llama al host gratuito (uso no comercial)
 - 2026-12-07 Open-Meteo: Open-Meteo (forecast) sin OPEN_METEO_API_KEY: no se llama al host gratuito (uso no comercial)
+- 2026-12-08 Open-Meteo: Open-Meteo (forecast) sin OPEN_METEO_API_KEY: no se llama al host gratuito (uso no comercial)
 
 Fuentes: boyas de Puertos del Estado (uso interno de validación); Open-Meteo.com (CC BY 4.0); MET Norway (CC BY 4.0); Generated using E.U. Copernicus Marine Service Information (10.48670/moi-00025, 10.48670/moi-00027).

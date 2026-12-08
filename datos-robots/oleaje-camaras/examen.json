@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-08T13:10:08.506Z",
+ "generado": "2026-12-08T22:07:39.339Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 847,
+  "examenes": 848,
   "suspensos": 15
  },
  "suspensos24h": [],
@@ -172,20 +172,11 @@
   },
   "bakio": {
    "spot": "bakio",
-   "examenes": 44,
+   "examenes": 45,
    "suspensos": 2,
    "errorMedio": 0.12,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:17:13.887236+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.05
-    },
     {
      "fecha": "2026-12-04T22:17:13.957349+00:00",
      "banda": "0.5-1",
@@ -215,6 +206,15 @@
     },
     {
      "fecha": "2026-12-08T12:40:03.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0.15
+    },
+    {
+     "fecha": "2026-12-08T13:10:04.000Z",
      "banda": "0.5-1",
      "mostrado": [
       0.3,

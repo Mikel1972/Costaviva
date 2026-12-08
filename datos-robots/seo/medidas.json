@@ -254,6 +254,19 @@
         "^/en/species/[a-z0-9-]+$",
         "^/pt/especies/[a-z0-9-]+$"
       ]
+    },
+    {
+      "id": "titulos-a-un-paso-9dic",
+      "fecha": "2026-12-09",
+      "titulo": "Título y descripción según lo buscado en 9 páginas a un paso de la primera página (posición 6-18, 0 clics): partes de la caña y potera (es); circle hook, limpiar caña y carrete, inchiku, black seabream y pesca en Portugal (en); nó FG y nó Albright (pt). H1 sin cambios. Se enciende sola el 9/12 (functions/_lib/seo/titulos-a-un-paso.js)",
+      "pr": [785],
+      "paginas": [
+        "^/aprende/(cana-partes|potera)$",
+        "^/en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku)$",
+        "^/en/species/chopa$",
+        "^/en/spots/region/portugal$",
+        "^/pt/aprende/(nudo-fg|nudo-albright)$"
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T13:10:01.385Z",
+ "actualizado": "2026-12-08T22:07:24.789Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,121 +12,30 @@
   },
   {
    "clave": "deba",
-   "alto": 1,
+   "alto": 0,
    "bajo": 8,
    "spots": [
-    "deba",
-    "lekeitio"
-   ]
-  },
-  {
-   "clave": "zumaia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zumaia"
+    "deba"
    ]
   },
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 7,
+   "bajo": 5,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "sopelana",
+   "alto": 0,
+   "bajo": 4,
+   "spots": [
+    "sopelana"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T15:37:51.058Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T15:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T15:37:51.058Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T18:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T18:37:27.818Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 0.9,
-   "referencia": 0.7,
-   "visto": "2026-12-01T18:37:27.818Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T18:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T18:37:27.818Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T21:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-01T21:37:29.528Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T03:00",
-   "antes": 0.9,
-   "referencia": 0.7,
-   "visto": "2026-12-01T21:37:29.528Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T21:00",
-   "antes": 0.5,
-   "referencia": 0.3,
-   "visto": "2026-12-01T21:37:29.528Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1800,6 +1709,87 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-08T12:39:32.933Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-08T14:39:57.959Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T15:00",
+   "antes": 0.5,
+   "referencia": 0.2,
+   "visto": "2026-12-08T15:37:42.128Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-08T21:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T15:37:42.128Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T15:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T15:37:42.128Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T18:00",
+   "antes": 0.6,
+   "referencia": 0.2,
+   "visto": "2026-12-08T18:37:25.800Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T18:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T18:37:25.800Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T21:00",
+   "antes": 0.6,
+   "referencia": 0.2,
+   "visto": "2026-12-08T21:37:27.588Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-08T21:37:27.588Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T21:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T21:37:27.588Z"
   }
  ]
 }

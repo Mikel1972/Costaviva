@@ -2207,6 +2207,59 @@ clave y sin Open-Meteo.
 - Tests: `test/rachas-ecmwf.test.js` y `test/rachas_ecmwf_test.py` (en
   `tests.yml`).
 
+## Corrientes medidas por radar HF (2026-12-08, Mikel: «ok, hazlo también»)
+
+Corriente de superficie MEDIDA (no prevista) por los radares HF de la costa
+ibérica, sin IA, sin cuenta ni clave. La previsión de corriente sigue siendo
+la del modelo IBI; esto es «lo medido hace unas horas».
+
+- **Fuente y licencia** (comprobado el 2026-12-08): Copernicus Marine In
+  Situ `INSITU_GLO_PHY_UV_DISCRETE_NRT_013_048` (DOI 10.48670/moi-00041),
+  dataset `cmems_obs-ins_glo_phy-cur_nrt_radar-total_irr_202211`, un NetCDF
+  por red y día UTC en S3 público
+  (`s3.waw3-1.cloudferro.com/mdl-native-03/native/…/latest/AAAAMMDD/GL_TV_HF_HFR-<RED>-Total_AAAAMMDD.nc`).
+  **Solo esta copia** (licencia CMEMS: uso comercial y productos derivados
+  con atribución «Generated using E.U. Copernicus Marine Service
+  Information» + DOI). **Nunca** erddap.hfrnode.eu ni EMODnet EUHFR
+  («contact PI prior to commercial use»). Además se cita la institución de
+  la red (atributo `institution` del fichero; Euskadi: «AZTI; Ifremer»).
+- **Redes**: EUSKOOS (Euskadi, 43,3-44,6 N, −3,2 a −1,2), DeltaEbro,
+  ICATMAR, Ibiza, Gibraltar, Lisboa, South (Cádiz-Algarve) y PLOCAN
+  (Canarias). Galicia, sin datos desde el 2026-10-20. NZ no tiene. Rejilla
+  regular (~1-5 km), horaria, ~4-5 h de retraso. Las celdas pegadas a la
+  costa no tienen dato (frente a Getaria el primero sale a ~12 km).
+- **Robot** `scripts/fuentes/descargar-radar-hf.py` (netCDF4 1.7.2 y numpy
+  fijos en `requirements-radar.txt`), workflow propio
+  `corrientes-radar.yml` (02:47, 08:47, 14:47 y 20:47 UTC con
+  `FUENTES_GRATUITAS=true`, y a mano; pausa; sin `pull_request`). Baja el
+  fichero de hoy y el de ayer de cada red; solo celdas-hora con `QCflag`,
+  `GDOP_QC` y `VART_QC` = 1, < 3 m/s y a ≤ 30 km de algún spot o boya
+  (`puntos.mjs`). Sube a `fuentes-gratuitas/corrientes-radar/`:
+  `indice.json` (cajas, institución, último dato), `<RED>/ultimo.json`
+  (por celda, la última hora buena; lo lee el planificador) y
+  `<RED>/<AAAA-MM-DD>.json` (todas las horas buenas del día UTC; lo lee la
+  matriz). u/v en cm/s. Una red sin fichero no borra nada y el índice
+  conserva su entrada. ~30 s y ~4 MB por pasada; los diarios de más de 45
+  días los borra `limpiar-radar-hf.mjs`. Vigía de frescura:
+  `corrientes_radar_hf` (14 h).
+- **Lógica** `assets/js/corrientes-radar.js` (pura): celda buena más cercana
+  a ≤ 6 km (si no hay, **null**: nunca se inventa ni se rellena con el
+  modelo), nudos, rumbo **hacia** el que va el agua y edad en horas.
+- **Planificador** (ruta en barco): cada tramo lleva, si hay celda a ≤ 6 km
+  de su inicio, mitad o final y el dato tiene ≤ 12 h, «〰 corriente medida
+  hace 4 h: 0,3 nudos hacia el E (radar HF)» (CLI, texto y admin) y el pie
+  «Previsión: …» cita a Copernicus, el DOI y la institución. Solo el
+  planificador del admin y el CLI lo enseñan: no hay texto nuevo en i18n.
+  `--radar-dir <dir>` en el CLI lee una salida local del robot (pruebas).
+- **Matriz** (`matriz.mjs`): si el punto del momento cae en la caja de una
+  red, `momento.corriente_radar = { kn, hacia_grados, edad_h }` con la
+  medida más cercana en el tiempo (± 3 h; `edad_h` > 0, antes del momento)
+  de una celda a ≤ 6 km; dentro de la red sin dato, «corriente_radar» en
+  `faltan`; fuera, no aplica. Sin cambiar `VERSION_MATRIZ`: solo los
+  momentos nuevos (no hay histórico de antes del 2026-12-08).
+- Tests: `test/corrientes-radar.test.js` y `test/radar_hf_test.py` (en
+  `tests.yml`).
+
 ## Open-Meteo: licencia comercial, API key y proxy `/meteo/` (2026-10-08)
 
 > **Superado el 2026-12-05**: sin plan comercial, Open-Meteo solo con key; ver la sección de arriba.
@@ -7573,3 +7626,47 @@ migración `20261206150000_punto_captura_picada.sql`, aplicada el 2026-12-06).
   `assets/js/punto-captura.js`; test `test/punto-captura.test.js`.
 - Privado: `obtener_capturas_grupo()` quita `lat/lon` (los grupos no ven el
   punto). La comunidad sigue con la salida difuminada a 5 km.
+
+## Avisos del agua: ola de calor marina y agua dulce de los ríos (2026-12-08, pedido de Mikel)
+
+Idea sacada de un servicio irlandés de acuicultura (olas de calor marinas y
+agua menos salada tras las crecidas). Sin IA, sin API de pago, sin llamadas
+nuevas a Open-Meteo: solo datos que la app ya tiene. Lógica pura en
+`assets/js/avisos-agua.js` (test `test/avisos-agua.test.js`, en `tests.yml`).
+
+- **Dónde:** tarjeta «AVISOS DEL AGUA» del panel del spot de `index.html`
+  (debajo de la temperatura del agua), oculta si no hay nada que avisar. No
+  sale en las páginas públicas (sin cambios de SEO ni medida nueva).
+- **Ola de calor marina / agua más fría de lo normal** (Hobday et al. 2016,
+  versión sencilla): media diaria del agua de la serie del spot
+  (`series/<spot>/<AAAA-MM>.json`, sección «Series históricas por spot»)
+  frente a las mismas fechas ± 5 días de los OTROS años guardados (desde
+  2022). Aviso solo con ≥ 5 días seguidos por encima del percentil 90 (o por
+  debajo del 10, Schlegel 2017); el tamaño es la diferencia con la media de
+  esas fechas, en °C (°F en imperial, `I18n.difTemp`). Sin 3 años con ≥ 8 de
+  los 11 días de la ventana, o sin un día completo (≥ 20 h) en los 3 últimos:
+  nada (no se adivina). **Fuente: solo meses de Copernicus Marine / ERA5**
+  (`fuenteAguaComercial`, campo `fuentes.mar` o `fuentes.agua` de cada mes):
+  las series de hoy son de Open-Meteo (`fuentes.mar: "marine"`) y Costaviva
+  es comercial sin plan de Open-Meteo (sección «Sin Open-Meteo»), así que
+  **hoy el aviso de temperatura no sale nunca**, ni en la app ni en la
+  matriz (null). Se enciende solo cuando las series vengan de
+  Copernicus/ERA5 (paso 2); un mes sin fuente cuenta como Open-Meteo. El
+  panel pide primero el mes actual y, si no es de una fuente comercial, no
+  pide más. El texto dice el día y los años comparados y que
+  con pocos años es orientativo (la definición oficial usa 30 años, umbral
+  suavizado y junta rachas separadas por 1-2 días; aquí no). Solo spots
+  públicos; el navegador baja ~10-14 meses pequeños de Storage una vez por
+  spot y día. Mientras el relleno de las series no tenga 3 años de ese
+  spot, no sale.
+- **Agua dulce de los ríos:** el río del spot (`assets/datos/rios.json`,
+  `spotCosta`) con caudal real ≥ su umbral alto (el oficial de la
+  confederación o de la ACA; en NZ, el de `kiwis-waikato.js` sobre la mediana
+  de 30 días). Ríos sin aforo real (los vascos) o sin umbral (Segura,
+  Lagares): nada.
+- **Matriz de momentos** (`VERSION_MATRIZ` 4, se recalculan las filas):
+  `momento.ola_calor_marina` (calor / frio / normal / null),
+  `momento.anomalia_temp_agua` (°C), `momento.dias_extremo_agua` y
+  `momento.rio_crecido` (true / false / null). Los tres de temperatura salen
+  null mientras las series sean de Open-Meteo (mismo filtro de fuente). En la exportación anónima,
+  `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.

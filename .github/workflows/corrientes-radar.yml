@@ -1,0 +1,76 @@
+name: Corrientes medidas por radar HF (Copernicus)
+
+# 2026-12-08, Mikel: «ok, hazlo también». Corrientes de superficie MEDIDAS
+# por los radares HF de la costa ibérica (EUSKOOS de AZTI en Euskadi, Delta
+# del Ebro, ICATMAR, Ibiza, Gibraltar, Lisboa, Cádiz-Algarve y PLOCAN), de la
+# copia de Copernicus Marine In Situ (INSITU_GLO_PHY_UV_DISCRETE_NRT_013_048,
+# DOI 10.48670/moi-00041; licencia CMEMS: uso comercial permitido con
+# atribución). Ficheros públicos en S3, SIN cuenta ni clave. Sin IA.
+# Ver CLAUDE.md, «Corrientes medidas por radar HF».
+#
+# 4 veces al día (~4-5 h de retraso de los radares; la de las 02:47 recoge
+# las últimas horas de ayer antes de la matriz de las 03:03): baja el fichero
+# de hoy y el de ayer de cada red, se queda con las celdas-hora con
+# QCflag, GDOP_QC y VART_QC = 1 a <= 30 km de algún spot o boya, y sube
+#   fuentes-gratuitas/corrientes-radar/indice.json
+#   fuentes-gratuitas/corrientes-radar/<RED>/ultimo.json   (planificador)
+#   fuentes-gratuitas/corrientes-radar/<RED>/<día>.json    (matriz de momentos)
+# Una red sin fichero no borra nada: sigue lo anterior. Los diarios de más de
+# 45 días se borran (limpiar-radar-hf.mjs). ~30 s y ~4 MB por pasada.
+#
+# Activación igual que fuentes-gratuitas.yml: los `schedule` solo con la
+# variable FUENTES_GRATUITAS=true; a mano siempre. Respeta AUTOMATION_PAUSED.
+# Sin `pull_request`: las PR (también las de Dependabot) no lo lanzan, así
+# que nunca corre sin los secrets.
+#
+# Necesita: secrets.SUPABASE_SERVICE_ROLE_KEY (ya existe) y el bucket de la
+# migración 20261008100000_bucket_fuentes_gratuitas.sql.
+
+on:
+  schedule:
+    - cron: "47 2,8,14,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: corrientes-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    if: >-
+      vars.AUTOMATION_PAUSED != 'true' && (
+        (github.event_name == 'schedule' && vars.FUENTES_GRATUITAS == 'true') ||
+        github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar netCDF4 (versión fija)
+        run: pip install --quiet -r scripts/fuentes/requirements-radar.txt
+      - name: Bajar y filtrar los radares HF
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          node scripts/fuentes/puntos.mjs > /tmp/puntos.json
+          python -I scripts/fuentes/descargar-radar-hf.py --salida /tmp/radar --puntos /tmp/puntos.json \
+            --anterior-url https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas
+          du -sh /tmp/radar
+      - name: Subir a Supabase Storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Cambia cada 6 h: el borde puede guardarlo 30 min.
+          SUBIR_CACHE_SEGUNDOS: "1800"
+        run: node scripts/fuentes/subir-storage.mjs /tmp/radar
+      - name: Borrar los diarios de más de 45 días
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/fuentes/limpiar-radar-hf.mjs --dias 45
