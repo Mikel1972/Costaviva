@@ -757,6 +757,9 @@ export function textoTramos(p) {
     ].filter(Boolean).join(", ");
     const parada = t.parada_antes_h ? `  🎣 parada de pesca en ${t.de}: ${coma(t.parada_antes_h)} h\n` : "";
     l.push(`${parada}  ${SIMBOLO[t.seguridad]} ${t.de} → ${t.a}: sale ${t.sale}, paso hacia las ${t.llega} (entre ${t.llega_rango[0]} y ${t.llega_rango[1]}), ${coma(t.mn)} mn rumbo ${t.rumbo_texto}. ${det}.${t.avisos.length ? ` ${t.avisos.map((a) => a.texto).join("; ")}.` : ""}${t.refugio ? ` ⚓ refugio: ${t.refugio}.` : ""}`);
+    // Radar HF (2026-12-08): lo MEDIDO hace poco junto al tramo; la previsión
+    // sigue siendo la del modelo.
+    if (t.corriente_radar?.texto) l.push(`      〰 ${t.corriente_radar.texto}.`);
   }
   return l.join("\n");
 }
@@ -881,7 +884,7 @@ export function textoRuta(ruta) {
   if (ruta.limites?.length) l.push(`  Límites de los datos: ${ruta.limites.join("; ")}.`);
   if (ruta.flota) l.push("", ruta.flota.texto);
   l.push(SIN_LONJA_VASCA);
-  l.push(`Previsión: MET Norway (CC BY 4.0), rachas de ECMWF Open Data (CC BY 4.0) y E.U. Copernicus Marine Service vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL). ${ruta.llamadas_meteo} consultas a /meteo.`);
+  l.push(`Previsión: MET Norway (CC BY 4.0), rachas de ECMWF Open Data (CC BY 4.0) y E.U. Copernicus Marine Service vía la app; batimetría EMODnet (CC BY 4.0); costa OpenStreetMap (ODbL)${ruta.radar_atribucion ? `; ${ruta.radar_atribucion}` : ""}. ${ruta.llamadas_meteo} consultas a /meteo.`);
   return l.join("\n");
 }
 
