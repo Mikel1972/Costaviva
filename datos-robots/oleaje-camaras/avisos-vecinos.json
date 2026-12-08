@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T00:07:27.221Z",
+ "actualizado": "2026-12-08T00:37:28.617Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "deba",
    "alto": 1,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "deba",
     "lekeitio"
@@ -22,9 +22,17 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 5,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "zumaia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zumaia"
    ]
   }
  ],
@@ -1738,6 +1746,42 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-07T21:37:27.456Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T00:00",
+   "antes": 0.4,
+   "referencia": 0.2,
+   "visto": "2026-12-08T00:37:28.617Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T00:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T00:37:28.617Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-08T06:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-08T00:37:28.617Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T00:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T00:37:28.617Z"
   }
  ]
 }
