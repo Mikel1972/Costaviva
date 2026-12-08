@@ -1,32 +1,44 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-07T07:17:45.426Z",
- "hasta": "2026-12-04",
+ "generado": "2026-12-08T07:12:50.688Z",
+ "hasta": "2026-12-05",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
-   "impresiones": 237,
+   "impresiones": 258,
    "clics": 0,
-   "posicion": 10.1,
+   "posicion": 10,
    "ctr": 0,
    "consultas": [
     {
      "q": "kawakawa bay tides",
-     "impresiones": 65,
+     "impresiones": 66,
      "clics": 0,
      "posicion": 10.1
     },
     {
      "q": "high tide kawakawa bay today",
-     "impresiones": 24,
+     "impresiones": 29,
      "clics": 0,
      "posicion": 10.4
     },
     {
+     "q": "kawakawa tides today",
+     "impresiones": 22,
+     "clics": 0,
+     "posicion": 9.5
+    },
+    {
      "q": "kawakawa bay tides today",
+     "impresiones": 18,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "kawakawa bay tide",
      "impresiones": 17,
      "clics": 0,
-     "posicion": 10.1
+     "posicion": 9.2
     },
     {
      "q": "kawakawa bay tides tomorrow",
@@ -35,28 +47,16 @@
      "posicion": 9.1
     },
     {
-     "q": "kawakawa tides today",
-     "impresiones": 17,
+     "q": "high tide kawakawa bay tomorrow",
+     "impresiones": 13,
      "clics": 0,
-     "posicion": 9.9
-    },
-    {
-     "q": "kawakawa bay tide",
-     "impresiones": 15,
-     "clics": 0,
-     "posicion": 9.3
+     "posicion": 9.7
     },
     {
      "q": "kawakawa bay low tide today",
      "impresiones": 13,
      "clics": 0,
      "posicion": 10
-    },
-    {
-     "q": "high tide kawakawa bay tomorrow",
-     "impresiones": 12,
-     "clics": 0,
-     "posicion": 9.7
     }
    ],
    "idioma": "en",
@@ -64,22 +64,22 @@
   },
   {
    "ruta": "/aprende/cana-partes",
-   "impresiones": 65,
+   "impresiones": 66,
    "clics": 0,
-   "posicion": 18.3,
+   "posicion": 15.6,
    "ctr": 0,
    "consultas": [
     {
      "q": "partes de una caña de pescar",
-     "impresiones": 22,
+     "impresiones": 23,
      "clics": 0,
-     "posicion": 15.2
+     "posicion": 17.4
     },
     {
      "q": "partes de una caña",
-     "impresiones": 13,
+     "impresiones": 16,
      "clics": 0,
-     "posicion": 7.9
+     "posicion": 8.1
     },
     {
      "q": "partes de la caña de pescar",
@@ -106,10 +106,10 @@
      "posicion": 11
     },
     {
-     "q": "que caña",
+     "q": "partes de la caña",
      "impresiones": 2,
      "clics": 0,
-     "posicion": 68
+     "posicion": 7.5
     },
     {
      "q": "cañá",
@@ -198,6 +198,53 @@
    "texto": "Circle hook"
   },
   {
+   "ruta": "/en/tides/nz-gulf-harbour",
+   "impresiones": 38,
+   "clics": 0,
+   "posicion": 9.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "gulf harbour tides",
+     "impresiones": 13,
+     "clics": 0,
+     "posicion": 9.4
+    },
+    {
+     "q": "high tide gulf harbour",
+     "impresiones": 10,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "gulf harbour tide",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 8.6
+    },
+    {
+     "q": "high tide whangaparaoa today",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 11.8
+    },
+    {
+     "q": "high tide whangaparaoa",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 8.5
+    },
+    {
+     "q": "low tide whangaparaoa",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    }
+   ],
+   "idioma": "en",
+   "texto": "Gulf Harbour (Whangaparaoa) tides"
+  },
+  {
    "ruta": "/en/aprende/cana-carrete-mantenimiento",
    "impresiones": 36,
    "clics": 0,
@@ -245,104 +292,45 @@
    "texto": "Rod and reel maintenance"
   },
   {
-   "ruta": "/aprende/potera",
-   "impresiones": 34,
+   "ruta": "/aprende/carrete-partes",
+   "impresiones": 28,
    "clics": 0,
-   "posicion": 11.3,
+   "posicion": 16.6,
    "ctr": 0,
    "consultas": [
     {
-     "q": "potera",
-     "impresiones": 18,
+     "q": "partes de un carrete",
+     "impresiones": 15,
      "clics": 0,
-     "posicion": 11
+     "posicion": 7.5
     },
     {
-     "q": "que es una potera de pesca",
-     "impresiones": 9,
+     "q": "el carrete",
+     "impresiones": 7,
      "clics": 0,
-     "posicion": 9.7
+     "posicion": 39.6
     },
     {
-     "q": "potera que es",
+     "q": "carrete",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 5.7
+    },
+    {
+     "q": "partes de un carrete de pesca",
      "impresiones": 2,
      "clics": 0,
-     "posicion": 5
+     "posicion": 23
     },
     {
-     "q": "pootera",
+     "q": "partes del carrete de pesca",
      "impresiones": 1,
      "clics": 0,
      "posicion": 11
-    },
-    {
-     "q": "poteras",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 2
-    },
-    {
-     "q": "potre",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 56
-    },
-    {
-     "q": "que es potera",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "que es una potera",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
     }
    ],
    "idioma": "es",
-   "texto": "Potera"
-  },
-  {
-   "ruta": "/en/tides/nz-gulf-harbour",
-   "impresiones": 33,
-   "clics": 0,
-   "posicion": 9.4,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "gulf harbour tides",
-     "impresiones": 12,
-     "clics": 0,
-     "posicion": 9.5
-    },
-    {
-     "q": "high tide gulf harbour",
-     "impresiones": 9,
-     "clics": 0,
-     "posicion": 8.9
-    },
-    {
-     "q": "gulf harbour tide",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 8.8
-    },
-    {
-     "q": "high tide whangaparaoa today",
-     "impresiones": 5,
-     "clics": 0,
-     "posicion": 11.8
-    },
-    {
-     "q": "high tide whangaparaoa",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 6
-    }
-   ],
-   "idioma": "en",
-   "texto": "Gulf Harbour (Whangaparaoa) tides"
+   "texto": "El carrete: tipos y partes"
   },
   {
    "ruta": "/en/species/chopa",
@@ -372,6 +360,65 @@
    ],
    "idioma": "en",
    "texto": "Black seabream"
+  },
+  {
+   "ruta": "/en/tides/nz-mangawhai-heads",
+   "impresiones": 26,
+   "clics": 0,
+   "posicion": 16.3,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "mangawhai heads tides",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 19.5
+    },
+    {
+     "q": "high tide mangawhai",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.3
+    },
+    {
+     "q": "mangawhai tides",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 19.3
+    },
+    {
+     "q": "mangawhai tides tomorrow",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 18
+    },
+    {
+     "q": "hi tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "high tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "high tide low tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "high tide mangawhai today",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 21
+    }
+   ],
+   "idioma": "en",
+   "texto": "Mangawhai Heads tides"
   },
   {
    "ruta": "/en/tides/nz-waihi-beach",
@@ -433,6 +480,59 @@
    "texto": "Waihi Beach / Bowentown tides"
   },
   {
+   "ruta": "/aprende/potera",
+   "impresiones": 25,
+   "clics": 0,
+   "posicion": 13.6,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "potera",
+     "impresiones": 18,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "potera que es",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 5
+    },
+    {
+     "q": "calamar de potera que es",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 49
+    },
+    {
+     "q": "pootera",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "potera para calamar",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 15
+    },
+    {
+     "q": "poteras",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 2
+    },
+    {
+     "q": "potre",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 56
+    }
+   ],
+   "idioma": "es",
+   "texto": "Potera"
+  },
+  {
    "ruta": "/pt/aprende/nudo-fg",
    "impresiones": 25,
    "clics": 0,
@@ -466,65 +566,6 @@
    ],
    "idioma": "pt",
    "texto": "Nó FG"
-  },
-  {
-   "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 24,
-   "clics": 0,
-   "posicion": 16.6,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "mangawhai heads tides",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 19.5
-    },
-    {
-     "q": "high tide mangawhai",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 15.3
-    },
-    {
-     "q": "mangawhai tides",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 19.3
-    },
-    {
-     "q": "hi tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "high tide low tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "high tide mangawhai today",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 21
-    },
-    {
-     "q": "high tide today",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "low tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    }
-   ],
-   "idioma": "en",
-   "texto": "Mangawhai Heads tides"
   },
   {
    "ruta": "/en/aprende/inchiku",
@@ -566,6 +607,53 @@
    ],
    "idioma": "en",
    "texto": "Inchiku"
+  },
+  {
+   "ruta": "/mareas/bakio",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 11.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "mareas bakio",
+     "impresiones": 11,
+     "clics": 0,
+     "posicion": 11.8
+    },
+    {
+     "q": "mareas bakio hoy",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 9.3
+    },
+    {
+     "q": "mareas en bakio",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 11.5
+    },
+    {
+     "q": "marea bakio",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "marea bakio hoy",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "marea en bakio",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 17
+    }
+   ],
+   "idioma": "es",
+   "texto": "Mareas en Bakio"
   },
   {
    "ruta": "/pt/aprende/nudo-albright",
@@ -613,94 +701,6 @@
    ],
    "idioma": "pt",
    "texto": "Nó Albright"
-  },
-  {
-   "ruta": "/mareas/bakio",
-   "impresiones": 18,
-   "clics": 0,
-   "posicion": 11.4,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "mareas bakio",
-     "impresiones": 10,
-     "clics": 0,
-     "posicion": 11.9
-    },
-    {
-     "q": "mareas bakio hoy",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 9.3
-    },
-    {
-     "q": "mareas en bakio",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 11.5
-    },
-    {
-     "q": "marea bakio",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 9
-    },
-    {
-     "q": "marea bakio hoy",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "marea en bakio",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 17
-    }
-   ],
-   "idioma": "es",
-   "texto": "Mareas en Bakio"
-  },
-  {
-   "ruta": "/mareas/corralejo",
-   "impresiones": 17,
-   "clics": 0,
-   "posicion": 12.7,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "pleamar corralejo",
-     "impresiones": 11,
-     "clics": 0,
-     "posicion": 10.6
-    },
-    {
-     "q": "marea corralejo oggi",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 25
-    },
-    {
-     "q": "mareas corralejo",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 15
-    },
-    {
-     "q": "mareas fuerteventura corralejo",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "mareas hoy",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    }
-   ],
-   "idioma": "es",
-   "texto": "Mareas en Corralejo (Fuerteventura)"
   }
  ]
 }

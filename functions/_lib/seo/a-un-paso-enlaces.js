@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-04). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-05). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -23,19 +23,19 @@ export const A_UN_PASO = [
   "texto": "Circle hook"
  },
  {
+  "ruta": "/en/tides/nz-gulf-harbour",
+  "idioma": "en",
+  "texto": "Gulf Harbour (Whangaparaoa) tides"
+ },
+ {
   "ruta": "/en/aprende/cana-carrete-mantenimiento",
   "idioma": "en",
   "texto": "Rod and reel maintenance"
  },
  {
-  "ruta": "/aprende/potera",
+  "ruta": "/aprende/carrete-partes",
   "idioma": "es",
-  "texto": "Potera"
- },
- {
-  "ruta": "/en/tides/nz-gulf-harbour",
-  "idioma": "en",
-  "texto": "Gulf Harbour (Whangaparaoa) tides"
+  "texto": "El carrete: tipos y partes"
  },
  {
   "ruta": "/en/species/chopa",
@@ -43,9 +43,19 @@ export const A_UN_PASO = [
   "texto": "Black seabream"
  },
  {
+  "ruta": "/en/tides/nz-mangawhai-heads",
+  "idioma": "en",
+  "texto": "Mangawhai Heads tides"
+ },
+ {
   "ruta": "/en/tides/nz-waihi-beach",
   "idioma": "en",
   "texto": "Waihi Beach / Bowentown tides"
+ },
+ {
+  "ruta": "/aprende/potera",
+  "idioma": "es",
+  "texto": "Potera"
  },
  {
   "ruta": "/pt/aprende/nudo-fg",
@@ -53,19 +63,9 @@ export const A_UN_PASO = [
   "texto": "Nó FG"
  },
  {
-  "ruta": "/en/tides/nz-mangawhai-heads",
-  "idioma": "en",
-  "texto": "Mangawhai Heads tides"
- },
- {
   "ruta": "/en/aprende/inchiku",
   "idioma": "en",
   "texto": "Inchiku"
- },
- {
-  "ruta": "/pt/aprende/nudo-albright",
-  "idioma": "pt",
-  "texto": "Nó Albright"
  },
  {
   "ruta": "/mareas/bakio",
@@ -73,8 +73,8 @@ export const A_UN_PASO = [
   "texto": "Mareas en Bakio"
  },
  {
-  "ruta": "/mareas/corralejo",
-  "idioma": "es",
-  "texto": "Mareas en Corralejo (Fuerteventura)"
+  "ruta": "/pt/aprende/nudo-albright",
+  "idioma": "pt",
+  "texto": "Nó Albright"
  }
 ];
