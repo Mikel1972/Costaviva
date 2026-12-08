@@ -87,3 +87,14 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
+
+## 2026-12-08 06:5x UTC (martes)
+- Números (SEO_ESTADO.md del 2026-12-07 07:17 UTC, no de hoy): indexadas 201 de 299 inspeccionadas (67 %; antes 115 de 300 el 1-dic: +86). Sitemap 1720 URLs. 59 "Descubierta: sin indexar", 38 "Google no reconoce esta URL", 1 error 5xx (/spots/baiona). Google, 28 días: 94 clics y 12.067 impresiones (CTR 0,8 %, posición 19,6); últimos 7 días 42 clics y 5.610 impresiones frente a 49 y 5.756 los 7 anteriores: plano.
+- Lote semanal (PARTE E): no hay lote. Las 22 páginas "a un paso" o "CTR bajo" de gsc-consultas.json están todas congeladas por medidas de menos de 14 días: mareas y fichas de spot de NZ (cta-arriba-y-embudo, hasta el 10-dic), /en/aprende (precio-nzd), /aprende (enlaces-especies-aprende, 30-nov), /mareas/<spot> (cta-gancho y mareas-valor-propio) y /en/species/chopa (cta-gancho). Tocarlas ahora impediría medir esas medidas. Se retoma el martes 15-dic con las que ya estén libres.
+- PARTE C: ningún cambio (mismos motivos; el cambio de /spots del 20-nov y el de /especies del 24-nov siguen pendientes de veredicto). País priorizado: España (pais_foco).
+- Preguntas rotatorias: ninguna especie tiene aún ganadoras (la rotación empezó el 3-dic; hacen falta 2 ciclos de 14 días). Nada que fijar.
+- Pedir indexación (Mikel): ninguna esta semana (sin lote fusionado). Aviso: /spots/baiona devuelve error 5xx a Googlebot; conviene mirarlo.
+- PARTE A y B: ninguna; sin datos que lo justifiquen. PARTE D (DeepL) y F: día 8, no aplican este mes (solo hasta el día 7).
+- KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable todavía. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Propuesta vigente para Mikel: costaviva-kpis-bajo-suelo (el aviso de MRR bajo el suelo sigue activo, Q2 y Q3).
+- Entrega: sin ramas robot/* nuevas; esta entrada va en la rama de desarrollo de la sesión, no en main.
+- Esperado próxima pasada: veredictos s1 de /spots y /especies; 201 indexadas o más; primeras páginas de NZ libres de congelación el 11-dic para el lote.
