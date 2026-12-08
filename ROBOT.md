@@ -10667,3 +10667,10 @@ Datos: `camaras-estado.json` de 2026-12-08T03:02Z (fresco). En rojo: valencia (`
 - **pasaia / bakio**: detectia.net Last-Modified 7-dic 18:04 GMT, se para al anochecer; nocturna, revisar de día.
 - Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión. No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-08 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin cambios de código; solo propuesta (tocar `functions/prevision.js` es decisión de Mikel).
+- **MeteoGalicia (seguimiento del 6/12)**: `ultimos10minEstacionsMeteo.action` responde 200 sin clave (~320 KB, 166 estaciones, última lectura 2026-12-08T05:30 UTC). Trae `Chuvia` (PP_SUM_1.5m, L/m2), `Presión` y `Presión reducida`, viento, humedad y radiación, con código de validación. Sirve para precipitación y presión real de monte en Galicia, estilo `ESTACIONES_AEMET`. **Licencia sin confirmar**: la página de aviso legal responde 200 pero no se localizó mención de reutilización/CC BY; pendiente de Mikel (consultar a MeteoGalicia) antes de integrar.
+- IPMA `observations.json` sigue 200. Euskalmet (`api.euskadi.eus/euskalmet/stations`) 403 sin clave: pendiente de la clave de Mikel, como antes.
+- Nada que añadir a ROBOT_REGLAS.md.
+Firmado: robot buscador de fuentes (rutina), 2026-12-08 05:55 UTC.
