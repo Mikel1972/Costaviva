@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T21:07:26.951Z",
+ "actualizado": "2026-12-08T21:37:27.588Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,7 +21,7 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 6,
+   "bajo": 5,
    "spots": [
     "hondarribia"
    ]
@@ -29,7 +29,7 @@
   {
    "clave": "sopelana",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "sopelana"
    ]
@@ -1790,6 +1790,33 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-08T18:37:25.800Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T21:00",
+   "antes": 0.6,
+   "referencia": 0.2,
+   "visto": "2026-12-08T21:37:27.588Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-08T21:37:27.588Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T21:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-08T21:37:27.588Z"
   }
  ]
 }
