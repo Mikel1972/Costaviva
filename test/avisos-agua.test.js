@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
 import * as A from "../assets/js/avisos-agua.js";
 import { construirFila } from "../scripts/aprendizaje/matriz.mjs";
 
@@ -16,7 +16,7 @@ function mes(m, f) {
     const v = f(`${m}-${String(d).padStart(2, "0")}`);
     for (let h = 0; h < 24; h++) agua.push(v);
   }
-  return { mes: m, n_horas: dias * 24, vars: { agua } };
+  return { mes: m, n_horas: dias * 24, fuentes: { mar: "copernicus-ibi-reanalisis" }, vars: { agua } };
 }
 // Clima de juguete: 15 °C con un vaivén diario de ±0,3 según el año.
 const base = (fecha) => 15 + ((Number(fecha.slice(0, 4)) % 3) - 1) * 0.3 + (Number(fecha.slice(8, 10)) % 2) * 0.1;
@@ -31,6 +31,22 @@ test("percentil con interpolación lineal (tipo 7)", () => {
   assert.equal(A.percentil([1, 2, 3, 4, 5], 0.5), 3);
   assert.equal(A.percentil([1, 2, 3, 4, 5], 0.9), 4.6);
   assert.equal(A.percentil([], 0.9), null);
+});
+
+test("fuente: los meses de Open-Meteo (o sin fuente) no cuentan nunca", () => {
+  assert.equal(A.fuenteAguaComercial({ fuentes: { mar: "marine", atm: "historical-forecast" } }), false);
+  assert.equal(A.fuenteAguaComercial({ fuentes: { mar: "archive" } }), false);
+  assert.equal(A.fuenteAguaComercial({ fuentes: { mar: "open-meteo era5" } }), false);
+  assert.equal(A.fuenteAguaComercial({ fuentes: {} }), false);
+  assert.equal(A.fuenteAguaComercial({}), false);
+  assert.equal(A.fuenteAguaComercial({ fuentes: { mar: "copernicus-ibi-reanalisis" } }), true);
+  assert.equal(A.fuenteAguaComercial({ fuentes: { agua: "cmems_mod_ibi_phy_my" } }), true);
+  assert.equal(A.fuenteAguaComercial({ fuentes: { mar: "era5-copernicus" } }), true);
+  // Las mismas series que dan una ola de calor, pero de Open-Meteo: nada.
+  const om = [];
+  for (const a of [2022, 2023, 2024, 2025, 2026]) for (const m of ["07", "08", "09"]) om.push({ ...mes(`${a}-${m}`, (f) => base(f) + (a === 2026 && f >= "2026-08-10" ? 3 : 0)), fuentes: { mar: "marine" } });
+  assert.equal(A.diariosAgua(om).size, 0);
+  assert.equal(A.estadoAgua(A.diariosAgua(om), "2026-08-20"), null);
 });
 
 test("medias diarias: un día con pocas horas no cuenta", () => {
@@ -130,6 +146,14 @@ test("panel: lee los meses de Storage (gzip + base64) y salta los que faltan", a
   assert.ok(pedidas.every((p) => p.startsWith("mundaka/")));
   // Sin nada en Storage: null, sin errores.
   assert.equal(await A.avisoAguaDeSpot("nada", "2026-12-08", { pedir }), null);
+  // Serie de Open-Meteo (la de hoy): solo se pide el mes actual y no hay aviso.
+  for (const [k, v] of porRuta) {
+    const m = JSON.parse(gunzipSync(Buffer.from(v.datos, "base64")).toString());
+    porRuta.set(k, { datos: gzipSync(Buffer.from(JSON.stringify({ ...m, fuentes: { mar: "marine" } }))).toString("base64") });
+  }
+  pedidas.length = 0;
+  assert.equal(await A.avisoAguaDeSpot("mundaka", "2026-12-08", { pedir }), null);
+  assert.deepEqual(pedidas, ["mundaka/2026-12.json"]);
 });
 
 test("matriz: ola_calor_marina, anomalia_temp_agua y rio_crecido en el momento", () => {

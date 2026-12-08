@@ -282,7 +282,8 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
   if (!extras.rios || (rio && rio.caudal_m3s === null)) faltan.push("caudal");
   // Avisos del agua (assets/js/avisos-agua.js). extras.diariosAgua: Map fecha
   // -> media diaria del agua de la serie del spot, con las mismas fechas de
-  // los otros años. null = sin historia suficiente (no se adivina).
+  // los otros años. null = sin historia suficiente (no se adivina) o serie de
+  // Open-Meteo (diariosAgua solo usa meses de Copernicus/ERA5).
   const ea = extras.diariosAgua ? estadoAgua(extras.diariosAgua, m.fecha) : null;
   const avisosAgua = {
     ola_calor_marina: ea?.estado ?? null,

@@ -287,7 +287,7 @@
   "mapa.avisos_agua.titulo": "AVISOS DEL AGUA",
   "mapa.avisos_agua.calor": "🌡️ Ola de calor marina: el agua está {anomalia} más caliente de lo normal para estas fechas ({dias} días seguidos por encima de lo habitual).",
   "mapa.avisos_agua.frio": "🧊 Agua más fría de lo normal: {anomalia} por debajo de lo normal para estas fechas ({dias} días seguidos por debajo de lo habitual).",
-  "mapa.avisos_agua.nota_temp": "Media del {fecha} (modelo de Open-Meteo) frente a las mismas fechas de {anios}. Avisa cuando lleva 5 días o más entre el 10 % de días más cálidos de esas fechas (o el 10 % más frío). Con pocos años de historia, es orientativo.",
+  "mapa.avisos_agua.nota_temp": "Media del {fecha} frente a las mismas fechas de {anios}. Avisa cuando lleva 5 días o más entre el 10 % de días más cálidos de esas fechas (o el 10 % más frío). Con pocos años de historia, es orientativo.",
   "mapa.avisos_agua.rio": "🏞️ Agua dulce del río {rio}: baja crecido ({caudal}, por encima de su umbral alto de {umbral}). Cerca de la desembocadura el agua estará más dulce y más turbia.",
   "mapa.vigencia.esperando": "sin datos actuales todavía — esperando /prevision",
   "mapa.vigencia.ahora": "actualizado ahora mismo",

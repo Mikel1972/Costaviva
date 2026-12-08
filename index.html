@@ -1640,7 +1640,9 @@
     <!-- Avisos del agua (2026-12-08): ola de calor marina / agua más fría de
          lo normal (serie del spot frente a las mismas fechas de otros años,
          Hobday) y agua dulce de un río crecido. Solo salen cuando el dato lo
-         sostiene; si no, la tarjeta queda oculta. assets/js/avisos-agua.js. -->
+         sostiene; si no, la tarjeta queda oculta. assets/js/avisos-agua.js.
+         El de temperatura solo usa series de Copernicus/ERA5, nunca de
+         Open-Meteo: con las series de hoy no sale (CLAUDE.md). -->
     <div class="tarjeta" id="panelAvisosAgua" hidden style="margin-top:10px; font-family:var(--f-texto); font-size:12px; line-height:1.45;">
       <div class="etq" data-i18n="mapa.avisos_agua.titulo">AVISOS DEL AGUA</div>
       <div id="panelAvisoTemp" hidden></div>

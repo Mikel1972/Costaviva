@@ -23,6 +23,16 @@
 //    la confederación o la ACA; en Nueva Zelanda, el de kiwis-waikato.js
 //    sobre la mediana de 30 días). Sin caudal real o sin umbral: nada.
 //
+// FUENTE (2026-12-08, CLAUDE.md «Sin Open-Meteo»): Costaviva es comercial y
+// no tiene el plan comercial de Open-Meteo, así que el aviso de temperatura
+// NO usa meses de la serie que vengan de Open-Meteo. Cada mes guarda de dónde
+// salió el mar (`fuentes.mar`, scripts/series/series.mjs volcarRespuesta; hoy
+// "marine" = Open-Meteo). Solo cuentan los meses cuya fuente del agua es de
+// uso comercial permitido (Copernicus Marine / ERA5 de Copernicus, el paso 2
+// de las series); un mes sin fuente se trata como Open-Meteo. Con las series
+// de hoy no sale ningún aviso de temperatura (ni en la app ni en la matriz):
+// se enciende solo cuando las series vengan de Copernicus/ERA5.
+//
 // Módulo ES puro salvo cargarMesesSerie (red, con fetch inyectable). Lo usan
 // index.html (panel del spot) y scripts/aprendizaje/matriz.mjs (variables
 // ola_calor_marina, anomalia_temp_agua, rio_crecido). Test:
@@ -38,7 +48,17 @@ export const CONFIG_AVISOS_AGUA = {
   max_dias_atras: 30, // la racha se cuenta hasta 30 días («30 o más»)
   min_horas_dia: 20, // un día con menos horas de agua no tiene media
   dias_recientes: 3, // el panel usa el último día completo de los 3 últimos
+  solo_fuente_comercial: true, // nunca meses de Open-Meteo (ver FUENTE arriba)
 };
+
+// ¿La fuente del agua de este mes se puede enseñar en una app comercial?
+// Copernicus Marine (CMEMS, IBI/GLOBAL) o ERA5 de Copernicus bajado por
+// nosotros; nunca nada servido por Open-Meteo (tampoco su «archive» ERA5).
+export function fuenteAguaComercial(m) {
+  const f = String(m?.fuentes?.agua ?? m?.fuentes?.mar ?? "");
+  if (!f || /open-?meteo|^marine$|^archive$|historical-forecast|^forecast$/i.test(f)) return false;
+  return /copernicus|cmems|era5/i.test(f);
+}
 
 export const URL_SERIES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/series/";
 export const PRIMER_ANIO = 2022; // scripts/series/series.mjs PRIMER_MES
@@ -69,6 +89,7 @@ export function percentil(valores, p) {
 export function diariosAgua(meses, cfg = CONFIG_AVISOS_AGUA) {
   const out = new Map();
   for (const m of meses || []) {
+    if (cfg.solo_fuente_comercial !== false && !fuenteAguaComercial(m)) continue;
     const agua = m?.vars?.agua;
     if (!m?.mes || !Array.isArray(agua)) continue;
     const dias = Math.floor((m.n_horas || agua.length) / 24);
@@ -229,7 +250,11 @@ export async function cargarMesesSerie(slug, meses, { pedir = fetch, base = URL_
 // Todo junto para el panel: estado del agua del último día completo (o null).
 export async function avisoAguaDeSpot(slug, hoy, opciones = {}) {
   const cfg = { ...CONFIG_AVISOS_AGUA, ...(opciones.cfg || {}) };
-  const meses = await cargarMesesSerie(slug, mesesParaAviso(hoy, aniosSerie(hoy), cfg), opciones);
+  // Primero el mes de hoy: si no viene de una fuente comercial (hoy, todas
+  // las series son de Open-Meteo), no se pide nada más.
+  const actual = await cargarMesesSerie(slug, [hoy.slice(0, 7)], opciones);
+  if (cfg.solo_fuente_comercial !== false && !actual.some(fuenteAguaComercial)) return null;
+  const meses = [...actual, ...await cargarMesesSerie(slug, mesesParaAviso(hoy, aniosSerie(hoy), cfg).filter((m) => m !== hoy.slice(0, 7)), opciones)];
   const diarios = diariosAgua(meses, cfg);
   const fecha = ultimoDiaCompleto(diarios, hoy, cfg);
   return fecha ? estadoAgua(diarios, fecha, cfg) : null;

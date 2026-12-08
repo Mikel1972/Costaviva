@@ -7592,7 +7592,15 @@ nuevas a Open-Meteo: solo datos que la app ya tiene. Lógica pura en
   debajo del 10, Schlegel 2017); el tamaño es la diferencia con la media de
   esas fechas, en °C (°F en imperial, `I18n.difTemp`). Sin 3 años con ≥ 8 de
   los 11 días de la ventana, o sin un día completo (≥ 20 h) en los 3 últimos:
-  nada (no se adivina). El texto dice el día y los años comparados y que
+  nada (no se adivina). **Fuente: solo meses de Copernicus Marine / ERA5**
+  (`fuenteAguaComercial`, campo `fuentes.mar` o `fuentes.agua` de cada mes):
+  las series de hoy son de Open-Meteo (`fuentes.mar: "marine"`) y Costaviva
+  es comercial sin plan de Open-Meteo (sección «Sin Open-Meteo»), así que
+  **hoy el aviso de temperatura no sale nunca**, ni en la app ni en la
+  matriz (null). Se enciende solo cuando las series vengan de
+  Copernicus/ERA5 (paso 2); un mes sin fuente cuenta como Open-Meteo. El
+  panel pide primero el mes actual y, si no es de una fuente comercial, no
+  pide más. El texto dice el día y los años comparados y que
   con pocos años es orientativo (la definición oficial usa 30 años, umbral
   suavizado y junta rachas separadas por 1-2 días; aquí no). Solo spots
   públicos; el navegador baja ~10-14 meses pequeños de Storage una vez por
@@ -7606,5 +7614,6 @@ nuevas a Open-Meteo: solo datos que la app ya tiene. Lógica pura en
 - **Matriz de momentos** (`VERSION_MATRIZ` 4, se recalculan las filas):
   `momento.ola_calor_marina` (calor / frio / normal / null),
   `momento.anomalia_temp_agua` (°C), `momento.dias_extremo_agua` y
-  `momento.rio_crecido` (true / false / null). En la exportación anónima,
+  `momento.rio_crecido` (true / false / null). Los tres de temperatura salen
+  null mientras las series sean de Open-Meteo (mismo filtro de fuente). En la exportación anónima,
   `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.
