@@ -258,6 +258,16 @@ export const CAMPOS = [
     diagnostico: "Se sube cada 12 h (si ECMWF publicó una ejecución nueva). Con más de 36 h las rachas de /meteo/forecast y del planificador salen null. Mirar fuentes-gratuitas.yml (parte rachas) y data.ecmwf.int.",
   },
   {
+    id: "corrientes_radar_hf",
+    nombre: "Corrientes medidas por radar HF (corrientes-radar/indice.json)",
+    lector: "storage",
+    ruta: "corrientes-radar/indice.json",
+    max_horas: 14,
+    workflow_productor: "corrientes-radar.yml (02:47, 08:47, 14:47 y 20:47 UTC)",
+    ficheros: ["scripts/fuentes/descargar-radar-hf.py", "assets/js/corrientes-radar.js"],
+    diagnostico: "Se sube cada 6 h. Sin él, el planificador no da «corriente medida» y la matriz no guarda corriente_radar (nada se rompe). Mirar corrientes-radar.yml y la lista del bucket S3 de Copernicus (latest/AAAAMMDD/).",
+  },
+  {
     id: "rachas_ecmwf_nz",
     nombre: "Rachas de ECMWF Open Data de NZ (atmosfera/rachas-nz.json)",
     lector: "storage",
