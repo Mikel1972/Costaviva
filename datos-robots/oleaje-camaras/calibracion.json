@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-08T05:36:04.277Z",
- "lineasHistorial": 16190,
+ "fecha": "2026-12-08T05:37:19.681Z",
+ "lineasHistorial": 16191,
  "etiquetas": 2415,
  "etiquetasClaude": 355,
  "calibracion": {
@@ -408,9 +408,9 @@
    "correlacion": 0.503
   },
   "nz-riverton/principal": {
-   "a": 4.9786,
+   "a": 4.9772,
    "p": 0.5,
-   "n": 1597,
+   "n": 1598,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 109,
    "franjasClaude": [
