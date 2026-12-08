@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T14:09:33.186Z",
+ "actualizado": "2026-12-08T14:39:57.959Z",
  "dias": 7,
  "repetidos": [
   {
@@ -33,6 +33,14 @@
    "bajo": 7,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "sopelana",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "sopelana"
    ]
   }
  ],
@@ -1782,6 +1790,15 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-08T12:39:32.933Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-08T14:39:57.959Z"
   }
  ]
 }
