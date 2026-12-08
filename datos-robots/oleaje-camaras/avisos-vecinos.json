@@ -1,10 +1,18 @@
 {
- "actualizado": "2026-12-08T09:39:45.793Z",
+ "actualizado": "2026-12-08T10:10:16.021Z",
  "dias": 7,
  "repetidos": [
   {
+   "clave": "hondarribia",
+   "alto": 0,
+   "bajo": 8,
+   "spots": [
+    "hondarribia"
+   ]
+  },
+  {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -13,18 +21,10 @@
   {
    "clave": "deba",
    "alto": 1,
-   "bajo": 8,
+   "bajo": 7,
    "spots": [
     "deba",
     "lekeitio"
-   ]
-  },
-  {
-   "clave": "hondarribia",
-   "alto": 0,
-   "bajo": 8,
-   "spots": [
-    "hondarribia"
    ]
   },
   {
