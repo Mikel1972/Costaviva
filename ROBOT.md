@@ -10657,3 +10657,13 @@ Datos: `camaras-estado.json` de 2026-12-07T03:02Z (fresco). En rojo: valencia (`
 - **orio**: sin cambios (ver 2026-12-02/04).
 - Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión; quedan para la siguiente.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-08 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Orio, Mundaka, Xilxes)
+Datos: `camaras-estado.json` de 2026-12-08T03:02Z (fresco). En rojo: valencia (`origen_404`, 184 fallos), orio (`sin_respuesta`, 77), mundaka (`origen_sin_respuesta`, 3), xilxes (`origen_404`, 2), ext-yt-rincon-victoria, Windy (Roses x2 `windy_no_existe`, Cambrils `windy_inactiva`), pasaia y bakio (`frame_congelado` a las 03:00 UTC, noche).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404; sin cambios, retirada por el dueño, sin alternativa verificada.
+- **orio**: `GIP_orio_169.stream` sigue en 404 y `GIP_zarautz_169.stream` del mismo servidor da 200: caída del dueño, sin cambios.
+- **xilxes**: ya responde 200 (transitorio).
+- **mundaka**: `kostasystem.com` no respondió (timeout) desde la sesión: sin verificar, dominio inaccesible desde la red de la rutina; no se da por caída ni por arreglada.
+- **pasaia / bakio**: detectia.net Last-Modified 7-dic 18:04 GMT, se para al anochecer; nocturna, revisar de día.
+- Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión. No se cambió código.
+— robot de cámaras caídas (rutina)
