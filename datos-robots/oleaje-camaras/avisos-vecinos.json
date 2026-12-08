@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-08T03:37:26.347Z",
+ "actualizado": "2026-12-08T04:07:24.777Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -37,24 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-02T03:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-01T03:37:27.903Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T03:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-01T03:37:27.903Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
