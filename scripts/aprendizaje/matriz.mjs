@@ -40,12 +40,16 @@ import { distanciaKm, serieDeMeses, mesSiguiente, sumarDias, caudalDeSpot, riosP
 import "../../assets/js/nivel-indice.js";
 import { puntoValido, conPuntoPropio } from "../../assets/js/punto-captura.js";
 import { corrienteEnMomento, enCaja, diasUtcDe } from "../../assets/js/corrientes-radar.js";
+import { estadoAgua, diariosAgua, mesesParaAviso } from "../../assets/js/avisos-agua.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 2 (2026-12-04): río y caudal del día (momento.rio) desde assets/datos/rios.json
 // y la foto diaria de series/rios/. 3 (2026-12-04): horas de la salida
 // (datos.salida) para la banda «sin captura» de la línea de tiempo del admin.
-export const VERSION_MATRIZ = 3;
+// 4 (2026-12-08): avisos del agua (assets/js/avisos-agua.js): ola de calor
+// marina o agua fría (Hobday) con su anomalía frente a las mismas fechas de
+// los otros años, y río crecido (caudal ≥ umbral alto).
+export const VERSION_MATRIZ = 4;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
   radio_spot_km: 15,
@@ -284,6 +288,17 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
   const radar = extras.radarDias?.length ? corrienteEnMomento(extras.radarDias, m, ms) : null;
   const corriente_radar = radar ? { kn: radar.kn, hacia_grados: radar.hacia_grados, edad_h: radar.edad_h } : null;
   if (!radar && extras.radarDias?.some((d) => enCaja(d.caja, m))) faltan.push("corriente_radar");
+  // Avisos del agua (assets/js/avisos-agua.js). extras.diariosAgua: Map fecha
+  // -> media diaria del agua de la serie del spot, con las mismas fechas de
+  // los otros años. null = sin historia suficiente (no se adivina) o serie de
+  // Open-Meteo (diariosAgua solo usa meses de Copernicus/ERA5).
+  const ea = extras.diariosAgua ? estadoAgua(extras.diariosAgua, m.fecha) : null;
+  const avisosAgua = {
+    ola_calor_marina: ea?.estado ?? null,
+    anomalia_temp_agua: ea?.anomalia_c ?? null,
+    dias_extremo_agua: ea ? ea.dias_seguidos : null,
+    rio_crecido: rio && Number.isFinite(rio.caudal_m3s) && Number.isFinite(rio.umbral_alto) ? rio.caudal_m3s >= rio.umbral_alto : null,
+  };
   // Pronóstico que guardó la app al crear la salida, frente a lo medido.
   let prevision = null;
   if (m.salida) {
@@ -314,7 +329,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
     datos: {
       que: { ...m.que, hora_estimada: !!m.hora_estimada, especie_en_indice: m.especie_en_indice ?? null, punto_propio: !!m.punto_propio },
       objetivo: m.objetivo ? { especies: m.objetivo.especies, lo_que_salga: m.objetivo.lo_que_salga, origen: m.objetivo.origen, por: m.objetivo.por, tecnicas: m.objetivo.tecnicas, cebo_delata: m.cebo_delata ?? null } : null,
-      momento: { ...(ctxSerie ? { ...ctxSerie.durante, astro, turbidez, frentes, rio } : { astro, rio }), ...(corriente_radar ? { corriente_radar } : {}) },
+      momento: { ...(ctxSerie ? { ...ctxSerie.durante, astro, turbidez, frentes, rio, ...avisosAgua } : { astro, rio, ...avisosAgua }), ...(corriente_radar ? { corriente_radar } : {}) },
       antes: ctxSerie?.antes || null,
       despues: ctxSerie?.despues || null,
       anomalia: ctxSerie?.anomalia || null,
@@ -476,7 +491,7 @@ async function main() {
   const filas = [];
   for (const m of lista) {
     const meses = mesesNecesarios(m.fecha, cfg);
-    let serie = null, fuente = null, clima = null;
+    let serie = null, fuente = null, clima = null, diariosAguaSpot = null;
     const sp = spotDeSerie(m.lat, m.lon, spots, cfg.radio_spot_km);
     if (sp) {
       const ms = (await Promise.all(meses.map((x) => mesDeSpot(sp.slug, x)))).filter(Boolean);
@@ -488,6 +503,10 @@ async function main() {
         const otros = Object.keys(indice?.spots?.[sp.slug] || {}).filter((x) => x.slice(5, 7) === mesAno);
         const delMes = (await Promise.all(otros.map((x) => mesDeSpot(sp.slug, x)))).filter(Boolean).map((x) => serieDeMeses([x]));
         clima = climatologia(delMes, cfg);
+        // Agua frente a las mismas fechas de los demás años (avisos-agua.js).
+        const anios = [...new Set(Object.keys(indice?.spots?.[sp.slug] || {}).map((x) => Number(x.slice(0, 4))))];
+        const mesesAgua = mesesParaAviso(m.fecha, anios).filter((x) => indice?.spots?.[sp.slug]?.[x] !== undefined);
+        diariosAguaSpot = diariosAgua((await Promise.all(mesesAgua.map((x) => mesDeSpot(sp.slug, x)))).filter(Boolean));
       }
     }
     if (!serie && apiKey && llamadas + 2 <= cfg.max_llamadas_open_meteo) {
@@ -507,7 +526,7 @@ async function main() {
     }
     if (serie) conSerie++; else sinSerie++;
     for (const mes of mesesRiosDe(m.fecha)) await cargarRiosMes(mes);
-    const fila = construirFila(m, { serie, fuenteSerie: fuente, clima, datos, extras: { ...extras, spotRio: sp?.slug ?? null, radarDias: await radarDias(m) }, hoy, cfg });
+    const fila = construirFila(m, { serie, fuenteSerie: fuente, clima, datos, extras: { ...extras, spotRio: sp?.slug ?? null, diariosAgua: diariosAguaSpot, radarDias: await radarDias(m) }, hoy, cfg });
     if (Number.isFinite(fila.datos.momento?.rio?.caudal_m3s)) conCaudal++;
     if (fila.datos.momento?.corriente_radar) conRadar++;
     filas.push(fila);
