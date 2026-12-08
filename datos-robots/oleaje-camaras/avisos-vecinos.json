@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T08:40:19.385Z",
+ "actualizado": "2026-12-08T09:09:44.762Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1737,6 +1737,24 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-08T06:25:05.107Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-08T12:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-08T09:09:44.762Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-08T09:09:44.762Z"
   }
  ]
 }

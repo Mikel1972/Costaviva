@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-08T08:38:17.582Z",
- "lineasHistorial": 16213,
+ "fecha": "2026-12-08T09:07:45.439Z",
+ "lineasHistorial": 16224,
  "etiquetas": 2415,
  "etiquetasClaude": 355,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3224,
+   "a": 1.3226,
    "p": 0.5,
-   "n": 465,
+   "n": 466,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -19,7 +19,7 @@
     "2026-11-26T08",
     "2026-11-26T14"
    ],
-   "dias": 58,
+   "dias": 59,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
@@ -136,9 +136,9 @@
    "correlacion": 0.046
   },
   "deba/rompiente": {
-   "a": 2.2537,
+   "a": 2.2543,
    "p": 0.5,
-   "n": 472,
+   "n": 473,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -153,12 +153,12 @@
     "2026-11-01T16",
     "2026-11-04T16"
    ],
-   "dias": 57,
-   "hMin": 0.29,
+   "dias": 58,
+   "hMin": 0.24,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.151
+   "correlacion": 0.153
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -186,9 +186,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.6529,
+   "a": 1.6505,
    "p": 0.5,
-   "n": 232,
+   "n": 233,
    "nEtiquetas": 60,
    "nEtiquetasClaude": 18,
    "franjasClaude": [
@@ -208,7 +208,7 @@
     "2026-12-06T12",
     "2026-12-07T12"
    ],
-   "dias": 56,
+   "dias": 57,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
@@ -531,8 +531,8 @@
    "sustituye": true,
    "motivo": "144 etiquetas",
    "ruido": {
-    "ruido": 0.676,
-    "pares": 171
+    "ruido": 0.686,
+    "pares": 172
    }
   },
   "donostia": {
@@ -601,10 +601,10 @@
   },
   "bakio": {
    "sustituye": true,
-   "motivo": "estable (±29 % entre lecturas cercanas)",
+   "motivo": "estable (±30 % entre lecturas cercanas)",
    "ruido": {
-    "ruido": 0.291,
-    "pares": 43
+    "ruido": 0.297,
+    "pares": 44
    }
   },
   "sopelana": {
@@ -664,10 +664,10 @@
    "cerca": 0.004
   },
   "sopelana": {
-   "n": 69,
+   "n": 70,
    "suficiente": true,
-   "lineas": -0.284,
-   "cerca": -0.198
+   "lineas": -0.278,
+   "cerca": -0.203
   },
   "castrourdiales": {
    "n": 29,
@@ -676,10 +676,10 @@
    "cerca": 0.34
   },
   "hondarribia": {
-   "n": 51,
+   "n": 52,
    "suficiente": false,
-   "lineas": 0.066,
-   "cerca": 0.425
+   "lineas": 0.077,
+   "cerca": 0.429
   },
   "zarautz": {
    "n": 35,
@@ -718,10 +718,10 @@
    "cerca": 0.234
   },
   "bakio": {
-   "n": 46,
+   "n": 47,
    "suficiente": false,
-   "lineas": 0.129,
-   "cerca": -0.005
+   "lineas": 0.105,
+   "cerca": -0.021
   },
   "donostia": {
    "n": 9,
