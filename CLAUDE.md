@@ -7573,3 +7573,19 @@ migración `20261206150000_punto_captura_picada.sql`, aplicada el 2026-12-06).
   `assets/js/punto-captura.js`; test `test/punto-captura.test.js`.
 - Privado: `obtener_capturas_grupo()` quita `lat/lon` (los grupos no ven el
   punto). La comunidad sigue con la salida difuminada a 5 km.
+
+## Avistamientos del diario (2026-12-08)
+
+Idea de las Ocean Sessions de Copernicus (previsión de medusas con lo que ve
+la gente). En cada salida, fila «👀 Avistamientos» con un toque por cosa vista:
+🪼 medusas, 🐦 pájaros comiendo, 🐟 banco de peces, 🐬 delfines, 👀 otro. En
+directo, con la hora de ahora (y en barco el GPS, como las picadas); en una
+salida pasada se pide la hora. Tocar la pastilla la borra.
+
+- Tabla privada `avistamientos_pesca` (migración
+  `20261208120000_avistamientos_pesca.sql`, **sin aplicar**): tipo cerrado,
+  hora, punto y condiciones; sin texto libre. RLS como `picadas_pesca`;
+  baseline y pruebas de RLS («estricta») al día.
+- La matriz guarda en cada momento de la salida `datos.avistamientos`
+  ([{tipo, hora}]). Sin la tabla, el diario y la matriz siguen igual.
+- Test: `test/avistamientos.test.js`.
