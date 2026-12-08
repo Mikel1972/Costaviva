@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T13:39:59.819Z",
+ "actualizado": "2026-12-08T14:09:33.186Z",
  "dias": 7,
  "repetidos": [
   {
@@ -37,24 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-01T21:00",
-   "antes": 1.1,
-   "referencia": 0.8,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T00:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-12-01T13:40:11.700Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
