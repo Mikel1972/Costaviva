@@ -1,7 +1,15 @@
 {
- "actualizado": "2026-12-09T06:07:30.903Z",
+ "actualizado": "2026-12-09T06:37:25.901Z",
  "dias": 7,
  "repetidos": [
+  {
+   "clave": "sopelana",
+   "alto": 0,
+   "bajo": 4,
+   "spots": [
+    "sopelana"
+   ]
+  },
   {
    "clave": "bakio",
    "alto": 8,
@@ -13,25 +21,17 @@
   {
    "clave": "deba",
    "alto": 0,
-   "bajo": 8,
+   "bajo": 7,
    "spots": [
     "deba"
    ]
   },
   {
-   "clave": "hondarribia",
+   "clave": "mutriku",
    "alto": 0,
    "bajo": 3,
    "spots": [
-    "hondarribia"
-   ]
-  },
-  {
-   "clave": "sopelana",
-   "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "sopelana"
+    "mutriku"
    ]
   }
  ],
@@ -1781,6 +1781,24 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-09T03:37:29.400Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T06:00",
+   "antes": 0.6,
+   "referencia": 0.3,
+   "visto": "2026-12-09T06:37:25.901Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T12:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-09T06:37:25.901Z"
   }
  ]
 }
