@@ -3159,10 +3159,9 @@ CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
   `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
 - **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
   cambia a mitad de una medida de SEO que mide título o descripción.
-  /mareas/(getxo|laspalmas|santander|santona) siguen con la descripción con
-  datos hasta el **2026-12-09** (`pueblos-mareas`); quien llegue ese día (la
-  tarea programada que fusiona la PR #703 puede hacerlo) quita su línea y
-  añade esas cuatro a una medida nueva. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
+  /mareas/(getxo|laspalmas|santander|santona) siguieron con la descripción
+  con datos hasta el 2026-12-09 (`pueblos-mareas`); ese día se quitó su
+  línea y pasaron a la medida `mareas-descripcion-pueblos`. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
   hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
   con horas en la descripción: al acabar la medida, pasarlas a
   `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
