@@ -145,6 +145,26 @@
   #mapaPunto { height: 260px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--linea); }
   #mapaPunto[hidden] { display: none; }
   .punto-elegido { font-size: 13px; margin-top: 8px; color: var(--tinta-2); }
+
+  /* ⓘ de cada fila y su globo (#infoVariable): ratón, toque o teclado. */
+  .info-var { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px -4px -4px 1px; padding: 0; border: 0; border-radius: 999px;
+    background: none; color: var(--acento); cursor: pointer; vertical-align: middle; flex-shrink: 0; }
+  .info-var:hover, .info-var[aria-expanded="true"] { background: var(--superficie-3); }
+  .info-var:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .info-var svg { display: block; }
+  /* En la tabla, arriba a la derecha del nombre (el texto lo rodea). */
+  table.horas th[scope="row"] .info-var { float: right; margin: -3px -4px 0 2px; }
+  .var-fila { display: flex; align-items: center; gap: 4px; }
+  .var-fila label { flex: 1; min-width: 0; }
+  .var-fila .info-var { margin: 0; width: 32px; height: 32px; }
+  .info-pop { position: fixed; z-index: 1400; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+    background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-tarjeta); text-align: left; white-space: normal; }
+  .info-pop[hidden] { display: none; }
+  .info-pop strong { display: block; font-family: var(--f-titulo); font-size: 13.5px; margin-bottom: 3px; color: var(--acento); }
+  .info-pop::before { content: ""; position: absolute; left: calc(var(--flecha-x, 20px) - 6px); width: 10px; height: 10px; background: var(--superficie);
+    border: 1px solid var(--linea-fuerte); transform: rotate(45deg); }
+  .info-pop[data-lado="abajo"]::before { top: -6px; border-right: 0; border-bottom: 0; }
+  .info-pop[data-lado="arriba"]::before { bottom: -6px; border-left: 0; border-top: 0; }
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -298,6 +318,9 @@
     <p class="punto-elegido" id="errorPunto" role="alert" hidden></p>
   </div>
 </div>
+
+<!-- Globo de las ⓘ de cada fila (tabla-vista.js, botonInfo). -->
+<div class="info-pop" id="infoVariable" role="tooltip" hidden></div>
 
 <nav class="tabs-nav">
   <a href="/tabla" class="solo-movil activa" data-vista-inicio="tabla"><span class="icono"><svg class="ico-tabla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><span data-i18n="comun.tab.tabla">Tabla</span></a>

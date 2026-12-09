@@ -26,6 +26,7 @@ import * as F from "./frentes.js";
 import { zonaPorCoordenadas, horaLocalISO, isoLocal, paramZona, msAproxDeEtiqueta, msDeEtiqueta } from "./regiones.js";
 import { solLuna } from "./sol-luna.js";
 import { iluminacionLunar, coeficienteMareaAstronomico } from "./reglas-expertas.js";
+import { cargarSimulacion, atribucionSimulacion } from "./simulaciones.js";
 
 const I18n = globalThis.I18n;
 const t = (k, v) => I18n.t(k, v);
@@ -56,7 +57,7 @@ const E = {
   modalidad: "costa", especie: "", centro: null,
   spots: [], pueblos: [], propios: [], otrosPublicos: [], favoritos: new Set(), favFilas: [],
   boyas: null, radar: [], datos: null, lugares: [], vars: T.variablesActivas(null), lista: T.camposLista(null),
-  rios: [], caudales: {}, capas: {},
+  rios: [], caudales: {}, capas: {}, sims: {},
   abierto: null, puntoNuevo: null, mapa: null, marcador: null,
 };
 let supabase = null, usuario = null;
@@ -217,6 +218,22 @@ async function diariosDe(lugar, zona, ahora) {
   return out;
 }
 
+// Predicción de las filas del día en los días siguientes: el fichero de
+// simulaciones por variable de la región (fuentes-gratuitas/simulaciones/
+// <es|nz>/ultimo.json, robot simulaciones.yml), una vez por visita y solo si
+// alguna de esas filas está encendida. T.diariosFuturos decide qué spot vale
+// para cada sitio.
+function cargarSim(region) {
+  E.sims[region] ||= cargarSimulacion(region).catch(() => null);
+  return E.sims[region];
+}
+async function futurosDe(lugar, ahora) {
+  if (!Object.keys(T.FILAS_SIMULADAS).some((id) => E.vars[id])) return { futuros: {}, sim: null };
+  const sim = await cargarSim(lugar.lat < 0 ? "nz" : "es");
+  if (!sim) return { futuros: {}, sim: null };
+  return { futuros: T.diariosFuturos(sim, lugar, E.spots, { hoy: ahora.slice(0, 10) }), sim };
+}
+
 // ---------------------------------------------------------------------------
 // Un sitio: serie, medidas, clase y notas del índice.
 // ---------------------------------------------------------------------------
@@ -266,8 +283,11 @@ async function datosLugar(lugar) {
   }
   const horas = T.serieModelo(lugar, marino, tiempo, { orilla, correccion });
   const medidas = med.clase.tipo === "medido" ? T.medidasPasadas({ boya: med.boya, camara: med.camara, radar: med.radar, zona, isoLocal }) : {};
-  const diarios = await diariosDe(lugar, zona, ahora).catch(() => ({}));
-  return { zona, ahora, horas, medidas, diarios, ...med };
+  const [diarios, { futuros, sim }] = await Promise.all([
+    diariosDe(lugar, zona, ahora).catch(() => ({})),
+    futurosDe(lugar, ahora).catch(() => ({ futuros: {}, sim: null })),
+  ]);
+  return { zona, ahora, horas, medidas, diarios, futuros, sim, ...med };
 }
 
 function notasIndice(lugar, d, horasPedidas) {
@@ -430,7 +450,98 @@ function cabeceraFila(id) {
     viento: I18n.unidadVelocidad(), rachas: I18n.unidadVelocidad(), tempAgua: unidadTemp(), tempAire: unidadTemp(),
     periodo: "s", fondoPeriodo: "s", presion: "hPa", lluvia: "mm", nubes: "%", corriente: I18n.unidadVelocidad("nudos"),
     clorofila: "mg/m³", rio: "m³/s", aguaNormal: unidadTemp(), frentes: I18n.distancia(1, 0).replace(/^\S+ /, "") }[id];
-  return `${esc(t(`tabla.var.${id}`))}${u ? ` <small>(${esc(u)})</small>` : ""}`;
+  return `${esc(t(`tabla.var.${id}`))}${u ? ` <small>(${esc(u)})</small>` : ""}${botonInfo(id)}`;
+}
+
+// ---------------------------------------------------------------------------
+// ⓘ de cada fila (2026-12-09, Mikel: «explicar qué es cada concepto al
+// posicionar el cursor encima»). Un solo globo (#infoVariable) para todas:
+// se abre al pasar el ratón (ordenador), al tocar (móvil: no hay «hover») o
+// con el teclado (Tab y Enter); se cierra al salir el ratón, al tocar fuera,
+// con Escape o al volver a tocar el botón. Textos: tabla.info.<id>.
+// ---------------------------------------------------------------------------
+const ICONO_INFO = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+function botonInfo(id) {
+  return `<button type="button" class="info-var" data-info="${esc(id)}" aria-expanded="false" aria-controls="infoVariable" aria-label="${esc(t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }))}">${ICONO_INFO}</button>`;
+}
+const INFO = { boton: null, modo: null, temporizador: null };
+function colocarInfo() {
+  const pop = $("infoVariable"), b = INFO.boton;
+  if (!pop || !b) return;
+  const r = b.getBoundingClientRect();
+  const ancho = Math.min(300, window.innerWidth - 16);
+  pop.style.width = `${ancho}px`;
+  const izq = Math.max(8, Math.min(r.left + r.width / 2 - 28, window.innerWidth - ancho - 8));
+  pop.style.left = `${Math.round(izq)}px`;
+  // Flecha apuntando al botón.
+  pop.style.setProperty("--flecha-x", `${Math.round(Math.max(12, Math.min(ancho - 12, r.left + r.width / 2 - izq)))}px`);
+  const alto = pop.offsetHeight;
+  const abajo = r.bottom + 10 + alto <= window.innerHeight - 8 || r.top - 10 - alto < 8;
+  pop.style.top = `${Math.round(abajo ? r.bottom + 10 : r.top - 10 - alto)}px`;
+  pop.dataset.lado = abajo ? "abajo" : "arriba";
+}
+function abrirInfo(boton, modo) {
+  clearTimeout(INFO.temporizador);
+  const pop = $("infoVariable");
+  if (!pop) return;
+  if (INFO.boton && INFO.boton !== boton) cerrarInfo();
+  const id = boton.dataset.info;
+  pop.innerHTML = `<strong>${esc(t(`tabla.var.${id}`))}</strong><span>${esc(t(`tabla.info.${id}`))}</span>`;
+  pop.hidden = false;
+  INFO.boton = boton;
+  INFO.modo = modo;
+  boton.setAttribute("aria-expanded", "true");
+  boton.setAttribute("aria-describedby", "infoVariable");
+  colocarInfo();
+}
+function cerrarInfo() {
+  clearTimeout(INFO.temporizador);
+  const pop = $("infoVariable");
+  if (pop) pop.hidden = true;
+  if (INFO.boton) { INFO.boton.setAttribute("aria-expanded", "false"); INFO.boton.removeAttribute("aria-describedby"); }
+  INFO.boton = null;
+  INFO.modo = null;
+}
+function engancharInfo() {
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".info-var");
+    if (b) {
+      e.preventDefault();
+      // Abierto con el ratón o el teclado: el clic lo deja fijo; fijo: lo cierra.
+      if (INFO.boton === b && INFO.modo === "clic") cerrarInfo(); else abrirInfo(b, "clic");
+      return;
+    }
+    if (INFO.boton && !e.target.closest?.("#infoVariable")) cerrarInfo();
+  });
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const b = e.target.closest?.(".info-var");
+    if (b && INFO.boton !== b) abrirInfo(b, "raton");
+    else if (b || e.target.closest?.("#infoVariable")) clearTimeout(INFO.temporizador);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse" || INFO.modo !== "raton") return;
+    const de = e.target.closest?.(".info-var, #infoVariable"), a = e.relatedTarget?.closest?.(".info-var, #infoVariable");
+    if (de && !a) INFO.temporizador = setTimeout(cerrarInfo, 200);
+  });
+  document.addEventListener("focusin", (e) => {
+    const b = e.target.closest?.(".info-var");
+    if (b && b.matches(":focus-visible") && INFO.boton !== b) abrirInfo(b, "foco");
+  });
+  document.addEventListener("focusout", (e) => {
+    if (INFO.modo === "foco" && e.target === INFO.boton) cerrarInfo();
+  });
+  // Escape cierra el globo y nada más (sin cerrar la hoja de detalle).
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !INFO.boton) return;
+    const b = INFO.boton;
+    cerrarInfo();
+    b.focus({ preventScroll: true });
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  window.addEventListener("resize", () => { if (INFO.boton) colocarInfo(); });
+  document.addEventListener("scroll", () => { if (INFO.boton) colocarInfo(); }, true);
 }
 
 function valorCelda(id, c, col, l, d) {
@@ -479,6 +590,9 @@ function valorCelda(id, c, col, l, d) {
     case "frentes": {
       const f = c.frentes;
       if (!f) return "";
+      // Predicción sin frente a menos de maxKm (50 km en el fichero).
+      if (f.prediccion && f.km === null) return esc(t("tabla.frente_no_pred", { distancia: I18n.distancia(f.maxKm ?? 50, 0) }));
+      if (!Number.isFinite(f.km)) return "";
       return f.km >= F.SIN_FRENTE_KM ? esc(t("tabla.frente_no")) : `〰 ${I18n.distancia(f.km, 0).replace(/ \S+$/, "")}`;
     }
     case "turbidez": return c.turbidez ? esc(t(`tabla.turbidez.${{ "no turbia": "clara", turbia: "normal", "muy turbia": "turbia" }[c.turbidez.etiqueta] || "normal"}`)) : "";
@@ -514,7 +628,7 @@ function ctxColor(l, col) {
 
 function htmlTabla(l, d, notas) {
   const cols = T.columnasHoras(d.ahora);
-  const celdas = T.celdas(cols, d.horas, { medidas: d.medidas, notas, diarios: d.diarios });
+  const celdas = T.celdas(cols, d.horas, { medidas: d.medidas, notas, diarios: d.diarios, futuros: d.futuros || {} });
   const activas = T.VARIABLES.filter((v) => E.vars[v.id]);
   // Coeficiente de los días siguientes: el astronómico, a mediodía.
   const coefDia = new Map();
@@ -551,6 +665,7 @@ function htmlTabla(l, d, notas) {
       } else if (estilo === "modelo") titulo = t("tabla.modelo_pasado");
       else if (v.id === "indice" && cel.especie) titulo = cel.especie;
       else if (valor && c.diaN === 0) titulo = tituloDiario(v.id, cel);
+      else if (valor && c.diaN > 0 && cel[v.id]?.prediccion) titulo = tituloPrediccion(v.id, cel[v.id]);
       return `<td class="${clases}"${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
     });
     // Fila sin ningún dato en este sitio: fuera, y se dice debajo.
@@ -579,6 +694,31 @@ function tituloDiario(id, c) {
   }
 }
 
+// Título de una casilla de predicción (días siguientes): de dónde sale y,
+// si no es la del propio spot, de qué spot y a qué distancia.
+function tituloPrediccion(id, x) {
+  const clave = { clorofila: "clorofila", frentes: "frentes", turbidez: "turbidez", aguaNormal: "agua_normal" }[id];
+  if (!clave) return "";
+  let s = t(`tabla.pred.${clave}`);
+  if (id === "turbidez" && Number.isFinite(x.probabilidad)) s += ` ${t("tabla.pred.probabilidad", { pct: String(Math.round(x.probabilidad * 100)) })}`;
+  if (id === "aguaNormal" && (x.estado === "calor" || x.estado === "frio") && Number.isFinite(x.dias)) s += ` ${t(`tabla.pred.racha_${x.estado}`, { n: x.dias })}`;
+  const p = x.prediccion;
+  if (p && !p.propio) s += ` ${t("tabla.pred.de_spot", { spot: p.nombre, distancia: I18n.distancia(p.km, p.km < 10 ? 1 : 0) })}`;
+  return s;
+}
+
+// Atribución de lo simulado (texto de Copernicus Marine y DOIs del fichero;
+// MET Norway si sale la cámara), solo si la tabla enseña alguna predicción.
+function htmlAtribucionSim(d) {
+  const usadas = new Set();
+  for (const dia of Object.values(d.futuros || {})) for (const [id, x] of Object.entries(dia)) if (x && E.vars[id]) usadas.add(id);
+  const a = usadas.size ? atribucionSimulacion(d.sim) : null;
+  if (!a) return "";
+  const enlace = (href, texto) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(texto)}</a>`;
+  const dois = a.dois.map((x) => enlace(`https://doi.org/${x}`, x)).join(", ");
+  return `<p class="atribucion-extra" id="atribucionSim">${esc(t("tabla.atrib_sim"))} ${enlace("https://marine.copernicus.eu/", a.texto)}${dois ? `; ${dois}` : ""}${usadas.has("turbidez") ? ` · ${esc(t("tabla.atrib_sim_met"))}` : ""}</p>`;
+}
+
 // Todos los sitios que se pueden buscar o abrir (sin red: lo ya cargado).
 function todosLosLugares() {
   return [...E.propios, ...E.spots, ...E.otrosPublicos.filter((x) => E.favoritos.has(x.id)), ...E.pueblos];
@@ -591,6 +731,7 @@ async function abrirDetalle(id) {
     if (!otro) return;
     l = { ...otro, km: E.centro ? T.distanciaKm(E.centro, otro) : null, motivos: new Set(), clase: medidasDe(otro).clase };
   }
+  cerrarInfo();
   E.abierto = l;
   $("detalleNombre").textContent = l.nombre;
   $("detalleSello").innerHTML = textoSello(l.clase?.tipo || "estimado");
@@ -607,7 +748,7 @@ async function abrirDetalle(id) {
     const notas = notasIndice(l, d, cols.map((c) => c.hora));
     $("detalleInfo").textContent = textoInfo(l, d);
     $("detalleTabla").innerHTML = htmlTabla(l, d, notas);
-    $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>`;
+    $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}`;
     // Que se vea la columna de «ahora» al abrir.
     const ahora = $("detalleTabla").querySelector("th.ahora");
     if (ahora) $("detalleTabla").scrollLeft = Math.max(0, ahora.offsetLeft - 140);
@@ -628,6 +769,7 @@ function textoInfo(l, d) {
 }
 
 function cerrarDetalle() {
+  cerrarInfo();
   E.abierto = null;
   $("hojaDetalle").classList.remove("visible");
 }
@@ -682,7 +824,7 @@ function pintarVariables() {
   const caja = (tipo, id, si, texto) => `<label><input type="checkbox" data-${tipo}="${id}"${si ? " checked" : ""}> ${esc(texto)}</label>`;
   $("listaVariables").innerHTML =
     `<h3 class="sub-variables">${esc(t("tabla.en_la_tabla"))}</h3>` +
-    T.VARIABLES.map((v) => caja("var", v.id, E.vars[v.id], `${t(`tabla.var.${v.id}`)}${v.diaria ? ` (${t("tabla.del_dia")})` : ""}`)).join("") +
+    T.VARIABLES.map((v) => `<div class="var-fila">${caja("var", v.id, E.vars[v.id], `${t(`tabla.var.${v.id}`)}${v.diaria ? ` (${t("tabla.del_dia")})` : ""}`)}${botonInfo(v.id)}</div>`).join("") +
     `<h3 class="sub-variables">${esc(t("tabla.en_la_lista"))}</h3>` +
     T.CAMPOS_LISTA.map((v) => caja("campo", v.id, E.lista[v.id], t(`tabla.campo.${v.id}`))).join("");
 }
@@ -912,6 +1054,7 @@ function pintarColores() {
 }
 
 function enganchar() {
+  engancharInfo();
   $("buscar").addEventListener("input", pintarBusqueda);
   $("btnColores").addEventListener("click", () => { pintarColores(); $("modalColores").classList.add("visible"); });
   $("btnColoresListo").addEventListener("click", () => $("modalColores").classList.remove("visible"));
@@ -972,7 +1115,7 @@ function enganchar() {
     if (id) { E.vars[id] = e.target.checked; guardarLS(CLAVE_VARS, JSON.stringify(E.vars)); }
     if (campo) { E.lista[campo] = e.target.checked; guardarLS(CLAVE_LISTA, JSON.stringify(E.lista)); listaCambiada = true; }
   });
-  $("btnVariablesListo").addEventListener("click", () => { $("modalVariables").classList.remove("visible"); guardarVariables(); });
+  $("btnVariablesListo").addEventListener("click", () => { cerrarInfo(); $("modalVariables").classList.remove("visible"); guardarVariables(); });
   $("btnVariablesDefecto").addEventListener("click", () => { E.vars = T.variablesActivas(null); E.lista = T.camposLista(null); listaCambiada = true; pintarVariables(); guardarVariables(); });
   $("btnAnadir").addEventListener("click", abrirAnadir);
   $("btnCancelarPunto").addEventListener("click", () => $("modalAnadir").classList.remove("visible"));

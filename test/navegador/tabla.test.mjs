@@ -63,11 +63,30 @@ function clorofila() {
 const CLIMA = { region: "es", fuentes: { agua: "copernicus-ibi" }, periodo: [2016, 2025], dois: ["10.48670/moi-00029"], media: Array(366).fill(13.5), p10: Array(366).fill(12.5), p90: Array(366).fill(14.5) };
 function aguaMes(mes) { return { mes, fuentes: { agua: "copernicus-ibi" }, dois: ["10.48670/moi-00027"], spots: { bakio: Array(31).fill(15) } }; }
 
+// Simulaciones por variable inventadas (forma de scripts/simulaciones/simular.mjs):
+// Bakio con clorofila que sube 0,3 al día, anomalía, frente y cámara.
+function simulacion() {
+  const hoy = hoyLocal();
+  const dia = (n) => new Date(Date.parse(`${hoy}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const dias = {};
+  for (let n = 0; n <= 9; n++) {
+    dias[dia(n)] = {
+      anomalia: { valor: 0.6, publicable: false }, racha: { valor: "normal", dias: 0, publicable: false },
+      frente: { valor: 12, publicable: false },
+      ...(n <= 7 ? { clorofila: { valor: +(0.5 + 0.3 * n).toFixed(2), nivel: "moderada", publicable: false } } : {}),
+      ...(n <= 3 ? { claridad: { valor: "turbia", banda: { "muy turbia": 0.2, turbia: 0.6, "no turbia": 0.2 }, publicable: false } } : {}),
+    };
+  }
+  return { v: 1, region: "es", fecha: hoy, etiqueta: "predicción", atribucion: "Generated using E.U. Copernicus Marine Service Information",
+    atribucion_extra: [], dois: ["10.48670/moi-00027", "10.48670/moi-00288"], variables: { frente: { max_km: 50 } }, spots: { bakio: { dias } } };
+}
+
 async function preparar(ctx, opciones) {
   await prepararContexto(ctx, opciones);
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/capas/clorofila.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(clorofila()) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
+  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/simulaciones/es/ultimo.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(simulacion()) }));
   await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
   await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
@@ -159,6 +178,82 @@ test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de
   await pagina.click("#btnAquiGps");
   await pagina.waitForFunction(() => !document.getElementById("btnGuardarPunto").disabled);
   assert.match(await pagina.textContent("#puntoElegido"), /43,41/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: días siguientes con la predicción (clorofila…) y ⓘ en cada fila (toque, Escape, teclado)", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await preparar(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"] .nota', { timeout: 30000 });
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  // Clorofila: hoy, la del satélite (0,50); mañana y después, la predicción (0,80, 1,1…).
+  const cloro = await pagina.evaluate(() => {
+    const ths = [...document.querySelectorAll("#detalleTabla thead tr.hh th")];
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Clorofila/.test(tr.querySelector("th").textContent));
+    const tds = [...fila.children].slice(1);
+    const iAhora = ths.findIndex((th) => th.classList.contains("ahora")) - 1;
+    const iManana = tds.findIndex((td, k) => k > iAhora && td.classList.contains("nuevo-dia"));
+    const ultima = tds.at(-1);
+    return { ahora: tds[iAhora].textContent, manana: tds[iManana].textContent, mananaTitulo: tds[iManana].title, mananaClase: tds[iManana].className, ultima: ultima.textContent };
+  });
+  assert.equal(cloro.ahora, "0,50");
+  assert.equal(cloro.manana, "0,80");
+  assert.match(cloro.mananaTitulo, /Predicción/);
+  assert.match(cloro.mananaClase, /\bs2\b/);
+  assert.notEqual(cloro.ultima, "", "la predicción llega a los últimos días de la tabla");
+  // Frente y cámara también los días siguientes; atribución de lo simulado.
+  const filaTexto = (re) => pagina.evaluate((src) => [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => new RegExp(src).test(tr.querySelector("th").textContent)).querySelector("td:last-child").textContent, re);
+  assert.match(await filaTexto("^Frente"), /12/);
+  assert.match(await pagina.textContent("#atribucionSim"), /Copernicus Marine Service Information/);
+
+  // ⓘ de la fila «Clorofila»: se abre al tocar, se cierra con Escape (la hoja sigue abierta).
+  // Que se vea el paso de hoy a mañana (0,50 → 0,80) en la captura.
+  await pagina.evaluate(() => {
+    const c = document.getElementById("detalleTabla");
+    const manana = document.querySelectorAll("#detalleTabla thead tr.hh th.nuevo-dia")[1];
+    if (manana) c.scrollLeft = Math.max(0, manana.offsetLeft - 330);
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Clorofila/.test(tr.querySelector("th").textContent));
+    c.scrollTop = Math.max(0, fila.offsetTop - 160);
+  });
+  const info = pagina.locator("#detalleTabla tbody th", { hasText: /^Clorofila/ }).locator(".info-var");
+  assert.equal(await info.getAttribute("aria-expanded"), "false");
+  await info.click();
+  await pagina.waitForSelector("#infoVariable:not([hidden])");
+  assert.match(await pagina.textContent("#infoVariable"), /fitoplancton/);
+  assert.equal(await info.getAttribute("aria-expanded"), "true");
+  assert.equal(await info.getAttribute("aria-describedby"), "infoVariable");
+  const caja = await pagina.locator("#infoVariable").boundingBox();
+  assert.ok(caja.x >= 0 && caja.x + caja.width <= 390, "el globo cabe en la pantalla");
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-info.png") });
+  }
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  assert.equal(await info.getAttribute("aria-expanded"), "false");
+  assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true, "Escape cierra el globo, no la hoja");
+  // Tocar fuera lo cierra.
+  await pagina.locator("#detalleTabla tbody th", { hasText: /^Frente/ }).locator(".info-var").click();
+  assert.match(await pagina.textContent("#infoVariable"), /aguas distintas/);
+  await pagina.click("#detalleInfo");
+  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  // Teclado: Tab hasta una ⓘ la abre.
+  await pagina.locator("#detalleTabla tbody th .info-var").first().focus();
+  await pagina.keyboard.press("Tab");
+  await pagina.waitForSelector("#infoVariable:not([hidden])");
+  await pagina.keyboard.press("Escape");
+
+  // ⚙️ Variables: también con su ⓘ.
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click("#btnVariables");
+  await pagina.locator('#listaVariables .info-var[data-info="solunar"]').click();
+  assert.match(await pagina.textContent("#infoVariable"), /solunares/);
+  assert.equal(await pagina.locator('[data-var="solunar"]').isChecked(), true, "la ⓘ no toca la casilla");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#modalVariables").isVisible(), true);
   assert.deepEqual(errores, []);
   await ctx.close();
 });

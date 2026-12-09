@@ -384,3 +384,116 @@ test("MET Norway: la lluvia de los pasos de 6 h se reparte entre sus 6 horas (si
   assert.equal(s.pr[7], 0.2);
   assert.equal(s.ws[3], null, "el viento no se reparte ni se interpola en el servidor");
 });
+
+// ---------------------------------------------------------------------------
+// Predicción de los días siguientes (2026-12-09, Mikel: «respecto a la
+// clorofila, agua y demás, debes estimar para los siguientes días») y ⓘ de
+// cada fila («explicar qué es cada concepto al posicionar el cursor encima»).
+// ---------------------------------------------------------------------------
+// Fichero de simulaciones inventado (forma de scripts/simulaciones/simular.mjs).
+function simulacionFalsa(fecha = "2026-12-09") {
+  const dia = (n) => new Date(Date.parse(`${fecha}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const dias = {};
+  for (let n = 0; n <= 9; n++) {
+    dias[dia(n)] = {
+      agua: { valor: 15 + n * 0.1, metodo: "cmems-ibi", publicable: false },
+      anomalia: { valor: +(1.2 + n * 0.1).toFixed(2), metodo: "cmems-ibi-clima", publicable: false },
+      racha: { valor: n >= 2 ? "calor" : "normal", dias: n >= 2 ? n + 3 : 0, metodo: "hobday", publicable: false },
+      frente: { valor: n === 3 ? null : 6 + n, metodo: "sst-frente", publicable: false },
+      ...(n <= 7 ? { clorofila: { valor: +(0.5 + n * 0.2).toFixed(3), nivel: "moderada", metodo: "satelite-ar1", publicable: n <= 1 } } : {}),
+      ...(n <= 3 ? { claridad: { valor: "turbia", banda: { "muy turbia": 0.2, turbia: 0.5, "no turbia": 0.3 }, metodo: "ordinal", publicable: false } } : {}),
+    };
+  }
+  return {
+    v: 1, region: "es", fecha, etiqueta: "predicción", atribucion: "Generated using E.U. Copernicus Marine Service Information",
+    atribucion_extra: ["Datos meteorológicos: MET Norway (CC BY 4.0) en la claridad"], dois: ["10.48670/moi-00027", "10.48670/moi-00288"],
+    variables: { frente: { unidad: "km", max_km: 50 } },
+    spots: { bakio: { dias }, mundaka: { dias: { [dia(1)]: { anomalia: { valor: -0.4, publicable: true } } } } },
+  };
+}
+const SPOTS_SIM = [
+  { slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103 },
+  { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989 },
+];
+
+test("predicción: los días siguientes salen del fichero de simulaciones, publicable o no", () => {
+  const sim = simulacionFalsa();
+  const bakio = { id: "bakio", slug: "bakio", tipo: "spot", nombre: "Bakio", lat: 43.4297, lon: -2.8103 };
+  const f = T.diariosFuturos(sim, bakio, SPOTS_SIM, { hoy: "2026-12-09" });
+  // Solo días posteriores a hoy (el de hoy es lo observado) y hasta donde llega cada variable.
+  assert.deepEqual(Object.keys(f).sort()[0], "2026-12-10");
+  assert.equal(Object.keys(f).length, 9);
+  assert.equal(f["2026-12-10"].clorofila.v, 0.7);
+  assert.equal(f["2026-12-13"].clorofila.v, 1.3, "no publicable: se enseña igual");
+  assert.equal(f["2026-12-17"].clorofila, undefined, "más allá del horizonte de la clorofila (7 días): vacía");
+  assert.deepEqual({ ...f["2026-12-11"].aguaNormal, prediccion: undefined }, { anomalia: 1.4, estado: "calor", dias: 5, fecha: "2026-12-11", prediccion: undefined });
+  assert.equal(f["2026-12-12"].frentes.km, null, "null = ningún frente a menos de 50 km");
+  assert.equal(f["2026-12-12"].frentes.maxKm, 50);
+  assert.equal(f["2026-12-11"].frentes.km, 8);
+  assert.deepEqual({ ...f["2026-12-10"].turbidez, prediccion: undefined }, { etiqueta: "turbia", probabilidad: 0.5, fecha: "2026-12-10", prediccion: undefined });
+  assert.equal(f["2026-12-13"].turbidez, undefined, "la cámara llega a 3 días");
+  assert.deepEqual(f["2026-12-10"].clorofila.prediccion, { slug: "bakio", nombre: "Bakio", km: 0, propio: true });
+  assert.equal(f["2026-12-10"].rio, undefined, "río: sin predicción");
+
+  // Un pueblo a ~2 km: el spot más cercano con cada variable (≤ 15 km), sin la cámara.
+  const pueblo = { id: "pueblo:ES:43.42,-2.79", tipo: "pueblo", nombre: "Pueblo", lat: 43.42, lon: -2.79 };
+  const fp = T.diariosFuturos(sim, pueblo, SPOTS_SIM, { hoy: "2026-12-09" });
+  assert.equal(fp["2026-12-10"].clorofila.prediccion.slug, "bakio");
+  assert.equal(fp["2026-12-10"].clorofila.prediccion.propio, false);
+  assert.ok(fp["2026-12-10"].clorofila.prediccion.km > 1 && fp["2026-12-10"].clorofila.prediccion.km < 3);
+  assert.equal(fp["2026-12-10"].turbidez, undefined, "la cámara es la del propio spot");
+  // Más cerca de Mundaka: su anomalía (la única que tiene); la clorofila, de Bakio (siguiente con dato).
+  const cercaMundaka = { id: "p", tipo: "propio", nombre: "Mi punto", lat: 43.405, lon: -2.70 };
+  const fm = T.diariosFuturos(sim, cercaMundaka, SPOTS_SIM, { hoy: "2026-12-09" });
+  assert.equal(fm["2026-12-10"].aguaNormal.prediccion.slug, "mundaka");
+  assert.equal(fm["2026-12-10"].aguaNormal.anomalia, -0.4);
+  assert.equal(fm["2026-12-11"]?.aguaNormal, undefined);
+  assert.equal(fm["2026-12-10"].clorofila.prediccion.slug, "bakio");
+  // Lejos (> 15 km), fichero viejo o sin fichero: nada.
+  assert.deepEqual(T.diariosFuturos(sim, { tipo: "pueblo", lat: 43.6, lon: -2.8 }, SPOTS_SIM, { hoy: "2026-12-09" }), {});
+  assert.deepEqual(T.diariosFuturos(sim, bakio, SPOTS_SIM, { hoy: "2026-12-14" }), {});
+  assert.deepEqual(T.diariosFuturos(null, bakio, SPOTS_SIM, { hoy: "2026-12-09" }), {});
+  // Ayer emitido: vale (los días futuros siguen siendo predicción).
+  assert.ok(T.diariosFuturos(simulacionFalsa("2026-12-08"), bakio, SPOTS_SIM, { hoy: "2026-12-09" })["2026-12-10"]);
+});
+
+test("predicción: celdas de los días siguientes con lo simulado y el color de siempre", () => {
+  const sim = simulacionFalsa();
+  const futuros = T.diariosFuturos(sim, { tipo: "spot", slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103 }, SPOTS_SIM, { hoy: "2026-12-09" });
+  const cols = T.columnasHoras("2026-12-09T12");
+  const horas = cols.map((x) => ({ hora: x.hora, ola: 1 }));
+  const cel = T.celdas(cols, horas, { diarios: { clorofila: { v: 0.4 } }, futuros });
+  const de = (dia) => cel.filter((_, k) => cols[k].dia === dia);
+  assert.ok(de("2026-12-09").every((x) => x.clorofila.v === 0.4), "hoy: lo observado");
+  assert.ok(de("2026-12-10").every((x) => x.clorofila.v === 0.7 && x.turbidez.etiqueta === "turbia"), "mañana: la predicción");
+  assert.ok(de("2026-12-15").length && de("2026-12-15").every((x) => x.clorofila.v === 1.7));
+  const m = de("2026-12-11")[0];
+  assert.equal(ESC.claseCelda("clorofila", m), "s2");
+  assert.equal(ESC.claseCelda("aguaNormal", m), "malo", "ola de calor prevista");
+  assert.equal(ESC.claseCelda("frentes", m, { modalidad: "embarcacion" }), "bueno");
+  assert.equal(ESC.claseCelda("frentes", de("2026-12-12")[0], { modalidad: "embarcacion" }), null, "sin frente: sin color");
+  assert.equal(ESC.claseCelda("turbidez", m, { modalidad: "submarina" }), "medio");
+  // El lector sigue filtrando lo no publicable para quien lo pida así.
+  assert.deepEqual(T.FILAS_SIMULADAS, { aguaNormal: "anomalia", clorofila: "clorofila", frentes: "frente", turbidez: "claridad" });
+  const vista = leer("assets/js/tabla-vista.js");
+  assert.match(vista, /cargarSimulacion\(/);
+  assert.match(vista, /atribucionSimulacion\(/);
+  assert.match(leer("assets/js/tabla.js"), /soloPublicable: false/);
+});
+
+test("ⓘ: cada fila de la tabla tiene su explicación en español, inglés y portugués", async () => {
+  const { leerDiccionario } = await import("./i18n-html.js");
+  const dic = Object.fromEntries(["es", "en", "pt"].map((l) => [l, leerDiccionario(new URL(`../assets/i18n/${l}.js`, import.meta.url))]));
+  for (const v of T.VARIABLES) {
+    for (const l of ["es", "en", "pt"]) {
+      const x = dic[l][`tabla.info.${v.id}`];
+      assert.ok(typeof x === "string" && x.length >= 40 && x.length <= 320, `${l}: tabla.info.${v.id}`);
+    }
+    assert.notEqual(dic.en[`tabla.info.${v.id}`], dic.es[`tabla.info.${v.id}`], v.id);
+  }
+  // Botón accesible (aria-expanded, aria-controls) y sin on*= (CSP).
+  const vista = leer("assets/js/tabla-vista.js");
+  assert.match(vista, /class="info-var"[^`]*aria-expanded="false"[^`]*aria-controls="infoVariable"/);
+  assert.doesNotMatch(vista, /\son[a-z]{3,}\s*=\s*["'`]/i);
+  assert.match(leer("tabla.html"), /id="infoVariable"[^>]*role="tooltip"/);
+});
