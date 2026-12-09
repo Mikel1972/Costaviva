@@ -1,0 +1,149 @@
+name: Simulaciones por variable
+
+# 2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por
+# variable». Previsión de los próximos días de agua (y si está más cálida o
+# más fría de lo normal, con la racha de Hobday), clorofila, frente térmico y
+# claridad del agua de las cámaras, cada una con el método que mejor acierta
+# en el pasado, y evaluada cada noche contra la persistencia y lo normal: lo
+# que no gana no se publica (publicable: false). Ver CLAUDE.md «Simulaciones
+# por variable» y datos-robots/simulaciones/EVALUACION.md. SIN IA, sin API de
+# pago y sin Open-Meteo (todo Copernicus Marine, MET Norway, ERA5 y nuestras
+# cámaras).
+#
+# Dos partes:
+#   simular   cada noche, después de la bajada de Copernicus de
+#             fuentes-gratuitas.yml (España y Portugal tras el job `mar` de las
+#             04:47 UTC; NZ tras `capas_nz` de las 16:53 UTC) y a mano
+#             (parte = es | nz). Sube simulaciones/<region>/<fecha>.json,
+#             ultimo.json y evaluacion.json al bucket fuentes-gratuitas, guarda
+#             la foto de caudales en simulaciones/rios/ y hace commit de
+#             EVALUACION.md en main [skip ci].
+#   entrenar  los domingos y a mano: vuelve a bajar el oleaje pasado de las
+#             cámaras (historico-claridad.py, ~15 s) y reentrena el modelo de
+#             claridad con todas las lecturas de turbidez_historico
+#             (entrenar-claridad.mjs, ~3 min) -> commit de
+#             datos-robots/simulaciones/modelo-claridad.json [skip ci].
+#
+# Activación como fuentes-gratuitas.yml: el `schedule` solo hace algo con la
+# variable FUENTES_GRATUITAS=true; a mano corre siempre. Respeta
+# AUTOMATION_PAUSED (comun pruebas-y-alertas.md P8). Si falta algo, rojo.
+# Sin pull_request: Dependabot no lanza esto (sus PR no reciben secrets).
+#
+# Necesita (ya existen): secrets.COPERNICUSMARINE_USERNAME / _PASSWORD,
+# secrets.SUPABASE_SERVICE_ROLE_KEY. Ninguno nuevo.
+
+on:
+  schedule:
+    - cron: "23 6 * * *"     # simular es (tras `mar`, que puede tardar ~1 h)
+    - cron: "13 18 * * *"    # simular nz (tras `capas_nz`)
+    - cron: "43 7 * * 0"     # entrenar (domingos)
+  workflow_dispatch:
+    inputs:
+      parte:
+        description: "es, nz o entrenar"
+        required: true
+        default: "es"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulaciones-${{ github.event.schedule || inputs.parte }}
+  cancel-in-progress: false
+
+jobs:
+  simular:
+    if: >-
+      vars.AUTOMATION_PAUSED != 'true' && (
+        (github.event_name == 'schedule' && (github.event.schedule == '23 6 * * *' || github.event.schedule == '13 18 * * *') && vars.FUENTES_GRATUITAS == 'true') ||
+        (github.event_name == 'workflow_dispatch' && (inputs.parte == 'es' || inputs.parte == 'nz')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      REGION: ${{ (github.event.schedule == '13 18 * * *' || inputs.parte == 'nz') && 'nz' || 'es' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar el toolbox de Copernicus Marine
+        run: pip install --quiet -r scripts/fuentes/requirements.txt
+      - name: Clorofila del satélite y frentes térmicos previstos (Copernicus)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region "$REGION" > /tmp/puntos.json
+          python -I scripts/simulaciones/prevision-copernicus.py --region "$REGION" --puntos /tmp/puntos.json --salida /tmp/copernicus
+      - name: Simular y evaluar
+        run: |
+          node scripts/simulaciones/simular.mjs --region "$REGION" --copernicus "/tmp/copernicus/copernicus-$REGION.json" \
+            --salida /tmp/simulaciones --md datos-robots/simulaciones/EVALUACION.md
+      # Lo escrito se sube aunque simular.mjs salga en rojo (p. ej. sin la
+      # instantánea de mar del día: el resto de variables sí vale).
+      - name: Subir a Supabase Storage
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ ! -d /tmp/simulaciones/simulaciones ]; then echo "Nada que subir."; exit 0; fi
+          node scripts/fuentes/subir-storage.mjs /tmp/simulaciones
+      - name: Guardar EVALUACION.md en el repo
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "Costaviva (simulaciones)"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/simulaciones/EVALUACION.md
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Simulaciones: evaluación ($REGION) [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::No se pudo subir EVALUACION.md"; exit 1
+
+  entrenar:
+    if: >-
+      vars.AUTOMATION_PAUSED != 'true' && (
+        (github.event_name == 'schedule' && github.event.schedule == '43 7 * * 0' && vars.FUENTES_GRATUITAS == 'true') ||
+        (github.event_name == 'workflow_dispatch' && inputs.parte == 'entrenar'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar el toolbox de Copernicus Marine
+        run: pip install --quiet -r scripts/fuentes/requirements.txt
+      - name: Oleaje pasado de las cámaras (análisis de IBI)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          curl -sf --max-time 120 -o /tmp/mar-spots.json \
+            https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/mar/spots.json
+          SLUGS="$(node scripts/simulaciones/entrenar-claridad.mjs --listar-spots)"
+          case "$SLUGS" in ''|*[!a-z0-9,-]*) echo "::error::lista de spots no válida"; exit 1;; esac
+          python -I scripts/simulaciones/historico-claridad.py --spots /tmp/mar-spots.json --slugs "$SLUGS" \
+            --desde 2026-09-08 --hasta "$(date -u -d yesterday +%F)" --salida /tmp/claridad-oleaje.json
+      - name: Reentrenar el modelo de claridad
+        run: node scripts/simulaciones/entrenar-claridad.mjs --oleaje /tmp/claridad-oleaje.json
+      - name: Guardar el modelo en el repo
+        run: |
+          git config user.name "Costaviva (simulaciones)"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/simulaciones/modelo-claridad.json
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Simulaciones: modelo de claridad reentrenado [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::No se pudo subir el modelo"; exit 1
