@@ -18,13 +18,19 @@
 //     una medida cercana y reciente (boya a ≤ 40 km con dato de ≤ 4 h, la
 //     cámara del spot o una vecina, o una celda de radar HF a ≤ 6 km). El
 //     resto (spots sin medida cerca, pueblos, puntos del usuario) es
-//     «estimado»: el modelo en ese punto exacto.
+//     «estimado»: el modelo en ese punto exacto. Es lógica interna: en
+//     pantalla solo se rotula «📷 cámara en vivo» (camaraEnVivo) o nada
+//     (Mikel, 2026-12-09).
 // Umbrales de color: criterio de diseño de Costaviva (los de seguridad,
 // los de CONFIG_PLAN del planificador), sin norma oficial.
 
 import { serieHoraria } from "./planificador.js";
 import { claseCelda } from "./tabla-escalas.js";
 import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
+import { estadoCamaraSpot } from "./camaras-externas.js";
+import { enMarAbierto, fuenteDeDatos } from "./mar-abierto.js";
+
+export { enMarAbierto, fuenteDeDatos };
 
 export const VERSION_TABLA = 1;
 export const CONFIG_TABLA = {
@@ -44,6 +50,13 @@ export const CONFIG_TABLA = {
   boya_max_km: 40,
   boya_max_edad_h: 4,
   camara_max_edad_h: 12,
+  // «📷 cámara en vivo»: la fila de camara_estado de una cámara propia solo
+  // cuenta si el robot de salud (cada 30 min) la ha comprobado hace ≤ esto
+  // (una fila vieja de una cámara retirada no la enciende).
+  camara_estado_max_h: 6,
+  // Puntos propios fuera del mar abierto: datos del pueblo de costa o spot
+  // público más cercano a ≤ esto.
+  fuente_datos_max_km: 60,
   radar_max_km: 6,
   ventana: { umbral: 60, margen: 8 },
   // Predicción de los días siguientes (simulaciones por variable): un sitio
@@ -295,6 +308,43 @@ export function camaraReciente(oleajeCamara, { ahoraMs = Date.now(), cfg = CONFI
   const edad = (ahoraMs - Date.parse(c.fecha)) / 3600e3;
   if (!(edad <= cfg.camara_max_edad_h) || edad < -0.25) return null;
   return c;
+}
+
+// ---------------------------------------------------------------------------
+// «📷 cámara en vivo» (2026-12-09, Mikel: «en cuanto a medido o estimado, pon
+// "cámara en vivo" o nada»). La misma regla que el punto verde del mapa
+// (estadoCamaraSpot de camaras-externas.js): cámara propia con señal o una de
+// terceros que funciona. La lista de cámaras propias (SPOTS_CON_WEBCAM) vive
+// en index.html; aquí cuenta como propia la fila de camara_estado del spot
+// (`camaras` de /prevision, clave = slug) comprobada hace ≤
+// camara_estado_max_h. Sin el estado de las cámaras: nada.
+// ---------------------------------------------------------------------------
+export function camaraEnVivo(slug, camaras, { ahoraMs = Date.now(), cfg = CONFIG_TABLA } = {}) {
+  if (!slug || !camaras || !Object.keys(camaras).length) return false;
+  const p = camaras[slug];
+  const edad = p?.comprobadoEn ? (ahoraMs - Date.parse(p.comprobadoEn)) / 3600e3 : Infinity;
+  const propia = !!p && !p.sinSenal && edad <= cfg.camara_estado_max_h;
+  try { return estadoCamaraSpot(slug, propia, camaras) === "verde"; } catch { return false; }
+}
+
+// ---------------------------------------------------------------------------
+// Puntos de usuario fuera del mar abierto (2026-12-09, Mikel: «Debiera dejar
+// marcar un spot en otro punto, como la ría de Bilbao hasta donde se pesca,
+// pero a efectos de mostrar datos, el pueblo costero le debiera valer»).
+// Con la máscara assets/datos/mar-abierto.json (mismo criterio que los
+// pueblos de costa): un punto en una ría-río, un río, una laguna o tierra
+// adentro toma los datos del pueblo de costa o spot público en mar abierto
+// más cercano y lo dice («datos de Getxo (a 6 km)»). En mar abierto, o sin
+// máscara, sus propios datos. Devuelve los lugares con `datosDe` puesto
+// ({ lugar, nombre, km }) o quitado.
+// ---------------------------------------------------------------------------
+export function conFuenteDeDatos(lugares, { mascara, pueblos = [], spots = [], cfg = CONFIG_TABLA } = {}) {
+  return (lugares || []).map((l) => {
+    if (l.tipo !== "propio" && l.tipo !== "publico_usuario") return l;
+    const f = mascara ? fuenteDeDatos(l, { mascara, pueblos, spots, maxKm: cfg.fuente_datos_max_km }) : null;
+    const { datosDe, ...resto } = l;
+    return f ? { ...resto, datosDe: f } : resto;
+  });
 }
 
 // Medidas de las horas pasadas, por etiqueta local de la columna:

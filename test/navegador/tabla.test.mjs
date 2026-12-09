@@ -1,10 +1,12 @@
 // test/navegador/tabla.test.mjs — vista de tabla (/tabla, 2026-12-09) en un
 // Chromium de verdad, en móvil. /prevision, /meteo/* y la instantánea de
 // boyas se contestan con datos INVENTADOS (nada sale hacia producción): la
-// lista sale con un spot «medido» (boya cerca) y pueblos «estimados», el
-// detalle pinta la tabla de horas con el pasado medido y las variables se
-// recuerdan. Con CAPTURA_TABLA=<carpeta> guarda tabla-lista.png y
-// tabla-detalle.png (390×844).
+// lista sale sin sellos de «medido/estimado» y con «📷 cámara en vivo» solo en
+// el spot con cámara que funciona, el detalle pinta la tabla de horas con el
+// pasado medido y las variables se recuerdan. Cerca de Getxo: solo pueblos de
+// mar abierto (nada de la ría de Bilbao) y un punto propio en la ría toma los
+// datos del pueblo de costa más cercano. Con CAPTURA_TABLA=<carpeta> guarda
+// tabla-lista.png, tabla-getxo.png y tabla-detalle.png (390×844).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -18,7 +20,14 @@ const ZONA = "Europe/Madrid";
 const SPOTS = [
   { slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103, zona: ZONA, zonaOleaje: { parametros: { centro: 330, semiancho: 40, coefAbierto: 0.8, coefAbrigado: 0.4 } } },
   { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989, zona: ZONA },
+  { slug: "getxo", nombre: "Getxo", lat: 43.3443, lon: -3.0128, zona: ZONA },
 ];
+// Estado de las cámaras (/prevision `camaras`, tabla camara_estado): Bakio y
+// Getxo con señal, comprobadas ahora; Mundaka sin señal.
+const camaras = () => {
+  const ahora = new Date().toISOString();
+  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
+};
 const etiqueta = (ms) => new Date(ms).toLocaleString("sv-SE", { timeZone: ZONA }).replace(" ", "T").slice(0, 13) + ":00";
 
 // Serie horaria inventada en hora local, de hace 5 días a dentro de 8.
@@ -87,7 +96,7 @@ async function preparar(ctx, opciones) {
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/simulaciones/es/ultimo.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(simulacion()) }));
-  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
+  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, camaras: camaras(), fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
   await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
 }
@@ -96,16 +105,24 @@ let navegador;
 before(async () => { navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); });
 after(async () => { await navegador?.close(); });
 
-test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de horas y recuerda las variables", async () => {
+test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en vivo» solo si funciona), abre la tabla de horas y recuerda las variables", async () => {
   const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
   await preparar(ctx);
   const { pagina, errores } = await abrir(ctx, "/tabla");
   await pagina.waitForSelector(".lugar .nota", { timeout: 30000 });
   await pagina.waitForFunction(() => document.querySelectorAll(".lugar .cargando").length === 0, null, { timeout: 30000 });
-  // Bakio con la boya a < 40 km: medido; pueblos: estimados.
+  // Sin «medido» ni «estimado» a la vista (Mikel: «pon "cámara en vivo" o
+  // nada»): todas las tarjetas iguales; Bakio con su cámara funcionando,
+  // Mundaka (sin señal) y los pueblos, sin sello.
   const bakio = pagina.locator('.lugar[data-id="bakio"]');
-  assert.match(await bakio.getAttribute("class"), /\bmedido\b/);
-  assert.ok(await pagina.locator(".lugar.estimado").count() > 3, "pueblos y spots sin medida, estimados");
+  assert.equal(await bakio.getAttribute("class"), "lugar");
+  assert.equal(await pagina.locator(".lugar.medido, .lugar.estimado, .sello.medido, .sello.estimado, .leyenda-tipos").count(), 0);
+  assert.doesNotMatch(await pagina.textContent("#contenido"), /medido|estimado/);
+  assert.match(await bakio.locator(".sello.camara").textContent(), /📷 cámara en vivo/);
+  assert.equal(await pagina.locator('.lugar[data-id="mundaka"] .sello').count(), 0);
+  assert.equal(await pagina.locator(".lugar .sello").count(), await pagina.locator(".lugar .sello.camara").count(), "ningún otro sello en las tarjetas");
+  // Cabecera: la marca, sin repetir «Tabla» junto al interruptor.
+  assert.equal((await pagina.textContent("header h1")).trim(), "Costaviva");
   assert.match(await bakio.textContent(), /Ahora/);
   assert.match(await bakio.textContent(), /🌊/);
   if (process.env.CAPTURA_TABLA) {
@@ -178,6 +195,46 @@ test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de
   await pagina.click("#btnAquiGps");
   await pagina.waitForFunction(() => !document.getElementById("btnGuardarPunto").disabled);
   assert.match(await pagina.textContent("#puntoElegido"), /43,41/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: cerca de Getxo solo pueblos de mar abierto; un punto propio en la ría de Bilbao toma los datos del pueblo de costa", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.335, longitude: -3.01 } });
+  await preparar(ctx);
+  const propios = [
+    { id: "p-ria", user_id: "00000000-0000-4000-8000-000000000001", nombre: "Ría (Barakaldo)", tipo: "costa", lat: 43.300, lon: -2.990, publica: false },
+    { id: "p-armintza", user_id: "00000000-0000-4000-8000-000000000001", nombre: "Frente a Armintza", tipo: "embarcacion", lat: 43.445, lon: -2.90, publica: false },
+  ];
+  const pedidas = [];
+  await ctx.route(`${SUPABASE}/rest/v1/spots_usuario*`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(r.request().method() === "OPTIONS" ? {} : propios) }));
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => { const u = new URL(r.request().url()); pedidas.push([+u.searchParams.get("latitude"), +u.searchParams.get("longitude")]); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }); });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="p-ria"] .datos-de', { timeout: 30000 });
+  await pagina.waitForFunction(() => document.querySelectorAll(".lugar .cargando").length === 0, null, { timeout: 30000 });
+  const nombres = await pagina.locator(".lugar .nombre").allTextContents();
+  for (const n of ["Barakaldo", "Sestao", "Asua", "Astrabudua", "Erandio", "Galindo-Salcedillo", "Arriaga", "Leioa", "Bilbao"]) assert.ok(!nombres.some((x) => x === n), `${n} no es pueblo de costa`);
+  assert.ok(nombres.some((x) => /Santurtzi|Zierbena|Sopela/.test(x)), nombres.join(", "));
+  assert.match(await pagina.locator('.lugar[data-id="getxo"] .sello.camara').textContent(), /cámara en vivo/);
+  // El punto de la ría: datos del spot de Getxo (el sitio de costa más cercano), y
+  // se piden ahí, no en la ría.
+  assert.match(await pagina.textContent('.lugar[data-id="p-ria"] .datos-de'), /^datos de Getxo \(a 5,3 km\)$/);
+  assert.equal(await pagina.locator('.lugar[data-id="p-armintza"] .datos-de').count(), 0, "frente a Armintza: sus propios datos");
+  assert.ok(!pedidas.some(([la, lo]) => Math.abs(la - 43.3) < 0.001 && Math.abs(lo + 2.99) < 0.001), "nada pedido en la ría");
+  assert.ok(pedidas.some(([la, lo]) => Math.abs(la - 43.445) < 0.001 && Math.abs(lo + 2.9) < 0.001), "Armintza en su sitio");
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-getxo.png") });
+  }
+  // Detalle y buscador también lo dicen.
+  await pagina.click('.lugar[data-id="p-ria"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  assert.match(await pagina.textContent("#detalleSello"), /datos de Getxo/);
+  assert.match(await pagina.textContent("#detalleInfo"), /no está en mar abierto/);
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.getByLabel("Buscar un spot, pueblo o punto").fill("barakaldo");
+  await pagina.waitForSelector("#resultadosBusqueda .resultado");
+  assert.match(await pagina.textContent("#resultadosBusqueda"), /datos de Getxo/);
   assert.deepEqual(errores, []);
   await ctx.close();
 });

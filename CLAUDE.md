@@ -7797,20 +7797,63 @@ sitios y, al tocar uno, su tabla de horas.
   `fuentes-gratuitas/boyas/copernicus.json` (serie de las últimas ~6 h),
   radares HF de `corrientes-radar/`, `especies.json` y el índice del motor
   (`VA.indiceSpotHoras`, o `VA.calcularVentana` con una especie elegida).
-- **Medido** = spot público con boya a ≤ 40 km y dato de ≤ 4 h, cámara del
-  spot con lectura de ≤ 12 h, o radar HF a ≤ 6 km: borde continuo y sello
-  «📡 medido»; la ola se corrige como en la ficha (cámara > boya, más el
+- **Medido** (lógica interna, ya no se rotula) = spot público con boya a
+  ≤ 40 km y dato de ≤ 4 h, cámara del spot con lectura de ≤ 12 h, o radar
+  HF a ≤ 6 km: la ola se corrige como en la ficha (cámara > boya, más el
   sesgo por plazo con orilla propia) y las horas pasadas enseñan lo medido
   (boya: ola de mar abierto, periodo, dirección y agua; cámara: ola; radar:
   corriente). **Estimado** = todo lo demás (spots sin medida cerca, pueblos,
-  puntos del usuario): borde discontinuo, tono claro, sello «≈ estimado»;
-  pueblos y puntos = el modelo en ese punto (mar abierto, sin abrigo).
-- **Pueblos de costa** `assets/datos/pueblos-costa.json` (~3.500: ES, PT,
-  NZ; 120 kB), generado una vez con `scripts/pueblos/generar-pueblos-costa.mjs`
-  (cabecera: cómo rehacerlo). Lugares de **GeoNames** (CC BY 4.0; Overpass
-  de OSM no respondía desde la sesión) a ≤ 2 km del borde de los polígonos
-  de tierra de OSM del repo (`assets/datos/tierra/`). Azores queda fuera del
-  recorte de `es.geojson`.
+  puntos del usuario): pueblos y puntos = el modelo en ese punto (mar
+  abierto, sin abrigo).
+- **Sellos (2026-12-09, Mikel: «en cuanto a medido o estimado, pon "cámara
+  en vivo" o nada»)**: fuera «📡 medido», «≈ estimado», su leyenda y el
+  borde discontinuo; todas las tarjetas iguales y sin sello de «pueblo».
+  Solo **«📷 cámara en vivo»** (`tabla.camara_vivo`) en la tarjeta y en la
+  cabecera del detalle de un spot con cámara que funciona:
+  `T.camaraEnVivo(slug, camaras)` = la regla del punto verde del mapa
+  (`estadoCamaraSpot` de `camaras-externas.js`) con el `camaras` de
+  `/prevision`; como `SPOTS_CON_WEBCAM` vive en index.html, cuenta como
+  propia la fila de `camara_estado` del spot comprobada hace ≤ 6 h (una fila
+  vieja de una cámara retirada no la enciende). No abre la cámara (la
+  tarjeta entera ya es un botón). En el buscador sí se dice el tipo
+  («pueblo», «mi punto»): un spot y un pueblo pueden llamarse igual. La
+  cabecera lleva la marca («Costaviva») y el interruptor «Mapa | Tabla», sin
+  el título «📋 Tabla» repetido.
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (3.055: ES 1.921,
+  PT 584, NZ 550; 108 kB), generado una vez con
+  `scripts/pueblos/generar-pueblos-costa.mjs` (cabecera: cómo rehacerlo y
+  cada decisión). Lugares de **GeoNames** (CC BY 4.0; Overpass de OSM no
+  respondía desde la sesión). **Solo mar abierto** (2026-12-09, Mikel: «Hay
+  un fallo gordo. Tienen que ser pueblos con costa. Asua, Astrabudua… no
+  tienen»: la primera versión, 3.552, contaba la orilla de la ría de Bilbao
+  como costa porque la línea de costa de OSM sube por las rías). Regla en
+  `scripts/pueblos/mar-abierto.mjs`, sobre la tierra de OSM del repo
+  (`assets/datos/tierra/`) en rejilla de ~220 m: agua a ≥ 0,6 km de tierra,
+  conectada con el mar del recorte por canales de ≥ 1,2 km, ensanchada otra
+  vez 0,6 km (apertura), menos `ESTUARIOS_RIO` (hoy solo el Tajo interior,
+  cuyo cuello de ~2 km no corta la regla). Un pueblo entra con agua de mar
+  abierto a ≤ 2 km de su punto; un barrio (PPLX) a ≤ 1 km. Resultado:
+  Bizkaia sin Barakaldo, Sestao, Asua, Astrabudua, Erandio, Leioa, Bilbao
+  ni Portugalete (boca de la ría, 3,2 km); Rías Baixas dentro (Redondela,
+  Ferrol, Pontevedra fuera); Tajo interior, Douro, Ria de Aveiro y Mar Menor
+  fuera; Ria Formosa (Faro, Olhão) dentro porque la tierra simplificada no
+  separa la laguna; Manukau y el Waitematā exterior dentro, lo de tras el
+  Harbour Bridge fuera. Test fijo de Bizkaia en `test/tabla.test.js`.
+  Azores queda fuera del recorte de `es.geojson`.
+- **Puntos de usuario fuera del mar abierto** (2026-12-09, Mikel: «Debiera
+  dejar marcar un spot en otro punto, como la ría de Bilbao hasta donde se
+  pesca, pero a efectos de mostrar datos, el pueblo costero le debiera
+  valer»): se guardan donde sea, sin bloquear. El generador deja también
+  `assets/datos/mar-abierto.json` (la misma regla en celdas de 0,005°,
+  tramos por fila, 145 kB; solo se pide si hay puntos de usuario) y
+  `assets/js/mar-abierto.js` (`enMarAbierto`, `fuenteDeDatos`). Un punto
+  propio o público de otro usuario fuera de esa franja
+  (`T.conFuenteDeDatos`) toma los datos del pueblo de costa o spot público
+  en mar abierto más cercano (≤ 60 km; un spot trae también su corrección
+  por boya o cámara) y lo dice en la tarjeta, la cabecera del detalle y el
+  buscador: «datos de Getxo (a 5,3 km)» (`tabla.datos_de`), y en el detalle
+  `tabla.info_datos_de`. Dentro de la franja o sin máscara: el modelo en su
+  sitio exacto.
 - **+ Añadir punto**: solo con «📍 Estoy aquí» (GPS) o tocando el mapa
   (Leaflet + mapa base cargados al abrirlo); nombre opcional («Mi punto N»).
   Se guarda en `spots_usuario` (privado, `tipo` según la modalidad) y
@@ -7839,7 +7882,8 @@ sitios y, al tocar uno, su tabla de horas.
   el índice de un punto propio no usa tipo de fondo ni batimetría; MET da
   saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
   interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
-  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil).
+  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil; `tabla-getxo.png`
+  es la lista cerca de Getxo con un punto propio en la ría).
 
 ### Segunda tanda (2026-12-09, Mikel: «faltarían clorofilas, las temperaturas de agua, mar de fondo…», «en el móvil debiera aparecer primero la tabla», «un campo para buscar un spot», «todos los campos deben tener una graduación de color»)
 

@@ -13,7 +13,9 @@
 //     petición, con caché en memoria y en sessionStorage (30 min).
 //   - Bucket público fuentes-gratuitas: boyas/copernicus.json (medidas de
 //     las últimas horas) y corrientes-radar/ (radares HF).
-//   - assets/datos/pueblos-costa.json y especies.json.
+//   - assets/datos/pueblos-costa.json y especies.json; mar-abierto.json
+//     solo si hay puntos de usuario (¿su punto está en mar abierto o toma
+//     los datos del pueblo de costa más cercano?).
 //   - Supabase: spots_usuario y spots_favoritos (tablas de siempre, RLS).
 // Sin IA, sin API de pago. Sin on*= (CSP): addEventListener.
 
@@ -57,7 +59,7 @@ const E = {
   modalidad: "costa", especie: "", centro: null,
   spots: [], pueblos: [], propios: [], otrosPublicos: [], favoritos: new Set(), favFilas: [],
   boyas: null, radar: [], datos: null, lugares: [], vars: T.variablesActivas(null), lista: T.camposLista(null),
-  rios: [], caudales: {}, capas: {}, sims: {},
+  rios: [], caudales: {}, capas: {}, sims: {}, camaras: {}, mascara: null,
   abierto: null, puntoNuevo: null, mapa: null, marcador: null,
 };
 let supabase = null, usuario = null;
@@ -87,11 +89,13 @@ async function cargarPrevision(region = null) {
   if (!d?.spots) return [];
   if (window.registrarFuentesMeteo) window.registrarFuentesMeteo(d.fuentesDatos);
   if (d.caudales) Object.assign(E.caudales, d.caudales);
+  if (d.camaras) Object.assign(E.camaras, d.camaras);
   return d.spots.filter((s) => !s.error && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map((s) => ({
     id: s.slug, slug: s.slug, tipo: "spot", nombre: s.nombre, lat: s.lat, lon: s.lon,
     zona: s.zona || null, zonaOleaje: s.zonaOleaje || null, oleajeCamara: s.oleajeCamara || null,
     turbidez: d.turbidez?.[s.slug]?.etiqueta || null, turbidezDato: d.turbidez?.[s.slug] || null,
     coefHoy: Number.isFinite(s.marea?.coeficiente) ? s.marea.coeficiente : null,
+    camaraVivo: T.camaraEnVivo(s.slug, d.camaras || {}),
   }));
 }
 
@@ -246,6 +250,9 @@ function medidasDe(lugar) {
 }
 
 async function datosLugar(lugar) {
+  // Punto de usuario fuera del mar abierto: los datos del pueblo de costa o
+  // spot más cercano (T.conFuenteDeDatos).
+  if (lugar.datosDe?.lugar) return datosLugar(lugar.datosDe.lugar);
   const zona = lugar.zona || zonaPorCoordenadas(lugar.lat, lugar.lon);
   const { marino, tiempo } = await pedirSerie(lugar);
   const med = medidasDe(lugar);
@@ -344,8 +351,13 @@ const flechaHacia = (hacia) => (Number.isFinite(hacia) ? `<span class="fl" aria-
 const nivelDe = (n) => (Number.isFinite(n) ? (n >= 60 ? "bueno" : n >= 40 ? "medio" : "malo") : "sd");
 const punto = (n) => (n >= 70 ? "🟢" : n >= 55 ? "🟡" : n >= 40 ? "🟠" : "⚪");
 
-function textoSello(tipo) {
-  return `<span class="sello ${tipo}">${esc(t(`tabla.${tipo}`))}</span>`;
+// Lo único que se rotula de la fuente (Mikel, 2026-12-09: «pon "cámara en
+// vivo" o nada»): la cámara en vivo del spot y, en un punto de usuario fuera
+// del mar abierto, de dónde salen sus datos.
+function sellos(l) {
+  let h = l.camaraVivo ? `<span class="sello camara">${esc(t("tabla.camara_vivo"))}</span>` : "";
+  if (l.datosDe) h += `<span class="datos-de">${esc(t("tabla.datos_de", { lugar: l.datosDe.nombre, distancia: I18n.distancia(l.datosDe.km, l.datosDe.km < 10 ? 1 : 0) }))}</span>`;
+  return h;
 }
 
 // ---------------------------------------------------------------------------
@@ -373,7 +385,6 @@ function camposFila(c) {
 }
 
 function htmlFila(l) {
-  const tipo = l.clase?.tipo || "estimado";
   const marcas = `${l.motivos?.has("favorito") ? "★ " : ""}${l.motivos?.has("propio") ? "📌 " : ""}`;
   const km = Number.isFinite(l.km) ? I18n.distancia(l.km, l.km < 10 ? 1 : 0) : "";
   const nombre = l.tipo === "pueblo" ? `${l.nombre}` : l.nombre;
@@ -389,8 +400,8 @@ function htmlFila(l) {
     }
     l3 = camposFila(r.c).map((x) => `<span>${x}</span>`).join("");
   }
-  return `<button type="button" class="lugar ${tipo}" data-id="${esc(l.id)}">
-    <span class="l1"><span class="nombre">${esc(marcas)}${esc(nombre)}</span>${textoSello(tipo)}${l.tipo === "pueblo" ? `<span class="sello estimado">${esc(t("tabla.pueblo"))}</span>` : ""}<span class="km">${esc(km)}</span></span>
+  return `<button type="button" class="lugar" data-id="${esc(l.id)}">
+    <span class="l1"><span class="nombre">${esc(marcas)}${esc(nombre)}</span>${sellos(l)}<span class="km">${esc(km)}</span></span>
     <span class="l2">${l2}</span>${l3 ? `<span class="l3">${l3}</span>` : ""}
   </button>`;
 }
@@ -428,7 +439,18 @@ async function enParalelo(lista, n, fn) {
   }));
 }
 
+// Máscara de mar abierto: solo si hay puntos de usuario que mirar.
+async function fijarFuentes() {
+  if (!E.propios.length && !E.otrosPublicos.length) return;
+  E.mascara ||= await json("/assets/datos/mar-abierto.json");
+  if (!E.mascara) return;
+  const opc = { mascara: E.mascara, pueblos: E.pueblos, spots: E.spots };
+  E.propios = T.conFuenteDeDatos(E.propios, opc);
+  E.otrosPublicos = T.conFuenteDeDatos(E.otrosPublicos, opc);
+}
+
 async function recalcularLista() {
+  await fijarFuentes().catch(() => {});
   E.lugares = T.lugaresLista({ centro: E.centro, spots: E.spots, pueblos: E.pueblos, propios: E.propios, favoritos: E.favoritos, extras: E.otrosPublicos })
     .map((l) => ({ ...l, clase: medidasDe(l).clase }));
   pintarLista();
@@ -734,7 +756,7 @@ async function abrirDetalle(id) {
   cerrarInfo();
   E.abierto = l;
   $("detalleNombre").textContent = l.nombre;
-  $("detalleSello").innerHTML = textoSello(l.clase?.tipo || "estimado");
+  $("detalleSello").innerHTML = sellos(l);
   $("detalleInfo").textContent = t("tabla.cargando_datos");
   $("detalleTabla").innerHTML = "";
   $("detallePie").innerHTML = "";
@@ -758,6 +780,7 @@ async function abrirDetalle(id) {
 }
 
 function textoInfo(l, d) {
+  if (l.datosDe) return `${t("tabla.info_datos_de", { lugar: l.datosDe.nombre })} ${textoInfo(l.datosDe.lugar, d)}`;
   const partes = [];
   if (d.clase.tipo === "medido") {
     if (d.camara) partes.push(t("tabla.fuente_camara", { camara: d.camara.nombre || d.camara.camara }));
@@ -1023,10 +1046,11 @@ export async function iniciarTabla(opc = {}) {
 // ---------------------------------------------------------------------------
 // Buscador: sobre las listas ya cargadas, sin pedir nada hasta abrir un sitio.
 // ---------------------------------------------------------------------------
+// En el buscador el tipo sí ayuda (un spot y un pueblo pueden llamarse igual).
 function etiquetaTipo(l) {
-  if (l.tipo === "pueblo") return `<span class="sello estimado">${esc(t("tabla.pueblo"))}</span>`;
-  if (l.tipo === "propio") return `<span class="sello estimado">${esc(t("tabla.mi_punto"))}</span>`;
-  return textoSello(medidasDe(l).clase.tipo);
+  if (l.tipo === "pueblo") return `<span class="sello tipo">${esc(t("tabla.pueblo"))}</span>`;
+  if (l.tipo === "propio") return `<span class="sello tipo">${esc(t("tabla.mi_punto"))}</span>${sellos(l)}`;
+  return sellos(l);
 }
 function pintarBusqueda() {
   const q = $("buscar").value;
