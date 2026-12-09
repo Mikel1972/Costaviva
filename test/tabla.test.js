@@ -13,7 +13,9 @@ import { PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
 import * as ESC from "../assets/js/tabla-escalas.js";
 import { PERIODO_LARGO_S } from "../assets/js/mar-de-fondo.js";
 import { CONFIG_PLAN } from "../assets/js/planificador.js";
-import { kmASegmento, filtrarCosteros } from "../scripts/pueblos/generar-pueblos-costa.mjs";
+import { filtrarCosteros } from "../scripts/pueblos/generar-pueblos-costa.mjs";
+import { calcularMarAbierto, valorEn, mascaraGruesa, KM_PUEBLO } from "../scripts/pueblos/mar-abierto.mjs";
+import { enMarAbierto, fuenteDeDatos } from "../assets/js/mar-abierto.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (f) => readFileSync(join(RAIZ, f), "utf8");
@@ -161,6 +163,95 @@ test("lista: cerca de ti (sin pueblos pegados a un spot), favoritos y propios", 
   assert.deepEqual(T.lugaresLista({ spots, pueblos, propios, favoritos: new Set() }).map((x) => x.id), ["u1"]);
 });
 
+// Caso real (Mikel, 2026-12-09): «Tienen que ser pueblos con costa. Asua,
+// Astrabudua… no tienen.» La ría de Bilbao no es mar abierto.
+test("pueblos de costa en Bizkaia: los de mar abierto sí, los de la ría de Bilbao no", () => {
+  const p = JSON.parse(leer("assets/datos/pueblos-costa.json")).pueblos.filter((x) => x[3] === "ES" && x[1] > 43.2 && x[1] < 43.5 && x[2] > -3.3 && x[2] < -2.3);
+  const nombres = new Set(p.map((x) => x[0]));
+  for (const n of ["Getxo", "Santurtzi", "Zierbena", "Sopela", "Barrika", "Plentzia", "Gorliz", "Armintza", "Lemoiz", "Bakio", "Bermeo", "Mundaka", "Elantxobe", "Lekeitio", "Ondarroa"]) assert.ok(nombres.has(n), `falta ${n}`);
+  // Portugalete (boca de la ría, a ~3 km del agua ancha del Abra): fuera por la regla.
+  for (const n of ["Barakaldo", "Sestao", "Asua", "Astrabudua", "Erandio", "Galindo-Salcedillo", "Arriaga", "Bilbao", "Leioa", "Portugalete"]) assert.ok(!nombres.has(n), `sobra ${n}`);
+  // Otras decisiones: estuario del Tajo fuera; Rías Baixas, Manukau y Waitematā exterior dentro.
+  // Barakaldo, Bilbao y Lisboa fuera aunque sean grandes (ría o estuario).
+  const todos = JSON.parse(leer("assets/datos/pueblos-costa.json")).pueblos;
+  const hay = (n, cc) => todos.some((x) => x[0] === n && x[3] === cc);
+  for (const n of ["Baiona", "Vigo", "Moaña", "Bueu", "Sanxenxo", "Cascais", "Oeiras", "Trafaria", "Devonport", "Takapuna", "Mission Bay", "Huia"]) assert.ok(hay(n, n.match(/^(Baiona|Vigo|Moaña|Bueu|Sanxenxo)$/) ? "ES" : n.match(/^(Cascais|Oeiras|Trafaria)$/) ? "PT" : "NZ"), `falta ${n}`);
+  // Ciudades con frente de mar abierto (CIUDADES_FRENTE_MAR): en su playa, no en su centro.
+  for (const [n, cc] of [["Barcelona", "ES"], ["Valencia", "ES"], ["Porto", "PT"], ["Vila Nova de Gaia", "PT"], ["Ferrol", "ES"], ["Viveiro", "ES"], ["Auckland", "NZ"], ["Málaga", "ES"], ["Cadiz", "ES"], ["Alicante", "ES"], ["Gijón", "ES"], ["A Coruña", "ES"], ["Donostia / San Sebastián", "ES"], ["Las Palmas de Gran Canaria", "ES"], ["Santa Cruz de Tenerife", "ES"], ["Matosinhos", "PT"]]) assert.ok(hay(n, cc), `falta ${n}`);
+  const bcn = todos.find((x) => x[0] === "Barcelona" && x[3] === "ES");
+  assert.ok(Math.abs(bcn[1] - 41.378) < 0.01 && Math.abs(bcn[2] - 2.192) < 0.01, "Barcelona en la Barceloneta");
+  for (const [n, cc] of [["Barakaldo", "ES"], ["Bilbao", "ES"], ["Lisbon", "PT"], ["Barreiro", "PT"], ["Montijo", "PT"], ["Alcochete", "PT"], ["Almada", "PT"], ["Aveiro", "PT"], ["Mugardos", "ES"], ["Redondela", "ES"], ["Los Alcázares", "ES"]]) assert.ok(!todos.some((x) => x[0] === n && x[3] === cc && !(n === "Almada" && x[1] > 38.8)), `sobra ${n}`);
+});
+
+test("mar abierto: una ría estrecha no es mar; una bahía ancha sí (geometría de juguete)", () => {
+  // Tierra: franja al sur de 43,40 con una ría de ~400 m hacia el sur y una
+  // bahía de ~4 km. Mar abierto al norte.
+  const anillo = [[-3.2, 43.2], [-3.2, 43.4], [-3.1, 43.4], [-3.1, 43.35], [-3.05, 43.35], [-3.05, 43.4], [-3.0025, 43.4], [-3.0025, 43.25], [-2.9975, 43.25], [-2.9975, 43.4], [-2.8, 43.4], [-2.8, 43.2], [-3.2, 43.2]];
+  const geo = { features: [{ geometry: { type: "Polygon", coordinates: [anillo] } }, { geometry: { type: "Polygon", coordinates: [[[-3.2, 43.6], [-3.199, 43.6], [-3.199, 43.599], [-3.2, 43.6]]] } }, { geometry: { type: "Polygon", coordinates: [[[-2.8, 43.6], [-2.801, 43.6], [-2.801, 43.599], [-2.8, 43.6]]] } }] };
+  const res = calcularMarAbierto(geo, { estuarios: [] });
+  assert.ok(valorEn(res, 43.5, -3.0) === 0, "mar al norte");
+  assert.ok(valorEn(res, 43.37, -3.075) === 0, "la bahía de 4 km es mar abierto");
+  assert.ok(valorEn(res, 43.3, -3.0) > KM_PUEBLO, "la ría estrecha, no");
+  assert.ok(valorEn(res, 43.3, -2.99) > KM_PUEBLO, "ni su orilla");
+  assert.ok(valorEn(res, 43.39, -2.95) <= KM_PUEBLO, "la orilla del mar, sí");
+  const m = { regiones: { x: mascaraGruesa(res) } };
+  assert.equal(enMarAbierto(m, 43.3, -3.0), false);
+  assert.equal(enMarAbierto(m, 43.5, -3.0), true);
+  assert.equal(enMarAbierto(m, 10, 10), null, "fuera de la máscara: sin opinión");
+});
+
+// Mikel (2026-12-09): «Debiera dejar marcar un spot en otro punto, como la
+// ría de Bilbao hasta donde se pesca, pero a efectos de mostrar datos, el
+// pueblo costero le debiera valer.»
+test("puntos propios: en la ría de Bilbao, datos del pueblo de costa; frente a Armintza, los suyos", () => {
+  const mascara = JSON.parse(leer("assets/datos/mar-abierto.json"));
+  const pueblos = T.lugaresDePueblos(JSON.parse(leer("assets/datos/pueblos-costa.json")));
+  const ria = { id: "u1", tipo: "propio", nombre: "Ría", lat: 43.3, lon: -2.99 };
+  const armintza = { id: "u2", tipo: "propio", nombre: "Armintza", lat: 43.445, lon: -2.9 };
+  const f = fuenteDeDatos(ria, { mascara, pueblos });
+  assert.ok(f && /^(Getxo|Santurtzi)$/.test(f.nombre), JSON.stringify(f));
+  assert.ok(f.km > 4 && f.km < 7);
+  assert.equal(fuenteDeDatos(armintza, { mascara, pueblos }), null);
+  const [a, b, c] = T.conFuenteDeDatos([ria, armintza, { id: "x", tipo: "pueblo", lat: 43.3, lon: -2.99 }], { mascara, pueblos, spots: [{ id: "getxo", tipo: "spot", nombre: "Getxo", lat: 43.3443, lon: -3.0128 }] });
+  assert.equal(a.datosDe.nombre, "Getxo");
+  assert.equal(a.datosDe.lugar.id, "getxo");
+  assert.equal("datosDe" in b, false);
+  assert.equal("datosDe" in c, false, "solo puntos de usuario");
+  // Sin máscara (no cargó): sus propios datos.
+  assert.equal("datosDe" in T.conFuenteDeDatos([{ ...ria, datosDe: f }], { mascara: null })[0], false);
+  // Mismo criterio que los pueblos: Barakaldo y Bilbao fuera, Bakio dentro; NZ con longitud negativa (Chatham).
+  assert.equal(enMarAbierto(mascara, 43.263, -2.925), false);
+  assert.equal(enMarAbierto(mascara, 43.43, -2.81), true);
+  assert.equal(enMarAbierto(mascara, -36.85, 174.83), true, "Mission Bay (Waitematā)");
+  assert.equal(enMarAbierto(mascara, 38.663, -9.072), false, "Barreiro (Tajo)");
+  assert.equal(typeof enMarAbierto(mascara, -43.95, -176.56), "boolean");
+  assert.ok(leer("assets/datos/mar-abierto.json").length < 200_000, "ligera");
+});
+
+test("«📷 cámara en vivo»: la regla del punto verde del mapa, y una fila vieja no cuenta", () => {
+  const ahora = Date.parse("2026-12-09T12:00:00Z");
+  const ok = { sinSenal: false, motivo: "ok", comprobadoEn: "2026-12-09T11:40:00Z" };
+  assert.equal(T.camaraEnVivo("bakio", { bakio: ok }, { ahoraMs: ahora }), true);
+  assert.equal(T.camaraEnVivo("bakio", { bakio: { ...ok, sinSenal: true } }, { ahoraMs: ahora }), false);
+  assert.equal(T.camaraEnVivo("sonbou", { sonbou: { ...ok, comprobadoEn: "2026-10-01T00:00:00Z" } }, { ahoraMs: ahora }), false, "cámara retirada: el robot ya no la comprueba");
+  assert.equal(T.camaraEnVivo("bakio", {}, { ahoraMs: ahora }), false, "sin estado de las cámaras: nada");
+  assert.equal(T.camaraEnVivo(null, { bakio: ok }), false);
+});
+
+test("sin «medido» ni «estimado» a la vista: ni sellos ni leyenda ni borde distinto", () => {
+  const html = leer("tabla.html"), js = leer("assets/js/tabla-vista.js");
+  assert.doesNotMatch(html, /leyenda-tipos|sello\.medido|sello\.estimado|lugar\.estimado|tabla\.medido"|tabla\.estimado"/);
+  assert.doesNotMatch(js, /textoSello|sello medido|sello estimado/);
+  assert.match(js, /tabla\.camara_vivo/);
+  // Cabecera: la marca, no «Tabla» dos veces.
+  assert.match(html, /<h1 class="logotipo">Costaviva<\/h1>/);
+  for (const idioma of ["es", "en", "pt"]) {
+    const d = leer(`assets/i18n/${idioma}.js`);
+    for (const k of ["tabla.camara_vivo", "tabla.datos_de", "tabla.info_datos_de"]) assert.match(d, new RegExp(`"${k}":`), `${idioma} ${k}`);
+    for (const k of ["tabla.medido", "tabla.estimado", "tabla.titulo"]) assert.doesNotMatch(d, new RegExp(`"${k}":`), `${idioma} ${k}`);
+  }
+});
+
 test("variables: por defecto, lo guardado manda, ids viejos fuera, JSON roto = por defecto", () => {
   const def = T.variablesActivas(null);
   assert.equal(def.indice, true);
@@ -184,11 +275,11 @@ test("pueblos de costa: fichero compacto con los tres países y el generador sin
   // Nada de interior (Madrid, Sevilla capital).
   assert.ok(!p.pueblos.some((x) => x[0] === "Madrid"));
   assert.ok(leer("assets/datos/pueblos-costa.json").length < 200_000, "que siga siendo ligero");
-  // Generador: distancia a la costa y filtro.
-  assert.ok(Math.abs(kmASegmento(43, -3, [-3.01, 42.9, -3.01, 43.1]) - 0.81) < 0.05);
-  const idx = { m: new Map([["-30,430", [[-3.01, 42.9, -3.01, 43.1]]]]), celda: 0.1 };
-  const lineas = ["1\tCerca\tCerca\t\t43.0\t-3.0\tP\tPPL", "2\tLejos\tLejos\t\t43.0\t-2.5\tP\tPPL", "3\tBarrio\tBarrio\t\t43.0\t-3.0\tP\tPPLX"];
-  assert.deepEqual(filtrarCosteros(lineas, idx, { cc: "ES" }), [["Cerca", 43, -3, "ES"]]);
+  // Generador: filtro por distancia al mar abierto; barrios (PPLX) solo en primera línea.
+  const kmMar = (lat, lon) => (lon === -3 ? 0.5 : lon === -3.01 ? 1.5 : 9);
+  const lineas = ["1\tCerca\tCerca\t\t43.0\t-3.0\tP\tPPL", "2\tLejos\tLejos\t\t43.0\t-2.5\tP\tPPL", "3\tBarrio\tBarrio\t\t43.0\t-3.0\tP\tPPLX",
+    "4\tBarrio2\tBarrio2\t\t43.0\t-3.01\tP\tPPLX", "5\tAbandonado\tAbandonado\t\t43.0\t-3.0\tP\tPPLQ"];
+  assert.deepEqual(filtrarCosteros(lineas, kmMar, { cc: "ES" }), [["Cerca", 43, -3, "ES"], ["Barrio", 43, -3, "ES"]]);
 });
 
 test("página: sin Open-Meteo, sin on*=, solo variables del proxy y atribuciones", () => {
@@ -255,7 +346,7 @@ test("lista y filas del día: campos por defecto, río con caudal real, turbidez
   for (const id of ["clorofila", "frentes", "turbidez", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
   const rios = [{ rio: "Sella", spotCosta: "ribadesella", puntos: [{ lat: 43.3, lon: -5.1, slugCaudal: "sella" }, { lat: 43.46, lon: -5.06 }] }];
   const caudales = { sella: { caudal: 500, umbralBajo: 438, umbralAlto: 885, estacion: "Arriondas" } };
-  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas" });
+  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas", umbralAlto: 885 });
   assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 43.47, lon: -5.0 }).nivel, "normal");
   assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 44, lon: -5 }), null);
   assert.equal(T.rioDeLugar(rios, {}, { id: "ribadesella", lat: 43.46, lon: -5.06 }), null);
@@ -496,4 +587,83 @@ test("ⓘ: cada fila de la tabla tiene su explicación en español, inglés y po
   assert.match(vista, /class="info-var"[^`]*aria-expanded="false"[^`]*aria-controls="infoVariable"/);
   assert.doesNotMatch(vista, /\son[a-z]{3,}\s*=\s*["'`]/i);
   assert.match(leer("tabla.html"), /id="infoVariable"[^>]*role="tooltip"/);
+});
+
+test("color continuo: las anclas caen justo en los cortes, la rampa no retrocede y la banda es la de claseCelda", () => {
+  const P = ESC.posicionRampa;
+  // Anclas: corte a = 0,25, centro = 0,5, corte b = 0,75; media banda más allá = 0 y 1.
+  assert.equal(P(1.5, [1.5, 2.5]), 0.25);
+  assert.equal(P(2, [1.5, 2.5]), 0.5);
+  assert.equal(P(2.5, [1.5, 2.5]), 0.75);
+  assert.equal(P(1, [1.5, 2.5]), 0);
+  assert.equal(P(3, [1.5, 2.5]), 1);
+  assert.equal(P(0, [0.1, 2]), 0, "sin lluvia: verde puro (el mínimo posible)");
+  assert.equal(P(60, [40, 60], { invertida: true }), 0.25, "índice: más es mejor");
+  assert.equal(P(40, [40, 60], { invertida: true }), 0.75);
+  assert.ok(Math.abs(P(2, [0.2, 2], { log: true }) - 0.75) < 1e-12, "clorofila en logaritmos");
+  // Justo pasado un corte, solo un poco distinto.
+  assert.ok(P(1.51, [1.5, 2.5]) - P(1.49, [1.5, 2.5]) < 0.015, "2 cm de ola = 1 % de la rampa");
+  // Monótona, entre 0 y 1, en todas las escalas con cortes.
+  for (const [id, e] of Object.entries(ESC.ESCALAS)) {
+    const listas = Array.isArray(e.cortes) && e.cortes.length === 2 ? [e.cortes] : e.cortes && !Array.isArray(e.cortes) ? Object.values(e.cortes) : [];
+    for (const [a, b] of listas) {
+      let antes = -1;
+      for (let i = 0; i <= 400; i++) {
+        const v = (a - (b - a)) + (i * 3 * (b - a)) / 400;
+        const t = P(v, [a, b], { log: id === "clorofila" && v > 0 });
+        if (id === "clorofila" && v <= 0) continue;
+        assert.ok(t >= 0 && t <= 1 && t >= antes - 1e-12, `${id} [${a}, ${b}] en ${v}: ${t} tras ${antes}`);
+        antes = t;
+      }
+    }
+  }
+  // La banda de la posición es la de claseCelda (fuera de los cortes exactos).
+  const casos = [
+    ["ola", "ola", [0.2, 1.2, 1.7, 2.4, 2.6, 4], ["costa", "embarcacion", "submarina"]],
+    ["viento", "viento", [3, 14, 19, 22, 29, 31, 50], ["costa", "submarina"]],
+    ["indice", "indice", [5, 39, 41, 59, 61, 95]], ["mar", "mar", [10, 40, 70]], ["rachas", "rachas", [10, 35, 45]],
+    ["periodo", "periodo", [5, 9, 12]], ["nubes", "nubes", [0, 30, 80, 100]], ["coefMarea", "coefMarea", [40, 75, 100]],
+    ["tempAire", "tempAire", [-3, 12, 25]], ["corriente", "corriente", [0.3, 0.7, 1.5, 2.4], ["costa", "submarina"]],
+  ];
+  for (const [id, campo, valores, modos = ["costa"]] of casos) for (const v of valores) for (const modalidad of modos) {
+    const p = ESC.posicionCelda(id, { [campo]: v }, { modalidad });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda(id, { [campo]: v }, { modalidad }), `${id} ${v} ${modalidad}`);
+  }
+  for (const v of [0, 0.05, 1, 3]) for (const paso of [1, 3]) {
+    const p = ESC.posicionCelda("lluvia", { lluvia: v }, { paso });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("lluvia", { lluvia: v }, { paso }), `lluvia ${v}/${paso}`);
+  }
+  for (const v of [0.05, 0.5, 3]) for (const modalidad of ["costa", "submarina"]) {
+    const p = ESC.posicionCelda("clorofila", { clorofila: { v } }, { modalidad });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("clorofila", { clorofila: { v } }, { modalidad }), `clorofila ${v}`);
+  }
+  for (const v of [8, 12.5, 13.5, 15, 20.5, 21.5, 25]) {
+    const p = ESC.posicionCelda("tempAgua", { tempAgua: v }, { rango: [14, 20] });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("tempAgua", { tempAgua: v }, { rango: [14, 20] }), `tempAgua ${v}`);
+  }
+  for (const a of [{ anomalia: 0.3, estado: "normal" }, { anomalia: -1.5, estado: "normal" }, { anomalia: 2.5, estado: "calor" }]) {
+    const p = ESC.posicionCelda("aguaNormal", { aguaNormal: a });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("aguaNormal", { aguaNormal: a }), JSON.stringify(a));
+  }
+  // Por categorías: tres escalones; sin color, null.
+  assert.deepEqual(ESC.posicionCelda("marea", { nivelMar: 1, mareaTend: "sube" }), { escala: "semaforo", t: 0 });
+  assert.deepEqual(ESC.posicionCelda("marea", { nivelMar: 1, mareaTend: "baja" }), { escala: "semaforo", t: 0.5 });
+  assert.deepEqual(ESC.posicionCelda("solunar", { solunar: "mayor" }), { escala: "secuencial", t: 1 });
+  assert.equal(ESC.posicionCelda("sol", { luz: "dia" }), null);
+});
+
+test("color continuo: cada casilla se funde con las de al lado por el punto medio, sin cruzar el «ahora» ni las casillas sin color", () => {
+  const s = (t) => ({ escala: "semaforo", t });
+  const f = ESC.fondosFila([s(1), s(0.5), s(0.5), null, s(0), { escala: "secuencial", t: 1 }, s(0.2)], (k) => k === 2);
+  assert.deepEqual(f[0], { escala: "semaforo", ti: 1, t: 1, td: 0.75 });
+  assert.deepEqual(f[1], { escala: "semaforo", ti: 0.75, t: 0.5, td: 0.5 }, "corte entre 1 y 2");
+  assert.deepEqual(f[2], { escala: "semaforo", ti: 0.5, t: 0.5, td: 0.5 });
+  assert.equal(f[3], null);
+  assert.deepEqual(f[4], { escala: "semaforo", ti: 0, t: 0, td: 0 }, "no se funde con otra escala");
+  assert.equal(f[0].td, f[1].ti, "el mismo color a los dos lados del borde");
+  // Rampa en OKLCH: los extremos y el centro son los tokens exactos.
+  const R = ["#CDEED8", "#FCE3A0", "#F9CDCA"];
+  assert.equal(ESC.colorRampa(R, 0), R[0]);
+  assert.equal(ESC.colorRampa(R, 0.5), R[1]);
+  assert.equal(ESC.colorRampa(R, 1), R[2]);
 });
