@@ -1,0 +1,24 @@
+{
+  "id": "nazare",
+  "caja": { "oeste": -9.75, "este": -8.95, "sur": 39.30, "norte": 39.90 },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "titulo": "¿Qué hay bajo<br>Nazaré?",
+  "frase_final": "Los peces viven en los veriles y cantiles. <em>Costaviva te dice cuándo ir.</em>",
+  "cta": "costaviva.org",
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    "Relieve ×5 en vertical. No sirve para navegar."
+  ],
+  "render": {
+    "camara": { "azimut": [-86, -76], "elevacion": [40, 35], "distancia": [180, 260], "objetivo": [[10, -3, 0], [0, -6, 0]] }
+  },
+  "etiquetas": [
+    { "texto": "Nazaré", "tipo": "pueblo", "lon": -9.071, "lat": 39.602 },
+    { "texto": "Peniche", "tipo": "pueblo", "lon": -9.381, "lat": 39.356 },
+    { "texto": "Veril de 50 m", "sub": "aquí se pesca", "tipo": "veril", "isobata": -50, "lon": -9.30, "lat": 39.42 },
+    { "texto": "Cañón de Nazaré", "sub": "−1.250 m a 30 km de Nazaré", "tipo": "rasgo", "lon": -9.45, "lat": 39.60, "minimo_radio_km": 3 }
+  ]
+}

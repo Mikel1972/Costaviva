@@ -1,0 +1,132 @@
+{
+  "id": "vasco",
+  "caja": {
+    "oeste": -3.4,
+    "este": -1.3,
+    "sur": 43.25,
+    "norte": 44.2
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "nivel_final_m": -3800,
+  "titulo": "¿Qué hay bajo<br>la costa vasca?",
+  "frase_final": "Los peces viven en los veriles y cantiles. <em>Costaviva te dice cuándo ir.</em>",
+  "cta": "costaviva.org",
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    "Relieve ×5 en vertical. No sirve para navegar."
+  ],
+  "etiquetas": [
+    {
+      "texto": "Bakio",
+      "tipo": "pueblo",
+      "lon": -2.811,
+      "lat": 43.429,
+      "ajuste": {
+        "palo": -50,
+        "dx": 70
+      }
+    },
+    {
+      "texto": "Bermeo",
+      "tipo": "pueblo",
+      "lon": -2.724,
+      "lat": 43.421,
+      "ajuste": {
+        "palo": 40,
+        "dx": 125
+      }
+    },
+    {
+      "texto": "Getaria",
+      "tipo": "pueblo",
+      "lon": -2.2045,
+      "lat": 43.3036,
+      "ajuste": {
+        "palo": -50,
+        "dx": 40
+      }
+    },
+    {
+      "texto": "Donostia",
+      "tipo": "pueblo",
+      "lon": -1.9812,
+      "lat": 43.3183,
+      "ajuste": {
+        "palo": 60
+      }
+    },
+    {
+      "texto": "Capbreton",
+      "tipo": "pueblo",
+      "lon": -1.431,
+      "lat": 43.642,
+      "ajuste": {
+        "palo": 55
+      }
+    },
+    {
+      "texto": "Veril de 50 m",
+      "sub": "aquí se pesca",
+      "tipo": "veril",
+      "isobata": -50,
+      "lon": -2.6,
+      "lat": 43.39,
+      "ajuste": {
+        "palo": 110,
+        "dx": -150
+      }
+    },
+    {
+      "texto": "Plataforma continental",
+      "sub": "llana, entre −100 y −150 m",
+      "tipo": "rasgo",
+      "lon": -2.1,
+      "lat": 43.44,
+      "ajuste": {
+        "palo": 110,
+        "dx": -120
+      },
+      "hasta_m": -760
+    },
+    {
+      "texto": "Cañón de Capbreton",
+      "sub": "−200 m a 4 km de la playa",
+      "tipo": "rasgo",
+      "lon": -1.5,
+      "lat": 43.663,
+      "minimo_radio_km": 1,
+      "ajuste": {
+        "palo": -80,
+        "dx": -170
+      },
+      "margen_m": 560
+    },
+    {
+      "texto": "Talud continental",
+      "tipo": "rasgo",
+      "lon": -2.9,
+      "lat": 43.58,
+      "ajuste": {
+        "palo": 110,
+        "dx": -60
+      },
+      "hasta_m": -2600,
+      "sub": "cae unos 850 m en 4 km"
+    },
+    {
+      "texto": "Cañón de Capbreton",
+      "sub": "más de 3.000 m",
+      "tipo": "rasgo",
+      "lon": -3.2,
+      "lat": 43.784,
+      "minimo_radio_km": 2,
+      "ajuste": {
+        "palo": 170,
+        "dx": 40
+      }
+    }
+  ]
+}
