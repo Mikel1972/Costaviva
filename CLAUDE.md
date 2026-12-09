@@ -7685,3 +7685,62 @@ salida pasada se pide la hora. Tocar la pastilla la borra.
 - La matriz guarda en cada momento de la salida `datos.avistamientos`
   ([{tipo, hora}]). Sin la tabla, el diario y la matriz siguen igual.
 - Test: `test/avistamientos.test.js`.
+
+## 📋 Vista de tabla `/tabla` (2026-12-09, Mikel: «para los móviles sería más cómodo una "tabla" de ubicaciones cercanas»)
+
+Prototipo, **sin SQL, sin IA, sin API de pago**. El mapa en filas: lista de
+sitios y, al tocar uno, su tabla de horas.
+
+- **Página** `tabla.html` (mismo armazón, sesión y Premium que el diario;
+  en `CON_LOGIN`, `PAGINAS_I18N` y la lista blanca de `rutas-publicas.js`).
+  Entrada: interruptor «🗺️ Mapa | 📋 Tabla» en su cabecera, botón 📋 en la
+  cabecera del mapa y «📋 Tabla de sitios y horas» en el menú 👤 de mapa,
+  diario, alarma y grupos. El menú inferior no cambia (5 píldoras no caben a
+  360 px); en /tabla queda activa «Mapa».
+- **Lógica pura** `assets/js/tabla.js` (test `test/tabla.test.js` en
+  tests.yml): columnas de −4 h a +7 días (cada hora hasta el final de
+  mañana, luego cada 3 h en punto; en las de 3 h la lluvia se suma y la
+  racha es la máxima), colores (índice = `NivelIndice`; ola por modalidad,
+  viento, rachas, lluvia, mar de fondo y corriente con umbrales de diseño),
+  días 4-7 «menos fiable» (más claros), medido/estimado, **pasado solo
+  medido** (sin medida, casilla vacía; nunca el modelo), mejor ventana del
+  día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
+  ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
+  favoritos + puntos propios. Copias literales con test: `indiceMar()` de
+  index.html y `factorCamara()` de `functions/_lib/oleaje-camaras.js`.
+- **Pintado y red** `assets/js/tabla-vista.js`: `/prevision` (y
+  `?region=nz` si el centro está en NZ), `/meteo/marine` + `/meteo/forecast`
+  por sitio (≤ 10 variables cada una, con los respaldos de la ficha; caché
+  30 min en memoria y `sessionStorage`; 3 sitios a la vez), boyas de
+  `fuentes-gratuitas/boyas/copernicus.json` (serie de las últimas ~6 h),
+  radares HF de `corrientes-radar/`, `especies.json` y el índice del motor
+  (`VA.indiceSpotHoras`, o `VA.calcularVentana` con una especie elegida).
+- **Medido** = spot público con boya a ≤ 40 km y dato de ≤ 4 h, cámara del
+  spot con lectura de ≤ 12 h, o radar HF a ≤ 6 km: borde continuo y sello
+  «📡 medido»; la ola se corrige como en la ficha (cámara > boya, más el
+  sesgo por plazo con orilla propia) y las horas pasadas enseñan lo medido
+  (boya: ola de mar abierto, periodo, dirección y agua; cámara: ola; radar:
+  corriente). **Estimado** = todo lo demás (spots sin medida cerca, pueblos,
+  puntos del usuario): borde discontinuo, tono claro, sello «≈ estimado»;
+  pueblos y puntos = el modelo en ese punto (mar abierto, sin abrigo).
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (~3.500: ES, PT,
+  NZ; 120 kB), generado una vez con `scripts/pueblos/generar-pueblos-costa.mjs`
+  (cabecera: cómo rehacerlo). Lugares de **GeoNames** (CC BY 4.0; Overpass
+  de OSM no respondía desde la sesión) a ≤ 2 km del borde de los polígonos
+  de tierra de OSM del repo (`assets/datos/tierra/`). Azores queda fuera del
+  recorte de `es.geojson`.
+- **+ Añadir punto**: solo con «📍 Estoy aquí» (GPS) o tocando el mapa
+  (Leaflet + mapa base cargados al abrirlo); nombre opcional («Mi punto N»).
+  Se guarda en `spots_usuario` (privado, `tipo` según la modalidad) y
+  aparece también en el mapa. Favoritos con `spots_favoritos`.
+- **Variables** (⚙️): cada fila se enciende o apaga; se recuerda en
+  `localStorage` (`cv-tabla-variables`). Modalidad en `cv-tabla-modalidad`,
+  último centro en `cv-tabla-centro` (GPS ya permitido > último centro >
+  `perfiles.base_*` > elegir zona).
+- **Límites conocidos**: marea del modelo (nivel del mar de Copernicus,
+  sobre el mínimo de la serie; en NZ sin marea porque GLOBAL no la trae y
+  LINZ no está por hora); sin estaciones de AEMET/Euskalmet en el pasado;
+  el índice de un punto propio no usa tipo de fondo ni batimetría; MET da
+  saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
+  interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
+  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil).

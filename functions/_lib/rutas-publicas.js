@@ -35,6 +35,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/login",
   "/diario.html",
   "/diario",
+  // Vista de tabla del mapa (2026-12-09).
+  "/tabla.html",
+  "/tabla",
   "/alarma.html",
   "/alarma",
   "/grupos.html",
