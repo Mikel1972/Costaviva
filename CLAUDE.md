@@ -1503,6 +1503,25 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   entrada `instagram_metricas` de las 48 h, para comparar A y B. En local, solo el
   MP4 sin tocar el calendario: `--sin-apuntar` (ojo: escribe en
   `assets/marketing/reels/`, usa una `--fecha` que no pise uno publicado).
+- **Reel «¿Mapa o tabla?» (2026-12-09)**: `scripts/marketing/reel-tabla.mjs` +
+  `plantillas/reel-tabla.html`, 8 s, para presentar `/tabla`. Los reels morían
+  antes de 3 s: sin logo al principio; desde el fotograma 1 la tabla de un spot
+  ya se desplaza por las horas con «¿Mapa o tabla?» enorme (0-1,5 s), foco en
+  índice, ola, viento y agua con «Todo, hora a hora, 7 días» (1,5-4), el
+  interruptor «Mapa | Tabla» con «Elige cómo verlo» (4-6) y logo + «Prueba 14
+  días gratis» + costaviva.org (6-8). Diseño «Azulejo atlántico». La tabla es
+  la DE VERDAD: `reel-tabla-captura.mjs` abre `tabla.html` en un Chromium de
+  móvil con `test/navegador/web.mjs` (sesión falsa, nada hacia producción) y
+  guarda una captura por fotograma; los datos son INVENTADOS
+  (`reel-tabla-datos.mjs`), el vídeo lo dice («Datos de ejemplo») y el post no
+  da ningún número suyo. El mapa es un dibujo con `assets/datos/tierra/` (©
+  OpenStreetMap contributors en el propio mapa): el mapa real usa teselas de
+  fuera. Spots públicos: Bakio (es), Raglan (en, NZ: sin marea, la tabla de NZ
+  no la tiene), Peniche (pt). Sin clip (`clip: null`) ni música. A mano:
+  `tipo: tabla` + `idioma` (es / en = NZ / pt = artefacto para subir a mano).
+  En local: `node reel-tabla.mjs --idioma es --salida /tmp/x.mp4 --fotogramas
+  /tmp/x.png` (con `NAVEGADOR_CDN_CACHE=<carpeta>` si no hay CDN directa).
+  Test: `test/reel-tabla.test.js`.
 - **Piezas de Nueva Zelanda (2026-10-11)**, en inglés: lógica pura en
   `scripts/marketing/pieza-nz.mjs`, red y disco en `generar-nz.mjs` (se
   importa solo con `MERCADO=nz`: fija `I18n.fijarIdioma("en")` para que los
