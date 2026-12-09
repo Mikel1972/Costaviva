@@ -7998,6 +7998,79 @@ sitios y, al tocar uno, su tabla de horas.
   tocar fuera, teclado, y la de ⚙️ Variables no marca la casilla; con
   `CAPTURA_TABLA` guarda `tabla-info.png`).
 
+### Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «Cuando entramos por el mapa tenemos la visualización del spot con la cámara, las especies que se pueden pescar y demás. En cambio, en tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no pescar»)
+
+Sin SQL, sin IA, sin API de pago. Lo puro en `assets/js/ficha-lugar.js`
+(test `test/ficha-lugar.test.js` en tests.yml); el pintado en
+`tabla-vista.js`; marcado en `tabla.html` (`#detalleFicha`).
+
+- **Sitio en la hoja**: la hoja de detalle baja entera (`#hojaScroll`):
+  info, ficha, tabla de horas (con su propio desplazamiento y cabeceras
+  fijas; al llegar a ella ocupa la pantalla bajo la cabecera, `max-height`),
+  leyenda y pie. Arriba, «⬇️ Tabla de horas» (baja hasta ella) y
+  «🗺️ Ver en el mapa». Cada bloque es un `<details>` (`data-bloque`
+  camara/especies/avisos); abierto o cerrado se recuerda en `localStorage`
+  `cv-tabla-ficha` (`FL.bloquesAbiertos`, try/catch). Por defecto, abiertos.
+- **📷 Cámara en vivo**: solo si la tarjeta lleva «📷 cámara en vivo»
+  (`T.camaraEnVivo`, la regla del punto verde del mapa). Propia viva
+  (`T.camaraPropiaViva`: fila de `camara_estado` de ≤ 6 h con señal):
+  vídeo HLS (hls.js 1.6.15 de cdnjs, el mismo del mapa, cargado solo
+  entonces) o la imagen de `/webcam/<slug>` refrescada cada minuto; si no
+  carga, se quita. `FL.WEBCAMS_HLS`/`WEBCAMS_HLS_FUENTE` son **copia** de
+  las de index.html (las leen también `daily-report.yml` y
+  `buscar-camaras.mjs`, por eso no se mueven): el test falla si no son
+  iguales; si el robot cambia una URL, en los dos. Las de terceros, con
+  las MISMAS funciones que el mapa, que ahora viven en
+  `camaras-externas.js`: `camarasExternasVisibles(slug, camaras)` (antes en
+  index.html) y `htmlCamarasTerceros(lista, idioma, t)` (embebidas con
+  atribución, fotograma de Skyline con su dueño, botones «Ver cámara»);
+  Windy con `htmlCamarasWindy`. Tocar la imagen o el vídeo la amplía
+  (`#zoomCam`, `zoom-foto.js` como el mapa); Escape cierra el visor y no
+  la hoja.
+- **🐟 Qué se pesca aquí ahora** (`FL.especiesAqui`): especies de
+  `especies.json` con presencia ESTE mes en la región del sitio
+  (`VA.regionPorCoordenadas` de sus coordenadas: vale para pueblos y
+  puntos) y la modalidad elegida (`VA.especiesParaModalidad`), con talla
+  mínima (`VA.tallasParaRegion`, la de Euskadi solo en su costa; en NZ solo
+  el enlace de MPI del área) y sello rojo `veda` / `prohibida` / `solo
+  captura y suelta` (`VA.vedaActiva`, `tipo` de la veda). Orden del mapa:
+  nota de ahora de cada especie (`VA.calcularVentana` en la hora actual,
+  mismo contexto que la fila del índice, `contextoIndice`) de mayor a
+  menor; las vedadas al final. Se ven las 6 mejores y TODAS las vedadas;
+  el resto con «Ver N más». Tocar una = elegirla en `#selEspecie` (si no
+  está en el desplegable, se añade): la fila del índice se repinta sin
+  pedir nada (`pintarTablaDetalle`) y la lista se recalcula; tocarla otra
+  vez vuelve a «Todas». Pie: «manda siempre la norma publicada».
+- **⚠️ Avisos y normas**: agua frente a lo normal (ola de calor / más fría,
+  `avisos-agua.js`, los textos `mapa.avisos_agua.*` del mapa; del sitio que
+  da los datos) y río crecido (`T.rioDeLugar` con `umbralAlto`, nivel
+  «alto»); zonas sin pesca o con limitaciones DENTRO o a ≤ 3 km del punto
+  (`zonasCercaDe`/`distanciaZonaKm`/`regionZonasDe`, nuevas en
+  `zonas-sin-pesca.js`, sobre el mismo geojson del mapa; regla en el
+  idioma, norma con enlace y «contorno aproximado»; nunca dice «fuera»);
+  licencia (`FL.licenciaDe`: España, Portugal continental con la DGRM,
+  Azores/Madeira su licencia regional; enlace a `/spots/fishing-licence`
+  en es/en/pt, como la ficha pública; NZ nada).
+- **«🗺️ Ver en el mapa»** (`FL.enlaceMapa`): `/?spot=<slug o id>&lat=&lon=`
+  (un pueblo, solo `lat`/`lon`). index.html lo lee con `leerEnlaceMapa`
+  (**copia literal** de la de ficha-lugar.js, el test las compara):
+  `DESTINO_URL` fija la región de arranque, centra a zoom 12, no deja que
+  la base del usuario mueva el mapa (`centrarEnZonaUsuario`) y
+  `abrirDestinoUrl()` abre la ficha del spot o del punto en cuanto su
+  marcador está (spots de España, región NZ al cargar, puntos de Supabase)
+  y **después del `load`** (antes, abrir la ficha bloqueaba la carga en
+  Chromium). Con parámetros el móvil no salta a /tabla (`debeIrATabla`).
+- Textos `tabla.ficha.*` en es/en/pt (glosario: veda→defeso, talla
+  mínima→tamanho mínimo). Sin `on*=`.
+- Prueba en el navegador (`test/navegador/tabla.test.mjs`): especies.json
+  con una veda INVENTADA del sargo para que el sello salga cualquier mes y
+  `/webcam/bakio` con una foto del repo; cámara solo en el spot con cámara
+  viva, sello «veda» al final, talla, tocar una especie cambia
+  `#selEspecie` y la fila del índice (la vedada: «veda»), plegado
+  recordado, visor con Escape, avisos (ola de calor, licencia), axe, y
+  `/?spot=bakio&lat=…` abre el mapa con la ficha de Bakio en el móvil. Con
+  `CAPTURA_FICHA=<ruta.png>` guarda la captura (y `-avisos.png`).
+
 ## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
 
 Para los campos que solo tenían el valor de hoy (agua más cálida o más fría

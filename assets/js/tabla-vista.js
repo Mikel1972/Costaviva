@@ -17,6 +17,10 @@
 //     solo si hay puntos de usuario (¿su punto está en mar abierto o toma
 //     los datos del pueblo de costa más cercano?).
 //   - Supabase: spots_usuario y spots_favoritos (tablas de siempre, RLS).
+//   - Ficha del sitio encima de la tabla (assets/js/ficha-lugar.js): cámara
+//     (/webcam/<slug>, HLS y las de terceros, como el mapa), especies de
+//     especies.json, zonas sin pesca (assets/datos/zonas-sin-pesca/) y
+//     avisos del agua (los mismos que la fila «Agua vs normal» y el río).
 // Sin IA, sin API de pago. Sin on*= (CSP): addEventListener.
 
 import * as T from "./tabla.js";
@@ -29,6 +33,9 @@ import { zonaPorCoordenadas, horaLocalISO, isoLocal, paramZona, msAproxDeEtiquet
 import { solLuna } from "./sol-luna.js";
 import { iluminacionLunar, coeficienteMareaAstronomico } from "./reglas-expertas.js";
 import { cargarSimulacion, atribucionSimulacion } from "./simulaciones.js";
+import * as FL from "./ficha-lugar.js";
+import { camarasExternasVisibles, htmlCamarasTerceros, htmlCamarasWindy, esCamaraWindy } from "./camaras-externas.js";
+import { REGIONES_ZONAS, regionZonasDe, zonasCercaDe } from "./zonas-sin-pesca.js";
 
 const I18n = globalThis.I18n;
 const t = (k, v) => I18n.t(k, v);
@@ -61,6 +68,7 @@ const E = {
   boyas: null, radar: [], datos: null, lugares: [], vars: T.variablesActivas(null), lista: T.camposLista(null),
   rios: [], caudales: {}, capas: {}, sims: {}, camaras: {}, mascara: null,
   abierto: null, puntoNuevo: null, mapa: null, marcador: null,
+  dAbierto: null, ficha: FL.bloquesAbiertos(null), zonas: {}, camaraDe: null,
 };
 let supabase = null, usuario = null;
 
@@ -187,6 +195,17 @@ const diasDesde = (fecha, hoy) => Math.round((Date.parse(`${hoy}T12:00:00Z`) - D
 
 let avisosAgua = null;
 const avisosCache = new Map();
+// Agua frente a lo normal de un spot público (avisos-agua.js, como el mapa):
+// una vez por spot y día; null sin climatología o sin dato.
+async function avisoAguaDe(lugar, hoy) {
+  if (lugar?.tipo !== "spot" || !lugar.slug) return null;
+  avisosAgua ||= import("./avisos-agua.js");
+  const A = await avisosAgua;
+  const k = `${lugar.slug}|${hoy}`;
+  if (!avisosCache.has(k)) avisosCache.set(k, A.avisoAguaDeSpot(lugar.slug, hoy).catch(() => null));
+  return avisosCache.get(k);
+}
+
 async function diariosDe(lugar, zona, ahora) {
   const hoy = ahora.slice(0, 10);
   const nz = lugar.lat < 0;
@@ -207,11 +226,7 @@ async function diariosDe(lugar, zona, ahora) {
     const tv = T.turbidezVigente(lugar.turbidezDato, hoy);
     if (tv) out.turbidez = tv;
     if (quiere("aguaNormal")) tareas.push((async () => {
-      avisosAgua ||= import("./avisos-agua.js");
-      const A = await avisosAgua;
-      const k = `${lugar.slug}|${hoy}`;
-      if (!avisosCache.has(k)) avisosCache.set(k, A.avisoAguaDeSpot(lugar.slug, hoy).catch(() => null));
-      const e = await avisosCache.get(k);
+      const e = await avisoAguaDe(lugar, hoy);
       if (e) out.aguaNormal = { anomalia: e.anomalia_c, estado: e.estado, dias: e.dias_seguidos, tope: e.racha_tope, fecha: e.fecha, media: e.media_c, periodo: e.periodo, dois: e.dois };
     })());
   }
@@ -297,18 +312,25 @@ async function datosLugar(lugar) {
   return { zona, ahora, horas, medidas, diarios, futuros, sim, ...med };
 }
 
-function notasIndice(lugar, d, horasPedidas) {
-  if (!E.datos) return {};
-  const idx = horasPedidas.map((h) => d.horas.findIndex((x) => x.hora === h)).filter((i) => i >= 0);
-  if (!idx.length) return {};
+// Contexto del motor del índice para un sitio (el mismo para la tabla y la
+// lista de especies de la ficha).
+function contextoIndice(lugar, d) {
   const region = VA.regionPorCoordenadas(lugar.lat, lugar.lon);
-  const ctx = {
+  return {
     lat: lugar.lat, lon: lugar.lon, modalidad: E.modalidad, zona: d.zona, region,
     reglasModalidad: E.datos.reglas_por_modalidad, reglasExpertas: E.datos.reglas_expertas,
     b0: E.datos.indice?.b0_logodds ?? 0,
     turbidez: E.modalidad === "embarcacion" ? null : lugar.turbidez || null,
     horaActual: d.ahora, datosMedidos: d.clase.tipo === "medido",
   };
+}
+
+function notasIndice(lugar, d, horasPedidas) {
+  if (!E.datos) return {};
+  const idx = horasPedidas.map((h) => d.horas.findIndex((x) => x.hora === h)).filter((i) => i >= 0);
+  if (!idx.length) return {};
+  const ctx = contextoIndice(lugar, d);
+  const region = ctx.region;
   // 〰 Frentes en el índice (embarcación y submarina), como el mapa: solo
   // para las horas de hoy (la capa es del día).
   const hoy = d.ahora.slice(0, 10);
@@ -775,6 +797,7 @@ async function abrirDetalle(id) {
   }
   cerrarInfo();
   E.abierto = l;
+  E.dAbierto = null;
   $("detalleNombre").textContent = l.nombre;
   $("detalleSello").innerHTML = sellos(l);
   $("detalleInfo").textContent = t("tabla.cargando_datos");
@@ -782,21 +805,286 @@ async function abrirDetalle(id) {
   $("detallePie").innerHTML = "";
   actualizarBotonFavorito();
   $("btnBorrarPunto").hidden = l.tipo !== "propio";
+  const otro = E.fichaDe !== l.id;
+  pintarFichaInicial(l);
+  if (otro) $("hojaScroll").scrollTop = 0;
   $("hojaDetalle").classList.add("visible");
   try {
     const d = await datosLugar(l);
     if (E.abierto !== l) return;
-    const cols = T.columnasHoras(d.ahora);
-    const notas = notasIndice(l, d, cols.map((c) => c.hora));
+    E.dAbierto = d;
     $("detalleInfo").textContent = textoInfo(l, d);
-    $("detalleTabla").innerHTML = htmlTabla(l, d, notas);
-    $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}`;
-    // Que se vea la columna de «ahora» al abrir.
-    const ahora = $("detalleTabla").querySelector("th.ahora");
-    if (ahora) $("detalleTabla").scrollLeft = Math.max(0, ahora.offsetLeft - 140);
+    pintarTablaDetalle(l, d);
+    pintarEspeciesFicha(l, d);
+    pintarAvisosFicha(l, d);
   } catch (e) {
-    if (E.abierto === l) $("detalleInfo").textContent = t("tabla.sin_datos");
+    if (E.abierto !== l) return;
+    $("detalleInfo").textContent = t("tabla.sin_datos");
+    pintarEspeciesFicha(l, null);
+    pintarAvisosFicha(l, null);
   }
+}
+
+// La tabla de horas del sitio abierto (también al elegir una especie en la
+// ficha: solo cambia la fila del índice, sin volver a pedir nada).
+function pintarTablaDetalle(l, d) {
+  const cols = T.columnasHoras(d.ahora);
+  const notas = notasIndice(l, d, cols.map((c) => c.hora));
+  const caja = $("detalleTabla");
+  const izquierda = caja.scrollLeft, arriba = caja.scrollTop, habia = !!caja.querySelector("table");
+  caja.innerHTML = htmlTabla(l, d, notas);
+  $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}`;
+  if (habia) { caja.scrollLeft = izquierda; caja.scrollTop = arriba; return; }
+  // Que se vea la columna de «ahora» al abrir.
+  const ahora = caja.querySelector("th.ahora");
+  if (ahora) caja.scrollLeft = Math.max(0, ahora.offsetLeft - 140);
+}
+
+// ---------------------------------------------------------------------------
+// Ficha del sitio (assets/js/ficha-lugar.js): cámara, qué se pesca aquí
+// ahora, avisos y «Ver en el mapa», encima de la tabla de horas.
+// ---------------------------------------------------------------------------
+function pintarFichaInicial(l) {
+  if (E.fichaDe !== l.id) E.especiesTodas = false;
+  E.fichaDe = l.id;
+  $("detalleFicha").hidden = false;
+  $("fichaVerMapa").href = FL.enlaceMapa(l);
+  for (const el of document.querySelectorAll("#detalleFicha details[data-bloque]")) el.open = E.ficha[el.dataset.bloque] !== false;
+  if (E.camaraDe !== l.id) pintarCamaraFicha(l);
+  $("fichaEspecies").hidden = true;
+  $("fichaAvisos").hidden = true;
+}
+
+let camTimer = null, camHls = null;
+function pararCamara() {
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camHls) { try { camHls.destroy(); } catch {} camHls = null; }
+  cerrarZoomCam();
+  E.camaraDe = null;
+  $("fichaCamaraCuerpo").innerHTML = "";
+  $("fichaCamara").hidden = true;
+}
+
+// Solo con «📷 cámara en vivo» (la regla del punto verde del mapa): la propia
+// (vídeo o la imagen de /webcam/<slug>, que se refresca cada minuto) y las de
+// terceros que el mapa enseña, con su dueño y su enlace.
+function pintarCamaraFicha(l) {
+  pararCamara();
+  if (l.tipo !== "spot" || !l.camaraVivo) return;
+  E.camaraDe = l.id;
+  const idioma = I18n.idioma();
+  const propia = T.camaraPropiaViva(l.slug, E.camaras) ? FL.camaraPropia(l.slug) : null;
+  const terceros = camarasExternasVisibles(l.slug, E.camaras);
+  const alt = t("mapa.cam.alt", { nombre: l.nombre });
+  let html = "";
+  if (propia?.tipo === "imagen") {
+    html += `<figure class="cam-propia"><button type="button" class="cam-ampliar" aria-label="${esc(t("tabla.ficha.ampliar"))}"><img id="fichaCamImg" src="${esc(propia.url)}" alt="${esc(alt)}"></button><figcaption>${esc(t("mapa.cam.cada_minuto"))}</figcaption></figure>`;
+  } else if (propia?.tipo === "hls") {
+    html += `<figure class="cam-propia"><video id="fichaCamVideo" class="cam-video" muted autoplay playsinline aria-label="${esc(alt)}"></video><figcaption>${esc(t("mapa.cam.video", { fuente: propia.fuente || t("mapa.cam.fuente_externa") }))}</figcaption></figure>`;
+  }
+  const otras = terceros.filter((c) => !esCamaraWindy(c));
+  const windy = terceros.filter((c) => esCamaraWindy(c));
+  if (otras.length) html += htmlCamarasTerceros(otras, idioma, t);
+  if (windy.length) html += htmlCamarasWindy(windy, idioma, t);
+  if (otras.length || windy.length) html += `<p class="nota-ficha">${esc(t("mapa.cam.terceros"))}</p>`;
+  if (!html) return;
+  $("fichaCamaraCuerpo").innerHTML = html;
+  $("fichaCamara").hidden = false;
+  const quitarPropia = () => {
+    $("fichaCamaraCuerpo").querySelector(".cam-propia")?.remove();
+    if (camTimer) { clearInterval(camTimer); camTimer = null; }
+    if (!$("fichaCamaraCuerpo").querySelector("img, video, iframe, a")) $("fichaCamara").hidden = true;
+  };
+  const img = $("fichaCamImg");
+  if (img) {
+    img.addEventListener("error", quitarPropia);
+    camTimer = setInterval(() => {
+      const el = $("fichaCamImg");
+      if (!el || E.camaraDe !== l.id) { clearInterval(camTimer); camTimer = null; return; }
+      el.src = FL.camaraPropia(l.slug).url;
+    }, FL.REFRESCO_WEBCAM_MS);
+  }
+  const video = $("fichaCamVideo");
+  if (video) arrancarHls(video, propia.url, quitarPropia);
+}
+
+// hls.js (la misma versión que el mapa), solo cuando hay un vídeo que ver.
+const HLS_JS = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.min.js";
+async function arrancarHls(video, url, fallo) {
+  try {
+    if (!window.Hls) await cargarScript(HLS_JS);
+  } catch { /* sin hls.js: el nativo de Safari, o nada */ }
+  if (!video.isConnected) return;
+  if (window.Hls && window.Hls.isSupported()) {
+    camHls = new window.Hls();
+    camHls.loadSource(url);
+    camHls.attachMedia(video);
+    camHls.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+    camHls.on(window.Hls.Events.ERROR, (_e, data) => { if (data.fatal) { try { camHls.destroy(); } catch {} camHls = null; fallo(); } });
+  } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = url;
+    video.addEventListener("error", fallo, { once: true });
+  } else fallo();
+}
+
+// Ampliar la cámara (assets/js/zoom-foto.js, como el mapa): la imagen se
+// clona; el vídeo se mueve al visor y vuelve a su sitio al cerrar.
+let zoomCam = null, videoOrigen = null;
+async function abrirZoomCam(media) {
+  const caja = $("contenidoZoomCam");
+  caja.innerHTML = "";
+  let el;
+  if (media.tagName === "VIDEO") {
+    videoOrigen = media.parentElement;
+    el = media;
+  } else {
+    el = document.createElement("img");
+    el.src = media.src; el.alt = media.alt;
+  }
+  caja.appendChild(el);
+  $("zoomCam").classList.add("visible");
+  $("btnCerrarZoomCam").focus();
+  try {
+    const Z = await import("./zoom-foto.js");
+    if ($("zoomCam").classList.contains("visible")) zoomCam = Z.montarZoom(caja, el, { alClicFuera: cerrarZoomCam });
+  } catch { /* sin zoom: se ve grande igual */ }
+}
+function cerrarZoomCam() {
+  const z = $("zoomCam");
+  if (!z?.classList.contains("visible")) return false;
+  z.classList.remove("visible");
+  zoomCam?.desmontar?.();
+  zoomCam = null;
+  const v = $("contenidoZoomCam").querySelector("video");
+  if (v && videoOrigen) { v.style.transform = ""; videoOrigen.prepend(v); }
+  videoOrigen = null;
+  $("contenidoZoomCam").innerHTML = "";
+  return true;
+}
+
+// 🐟 Qué se pesca aquí ahora: especies del mes en la región del sitio con la
+// modalidad elegida, con talla mínima y veda; tocar una la pone en la tabla.
+function notasEspeciesAhora(l, d, especies) {
+  const out = {};
+  if (!E.datos || !d?.horas?.length) return out;
+  let i = d.horas.findIndex((h) => h.hora === d.ahora);
+  if (i < 0) i = d.horas.findIndex((h) => h.hora > d.ahora);
+  if (i < 0) return out;
+  const ctx = contextoIndice(l, d);
+  if (E.modalidad !== "costa" && d.diarios?.contextoFrentes) ctx.frentes = d.diarios.contextoFrentes;
+  for (const e of especies) {
+    try {
+      const r = VA.calcularVentana(e, E.datos.reglas_por_defecto, d.horas, { ...ctx, soloIndices: new Set([i]) })[i];
+      if (r && !r.prohibida && Number.isFinite(r.puntuacion)) out[e.id] = r.puntuacion;
+    } catch { /* sin nota: detrás de las que la tienen */ }
+  }
+  return out;
+}
+
+function textoTalla(x) {
+  if (!x) return "";
+  if (Number.isFinite(Number(x.cm)) && x.cm !== null) return I18n.centimetros(x.cm, Number.isInteger(Number(x.cm)) ? undefined : 1);
+  if (Number.isFinite(x.g)) return I18n.preferencias().unidades === "imperial" ? I18n.kilos(x.g / 1000) : `${x.g} g`;
+  return "";
+}
+
+function htmlEspecieFicha(x) {
+  const e = x.especie;
+  const nota = x.nota !== null ? `<span class="nota" data-nivel="${nivelDe(x.nota)}">${x.nota}</span>` : "";
+  const veda = x.veda ? `<span class="sello veda">${esc(t(`tabla.ficha.${x.veda.tipo}`))}</span>` : "";
+  const talla = textoTalla(x.talla);
+  const htmlTalla = talla ? `<span class="talla" title="${esc(t("tabla.ficha.talla", { talla }))}"><span aria-hidden="true">📏 ${esc(talla)}</span><span class="solo-lector">${esc(t("tabla.ficha.talla", { talla }))}</span></span>` : "";
+  const nz = x.talla?.nz ? `<a class="talla-nz" href="${esc(x.talla.url)}" target="_blank" rel="noopener">${esc(t("mapa.va.normas_nz", { area: x.talla.area }))}</a>` : "";
+  return `<li><button type="button" class="esp" data-especie="${esc(e.id)}" aria-pressed="${E.especie === e.id}">${nota}<span class="n">${esc(`${e.emoji || "🐟"} ${I18n.nombre(e)}`)}</span>${veda}${htmlTalla}</button>${nz}</li>`;
+}
+
+const MAX_ESPECIES_FICHA = 6;
+function pintarEspeciesFicha(l, d) {
+  const caja = $("fichaEspecies");
+  if (!E.datos) { caja.hidden = true; return; }
+  const zona = d?.zona || l.zona || zonaPorCoordenadas(l.lat, l.lon);
+  const ahora = d?.ahora || `${horaLocalISO(zona)}:00`;
+  const opc = { region: VA.regionPorCoordenadas(l.lat, l.lon), mes: Number(ahora.slice(5, 7)), modalidad: E.modalidad, euskadi: VA.enEuskadi(l.lat, l.lon) };
+  let lista = FL.especiesAqui(E.datos, opc);
+  if (d) lista = FL.especiesAqui(E.datos, { ...opc, notas: notasEspeciesAhora(l, d, lista.filter((x) => !x.veda).map((x) => x.especie)) });
+  $("fichaEspeciesResumen").textContent = `· ${t(`tabla.mod.${E.modalidad}`)} · ${t("tabla.ficha.especies_n", { n: lista.length })}`;
+  // Compacta: las MAX_ESPECIES_FICHA mejores y todas las vedadas (lo que no
+  // se puede coger siempre a la vista); el resto, con «Ver N más». La
+  // elegida en la tabla también se ve siempre.
+  const ver = E.especiesTodas || lista.length <= MAX_ESPECIES_FICHA + 2
+    ? lista : lista.filter((x, i) => i < MAX_ESPECIES_FICHA || x.veda || x.id === E.especie);
+  const ocultas = lista.length - ver.length;
+  $("fichaEspeciesLista").innerHTML = lista.length
+    ? ver.map(htmlEspecieFicha).join("") + (ocultas ? `<li><button type="button" class="boton ver-mas" id="fichaVerMas">${esc(t("tabla.ficha.ver_mas", { n: ocultas }))}</button></li>` : "")
+    : `<li class="nota-ficha">${esc(t("tabla.ficha.especies_nada"))}</li>`;
+  $("fichaEspeciesNota").textContent = lista.length ? `${t("tabla.ficha.especies_ayuda")} ${t("tabla.ficha.nota_norma")}` : "";
+  caja.hidden = false;
+}
+
+// Tocar una especie de la ficha = elegirla en el selector (otra vez: todas).
+function elegirEspecieFicha(id) {
+  const nuevo = E.especie === id ? "" : id;
+  const sel = $("selEspecie");
+  const e = nuevo ? E.datos?.especies.find((x) => x.id === nuevo) : null;
+  if (nuevo && !e) return;
+  if (e && ![...sel.options].some((o) => o.value === nuevo)) {
+    sel.insertAdjacentHTML("beforeend", `<option value="${esc(nuevo)}">${esc(`${e.emoji || ""} ${I18n.nombre(e)}`.trim())}</option>`);
+  }
+  sel.value = nuevo;
+  E.especie = nuevo;
+  document.querySelectorAll("#fichaEspeciesLista [data-especie]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.especie === nuevo)));
+  if (E.abierto && E.dAbierto) pintarTablaDetalle(E.abierto, E.dAbierto);
+  recalcularLista();
+}
+
+// ⚠️ Avisos y normas: agua frente a lo normal y río crecido (del sitio que da
+// los datos), zonas sin pesca dentro o a ≤ 3 km (del punto mismo) y la
+// licencia de la zona.
+function cargarZonas(region) {
+  if (!region || !REGIONES_ZONAS[region]) return Promise.resolve(null);
+  E.zonas[region] ||= json(REGIONES_ZONAS[region].url);
+  return E.zonas[region];
+}
+
+async function pintarAvisosFicha(l, d) {
+  const fuente = l.datosDe?.lugar || l;
+  const zona = d?.zona || fuente.zona || zonaPorCoordenadas(fuente.lat, fuente.lon);
+  const hoy = (d?.ahora || horaLocalISO(zona)).slice(0, 10);
+  const region = VA.regionPorCoordenadas(l.lat, l.lon);
+  const idioma = I18n.idioma();
+  const enlace = (url, texto) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(texto)}</a>`;
+  const [agua, geo] = await Promise.all([
+    d?.diarios?.aguaNormal ? null : avisoAguaDe(fuente, hoy).catch(() => null),
+    cargarZonas(regionZonasDe(l.lat, l.lon)).catch(() => null),
+  ]);
+  if (E.abierto !== l) return;
+  const items = [];
+  const a = d?.diarios?.aguaNormal || (agua && { anomalia: agua.anomalia_c, estado: agua.estado, dias: agua.dias_seguidos, tope: agua.racha_tope });
+  if (a && (a.estado === "calor" || a.estado === "frio")) {
+    items.push({ texto: esc(t(a.estado === "calor" ? "mapa.avisos_agua.calor" : "mapa.avisos_agua.frio", { anomalia: I18n.difTemp(Math.abs(a.anomalia)), dias: a.tope ? `${a.dias}+` : String(a.dias) })) });
+  }
+  const rio = d?.diarios?.rio || T.rioDeLugar(E.rios, E.caudales, fuente);
+  if (rio?.nivel === "alto" && Number.isFinite(rio.umbralAlto)) {
+    items.push({ texto: esc(t("mapa.avisos_agua.rio", { rio: rio.rio, caudal: `${I18n.num(rio.caudal)} m³/s`, umbral: `${I18n.num(rio.umbralAlto)} m³/s` })) });
+  }
+  for (const z of zonasCercaDe(geo, l.lat, l.lon, { idioma }).slice(0, 3)) {
+    const clave = `tabla.ficha.${z.sinPesca ? "zona" : "fondo"}_${z.dentro ? "dentro" : "cerca"}`;
+    items.push({
+      grave: z.sinPesca,
+      texto: `${esc(t(clave, { nombre: z.nombre, distancia: I18n.distancia(z.km, z.km < 10 ? 1 : 0) }))}<span class="detalle">${z.regla ? esc(z.regla) : ""}${z.url ? ` ${enlace(z.url, z.norma || "↗")}` : ""} ${esc(t("mapa.zonas.aproximado"))}</span>`,
+    });
+  }
+  const lic = FL.licenciaDe(region, idioma);
+  if (lic) {
+    const pie = [lic.oficial ? enlace(lic.oficial, t("tabla.ficha.licencia_dgrm")) : "", `<a href="${esc(lic.pagina)}">${esc(t("tabla.ficha.licencia_donde"))}</a>`].filter(Boolean).join(" · ");
+    items.push({ licencia: true, texto: `${esc(t(`tabla.ficha.licencia_${lic.pais}`))} ${pie}` });
+  }
+  const caja = $("fichaAvisos");
+  if (!items.length) { caja.hidden = true; return; }
+  const avisos = items.filter((x) => !x.licencia).length;
+  $("fichaAvisosResumen").textContent = avisos ? `· ${avisos}` : "";
+  $("fichaAvisosLista").innerHTML = items.map((x) => `<li${x.grave ? ' class="grave"' : ""}>${x.texto}</li>`).join("");
+  caja.hidden = false;
 }
 
 function textoInfo(l, d) {
@@ -813,7 +1101,10 @@ function textoInfo(l, d) {
 
 function cerrarDetalle() {
   cerrarInfo();
+  pararCamara();
   E.abierto = null;
+  E.dAbierto = null;
+  E.fichaDe = null;
   $("hojaDetalle").classList.remove("visible");
 }
 
@@ -1036,6 +1327,7 @@ export async function iniciarTabla(opc = {}) {
   usuario = opc.usuario || null;
   E.vars = T.variablesActivas(leerLS(CLAVE_VARS));
   E.lista = T.camposLista(leerLS(CLAVE_LISTA));
+  E.ficha = FL.bloquesAbiertos(leerLS(FL.CLAVE_BLOQUES));
   const mod = leerLS(CLAVE_MOD);
   if (VA.MODALIDADES.includes(mod)) E.modalidad = mod;
   document.querySelectorAll("#modalidades [data-modalidad]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modalidad === E.modalidad)));
@@ -1122,6 +1414,25 @@ function enganchar() {
     if (b) abrirDetalle(b.dataset.id);
   });
   $("btnCerrarDetalle").addEventListener("click", cerrarDetalle);
+  // Ficha del sitio: bloques plegables recordados, especies y cámara.
+  document.querySelectorAll("#detalleFicha details[data-bloque]").forEach((el) => el.addEventListener("toggle", () => {
+    if (E.ficha[el.dataset.bloque] === el.open) return;
+    E.ficha[el.dataset.bloque] = el.open;
+    guardarLS(FL.CLAVE_BLOQUES, JSON.stringify(E.ficha));
+  }));
+  $("fichaEspeciesLista").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-especie]");
+    if (b) elegirEspecieFicha(b.dataset.especie);
+    if (e.target.closest("#fichaVerMas") && E.abierto) { E.especiesTodas = true; pintarEspeciesFicha(E.abierto, E.dAbierto); }
+  });
+  $("fichaCamaraCuerpo").addEventListener("click", (e) => {
+    const b = e.target.closest(".cam-ampliar");
+    if (b?.querySelector("img")) abrirZoomCam(b.querySelector("img"));
+    else if (e.target.id === "fichaCamVideo") abrirZoomCam(e.target);
+  });
+  $("btnCerrarZoomCam").addEventListener("click", cerrarZoomCam);
+  $("fichaIrTabla").addEventListener("click", (e) => { e.preventDefault(); $("detalleTabla").scrollIntoView({ block: "start", behavior: "smooth" }); });
+  $("contenidoZoomCam").addEventListener("click", (e) => { if (!zoomCam && e.target.id === "contenidoZoomCam") cerrarZoomCam(); });
   $("btnFavorito").addEventListener("click", alternarFavorito);
   $("btnBorrarPunto").addEventListener("click", borrarPunto);
   $("modalidades").addEventListener("click", (e) => {
@@ -1173,6 +1484,7 @@ function enganchar() {
   $("btnGuardarPunto").addEventListener("click", guardarPunto);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (cerrarZoomCam()) return;
     document.querySelectorAll(".modal.visible").forEach((m) => m.classList.remove("visible"));
     if (E.abierto) cerrarDetalle();
   });

@@ -143,7 +143,10 @@ test("la app nunca esconde un enlace por un bloqueo anti-bots (ni con filas viej
 
 test("index.html filtra las externas con externaCuentaComoCaida y el robot usa la lógica compartida", () => {
   const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(index, /CE\.externaCuentaComoCaida\(c, CAMARAS\[clave\]\) && camaraRetirada\(clave\)/);
+  // Desde el 2026-12-09 la regla vive en camaras-externas.js
+  // (camarasExternasVisibles), compartida con la ficha de /tabla.
+  assert.match(index, /CE\.camarasExternasVisibles\(slug, CAMARAS\)/);
+  assert.match(readFileSync(new URL("../assets/js/camaras-externas.js", import.meta.url), "utf8"), /externaCuentaComoCaida\(c, estado\) && camaraOculta\(estado, ahoraMs\)/);
   const robot = readFileSync(new URL("../scripts/camaras/comprobar-camaras.mjs", import.meta.url), "utf8");
   assert.match(robot, /resultadoComprobacionExterna\(camara, status, tipo\)/);
   assert.match(robot, /lecturaSaludExterna\(clave,/);
@@ -415,9 +418,11 @@ test("NZ: el robot acepta octet-stream en imagen_oficial y un 403 en iframe es n
   assert.match(robot, /camara\.modo === "iframe_oficial"\) url = camara\.iframe/);
 });
 
-test("NZ: index.html pinta las embebidas con htmlCamaraIncrustada y la atribución", () => {
+test("NZ: index.html pinta las embebidas con htmlCamaraIncrustada (vía htmlCamarasTerceros) y la atribución", () => {
   const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(index, /CE\.htmlCamaraIncrustada\(c, I18n\.idioma\(\), I18n\.t\)/);
+  assert.match(index, /CE\.htmlCamarasTerceros\(lista, I18n\.idioma\(\), I18n\.t\)/);
+  const modulo = readFileSync(new URL("../assets/js/camaras-externas.js", import.meta.url), "utf8");
+  assert.match(modulo, /incrustadas\.map\(\(c\) => htmlCamaraIncrustada\(c, idioma, t\)\)/);
   for (const idioma of ["es", "en"]) {
     const textos = readFileSync(new URL(`../assets/i18n/${idioma}.js`, import.meta.url), "utf8");
     for (const k of Object.keys(T[idioma])) assert.ok(textos.includes(`"${k}": "${T[idioma][k]}"`), `${idioma}: ${k}`);

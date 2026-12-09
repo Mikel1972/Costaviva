@@ -84,11 +84,61 @@
   .hoja-cab h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0; flex: 1; min-width: 0; }
   .hoja-cab .cerrar { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--tinta); padding: 6px; }
   .hoja-info { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; }
-  .hoja-cuerpo { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+  /* Con la ficha encima (2026-12-09) la hoja entera baja con el dedo; la
+     tabla de horas guarda su propio desplazamiento (cabeceras fijas) y, al
+     llegar a ella, ocupa la pantalla bajo la cabecera. */
+  .hoja-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .hoja-cuerpo { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100dvh - var(--menu-alto, 56px) - 64px); }
   .hoja-pie { padding: 8px 12px 12px; font-size: 11px; color: var(--tinta-2); }
   .hoja-pie .atribucion-meteo, .atribucion-meteo { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 6px; }
   .atribucion-meteo a, .atribucion-extra a { color: inherit; text-decoration: underline; }
   .atribucion-extra { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 4px; }
+
+  /* Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «en
+     tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies
+     pescar o qué no pescar»). assets/js/ficha-lugar.js + tabla-vista.js.
+     Bloques plegables (<details>), con tope de alto para que la tabla de
+     horas siga a mano; abiertos o cerrados se recuerda (cv-tabla-ficha). */
+  .ficha { padding: 0 12px 8px; display: grid; gap: 6px; }
+  .ficha[hidden], .ficha .bloque[hidden] { display: none; }
+  .ficha .acciones { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ficha .acciones a { font-size: 12.5px; font-weight: 800; color: var(--acento); text-decoration: none; padding: 6px 2px; }
+  .ficha .acciones a:hover { text-decoration: underline; }
+  .bloque { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; }
+  .bloque > summary { list-style: none; cursor: pointer; padding: 8px 10px; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .bloque > summary::-webkit-details-marker { display: none; }
+  .bloque > summary::after { content: "▾"; margin-left: auto; color: var(--tinta-2); transition: transform .15s; }
+  .bloque:not([open]) > summary::after { transform: rotate(-90deg); }
+  .bloque > summary .resumen { font-weight: 700; font-size: 12px; color: var(--tinta-2); }
+  .bloque .cuerpo { padding: 0 10px 10px; font-size: 13px; }
+  .bloque .cuerpo figure { margin: 0 0 6px; }
+  .cam-ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .cam-ampliar img, .cam-video { width: 100%; max-height: 22dvh; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); display: block; background: var(--mar-2); }
+  .cam-video { aspect-ratio: 16 / 9; cursor: zoom-in; }
+  .bloque figcaption, .nota-ficha { font-size: 11px; color: var(--tinta-2); margin-top: 3px; }
+  .especies-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .especies-aqui li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .esp { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 13px; color: var(--tinta);
+    background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 8px; cursor: pointer; min-height: 34px; }
+  .esp[aria-pressed="true"] { border: 2px solid var(--acento); padding: 3px 7px; }
+  .talla-nz { font-size: 11.5px; color: var(--acento); }
+  .ver-mas { padding: 5px 12px; font-size: 12.5px; }
+  .esp .n { flex: 1; min-width: 0; font-weight: 700; }
+  .esp .talla { font-size: 12px; color: var(--tinta-2); white-space: nowrap; }
+  .esp .talla a { color: inherit; }
+  .esp .nota { min-width: 2em; font-size: 12px; padding: 1px 5px; }
+  .sello.veda { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); white-space: nowrap; }
+  .avisos-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .avisos-aqui li { line-height: 1.4; }
+  .avisos-aqui li.grave { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); border-radius: 8px; padding: 6px 8px; }
+  .avisos-aqui a { color: inherit; text-decoration: underline; }
+  .avisos-aqui .detalle { display: block; font-size: 11.5px; opacity: .9; }
+  /* Cámara ampliada (assets/js/zoom-foto.js, como el mapa). */
+  .zoom-cam { position: fixed; inset: 0; z-index: 2100; background: rgba(9,26,102,0.94); display: none; align-items: center; justify-content: center; }
+  .zoom-cam.visible { display: flex; }
+  .zoom-cam .cerrar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 2; background: rgba(9,26,102,0.7); border: 0; color: #fff; font-size: 20px; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; }
+  #contenidoZoomCam { width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #contenidoZoomCam img, #contenidoZoomCam video { max-width: 100%; max-height: 100%; cursor: zoom-in; touch-action: none; user-select: none; -webkit-user-drag: none; }
 
   table.horas { border-collapse: separate; border-spacing: 0; font-size: 12px; }
   table.horas th, table.horas td { padding: 4px 5px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--linea); min-width: 40px; }
@@ -281,7 +331,27 @@
     <button type="button" class="boton" id="btnFavorito" aria-pressed="false" data-i18n="tabla.favorito">☆ Favorito</button>
     <button type="button" class="boton" id="btnBorrarPunto" hidden data-i18n="tabla.borrar_punto">🗑 Borrar</button>
   </div>
+  <div class="hoja-scroll" id="hojaScroll">
   <div class="hoja-info" id="detalleInfo"></div>
+  <!-- Ficha del sitio (assets/js/ficha-lugar.js): cámara, qué se pesca y avisos. -->
+  <div class="ficha" id="detalleFicha" hidden>
+    <div class="acciones"><a href="#detalleTabla" id="fichaIrTabla" data-i18n="tabla.ficha.ir_tabla">⬇️ Tabla de horas</a><a class="ver-mapa" id="fichaVerMapa" href="/" data-i18n="tabla.ficha.ver_mapa">🗺️ Ver en el mapa</a></div>
+    <details class="bloque" id="fichaCamara" data-bloque="camara" hidden>
+      <summary data-i18n="tabla.ficha.camara">📷 Cámara en vivo</summary>
+      <div class="cuerpo" id="fichaCamaraCuerpo"></div>
+    </details>
+    <details class="bloque" id="fichaEspecies" data-bloque="especies" hidden>
+      <summary><span data-i18n="tabla.ficha.especies">🐟 Qué se pesca aquí ahora</span> <span class="resumen" id="fichaEspeciesResumen"></span></summary>
+      <div class="cuerpo">
+        <ul class="especies-aqui" id="fichaEspeciesLista"></ul>
+        <p class="nota-ficha" id="fichaEspeciesNota"></p>
+      </div>
+    </details>
+    <details class="bloque" id="fichaAvisos" data-bloque="avisos" hidden>
+      <summary><span data-i18n="tabla.ficha.avisos">⚠️ Avisos y normas</span> <span class="resumen" id="fichaAvisosResumen"></span></summary>
+      <div class="cuerpo"><ul class="avisos-aqui" id="fichaAvisosLista"></ul></div>
+    </details>
+  </div>
   <div class="hoja-cuerpo" id="detalleTabla"></div>
   <div class="leyenda-tabla">
     <span><span data-i18n="tabla.ley.bueno">bueno</span><i class="barra barra-sem" aria-hidden="true"></i><span data-i18n="tabla.ley.malo">malo</span></span>
@@ -291,6 +361,7 @@
   </div>
   <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
   <div class="hoja-pie" id="detallePie"></div>
+  </div>
 </section>
 
 <div class="modal" id="modalVariables" role="dialog" aria-modal="true" aria-labelledby="tituloVariables">
@@ -331,6 +402,12 @@
     </div>
     <p class="punto-elegido" id="errorPunto" role="alert" hidden></p>
   </div>
+</div>
+
+<!-- Cámara ampliada: tocar amplía, arrastrar mueve, Escape o ✕ cierra. -->
+<div class="zoom-cam" id="zoomCam" role="dialog" aria-modal="true" aria-label="Cámara ampliada" data-i18n-aria-label="tabla.ficha.zoom">
+  <button type="button" class="cerrar" id="btnCerrarZoomCam" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
+  <div id="contenidoZoomCam"></div>
 </div>
 
 <!-- Globo de las ⓘ de cada fila (tabla-vista.js, botonInfo). -->

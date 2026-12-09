@@ -346,7 +346,7 @@ test("lista y filas del día: campos por defecto, río con caudal real, turbidez
   for (const id of ["clorofila", "frentes", "turbidez", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
   const rios = [{ rio: "Sella", spotCosta: "ribadesella", puntos: [{ lat: 43.3, lon: -5.1, slugCaudal: "sella" }, { lat: 43.46, lon: -5.06 }] }];
   const caudales = { sella: { caudal: 500, umbralBajo: 438, umbralAlto: 885, estacion: "Arriondas" } };
-  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas" });
+  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas", umbralAlto: 885 });
   assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 43.47, lon: -5.0 }).nivel, "normal");
   assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 44, lon: -5 }), null);
   assert.equal(T.rioDeLugar(rios, {}, { id: "ribadesella", lat: 43.46, lon: -5.06 }), null);

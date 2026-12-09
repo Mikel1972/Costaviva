@@ -319,11 +319,14 @@ export function camaraReciente(oleajeCamara, { ahoraMs = Date.now(), cfg = CONFI
 // (`camaras` de /prevision, clave = slug) comprobada hace ≤
 // camara_estado_max_h. Sin el estado de las cámaras: nada.
 // ---------------------------------------------------------------------------
+export function camaraPropiaViva(slug, camaras, { ahoraMs = Date.now(), cfg = CONFIG_TABLA } = {}) {
+  const p = slug && camaras ? camaras[slug] : null;
+  const edad = p?.comprobadoEn ? (ahoraMs - Date.parse(p.comprobadoEn)) / 3600e3 : Infinity;
+  return !!p && !p.sinSenal && edad <= cfg.camara_estado_max_h;
+}
 export function camaraEnVivo(slug, camaras, { ahoraMs = Date.now(), cfg = CONFIG_TABLA } = {}) {
   if (!slug || !camaras || !Object.keys(camaras).length) return false;
-  const p = camaras[slug];
-  const edad = p?.comprobadoEn ? (ahoraMs - Date.parse(p.comprobadoEn)) / 3600e3 : Infinity;
-  const propia = !!p && !p.sinSenal && edad <= cfg.camara_estado_max_h;
+  const propia = camaraPropiaViva(slug, camaras, { ahoraMs, cfg });
   try { return estadoCamaraSpot(slug, propia, camaras) === "verde"; } catch { return false; }
 }
 
@@ -586,7 +589,7 @@ export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
       if (!Number.isFinite(caudal)) continue;
       const bajo = c.umbralBajo ?? null, alto = c.umbralAlto ?? null;
       const nivel = bajo == null || alto == null ? null : caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
-      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel, km: +km.toFixed(1), estacion: c.estacion || null };
+      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel, km: +km.toFixed(1), estacion: c.estacion || null, umbralAlto: alto };
       break;
     }
   }
