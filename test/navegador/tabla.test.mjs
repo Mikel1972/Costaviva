@@ -1,0 +1,232 @@
+// test/navegador/tabla.test.mjs — vista de tabla (/tabla, 2026-12-09) en un
+// Chromium de verdad, en móvil. /prevision, /meteo/* y la instantánea de
+// boyas se contestan con datos INVENTADOS (nada sale hacia producción): la
+// lista sale con un spot «medido» (boya cerca) y pueblos «estimados», el
+// detalle pinta la tabla de horas con el pasado medido y las variables se
+// recuerdan. Con CAPTURA_TABLA=<carpeta> guarda tabla-lista.png y
+// tabla-detalle.png (390×844).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { prepararContexto, abrir, ORIGEN } from "./web.mjs";
+
+const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
+const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
+const ZONA = "Europe/Madrid";
+
+const SPOTS = [
+  { slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103, zona: ZONA, zonaOleaje: { parametros: { centro: 330, semiancho: 40, coefAbierto: 0.8, coefAbrigado: 0.4 } } },
+  { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989, zona: ZONA },
+];
+const etiqueta = (ms) => new Date(ms).toLocaleString("sv-SE", { timeZone: ZONA }).replace(" ", "T").slice(0, 13) + ":00";
+
+// Serie horaria inventada en hora local, de hace 5 días a dentro de 8.
+function meteo(url) {
+  const u = new URL(url);
+  const vars = (u.searchParams.get("hourly") || "").split(",");
+  const lat = Number(u.searchParams.get("latitude"));
+  const time = [];
+  const t0 = Math.floor(Date.now() / 3600e3) * 3600e3 - 5 * 864e5;
+  for (let h = 0; h < 24 * 13; h++) time.push(etiqueta(t0 + h * 3600e3));
+  const s = (i, p, a = 1, f = 0) => Math.sin((2 * Math.PI * (i + f)) / p) * a;
+  const gen = {
+    wave_height: (i) => +(1.1 + s(i, 40, 0.6) + (lat - 43.4) * 2).toFixed(2), wave_direction: (i) => 315 + s(i, 30, 20), wave_period: (i) => +(9 + s(i, 50, 2)).toFixed(1),
+    swell_wave_height: (i) => +(0.8 + s(i, 60, 0.4)).toFixed(2), swell_wave_period: () => 11, swell_wave_direction: () => 310,
+    sea_surface_temperature: (i) => +(14.6 + s(i, 24, 0.2)).toFixed(1), sea_level_height_msl: (i) => +(1.6 * s(i, 12.42)).toFixed(2),
+    ocean_current_velocity: (i) => +(0.8 + s(i, 12.42, 0.5)).toFixed(2), ocean_current_direction: (i) => 90 + s(i, 12.42, 80),
+    windspeed_10m: (i) => +(12 + s(i, 36, 9) + s(i, 24, 4)).toFixed(1), winddirection_10m: (i) => 200 + s(i, 48, 60), wind_gusts_10m: (i) => +(22 + s(i, 36, 14)).toFixed(1),
+    pressure_msl: (i) => +(1016 + s(i, 90, 6)).toFixed(1), precipitation: (i) => (s(i, 70) > 0.8 ? 0.6 : 0), cloudcover: (i) => Math.round(50 + s(i, 30, 45)), temperature_2m: (i) => +(12 + s(i, 24, 3, -6)).toFixed(1),
+  };
+  const hourly = { time };
+  for (const v of vars) hourly[v] = time.map((_, i) => (gen[v] ? gen[v](i) : null));
+  return { hourly, fuentes_datos: ["metno", "ecmwf", "copernicus"] };
+}
+
+function boyas() {
+  const serie = [];
+  const ahora = Math.floor(Date.now() / 3600e3) * 3600e3;
+  for (let h = 5; h >= 1; h--) serie.push({ hora: new Date(ahora - h * 3600e3).toISOString().replace(".000", ""), hs: +(1.3 + h * 0.05).toFixed(2), dir: 320, tp: 10.2, temp: 14.8 });
+  return { "Bilbao-coast-buoy": { id: "Bilbao-coast-buoy", nombre: "Bilbao II (costera)", lat: 43.40, lon: -3.0, serie, ultima: serie.at(-1) } };
+}
+
+// Capas y datos del agua inventados: clorofila 0,5 mg/m³ en toda la caja,
+// climatología de Bakio (media 13,5 °C, p10 12,5, p90 14,5) y agua de 15 °C
+// los últimos días (racha por encima del p90: «ola de calor»).
+const hoyLocal = () => new Date().toLocaleString("sv-SE", { timeZone: ZONA }).slice(0, 10);
+function clorofila() {
+  const filas = 20, columnas = 30;
+  const b = Math.round(((Math.log10(0.5) + 2) * 254) / 4);
+  return { capa: "clorofila", fecha: hoyLocal(), doi: "10.48670/moi-00288", norte: 44, sur: 43, oeste: -3.5, este: -2, paso: 0.05, filas, columnas,
+    escala: { tipo: "log10", min: -2, max: 2 }, datos: Buffer.from(new Uint8Array(filas * columnas).fill(b)).toString("base64") };
+}
+const CLIMA = { region: "es", fuentes: { agua: "copernicus-ibi" }, periodo: [2016, 2025], dois: ["10.48670/moi-00029"], media: Array(366).fill(13.5), p10: Array(366).fill(12.5), p90: Array(366).fill(14.5) };
+function aguaMes(mes) { return { mes, fuentes: { agua: "copernicus-ibi" }, dois: ["10.48670/moi-00027"], spots: { bakio: Array(31).fill(15) } }; }
+
+async function preparar(ctx, opciones) {
+  await prepararContexto(ctx, opciones);
+  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/capas/clorofila.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(clorofila()) }));
+  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
+  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
+  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
+  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
+}
+
+let navegador;
+before(async () => { navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); });
+after(async () => { await navegador?.close(); });
+
+test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de horas y recuerda las variables", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await preparar(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector(".lugar .nota", { timeout: 30000 });
+  await pagina.waitForFunction(() => document.querySelectorAll(".lugar .cargando").length === 0, null, { timeout: 30000 });
+  // Bakio con la boya a < 40 km: medido; pueblos: estimados.
+  const bakio = pagina.locator('.lugar[data-id="bakio"]');
+  assert.match(await bakio.getAttribute("class"), /\bmedido\b/);
+  assert.ok(await pagina.locator(".lugar.estimado").count() > 3, "pueblos y spots sin medida, estimados");
+  assert.match(await bakio.textContent(), /Ahora/);
+  assert.match(await bakio.textContent(), /🌊/);
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-lista.png") });
+  }
+
+  // Detalle.
+  await bakio.click();
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  const filas = await pagina.locator("#detalleTabla tbody tr").count();
+  assert.ok(filas >= 12, `filas: ${filas}`);
+  assert.equal(await pagina.locator("#detalleTabla th.ahora").count(), 1);
+  // Pasado: celdas con lo que midió la boya (mar abierto) y el resto vacío.
+  const medidas = await pagina.locator("#detalleTabla td.pasada.medida").count();
+  assert.ok(medidas > 0, "sin celdas medidas en el pasado");
+  const vientoPasado = await pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Viento/.test(tr.querySelector("th").textContent));
+    return [...fila.querySelectorAll("td.pasada")].map((td) => td.textContent).join("");
+  });
+  assert.notEqual(vientoPasado, "", "sin medida, el pasado enseña el modelo");
+  assert.ok(await pagina.locator("#detalleTabla td.pasada.modelo").count() > 0, "el modelo del pasado, en gris");
+  assert.equal(await pagina.locator("#detalleTabla td.menos-fiable").count(), 0);
+  // Filas sin ningún dato en este sitio (río): fuera, con la nota debajo.
+  assert.match(await pagina.textContent("#detalleTabla .sin-dato-aqui"), /Río/);
+  assert.equal(await pagina.locator("#detalleTabla tbody th", { hasText: /^Río/ }).count(), 0);
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.evaluate(() => { const c = document.getElementById("detalleTabla"); c.scrollLeft = Math.max(0, document.querySelector("#detalleTabla th.ahora").offsetLeft - 200); });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-detalle.png") });
+    await pagina.evaluate(() => { document.getElementById("detalleTabla").scrollTop = 99999; });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-detalle-abajo.png") });
+  }
+
+  // Filas nuevas (2026-12-09): del día, astronómicas y de la marea.
+  const cabeceras = await pagina.locator("#detalleTabla tbody th").allTextContents();
+  for (const fila of ["Coeficiente de marea", "Solunar", "Luna", "Clorofila", "Agua vs normal", "Corriente"]) assert.ok(cabeceras.some((x) => x.startsWith(fila)), fila);
+  // Lo del día, en la columna de «ahora»: clorofila, agua frente a lo normal y la cámara.
+  const ahora = await pagina.evaluate(() => {
+    const i = [...document.querySelectorAll("#detalleTabla thead tr.hh th")].findIndex((th) => th.classList.contains("ahora"));
+    const fila = (re) => [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => re.test(tr.querySelector("th").textContent));
+    const celda = (re) => { const td = fila(re).children[i]; return { texto: td.textContent, clase: td.className }; };
+    return { clorofila: celda(/^Clorofila/), normal: celda(/^Agua vs normal/), camara: celda(/^Agua \(cámara\)/), periodo: celda(/^Periodo/) };
+  });
+  assert.equal(ahora.clorofila.texto, "0,50");
+  assert.match(ahora.clorofila.clase, /\bs2\b/);
+  assert.match(ahora.normal.texto, /🔥\+1,5/);
+  assert.match(ahora.normal.clase, /\bmalo\b/);
+  assert.match(ahora.camara.texto, /más clara/);
+  assert.match(ahora.periodo.clase, /\bs[123]\b/, "el periodo también lleva color");
+  // «ℹ️ Qué significan los colores».
+  await pagina.click("#btnColores");
+  assert.match(await pagina.textContent("#listaColores"), /Escala Douglas|marejadilla/);
+  await pagina.click("#btnColoresListo");
+
+  // Variables: quitar «Presión» y que se recuerde.
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click("#btnVariables");
+  await pagina.locator('[data-var="presion"]').uncheck();
+  await pagina.click("#btnVariablesListo");
+  const guardado = await pagina.evaluate(() => JSON.parse(localStorage.getItem("cv-tabla-variables")));
+  assert.equal(guardado.presion, false);
+  await bakio.click();
+  await pagina.waitForSelector("#detalleTabla table.horas");
+  assert.equal(await pagina.locator("#detalleTabla tbody th", { hasText: "Presión" }).count(), 0);
+
+  // Añadir punto: sin posición no se puede guardar; con «Estoy aquí», sí.
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click("#btnAnadir");
+  assert.equal(await pagina.locator("#btnGuardarPunto").isDisabled(), true);
+  await pagina.click("#btnAquiGps");
+  await pagina.waitForFunction(() => !document.getElementById("btnGuardarPunto").disabled);
+  assert.match(await pagina.textContent("#puntoElegido"), /43,41/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: el buscador encuentra sin tildes (pueblos, spots) y abre la tabla de horas sin pedir nada antes", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(ctx);
+  let meteoPedidas = 0;
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => { meteoPedidas++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }); });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForFunction(() => document.getElementById("selZona").options.length > 1, null, { timeout: 30000 });
+  await pagina.waitForTimeout(500);
+  const antes = meteoPedidas;
+  await pagina.getByLabel("Buscar un spot, pueblo o punto").fill("santona");
+  const primero = pagina.locator("#resultadosBusqueda .resultado").first();
+  await primero.waitFor();
+  assert.match(await primero.textContent(), /Santoña/);
+  assert.match(await primero.textContent(), /pueblo/);
+  await pagina.getByLabel("Buscar un spot, pueblo o punto").fill("MUNDAKA");
+  await pagina.waitForFunction(() => /Mundaka/.test(document.querySelector("#resultadosBusqueda .resultado")?.textContent || ""));
+  assert.equal(meteoPedidas, antes, "buscar no pide nada a la red");
+  // Teclado: flecha abajo y Enter abren el resultado.
+  await pagina.keyboard.press("ArrowDown");
+  await pagina.keyboard.press("Enter");
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  assert.equal(await pagina.textContent("#detalleNombre"), "Mundaka");
+  assert.equal(await pagina.locator("#btnFavorito").isVisible(), true);
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.click("#btnCerrarDetalle");
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.getByLabel("Buscar un spot, pueblo o punto").fill("lemoiz");
+    await pagina.waitForSelector("#resultadosBusqueda .resultado");
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-buscar.png") });
+  }
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("en el móvil la app abre primero la tabla; en el ordenador, el mapa; y se recuerda si eliges el mapa", async () => {
+  // Móvil sin elección: / -> /tabla, con la píldora «Tabla» en el menú.
+  const movil = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(movil, { vistaInicio: null });
+  const { pagina, errores } = await abrir(movil, "/");
+  await pagina.waitForURL(/\/tabla$/, { timeout: 15000 });
+  assert.equal(await pagina.locator(".tabs-nav a.solo-movil").isVisible(), true);
+  assert.equal(await pagina.locator(".tabs-nav a.solo-pc").isVisible(), false);
+  // Un enlace al mapa con parámetros abre el mapa.
+  await pagina.goto(`${ORIGEN}/?region=nz`);
+  await pagina.waitForTimeout(800);
+  assert.equal(new URL(pagina.url()).pathname, "/");
+  // Elegir el mapa en el interruptor: se recuerda.
+  await pagina.goto(`${ORIGEN}/tabla`);
+  await pagina.waitForSelector(".vista-switch a[data-vista-inicio=mapa]");
+  await pagina.evaluate(() => document.querySelector(".vista-switch a[data-vista-inicio=mapa]").click());
+  await pagina.waitForURL((u) => u.pathname === "/", { timeout: 15000 });
+  assert.equal(await pagina.evaluate(() => localStorage.getItem("cv-vista-inicio")), "mapa");
+  await pagina.goto(`${ORIGEN}/`);
+  await pagina.waitForTimeout(800);
+  assert.equal(new URL(pagina.url()).pathname, "/", "eligió el mapa: no se le devuelve a la tabla");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
+  await movil.close();
+  // Ordenador sin elección: el mapa.
+  const pc = await navegador.newContext({ locale: "es-ES", viewport: { width: 1280, height: 800 } });
+  await preparar(pc, { vistaInicio: null });
+  const p2 = await abrir(pc, "/");
+  await p2.pagina.waitForTimeout(1000);
+  assert.equal(new URL(p2.pagina.url()).pathname, "/");
+  assert.equal(await p2.pagina.locator(".tabs-nav a.solo-pc").isVisible(), true);
+  assert.equal(await p2.pagina.locator(".tabs-nav a.solo-movil").isVisible(), false);
+  await pc.close();
+});

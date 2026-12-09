@@ -34,6 +34,8 @@ test("las páginas de la app son públicas, en sus dos formas", () => {
     "/login",
     "/diario.html",
     "/diario",
+    "/tabla.html",
+    "/tabla",
     "/alarma.html",
     "/alarma",
     "/grupos.html",

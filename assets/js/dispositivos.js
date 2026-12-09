@@ -82,14 +82,14 @@ function ventana(supabase, estado) {
   const css = document.createElement("style");
   css.textContent = `
     .disp-fondo { position: fixed; inset: 0; z-index: 4000; background: rgba(5,12,28,0.88); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .disp-caja { width: 100%; max-width: 420px; background: var(--superficie, #fff); color: var(--tinta, #0B1E3F); border-radius: 16px; padding: 20px; font: 15px/1.45 var(--f-texto, system-ui); }
+    .disp-caja { width: 100%; max-width: 420px; background: var(--superficie, #fff); color: var(--tinta, #0F2A8F); border-radius: 16px; padding: 20px; font: 15px/1.45 var(--f-texto, system-ui); }
     .disp-caja h2 { margin: 0 0 8px; font: 700 19px/1.25 var(--f-titulo, system-ui); }
     .disp-caja p { margin: 0 0 14px; }
     .disp-lista { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
     .disp-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(11,30,63,0.06); }
     .disp-lista small { display: block; opacity: 0.7; }
     .disp-caja button { border: 0; border-radius: 999px; padding: 10px 14px; font: 700 14px/1 var(--f-texto, system-ui); cursor: pointer; }
-    .disp-cerrar { background: #0B1E3F; color: #fff; }
+    .disp-cerrar { background: #0F2A8F; color: #fff; }
     .disp-principal { width: 100%; background: linear-gradient(90deg, #E8562A, #7B2FF7); color: #fff; padding: 14px; margin-bottom: 8px; }
     .disp-salir { width: 100%; background: transparent; color: inherit; text-decoration: underline; }
   `;

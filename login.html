@@ -45,7 +45,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <!-- arranque-ios -->
 <!-- Pantallas de arranque de la app instalada en iPhone: la foto y la marca de
      la pantalla de inicio. GENERADO por scripts/inicio/generar-pantallas-inicio.mjs. -->
@@ -63,8 +63,9 @@
 <!-- /arranque-ios -->
 <!-- Letras propias (/assets/fonts, @font-face en costaviva.css), sin Google
      Fonts desde 2026-10-08: se precargan los dos ficheros "latin". -->
-<link rel="preload" href="/assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/Unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
@@ -104,7 +105,7 @@
   }
   .overlay-fondo {
     position: fixed; inset: 0; z-index: -1;
-    background: linear-gradient(100deg, rgba(11,30,63,0.82) 0%, rgba(11,30,63,0.6) 45%, rgba(11,30,63,0.28) 100%);
+    background: linear-gradient(100deg, rgba(9,26,102,0.82) 0%, rgba(9,26,102,0.6) 45%, rgba(9,26,102,0.28) 100%);
   }
   .creditos-video {
     position: fixed; left: 12px; bottom: 8px; z-index: 1;
@@ -137,7 +138,7 @@
   .lista-servicios b { color: var(--blanco); }
 
   .conseguir-app {
-    max-width: 360px; margin-top: 10px; background: rgba(11,30,63,0.4); border: 1px solid rgba(255,246,238,0.18);
+    max-width: 360px; margin-top: 10px; background: rgba(9,26,102,0.4); border: 1px solid rgba(255,246,238,0.18);
     border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(2px);
   }
   .conseguir-app-titulo { font-family: var(--f-titulo); font-size: 13px; margin: 0 0 5px; color: var(--blanco); }
@@ -160,7 +161,7 @@
   .mareas-portada ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .mareas-portada a {
     display: inline-block; font-size: 12px; color: var(--fondo); text-decoration: none;
-    border: 1px solid rgba(255,246,238,0.35); border-radius: 14px; padding: 5px 11px; background: rgba(11,30,63,0.35);
+    border: 1px solid rgba(255,246,238,0.35); border-radius: 14px; padding: 5px 11px; background: rgba(9,26,102,0.35);
   }
   .mareas-portada a:hover { border-color: var(--sol); color: var(--sol); }
 
@@ -222,7 +223,7 @@
      móvil (hoja que sube desde abajo), ventana centrada en el ordenador; el
      texto se desplaza y la casilla y el botón quedan siempre a la vista. */
   .hoja-fondo {
-    position: fixed; inset: 0; z-index: 50; background: rgba(11,30,63,0.72);
+    position: fixed; inset: 0; z-index: 50; background: rgba(9,26,102,0.72);
     display: flex; align-items: flex-end; justify-content: center;
   }
   .hoja-fondo[hidden] { display: none; }

@@ -49,7 +49,7 @@
     .visor-foto .visor-barra { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: linear-gradient(rgba(0,0,0,0.6), transparent); }
     .visor-foto button { border: 0; border-radius: 999px; font: 700 14px/1 var(--f-texto, system-ui); cursor: pointer; }
-    .visor-foto .visor-guardar { background: #fff; color: #0B1E3F; padding: 10px 16px; }
+    .visor-foto .visor-guardar { background: #fff; color: #0F2A8F; padding: 10px 16px; }
     .visor-foto .visor-cerrar { background: rgba(255,255,255,0.18); color: #fff; width: 40px; height: 40px; font-size: 18px; }
     .visor-foto .visor-ayuda { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.7); font: 500 12px/1.3 var(--f-texto, system-ui); pointer-events: none; }
     .galeria-fotos img { cursor: zoom-in; }

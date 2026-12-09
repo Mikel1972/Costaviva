@@ -1,0 +1,183 @@
+/* =========================================================================
+   Costaviva · aspecto «Azulejo atlántico» (elegido por Mikel, 2026-12-09)
+   -------------------------------------------------------------------------
+   ÚNICO sitio con colores. Cobalto y blanco de los azulejos de la costa
+   ibérica, con su ocre. Claro por defecto y oscuro con el del sistema
+   (prefers-color-scheme) o forzado con <html data-theme="dark|light">.
+   Las páginas cargan este fichero ANTES de costaviva.css y solo usan
+   var(--...): no metas colores sueltos, añade aquí un token (en los dos
+   modos). Texto sobre casillas de datos (bueno/regular/malo, escala-1..3,
+   notas): >= 7:1 en los dos modos; lo comprueba test/tokens.test.js.
+   Al final, los nombres de «Amanecer» como alias (no borrar: los usan las
+   páginas, la /tabla de la PR #800 y las páginas públicas en línea).
+   ========================================================================= */
+:root {
+  --fondo: #F6F8FE;
+  --superficie: #FFFFFF;
+  --superficie-2: #E9EEFB;
+  --superficie-3: #DCE4F8;
+  --linea: #C9D4F0;
+  --linea-fuerte: #1B3FB0;
+  --tinta: #0A1745;
+  --tinta-2: #303D78;
+  --tinta-3: #1F2C63;
+  --cromo: #0F2A8F;
+  --cromo-2: #1C3DB5;
+  --cromo-3: #2C4FC4;
+  --sobre-cromo: #FFFFFF;
+  --sobre-cromo-2: #D3DCFA;
+  --acento: #1636B0;
+  --sobre-acento: #FFFFFF;
+  --ocre: #F2AE00;
+  --sobre-ocre: #0A1745;
+  --bueno-fondo: #CDEED8;
+  --bueno-texto: #043A1E;
+  --bueno-borde: #7CC79B;
+  --medio-fondo: #FCE3A0;
+  --medio-texto: #402C00;
+  --medio-borde: #DDB24A;
+  --malo-fondo: #F9CDCA;
+  --malo-texto: #5A0B0B;
+  --malo-borde: #E0948D;
+  --ok: #157A3A;
+  --ok-solido: #157A3A;
+  --peligro: #B42318;
+  --peligro-solido: #B42318;
+  --escala-1: #E7ECFB;
+  --escala-2: #C2CEF4;
+  --escala-3: #94A9EB;
+  --escala-texto: #0A1745;
+  --nota-bueno: #35C97A;
+  --nota-medio: #F7BE25;
+  --nota-malo: #F7887B;
+  --nota-sd: #C9D4F0;
+  --sobre-nota: #0A1745;
+  --pasada: #E3E7F1;
+  --foco: #1636B0;
+  --sombra-tarjeta: 0 4px 14px rgba(10, 23, 69, 0.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fondo: #060C26;
+    --superficie: #0C1638;
+    --superficie-2: #13204D;
+    --superficie-3: #1A2A5E;
+    --linea: #24357A;
+    --linea-fuerte: #7D98F2;
+    --tinta: #F2F5FF;
+    --tinta-2: #B6C2EC;
+    --tinta-3: #D3DBF7;
+    --cromo: #091A66;
+    --cromo-2: #1A3299;
+    --cromo-3: #2A44B5;
+    --sobre-cromo: #FFFFFF;
+    --sobre-cromo-2: #C9D4FA;
+    --acento: #9DB4FF;
+    --sobre-acento: #060C26;
+    --ocre: #FFC233;
+    --sobre-ocre: #060C26;
+    --bueno-fondo: #0D4A2D;
+    --bueno-texto: #DAFBE6;
+    --bueno-borde: #2F7A55;
+    --medio-fondo: #513A00;
+    --medio-texto: #FFF1C4;
+    --medio-borde: #8A6A10;
+    --malo-fondo: #5F1619;
+    --malo-texto: #FFE1DE;
+    --malo-borde: #A2474A;
+    --ok: #6EDB9C;
+    --ok-solido: #157A3A;
+    --peligro: #FF9A8F;
+    --peligro-solido: #B42318;
+    --escala-1: #0F1C47;
+    --escala-2: #1A2E70;
+    --escala-3: #26429E;
+    --escala-texto: #F2F5FF;
+    --nota-bueno: #35C97A;
+    --nota-medio: #F7BE25;
+    --nota-malo: #F7887B;
+    --nota-sd: #97A5D2;
+    --sobre-nota: #060C26;
+    --pasada: #111B44;
+    --foco: #9DB4FF;
+    --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fondo: #060C26;
+  --superficie: #0C1638;
+  --superficie-2: #13204D;
+  --superficie-3: #1A2A5E;
+  --linea: #24357A;
+  --linea-fuerte: #7D98F2;
+  --tinta: #F2F5FF;
+  --tinta-2: #B6C2EC;
+  --tinta-3: #D3DBF7;
+  --cromo: #091A66;
+  --cromo-2: #1A3299;
+  --cromo-3: #2A44B5;
+  --sobre-cromo: #FFFFFF;
+  --sobre-cromo-2: #C9D4FA;
+  --acento: #9DB4FF;
+  --sobre-acento: #060C26;
+  --ocre: #FFC233;
+  --sobre-ocre: #060C26;
+  --bueno-fondo: #0D4A2D;
+  --bueno-texto: #DAFBE6;
+  --bueno-borde: #2F7A55;
+  --medio-fondo: #513A00;
+  --medio-texto: #FFF1C4;
+  --medio-borde: #8A6A10;
+  --malo-fondo: #5F1619;
+  --malo-texto: #FFE1DE;
+  --malo-borde: #A2474A;
+  --ok: #6EDB9C;
+  --ok-solido: #157A3A;
+  --peligro: #FF9A8F;
+  --peligro-solido: #B42318;
+  --escala-1: #0F1C47;
+  --escala-2: #1A2E70;
+  --escala-3: #26429E;
+  --escala-texto: #F2F5FF;
+  --nota-bueno: #35C97A;
+  --nota-medio: #F7BE25;
+  --nota-malo: #F7887B;
+  --nota-sd: #97A5D2;
+  --sobre-nota: #060C26;
+  --pasada: #111B44;
+  --foco: #9DB4FF;
+  --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+:root {
+  /* Alias de «Amanecer» (2026-10-08 → 2026-12-09) */
+  --mar: var(--cromo);
+  --mar-2: var(--cromo-2);
+  --mar-3: var(--cromo-3);
+  --gris-mar: var(--sobre-cromo-2);
+  --blanco: #FFFFFF;
+  --naranja: var(--ocre);
+  --magenta: var(--ocre);
+  --violeta: var(--foco);
+  --sol: var(--ocre);
+  --degradado: linear-gradient(var(--ocre), var(--ocre));
+  --degradado-fuerte: linear-gradient(var(--acento), var(--acento));
+  --degradado-texto: linear-gradient(var(--sobre-cromo), var(--sobre-cromo));
+  --nivel-bueno: var(--nota-bueno);
+  --nivel-medio: var(--nota-medio);
+  --nivel-malo: var(--nota-malo);
+  --nivel-sd: var(--nota-sd);
+  --ok-texto: var(--bueno-texto);
+  --ok-fondo: var(--bueno-fondo);
+  --ok-borde: var(--bueno-borde);
+  --peligro-texto: var(--malo-texto);
+  --peligro-fondo: var(--malo-fondo);
+  --peligro-borde: var(--malo-borde);
+  --aviso-texto: var(--medio-texto);
+  --aviso-fondo: var(--medio-fondo);
+  --aviso-borde: var(--medio-borde);
+  --f-titulo: "Fraunces", "Fraunces fallback", Georgia, serif;
+  --f-texto: "Atkinson Hyperlegible", "Atkinson fallback", system-ui, sans-serif;
+}

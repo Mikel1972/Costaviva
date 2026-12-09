@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Vista de tabla (2026-12-09, Mikel: «para los móviles sería más cómodo una
+     "tabla" de ubicaciones cercanas»). Lógica pura en assets/js/tabla.js;
+     pintado y datos en assets/js/tabla-vista.js. Sin on*= (CSP). -->
+<script src="/assets/js/errores-navegador.js"></script>
+<script src="/assets/i18n/es.js"></script>
+<script src="/assets/i18n/en.js"></script>
+<script src="/assets/i18n/pt.js"></script>
+<script src="/assets/js/i18n.js"></script>
+<title data-i18n="tabla.titulo_pagina">Tabla — Costaviva</title>
+<meta name="robots" content="noindex" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
+<meta name="theme-color" content="#0F2A8F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Costaviva" />
+<link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
+<script src="/assets/js/nivel-indice.js"></script>
+<script src="/assets/js/correccion-boya.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--f-texto); background: var(--fondo); color: var(--tinta);
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+  header { padding: max(10px, env(safe-area-inset-top)) 16px 10px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+  header .titulos { flex: 1; min-width: 0; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 2px 0 0; font-size: 11px; }
+  @media (max-width: 420px) { header { padding-left: 12px; padding-right: 12px; gap: 8px; } header h1 { font-size: 15px; } header p { display: none; } }
+  /* «🗺️ Mapa | 📋 Tabla» */
+  .vista-switch { display: inline-flex; background: var(--mar-2); border-radius: 999px; padding: 3px; flex-shrink: 0; }
+  .vista-switch a { color: var(--blanco); text-decoration: none; font-weight: 800; font-size: 12.5px; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .vista-switch a[aria-current="page"] { background: var(--degradado-fuerte); }
+
+  .contenido { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; }
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .modalidades { display: inline-flex; border: 1px solid var(--linea); border-radius: 999px; overflow: hidden; background: var(--superficie); }
+  .modalidades button { border: 0; background: none; padding: 8px 11px; font: inherit; font-size: 13px; font-weight: 700; color: var(--tinta); cursor: pointer; }
+  .modalidades button[aria-checked="true"] { background: var(--acento); color: var(--sobre-acento); }
+  .controles select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 13px; max-width: 100%; }
+  .boton { border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .boton.principal { background: var(--degradado-fuerte); color: var(--sobre-acento); border: 0; }
+  .boton:disabled { opacity: 0.55; cursor: default; }
+  .aviso { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
+  .aviso[hidden] { display: none; }
+  .aviso .controles { margin: 8px 0 0; }
+  .seccion-titulo { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 6px; color: var(--tinta-2); }
+  .leyenda-tipos { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--tinta-2); margin: 4px 0 8px; }
+
+  /* Filas de lugar. Medido: borde continuo y sello; estimado: borde
+     discontinuo, tono más claro y sello «estimado». */
+  .lista { display: grid; gap: 8px; }
+  .lugar { display: block; width: 100%; text-align: left; font: inherit; color: var(--tinta); cursor: pointer;
+    background: var(--superficie); border: 2px solid var(--linea-fuerte); border-radius: 14px; padding: 10px 12px; }
+  .lugar.estimado { border-style: dashed; border-color: var(--tinta-2); background: var(--superficie-2); }
+  .lugar .l1 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .lugar .nombre { font-weight: 800; font-size: 15px; }
+  .lugar .km { font-size: 12px; color: var(--tinta-2); margin-left: auto; }
+  .sello { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
+  .sello.medido { background: var(--acento); color: var(--sobre-acento); }
+  .sello.estimado { border: 1px dashed var(--tinta-2); color: var(--tinta-2); background: transparent; }
+  .lugar .l2, .lugar .l3 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 13px; }
+  .nota { display: inline-block; min-width: 2.3em; text-align: center; font-weight: 800; border-radius: 8px; padding: 2px 6px; color: var(--sobre-nota); background: var(--nivel-sd); }
+  .nota[data-nivel="bueno"] { background: var(--nivel-bueno); }
+  .nota[data-nivel="medio"] { background: var(--nivel-medio); }
+  .nota[data-nivel="malo"] { background: var(--nivel-malo); }
+  .lugar .cargando { color: var(--tinta-2); font-size: 12px; }
+
+  /* Detalle: hoja a pantalla casi completa con la tabla de horas. */
+  .hoja { display: none; position: fixed; inset: 0 0 var(--menu-alto, calc(56px + env(safe-area-inset-bottom))) 0; background: var(--fondo); z-index: 1000; flex-direction: column; }
+  .hoja.visible { display: flex; }
+  .hoja-cab { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 8px; background: var(--superficie); border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+  .hoja-cab h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0; flex: 1; min-width: 0; }
+  .hoja-cab .cerrar { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--tinta); padding: 6px; }
+  .hoja-info { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; }
+  .hoja-cuerpo { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .hoja-pie { padding: 8px 12px 12px; font-size: 11px; color: var(--tinta-2); }
+  .hoja-pie .atribucion-meteo, .atribucion-meteo { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 6px; }
+  .atribucion-meteo a, .atribucion-extra a { color: inherit; text-decoration: underline; }
+  .atribucion-extra { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 4px; }
+
+  table.horas { border-collapse: separate; border-spacing: 0; font-size: 12px; }
+  table.horas th, table.horas td { padding: 4px 5px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--linea); min-width: 40px; }
+  table.horas thead th { position: sticky; top: 0; background: var(--superficie); z-index: 2; font-weight: 700; }
+  table.horas thead tr.dias th { top: 0; text-align: left; font-family: var(--f-titulo); font-size: 11px; color: var(--tinta-2); }
+  table.horas thead tr.hh th { top: 22px; }
+  /* El nombre del día se queda a la vista al desplazar la tabla. */
+  table.horas .dia-txt { position: sticky; left: 104px; }
+  /* Primera columna fija: nombre de la variable. */
+  table.horas th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--superficie); text-align: left; font-weight: 700; min-width: 96px; max-width: 120px; white-space: normal; line-height: 1.15; box-shadow: 1px 0 0 var(--linea); }
+  table.horas thead th:first-child { left: 0; z-index: 3; }
+  table.horas td.pasada { background: var(--pasada); }
+  table.horas td.ahora, table.horas th.ahora { box-shadow: inset 3px 0 0 var(--ocre), inset -3px 0 0 var(--ocre); }
+  table.horas th.ahora { background: var(--ocre); color: var(--sobre-ocre); }
+  table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
+  /* Pasado sin medida: lo que daba el modelo, en gris y cursiva. */
+  table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
+  .sin-dato-aqui { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; margin: 0; }
+  table.horas td.s1 { background: var(--escala-1); }
+  table.horas td.s2 { background: var(--escala-2); }
+  table.horas td.s3 { background: var(--escala-3); }
+  table.horas td.bueno { background: var(--ok-fondo); }
+  table.horas td.medio { background: var(--aviso-fondo); }
+  table.horas td.malo { background: var(--peligro-fondo); }
+  table.horas td.medida { font-weight: 800; }
+  table.horas td.noche { color: var(--tinta-2); }
+  .leyenda-tabla { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--tinta-2); padding: 6px 12px; }
+  .leyenda-tabla i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 3px; border: 1px solid var(--linea); }
+
+  /* Ventanas pequeñas: variables y añadir punto. */
+  .buscador { margin-bottom: 10px; }
+  .buscador label { display: block; font-size: 12px; font-weight: 700; color: var(--tinta-2); margin-bottom: 4px; }
+  .buscador input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; }
+  .buscador input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .resultados { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); overflow: hidden; }
+  .resultados[hidden] { display: none; }
+  .resultados li + li { border-top: 1px solid var(--linea); }
+  .resultados .resultado { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; font: inherit; color: var(--tinta); text-align: left; cursor: pointer; }
+  .resultados .resultado:focus, .resultados .resultado:hover { background: var(--superficie-2); }
+  .resultados .nombre { font-weight: 700; }
+  .resultados .km { margin-left: auto; font-size: 12px; color: var(--tinta-2); }
+  .resultados .sin-resultados { padding: 10px 12px; font-size: 13px; color: var(--tinta-2); }
+  .lista-colores { margin: 8px 0 0; font-size: 13px; line-height: 1.4; }
+  .lista-colores dt { font-weight: 800; margin-top: 8px; }
+  .lista-colores dd { margin: 2px 0 0; color: var(--tinta-2); }
+  .sub-variables { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 4px; color: var(--tinta-2); }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(11,30,63,0.6); z-index: 1300; align-items: flex-end; justify-content: center; }
+  .modal.visible { display: flex; }
+  .modal .caja { background: var(--superficie); border-radius: 16px 16px 0 0; width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto; padding: 16px; }
+  .modal h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0 0 10px; }
+  .modal label { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+  .modal .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .modal input[type="text"] { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--linea); background: var(--superficie-2); color: var(--tinta); font: inherit; }
+  #mapaPunto { height: 260px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--linea); }
+  #mapaPunto[hidden] { display: none; }
+  .punto-elegido { font-size: 13px; margin-top: 8px; color: var(--tinta-2); }
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<script src="/assets/js/pantalla-inicio.js"></script>
+<div id="comprobandoAcceso" class="pantalla-inicio">
+  <picture>
+    <source media="(orientation: landscape)" srcset="/assets/inicio/orilla-ancha.webp" type="image/webp">
+    <source media="(orientation: landscape)" srcset="/assets/inicio/orilla-ancha.jpg">
+    <source srcset="/assets/inicio/orilla-movil.webp" type="image/webp">
+    <img class="pantalla-inicio__foto" src="/assets/inicio/orilla-movil.jpg" width="720" height="1280" fetchpriority="high" alt="Pescador con su caña en la orilla de una playa, con el mar en calma" data-i18n-alt="comun.inicio.alt_foto">
+  </picture>
+  <div class="pantalla-inicio__marca">
+    <svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg>
+    <p class="pantalla-inicio__nombre logotipo">Costaviva</p>
+    <p class="pantalla-inicio__frase" data-i18n="comun.inicio.frase">El mar de hoy, antes de salir a pescar</p>
+    <p class="pantalla-inicio__estado" role="status"><span class="pantalla-inicio__girando" aria-hidden="true"></span><span data-i18n="comun.inicio.comprobando">Comprobando acceso…</span></p>
+  </div>
+</div>
+<script>I18n.aplicarInicio();</script>
+
+<header>
+  <a href="/" class="enlace-marca" aria-label="Costaviva, ir al mapa" data-i18n-aria-label="comun.ir_al_mapa"><svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg></a>
+  <div class="titulos">
+    <h1 data-i18n="tabla.titulo">📋 Tabla</h1>
+    <p data-i18n="tabla.subtitulo">El mapa en filas: cerca de ti, tus favoritos y tus puntos.</p>
+  </div>
+  <nav class="vista-switch" aria-label="Vista" data-i18n-aria-label="tabla.vista">
+    <a href="/" data-vista-inicio="mapa" data-i18n="tabla.vista_mapa">🗺️ Mapa</a>
+    <a href="/tabla" aria-current="page" data-vista-inicio="tabla" data-i18n="tabla.vista_tabla">📋 Tabla</a>
+  </nav>
+  <a id="enlaceAdmin" class="cuenta-menu-btn" href="/admin.html" title="Admin" aria-label="Administración" style="display:none;" data-i18n-aria-label="comun.administracion" data-i18n-title="comun.admin">⚙️</a>
+  <div class="cuenta-menu-wrap">
+    <button class="cuenta-menu-btn" id="btnCuentaMenu" type="button" aria-label="Cuenta" data-i18n-aria-label="comun.cuenta">👤</button>
+    <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
+      <button type="button" id="btnBuzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button>
+      <button type="button" id="btnMiSuscripcion" data-i18n="comun.menu.suscripcion">💳 Mi suscripción</button>
+      <button type="button" id="btnCerrarSesion" data-i18n="comun.menu.cerrar_sesion">🚪 Cerrar sesión</button>
+      <div data-i18n-selector></div>
+      <div data-preferencias-selector></div>
+    </div>
+  </div>
+</header>
+
+<div class="contenido" id="contenido">
+  <div class="buscador" role="search">
+    <label for="buscar" data-i18n="tabla.buscar_etiqueta">Buscar un spot, pueblo o punto</label>
+    <input type="search" id="buscar" autocomplete="off" spellcheck="false" placeholder="Ej.: Santoña, Lemoiz…" data-i18n-placeholder="tabla.buscar_ph" aria-controls="resultadosBusqueda">
+    <ul id="resultadosBusqueda" class="resultados" aria-live="polite" hidden></ul>
+  </div>
+  <div class="controles">
+    <div class="modalidades" role="radiogroup" aria-label="Modalidad de pesca" data-i18n-aria-label="mapa.mod.grupo" id="modalidades">
+      <button type="button" role="radio" aria-checked="true" data-modalidad="costa" data-i18n="tabla.mod.costa">🎣 Costa</button>
+      <button type="button" role="radio" aria-checked="false" data-modalidad="embarcacion" data-i18n="tabla.mod.embarcacion">🚤 Barco</button>
+      <button type="button" role="radio" aria-checked="false" data-modalidad="submarina" data-i18n="tabla.mod.submarina">🤿 Submarina</button>
+    </div>
+    <select id="selEspecie" aria-label="Especie" data-i18n-aria-label="tabla.especie">
+      <option value="" data-i18n="tabla.especie_todas">Todas (la mejor de cada hora)</option>
+    </select>
+  </div>
+  <div class="controles">
+    <button type="button" class="boton" id="btnCerca" data-i18n="tabla.cerca_btn">📍 Cerca de mí</button>
+    <button type="button" class="boton" id="btnVariables" data-i18n="tabla.variables_btn">⚙️ Variables</button>
+    <button type="button" class="boton principal" id="btnAnadir" data-i18n="tabla.anadir_btn">+ Añadir punto</button>
+  </div>
+
+  <div class="aviso" id="avisoZona" hidden>
+    <span data-i18n="tabla.sin_ubicacion">No sabemos dónde estás. Elige tu zona para ver los sitios cercanos:</span>
+    <div class="controles">
+      <select id="selZona" aria-label="Zona" data-i18n-aria-label="tabla.zona">
+        <option value="" data-i18n="tabla.zona_elegir">Elige una zona…</option>
+      </select>
+    </div>
+  </div>
+  <div class="aviso" id="avisoDatos" role="status" hidden></div>
+
+  <div class="leyenda-tipos">
+    <span><span class="sello medido" data-i18n="tabla.medido">📡 medido</span> <span data-i18n="tabla.medido_explica">previsión corregida con una boya, cámara o radar cercanos</span></span>
+    <span><span class="sello estimado" data-i18n="tabla.estimado">≈ estimado</span> <span data-i18n="tabla.estimado_explica">el modelo en ese punto</span></span>
+  </div>
+
+  <h2 class="seccion-titulo" data-i18n="tabla.lista_titulo">Sitios</h2>
+  <div class="lista" id="lista" aria-live="polite"></div>
+  <p class="cargando" id="listaVacia" data-i18n="tabla.cargando">Cargando sitios…</p>
+
+  <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
+  <p class="atribucion-extra" data-i18n-html="tabla.atrib_extra">Boyas: Puertos del Estado vía E.U. Copernicus Marine Service (In Situ TAC, <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener">10.48670/moi-00043</a>) · Corrientes medidas por radares HF: <a href="https://doi.org/10.48670/moi-00041" target="_blank" rel="noopener">10.48670/moi-00041</a> · Pueblos: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) y costa de © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Clorofila y frentes: <a href="https://doi.org/10.48670/moi-00288" target="_blank" rel="noopener">10.48670/moi-00288</a>, <a href="https://doi.org/10.48670/moi-00279" target="_blank" rel="noopener">10.48670/moi-00279</a> · Agua frente a lo normal: <a href="https://doi.org/10.48670/moi-00029" target="_blank" rel="noopener">10.48670/moi-00029</a>, <a href="https://doi.org/10.48670/moi-00021" target="_blank" rel="noopener">10.48670/moi-00021</a> (Generated using E.U. Copernicus Marine Service Information)</p>
+  <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
+</div>
+
+<!-- Detalle de un sitio: tabla de horas (-4 h a +7 días). -->
+<section class="hoja" id="hojaDetalle" aria-labelledby="detalleNombre">
+  <div class="hoja-cab">
+    <button type="button" class="cerrar" id="btnCerrarDetalle" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">←</button>
+    <h2 id="detalleNombre">—</h2>
+    <span id="detalleSello"></span>
+    <button type="button" class="boton" id="btnFavorito" aria-pressed="false" data-i18n="tabla.favorito">☆ Favorito</button>
+    <button type="button" class="boton" id="btnBorrarPunto" hidden data-i18n="tabla.borrar_punto">🗑 Borrar</button>
+  </div>
+  <div class="hoja-info" id="detalleInfo"></div>
+  <div class="hoja-cuerpo" id="detalleTabla"></div>
+  <div class="leyenda-tabla">
+    <span><i style="background:var(--ok-fondo)"></i><span data-i18n="tabla.ley.bueno">bueno</span></span>
+    <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
+    <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
+    <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
+    <span><i style="background:var(--pasada)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
+    <span data-i18n="tabla.ley.prediccion">desde ahora: predicción</span>
+  </div>
+  <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
+  <div class="hoja-pie" id="detallePie"></div>
+</section>
+
+<div class="modal" id="modalVariables" role="dialog" aria-modal="true" aria-labelledby="tituloVariables">
+  <div class="caja">
+    <h2 id="tituloVariables" data-i18n="tabla.variables_titulo">Variables de la tabla</h2>
+    <div id="listaVariables"></div>
+    <div class="fila-botones">
+      <button type="button" class="boton principal" id="btnVariablesListo" data-i18n="tabla.listo">Listo</button>
+      <button type="button" class="boton" id="btnVariablesDefecto" data-i18n="tabla.por_defecto">Por defecto</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalColores" role="dialog" aria-modal="true" aria-labelledby="tituloColores">
+  <div class="caja">
+    <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
+    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde, ámbar y rojo: bueno, regular o malo para pescar o para la seguridad, con la modalidad elegida. Azules (claro → oscuro): solo cuánto (poco, medio, mucho). El número siempre está en la casilla.</p>
+    <dl class="lista-colores" id="listaColores"></dl>
+    <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
+  </div>
+</div>
+
+<div class="modal" id="modalAnadir" role="dialog" aria-modal="true" aria-labelledby="tituloAnadir">
+  <div class="caja">
+    <h2 id="tituloAnadir" data-i18n="tabla.anadir_titulo">Añadir un punto</h2>
+    <p class="punto-elegido" data-i18n="tabla.anadir_explica">Pon el punto con tu posición o tocando el mapa. Los datos serán estimados (el modelo en ese punto).</p>
+    <div class="fila-botones">
+      <button type="button" class="boton" id="btnAquiGps" data-i18n="tabla.aqui">📍 Estoy aquí</button>
+      <button type="button" class="boton" id="btnEnMapa" data-i18n="tabla.en_mapa">🗺️ Tocar en el mapa</button>
+    </div>
+    <div id="mapaPunto" hidden></div>
+    <p class="punto-elegido" id="puntoElegido" data-i18n="tabla.sin_punto">Aún no has puesto el punto.</p>
+    <label for="nombrePunto" data-i18n="tabla.nombre_opcional">Nombre (opcional)</label>
+    <input type="text" id="nombrePunto" maxlength="60" autocomplete="off">
+    <div class="fila-botones">
+      <button type="button" class="boton principal" id="btnGuardarPunto" disabled data-i18n="tabla.guardar">Guardar punto</button>
+      <button type="button" class="boton" id="btnCancelarPunto" data-i18n="comun.cancelar">Cancelar</button>
+    </div>
+    <p class="punto-elegido" id="errorPunto" role="alert" hidden></p>
+  </div>
+</div>
+
+<nav class="tabs-nav">
+  <a href="/tabla" class="solo-movil activa" data-vista-inicio="tabla"><span class="icono"><svg class="ico-tabla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><span data-i18n="comun.tab.tabla">Tabla</span></a>
+  <a href="/" class="solo-pc activa"><span class="icono"><svg class="ico-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span data-i18n="comun.tab.mapa">Mapa</span></a>
+  <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
+  <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
+  <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+</nav>
+
+<script src="/assets/js/errores.js"></script>
+<!-- Datos del tiempo siempre por nuestro proxy /meteo/ (assets/js/meteo.js). -->
+<script src="/assets/js/meteo.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+import { iniciarTabla } from "/assets/js/tabla-vista.js";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const { data: sesionInicial } = await supabase.auth.getSession();
+if (!sesionInicial.session) {
+  window.location.href = "/login.html";
+  throw new Error("sin sesión");
+}
+import("/assets/js/dispositivos.js").then((m) => m.vigilarDispositivos(supabase)).catch(() => {});
+const usuario = sesionInicial.session.user;
+
+// Solo Premium, como el diario: mi_estado_suscripcion() resuelve el bypass
+// del admin en el servidor. Si la RPC falla, se deja pasar.
+try {
+  const { data: estado, error } = await supabase.rpc("mi_estado_suscripcion");
+  if (!error && estado && estado.con_acceso === false) {
+    window.location.href = "/suscripcion.html";
+    throw new Error("sin suscripción activa");
+  }
+} catch (e) {
+  if (e.message === "sin suscripción activa") throw e;
+  console.error("mi_estado_suscripcion falló, se deja pasar:", e);
+}
+
+window.quitarPantallaInicio();
+{
+  const menu = document.querySelector(".tabs-nav");
+  const medirMenu = () => document.documentElement.style.setProperty("--menu-alto", `${Math.ceil(window.innerHeight - menu.getBoundingClientRect().top)}px`);
+  medirMenu();
+  window.addEventListener("resize", medirMenu);
+}
+supabase.rpc("es_admin").then(({ data, error }) => {
+  if (!error && data === true) document.getElementById("enlaceAdmin").style.display = "flex";
+}).catch(() => {});
+document.getElementById("btnMiSuscripcion").addEventListener("click", () => { window.location.href = "/suscripcion.html"; });
+document.getElementById("btnCerrarSesion").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  window.location.href = "/login.html";
+});
+document.getElementById("btnCuentaMenu").addEventListener("click", (e) => {
+  e.stopPropagation();
+  document.getElementById("cuentaMenuDropdown").classList.toggle("visible");
+});
+document.addEventListener("click", () => document.getElementById("cuentaMenuDropdown").classList.remove("visible"));
+
+try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo: "abrir_tabla", detalle: null }); } catch (e) { /* nunca rompe */ }
+iniciarTabla({ supabase, usuario });
+</script>
+<script src="/assets/js/vista-inicio.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
+</body>
+</html>

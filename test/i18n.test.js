@@ -27,7 +27,7 @@ const PT = leerDiccionario(new URL("../assets/i18n/pt.js", import.meta.url));
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
 
 // Páginas de la app ya traducidas. admin.html se queda en español a propósito.
-export const PAGINAS_I18N = ["index.html", "diario.html", "alarma.html", "grupos.html", "login.html", "suscripcion.html"];
+export const PAGINAS_I18N = ["index.html", "diario.html", "tabla.html", "alarma.html", "grupos.html", "login.html", "suscripcion.html"];
 // Sin menú de cuenta: el idioma se cambia desde las demás páginas.
 const SIN_SELECTOR = new Set(["suscripcion.html"]);
 

@@ -29,7 +29,10 @@
 //        hora ANTERIOR: en Open-Meteo `precipitation` es la suma de la hora
 //        precedente; en MET, next_1_hours es la hora siguiente.
 // Las horas que MET no da (más allá de ~60 h solo da cada 6 h, y nada del
-// pasado) salen como null: nunca se interpola ni se inventa.
+// pasado) salen como null: nunca se interpola ni se inventa. Excepción
+// (2026-12-09, vista de tabla: «hay muchas celdas vacías»): la LLUVIA de
+// esos pasos de 6 h es un total (next_6_hours) y se reparte a partes iguales
+// entre sus 6 horas, así la suma es la de MET y no queda en blanco.
 
 import { ejeHorario, ventanaDeConsulta, etiquetaConDesfase, horaUTC, HORA_MS } from "./eje-horario.js";
 import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
@@ -106,6 +109,7 @@ export function serieDesdeMet(json) {
       ws: d.wind_speed ?? null,
       wd: d.wind_from_direction ?? null,
       pr: e.data?.next_1_hours?.details?.precipitation_amount ?? null,
+      pr6: e.data?.next_1_hours ? null : e.data?.next_6_hours?.details?.precipitation_amount ?? null,
     });
   }
   if (!filas.length) return { inicio: null, horas: 0, ...Object.fromEntries(COLUMNAS_MET.map((k) => [k, []])) };
@@ -116,6 +120,15 @@ export function serieDesdeMet(json) {
     const i = Math.round((f.ms - inicio) / HORA_MS);
     if (i < 0 || i >= horas) continue;
     for (const k of COLUMNAS_MET) serie[k][i] = f[k];
+  }
+  // Total de 6 h repartido (solo en huecos: nunca pisa una hora con dato).
+  for (const f of filas) {
+    if (!Number.isFinite(f.pr6)) continue;
+    const i = Math.round((f.ms - inicio) / HORA_MS);
+    for (let k = 0; k < 6; k++) {
+      if (i + k >= horas) break;
+      if (serie.pr[i + k] === null) serie.pr[i + k] = Math.round((f.pr6 / 6) * 100) / 100;
+    }
   }
   return serie;
 }

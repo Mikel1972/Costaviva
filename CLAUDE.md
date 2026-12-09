@@ -1155,7 +1155,47 @@ personas ni ids).
   `aprendizaje/propuestas.json` (Issue de los lunes).
 - Tests: `test/kpis.test.js`.
 
-## Aspecto "Amanecer de pesca" (2026-10-08, elegido por Mikel)
+## Aspecto «Azulejo atlántico» (2026-12-09, elegido por Mikel)
+
+Mikel: «No tiene que ser color salmón, que se ve muy fácil, que es todo
+Claude… básate en unos azules, como la mar, que contrasten mucho… que no sea
+una copia de Windy… una personalidad propia». De tres propuestas eligió
+**Azulejo atlántico**: cobalto y blanco de los azulejos de la costa ibérica
+con su ocre, letra **Fraunces** (títulos, logotipo) y **Atkinson Hyperlegible**
+(texto y cifras, hecha para leerse con poca visión: al sol). Con un cambio
+suyo: **nada de tramas ni rayados detrás o cerca de los datos** («parecen datos
+inválidos»): ni baldosa de azulejo de fondo ni columnas del pasado rayadas. La
+única decoración es la **cenefa de rombos ocre** bajo la cabecera
+(`--cenefa`), lejos de los datos.
+
+- **Todos los colores en `assets/css/tokens.css`** (sustituye a la parte de
+  tokens de costaviva.css): claro por defecto, oscuro con el del sistema
+  (`prefers-color-scheme`) o forzado con `<html data-theme="dark|light">`.
+  Toda página carga `tokens.css` ANTES de `costaviva.css` (test
+  `test/tokens.test.js`); las públicas lo llevan en línea
+  (`scripts/seo/generar-estilos.mjs`, `HOJAS`). Un color nuevo = un token en
+  los DOS modos; nada de colores sueltos en las páginas.
+- Los nombres de «Amanecer» (`--mar`, `--degradado*`, `--nivel-*`, `--ok-*`,
+  `--peligro-*`, `--aviso-*`, `--escala-*`, `--blanco`…) siguen como **alias**:
+  no borrarlos. Los `--degradado*` ya son colores lisos (cobalto u ocre).
+- **Doble papel:** `--peligro` y `--ok` son para TEXTO (en oscuro, claros);
+  para un fondo relleno con texto blanco, `--peligro-solido` / `--ok-solido`.
+  Texto sobre las notas del índice: `--sobre-nota` (no `--mar` ni `--tinta`).
+- **Contraste:** texto sobre casillas (bueno/regular/malo, escala-1..3, notas)
+  ≥ 7:1 en los dos modos; lo comprueba `test/tokens.test.js` sobre el propio
+  tokens.css. El color nunca es la única pista (cifra o texto siempre).
+- **/tabla (PR #800):** pasado en `--pasada` (liso), medido en negrita, modelo
+  en gris y cursiva, «ahora» en ocre. costaviva.css lo fuerza con `html
+  table.horas …` mientras tabla.html tenga sus reglas propias.
+- El mapa base va siempre claro (`COLORES` de mapa-base.js); los marcadores
+  usan `--sobre-nota`.
+- Iconos de la app (`icon.svg`, `assets/iconos/*.png`, `favicon.ico`) con el
+  logo nuevo. **Pendiente:** regenerar las imágenes de arranque de iOS
+  (`scripts/inicio/generar-pantallas-inicio.mjs`, necesita ffmpeg) y las
+  plantillas de Instagram (`scripts/marketing/plantillas/`, siguen en
+  Amanecer).
+
+## Aspecto "Amanecer de pesca" (2026-10-08 → sustituido el 2026-12-09 por «Azulejo atlántico»; lo de abajo vale salvo los colores y las letras)
 
 Mikel pidió algo "visualmente atractivo, no frío" y eligió, entre tres
 propuestas, **Amanecer**: degradado de amanecer (naranja → magenta → violeta)
@@ -7727,6 +7767,120 @@ salida pasada se pide la hora. Tocar la pastilla la borra.
   ([{tipo, hora}]). Sin la tabla, el diario y la matriz siguen igual.
 - Test: `test/avistamientos.test.js`.
 
+## 📋 Vista de tabla `/tabla` (2026-12-09, Mikel: «para los móviles sería más cómodo una "tabla" de ubicaciones cercanas»)
+
+Prototipo, **sin SQL, sin IA, sin API de pago**. El mapa en filas: lista de
+sitios y, al tocar uno, su tabla de horas.
+
+- **Página** `tabla.html` (mismo armazón, sesión y Premium que el diario;
+  en `CON_LOGIN`, `PAGINAS_I18N` y la lista blanca de `rutas-publicas.js`).
+  Entrada: interruptor «🗺️ Mapa | 📋 Tabla» en su cabecera, botón 📋 en la
+  cabecera del mapa y «📋 Tabla de sitios y horas» en el menú 👤 de mapa,
+  diario, alarma y grupos. El menú inferior no cambia (5 píldoras no caben a
+  360 px); en /tabla queda activa «Mapa».
+- **Lógica pura** `assets/js/tabla.js` (test `test/tabla.test.js` en
+  tests.yml): columnas de −4 h a +7 días (cada hora hasta el final de
+  mañana, luego cada 3 h en punto; en las de 3 h la lluvia se suma y la
+  racha es la máxima), colores (cortes en `tabla-escalas.js`, abajo),
+  medido/estimado, **pasado: lo medido manda** (en negrita); sin medida, lo
+  que daba el modelo, en gris y cursiva (Mikel, 2026-12-09: «hay muchas
+  celdas vacías»). Nada de «menos fiable» en los días lejanos (Mikel:
+  «suena mal»): la leyenda dice una vez «desde ahora: predicción». Mejor ventana del
+  día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
+  ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
+  favoritos + puntos propios. Copias literales con test: `indiceMar()` de
+  index.html y `factorCamara()` de `functions/_lib/oleaje-camaras.js`.
+- **Pintado y red** `assets/js/tabla-vista.js`: `/prevision` (y
+  `?region=nz` si el centro está en NZ), `/meteo/marine` + `/meteo/forecast`
+  por sitio (≤ 10 variables cada una, con los respaldos de la ficha; caché
+  30 min en memoria y `sessionStorage`; 3 sitios a la vez), boyas de
+  `fuentes-gratuitas/boyas/copernicus.json` (serie de las últimas ~6 h),
+  radares HF de `corrientes-radar/`, `especies.json` y el índice del motor
+  (`VA.indiceSpotHoras`, o `VA.calcularVentana` con una especie elegida).
+- **Medido** = spot público con boya a ≤ 40 km y dato de ≤ 4 h, cámara del
+  spot con lectura de ≤ 12 h, o radar HF a ≤ 6 km: borde continuo y sello
+  «📡 medido»; la ola se corrige como en la ficha (cámara > boya, más el
+  sesgo por plazo con orilla propia) y las horas pasadas enseñan lo medido
+  (boya: ola de mar abierto, periodo, dirección y agua; cámara: ola; radar:
+  corriente). **Estimado** = todo lo demás (spots sin medida cerca, pueblos,
+  puntos del usuario): borde discontinuo, tono claro, sello «≈ estimado»;
+  pueblos y puntos = el modelo en ese punto (mar abierto, sin abrigo).
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (~3.500: ES, PT,
+  NZ; 120 kB), generado una vez con `scripts/pueblos/generar-pueblos-costa.mjs`
+  (cabecera: cómo rehacerlo). Lugares de **GeoNames** (CC BY 4.0; Overpass
+  de OSM no respondía desde la sesión) a ≤ 2 km del borde de los polígonos
+  de tierra de OSM del repo (`assets/datos/tierra/`). Azores queda fuera del
+  recorte de `es.geojson`.
+- **+ Añadir punto**: solo con «📍 Estoy aquí» (GPS) o tocando el mapa
+  (Leaflet + mapa base cargados al abrirlo); nombre opcional («Mi punto N»).
+  Se guarda en `spots_usuario` (privado, `tipo` según la modalidad) y
+  aparece también en el mapa. Favoritos con `spots_favoritos`.
+- **Variables** (⚙️): cada fila se enciende o apaga; se recuerda en
+  `localStorage` (`cv-tabla-variables`). Modalidad en `cv-tabla-modalidad`,
+  último centro en `cv-tabla-centro` (GPS ya permitido > último centro >
+  `perfiles.base_*` > elegir zona).
+- **Huecos** (2026-12-09; recuento con datos reales: `scripts/tabla/rellenos.mjs`,
+  sin secretos, pide a costaviva.org lo mismo que la página y cuenta las
+  casillas con dato por fila): MET Norway va cada 6 h más allá de ~60 h y
+  las rachas de ECMWF cada 3 h. La vista rellena en línea recta (dirección
+  por el camino corto) huecos de menos de 6 h en viento, dirección,
+  rachas, presión, aire y nubes (`T.interpolarHuecos`). La lluvia de esos
+  pasos de 6 h la reparte el propio proxy (`serieDesdeMet` de
+  `functions/_lib/met-norway.js`: `next_6_hours` / 6 en sus 6 horas, sin
+  pisar horas con dato; afecta también al mapa). Lo del día (clorofila,
+  frentes, cámara, río, agua frente a lo normal) se repite en todas las
+  columnas de hoy; coeficiente (astronómico), luna y sol, en todas. Una
+  fila sin ningún dato en ese sitio se esconde y se nombra debajo («Sin
+  dato aquí: …»). Rachas más allá del horizonte de ECMWF (~144 h desde su
+  pasada): vacías.
+- **Límites conocidos**: marea del modelo (nivel del mar de Copernicus,
+  sobre el mínimo de la serie; en NZ sin marea porque GLOBAL no la trae y
+  LINZ no está por hora); sin estaciones de AEMET/Euskalmet en el pasado;
+  el índice de un punto propio no usa tipo de fondo ni batimetría; MET da
+  saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
+  interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
+  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil).
+
+### Segunda tanda (2026-12-09, Mikel: «faltarían clorofilas, las temperaturas de agua, mar de fondo…», «en el móvil debiera aparecer primero la tabla», «un campo para buscar un spot», «todos los campos deben tener una graduación de color»)
+
+- **Filas nuevas**: clorofila (`capas/clorofila.json`, satélite de
+  Copernicus, `CapasMar.valorCercano`), frente más cercano (`capas/frentes.json`,
+  `Frentes.contextoFrentes`; también entra en el índice de barco y submarina
+  de las horas de hoy, como el mapa), agua de la cámara (`/prevision`
+  turbidez, solo con lectura de hoy o ayer), río (`rios.json` + caudales de
+  `/prevision`, desembocadura a ≤ 8 km), agua frente a lo normal
+  (`avisos-agua.js` `avisoAguaDeSpot`, solo spots públicos, sin tocar ese
+  módulo), coeficiente de marea (el del spot en `/prevision`; los demás días,
+  `coeficienteMareaAstronomico`), luna con % iluminado y periodos solunares
+  (`sol-luna.js`). Lo del día va UNA vez, en la columna de «ahora». Las
+  capas (~0,4 MB cada una) solo se piden si alguna fila o campo las usa.
+  **Sin rayos**: `/rayos-cerca` es Xweather de pago con cupo mensual.
+- **Campos de la lista**: sección «En la lista» del panel ⚙️
+  (`T.CAMPOS_LISTA`, `localStorage` `cv-tabla-lista`); por defecto índice
+  ahora, mejor franja, ola, mar de fondo, viento y agua.
+- **Colores**: TODOS los cortes en `assets/js/tabla-escalas.js` (`ESCALAS`,
+  con la fuente de cada uno, y `claseCelda`): semáforo (verde/ámbar/rojo con
+  el sentido de la app, según la modalidad) o secuencial (`--escala-1..3`,
+  tres azules: solo cuánto). Donde hay un corte del motor (especies.json,
+  nivel-indice.js, CONFIG_PLAN, PERIODO_LARGO_S) es el mismo, y
+  `test/tabla.test.js` lo compara. Leyenda «ℹ️ Qué significan los colores»
+  (claves `tabla.esc.*`). Si cambias un umbral del motor, cambia aquí.
+- **Buscador** arriba de la lista: spots, pueblos, puntos propios y
+  favoritos ya cargados, sin red, sin tildes ni mayúsculas
+  (`T.buscarLugares`); flecha abajo/Enter con el teclado. Los pueblos
+  incluyen ahora los municipios de costa sin núcleo de su nombre (GeoNames
+  ADM3 en España, ADM2 en Portugal: Lemoiz y Santoña solo estaban así).
+- **En el móvil, primero la tabla** (`assets/js/vista-inicio.js`): con
+  sesión, la portada `/` sin parámetros ni `#` y pantalla ≤ 720 px va a
+  `/tabla` (lo hace el primer `<script id="sin-sesion">` de index.html,
+  después de mirar los robots; mira `screen.width` porque aún no se ha leído
+  el `<meta viewport>`). Elegir «🗺️ Mapa» en el interruptor guarda
+  `cv-vista-inicio = mapa` y ya no se le devuelve; «📋 Tabla» (interruptor,
+  📋 del mapa o la píldora) lo vuelve a `tabla`. La primera píldora del menú
+  inferior es «Tabla» en el móvil y «Mapa» en el ordenador (`.solo-movil` /
+  `.solo-pc` de costaviva.css). `test/navegador/web.mjs` deja
+  `cv-vista-inicio = mapa` por defecto para que las pruebas que abren `/` en
+  el móvil sigan viendo el mapa (`vistaInicio: null` para probar la tabla).
 ## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
 
 Para los campos que solo tenían el valor de hoy (agua más cálida o más fría

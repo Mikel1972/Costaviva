@@ -78,9 +78,15 @@ async function cdn(route, url) {
 // Engancha las rutas a un contexto de Playwright. Devuelve los errores de
 // JavaScript de cada página que se abra (pageerror), que es lo que las
 // pruebas miran: un error así es un fallo que el usuario sufre.
-export async function prepararContexto(ctx, { conSesion = true } = {}) {
+// vistaInicio: lo que se guarda en cv-vista-inicio (assets/js/vista-inicio.js).
+// Por defecto "mapa", para que las pruebas que abren "/" en el móvil sigan
+// viendo el mapa; null para probar la entrada por la tabla.
+export async function prepararContexto(ctx, { conSesion = true, vistaInicio = "mapa" } = {}) {
   if (conSesion) {
     await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); localStorage.setItem("cv-guia-vista", "1"); } catch (e) {} }, [CLAVE_SESION, JSON.stringify(sesionFalsa())]);
+  }
+  if (vistaInicio) {
+    await ctx.addInitScript((v) => { try { if (!localStorage.getItem("cv-vista-inicio")) localStorage.setItem("cv-vista-inicio", v); } catch (e) {} }, vistaInicio);
   }
   await ctx.route("**/*", async (route) => {
     const url = route.request().url();
