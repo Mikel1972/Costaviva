@@ -16,12 +16,13 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Costaviva" />
 <link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <script src="/assets/js/nivel-indice.js"></script>
@@ -46,7 +47,7 @@
   .controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .modalidades { display: inline-flex; border: 1px solid var(--linea); border-radius: 999px; overflow: hidden; background: var(--superficie); }
   .modalidades button { border: 0; background: none; padding: 8px 11px; font: inherit; font-size: 13px; font-weight: 700; color: var(--tinta); cursor: pointer; }
-  .modalidades button[aria-checked="true"] { background: var(--mar); color: var(--blanco); }
+  .modalidades button[aria-checked="true"] { background: var(--acento); color: var(--sobre-acento); }
   .controles select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 13px; max-width: 100%; }
   .boton { border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .boton.principal { background: var(--degradado-fuerte); color: var(--sobre-acento); border: 0; }
@@ -61,16 +62,16 @@
      discontinuo, tono más claro y sello «estimado». */
   .lista { display: grid; gap: 8px; }
   .lugar { display: block; width: 100%; text-align: left; font: inherit; color: var(--tinta); cursor: pointer;
-    background: var(--superficie); border: 2px solid var(--mar-3); border-radius: 14px; padding: 10px 12px; }
+    background: var(--superficie); border: 2px solid var(--linea-fuerte); border-radius: 14px; padding: 10px 12px; }
   .lugar.estimado { border-style: dashed; border-color: var(--tinta-2); background: var(--superficie-2); }
   .lugar .l1 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .lugar .nombre { font-weight: 800; font-size: 15px; }
   .lugar .km { font-size: 12px; color: var(--tinta-2); margin-left: auto; }
   .sello { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
-  .sello.medido { background: var(--mar); color: var(--blanco); }
+  .sello.medido { background: var(--acento); color: var(--sobre-acento); }
   .sello.estimado { border: 1px dashed var(--tinta-2); color: var(--tinta-2); background: transparent; }
   .lugar .l2, .lugar .l3 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 13px; }
-  .nota { display: inline-block; min-width: 2.3em; text-align: center; font-weight: 800; border-radius: 8px; padding: 2px 6px; color: var(--mar); background: var(--nivel-sd); }
+  .nota { display: inline-block; min-width: 2.3em; text-align: center; font-weight: 800; border-radius: 8px; padding: 2px 6px; color: var(--sobre-nota); background: var(--nivel-sd); }
   .nota[data-nivel="bueno"] { background: var(--nivel-bueno); }
   .nota[data-nivel="medio"] { background: var(--nivel-medio); }
   .nota[data-nivel="malo"] { background: var(--nivel-malo); }
@@ -99,8 +100,9 @@
   /* Primera columna fija: nombre de la variable. */
   table.horas th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--superficie); text-align: left; font-weight: 700; min-width: 96px; max-width: 120px; white-space: normal; line-height: 1.15; box-shadow: 1px 0 0 var(--linea); }
   table.horas thead th:first-child { left: 0; z-index: 3; }
-  table.horas td.pasada { background: repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px); }
-  table.horas td.ahora, table.horas th.ahora { box-shadow: inset 2px 0 0 var(--acento), inset -2px 0 0 var(--acento); }
+  table.horas td.pasada { background: var(--pasada); }
+  table.horas td.ahora, table.horas th.ahora { box-shadow: inset 3px 0 0 var(--ocre), inset -3px 0 0 var(--ocre); }
+  table.horas th.ahora { background: var(--ocre); color: var(--sobre-ocre); }
   table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
   /* Pasado sin medida: lo que daba el modelo, en gris y cursiva. */
   table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
@@ -250,7 +252,7 @@
     <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
     <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
     <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
-    <span><i style="background:repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
+    <span><i style="background:var(--pasada)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
     <span data-i18n="tabla.ley.prediccion">desde ahora: predicción</span>
   </div>
   <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>

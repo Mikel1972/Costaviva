@@ -1155,7 +1155,47 @@ personas ni ids).
   `aprendizaje/propuestas.json` (Issue de los lunes).
 - Tests: `test/kpis.test.js`.
 
-## Aspecto "Amanecer de pesca" (2026-10-08, elegido por Mikel)
+## Aspecto «Azulejo atlántico» (2026-12-09, elegido por Mikel)
+
+Mikel: «No tiene que ser color salmón, que se ve muy fácil, que es todo
+Claude… básate en unos azules, como la mar, que contrasten mucho… que no sea
+una copia de Windy… una personalidad propia». De tres propuestas eligió
+**Azulejo atlántico**: cobalto y blanco de los azulejos de la costa ibérica
+con su ocre, letra **Fraunces** (títulos, logotipo) y **Atkinson Hyperlegible**
+(texto y cifras, hecha para leerse con poca visión: al sol). Con un cambio
+suyo: **nada de tramas ni rayados detrás o cerca de los datos** («parecen datos
+inválidos»): ni baldosa de azulejo de fondo ni columnas del pasado rayadas. La
+única decoración es la **cenefa de rombos ocre** bajo la cabecera
+(`--cenefa`), lejos de los datos.
+
+- **Todos los colores en `assets/css/tokens.css`** (sustituye a la parte de
+  tokens de costaviva.css): claro por defecto, oscuro con el del sistema
+  (`prefers-color-scheme`) o forzado con `<html data-theme="dark|light">`.
+  Toda página carga `tokens.css` ANTES de `costaviva.css` (test
+  `test/tokens.test.js`); las públicas lo llevan en línea
+  (`scripts/seo/generar-estilos.mjs`, `HOJAS`). Un color nuevo = un token en
+  los DOS modos; nada de colores sueltos en las páginas.
+- Los nombres de «Amanecer» (`--mar`, `--degradado*`, `--nivel-*`, `--ok-*`,
+  `--peligro-*`, `--aviso-*`, `--escala-*`, `--blanco`…) siguen como **alias**:
+  no borrarlos. Los `--degradado*` ya son colores lisos (cobalto u ocre).
+- **Doble papel:** `--peligro` y `--ok` son para TEXTO (en oscuro, claros);
+  para un fondo relleno con texto blanco, `--peligro-solido` / `--ok-solido`.
+  Texto sobre las notas del índice: `--sobre-nota` (no `--mar` ni `--tinta`).
+- **Contraste:** texto sobre casillas (bueno/regular/malo, escala-1..3, notas)
+  ≥ 7:1 en los dos modos; lo comprueba `test/tokens.test.js` sobre el propio
+  tokens.css. El color nunca es la única pista (cifra o texto siempre).
+- **/tabla (PR #800):** pasado en `--pasada` (liso), medido en negrita, modelo
+  en gris y cursiva, «ahora» en ocre. costaviva.css lo fuerza con `html
+  table.horas …` mientras tabla.html tenga sus reglas propias.
+- El mapa base va siempre claro (`COLORES` de mapa-base.js); los marcadores
+  usan `--sobre-nota`.
+- Iconos de la app (`icon.svg`, `assets/iconos/*.png`, `favicon.ico`) con el
+  logo nuevo. **Pendiente:** regenerar las imágenes de arranque de iOS
+  (`scripts/inicio/generar-pantallas-inicio.mjs`, necesita ffmpeg) y las
+  plantillas de Instagram (`scripts/marketing/plantillas/`, siguen en
+  Amanecer).
+
+## Aspecto "Amanecer de pesca" (2026-10-08 → sustituido el 2026-12-09 por «Azulejo atlántico»; lo de abajo vale salvo los colores y las letras)
 
 Mikel pidió algo "visualmente atractivo, no frío" y eligió, entre tres
 propuestas, **Amanecer**: degradado de amanecer (naranja → magenta → violeta)

@@ -13,11 +13,12 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <!-- Foto de la pantalla de inicio (2026-10-09): precargada para que salga
      al instante; la de la orientación que toque. -->
 <link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <style>
@@ -45,7 +46,7 @@
   .plan {
     border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
   }
-  .plan.actual { border-color: var(--acento); border-width: 2px; background: rgba(190,24,93,0.06); }
+  .plan.actual { border-color: var(--acento); border-width: 2px; background: var(--superficie-2); }
   .plan .precio { font-family: var(--f-titulo); font-size: 20px; font-weight: 700; margin: 0 0 2px; }
   .badge-actual {
     display: inline-block; font-family: var(--f-texto); font-weight: 600; font-size: 10.5px;
@@ -107,10 +108,10 @@
   #bloqueSuscrito { margin-bottom: 16px; }
   /* Borrar mi cuenta (2026-12-02, RGPD R5): botón rojo y ventana propia
      (nunca confirm()), con la palabra tecleada para confirmar. */
-  button.peligro { background: var(--peligro); color: #fff; }
+  button.peligro { background: var(--peligro-solido); color: #fff; }
   button.secundario.peligro { background: var(--superficie-2); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); }
   .modal-borrar {
-    position: fixed; inset: 0; background: rgba(11,30,63,0.75); z-index: 1500;
+    position: fixed; inset: 0; background: rgba(9,26,102,0.75); z-index: 1500;
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-borrar[hidden] { display: none; }

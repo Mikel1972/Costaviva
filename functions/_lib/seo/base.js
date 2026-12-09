@@ -24,7 +24,7 @@ export const DOMINIO = "https://costaviva.org";
 // scripts/seo/generar-estilos.mjs) y las letras son propias (/assets/fonts,
 // sin Google Fonts). Se precargan los dos ficheros "latin", los que usa
 // cualquier página en español; latin-ext solo se baja si hace falta.
-export const FUENTES_PRECARGA = ["/assets/fonts/Manrope-latin.woff2", "/assets/fonts/Unbounded-latin.woff2"];
+export const FUENTES_PRECARGA = ["/assets/fonts/Atkinson-400-latin.woff2", "/assets/fonts/Fraunces-latin.woff2"];
 // Imágenes para compartir (1200x630, sin IA): una por sección y una por
 // región, hechas con scripts/seo/generar-imagenes.py (assets/og/*.jpg).
 export const IMAGEN_OG = `${DOMINIO}/assets/og/costaviva.jpg`;
@@ -270,7 +270,7 @@ ${hreflang ? `${hreflang}\n` : ""}<meta property="og:type" content="${ogTipo}">
 <meta name="twitter:description" content="${esc(descripcion)}">
 <meta name="twitter:image" content="${esc(imagen)}">
 <meta name="twitter:image:alt" content="${esc(imagenAlt)}">
-<meta name="theme-color" content="#0B1E3F">
+<meta name="theme-color" content="#0F2A8F">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.json">
