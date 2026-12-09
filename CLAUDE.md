@@ -7670,3 +7670,18 @@ nuevas a Open-Meteo: solo datos que la app ya tiene. Lógica pura en
   `momento.rio_crecido` (true / false / null). Los tres de temperatura salen
   null mientras las series sean de Open-Meteo (mismo filtro de fuente). En la exportación anónima,
   `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.
+## Avistamientos del diario (2026-12-08)
+
+Idea de las Ocean Sessions de Copernicus (previsión de medusas con lo que ve
+la gente). En cada salida, fila «👀 Avistamientos» con un toque por cosa vista:
+🪼 medusas, 🐦 pájaros comiendo, 🐟 banco de peces, 🐬 delfines, 👀 otro. En
+directo, con la hora de ahora (y en barco el GPS, como las picadas); en una
+salida pasada se pide la hora. Tocar la pastilla la borra.
+
+- Tabla privada `avistamientos_pesca` (migración
+  `20261208120000_avistamientos_pesca.sql`, **sin aplicar**): tipo cerrado,
+  hora, punto y condiciones; sin texto libre. RLS como `picadas_pesca`;
+  baseline y pruebas de RLS («estricta») al día.
+- La matriz guarda en cada momento de la salida `datos.avistamientos`
+  ([{tipo, hora}]). Sin la tabla, el diario y la matriz siguen igual.
+- Test: `test/avistamientos.test.js`.

@@ -69,3 +69,9 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.sugerencias', 'tipo', $$'idea'$$),
   ('public.sugerencias', 'texto', $$'mensaje de prueba {lado}'$$),
   ('public.sugerencias', 'estado', $$'nueva'$$);
+-- Avistamientos del diario (2026-12-08): privados de cada uno, como las
+-- picadas. Valores válidos para sembrar.
+insert into rls_prueba.estricta (tabla, motivo) values
+  ('public.avistamientos_pesca', 'lo que ve cada pescador en su salida: privado, como las picadas');
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.avistamientos_pesca', 'tipo', $$'medusas'$$);

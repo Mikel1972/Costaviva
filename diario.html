@@ -777,6 +777,20 @@ async function cargarDatos() {
       (picadasPorSalida[p.salida_id] = picadasPorSalida[p.salida_id] || []).push(p);
     });
   }
+  // Avistamientos (2026-12-08): lo que se ve en el agua durante la salida.
+  // Sin la tabla (migración aún sin aplicar) el diario sigue igual.
+  const avistamientosPorSalida = {};
+  if (idsSalidas.length) {
+    const { data: avist, error: errAvist } = await supabase
+      .from("avistamientos_pesca")
+      .select("id, salida_id, tipo, hora, lat, lon, condiciones, creado_en")
+      .in("salida_id", idsSalidas)
+      .order("hora", { ascending: true });
+    if (errAvist) console.warn("Avistamientos:", errAvist.message);
+    (avist || []).forEach((a) => {
+      (avistamientosPorSalida[a.salida_id] = avistamientosPorSalida[a.salida_id] || []).push(a);
+    });
+  }
   // "Comparte tu captura" (assets/js/compartir-captura.js).
   compartidas = await cargarCompartidas(supabase);
 
@@ -803,14 +817,14 @@ async function cargarDatos() {
     const hora = String(p.hora).slice(0, 5);
     if (s) completarPicada(p.id, s, fechaDePicada(s, hora), hora, PuntoCaptura.puntoValido(p));
   });
-  construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida });
+  construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida, avistamientosPorSalida });
   mostrarAvisoSinRed(null);
-  ColaSinConexion.guardarCopia(usuario.id, { salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida }).catch(() => {});
+  ColaSinConexion.guardarCopia(usuario.id, { salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida, avistamientosPorSalida }).catch(() => {});
 }
-function construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida }) {
+function construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida, avistamientosPorSalida = {} }) {
   salidasPorFecha = {};
   salidas.forEach((s) => {
-    (salidasPorFecha[s.fecha] = salidasPorFecha[s.fecha] || []).push({ salida: s, capturas: capturasPorSalida[s.id] || [], marcas: marcasPorSalida[s.id] || [], picadas: picadasPorSalida[s.id] || [] });
+    (salidasPorFecha[s.fecha] = salidasPorFecha[s.fecha] || []).push({ salida: s, capturas: capturasPorSalida[s.id] || [], marcas: marcasPorSalida[s.id] || [], picadas: picadasPorSalida[s.id] || [], avistamientos: avistamientosPorSalida[s.id] || [] });
   });
 }
 // Aviso de que se está viendo la copia guardada (sin cobertura).
@@ -2269,6 +2283,7 @@ async function resumenEntradaHTML(entrada, idx) {
       ${salida.notas ? `<p style="font-size:13px; margin-top:8px;">${escNombre(salida.notas)}</p>` : ""}
       ${contextoHTML(salida)}
       ${picadasHTML(salida, idx, entrada.picadas || [])}
+      ${avistamientosHTML(idx, entrada.avistamientos || [])}
       <div style="margin-top:14px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.capturas_n", { n: capturas.length })}</div>
       ${tarjetas.join("") || `<p style="font-size:12px; color:var(--tinta-3);">${I18n.t("diario.ninguna")}</p>`}
       ${salida.tipo_salida === "embarcacion" ? marcasHTML(entrada.marcas || [], idx, enCurso) : ""}
@@ -2463,6 +2478,55 @@ function condicionesPicada(c) {
     out[k] = v;
   }
   return out;
+}
+
+// Avistamientos (2026-12-08, Mikel: «1, 2 y 3»; idea de las Ocean Sessions
+// de Copernicus: previsión de medusas con lo que ve la gente). Un toque por
+// cosa vista, como «+1 picada»; en directo con la hora de ahora (y en barco
+// el GPS), en una salida pasada se pide la hora. Tocar la pastilla la borra.
+const TIPOS_AVISTAMIENTO = [
+  ["medusas", "🪼"], ["pajaros", "🐦"], ["banco_peces", "🐟"], ["delfines", "🐬"], ["otro", "👀"],
+];
+const EMOJI_AVISTAMIENTO = Object.fromEntries(TIPOS_AVISTAMIENTO);
+function avistamientosHTML(idx, lista = []) {
+  const botones = TIPOS_AVISTAMIENTO.map(([tipo, emoji]) =>
+    `<button type="button" class="secundario anadir-avistamiento" data-idx="${idx}" data-tipo="${tipo}" style="margin:0; width:auto; padding:5px 9px; font-size:13px;">${emoji} ${I18n.t(`diario.avist.${tipo}`)}</button>`).join("");
+  const vistos = lista.map((a) =>
+    `<button type="button" class="secundario borrar-avistamiento" data-idx="${idx}" data-id="${a.id}" title="${I18n.t("diario.avist.borrar")}" style="margin:0; width:auto; padding:5px 10px; font-size:13px; font-weight:600;">${EMOJI_AVISTAMIENTO[a.tipo] || "👀"} ${String(a.hora).slice(0, 5)}${PuntoCaptura.puntoValido(a) ? " 📍" : ""} ✕</button>`).join("");
+  return `<div style="margin-top:12px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.avist.titulo")}</div>
+    ${vistos ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${vistos}</div>` : ""}
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${botones}</div>`;
+}
+async function registrarAvistamiento(salida, tipo) {
+  if (!Number.isFinite(salida.lat) || !Number.isFinite(salida.lon)) return false;
+  const enCurso = salida.concluida === false;
+  let hora, fecha;
+  if (enCurso) {
+    const ahora = Regiones.isoLocal(Date.now(), Regiones.zonaPorCoordenadas(salida.lat, salida.lon));
+    hora = ahora.slice(11, 16); fecha = ahora.slice(0, 10);
+  } else {
+    hora = horaPicadaValida(prompt(I18n.t("diario.avist.pide_hora"), ""));
+    if (!hora) return false;
+    fecha = fechaDePicada(salida, hora);
+  }
+  if (navigator.onLine === false) { alert(I18n.t("diario.avist.sin_conexion")); return false; }
+  const { data, error } = await supabase.from("avistamientos_pesca").insert({ salida_id: salida.id, user_id: usuario.id, tipo, hora }).select("id").single();
+  if (error || !data) { console.warn("Avistamiento:", error?.message); alert(I18n.t("diario.avist.error")); return false; }
+  // Punto y condiciones después, sin hacer esperar (como las picadas).
+  (async () => {
+    let punto = null;
+    if (enCurso && PuntoCaptura.conPuntoPropio(salida)) {
+      try {
+        punto = PuntoCaptura.puntoValido(await posicionGPS());
+        if (punto) await supabase.from("avistamientos_pesca").update(PuntoCaptura.columnasPunto(punto)).eq("id", data.id);
+      } catch { punto = null; }
+    }
+    try {
+      const { condiciones } = await condicionesMomento(PuntoCaptura.lugarDeMomento(salida, punto), fecha, hora);
+      await supabase.from("avistamientos_pesca").update({ condiciones }).eq("id", data.id);
+    } catch (e) { console.warn("Condiciones del avistamiento:", e?.message || e); }
+  })();
+  return true;
 }
 
 function picadasHTML(salida, idx, lista = []) {
@@ -2914,6 +2978,21 @@ async function abrirDia(iso, fechaObj) {
       else if (delta === -1 && entrada.picadas?.length) {
         await supabase.from("picadas_pesca").delete().eq("id", entrada.picadas[entrada.picadas.length - 1].id);
       }
+      recargarDia();
+    });
+  });
+  contEl.querySelectorAll(".anadir-avistamiento").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      if (await registrarAvistamiento(entradas[+btn.dataset.idx].salida, btn.dataset.tipo)) recargarDia();
+      else btn.disabled = false;
+    });
+  });
+  contEl.querySelectorAll(".borrar-avistamiento").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(I18n.t("diario.avist.confirmar_borrar"))) return;
+      const { error } = await supabase.from("avistamientos_pesca").delete().eq("id", btn.dataset.id);
+      if (error) { alert(I18n.t("diario.avist.error")); return; }
       recargarDia();
     });
   });

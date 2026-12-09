@@ -86,12 +86,20 @@ export function mitadSalida(salida) {
 // ---------------------------------------------------------------------------
 // 1. Momentos (puro)
 // ---------------------------------------------------------------------------
-export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], excluir = new Set(), propios = new Set(), datos, tabla = null, hoy }) {
+export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], avistamientos = [], excluir = new Set(), propios = new Set(), datos, tabla = null, hoy }) {
   const mapa = mapaNombres(datos);
   const grupos = datos?.reglas_expertas?.grupos_especies || {};
   const capPorSalida = new Map(), picPorSalida = new Map();
   for (const c of capturas) (capPorSalida.get(c.salida_id) || capPorSalida.set(c.salida_id, []).get(c.salida_id)).push(c);
   for (const p of picadas) (picPorSalida.get(p.salida_id) || picPorSalida.set(p.salida_id, []).get(p.salida_id)).push(p);
+  // Avistamientos de la salida (2026-12-08): solo tipo y hora, para cruzar
+  // lo que se vio (medusas, pájaros comiendo...) con lo que se pescó.
+  const avPorSalida = new Map();
+  for (const a of avistamientos) {
+    const h = hhmm(a.hora);
+    if (!a.tipo || !h) continue;
+    (avPorSalida.get(a.salida_id) || avPorSalida.set(a.salida_id, []).get(a.salida_id)).push({ tipo: a.tipo, hora: h });
+  }
   const out = [];
   const descartes = { excluidos: 0, en_curso: 0, futuro: 0, sin_lugar: 0 };
   for (const s of salidas) {
@@ -115,7 +123,8 @@ export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], ex
     });
     // Lo escrito a mano (cebo) no va a la matriz: solo si delata especies.
     const ceboDelata = s.cebo_objetivo ? especiesDeCebo(tabla, s.cebo_objetivo).length > 0 : null;
-    const base = { user_id: s.user_id, propio: propios.has(s.user_id), salida: s, salida_id: s.id, lat, lon, modalidad, region, objetivo, cebo_delata: ceboDelata };
+    const vistos = (avPorSalida.get(s.id) || []).sort((a, b) => a.hora.localeCompare(b.hora));
+    const base = { user_id: s.user_id, propio: propios.has(s.user_id), salida: s, salida_id: s.id, lat, lon, modalidad, region, objetivo, cebo_delata: ceboDelata, avistamientos: vistos.length ? vistos : null };
     const mitad = mitadSalida(s);
     // En barco, cada captura/picada en su punto si lo tiene (capturas.lat/lon,
     // picadas_pesca.lat/lon; 2026-12-06, assets/js/punto-captura.js). Sin
@@ -336,6 +345,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
       dias_desde_temporal: ctxSerie?.dias_desde_temporal ?? null,
       prevision,
       salida: horasSalida(m.salida),
+      avistamientos: m.avistamientos || null,
       app: m.app ? Object.fromEntries(Object.entries(m.app).filter(([, v]) => typeof v !== "object")) : null,
       indices,
       fase: { mes: Number(m.fecha.slice(5, 7)), agua_c: agua, agua_anomalia: ctxSerie?.anomalia?.agua_c ?? null, agua_cambio_5d: ctxSerie?.antes?.["5d"]?.tempAgua_cambio ?? null, talla_cm: m.que?.talla_cm ?? null, peso_g: m.que?.peso_g ?? null, horas_luz: astro.horas_luz },
@@ -438,6 +448,8 @@ async function main() {
     catch (e2) { if (e2.status !== 400) throw e2; capturas = await get("capturas?select=id,salida_id,especie,hora,talla_cm,peso_g,tecnica,cebo,aparejo"); }
   }
   let picadas = [];
+  let avistamientos = [];
+  try { avistamientos = await get("avistamientos_pesca?select=salida_id,tipo,hora"); } catch (e) { if (e.status !== 400 && e.status !== 404) throw e; }
   try { picadas = await get("picadas_pesca?select=id,salida_id,hora,condiciones,lat,lon"); }
   catch (e) {
     if (e.status !== 400 && e.status !== 404) throw e;
@@ -453,7 +465,7 @@ async function main() {
   // diaria de caudales (series/rios/<AAAA-MM>.json), por mes.
   const extras = { tipoFondo: leerJ("assets/datos/tipo-fondo.json", null), rios: riosPorSpot(leerRios()), mesesRios: new Map() };
   const cargarRiosMes = async (mes) => { if (!extras.mesesRios.has(mes)) extras.mesesRios.set(mes, await leerRiosMes(mes).catch(() => null)); };
-  const { momentos, descartes } = momentosDeDiario({ salidas, capturas, picadas, excluir, propios, datos, tabla, hoy });
+  const { momentos, descartes } = momentosDeDiario({ salidas, capturas, picadas, avistamientos, excluir, propios, datos, tabla, hoy });
   momentos.push(...momentosObservados(leerJSONL(join(RAIZ, "CALIBRACION.jsonl"))));
 
   // Borrar lo que sobra (oposiciones, momentos que ya no existen).
