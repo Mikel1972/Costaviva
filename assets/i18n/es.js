@@ -1587,6 +1587,7 @@
   "tabla.vista_mapa": "🗺️ Mapa",
   "tabla.vista_tabla": "📋 Tabla",
   "tabla.ver_tabla": "Ver en tabla",
+  "tabla.boton_datos": "Datos en tabla",
   "comun.menu.tabla": "📋 Tabla de sitios y horas",
   "tabla.mod.costa": "🎣 Costa",
   "tabla.mod.embarcacion": "🚤 Barco",

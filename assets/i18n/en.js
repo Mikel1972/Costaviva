@@ -1587,6 +1587,7 @@
   "tabla.vista_mapa": "🗺️ Map",
   "tabla.vista_tabla": "📋 Table",
   "tabla.ver_tabla": "View as a table",
+  "tabla.boton_datos": "Data in a table",
   "comun.menu.tabla": "📋 Table of places and hours",
   "tabla.mod.costa": "🎣 Shore",
   "tabla.mod.embarcacion": "🚤 Boat",
