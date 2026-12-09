@@ -10683,3 +10683,12 @@ Datos: `camaras-estado.json` de 2026-12-09T03:01Z (fresco). En rojo: valencia (`
 - **mundaka**: kostasystem.com responde 200 pero la imagen tiene Last-Modified 25-oct-2026 (puede ser que el servidor no actualice la cabecera; sin comparar fotogramas de día no se concluye). Pendiente de revisar de día con Read.
 - Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión. No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-09 05:55 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Bizkaia
+- Sin cambios en código ni spots nuevos. Comprobado con HTTP real:
+  - **puntaluzero** (`kostasystem.com/.../puntaluzero/camara1_snap.jpeg` y `camara2_snap.jpeg`): siguen en 200 pero `Last-Modified` 2026-10-25 (45 días sin actualizarse). Cámara parada; no se crea el spot. Mientras siga igual, no gastar más pasadas en ella.
+  - **Bermeo** (`bermeo.eus/webcam.html`): ahora responde 404 (antes, timeouts); esa página ya no existe. Sin fuente nueva encontrada.
+  - **Gorliz** (`visitgorliz.eus/webcam/`): 301; ya estaba descartado.
+  - **Plentzia**: la IP directa de la escuela de surf (`62.99.56.33:81`) sigue rechazando la conexión. Una búsqueda web da listados (camaramar.com, surf30.net, camarastrafico.com) que no revelan el origen del stream; la página de la escuela de Sopelana está tras verificación anti-robot y no se pudo leer. Sin fuente verificable, no se integra.
+- Nada más nuevo que proponer hoy.
+Firmado: robot buscador de fuentes (rutina), 2026-12-09 05:55 UTC.
