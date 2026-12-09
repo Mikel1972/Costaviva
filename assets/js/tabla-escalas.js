@@ -181,3 +181,132 @@ export function claseCelda(id, c, ctx = {}) {
     default: return null;
   }
 }
+
+// ── Color continuo (2026-12-09, Mikel: «es mejor transiciones en degradados
+// más que en celdas enteras») ─────────────────────────────────────────────
+// Cada casilla tiene una POSICIÓN t (0 → 1) en una rampa de tres colores:
+// semáforo bueno-fondo → medio-fondo → malo-fondo; secuencial escala-1 →
+// escala-2 → escala-3. Los cortes [a, b] de ESCALAS son las anclas: justo en
+// el corte, el tono intermedio entre dos bandas (t = 0,25 en a, 0,75 en b);
+// en el centro de la banda del medio, el ámbar (o el azul medio) puro (0,5);
+// a media banda más allá de cada corte, el verde o el rojo puros (0 y 1). Así
+// un valor que pasa un corte por poco cambia de color solo un poco, y la
+// banda de cada valor (claseDePosicion) es la misma que da claseCelda.
+// Las variables por categorías (dirección, marea que sube o baja, sol, luna,
+// cámara, frentes...) siguen en tres escalones (0, 0,5 y 1) y solo se funden
+// con las horas de al lado (fondosFila).
+
+const POS_CLASE = { bueno: 0, medio: 0.5, malo: 1, s1: 0, s2: 0.5, s3: 1 };
+
+// v → t en [0, 1] con los cortes [a, b] como anclas. min: valor más bajo
+// posible (0 en casi todo), para que «nada» (0 mm, 0 % de nubes) sea el
+// color puro del extremo. log: en escala logarítmica (clorofila).
+export function posicionRampa(v, [a, b], { invertida = false, log = false, min = 0 } = {}) {
+  const f = log ? Math.log10 : (x) => x;
+  const x = f(v), A = f(a), B = f(b);
+  const w = (B - A) / 2;
+  const lo = !log && Number.isFinite(min) && min < A && A - w < min ? min : A - w;
+  const hi = B + w;
+  let t;
+  if (x <= lo) t = 0;
+  else if (x < A) t = 0.25 * (x - lo) / (A - lo);
+  else if (x < B) t = 0.25 + 0.5 * (x - A) / (B - A);
+  else if (x < hi) t = 0.75 + 0.25 * (x - B) / (hi - B);
+  else t = 1;
+  return invertida ? 1 - t : t;
+}
+
+// Banda de una posición (la misma que claseCelda salvo justo en el corte).
+export function claseDePosicion(escala, t) {
+  const i = t < 0.25 ? 0 : t < 0.75 ? 1 : 2;
+  return escala === "secuencial" ? ["s1", "s2", "s3"][i] : ["bueno", "medio", "malo"][i];
+}
+
+// Posición de una casilla: { escala: "semaforo" | "secuencial", t } o null
+// (sin color). Mismos argumentos que claseCelda.
+export function posicionCelda(id, c, ctx = {}) {
+  const clase = claseCelda(id, c, ctx);
+  if (!clase) return null;
+  const escala = clase.startsWith("s") ? "secuencial" : "semaforo";
+  const m = ctx.modalidad || "costa";
+  const e = ESCALAS[id];
+  const v = c[id];
+  let t = null;
+  switch (id) {
+    case "indice": t = posicionRampa(Number(v), e.cortes, { invertida: true }); break;
+    case "mar": case "olaAbierto": case "fondo": case "rachas":
+    case "periodo": case "fondoPeriodo": case "nubes": case "tempAire": case "coefMarea":
+      t = posicionRampa(Number(v), e.cortes); break;
+    case "ola": case "viento": case "corriente": t = posicionRampa(Number(v), cortesDe(e, m)); break;
+    case "luna": t = posicionRampa(Number(c.lunaPct), e.cortes); break;
+    case "lluvia": t = posicionRampa(Number(v) / Math.max(1, ctx.paso || 1), e.cortes); break;
+    case "clorofila": t = posicionRampa(Number(c.clorofila.v), e.cortes, { log: true }); break;
+    case "tempAgua": {
+      const r = ctx.rango;
+      const x = Number(v);
+      if (escala === "secuencial") { t = posicionRampa(x, [14, 19], { min: -Infinity }); break; }
+      // Distancia fuera del rango de la especie (negativa dentro): 0 = borde
+      // del rango (bueno → regular), 2 °C = regular → malo.
+      const fuera = x < r[0] ? r[0] - x : x > r[1] ? x - r[1] : -Math.min(x - r[0], r[1] - x);
+      t = posicionRampa(fuera, [0, 2], { min: -Infinity });
+      break;
+    }
+    case "aguaNormal": {
+      const a = c.aguaNormal;
+      // Ola de calor o de frío: rojo. Si no, de verde (0 °C) a ámbar (2 °C).
+      t = a.estado === "calor" || a.estado === "frio" ? 1 : Math.min(0.5, posicionRampa(Math.abs(Number(a.anomalia)), [e.cortes[0], e.cortes[0] + 2]));
+      break;
+    }
+    default: t = POS_CLASE[clase];
+  }
+  return Number.isFinite(t) ? { escala, t } : { escala, t: POS_CLASE[clase] };
+}
+
+// Fondo de cada casilla de una fila: [{ escala, ti, t, td } | null], con ti y
+// td = el punto medio con la casilla de la izquierda y de la derecha (la
+// misma posición en los dos lados del borde: la fila es una cinta continua).
+// posiciones: lo que da posicionCelda para cada columna; corte(k) = true si
+// la casilla k no se funde con la k-1 (pasado → futuro).
+export function fondosFila(posiciones, corte = () => false) {
+  const igual = (p, q) => p && q && p.escala === q.escala;
+  return posiciones.map((p, k) => {
+    if (!p) return null;
+    const izq = k > 0 && !corte(k) && igual(posiciones[k - 1], p) ? posiciones[k - 1] : null;
+    const der = k < posiciones.length - 1 && !corte(k + 1) && igual(posiciones[k + 1], p) ? posiciones[k + 1] : null;
+    return { escala: p.escala, ti: izq ? (izq.t + p.t) / 2 : p.t, t: p.t, td: der ? (der.t + p.t) / 2 : p.t };
+  });
+}
+
+// ── Mezcla en OKLCH (la misma que hace el navegador con color-mix(in oklch)):
+// por el tono, no en línea recta, para que verde → ámbar no pase por un caqui
+// apagado. Solo para los tests de contraste: la tabla mezcla en CSS con los
+// tokens, así que el modo claro/oscuro cambia sin volver a pintar.
+const aLineal = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+const aSrgb = (u) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+export function hexAOklab(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map((x) => aLineal(parseInt(x, 16) / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+export function oklabAHex([L, A, B]) {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return `#${rgb.map((u) => Math.round(Math.min(1, Math.max(0, aSrgb(u))) * 255).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+const aOklch = (hex) => { const [L, A, B] = hexAOklab(hex); return [L, Math.hypot(A, B), Math.atan2(B, A)]; };
+// Mezcla de dos colores (hex) en OKLCH, f = 0 → p, 1 → q; tono por el camino corto.
+export function mezclarOklch(p, q, f) {
+  const [x, y] = [aOklch(p), aOklch(q)];
+  let dh = y[2] - x[2];
+  if (dh > Math.PI) dh -= 2 * Math.PI; else if (dh < -Math.PI) dh += 2 * Math.PI;
+  const L = x[0] + (y[0] - x[0]) * f, C = x[1] + (y[1] - x[1]) * f, h = x[2] + dh * f;
+  return oklabAHex([L, C * Math.cos(h), C * Math.sin(h)]);
+}
+// Color de la rampa [c0, c1, c2] (hex) en la posición t.
+export function colorRampa([c0, c1, c2], t) {
+  return t <= 0.5 ? mezclarOklch(c0, c1, t * 2) : mezclarOklch(c1, c2, t * 2 - 1);
+}

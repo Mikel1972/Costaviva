@@ -7919,6 +7919,26 @@ sitios y, al tocar uno, su tabla de horas.
   nivel-indice.js, CONFIG_PLAN, PERIODO_LARGO_S) es el mismo, y
   `test/tabla.test.js` lo compara. Leyenda «ℹ️ Qué significan los colores»
   (claves `tabla.esc.*`). Si cambias un umbral del motor, cambia aquí.
+- **Color en degradado** (2026-12-09, Mikel: «es mejor transiciones en
+  degradados más que en celdas enteras»): cada casilla tiene una posición
+  `t` de 0 a 1 en su rampa (`posicionCelda`, `posicionRampa`): en el corte
+  a, 0,25; en el b, 0,75; en medio, el ámbar/azul medio puro; a media banda
+  más allá, verde/rojo puros (con «nada», 0 mm o 0 %, ya en el extremo;
+  clorofila en logaritmos). Por categorías (dirección, marea, presión, sol,
+  luna, turbidez, río, frentes) tres escalones 0/0,5/1. `fondosFila` funde
+  cada casilla con las de al lado por el punto medio (`--ti`, `--t`, `--td`
+  en `style`, lo permite la CSP), solo desde «ahora»: el pasado sigue liso
+  en `--pasada` y no se funde; tampoco con casillas sin color. El color lo
+  calcula el CSS de tabla.html con `color-mix(in oklch, …)` de los tokens
+  (`--bueno/medio/malo-fondo`, `--escala-1..3`): claro/oscuro sin repintar;
+  sin `color-mix`, el color liso de la clase (`bueno`, `s2`…, que se sigue
+  poniendo). OKLCH y no OKLab ni sRGB: verde → ámbar sin pasar por caqui.
+  `claseDePosicion(t)` = `claseCelda` salvo justo en el corte, y
+  `colorRampa` (la misma mezcla, comprobada contra Chromium) deja a
+  `test/tokens.test.js` exigir ≥ 7:1 de `--tinta` en TODA la rampa (peor:
+  secuencial claro 7,48). Leyenda: «bueno ▬ malo» y «poco ▬ mucho» con
+  barras en degradado. Frente más cercano sin ninguno: «—» y «ninguno a
+  30/50 km» en el `title` (y en `.solo-lector`), no repetido en cada hora.
 - **Buscador** arriba de la lista: spots, pueblos, puntos propios y
   favoritos ya cargados, sin red, sin tildes ni mayúsculas
   (`T.buscarLugares`); flecha abajo/Enter con el teclado. Los pueblos

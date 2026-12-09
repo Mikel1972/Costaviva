@@ -73,7 +73,8 @@ const CLIMA = { region: "es", fuentes: { agua: "copernicus-ibi" }, periodo: [201
 function aguaMes(mes) { return { mes, fuentes: { agua: "copernicus-ibi" }, dois: ["10.48670/moi-00027"], spots: { bakio: Array(31).fill(15) } }; }
 
 // Simulaciones por variable inventadas (forma de scripts/simulaciones/simular.mjs):
-// Bakio con clorofila que sube 0,3 al día, anomalía, frente y cámara.
+// Bakio con clorofila que sube 0,3 al día, anomalía, frente (ninguno a
+// menos de 50 km pasado mañana) y cámara.
 function simulacion() {
   const hoy = hoyLocal();
   const dia = (n) => new Date(Date.parse(`${hoy}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -81,7 +82,7 @@ function simulacion() {
   for (let n = 0; n <= 9; n++) {
     dias[dia(n)] = {
       anomalia: { valor: 0.6, publicable: false }, racha: { valor: "normal", dias: 0, publicable: false },
-      frente: { valor: 12, publicable: false },
+      frente: { valor: n === 2 ? null : 12, publicable: false },
       ...(n <= 7 ? { clorofila: { valor: +(0.5 + 0.3 * n).toFixed(2), nivel: "moderada", publicable: false } } : {}),
       ...(n <= 3 ? { claridad: { valor: "turbia", banda: { "muy turbia": 0.2, turbia: 0.6, "no turbia": 0.2 }, publicable: false } } : {}),
     };
@@ -172,6 +173,27 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   assert.match(ahora.normal.clase, /\bmalo\b/);
   assert.match(ahora.camara.texto, /más clara/);
   assert.match(ahora.periodo.clase, /\bs[123]\b/, "el periodo también lleva color");
+  // Color continuo (2026-12-09): desde ahora, cada casilla con color lleva su
+  // degradado (sale de los tokens con color-mix); el pasado, liso.
+  const fondo = await pagina.evaluate(() => {
+    const td = document.querySelector("#detalleTabla td.deg");
+    const pasadas = [...document.querySelectorAll("#detalleTabla td.pasada")];
+    return { n: document.querySelectorAll("#detalleTabla td.deg").length, imagen: td && getComputedStyle(td).backgroundImage, t: td?.style.getPropertyValue("--t"), pasadaDeg: pasadas.filter((x) => x.classList.contains("deg")).length };
+  });
+  assert.ok(fondo.n > 50, `casillas con degradado: ${fondo.n}`);
+  assert.match(fondo.imagen, /^linear-gradient\(/);
+  assert.match(fondo.t, /^(0|1|0\.\d+)$/);
+  assert.equal(fondo.pasadaDeg, 0, "el pasado no se funde");
+  // Frente: sin ninguno cerca, «—» con la explicación en el título.
+  const sinFrente = await pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Frente/.test(tr.querySelector("th").textContent));
+    const tds = [...fila.querySelectorAll("td")];
+    const td = tds.find((x) => x.title.startsWith("ninguno"));
+    return { visible: td?.querySelector('[aria-hidden="true"]')?.textContent, titulo: td?.title, largo: tds.filter((x) => { const c = x.cloneNode(true); c.querySelectorAll(".solo-lector").forEach((y) => y.remove()); return /ninguno a/.test(c.textContent); }).length };
+  });
+  assert.equal(sinFrente.visible, "—");
+  assert.match(sinFrente.titulo, /^ninguno a 50 km/);
+  assert.equal(sinFrente.largo, 0, "el texto largo ya no se ve en la fila");
   // «ℹ️ Qué significan los colores».
   await pagina.click("#btnColores");
   assert.match(await pagina.textContent("#listaColores"), /Escala Douglas|marejadilla/);

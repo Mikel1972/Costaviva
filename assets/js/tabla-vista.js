@@ -23,7 +23,7 @@ import * as T from "./tabla.js";
 import * as VA from "./ventana-actividad.js";
 import * as R from "./corrientes-radar.js";
 import * as CM from "./capas-mar.js";
-import { claseCelda } from "./tabla-escalas.js";
+import { claseCelda, posicionCelda, fondosFila } from "./tabla-escalas.js";
 import * as F from "./frentes.js";
 import { zonaPorCoordenadas, horaLocalISO, isoLocal, paramZona, msAproxDeEtiqueta, msDeEtiqueta } from "./regiones.js";
 import { solLuna } from "./sol-luna.js";
@@ -612,15 +612,24 @@ function valorCelda(id, c, col, l, d) {
     case "frentes": {
       const f = c.frentes;
       if (!f) return "";
-      // Predicción sin frente a menos de maxKm (50 km en el fichero).
-      if (f.prediccion && f.km === null) return esc(t("tabla.frente_no_pred", { distancia: I18n.distancia(f.maxKm ?? 50, 0) }));
+      // Ninguno cerca: «—» (el texto largo repetido en cada hora no se leía);
+      // «ninguno a 30/50 km» va en el título de la casilla (textoSinFrente).
+      if (textoSinFrente(f)) return `<span aria-hidden="true">—</span><span class="solo-lector">${esc(textoSinFrente(f))}</span>`;
       if (!Number.isFinite(f.km)) return "";
-      return f.km >= F.SIN_FRENTE_KM ? esc(t("tabla.frente_no")) : `〰 ${I18n.distancia(f.km, 0).replace(/ \S+$/, "")}`;
+      return `〰 ${I18n.distancia(f.km, 0).replace(/ \S+$/, "")}`;
     }
     case "turbidez": return c.turbidez ? esc(t(`tabla.turbidez.${{ "no turbia": "clara", turbia: "normal", "muy turbia": "turbia" }[c.turbidez.etiqueta] || "normal"}`)) : "";
     case "rio": return c.rio ? `${I18n.num(c.rio.caudal, c.rio.caudal < 10 ? 1 : 0)}${c.rio.nivel === "alto" ? "⚠️" : ""}` : "";
     default: return "";
   }
+}
+
+// «ninguno a X km» de la fila de frentes, o "" si hay un frente cerca.
+function textoSinFrente(f) {
+  if (!f) return "";
+  // Predicción sin frente a menos de maxKm (50 km en el fichero).
+  if (f.prediccion && f.km === null) return t("tabla.frente_no_pred", { distancia: I18n.distancia(f.maxKm ?? 50, 0) });
+  return Number.isFinite(f.km) && f.km >= F.SIN_FRENTE_KM ? t("tabla.frente_no") : "";
 }
 
 function tituloDia(dia, diaN) {
@@ -671,15 +680,23 @@ function htmlTabla(l, d, notas) {
   const filas = [], sinDato = [];
   for (const v of activas) {
     let algo = false;
+    const valores = cols.map((c, k) => valorCelda(v.id, celdasCol[k], c, l, d));
+    // Color continuo y fundido con las horas de al lado (solo desde ahora:
+    // el pasado sigue liso en --pasada y no se funde con el futuro).
+    const fondos = fondosFila(cols.map((c, k) => (valores[k] && !c.pasada ? posicionCelda(v.id, celdasCol[k], ctxColor(l, c)) : null)),
+      (k) => cols[k].pasada !== cols[k - 1].pasada);
     const tds = cols.map((c, k) => {
       const cel = celdasCol[k];
-      const valor = valorCelda(v.id, cel, c, l, d);
+      const valor = valores[k];
       if (valor) algo = true;
       const nivel = valor ? claseCelda(v.id, cel, ctxColor(l, c)) : null;
+      const fondo = fondos[k];
       // Pasado: en negrita lo medido; en gris lo que daba el modelo.
       const medido = c.pasada && (cel.medidos || []).includes(v.id);
       const estilo = !c.pasada || ASTRO.has(v.id) || !valor ? "" : medido ? "medida" : "modelo";
-      const clases = [clasesCol(c), nivel || "", estilo, v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
+      const clases = [clasesCol(c), nivel || "", fondo ? `deg ${fondo.escala === "secuencial" ? "r-sec" : "r-sem"}` : "", estilo, v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
+      const r3 = (x) => String(Math.round(x * 1000) / 1000);
+      const estiloFondo = fondo ? ` style="--ti:${r3(fondo.ti)};--t:${r3(fondo.t)};--td:${r3(fondo.td)}"` : "";
       let titulo = "";
       if (medido) {
         const f = cel.fuente || cel.fuenteOla || cel.fuenteCorriente;
@@ -688,7 +705,10 @@ function htmlTabla(l, d, notas) {
       else if (v.id === "indice" && cel.especie) titulo = cel.especie;
       else if (valor && c.diaN === 0) titulo = tituloDiario(v.id, cel);
       else if (valor && c.diaN > 0 && cel[v.id]?.prediccion) titulo = tituloPrediccion(v.id, cel[v.id]);
-      return `<td class="${clases}"${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
+      // Frentes sin ninguno cerca: «—» en la casilla y la explicación aquí.
+      const sinFrente = v.id === "frentes" ? textoSinFrente(cel.frentes) : "";
+      if (sinFrente) titulo = titulo ? `${sinFrente}. ${titulo}` : sinFrente;
+      return `<td class="${clases}"${estiloFondo}${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
     });
     // Fila sin ningún dato en este sitio: fuera, y se dice debajo.
     if (!algo) { sinDato.push(t(`tabla.var.${v.id}`)); continue; }
