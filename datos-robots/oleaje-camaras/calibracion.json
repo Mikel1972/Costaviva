@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-09T09:37:52.770Z",
- "lineasHistorial": 16452,
+ "fecha": "2026-12-09T10:07:54.032Z",
+ "lineasHistorial": 16462,
  "etiquetas": 2423,
  "etiquetasClaude": 363,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3211,
+   "a": 1.3202,
    "p": 0.5,
-   "n": 468,
+   "n": 469,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -24,7 +24,7 @@
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.094
+   "correlacion": -0.095
   },
   "hondarribia/bocana": {
    "a": 2.7537,
@@ -667,10 +667,10 @@
    "cerca": 0.003
   },
   "sopelana": {
-   "n": 73,
+   "n": 74,
    "suficiente": true,
-   "lineas": -0.257,
-   "cerca": -0.188
+   "lineas": -0.25,
+   "cerca": -0.178
   },
   "castrourdiales": {
    "n": 29,
