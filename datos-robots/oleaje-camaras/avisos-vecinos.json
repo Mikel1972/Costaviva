@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-09T08:40:33.775Z",
+ "actualizado": "2026-12-09T09:09:45.201Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "sopelana",
-   "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "sopelana"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 8,
@@ -1772,6 +1764,15 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-09T06:37:25.901Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-09T09:00",
+   "antes": 0.5,
+   "referencia": 0.3,
+   "visto": "2026-12-09T09:09:45.201Z"
   }
  ]
 }
