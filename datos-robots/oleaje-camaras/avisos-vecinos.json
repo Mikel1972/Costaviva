@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-09T13:10:41.226Z",
+ "actualizado": "2026-12-09T13:39:43.733Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,7 +21,7 @@
   {
    "clave": "mutriku",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "mutriku"
    ]
@@ -1727,6 +1727,15 @@
    "antes": 0.7,
    "referencia": 0.4,
    "visto": "2026-12-09T12:40:07.308Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T15:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-09T13:39:43.733Z"
   }
  ]
 }
