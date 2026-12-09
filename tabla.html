@@ -103,6 +103,9 @@
   table.horas td.ahora, table.horas th.ahora { box-shadow: inset 2px 0 0 var(--acento), inset -2px 0 0 var(--acento); }
   table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
   table.horas td.menos-fiable { opacity: 0.6; }
+  table.horas td.s1 { background: var(--escala-1); }
+  table.horas td.s2 { background: var(--escala-2); }
+  table.horas td.s3 { background: var(--escala-3); }
   table.horas td.bueno { background: var(--ok-fondo); }
   table.horas td.medio { background: var(--aviso-fondo); }
   table.horas td.malo { background: var(--peligro-fondo); }
@@ -112,6 +115,22 @@
   .leyenda-tabla i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 3px; border: 1px solid var(--linea); }
 
   /* Ventanas pequeñas: variables y añadir punto. */
+  .buscador { margin-bottom: 10px; }
+  .buscador label { display: block; font-size: 12px; font-weight: 700; color: var(--tinta-2); margin-bottom: 4px; }
+  .buscador input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 15px; }
+  .buscador input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .resultados { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--linea); border-radius: 12px; background: var(--superficie); overflow: hidden; }
+  .resultados[hidden] { display: none; }
+  .resultados li + li { border-top: 1px solid var(--linea); }
+  .resultados .resultado { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; font: inherit; color: var(--tinta); text-align: left; cursor: pointer; }
+  .resultados .resultado:focus, .resultados .resultado:hover { background: var(--superficie-2); }
+  .resultados .nombre { font-weight: 700; }
+  .resultados .km { margin-left: auto; font-size: 12px; color: var(--tinta-2); }
+  .resultados .sin-resultados { padding: 10px 12px; font-size: 13px; color: var(--tinta-2); }
+  .lista-colores { margin: 8px 0 0; font-size: 13px; line-height: 1.4; }
+  .lista-colores dt { font-weight: 800; margin-top: 8px; }
+  .lista-colores dd { margin: 2px 0 0; color: var(--tinta-2); }
+  .sub-variables { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 4px; color: var(--tinta-2); }
   .modal { display: none; position: fixed; inset: 0; background: rgba(11,30,63,0.6); z-index: 1300; align-items: flex-end; justify-content: center; }
   .modal.visible { display: flex; }
   .modal .caja { background: var(--superficie); border-radius: 16px 16px 0 0; width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto; padding: 16px; }
@@ -151,8 +170,8 @@
     <p data-i18n="tabla.subtitulo">El mapa en filas: cerca de ti, tus favoritos y tus puntos.</p>
   </div>
   <nav class="vista-switch" aria-label="Vista" data-i18n-aria-label="tabla.vista">
-    <a href="/" data-i18n="tabla.vista_mapa">🗺️ Mapa</a>
-    <a href="/tabla" aria-current="page" data-i18n="tabla.vista_tabla">📋 Tabla</a>
+    <a href="/" data-vista-inicio="mapa" data-i18n="tabla.vista_mapa">🗺️ Mapa</a>
+    <a href="/tabla" aria-current="page" data-vista-inicio="tabla" data-i18n="tabla.vista_tabla">📋 Tabla</a>
   </nav>
   <a id="enlaceAdmin" class="cuenta-menu-btn" href="/admin.html" title="Admin" aria-label="Administración" style="display:none;" data-i18n-aria-label="comun.administracion" data-i18n-title="comun.admin">⚙️</a>
   <div class="cuenta-menu-wrap">
@@ -168,6 +187,11 @@
 </header>
 
 <div class="contenido" id="contenido">
+  <div class="buscador" role="search">
+    <label for="buscar" data-i18n="tabla.buscar_etiqueta">Buscar un spot, pueblo o punto</label>
+    <input type="search" id="buscar" autocomplete="off" spellcheck="false" placeholder="Ej.: Santoña, Lemoiz…" data-i18n-placeholder="tabla.buscar_ph" aria-controls="resultadosBusqueda">
+    <ul id="resultadosBusqueda" class="resultados" aria-live="polite" hidden></ul>
+  </div>
   <div class="controles">
     <div class="modalidades" role="radiogroup" aria-label="Modalidad de pesca" data-i18n-aria-label="mapa.mod.grupo" id="modalidades">
       <button type="button" role="radio" aria-checked="true" data-modalidad="costa" data-i18n="tabla.mod.costa">🎣 Costa</button>
@@ -204,7 +228,7 @@
   <p class="cargando" id="listaVacia" data-i18n="tabla.cargando">Cargando sitios…</p>
 
   <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
-  <p class="atribucion-extra" data-i18n-html="tabla.atrib_extra">Boyas: Puertos del Estado vía E.U. Copernicus Marine Service (In Situ TAC, <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener">10.48670/moi-00043</a>) · Corrientes medidas por radares HF: <a href="https://doi.org/10.48670/moi-00041" target="_blank" rel="noopener">10.48670/moi-00041</a> · Pueblos: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) y costa de © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</p>
+  <p class="atribucion-extra" data-i18n-html="tabla.atrib_extra">Boyas: Puertos del Estado vía E.U. Copernicus Marine Service (In Situ TAC, <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener">10.48670/moi-00043</a>) · Corrientes medidas por radares HF: <a href="https://doi.org/10.48670/moi-00041" target="_blank" rel="noopener">10.48670/moi-00041</a> · Pueblos: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) y costa de © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Clorofila y frentes: <a href="https://doi.org/10.48670/moi-00288" target="_blank" rel="noopener">10.48670/moi-00288</a>, <a href="https://doi.org/10.48670/moi-00279" target="_blank" rel="noopener">10.48670/moi-00279</a> · Agua frente a lo normal: <a href="https://doi.org/10.48670/moi-00029" target="_blank" rel="noopener">10.48670/moi-00029</a>, <a href="https://doi.org/10.48670/moi-00021" target="_blank" rel="noopener">10.48670/moi-00021</a> (Generated using E.U. Copernicus Marine Service Information)</p>
   <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
 </div>
 
@@ -223,9 +247,11 @@
     <span><i style="background:var(--ok-fondo)"></i><span data-i18n="tabla.ley.bueno">bueno</span></span>
     <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
     <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
+    <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
     <span><i style="background:repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px)"></i><span data-i18n="tabla.ley.pasado">pasado: solo lo medido</span></span>
     <span><i style="background:var(--superficie);opacity:.6"></i><span data-i18n="tabla.ley.menos_fiable">día 4 en adelante: menos fiable</span></span>
   </div>
+  <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
   <div class="hoja-pie" id="detallePie"></div>
 </section>
 
@@ -237,6 +263,15 @@
       <button type="button" class="boton principal" id="btnVariablesListo" data-i18n="tabla.listo">Listo</button>
       <button type="button" class="boton" id="btnVariablesDefecto" data-i18n="tabla.por_defecto">Por defecto</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="modalColores" role="dialog" aria-modal="true" aria-labelledby="tituloColores">
+  <div class="caja">
+    <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
+    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde, ámbar y rojo: bueno, regular o malo para pescar o para la seguridad, con la modalidad elegida. Azules (claro → oscuro): solo cuánto (poco, medio, mucho). El número siempre está en la casilla.</p>
+    <dl class="lista-colores" id="listaColores"></dl>
+    <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
   </div>
 </div>
 
@@ -261,7 +296,8 @@
 </div>
 
 <nav class="tabs-nav">
-  <a href="/" class="activa"><span class="icono"><svg class="ico-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span data-i18n="comun.tab.mapa">Mapa</span></a>
+  <a href="/tabla" class="solo-movil activa" data-vista-inicio="tabla"><span class="icono"><svg class="ico-tabla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><span data-i18n="comun.tab.tabla">Tabla</span></a>
+  <a href="/" class="solo-pc activa"><span class="icono"><svg class="ico-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span data-i18n="comun.tab.mapa">Mapa</span></a>
   <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
   <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
   <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
@@ -321,6 +357,7 @@ document.addEventListener("click", () => document.getElementById("cuentaMenuDrop
 try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo: "abrir_tabla", detalle: null }); } catch (e) { /* nunca rompe */ }
 iniciarTabla({ supabase, usuario });
 </script>
+<script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
 </body>
 </html>

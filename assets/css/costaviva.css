@@ -84,6 +84,11 @@
   --nivel-medio: #FFC24B;
   --nivel-malo: #FF6B6B;
   --nivel-sd: #A9B4D0;
+  /* Escala de «solo cuánto» de la tabla (2026-12-09, tabla-escalas.js):
+     tres azules con texto --tinta encima (contraste ≥ 7:1 en los tres). */
+  --escala-1: #E3ECF7;
+  --escala-2: #BFD2EC;
+  --escala-3: #94B3DE;
 
   /* Mensajes */
   --ok: #15803D;
@@ -186,6 +191,12 @@ header:has(.cuenta-menu-dropdown.visible) { z-index: 1200; }
   background: var(--nivel-bueno); border: 2px solid var(--mar); animation: pulso 1.6s infinite;
 }
 @media (max-width: 720px) { .tabs-nav a { font-size: 13.5px; gap: 6px; } }
+/* En el móvil la primera píldora es «Tabla» (2026-12-09, Mikel: «en el móvil
+   debiera aparecer primero la tabla»); el mapa, desde «🗺️ Mapa | 📋 Tabla».
+   En pantalla ancha, «Mapa» como siempre. assets/js/vista-inicio.js. */
+.ico-tabla { color: #7CC4FF; }
+@media (max-width: 720px) { .tabs-nav a.solo-pc { display: none; } }
+@media (min-width: 721px) { .tabs-nav a.solo-movil { display: none; } }
 /* En pantalla ancha (2026-11-08, Mikel: "igual más estrecho"): las cuatro
    píldoras juntas en el centro, no estiradas de lado a lado. */
 @media (min-width: 721px) {

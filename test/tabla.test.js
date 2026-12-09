@@ -10,6 +10,9 @@ import * as T from "../assets/js/tabla.js";
 import { isoLocal } from "../assets/js/regiones.js";
 import { factorCamara, horasEntreLocales } from "../functions/_lib/oleaje-camaras.js";
 import { PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
+import * as ESC from "../assets/js/tabla-escalas.js";
+import { PERIODO_LARGO_S } from "../assets/js/mar-de-fondo.js";
+import { CONFIG_PLAN } from "../assets/js/planificador.js";
 import { kmASegmento, filtrarCosteros } from "../scripts/pueblos/generar-pueblos-costa.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,9 +49,9 @@ test("colores: índice de pesca como NivelIndice, ola según modalidad, sin colo
   assert.equal(T.nivelCelda("indice", 20), "malo");
   assert.equal(T.nivelCelda("mar", 20), "bueno");
   assert.equal(T.nivelCelda("mar", 80), "malo");
-  assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "costa" }), "medio");
-  assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "embarcacion" }), "bueno");
-  assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "submarina" }), "malo");
+  assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "costa" }), "bueno");
+  assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "embarcacion" }), "medio");
+  assert.equal(T.nivelCelda("ola", 1.6, { modalidad: "submarina" }), "malo");
   assert.equal(T.nivelCelda("viento", 35), "malo");
   assert.equal(T.nivelCelda("rachas", 32), "medio");
   assert.equal(T.nivelCelda("lluvia", 0), "bueno");
@@ -203,4 +206,141 @@ test("página: sin Open-Meteo, sin on*=, solo variables del proxy y atribuciones
   // Puntos nuevos: solo con GPS o tocando el mapa (sin coordenadas escritas).
   assert.doesNotMatch(html, /type="number"/);
   assert.match(js, /btnGuardarPunto"\)\.disabled = false/);
+});
+
+test("móvil: primero la tabla, salvo enlaces al mapa, escritorio, robots o si eligió el mapa", async () => {
+  await import("../assets/js/vista-inicio.js");
+  const V = globalThis.VistaInicio;
+  const base = { conSesion: true, ruta: "/", search: "", hash: "", movil: true, elegida: null };
+  assert.equal(V.debeIrATabla(base), true);
+  assert.equal(V.debeIrATabla({ ...base, ruta: "/index.html" }), true);
+  assert.equal(V.debeIrATabla({ ...base, elegida: "tabla" }), true);
+  assert.equal(V.debeIrATabla({ ...base, elegida: "mapa" }), false);
+  assert.equal(V.debeIrATabla({ ...base, movil: false }), false);
+  assert.equal(V.debeIrATabla({ ...base, conSesion: false }), false);
+  assert.equal(V.debeIrATabla({ ...base, robot: true }), false);
+  assert.equal(V.debeIrATabla({ ...base, search: "?region=nz" }), false);
+  assert.equal(V.debeIrATabla({ ...base, hash: "#bakio" }), false);
+  assert.equal(V.debeIrATabla({ ...base, ruta: "/mareas/bakio" }), false);
+  // index.html aplica la misma regla en su primer <script>, antes del mapa,
+  // y después de mirar los robots.
+  const idx = leer("index.html");
+  const sinSesion = idx.match(/<script id="sin-sesion">([\s\S]*?)<\/script>/)[1];
+  assert.ok(sinSesion.indexOf("bot|crawl") < sinSesion.indexOf('location.replace("/tabla")'));
+  for (const trozo of [V.MOVIL, V.CLAVE, "!location.search && !location.hash", '!== "mapa"']) assert.ok(sinSesion.includes(trozo), trozo);
+  // Píldora «Tabla» del menú inferior en todas las páginas con menú, y el CSS que la enseña solo en el móvil.
+  for (const p of ["index.html", "diario.html", "alarma.html", "grupos.html", "tabla.html"]) {
+    const s = leer(p);
+    assert.match(s, /<a href="\/tabla" class="solo-movil[^"]*" data-vista-inicio="tabla">/, p);
+    assert.match(s, /<a href="\/" class="solo-pc/, p);
+    assert.match(s, /<script src="\/assets\/js\/vista-inicio\.js"><\/script>/, p);
+  }
+  const css = leer("assets/css/costaviva.css");
+  assert.match(css, /max-width: 720px\) \{ \.tabs-nav a\.solo-pc \{ display: none; \} \}/);
+  assert.match(css, /min-width: 721px\) \{ \.tabs-nav a\.solo-movil \{ display: none; \} \}/);
+  assert.match(leer("tabla.html"), /<a href="\/" data-vista-inicio="mapa"/);
+});
+
+test("lista y filas del día: campos por defecto, río con caudal real, turbidez de hoy o ayer", () => {
+  const c = T.camposLista(null);
+  for (const k of ["indice", "ventana", "ola", "fondo", "viento", "tempAgua"]) assert.equal(c[k], true, k);
+  assert.equal(c.clorofila, false);
+  assert.equal(T.camposLista('{"clorofila":true,"ola":false}').clorofila, true);
+  assert.equal(T.camposLista('{"clorofila":true,"ola":false}').ola, false);
+  for (const id of ["clorofila", "frentes", "turbidez", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
+  const rios = [{ rio: "Sella", spotCosta: "ribadesella", puntos: [{ lat: 43.3, lon: -5.1, slugCaudal: "sella" }, { lat: 43.46, lon: -5.06 }] }];
+  const caudales = { sella: { caudal: 500, umbralBajo: 438, umbralAlto: 885, estacion: "Arriondas" } };
+  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas" });
+  assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 43.47, lon: -5.0 }).nivel, "normal");
+  assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 44, lon: -5 }), null);
+  assert.equal(T.rioDeLugar(rios, {}, { id: "ribadesella", lat: 43.46, lon: -5.06 }), null);
+  assert.equal(T.turbidezVigente({ etiqueta: "no turbia", actualizado: "2026-12-08" }, "2026-12-09").etiqueta, "no turbia");
+  assert.equal(T.turbidezVigente({ etiqueta: "no turbia", actualizado: "2026-12-05" }, "2026-12-09"), null);
+  assert.equal(T.nivelCelda("turbidez", "muy turbia", { modalidad: "submarina" }), "malo");
+  assert.equal(T.nivelCelda("rio", "alto"), "malo");
+  // Lo del día solo en la columna de «ahora».
+  const cols = T.columnasHoras("2026-12-09T12");
+  const horas = cols.map((x) => ({ hora: x.hora, ola: 1 }));
+  const cel = T.celdas(cols, horas, { diarios: { clorofila: { v: 0.4 } } });
+  assert.deepEqual(cel.filter((x) => x.clorofila).map((x) => x.hora), ["2026-12-09T12:00"]);
+});
+
+test("buscador: sin tildes ni mayúsculas, empieza por > contiene, spots antes que pueblos, con distancia", () => {
+  const pueblos = T.lugaresDePueblos(JSON.parse(leer("assets/datos/pueblos-costa.json")));
+  const lugares = [{ id: "santona", tipo: "spot", nombre: "Santoña", lat: 43.44, lon: -3.46 }, { id: "u1", tipo: "propio", nombre: "Mi punto Lemoiz", lat: 43.43, lon: -2.88 }, ...pueblos];
+  const r = T.buscarLugares("santona", lugares, { centro: { lat: 43.4, lon: -3.4 } });
+  assert.equal(r[0].id, "santona");
+  assert.ok(Number.isFinite(r[0].km));
+  const lem = T.buscarLugares("LEMOIZ", lugares);
+  assert.ok(lem.some((x) => x.tipo === "propio"));
+  assert.ok(lem.some((x) => x.tipo === "pueblo" && x.nombre === "Lemoiz"), "Lemoiz está en pueblos-costa.json");
+  assert.equal(lem.find((x) => x.tipo === "pueblo").km, null);
+  assert.deepEqual(T.buscarLugares("s", lugares), []);
+  assert.ok(T.buscarLugares("a", lugares).length === 0 && T.buscarLugares("ba", lugares, { max: 5 }).length <= 5);
+  assert.equal(T.normalizar("  Peñíscola "), "peniscola");
+});
+
+test("escalas de color: cada variable de la tabla tiene escala y fuente, y los cortes son los del motor", () => {
+  for (const v of T.VARIABLES) {
+    assert.ok(ESC.ESCALAS[v.id], `${v.id} sin escala de color`);
+    assert.ok(ESC.ESCALAS[v.id].fuente.length > 20, `${v.id} sin fuente`);
+  }
+  const datos = JSON.parse(leer("assets/datos/especies.json"));
+  const rm = datos.reglas_por_modalidad, rd = datos.reglas_por_defecto;
+  // Ola: el final del óptimo y max_seguro_m de cada modalidad.
+  assert.deepEqual(ESC.ESCALAS.ola.cortes.costa, [rd.oleaje.optimo_m[1], rd.oleaje.max_seguro_m]);
+  assert.deepEqual(ESC.ESCALAS.ola.cortes.embarcacion, [rm.embarcacion.oleaje.optimo_m[1], rm.embarcacion.oleaje.max_seguro_m]);
+  assert.deepEqual(ESC.ESCALAS.ola.cortes.submarina, [rm.submarina.oleaje.optimo_m[1], rm.submarina.oleaje.max_seguro_m]);
+  assert.equal(ESC.ESCALAS.viento.cortes.costa[1], rd.viento.max_kmh);
+  assert.equal(ESC.ESCALAS.viento.cortes.submarina[1], rm.submarina.viento.max_kmh);
+  assert.deepEqual(ESC.ESCALAS.rachas.cortes, [CONFIG_PLAN.rachas_precaucion_kmh, CONFIG_PLAN.rachas_fuertes_kmh]);
+  assert.equal(ESC.ESCALAS.fondo.cortes[1], CONFIG_PLAN.fondo_peligroso_m);
+  assert.equal(ESC.ESCALAS.periodo.cortes[1], PERIODO_LARGO_S);
+  assert.deepEqual(rd.marea.preferencia, { subiendo: 1, bajando: 0.4, repunte: -0.3 });
+  assert.deepEqual(rd.presion.preferencia, { bajando: 1, estable: 0.3, subiendo: -0.5 });
+  assert.deepEqual(rm.submarina.turbidez.preferencia, { "no turbia": 1, turbia: -0.6, "muy turbia": -1 });
+  const c = ESC.claseCelda;
+  // Semáforo y secuencial.
+  assert.equal(c("periodo", { periodo: 6 }), "s1");
+  assert.equal(c("periodo", { periodo: 9 }), "s2");
+  assert.equal(c("periodo", { periodo: 13 }), "s3");
+  assert.equal(c("fondo", { fondo: 3.2 }), "malo");
+  assert.equal(c("nubes", { nubes: 90 }), "s3");
+  assert.equal(c("coefMarea", { coefMarea: 95 }), "s3");
+  assert.equal(c("coefMarea", { coefMarea: 50 }), "s1");
+  assert.equal(c("marea", { nivelMar: 1, mareaTend: "sube" }), "bueno");
+  assert.equal(c("marea", { nivelMar: 1, mareaTend: "baja", mareaMarca: "pleamar" }), "malo");
+  assert.equal(c("presion", { presion: 1010, presionTend: "baja" }), "bueno");
+  assert.equal(c("presion", { presion: 1010, presionTend: "sube" }), "malo");
+  // Lluvia de una columna de 3 h, por hora (AEMET: débil hasta 2 mm/h).
+  assert.equal(c("lluvia", { lluvia: 4.5 }, { paso: 3 }), "medio");
+  assert.equal(c("lluvia", { lluvia: 4.5 }, { paso: 1 }), "malo");
+  // Modalidad: clorofila y turbidez solo semáforo en submarina; frentes no desde costa.
+  assert.equal(c("clorofila", { clorofila: { v: 3 } }, { modalidad: "submarina" }), "malo");
+  assert.equal(c("clorofila", { clorofila: { v: 3 } }, { modalidad: "costa" }), "s3");
+  assert.equal(c("turbidez", { turbidez: { etiqueta: "muy turbia" } }, { modalidad: "submarina" }), "malo");
+  assert.equal(c("turbidez", { turbidez: { etiqueta: "muy turbia" } }, { modalidad: "embarcacion" }), null);
+  assert.equal(c("frentes", { frentes: { km: 5 } }, { modalidad: "embarcacion" }), "bueno");
+  assert.equal(c("frentes", { frentes: { km: 5 } }, { modalidad: "costa" }), null);
+  assert.equal(c("corriente", { corriente: 0.8 }, { modalidad: "submarina" }), "medio");
+  assert.equal(c("corriente", { corriente: 0.8 }, { modalidad: "costa" }), "bueno");
+  // Temperatura: con especie, su rango; sin especie, tres tonos.
+  assert.equal(c("tempAgua", { tempAgua: 15 }, { rango: [14, 20] }), "bueno");
+  assert.equal(c("tempAgua", { tempAgua: 13 }, { rango: [14, 20] }), "medio");
+  assert.equal(c("tempAgua", { tempAgua: 9 }, { rango: [14, 20] }), "malo");
+  assert.equal(c("tempAgua", { tempAgua: 21 }), "s3");
+  // Dirección: lado abierto del abrigo (o sin color sin abrigo / sin viento).
+  const abrigo = { centro: 330, semiancho: 40 };
+  assert.equal(c("dirViento", { dirViento: 320, viento: 20 }, { abrigo }), "medio");
+  assert.equal(c("dirViento", { dirViento: 150, viento: 20 }, { abrigo }), "bueno");
+  assert.equal(c("dirViento", { dirViento: 320, viento: 5 }, { abrigo }), null);
+  assert.equal(c("dirOla", { dirOla: 320 }), null);
+  // Agua frente a lo normal, río, sol.
+  assert.equal(c("aguaNormal", { aguaNormal: { anomalia: 2.5, estado: "calor" } }), "malo");
+  assert.equal(c("aguaNormal", { aguaNormal: { anomalia: 1.2, estado: "normal" } }), "medio");
+  assert.equal(c("rio", { rio: { nivel: "alto" } }), "malo");
+  assert.equal(c("sol", { luz: "ocaso" }), "bueno");
+  assert.equal(c("sol", { luz: "noche" }, { modalidad: "submarina" }), "malo");
+  assert.equal(c("solunar", { solunar: "mayor" }), "s3");
+  assert.equal(c("luna", { lunaPct: 90 }), "s3");
 });

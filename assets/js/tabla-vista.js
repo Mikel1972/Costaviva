@@ -20,13 +20,19 @@
 import * as T from "./tabla.js";
 import * as VA from "./ventana-actividad.js";
 import * as R from "./corrientes-radar.js";
-import { zonaPorCoordenadas, horaLocalISO, isoLocal, paramZona, msAproxDeEtiqueta } from "./regiones.js";
+import * as CM from "./capas-mar.js";
+import { claseCelda } from "./tabla-escalas.js";
+import * as F from "./frentes.js";
+import { zonaPorCoordenadas, horaLocalISO, isoLocal, paramZona, msAproxDeEtiqueta, msDeEtiqueta } from "./regiones.js";
+import { solLuna } from "./sol-luna.js";
+import { iluminacionLunar, coeficienteMareaAstronomico } from "./reglas-expertas.js";
 
 const I18n = globalThis.I18n;
 const t = (k, v) => I18n.t(k, v);
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const BUCKET = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas`;
 const CLAVE_VARS = "cv-tabla-variables";
+const CLAVE_LISTA = "cv-tabla-lista";
 const CLAVE_CENTRO = "cv-tabla-centro";
 const CLAVE_MOD = "cv-tabla-modalidad";
 const TTL_SERIE_MS = 30 * 60e3;
@@ -49,7 +55,8 @@ const ZONAS = [
 const E = {
   modalidad: "costa", especie: "", centro: null,
   spots: [], pueblos: [], propios: [], otrosPublicos: [], favoritos: new Set(), favFilas: [],
-  boyas: null, radar: [], datos: null, lugares: [], vars: T.variablesActivas(null),
+  boyas: null, radar: [], datos: null, lugares: [], vars: T.variablesActivas(null), lista: T.camposLista(null),
+  rios: [], caudales: {}, capas: {},
   abierto: null, puntoNuevo: null, mapa: null, marcador: null,
 };
 let supabase = null, usuario = null;
@@ -78,10 +85,12 @@ async function cargarPrevision(region = null) {
   const d = await json(region ? `/prevision?region=${region}` : "/prevision", { headers });
   if (!d?.spots) return [];
   if (window.registrarFuentesMeteo) window.registrarFuentesMeteo(d.fuentesDatos);
+  if (d.caudales) Object.assign(E.caudales, d.caudales);
   return d.spots.filter((s) => !s.error && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map((s) => ({
     id: s.slug, slug: s.slug, tipo: "spot", nombre: s.nombre, lat: s.lat, lon: s.lon,
     zona: s.zona || null, zonaOleaje: s.zonaOleaje || null, oleajeCamara: s.oleajeCamara || null,
-    turbidez: d.turbidez?.[s.slug]?.etiqueta || null,
+    turbidez: d.turbidez?.[s.slug]?.etiqueta || null, turbidezDato: d.turbidez?.[s.slug] || null,
+    coefHoy: Number.isFinite(s.marea?.coeficiente) ? s.marea.coeficiente : null,
   }));
 }
 
@@ -151,6 +160,63 @@ async function cargarRadar(lugares) {
   return ultimos.filter((u) => Array.isArray(u?.puntos));
 }
 
+// Capas diarias del mapa (las mismas que 🌿 Clorofila y 〰 Frentes):
+// capas/<nombre>.json o capas/nz/<nombre>.json del bucket público. Se piden
+// una vez por visita y solo si alguna fila o campo de la lista las usa.
+function cargarCapa(nombre, nz) {
+  const clave = `${nz ? "nz/" : ""}${nombre}`;
+  E.capas[clave] ||= (async () => {
+    const d = await json(`${BUCKET}/capas/${clave}.json`);
+    if (!d?.datos) return null;
+    const bytes = CM.bytesDeBase64(d.datos);
+    if (bytes.length !== d.filas * d.columnas) return null;
+    if (nombre === "frentes") d.velIndice = F.bytesVelocidadDia(d, CM.bytesDeBase64);
+    return { d, bytes };
+  })().catch(() => null);
+  return E.capas[clave];
+}
+const quiere = (id) => !!(E.vars[id] || E.lista[id]);
+// Días de antigüedad de un dato diario frente a hoy (los de más de 7 días
+// no se enseñan, como maxDias de las capas del mapa).
+const diasDesde = (fecha, hoy) => Math.round((Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${fecha}T12:00:00Z`)) / 864e5);
+
+let avisosAgua = null;
+const avisosCache = new Map();
+async function diariosDe(lugar, zona, ahora) {
+  const hoy = ahora.slice(0, 10);
+  const nz = lugar.lat < 0;
+  const out = {};
+  const tareas = [];
+  if (quiere("clorofila")) tareas.push(cargarCapa("clorofila", nz).then((c) => {
+    if (!c || diasDesde(c.d.fecha, hoy) > 7) return;
+    const v = CM.valorCercano(c.d, c.bytes, lugar.lat, lugar.lon);
+    if (v) out.clorofila = { v: v.v, km: v.km, fecha: c.d.fecha, doi: c.d.doi };
+  }));
+  if (quiere("frentes") || E.modalidad !== "costa") tareas.push(cargarCapa("frentes", nz).then((c) => {
+    if (!c || diasDesde(c.d.fecha, hoy) > 3) return;
+    const x = F.contextoFrentes(c.d, c.bytes, lugar.lat, lugar.lon, { vel: c.d.velIndice ?? null });
+    out.contextoFrentes = { fecha: c.d.fecha, ...x };
+    if (x.frente_km !== null) out.frentes = { km: x.frente_km, nivel: x.clorofila_nivel, fecha: c.d.fecha, dois: c.d.dois || [c.d.doi] };
+  }));
+  if (lugar.tipo === "spot") {
+    const tv = T.turbidezVigente(lugar.turbidezDato, hoy);
+    if (tv) out.turbidez = tv;
+    if (quiere("aguaNormal")) tareas.push((async () => {
+      avisosAgua ||= import("./avisos-agua.js");
+      const A = await avisosAgua;
+      const k = `${lugar.slug}|${hoy}`;
+      if (!avisosCache.has(k)) avisosCache.set(k, A.avisoAguaDeSpot(lugar.slug, hoy).catch(() => null));
+      const e = await avisosCache.get(k);
+      if (e) out.aguaNormal = { anomalia: e.anomalia_c, estado: e.estado, dias: e.dias_seguidos, tope: e.racha_tope, fecha: e.fecha, media: e.media_c, periodo: e.periodo, dois: e.dois };
+    })());
+  }
+  const rio = T.rioDeLugar(E.rios, E.caudales, lugar);
+  if (rio) out.rio = rio;
+  out.coefMarea = lugar.coefHoy ?? coeficienteMareaAstronomico(msDeEtiqueta(ahora, zona));
+  await Promise.all(tareas);
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Un sitio: serie, medidas, clase y notas del índice.
 // ---------------------------------------------------------------------------
@@ -200,7 +266,8 @@ async function datosLugar(lugar) {
   }
   const horas = T.serieModelo(lugar, marino, tiempo, { orilla, correccion });
   const medidas = med.clase.tipo === "medido" ? T.medidasPasadas({ boya: med.boya, camara: med.camara, radar: med.radar, zona, isoLocal }) : {};
-  return { zona, ahora, horas, medidas, ...med };
+  const diarios = await diariosDe(lugar, zona, ahora).catch(() => ({}));
+  return { zona, ahora, horas, medidas, diarios, ...med };
 }
 
 function notasIndice(lugar, d, horasPedidas) {
@@ -215,6 +282,15 @@ function notasIndice(lugar, d, horasPedidas) {
     turbidez: E.modalidad === "embarcacion" ? null : lugar.turbidez || null,
     horaActual: d.ahora, datosMedidos: d.clase.tipo === "medido",
   };
+  // 〰 Frentes en el índice (embarcación y submarina), como el mapa: solo
+  // para las horas de hoy (la capa es del día).
+  const hoy = d.ahora.slice(0, 10);
+  const conFrentes = E.modalidad !== "costa" && d.diarios?.contextoFrentes;
+  if (conFrentes && idx.some((i) => d.horas[i].hora.slice(0, 10) !== hoy)) {
+    const deHoy = horasPedidas.filter((h) => h.slice(0, 10) === hoy), resto = horasPedidas.filter((h) => h.slice(0, 10) !== hoy);
+    return { ...notasIndice(lugar, { ...d, diarios: { ...d.diarios, contextoFrentes: null } }, resto), ...notasIndice(lugar, d, deHoy) };
+  }
+  if (conFrentes) ctx.frentes = d.diarios.contextoFrentes;
   const out = {};
   try {
     if (E.especie) {
@@ -255,6 +331,27 @@ function textoSello(tipo) {
 // ---------------------------------------------------------------------------
 // Lista
 // ---------------------------------------------------------------------------
+// Trozos de la fila de la lista, según «En la lista» del panel ⚙️.
+function camposFila(c) {
+  if (!c) return [];
+  const sale = [];
+  const k = E.lista;
+  if (k.ola && Number.isFinite(c.ola)) sale.push(`🌊 ${alt(c.ola)} ${I18n.unidadMetros()}${Number.isFinite(c.periodo) ? ` · ${Math.round(c.periodo)} s` : ""} ${T.rumbo16(c.dirOla)}`);
+  if (k.fondo && Number.isFinite(c.fondo)) sale.push(`${esc(t("tabla.lista_fondo"))} ${alt(c.fondo)} ${I18n.unidadMetros()}${Number.isFinite(c.fondoPeriodo) ? ` · ${Math.round(c.fondoPeriodo)} s` : ""}`);
+  if (k.viento && Number.isFinite(c.viento)) sale.push(`💨 ${esc(I18n.viento(c.viento, T.rumbo16(c.dirViento)))}${k.rachas && Number.isFinite(c.rachas) ? ` (${esc(t("tabla.rachas_corto"))} ${vel(c.rachas)})` : ""}`);
+  else if (k.rachas && Number.isFinite(c.rachas)) sale.push(`💨 ${esc(t("tabla.rachas_corto"))} ${esc(I18n.velocidad(c.rachas))}`);
+  if (k.tempAgua && Number.isFinite(c.tempAgua)) sale.push(`🌡 ${esc(I18n.temp(c.tempAgua, 1))}`);
+  if (k.aguaNormal && Number.isFinite(c.aguaNormal?.anomalia)) sale.push(`${esc(t("tabla.lista_normal"))} ${valorCelda("aguaNormal", c, {}, null, null)}`);
+  if (k.clorofila && Number.isFinite(c.clorofila?.v)) sale.push(`🌿 ${valorCelda("clorofila", c, {}, null, null)} mg/m³`);
+  if (k.frentes && c.frentes) sale.push(c.frentes.km >= F.SIN_FRENTE_KM ? `〰 ${esc(t("tabla.frente_no"))}` : `〰 ${esc(I18n.distancia(c.frentes.km, 0))}`);
+  if (k.turbidez && c.turbidez) sale.push(`💧 ${valorCelda("turbidez", c, {}, null, null)}`);
+  if (k.marea && Number.isFinite(c.nivelMar)) sale.push(`${esc(t("tabla.lista_marea"))} ${alt(c.nivelMar)} ${I18n.unidadMetros()}${c.mareaTend === "sube" ? " ↑" : c.mareaTend === "baja" ? " ↓" : ""}`);
+  if (k.presion && Number.isFinite(c.presion)) sale.push(`${Math.round(c.presion)} hPa${c.presionTend === "sube" ? " ↗" : c.presionTend === "baja" ? " ↘" : ""}`);
+  if (k.lluvia && Number.isFinite(c.lluvia)) sale.push(`🌧 ${I18n.num(c.lluvia, 1)} mm`);
+  if (k.corriente && Number.isFinite(c.corriente)) sale.push(`${esc(t("tabla.lista_corriente"))} ${I18n.num(c.corriente, 1)} ${esc(I18n.unidadVelocidad("nudos"))}`);
+  return sale;
+}
+
 function htmlFila(l) {
   const tipo = l.clase?.tipo || "estimado";
   const marcas = `${l.motivos?.has("favorito") ? "★ " : ""}${l.motivos?.has("propio") ? "📌 " : ""}`;
@@ -265,13 +362,12 @@ function htmlFila(l) {
   else if (l.resumen) {
     const r = l.resumen;
     const nota = Number.isFinite(r.notaAhora) ? r.notaAhora : null;
-    l2 = `<span>${esc(t("tabla.ahora"))} <span class="nota" data-nivel="${nivelDe(nota)}">${nota ?? esc(t("comun.sd"))}</span></span>`;
-    if (r.ventana) {
+    l2 = "";
+    if (E.lista.indice) l2 += `<span>${esc(t("tabla.ahora"))} <span class="nota" data-nivel="${nivelDe(nota)}">${nota ?? esc(t("comun.sd"))}</span></span>`;
+    if (E.lista.ventana && r.ventana) {
       l2 += `<span>${esc(t("tabla.mejor_hoy", { desde: r.ventana.desde, hasta: r.ventana.hasta }))} ${punto(r.ventana.nota)} <strong>${r.ventana.nota}</strong></span>`;
     }
-    const ola = Number.isFinite(r.ola) ? `🌊 ${alt(r.ola)} ${I18n.unidadMetros()}${Number.isFinite(r.periodo) ? ` · ${Math.round(r.periodo)} s` : ""} ${T.rumbo16(r.dirOla)}` : "";
-    const viento = Number.isFinite(r.viento) ? `💨 ${I18n.viento(r.viento, T.rumbo16(r.vientoDir))}${Number.isFinite(r.rachas) ? ` (${esc(t("tabla.rachas_corto"))} ${vel(r.rachas)})` : ""}` : "";
-    l3 = `<span>${esc(ola)}</span><span>${esc(viento)}</span>`;
+    l3 = camposFila(r.c).map((x) => `<span>${x}</span>`).join("");
   }
   return `<button type="button" class="lugar ${tipo}" data-id="${esc(l.id)}">
     <span class="l1"><span class="nombre">${esc(marcas)}${esc(nombre)}</span>${textoSello(tipo)}${l.tipo === "pueblo" ? `<span class="sello estimado">${esc(t("tabla.pueblo"))}</span>` : ""}<span class="km">${esc(km)}</span></span>
@@ -292,11 +388,11 @@ async function rellenarResumen(l) {
     l.clase = d.clase;
     const hoy = T.horasRestantesHoy(d.ahora);
     const notas = notasIndice(l, d, hoy);
-    const h = d.horas.find((x) => x.hora === d.ahora);
+    const [c] = T.celdas([{ hora: d.ahora, ahora: true, pasada: false, paso: 1 }], d.horas, { diarios: d.diarios });
     l.resumen = {
       notaAhora: notas[d.ahora]?.nota ?? null,
       ventana: T.mejorVentana(hoy.map((x) => ({ hora: x, nota: notas[x]?.nota ?? null }))),
-      ola: h?.ola, periodo: h?.periodo, dirOla: h?.dirOla, viento: h?.viento, vientoDir: h?.vientoDir, rachas: h?.rachas,
+      c,
     };
   } catch (e) {
     l.error = true;
@@ -332,7 +428,8 @@ function mostrarAvisoDatos(texto) {
 function cabeceraFila(id) {
   const u = { ola: I18n.unidadMetros(), olaAbierto: I18n.unidadMetros(), fondo: I18n.unidadMetros(), marea: I18n.unidadMetros(),
     viento: I18n.unidadVelocidad(), rachas: I18n.unidadVelocidad(), tempAgua: unidadTemp(), tempAire: unidadTemp(),
-    periodo: "s", fondoPeriodo: "s", presion: "hPa", lluvia: "mm", nubes: "%", corriente: I18n.unidadVelocidad("nudos") }[id];
+    periodo: "s", fondoPeriodo: "s", presion: "hPa", lluvia: "mm", nubes: "%", corriente: I18n.unidadVelocidad("nudos"),
+    clorofila: "mg/m³", rio: "m³/s", aguaNormal: unidadTemp(), frentes: I18n.distancia(1, 0).replace(/^\S+ /, "") }[id];
   return `${esc(t(`tabla.var.${id}`))}${u ? ` <small>(${esc(u)})</small>` : ""}`;
 }
 
@@ -362,12 +459,31 @@ function valorCelda(id, c, col, l, d) {
     case "presion": return Number.isFinite(c.presion) ? `${Math.round(c.presion)}${c.presionTend === "sube" ? "↗" : c.presionTend === "baja" ? "↘" : ""}` : "";
     case "lluvia": return Number.isFinite(c.lluvia) ? (c.lluvia > 0 ? I18n.num(c.lluvia, 1) : "·") : "";
     case "nubes": return Number.isFinite(c.nubes) ? String(Math.round(c.nubes)) : "";
-    case "sol": {
-      const sol = VA.solDelDia(col.dia, l.lat, l.lon);
-      const luz = VA.estadoLuz(col.h * 60 + 30, sol, d.zona);
-      return { dia: "☀️", alba: "🌅", ocaso: "🌇", noche: "🌙" }[luz] || "";
+    case "sol": return { dia: "☀️", alba: "🌅", ocaso: "🌇", noche: "🌙" }[c.luz] || "";
+    case "luna": {
+      if (!(col.nuevoDia || col.ahora)) return "";
+      const ms = msAproxDeEtiqueta(col.hora, d.zona);
+      return `${T.emojiLuna(VA.faseLunar(ms).fraccion)}${Number.isFinite(c.lunaPct) ? ` ${c.lunaPct}%` : ""}`;
     }
-    case "luna": return col.nuevoDia || col.ahora ? T.emojiLuna(VA.faseLunar(msAproxDeEtiqueta(col.hora, d.zona)).fraccion) : "";
+    case "solunar": return c.solunar === "mayor" ? "★★" : c.solunar === "menor" ? "★" : "";
+    case "coefMarea": return (col.ahora || (col.nuevoDia && col.diaN > 0)) && Number.isFinite(c.coefMarea) ? String(Math.round(c.coefMarea)) : "";
+    case "aguaNormal": {
+      const a = c.aguaNormal;
+      if (!a || !Number.isFinite(a.anomalia)) return "";
+      const icono = a.estado === "calor" ? "🔥" : a.estado === "frio" ? "🧊" : "";
+      return `${icono}${a.anomalia > 0 ? "+" : a.anomalia < 0 ? "−" : ""}${I18n.difTemp(Math.abs(a.anomalia)).replace(/ °[CF]$/, "")}`;
+    }
+    case "clorofila": {
+      const v = c.clorofila?.v;
+      return Number.isFinite(v) ? I18n.num(v, v < 1 ? 2 : 1) : "";
+    }
+    case "frentes": {
+      const f = c.frentes;
+      if (!f) return "";
+      return f.km >= F.SIN_FRENTE_KM ? esc(t("tabla.frente_no")) : `〰 ${I18n.distancia(f.km, 0).replace(/ \S+$/, "")}`;
+    }
+    case "turbidez": return c.turbidez ? esc(t(`tabla.turbidez.${{ "no turbia": "clara", turbia: "normal", "muy turbia": "turbia" }[c.turbidez.etiqueta] || "normal"}`)) : "";
+    case "rio": return c.rio ? `${I18n.num(c.rio.caudal, c.rio.caudal < 10 ? 1 : 0)}${c.rio.nivel === "alto" ? "⚠️" : ""}` : "";
     default: return "";
   }
 }
@@ -379,9 +495,27 @@ function tituloDia(dia, diaN) {
   return f;
 }
 
+// Datos astronómicos de una columna (también en el pasado): luz, luna,
+// solunar y coeficiente de marea del día.
+function astroDe(col, l, d) {
+  const sol = VA.solDelDia(col.dia, l.lat, l.lon);
+  const ms = msDeEtiqueta(col.hora, d.zona) + 30 * 60e3;
+  const il = iluminacionLunar(ms);
+  return {
+    luz: VA.estadoLuz(col.h * 60 + 30, sol, d.zona),
+    lunaPct: Number.isFinite(il) ? Math.round(il * 100) : null,
+    solunar: solLuna(ms, l.lat, l.lon).solunar,
+  };
+}
+
+function ctxColor(l, col) {
+  const e = E.especie && E.datos ? E.datos.especies.find((x) => x.id === E.especie) : null;
+  return { modalidad: E.modalidad, rango: e?.temperatura_agua?.excluir_del_calculo ? null : e?.temperatura_agua?.rango || null, abrigo: l.zonaOleaje?.parametros || null, paso: col.paso };
+}
+
 function htmlTabla(l, d, notas) {
   const cols = T.columnasHoras(d.ahora);
-  const celdas = T.celdas(cols, d.horas, { medidas: d.medidas, notas });
+  const celdas = T.celdas(cols, d.horas, { medidas: d.medidas, notas, diarios: d.diarios });
   const activas = T.VARIABLES.filter((v) => E.vars[v.id]);
   // Fila de días.
   const dias = [];
@@ -398,18 +532,20 @@ function htmlTabla(l, d, notas) {
   for (const v of activas) {
     h += `<tr><th scope="row">${cabeceraFila(v.id)}</th>`;
     cols.forEach((c, k) => {
-      const cel = celdas[k];
+      const cel = { ...celdas[k], ...astroDe(c, l, d) };
+      if (v.id === "coefMarea" && !c.ahora && c.nuevoDia && c.diaN > 0) cel.coefMarea = coeficienteMareaAstronomico(msDeEtiqueta(`${c.dia}T12:00`, d.zona));
       // Sol y luna son cuentas astronómicas: también en las horas pasadas.
-      const astro = v.id === "sol" || v.id === "luna";
+      const astro = v.id === "sol" || v.id === "luna" || v.id === "solunar" || (v.id === "coefMarea" && !c.ahora);
       const vacia = c.pasada && !astro && !(v.id in cel);
       const valor = vacia ? "" : valorCelda(v.id, cel, c, l, d);
-      const nivel = vacia ? null : T.nivelCelda(v.id, cel[v.id], { modalidad: E.modalidad });
+      const nivel = vacia || !valor ? null : claseCelda(v.id, cel, ctxColor(l, c));
       const clases = [clasesCol(c), nivel || "", c.pasada && !astro && valor ? "medida" : "", v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
       let titulo = "";
       if (c.pasada && valor && !astro) {
         const f = cel.fuente || cel.fuenteOla || cel.fuenteCorriente;
         titulo = f?.boya ? t("tabla.medido_boya", { boya: f.boya, distancia: I18n.distancia(f.km, 0) }) : f?.camara ? t("tabla.medido_camara", { camara: f.camara }) : f?.radar ? t("tabla.medido_radar") : "";
       } else if (v.id === "indice" && cel.especie) titulo = cel.especie;
+      else if (valor && c.ahora) titulo = tituloDiario(v.id, cel);
       h += `<td class="${clases}"${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
     });
     h += `</tr>`;
@@ -417,9 +553,31 @@ function htmlTabla(l, d, notas) {
   return `${h}</tbody></table>`;
 }
 
+// Título (de dónde sale y de qué día) de las casillas del día.
+function tituloDiario(id, c) {
+  const dia = (f) => I18n.fecha(`${f}T12:00:00Z`, { day: "numeric", month: "short", timeZone: "UTC" });
+  switch (id) {
+    case "clorofila": return t("tabla.tit.clorofila", { fecha: dia(c.clorofila.fecha) });
+    case "frentes": return t("tabla.tit.frentes", { fecha: dia(c.frentes.fecha) });
+    case "turbidez": return t("tabla.tit.turbidez", { fecha: dia(c.turbidez.fecha) });
+    case "rio": return t("tabla.tit.rio", { rio: c.rio.rio, nivel: c.rio.nivel ? t(`tabla.rio.${c.rio.nivel}`) : "" });
+    case "aguaNormal": return t("tabla.tit.agua_normal", { fecha: dia(c.aguaNormal.fecha), normal: I18n.temp(c.aguaNormal.media, 1), desde: String(c.aguaNormal.periodo?.[0] ?? ""), hasta: String(c.aguaNormal.periodo?.[1] ?? "") });
+    default: return "";
+  }
+}
+
+// Todos los sitios que se pueden buscar o abrir (sin red: lo ya cargado).
+function todosLosLugares() {
+  return [...E.propios, ...E.spots, ...E.otrosPublicos.filter((x) => E.favoritos.has(x.id)), ...E.pueblos];
+}
+
 async function abrirDetalle(id) {
-  const l = E.lugares.find((x) => x.id === id);
-  if (!l) return;
+  let l = E.lugares.find((x) => x.id === id);
+  if (!l) {
+    const otro = (E.encontrados || []).find((x) => x.id === id) || todosLosLugares().find((x) => x.id === id);
+    if (!otro) return;
+    l = { ...otro, km: E.centro ? T.distanciaKm(E.centro, otro) : null, motivos: new Set(), clase: medidasDe(otro).clase };
+  }
   E.abierto = l;
   $("detalleNombre").textContent = l.nombre;
   $("detalleSello").innerHTML = textoSello(l.clase?.tipo || "estimado");
@@ -508,12 +666,19 @@ async function borrarPunto() {
 // Variables
 // ---------------------------------------------------------------------------
 function pintarVariables() {
-  $("listaVariables").innerHTML = T.VARIABLES.map((v) =>
-    `<label><input type="checkbox" data-var="${v.id}"${E.vars[v.id] ? " checked" : ""}> ${esc(t(`tabla.var.${v.id}`))}</label>`).join("");
+  const caja = (tipo, id, si, texto) => `<label><input type="checkbox" data-${tipo}="${id}"${si ? " checked" : ""}> ${esc(texto)}</label>`;
+  $("listaVariables").innerHTML =
+    `<h3 class="sub-variables">${esc(t("tabla.en_la_tabla"))}</h3>` +
+    T.VARIABLES.map((v) => caja("var", v.id, E.vars[v.id], `${t(`tabla.var.${v.id}`)}${v.diaria ? ` (${t("tabla.del_dia")})` : ""}`)).join("") +
+    `<h3 class="sub-variables">${esc(t("tabla.en_la_lista"))}</h3>` +
+    T.CAMPOS_LISTA.map((v) => caja("campo", v.id, E.lista[v.id], t(`tabla.campo.${v.id}`))).join("");
 }
+let listaCambiada = false;
 function guardarVariables() {
   guardarLS(CLAVE_VARS, JSON.stringify(E.vars));
-  if (E.abierto) abrirDetalle(E.abierto.id);
+  guardarLS(CLAVE_LISTA, JSON.stringify(E.lista));
+  if (listaCambiada) { listaCambiada = false; recalcularLista(); }
+  else if (E.abierto) abrirDetalle(E.abierto.id);
 }
 
 // ---------------------------------------------------------------------------
@@ -672,6 +837,7 @@ export async function iniciarTabla(opc = {}) {
   supabase = opc.supabase || null;
   usuario = opc.usuario || null;
   E.vars = T.variablesActivas(leerLS(CLAVE_VARS));
+  E.lista = T.camposLista(leerLS(CLAVE_LISTA));
   const mod = leerLS(CLAVE_MOD);
   if (VA.MODALIDADES.includes(mod)) E.modalidad = mod;
   document.querySelectorAll("#modalidades [data-modalidad]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.modalidad === E.modalidad)));
@@ -680,13 +846,15 @@ export async function iniciarTabla(opc = {}) {
 
   enganchar();
 
-  const [spots, pueblos, datos, boyas] = await Promise.all([
+  const [spots, pueblos, datos, boyas, rios] = await Promise.all([
     cargarPrevision(),
     json("/assets/datos/pueblos-costa.json").then(T.lugaresDePueblos),
     json("/assets/datos/especies.json"),
     json(`${BUCKET}/boyas/copernicus.json`),
+    json("/assets/datos/rios.json"),
     cargarPropios(),
   ]);
+  E.rios = Array.isArray(rios?.rios) ? rios.rios : [];
   E.spots = spots; E.pueblos = pueblos; E.datos = datos?.especies ? datos : null; E.boyas = boyas || {};
   if (!spots.length) mostrarAvisoDatos(t("tabla.sin_prevision"));
   const c = await centroInicial();
@@ -697,7 +865,58 @@ export async function iniciarTabla(opc = {}) {
   recalcularLista();
 }
 
+// ---------------------------------------------------------------------------
+// Buscador: sobre las listas ya cargadas, sin pedir nada hasta abrir un sitio.
+// ---------------------------------------------------------------------------
+function etiquetaTipo(l) {
+  if (l.tipo === "pueblo") return `<span class="sello estimado">${esc(t("tabla.pueblo"))}</span>`;
+  if (l.tipo === "propio") return `<span class="sello estimado">${esc(t("tabla.mi_punto"))}</span>`;
+  return textoSello(medidasDe(l).clase.tipo);
+}
+function pintarBusqueda() {
+  const q = $("buscar").value;
+  const res = T.buscarLugares(q, todosLosLugares(), { centro: E.centro });
+  E.encontrados = res;
+  const caja = $("resultadosBusqueda");
+  if (T.normalizar(q).length < 2) { caja.innerHTML = ""; caja.hidden = true; return; }
+  caja.hidden = false;
+  caja.innerHTML = res.length
+    ? res.map((l) => `<li><button type="button" class="resultado" data-id="${esc(l.id)}"><span class="nombre">${E.favoritos.has(l.id) ? "★ " : ""}${esc(l.nombre)}</span>${etiquetaTipo(l)}<span class="km">${Number.isFinite(l.km) ? esc(I18n.distancia(l.km, l.km < 10 ? 1 : 0)) : ""}</span></button></li>`).join("")
+    : `<li class="sin-resultados">${esc(t("tabla.buscar_nada"))}</li>`;
+}
+
+// «ℹ️ Qué significan los colores»: una línea por fila de la tabla.
+const GRUPO_COLOR = { dirOla: "dir", dirViento: "dir", fondoDir: "dir", fondoPeriodo: "periodo", solunar: "luna" };
+function pintarColores() {
+  const vistos = new Set();
+  $("listaColores").innerHTML = T.VARIABLES.map((v) => {
+    const k = GRUPO_COLOR[v.id] || v.id;
+    const nombres = T.VARIABLES.filter((x) => (GRUPO_COLOR[x.id] || x.id) === k).map((x) => t(`tabla.var.${x.id}`)).join(" · ");
+    if (vistos.has(k)) return "";
+    vistos.add(k);
+    return `<dt>${esc(nombres)}</dt><dd>${esc(t(`tabla.esc.${k}`))}</dd>`;
+  }).join("");
+}
+
 function enganchar() {
+  $("buscar").addEventListener("input", pintarBusqueda);
+  $("btnColores").addEventListener("click", () => { pintarColores(); $("modalColores").classList.add("visible"); });
+  $("btnColoresListo").addEventListener("click", () => $("modalColores").classList.remove("visible"));
+  $("buscar").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); const p = E.encontrados?.[0]; if (p) abrirDetalle(p.id); }
+    if (e.key === "ArrowDown") { e.preventDefault(); $("resultadosBusqueda").querySelector("button")?.focus(); }
+    if (e.key === "Escape") { $("buscar").value = ""; pintarBusqueda(); }
+  });
+  $("resultadosBusqueda").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]");
+    if (b) abrirDetalle(b.dataset.id);
+  });
+  $("resultadosBusqueda").addEventListener("keydown", (e) => {
+    const bs = [...$("resultadosBusqueda").querySelectorAll("button")];
+    const i = bs.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && i >= 0) { e.preventDefault(); bs[Math.min(bs.length - 1, i + 1)].focus(); }
+    if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (i === 0 ? $("buscar") : bs[i - 1]).focus(); }
+  });
   $("lista").addEventListener("click", (e) => {
     const b = e.target.closest("[data-id]");
     if (b) abrirDetalle(b.dataset.id);
@@ -736,13 +955,12 @@ function enganchar() {
   });
   $("btnVariables").addEventListener("click", () => { pintarVariables(); $("modalVariables").classList.add("visible"); });
   $("listaVariables").addEventListener("change", (e) => {
-    const id = e.target?.dataset?.var;
-    if (!id) return;
-    E.vars[id] = e.target.checked;
-    guardarLS(CLAVE_VARS, JSON.stringify(E.vars));
+    const id = e.target?.dataset?.var, campo = e.target?.dataset?.campo;
+    if (id) { E.vars[id] = e.target.checked; guardarLS(CLAVE_VARS, JSON.stringify(E.vars)); }
+    if (campo) { E.lista[campo] = e.target.checked; guardarLS(CLAVE_LISTA, JSON.stringify(E.lista)); listaCambiada = true; }
   });
   $("btnVariablesListo").addEventListener("click", () => { $("modalVariables").classList.remove("visible"); guardarVariables(); });
-  $("btnVariablesDefecto").addEventListener("click", () => { E.vars = T.variablesActivas(null); pintarVariables(); guardarVariables(); });
+  $("btnVariablesDefecto").addEventListener("click", () => { E.vars = T.variablesActivas(null); E.lista = T.camposLista(null); listaCambiada = true; pintarVariables(); guardarVariables(); });
   $("btnAnadir").addEventListener("click", abrirAnadir);
   $("btnCancelarPunto").addEventListener("click", () => $("modalAnadir").classList.remove("visible"));
   $("btnAquiGps").addEventListener("click", async () => {

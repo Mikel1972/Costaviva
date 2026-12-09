@@ -7785,3 +7785,44 @@ sitios y, al tocar uno, su tabla de horas.
   saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
   interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
   `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil).
+
+### Segunda tanda (2026-12-09, Mikel: «faltarían clorofilas, las temperaturas de agua, mar de fondo…», «en el móvil debiera aparecer primero la tabla», «un campo para buscar un spot», «todos los campos deben tener una graduación de color»)
+
+- **Filas nuevas**: clorofila (`capas/clorofila.json`, satélite de
+  Copernicus, `CapasMar.valorCercano`), frente más cercano (`capas/frentes.json`,
+  `Frentes.contextoFrentes`; también entra en el índice de barco y submarina
+  de las horas de hoy, como el mapa), agua de la cámara (`/prevision`
+  turbidez, solo con lectura de hoy o ayer), río (`rios.json` + caudales de
+  `/prevision`, desembocadura a ≤ 8 km), agua frente a lo normal
+  (`avisos-agua.js` `avisoAguaDeSpot`, solo spots públicos, sin tocar ese
+  módulo), coeficiente de marea (el del spot en `/prevision`; los demás días,
+  `coeficienteMareaAstronomico`), luna con % iluminado y periodos solunares
+  (`sol-luna.js`). Lo del día va UNA vez, en la columna de «ahora». Las
+  capas (~0,4 MB cada una) solo se piden si alguna fila o campo las usa.
+  **Sin rayos**: `/rayos-cerca` es Xweather de pago con cupo mensual.
+- **Campos de la lista**: sección «En la lista» del panel ⚙️
+  (`T.CAMPOS_LISTA`, `localStorage` `cv-tabla-lista`); por defecto índice
+  ahora, mejor franja, ola, mar de fondo, viento y agua.
+- **Colores**: TODOS los cortes en `assets/js/tabla-escalas.js` (`ESCALAS`,
+  con la fuente de cada uno, y `claseCelda`): semáforo (verde/ámbar/rojo con
+  el sentido de la app, según la modalidad) o secuencial (`--escala-1..3`,
+  tres azules: solo cuánto). Donde hay un corte del motor (especies.json,
+  nivel-indice.js, CONFIG_PLAN, PERIODO_LARGO_S) es el mismo, y
+  `test/tabla.test.js` lo compara. Leyenda «ℹ️ Qué significan los colores»
+  (claves `tabla.esc.*`). Si cambias un umbral del motor, cambia aquí.
+- **Buscador** arriba de la lista: spots, pueblos, puntos propios y
+  favoritos ya cargados, sin red, sin tildes ni mayúsculas
+  (`T.buscarLugares`); flecha abajo/Enter con el teclado. Los pueblos
+  incluyen ahora los municipios de costa sin núcleo de su nombre (GeoNames
+  ADM3 en España, ADM2 en Portugal: Lemoiz y Santoña solo estaban así).
+- **En el móvil, primero la tabla** (`assets/js/vista-inicio.js`): con
+  sesión, la portada `/` sin parámetros ni `#` y pantalla ≤ 720 px va a
+  `/tabla` (lo hace el primer `<script id="sin-sesion">` de index.html,
+  después de mirar los robots; mira `screen.width` porque aún no se ha leído
+  el `<meta viewport>`). Elegir «🗺️ Mapa» en el interruptor guarda
+  `cv-vista-inicio = mapa` y ya no se le devuelve; «📋 Tabla» (interruptor,
+  📋 del mapa o la píldora) lo vuelve a `tabla`. La primera píldora del menú
+  inferior es «Tabla» en el móvil y «Mapa» en el ordenador (`.solo-movil` /
+  `.solo-pc` de costaviva.css). `test/navegador/web.mjs` deja
+  `cv-vista-inicio = mapa` por defecto para que las pruebas que abren `/` en
+  el móvil sigan viendo el mapa (`vistaInicio: null` para probar la tabla).

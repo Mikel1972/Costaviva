@@ -17,6 +17,9 @@
 //     misma y la página no cambia.
 //     Clases P con código PPL, PPLA, PPLA2, PPLA3, PPLA4 y PPLC (núcleos de
 //     población; fuera barrios PPLX, lugares abandonados, históricos...).
+//     Más los MUNICIPIOS (clase A: ADM3 en España, ADM2 —concelhos— en
+//     Portugal) que no tienen un núcleo P con su nombre a ≤ 5 km: GeoNames
+//     tiene Lemoiz o Santoña solo como municipio (2026-12-09, buscador).
 //   - Costa: los polígonos de tierra de OSM simplificados que ya usa la app
 //     (assets/datos/tierra/es.geojson y nz.geojson, © OpenStreetMap
 //     contributors, ODbL). Un lugar entra si está a ≤ 2 km del borde
@@ -39,9 +42,9 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const KM_COSTA = 2;
 const CODIGOS = new Set(["PPL", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLC"]);
 const PAISES = [
-  { cc: "ES", tierra: "es" },
-  { cc: "PT", tierra: "es" },
-  { cc: "NZ", tierra: "nz" },
+  { cc: "ES", tierra: "es", municipio: "ADM3" },
+  { cc: "PT", tierra: "es", municipio: "ADM2" },
+  { cc: "NZ", tierra: "nz", municipio: null },
 ];
 
 // Segmentos de costa de un geojson, sin los que caen sobre el recorte.
@@ -104,17 +107,25 @@ function kmACosta(lat, lon, idx) {
   return min;
 }
 
-export function filtrarCosteros(lineas, idx, { cc, km = KM_COSTA, lonMas360 = false } = {}) {
+const norm = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function filtrarCosteros(lineas, idx, { cc, km = KM_COSTA, lonMas360 = false, municipio = null } = {}) {
   const out = [];
+  const municipios = [];
   for (const l of lineas) {
     const c = l.split("\t");
-    if (c[6] !== "P" || !CODIGOS.has(c[7])) continue;
+    const esMunicipio = municipio && c[6] === "A" && c[7] === municipio;
+    if (!esMunicipio && (c[6] !== "P" || !CODIGOS.has(c[7]))) continue;
     const lat = Number(c[4]);
     let lon = Number(c[5]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const lonCalc = lonMas360 && lon < 0 ? lon + 360 : lon;
     if (kmACosta(lat, lonCalc, idx) > km) continue;
-    out.push([c[1], +lat.toFixed(3), +lon.toFixed(3), cc]);
+    (esMunicipio ? municipios : out).push([c[1], +lat.toFixed(3), +lon.toFixed(3), cc]);
+  }
+  // Un municipio solo si no hay ya un núcleo con su nombre a ≤ 5 km.
+  for (const m of municipios) {
+    const igual = out.some((p) => norm(p[0]) === norm(m[0]) && Math.abs(p[1] - m[1]) < 0.045 && Math.abs(p[2] - m[2]) < 0.06);
+    if (!igual) out.push(m);
   }
   return out;
 }
@@ -127,7 +138,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let pueblos = [];
   for (const p of PAISES) {
     const lineas = readFileSync(join(dir, `${p.cc}.txt`), "utf8").split("\n");
-    const r = filtrarCosteros(lineas, idxs[p.tierra], { cc: p.cc, lonMas360: p.cc === "NZ" });
+    const r = filtrarCosteros(lineas, idxs[p.tierra], { cc: p.cc, lonMas360: p.cc === "NZ", municipio: p.municipio });
     console.log(`${p.cc}: ${r.length}`);
     pueblos.push(...r);
   }
@@ -140,7 +151,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }).sort((a, b) => a[3].localeCompare(b[3]) || a[1] - b[1] || a[2] - b[2]);
   const salida = {
     generado: new Date().toISOString().slice(0, 10),
-    fuente: "GeoNames (lugares P: PPL, PPLA-PPLA4, PPLC) a ≤ 2 km de la costa de OpenStreetMap (assets/datos/tierra)",
+    fuente: "GeoNames (lugares P: PPL, PPLA-PPLA4, PPLC; municipios ADM3 en ES y ADM2 en PT sin núcleo de su nombre) a ≤ 2 km de la costa de OpenStreetMap (assets/datos/tierra)",
     atribucion: "GeoNames (CC BY 4.0) · © OpenStreetMap contributors (ODbL)",
     km_costa: KM_COSTA,
     columnas: ["nombre", "lat", "lon", "pais"],

@@ -22,6 +22,7 @@
 // los de CONFIG_PLAN del planificador), sin norma oficial.
 
 import { serieHoraria } from "./planificador.js";
+import { claseCelda } from "./tabla-escalas.js";
 
 export const VERSION_TABLA = 1;
 export const CONFIG_TABLA = {
@@ -60,16 +61,53 @@ export const VARIABLES = [
   { id: "viento", grupo: "viento", porDefecto: true },
   { id: "rachas", grupo: "viento", porDefecto: true },
   { id: "dirViento", grupo: "viento", porDefecto: true },
-  { id: "tempAgua", grupo: "mar", porDefecto: true },
+  { id: "tempAgua", grupo: "agua", porDefecto: true },
+  // Del día (una vez, en la columna de «ahora»): lo que se observó o se
+  // midió hoy; no hay previsión de estos datos.
+  { id: "aguaNormal", grupo: "agua", porDefecto: true, diaria: true },
+  { id: "clorofila", grupo: "agua", porDefecto: true, diaria: true },
+  { id: "frentes", grupo: "agua", porDefecto: true, diaria: true },
+  { id: "turbidez", grupo: "agua", porDefecto: true, diaria: true },
+  { id: "rio", grupo: "agua", porDefecto: true, diaria: true },
   { id: "marea", grupo: "mar", porDefecto: true },
-  { id: "corriente", grupo: "mar", porDefecto: false },
+  { id: "coefMarea", grupo: "mar", porDefecto: true, diaria: true },
+  { id: "corriente", grupo: "mar", porDefecto: true },
   { id: "presion", grupo: "cielo", porDefecto: true },
   { id: "lluvia", grupo: "cielo", porDefecto: true },
   { id: "nubes", grupo: "cielo", porDefecto: false },
   { id: "tempAire", grupo: "cielo", porDefecto: false },
   { id: "sol", grupo: "cielo", porDefecto: true },
-  { id: "luna", grupo: "cielo", porDefecto: false },
+  { id: "luna", grupo: "cielo", porDefecto: true },
+  { id: "solunar", grupo: "cielo", porDefecto: true },
 ];
+
+// Qué sale en cada fila de la LISTA (Mikel, 2026-12-09: «faltarían
+// clorofilas, las temperaturas de agua, mar de fondo…»). Mismo panel ⚙️,
+// sección «En la lista».
+export const CAMPOS_LISTA = [
+  { id: "indice", porDefecto: true },
+  { id: "ventana", porDefecto: true },
+  { id: "ola", porDefecto: true },
+  { id: "fondo", porDefecto: true },
+  { id: "viento", porDefecto: true },
+  { id: "tempAgua", porDefecto: true },
+  { id: "rachas", porDefecto: false },
+  { id: "aguaNormal", porDefecto: false },
+  { id: "clorofila", porDefecto: false },
+  { id: "frentes", porDefecto: false },
+  { id: "turbidez", porDefecto: false },
+  { id: "marea", porDefecto: false },
+  { id: "presion", porDefecto: false },
+  { id: "lluvia", porDefecto: false },
+  { id: "corriente", porDefecto: false },
+];
+export function camposLista(guardado) {
+  let g = guardado;
+  if (typeof g === "string") { try { g = JSON.parse(g); } catch { g = null; } }
+  const out = {};
+  for (const v of CAMPOS_LISTA) out[v.id] = g && typeof g === "object" && typeof g[v.id] === "boolean" ? g[v.id] : v.porDefecto;
+  return out;
+}
 const IDS = new Set(VARIABLES.map((v) => v.id));
 
 // Lo guardado en localStorage (JSON o null) -> { id: true|false } completo.
@@ -132,34 +170,13 @@ export function horasRestantesHoy(ahora) {
 }
 
 // ---------------------------------------------------------------------------
-// Colores: bueno / medio / malo, o null (variable sin color: direcciones,
-// presión, marea, temperaturas...).
+// Colores: todos los cortes y sus fuentes, en assets/js/tabla-escalas.js.
 // ---------------------------------------------------------------------------
-export const UMBRALES = {
-  // Ola en la orilla (costa y submarina) y en barco (mar abierto).
-  ola: { costa: [1, 2], embarcacion: [1.25, 2.5], submarina: [0.6, 1.2] },
-  viento: [15, 30], // km/h: CONFIG_PLAN.viento_fuerte_kmh = 30
-  rachas: [30, 40], // km/h: rachas_precaucion_kmh / rachas_fuertes_kmh
-  lluvia: [0.2, 2], // mm/h
-  fondo: [1.5, 3], // m: fondo_peligroso_m = 3
-  corriente: [1, 2], // nudos
-};
+// Clase de color de un valor suelto (la lista y los tests): delega en
+// assets/js/tabla-escalas.js, donde están todos los cortes con su fuente.
 export function nivelCelda(id, valor, { modalidad = "costa" } = {}) {
-  if (valor === null || valor === undefined || !Number.isFinite(Number(valor))) return null;
-  const v = Number(valor);
-  const escala = (lim) => (v < lim[0] ? "bueno" : v < lim[1] ? "medio" : "malo");
-  switch (id) {
-    case "indice": return v >= 60 ? "bueno" : v >= 40 ? "medio" : "malo"; // = NivelIndice.nivelPesca
-    case "mar": return v < 34 ? "bueno" : v < 67 ? "medio" : "malo"; // = NivelIndice.nivelMar
-    case "ola": return escala(UMBRALES.ola[modalidad] || UMBRALES.ola.costa);
-    case "olaAbierto": return escala(UMBRALES.ola.embarcacion);
-    case "viento": return escala(UMBRALES.viento);
-    case "rachas": return escala(UMBRALES.rachas);
-    case "lluvia": return escala(UMBRALES.lluvia);
-    case "fondo": return escala(UMBRALES.fondo);
-    case "corriente": return escala(UMBRALES.corriente);
-    default: return null;
-  }
+  const c = { turbidez: { turbidez: { etiqueta: valor } }, rio: { rio: { nivel: valor } }, aguaNormal: { aguaNormal: { anomalia: valor } }, clorofila: { clorofila: { v: valor } } }[id] || { [id]: valor };
+  return claseCelda(id, c, { modalidad });
 }
 
 // Índice de mar: copia de indiceMar() de index.html (oleaje + viento +
@@ -361,7 +378,9 @@ export function tendenciaPresion(horas, i) {
 //   Ahora y futuro: el modelo; en columnas de 3 h, la lluvia es la suma
 //   de esas 3 h y las rachas, la máxima.
 // notas: { hora: { nota, especie } } del índice de pesca (opcional).
-export function celdas(columnas, horas, { medidas = {}, notas = {} } = {}) {
+//   diarios: lo del día (clorofila, frentes, turbidez, río, agua frente a lo
+//   normal, coeficiente): solo en la columna de «ahora».
+export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {} } = {}) {
   const porHora = new Map(horas.map((h, i) => [h.hora, i]));
   const mareas = marea(horas);
   // Altura de la marea sobre el nivel más bajo de la serie (como /prevision:
@@ -373,8 +392,9 @@ export function celdas(columnas, horas, { medidas = {}, notas = {} } = {}) {
       const m = medidas[c.hora];
       return { hora: c.hora, medido: !!m, ...(m || {}) };
     }
+    const delDia = c.ahora ? diarios : {};
     const i = porHora.get(c.hora);
-    if (i === undefined) return { hora: c.hora, sinDato: true };
+    if (i === undefined) return { hora: c.hora, sinDato: true, ...delDia };
     const h = horas[i];
     let lluvia = h.lluvia, rachas = h.rachas;
     if (c.paso > 1) {
@@ -396,6 +416,7 @@ export function celdas(columnas, horas, { medidas = {}, notas = {} } = {}) {
       corriente: h.corriente ?? null, dirCorriente: h.dirCorriente ?? null,
       presion: h.presion, presionTend: tendenciaPresion(horas, i)?.tend ?? null,
       lluvia, nubes: h.nubes ?? null, tempAire: h.tempAire ?? null,
+      ...delDia,
     };
   });
 }
@@ -446,3 +467,63 @@ export function emojiLuna(fraccion) {
 // Rumbo de 16 puntos (de dónde viene) y flecha hacia dónde va.
 const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 export const rumbo16 = (g) => (Number.isFinite(g) ? RUMBOS[Math.round((((g % 360) + 360) % 360) / 22.5) % 16] : "");
+
+// Río más cercano a un lugar: el de rios.json cuyo spot de costa es este
+// lugar, o cuya desembocadura (último punto) está a ≤ maxKm. Con el caudal
+// real de /prevision (`caudales[slugCaudal]`) y sus umbrales oficiales:
+// { rio, caudal, nivel: "bajo"|"normal"|"alto"|null, km }. Sin caudal real,
+// null (no se inventa).
+export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
+  let mejor = null;
+  for (const r of rios || []) {
+    const boca = r.puntos?.[r.puntos.length - 1];
+    const km = r.spotCosta && r.spotCosta === lugar.id ? 0 : boca && Number.isFinite(boca.lat) ? distanciaKm(lugar, boca) : Infinity;
+    if (km > maxKm) continue;
+    for (const p of r.puntos || []) {
+      const c = p.slugCaudal ? caudales?.[p.slugCaudal] : null;
+      const caudal = c && !c.error ? c.caudal ?? c.valor ?? null : null;
+      if (!Number.isFinite(caudal)) continue;
+      const bajo = c.umbralBajo ?? null, alto = c.umbralAlto ?? null;
+      const nivel = bajo == null || alto == null ? null : caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel, km: +km.toFixed(1), estacion: c.estacion || null };
+      break;
+    }
+  }
+  return mejor;
+}
+
+// Turbidez de la cámara del spot (/prevision turbidez[slug]) solo si la
+// lectura es de hoy o de ayer (como «💧 Agua hoy» de las fichas).
+export function turbidezVigente(t, hoy) {
+  if (!t?.etiqueta || !t.actualizado) return null;
+  const dias = Math.round((Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${String(t.actualizado).slice(0, 10)}T12:00:00Z`)) / 864e5);
+  return dias >= 0 && dias <= 1 ? { etiqueta: t.etiqueta, fecha: String(t.actualizado).slice(0, 10) } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Buscador (2026-12-09, Mikel: «debiera haber un campo para buscar un spot,
+// no solo la lista»): sobre las listas que ya están en el navegador (spots
+// públicos, pueblos de costa, puntos propios y favoritos), sin red. Sin
+// tildes ni mayúsculas: «santona» encuentra Santoña.
+// ---------------------------------------------------------------------------
+export function normalizar(s) {
+  return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+// Orden: empieza por lo escrito > alguna palabra empieza > lo contiene; a
+// igualdad, spots y puntos propios antes que pueblos, y luego lo más cercano.
+export function buscarLugares(texto, lugares, { centro = null, max = 8 } = {}) {
+  const q = normalizar(texto);
+  if (q.length < 2) return [];
+  const tipoOrden = { propio: 0, spot: 1, publico_usuario: 2, pueblo: 3 };
+  const vistos = new Set();
+  const out = [];
+  for (const l of lugares) {
+    if (!l || vistos.has(l.id)) continue;
+    const n = normalizar(l.nombre);
+    let rango = n.startsWith(q) ? 0 : n.split(/[\s,()/-]+/).some((p) => p.startsWith(q)) ? 1 : n.includes(q) ? 2 : -1;
+    if (rango < 0) continue;
+    vistos.add(l.id);
+    out.push({ ...l, km: centro ? distanciaKm(centro, l) : null, rango });
+  }
+  return out.sort((a, b) => a.rango - b.rango || (tipoOrden[a.tipo] ?? 9) - (tipoOrden[b.tipo] ?? 9) || (a.km ?? 0) - (b.km ?? 0) || a.nombre.localeCompare(b.nombre)).slice(0, max);
+}
