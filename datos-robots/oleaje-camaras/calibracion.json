@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-09T10:07:54.032Z",
- "lineasHistorial": 16462,
+ "fecha": "2026-12-09T10:37:47.870Z",
+ "lineasHistorial": 16470,
  "etiquetas": 2423,
  "etiquetasClaude": 363,
  "calibracion": {
@@ -218,9 +218,9 @@
    "correlacion": -0.045
   },
   "sopelana/principal": {
-   "a": 2.1635,
+   "a": 2.1614,
    "p": 0.5,
-   "n": 330,
+   "n": 331,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -237,12 +237,12 @@
     "2026-11-25T12",
     "2026-12-08T12"
    ],
-   "dias": 44,
+   "dias": 45,
    "hMin": 0.29,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.157
+   "correlacion": 0.158
   },
   "berria/principal": {
    "a": 74.2857,
