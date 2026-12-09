@@ -11,7 +11,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { prepararContexto, abrir, ORIGEN } from "./web.mjs";
+import { readFileSync } from "node:fs";
+import { prepararContexto, abrir, ORIGEN, RAIZ } from "./web.mjs";
+import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
 
 const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
 const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -403,4 +405,128 @@ test("en el móvil la app abre primero la tabla; en el ordenador, el mapa; y se 
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-pc").isVisible(), true);
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-movil").isVisible(), false);
   await pc.close();
+});
+
+// Ficha del sitio encima de la tabla (2026-12-09, Mikel: «en tabla no podemos
+// ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no
+// pescar»). especies.json con una veda INVENTADA del sargo todo el año en el
+// Cantábrico (para que el sello salga cualquier mes) y /webcam/bakio con una
+// foto del repo.
+function especiesConVeda() {
+  const d = JSON.parse(readFileSync(join(RAIZ, "assets/datos/especies.json"), "utf8"));
+  const sargo = d.especies.find((e) => e.id === "sargo");
+  sargo.presencia.cantabrico = { ...(sargo.presencia.cantabrico || {}), meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  sargo.vedas = [...(sargo.vedas || []), { jurisdiccion: "ES", tipo: "veda_recreativa", meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], regiones: ["cantabrico"], texto: "Veda inventada para la prueba." }];
+  return d;
+}
+async function prepararFicha(ctx) {
+  await preparar(ctx);
+  const especies = JSON.stringify(especiesConVeda());
+  await ctx.route(`${ORIGEN}/assets/datos/especies.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: especies }));
+  const foto = readFileSync(join(RAIZ, "assets/inicio/orilla-ancha.jpg"));
+  await ctx.route(`${ORIGEN}/webcam/**`, (r) => r.fulfill({ status: 200, contentType: "image/jpeg", body: foto }));
+}
+
+test("móvil: ficha del sitio encima de la tabla — cámara solo si hay, qué se pesca (veda, talla) y tocar una especie la pone en la tabla", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await prepararFicha(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"] .nota', { timeout: 30000 });
+
+  // Mundaka: sin cámara que funcione → sin bloque de cámara.
+  await pagina.click('.lugar[data-id="mundaka"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaEspecies:not([hidden])");
+  assert.equal(await pagina.locator("#fichaCamara").isHidden(), true, "sin cámara en vivo, sin bloque");
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=mundaka&lat=43.4047&lon=-2.6989");
+  await pagina.click("#btnCerrarDetalle");
+
+  // Bakio: cámara en vivo (la imagen del proxy, como el mapa).
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaCamara:not([hidden]) #fichaCamImg");
+  assert.match(await pagina.getAttribute("#fichaCamImg", "src"), /^\/webcam\/bakio\?_=\d+$/);
+  assert.match(await pagina.getAttribute("#fichaCamImg", "alt"), /Bakio/);
+  await pagina.waitForFunction(() => document.getElementById("fichaCamImg").naturalWidth > 0);
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  // La ficha va encima de la tabla de horas.
+  const [yFicha, yTabla] = await pagina.evaluate(() => [document.getElementById("detalleFicha").getBoundingClientRect().top, document.getElementById("detalleTabla").getBoundingClientRect().top]);
+  assert.ok(yFicha < yTabla);
+
+  // Qué se pesca aquí ahora: el sargo con su sello «veda», al final; talla mínima.
+  const especies = pagina.locator("#fichaEspeciesLista [data-especie]");
+  assert.ok(await especies.count() > 2);
+  const sargo = pagina.locator('#fichaEspeciesLista [data-especie="sargo"]');
+  assert.match(await sargo.locator(".sello.veda").textContent(), /^veda$/);
+  assert.equal(await especies.last().getAttribute("data-especie"), "sargo", "las vedadas, al final");
+  assert.ok(await pagina.locator("#fichaEspeciesLista .talla").count() > 0, "con talla mínima");
+  assert.match(await pagina.textContent("#fichaEspeciesResumen"), /Costa · \d+ especies/);
+  // ⚠️ Avisos y normas: ola de calor (agua de 15 °C frente a 13,5) y licencia.
+  await pagina.waitForSelector("#fichaAvisos:not([hidden])");
+  assert.match(await pagina.textContent("#fichaAvisosLista"), /Ola de calor marina/);
+  assert.match(await pagina.textContent("#fichaAvisosLista"), /licencia de pesca/);
+  assert.equal(await pagina.getAttribute('#fichaAvisosLista a[href="/spots/fishing-licence"]', "href"), "/spots/fishing-licence");
+
+  const a11y = await revisarAccesibilidad(pagina);
+  assert.deepEqual(a11y.rojo, [], "accesibilidad de la ficha");
+  avisarContraste("/tabla (ficha)", a11y.avisos);
+  if (process.env.CAPTURA_FICHA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA });
+    await pagina.evaluate(() => document.getElementById("fichaAvisos").scrollIntoView({ block: "center" }));
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA.replace(/\.png$/, "-avisos.png") });
+    await pagina.evaluate(() => { document.getElementById("hojaScroll").scrollTop = 0; });
+  }
+
+  // Tocar una especie = elegirla en el selector: la fila del índice la usa.
+  const filaIndice = () => pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => tr.querySelector(".nota, td[title]") && /^Índice/.test(tr.querySelector("th").textContent));
+    return [...fila.querySelectorAll("td")].map((td) => `${td.title}|${td.textContent}`).join(";");
+  });
+  const antes = await filaIndice();
+  const primera = especies.first();
+  const idPrimera = await primera.getAttribute("data-especie");
+  await primera.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), idPrimera);
+  assert.equal(await primera.getAttribute("aria-pressed"), "true");
+  const despues = await filaIndice();
+  assert.notEqual(despues, antes, "la fila del índice cambia con la especie");
+  // La vedada: el índice dice «veda».
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "sargo");
+  assert.match(await filaIndice(), /veda/);
+  // Otra vez: todas.
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "");
+  assert.equal(await sargo.getAttribute("aria-pressed"), "false");
+
+  // Bloques plegables: cerrar «cámara» se recuerda al volver a abrir.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.waitForFunction(() => JSON.parse(localStorage.getItem("cv-tabla-ficha") || "{}").camara === false);
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#fichaCamara:not([hidden])");
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaCamara").open), false);
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaEspecies").open), true);
+  // Tocar la cámara la amplía; Escape cierra el visor y no la hoja.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.click("#fichaCamaraCuerpo .cam-ampliar");
+  await pagina.waitForSelector("#zoomCam.visible #contenidoZoomCam img");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#zoomCam").isVisible(), false);
+  assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado en el spot y con su ficha", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(ctx, { vistaInicio: null });
+  const { pagina, errores } = await abrir(ctx, "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  await pagina.waitForTimeout(800);
+  assert.equal(new URL(pagina.url()).pathname, "/", "con parámetros no se manda a la tabla");
+  await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
+  assert.equal((await pagina.textContent("#panelNombre")).trim(), "Bakio");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
+  await ctx.close();
 });

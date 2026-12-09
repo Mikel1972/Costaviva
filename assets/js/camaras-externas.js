@@ -533,3 +533,41 @@ export function htmlCamarasWindy(camaras, idioma, t) {
   return `${reproductores}
     <p class="atribucion-windy" style="font-size:12px; margin:6px 0 0; color:var(--tinta);">${atribucion}</p>`;
 }
+
+// --- Las de terceros de un spot, como las enseña la ficha (2026-12-09) ---
+//
+// Lo comparten el mapa (pintarCamarasExternas de index.html) y la ficha de
+// /tabla (tabla-vista.js): las que se ven y su HTML, para que las dos
+// vistas digan lo mismo (Mikel, 2026-12-09: «en tabla no podemos ver ni los
+// sitios, ni las cámaras…»). `camaras` es el objeto de /prevision.
+// Fuera: las marcadas a mano como caídas y las que el robot de salud ve
+// caídas de verdad más de HORAS_CAMARA_OCULTA horas.
+export function camarasExternasVisibles(slug, camaras = {}, ahoraMs = Date.now()) {
+  return camarasExternasDeSpot(slug).filter((c) => {
+    if (externaMarcadaCaida(c)) return false;
+    const estado = camaras?.[claveSalud(c)];
+    return !(externaCuentaComoCaida(c, estado) && camaraOculta(estado, ahoraMs));
+  });
+}
+
+// HTML de las que no son de Windy (esas van aparte, htmlCamarasWindy):
+// incrustadas con su atribución (NZ), el fotograma oficial de Skyline con
+// su enlace y los botones «Ver …» de las que solo admiten enlace. t: I18n.t
+// (mapa.cam.imagen_de, cada_5, ver, imagen_atrib, video_atrib…).
+export function htmlCamarasTerceros(lista, idioma, t) {
+  const e = escaparHtml;
+  const propias = (lista || []).filter((c) => !esCamaraWindy(c));
+  const incrustadas = propias.filter((c) => c.atribucion && (c.modo === "imagen_oficial" || c.modo === "iframe_oficial"));
+  const imagenes = propias.filter((c) => c.modo === "imagen_oficial" && !c.atribucion);
+  const enlaces = propias.filter((c) => c.modo === "enlace");
+  const htmlImagenes = incrustadas.map((c) => htmlCamaraIncrustada(c, idioma, t)).join("") + imagenes.map((c) => `
+    <figure style="margin:8px 0 0;">
+      <a href="${e(c.url)}" target="_blank" rel="noopener"><img src="${e(c.imagen)}" alt="${e(nombreCamara(c, idioma))} | ${e(c.dueno)}" loading="lazy" style="width:100%; border-radius:8px; border:1px solid var(--linea); display:block;"></a>
+      <figcaption style="font-size:11px; color:var(--tinta-2); margin-top:3px;">${e(nombreCamara(c, idioma))} · ${t("mapa.cam.imagen_de")} <a href="${e(c.url)}" target="_blank" rel="noopener">${e(c.dueno)}</a> ${t("mapa.cam.cada_5")}</figcaption>
+    </figure>`).join("");
+  const htmlEnlaces = enlaces.length ? `
+    <div class="camaras-enlaces" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+      ${enlaces.map((c) => `<a href="${e(c.url)}" target="_blank" rel="noopener" style="font-size:12px; padding:5px 10px; border:1px solid var(--linea); border-radius:14px; text-decoration:none; color:#2E7BA0;">${t("mapa.cam.ver")} ${e(nombreCamara(c, idioma))} (${e(c.dueno)}) ↗</a>`).join("")}
+    </div>` : "";
+  return htmlImagenes + htmlEnlaces;
+}
