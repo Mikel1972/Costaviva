@@ -305,6 +305,7 @@ window.preparar = async function (cfg) {
   document.getElementById("titulo").innerHTML = cfg.titulo;
   document.getElementById("frase").innerHTML = cfg.frase_final;
   document.getElementById("cta").textContent = cfg.cta;
+  document.querySelector("#contador .rotulo").textContent = cfg.rotulo_contador || "NIVEL DEL MAR";
   document.getElementById("creditos").innerHTML = cfg.creditos.join("<br>");
   document.getElementById("rampa").style.background = `linear-gradient(to bottom, ${RAMPA.filter(([d]) => d <= -cfg.nivelFinal).map(([d, c]) => `${c} ${(d / -cfg.nivelFinal * 100).toFixed(1)}%`).join(", ")})`;
   document.querySelector("#rampa-txt .abajo").textContent = fmt(cfg.nivelFinal) + " m";

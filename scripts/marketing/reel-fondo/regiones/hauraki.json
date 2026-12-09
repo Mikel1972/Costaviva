@@ -11,14 +11,15 @@
   "paso_m": 150,
   "titulo": "What's under<br>the Hauraki Gulf?",
   "frase_final": "Fish live on the drop-offs. <em>Costaviva tells you when to go.</em>",
+  "rotulo_contador": "SEA LEVEL",
   "cta": "costaviva.org",
   "creditos": [
     "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
     "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
-    "Vertical ×40. Not for navigation."
+    "Vertical ×12. Not for navigation."
   ],
   "render": {
-    "exageracion": 40,
+    "exageracion": 12,
     "camara": {
       "azimut": [
         -160,

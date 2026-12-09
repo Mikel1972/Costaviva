@@ -35,7 +35,7 @@
 //   Ejemplos ya escritos: regiones/nazare.json y regiones/hauraki.json.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
-import { readFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, extname, normalize } from "node:path";
@@ -88,14 +88,24 @@ async function main() {
   const trabajo = resolve(A.trabajo || join(tmpdir(), `reel-fondo-${id}`));
   mkdirSync(trabajo, { recursive: true });
 
-  if (A.datos === "rehacer" || !existsSync(join(trabajo, "datos.json"))) {
+  // Los datos se rehacen si cambia la caja, las fuentes o dónde se ancla
+  // alguna etiqueta; los textos se toman siempre del JSON de la región.
+  const ANCLA = ["lon", "lat", "isobata", "minimo_radio_km"];
+  const firma = (r) => JSON.stringify([r.caja, r.mar, r.tierra, r.paso_m, r.etiquetas.map((e) => ANCLA.map((k) => e[k]))]);
+  const previos = existsSync(join(trabajo, "datos.json")) ? JSON.parse(readFileSync(join(trabajo, "datos.json"), "utf8")) : null;
+  if (A.datos === "rehacer" || !previos || previos.firma !== firma(region)) {
     execFileSync(process.env.PYTHON || "python3", ["-I", join(AQUI, "reel-fondo", "preparar_datos.py"), join(AQUI, "reel-fondo", "regiones", `${id}.json`), trabajo], { stdio: "inherit" });
   }
   const datos = JSON.parse(readFileSync(join(trabajo, "datos.json"), "utf8"));
+  if (datos.firma !== firma(region)) {
+    datos.firma = firma(region);
+    writeFileSync(join(trabajo, "datos.json"), JSON.stringify(datos, null, 1));
+  }
+  datos.etiquetas = datos.etiquetas.map((d, i) => ({ ...d, ...region.etiquetas[i] }));
   const cfg = fusiona(POR_DEFECTO, region.render || {});
   Object.assign(cfg, {
     datos, urlAlturas: "/trabajo/alturas.f32",
-    titulo: region.titulo, frase_final: region.frase_final, cta: region.cta, creditos: region.creditos,
+    titulo: region.titulo, frase_final: region.frase_final, cta: region.cta, creditos: region.creditos, rotulo_contador: region.rotulo_contador,
     nivelFinal: region.nivel_final_m ?? Math.floor(datos.min_m / 100) * 100,
     ajustes: region.etiquetas.map((e) => e.ajuste || {}),
   });
