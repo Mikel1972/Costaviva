@@ -102,7 +102,9 @@
   table.horas td.pasada { background: repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px); }
   table.horas td.ahora, table.horas th.ahora { box-shadow: inset 2px 0 0 var(--acento), inset -2px 0 0 var(--acento); }
   table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
-  table.horas td.menos-fiable { opacity: 0.6; }
+  /* Pasado sin medida: lo que daba el modelo, en gris y cursiva. */
+  table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
+  .sin-dato-aqui { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; margin: 0; }
   table.horas td.s1 { background: var(--escala-1); }
   table.horas td.s2 { background: var(--escala-2); }
   table.horas td.s3 { background: var(--escala-3); }
@@ -248,8 +250,8 @@
     <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
     <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
     <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
-    <span><i style="background:repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px)"></i><span data-i18n="tabla.ley.pasado">pasado: solo lo medido</span></span>
-    <span><i style="background:var(--superficie);opacity:.6"></i><span data-i18n="tabla.ley.menos_fiable">día 4 en adelante: menos fiable</span></span>
+    <span><i style="background:repeating-linear-gradient(135deg, var(--superficie-2) 0 4px, var(--fondo) 4px 8px)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
+    <span data-i18n="tabla.ley.prediccion">desde ahora: predicción</span>
   </div>
   <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
   <div class="hoja-pie" id="detallePie"></div>

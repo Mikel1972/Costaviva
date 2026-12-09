@@ -10,14 +10,15 @@
 // assets/js/tabla-vista.js. Tests: test/tabla.test.js.
 //
 // Reglas que no se negocian:
-//   - Horas PASADAS: solo lo MEDIDO (boya, cámara, radar HF). Sin medida, la
-//     celda va vacía: nunca se rellena el pasado con el modelo.
+//   - Horas PASADAS: lo MEDIDO (boya, cámara, radar HF) manda; sin medida,
+//     lo que daba el modelo para esa hora, marcado como «modelo» (gris) para
+//     que no se confunda con lo medido (Mikel, 2026-12-09: «hay muchas
+//     celdas vacías»).
 //   - «medido»: spot público cuya previsión se corrige o se contrasta con
 //     una medida cercana y reciente (boya a ≤ 40 km con dato de ≤ 4 h, la
 //     cámara del spot o una vecina, o una celda de radar HF a ≤ 6 km). El
 //     resto (spots sin medida cerca, pueblos, puntos del usuario) es
 //     «estimado»: el modelo en ese punto exacto.
-//   - Días 4 a 7 de previsión: «menos fiable» (se pintan más claros).
 // Umbrales de color: criterio de diseño de Costaviva (los de seguridad,
 // los de CONFIG_PLAN del planificador), sin norma oficial.
 
@@ -31,8 +32,9 @@ export const CONFIG_TABLA = {
   // Hasta el final de mañana, una columna por hora; después, cada 3 h.
   dias_horarios: 2,
   paso_largo_h: 3,
-  // Desde el 4.º día (hoy = 1.º), «menos fiable».
-  dia_menos_fiable: 3,
+  // Huecos del modelo que se rellenan en línea recta (MET va cada 6 h más
+  // allá de ~60 h; las rachas de ECMWF, cada 3 h).
+  max_hueco_h: 6,
   cerca_max: 12,
   cerca_km: 60,
   // Un pueblo a menos de esto de un spot público es el mismo sitio.
@@ -74,8 +76,8 @@ export const VARIABLES = [
   { id: "corriente", grupo: "mar", porDefecto: true },
   { id: "presion", grupo: "cielo", porDefecto: true },
   { id: "lluvia", grupo: "cielo", porDefecto: true },
-  { id: "nubes", grupo: "cielo", porDefecto: false },
-  { id: "tempAire", grupo: "cielo", porDefecto: false },
+  { id: "nubes", grupo: "cielo", porDefecto: true },
+  { id: "tempAire", grupo: "cielo", porDefecto: true },
   { id: "sol", grupo: "cielo", porDefecto: true },
   { id: "luna", grupo: "cielo", porDefecto: true },
   { id: "solunar", grupo: "cielo", porDefecto: true },
@@ -131,7 +133,9 @@ const pad = (n) => String(n).padStart(2, "0");
 // reloj local, como las del modelo (/meteo/* con timezone=...): se cuenta
 // con ellas como si fueran UTC, sin cambios de hora por medio (el día del
 // cambio sobra o falta una columna; el modelo hace lo mismo).
-// Devuelve [{ hora, dia, diaN, h, pasada, ahora, paso, menosFiable, nuevoDia }].
+// Devuelve [{ hora, dia, diaN, h, pasada, ahora, paso, nuevoDia }].
+// (Mikel, 2026-12-09: nada de «menos fiable» en los días lejanos: todo lo
+// que va desde ahora es una predicción y así se dice, una vez.)
 export function columnasHoras(ahora, cfg = CONFIG_TABLA) {
   const t0 = msUTC(ahora);
   const hoy = ahora.slice(0, 10);
@@ -147,7 +151,6 @@ export function columnasHoras(ahora, cfg = CONFIG_TABLA) {
     cols.push({
       hora, dia, diaN, h: Number(hora.slice(11, 13)),
       pasada: t < t0, ahora: t === t0, paso,
-      menosFiable: t > t0 && diaN >= cfg.dia_menos_fiable,
       nuevoDia: !cols.length || cols[cols.length - 1].dia !== dia,
     });
     if (t + 3600e3 < finHorario) t += 3600e3;
@@ -325,12 +328,40 @@ export function medidasPasadas({ boya = null, camara = null, radar = null, zona,
 //   playa); en lo demás, el modelo en el punto (mar abierto).
 //   correccion(hora) -> factor de la ola (cámara o boya; 1 sin medida).
 // ---------------------------------------------------------------------------
+// Rellena en línea recta los huecos de hasta maxHueco horas entre dos
+// valores (nunca antes del primero ni después del último). Con `circular`,
+// por el camino corto de la rosa (direcciones en grados). Devuelve los
+// índices rellenados.
+export function interpolarHuecos(valores, { maxHueco = CONFIG_TABLA.max_hueco_h, circular = false } = {}) {
+  const hechos = [];
+  let previo = -1;
+  for (let i = 0; i < valores.length; i++) {
+    if (!Number.isFinite(valores[i])) continue;
+    const hueco = i - previo - 1;
+    if (previo >= 0 && hueco > 0 && hueco < maxHueco) {
+      const a = valores[previo], b = valores[i];
+      let d = b - a;
+      if (circular) d = ((((d + 180) % 360) + 360) % 360) - 180;
+      for (let k = previo + 1; k < i; k++) {
+        const f = (k - previo) / (i - previo);
+        let v = a + d * f;
+        if (circular) v = ((v % 360) + 360) % 360;
+        valores[k] = +v.toFixed(2);
+        hechos.push(k);
+      }
+    }
+    previo = i;
+  }
+  return hechos;
+}
+const CONTINUAS = [["viento", false], ["vientoDir", true], ["rachas", false], ["presion", false], ["tempAire", false], ["nubes", false]];
+
 export function serieModelo(lugar, marino, tiempo, { orilla = false, correccion = null } = {}) {
   const base = serieHoraria(lugar, marino, tiempo, { orilla });
   const th = tiempo?.hourly || {}, mh = marino?.hourly || {};
   const it = new Map((th.time || []).map((t, i) => [t, i]));
   const im = new Map((mh.time || []).map((t, i) => [t, i]));
-  return base.map((h) => {
+  const serie = base.map((h) => {
     const i = it.get(h.hora), j = im.get(h.hora);
     const f = correccion ? correccion(h.hora) : 1;
     const por = (x) => (Number.isFinite(x) ? x * f : x);
@@ -344,6 +375,16 @@ export function serieModelo(lugar, marino, tiempo, { orilla = false, correccion 
       dirCorriente: j === undefined ? null : mh.ocean_current_direction?.[j] ?? null,
     };
   });
+  // Huecos del modelo (MET cada 6 h más allá de ~60 h; rachas cada 3 h):
+  // en línea recta, marcados en h.interp (la vista no los distingue).
+  for (const [campo, circular] of CONTINUAS) {
+    const v = serie.map((h) => h[campo]);
+    for (const k of interpolarHuecos(v, { circular })) {
+      serie[k][campo] = v[k];
+      (serie[k].interp ||= []).push(campo);
+    }
+  }
+  return serie;
 }
 
 // Marea: tendencia de cada hora y marcas de pleamar/bajamar (máximo o
@@ -388,13 +429,13 @@ export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}
   const niveles = horas.map((h) => h.nivelMar).filter(Number.isFinite);
   const minNivel = niveles.length ? Math.min(...niveles) : 0;
   return columnas.map((c) => {
-    if (c.pasada) {
-      const m = medidas[c.hora];
-      return { hora: c.hora, medido: !!m, ...(m || {}) };
-    }
-    const delDia = c.ahora ? diarios : {};
+    const delDia = c.diaN === 0 ? diarios : {};
     const i = porHora.get(c.hora);
-    if (i === undefined) return { hora: c.hora, sinDato: true, ...delDia };
+    // Pasado: lo medido manda; lo demás, el modelo de esa hora («modelo»).
+    const m = c.pasada ? medidas[c.hora] || null : null;
+    const medidos = m ? Object.keys(m).filter((k) => !k.startsWith("fuente")) : [];
+    const extra = c.pasada ? { pasadoModelo: true, medido: !!m, medidos, ...(m || {}) } : {};
+    if (i === undefined) return { hora: c.hora, sinDato: true, ...delDia, ...extra };
     const h = horas[i];
     let lluvia = h.lluvia, rachas = h.rachas;
     if (c.paso > 1) {
@@ -417,6 +458,7 @@ export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}
       presion: h.presion, presionTend: tendenciaPresion(horas, i)?.tend ?? null,
       lluvia, nubes: h.nubes ?? null, tempAire: h.tempAire ?? null,
       ...delDia,
+      ...extra,
     };
   });
 }

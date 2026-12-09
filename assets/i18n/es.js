@@ -1613,8 +1613,7 @@
   "tabla.ley.bueno": "bueno",
   "tabla.ley.medio": "regular",
   "tabla.ley.malo": "malo",
-  "tabla.ley.pasado": "pasado: solo lo medido",
-  "tabla.ley.menos_fiable": "día 4 en adelante: menos fiable",
+  "tabla.ley.pasado": "pasado: medido (negrita) o modelo (gris)",
   "tabla.variables_titulo": "Variables de la tabla",
   "tabla.listo": "Listo",
   "tabla.por_defecto": "Por defecto",
@@ -1647,7 +1646,6 @@
   "tabla.hoy": "Hoy",
   "tabla.manana": "Mañana",
   "tabla.hora": "Hora",
-  "tabla.menos_fiable": "menos fiable",
   "tabla.pleamar": "pleamar",
   "tabla.bajamar": "bajamar",
   "tabla.medido_boya": "Medido por la boya {boya} (a {distancia}, mar abierto)",
@@ -1659,7 +1657,7 @@
   "tabla.info_medido": "Medido: previsión corregida y horas pasadas con lo que se midió.",
   "tabla.info_spot_estimado": "Estimado: hoy no hay boya, cámara ni radar cerca con dato reciente. Ola en la orilla con el abrigo del spot.",
   "tabla.info_estimado": "Estimado: el modelo en este punto exacto (mar abierto), sin medidas.",
-  "tabla.pie_pasado": "Horas pasadas: solo lo medido (boya, cámara o radar). Sin medida, la casilla va vacía; nunca se rellena con el modelo.",
+  "tabla.pie_pasado": "Horas pasadas: lo medido (boya, cámara o radar), en negrita; sin medida, se ve lo que daba el modelo, en gris. Desde ahora, todo es predicción.",
   "tabla.var.indice": "Índice de pesca",
   "tabla.var.mar": "Índice de mar",
   "tabla.var.ola": "Ola",
@@ -1755,6 +1753,9 @@
   "tabla.esc.turbidez": "Submarina: más clara bueno, normal regular, más turbia malo. Desde costa, solo cuánto.",
   "tabla.esc.rio": "Caudal alto (umbral oficial) malo: agua dulce y turbia en la costa.",
   "tabla.esc.sol": "Alba y ocaso bueno (los peces comen más con poca luz). De noche, en submarina, rojo: prohibida.",
-  "tabla.esc.luna": "Luna y solunar: solo información (sin efecto comprobado). Tono más oscuro con más luna o en el periodo mayor."
+  "tabla.esc.luna": "Luna y solunar: solo información (sin efecto comprobado). Tono más oscuro con más luna o en el periodo mayor.",
+  "tabla.ley.prediccion": "desde ahora: predicción",
+  "tabla.modelo_pasado": "Sin medida a esta hora: lo que daba el modelo",
+  "tabla.sin_dato_aqui": "Sin dato aquí: {filas}."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

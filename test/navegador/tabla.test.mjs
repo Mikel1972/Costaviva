@@ -107,8 +107,12 @@ test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de
     const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Viento/.test(tr.querySelector("th").textContent));
     return [...fila.querySelectorAll("td.pasada")].map((td) => td.textContent).join("");
   });
-  assert.equal(vientoPasado, "", "el pasado nunca se rellena con el modelo");
-  assert.ok(await pagina.locator("#detalleTabla td.menos-fiable").count() > 0);
+  assert.notEqual(vientoPasado, "", "sin medida, el pasado enseña el modelo");
+  assert.ok(await pagina.locator("#detalleTabla td.pasada.modelo").count() > 0, "el modelo del pasado, en gris");
+  assert.equal(await pagina.locator("#detalleTabla td.menos-fiable").count(), 0);
+  // Filas sin ningún dato en este sitio (río): fuera, con la nota debajo.
+  assert.match(await pagina.textContent("#detalleTabla .sin-dato-aqui"), /Río/);
+  assert.equal(await pagina.locator("#detalleTabla tbody th", { hasText: /^Río/ }).count(), 0);
   if (process.env.CAPTURA_TABLA) {
     await pagina.evaluate(() => { const c = document.getElementById("detalleTabla"); c.scrollLeft = Math.max(0, document.querySelector("#detalleTabla th.ahora").offsetLeft - 200); });
     await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-detalle.png") });

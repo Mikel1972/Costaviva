@@ -1613,8 +1613,7 @@
   "tabla.ley.bueno": "good",
   "tabla.ley.medio": "fair",
   "tabla.ley.malo": "poor",
-  "tabla.ley.pasado": "past: measured data only",
-  "tabla.ley.menos_fiable": "day 4 onwards: less reliable",
+  "tabla.ley.pasado": "past: measured (bold) or model (grey)",
   "tabla.variables_titulo": "Table variables",
   "tabla.listo": "Done",
   "tabla.por_defecto": "Defaults",
@@ -1647,7 +1646,6 @@
   "tabla.hoy": "Today",
   "tabla.manana": "Tomorrow",
   "tabla.hora": "Hour",
-  "tabla.menos_fiable": "less reliable",
   "tabla.pleamar": "high tide",
   "tabla.bajamar": "low tide",
   "tabla.medido_boya": "Measured by the {boya} buoy ({distancia} away, open sea)",
@@ -1659,7 +1657,7 @@
   "tabla.info_medido": "Measured: corrected forecast, and past hours with what was measured.",
   "tabla.info_spot_estimado": "Estimated: no nearby buoy, camera or radar with recent data today. Shore waves use the spot's shelter.",
   "tabla.info_estimado": "Estimated: the model at this exact point (open sea), without measurements.",
-  "tabla.pie_pasado": "Past hours: measured data only (buoy, camera or radar). With no measurement the cell stays empty; it is never filled with the model.",
+  "tabla.pie_pasado": "Past hours: what was measured (buoy, camera or radar), in bold; with no measurement, what the model gave, in grey. From now on, everything is a forecast.",
   "tabla.var.indice": "Fishing index",
   "tabla.var.mar": "Sea index",
   "tabla.var.ola": "Wave",
@@ -1755,6 +1753,9 @@
   "tabla.esc.turbidez": "Spearfishing: clearer good, usual fair, murkier poor. From the shore, just how much.",
   "tabla.esc.rio": "High flow (official threshold) poor: fresh, murky water along the coast.",
   "tabla.esc.sol": "Dawn and dusk good (fish feed more in low light). At night, for spearfishing, red: not allowed.",
-  "tabla.esc.luna": "Moon and solunar: information only (no proven effect). Darker with more moon or in the major period."
+  "tabla.esc.luna": "Moon and solunar: information only (no proven effect). Darker with more moon or in the major period.",
+  "tabla.ley.prediccion": "from now on: forecast",
+  "tabla.modelo_pasado": "No measurement at this hour: what the model gave",
+  "tabla.sin_dato_aqui": "No data here: {filas}."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

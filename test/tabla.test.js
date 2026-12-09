@@ -33,9 +33,8 @@ test("columnas: −4 h, cada hora hasta el final de mañana, cada 3 h hasta +7 d
   assert.ok(luego.every((x) => x.paso === 3 && x.h % 3 === 0));
   assert.equal(luego[0].hora, "2026-12-11T00:00");
   assert.equal(c.at(-1).hora, "2026-12-16T15:00");
-  // Desde el 4.º día, menos fiable; antes no.
-  assert.ok(c.filter((x) => x.diaN >= 3).every((x) => x.menosFiable));
-  assert.ok(c.filter((x) => x.diaN < 3).every((x) => !x.menosFiable));
+  // Sin «menos fiable» (Mikel, 2026-12-09): todo lo de después es predicción.
+  assert.ok(c.every((x) => !("menosFiable" in x)));
   assert.equal(c.filter((x) => x.nuevoDia).length, 8);
 });
 
@@ -101,7 +100,7 @@ test("medido / estimado: solo spots públicos con boya, cámara o radar reciente
   assert.equal(T.camaraReciente({ fecha: "2026-12-08T08:00:00Z" }, { ahoraMs: AHORA }), null);
 });
 
-test("pasado: solo lo medido, nunca el modelo; futuro: el modelo", () => {
+test("pasado: lo medido manda y lo demás es el modelo (marcado); futuro: el modelo", () => {
   const zona = "Europe/Madrid";
   const b = T.boyaCercana(BOYAS, { lat: 43.35, lon: -3.01 }, { ahoraMs: AHORA });
   const medidas = T.medidasPasadas({ boya: b, zona, isoLocal });
@@ -116,15 +115,19 @@ test("pasado: solo lo medido, nunca el modelo; futuro: el modelo", () => {
   }
   const cols = T.columnasHoras("2026-12-09T12");
   const cel = T.celdas(cols, horas, { medidas, notas: { "2026-12-09T12:00": { nota: 72, especie: "Lubina" } } });
-  // 08:00 y 09:00 (pasadas, sin medida): vacías del todo.
+  // 08:00 y 09:00 (pasadas, sin medida): el modelo, marcado como tal.
   assert.equal(cel[0].hora, "2026-12-09T08:00");
-  assert.equal(cel[0].ola, undefined);
-  assert.equal(cel[0].viento, undefined);
+  assert.equal(cel[0].ola, 1);
+  assert.equal(cel[0].viento, 10);
   assert.equal(cel[0].medido, false);
-  // 10:00 pasada con boya: solo lo de la boya (nada de viento del modelo).
+  assert.equal(cel[0].pasadoModelo, true);
+  assert.deepEqual(cel[0].medidos, []);
+  // 10:00 pasada con boya: lo de la boya manda; el resto, del modelo.
   assert.equal(cel[2].olaAbierto, 0.6);
-  assert.equal(cel[2].viento, undefined);
-  assert.equal(cel[2].ola, undefined);
+  assert.ok(cel[2].medidos.includes("olaAbierto"));
+  assert.ok(!cel[2].medidos.includes("viento"));
+  assert.equal(cel[2].viento, 10);
+  assert.equal(cel[2].ola, 1);
   // Ahora: el modelo y la nota.
   assert.equal(cel[4].ahora, undefined);
   assert.equal(cel[4].ola, 1);
@@ -161,10 +164,12 @@ test("lista: cerca de ti (sin pueblos pegados a un spot), favoritos y propios", 
 test("variables: por defecto, lo guardado manda, ids viejos fuera, JSON roto = por defecto", () => {
   const def = T.variablesActivas(null);
   assert.equal(def.indice, true);
-  assert.equal(def.nubes, false);
-  const g = T.variablesActivas(JSON.stringify({ indice: false, nubes: true, viejo: true }));
+  assert.equal(def.fondoPeriodo, false);
+  // Filas principales encendidas por defecto (Mikel, 2026-12-09: «hay muchas celdas vacías»).
+  for (const k of ["ola", "periodo", "fondo", "viento", "rachas", "tempAgua", "marea", "presion", "lluvia", "nubes", "tempAire", "sol", "luna"]) assert.equal(def[k], true, k);
+  const g = T.variablesActivas(JSON.stringify({ indice: false, fondoPeriodo: true, viejo: true }));
   assert.equal(g.indice, false);
-  assert.equal(g.nubes, true);
+  assert.equal(g.fondoPeriodo, true);
   assert.equal("viejo" in g, false);
   assert.deepEqual(T.variablesActivas("{roto"), def);
 });
@@ -262,7 +267,8 @@ test("lista y filas del día: campos por defecto, río con caudal real, turbidez
   const cols = T.columnasHoras("2026-12-09T12");
   const horas = cols.map((x) => ({ hora: x.hora, ola: 1 }));
   const cel = T.celdas(cols, horas, { diarios: { clorofila: { v: 0.4 } } });
-  assert.deepEqual(cel.filter((x) => x.clorofila).map((x) => x.hora), ["2026-12-09T12:00"]);
+  // Lo del día, en todas las columnas de hoy (también las pasadas) y en ninguna de mañana.
+  assert.deepEqual(cel.filter((x) => x.clorofila).map((x) => x.hora), cols.filter((x) => x.diaN === 0).map((x) => x.hora));
 });
 
 test("buscador: sin tildes ni mayúsculas, empieza por > contiene, spots antes que pueblos, con distancia", () => {
@@ -343,4 +349,38 @@ test("escalas de color: cada variable de la tabla tiene escala y fuente, y los c
   assert.equal(c("sol", { luz: "noche" }, { modalidad: "submarina" }), "malo");
   assert.equal(c("solunar", { solunar: "mayor" }), "s3");
   assert.equal(c("luna", { lunaPct: 90 }), "s3");
+});
+
+test("huecos del modelo: línea recta hasta 6 h, direcciones por el camino corto, nada fuera de los extremos", () => {
+  const v = [10, null, null, null, null, null, 22, null];
+  assert.deepEqual(T.interpolarHuecos(v), [1, 2, 3, 4, 5]);
+  assert.deepEqual(v, [10, 12, 14, 16, 18, 20, 22, null]);
+  const d = [350, null, 10];
+  T.interpolarHuecos(d, { circular: true });
+  assert.equal(d[1], 0);
+  const largo = [1, ...Array(7).fill(null), 9];
+  assert.deepEqual(T.interpolarHuecos(largo), [], "hueco de 7 h o más: se deja");
+  // serieModelo marca lo rellenado.
+  const time = Array.from({ length: 13 }, (_, i) => `2026-12-12T${String(i).padStart(2, "0")}:00`);
+  const cada6 = (v) => time.map((_, i) => (i % 6 === 0 ? v + i : null));
+  const tiempo = { hourly: { time, windspeed_10m: cada6(10), winddirection_10m: time.map((_, i) => (i % 6 === 0 ? (i === 6 ? 20 : 340) : null)), pressure_msl: cada6(1010), precipitation: time.map(() => 0) } };
+  const s = T.serieModelo({ lat: 43.4, lon: -2.9 }, null, tiempo);
+  assert.equal(s[3].viento, 13);
+  assert.ok(s[3].interp.includes("viento"));
+  assert.equal(s[3].vientoDir, 0);
+});
+
+test("MET Norway: la lluvia de los pasos de 6 h se reparte entre sus 6 horas (sin pisar horas con dato)", async () => {
+  const { serieDesdeMet } = await import("../functions/_lib/met-norway.js");
+  const t0 = Date.UTC(2026, 11, 12, 0);
+  const ts = [
+    { time: new Date(t0).toISOString(), data: { instant: { details: { wind_speed: 5 } }, next_1_hours: { details: { precipitation_amount: 0.4 } } } },
+    { time: new Date(t0 + 3600e3).toISOString(), data: { instant: { details: { wind_speed: 5 } }, next_6_hours: { details: { precipitation_amount: 3 } } } },
+    { time: new Date(t0 + 7 * 3600e3).toISOString(), data: { instant: { details: { wind_speed: 6 } }, next_6_hours: { details: { precipitation_amount: 1.2 } } } },
+  ];
+  const s = serieDesdeMet({ properties: { timeseries: ts } });
+  assert.equal(s.pr[0], 0.4);
+  assert.deepEqual(s.pr.slice(1, 7), [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]);
+  assert.equal(s.pr[7], 0.2);
+  assert.equal(s.ws[3], null, "el viento no se reparte ni se interpola en el servidor");
 });

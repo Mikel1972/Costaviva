@@ -461,12 +461,11 @@ function valorCelda(id, c, col, l, d) {
     case "nubes": return Number.isFinite(c.nubes) ? String(Math.round(c.nubes)) : "";
     case "sol": return { dia: "☀️", alba: "🌅", ocaso: "🌇", noche: "🌙" }[c.luz] || "";
     case "luna": {
-      if (!(col.nuevoDia || col.ahora)) return "";
       const ms = msAproxDeEtiqueta(col.hora, d.zona);
       return `${T.emojiLuna(VA.faseLunar(ms).fraccion)}${Number.isFinite(c.lunaPct) ? ` ${c.lunaPct}%` : ""}`;
     }
     case "solunar": return c.solunar === "mayor" ? "★★" : c.solunar === "menor" ? "★" : "";
-    case "coefMarea": return (col.ahora || (col.nuevoDia && col.diaN > 0)) && Number.isFinite(c.coefMarea) ? String(Math.round(c.coefMarea)) : "";
+    case "coefMarea": return Number.isFinite(c.coefMarea) ? String(Math.round(c.coefMarea)) : "";
     case "aguaNormal": {
       const a = c.aguaNormal;
       if (!a || !Number.isFinite(a.anomalia)) return "";
@@ -517,40 +516,54 @@ function htmlTabla(l, d, notas) {
   const cols = T.columnasHoras(d.ahora);
   const celdas = T.celdas(cols, d.horas, { medidas: d.medidas, notas, diarios: d.diarios });
   const activas = T.VARIABLES.filter((v) => E.vars[v.id]);
+  // Coeficiente de los días siguientes: el astronómico, a mediodía.
+  const coefDia = new Map();
+  for (const c of cols) if (c.diaN > 0 && !coefDia.has(c.dia)) coefDia.set(c.dia, coeficienteMareaAstronomico(msDeEtiqueta(`${c.dia}T12:00`, d.zona)));
+  const celdasCol = cols.map((c, k) => {
+    const cel = { ...celdas[k], ...astroDe(c, l, d) };
+    if (c.diaN > 0) cel.coefMarea = coefDia.get(c.dia);
+    return cel;
+  });
   // Fila de días.
   const dias = [];
   for (const c of cols) {
     const u = dias[dias.length - 1];
     if (u && u.dia === c.dia) u.n++; else dias.push({ dia: c.dia, diaN: c.diaN, n: 1 });
   }
-  const clasesCol = (c) => [c.pasada ? "pasada" : "", c.ahora ? "ahora" : "", c.nuevoDia ? "nuevo-dia" : "", c.menosFiable ? "menos-fiable" : ""].filter(Boolean).join(" ");
-  let h = `<table class="horas"><thead><tr class="dias"><th scope="col"></th>`;
-  h += dias.map((x) => `<th colspan="${x.n}" class="nuevo-dia"><span class="dia-txt">${esc(tituloDia(x.dia, x.diaN))}${x.diaN >= T.CONFIG_TABLA.dia_menos_fiable ? ` · ${esc(t("tabla.menos_fiable"))}` : ""}</span></th>`).join("");
-  h += `</tr><tr class="hh"><th scope="col">${esc(t("tabla.hora"))}</th>`;
-  h += cols.map((c) => `<th scope="col" class="${clasesCol(c)}">${c.ahora ? esc(t("tabla.ahora_corto")) : String(c.h).padStart(2, "0")}</th>`).join("");
-  h += `</tr></thead><tbody>`;
+  const clasesCol = (c) => [c.pasada ? "pasada" : "", c.ahora ? "ahora" : "", c.nuevoDia ? "nuevo-dia" : ""].filter(Boolean).join(" ");
+  const ASTRO = new Set(["sol", "luna", "solunar", "coefMarea"]);
+  const filas = [], sinDato = [];
   for (const v of activas) {
-    h += `<tr><th scope="row">${cabeceraFila(v.id)}</th>`;
-    cols.forEach((c, k) => {
-      const cel = { ...celdas[k], ...astroDe(c, l, d) };
-      if (v.id === "coefMarea" && !c.ahora && c.nuevoDia && c.diaN > 0) cel.coefMarea = coeficienteMareaAstronomico(msDeEtiqueta(`${c.dia}T12:00`, d.zona));
-      // Sol y luna son cuentas astronómicas: también en las horas pasadas.
-      const astro = v.id === "sol" || v.id === "luna" || v.id === "solunar" || (v.id === "coefMarea" && !c.ahora);
-      const vacia = c.pasada && !astro && !(v.id in cel);
-      const valor = vacia ? "" : valorCelda(v.id, cel, c, l, d);
-      const nivel = vacia || !valor ? null : claseCelda(v.id, cel, ctxColor(l, c));
-      const clases = [clasesCol(c), nivel || "", c.pasada && !astro && valor ? "medida" : "", v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
+    let algo = false;
+    const tds = cols.map((c, k) => {
+      const cel = celdasCol[k];
+      const valor = valorCelda(v.id, cel, c, l, d);
+      if (valor) algo = true;
+      const nivel = valor ? claseCelda(v.id, cel, ctxColor(l, c)) : null;
+      // Pasado: en negrita lo medido; en gris lo que daba el modelo.
+      const medido = c.pasada && (cel.medidos || []).includes(v.id);
+      const estilo = !c.pasada || ASTRO.has(v.id) || !valor ? "" : medido ? "medida" : "modelo";
+      const clases = [clasesCol(c), nivel || "", estilo, v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
       let titulo = "";
-      if (c.pasada && valor && !astro) {
+      if (medido) {
         const f = cel.fuente || cel.fuenteOla || cel.fuenteCorriente;
         titulo = f?.boya ? t("tabla.medido_boya", { boya: f.boya, distancia: I18n.distancia(f.km, 0) }) : f?.camara ? t("tabla.medido_camara", { camara: f.camara }) : f?.radar ? t("tabla.medido_radar") : "";
-      } else if (v.id === "indice" && cel.especie) titulo = cel.especie;
-      else if (valor && c.ahora) titulo = tituloDiario(v.id, cel);
-      h += `<td class="${clases}"${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
+      } else if (estilo === "modelo") titulo = t("tabla.modelo_pasado");
+      else if (v.id === "indice" && cel.especie) titulo = cel.especie;
+      else if (valor && c.diaN === 0) titulo = tituloDiario(v.id, cel);
+      return `<td class="${clases}"${titulo ? ` title="${esc(titulo)}"` : ""}>${valor}</td>`;
     });
-    h += `</tr>`;
+    // Fila sin ningún dato en este sitio: fuera, y se dice debajo.
+    if (!algo) { sinDato.push(t(`tabla.var.${v.id}`)); continue; }
+    filas.push(`<tr><th scope="row">${cabeceraFila(v.id)}</th>${tds.join("")}</tr>`);
   }
-  return `${h}</tbody></table>`;
+  let h = `<table class="horas" data-sin-dato="${esc(sinDato.join(", "))}"><thead><tr class="dias"><th scope="col"></th>`;
+  h += dias.map((x) => `<th colspan="${x.n}" class="nuevo-dia"><span class="dia-txt">${esc(tituloDia(x.dia, x.diaN))}</span></th>`).join("");
+  h += `</tr><tr class="hh"><th scope="col">${esc(t("tabla.hora"))}</th>`;
+  h += cols.map((c) => `<th scope="col" class="${clasesCol(c)}">${c.ahora ? esc(t("tabla.ahora_corto")) : String(c.h).padStart(2, "0")}</th>`).join("");
+  h += `</tr></thead><tbody>${filas.join("")}</tbody></table>`;
+  if (sinDato.length) h += `<p class="sin-dato-aqui">${esc(t("tabla.sin_dato_aqui", { filas: sinDato.join(", ") }))}</p>`;
+  return h;
 }
 
 // Título (de dónde sale y de qué día) de las casillas del día.
@@ -591,7 +604,7 @@ async function abrirDetalle(id) {
     const d = await datosLugar(l);
     if (E.abierto !== l) return;
     const cols = T.columnasHoras(d.ahora);
-    const notas = notasIndice(l, d, cols.filter((c) => !c.pasada).map((c) => c.hora));
+    const notas = notasIndice(l, d, cols.map((c) => c.hora));
     $("detalleInfo").textContent = textoInfo(l, d);
     $("detalleTabla").innerHTML = htmlTabla(l, d, notas);
     $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>`;
@@ -977,3 +990,7 @@ function enganchar() {
     if (E.abierto) cerrarDetalle();
   });
 }
+
+// Para scripts/tabla/rellenos.mjs (recuento de casillas con datos reales,
+// sin DOM): el estado y las piezas que montan la tabla de un sitio.
+export const _paraScripts = { E, cargarPrevision, datosLugar, notasIndice, htmlTabla, cargarRadar };
