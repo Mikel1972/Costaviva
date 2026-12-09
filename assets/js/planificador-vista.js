@@ -78,6 +78,7 @@ function tramosLista(p) {
     el("strong", { text: `${t.sale} → ${t.llega} ` }), `${t.de} → ${t.a} (${String(t.mn).replace(".", ",")} mn, rumbo ${t.rumbo_texto})`,
     el("div", { class: "pl-meta", text: [t.ola != null ? `ola ${t.ola} m${t.periodo ? `/${t.periodo} s` : ""}${t.ola_respecto ? ` ${t.ola_respecto}` : ""}` : null, t.viento != null ? `viento ${t.viento} km/h del ${t.viento_desde}${t.viento_respecto ? ` (${t.viento_respecto})` : ""}` : null, t.rachas != null ? `rachas ${t.rachas}` : "rachas sin dato", `paso entre ${t.llega_rango[0]} y ${t.llega_rango[1]}`].filter(Boolean).join(" · ") }),
     ...t.avisos.map((a) => el("div", { class: `pl-aviso ${a.nivel === "no" ? "pl-no" : ""}`, text: `${a.nivel === "no" ? "⛔" : "⚠️"} ${a.texto}` })),
+    t.corriente_radar?.texto ? el("div", { class: "pl-meta", text: `〰 ${t.corriente_radar.texto}` }) : null,
     t.refugio ? el("div", { class: "pl-meta", text: `⚓ Refugio: ${t.refugio}` }) : null)));
 }
 
@@ -90,6 +91,8 @@ export function pintarMapa(ruta, contenedor, { tierra = null, zonas = [] } = {})
   mapa = L.map(contenedor, { zoomControl: true, attributionControl: true, preferCanvas: false });
   mapa.attributionControl.setPrefix(false);
   mapa.attributionControl.addAttribution("Costa © OpenStreetMap (ODbL) · Batimetría EMODnet · Previsión MET Norway · Rachas ECMWF Open Data (CC BY 4.0) · E.U. Copernicus Marine Service");
+  // Leaflet pinta la atribución como HTML: la institución viene del NetCDF.
+  if (ruta.radar_atribucion) mapa.attributionControl.addAttribution(`Corrientes medidas: ${ruta.radar_atribucion.replace(/^corrientes medidas por /, "")}`.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`));
   if (tierra) L.geoJSON(tierra, { style: { color: "#9C8F74", weight: 0.8, fillColor: "#E9E1CE", fillOpacity: 1 }, interactive: false }).addTo(mapa);
   const g = ruta.geojson;
   const lineas = L.geoJSON({ type: "FeatureCollection", features: g.features.filter((f) => f.properties.tipo === "tramo") }, {

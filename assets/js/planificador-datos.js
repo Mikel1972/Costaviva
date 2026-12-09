@@ -16,6 +16,7 @@
 
 import * as P from "./planificador.js";
 import * as C from "./planificador-candidatos.js";
+import * as R from "./corrientes-radar.js";
 import { zonaPorCoordenadas, fechaLocalISO, paramZona, msDeEtiqueta, isoLocal, ZONA_NEGOCIO } from "./regiones.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
@@ -46,6 +47,33 @@ export async function cargarFlota(io, hoy) {
   const r = await io.externo(`${SUPABASE_URL}/rest/v1/flota_zonas_dia?select=dia,celda_lat,celda_lon,clase,n_barcos&clase=eq.todas&dia=gte.${desde}&limit=5000`, { apikey: SUPABASE_PUBLICA }).catch(() => null);
   return Array.isArray(r) ? r : [];
 }
+// Corrientes medidas por radares HF (2026-12-08): solo las redes cuya caja
+// toca la ruta. Sin índice o sin red: [] (el planificador sigue igual).
+export async function cargarRadar(io, puntos) {
+  if (!io.externo) return [];
+  const base = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/corrientes-radar`;
+  const indice = await io.externo(`${base}/indice.json`).catch(() => null);
+  const redes = R.redesCerca(indice, puntos);
+  const ultimos = await Promise.all(redes.map((r) => io.externo(`${base}/${encodeURIComponent(r)}/ultimo.json`).catch(() => null)));
+  return ultimos.filter((u) => Array.isArray(u?.puntos));
+}
+// A cada tramo, la corriente medida más cercana (≤ 6 km) a su inicio, su
+// mitad o su final, si es reciente. Devuelve las instituciones citadas.
+export function radarEnTramos(p, ultimos, ahora = Date.now()) {
+  const usadas = [];
+  if (!p?.tramos || !ultimos.length) return usadas;
+  p.tramos.forEach((t, i) => {
+    const a = p.pasos[i]?.mar || p.pasos[i], b = p.pasos[i + 1]?.mar || p.pasos[i + 1];
+    if (!a || !b) return;
+    const mitad = { lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2 };
+    const c = [a, mitad, b].map((x) => R.corrienteReciente(ultimos, x, { ahora })).filter(Boolean).sort((x, y) => x.km - y.km)[0];
+    if (!c) return;
+    t.corriente_radar = { kn: c.kn, hacia_grados: c.hacia_grados, hacia: c.hacia, edad_h: c.edad_h, hora: c.hora, km: c.km, red: c.red, texto: R.textoCorriente(c) };
+    usadas.push(c.institucion);
+  });
+  return usadas;
+}
+
 export async function cargarFrentes(io, base64) {
   if (!io.externo) return null;
   const d = await io.externo(`${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/capas/frentes.json`).catch(() => null);
@@ -193,6 +221,10 @@ export async function planificarRuta(opc, io) {
   };
   const ida = tramo(pasosIda, opc.ida, 13);
   const vuelta = pasosVuelta ? tramo(pasosVuelta, opc.vuelta, 15) : null;
+  // Corriente MEDIDA por radar HF junto a cada tramo (no es previsión).
+  const radar = await cargarRadar(io, pasosMeteo).catch(() => []);
+  const ahora = opc.ahora ?? Date.now();
+  const instRadar = [...radarEnTramos(ida.p, radar, ahora), ...(vuelta ? radarEnTramos(vuelta.p, radar, ahora) : [])];
   // En destino, desde la llegada hasta la salida de vuelta (o fin del día).
   const cercaDestino = [
     ...spots.filter((s) => P.distanciaKm(s, destino) <= 6).map((s) => puntoDeSpot(s, comunes)),
@@ -235,6 +267,7 @@ export async function planificarRuta(opc, io) {
     candidatos: todosCand.map(({ horasPor, ...c }) => c), excluidos, limites,
     comentarios, flota: P.flotaEnRuta(flota, pasosIda),
     sin_rachas: sinRachas, llamadas_meteo: llamadas,
+    radar_atribucion: instRadar.length ? R.atribucionRadar(instRadar) : null,
   };
   ruta.resumen = P.resumenRuta({ ida: ruta.ida, vuelta: ruta.vuelta, paradasIda: ruta.paradas_ida, paradasVuelta: ruta.paradas_vuelta, planDestino });
   ruta.texto = P.textoRuta(ruta);

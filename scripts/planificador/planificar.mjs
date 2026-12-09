@@ -15,6 +15,8 @@
 //   node scripts/planificador/planificar.mjs --ruta armintza,getaria \
 //     --ida 2026-12-07 --vuelta 2026-12-08 [--velocidad 11] [--parada 1.5] \
 //     [--paradas 4] [--comentadas jurel,besugo] [--geojson ruta.geojson] [--json]
+//     [--radar-dir dir]  (corrientes de radar HF de una salida local de
+//                         scripts/fuentes/descargar-radar-hf.py, para probar)
 // Opcional, con clave: --usuario <uuid> pondera lo que suele pescar esa
 // persona (sus salidas y capturas). Necesita SUPABASE_SERVICE_ROLE_KEY (la
 // service_role de Supabase, solo en GitHub Actions o en local de Mikel):
@@ -69,14 +71,23 @@ async function perfilDe(uuid, datos) {
 export async function main(argv = process.argv.slice(2)) {
   const a = leerArgs(argv);
   if (a.ayuda || a.help || (!a.spot && !a.lat && !a.ruta)) {
-    console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 24).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    console.log(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 26).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
     return 0;
   }
   const base = String(a.base || "https://costaviva.org").replace(/\/$/, "");
   const io = {
     pedir: (ruta) => pedirJson(base + ruta),
     asset: async (ruta) => JSON.parse(readFileSync(join(RAIZ, "assets/datos", ruta), "utf8")),
-    externo: (url, cab = {}) => pedirJson(url, cab),
+    externo: (url, cab = {}) => {
+      // --radar-dir: corrientes de radar HF de una salida local de
+      // descargar-radar-hf.py en vez del bucket (para probar).
+      const m = a["radar-dir"] && /\/corrientes-radar\/(.+)$/.exec(url);
+      if (m) {
+        const f = join(String(a["radar-dir"]), "corrientes-radar", decodeURIComponent(m[1]));
+        return Promise.resolve(existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null);
+      }
+      return pedirJson(url, cab);
+    },
     base64: (s) => new Uint8Array(Buffer.from(s, "base64")),
   };
   const comunes = await cargarComunes(io);
