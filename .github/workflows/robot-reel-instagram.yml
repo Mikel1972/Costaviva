@@ -43,7 +43,7 @@ on:
         required: false
         type: string
       tipo:
-        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), visibilidad = ¿dónde está el agua más clara? (reel-visibilidad.mjs, turbidez de las cámaras; sale sola en el hueco del sábado cada 2-4 semanas); blackfriday = el 2x1; acierto = «Acertamos!!» con una captura real y la nota del índice de esa noche (reel-acierto.mjs; pon también el input acierto); vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
+        description: "Forzar un tipo (condiciones, especie, diario, grupos, alarma, peces, normas, finde); normas = serie Normas que nadie te cuenta (reel-normas.mjs), finde = Dónde pescar este finde (reel-finde.mjs), calamar = ¿calamar, chipirón o txipirón? (reel-calamar.mjs), galicia = peces de Galicia de este mes (reel-galicia.mjs), region = ¿qué se pesca en <región> este mes? (reel-region.mjs, rota por las 8 regiones; jueves), visibilidad = ¿dónde está el agua más clara? (reel-visibilidad.mjs, turbidez de las cámaras; sale sola en el hueco del sábado cada 2-4 semanas); blackfriday = el 2x1; acierto = «Acertamos!!» con una captura real y la nota del índice de esa noche (reel-acierto.mjs; pon también el input acierto); tabla = «¿Mapa o tabla?», la vista /tabla (reel-tabla.mjs, 8 s, la página real con datos de ejemplo; con el input idioma); vacío = el siguiente de la rotación. peces = banco de peces con datos reales (reel-peces.mjs; es el de por defecto en España)"
         required: false
         type: string
       mercado:
@@ -61,7 +61,7 @@ on:
         required: false
         type: string
       idioma:
-        description: "Solo con tipo acierto: es (España), en (Nueva Zelanda, 07:00 de NZ) o pt (Portugal: no hay cuenta portuguesa, deja el vídeo y el texto como artefacto para subirlos a mano); vacío = es, o en con mercado nz"
+        description: "Solo con tipo acierto o tabla: es (España), en (Nueva Zelanda, 07:00 de NZ) o pt (Portugal: no hay cuenta portuguesa, deja el vídeo y el texto como artefacto para subirlos a mano); vacío = es, o en con mercado nz"
         required: false
         type: string
       variante:
@@ -130,6 +130,12 @@ jobs:
             IDIOMA="$IDIOMA_INPUT"
             if [ -z "$IDIOMA" ]; then if [ "$MERCADO" = "nz" ]; then IDIOMA=en; else IDIOMA=es; fi; fi
             node reel-acierto.mjs --acierto "$ACIERTO_REEL" --idioma "$IDIOMA"
+          elif [ "$TIPO_REEL" = "tabla" ]; then
+            # «¿Mapa o tabla?» (2026-12-09): la /tabla real con datos de ejemplo.
+            # Mismo idioma que el acierto: es, en (NZ) o pt (artefacto a mano).
+            IDIOMA="$IDIOMA_INPUT"
+            if [ -z "$IDIOMA" ]; then if [ "$MERCADO" = "nz" ]; then IDIOMA=en; else IDIOMA=es; fi; fi
+            node reel-tabla.mjs --idioma "$IDIOMA"
           elif [ "$TIPO_REEL" = "galicia" ]; then node reel-galicia.mjs
           elif [ "$TIPO_REEL" = "normas" ]; then node reel-normas.mjs
           elif [ "$TIPO_REEL" = "region" ]; then node reel-region.mjs
@@ -145,7 +151,7 @@ jobs:
           elif [ "$TIPO_REEL" = "peces" ]; then node reel-peces.mjs
           else node generar-reel-instagram.mjs; fi
 
-      # Portugal (reel del acierto): sin cuenta en el robot. El MP4 y el texto
+      # Portugal (reels del acierto y de la tabla): sin cuenta en el robot. El MP4 y el texto
       # quedan como artefacto para que Mikel los suba a mano; no se comitean.
       - name: Guardar el reel en portugués para subirlo a mano
         if: steps.generar.outputs.manual == 'true'

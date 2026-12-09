@@ -86,9 +86,10 @@ export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora,
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
-    campana, mercado, idioma, ...(variante ? { variante } : {}), clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
+    // clip null = reel sin vídeo de gancho (p. ej. el de la tabla, reel-tabla.mjs).
+    campana, mercado, idioma, ...(variante ? { variante } : {}), clip: clip ? { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true } : null,
   }, null, 2));
-  if (!sinRotacionPeces) {
+  if (!sinRotacionPeces && clip) {
     const rot = leerJson(RUTA_ROTACION_PECES);
     writeFileSync(RUTA_ROTACION_PECES, JSON.stringify({ ...rot, ultimoClip: clip.fichero }, null, 2) + "\n");
   }
