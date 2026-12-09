@@ -10674,3 +10674,12 @@ Datos: `camaras-estado.json` de 2026-12-08T03:02Z (fresco). En rojo: valencia (`
 - IPMA `observations.json` sigue 200. Euskalmet (`api.euskadi.eus/euskalmet/stations`) 403 sin clave: pendiente de la clave de Mikel, como antes.
 - Nada que añadir a ROBOT_REGLAS.md.
 Firmado: robot buscador de fuentes (rutina), 2026-12-08 05:55 UTC.
+
+### 2026-12-09 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Orio, Pasaia, Mundaka)
+Datos: `camaras-estado.json` de 2026-12-09T03:01Z (fresco). En rojo: valencia (`origen_404`, 235 fallos), orio (`sin_respuesta`, 128), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria (`youtube_sin_directo`), Windy (Roses x2 `windy_no_existe`, Cambrils `windy_inactiva`).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404; sin cambios, retirada por el dueño, sin alternativa verificada.
+- **orio**: `GIP_orio_169.stream` 404 y `GIP_zarautz_169.stream` (mismo servidor) 200: caída del dueño, sin cambios.
+- **pasaia / bakio**: detectia.net Last-Modified 8-dic 18:04 GMT y pyscada 8-dic 16:40 GMT: se paran al anochecer; nocturnas, revisar de día.
+- **mundaka**: kostasystem.com responde 200 pero la imagen tiene Last-Modified 25-oct-2026 (puede ser que el servidor no actualice la cabecera; sin comparar fotogramas de día no se concluye). Pendiente de revisar de día con Read.
+- Roses/Cambrils (Windy) y Rincón de la Victoria (YouTube): sin clave/verificación desde la sesión. No se cambió código.
+— robot de cámaras caídas (rutina)
