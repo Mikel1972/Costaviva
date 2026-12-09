@@ -133,3 +133,79 @@ export function montarCapa(map, L, textos) {
   actualizar();
   return { actualizar, cargar, grupo };
 }
+
+// --- ¿Está un punto dentro o cerca de una zona? (2026-12-09) ---
+//
+// Para la ficha de /tabla (Mikel: «en tabla no podemos ver … qué no
+// pescar»): el mismo geojson que pinta el mapa. Puro, sin red: test en
+// test/zonas-sin-pesca.test.js. Distancias en km con una proyección plana
+// local (equirectangular), de sobra para unos pocos km. Los contornos son
+// aproximados (lo dice el mapa): «cerca» es un aviso, nunca «fuera».
+
+// Región del fichero (nz, es, pt) cuya caja contiene el punto, o null.
+export function regionZonasDe(lat, lon) {
+  for (const [id, r] of Object.entries(REGIONES_ZONAS)) {
+    const [s, n, o, e] = r.caja;
+    if (lat < s || lat > n) continue;
+    if ([-360, 0, 360].some((d) => lon + d >= o && lon + d <= e)) return id;
+  }
+  return null;
+}
+
+// Anillos [[lon, lat], ...] de un Polygon o MultiPolygon: [[exterior, ...agujeros], ...].
+function poligonos(geom) {
+  if (geom?.type === "Polygon") return [geom.coordinates];
+  if (geom?.type === "MultiPolygon") return geom.coordinates;
+  return [];
+}
+
+function dentroDeAnillo(x, y, anillo) {
+  let dentro = false;
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+
+// Distancia (km) del punto a una zona: 0 si está dentro; si no, al borde
+// más cercano. Infinity sin geometría.
+export function distanciaZonaKm(geom, lat, lon) {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), ky = 110.57;
+  let min = Infinity;
+  for (const pol of poligonos(geom)) {
+    // La zona puede estar en otra vuelta del mundo (NZ junto al antimeridiano).
+    const ref = pol[0]?.[0]?.[0];
+    const l = Number.isFinite(ref) ? lon + 360 * Math.round((ref - lon) / 360) : lon;
+    if (pol[0] && dentroDeAnillo(l, lat, pol[0]) && !pol.slice(1).some((a) => dentroDeAnillo(l, lat, a))) return 0;
+    for (const anillo of pol) {
+      for (let i = 1; i < anillo.length; i++) {
+        const ax = (anillo[i - 1][0] - l) * kx, ay = (anillo[i - 1][1] - lat) * ky;
+        const bx = (anillo[i][0] - l) * kx, by = (anillo[i][1] - lat) * ky;
+        const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+        const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+        min = Math.min(min, Math.hypot(ax + t * dx, ay + t * dy));
+      }
+    }
+  }
+  return min;
+}
+
+// Zonas a ≤ maxKm del punto: { nombre, tipo, sinPesca, dentro, km, regla,
+// norma, url }, primero las de dentro y luego por distancia; las de «solo
+// protección del fondo» después de las de no pesca a igual distancia.
+// idioma: la regla traducida (regla_en, regla_pt) si la hay.
+export const ZONAS_CERCA_KM = 3;
+export function zonasCercaDe(geo, lat, lon, { maxKm = ZONAS_CERCA_KM, idioma = "es" } = {}) {
+  const out = [];
+  for (const f of geo?.features || []) {
+    const km = distanciaZonaKm(f.geometry, lat, lon);
+    if (!(km <= maxKm)) continue;
+    const p = f.properties || {};
+    out.push({
+      nombre: p.nombre || "", tipo: p.tipo || null, sinPesca: esSinPesca(p.tipo), dentro: km === 0, km: +km.toFixed(1),
+      regla: p[`regla_${idioma}`] || p.regla || null, norma: p.norma || null, url: /^https:\/\//.test(p.url || "") ? p.url : null,
+    });
+  }
+  return out.sort((a, b) => (b.dentro - a.dentro) || (a.km - b.km) || (b.sinPesca - a.sinPesca));
+}

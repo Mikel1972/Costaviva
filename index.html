@@ -1353,7 +1353,7 @@
   <h1 class="logotipo">Costaviva</h1><p data-i18n="comun.cabecera.lema">pesca en tiempo real</p><span class="fecha"><span id="estadoVigenciaGlobal" data-i18n="comun.cargando_min">cargando…</span></span>
   <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
     <!-- Vista de tabla (2026-12-09): el mapa en filas, para el móvil. -->
-    <a class="cuenta-menu-btn" href="/tabla" data-vista-inicio="tabla" title="Ver en tabla" aria-label="Ver en tabla" data-i18n-title="tabla.ver_tabla" data-i18n-aria-label="tabla.ver_tabla">📋</a>
+    <a class="cuenta-menu-btn boton-tabla" href="/tabla" data-vista-inicio="tabla" title="Ver en tabla" data-i18n-title="tabla.ver_tabla"><span aria-hidden="true">📋</span><span class="boton-tabla__texto" data-i18n="tabla.boton_datos">Datos en tabla</span></a>
     <a id="enlaceAdmin" class="cuenta-menu-btn" href="/admin.html" title="Admin" aria-label="Administración" style="display:none;" data-i18n-aria-label="comun.administracion" data-i18n-title="comun.admin">⚙️</a>
     <div class="cuenta-menu-wrap">
       <button class="cuenta-menu-btn" id="btnCuentaMenu" type="button" aria-label="Cuenta" data-i18n-aria-label="comun.cuenta">👤</button>
@@ -1962,11 +1962,33 @@ const REGION_URL = (() => {
     return /^[a-z]{2,8}$/.test(region) ? { region, clave: p.get("clave") || "" } : null;
   } catch (e) { return null; }
 })();
+// «🗺️ Ver en el mapa» de /tabla (2026-12-09, enlaceMapa de
+// assets/js/ficha-lugar.js): /?spot=<slug o id>&lat=&lon= abre el mapa
+// centrado ahí y con la ficha del spot o del punto abierta; solo lat y lon
+// (un pueblo), centrado. Un enlace con parámetros abre siempre el mapa,
+// también en el móvil (vista-inicio.js). COPIA literal de leerEnlaceMapa de
+// ficha-lugar.js (test/ficha-lugar.test.js las compara).
+function leerEnlaceMapa(search) {
+  try {
+    const p = new URLSearchParams(search || "");
+    const spot = p.get("spot");
+    const lat = Number(p.get("lat")), lon = Number(p.get("lon"));
+    const ok = p.has("lat") && p.has("lon") && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 360;
+    const slug = spot && /^[A-Za-z0-9_-]{1,64}$/.test(spot) ? spot : null;
+    if (!slug && !ok) return null;
+    return { spot: slug, lat: ok ? lat : null, lon: ok ? lon : null };
+  } catch { return null; }
+}
+const DESTINO_URL = leerEnlaceMapa(window.location.search);
 // Vista con la que se abre el mapa, con la misma regla que el idioma: lo
 // elegido a mano en el selector > la región del usuario (último spot o GPS;
 // si no, la zona horaria del dispositivo, I18n.region()) > España.
 function vistaInicial() {
   if (REGION_URL && REGIONES_DATOS[REGION_URL.region]) return { region: REGION_URL.region, fija: true };
+  if (DESTINO_URL && DESTINO_URL.lat !== null) {
+    const region = Object.keys(REGIONES_DATOS).find((r) => enCajaRegion(r, DESTINO_URL.lat, DESTINO_URL.lon));
+    if (region) return { region, fija: true };
+  }
   const elegida = vistaRegionGuardada();
   if (elegida) return { region: regionDatosDeVista(elegida), vista: elegida, fija: true };
   let r = null;
@@ -2543,7 +2565,7 @@ function regionesEnVista() {
 function cargarDatosRegion(region) {
   if (regionesCargando.has(region)) return regionesCargando.get(region);
   const p = (region === "es" ? actualizarDesdeBackend() : cargarRegion(region))
-    .then(() => { regionesCargadas.add(region); refrescarIndicesVisibles(); comprobarAvisoRayos(); })
+    .then(() => { regionesCargadas.add(region); refrescarIndicesVisibles(); comprobarAvisoRayos(); if (marcadoresListos) abrirDestinoUrl(); })
     .finally(() => regionesCargando.delete(region));
   regionesCargando.set(region, p);
   return p;
@@ -2731,6 +2753,8 @@ const lonEstandar = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
   map.fitBounds(VISTAS_REGION[id].limites, { padding: [12, 12] });
   if (map.getZoom() < ZOOM_MIN_SPOTS) map.setZoom(ZOOM_MIN_SPOTS);
 })();
+// Llegada desde «🗺️ Ver en el mapa» de /tabla: centrado en el sitio.
+if (DESTINO_URL && DESTINO_URL.lat !== null) map.setView([DESTINO_URL.lat, lonEnVista(DESTINO_URL.lon)], 12, { animate: false });
 // En el móvil, los créditos se pliegan en "ⓒ Fuentes" para no tapar el ⓘ
 // (assets/js/creditos-mapa.js); en escritorio siempre abiertos.
 const creditosMapa = window.CreditosMapa
@@ -2952,6 +2976,8 @@ async function centrarMapaEnCodigoPostal() {
   }
 }
 function centrarEnZonaUsuario(lat, lon) {
+  // Llegó con un enlace a un sitio (/?spot=…&lat=&lon=): no se le mueve.
+  if (DESTINO_URL) return;
   if (VISTA_INICIAL.fija && !enCajaRegion(VISTA_INICIAL.region, lat, lon)) return;
   // Si el usuario ya se ha movido a otra región, no se le saca de ella.
   if (!enCajaRegion(regionDatosDeVista(regionDeCentro()), lat, lon) && map.getZoom() >= ZOOM_MIN_SPOTS) return;
@@ -4687,6 +4713,7 @@ async function cargarSpotsPersonalizados() {
   }));
 
   spotsPersonalizados.forEach((s) => { s.indice = indiceMar(s); crearMarcadorSpot(s); });
+  abrirDestinoUrl();
 
   // Esta función reemplaza los objetos de spotsPersonalizados por otros
   // nuevos. Como spotAbiertoActual guarda una REFERENCIA al objeto (no su
@@ -4723,6 +4750,26 @@ async function cargarSpotsPersonalizados() {
 
 function todosLosSpots() {
   return [...SPOTS, ...spotsPersonalizados];
+}
+
+// Ficha del sitio del enlace (/?spot=…, DESTINO_URL) en cuanto su marcador
+// está en el mapa: spots de España al crear los marcadores, los de NZ al
+// cargar su región y los puntos de usuario al llegar de Supabase. Una vez.
+let destinoAbierto = false;
+function abrirDestinoUrl(intentos = 0) {
+  if (!DESTINO_URL || !DESTINO_URL.spot || destinoAbierto) return;
+  // Como un toque en el marcador: con la página ya cargada del todo (antes
+  // del «load», abrir la ficha bloqueaba la carga en Chromium).
+  if (document.readyState !== "complete") { window.addEventListener("load", () => abrirDestinoUrl(intentos), { once: true }); return; }
+  const s = todosLosSpots().find((x) => String(x.slug) === DESTINO_URL.spot);
+  if (!s) return;
+  if (!document.getElementById(`marcador-${s.slug}`)) {
+    if (DESTINO_URL.lat === null && intentos === 0) map.setView([s.lat, lonEnVista(s.lon)], 12, { animate: false });
+    if (intentos < 20) setTimeout(() => abrirDestinoUrl(intentos + 1), 300);
+    return;
+  }
+  destinoAbierto = true;
+  abrirPanel(s);
 }
 
 // ---- Añadir ubicación: un botón, tres formas de marcar el punto ----
@@ -5300,11 +5347,8 @@ function cerrarZoomWebcam() {
 function camarasExternasVisibles(slug) {
   const CE = window.CamarasExternas;
   if (!CE) return null;
-  return CE.camarasExternasDeSpot(slug).filter((c) => {
-    if (CE.externaMarcadaCaida && CE.externaMarcadaCaida(c)) return false;
-    const clave = CE.claveSalud(c);
-    return !(CE.externaCuentaComoCaida(c, CAMARAS[clave]) && camaraRetirada(clave));
-  });
+  // Misma regla y mismo HTML que la ficha de /tabla (camaras-externas.js).
+  return CE.camarasExternasVisibles(slug, CAMARAS);
 }
 // Las de Windy van aparte, en #panelWindyBox, visible sin Premium (es la
 // condición de Windy para usar su reproductor con el plan gratis).
@@ -5324,12 +5368,6 @@ function pintarCamarasWindy(slug) {
 function escaparHtmlCam(t) {
   return String(t).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 }
-// Nombre en el idioma de la ficha: las de NZ (assets/js/camaras-nz.js)
-// traen nombre_en; el dueño va siempre con su nombre propio.
-function nombreCamExterna(c) {
-  const CE = window.CamarasExternas;
-  return CE && CE.nombreCamara ? CE.nombreCamara(c, I18n.idioma()) : c.nombre;
-}
 function pintarCamarasExternas(slug) {
   pintarCamarasWindy(slug);
   const caja = document.getElementById("panelWebcamExternas");
@@ -5344,26 +5382,13 @@ function pintarCamarasExternas(slug) {
   if (!lista.length) { caja.innerHTML = ""; return; }
   // Embebidas con atribución propia (NZ, 2026-10-11, camaras-nz.js): imagen
   // o iframe del dueño con «Image: <dueño>, <licencia>» siempre visible
-  // (htmlCamaraIncrustada en camaras-externas.js). Las de Skyline siguen
-  // con su pie de siempre.
+  // (htmlCamaraIncrustada, dentro de htmlCamarasTerceros de
+  // camaras-externas.js, el mismo HTML que la ficha de /tabla). Las de
+  // Skyline siguen con su pie de siempre.
   const CE = window.CamarasExternas;
-  const incrustadas = lista.filter((c) => c.atribucion && (c.modo === "imagen_oficial" || c.modo === "iframe_oficial"));
-  const htmlIncrustadas = incrustadas.map((c) => CE.htmlCamaraIncrustada(c, I18n.idioma(), I18n.t)).join("");
-  const imagenes = lista.filter((c) => c.modo === "imagen_oficial" && !c.atribucion);
-  const enlaces = lista.filter((c) => c.modo === "enlace");
-  const htmlImagenes = htmlIncrustadas + imagenes.map((c) => `
-    <figure style="margin:8px 0 0;">
-      <a href="${escaparHtmlCam(c.url)}" target="_blank" rel="noopener"><img src="${escaparHtmlCam(c.imagen)}" alt="${escaparHtmlCam(nombreCamExterna(c))} | ${escaparHtmlCam(c.dueno)}" loading="lazy" style="width:100%; border-radius:8px; border:1px solid var(--linea); display:block;"></a>
-      <figcaption style="font-size:11px; color:var(--tinta-2); margin-top:3px;">${escaparHtmlCam(nombreCamExterna(c))} · ${I18n.t("mapa.cam.imagen_de")} <a href="${escaparHtmlCam(c.url)}" target="_blank" rel="noopener">${escaparHtmlCam(c.dueno)}</a> ${I18n.t("mapa.cam.cada_5")}</figcaption>
-    </figure>`).join("");
-  const htmlEnlaces = enlaces.length ? `
-    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-      ${enlaces.map((c) => `<a href="${escaparHtmlCam(c.url)}" target="_blank" rel="noopener" style="font-size:12px; padding:5px 10px; border:1px solid var(--linea); border-radius:14px; text-decoration:none; color:#2E7BA0;">${I18n.t("mapa.cam.ver")} ${escaparHtmlCam(nombreCamExterna(c))} (${escaparHtmlCam(c.dueno)}) ↗</a>`).join("")}
-    </div>` : "";
   caja.innerHTML = `
     <div class="etq" style="margin:12px 0 2px;">${I18n.t("mapa.cam.otras")}</div>
-    ${htmlImagenes}
-    ${htmlEnlaces}
+    ${CE.htmlCamarasTerceros(lista, I18n.idioma(), I18n.t)}
     <p class="nota-final">${I18n.t("mapa.cam.terceros")}</p>`;
 }
 let spotWebcamActual = null;
@@ -7634,6 +7659,7 @@ map.whenReady(async () => {
   map.on("moveend", cargarRegionesVisibles);
   comprobarAvisoRayos();
   refrescarIndicesVisibles();
+  abrirDestinoUrl();
   if (window.supabaseCliente) {
     cargarSpotsPersonalizados();
     cargarMarcasPesca();

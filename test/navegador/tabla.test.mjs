@@ -1,15 +1,19 @@
 // test/navegador/tabla.test.mjs — vista de tabla (/tabla, 2026-12-09) en un
 // Chromium de verdad, en móvil. /prevision, /meteo/* y la instantánea de
 // boyas se contestan con datos INVENTADOS (nada sale hacia producción): la
-// lista sale con un spot «medido» (boya cerca) y pueblos «estimados», el
-// detalle pinta la tabla de horas con el pasado medido y las variables se
-// recuerdan. Con CAPTURA_TABLA=<carpeta> guarda tabla-lista.png y
-// tabla-detalle.png (390×844).
+// lista sale sin sellos de «medido/estimado» y con «📷 cámara en vivo» solo en
+// el spot con cámara que funciona, el detalle pinta la tabla de horas con el
+// pasado medido y las variables se recuerdan. Cerca de Getxo: solo pueblos de
+// mar abierto (nada de la ría de Bilbao) y un punto propio en la ría toma los
+// datos del pueblo de costa más cercano. Con CAPTURA_TABLA=<carpeta> guarda
+// tabla-lista.png, tabla-getxo.png y tabla-detalle.png (390×844).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { prepararContexto, abrir, ORIGEN } from "./web.mjs";
+import { readFileSync } from "node:fs";
+import { prepararContexto, abrir, ORIGEN, RAIZ } from "./web.mjs";
+import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
 
 const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
 const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -18,7 +22,14 @@ const ZONA = "Europe/Madrid";
 const SPOTS = [
   { slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103, zona: ZONA, zonaOleaje: { parametros: { centro: 330, semiancho: 40, coefAbierto: 0.8, coefAbrigado: 0.4 } } },
   { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989, zona: ZONA },
+  { slug: "getxo", nombre: "Getxo", lat: 43.3443, lon: -3.0128, zona: ZONA },
 ];
+// Estado de las cámaras (/prevision `camaras`, tabla camara_estado): Bakio y
+// Getxo con señal, comprobadas ahora; Mundaka sin señal.
+const camaras = () => {
+  const ahora = new Date().toISOString();
+  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
+};
 const etiqueta = (ms) => new Date(ms).toLocaleString("sv-SE", { timeZone: ZONA }).replace(" ", "T").slice(0, 13) + ":00";
 
 // Serie horaria inventada en hora local, de hace 5 días a dentro de 8.
@@ -64,7 +75,8 @@ const CLIMA = { region: "es", fuentes: { agua: "copernicus-ibi" }, periodo: [201
 function aguaMes(mes) { return { mes, fuentes: { agua: "copernicus-ibi" }, dois: ["10.48670/moi-00027"], spots: { bakio: Array(31).fill(15) } }; }
 
 // Simulaciones por variable inventadas (forma de scripts/simulaciones/simular.mjs):
-// Bakio con clorofila que sube 0,3 al día, anomalía, frente y cámara.
+// Bakio con clorofila que sube 0,3 al día, anomalía, frente (ninguno a
+// menos de 50 km pasado mañana) y cámara.
 function simulacion() {
   const hoy = hoyLocal();
   const dia = (n) => new Date(Date.parse(`${hoy}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -72,7 +84,7 @@ function simulacion() {
   for (let n = 0; n <= 9; n++) {
     dias[dia(n)] = {
       anomalia: { valor: 0.6, publicable: false }, racha: { valor: "normal", dias: 0, publicable: false },
-      frente: { valor: 12, publicable: false },
+      frente: { valor: n === 2 ? null : 12, publicable: false },
       ...(n <= 7 ? { clorofila: { valor: +(0.5 + 0.3 * n).toFixed(2), nivel: "moderada", publicable: false } } : {}),
       ...(n <= 3 ? { claridad: { valor: "turbia", banda: { "muy turbia": 0.2, turbia: 0.6, "no turbia": 0.2 }, publicable: false } } : {}),
     };
@@ -87,7 +99,7 @@ async function preparar(ctx, opciones) {
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/simulaciones/es/ultimo.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(simulacion()) }));
-  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
+  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, camaras: camaras(), fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
   await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
   await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
 }
@@ -96,16 +108,24 @@ let navegador;
 before(async () => { navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}); });
 after(async () => { await navegador?.close(); });
 
-test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de horas y recuerda las variables", async () => {
+test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en vivo» solo si funciona), abre la tabla de horas y recuerda las variables", async () => {
   const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
   await preparar(ctx);
   const { pagina, errores } = await abrir(ctx, "/tabla");
   await pagina.waitForSelector(".lugar .nota", { timeout: 30000 });
   await pagina.waitForFunction(() => document.querySelectorAll(".lugar .cargando").length === 0, null, { timeout: 30000 });
-  // Bakio con la boya a < 40 km: medido; pueblos: estimados.
+  // Sin «medido» ni «estimado» a la vista (Mikel: «pon "cámara en vivo" o
+  // nada»): todas las tarjetas iguales; Bakio con su cámara funcionando,
+  // Mundaka (sin señal) y los pueblos, sin sello.
   const bakio = pagina.locator('.lugar[data-id="bakio"]');
-  assert.match(await bakio.getAttribute("class"), /\bmedido\b/);
-  assert.ok(await pagina.locator(".lugar.estimado").count() > 3, "pueblos y spots sin medida, estimados");
+  assert.equal(await bakio.getAttribute("class"), "lugar");
+  assert.equal(await pagina.locator(".lugar.medido, .lugar.estimado, .sello.medido, .sello.estimado, .leyenda-tipos").count(), 0);
+  assert.doesNotMatch(await pagina.textContent("#contenido"), /medido|estimado/);
+  assert.match(await bakio.locator(".sello.camara").textContent(), /📷 cámara en vivo/);
+  assert.equal(await pagina.locator('.lugar[data-id="mundaka"] .sello').count(), 0);
+  assert.equal(await pagina.locator(".lugar .sello").count(), await pagina.locator(".lugar .sello.camara").count(), "ningún otro sello en las tarjetas");
+  // Cabecera: la marca, sin repetir «Tabla» junto al interruptor.
+  assert.equal((await pagina.textContent("header h1")).trim(), "Costaviva");
   assert.match(await bakio.textContent(), /Ahora/);
   assert.match(await bakio.textContent(), /🌊/);
   if (process.env.CAPTURA_TABLA) {
@@ -155,6 +175,27 @@ test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de
   assert.match(ahora.normal.clase, /\bmalo\b/);
   assert.match(ahora.camara.texto, /más clara/);
   assert.match(ahora.periodo.clase, /\bs[123]\b/, "el periodo también lleva color");
+  // Color continuo (2026-12-09): desde ahora, cada casilla con color lleva su
+  // degradado (sale de los tokens con color-mix); el pasado, liso.
+  const fondo = await pagina.evaluate(() => {
+    const td = document.querySelector("#detalleTabla td.deg");
+    const pasadas = [...document.querySelectorAll("#detalleTabla td.pasada")];
+    return { n: document.querySelectorAll("#detalleTabla td.deg").length, imagen: td && getComputedStyle(td).backgroundImage, t: td?.style.getPropertyValue("--t"), pasadaDeg: pasadas.filter((x) => x.classList.contains("deg")).length };
+  });
+  assert.ok(fondo.n > 50, `casillas con degradado: ${fondo.n}`);
+  assert.match(fondo.imagen, /^linear-gradient\(/);
+  assert.match(fondo.t, /^(0|1|0\.\d+)$/);
+  assert.equal(fondo.pasadaDeg, 0, "el pasado no se funde");
+  // Frente: sin ninguno cerca, «—» con la explicación en el título.
+  const sinFrente = await pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Frente/.test(tr.querySelector("th").textContent));
+    const tds = [...fila.querySelectorAll("td")];
+    const td = tds.find((x) => x.title.startsWith("ninguno"));
+    return { visible: td?.querySelector('[aria-hidden="true"]')?.textContent, titulo: td?.title, largo: tds.filter((x) => { const c = x.cloneNode(true); c.querySelectorAll(".solo-lector").forEach((y) => y.remove()); return /ninguno a/.test(c.textContent); }).length };
+  });
+  assert.equal(sinFrente.visible, "—");
+  assert.match(sinFrente.titulo, /^ninguno a 50 km/);
+  assert.equal(sinFrente.largo, 0, "el texto largo ya no se ve en la fila");
   // «ℹ️ Qué significan los colores».
   await pagina.click("#btnColores");
   assert.match(await pagina.textContent("#listaColores"), /Escala Douglas|marejadilla/);
@@ -178,6 +219,46 @@ test("móvil: /tabla lista sitios cercanos (medido y estimado), abre la tabla de
   await pagina.click("#btnAquiGps");
   await pagina.waitForFunction(() => !document.getElementById("btnGuardarPunto").disabled);
   assert.match(await pagina.textContent("#puntoElegido"), /43,41/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: cerca de Getxo solo pueblos de mar abierto; un punto propio en la ría de Bilbao toma los datos del pueblo de costa", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.335, longitude: -3.01 } });
+  await preparar(ctx);
+  const propios = [
+    { id: "p-ria", user_id: "00000000-0000-4000-8000-000000000001", nombre: "Ría (Barakaldo)", tipo: "costa", lat: 43.300, lon: -2.990, publica: false },
+    { id: "p-armintza", user_id: "00000000-0000-4000-8000-000000000001", nombre: "Frente a Armintza", tipo: "embarcacion", lat: 43.445, lon: -2.90, publica: false },
+  ];
+  const pedidas = [];
+  await ctx.route(`${SUPABASE}/rest/v1/spots_usuario*`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(r.request().method() === "OPTIONS" ? {} : propios) }));
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => { const u = new URL(r.request().url()); pedidas.push([+u.searchParams.get("latitude"), +u.searchParams.get("longitude")]); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }); });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="p-ria"] .datos-de', { timeout: 30000 });
+  await pagina.waitForFunction(() => document.querySelectorAll(".lugar .cargando").length === 0, null, { timeout: 30000 });
+  const nombres = await pagina.locator(".lugar .nombre").allTextContents();
+  for (const n of ["Barakaldo", "Sestao", "Asua", "Astrabudua", "Erandio", "Galindo-Salcedillo", "Arriaga", "Leioa", "Bilbao"]) assert.ok(!nombres.some((x) => x === n), `${n} no es pueblo de costa`);
+  assert.ok(nombres.some((x) => /Santurtzi|Zierbena|Sopela/.test(x)), nombres.join(", "));
+  assert.match(await pagina.locator('.lugar[data-id="getxo"] .sello.camara').textContent(), /cámara en vivo/);
+  // El punto de la ría: datos del spot de Getxo (el sitio de costa más cercano), y
+  // se piden ahí, no en la ría.
+  assert.match(await pagina.textContent('.lugar[data-id="p-ria"] .datos-de'), /^datos de Getxo \(a 5,3 km\)$/);
+  assert.equal(await pagina.locator('.lugar[data-id="p-armintza"] .datos-de').count(), 0, "frente a Armintza: sus propios datos");
+  assert.ok(!pedidas.some(([la, lo]) => Math.abs(la - 43.3) < 0.001 && Math.abs(lo + 2.99) < 0.001), "nada pedido en la ría");
+  assert.ok(pedidas.some(([la, lo]) => Math.abs(la - 43.445) < 0.001 && Math.abs(lo + 2.9) < 0.001), "Armintza en su sitio");
+  if (process.env.CAPTURA_TABLA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-getxo.png") });
+  }
+  // Detalle y buscador también lo dicen.
+  await pagina.click('.lugar[data-id="p-ria"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  assert.match(await pagina.textContent("#detalleSello"), /datos de Getxo/);
+  assert.match(await pagina.textContent("#detalleInfo"), /no está en mar abierto/);
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.getByLabel("Buscar un spot, pueblo o punto").fill("barakaldo");
+  await pagina.waitForSelector("#resultadosBusqueda .resultado");
+  assert.match(await pagina.textContent("#resultadosBusqueda"), /datos de Getxo/);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -324,4 +405,128 @@ test("en el móvil la app abre primero la tabla; en el ordenador, el mapa; y se 
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-pc").isVisible(), true);
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-movil").isVisible(), false);
   await pc.close();
+});
+
+// Ficha del sitio encima de la tabla (2026-12-09, Mikel: «en tabla no podemos
+// ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no
+// pescar»). especies.json con una veda INVENTADA del sargo todo el año en el
+// Cantábrico (para que el sello salga cualquier mes) y /webcam/bakio con una
+// foto del repo.
+function especiesConVeda() {
+  const d = JSON.parse(readFileSync(join(RAIZ, "assets/datos/especies.json"), "utf8"));
+  const sargo = d.especies.find((e) => e.id === "sargo");
+  sargo.presencia.cantabrico = { ...(sargo.presencia.cantabrico || {}), meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  sargo.vedas = [...(sargo.vedas || []), { jurisdiccion: "ES", tipo: "veda_recreativa", meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], regiones: ["cantabrico"], texto: "Veda inventada para la prueba." }];
+  return d;
+}
+async function prepararFicha(ctx) {
+  await preparar(ctx);
+  const especies = JSON.stringify(especiesConVeda());
+  await ctx.route(`${ORIGEN}/assets/datos/especies.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: especies }));
+  const foto = readFileSync(join(RAIZ, "assets/inicio/orilla-ancha.jpg"));
+  await ctx.route(`${ORIGEN}/webcam/**`, (r) => r.fulfill({ status: 200, contentType: "image/jpeg", body: foto }));
+}
+
+test("móvil: ficha del sitio encima de la tabla — cámara solo si hay, qué se pesca (veda, talla) y tocar una especie la pone en la tabla", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await prepararFicha(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"] .nota', { timeout: 30000 });
+
+  // Mundaka: sin cámara que funcione → sin bloque de cámara.
+  await pagina.click('.lugar[data-id="mundaka"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaEspecies:not([hidden])");
+  assert.equal(await pagina.locator("#fichaCamara").isHidden(), true, "sin cámara en vivo, sin bloque");
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=mundaka&lat=43.4047&lon=-2.6989");
+  await pagina.click("#btnCerrarDetalle");
+
+  // Bakio: cámara en vivo (la imagen del proxy, como el mapa).
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaCamara:not([hidden]) #fichaCamImg");
+  assert.match(await pagina.getAttribute("#fichaCamImg", "src"), /^\/webcam\/bakio\?_=\d+$/);
+  assert.match(await pagina.getAttribute("#fichaCamImg", "alt"), /Bakio/);
+  await pagina.waitForFunction(() => document.getElementById("fichaCamImg").naturalWidth > 0);
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  // La ficha va encima de la tabla de horas.
+  const [yFicha, yTabla] = await pagina.evaluate(() => [document.getElementById("detalleFicha").getBoundingClientRect().top, document.getElementById("detalleTabla").getBoundingClientRect().top]);
+  assert.ok(yFicha < yTabla);
+
+  // Qué se pesca aquí ahora: el sargo con su sello «veda», al final; talla mínima.
+  const especies = pagina.locator("#fichaEspeciesLista [data-especie]");
+  assert.ok(await especies.count() > 2);
+  const sargo = pagina.locator('#fichaEspeciesLista [data-especie="sargo"]');
+  assert.match(await sargo.locator(".sello.veda").textContent(), /^veda$/);
+  assert.equal(await especies.last().getAttribute("data-especie"), "sargo", "las vedadas, al final");
+  assert.ok(await pagina.locator("#fichaEspeciesLista .talla").count() > 0, "con talla mínima");
+  assert.match(await pagina.textContent("#fichaEspeciesResumen"), /Costa · \d+ especies/);
+  // ⚠️ Avisos y normas: ola de calor (agua de 15 °C frente a 13,5) y licencia.
+  await pagina.waitForSelector("#fichaAvisos:not([hidden])");
+  assert.match(await pagina.textContent("#fichaAvisosLista"), /Ola de calor marina/);
+  assert.match(await pagina.textContent("#fichaAvisosLista"), /licencia de pesca/);
+  assert.equal(await pagina.getAttribute('#fichaAvisosLista a[href="/spots/fishing-licence"]', "href"), "/spots/fishing-licence");
+
+  const a11y = await revisarAccesibilidad(pagina);
+  assert.deepEqual(a11y.rojo, [], "accesibilidad de la ficha");
+  avisarContraste("/tabla (ficha)", a11y.avisos);
+  if (process.env.CAPTURA_FICHA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA });
+    await pagina.evaluate(() => document.getElementById("fichaAvisos").scrollIntoView({ block: "center" }));
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA.replace(/\.png$/, "-avisos.png") });
+    await pagina.evaluate(() => { document.getElementById("hojaScroll").scrollTop = 0; });
+  }
+
+  // Tocar una especie = elegirla en el selector: la fila del índice la usa.
+  const filaIndice = () => pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => tr.querySelector(".nota, td[title]") && /^Índice/.test(tr.querySelector("th").textContent));
+    return [...fila.querySelectorAll("td")].map((td) => `${td.title}|${td.textContent}`).join(";");
+  });
+  const antes = await filaIndice();
+  const primera = especies.first();
+  const idPrimera = await primera.getAttribute("data-especie");
+  await primera.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), idPrimera);
+  assert.equal(await primera.getAttribute("aria-pressed"), "true");
+  const despues = await filaIndice();
+  assert.notEqual(despues, antes, "la fila del índice cambia con la especie");
+  // La vedada: el índice dice «veda».
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "sargo");
+  assert.match(await filaIndice(), /veda/);
+  // Otra vez: todas.
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "");
+  assert.equal(await sargo.getAttribute("aria-pressed"), "false");
+
+  // Bloques plegables: cerrar «cámara» se recuerda al volver a abrir.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.waitForFunction(() => JSON.parse(localStorage.getItem("cv-tabla-ficha") || "{}").camara === false);
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#fichaCamara:not([hidden])");
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaCamara").open), false);
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaEspecies").open), true);
+  // Tocar la cámara la amplía; Escape cierra el visor y no la hoja.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.click("#fichaCamaraCuerpo .cam-ampliar");
+  await pagina.waitForSelector("#zoomCam.visible #contenidoZoomCam img");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#zoomCam").isVisible(), false);
+  assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado en el spot y con su ficha", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(ctx, { vistaInicio: null });
+  const { pagina, errores } = await abrir(ctx, "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  await pagina.waitForTimeout(800);
+  assert.equal(new URL(pagina.url()).pathname, "/", "con parámetros no se manda a la tabla");
+  await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
+  assert.equal((await pagina.textContent("#panelNombre")).trim(), "Bakio");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
+  await ctx.close();
 });

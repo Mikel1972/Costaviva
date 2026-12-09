@@ -7797,20 +7797,73 @@ sitios y, al tocar uno, su tabla de horas.
   `fuentes-gratuitas/boyas/copernicus.json` (serie de las últimas ~6 h),
   radares HF de `corrientes-radar/`, `especies.json` y el índice del motor
   (`VA.indiceSpotHoras`, o `VA.calcularVentana` con una especie elegida).
-- **Medido** = spot público con boya a ≤ 40 km y dato de ≤ 4 h, cámara del
-  spot con lectura de ≤ 12 h, o radar HF a ≤ 6 km: borde continuo y sello
-  «📡 medido»; la ola se corrige como en la ficha (cámara > boya, más el
+- **Medido** (lógica interna, ya no se rotula) = spot público con boya a
+  ≤ 40 km y dato de ≤ 4 h, cámara del spot con lectura de ≤ 12 h, o radar
+  HF a ≤ 6 km: la ola se corrige como en la ficha (cámara > boya, más el
   sesgo por plazo con orilla propia) y las horas pasadas enseñan lo medido
   (boya: ola de mar abierto, periodo, dirección y agua; cámara: ola; radar:
   corriente). **Estimado** = todo lo demás (spots sin medida cerca, pueblos,
-  puntos del usuario): borde discontinuo, tono claro, sello «≈ estimado»;
-  pueblos y puntos = el modelo en ese punto (mar abierto, sin abrigo).
-- **Pueblos de costa** `assets/datos/pueblos-costa.json` (~3.500: ES, PT,
-  NZ; 120 kB), generado una vez con `scripts/pueblos/generar-pueblos-costa.mjs`
-  (cabecera: cómo rehacerlo). Lugares de **GeoNames** (CC BY 4.0; Overpass
-  de OSM no respondía desde la sesión) a ≤ 2 km del borde de los polígonos
-  de tierra de OSM del repo (`assets/datos/tierra/`). Azores queda fuera del
-  recorte de `es.geojson`.
+  puntos del usuario): pueblos y puntos = el modelo en ese punto (mar
+  abierto, sin abrigo).
+- **Sellos (2026-12-09, Mikel: «en cuanto a medido o estimado, pon "cámara
+  en vivo" o nada»)**: fuera «📡 medido», «≈ estimado», su leyenda y el
+  borde discontinuo; todas las tarjetas iguales y sin sello de «pueblo».
+  Solo **«📷 cámara en vivo»** (`tabla.camara_vivo`) en la tarjeta y en la
+  cabecera del detalle de un spot con cámara que funciona:
+  `T.camaraEnVivo(slug, camaras)` = la regla del punto verde del mapa
+  (`estadoCamaraSpot` de `camaras-externas.js`) con el `camaras` de
+  `/prevision`; como `SPOTS_CON_WEBCAM` vive en index.html, cuenta como
+  propia la fila de `camara_estado` del spot comprobada hace ≤ 6 h (una fila
+  vieja de una cámara retirada no la enciende). No abre la cámara (la
+  tarjeta entera ya es un botón). En el buscador sí se dice el tipo
+  («pueblo», «mi punto»): un spot y un pueblo pueden llamarse igual. La
+  cabecera lleva la marca («Costaviva») y el interruptor «Mapa | Tabla», sin
+  el título «📋 Tabla» repetido.
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (3.073: ES 1.933,
+  PT 587, NZ 553; 108 kB), generado una vez con
+  `scripts/pueblos/generar-pueblos-costa.mjs` (cabecera: cómo rehacerlo y
+  cada decisión). Lugares de **GeoNames** (CC BY 4.0; Overpass de OSM no
+  respondía desde la sesión). **Solo mar abierto** (2026-12-09, Mikel: «Hay
+  un fallo gordo. Tienen que ser pueblos con costa. Asua, Astrabudua… no
+  tienen»: la primera versión, 3.552, contaba la orilla de la ría de Bilbao
+  como costa porque la línea de costa de OSM sube por las rías). Regla en
+  `scripts/pueblos/mar-abierto.mjs`, sobre la tierra de OSM del repo
+  (`assets/datos/tierra/`) en rejilla de ~220 m: agua a ≥ 0,6 km de tierra,
+  conectada con el mar del recorte por canales de ≥ 1,2 km, ensanchada otra
+  vez 0,6 km (apertura), menos `ESTUARIOS_RIO` (hoy solo el Tajo interior,
+  cuyo cuello de ~2 km no corta la regla). Un pueblo entra con agua de mar
+  abierto a ≤ 2 km de su punto; un barrio (PPLX) a ≤ 1 km. Ciudades
+  grandes con el punto de GeoNames tierra adentro pero con playa o puerto
+  de mar abierto: lista corta `CIUDADES_FRENTE_MAR` del generador, cada una
+  con un ANCLA en su frente de mar (Barcelona en la Barceloneta, Valencia en
+  la Malvarrosa, Porto en la Foz, Gaia en Lavadores, Ferrol en Doniños,
+  Viveiro en Covas, Auckland en Mechanics Bay, Dunedin en St Clair…), que es
+  el punto de sus datos y su distancia; el generador falla si un ancla no
+  pasa la regla. Las de ≥ 50.000 habitantes que siguen fuera, cada una con
+  su motivo (ría/estuario como Barakaldo, Avilés, Irun, Lisboa; municipio
+  cuya playa ya está con su nombre, como Calvià o Mijas; interior), en la
+  cabecera del generador. No se afloja la regla para todos. Resultado:
+  Bizkaia sin Barakaldo, Sestao, Asua, Astrabudua, Erandio, Leioa, Bilbao
+  ni Portugalete (boca de la ría, 3,2 km); Rías Baixas dentro (Redondela,
+  Mugardos, Pontevedra fuera); Tajo interior, Ria de Aveiro y Mar Menor
+  fuera; Ria Formosa (Faro, Olhão) dentro porque la tierra simplificada no
+  separa la laguna; Manukau y el Waitematā exterior dentro, lo de tras el
+  Harbour Bridge fuera. Test fijo de Bizkaia en `test/tabla.test.js`.
+  Azores queda fuera del recorte de `es.geojson`.
+- **Puntos de usuario fuera del mar abierto** (2026-12-09, Mikel: «Debiera
+  dejar marcar un spot en otro punto, como la ría de Bilbao hasta donde se
+  pesca, pero a efectos de mostrar datos, el pueblo costero le debiera
+  valer»): se guardan donde sea, sin bloquear. El generador deja también
+  `assets/datos/mar-abierto.json` (la misma regla en celdas de 0,005°,
+  tramos por fila, 145 kB; solo se pide si hay puntos de usuario) y
+  `assets/js/mar-abierto.js` (`enMarAbierto`, `fuenteDeDatos`). Un punto
+  propio o público de otro usuario fuera de esa franja
+  (`T.conFuenteDeDatos`) toma los datos del pueblo de costa o spot público
+  en mar abierto más cercano (≤ 60 km; un spot trae también su corrección
+  por boya o cámara) y lo dice en la tarjeta, la cabecera del detalle y el
+  buscador: «datos de Getxo (a 5,3 km)» (`tabla.datos_de`), y en el detalle
+  `tabla.info_datos_de`. Dentro de la franja o sin máscara: el modelo en su
+  sitio exacto.
 - **+ Añadir punto**: solo con «📍 Estoy aquí» (GPS) o tocando el mapa
   (Leaflet + mapa base cargados al abrirlo); nombre opcional («Mi punto N»).
   Se guarda en `spots_usuario` (privado, `tipo` según la modalidad) y
@@ -7839,7 +7892,8 @@ sitios y, al tocar uno, su tabla de horas.
   el índice de un punto propio no usa tipo de fondo ni batimetría; MET da
   saltos de 6 h más allá de ~2,5 días (casillas vacías si el proxy no
   interpola). Prueba en el navegador: `test/navegador/tabla.test.mjs` (con
-  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil).
+  `CAPTURA_TABLA=<carpeta>` guarda las capturas del móvil; `tabla-getxo.png`
+  es la lista cerca de Getxo con un punto propio en la ría).
 
 ### Segunda tanda (2026-12-09, Mikel: «faltarían clorofilas, las temperaturas de agua, mar de fondo…», «en el móvil debiera aparecer primero la tabla», «un campo para buscar un spot», «todos los campos deben tener una graduación de color»)
 
@@ -7865,6 +7919,26 @@ sitios y, al tocar uno, su tabla de horas.
   nivel-indice.js, CONFIG_PLAN, PERIODO_LARGO_S) es el mismo, y
   `test/tabla.test.js` lo compara. Leyenda «ℹ️ Qué significan los colores»
   (claves `tabla.esc.*`). Si cambias un umbral del motor, cambia aquí.
+- **Color en degradado** (2026-12-09, Mikel: «es mejor transiciones en
+  degradados más que en celdas enteras»): cada casilla tiene una posición
+  `t` de 0 a 1 en su rampa (`posicionCelda`, `posicionRampa`): en el corte
+  a, 0,25; en el b, 0,75; en medio, el ámbar/azul medio puro; a media banda
+  más allá, verde/rojo puros (con «nada», 0 mm o 0 %, ya en el extremo;
+  clorofila en logaritmos). Por categorías (dirección, marea, presión, sol,
+  luna, turbidez, río, frentes) tres escalones 0/0,5/1. `fondosFila` funde
+  cada casilla con las de al lado por el punto medio (`--ti`, `--t`, `--td`
+  en `style`, lo permite la CSP), solo desde «ahora»: el pasado sigue liso
+  en `--pasada` y no se funde; tampoco con casillas sin color. El color lo
+  calcula el CSS de tabla.html con `color-mix(in oklch, …)` de los tokens
+  (`--bueno/medio/malo-fondo`, `--escala-1..3`): claro/oscuro sin repintar;
+  sin `color-mix`, el color liso de la clase (`bueno`, `s2`…, que se sigue
+  poniendo). OKLCH y no OKLab ni sRGB: verde → ámbar sin pasar por caqui.
+  `claseDePosicion(t)` = `claseCelda` salvo justo en el corte, y
+  `colorRampa` (la misma mezcla, comprobada contra Chromium) deja a
+  `test/tokens.test.js` exigir ≥ 7:1 de `--tinta` en TODA la rampa (peor:
+  secuencial claro 7,48). Leyenda: «bueno ▬ malo» y «poco ▬ mucho» con
+  barras en degradado. Frente más cercano sin ninguno: «—» y «ninguno a
+  30/50 km» en el `title` (y en `.solo-lector`), no repetido en cada hora.
 - **Buscador** arriba de la lista: spots, pueblos, puntos propios y
   favoritos ya cargados, sin red, sin tildes ni mayúsculas
   (`T.buscarLugares`); flecha abajo/Enter con el teclado. Los pueblos
@@ -7923,6 +7997,79 @@ sitios y, al tocar uno, su tabla de horas.
   `ultimo.json` inventado; la ⓘ se abre al tocar, se cierra con Escape y al
   tocar fuera, teclado, y la de ⚙️ Variables no marca la casilla; con
   `CAPTURA_TABLA` guarda `tabla-info.png`).
+
+### Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «Cuando entramos por el mapa tenemos la visualización del spot con la cámara, las especies que se pueden pescar y demás. En cambio, en tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no pescar»)
+
+Sin SQL, sin IA, sin API de pago. Lo puro en `assets/js/ficha-lugar.js`
+(test `test/ficha-lugar.test.js` en tests.yml); el pintado en
+`tabla-vista.js`; marcado en `tabla.html` (`#detalleFicha`).
+
+- **Sitio en la hoja**: la hoja de detalle baja entera (`#hojaScroll`):
+  info, ficha, tabla de horas (con su propio desplazamiento y cabeceras
+  fijas; al llegar a ella ocupa la pantalla bajo la cabecera, `max-height`),
+  leyenda y pie. Arriba, «⬇️ Tabla de horas» (baja hasta ella) y
+  «🗺️ Ver en el mapa». Cada bloque es un `<details>` (`data-bloque`
+  camara/especies/avisos); abierto o cerrado se recuerda en `localStorage`
+  `cv-tabla-ficha` (`FL.bloquesAbiertos`, try/catch). Por defecto, abiertos.
+- **📷 Cámara en vivo**: solo si la tarjeta lleva «📷 cámara en vivo»
+  (`T.camaraEnVivo`, la regla del punto verde del mapa). Propia viva
+  (`T.camaraPropiaViva`: fila de `camara_estado` de ≤ 6 h con señal):
+  vídeo HLS (hls.js 1.6.15 de cdnjs, el mismo del mapa, cargado solo
+  entonces) o la imagen de `/webcam/<slug>` refrescada cada minuto; si no
+  carga, se quita. `FL.WEBCAMS_HLS`/`WEBCAMS_HLS_FUENTE` son **copia** de
+  las de index.html (las leen también `daily-report.yml` y
+  `buscar-camaras.mjs`, por eso no se mueven): el test falla si no son
+  iguales; si el robot cambia una URL, en los dos. Las de terceros, con
+  las MISMAS funciones que el mapa, que ahora viven en
+  `camaras-externas.js`: `camarasExternasVisibles(slug, camaras)` (antes en
+  index.html) y `htmlCamarasTerceros(lista, idioma, t)` (embebidas con
+  atribución, fotograma de Skyline con su dueño, botones «Ver cámara»);
+  Windy con `htmlCamarasWindy`. Tocar la imagen o el vídeo la amplía
+  (`#zoomCam`, `zoom-foto.js` como el mapa); Escape cierra el visor y no
+  la hoja.
+- **🐟 Qué se pesca aquí ahora** (`FL.especiesAqui`): especies de
+  `especies.json` con presencia ESTE mes en la región del sitio
+  (`VA.regionPorCoordenadas` de sus coordenadas: vale para pueblos y
+  puntos) y la modalidad elegida (`VA.especiesParaModalidad`), con talla
+  mínima (`VA.tallasParaRegion`, la de Euskadi solo en su costa; en NZ solo
+  el enlace de MPI del área) y sello rojo `veda` / `prohibida` / `solo
+  captura y suelta` (`VA.vedaActiva`, `tipo` de la veda). Orden del mapa:
+  nota de ahora de cada especie (`VA.calcularVentana` en la hora actual,
+  mismo contexto que la fila del índice, `contextoIndice`) de mayor a
+  menor; las vedadas al final. Se ven las 6 mejores y TODAS las vedadas;
+  el resto con «Ver N más». Tocar una = elegirla en `#selEspecie` (si no
+  está en el desplegable, se añade): la fila del índice se repinta sin
+  pedir nada (`pintarTablaDetalle`) y la lista se recalcula; tocarla otra
+  vez vuelve a «Todas». Pie: «manda siempre la norma publicada».
+- **⚠️ Avisos y normas**: agua frente a lo normal (ola de calor / más fría,
+  `avisos-agua.js`, los textos `mapa.avisos_agua.*` del mapa; del sitio que
+  da los datos) y río crecido (`T.rioDeLugar` con `umbralAlto`, nivel
+  «alto»); zonas sin pesca o con limitaciones DENTRO o a ≤ 3 km del punto
+  (`zonasCercaDe`/`distanciaZonaKm`/`regionZonasDe`, nuevas en
+  `zonas-sin-pesca.js`, sobre el mismo geojson del mapa; regla en el
+  idioma, norma con enlace y «contorno aproximado»; nunca dice «fuera»);
+  licencia (`FL.licenciaDe`: España, Portugal continental con la DGRM,
+  Azores/Madeira su licencia regional; enlace a `/spots/fishing-licence`
+  en es/en/pt, como la ficha pública; NZ nada).
+- **«🗺️ Ver en el mapa»** (`FL.enlaceMapa`): `/?spot=<slug o id>&lat=&lon=`
+  (un pueblo, solo `lat`/`lon`). index.html lo lee con `leerEnlaceMapa`
+  (**copia literal** de la de ficha-lugar.js, el test las compara):
+  `DESTINO_URL` fija la región de arranque, centra a zoom 12, no deja que
+  la base del usuario mueva el mapa (`centrarEnZonaUsuario`) y
+  `abrirDestinoUrl()` abre la ficha del spot o del punto en cuanto su
+  marcador está (spots de España, región NZ al cargar, puntos de Supabase)
+  y **después del `load`** (antes, abrir la ficha bloqueaba la carga en
+  Chromium). Con parámetros el móvil no salta a /tabla (`debeIrATabla`).
+- Textos `tabla.ficha.*` en es/en/pt (glosario: veda→defeso, talla
+  mínima→tamanho mínimo). Sin `on*=`.
+- Prueba en el navegador (`test/navegador/tabla.test.mjs`): especies.json
+  con una veda INVENTADA del sargo para que el sello salga cualquier mes y
+  `/webcam/bakio` con una foto del repo; cámara solo en el spot con cámara
+  viva, sello «veda» al final, talla, tocar una especie cambia
+  `#selEspecie` y la fila del índice (la vedada: «veda»), plegado
+  recordado, visor con Escape, avisos (ola de calor, licencia), axe, y
+  `/?spot=bakio&lat=…` abre el mapa con la ficha de Bakio en el móvil. Con
+  `CAPTURA_FICHA=<ruta.png>` guarda la captura (y `-avisos.png`).
 
 ## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
 

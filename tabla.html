@@ -56,20 +56,20 @@
   .aviso[hidden] { display: none; }
   .aviso .controles { margin: 8px 0 0; }
   .seccion-titulo { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 6px; color: var(--tinta-2); }
-  .leyenda-tipos { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--tinta-2); margin: 4px 0 8px; }
 
-  /* Filas de lugar. Medido: borde continuo y sello; estimado: borde
-     discontinuo, tono más claro y sello «estimado». */
+  /* Filas de lugar: todas iguales (Mikel, 2026-12-09: «pon "cámara en
+     vivo" o nada»); solo el sello «📷 cámara en vivo» y, en un punto de
+     usuario fuera del mar abierto, «datos de …». */
   .lista { display: grid; gap: 8px; }
   .lugar { display: block; width: 100%; text-align: left; font: inherit; color: var(--tinta); cursor: pointer;
     background: var(--superficie); border: 2px solid var(--linea-fuerte); border-radius: 14px; padding: 10px 12px; }
-  .lugar.estimado { border-style: dashed; border-color: var(--tinta-2); background: var(--superficie-2); }
   .lugar .l1 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .lugar .nombre { font-weight: 800; font-size: 15px; }
   .lugar .km { font-size: 12px; color: var(--tinta-2); margin-left: auto; }
   .sello { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
-  .sello.medido { background: var(--acento); color: var(--sobre-acento); }
-  .sello.estimado { border: 1px dashed var(--tinta-2); color: var(--tinta-2); background: transparent; }
+  .sello.camara { background: var(--ok-fondo); color: var(--tinta); border: 1px solid var(--linea); }
+  .sello.tipo { border: 1px solid var(--linea); color: var(--tinta-2); background: transparent; font-weight: 700; }
+  .datos-de { font-size: 11.5px; color: var(--tinta-2); }
   .lugar .l2, .lugar .l3 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 13px; }
   .nota { display: inline-block; min-width: 2.3em; text-align: center; font-weight: 800; border-radius: 8px; padding: 2px 6px; color: var(--sobre-nota); background: var(--nivel-sd); }
   .nota[data-nivel="bueno"] { background: var(--nivel-bueno); }
@@ -84,11 +84,61 @@
   .hoja-cab h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0; flex: 1; min-width: 0; }
   .hoja-cab .cerrar { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--tinta); padding: 6px; }
   .hoja-info { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; }
-  .hoja-cuerpo { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+  /* Con la ficha encima (2026-12-09) la hoja entera baja con el dedo; la
+     tabla de horas guarda su propio desplazamiento (cabeceras fijas) y, al
+     llegar a ella, ocupa la pantalla bajo la cabecera. */
+  .hoja-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .hoja-cuerpo { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100dvh - var(--menu-alto, 56px) - 64px); }
   .hoja-pie { padding: 8px 12px 12px; font-size: 11px; color: var(--tinta-2); }
   .hoja-pie .atribucion-meteo, .atribucion-meteo { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 6px; }
   .atribucion-meteo a, .atribucion-extra a { color: inherit; text-decoration: underline; }
   .atribucion-extra { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 4px; }
+
+  /* Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «en
+     tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies
+     pescar o qué no pescar»). assets/js/ficha-lugar.js + tabla-vista.js.
+     Bloques plegables (<details>), con tope de alto para que la tabla de
+     horas siga a mano; abiertos o cerrados se recuerda (cv-tabla-ficha). */
+  .ficha { padding: 0 12px 8px; display: grid; gap: 6px; }
+  .ficha[hidden], .ficha .bloque[hidden] { display: none; }
+  .ficha .acciones { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ficha .acciones a { font-size: 12.5px; font-weight: 800; color: var(--acento); text-decoration: none; padding: 6px 2px; }
+  .ficha .acciones a:hover { text-decoration: underline; }
+  .bloque { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; }
+  .bloque > summary { list-style: none; cursor: pointer; padding: 8px 10px; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .bloque > summary::-webkit-details-marker { display: none; }
+  .bloque > summary::after { content: "▾"; margin-left: auto; color: var(--tinta-2); transition: transform .15s; }
+  .bloque:not([open]) > summary::after { transform: rotate(-90deg); }
+  .bloque > summary .resumen { font-weight: 700; font-size: 12px; color: var(--tinta-2); }
+  .bloque .cuerpo { padding: 0 10px 10px; font-size: 13px; }
+  .bloque .cuerpo figure { margin: 0 0 6px; }
+  .cam-ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .cam-ampliar img, .cam-video { width: 100%; max-height: 22dvh; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); display: block; background: var(--mar-2); }
+  .cam-video { aspect-ratio: 16 / 9; cursor: zoom-in; }
+  .bloque figcaption, .nota-ficha { font-size: 11px; color: var(--tinta-2); margin-top: 3px; }
+  .especies-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .especies-aqui li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .esp { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 13px; color: var(--tinta);
+    background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 8px; cursor: pointer; min-height: 34px; }
+  .esp[aria-pressed="true"] { border: 2px solid var(--acento); padding: 3px 7px; }
+  .talla-nz { font-size: 11.5px; color: var(--acento); }
+  .ver-mas { padding: 5px 12px; font-size: 12.5px; }
+  .esp .n { flex: 1; min-width: 0; font-weight: 700; }
+  .esp .talla { font-size: 12px; color: var(--tinta-2); white-space: nowrap; }
+  .esp .talla a { color: inherit; }
+  .esp .nota { min-width: 2em; font-size: 12px; padding: 1px 5px; }
+  .sello.veda { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); white-space: nowrap; }
+  .avisos-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .avisos-aqui li { line-height: 1.4; }
+  .avisos-aqui li.grave { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); border-radius: 8px; padding: 6px 8px; }
+  .avisos-aqui a { color: inherit; text-decoration: underline; }
+  .avisos-aqui .detalle { display: block; font-size: 11.5px; opacity: .9; }
+  /* Cámara ampliada (assets/js/zoom-foto.js, como el mapa). */
+  .zoom-cam { position: fixed; inset: 0; z-index: 2100; background: rgba(9,26,102,0.94); display: none; align-items: center; justify-content: center; }
+  .zoom-cam.visible { display: flex; }
+  .zoom-cam .cerrar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 2; background: rgba(9,26,102,0.7); border: 0; color: #fff; font-size: 20px; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; }
+  #contenidoZoomCam { width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #contenidoZoomCam img, #contenidoZoomCam video { max-width: 100%; max-height: 100%; cursor: zoom-in; touch-action: none; user-select: none; -webkit-user-drag: none; }
 
   table.horas { border-collapse: separate; border-spacing: 0; font-size: 12px; }
   table.horas th, table.horas td { padding: 4px 5px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--linea); min-width: 40px; }
@@ -113,10 +163,31 @@
   table.horas td.bueno { background: var(--ok-fondo); }
   table.horas td.medio { background: var(--aviso-fondo); }
   table.horas td.malo { background: var(--peligro-fondo); }
+  /* Color continuo (2026-12-09, Mikel: «transiciones en degradados más que
+     en celdas enteras»): cada casilla lleva su posición en la rampa (--t, de
+     0 a 1) y el punto medio con la de la izquierda y la de la derecha (--ti,
+     --td), de tabla-escalas.js (posicionCelda, fondosFila). El color sale
+     aquí, de los tokens, mezclando en OKLCH (por el tono: verde → ámbar sin
+     pasar por caqui): la fila es una cinta continua y
+     el claro/oscuro cambia solo. Sin color-mix, el color liso de la clase. */
+  table.horas td.r-sem { --r0: var(--bueno-fondo); --r1: var(--medio-fondo); --r2: var(--malo-fondo); }
+  table.horas td.r-sec { --r0: var(--escala-1); --r1: var(--escala-2); --r2: var(--escala-3); }
+  @supports (background: color-mix(in oklab, red, blue)) {
+    table.horas td.deg {
+      --ci: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--ti) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--ti) * 2 - 1, 1) * 100%));
+      --cc: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--t) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--t) * 2 - 1, 1) * 100%));
+      --cd: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--td) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--td) * 2 - 1, 1) * 100%));
+      background: var(--cc) linear-gradient(90deg, var(--ci), var(--cc) 50%, var(--cd));
+    }
+  }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   table.horas td.medida { font-weight: 800; }
   table.horas td.noche { color: var(--tinta-2); }
   .leyenda-tabla { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--tinta-2); padding: 6px 12px; }
   .leyenda-tabla i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 3px; border: 1px solid var(--linea); }
+  .leyenda-tabla i.barra { width: 56px; margin: 0 4px; }
+  .leyenda-tabla i.barra-sem { background: linear-gradient(90deg, var(--bueno-fondo), var(--medio-fondo), var(--malo-fondo)); background: linear-gradient(90deg in oklch, var(--bueno-fondo), var(--medio-fondo), var(--malo-fondo)); }
+  .leyenda-tabla i.barra-sec { background: linear-gradient(90deg, var(--escala-1), var(--escala-2), var(--escala-3)); background: linear-gradient(90deg in oklch, var(--escala-1), var(--escala-2), var(--escala-3)); }
 
   /* Ventanas pequeñas: variables y añadir punto. */
   .buscador { margin-bottom: 10px; }
@@ -190,7 +261,7 @@
 <header>
   <a href="/" class="enlace-marca" aria-label="Costaviva, ir al mapa" data-i18n-aria-label="comun.ir_al_mapa"><svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg></a>
   <div class="titulos">
-    <h1 data-i18n="tabla.titulo">📋 Tabla</h1>
+    <h1 class="logotipo">Costaviva</h1>
     <p data-i18n="tabla.subtitulo">El mapa en filas: cerca de ti, tus favoritos y tus puntos.</p>
   </div>
   <nav class="vista-switch" aria-label="Vista" data-i18n-aria-label="tabla.vista">
@@ -242,11 +313,6 @@
   </div>
   <div class="aviso" id="avisoDatos" role="status" hidden></div>
 
-  <div class="leyenda-tipos">
-    <span><span class="sello medido" data-i18n="tabla.medido">📡 medido</span> <span data-i18n="tabla.medido_explica">previsión corregida con una boya, cámara o radar cercanos</span></span>
-    <span><span class="sello estimado" data-i18n="tabla.estimado">≈ estimado</span> <span data-i18n="tabla.estimado_explica">el modelo en ese punto</span></span>
-  </div>
-
   <h2 class="seccion-titulo" data-i18n="tabla.lista_titulo">Sitios</h2>
   <div class="lista" id="lista" aria-live="polite"></div>
   <p class="cargando" id="listaVacia" data-i18n="tabla.cargando">Cargando sitios…</p>
@@ -265,18 +331,37 @@
     <button type="button" class="boton" id="btnFavorito" aria-pressed="false" data-i18n="tabla.favorito">☆ Favorito</button>
     <button type="button" class="boton" id="btnBorrarPunto" hidden data-i18n="tabla.borrar_punto">🗑 Borrar</button>
   </div>
+  <div class="hoja-scroll" id="hojaScroll">
   <div class="hoja-info" id="detalleInfo"></div>
+  <!-- Ficha del sitio (assets/js/ficha-lugar.js): cámara, qué se pesca y avisos. -->
+  <div class="ficha" id="detalleFicha" hidden>
+    <div class="acciones"><a href="#detalleTabla" id="fichaIrTabla" data-i18n="tabla.ficha.ir_tabla">⬇️ Tabla de horas</a><a class="ver-mapa" id="fichaVerMapa" href="/" data-i18n="tabla.ficha.ver_mapa">🗺️ Ver en el mapa</a></div>
+    <details class="bloque" id="fichaCamara" data-bloque="camara" hidden>
+      <summary data-i18n="tabla.ficha.camara">📷 Cámara en vivo</summary>
+      <div class="cuerpo" id="fichaCamaraCuerpo"></div>
+    </details>
+    <details class="bloque" id="fichaEspecies" data-bloque="especies" hidden>
+      <summary><span data-i18n="tabla.ficha.especies">🐟 Qué se pesca aquí ahora</span> <span class="resumen" id="fichaEspeciesResumen"></span></summary>
+      <div class="cuerpo">
+        <ul class="especies-aqui" id="fichaEspeciesLista"></ul>
+        <p class="nota-ficha" id="fichaEspeciesNota"></p>
+      </div>
+    </details>
+    <details class="bloque" id="fichaAvisos" data-bloque="avisos" hidden>
+      <summary><span data-i18n="tabla.ficha.avisos">⚠️ Avisos y normas</span> <span class="resumen" id="fichaAvisosResumen"></span></summary>
+      <div class="cuerpo"><ul class="avisos-aqui" id="fichaAvisosLista"></ul></div>
+    </details>
+  </div>
   <div class="hoja-cuerpo" id="detalleTabla"></div>
   <div class="leyenda-tabla">
-    <span><i style="background:var(--ok-fondo)"></i><span data-i18n="tabla.ley.bueno">bueno</span></span>
-    <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
-    <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
-    <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
+    <span><span data-i18n="tabla.ley.bueno">bueno</span><i class="barra barra-sem" aria-hidden="true"></i><span data-i18n="tabla.ley.malo">malo</span></span>
+    <span><span data-i18n="tabla.ley.poco">poco</span><i class="barra barra-sec" aria-hidden="true"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
     <span><i style="background:var(--pasada)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
     <span data-i18n="tabla.ley.prediccion">desde ahora: predicción</span>
   </div>
   <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
   <div class="hoja-pie" id="detallePie"></div>
+  </div>
 </section>
 
 <div class="modal" id="modalVariables" role="dialog" aria-modal="true" aria-labelledby="tituloVariables">
@@ -293,7 +378,7 @@
 <div class="modal" id="modalColores" role="dialog" aria-modal="true" aria-labelledby="tituloColores">
   <div class="caja">
     <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
-    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde, ámbar y rojo: bueno, regular o malo para pescar o para la seguridad, con la modalidad elegida. Azules (claro → oscuro): solo cuánto (poco, medio, mucho). El número siempre está en la casilla.</p>
+    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde → ámbar → rojo: de bueno a malo para pescar o para la seguridad, con la modalidad elegida. Azul claro → oscuro: solo cuánto (de poco a mucho). El color cambia poco a poco con el valor (justo en cada corte, el tono intermedio) y se funde con las horas de al lado. El número siempre está en la casilla.</p>
     <dl class="lista-colores" id="listaColores"></dl>
     <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
   </div>
@@ -302,7 +387,7 @@
 <div class="modal" id="modalAnadir" role="dialog" aria-modal="true" aria-labelledby="tituloAnadir">
   <div class="caja">
     <h2 id="tituloAnadir" data-i18n="tabla.anadir_titulo">Añadir un punto</h2>
-    <p class="punto-elegido" data-i18n="tabla.anadir_explica">Pon el punto con tu posición o tocando el mapa. Los datos serán estimados (el modelo en ese punto).</p>
+    <p class="punto-elegido" data-i18n="tabla.anadir_explica">Pon el punto con tu posición o tocando el mapa. Si queda en una ría, un río o tierra adentro, sus datos serán los del pueblo de costa más cercano.</p>
     <div class="fila-botones">
       <button type="button" class="boton" id="btnAquiGps" data-i18n="tabla.aqui">📍 Estoy aquí</button>
       <button type="button" class="boton" id="btnEnMapa" data-i18n="tabla.en_mapa">🗺️ Tocar en el mapa</button>
@@ -317,6 +402,12 @@
     </div>
     <p class="punto-elegido" id="errorPunto" role="alert" hidden></p>
   </div>
+</div>
+
+<!-- Cámara ampliada: tocar amplía, arrastrar mueve, Escape o ✕ cierra. -->
+<div class="zoom-cam" id="zoomCam" role="dialog" aria-modal="true" aria-label="Cámara ampliada" data-i18n-aria-label="tabla.ficha.zoom">
+  <button type="button" class="cerrar" id="btnCerrarZoomCam" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
+  <div id="contenidoZoomCam"></div>
 </div>
 
 <!-- Globo de las ⓘ de cada fila (tabla-vista.js, botonInfo). -->

@@ -369,7 +369,10 @@ test("cámaras de NZ: se cargan en la ficha de cada spot NZ y en el robot de sal
   assert.match(leer("assets/js/camaras-externas.js"), /from "\.\/camaras-nz\.js"/);
   const index = leer("index.html");
   assert.match(index, /import \* as CamarasExternas from "\/assets\/js\/camaras-externas\.js"/);
-  assert.match(index, /CE\.nombreCamara\(c, I18n\.idioma\(\)\)/, "nombre de la cámara en inglés en la ficha");
+  // Nombre en el idioma de la ficha: htmlCamarasTerceros (camaras-externas.js,
+  // compartida con /tabla desde el 2026-12-09) usa nombreCamara(c, idioma).
+  assert.match(index, /CE\.htmlCamarasTerceros\(lista, I18n\.idioma\(\), I18n\.t\)/);
+  assert.match(leer("assets/js/camaras-externas.js"), /nombreCamara\(c, idioma\)/, "nombre de la cámara en inglés en la ficha");
   const robot = leer("scripts/camaras/comprobar-camaras.mjs");
   assert.match(robot, /for \(const camara of CAMARAS_EXTERNAS\)/);
 });
