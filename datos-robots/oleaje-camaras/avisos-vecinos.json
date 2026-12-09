@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-09T03:07:31.040Z",
+ "actualizado": "2026-12-09T03:37:29.400Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,7 +21,7 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 3,
    "spots": [
     "hondarribia"
    ]
@@ -1781,6 +1781,33 @@
    "antes": 0.1,
    "referencia": null,
    "visto": "2026-12-09T00:37:25.424Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T03:00",
+   "antes": 0.6,
+   "referencia": 0.2,
+   "visto": "2026-12-09T03:37:29.400Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-09T09:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-09T03:37:29.400Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-10T03:00",
+   "antes": 0.1,
+   "referencia": null,
+   "visto": "2026-12-09T03:37:29.400Z"
   }
  ]
 }
