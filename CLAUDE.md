@@ -7741,10 +7741,11 @@ sitios y, al tocar uno, su tabla de horas.
 - **Lógica pura** `assets/js/tabla.js` (test `test/tabla.test.js` en
   tests.yml): columnas de −4 h a +7 días (cada hora hasta el final de
   mañana, luego cada 3 h en punto; en las de 3 h la lluvia se suma y la
-  racha es la máxima), colores (índice = `NivelIndice`; ola por modalidad,
-  viento, rachas, lluvia, mar de fondo y corriente con umbrales de diseño),
-  días 4-7 «menos fiable» (más claros), medido/estimado, **pasado solo
-  medido** (sin medida, casilla vacía; nunca el modelo), mejor ventana del
+  racha es la máxima), colores (cortes en `tabla-escalas.js`, abajo),
+  medido/estimado, **pasado: lo medido manda** (en negrita); sin medida, lo
+  que daba el modelo, en gris y cursiva (Mikel, 2026-12-09: «hay muchas
+  celdas vacías»). Nada de «menos fiable» en los días lejanos (Mikel:
+  «suena mal»): la leyenda dice una vez «desde ahora: predicción». Mejor ventana del
   día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
   ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
   favoritos + puntos propios. Copias literales con test: `indiceMar()` de
@@ -7778,6 +7779,20 @@ sitios y, al tocar uno, su tabla de horas.
   `localStorage` (`cv-tabla-variables`). Modalidad en `cv-tabla-modalidad`,
   último centro en `cv-tabla-centro` (GPS ya permitido > último centro >
   `perfiles.base_*` > elegir zona).
+- **Huecos** (2026-12-09; recuento con datos reales: `scripts/tabla/rellenos.mjs`,
+  sin secretos, pide a costaviva.org lo mismo que la página y cuenta las
+  casillas con dato por fila): MET Norway va cada 6 h más allá de ~60 h y
+  las rachas de ECMWF cada 3 h. La vista rellena en línea recta (dirección
+  por el camino corto) huecos de menos de 6 h en viento, dirección,
+  rachas, presión, aire y nubes (`T.interpolarHuecos`). La lluvia de esos
+  pasos de 6 h la reparte el propio proxy (`serieDesdeMet` de
+  `functions/_lib/met-norway.js`: `next_6_hours` / 6 en sus 6 horas, sin
+  pisar horas con dato; afecta también al mapa). Lo del día (clorofila,
+  frentes, cámara, río, agua frente a lo normal) se repite en todas las
+  columnas de hoy; coeficiente (astronómico), luna y sol, en todas. Una
+  fila sin ningún dato en ese sitio se esconde y se nombra debajo («Sin
+  dato aquí: …»). Rachas más allá del horizonte de ECMWF (~144 h desde su
+  pasada): vacías.
 - **Límites conocidos**: marea del modelo (nivel del mar de Copernicus,
   sobre el mínimo de la serie; en NZ sin marea porque GLOBAL no la trae y
   LINZ no está por hora); sin estaciones de AEMET/Euskalmet en el pasado;
