@@ -588,3 +588,82 @@ test("ⓘ: cada fila de la tabla tiene su explicación en español, inglés y po
   assert.doesNotMatch(vista, /\son[a-z]{3,}\s*=\s*["'`]/i);
   assert.match(leer("tabla.html"), /id="infoVariable"[^>]*role="tooltip"/);
 });
+
+test("color continuo: las anclas caen justo en los cortes, la rampa no retrocede y la banda es la de claseCelda", () => {
+  const P = ESC.posicionRampa;
+  // Anclas: corte a = 0,25, centro = 0,5, corte b = 0,75; media banda más allá = 0 y 1.
+  assert.equal(P(1.5, [1.5, 2.5]), 0.25);
+  assert.equal(P(2, [1.5, 2.5]), 0.5);
+  assert.equal(P(2.5, [1.5, 2.5]), 0.75);
+  assert.equal(P(1, [1.5, 2.5]), 0);
+  assert.equal(P(3, [1.5, 2.5]), 1);
+  assert.equal(P(0, [0.1, 2]), 0, "sin lluvia: verde puro (el mínimo posible)");
+  assert.equal(P(60, [40, 60], { invertida: true }), 0.25, "índice: más es mejor");
+  assert.equal(P(40, [40, 60], { invertida: true }), 0.75);
+  assert.ok(Math.abs(P(2, [0.2, 2], { log: true }) - 0.75) < 1e-12, "clorofila en logaritmos");
+  // Justo pasado un corte, solo un poco distinto.
+  assert.ok(P(1.51, [1.5, 2.5]) - P(1.49, [1.5, 2.5]) < 0.015, "2 cm de ola = 1 % de la rampa");
+  // Monótona, entre 0 y 1, en todas las escalas con cortes.
+  for (const [id, e] of Object.entries(ESC.ESCALAS)) {
+    const listas = Array.isArray(e.cortes) && e.cortes.length === 2 ? [e.cortes] : e.cortes && !Array.isArray(e.cortes) ? Object.values(e.cortes) : [];
+    for (const [a, b] of listas) {
+      let antes = -1;
+      for (let i = 0; i <= 400; i++) {
+        const v = (a - (b - a)) + (i * 3 * (b - a)) / 400;
+        const t = P(v, [a, b], { log: id === "clorofila" && v > 0 });
+        if (id === "clorofila" && v <= 0) continue;
+        assert.ok(t >= 0 && t <= 1 && t >= antes - 1e-12, `${id} [${a}, ${b}] en ${v}: ${t} tras ${antes}`);
+        antes = t;
+      }
+    }
+  }
+  // La banda de la posición es la de claseCelda (fuera de los cortes exactos).
+  const casos = [
+    ["ola", "ola", [0.2, 1.2, 1.7, 2.4, 2.6, 4], ["costa", "embarcacion", "submarina"]],
+    ["viento", "viento", [3, 14, 19, 22, 29, 31, 50], ["costa", "submarina"]],
+    ["indice", "indice", [5, 39, 41, 59, 61, 95]], ["mar", "mar", [10, 40, 70]], ["rachas", "rachas", [10, 35, 45]],
+    ["periodo", "periodo", [5, 9, 12]], ["nubes", "nubes", [0, 30, 80, 100]], ["coefMarea", "coefMarea", [40, 75, 100]],
+    ["tempAire", "tempAire", [-3, 12, 25]], ["corriente", "corriente", [0.3, 0.7, 1.5, 2.4], ["costa", "submarina"]],
+  ];
+  for (const [id, campo, valores, modos = ["costa"]] of casos) for (const v of valores) for (const modalidad of modos) {
+    const p = ESC.posicionCelda(id, { [campo]: v }, { modalidad });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda(id, { [campo]: v }, { modalidad }), `${id} ${v} ${modalidad}`);
+  }
+  for (const v of [0, 0.05, 1, 3]) for (const paso of [1, 3]) {
+    const p = ESC.posicionCelda("lluvia", { lluvia: v }, { paso });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("lluvia", { lluvia: v }, { paso }), `lluvia ${v}/${paso}`);
+  }
+  for (const v of [0.05, 0.5, 3]) for (const modalidad of ["costa", "submarina"]) {
+    const p = ESC.posicionCelda("clorofila", { clorofila: { v } }, { modalidad });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("clorofila", { clorofila: { v } }, { modalidad }), `clorofila ${v}`);
+  }
+  for (const v of [8, 12.5, 13.5, 15, 20.5, 21.5, 25]) {
+    const p = ESC.posicionCelda("tempAgua", { tempAgua: v }, { rango: [14, 20] });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("tempAgua", { tempAgua: v }, { rango: [14, 20] }), `tempAgua ${v}`);
+  }
+  for (const a of [{ anomalia: 0.3, estado: "normal" }, { anomalia: -1.5, estado: "normal" }, { anomalia: 2.5, estado: "calor" }]) {
+    const p = ESC.posicionCelda("aguaNormal", { aguaNormal: a });
+    assert.equal(ESC.claseDePosicion(p.escala, p.t), ESC.claseCelda("aguaNormal", { aguaNormal: a }), JSON.stringify(a));
+  }
+  // Por categorías: tres escalones; sin color, null.
+  assert.deepEqual(ESC.posicionCelda("marea", { nivelMar: 1, mareaTend: "sube" }), { escala: "semaforo", t: 0 });
+  assert.deepEqual(ESC.posicionCelda("marea", { nivelMar: 1, mareaTend: "baja" }), { escala: "semaforo", t: 0.5 });
+  assert.deepEqual(ESC.posicionCelda("solunar", { solunar: "mayor" }), { escala: "secuencial", t: 1 });
+  assert.equal(ESC.posicionCelda("sol", { luz: "dia" }), null);
+});
+
+test("color continuo: cada casilla se funde con las de al lado por el punto medio, sin cruzar el «ahora» ni las casillas sin color", () => {
+  const s = (t) => ({ escala: "semaforo", t });
+  const f = ESC.fondosFila([s(1), s(0.5), s(0.5), null, s(0), { escala: "secuencial", t: 1 }, s(0.2)], (k) => k === 2);
+  assert.deepEqual(f[0], { escala: "semaforo", ti: 1, t: 1, td: 0.75 });
+  assert.deepEqual(f[1], { escala: "semaforo", ti: 0.75, t: 0.5, td: 0.5 }, "corte entre 1 y 2");
+  assert.deepEqual(f[2], { escala: "semaforo", ti: 0.5, t: 0.5, td: 0.5 });
+  assert.equal(f[3], null);
+  assert.deepEqual(f[4], { escala: "semaforo", ti: 0, t: 0, td: 0 }, "no se funde con otra escala");
+  assert.equal(f[0].td, f[1].ti, "el mismo color a los dos lados del borde");
+  // Rampa en OKLCH: los extremos y el centro son los tokens exactos.
+  const R = ["#CDEED8", "#FCE3A0", "#F9CDCA"];
+  assert.equal(ESC.colorRampa(R, 0), R[0]);
+  assert.equal(ESC.colorRampa(R, 0.5), R[1]);
+  assert.equal(ESC.colorRampa(R, 1), R[2]);
+});

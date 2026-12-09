@@ -113,10 +113,31 @@
   table.horas td.bueno { background: var(--ok-fondo); }
   table.horas td.medio { background: var(--aviso-fondo); }
   table.horas td.malo { background: var(--peligro-fondo); }
+  /* Color continuo (2026-12-09, Mikel: «transiciones en degradados más que
+     en celdas enteras»): cada casilla lleva su posición en la rampa (--t, de
+     0 a 1) y el punto medio con la de la izquierda y la de la derecha (--ti,
+     --td), de tabla-escalas.js (posicionCelda, fondosFila). El color sale
+     aquí, de los tokens, mezclando en OKLCH (por el tono: verde → ámbar sin
+     pasar por caqui): la fila es una cinta continua y
+     el claro/oscuro cambia solo. Sin color-mix, el color liso de la clase. */
+  table.horas td.r-sem { --r0: var(--bueno-fondo); --r1: var(--medio-fondo); --r2: var(--malo-fondo); }
+  table.horas td.r-sec { --r0: var(--escala-1); --r1: var(--escala-2); --r2: var(--escala-3); }
+  @supports (background: color-mix(in oklab, red, blue)) {
+    table.horas td.deg {
+      --ci: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--ti) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--ti) * 2 - 1, 1) * 100%));
+      --cc: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--t) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--t) * 2 - 1, 1) * 100%));
+      --cd: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--td) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--td) * 2 - 1, 1) * 100%));
+      background: var(--cc) linear-gradient(90deg, var(--ci), var(--cc) 50%, var(--cd));
+    }
+  }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   table.horas td.medida { font-weight: 800; }
   table.horas td.noche { color: var(--tinta-2); }
   .leyenda-tabla { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--tinta-2); padding: 6px 12px; }
   .leyenda-tabla i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 3px; border: 1px solid var(--linea); }
+  .leyenda-tabla i.barra { width: 56px; margin: 0 4px; }
+  .leyenda-tabla i.barra-sem { background: linear-gradient(90deg, var(--bueno-fondo), var(--medio-fondo), var(--malo-fondo)); background: linear-gradient(90deg in oklch, var(--bueno-fondo), var(--medio-fondo), var(--malo-fondo)); }
+  .leyenda-tabla i.barra-sec { background: linear-gradient(90deg, var(--escala-1), var(--escala-2), var(--escala-3)); background: linear-gradient(90deg in oklch, var(--escala-1), var(--escala-2), var(--escala-3)); }
 
   /* Ventanas pequeñas: variables y añadir punto. */
   .buscador { margin-bottom: 10px; }
@@ -263,10 +284,8 @@
   <div class="hoja-info" id="detalleInfo"></div>
   <div class="hoja-cuerpo" id="detalleTabla"></div>
   <div class="leyenda-tabla">
-    <span><i style="background:var(--ok-fondo)"></i><span data-i18n="tabla.ley.bueno">bueno</span></span>
-    <span><i style="background:var(--aviso-fondo)"></i><span data-i18n="tabla.ley.medio">regular</span></span>
-    <span><i style="background:var(--peligro-fondo)"></i><span data-i18n="tabla.ley.malo">malo</span></span>
-    <span><i style="background:var(--escala-1)"></i><span data-i18n="tabla.ley.poco">poco</span> → <i style="background:var(--escala-3)"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
+    <span><span data-i18n="tabla.ley.bueno">bueno</span><i class="barra barra-sem" aria-hidden="true"></i><span data-i18n="tabla.ley.malo">malo</span></span>
+    <span><span data-i18n="tabla.ley.poco">poco</span><i class="barra barra-sec" aria-hidden="true"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
     <span><i style="background:var(--pasada)"></i><span data-i18n="tabla.ley.pasado">pasado: medido (negrita) o modelo (gris)</span></span>
     <span data-i18n="tabla.ley.prediccion">desde ahora: predicción</span>
   </div>
@@ -288,7 +307,7 @@
 <div class="modal" id="modalColores" role="dialog" aria-modal="true" aria-labelledby="tituloColores">
   <div class="caja">
     <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
-    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde, ámbar y rojo: bueno, regular o malo para pescar o para la seguridad, con la modalidad elegida. Azules (claro → oscuro): solo cuánto (poco, medio, mucho). El número siempre está en la casilla.</p>
+    <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde → ámbar → rojo: de bueno a malo para pescar o para la seguridad, con la modalidad elegida. Azul claro → oscuro: solo cuánto (de poco a mucho). El color cambia poco a poco con el valor (justo en cada corte, el tono intermedio) y se funde con las horas de al lado. El número siempre está en la casilla.</p>
     <dl class="lista-colores" id="listaColores"></dl>
     <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
   </div>

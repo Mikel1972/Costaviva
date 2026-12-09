@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { colorRampa } from "../assets/js/tabla-escalas.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -78,5 +79,20 @@ test("toda página que carga costaviva.css carga antes tokens.css", () => {
     if (i < 0) continue;
     const j = html.indexOf('href="/assets/css/tokens.css"');
     assert.ok(j >= 0 && j < i, `${p}: falta tokens.css antes de costaviva.css`);
+  }
+});
+
+test("contraste: el texto se lee >= 7:1 sobre TODO color de las rampas continuas de /tabla, en los dos modos", () => {
+  // tabla.html mezcla en OKLCH (color-mix) entre los tres tokens de cada
+  // rampa; el fundido entre casillas es otra posición de la misma rampa.
+  for (const [modo, t] of [["claro", claro], ["oscuro", oscuro]]) {
+    for (const [nombre, rampa] of [["semáforo", ["bueno-fondo", "medio-fondo", "malo-fondo"]], ["secuencial", ["escala-1", "escala-2", "escala-3"]]]) {
+      let peor = Infinity;
+      for (let i = 0; i <= 200; i++) {
+        const fondo = colorRampa(rampa.map((k) => t[k]), i / 200);
+        peor = Math.min(peor, ratio(t.tinta, fondo));
+      }
+      assert.ok(peor >= 7, `${modo}, ${nombre}: --tinta sobre la rampa, peor ${peor.toFixed(2)}`);
+    }
   }
 });
