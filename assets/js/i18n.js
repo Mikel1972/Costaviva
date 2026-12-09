@@ -526,10 +526,9 @@
     contenedor.classList.add("i18n-selector");
     contenedor.setAttribute("role", "group");
     contenedor.setAttribute("aria-label", t("comun.idioma.etiqueta"));
-    var etq = document.createElement("span");
-    etq.className = "i18n-selector__etq";
-    etq.textContent = "🌐 " + t("comun.idioma.etiqueta");
-    contenedor.appendChild(etq);
+    // Sin la etiqueta «🌐 Idioma» a la vista (2026-12-09, Mikel: «deja los
+    // botones pero no pongas lo de idiomas»); el grupo la sigue llevando
+    // como aria-label para los lectores de pantalla.
     var fila = document.createElement("span");
     fila.className = "i18n-selector__opciones";
     IDIOMAS.forEach(function (id) {
