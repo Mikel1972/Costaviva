@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-09T01:07:18.807Z",
- "lineasHistorial": 16384,
+ "fecha": "2026-12-09T01:37:20.341Z",
+ "lineasHistorial": 16387,
  "etiquetas": 2423,
  "etiquetasClaude": 363,
  "calibracion": {
@@ -494,9 +494,9 @@
    "correlacion": 0
   },
   "nz-aramoana/principal": {
-   "a": 6.1308,
+   "a": 6.1255,
    "p": 0.5,
-   "n": 145,
+   "n": 146,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 4,
    "franjasClaude": [
@@ -505,12 +505,12 @@
     "2026-11-07T22",
     "2026-12-06T22"
    ],
-   "dias": 47,
+   "dias": 48,
    "hMin": 0.18,
    "hMax": 2.76,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.307
+   "correlacion": 0.311
   },
   "deba/principal": {
    "a": 2.2728,
