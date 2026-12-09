@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-09T05:38:35.858Z",
+ "generado": "2026-12-09T13:40:28.374Z",
  "propiedad": "sc-domain:costaviva.org",
  "hasta": "2026-12-06",
  "semanas": [
@@ -3614,9 +3614,9 @@
   {
    "fecha": "2026-12-08",
    "dia": "martes",
-   "clics": 11,
-   "impresiones": 902,
-   "posicion": 19.5,
+   "clics": 12,
+   "impresiones": 1105,
+   "posicion": 18.9,
    "provisional": true
   }
  ],
@@ -4124,8 +4124,8 @@
     "fecha": "2026-12-08",
     "dia": "martes",
     "clics": 8,
-    "impresiones": 400,
-    "posicion": 17.4,
+    "impresiones": 435,
+    "posicion": 17.7,
     "provisional": true
    }
   ],
@@ -4492,8 +4492,8 @@
     "fecha": "2026-12-08",
     "dia": "martes",
     "clics": 1,
-    "impresiones": 229,
-    "posicion": 17.9,
+    "impresiones": 366,
+    "posicion": 16.6,
     "provisional": true
    }
   ],
@@ -4852,9 +4852,9 @@
    {
     "fecha": "2026-12-08",
     "dia": "martes",
-    "clics": 1,
-    "impresiones": 193,
-    "posicion": 28.4,
+    "clics": 2,
+    "impresiones": 202,
+    "posicion": 28.3,
     "provisional": true
    }
   ]
