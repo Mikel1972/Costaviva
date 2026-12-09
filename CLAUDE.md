@@ -7881,6 +7881,49 @@ sitios y, al tocar uno, su tabla de horas.
   `.solo-pc` de costaviva.css). `test/navegador/web.mjs` deja
   `cv-vista-inicio = mapa` por defecto para que las pruebas que abren `/` en
   el móvil sigan viendo el mapa (`vistaInicio: null` para probar la tabla).
+### Tercera tanda (2026-12-09, Mikel: «respecto a la clorofila, agua y demás, debes estimar para los siguientes días» y «explicar (con una ⓘ…) qué es cada concepto»)
+
+- **Días siguientes de las filas del día**: agua frente a lo normal
+  (anomalía prevista + 🔥/🧊 de la racha prevista), clorofila, frente más
+  cercano y agua (cámara) salen del fichero de **simulaciones por variable**
+  (`simulaciones/<es|nz>/ultimo.json`, sección de abajo), leído con
+  `cargarSimulacion` una vez por visita y solo si alguna de esas filas está
+  encendida. Lógica pura: `T.diariosFuturos(sim, lugar, spots, { hoy })` y
+  `T.celdas(..., { futuros })`. **Se enseña sea o no `publicable`** (Mikel
+  quiere ver una estimación; todo lo futuro ya es «predicción»); la
+  evaluación del robot no cambia y `valorSimulado()` sigue filtrando por
+  defecto para quien lo use de otra forma. Hoy = lo observado de siempre.
+  - Spot público: su simulación (por slug). Pueblo, punto propio o spot sin
+    simulación: la del spot público más cercano **a ≤ 15 km**
+    (`CONFIG_TABLA.sim_max_km`) que tenga esa variable, y la casilla lo dice
+    en su título («Estimación del spot X a N km»). La **cámara** solo en su
+    propio spot (la clase es relativa a esa cámara). **Río**: sin predicción
+    (el robot aún no guarda histórico de caudales): vacío.
+  - Horizonte (el del robot): agua/anomalía/racha/frente 9 días (la tabla
+    llega a 7), clorofila 7, cámara 3. Fichero de más de 3 días
+    (`sim_max_edad_dias`): no se usa. Frente `null` = «ninguno a 50 km»
+    (sin color). Colores: los mismos cortes de `tabla-escalas.js`.
+  - Atribución: debajo de la tabla, `#atribucionSim` con el texto de
+    Copernicus Marine y los DOIs del fichero (`atribucionSimulacion`) y MET
+    Norway si sale la cámara.
+- **ⓘ en cada fila** (tabla de horas y lista ⚙️ Variables): botón
+  `.info-var` (`aria-expanded`, `aria-controls`/`aria-describedby` =
+  `#infoVariable`, `role="tooltip"`), un solo globo para todas. Se abre al
+  pasar el ratón (solo `pointerType` mouse), al tocar (en el móvil no hay
+  «hover») y con el teclado (Tab con `:focus-visible`, Enter); se cierra al
+  salir el ratón, al tocar fuera, al volver a tocarlo y con **Escape (que no
+  cierra la hoja ni la ventana de Variables)**. Sin `on*=` (CSP): eventos
+  delegados en `engancharInfo()`. Textos `tabla.info.<id>` en es/en/pt
+  (cortos, para pescadores; sin prometer: «orienta», «es experiencia, no una
+  regla fija», «no está demostrado» en solunar). Variable nueva = su
+  `tabla.info.<id>` (el test lo exige).
+- Tests: `test/tabla.test.js` (predicción desde un fichero inventado,
+  celdas y colores, explicaciones en los tres idiomas) y
+  `test/navegador/tabla.test.mjs` (clorofila de mañana desde un
+  `ultimo.json` inventado; la ⓘ se abre al tocar, se cierra con Escape y al
+  tocar fuera, teclado, y la de ⚙️ Variables no marca la casilla; con
+  `CAPTURA_TABLA` guarda `tabla-info.png`).
+
 ## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
 
 Para los campos que solo tenían el valor de hoy (agua más cálida o más fría
@@ -7903,8 +7946,9 @@ simulados se llaman **«predicción»**, nunca «poco fiable» (Mikel).
   banda, metodo, publicable }` + `observado` (para evaluar). En el repo:
   `datos-robots/simulaciones/EVALUACION.md` (commit nocturno [skip ci]) y
   `modelo-claridad.json` (commit de los domingos).
-- **Lector para la app** `assets/js/simulaciones.js` (puro; aún no lo usa
-  ninguna página: la tabla de `/tabla` lo puede leer): `cargarSimulacion`,
+- **Lector para la app** `assets/js/simulaciones.js` (puro; lo usa `/tabla`
+  para los días siguientes, sin filtrar por `publicable`: ver «Tercera
+  tanda» de la sección de la tabla): `cargarSimulacion`,
   `valorSimulado` (null si no es publicable), `simulacionDelDia`,
   `etiquetaDia` (siempre «predicción»), `atribucionSimulacion` (texto de
   Copernicus + DOIs; MET Norway en la claridad), `variablesPublicables`.

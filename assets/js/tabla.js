@@ -24,6 +24,7 @@
 
 import { serieHoraria } from "./planificador.js";
 import { claseCelda } from "./tabla-escalas.js";
+import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
 
 export const VERSION_TABLA = 1;
 export const CONFIG_TABLA = {
@@ -45,6 +46,11 @@ export const CONFIG_TABLA = {
   camara_max_edad_h: 12,
   radar_max_km: 6,
   ventana: { umbral: 60, margen: 8 },
+  // Predicción de los días siguientes (simulaciones por variable): un sitio
+  // sin simulación propia toma la del spot público más cercano a ≤ esto
+  // (solo variables del mar); un fichero de más de estos días no se usa.
+  sim_max_km: 15,
+  sim_max_edad_dias: 3,
 };
 
 // ---------------------------------------------------------------------------
@@ -64,8 +70,9 @@ export const VARIABLES = [
   { id: "rachas", grupo: "viento", porDefecto: true },
   { id: "dirViento", grupo: "viento", porDefecto: true },
   { id: "tempAgua", grupo: "agua", porDefecto: true },
-  // Del día (una vez, en la columna de «ahora»): lo que se observó o se
-  // midió hoy; no hay previsión de estos datos.
+  // Del día (un valor por día): hoy, lo que se observó o se midió; los días
+  // siguientes, la predicción de las simulaciones por variable
+  // (diariosFuturos, más abajo). El río aún no tiene predicción.
   { id: "aguaNormal", grupo: "agua", porDefecto: true, diaria: true },
   { id: "clorofila", grupo: "agua", porDefecto: true, diaria: true },
   { id: "frentes", grupo: "agua", porDefecto: true, diaria: true },
@@ -421,7 +428,9 @@ export function tendenciaPresion(horas, i) {
 // notas: { hora: { nota, especie } } del índice de pesca (opcional).
 //   diarios: lo del día (clorofila, frentes, turbidez, río, agua frente a lo
 //   normal, coeficiente): solo en la columna de «ahora».
-export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {} } = {}) {
+//   futuros: { "AAAA-MM-DD": { clorofila, frentes, turbidez, aguaNormal } }
+//   (diariosFuturos): la predicción de esas filas en los días siguientes.
+export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}, futuros = {} } = {}) {
   const porHora = new Map(horas.map((h, i) => [h.hora, i]));
   const mareas = marea(horas);
   // Altura de la marea sobre el nivel más bajo de la serie (como /prevision:
@@ -429,7 +438,7 @@ export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}
   const niveles = horas.map((h) => h.nivelMar).filter(Number.isFinite);
   const minNivel = niveles.length ? Math.min(...niveles) : 0;
   return columnas.map((c) => {
-    const delDia = c.diaN === 0 ? diarios : {};
+    const delDia = c.diaN === 0 ? diarios : c.diaN > 0 ? futuros[c.dia] || {} : {};
     const i = porHora.get(c.hora);
     // Pasado: lo medido manda; lo demás, el modelo de esa hora («modelo»).
     const m = c.pasada ? medidas[c.hora] || null : null;
@@ -568,4 +577,86 @@ export function buscarLugares(texto, lugares, { centro = null, max = 8 } = {}) {
     out.push({ ...l, km: centro ? distanciaKm(centro, l) : null, rango });
   }
   return out.sort((a, b) => a.rango - b.rango || (tipoOrden[a.tipo] ?? 9) - (tipoOrden[b.tipo] ?? 9) || (a.km ?? 0) - (b.km ?? 0) || a.nombre.localeCompare(b.nombre)).slice(0, max);
+}
+
+// ---------------------------------------------------------------------------
+// Predicción de las filas del día en los días siguientes (2026-12-09, Mikel:
+// «respecto a la clorofila, agua y demás, debes estimar para los siguientes
+// días»). Sale del fichero de simulaciones por variable
+// (assets/js/simulaciones.js, robot simulaciones.yml): se enseña SIEMPRE,
+// sea o no `publicable` (Mikel quiere ver una estimación; todo lo futuro ya
+// se llama «predicción»). La evaluación del robot sigue igual: mide cada
+// noche si cada método gana a la persistencia.
+//   - Spots públicos: su propia simulación (por slug).
+//   - Pueblos, puntos propios o spots sin ella: la del spot público más
+//     cercano a ≤ sim_max_km, solo para el mar (agua frente a lo normal,
+//     clorofila, frente), y se dice en la casilla («estimación del spot X a
+//     N km»). La cámara (claridad) es la de ESE spot: solo en el propio spot.
+//   - Río: sin predicción (el robot aún no tiene histórico de caudales).
+// sim: el fichero (ultimo.json); spots: [{ slug, nombre, lat, lon }];
+// hoy: "AAAA-MM-DD" local del sitio. Devuelve { fecha: { fila: casilla } }
+// solo con fechas posteriores a hoy.
+// ---------------------------------------------------------------------------
+export const FILAS_SIMULADAS = {
+  aguaNormal: "anomalia",
+  clorofila: "clorofila",
+  frentes: "frente",
+  turbidez: "claridad",
+};
+const SOLO_PROPIO_SPOT = new Set(["turbidez"]);
+
+function casillaSimulada(fila, sim, slug, fecha) {
+  const x = valorSimulado(sim, slug, fecha, FILAS_SIMULADAS[fila], { soloPublicable: false });
+  if (!x) return null;
+  switch (fila) {
+    case "clorofila": return Number.isFinite(x.valor) ? { v: x.valor, nivel: x.nivel ?? null, fecha } : null;
+    case "aguaNormal": {
+      if (!Number.isFinite(x.valor)) return null;
+      const r = valorSimulado(sim, slug, fecha, "racha", { soloPublicable: false });
+      const estado = r && ["calor", "frio", "normal"].includes(r.valor) ? r.valor : null;
+      return { anomalia: x.valor, estado, dias: Number.isFinite(r?.dias) ? r.dias : null, fecha };
+    }
+    case "frentes": {
+      // valor null = ningún frente a menos de max_km del fichero (50 km).
+      if (x.valor !== null && !Number.isFinite(x.valor)) return null;
+      return { km: x.valor, maxKm: sim.variables?.frente?.max_km ?? null, fecha };
+    }
+    case "turbidez": {
+      if (!["no turbia", "turbia", "muy turbia"].includes(x.valor)) return null;
+      const p = x.banda && Number.isFinite(x.banda[x.valor]) ? x.banda[x.valor] : null;
+      return { etiqueta: x.valor, probabilidad: p, fecha };
+    }
+    default: return null;
+  }
+}
+
+export function diariosFuturos(sim, lugar, spots = [], { hoy, cfg = CONFIG_TABLA } = {}) {
+  const out = {};
+  if (!esSimulacion(sim) || !lugar || !/^\d{4}-\d{2}-\d{2}$/.test(hoy || "")) return out;
+  // Fichero viejo (el robot no ha corrido): mejor nada que días pasados.
+  const edad = diasDeAntelacion(sim, hoy);
+  if (edad === null || edad > cfg.sim_max_edad_dias) return out;
+  const propio = lugar.tipo === "spot" && lugar.slug && sim.spots[lugar.slug] ? lugar.slug : null;
+  const candidatos = (spots || [])
+    .filter((s) => s?.slug && sim.spots[s.slug] && Number.isFinite(s.lat) && Number.isFinite(s.lon))
+    .map((s) => ({ slug: s.slug, nombre: s.nombre || s.slug, km: s.slug === propio ? 0 : distanciaKm(lugar, s) }))
+    .filter((s) => s.km <= cfg.sim_max_km)
+    .sort((a, b) => a.km - b.km);
+  if (propio && !candidatos.some((s) => s.slug === propio)) candidatos.unshift({ slug: propio, nombre: lugar.nombre || propio, km: 0 });
+  for (const fila of Object.keys(FILAS_SIMULADAS)) {
+    const posibles = SOLO_PROPIO_SPOT.has(fila) ? candidatos.filter((s) => s.slug === propio) : candidatos;
+    for (const s of posibles) {
+      const fechas = fechasSimuladas(sim, s.slug).filter((f) => f > hoy);
+      let alguna = false;
+      for (const f of fechas) {
+        const c = casillaSimulada(fila, sim, s.slug, f);
+        if (!c) continue;
+        alguna = true;
+        (out[f] ||= {})[fila] = { ...c, prediccion: { slug: s.slug, nombre: s.nombre, km: +s.km.toFixed(1), propio: s.slug === propio } };
+      }
+      // El más cercano con esa variable; si no tiene, el siguiente.
+      if (alguna) break;
+    }
+  }
+  return out;
 }
