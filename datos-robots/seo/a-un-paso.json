@@ -1,24 +1,24 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-08T14:49:09.234Z",
- "hasta": "2026-12-05",
+ "generado": "2026-12-09T05:38:36.024Z",
+ "hasta": "2026-12-06",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
-   "impresiones": 258,
+   "impresiones": 267,
    "clics": 0,
    "posicion": 10,
    "ctr": 0,
    "consultas": [
     {
      "q": "kawakawa bay tides",
-     "impresiones": 66,
+     "impresiones": 67,
      "clics": 0,
      "posicion": 10.1
     },
     {
      "q": "high tide kawakawa bay today",
-     "impresiones": 29,
+     "impresiones": 31,
      "clics": 0,
      "posicion": 10.4
     },
@@ -29,22 +29,22 @@
      "posicion": 9.5
     },
     {
-     "q": "kawakawa bay tides today",
-     "impresiones": 18,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "kawakawa bay tide",
-     "impresiones": 17,
+     "q": "kawakawa bay tides tomorrow",
+     "impresiones": 19,
      "clics": 0,
      "posicion": 9.2
     },
     {
-     "q": "kawakawa bay tides tomorrow",
-     "impresiones": 17,
+     "q": "kawakawa bay tide",
+     "impresiones": 18,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 9.2
+    },
+    {
+     "q": "kawakawa bay tides today",
+     "impresiones": 18,
+     "clics": 0,
+     "posicion": 10
     },
     {
      "q": "high tide kawakawa bay tomorrow",
@@ -64,9 +64,9 @@
   },
   {
    "ruta": "/aprende/cana-partes",
-   "impresiones": 66,
+   "impresiones": 68,
    "clics": 0,
-   "posicion": 15.6,
+   "posicion": 15.4,
    "ctr": 0,
    "consultas": [
     {
@@ -83,9 +83,9 @@
     },
     {
      "q": "partes de la caña de pescar",
-     "impresiones": 7,
+     "impresiones": 8,
      "clics": 0,
-     "posicion": 8.9
+     "posicion": 9
     },
     {
      "q": "parte intermedia en el nudo de una caña",
@@ -123,9 +123,9 @@
   },
   {
    "ruta": "/en/spots/region/portugal",
-   "impresiones": 59,
+   "impresiones": 55,
    "clics": 0,
-   "posicion": 10.9,
+   "posicion": 9.1,
    "ctr": 0,
    "consultas": [
     {
@@ -133,12 +133,6 @@
      "impresiones": 52,
      "clics": 0,
      "posicion": 9.1
-    },
-    {
-     "q": "portugal fisheries",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 17.5
     },
     {
      "q": "common fish in portugal",
@@ -157,58 +151,23 @@
      "impresiones": 1,
      "clics": 0,
      "posicion": 10
-    },
-    {
-     "q": "portugal fish species",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 46
-    },
-    {
-     "q": "portuguese fishing",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 64
     }
    ],
    "idioma": "en",
    "texto": "Fishing in Portugal"
   },
   {
-   "ruta": "/en/aprende/anzuelo-circular",
-   "impresiones": 39,
-   "clics": 0,
-   "posicion": 7.2,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "circle hook",
-     "impresiones": 38,
-     "clics": 0,
-     "posicion": 7
-    },
-    {
-     "q": "anzuelo circle hook",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 12
-    }
-   ],
-   "idioma": "en",
-   "texto": "Circle hook"
-  },
-  {
    "ruta": "/en/tides/nz-gulf-harbour",
-   "impresiones": 38,
+   "impresiones": 42,
    "clics": 0,
-   "posicion": 9.4,
+   "posicion": 9.5,
    "ctr": 0,
    "consultas": [
     {
      "q": "gulf harbour tides",
-     "impresiones": 13,
+     "impresiones": 17,
      "clics": 0,
-     "posicion": 9.4
+     "posicion": 9.5
     },
     {
      "q": "high tide gulf harbour",
@@ -243,6 +202,29 @@
    ],
    "idioma": "en",
    "texto": "Gulf Harbour (Whangaparaoa) tides"
+  },
+  {
+   "ruta": "/en/aprende/anzuelo-circular",
+   "impresiones": 39,
+   "clics": 0,
+   "posicion": 7.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "circle hook",
+     "impresiones": 38,
+     "clics": 0,
+     "posicion": 7
+    },
+    {
+     "q": "anzuelo circle hook",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 12
+    }
+   ],
+   "idioma": "en",
+   "texto": "Circle hook"
   },
   {
    "ruta": "/en/aprende/cana-carrete-mantenimiento",
@@ -292,6 +274,65 @@
    "texto": "Rod and reel maintenance"
   },
   {
+   "ruta": "/en/tides/nz-waihi-beach",
+   "impresiones": 29,
+   "clics": 1,
+   "posicion": 17.2,
+   "ctr": 3.4,
+   "consultas": [
+    {
+     "q": "high tide bowentown today",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 10.2
+    },
+    {
+     "q": "bowentown tides tomorrow",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 10.5
+    },
+    {
+     "q": "bowentown tides",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.3
+    },
+    {
+     "q": "bowentown tides today",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 11.3
+    },
+    {
+     "q": "high tide waihi beach",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 29.7
+    },
+    {
+     "q": "high tide bowentown",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 12.5
+    },
+    {
+     "q": "bowentown fishing tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 26
+    },
+    {
+     "q": "high tide sandspit beach waiuku",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 47
+    }
+   ],
+   "idioma": "en",
+   "texto": "Waihi Beach / Bowentown tides"
+  },
+  {
    "ruta": "/aprende/carrete-partes",
    "impresiones": 28,
    "clics": 0,
@@ -333,6 +374,65 @@
    "texto": "El carrete: tipos y partes"
   },
   {
+   "ruta": "/en/tides/nz-mangawhai-heads",
+   "impresiones": 27,
+   "clics": 0,
+   "posicion": 16.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "mangawhai heads tides",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 19.5
+    },
+    {
+     "q": "high tide mangawhai",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.3
+    },
+    {
+     "q": "mangawhai tides",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 19.3
+    },
+    {
+     "q": "low tide mangawhai",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 21
+    },
+    {
+     "q": "mangawhai tides tomorrow",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 18
+    },
+    {
+     "q": "hi tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "high tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "high tide low tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    }
+   ],
+   "idioma": "en",
+   "texto": "Mangawhai Heads tides"
+  },
+  {
    "ruta": "/en/species/chopa",
    "impresiones": 26,
    "clics": 0,
@@ -360,177 +460,6 @@
    ],
    "idioma": "en",
    "texto": "Black seabream"
-  },
-  {
-   "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 26,
-   "clics": 0,
-   "posicion": 16.3,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "mangawhai heads tides",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 19.5
-    },
-    {
-     "q": "high tide mangawhai",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 15.3
-    },
-    {
-     "q": "mangawhai tides",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 19.3
-    },
-    {
-     "q": "mangawhai tides tomorrow",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 18
-    },
-    {
-     "q": "hi tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "high tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "high tide low tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "high tide mangawhai today",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 21
-    }
-   ],
-   "idioma": "en",
-   "texto": "Mangawhai Heads tides"
-  },
-  {
-   "ruta": "/en/tides/nz-waihi-beach",
-   "impresiones": 26,
-   "clics": 1,
-   "posicion": 17.5,
-   "ctr": 3.8,
-   "consultas": [
-    {
-     "q": "bowentown tides tomorrow",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 10.5
-    },
-    {
-     "q": "high tide bowentown today",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 10.3
-    },
-    {
-     "q": "bowentown tides today",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 11.3
-    },
-    {
-     "q": "high tide waihi beach",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 29.7
-    },
-    {
-     "q": "bowentown tides",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 14
-    },
-    {
-     "q": "high tide bowentown",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 12.5
-    },
-    {
-     "q": "bowentown fishing tides",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 26
-    },
-    {
-     "q": "high tide sandspit beach waiuku",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 47
-    }
-   ],
-   "idioma": "en",
-   "texto": "Waihi Beach / Bowentown tides"
-  },
-  {
-   "ruta": "/aprende/potera",
-   "impresiones": 25,
-   "clics": 0,
-   "posicion": 13.6,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "potera",
-     "impresiones": 18,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "potera que es",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 5
-    },
-    {
-     "q": "calamar de potera que es",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 49
-    },
-    {
-     "q": "pootera",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "potera para calamar",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 15
-    },
-    {
-     "q": "poteras",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 2
-    },
-    {
-     "q": "potre",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 56
-    }
-   ],
-   "idioma": "es",
-   "texto": "Potera"
   },
   {
    "ruta": "/pt/aprende/nudo-fg",
@@ -566,6 +495,35 @@
    ],
    "idioma": "pt",
    "texto": "Nó FG"
+  },
+  {
+   "ruta": "/especies/merluza",
+   "impresiones": 20,
+   "clics": 0,
+   "posicion": 4.8,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "donde se pesca la merluza",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 5.9
+    },
+    {
+     "q": "donde se pesca la merluza en españa",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 3.8
+    },
+    {
+     "q": "merluza donde se pesca",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 4.3
+    }
+   ],
+   "idioma": "es",
+   "texto": "Merluza"
   },
   {
    "ruta": "/en/aprende/inchiku",
@@ -607,6 +565,41 @@
    ],
    "idioma": "en",
    "texto": "Inchiku"
+  },
+  {
+   "ruta": "/en/tides/nz-motunau-beach",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 12.2,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "motunau beach tides",
+     "impresiones": 13,
+     "clics": 0,
+     "posicion": 9.4
+    },
+    {
+     "q": "motunau tide times",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 9
+    },
+    {
+     "q": "motunau tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 18
+    },
+    {
+     "q": "high tide motueka",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 46
+    }
+   ],
+   "idioma": "en",
+   "texto": "Motunau Beach tides"
   },
   {
    "ruta": "/mareas/bakio",
@@ -654,53 +647,6 @@
    ],
    "idioma": "es",
    "texto": "Mareas en Bakio"
-  },
-  {
-   "ruta": "/pt/aprende/nudo-albright",
-   "impresiones": 19,
-   "clics": 0,
-   "posicion": 9.5,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "nó albright",
-     "impresiones": 8,
-     "clics": 0,
-     "posicion": 9.2
-    },
-    {
-     "q": "albright knot",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 8.7
-    },
-    {
-     "q": "no albright pesca",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "bright knot",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 12
-    },
-    {
-     "q": "knot albright",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 16
-    },
-    {
-     "q": "nó albright união de linhas",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 4
-    }
-   ],
-   "idioma": "pt",
-   "texto": "Nó Albright"
   }
  ]
 }

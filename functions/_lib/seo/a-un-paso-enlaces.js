@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-05). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-06). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -18,14 +18,14 @@ export const A_UN_PASO = [
   "texto": "Fishing in Portugal"
  },
  {
-  "ruta": "/en/aprende/anzuelo-circular",
-  "idioma": "en",
-  "texto": "Circle hook"
- },
- {
   "ruta": "/en/tides/nz-gulf-harbour",
   "idioma": "en",
   "texto": "Gulf Harbour (Whangaparaoa) tides"
+ },
+ {
+  "ruta": "/en/aprende/anzuelo-circular",
+  "idioma": "en",
+  "texto": "Circle hook"
  },
  {
   "ruta": "/en/aprende/cana-carrete-mantenimiento",
@@ -33,14 +33,14 @@ export const A_UN_PASO = [
   "texto": "Rod and reel maintenance"
  },
  {
+  "ruta": "/en/tides/nz-waihi-beach",
+  "idioma": "en",
+  "texto": "Waihi Beach / Bowentown tides"
+ },
+ {
   "ruta": "/aprende/carrete-partes",
   "idioma": "es",
   "texto": "El carrete: tipos y partes"
- },
- {
-  "ruta": "/en/species/chopa",
-  "idioma": "en",
-  "texto": "Black seabream"
  },
  {
   "ruta": "/en/tides/nz-mangawhai-heads",
@@ -48,14 +48,9 @@ export const A_UN_PASO = [
   "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/en/tides/nz-waihi-beach",
+  "ruta": "/en/species/chopa",
   "idioma": "en",
-  "texto": "Waihi Beach / Bowentown tides"
- },
- {
-  "ruta": "/aprende/potera",
-  "idioma": "es",
-  "texto": "Potera"
+  "texto": "Black seabream"
  },
  {
   "ruta": "/pt/aprende/nudo-fg",
@@ -63,18 +58,23 @@ export const A_UN_PASO = [
   "texto": "Nó FG"
  },
  {
+  "ruta": "/especies/merluza",
+  "idioma": "es",
+  "texto": "Merluza"
+ },
+ {
   "ruta": "/en/aprende/inchiku",
   "idioma": "en",
   "texto": "Inchiku"
  },
  {
+  "ruta": "/en/tides/nz-motunau-beach",
+  "idioma": "en",
+  "texto": "Motunau Beach tides"
+ },
+ {
   "ruta": "/mareas/bakio",
   "idioma": "es",
   "texto": "Mareas en Bakio"
- },
- {
-  "ruta": "/pt/aprende/nudo-albright",
-  "idioma": "pt",
-  "texto": "Nó Albright"
  }
 ];
