@@ -1,18 +1,18 @@
 {
- "generado": "2026-12-09T14:40:11.609Z",
+ "generado": "2026-12-09T15:10:34.134Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 846,
-  "suspensos": 13
+  "examenes": 845,
+  "suspensos": 12
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 76,
-   "suspensos": 2,
-   "errorMedio": 0.02,
+   "examenes": 75,
+   "suspensos": 1,
+   "errorMedio": 0.01,
    "racha": 0,
    "ultimos": [
     {
