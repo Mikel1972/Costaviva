@@ -1638,15 +1638,17 @@
       <div class="val" id="panelTempAgua" style="font-size:18px;" data-i18n="mapa.sin_datos">sin datos</div>
     </div>
     <!-- Avisos del agua (2026-12-08): ola de calor marina / agua más fría de
-         lo normal (serie del spot frente a las mismas fechas de otros años,
-         Hobday) y agua dulce de un río crecido. Solo salen cuando el dato lo
+         lo normal (agua del día frente a lo normal para esas fechas, Hobday)
+         y agua dulce de un río crecido. Solo salen cuando el dato lo
          sostiene; si no, la tarjeta queda oculta. assets/js/avisos-agua.js.
-         El de temperatura solo usa series de Copernicus/ERA5, nunca de
-         Open-Meteo: con las series de hoy no sale (CLAUDE.md). -->
+         Desde el 2026-12-09 la temperatura sale solo de Copernicus Marine
+         (climatología 2016-2025 del reanálisis y análisis diario), nunca de
+         Open-Meteo; panelAvisoTempFuente lleva su atribución y DOIs. -->
     <div class="tarjeta" id="panelAvisosAgua" hidden style="margin-top:10px; font-family:var(--f-texto); font-size:12px; line-height:1.45;">
       <div class="etq" data-i18n="mapa.avisos_agua.titulo">AVISOS DEL AGUA</div>
       <div id="panelAvisoTemp" hidden></div>
       <div id="panelAvisoTempNota" hidden style="margin-top:3px; color:var(--tinta-2); font-size:10.5px;"></div>
+      <div id="panelAvisoTempFuente" hidden style="margin-top:2px; color:var(--tinta-2); font-size:9.5px;"></div>
       <div id="panelAvisoRio" hidden style="margin-top:6px;"></div>
     </div>
     <div class="grid2" style="margin-top:10px;">
@@ -6051,11 +6053,12 @@ document.querySelectorAll('#modalidadPildora [role="radio"]').forEach((b) => {
 });
 
 // Avisos del agua (2026-12-08, assets/js/avisos-agua.js, sin IA ni llamadas
-// de pago): 1) ola de calor marina / agua más fría de lo normal, con la serie
-// del spot (Storage público series/<spot>/, solo spots públicos) frente a las
-// mismas fechas de los otros años; 2) río crecido (caudal real ≥ su umbral
-// alto). Si el dato no lo sostiene, no sale nada. La serie se pide una vez
-// por spot y día (avisosAguaCache).
+// de pago): 1) ola de calor marina / agua más fría de lo normal: el agua de
+// cada día (Storage público agua-diaria/<region>/, análisis de Copernicus
+// Marine) frente a lo normal para esas fechas (climatologia-agua/<spot>.json,
+// reanálisis de Copernicus 2016-2025; solo spots públicos), sin nada de
+// Open-Meteo; 2) río crecido (caudal real ≥ su umbral alto). Si el dato no
+// lo sostiene, no sale nada. Se pide una vez por spot y día (avisosAguaCache).
 const avisosAguaCache = new Map();
 function hoyDelSpot(s) {
   try { return window.Regiones.fechaLocalISO(window.Regiones.zonaPorCoordenadas(s.lat, s.lon)); }
@@ -6066,6 +6069,25 @@ function mostrarAvisoAgua(id, texto) {
   el.textContent = texto || "";
   el.hidden = !texto;
 }
+// «Datos del agua: Generated using E.U. Copernicus Marine Service
+// Information; 10.48670/moi-00029, …» con enlaces a los DOIs (sin innerHTML).
+function mostrarFuenteAvisoAgua(dois) {
+  const el = document.getElementById("panelAvisoTempFuente");
+  el.textContent = "";
+  el.hidden = !dois?.length;
+  if (el.hidden) return;
+  el.append(`${I18n.t("mapa.avisos_agua.atrib")} `);
+  const a = document.createElement("a");
+  a.href = "https://marine.copernicus.eu/"; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = "Generated using E.U. Copernicus Marine Service Information";
+  el.append(a, "; ");
+  dois.forEach((d, i) => {
+    const enlace = document.createElement("a");
+    enlace.href = `https://doi.org/${d}`; enlace.target = "_blank"; enlace.rel = "noopener";
+    enlace.textContent = d;
+    el.append(...(i ? [", "] : []), enlace);
+  });
+}
 function actualizarTarjetaAvisosAgua() {
   const visible = ["panelAvisoTemp", "panelAvisoRio"].some((id) => !document.getElementById(id).hidden);
   document.getElementById("panelAvisosAgua").hidden = !visible;
@@ -6073,6 +6095,7 @@ function actualizarTarjetaAvisosAgua() {
 async function pintarAvisosAgua(s) {
   mostrarAvisoAgua("panelAvisoTemp", "");
   mostrarAvisoAgua("panelAvisoTempNota", "");
+  mostrarFuenteAvisoAgua(null);
   mostrarAvisoAgua("panelAvisoRio", "");
   actualizarTarjetaAvisosAgua();
   let A;
@@ -6083,7 +6106,7 @@ async function pintarAvisosAgua(s) {
     mostrarAvisoAgua("panelAvisoRio", I18n.t("mapa.avisos_agua.rio", { rio: rio.rio, caudal: `${I18n.num(rio.caudal_m3s)} m³/s`, umbral: `${I18n.num(rio.umbral_alto_m3s)} m³/s` }));
   }
   actualizarTarjetaAvisosAgua();
-  if (s.esUsuario || !s.slug) return; // las series son solo de spots públicos
+  if (s.esUsuario || !s.slug) return; // la climatología es solo de spots públicos
   const hoy = hoyDelSpot(s);
   const clave = `${s.slug}|${hoy}`;
   if (!avisosAguaCache.has(clave)) avisosAguaCache.set(clave, A.avisoAguaDeSpot(s.slug, hoy).catch(() => null));
@@ -6094,8 +6117,9 @@ async function pintarAvisosAgua(s) {
   mostrarAvisoAgua("panelAvisoTemp", I18n.t(e.estado === "calor" ? "mapa.avisos_agua.calor" : "mapa.avisos_agua.frio", { anomalia, dias }));
   mostrarAvisoAgua("panelAvisoTempNota", I18n.t("mapa.avisos_agua.nota_temp", {
     fecha: I18n.fecha(Date.parse(`${e.fecha}T12:00:00`), { day: "numeric", month: "short" }),
-    anios: e.anios.join(", "),
+    desde: String(e.periodo?.[0] ?? ""), hasta: String(e.periodo?.[1] ?? ""),
   }));
+  mostrarFuenteAvisoAgua(e.dois);
   actualizarTarjetaAvisosAgua();
 }
 

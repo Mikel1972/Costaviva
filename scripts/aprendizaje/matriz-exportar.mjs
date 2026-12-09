@@ -59,7 +59,7 @@ export const VARIABLES = {
   agua: [(d) => d.momento?.agua_c, 0.5],
   agua_anomalia: [(d) => d.anomalia?.agua_c, 0.5],
   agua_5d: [(d) => d.fase?.agua_cambio_5d, 0.5],
-  // Agua frente a las mismas fechas de los otros años (avisos-agua.js, VERSION_MATRIZ 4).
+  // Agua frente a lo normal para esas fechas (avisos-agua.js, Copernicus Marine 2016-2025).
   anomalia_temp_agua: [(d) => d.momento?.anomalia_temp_agua, 0.5],
   aire: [(d) => d.momento?.aire_c, 1],
   nubes: [(d) => d.momento?.nubes_pct, 10],
@@ -96,7 +96,7 @@ const CATEGORIAS = {
   // Solo el nivel (bajo/normal/alto con umbral oficial): el número en m³/s
   // diría de qué río es, y la exportación no lleva lugar.
   caudal_nivel: (d) => d.momento?.rio?.nivel,
-  // calor / frio / normal (Hobday, avisos-agua.js); sin historia, nada.
+  // calor / frio / normal (Hobday, avisos-agua.js, Copernicus); sin dato, nada.
   ola_calor_marina: (d) => d.momento?.ola_calor_marina,
 };
 export const ESTACION = (mes) => (mes === 12 || mes <= 2 ? "invierno" : mes <= 5 ? "primavera" : mes <= 8 ? "verano" : "otoño");
