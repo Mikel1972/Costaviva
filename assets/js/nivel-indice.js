@@ -12,10 +12,10 @@
 // un 77 de pesca salía en el color de "malo".
 //
 // Colores (decisión de Mikel): verde = bueno, amarillo sol = regular,
-// coral = malo. Son los --nivel-* de assets/css/costaviva.css; aquí van en
+// coral = malo. Son los --nota-* (alias --nivel-*) de assets/css/tokens.css; aquí van en
 // hexadecimal porque también se usan en SVG/canvas, donde var() no vale.
 (function (raiz) {
-  var COLORES = { bueno: "#4ADE80", medio: "#FFC24B", malo: "#FF6B6B", sd: "#A9B4D0" };
+  var COLORES = { bueno: "#35C97A", medio: "#F7BE25", malo: "#F7887B", sd: "#C9D4F0" };
 
   function sinDato(v) {
     return v === null || v === undefined || Number.isNaN(Number(v));

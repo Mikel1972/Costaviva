@@ -136,9 +136,9 @@ test("iOS: imágenes de arranque generadas para cada iPhone y declaradas en inde
   assert.ok(nuevo.startsWith('<head>\n<meta name="theme-color" content="#0B1E3F" />\n<!-- arranque-ios -->'));
 });
 
-test("manifest y caché: fondo y tema en --mar, /assets/inicio/* con una semana de caché", () => {
+test("manifest y caché: fondo y tema en --cromo (alias --mar), /assets/inicio/* con una semana de caché", () => {
   const m = JSON.parse(leer("manifest.json"));
-  const mar = leer("assets/css/costaviva.css").match(/--mar: (#[0-9A-Fa-f]{6});/)[1];
+  const mar = leer("assets/css/tokens.css").match(/--cromo: (#[0-9A-Fa-f]{6});/)[1];
   assert.equal(m.background_color.toUpperCase(), mar.toUpperCase());
   assert.equal(m.theme_color.toUpperCase(), mar.toUpperCase());
   assert.match(leer("_headers"), /^\/assets\/inicio\/\*\n\s+Cache-Control: public, max-age=604800$/m);

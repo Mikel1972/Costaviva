@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Costaviva" />
@@ -21,6 +21,7 @@
      al instante; la de la orientación que toque. -->
 <link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <script src="/assets/js/nivel-indice.js"></script>
@@ -163,7 +164,7 @@
      como .panel-dia (esto es una elección puntual de dos botones, no un
      formulario). */
   .modal-elegir-foto {
-    display: none; position: fixed; inset: 0; background: rgba(11,30,63,0.75); z-index: 1500;
+    display: none; position: fixed; inset: 0; background: rgba(9,26,102,0.75); z-index: 1500;
     align-items: center; justify-content: center; padding: 24px;
   }
   .modal-elegir-foto.visible { display: flex; }
@@ -251,8 +252,8 @@
   <div class="calendario" id="calendario"></div>
 
   <div class="leyenda-dias">
-    <span><span class="chip" style="background:var(--peligro);"></span><span data-i18n="diario.leyenda.sin_captura">sin captura</span></span>
-    <span><span class="chip" style="background:var(--ok);"></span><span data-i18n="diario.leyenda.con_captura">con captura</span></span>
+    <span><span class="chip" style="background: var(--peligro-solido);"></span><span data-i18n="diario.leyenda.sin_captura">sin captura</span></span>
+    <span><span class="chip" style="background: var(--ok-solido);"></span><span data-i18n="diario.leyenda.con_captura">con captura</span></span>
     <span><span class="chip" style="background:var(--superficie); border:1px solid var(--linea);"></span><span data-i18n="diario.leyenda.sin_registrar">sin registrar</span></span>
   </div>
   <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la pantalla. -->

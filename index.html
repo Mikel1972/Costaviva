@@ -51,7 +51,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <!-- arranque-ios -->
 <!-- Pantallas de arranque de la app instalada en iPhone: la foto y la marca de
      la pantalla de inicio. GENERADO por scripts/inicio/generar-pantallas-inicio.mjs. -->
@@ -99,12 +99,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.min.js"></script>
 <!-- Letras propias (/assets/fonts, @font-face en costaviva.css), sin Google
      Fonts desde 2026-10-08: se precargan los dos ficheros "latin". -->
-<link rel="preload" href="/assets/fonts/Manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/Unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Foto de la pantalla de inicio (2026-10-09): precargada para que salga
      al instante; la de la orientación que toque. -->
 <link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <style>
@@ -149,8 +150,8 @@
     width: 30px; height: 30px; margin: -3px; border-radius: 50%;
     background: var(--nivel-sd); border: 3px solid var(--blanco);
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--f-titulo); font-size: 11px; font-weight: 700; color: var(--mar);
-    box-shadow: 0 0 0 2px var(--mar), 0 4px 10px rgba(11,30,63,0.45);
+    font-family: var(--f-titulo); font-size: 11px; font-weight: 700; color: var(--sobre-nota);
+    box-shadow: 0 0 0 2px var(--mar), 0 4px 10px rgba(9,26,102,0.45);
     cursor: pointer;
   }
   .marcador.activo { box-shadow: 0 0 0 3px var(--mar), 0 0 0 7px rgba(255,255,255,0.6); }
@@ -169,7 +170,7 @@
   }
   .punto-webcam-viva {
     display: inline-block; width: 7px; height: 7px; margin-left: 4px;
-    border-radius: 50%; background: var(--ok); vertical-align: middle;
+    border-radius: 50%; background: var(--ok-solido); vertical-align: middle;
     box-shadow: 0 0 4px var(--tinta), 0 0 4px var(--tinta);
     animation: pulso 1.6s ease-in-out infinite;
   }
@@ -177,7 +178,7 @@
      rojo y sin el pulso de "en directo", para no sugerir que se está
      viendo algo que en realidad no llega. */
   .punto-webcam-viva.sin-senal {
-    background: var(--peligro); animation: none;
+    background: var(--peligro-solido); animation: none;
   }
   .rio-marcador {
     /* Rombo grande con borde blanco y sombra: visible sobre el satélite. */
@@ -206,7 +207,7 @@
      clara, mismo lenguaje visual que el resto de la app. */
   .modal-estacion {
     position: fixed; inset: 0; z-index: 2000;
-    background: rgba(11,30,63,0.72);
+    background: rgba(9,26,102,0.72);
     display: none; align-items: center; justify-content: center; padding: 24px;
   }
   .modal-estacion.visible { display: flex; }
@@ -253,13 +254,13 @@
      destaque, sin tarjeta blanca alrededor. */
   .modal-zoom-webcam {
     position: fixed; inset: 0; z-index: 2100;
-    background: rgba(11,30,63,0.94);
+    background: rgba(9,26,102,0.94);
     display: none; align-items: center; justify-content: center;
   }
   .modal-zoom-webcam.visible { display: flex; }
   .modal-zoom-webcam .cerrar {
     position: absolute; top: 14px; right: 14px; z-index: 2;
-    background: rgba(11,30,63,0.7); border: none; color: var(--fondo); font-size: 20px; cursor: pointer;
+    background: rgba(9,26,102,0.7); border: none; color: var(--fondo); font-size: 20px; cursor: pointer;
     width: 40px; height: 40px; border-radius: 50%;
   }
   /* Zoom y arrastre con assets/js/zoom-foto.js (2026-10-12): sin scroll,
@@ -305,7 +306,7 @@
   .resumen-region { background: none; border: 0; }
   .chip-region {
     display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 999px;
-    background: var(--superficie); color: var(--tinta); box-shadow: 0 4px 12px rgba(11,30,63,0.3);
+    background: var(--superficie); color: var(--tinta); box-shadow: 0 4px 12px rgba(9,26,102,0.3);
     font-family: var(--f-texto); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
   }
   .selector-region { position: relative; }
@@ -322,7 +323,7 @@
   }
   .vista-3d-ayuda {
     position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 2;
-    background: rgba(11,30,63,0.85); color: #fff; padding: 8px 14px; border-radius: 18px; font-size: 13px;
+    background: rgba(9,26,102,0.85); color: #fff; padding: 8px 14px; border-radius: 18px; font-size: 13px;
     transition: opacity 0.6s; pointer-events: none; max-width: 90vw; text-align: center;
   }
   .vista-3d-ayuda.oculta { opacity: 0; }
@@ -333,7 +334,7 @@
   .selector-region-menu {
     position: absolute; top: 0; left: 36px; z-index: 1000; min-width: 150px;
     background: var(--superficie); border: 1px solid var(--linea); border-radius: 8px;
-    box-shadow: 0 6px 16px rgba(11,30,63,0.28); padding: 4px; display: flex; flex-direction: column;
+    box-shadow: 0 6px 16px rgba(9,26,102,0.28); padding: 4px; display: flex; flex-direction: column;
   }
   .selector-region-menu[hidden] { display: none; }
   .selector-region-menu button {
@@ -344,7 +345,7 @@
 
   .leyenda-toggle {
     position: absolute; bottom: 16px; left: 16px; z-index: 502;
-    width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 6px 16px rgba(11,30,63,0.28);
+    width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 6px 16px rgba(9,26,102,0.28);
     background: var(--superficie); border: 0; color: var(--tinta);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; font-size: 16px; padding: 0;
@@ -371,7 +372,7 @@
      sombra de las tarjetas (left = 16 - 6). */
   .marca-pesca-mapa span {
     display: inline-block; white-space: nowrap; font: 700 11px/1.2 var(--f-texto); color: var(--mar);
-    background: rgba(255,255,255,0.92); border-radius: 999px; padding: 3px 8px 3px 4px; box-shadow: 0 2px 6px rgba(11,30,63,0.3);
+    background: rgba(255,255,255,0.92); border-radius: 999px; padding: 3px 8px 3px 4px; box-shadow: 0 2px 6px rgba(9,26,102,0.3);
   }
   .tarjetas-mapa {
     position: absolute; left: 10px; right: 132px; bottom: 62px; z-index: 900;
@@ -458,11 +459,11 @@
   .aviso-capa {
     position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 1200;
     max-width: min(92vw, 420px); padding: 10px 14px; border-radius: 10px;
-    background: rgba(11,30,63,0.92); color: var(--fondo); font-size: 13px; line-height: 1.4;
+    background: rgba(9,26,102,0.92); color: var(--fondo); font-size: 13px; line-height: 1.4;
     box-shadow: 0 6px 20px rgba(0,0,0,0.3); text-align: center;
   }
   .aviso-capa[hidden] { display: none; }
-  .propuesta-base { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 1000; width: min(420px, calc(100% - 24px)); background: var(--superficie); color: var(--tinta); border-radius: 16px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(11, 30, 63, 0.35); font-size: 14px; }
+  .propuesta-base { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 1000; width: min(420px, calc(100% - 24px)); background: var(--superficie); color: var(--tinta); border-radius: 16px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(9, 26, 102, 0.35); font-size: 14px; }
   .propuesta-base[hidden] { display: none; }
   .propuesta-base-texto { margin: 0 0 10px; font-weight: 700; line-height: 1.35; }
   .propuesta-base-botones { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -491,7 +492,7 @@
     width: 54px; height: 54px; border-radius: 50%;
     background: var(--superficie); border: 0; color: var(--tinta);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    cursor: pointer; font-size: 19px; padding: 2px 0; box-shadow: 0 6px 16px rgba(11,30,63,0.28);
+    cursor: pointer; font-size: 19px; padding: 2px 0; box-shadow: 0 6px 16px rgba(9,26,102,0.28);
   }
   .rayos-toggle .capa-label, .luna-toggle .capa-label, .fondo-toggle .capa-label,
   .nubes-toggle .capa-label, .estaciones-toggle .capa-label, .viento-toggle .capa-label,
@@ -517,7 +518,7 @@
   .fondo-selector {
     position: absolute; top: 136px; right: 138px; z-index: 1050; width: 232px;
     background: var(--superficie); color: var(--tinta); border-radius: 16px; padding: 10px;
-    font-family: var(--f-texto); box-shadow: 0 10px 28px rgba(11,30,63,0.30);
+    font-family: var(--f-texto); box-shadow: 0 10px 28px rgba(9,26,102,0.30);
   }
   .fondo-selector[hidden] { display: none; }
   /* Leyendas de Leaflet abajo a la izquierda (profundidad, tipo de fondo,
@@ -559,7 +560,7 @@
   .fondo-selector .ninguno:disabled { opacity: 0.5; cursor: default; }
   .leyenda-sustrato {
     background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px;
-    padding: 7px 10px; font: 600 11px/1.4 var(--f-texto); max-width: 170px; box-shadow: 0 6px 16px rgba(11,30,63,0.18);
+    padding: 7px 10px; font: 600 11px/1.4 var(--f-texto); max-width: 170px; box-shadow: 0 6px 16px rgba(9,26,102,0.18);
   }
   .leyenda-sustrato .titulo { font-family: var(--f-titulo); font-size: 11px; margin-bottom: 3px; }
   .leyenda-sustrato i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; box-shadow: 0 0 0 1px var(--linea); }
@@ -583,7 +584,7 @@
     width: 54px; height: 54px; border-radius: 50%;
     background: var(--superficie); border: 0; color: var(--tinta);
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 19px; padding: 0; box-shadow: 0 6px 16px rgba(11,30,63,0.28);
+    cursor: pointer; font-size: 19px; padding: 0; box-shadow: 0 6px 16px rgba(9,26,102,0.28);
   }
   .spots-toggle { top: 12px; right: 74px; }
   .anadir-ubicacion-toggle { top: 74px; right: 74px; }
@@ -591,7 +592,7 @@
   .spots-toggle.activo, .rios-toggle.activo, .boyas-toggle.activo, .anadir-ubicacion-toggle.activo, .rayos-toggle.activo,
   .luna-toggle.activo {
     background: var(--degradado-fuerte); color: var(--sobre-acento);
-    box-shadow: 0 0 0 3px var(--blanco), 0 6px 18px rgba(190,24,93,0.45);
+    box-shadow: 0 0 0 3px var(--blanco), 0 6px 18px rgba(15,42,143,0.45);
   }
   /* Capas sin datos en la región que se mira (NZ): sombreadas, pero pulsables
      (el toque explica por qué). */
@@ -602,7 +603,7 @@
     width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0;
     background: var(--mar); color: var(--blanco); font-size: 22px; line-height: 1;
     align-items: center; justify-content: center; cursor: pointer;
-    box-shadow: 0 6px 16px rgba(11,30,63,0.28);
+    box-shadow: 0 6px 16px rgba(9,26,102,0.28);
   }
   .menu-capas-toggle .menu-capas-n {
     position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px;
@@ -679,7 +680,7 @@
     position: absolute; bottom: 90px; right: 138px; z-index: 900;
     background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px;
     padding: 10px 14px; font: 500 11px/1.4 var(--f-texto);
-    width: 210px; max-height: calc(100dvh - 150px); overflow-y: auto; box-shadow: 0 6px 16px rgba(11,30,63,0.18);
+    width: 210px; max-height: calc(100dvh - 150px); overflow-y: auto; box-shadow: 0 6px 16px rgba(9,26,102,0.18);
   }
   .capa-mar-panel[hidden] { display: none; }
   .capa-mar-panel .titulo { font-family: var(--f-titulo); font-size: 12px; color: var(--tinta); margin-bottom: 2px; }
@@ -832,7 +833,7 @@
   .leyenda .nota { color: var(--tinta-3); font-size: 10px; margin-top: 8px; }
 
   .panel {
-    width: 340px; background: var(--fondo); box-shadow: -8px 0 24px rgba(11,30,63,0.18);
+    width: 340px; background: var(--fondo); box-shadow: -8px 0 24px rgba(9,26,102,0.18);
     padding: 0 18px 22px; overflow-y: auto; display: none; flex-shrink: 0;
   }
   .panel.visible { display: block; }
@@ -872,15 +873,12 @@
   .atribucion-meteo { margin-top: 12px; font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); text-align: center; }
   .atribucion-meteo a { color: inherit; text-decoration: underline; }
   .panel .tarjeta .val { font-family: var(--f-texto); font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--tinta); margin-top: 3px; }
-  /* Tarjeta del índice: la nota es la emoción (cifra grande sobre azul de mar
-     con un "sol" de amanecer que asoma por abajo); su color dice el nivel
+  /* Tarjeta del índice: la nota es la emoción (cifra grande sobre cobalto
+     con un filo ocre abajo, sin tramas); su color dice el nivel
      (verde bueno, sol regular, coral malo; data-nivel lo pone el JS). */
   .panel .indice-box {
     margin-top: 14px; border-radius: 24px; padding: 16px 16px 14px; text-align: center; color: var(--blanco);
-    background:
-      radial-gradient(90% 60% at 50% 125%, rgba(232,70,124,0.5), transparent 70%),
-      radial-gradient(60% 40% at 50% 118%, rgba(255,138,61,0.65), transparent 70%),
-      var(--mar);
+    background: var(--mar); box-shadow: inset 0 -6px 0 var(--ocre);
   }
   .panel .indice-box .etq { color: var(--sol); font-size: 11.5px; }
   .panel .indice-box .num {
@@ -947,20 +945,20 @@
   .modalidad-pildora {
     position: absolute; top: 10px; left: 56px; z-index: 600;
     display: flex; gap: 2px; padding: 3px; border-radius: 999px;
-    background: var(--superficie); box-shadow: 0 6px 16px rgba(11,30,63,0.28);
+    background: var(--superficie); box-shadow: 0 6px 16px rgba(9,26,102,0.28);
   }
   .modalidad-pildora [role="radio"] {
     width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
     background: transparent; font-size: 18px; line-height: 1; cursor: pointer;
     display: flex; align-items: center; justify-content: center; opacity: 0.65;
   }
-  .modalidad-pildora [role="radio"][aria-checked="true"] { background: var(--degradado-fuerte); opacity: 1; box-shadow: 0 3px 10px rgba(190,24,93,0.35); }
+  .modalidad-pildora [role="radio"][aria-checked="true"] { background: var(--degradado-fuerte); opacity: 1; box-shadow: 0 3px 10px rgba(15,42,143,0.35); }
   .modalidad-pildora [role="radio"]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
   .modalidad-nombre {
     position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
     padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none;
     background: var(--superficie); color: var(--tinta); font-family: var(--f-texto); font-size: 12px; font-weight: 700;
-    box-shadow: 0 4px 12px rgba(11,30,63,0.22); opacity: 0; transition: opacity 0.2s ease-out;
+    box-shadow: 0 4px 12px rgba(9,26,102,0.22); opacity: 0; transition: opacity 0.2s ease-out;
   }
   .modalidad-nombre.visible { opacity: 1; }
   .mod-desc { font-size: 11px; color: var(--tinta-2); margin: 6px 2px 0; line-height: 1.4; }
@@ -1042,7 +1040,7 @@
       background: transparent; padding: 0 6px 6px 0; box-shadow: none;
     }
     .leaflet-control-attribution.creditos-plegados .creditos-boton {
-      min-height: 32px; box-shadow: 0 4px 12px rgba(11,30,63,0.22);
+      min-height: 32px; box-shadow: 0 4px 12px rgba(9,26,102,0.22);
     }
     .creditos-plegados .creditos-texto { display: none; }
     /* Dock de tarjetas: a la izquierda de las columnas de botones (124 =
@@ -1083,7 +1081,7 @@
       transform: translateY(100%);
       transition: transform 0.25s ease-out;
       z-index: 1000;
-      box-shadow: 0 -10px 30px rgba(11,30,63,0.4);
+      box-shadow: 0 -10px 30px rgba(9,26,102,0.4);
     }
     .panel.visible { transform: translateY(0); }
     /* Asa de la hoja deslizante. */
@@ -1117,7 +1115,7 @@
   .hp-vista-premium { font: 800 13px var(--f-texto); color: var(--sobre-acento); background: var(--degradado-fuerte); border-radius: 999px; padding: 7px 12px; text-decoration: none; }
   .hp-tabla th.hp-nuevo-dia, .hp-tabla td.hp-nuevo-dia { border-left: 2px solid var(--mar-2); }
   .hp-pez { display: flex; align-items: center; gap: 8px; font: 800 13px var(--f-texto); }
-  .hp-pez select { flex: 1; min-width: 0; font: 700 14px var(--f-texto); color: var(--mar); background: var(--blanco); border: 0; border-radius: 999px; padding: 7px 12px; }
+  .hp-pez select { flex: 1; min-width: 0; font: 700 14px var(--f-texto); color: #0F2A8F; background: #FFFFFF; border: 0; border-radius: 999px; padding: 7px 12px; }
   .hp-cuerpo { flex: 1; overflow-y: auto; padding: 14px max(14px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 12px; }
   .hp-cuerpo > * { flex-shrink: 0; }
   .hp-resumen { background: var(--superficie); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
@@ -1137,7 +1135,7 @@
   .hp-tabla thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; }
   .hp-tabla th.hp-ahora { background: var(--mar); color: var(--blanco); }
   .hp-tabla td.hp-ahora { background: var(--superficie-2); }
-  .hp-tabla td.hp-noche { background: rgba(11,30,63,.05); }
+  .hp-tabla td.hp-noche { background: rgba(9,26,102,.05); }
   .hp-tabla th.hp-medido { background: var(--acento); color: var(--sobre-acento); }
   .hp-tabla td.hp-medido { background: var(--superficie-2); font-weight: 800; border-right: 2px solid var(--linea); white-space: normal; min-width: 76px; max-width: 96px; }
   .hp-tabla td.hp-medido small { font-weight: 600; line-height: 1.25; }
@@ -1159,7 +1157,7 @@
   .hp-res.fuerte, .hp-res.muy_fuerte { background: var(--peligro-fondo); color: var(--peligro-texto); }
   .hp-hito { color: var(--acento); }
   .hp-nota { display: inline-flex; flex-direction: column; align-items: center; }
-  .hp-nota b { font-family: var(--f-titulo); font-size: 14px; min-width: 34px; padding: 2px 6px; border-radius: 999px; color: var(--mar); }
+  .hp-nota b { font-family: var(--f-titulo); font-size: 14px; min-width: 34px; padding: 2px 6px; border-radius: 999px; color: var(--sobre-nota); }
   .hp-nota b.bueno { background: var(--nivel-bueno); } .hp-nota b.medio { background: var(--nivel-medio); } .hp-nota b.malo { background: var(--nivel-malo); }
   .hp-tabla tr.hp-extra[hidden] { display: none; }
   .hp-pez select[hidden], .hp-pez a[hidden] { display: none; }
@@ -1362,7 +1360,7 @@
   </div>
 </header>
 
-<div id="avisoRayos" style="display:none; background:var(--peligro); color:var(--blanco); padding:8px 28px; font-family:var(--f-texto); font-size:12px; font-weight:700; flex-shrink:0;" data-i18n="mapa.aviso_rayos">
+<div id="avisoRayos" style="display:none; background: var(--peligro-solido); color:var(--blanco); padding:8px 28px; font-family:var(--f-texto); font-size:12px; font-weight:700; flex-shrink:0;" data-i18n="mapa.aviso_rayos">
   ⚡ RIESGO DE RAYOS DETECTADO EN LA ZONA — no salir a roca/muelle hasta que pase
 </div>
 <!-- Aviso de una región que no se pudo cargar (cargarRegion()). -->
@@ -4260,10 +4258,10 @@ function crearMarcadorSpot(s) {
       <div style="display:flex; align-items:center; gap:3px;">
         ${iconoFlecha(gradosDesdeTexto(s.dirOla), "#2E7BA0")}
         ${iconoFlecha(gradosDesdeTexto(s.dirViento), "#D4A24C")}
-        <span style="font-family:var(--f-texto); font-size:9px; font-weight:700; color:var(--acento); text-shadow:0 0 3px var(--tinta),0 0 3px var(--tinta);">${s.viento != null ? I18n.velocidad(s.viento).replace(/ .*$/, "") : ""}</span>
+        <span style="font-family:var(--f-texto); font-size:9px; font-weight:700; color:#FFFFFF; text-shadow:0 0 3px #0A1745,0 0 3px #0A1745;">${s.viento != null ? I18n.velocidad(s.viento).replace(/ .*$/, "") : ""}</span>
         <div class="marcador-envoltorio">
           <div class="anillo-pulso" style="background:${color};"></div>
-          <div class="marcador" id="marcador-${s.slug}" style="background:${color}; color:var(--tinta);">${textoIndice(s.indice)}</div>
+          <div class="marcador" id="marcador-${s.slug}" style="background:${color}; color:var(--sobre-nota);">${textoIndice(s.indice)}</div>
         </div>
       </div>
     </div>`;
@@ -5512,17 +5510,17 @@ function badgeWebcamHtml(slug) {
   if (c?.sinSenal) {
     return `
       <span style="position:absolute; top:8px; left:8px; display:flex; align-items:center; gap:5px;
-                    background:rgba(11,30,63,0.75); padding:3px 8px; border-radius:12px;
+                    background:rgba(9,26,102,0.75); padding:3px 8px; border-radius:12px;
                     font-family:var(--f-texto); font-size:10px; color:var(--blanco);">
-        <span style="width:7px; height:7px; border-radius:50%; background:var(--peligro);"></span>
+        <span style="width:7px; height:7px; border-radius:50%; background: var(--peligro-solido);"></span>
         ${I18n.t("mapa.cam.sin_senal")}
       </span>`;
   }
   return `
     <span style="position:absolute; top:8px; left:8px; display:flex; align-items:center; gap:5px;
-                  background:rgba(11,30,63,0.75); padding:3px 8px; border-radius:12px;
+                  background:rgba(9,26,102,0.75); padding:3px 8px; border-radius:12px;
                   font-family:var(--f-texto); font-size:10px; color:var(--blanco);">
-      <span style="width:7px; height:7px; border-radius:50%; background:var(--peligro); animation:pulso 1.6s infinite;"></span>
+      <span style="width:7px; height:7px; border-radius:50%; background: var(--peligro-solido); animation:pulso 1.6s infinite;"></span>
       ${I18n.t("mapa.cam.en_directo")}
     </span>`;
 }
@@ -7108,7 +7106,7 @@ async function actualizarRayosVivo() {
   rayosEncuadre = R.rayosParaEncuadre(ref, datos.rayos, masCercanoRayos);
   // Punto de referencia y línea hasta el rayo más cercano: se ve de un
   // vistazo de qué está midiendo la frase.
-  L.circleMarker([ref.lat, ref.lon], { radius: 5, color: "#0B1E3F", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1 })
+  L.circleMarker([ref.lat, ref.lon], { radius: 5, color: "#0F2A8F", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1 })
     .bindTooltip(I18n.t("mapa.rayos.desde_aqui", { de: ref.lugar }))
     .addTo(capaRayosVivo);
   if (masCercanoRayos) {

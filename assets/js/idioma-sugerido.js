@@ -35,7 +35,7 @@
     const ir = document.createElement("a");
     ir.href = new URL(alt.href).pathname + location.search;
     ir.textContent = TXT.si;
-    Object.assign(ir.style, { color: "#fff", background: "#BE185D", borderRadius: "999px", padding: "4px 10px", textDecoration: "none" });
+    Object.assign(ir.style, { color: "#fff", background: "#1636B0", borderRadius: "999px", padding: "4px 10px", textDecoration: "none" });
     const cerrar = document.createElement("button");
     cerrar.type = "button";
     cerrar.textContent = "✕";

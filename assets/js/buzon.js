@@ -153,7 +153,7 @@ function css() {
     .enlace-buzon:hover, .enlace-buzon:focus-visible { color: var(--acento); }
     .buzon-fondo { position: fixed; inset: 0; z-index: 3600; background: rgba(5, 15, 35, 0.6); display: flex; align-items: flex-end; justify-content: center; }
     @media (min-width: 640px) { .buzon-fondo { align-items: center; } }
-    .buzon { background: var(--superficie, #fff); color: var(--tinta, #0B1E3F); width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto;
+    .buzon { background: var(--superficie, #fff); color: var(--tinta, #0F2A8F); width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto;
       border-radius: 18px 18px 0 0; padding: 18px 16px max(16px, env(safe-area-inset-bottom)); box-sizing: border-box; font-family: var(--f-texto, system-ui); }
     @media (min-width: 640px) { .buzon { border-radius: 18px; padding: 22px; } }
     .buzon h2 { font: 700 19px/1.2 var(--f-titulo, system-ui); margin: 0 0 6px; }

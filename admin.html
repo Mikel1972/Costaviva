@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Administración — Costaviva</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#0B1E3F" />
+<meta name="theme-color" content="#0F2A8F" />
 <!-- Foto de la pantalla de inicio (2026-10-09): precargada para que salga
      al instante; la de la orientación que toque. -->
 <link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <!-- Leaflet (el mismo de index.html) para el mapa del planificador. -->
@@ -121,14 +122,14 @@
   .estado.anulada { background: var(--peligro-fondo); color: var(--peligro-texto); }
 
   .modal-fondo {
-    display: none; position: fixed; inset: 0; background: rgba(11,30,63,0.45); z-index: 1000;
+    display: none; position: fixed; inset: 0; background: rgba(9,26,102,0.45); z-index: 1000;
     align-items: flex-end; justify-content: center;
   }
   .modal-fondo.visible { display: flex; }
   @media (min-width: 600px) { .modal-fondo { align-items: center; } }
   .modal {
     background: var(--fondo); width: 100%; max-width: 460px; max-height: 92dvh; overflow-y: auto;
-    border-radius: 24px 24px 0 0; padding: 18px 16px 20px; box-shadow: 0 -8px 30px rgba(11,30,63,0.3);
+    border-radius: 24px 24px 0 0; padding: 18px 16px 20px; box-shadow: 0 -8px 30px rgba(9,26,102,0.3);
   }
   @media (min-width: 600px) { .modal { border-radius: 24px; } }
   .modal h2 { font-family: var(--f-titulo); font-size: 19px; margin: 0 0 12px; }
@@ -154,7 +155,7 @@
   .pl-form fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
   .pl-tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: var(--superficie); font-size: 13px; }
   .pl-tarjeta header { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
-  .pl-nota { min-width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0B1E3F; }
+  .pl-nota { min-width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0F2A8F; }
   .pl-linea { margin: 3px 0; }
   .pl-meta { font-size: 11.5px; color: var(--tinta-2); margin: 3px 0; }
   .pl-aviso { margin: 3px 0; font-size: 12.5px; color: var(--tinta); }
@@ -169,12 +170,12 @@
   .pl-tramo.pl-ok { border-color: #2E9E4F; } .pl-tramo.pl-ojo { border-color: #E0A100; } .pl-tramo.pl-no { border-color: #D0342C; }
   .pl-lista { font-size: 12.5px; padding-left: 18px; }
   .pl-icono { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 13px; font-weight: 700; line-height: 1; }
-  .pl-parada { background: #0B1E3F; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); flex-direction: column; }
+  .pl-parada { background: #0F2A8F; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); flex-direction: column; }
   .pl-parada.pl-vuelta { background: #5B3A9E; }
   .pl-parada small { font-size: 9px; }
-  .pl-candidato { background: rgba(11,30,63,.35); color: #fff; width: 12px !important; height: 12px !important; margin: -6px 0 0 -6px !important; }
+  .pl-candidato { background: rgba(9,26,102,.35); color: #fff; width: 12px !important; height: 12px !important; margin: -6px 0 0 -6px !important; }
   .pl-planb { background: #1C7C8C; color: #fff; border: 2px solid #fff; }
-  .pl-refugio { background: #fff; color: #0B1E3F; border: 1px solid #0B1E3F; }
+  .pl-refugio { background: #fff; color: #0F2A8F; border: 1px solid #0F2A8F; }
   .pl-excluido { background: #fff; }
   .pl-ficha { font-size: 12.5px; display: grid; gap: 2px; max-width: 240px; }
 </style>

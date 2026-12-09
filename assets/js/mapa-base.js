@@ -40,9 +40,9 @@
   // más cerca se vería borroso y ya manda el detalle de OpenStreetMap).
   var ZOOM_MAX_RELIEVE = 11;
 
-  // Colores del estilo (tokens de assets/css/costaviva.css, en hexadecimal
+  // Colores del estilo (aspecto «Azulejo», assets/css/tokens.css, en hexadecimal
   // porque MapLibre no entiende var()).
-  var COLORES = { tierra: "#FFF6EE", mar: "#7CC3EA", rio: "#7CC3EA", rotuloMar: "#13305E" };
+  var COLORES = { tierra: "#EEF1F6", mar: "#8CB9EE", rio: "#8CB9EE", rotuloMar: "#0F2A8F" };
 
   // Devuelve el estilo con la tierra arena y el mar vivo. No toca nada más:
   // capas, fuentes y atribuciones del estilo original se quedan tal cual.

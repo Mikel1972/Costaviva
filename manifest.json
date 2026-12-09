@@ -8,8 +8,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0B1E3F",
-  "theme_color": "#0B1E3F",
+  "background_color": "#0F2A8F",
+  "theme_color": "#0F2A8F",
   "orientation": "any",
   "categories": ["sports", "weather", "navigation"],
   "icons": [
