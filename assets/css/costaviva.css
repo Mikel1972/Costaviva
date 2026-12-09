@@ -204,3 +204,17 @@ html table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
 html table.horas td.medida { font-weight: 800; }
 html table.horas td.ahora, html table.horas th.ahora { box-shadow: inset 3px 0 0 var(--ocre), inset -3px 0 0 var(--ocre); }
 html table.horas thead th.ahora { background: var(--ocre); color: var(--sobre-ocre); }
+
+/* Botón «📋 Datos en tabla» del mapa (2026-12-09, Mikel: «el pasar a tabla no
+   se ve con claridad… que las palabras se enciendan y se apaguen, que llame la
+   atención»). En el ordenador, píldora ocre con texto que late; en el móvil
+   (cabecera estrecha) se queda el icono, porque abajo ya está «Tabla». Sin
+   animación si el sistema pide menos movimiento. */
+.boton-tabla.cuenta-menu-btn { width: auto; border-radius: 999px; padding: 0 14px; gap: 6px; font-weight: 700;
+  background: var(--ocre); color: var(--sobre-ocre); box-shadow: 0 0 0 0 var(--ocre); animation: boton-tabla-halo 2.4s ease-in-out infinite; }
+.boton-tabla__texto { font-size: 14px; white-space: nowrap; animation: boton-tabla-late 2.4s ease-in-out infinite; }
+@keyframes boton-tabla-halo { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--ocre) 70%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in oklch, var(--ocre) 0%, transparent); } }
+@keyframes boton-tabla-late { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.boton-tabla:hover .boton-tabla__texto, .boton-tabla:focus-visible .boton-tabla__texto { animation: none; opacity: 1; }
+@media (max-width: 720px) { .boton-tabla.cuenta-menu-btn { width: 34px; padding: 0; } .boton-tabla__texto { display: none; } }
+@media (prefers-reduced-motion: reduce) { .boton-tabla.cuenta-menu-btn, .boton-tabla__texto { animation: none; } }
