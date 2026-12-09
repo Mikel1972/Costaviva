@@ -7819,8 +7819,8 @@ sitios y, al tocar uno, su tabla de horas.
   («pueblo», «mi punto»): un spot y un pueblo pueden llamarse igual. La
   cabecera lleva la marca («Costaviva») y el interruptor «Mapa | Tabla», sin
   el título «📋 Tabla» repetido.
-- **Pueblos de costa** `assets/datos/pueblos-costa.json` (3.055: ES 1.921,
-  PT 584, NZ 550; 108 kB), generado una vez con
+- **Pueblos de costa** `assets/datos/pueblos-costa.json` (3.073: ES 1.933,
+  PT 587, NZ 553; 108 kB), generado una vez con
   `scripts/pueblos/generar-pueblos-costa.mjs` (cabecera: cómo rehacerlo y
   cada decisión). Lugares de **GeoNames** (CC BY 4.0; Overpass de OSM no
   respondía desde la sesión). **Solo mar abierto** (2026-12-09, Mikel: «Hay
@@ -7832,10 +7832,20 @@ sitios y, al tocar uno, su tabla de horas.
   conectada con el mar del recorte por canales de ≥ 1,2 km, ensanchada otra
   vez 0,6 km (apertura), menos `ESTUARIOS_RIO` (hoy solo el Tajo interior,
   cuyo cuello de ~2 km no corta la regla). Un pueblo entra con agua de mar
-  abierto a ≤ 2 km de su punto; un barrio (PPLX) a ≤ 1 km. Resultado:
+  abierto a ≤ 2 km de su punto; un barrio (PPLX) a ≤ 1 km. Ciudades
+  grandes con el punto de GeoNames tierra adentro pero con playa o puerto
+  de mar abierto: lista corta `CIUDADES_FRENTE_MAR` del generador, cada una
+  con un ANCLA en su frente de mar (Barcelona en la Barceloneta, Valencia en
+  la Malvarrosa, Porto en la Foz, Gaia en Lavadores, Ferrol en Doniños,
+  Viveiro en Covas, Auckland en Mechanics Bay, Dunedin en St Clair…), que es
+  el punto de sus datos y su distancia; el generador falla si un ancla no
+  pasa la regla. Las de ≥ 50.000 habitantes que siguen fuera, cada una con
+  su motivo (ría/estuario como Barakaldo, Avilés, Irun, Lisboa; municipio
+  cuya playa ya está con su nombre, como Calvià o Mijas; interior), en la
+  cabecera del generador. No se afloja la regla para todos. Resultado:
   Bizkaia sin Barakaldo, Sestao, Asua, Astrabudua, Erandio, Leioa, Bilbao
   ni Portugalete (boca de la ría, 3,2 km); Rías Baixas dentro (Redondela,
-  Ferrol, Pontevedra fuera); Tajo interior, Douro, Ria de Aveiro y Mar Menor
+  Mugardos, Pontevedra fuera); Tajo interior, Ria de Aveiro y Mar Menor
   fuera; Ria Formosa (Faro, Olhão) dentro porque la tierra simplificada no
   separa la laguna; Manukau y el Waitematā exterior dentro, lo de tras el
   Harbour Bridge fuera. Test fijo de Bizkaia en `test/tabla.test.js`.

@@ -45,13 +45,16 @@
 //       - Galicia: las Rías Baixas y las rías anchas son mar (Baiona,
 //         Vigo, Cangas, Moaña, Bueu, Marín, Sanxenxo, Vilagarcía, Muros,
 //         A Coruña, Ares dentro). Fuera el fondo de las rías estrechas o tras
-//         una bocana estrecha: Redondela (tras Rande), Ferrol y Mugardos
-//         (tras la bocana), Betanzos, Pontevedra (2,6 km), Noia (2,3 km),
-//         Viveiro (2,5 km), Tui (Miño).
+//         una bocana estrecha: Redondela (tras Rande), Mugardos (tras la
+//         bocana de Ferrol), Betanzos, Pontevedra (2,6 km; Marín, Poio y
+//         Sanxenxo sí), Noia (2,3 km), Tui (Miño). Ferrol y Viveiro tienen
+//         playas de mar abierto en su municipio: entran con ancla
+//         (CIUDADES_FRENTE_MAR: Doniños, Covas).
 //       - Tajo: fuera Lisboa ciudad, Almada, Barreiro, Seixal, Montijo y
 //         Alcochete (ESTUARIOS_RIO); dentro Cascais, Oeiras, Paço de Arcos,
-//         Trafaria y Costa da Caparica. Porto y Gaia (Douro) fuera;
-//         Matosinhos dentro. Ria de Aveiro (Aveiro, Ílhavo): fuera.
+//         Trafaria y Costa da Caparica. Porto y Gaia: su punto está sobre el
+//         Douro, pero tienen playas atlánticas: entran con ancla (Foz,
+//         Lavadores). Matosinhos dentro. Ria de Aveiro (Aveiro, Ílhavo): fuera.
 //       - Ria Formosa: Faro y Olhão DENTRO (en la tierra de OSM simplificada
 //         a 0,003° la laguna y las islas barrera no se separan del mar; sus
 //         puertos salen al mar por las barras). Tavira (2,6 km) y Vila Real
@@ -60,14 +63,36 @@
 //       - Nueva Zelanda: Manukau es mar (Huia, Clarks Beach dentro;
 //         Onehunga 2,4 km fuera); Waitematā exterior también
 //         (Devonport, Takapuna, Mission Bay, St Heliers); el tramo tras el
-//         Harbour Bridge (Herne Bay, Ponsonby, Te Atatu, Hobsonville) y el
-//         punto de «Auckland» (2,3 km) quedan fuera. Fuera también el
-//         puerto interior de Tauranga, Whangarei, Otago Harbour (Dunedin,
-//         Port Chalmers), Pelorus y Milford Sound.
-//       - Ciudades cuyo punto de GeoNames está tierra adentro (Barcelona
-//         3,2 km, Valencia 5 km): fuera; quedan sus barrios de playa si
-//         GeoNames los tiene como PPLX y los spots públicos. Santander entra
-//         por el punto de su municipio (ADM3).
+//         Harbour Bridge (Herne Bay, Ponsonby, Te Atatu, Hobsonville) queda
+//         fuera; «Auckland» entra con ancla en Mechanics Bay. Fuera también
+//         el puerto interior de Tauranga (la ciudad entra con ancla en Mount
+//         Maunganui), Whangarei, Otago Harbour (Port Chalmers; Dunedin entra
+//         con ancla en St Clair), Pelorus y Milford Sound.
+//       - Ciudades grandes cuyo punto de GeoNames cae tierra adentro pero
+//         con frente de mar abierto: ancla en su playa o puerto
+//         (CIUDADES_FRENTE_MAR, abajo: Barcelona, Valencia, Castelló,
+//         Gandia, Motril, Chiclana, San Fernando, Telde, El Prat,
+//         Viladecans, Ferrol, Viveiro, Porto, Gaia, Funchal, Auckland,
+//         Dunedin, Tauranga). Santander entra por el punto de su municipio.
+//         Ciudades de ≥ 50.000 habitantes a ≤ 8 km del mar abierto que
+//         siguen FUERA, a propósito (2026-12-09):
+//           · ría o estuario, como Bilbao: Barakaldo, Avilés (ría; Salinas
+//             y San Juan de Nieva sí), Irun (Bidasoa; Hondarribia sí),
+//             Pontevedra, Lisboa, Amadora, Queluz, Cacém, Corroios (Tajo o
+//             tierra adentro de Lisboa), Invercargill (estuario del New
+//             River; Bluff sí), Porirua (su ensenada; Titahi Bay y
+//             Plimmerton sí);
+//           · el municipio sí tiene playa, pero ya está en la lista con su
+//             nombre: Calvià (Magaluf, Palmanova, Santa Ponsa), Mijas (La
+//             Cala de Mijas), Vélez-Málaga (Torre del Mar), El Ejido
+//             (Almerimar, Balerma), Sagunto (Grao de Murviedro), La Laguna
+//             (Bajamar, Punta del Hidalgo), Lower Hutt (Petone,
+//             Eastbourne), Getxo (Algorta es un barrio suyo);
+//           · ciudades o barrios de interior: L'Hospitalet, Cornellà, Sant
+//             Boi, Santa Coloma de Gramenet, Sant Vicent del Raspeig,
+//             Vila-real, los distritos de Barcelona (PPLX), «Centro» de Las
+//             Palmas, Manukau City, Papatoetoe, North Shore (PPLX; Takapuna
+//             y Devonport sí).
 //
 //   - Además deja assets/datos/mar-abierto.json: la misma regla en celdas
 //     de 0,005° (≤ 2 km del mar abierto) para el navegador
@@ -91,6 +116,37 @@ import { calcularMarAbierto, valorEn, mascaraGruesa, KM_PUEBLO, KM_BARRIO, KM_PU
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const CODIGOS = new Set(["PPL", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLC"]);
+// Ciudades grandes con frente de mar abierto cuyo punto de GeoNames cae
+// tierra adentro (2026-12-09, revisión: «Barcelona, Valencia, Porto… son
+// ciudades con kilómetros de playa»). No se afloja la regla para todos
+// (Barakaldo sigue fuera): cada una va con un ANCLA en su playa o puerto de
+// mar abierto, que es el punto que usa la app (datos y distancia). El
+// generador comprueba que cada ancla pasa la regla de mar abierto (≤
+// KM_PUEBLO) y falla si no. Solo se añade si la lista no tiene ya un lugar
+// con ese nombre a ≤ 15 km. [nombre, país, lat, lon, ancla].
+// Las ciudades de ≥ 50.000 habitantes a ≤ 8 km del mar abierto que siguen
+// fuera, y por qué, están en la cabecera (decisiones) y en CLAUDE.md.
+export const CIUDADES_FRENTE_MAR = [
+  ["Barcelona", "ES", 41.378, 2.192, "Barceloneta"],
+  ["Valencia", "ES", 39.478, -0.323, "Malvarrosa"],
+  ["Castelló de la Plana", "ES", 39.995, 0.035, "Platja del Pinar (El Grau)"],
+  ["Gandia", "ES", 38.997, -0.16, "Platja de Gandia"],
+  ["Motril", "ES", 36.718, -3.531, "Playa de Poniente"],
+  ["Chiclana de la Frontera", "ES", 36.375, -6.185, "Playa de la Barrosa"],
+  ["San Fernando", "ES", 36.437, -6.232, "Playa de Camposoto"],
+  ["Telde", "ES", 27.977, -15.375, "Playa de Salinetas"],
+  ["El Prat de Llobregat", "ES", 41.3, 2.11, "Platja del Prat"],
+  ["Viladecans", "ES", 41.276, 2.054, "Platja de Viladecans"],
+  ["Ferrol", "ES", 43.491, -8.318, "Praia de Doniños"],
+  ["Viveiro", "ES", 43.669, -7.598, "Praia de Covas"],
+  ["Porto", "PT", 41.157, -8.684, "Praia do Molhe (Foz)"],
+  ["Vila Nova de Gaia", "PT", 41.129, -8.668, "Praia de Lavadores"],
+  ["Funchal", "PT", 32.645, -16.905, "Porto do Funchal"],
+  ["Auckland", "NZ", -36.846, 174.79, "Mechanics Bay, inicio de Tamaki Drive (Waitematā)"],
+  ["Dunedin", "NZ", -45.912, 170.489, "St Clair Beach"],
+  ["Tauranga", "NZ", -37.632, 176.178, "Mount Maunganui Main Beach"],
+];
+
 const PAISES = [
   { cc: "ES", tierra: "es", municipio: "ADM3" },
   { cc: "PT", tierra: "es", municipio: "ADM2" },
@@ -140,6 +196,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const lineas = readFileSync(join(dir, `${p.cc}.txt`), "utf8").split("\n");
     const kmMar = (lat, lon) => valorEn(mares[p.tierra], lat, lon);
     pueblos.push(...filtrarCosteros(lineas, kmMar, { cc: p.cc, lonMas360: p.cc === "NZ", municipio: p.municipio }));
+  }
+  // Ciudades con ancla en su frente de mar abierto.
+  for (const [nombre, cc, lat, lon, ancla] of CIUDADES_FRENTE_MAR) {
+    const km = valorEn(mares[cc === "NZ" ? "nz" : "es"], lat, cc === "NZ" && lon < 0 ? lon + 360 : lon);
+    if (!(km <= KM_PUEBLO)) throw new Error(`ancla de ${nombre} (${ancla}) a ${km.toFixed(2)} km del mar abierto`);
+    const ya = pueblos.some((p) => p[3] === cc && norm(p[0]) === norm(nombre) && Math.abs(p[1] - lat) < 0.14 && Math.abs(p[2] - lon) < 0.18);
+    console.log(`ancla ${nombre} (${ancla}): ${km.toFixed(2)} km${ya ? ", ya estaba" : ""}`);
+    if (!ya) pueblos.push([nombre, lat, lon, cc]);
   }
   // Mismo nombre a menos de 1 km: uno solo.
   const vistos = [];

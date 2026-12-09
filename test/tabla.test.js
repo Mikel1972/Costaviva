@@ -172,10 +172,15 @@ test("pueblos de costa en Bizkaia: los de mar abierto sí, los de la ría de Bil
   // Portugalete (boca de la ría, a ~3 km del agua ancha del Abra): fuera por la regla.
   for (const n of ["Barakaldo", "Sestao", "Asua", "Astrabudua", "Erandio", "Galindo-Salcedillo", "Arriaga", "Bilbao", "Leioa", "Portugalete"]) assert.ok(!nombres.has(n), `sobra ${n}`);
   // Otras decisiones: estuario del Tajo fuera; Rías Baixas, Manukau y Waitematā exterior dentro.
+  // Barakaldo, Bilbao y Lisboa fuera aunque sean grandes (ría o estuario).
   const todos = JSON.parse(leer("assets/datos/pueblos-costa.json")).pueblos;
   const hay = (n, cc) => todos.some((x) => x[0] === n && x[3] === cc);
   for (const n of ["Baiona", "Vigo", "Moaña", "Bueu", "Sanxenxo", "Cascais", "Oeiras", "Trafaria", "Devonport", "Takapuna", "Mission Bay", "Huia"]) assert.ok(hay(n, n.match(/^(Baiona|Vigo|Moaña|Bueu|Sanxenxo)$/) ? "ES" : n.match(/^(Cascais|Oeiras|Trafaria)$/) ? "PT" : "NZ"), `falta ${n}`);
-  for (const [n, cc] of [["Lisbon", "PT"], ["Barreiro", "PT"], ["Montijo", "PT"], ["Alcochete", "PT"], ["Almada", "PT"], ["Aveiro", "PT"], ["Ferrol", "ES"], ["Redondela", "ES"], ["Los Alcázares", "ES"]]) assert.ok(!todos.some((x) => x[0] === n && x[3] === cc && !(n === "Almada" && x[1] > 38.8)), `sobra ${n}`);
+  // Ciudades con frente de mar abierto (CIUDADES_FRENTE_MAR): en su playa, no en su centro.
+  for (const [n, cc] of [["Barcelona", "ES"], ["Valencia", "ES"], ["Porto", "PT"], ["Vila Nova de Gaia", "PT"], ["Ferrol", "ES"], ["Viveiro", "ES"], ["Auckland", "NZ"], ["Málaga", "ES"], ["Cadiz", "ES"], ["Alicante", "ES"], ["Gijón", "ES"], ["A Coruña", "ES"], ["Donostia / San Sebastián", "ES"], ["Las Palmas de Gran Canaria", "ES"], ["Santa Cruz de Tenerife", "ES"], ["Matosinhos", "PT"]]) assert.ok(hay(n, cc), `falta ${n}`);
+  const bcn = todos.find((x) => x[0] === "Barcelona" && x[3] === "ES");
+  assert.ok(Math.abs(bcn[1] - 41.378) < 0.01 && Math.abs(bcn[2] - 2.192) < 0.01, "Barcelona en la Barceloneta");
+  for (const [n, cc] of [["Barakaldo", "ES"], ["Bilbao", "ES"], ["Lisbon", "PT"], ["Barreiro", "PT"], ["Montijo", "PT"], ["Alcochete", "PT"], ["Almada", "PT"], ["Aveiro", "PT"], ["Mugardos", "ES"], ["Redondela", "ES"], ["Los Alcázares", "ES"]]) assert.ok(!todos.some((x) => x[0] === n && x[3] === cc && !(n === "Almada" && x[1] > 38.8)), `sobra ${n}`);
 });
 
 test("mar abierto: una ría estrecha no es mar; una bahía ancha sí (geometría de juguete)", () => {
