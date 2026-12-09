@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-09T03:37:29.400Z",
+ "actualizado": "2026-12-09T04:04:25.933Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,33 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-03T03:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-02T03:37:36.545Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-03T03:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-02T03:37:36.545Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-02T09:00",
-   "antes": 0.8,
-   "referencia": 0.6,
-   "visto": "2026-12-02T03:37:36.545Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
