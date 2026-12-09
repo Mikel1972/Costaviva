@@ -7841,3 +7841,72 @@ sitios y, al tocar uno, su tabla de horas.
   `.solo-pc` de costaviva.css). `test/navegador/web.mjs` deja
   `cv-vista-inicio = mapa` por defecto para que las pruebas que abren `/` en
   el móvil sigan viendo el mapa (`vistaInicio: null` para probar la tabla).
+## Simulaciones por variable (2026-12-09, Mikel: «tenemos que hacer simulaciones. Aprende a hacerlas por variable»)
+
+Para los campos que solo tenían el valor de hoy (agua más cálida o más fría
+de lo normal, clorofila, frentes, claridad del agua, río): previsión de los
+próximos días con **un método por variable, elegido y validado contra el
+pasado**. Sin IA, sin API de pago, **sin Open-Meteo**, sin SQL. Los días
+simulados se llaman **«predicción»**, nunca «poco fiable» (Mikel).
+
+- **Robot** `.github/workflows/simulaciones.yml` (sin IA): `simular` cada
+  noche tras la bajada de Copernicus (06:23 UTC España y Portugal, tras `mar`;
+  18:13 UTC NZ, tras `capas_nz`) y a mano (`parte` = es | nz); `entrenar` los
+  domingos y a mano. `FUENTES_GRATUITAS=true` para el `schedule`, respeta
+  `AUTOMATION_PAUSED`, sin `pull_request` (Dependabot no lo lanza). Secrets
+  que ya había (Copernicus y `SUPABASE_SERVICE_ROLE_KEY`). Dependencias: las
+  de `scripts/fuentes/requirements.txt`.
+- **Salida** (bucket `fuentes-gratuitas`): `simulaciones/<es|nz>/<fecha>.json`
+  (el archivo, ~440 kB España y ~300 kB NZ), `ultimo.json` (lo que lee la
+  app), `evaluacion.json`; `simulaciones/rios/<region>/<AAAA-MM>.json` (foto
+  diaria de los caudales). Por spot y día: `dias[fecha][variable] = { valor,
+  banda, metodo, publicable }` + `observado` (para evaluar). En el repo:
+  `datos-robots/simulaciones/EVALUACION.md` (commit nocturno [skip ci]) y
+  `modelo-claridad.json` (commit de los domingos).
+- **Lector para la app** `assets/js/simulaciones.js` (puro; aún no lo usa
+  ninguna página: la tabla de `/tabla` lo puede leer): `cargarSimulacion`,
+  `valorSimulado` (null si no es publicable), `simulacionDelDia`,
+  `etiquetaDia` (siempre «predicción»), `atribucionSimulacion` (texto de
+  Copernicus + DOIs; MET Norway en la claridad), `variablesPublicables`.
+- **Métodos** (detalle y números en `EVALUACION.md`):
+  - **Agua / anomalía / racha**: la temperatura que ya prevé Copernicus
+    (columna `sst` de `mar/spots.json` y `mar/nz/spots.json`, 9-10 días)
+    menos `climatologia-agua/`; racha de Hobday (`estadoAgua` de
+    `avisos-agua.js`) con los días observados seguidos de los previstos.
+  - **Clorofila**: persistencia amortiguada del satélite (AR(1) en log10 hacia
+    la media de 30 días del spot, `rho^h` ajustado cada noche). El modelo
+    biogeoquímico (IBI_ANALYSISFORECAST_BGC_005_004) se probó
+    (`estudio-clorofila-bgc.py`) y perdía contra la persistencia incluso con
+    su análisis. Satélite a ≥ 5 km de la costa (8 en NZ); **sin datos en el
+    Mediterráneo** (el producto atlántico no lo cubre, como la capa 🌿).
+  - **Frente**: el frente térmico de la capa 〰 Frentes (funciones de
+    `descargar-capas.py`, importadas) sobre la temperatura prevista de cada
+    día; distancia al spot (`null` = ninguno a menos de 50 km).
+  - **Claridad** (cámaras de España): regresión logística ordinal escrita a
+    mano con la última clase, oleaje, lluvia, viento hacia tierra y nubes
+    (`entrenar-claridad.mjs`; oleaje pasado con `historico-claridad.py`).
+  - **Río**: omitido (sin histórico de caudales); empieza a guardarse.
+- **Validación** (`logica.mjs`): cada noche, con los ficheros de los 60 días
+  anteriores, error del método frente a la persistencia y a lo normal por
+  días de antelación. **`publicable: true` solo con ≥ 100 pares, ≥ 10 días de
+  emisión, error menor que la persistencia con t ≥ 1,645 (mejora media por
+  día entre su error típico) y no mayor que lo normal.** Banda = cuantiles 10
+  y 90 del error de ese día de antelación (solo con evaluación suficiente).
+  Mientras no haya pares de verdad vale la retrospectiva (clorofila: origen
+  rodante con el satélite visto; claridad: la del entrenamiento).
+- **Estado al crear (9-12)**: se publica solo la clorofila de NZ (días 0-2,
+  12-16 % mejor que la persistencia). Agua, anomalía, racha y frente: Copernicus
+  no guarda previsiones pasadas, así que se miden desde la primera noche
+  (día 1 de antelación evaluable a partir de ~12 noches). Clorofila de
+  España: gana a la persistencia pero aún no con claridad. Claridad: como
+  clase no gana a la persistencia (sí como probabilidad): no se publica.
+- **Atribución**: «Generated using E.U. Copernicus Marine Service
+  Information» + los DOIs del fichero (`dois`): física 10.48670/moi-00027 /
+  moi-00016, climatología moi-00029 / moi-00021, oleaje moi-00025, satélite
+  de clorofila moi-00288 / moi-00279 (los dos ya citados por la capa 🌿).
+  Ningún producto nuevo de Copernicus en lo publicado (el BGC, moi-00026,
+  solo en el estudio). MET Norway (CC BY 4.0) en la claridad.
+- **Primera vez**: tras el merge, lanzar a mano `Simulaciones por variable`
+  con `es` y con `nz` (desde main). Hasta entonces no hay `ultimo.json`.
+- Tests: `test/simulaciones.test.js` y `test/simulaciones_test.py` (en
+  `tests.yml`).
