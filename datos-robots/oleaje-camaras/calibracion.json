@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-09T07:07:16.827Z",
- "lineasHistorial": 16423,
+ "fecha": "2026-12-09T08:38:25.504Z",
+ "lineasHistorial": 16434,
  "etiquetas": 2423,
  "etiquetasClaude": 363,
  "calibracion": {
@@ -721,16 +721,16 @@
    "cerca": 0.234
   },
   "bakio": {
-   "n": 54,
+   "n": 55,
    "suficiente": false,
-   "lineas": 0.024,
-   "cerca": -0.014
+   "lineas": 0.028,
+   "cerca": -0.019
   },
   "donostia": {
-   "n": 10,
+   "n": 11,
    "suficiente": false,
-   "lineas": -0.142,
-   "cerca": 0.615
+   "lineas": -0.39,
+   "cerca": 0.74
   },
   "getaria": {
    "n": 3,
