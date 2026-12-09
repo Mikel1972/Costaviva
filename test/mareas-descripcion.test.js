@@ -57,11 +57,12 @@ test("/mareas/<spot>: descripción, og y twitter sin horas; título y h1 iguales
   assert.equal(desc(renderizarPagina({ slug: "bakio", nombre: "Bakio", bloques: [], marea: null }, [])), descripcionMarea("Bakio"));
 });
 
-test("congeladas: Getxo, Las Palmas, Santander y Santoña siguen con la descripción con datos", () => {
+test("congeladas: desde el 2026-12-09 Getxo, Las Palmas, Santander y Santoña ya llevan la descripción sin horas; NZ sigue congelada", () => {
   for (const [slug, nombre] of [["getxo", "Getxo (Ereaga)"], ["laspalmas", "Las Palmas"], ["santander", "Santander"], ["santona", "Santoña"]]) {
-    assert.equal(descripcionCongelada(`/mareas/${slug}`), true, slug);
+    assert.equal(descripcionCongelada(`/mareas/${slug}`), false, slug);
     const h = renderizarPagina(spot(slug, nombre), []);
-    assert.match(desc(h), /^Mareas en .+ hoy: próxima pleamar 17:55 \(4\.03 m\), bajamar 23:52 \(0\.73 m\); oleaje/, slug);
+    assert.match(desc(h), /^Tabla de mareas de .+ hoy y mañana: horas de pleamar y bajamar/, slug);
+    assert.doesNotMatch(desc(h), /17:55|23:52/, slug);
     assert.match(titulo(h), /^Tabla de mareas de .+ hoy y mañana/);
   }
   for (const r of ["/mareas/bakio", "/mareas/getxo2", "/pt/mareas/getxo", "/en/tides/santander"]) assert.equal(descripcionCongelada(r), false, r);

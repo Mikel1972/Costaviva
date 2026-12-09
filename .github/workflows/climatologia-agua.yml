@@ -1,0 +1,104 @@
+name: Climatología del agua (Copernicus Marine)
+
+# 2026-12-09 (Mikel: «¿no puedes encenderlo?»): lo normal de la temperatura
+# del agua en cada spot para el aviso de ola de calor marina / agua más fría
+# de lo normal (assets/js/avisos-agua.js, CLAUDE.md «Avisos del agua»). Sin
+# IA, sin API de pago y sin Open-Meteo: reanálisis de Copernicus Marine (uso
+# comercial permitido con su atribución y DOI).
+#
+#   es  IBI_MULTIYEAR_PHY_005_002 (DOI 10.48670/moi-00029)
+#       cmems_mod_ibi_phy-temp_my_0.027deg_P1D-m, thetao en superficie
+#   nz  GLOBAL_MULTIYEAR_PHY_001_030 (DOI 10.48670/moi-00021)
+#       cmems_mod_glo_phy_my_0.083deg_P1D-m, thetao en superficie
+#
+# Periodo 2016-2025 (10 años completos). Media, p10 y p90 de cada día del
+# año (ventana de 11 días, suavizado de 31, Hobday 2016) en la celda de
+# cada spot -> fuentes-gratuitas/climatologia-agua/<spot>.json (~7 kB).
+# El agua de cada día la deja fuentes-gratuitas.yml en agua-diaria/.
+#
+# Solo a mano (workflow_dispatch), una vez y luego una vez al año (en enero,
+# subiendo los años de referencia). Reanudable: salta los spots que ya están
+# en Storage con el mismo periodo (salvo «rehacer»), y lo escrito se sube
+# aunque el job se corte. Medido sin cuenta sobre el Zarr público (3 spots):
+# ~3 s por bloque de 16x16 celdas en IBI; ~74 bloques para los 105 spots de
+# España y Portugal (unos minutos) y ~20 s por bloque en GLOBAL (NZ).
+#
+# Necesita: secrets.COPERNICUSMARINE_USERNAME / _PASSWORD (ya puestos) y
+# secrets.SUPABASE_SERVICE_ROLE_KEY. Respeta AUTOMATION_PAUSED.
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "es (España y Portugal, IBI), nz (Nueva Zelanda, GLOBAL) o todas"
+        required: true
+        default: "todas"
+      desde_anio:
+        description: "primer año de referencia"
+        required: false
+        default: "2016"
+      hasta_anio:
+        description: "último año de referencia (completo)"
+        required: false
+        default: "2025"
+      max_spots:
+        description: "como mucho N spots por región en esta ejecución (0 = todos)"
+        required: false
+        default: "0"
+      rehacer:
+        description: "true = recalcular también los que ya están en Storage"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: climatologia-agua
+  cancel-in-progress: false
+
+jobs:
+  climatologia:
+    if: vars.AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar el toolbox de Copernicus Marine
+        run: pip install --quiet -r scripts/fuentes/requirements.txt
+      - name: Climatología de cada spot
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          REGION: ${{ inputs.region }}
+          DESDE: ${{ inputs.desde_anio }}
+          HASTA: ${{ inputs.hasta_anio }}
+          MAX_SPOTS: ${{ inputs.max_spots }}
+          REHACER: ${{ inputs.rehacer }}
+        run: |
+          case "$REGION" in es) regiones="es";; nz) regiones="nz";; todas) regiones="es nz";; *) echo "::error::región desconocida: $REGION"; exit 1;; esac
+          [[ "$DESDE" =~ ^[0-9]{4}$ && "$HASTA" =~ ^[0-9]{4}$ && "$MAX_SPOTS" =~ ^[0-9]+$ ]] || { echo "::error::años o max_spots no válidos"; exit 1; }
+          extra=""; [ "$REHACER" = "true" ] && extra="--rehacer"
+          for r in $regiones; do
+            node scripts/fuentes/puntos.mjs --region "$r" > "/tmp/puntos-$r.json"
+            python -I scripts/fuentes/climatologia-agua.py --region "$r" --puntos "/tmp/puntos-$r.json" \
+              --salida /tmp/climatologia --desde-anio "$DESDE" --hasta-anio "$HASTA" --max-spots "$MAX_SPOTS" $extra \
+              --existentes-url https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/
+          done
+      - name: Subir a Supabase Storage
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUBIR_CACHE_SEGUNDOS: "86400"
+        run: |
+          if [ ! -d /tmp/climatologia/climatologia-agua ]; then echo "Nada nuevo que subir."; exit 0; fi
+          ls /tmp/climatologia/climatologia-agua | wc -l
+          du -sh /tmp/climatologia/climatologia-agua
+          node scripts/fuentes/subir-storage.mjs /tmp/climatologia

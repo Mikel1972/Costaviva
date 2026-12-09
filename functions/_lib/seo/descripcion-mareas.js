@@ -15,8 +15,9 @@
 // (y añadir sus páginas a una medida nueva en medidas.json); ver CLAUDE.md,
 // «Descripción de las páginas de mareas sin horas».
 export const DESCRIPCION_CONGELADA = [
-  // pueblos-mareas (2026-11-25, PR #625): «Getxo (Ereaga) y Bilbao», etc.
-  { patron: /^\/mareas\/(getxo|laspalmas|santander|santona)$/, medida: "pueblos-mareas", hasta: "2026-12-09" },
+  // pueblos-mareas (Getxo, Las Palmas, Santander, Santoña) acabó el
+  // 2026-12-09: ya llevan la descripción sin horas (medida
+  // mareas-descripcion-pueblos).
   // mareas-nz-hoy-y-manana (2026-11-28). Las de Nueva Zelanda salen de
   // paginas-en.js/paginas-nz.js, que este cambio no toca: van aquí para que
   // quede escrito y para que la medida nueva las excluya.

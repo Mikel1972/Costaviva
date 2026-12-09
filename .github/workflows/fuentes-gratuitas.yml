@@ -14,6 +14,8 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #   mar         1 vez al día (tras la pasada de las 02:00 UTC de IBI):
 #               modelo IBI de Copernicus Marine para spots y boyas ->
 #               fuentes-gratuitas/mar/spots.json y mar/celdas/*.json
+#               + agua de cada día de los spots -> agua-diaria/es/<mes>.json
+#               (avisos del agua, 2026-12-09; climatología: climatologia-agua.yml)
 #               + franja costera de España y Portugal (fase 2) ->
 #               mar/celdas/*.json, y capas del mapa de clorofila (satélite)
 #               y temperatura del agua -> capas/*.json; 〰 frentes y
@@ -25,7 +27,8 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #   capas_nz    1 vez al día (16:53 UTC, de madrugada en NZ) y a mano:
 #               mar de los spots de NZ (olas, mar de fondo, agua, corriente)
 #               con Copernicus GLOBAL -> mar/nz/spots.json y mar/celdas/
-#               (2026-12-05) y capas del mar de Nueva Zelanda ->
+#               (2026-12-05), agua de cada día agua-diaria/nz/ (2026-12-09)
+#               y capas del mar de Nueva Zelanda ->
 #               capas/nz/*.json (NZ activa desde el 2026-10-11, PR #176)
 #   historico_frentes  solo a mano (workflow_dispatch): histórico hacia atrás
 #               de 〰 Frentes para el aprendizaje, un fichero por día
@@ -158,6 +161,17 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/fuentes/subir-storage.mjs /tmp/instantanea
+      # Agua de cada día de los spots (2026-12-09, avisos del agua): media de
+      # cada día UTC ya pasado de la temperatura de IBI que se acaba de bajar,
+      # fusionada con lo guardado -> agua-diaria/es/<AAAA-MM>.json. Solo
+      # Copernicus (sin Open-Meteo); la compara assets/js/avisos-agua.js con
+      # climatologia-agua/ (climatologia-agua.yml). Sin IA, ~20 kB por mes.
+      - name: Agua de cada día (avisos del agua)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/agua-diaria.mjs --spots /tmp/instantanea/mar/spots.json --region es --salida /tmp/agua-diaria
+          node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria
       # Las capas van aparte (otro directorio y otra subida): si fallan, el
       # job sale en rojo pero los datos de mar de los spots ya están subidos.
       # Clorofila y temperatura se escriben antes que 〰 Frentes: si los
@@ -328,6 +342,14 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/fuentes/subir-storage.mjs /tmp/mar-nz
+      # Agua de cada día de los spots de NZ (avisos del agua, 2026-12-09):
+      # agua-diaria/nz/<AAAA-MM>.json desde la temperatura de GLOBAL.
+      - name: Agua de cada día de NZ (avisos del agua)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/agua-diaria.mjs --spots /tmp/mar-nz/mar/nz/spots.json --region nz --salida /tmp/agua-diaria-nz
+          node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria-nz
       - name: Capas de NZ (Copernicus GLOBAL)
         if: ${{ !cancelled() }}
         env:

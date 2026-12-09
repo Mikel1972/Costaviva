@@ -2116,6 +2116,12 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   Marine Service Information» con los 4 DOIs (`meteo.js`, i18n
   `mapa.atrib.meteo*`, `meteo.atrib.copernicus`, pies de las páginas
   públicas y de los reels). Open-Meteo solo si una respuesta sale de allí.
+- **Ola de calor marina** (2026-12-09, sección «Avisos del agua»): solo
+  Copernicus. Climatología 2016-2025 de los reanálisis IBI_MULTIYEAR_PHY_005_002
+  (DOI 10.48670/moi-00029) y GLOBAL_MULTIYEAR_PHY_001_030 (moi-00021) en
+  `climatologia-agua/` (`climatologia-agua.yml`, a mano) y el agua de cada
+  día del análisis en `agua-diaria/` (jobs `mar` y `capas_nz`). La tarjeta
+  cita la atribución y esos DOIs; las series por spot (Open-Meteo) no se usan.
 - `scripts/fuentes/periodo-boyas.mjs` sin key no recalcula (la tabla
   guardada sigue). `comparar-boyas.mjs` sin key se queda sin la columna de
   Open-Meteo (cada fuente va en su try).
@@ -3153,10 +3159,9 @@ CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
   `mareas-descripcion-fresca` en `datos-robots/seo/medidas.json`.
 - **Excepciones con fecha** (`DESCRIPCION_CONGELADA`, mismo fichero): no se
   cambia a mitad de una medida de SEO que mide título o descripción.
-  /mareas/(getxo|laspalmas|santander|santona) siguen con la descripción con
-  datos hasta el **2026-12-09** (`pueblos-mareas`); quien llegue ese día (la
-  tarea programada que fusiona la PR #703 puede hacerlo) quita su línea y
-  añade esas cuatro a una medida nueva. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
+  /mareas/(getxo|laspalmas|santander|santona) siguieron con la descripción
+  con datos hasta el 2026-12-09 (`pueblos-mareas`); ese día se quitó su
+  línea y pasaron a la medida `mareas-descripcion-pueblos`. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
   hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
   con horas en la descripción: al acabar la medida, pasarlas a
   `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
@@ -7630,45 +7635,81 @@ migración `20261206150000_punto_captura_picada.sql`, aplicada el 2026-12-06).
 ## Avisos del agua: ola de calor marina y agua dulce de los ríos (2026-12-08, pedido de Mikel)
 
 Idea sacada de un servicio irlandés de acuicultura (olas de calor marinas y
-agua menos salada tras las crecidas). Sin IA, sin API de pago, sin llamadas
-nuevas a Open-Meteo: solo datos que la app ya tiene. Lógica pura en
-`assets/js/avisos-agua.js` (test `test/avisos-agua.test.js`, en `tests.yml`).
+agua menos salada tras las crecidas). Sin IA, sin API de pago y **sin
+Open-Meteo**. Lógica pura en `assets/js/avisos-agua.js` (tests
+`test/avisos-agua.test.js`, `test/agua-diaria.test.js` y
+`test/climatologia_agua_test.py`, en `tests.yml`).
 
 - **Dónde:** tarjeta «AVISOS DEL AGUA» del panel del spot de `index.html`
   (debajo de la temperatura del agua), oculta si no hay nada que avisar. No
   sale en las páginas públicas (sin cambios de SEO ni medida nueva).
-- **Ola de calor marina / agua más fría de lo normal** (Hobday et al. 2016,
-  versión sencilla): media diaria del agua de la serie del spot
-  (`series/<spot>/<AAAA-MM>.json`, sección «Series históricas por spot»)
-  frente a las mismas fechas ± 5 días de los OTROS años guardados (desde
-  2022). Aviso solo con ≥ 5 días seguidos por encima del percentil 90 (o por
-  debajo del 10, Schlegel 2017); el tamaño es la diferencia con la media de
-  esas fechas, en °C (°F en imperial, `I18n.difTemp`). Sin 3 años con ≥ 8 de
-  los 11 días de la ventana, o sin un día completo (≥ 20 h) en los 3 últimos:
-  nada (no se adivina). **Fuente: solo meses de Copernicus Marine / ERA5**
-  (`fuenteAguaComercial`, campo `fuentes.mar` o `fuentes.agua` de cada mes):
-  las series de hoy son de Open-Meteo (`fuentes.mar: "marine"`) y Costaviva
-  es comercial sin plan de Open-Meteo (sección «Sin Open-Meteo»), así que
-  **hoy el aviso de temperatura no sale nunca**, ni en la app ni en la
-  matriz (null). Se enciende solo cuando las series vengan de
-  Copernicus/ERA5 (paso 2); un mes sin fuente cuenta como Open-Meteo. El
-  panel pide primero el mes actual y, si no es de una fuente comercial, no
-  pide más. El texto dice el día y los años comparados y que
-  con pocos años es orientativo (la definición oficial usa 30 años, umbral
-  suavizado y junta rachas separadas por 1-2 días; aquí no). Solo spots
-  públicos; el navegador baja ~10-14 meses pequeños de Storage una vez por
-  spot y día. Mientras el relleno de las series no tenga 3 años de ese
-  spot, no sale.
+- **Ola de calor marina / agua más fría de lo normal** (Hobday et al. 2016;
+  la fría, Schlegel 2017). **Encendido el 2026-12-09** (Mikel: «¿no puedes
+  encenderlo?») **solo con Copernicus Marine** (uso comercial permitido con
+  «Generated using E.U. Copernicus Marine Service Information» + DOI; la
+  tarjeta lo cita en `panelAvisoTempFuente` con los DOIs enlazados). Antes
+  comparaba con las series por spot, que son de Open-Meteo, y por eso estaba
+  apagado; **las series ya no se usan para nada aquí**.
+  - **Lo normal** = `fuentes-gratuitas/climatologia-agua/<spot>.json` (~7 kB
+    por spot): media, p10 y p90 de cada día del año (calendario de 366
+    días; índice 59 = 29-F, en años no bisiestos cae en el 1 de marzo) en la
+    celda del spot, con los 10 años **2016-2025** del reanálisis, ventana de
+    11 días y suavizado circular de 31 (Hobday). Sin 7 de los 10 años con
+    ≥ 8 de los 11 días, ese día es null. Datasets (comprobados con
+    `copernicusmarine describe` el 2026-12-09): España y Portugal
+    `cmems_mod_ibi_phy-temp_my_0.027deg_P1D-m` (IBI_MULTIYEAR_PHY_005_002,
+    DOI 10.48670/moi-00029, 1993-01-01..2026-09-08, 1/36°); NZ
+    `cmems_mod_glo_phy_my_0.083deg_P1D-m` (GLOBAL_MULTIYEAR_PHY_001_030,
+    DOI 10.48670/moi-00021, 1993-01-01..2026-10-27, 1/12°); `thetao` del
+    primer nivel (0,494 m).
+  - **Robot**: `scripts/fuentes/climatologia-agua.py` (como
+    `descargar-ibi.py`: toolbox `copernicusmarine==2.5.0`, mismos secrets,
+    arco-time-series, solo los bloques 16x16 con algún spot, celda de mar
+    más cercana a ≤ 0,25° con un día de arco-geo-series), workflow
+    **`climatologia-agua.yml`, solo a mano** (región es/nz/todas, años,
+    `max_spots`, `rehacer`). Reanudable: salta lo que ya está en Storage con
+    el mismo periodo, y lo escrito se sube aunque el job se corte.
+    `--prueba` = datos sintéticos sin red. Medido sobre el Zarr público con
+    3 spots: ~3 s por bloque en IBI (los 105 spots de España y Portugal son
+    ~74 bloques: unos minutos) y ~20 s por bloque en GLOBAL. **Hay que
+    lanzarlo una vez** tras el merge (desde main, región «todas») y luego
+    cada enero subiendo los años de referencia.
+  - **El agua de cada día** = `fuentes-gratuitas/agua-diaria/<es|nz>/<AAAA-MM>.json`
+    (~20 kB por mes, todos los spots: `spots.<slug>[día-1]`, °C): media de
+    cada día UTC ya pasado (≥ 20 h) de la columna `sst` que acaba de bajar
+    `descargar-ibi.py` (IBI_ANALYSISFORECAST_PHY_005_001 en el job `mar`,
+    GLOBAL_ANALYSISFORECAST_PHY_001_024 en `capas_nz`; trae 10 días atrás),
+    con `scripts/fuentes/agua-diaria.mjs`. Se fusiona con el mes guardado
+    (lo nuevo pisa, un null no borra; si Storage falla al leer, el paso sale
+    en rojo en vez de pisar la historia) y se queda para siempre (la matriz
+    lo usa para fechas pasadas). Solo acepta instantáneas `copernicus-*`.
+  - **Regla**: aviso solo con ≥ 5 días seguidos por encima del p90 de su
+    fecha (o por debajo del p10); tamaño = agua del día − media de esa fecha
+    (°C, °F en imperial con `I18n.difTemp`). La racha se cuenta hacia atrás
+    hasta 30 días o hasta el primer día sin dato: entonces sale «N+». Sin
+    climatología, sin dato en los 3 últimos días o con un fichero que no sea
+    de Copernicus (`fuenteAguaComercial`): nada, no se adivina. El panel
+    pide primero la climatología; sin ella no pide más. La nota dice el día
+    y el periodo («Copernicus Marine, 2016–2025») y que 10 años de
+    referencia (la oficial usa 30) lo hacen orientativo.
+  - **Al empezar**: el primer día tras el merge solo hay los 10 días que
+    trae la instantánea, así que una racha larga sale como «10+» al
+    principio. Las fechas anteriores a esos 10 días no tienen dato diario
+    (la matriz las deja null). Climatología (reanálisis) y dato del día
+    (análisis) son modelos distintos de Copernicus en la misma rejilla:
+    puede haber un sesgo pequeño entre ellos.
 - **Agua dulce de los ríos:** el río del spot (`assets/datos/rios.json`,
   `spotCosta`) con caudal real ≥ su umbral alto (el oficial de la
   confederación o de la ACA; en NZ, el de `kiwis-waikato.js` sobre la mediana
   de 30 días). Ríos sin aforo real (los vascos) o sin umbral (Segura,
   Lagares): nada.
-- **Matriz de momentos** (`VERSION_MATRIZ` 4, se recalculan las filas):
-  `momento.ola_calor_marina` (calor / frio / normal / null),
-  `momento.anomalia_temp_agua` (°C), `momento.dias_extremo_agua` y
-  `momento.rio_crecido` (true / false / null). Los tres de temperatura salen
-  null mientras las series sean de Open-Meteo (mismo filtro de fuente). En la exportación anónima,
+- **Matriz de momentos** (`VERSION_MATRIZ` 4): `momento.ola_calor_marina`
+  (calor / frio / normal / null), `momento.anomalia_temp_agua` (°C),
+  `momento.dias_extremo_agua` y `momento.rio_crecido` (true / false / null).
+  Desde el 2026-12-09 los tres de temperatura salen de la misma
+  climatología y `agua-diaria/` (spot público a ≤ 15 km del momento), sin
+  cambio de versión: antes eran siempre null y no hay dato diario de
+  Copernicus anterior al primer día del robot. En la exportación anónima,
   `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.
 ## Avistamientos del diario (2026-12-08)
 
