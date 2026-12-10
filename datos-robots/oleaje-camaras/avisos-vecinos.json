@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-10T21:07:35.461Z",
+ "actualizado": "2026-12-10T21:37:32.359Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 2,
-   "bajo": 1,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "deba",
    "alto": 0,
@@ -20,7 +12,7 @@
   },
   {
    "clave": "mundaka",
-   "alto": 5,
+   "alto": 6,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -52,15 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T21:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-12-03T21:37:29.290Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1743,6 +1726,24 @@
    "antes": 0.7,
    "referencia": 0.4,
    "visto": "2026-12-10T18:37:29.894Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T21:00",
+   "antes": 0.9,
+   "referencia": 0.8,
+   "visto": "2026-12-10T21:37:32.359Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T03:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-10T21:37:32.359Z"
   }
  ]
 }
