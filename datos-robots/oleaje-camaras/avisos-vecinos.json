@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T10:40:11.466Z",
+ "actualizado": "2026-12-10T11:09:28.459Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1694,6 +1694,33 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-10T09:40:12.375Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-10T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-10T11:09:28.459Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "bajo",
+   "horaISO": "2026-12-10T15:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-10T11:09:28.459Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T12:00",
+   "antes": 0.6,
+   "referencia": 0.4,
+   "visto": "2026-12-10T11:09:28.459Z"
   }
  ]
 }
