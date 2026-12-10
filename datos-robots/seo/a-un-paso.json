@@ -1,6 +1,6 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-10T05:09:01.327Z",
+ "generado": "2026-12-10T15:54:49.191Z",
  "hasta": "2026-12-07",
  "paginas": [
   {
