@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T06:37:27.154Z",
+ "actualizado": "2026-12-10T07:07:26.424Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,24 +21,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-04T06:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-03T06:37:31.669Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T06:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-03T06:37:31.669Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
