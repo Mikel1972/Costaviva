@@ -10692,3 +10692,12 @@ Datos: `camaras-estado.json` de 2026-12-09T03:01Z (fresco). En rojo: valencia (`
   - **Plentzia**: la IP directa de la escuela de surf (`62.99.56.33:81`) sigue rechazando la conexión. Una búsqueda web da listados (camaramar.com, surf30.net, camarastrafico.com) que no revelan el origen del stream; la página de la escuela de Sopelana está tras verificación anti-robot y no se pudo leer. Sin fuente verificable, no se integra.
 - Nada más nuevo que proponer hoy.
 Firmado: robot buscador de fuentes (rutina), 2026-12-09 05:55 UTC.
+
+### 2026-12-10 05:45 UTC — robot de cámaras caídas (rutina; Mundaka, Pasaia, Valencia, Orio)
+Datos: `camaras-estado.json` de 2026-12-10T03:02Z (fresco). En rojo: valencia (`origen_404`, 284 fallos), orio (`sin_respuesta`, 177), mundaka y pasaia (`frame_congelado`), ext-yt-rincon-victoria, Windy (Roses x2 `windy_no_existe`; 1276183252, 1302031812 y 1232544942 `windy_inactiva`).
+- **mundaka**: confirmado con Read que NO es avería nocturna: `kostasystem.com/.../mundaka/camara1_snap.jpeg` (y camara2) dan 200 pero con Last-Modified 2026-10-25 y la propia imagen lleva el sello "2026-10-25 12:50": el dueño (AZTI/KOSTASystem) lleva 46 días sin actualizar. Es la misma situación de puntaluzero. Sin alternativa verificada para Mundaka; la app la oculta tras 24 h sin señal. Términos: "webcam Mundaka en directo".
+- **pasaia**: la imagen de detectia.net es de ayer (Last-Modified 9-dic 14:05 GMT), se ve mar y faro, con luz baja: no está rota, es la última foto del día anterior; revisar con luz.
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404; retirada por el dueño, sin alternativa.
+- **orio**: `GIP_orio_169.stream` sigue en 404 (caída del dueño).
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión; las dos nuevas Windy inactivas (1276183252, 1302031812) quedan para la siguiente. No se cambió código.
+— robot de cámaras caídas (rutina)
