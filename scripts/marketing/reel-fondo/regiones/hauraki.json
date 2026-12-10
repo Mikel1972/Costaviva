@@ -1,0 +1,77 @@
+{
+  "id": "hauraki",
+  "caja": {
+    "oeste": 174.7,
+    "este": 175.6,
+    "sur": -37.0,
+    "norte": -36.3
+  },
+  "mar": "gebco",
+  "tierra": "copernicus",
+  "paso_m": 150,
+  "titulo": "What's under<br>the Hauraki Gulf?",
+  "frase_final": "Fish live on the drop-offs. <em>Costaviva tells you when to go.</em>",
+  "rotulo_contador": "SEA LEVEL",
+  "cta": "costaviva.org",
+  "creditos": [
+    "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
+    "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
+    "Vertical ×12. Not for navigation."
+  ],
+  "render": {
+    "exageracion": 12,
+    "camara": {
+      "azimut": [
+        -160,
+        -150
+      ],
+      "elevacion": [
+        40,
+        35
+      ],
+      "distancia": [
+        200,
+        260
+      ],
+      "objetivo": [
+        [
+          0,
+          -1,
+          5
+        ],
+        [
+          0,
+          -1,
+          0
+        ]
+      ]
+    }
+  },
+  "etiquetas": [
+    {
+      "texto": "Auckland",
+      "tipo": "pueblo",
+      "lon": 174.763,
+      "lat": -36.848
+    },
+    {
+      "texto": "Waiheke",
+      "tipo": "pueblo",
+      "lon": 175.05,
+      "lat": -36.79
+    },
+    {
+      "texto": "Coromandel",
+      "tipo": "pueblo",
+      "lon": 175.497,
+      "lat": -36.758
+    },
+    {
+      "texto": "20 m contour",
+      "tipo": "veril",
+      "isobata": -20,
+      "lon": 175.2,
+      "lat": -36.6
+    }
+  ]
+}

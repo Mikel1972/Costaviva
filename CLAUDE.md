@@ -8141,3 +8141,27 @@ simulados se llaman **«predicción»**, nunca «poco fiable» (Mikel).
   con `es` y con `nz` (desde main). Hasta entonces no hay `ultimo.json`.
 - Tests: `test/simulaciones.test.js` y `test/simulaciones_test.py` (en
   `tests.yml`).
+
+## Reel «¿Qué hay bajo la costa...?» (2026-12-09)
+
+`scripts/marketing/reel-fondo.mjs` (sin IA, gratis, no publica nada): bloque
+3D del relieve real, el mar se vacía de 0 a −3.500 m, contador «NIVEL DEL
+MAR», etiquetas que salen al quedar al aire y cierre con CTA; 1080x1920,
+13 s, 30 fps, H.264 + AAC mudo, faststart, ≤ 8 MB (`--max-mb`), y hoja de
+contactos de 8 fotogramas. **Norte arriba** (Mikel, 2026-12-10): cámara
+desde el sur mirando al norte, costa de izquierda a derecha abajo y el mar
+encima; nada de vistas giradas. Etiquetas con texto prudente («zona de
+pesca», no «aquí se pesca»). Aspecto «Azulejo atlántico» (cobalto, ocre, crema; Fraunces y
+Atkinson de `assets/fonts`). Piezas en `scripts/marketing/reel-fondo/`:
+`preparar_datos.py` (+ `requirements.txt`) descarga EMODnet DTM 2024 por WCS
+(o GEBCO_2026 por OPeNDAP fuera de Europa) y Copernicus DEM GLO-90 (AWS Open
+Data) para la tierra, y **imprime la profundidad real de cada etiqueta**: el
+texto de una etiqueta se cambia si no cuadra con esa cifra; `plantilla.html`
+(three.js + HTML, WebGL por SwiftShader, sin GPU); `regiones/<id>.json` (caja,
+fuentes, textos, créditos, etiquetas y su `ajuste`, `render` para cámara).
+Región nueva = copiar `regiones/vasco.json`; ejemplos `nazare.json` (EMODnet)
+y `hauraki.json` (GEBCO), con datos comprobados pero sin encuadre afinado.
+Afinar: `--cuadros 0,3,6,12 --posiciones 1` saca PNG sueltos y dónde cae cada
+etiqueta. Uso y opciones en la cabecera del script (~5 min por vídeo en
+CPU). Créditos en pantalla obligatorios (EMODnet CC BY 4.0, Copernicus DEM,
+GEBCO).

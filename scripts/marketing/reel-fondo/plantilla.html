@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Plantilla del reel «¿Qué hay bajo...?» (reel-fondo.mjs). Se sirve desde la
+     raíz del repo por un servidor local (127.0.0.1) solo para este render:
+     three.js de node_modules, letras de assets/fonts, alturas de la carpeta
+     de trabajo. Contrato: await preparar(cfg) y fotograma(t). -->
+<style>
+@font-face { font-family: "Fraunces"; font-weight: 400 900; src: url("/assets/fonts/Fraunces-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212; }
+@font-face { font-family: "Fraunces"; font-weight: 400 900; src: url("/assets/fonts/Fraunces-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+@font-face { font-family: "Atkinson"; font-weight: 400; src: url("/assets/fonts/Atkinson-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson"; font-weight: 700; src: url("/assets/fonts/Atkinson-700-latin.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson"; font-weight: 400; src: url("/assets/fonts/Atkinson-400-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+@font-face { font-family: "Atkinson"; font-weight: 700; src: url("/assets/fonts/Atkinson-700-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+:root { --cobalto: #0F2A8F; --ocre: #F2AE00; --crema: #FFF6E3; --tinta: #0A1745; --noche: #061038; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body {
+  background:
+    radial-gradient(1200px 900px at 50% 52%, #17349E 0%, #0F2A8F 38%, #0A1C66 70%, var(--noche) 100%);
+  font-family: "Atkinson", sans-serif; color: var(--crema); position: relative;
+}
+/* Rombos ocre de la marca (la "cenefa"), muy tenues, solo arriba y abajo. */
+.cenefa { position: absolute; left: 0; right: 0; height: 10px; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='10' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 4 0 8 4 4 8zM12 4l4-4 4 4-4 4z' fill='%23F2AE00'/%3E%3C/svg%3E") 0 50% / 30px 10px repeat-x; }
+#cenefa-arriba { top: 0; } #cenefa-abajo { bottom: 0; }
+canvas#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+/* Velos: el bloque se funde con el fondo detrás del título y del contador. */
+#velo-arriba { position: absolute; left: 0; right: 0; top: 0; height: 600px;
+  background: linear-gradient(to bottom, rgba(6,16,56,.92) 0, rgba(6,16,56,.75) 330px, rgba(6,16,56,0) 600px); }
+#velo-abajo { position: absolute; left: 0; right: 0; top: 1180px; bottom: 0;
+  background: linear-gradient(to bottom, rgba(6,16,56,0) 0, rgba(6,16,56,.82) 230px, rgba(6,16,56,.97) 420px, #061038 770px); }
+#capa { position: absolute; inset: 0; pointer-events: none; }
+
+#marca { position: absolute; left: 44px; top: 52px; display: flex; align-items: center; gap: 12px;
+  background: rgba(6, 16, 56, .55); border: 1.5px solid rgba(255, 246, 227, .28); border-radius: 999px; padding: 8px 20px 8px 9px; }
+#marca svg { width: 44px; height: 44px; }
+#marca span { font-family: "Fraunces"; font-weight: 700; font-size: 31px; letter-spacing: -.3px; color: var(--crema); }
+
+#titulo { position: absolute; left: 64px; right: 64px; top: 262px; font-family: "Fraunces"; font-weight: 800;
+  font-size: 112px; line-height: .98; letter-spacing: -2.5px; color: var(--crema);
+  text-shadow: 0 6px 30px rgba(3, 9, 40, .55); font-variation-settings: "SOFT" 50, "WONK" 0; }
+#titulo em { font-style: normal; color: var(--ocre); }
+#frase { position: absolute; left: 64px; right: 64px; top: 268px; font-family: "Fraunces"; font-weight: 700;
+  font-size: 70px; line-height: 1.04; letter-spacing: -1.2px; color: var(--crema); opacity: 0;
+  text-shadow: 0 6px 30px rgba(3, 9, 40, .6); }
+#frase em { font-style: normal; color: var(--ocre); }
+
+#contador { position: absolute; left: 64px; right: 64px; top: 1342px; }
+#contador .rotulo { font-weight: 700; font-size: 34px; letter-spacing: .22em; color: var(--ocre); }
+#contador .cifra { font-family: "Fraunces"; font-weight: 800; font-size: 150px; line-height: 1; letter-spacing: -3px;
+  color: var(--crema); display: flex; align-items: baseline; margin-top: 4px; text-shadow: 0 6px 30px rgba(3, 9, 40, .5); }
+#contador .cifra .d { display: inline-block; width: .6em; text-align: center; }
+#contador .cifra .p { display: inline-block; width: .26em; text-align: center; }
+#contador .cifra .s { display: inline-block; width: .62em; text-align: center; }
+#contador .cifra .u { font-size: .5em; margin-left: .18em; letter-spacing: 0; color: var(--crema); opacity: .9; }
+#rampa { position: absolute; right: 64px; top: 1362px; width: 26px; height: 196px; border-radius: 13px;
+  border: 2px solid rgba(255, 246, 227, .5); }
+#rampa-marca { position: absolute; right: 50px; width: 54px; height: 4px; background: var(--crema); border-radius: 2px;
+  box-shadow: 0 0 0 2px rgba(6, 16, 56, .6); }
+#rampa-txt { position: absolute; right: 104px; top: 1352px; font-size: 22px; font-weight: 700; color: rgba(255,246,227,.75); text-align: right; line-height: 1; }
+#rampa-txt .abajo { position: absolute; right: 0; top: 196px; white-space: nowrap; }
+
+#cierre { position: absolute; left: 64px; right: 64px; top: 1360px; opacity: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+#cta { font-family: "Fraunces"; font-weight: 800; font-size: 66px; letter-spacing: -1px; color: var(--tinta);
+  background: var(--ocre); border-radius: 999px; padding: 10px 42px 18px; box-shadow: 0 10px 40px rgba(242, 174, 0, .35); }
+#creditos { font-size: 19px; line-height: 1.3; color: rgba(255, 246, 227, .78); }
+
+.et { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+.et .palo { position: absolute; left: -1.5px; width: 3px; border-radius: 2px; }
+.et .punto { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--tinta); }
+.et .txt { position: absolute; white-space: nowrap; transform: translate(-50%, -100%); text-align: center; }
+.et .nombre { display: inline-block; font-weight: 700; font-size: 34px; line-height: 1.05; padding: 6px 14px 8px; border-radius: 10px; }
+.et .sub { display: block; font-size: 25px; font-weight: 700; margin-top: 4px; }
+.et.pueblo .punto { background: var(--crema); }
+.et.pueblo .palo { background: rgba(255, 246, 227, .85); }
+.et.pueblo .nombre { color: var(--tinta); background: var(--crema); font-size: 30px; }
+.et.rasgo .punto, .et.veril .punto { background: var(--ocre); }
+.et.rasgo .palo, .et.veril .palo { background: var(--ocre); }
+.et.rasgo .nombre, .et.veril .nombre { color: var(--tinta); background: var(--ocre); }
+.et .sub { color: var(--crema); text-shadow: 0 2px 10px rgba(3, 9, 40, .9), 0 0 2px rgba(3, 9, 40, .9); }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div class="cenefa" id="cenefa-arriba"></div><div class="cenefa" id="cenefa-abajo"></div>
+<div id="velo-arriba"></div><div id="velo-abajo"></div>
+<div id="capa">
+  <div id="etiquetas"></div>
+  <div id="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#FFFFFF" stroke="#0F2A8F" stroke-width="2"/><path d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z" fill="#0F2A8F"/><path d="M27.5 17l6-4.5v9z" fill="#0F2A8F"/><circle cx="13.5" cy="16" r="1.4" fill="#F2AE00"/><path d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0" fill="none" stroke="#0F2A8F" stroke-width="3" stroke-linecap="round"/></svg><span>costaviva</span></div>
+  <div id="titulo"></div>
+  <div id="frase"></div>
+  <div id="contador"><div class="rotulo">NIVEL DEL MAR</div><div class="cifra"></div></div>
+  <div id="rampa"></div><div id="rampa-marca"></div>
+  <div id="rampa-txt"><span>0 m</span><span class="abajo"></span></div>
+  <div id="cierre"><div id="cta"></div><div id="creditos"></div></div>
+</div>
+<script type="importmap">{ "imports": { "three": "/scripts/marketing/node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+
+// ---------------------------------------------------------------- colores
+// Rampa del fondo por profundidad (m, positivos hacia abajo): ocre en lo que
+// se pesca desde costa, crema en el borde de la plataforma, azulejo y cobalto
+// en el talud y lo hondo. La misma en la barrita de la derecha.
+const RAMPA = [
+  [0, "#FFD75E"], [45, "#F2AE00"], [75, "#EFD49A"], [140, "#E9E4D2"], [220, "#C9DCEE"],
+  [500, "#94B8E6"], [1000, "#6890DC"], [2000, "#3A63CC"], [3000, "#2142AE"], [4200, "#0F2A8F"],
+];
+const hex = (h) => new THREE.Color(h);
+const S = {};  // estado
+
+function ease(x) { x = Math.min(Math.max(x, 0), 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function suave(a, b, x) { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }
+const fmt = (m) => (m < 0 ? "−" : "") + Math.abs(Math.round(m)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+window.preparar = async function (cfg) {
+  S.cfg = cfg;
+  const D = cfg.datos, EX = cfg.exageracion;
+  const buf = await (await fetch(cfg.urlAlturas)).arrayBuffer();
+  const H = new Float32Array(buf), nx = D.nx, ny = D.ny;
+  S.H = H; S.EX = EX; S.D = D;
+  const kmz = (m) => m / 1000 * EX;  // metros -> altura en la escena (km exagerados)
+  S.kmz = kmz;
+  const base = kmz(D.min_m - 500);
+  S.base = base;
+
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false); renderer.setClearColor(0x000000, 0);
+  S.renderer = renderer;
+  const scene = new THREE.Scene(); S.scene = scene;
+  S.camera = new THREE.PerspectiveCamera(cfg.camara.fov, 1080 / 1920, 1, 5000);
+
+  // Textura de alturas (R32F, lineal) para normales y color en el fragmento.
+  const tex = new THREE.DataTexture(H, nx, ny, THREE.RedFormat, THREE.FloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.flipY = false; tex.needsUpdate = true;
+  // Fila 0 = norte. En uv, v=0 es la fila 0 (norte).
+
+  // Malla: cada `paso` celdas, más un anillo de borde que baja a la base
+  // (las paredes del bloque, como una maqueta cortada).
+  const paso = cfg.pasoMalla, mx = Math.floor((nx - 1) / paso) + 1, my = Math.floor((ny - 1) / paso) + 1;
+  const W = mx + 2, Hh = my + 2;
+  const pos = new Float32Array(W * Hh * 3), uv = new Float32Array(W * Hh * 2), pared = new Float32Array(W * Hh);
+  const ancho = D.ancho_km, alto = D.alto_km;
+  for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+    const ii = Math.min(Math.max(i - 1, 0), mx - 1), jj = Math.min(Math.max(j - 1, 0), my - 1);
+    const c = Math.min(ii * paso, nx - 1), f = Math.min(jj * paso, ny - 1);
+    const k = j * W + i, borde = i === 0 || j === 0 || i === W - 1 || j === Hh - 1;
+    const u = (c + .5) / nx, v = (f + .5) / ny;
+    pos[3 * k] = (u - .5) * ancho; pos[3 * k + 2] = (v - .5) * alto;   // z positivo = sur
+    pos[3 * k + 1] = borde ? base : kmz(H[f * nx + c]);
+    uv[2 * k] = u; uv[2 * k + 1] = v; pared[k] = borde ? 1 : 0;
+  }
+  const idx = new Uint32Array((W - 1) * (Hh - 1) * 6); let n = 0;
+  for (let j = 0; j < Hh - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const a = j * W + i, b = a + 1, c = a + W, d = c + 1;
+    idx[n++] = a; idx[n++] = c; idx[n++] = b; idx[n++] = b; idx[n++] = c; idx[n++] = d;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute("pared", new THREE.BufferAttribute(pared, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+
+  const rampaGLSL = RAMPA.map(([d, c], i) => { const k = hex(c); return `if (d >= ${d.toFixed(1)}) { c0 = vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)}); d0 = ${d.toFixed(1)}; ${i + 1 < RAMPA.length ? (() => { const k2 = hex(RAMPA[i + 1][1]); return `c1 = vec3(${k2.r.toFixed(4)}, ${k2.g.toFixed(4)}, ${k2.b.toFixed(4)}); d1 = ${RAMPA[i + 1][0].toFixed(1)};`; })() : `c1 = c0; d1 = d0 + 1.0;`} }`; }).join("\n");
+  const comun = `
+    uniform sampler2D H; uniform vec2 texel; uniform float EX, celdaM, nivel, base;
+    float alt(vec2 p) { return texture(H, p).r; }
+    vec3 rampa(float d) {
+      vec3 c0 = vec3(1.0), c1 = vec3(1.0); float d0 = 0.0, d1 = 1.0;
+      ${rampaGLSL}
+      return mix(c0, c1, smoothstep(0.0, 1.0, clamp((d - d0) / (d1 - d0), 0.0, 1.0)));
+    }
+    vec3 normalEn(vec2 p) {
+      float hx = alt(p + vec2(texel.x, 0.0)) - alt(p - vec2(texel.x, 0.0));
+      float hy = alt(p + vec2(0.0, texel.y)) - alt(p - vec2(0.0, texel.y));
+      // x al este, z al sur (v crece hacia el sur), y arriba; metros -> exagerado
+      return normalize(vec3(-hx * EX / (2.0 * celdaM), 1.0, -hy * EX / (2.0 * celdaM)));
+    }`;
+  const uni = {
+    H: { value: tex }, texel: { value: new THREE.Vector2(1 / nx, 1 / ny) }, EX: { value: EX },
+    celdaM: { value: D.paso_km * 1000 }, nivel: { value: 0 }, base: { value: base },
+    luz: { value: new THREE.Vector3(-1.0, 1.25, -0.85).normalize() },
+    tiempo: { value: 0 }, veril: { value: cfg.veril ?? -50 },
+  };
+  S.uni = uni;
+
+  const terreno = new THREE.ShaderMaterial({
+    uniforms: uni, glslVersion: THREE.GLSL3,
+    vertexShader: `
+      in float pared; out vec2 vUv; out vec3 vPos; out float vPared;
+      void main() { vUv = uv; vPared = pared; vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      precision highp float;
+      ${comun}
+      uniform vec3 luz; uniform float veril;
+      in vec2 vUv; in vec3 vPos; in float vPared; out vec4 color;
+      void main() {
+        vec3 ng = normalize(cross(dFdx(vPos), dFdy(vPos)));
+        float h = alt(vUv);
+        if (abs(ng.y) < 0.35) {
+          // Pared del bloque: estratos por altura, más oscura hacia abajo.
+          float y = vPos.y / EX * 1000.0;   // metros
+          vec3 c = y > 0.0 ? vec3(0.80, 0.74, 0.62) : rampa(-y) * 0.62;
+          float banda = 0.92 + 0.08 * step(0.5, fract(y / 250.0));
+          float lado = 0.75 + 0.25 * abs(dot(normalize(vec3(ng.x, 0.0, ng.z)), normalize(vec3(-1.0, 0.0, -0.4))));
+          c *= banda * lado * mix(0.55, 1.0, clamp((vPos.y - base) / (-base * 0.9), 0.0, 1.0));
+          color = vec4(c, 1.0); return;
+        }
+        vec3 n = normalEn(vUv);
+        float dif = max(dot(n, luz), 0.0);
+        float rel = max(dot(n, normalize(vec3(0.8, 0.9, 0.5))), 0.0);   // relleno suave del SE
+        float pend = 1.0 - n.y;
+        vec3 c;
+        if (h >= 0.0) {
+          // Tierra: esmalte crema, un poco más cálido en alto.
+          c = mix(vec3(0.96, 0.93, 0.86), vec3(0.88, 0.82, 0.70), clamp(h / 900.0, 0.0, 1.0));
+          float sombra = 0.30 + 0.85 * dif + 0.12 * rel;
+          c *= sombra;
+        } else {
+          float d = -h;
+          c = rampa(d);
+          float sombra = 0.38 + 0.78 * dif + 0.14 * rel - 0.25 * pend;
+          c *= sombra;
+          // Isóbatas finas cada 250 m (y cada 50 m en la plataforma).
+          float paso = d < 200.0 ? 50.0 : 250.0;
+          float fw = max(fwidth(h), 0.001);
+          float li = abs(fract(h / paso + 0.5) - 0.5) * paso / fw;
+          c *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 1.1, li));
+          // El veril (50 m): línea crema marcada cuando ya está al aire.
+          float lv = abs(h - veril) / fw;
+          float alAire = step(nivel, veril - 1.0);
+          c = mix(c, vec3(1.0, 0.97, 0.88), alAire * (1.0 - smoothstep(0.6, 1.8, lv)) * 0.95);
+          // Bajo el agua: más apagado (el agua de encima lo tiñe).
+          if (h < nivel) c = mix(c, c * vec3(0.55, 0.62, 0.85), 0.5);
+        }
+        // Línea del agua: un filo ocre brillante donde el nivel corta el fondo.
+        float fw2 = max(fwidth(h), 0.5);
+        float filo = 1.0 - smoothstep(0.0, 2.2, (h - nivel) / fw2);
+        filo *= step(nivel, h) * step(nivel, -1.0) * step(h, 0.0);
+        c = mix(c, vec3(1.0, 0.80, 0.25), filo * 0.9);
+        color = vec4(c, 1.0);
+      }`,
+    extensions: {},
+  });
+  scene.add(new THREE.Mesh(geo, terreno));
+
+  // Agua: tapa a la altura del nivel y paredes de cristal (caja), que se
+  // ven solo donde hay agua (por encima del fondo de ese borde).
+  const aguaMat = new THREE.ShaderMaterial({
+    uniforms: uni, glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.FrontSide,
+    vertexShader: `
+      out vec3 vPos; out vec2 vUv;
+      uniform float nivel, EX;
+      void main() {
+        vec3 p = position;
+        if (p.y > -0.5) p.y = nivel / 1000.0 * EX;   // vértices de arriba al nivel actual
+        vPos = p; vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `
+      precision highp float;
+      ${comun}
+      uniform vec3 luz; uniform float tiempo; uniform vec2 tam;
+      in vec3 vPos; in vec2 vUv; out vec4 color;
+      void main() {
+        vec2 p = vec2(vPos.x / tam.x + 0.5, vPos.z / tam.y + 0.5);
+        p = clamp(p, texel * 0.5, 1.0 - texel * 0.5);
+        float h = alt(p);
+        vec3 ng = normalize(cross(dFdx(vPos), dFdy(vPos)));
+        bool tapa = ng.y > 0.5;
+        float y = vPos.y / EX * 1000.0;
+        if (!tapa && y < h) discard;          // ahí la pared es roca
+        if (tapa && h > nivel) discard;
+        float prof = tapa ? (nivel - h) : (nivel - y);
+        vec3 somero = vec3(0.16, 0.50, 0.84), hondo = vec3(0.05, 0.22, 0.62);
+        vec3 c = mix(somero, hondo, smoothstep(0.0, 1200.0, prof));
+        float a = tapa ? mix(0.70, 0.94, smoothstep(0.0, 300.0, prof)) : 0.80;
+        if (tapa) {
+          // Brillo de sol y un rizado muy suave.
+          vec3 v = normalize(cameraPosition - vPos);
+          vec2 q = vPos.xz * 0.35;
+          vec3 n = normalize(vec3(0.03 * sin(q.x * 3.1 + tiempo * 1.3) + 0.02 * sin(q.y * 4.7 - tiempo), 1.0, 0.03 * cos(q.y * 2.3 + tiempo * 0.9)));
+          float spec = pow(max(dot(reflect(-luz, n), v), 0.0), 60.0);
+          float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+          c += vec3(1.0, 0.95, 0.85) * spec * 0.35 + vec3(0.6, 0.75, 1.0) * fres * 0.25;
+        } else {
+          c *= 0.85;
+        }
+        color = vec4(c, a);
+      }`,
+  });
+  uni.tam = { value: new THREE.Vector2(ancho, alto) };
+  const e = 0.02;
+  const caja = new THREE.BoxGeometry(ancho + e, 1, alto + e);
+  // Caja de -1 a 0 en y: abajo a la base, arriba al nivel (en el vértice).
+  const cp = caja.attributes.position;
+  for (let i = 0; i < cp.count; i++) cp.setY(i, cp.getY(i) > 0 ? 0 : base - 0.01);
+  S.agua = new THREE.Mesh(caja, aguaMat);
+  S.agua.renderOrder = 2;
+  scene.add(S.agua);
+
+  // Textos
+  document.getElementById("titulo").innerHTML = cfg.titulo;
+  document.getElementById("frase").innerHTML = cfg.frase_final;
+  document.getElementById("cta").textContent = cfg.cta;
+  document.querySelector("#contador .rotulo").textContent = cfg.rotulo_contador || "NIVEL DEL MAR";
+  document.getElementById("creditos").innerHTML = cfg.creditos.join("<br>");
+  document.getElementById("rampa").style.background = `linear-gradient(to bottom, ${RAMPA.filter(([d]) => d <= -cfg.nivelFinal).map(([d, c]) => `${c} ${(d / -cfg.nivelFinal * 100).toFixed(1)}%`).join(", ")})`;
+  document.querySelector("#rampa-txt .abajo").textContent = fmt(cfg.nivelFinal) + " m";
+
+  const cont = document.getElementById("etiquetas");
+  S.etiquetas = D.etiquetas.map((et, i) => {
+    const el = document.createElement("div");
+    el.className = "et " + et.tipo;
+    const ajuste = cfg.ajustes?.[i] || {};
+    // palo > 0: el texto encima del punto; palo < 0: debajo.
+    const palo = ajuste.palo ?? (et.tipo === "pueblo" ? 60 : 110);
+    const arriba = palo >= 0, L = Math.abs(palo);
+    el.innerHTML = `<div class="palo" style="height:${L}px; ${arriba ? "bottom:0" : "top:0"}"></div><div class="punto"></div>` +
+      `<div class="txt" style="top:${arriba ? -L : L}px; transform:translate(-50%, ${arriba ? "-100%" : "0"})"><span class="nombre">${et.texto}</span>${et.sub ? `<span class="sub">${et.sub}</span>` : ""}</div>`;
+    cont.appendChild(el);
+    const txt = el.querySelector(".txt");
+    const y = et.alt_m >= 0 ? kmz(et.alt_m) + 0.15 : kmz(et.alt_m);
+    // El pueblo aparece pronto; lo del mar, cuando el agua baja de su profundidad.
+    return { et, el, txt, dx: ajuste.dx || 0, ancho: 0, p: new THREE.Vector3(et.x, y, -et.y), aparece: null };
+  });
+  await document.fonts.ready;
+  for (const e of S.etiquetas) e.ancho = e.txt.offsetWidth;
+  return true;
+};
+
+// Nivel del agua: suave al principio y al final, y más despacio en lo
+// somero (potencia) para que dé tiempo a ver la plataforma y el veril.
+function nivelEn(t) {
+  const c = S.cfg, T = c.tiempos;
+  const x = (t - T.bajaDesde) / (T.bajaHasta - T.bajaDesde);
+  return c.nivelInicial + (c.nivelFinal - c.nivelInicial) * Math.pow(ease(x), c.potencia);
+}
+// Primer instante en que el nivel baja de z (sin estado: cualquier fotograma
+// suelto sale igual que en el vídeo).
+function instanteNivel(z) {
+  const T = S.cfg.tiempos;
+  if (nivelEn(T.bajaDesde) < z) return 0;
+  if (nivelEn(T.bajaHasta) >= z) return Infinity;
+  let a = T.bajaDesde, b = T.bajaHasta;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (nivelEn(m) < z) b = m; else a = m; }
+  return b;
+}
+
+window.fotograma = function (t) {
+  const c = S.cfg, T = c.tiempos;
+  const nivel = nivelEn(t);
+  S.uni.nivel.value = nivel; S.uni.tiempo.value = t;
+
+  // Cámara: de cerca de la costa a todo el bloque mientras baja el agua. Ya
+  // se mueve en el primer fotograma y no se para nunca (mitad lineal, mitad
+  // suave), así el final también respira.
+  const x = Math.min(t / (c.camara.hasta ?? c.duracion), 1), k = 0.35 * x + 0.65 * ease(x), cam = c.camara;
+  const L = (par) => par[0] + (par[1] - par[0]) * k;
+  const az = THREE.MathUtils.degToRad(L(cam.azimut));
+  const el = THREE.MathUtils.degToRad(L(cam.elevacion));
+  const dist = L(cam.distancia);
+  const obj = new THREE.Vector3(...[0, 1, 2].map((i) => L([cam.objetivo[0][i], cam.objetivo[1][i]])));
+  S.camera.position.set(obj.x + dist * Math.cos(el) * Math.sin(az), obj.y + dist * Math.sin(el), obj.z + dist * Math.cos(el) * Math.cos(az));
+  S.camera.lookAt(obj);
+  S.camera.setViewOffset(1080, 1920, 0, cam.desplazaY || 0, 1080, 1920);
+  S.camera.updateMatrixWorld(); S.camera.updateProjectionMatrix();
+  S.renderer.render(S.scene, S.camera);
+
+  // Etiquetas
+  for (const e of S.etiquetas) {
+    const v = e.p.clone().project(S.camera);
+    const sx = (v.x + 1) / 2 * 1080, sy = (1 - v.y) / 2 * 1920;
+    if (e.aparece === null) e.aparece = e.et.tipo === "pueblo" ? T.pueblos + (e.et.retraso || 0) : instanteNivel(e.et.alt_m - (e.et.margen_m ?? 15));
+    const a = suave(0, 0.35, t - e.aparece);
+    // Que el texto no se salga por los lados.
+    const mitad = e.ancho / 2, cx = sx + e.dx;
+    const corr = cx - mitad < 36 ? 36 - (cx - mitad) : cx + mitad > 1044 ? 1044 - (cx + mitad) : 0;
+    e.txt.style.marginLeft = (e.dx + corr).toFixed(1) + "px";
+    const sube = (1 - a) * 24;
+    // Al final se apagan las de los pueblos si estorban (opcional).
+    // hasta_m: se apaga cuando el agua baja de ahí (para no amontonar).
+    const fin = e.et.hasta_m !== undefined ? 1 - suave(0, 0.35, t - instanteNivel(e.et.hasta_m)) : 1;
+    // Fuera del hueco del mapa (bajo los velos) no se enseña.
+    const dentro = suave(c.zonaEtiquetas[0] - 40, c.zonaEtiquetas[0], sy) * (1 - suave(c.zonaEtiquetas[1], c.zonaEtiquetas[1] + 40, sy)) * suave(-10, 30, sx) * (1 - suave(1050, 1090, sx));
+    e.el.style.opacity = (a * fin * dentro).toFixed(3);
+    e.el.style.transform = `translate(${sx.toFixed(1)}px, ${(sy + sube).toFixed(1)}px)`;
+  }
+
+  // Contador
+  const cifra = document.querySelector("#contador .cifra");
+  const txt = fmt(Math.min(nivel, 0) > -0.5 ? 0 : nivel);
+  cifra.innerHTML = [...txt].map((ch) => ch === "." ? `<span class="p">.</span>` : ch === "−" ? `<span class="s">−</span>` : `<span class="d">${ch}</span>`).join("") + `<span class="u">m</span>`;
+  const r = document.getElementById("rampa").getBoundingClientRect();
+  document.getElementById("rampa-marca").style.top = (r.top + Math.min(nivel / c.nivelFinal, 1) * r.height - 2) + "px";
+
+  // Entradas y salidas
+  const fTit = 1 - suave(T.frase - 0.1, T.frase + 0.3, t);
+  document.getElementById("titulo").style.opacity = fTit;
+  document.getElementById("titulo").style.transform = `translateY(${((1 - suave(0, 0.5, t)) * 0).toFixed(1)}px)`;
+  const fFr = suave(T.frase, T.frase + 0.5, t);
+  document.getElementById("frase").style.opacity = fFr;
+  document.getElementById("frase").style.transform = `translateY(${((1 - fFr) * 30).toFixed(1)}px)`;
+  const fCie = suave(T.cta, T.cta + 0.5, t);
+  const cont = document.getElementById("contador");
+  const encoge = suave(T.cta - 0.45, T.cta + 0.05, t);
+  cont.style.opacity = 1 - encoge;
+  cont.style.transform = `translateY(${(-encoge * 30).toFixed(1)}px)`;
+  for (const id of ["rampa", "rampa-marca", "rampa-txt"]) document.getElementById(id).style.opacity = 1 - encoge;
+  document.getElementById("cierre").style.opacity = fCie;
+  document.getElementById("cierre").style.transform = `translateY(${((1 - fCie) * 30).toFixed(1)}px)`;
+  return nivel;
+};
+// Para ajustar el encuadre: dónde cae cada etiqueta y cada esquina en pantalla.
+window.posiciones = function () {
+  const P = (v) => { const p = v.clone().project(S.camera); return [Math.round((p.x + 1) / 2 * 1080), Math.round((1 - p.y) / 2 * 1920)]; };
+  const a = S.D.ancho_km / 2, b = S.D.alto_km / 2;
+  return { etiquetas: S.etiquetas.map((e) => [e.et.texto, ...P(e.p)]), esquinas: { NO: P(new THREE.Vector3(-a, 0, -b)), NE: P(new THREE.Vector3(a, 0, -b)), SO: P(new THREE.Vector3(-a, 0, b)), SE: P(new THREE.Vector3(a, 0, b)) } };
+};
+</script>
+</body>
+</html>
