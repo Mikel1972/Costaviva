@@ -1,52 +1,26 @@
 {
- "actualizado": "2026-12-10T03:37:26.852Z",
+ "actualizado": "2026-12-10T04:07:32.140Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 7,
    "bajo": 1,
    "spots": [
     "bakio"
    ]
   },
   {
-   "clave": "mutriku",
-   "alto": 0,
-   "bajo": 3,
-   "spots": [
-    "mutriku"
-   ]
-  },
-  {
    "clave": "deba",
    "alto": 1,
-   "bajo": 3,
+   "bajo": 2,
    "spots": [
-    "deba",
-    "lekeitio"
+    "lekeitio",
+    "deba"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-04T03:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-03T03:37:27.299Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T03:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-03T03:37:27.299Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
