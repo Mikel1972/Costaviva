@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-10T11:09:29.722Z",
+ "generado": "2026-12-10T11:40:07.923Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 844,
+  "examenes": 843,
   "suspensos": 11
  },
  "suspensos24h": [],
@@ -10,7 +10,7 @@
  "camaras": {
   "hondarribia": {
    "spot": "hondarribia",
-   "examenes": 267,
+   "examenes": 266,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
