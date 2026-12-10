@@ -219,33 +219,6 @@
   .mensaje.ok { display: block; background: var(--ok-fondo); color: var(--ok-texto); border: 1px solid var(--ok-borde); }
   .toggle { text-align: center; margin-top: 8px; font-size: 12px; color: var(--tinta-2); }
   .toggle a { color: var(--acento); cursor: pointer; text-decoration: underline; }
-  /* Hoja de condiciones del alta (2026-10-22): a pantalla completa en el
-     móvil (hoja que sube desde abajo), ventana centrada en el ordenador; el
-     texto se desplaza y la casilla y el botón quedan siempre a la vista. */
-  .hoja-fondo {
-    position: fixed; inset: 0; z-index: 50; background: rgba(9,26,102,0.72);
-    display: flex; align-items: flex-end; justify-content: center;
-  }
-  .hoja-fondo[hidden] { display: none; }
-  .hoja {
-    width: 100%; max-width: 620px; max-height: 92vh; max-height: 92dvh;
-    display: flex; flex-direction: column; background: var(--superficie); color: var(--tinta);
-    border-radius: 16px 16px 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,0.35);
-    padding: 16px 16px calc(12px + env(safe-area-inset-bottom));
-  }
-  @media (min-width: 760px) {
-    .hoja-fondo { align-items: center; }
-    .hoja { border-radius: 16px; max-height: 86vh; padding: 20px 24px; }
-  }
-  .hoja h2 { font-family: var(--f-titulo); font-size: 19px; margin: 0 0 8px; }
-  .hoja-cuerpo { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; min-height: 0; padding-right: 4px; font-size: 13px; line-height: 1.5; color: var(--tinta-2); }
-  .hoja-cuerpo h3 { font-family: var(--f-titulo); font-size: 15px; color: var(--tinta); margin: 16px 0 6px; }
-  .hoja-cuerpo ul { margin: 0; padding-left: 18px; }
-  .hoja-cuerpo li { margin: 0 0 6px; }
-  .hoja-cuerpo p { margin: 0 0 8px; }
-  .hoja-cuerpo strong { color: var(--tinta); }
-  .hoja-cuerpo a { color: var(--acento); }
-  .hoja-intro { color: var(--tinta-3); font-size: 12px; }
   .btn-google {
     display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
     margin: 6px 0 2px; padding: 10px 12px; border-radius: 7px; cursor: pointer;
@@ -257,13 +230,11 @@
   .separador-o { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; font-size: 12.5px; color: var(--tinta-3); }
   .separador-o::before, .separador-o::after { content: ""; flex: 1; border-top: 1px solid var(--linea); }
   .nota-email { margin: 6px 0 0; font-size: 12.5px; color: var(--tinta-3); }
-  .hoja-pie { border-top: 1px solid var(--linea); padding-top: 10px; margin-top: 8px; }
-  .hoja-pie label.checkbox {
-    display: flex; align-items: flex-start; gap: 8px; margin: 0 0 8px;
-    font-family: var(--f-texto); font-weight: 600; font-size: 13px; color: var(--tinta); cursor: pointer;
-  }
-  .hoja-pie input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--acento); flex-shrink: 0; }
-  .hoja-pie button[disabled] { opacity: 0.5; cursor: not-allowed; }
+  /* Aviso de las condiciones del alta (2026-12-10): una línea bajo el botón
+     en vez de la hoja a pantalla completa (assets/js/hoja-condiciones.js). */
+  .aviso-alta { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--tinta-2); }
+  .aviso-alta a { color: var(--acento); }
+  .aviso-alta.pequeno { margin-top: 4px; font-size: 11.5px; color: var(--tinta-3); }
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -330,10 +301,14 @@
     <div id="turnstileLogin" style="margin-top:8px;"></div>
 
     <button type="submit" id="btnPrincipal" data-i18n="login.entrar">Entrar</button>
+    <!-- Entrar sin contraseña (2026-12-10): desde el alta sin contraseña hay
+         cuentas que nunca la crearon; les llega un enlace (signInWithOtp sin
+         crear cuentas) y entran. -->
+    <button type="button" class="secundario" id="btnEntrarEnlace" data-i18n="login.entrar_enlace">Entrar con un enlace al email</button>
     <button type="button" class="secundario" id="btnIrARegistro" data-i18n="login.crear_cuenta_gratis">Crear cuenta · 14 días de Premium gratis</button>
   </form>
 
-  <div class="toggle"><span data-i18n="login.olvidaste">¿Olvidaste tu contraseña?</span> <a id="linkRecuperar" data-i18n="login.recuperala">Recupérala aquí</a></div>
+  <div class="toggle"><span data-i18n="login.olvidaste">¿Sin contraseña o la olvidaste?</span> <a id="linkRecuperar" data-i18n="login.recuperala">Créala o recupérala aquí</a></div>
   <div class="toggle" data-i18n-selector></div>
 </div>
 
@@ -358,8 +333,9 @@
        email que manda admin.html. Ver assets/js/invitacion.js. -->
   <div id="avisoInvitacion" class="mensaje"></div>
   <!-- Entrar con Google (2026-11-28, Mikel: proyecto «Costaviva» en Google
-       Cloud y proveedor activado en Supabase). Antes de ir a Google se
-       aceptan los términos (la misma hoja); ver iniciarGoogle(). -->
+       Cloud y proveedor activado en Supabase). Pulsarlo con el aviso de las
+       condiciones a la vista (debajo del botón del alta) es la aceptación;
+       ver iniciarGoogle(). -->
   <button type="button" class="btn-google" id="btnGoogleAlta"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span data-i18n="login.google">Continuar con Google</span></button>
   <p class="separador-o"><span data-i18n="login.o_email">o con tu email</span></p>
   <form id="formRegistroDatos">
@@ -377,22 +353,43 @@
     <div id="turnstileRegistro" style="margin-top:8px;"></div>
 
     <button type="submit" id="btnContinuarRegistro" data-i18n="login.empezar_prueba">Empezar mis 14 días gratis</button>
+    <!-- Condiciones en una línea (2026-12-10, Mikel: «sí, hazlo todo»): sustituye
+         a la hoja a pantalla completa con casilla obligatoria. Pulsar el botón
+         (o «Continuar con Google» de arriba) con el aviso a la vista es la
+         aceptación; se guarda en el metadato del alta con su versión
+         (assets/js/hoja-condiciones.js). La segunda línea es el aviso del
+         derecho de oposición a las estadísticas anónimas (art. 21.4 RGPD),
+         claro y separado del resto. -->
+    <p class="aviso-alta" data-i18n-html="login.aviso_alta">Al crear la cuenta aceptas los <a href="/terminos" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <p class="aviso-alta pequeno" data-i18n="login.aviso_alta_estadisticas">Usamos tus capturas del diario, anónimas y agregadas, para mejorar el índice de pesca (interés legítimo). Puedes oponerte cuando quieras en 👤 → Mi suscripción → «Tus datos».</p>
     <button type="button" class="secundario" id="btnYaTengoCuenta" data-i18n="login.ya_tengo_cuenta">Ya tengo cuenta</button>
   </form>
+</div>
+
+<!-- Alta con Google desde «Entrar» (2026-12-10): la cuenta es nueva y no
+     vio el aviso de las condiciones antes de ir a Google (ni hay una
+     aceptación guardada en este navegador): se le enseña aquí antes de
+     entrar. Sustituye a la hoja que salía al volver. -->
+<div class="caja" id="cajaAceptarGoogle" style="display:none;">
+  <h1 data-i18n="login.ultimo_paso">Un último paso</h1>
+  <p class="aviso-alta" data-i18n-html="login.aviso_alta">Al crear la cuenta aceptas los <a href="/terminos" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
+  <p class="aviso-alta pequeno" data-i18n="login.aviso_alta_estadisticas">Usamos tus capturas del diario, anónimas y agregadas, para mejorar el índice de pesca (interés legítimo). Puedes oponerte cuando quieras en 👤 → Mi suscripción → «Tus datos».</p>
+  <button type="button" id="btnAceptarGoogle" data-i18n="login.crear_mi_cuenta">Crear mi cuenta</button>
+  <button type="button" class="secundario" id="btnCancelarGoogle" data-i18n="login.cancelar">Cancelar</button>
 </div>
 
 <!-- Paso 2: esperando a que confirme el email. -->
 <div class="caja" id="cajaRegistroEsperando" style="display:none;">
   <h1 data-i18n="login.revisa_email">Revisa tu email</h1>
-  <p class="sub" data-i18n="login.enlace_enviado">Te hemos mandado un enlace a tu correo para verificar la cuenta. Ábrelo para continuar y crear tu contraseña.</p>
+  <p class="sub" data-i18n="login.enlace_enviado">Te hemos mandado un enlace a tu correo. Ábrelo y entras directamente, sin contraseña. Si no lo ves, mira en el correo no deseado.</p>
   <div class="toggle"><a id="linkVolverDesdeEspera" data-i18n="login.volver">Volver</a></div>
 </div>
 
-<!-- Paso 3 del alta (crear la contraseña, tras verificar el email) y
-     también la pantalla de "nueva contraseña" tras pulsar el enlace del
-     email de recuperación — mismo formulario para las dos cosas, el
-     mecanismo (updateUser con sesión ya autenticada por el enlace) es
-     idéntico. Bug real encontrado 2026-09-13 con la recuperación: el
+<!-- Contraseña nueva: tras pulsar el enlace del email de recuperación, o
+     desde «Tu cuenta» (/login?contrasena=1, con la sesión abierta). Desde el
+     2026-12-10 el alta ya NO pasa por aquí: el enlace del alta entra directo
+     en la app y la contraseña es opcional. El mecanismo (updateUser con
+     sesión ya autenticada) es el mismo en los dos casos. Bug real encontrado 2026-09-13 con la recuperación: el
      enlace SÍ autentica (así funciona Supabase), pero sin esta pantalla
      el login mandaba directo al mapa sin dejar nunca cambiar la
      contraseña. -->
@@ -424,65 +421,20 @@
   </div>
 </div>
 
-<!-- Hoja de condiciones del alta (2026-10-22, diseño aprobado por Mikel): se
-     acepta antes de crear la cuenta. Sustituye a las dos casillas de antes
-     (términos y la del uso anónimo de las capturas): las estadísticas
-     anónimas pasan a interés legítimo con derecho de oposición en
-     suscripcion.html ("Tus datos"). Versión y fecha de la aceptación viajan
-     en el metadato del alta (assets/js/hoja-condiciones.js). Si cambia el
-     texto, sube VERSION_HOJA. Precios: test/hoja-condiciones.test.js los
-     compara con functions/_lib/precios-zonas.json. -->
-<div class="hoja-fondo" id="hojaCondiciones" hidden>
-  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo">
-    <h2 id="hojaTitulo" data-i18n="hoja.titulo">Antes de crear tu cuenta</h2>
-    <div class="hoja-cuerpo" id="hojaCuerpo" tabindex="0">
-      <p class="hoja-intro" data-i18n="hoja.intro">Esto es lo que aceptas al darte de alta, en corto. Versión del 22 de octubre de 2026.</p>
-      <h3 data-i18n="hoja.datos_titulo">1. Protección de datos (RGPD)</h3>
-      <ul>
-        <li data-i18n-html="hoja.datos_responsable"><strong>Responsable:</strong> Costaviva (costaviva.org). Titular: Mikel Etxeberria, NIF 30658807Z. Contacto: <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.</li>
-        <li data-i18n-html="hoja.datos_que"><strong>Qué guardamos:</strong> tu email y tu código postal; lo que apuntas en la app (salidas y capturas del diario con sus fotos, ubicaciones, grupos y contactos de la alarma SOS); qué funciones usas y por dónde llegaste; y, si te suscribes, los datos de la suscripción. El número de tu tarjeta lo tiene Stripe, nunca nosotros.</li>
-        <li data-i18n-html="hoja.datos_para"><strong>Para qué:</strong> darte la cuenta y el servicio, cobrar y facturar la suscripción, mandarte por email los avisos de tu cuenta (prueba, renovación, SOS a tus contactos), mejorar la app y las estadísticas anónimas del punto 2.</li>
-        <li data-i18n-html="hoja.datos_base"><strong>Base legal:</strong> el contrato contigo (art. 6.1.b RGPD) para la cuenta y el servicio; las obligaciones legales (art. 6.1.c) para la facturación; y nuestro interés legítimo (art. 6.1.f) para mejorar la app y para las estadísticas anónimas.</li>
-        <li data-i18n-html="hoja.datos_plazo"><strong>Cuánto tiempo:</strong> mientras tengas la cuenta. Si la borras, borramos tus datos (de las copias de seguridad, en 30 días como máximo), salvo los de facturación, que se guardan los años que exige la ley fiscal.</li>
-        <li data-i18n-html="hoja.datos_quien"><strong>Quién más los trata</strong> (encargados, solo para darte el servicio): Supabase (base de datos y acceso), Cloudflare (alojamiento de la web y CAPTCHA), Stripe (pagos), Resend (emails), Anthropic (identificar la especie de la foto que tú envíes) y GitHub (copia de seguridad cifrada). Algunos están fuera de la Unión Europea y tratan los datos con las garantías que exige el RGPD. No vendemos tus datos ni los usamos para publicidad.</li>
-        <li data-i18n-html="hoja.datos_derechos"><strong>Tus derechos:</strong> acceso, rectificación, supresión, oposición, limitación y portabilidad. Escríbenos a <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>. Si crees que no los respetamos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</li>
-      </ul>
-      <h3 data-i18n="hoja.anon_titulo">2. Estadísticas anónimas</h3>
-      <p data-i18n="hoja.anon_texto">Usamos tus capturas del diario, de forma anónima y agregada, para mejorar el índice de pesca y nuestras estadísticas. Base legal: interés legítimo (art. 6.1.f RGPD). Puedes oponerte cuando quieras desde tu perfil (👤 → Mi suscripción → «Tus datos»), y entonces dejamos de usarlas.</p>
-      <p data-i18n="hoja.anon_detalle">Solo se cuentan especie, spot del catálogo y mes, sin tu nombre ni tu email; tus ubicaciones personales no cuentan nunca. «Compartir esta captura» con la comunidad es otra cosa: es voluntario y se elige captura a captura.</p>
-      <h3 data-i18n="hoja.pago_titulo">3. Condiciones de pago</h3>
-      <ul>
-        <li data-i18n-html="hoja.pago_prueba"><strong>Prueba gratis:</strong> 14 días de Premium sin tarjeta. Al acabar pasas al plan gratuito: no se cobra nada y no se borra nada.</li>
-        <li data-i18n-html="hoja.pago_precios"><strong>Precios de Premium</strong> (IVA incluido, en la UE): regional 3,99 €/mes o 34,99 €/año; Mundial 5,99 €/mes o 52,99 €/año. Precio de fundador para las primeras 200 suscripciones anuales: 29,99 €/año el regional y 44,99 €/año el Mundial. El precio final se confirma en la pantalla de pago.</li>
-        <li data-i18n-html="hoja.pago_renovacion"><strong>Renovación:</strong> la suscripción se renueva sola al final de cada mes o año, al mismo precio, hasta que la canceles. Antes de renovar el plan anual te avisamos por email. Suscribirte termina la prueba gratis y se cobra ese mismo día.</li>
-        <li data-i18n-html="hoja.pago_cancelar"><strong>Cancelación:</strong> cuando quieras, sin permanencia. Premium sigue activo hasta el final del periodo pagado y no se renueva. Lo ya pagado no se reembolsa, tampoco el plan anual; solo se descuenta la parte no disfrutada si subes de plan.</li>
-        <li data-i18n-html="hoja.pago_desistimiento"><strong>Desistimiento:</strong> Premium es contenido digital que empieza al pagar. Antes de pagar marcas una casilla en la que pides el acceso inmediato y aceptas que pierdes el derecho de desistimiento de 14 días (art. 103.m TRLGDCU, ley de consumidores). Para probar antes tienes la prueba gratis. Las devoluciones que imponga la ley (servicio no prestado o defectuoso) se mantienen.</li>
-      </ul>
-      <h3 data-i18n="hoja.terceros_titulo">4. Datos de terceros y disponibilidad</h3>
-      <p data-i18n="hoja.terceros_texto">Las condiciones, previsiones, cámaras, boyas, mapas y demás datos que mostramos vienen de fuentes de terceros (organismos públicos, servicios meteorológicos, dueños de webcams, AIS…) con sus propias licencias. Su disponibilidad, cobertura, frecuencia o contenido pueden cambiar, interrumpirse o retirarse, por ejemplo si cambian esas licencias o permisos, sin que eso sea un incumplimiento de Costaviva.</p>
-      <p data-i18n="hoja.terceros_aviso">Es información orientativa, no una garantía: no la uses para navegar ni para decidir sobre tu seguridad. La decisión de salir al mar y la seguridad son responsabilidad de cada persona.</p>
-      <p class="hoja-enlaces" data-i18n-html="hoja.enlaces">Todo el detalle: <a href="/terminos" target="_blank" rel="noopener">términos y condiciones</a> y <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
-    </div>
-    <div class="hoja-pie">
-      <label class="checkbox">
-        <input type="checkbox" id="checkHoja" />
-        <span data-i18n="hoja.acepto">He leído y acepto estas condiciones, los términos y condiciones y la política de privacidad.</span>
-      </label>
-      <button type="button" id="btnAceptarHoja" disabled data-i18n="hoja.aceptar">Aceptar y crear cuenta</button>
-      <button type="button" class="secundario" id="btnVolverHoja" data-i18n="hoja.volver">Volver</button>
-    </div>
-  </div>
-</div>
-
 <script src="/assets/js/errores.js"></script>
 <script src="/assets/js/region-pais.js"></script>
 <script type="module">
 // ---------------------------------------------------------------------------
 // Acceso vía Supabase Auth (Cloudflare Pages + Supabase + JS vanilla).
-// Alta abierta, auto-aprobada (ver CLAUDE.md, 2026-09-17) — en 3 pasos:
-// 1) email + código postal (signInWithOtp, sin contraseña) — cajaRegistroDatos
-// 2) "revisa tu email" — cajaRegistroEsperando
-// 3) enlace del email → crear contraseña (updateUser) — cajaNuevaContrasena
+// Alta abierta, auto-aprobada (ver CLAUDE.md, 2026-09-17). Desde el
+// 2026-12-10 (Mikel: «sí, hazlo todo»), en 2 pasos y sin contraseña:
+// 1) email (signInWithOtp), con el aviso de las condiciones en una línea
+//    bajo el botón — cajaRegistroDatos
+// 2) "revisa tu email" — cajaRegistroEsperando; el enlace del email entra
+//    directo en la app. La contraseña es opcional: se crea cuando se quiera
+//    con «¿Sin contraseña o la olvidaste?» o desde «Tu cuenta»
+//    (/login?contrasena=1) — cajaNuevaContrasena. Sin contraseña se entra
+//    con «Entrar con un enlace al email».
 //
 // La clave publicable (assets/js/supabase-publica.js) es pública por diseño (va en el cliente), la
 // seguridad real la da Row Level Security en las tablas de Supabase, no
@@ -515,10 +467,31 @@ const cajaLogin = document.getElementById("cajaLogin");
 const cajaRegistroDatos = document.getElementById("cajaRegistroDatos");
 const cajaRegistroEsperando = document.getElementById("cajaRegistroEsperando");
 const cajaNuevaContrasena = document.getElementById("cajaNuevaContrasena");
-const TODAS_LAS_CAJAS = [cajaLogin, cajaRegistroDatos, cajaRegistroEsperando, cajaNuevaContrasena];
+const cajaAceptarGoogle = document.getElementById("cajaAceptarGoogle");
+const TODAS_LAS_CAJAS = [cajaLogin, cajaRegistroDatos, cajaRegistroEsperando, cajaNuevaContrasena, cajaAceptarGoogle];
 
 function mostrarPantalla(caja) {
   TODAS_LAS_CAJAS.forEach((c) => { c.style.display = c === caja ? "block" : "none"; });
+  // Cada CAPTCHA se prepara solo cuando su caja se ve (ver más abajo).
+  if (caja === cajaLogin) asegurarWidgetLogin();
+  if (caja === cajaRegistroDatos) asegurarWidgetRegistro();
+}
+
+// ---------------------------------------------------------------------------
+// Embudo del alta, anónimo (2026-12-10; assets/js/visita.js y
+// functions/_lib/visitas.js): solo un recuento por día, paso, fuente y
+// campaña. El script del contador se carga al final de la página (después de
+// este módulo): si aún no está, se espera a que esté. La fuente y la campaña
+// son las del primer contacto (origen.js) o, al volver del enlace, las del
+// metadato de la cuenta (puede abrirse en otro navegador).
+// ---------------------------------------------------------------------------
+function pasoEmbudo(nombre, origen = leerPrimerContacto()) {
+  const enviar = () => { try { window.cvPaso?.(nombre, origen || undefined); } catch (e) { /* nunca rompe el alta */ } };
+  if (window.cvPaso || document.readyState === "complete") { enviar(); return; }
+  // Este módulo corre antes que visita.js (los dos van diferidos): se espera
+  // a que la página termine de cargar. cvPaso cuenta cada paso una sola vez.
+  document.addEventListener("DOMContentLoaded", enviar, { once: true });
+  window.addEventListener("load", enviar, { once: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -572,54 +545,89 @@ function mostrarMensaje(texto, tipo) {
 }
 
 // CAPTCHA (Cloudflare Turnstile, 2026-09-13, pedido explícito del
-// usuario: "como en Pólizas.ai"). Desde el rediseño del alta en 2 pasos
-// (2026-09-17) hay DOS widgets en la página (login y registro), y el de
-// registro empieza dentro de una caja oculta (display:none) — el
-// renderizado automático de Turnstile no dibuja bien un widget oculto,
-// así que se usa renderizado explícito (`?render=explicit` en el script)
-// y cada widget se crea a mano, el de login al cargar la página y el de
-// registro justo al mostrar esa pantalla por primera vez.
+// usuario: "como en Pólizas.ai"). Supabase lo exige (Captcha protection en
+// su panel) en signInWithOtp, signInWithPassword y resetPasswordForEmail: sin
+// token no se puede pedir el enlace. Hay DOS widgets (login y alta), con
+// renderizado explícito (`?render=explicit`): el renderizado automático no
+// dibuja bien un widget oculto.
+//
+// Menos visible (2026-12-10, alta más corta): los dos con appearance
+// "interaction-only" (no se ve nada salvo que Cloudflare pida interacción) y
+// execution "execute": el desafío no corre al cargar la página, sino al pulsar
+// el botón (tokenTurnstile), así el token está siempre recién hecho (caducan
+// a los 300 s) y quien solo mira el formulario no ve nunca la casilla. Cada
+// widget se crea cuando su caja se ve. Que no salga NUNCA la casilla depende
+// del modo del widget en el panel de Cloudflare (Managed / Non-interactive /
+// Invisible): eso no se controla desde aquí.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAEywlSn_bxleOonO";
-let widgetLogin = null;
-let widgetRegistro = null;
+const widgets = { login: null, registro: null };
+const esperandoToken = { login: null, registro: null };
 
 function turnstileListo() {
   return new Promise((resolve) => {
-    if (window.turnstile) { resolve(); return; }
+    if (window.turnstile) { resolve(true); return; }
+    let vueltas = 0;
     const intervalo = setInterval(() => {
-      if (window.turnstile) { clearInterval(intervalo); resolve(); }
+      if (window.turnstile) { clearInterval(intervalo); resolve(true); }
+      else if (++vueltas > 300) { clearInterval(intervalo); resolve(false); } // 15 s sin el script
     }, 50);
   });
 }
-async function asegurarWidgetLogin() {
-  await turnstileListo();
-  if (widgetLogin === null) widgetLogin = window.turnstile.render("#turnstileLogin", { sitekey: TURNSTILE_SITE_KEY });
+function avisarToken(clave, token) {
+  const r = esperandoToken[clave];
+  esperandoToken[clave] = null;
+  if (r) r(token || "");
 }
-async function asegurarWidgetRegistro() {
-  await turnstileListo();
-  if (widgetRegistro === null) widgetRegistro = window.turnstile.render("#turnstileRegistro", { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only" });
+async function asegurarWidget(clave, selector) {
+  if (!(await turnstileListo())) return null;
+  if (widgets[clave] === null) {
+    widgets[clave] = window.turnstile.render(selector, {
+      sitekey: TURNSTILE_SITE_KEY,
+      appearance: "interaction-only",
+      execution: "execute",
+      callback: (t) => avisarToken(clave, t),
+      "error-callback": () => { avisarToken(clave, ""); },
+      "expired-callback": () => { /* se pide otro al pulsar */ },
+    });
+  }
+  return widgets[clave];
 }
-function leerTokenTurnstile(widgetId) {
-  if (widgetId === null || !window.turnstile) return "";
-  return window.turnstile.getResponse(widgetId) || "";
+const asegurarWidgetLogin = () => asegurarWidget("login", "#turnstileLogin");
+const asegurarWidgetRegistro = () => asegurarWidget("registro", "#turnstileRegistro");
+
+// Pide el token al pulsar el botón. Si Cloudflare pide interacción, la casilla
+// aparece en ese momento y se espera (hasta 2 min) a que la marque.
+async function tokenTurnstile(clave) {
+  const id = await asegurarWidget(clave, clave === "login" ? "#turnstileLogin" : "#turnstileRegistro");
+  if (id === null || id === undefined) return "";
+  const ya = window.turnstile.getResponse(id);
+  if (ya) return ya;
+  return new Promise((resolve) => {
+    const limite = setTimeout(() => avisarToken(clave, ""), 120000);
+    esperandoToken[clave] = (t) => { clearTimeout(limite); resolve(t); };
+    try { window.turnstile.execute(id); } catch (e) {
+      // Ya estaba ejecutándose: se espera a su callback.
+    }
+  });
 }
-function reiniciarTurnstile(widgetId) {
-  if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
+function reiniciarTurnstile(clave) {
+  if (widgets[clave] !== null && window.turnstile) window.turnstile.reset(widgets[clave]);
 }
-asegurarWidgetLogin();
 
 document.getElementById("btnIrARegistro").addEventListener("click", () => {
   mostrarPantalla(cajaRegistroDatos);
-  asegurarWidgetRegistro();
+  pasoEmbudo("alta_vista");
 });
 // /login?alta=1 (2026-09-28): el botón "Prueba 14 días gratis" de las páginas
 // públicas de mareas llega directo al formulario de alta, sin un clic más.
 // Solo cambia qué caja se ve primero; el alta en sí no se toca.
 if (new URLSearchParams(window.location.search).get("alta") === "1") {
   mostrarPantalla(cajaRegistroDatos);
-  asegurarWidgetRegistro();
+  pasoEmbudo("alta_vista");
   // Vino a darse de alta: el cursor ya en el email (2026-11-28).
   try { document.getElementById("emailRegistro").focus({ preventScroll: true }); } catch (e) { /* nada */ }
+} else if (cajaLogin.style.display !== "none") {
+  asegurarWidgetLogin();
 }
 document.getElementById("btnYaTengoCuenta").addEventListener("click", () => {
   mostrarPantalla(cajaLogin);
@@ -631,7 +639,7 @@ document.getElementById("linkVolverDesdeEspera").addEventListener("click", () =>
 document.getElementById("linkRecuperar").addEventListener("click", async () => {
   const email = document.getElementById("email").value;
   if (!email) { mostrarMensaje(I18n.t("login.escribe_correo"), "error"); return; }
-  const captchaToken = leerTokenTurnstile(widgetLogin);
+  const captchaToken = await tokenTurnstile("login");
   if (!captchaToken) { mostrarMensaje(I18n.t("login.completa_captcha"), "error"); return; }
   // redirectTo explícito: sin esto, Supabase manda al enlace a la "Site
   // URL" configurada en su panel — que, encontrado el 2026-09-13,
@@ -645,11 +653,34 @@ document.getElementById("linkRecuperar").addEventListener("click", async () => {
   // ignora en silencio y vuelve a usar la Site URL por defecto.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     captchaToken,
-    redirectTo: `${window.location.origin}/login`,
+    redirectTo: `${window.location.origin}/login?recuperar=1`,
   });
-  reiniciarTurnstile(widgetLogin);
+  reiniciarTurnstile("login");
   if (error) mostrarMensaje(traducirError(error, I18n.t("login.error_enlace")), "error");
   else mostrarMensaje(I18n.t("login.enlace_reset"), "ok");
+});
+
+// Entrar con un enlace al email (2026-12-10): para quien se dio de alta sin
+// contraseña (o la olvidó y no quiere crearla). shouldCreateUser: false —
+// aquí no se crean cuentas (el alta tiene su aviso de condiciones).
+document.getElementById("btnEntrarEnlace").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  if (!email) { mostrarMensaje(I18n.t("login.escribe_correo"), "error"); return; }
+  const boton = document.getElementById("btnEntrarEnlace");
+  boton.disabled = true;
+  mensajeEl.className = "mensaje";
+  const captchaToken = await tokenTurnstile("login");
+  if (!captchaToken) { boton.disabled = false; mostrarMensaje(I18n.t("login.completa_captcha"), "error"); return; }
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/login`, captchaToken },
+  });
+  reiniciarTurnstile("login");
+  boton.disabled = false;
+  if (!error) { mostrarMensaje(I18n.t("login.enlace_entrar_enviado"), "ok"); return; }
+  // Sin cuenta con ese email, Supabase dice "Signups not allowed for otp".
+  if (/signups? not allowed|user not found/i.test(String(error.message || ""))) mostrarMensaje(I18n.t("login.sin_cuenta_enlace"), "error");
+  else mostrarMensaje(traducirError(error, I18n.t("login.error_enlace")), "error");
 });
 
 // ---------------------------------------------------------------------------
@@ -691,10 +722,11 @@ const mensajeNuevaEl = document.getElementById("mensajeNueva");
 const formNueva = document.getElementById("formNuevaContrasena");
 const btnGuardarNueva = document.getElementById("btnGuardarNuevaContrasena");
 
-// Válida tanto para "recupera tu contraseña" como para "crea tu
-// contraseña" del paso 3 del alta — el mecanismo (hay una sesión ya
-// autenticada por el enlace del email, se llama a updateUser) es
-// idéntico en los dos casos, así que se reutiliza la misma pantalla.
+// Válida tanto para "recupera tu contraseña" como para "crea o cambia tu
+// contraseña" desde «Tu cuenta» (/login?contrasena=1) — el mecanismo (hay
+// una sesión ya autenticada, se llama a updateUser) es idéntico en los dos
+// casos, así que se reutiliza la misma pantalla. El alta ya no pasa por aquí
+// (2026-12-10): la contraseña es opcional.
 function passwordValida(pw) {
   return pw.length >= 6 && /[A-Z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
 }
@@ -749,19 +781,20 @@ async function gestionarAccesoInicial() {
     await terminarGoogle();
     return;
   }
+  // Recuperar contraseña pide la nueva; cualquier otro enlace del email (el
+  // del alta, «Entrar con un enlace») entra directo (2026-12-10). Se distingue
+  // por el parámetro que pone resetPasswordForEmail (?recuperar=1), el
+  // type=recovery del formato por hash y, de respaldo, por cómo se abrió la
+  // sesión (claim amr del token: "recovery"), por si el enlace llega sin él.
+  const recuperar = query.get("recuperar") === "1";
   if (code) {
-    // El mismo "?code=" PKCE llega aquí tanto si es un enlace de
-    // recuperación de contraseña como si es el enlace de verificación
-    // del alta en 2 pasos (signInWithOtp) — en los dos casos, tras
-    // canjearlo hay que dejar crear/cambiar la contraseña, así que no
-    // hace falta distinguirlos.
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     history.replaceState(null, "", window.location.pathname);
     if (error) {
       mostrarMensaje(I18n.t("login.enlace_invalido"), "error");
       return;
     }
-    mostrarPantallaNuevaContrasena();
+    await trasEnlaceEmail(recuperar);
     return;
   }
 
@@ -782,12 +815,42 @@ async function gestionarAccesoInicial() {
       mostrarMensaje(I18n.t("login.enlace_invalido"), "error");
       return;
     }
-    mostrarPantallaNuevaContrasena();
+    await trasEnlaceEmail(recuperar || tipoHash === "recovery");
     return;
   }
 
   const { data: { session } } = await supabase.auth.getSession();
+  // Crear o cambiar la contraseña desde «Tu cuenta» (suscripcion.html).
+  if (session && query.get("contrasena") === "1") {
+    history.replaceState(null, "", window.location.pathname);
+    mostrarPantallaNuevaContrasena();
+    return;
+  }
   if (session) await entrarTrasCanje(mensajeEl);
+}
+
+// Métodos con los que se abrió la sesión (claim "amr" del token de acceso).
+function metodosSesion(session) {
+  try {
+    const carga = session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const amr = JSON.parse(atob(carga.padEnd(carga.length + ((4 - (carga.length % 4)) % 4), "="))).amr || [];
+    return amr.map((a) => (typeof a === "string" ? a : a?.method)).filter(Boolean);
+  } catch (e) { return []; }
+}
+
+async function trasEnlaceEmail(esRecuperacion) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (esRecuperacion || (session && metodosSesion(session).includes("recovery"))) {
+    mostrarPantallaNuevaContrasena();
+    return;
+  }
+  // Embudo: vuelve del enlace con la cuenta recién creada (no los que
+  // entran con un enlace teniendo ya cuenta).
+  const u = session?.user;
+  if (u && Date.now() - new Date(u.created_at).getTime() < 3 * 86400000 && u.user_metadata?.condiciones_alta_version) {
+    pasoEmbudo("alta_enlace", leerPrimerContacto() || u.user_metadata?.origen || null);
+  }
+  await entrarTrasCanje(mensajeEl);
 }
 
 gestionarAccesoInicial();
@@ -799,7 +862,7 @@ formLogin.addEventListener("submit", async (e) => {
   btnPrincipal.disabled = true;
   mensajeEl.className = "mensaje";
 
-  const captchaToken = leerTokenTurnstile(widgetLogin);
+  const captchaToken = await tokenTurnstile("login");
   if (!captchaToken) {
     mostrarMensaje(I18n.t("login.completa_captcha"), "error");
     btnPrincipal.disabled = false;
@@ -807,7 +870,7 @@ formLogin.addEventListener("submit", async (e) => {
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
-  reiniciarTurnstile(widgetLogin);
+  reiniciarTurnstile("login");
   if (error) {
     mostrarMensaje(traducirError(error, I18n.t("login.error_entrar")), "error");
   } else {
@@ -830,71 +893,38 @@ formLogin.addEventListener("submit", async (e) => {
   btnPrincipal.disabled = false;
 });
 
-// --- Paso 1 del alta: email + código postal, sin contraseña todavía ---
-// signInWithOtp (en vez de signUp) manda un enlace de verificación sin
-// pedir contraseña aquí — la contraseña se crea en el paso 3, al volver
-// del enlace (mismo formulario que "recuperar contraseña", ver arriba).
-// El código postal y la aceptación de la hoja de condiciones (2026-10-22,
-// assets/js/hoja-condiciones.js) viajan como metadato del alta
+// --- Alta: solo el email, sin contraseña ---
+// signInWithOtp manda un enlace; al abrirlo se entra directo en la app
+// (trasEnlaceEmail). La aceptación de las condiciones (el aviso de una línea
+// bajo el botón, assets/js/hoja-condiciones.js) viaja como metadato del alta
 // (options.data); el trigger gestionar_alta_perfil() copia a public.perfiles
-// el código postal y consiente_uso_datos_capturas (estadísticas anónimas por
-// interés legítimo: true, el usuario se opone en suscripcion.html).
+// consiente_uso_datos_capturas (estadísticas anónimas por interés legítimo:
+// true, el usuario se opone en suscripcion.html).
 const formRegistroDatos = document.getElementById("formRegistroDatos");
 const btnContinuarRegistro = document.getElementById("btnContinuarRegistro");
 const mensajeRegistroEl = document.getElementById("mensajeRegistro");
-const hojaCondiciones = document.getElementById("hojaCondiciones");
-const hojaCuerpo = document.getElementById("hojaCuerpo");
-const checkHoja = document.getElementById("checkHoja");
-const btnAceptarHoja = document.getElementById("btnAceptarHoja");
-// Fecha en que aceptó la hoja en esta visita (null = aún no).
-let hojaAceptadaEn = null;
-
-function abrirHoja() {
-  hojaCondiciones.hidden = false;
-  hojaCuerpo.scrollTop = 0;
-  document.body.style.overflow = "hidden";
-  checkHoja.focus();
-}
-function cerrarHoja() {
-  hojaCondiciones.hidden = true;
-  document.body.style.overflow = "";
-  btnContinuarRegistro.focus();
-}
-checkHoja.addEventListener("change", () => { btnAceptarHoja.disabled = !checkHoja.checked; });
-document.getElementById("btnVolverHoja").addEventListener("click", cerrarHoja);
-hojaCondiciones.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarHoja(); });
-// Qué hacer al aceptar la hoja: "email" (alta normal), "google" (ir a
-// Google) o "google_vuelta" (ya volvió de Google sin haberla aceptado).
-let trasHoja = "email";
-btnAceptarHoja.addEventListener("click", () => {
-  if (!checkHoja.checked) { mostrarMensajeRegistro(I18n.t("login.acepta_terminos"), "error"); return; }
-  hojaAceptadaEn = new Date();
-  cerrarHoja();
-  if (trasHoja === "google") irAGoogle();
-  else if (trasHoja === "google_vuelta") guardarAceptacionGoogle(hojaAceptadaEn).then(() => entrarTrasCanje(mensajeEl));
-  else enviarAlta();
-});
 
 // ---------------------------------------------------------------------------
-// Entrar con Google (2026-11-28). La aceptación de la hoja no puede viajar a
-// Google como metadato (como en signInWithOtp): se guarda en este navegador
-// antes de salir y, al volver, se escribe en user_metadata (updateUser) con
-// los mismos campos de metadatosAceptacion(). Si no hay (entró con Google
-// desde «Entrar» siendo nuevo, u otro navegador), se le enseña la hoja al
-// volver. La invitación ya está guardada en este navegador (guardarCodigo) y
+// Entrar con Google (2026-11-28). La aceptación no puede viajar a Google como
+// metadato (como en signInWithOtp): se guarda en este navegador antes de
+// salir y, al volver, se escribe en user_metadata (updateUser) con los mismos
+// campos de metadatosAceptacion(). Desde el alta, pulsar «Continuar con
+// Google» con el aviso a la vista es la aceptación. Si la cuenta resulta
+// nueva y no hay aceptación guardada (entró con Google desde «Entrar», u
+// otro navegador), se le enseña el aviso en cajaAceptarGoogle antes de
+// entrar. La invitación ya está guardada en este navegador (guardarCodigo) y
 // la canjea entrarTrasCanje() como siempre.
 // ---------------------------------------------------------------------------
 const CLAVE_HOJA_GOOGLE = "costaviva.hojaGoogle";
 function iniciarGoogle() {
-  window.cvPaso?.("alta");
-  if (!hojaAceptadaEn) { trasHoja = "google"; abrirHoja(); return; }
-  irAGoogle();
+  pasoEmbudo("alta_google");
+  irAGoogle(new Date());
 }
-async function irAGoogle() {
+async function irAGoogle(aceptadaEn = null) {
   // Desde «Entrar» no se acepta nada antes (ya tiene cuenta); si resulta ser
-  // nueva, la hoja sale al volver.
-  if (hojaAceptadaEn) {
-    try { localStorage.setItem(CLAVE_HOJA_GOOGLE, new Date(hojaAceptadaEn).toISOString()); } catch (e) { /* sin almacenamiento: se le pedirá al volver */ }
+  // nueva, el aviso sale al volver.
+  if (aceptadaEn) {
+    try { localStorage.setItem(CLAVE_HOJA_GOOGLE, new Date(aceptadaEn).toISOString()); } catch (e) { /* sin almacenamiento: se le pedirá al volver */ }
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -902,16 +932,16 @@ async function irAGoogle() {
   });
   if (error) mostrarMensaje(I18n.t("login.google_error"), "error");
 }
+const esCuentaNueva = (user) => Date.now() - new Date(user.created_at).getTime() < 15 * 60 * 1000;
 async function guardarAceptacionGoogle(fecha) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return;
   await supabase.auth.updateUser({ data: metadatosAceptacion(fecha, I18n.idioma()) });
   // Cuenta nueva: estadísticas anónimas por interés legítimo, como el alta
   // por email (el trigger las deja en false si el metadato no venía).
-  const nueva = Date.now() - new Date(session.user.created_at).getTime() < 15 * 60 * 1000;
-  if (nueva) {
+  if (esCuentaNueva(session.user)) {
     await supabase.rpc("fijar_uso_capturas_estadisticas", { p_usar: true });
-    window.cvPaso?.("alta_ok");
+    pasoEmbudo("alta_ok");
   }
   try { localStorage.removeItem(CLAVE_HOJA_GOOGLE); } catch (e) { /* nada */ }
 }
@@ -922,11 +952,21 @@ async function terminarGoogle() {
   let guardada = null;
   try { guardada = localStorage.getItem(CLAVE_HOJA_GOOGLE); } catch (e) { /* nada */ }
   if (guardada) { await guardarAceptacionGoogle(new Date(guardada)); await entrarTrasCanje(mensajeEl); return; }
-  trasHoja = "google_vuelta";
-  abrirHoja();
+  // Cuenta antigua (ya aceptó en su día otras condiciones): entra sin más.
+  if (!esCuentaNueva(session.user)) { await entrarTrasCanje(mensajeEl); return; }
+  mostrarPantalla(cajaAceptarGoogle);
 }
 document.getElementById("btnGoogleAlta").addEventListener("click", iniciarGoogle);
 document.getElementById("btnGoogleLogin").addEventListener("click", () => irAGoogle());
+document.getElementById("btnAceptarGoogle").addEventListener("click", async () => {
+  document.getElementById("btnAceptarGoogle").disabled = true;
+  await guardarAceptacionGoogle(new Date());
+  await entrarTrasCanje(mensajeEl);
+});
+document.getElementById("btnCancelarGoogle").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  mostrarPantalla(cajaLogin);
+});
 
 function mostrarMensajeRegistro(texto, tipo) {
   mensajeRegistroEl.textContent = texto;
@@ -942,23 +982,14 @@ async function enviarAlta() {
   const email = document.getElementById("emailRegistro").value;
   btnContinuarRegistro.disabled = true;
   mensajeRegistroEl.className = "mensaje";
+  // Pulsar el botón con el aviso de las condiciones a la vista es aceptarlas.
+  const aceptadaEn = new Date();
 
-  // Hoja de condiciones: se acepta antes de pedir el enlace del alta.
-  if (!hojaAceptadaEn) {
-    btnContinuarRegistro.disabled = false;
-    abrirHoja();
-    return;
-  }
-  // Con appearance "interaction-only" el CAPTCHA no se ve salvo que haga
-  // falta; si se pulsa muy rápido, se esperan unos segundos a su token.
-  let captchaToken = leerTokenTurnstile(widgetRegistro);
-  for (let i = 0; !captchaToken && i < 16; i++) {
-    await new Promise((r) => setTimeout(r, 250));
-    captchaToken = leerTokenTurnstile(widgetRegistro);
-  }
+  const captchaToken = await tokenTurnstile("registro");
   if (!captchaToken) {
     mostrarMensajeRegistro(I18n.t("login.completa_captcha"), "error");
     btnContinuarRegistro.disabled = false;
+    pasoEmbudo("alta_error");
     return;
   }
 
@@ -969,18 +1000,20 @@ async function enviarAlta() {
       emailRedirectTo: `${window.location.origin}/login`,
       captchaToken,
       data: {
-        ...metadatosAceptacion(hojaAceptadaEn, I18n.idioma()),
+        ...metadatosAceptacion(aceptadaEn, I18n.idioma()),
         ...(codigoInvitacion() ? { codigo_invitacion: codigoInvitacion() } : {}),
         ...(leerPrimerContacto() ? { origen: leerPrimerContacto() } : {}),
         ...(leerRef() ? { ref: leerRef() } : {}),
       },
     },
   });
-  reiniciarTurnstile(widgetRegistro);
+  reiniciarTurnstile("registro");
   btnContinuarRegistro.disabled = false;
 
   if (error) {
     mostrarMensajeRegistro(traducirError(error, I18n.t("login.error_crear")), "error");
+    // Embudo (2026-12-10): el envío falló (CAPTCHA, límite de envíos...).
+    pasoEmbudo("alta_error");
   } else {
     // El admin se entera solo cuando el email quede confirmado de
     // verdad, sin bloquear a nadie, vía notificar-altas.yml (cron cada
@@ -988,11 +1021,11 @@ async function enviarAlta() {
     // bienvenida tampoco necesita nada de aquí, ver index.html.
     mostrarPantalla(cajaRegistroEsperando);
     // Embudo (2026-11-26, assets/js/visita.js): alta enviada.
-    window.cvPaso?.("alta_ok");
+    pasoEmbudo("alta_ok");
   }
 }
 // Embudo: empieza a escribir el email del alta (una vez por visita).
-document.getElementById("emailRegistro").addEventListener("input", () => window.cvPaso?.("alta"), { once: true });
+document.getElementById("emailRegistro").addEventListener("input", () => pasoEmbudo("alta"), { once: true });
 </script>
 
 </body>

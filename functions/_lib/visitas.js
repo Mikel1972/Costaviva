@@ -259,10 +259,25 @@ export function visitaDeBaliza(cuerpo, request) {
 //   paso_alta_ok  envía el alta (le llega el email de confirmación).
 // Necesitan la migración 20261126230000_visitas_pasos.sql; sin ella, la
 // función los ignora sin error.
-export const PASOS = { cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_ok" };
+//
+// Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»): en un mes ~190
+// visitas de Google y redes llegaron a /empieza o /login y NINGUNA mandó el
+// email. Cuatro pasos más, para ver en qué punto exacto se van:
+//   paso_alta_vista   se ve el formulario del alta (login.html).
+//   paso_alta_error   el envío del email del alta falla (CAPTCHA, límite...).
+//   paso_alta_google  pulsa «Continuar con Google» en el alta.
+//   paso_alta_enlace  vuelve del enlace del email con la cuenta recién creada.
+// (paso_alta_ok sigue siendo «email del alta enviado bien».) Necesitan la
+// migración 20261210120000_visitas_pasos_alta.sql (PR aparte, pendiente del
+// sí de Mikel); sin ella, contar_visita_publica los ignora sin error.
+export const PASOS = {
+  cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_ok",
+  alta_vista: "paso_alta_vista", alta_error: "paso_alta_error",
+  alta_google: "paso_alta_google", alta_enlace: "paso_alta_enlace",
+};
 
 function pasoDeBaliza(cuerpo, request, url) {
-  const pagina = PASOS[cuerpo.paso];
+  const pagina = Object.hasOwn(PASOS, String(cuerpo.paso)) ? PASOS[cuerpo.paso] : null;
   if (!pagina) return null;
   if (!esPersona(request.headers.get("user-agent"))) return null;
   if (esVisitaInterna(request.headers.get("cookie") || "")) return null;
@@ -271,11 +286,18 @@ function pasoDeBaliza(cuerpo, request, url) {
   let r;
   try { r = new URL(ruta, url.origin); } catch { return null; }
   const q = r.searchParams;
-  let fuente = /^[A-HJ-NP-Z2-9]{8}$/.test(String(q.get("ref") || "").toUpperCase()) ? "referido" : fuenteDeUtm(q.get("utm_source"));
+  // Primer contacto (2026-12-10): en el alta, login.html manda la fuente y
+  // la campaña que origen.js guardó al llegar (o las del metadato de la
+  // cuenta al volver del enlace, que puede abrirse en otro navegador y sin
+  // UTM). Solo valores de las listas cerradas; si no valen, se ignoran.
+  const origen = cuerpo.paso !== "cta" && cuerpo?.origen && typeof cuerpo.origen === "object" ? cuerpo.origen : null;
+  const fuenteOrigen = origen && FUENTES.includes(origen.fuente) ? origen.fuente : null;
+  let fuente = fuenteOrigen || (/^[A-HJ-NP-Z2-9]{8}$/.test(String(q.get("ref") || "").toUpperCase()) ? "referido" : fuenteDeUtm(q.get("utm_source")));
   if (!fuente) {
     fuente = fuenteDeReferer(String(cuerpo?.referer || "").slice(0, 600), url.hostname);
     if (fuente === "interna") fuente = "directo";
   }
-  const campana = cuerpo.paso === "cta" ? paginaContada(r.pathname) : campanaValida(q.get("utm_campaign"));
+  const campana = cuerpo.paso === "cta" ? paginaContada(r.pathname)
+    : fuenteOrigen ? campanaValida(origen.campana) : campanaValida(q.get("utm_campaign"));
   return { p_pagina: pagina, p_fuente: fuente, p_campana: campana || null };
 }

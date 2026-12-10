@@ -24,10 +24,10 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: var(--mar); color: var(--blanco); font-family: var(--f-texto); }
-  main { max-width: 620px; margin: 0 auto; padding: 32px 16px 48px; }
+  main { max-width: 620px; margin: 0 auto; padding: 20px 16px 48px; }
   .marca { font-family: var(--f-titulo); font-weight: 800; font-size: 22px; background: var(--degradado-texto); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  h1 { font-family: var(--f-titulo); font-weight: 700; font-size: clamp(26px, 6vw, 38px); line-height: 1.15; margin: 22px 0 12px; }
-  .entrada { font-size: 18px; line-height: 1.5; color: var(--gris-mar); margin: 0 0 22px; }
+  h1 { font-family: var(--f-titulo); font-weight: 700; font-size: clamp(26px, 6vw, 38px); line-height: 1.15; margin: 16px 0 10px; }
+  .entrada { font-size: 18px; line-height: 1.5; color: var(--gris-mar); margin: 0 0 18px; }
   .regalo { display: none; margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: var(--superficie); color: var(--tinta); font-weight: 700; }
   .regalo.visible { display: block; }
   ul { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 12px; }
@@ -35,7 +35,14 @@
   li strong { display: block; font-size: 17px; margin-bottom: 2px; color: var(--blanco); }
   li span { color: var(--gris-mar); font-size: 15px; }
   .cta { display: block; text-align: center; text-decoration: none; padding: 16px 20px; font-size: 18px; }
-  .letra { margin-top: 14px; text-align: center; color: var(--gris-mar); font-size: 14px; line-height: 1.5; }
+  /* Alta más corta (2026-12-10): el botón va justo debajo de la entrada, a la
+     vista en un móvil sin desplazar (iPhone 13, 390×844); otro al final. */
+  .pista { margin: 10px 0 0; text-align: center; color: var(--blanco); font-size: 15px; line-height: 1.4; }
+  .letra { margin-top: 8px; text-align: center; color: var(--gris-mar); font-size: 14px; line-height: 1.5; }
+  .arriba { margin: 0 0 28px; }
+  .volver { margin: 6px 0 0; font-size: 15px; }
+  .volver a { color: var(--gris-mar); }
+  .volver a:hover { color: var(--blanco); }
   .letra a { color: var(--blanco); }
   .ya { margin-top: 22px; text-align: center; font-size: 15px; }
   .ya a { color: var(--blanco); font-weight: 700; }
@@ -46,7 +53,7 @@
 <body>
 <main>
   <div class="marca">Costaviva</div>
-  <p><a href="/">← Volver a Costaviva</a></p>
+  <p class="volver"><a href="/">← Volver a Costaviva</a></p>
   <!-- Black Friday 2x1 (2026-11-26): se enseña solo del 27 al 30/11 (ventanaBf de assets/js/plan.js). -->
   <p class="bf" id="cintaBf" hidden>🖤 <b>Black Friday 2x1</b>, <span id="cintaBfHasta">hasta el lunes 30</span>: crea tu cuenta gratis y, si te pasas al plan anual con el código <b>BLACKFRIDAY</b>, regalas otro año de Premium a un amigo.</p>
   <h1>¿Merece la pena ir hoy a pescar?</h1>
@@ -54,14 +61,20 @@
 
   <p class="regalo" id="regalo">🎁 Te ha invitado un amigo. Crea tu cuenta con este enlace y tendrás tus 14 días de Premium gratis.</p>
 
+  <div class="arriba">
+    <a class="boton-principal cta" href="/login?alta=1">Prueba Premium 14 días gratis</a>
+    <p class="pista">✉️ Te enviamos un enlace al email, sin contraseña.</p>
+    <p class="letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
+  </div>
+
   <ul>
     <li><strong>Índice de pesca de tu spot</strong><span>Una nota de 0 a 100 hora a hora, con los motivos que la suben o la bajan. Es una orientación con reglas públicas, no una garantía.</span></li>
     <li><strong>Ola, viento, marea y profundidad del fondo</strong><span>Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.</span></li>
     <li><strong>Tu diario y tu cuadrilla</strong><span>Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
   </ul>
 
-  <a class="boton-principal cta" id="cta" href="/login?alta=1">Prueba Premium 14 días gratis</a>
-  <p class="letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.<br>
+  <a class="boton-principal cta" href="/login?alta=1">Prueba Premium 14 días gratis</a>
+  <p class="letra">Sin tarjeta y sin contraseña.<br>
     <a href="/privacidad">Privacidad</a> · <a href="/mareas">Mareas gratis y sin cuenta</a></p>
   <p class="ya">¿Ya tienes cuenta? <a href="/login">Entra</a></p>
 </main>
@@ -81,7 +94,7 @@ capturarOrigen();
 const ref = normalizarRef(new URLSearchParams(location.search).get("ref"));
 if (ref) {
   document.getElementById("regalo").classList.add("visible");
-  document.getElementById("cta").href = `/login?alta=1&ref=${ref}`;
+  for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1&ref=${ref}`;
 }
 </script>
 </body>

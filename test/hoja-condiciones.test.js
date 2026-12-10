@@ -1,9 +1,10 @@
-// Hoja de condiciones del alta (2026-10-22, diseño aprobado por Mikel). Sin red.
-//   - login.html ya no tiene la casilla "Autorizo el uso anónimo..." ni la de
-//     términos: la hoja se acepta antes de pedir el enlace del alta.
+// Condiciones del alta (2026-10-22 hoja, diseño de Mikel; desde el 2026-12-10
+// un aviso de una línea bajo el botón). Sin red.
+//   - login.html no tiene casillas: pulsar el botón del alta con el aviso a la
+//     vista es la aceptación.
 //   - La aceptación (versión, fecha, idioma) y consiente_uso_datos_capturas =
 //     true (interés legítimo) viajan en el metadato del alta.
-//   - Los precios de la hoja son los de functions/_lib/precios-zonas.json.
+//   - Los precios de /empieza y /terminos son los de precios-zonas.json.
 //   - La oposición existe (suscripcion.html + RPC con su migración) y el
 //     aprendizaje del índice deja fuera a quien se opuso.
 //   - privacidad.html explica el interés legítimo y la oposición.
@@ -25,25 +26,53 @@ test("login.html: sin la casilla de capturas anónimas ni la de términos", () =
   for (const i of ["es", "en", "pt"]) assert.ok(!("login.autorizo_capturas" in DIC[i]), `${i}: clave antigua`);
 });
 
-test("login.html: la hoja se acepta antes del alta (casilla + botón, sin on*=)", () => {
-  assert.match(login, /id="hojaCondiciones"[^>]*hidden/);
-  assert.match(login, /role="dialog" aria-modal="true"/);
-  assert.match(login, /<input type="checkbox" id="checkHoja" \/>/);
-  assert.match(login, /id="btnAceptarHoja" disabled/);
-  // enviarAlta() abre la hoja si no está aceptada, antes de signInWithOtp.
+// 2026-12-10 (alta más corta, Mikel: «sí, hazlo todo»): la hoja a pantalla
+// completa con casilla obligatoria se sustituye por una línea bajo el botón.
+test("login.html: sin hoja a pantalla completa; aviso de una línea bajo el botón del alta", () => {
+  assert.doesNotMatch(login, /id="hojaCondiciones"|id="checkHoja"|id="btnAceptarHoja"|abrirHoja\(/);
+  for (const i of ["es", "en", "pt"]) {
+    for (const k of Object.keys(DIC[i])) assert.ok(!/^hoja\.(titulo|intro|acepto|aceptar|datos_|anon_|pago_|terceros_|enlaces)/.test(k), `${i}: clave de la hoja ${k}`);
+  }
+  const caja = login.slice(login.indexOf('id="cajaRegistroDatos"'), login.indexOf('id="cajaAceptarGoogle"'));
+  const boton = caja.indexOf('id="btnContinuarRegistro"');
+  const aviso = caja.indexOf('data-i18n-html="login.aviso_alta"');
+  assert.ok(boton > 0 && aviso > boton, "el aviso va debajo del botón del alta");
+  // El de Google está encima, en la misma caja: el aviso cubre los dos.
+  assert.ok(caja.indexOf('id="btnGoogleAlta"') > 0);
+  assert.match(caja, /data-i18n="login\.aviso_alta_estadisticas"/);
+  // Sin casillas en el alta: solo el email.
+  assert.doesNotMatch(caja, /type="checkbox"/);
+  // enviarAlta() manda la aceptación en el metadato del alta.
   const f = login.slice(login.indexOf("async function enviarAlta()"));
-  assert.ok(f.indexOf("if (!hojaAceptadaEn)") > 0 && f.indexOf("if (!hojaAceptadaEn)") < f.indexOf("signInWithOtp"));
-  assert.match(f, /\.\.\.metadatosAceptacion\(hojaAceptadaEn, I18n\.idioma\(\)\)/);
+  assert.match(f, /\.\.\.metadatosAceptacion\(aceptadaEn, I18n\.idioma\(\)\)/);
+  assert.ok(f.indexOf("const aceptadaEn = new Date()") < f.indexOf("signInWithOtp"));
   assert.doesNotMatch(login, /\son[a-z]{3,}\s*=\s*["'`]/i);
 });
 
-test("metadato del alta: versión, fecha, idioma y estadísticas por interés legítimo", () => {
+test("aviso del alta: términos y privacidad enlazados, y el derecho de oposición aparte, en es, en y pt", () => {
+  const priv = { es: "/privacidad", en: "/en/privacidad", pt: "/pt/privacidad" };
+  for (const i of ["es", "en", "pt"]) {
+    const a = DIC[i]["login.aviso_alta"];
+    assert.match(a, /href="\/terminos" target="_blank" rel="noopener"/, i);
+    assert.ok(a.includes(`href="${priv[i]}" target="_blank" rel="noopener"`), i);
+    // Art. 21.4 RGPD: la oposición a las estadísticas, clara y separada.
+    const e = DIC[i]["login.aviso_alta_estadisticas"];
+    assert.match(e, /(interés legítimo|legitimate interest|interesse legítimo)/, i);
+    assert.match(e, /👤/, i);
+  }
+  assert.match(DIC.es["login.aviso_alta"], /^Al crear la cuenta aceptas los <a [^>]+>términos<\/a> y la <a [^>]+>política de privacidad<\/a>\.$/);
+  assert.match(DIC.es["login.aviso_alta_estadisticas"], /Puedes oponerte cuando quieras/);
+});
+
+test("metadato del alta: versión, fecha, idioma, forma (aviso) y estadísticas por interés legítimo", () => {
   assert.match(VERSION_HOJA, /^\d{4}-\d{2}-\d{2}$/);
-  const m = metadatosAceptacion(new Date("2026-10-22T10:00:00Z"), "pt");
+  assert.equal(VERSION_HOJA, "2026-12-10");
+  const m = metadatosAceptacion(new Date("2026-12-10T10:00:00Z"), "pt");
   assert.deepEqual(m, {
     condiciones_alta_version: VERSION_HOJA,
-    condiciones_alta_aceptadas_en: "2026-10-22T10:00:00.000Z",
+    condiciones_alta_aceptadas_en: "2026-12-10T10:00:00.000Z",
     condiciones_alta_idioma: "pt",
+    condiciones_alta_forma: "aviso",
     consiente_uso_datos_capturas: true,
   });
   assert.equal(metadatosAceptacion(new Date(), "fr").condiciones_alta_idioma, "es");
@@ -51,39 +80,24 @@ test("metadato del alta: versión, fecha, idioma y estadísticas por interés le
   assert.match(leer("supabase/migrations/20260917110508_bienvenida_pendiente.sql"), /raw_user_meta_data ->> 'consiente_uso_datos_capturas'/);
 });
 
-test("hoja: todas las secciones en es, en y pt, y la versión coincide con la fecha del texto", () => {
-  const claves = Object.keys(DIC.es).filter((k) => k.startsWith("hoja."));
-  for (const k of ["hoja.datos_responsable", "hoja.datos_quien", "hoja.datos_derechos", "hoja.anon_texto", "hoja.pago_precios", "hoja.pago_desistimiento", "hoja.terceros_texto", "hoja.terceros_aviso", "hoja.enlaces", "hoja.acepto"]) {
-    assert.ok(claves.includes(k), k);
-  }
-  for (const i of ["en", "pt"]) for (const k of claves) assert.ok(k in DIC[i], `${i}: falta ${k}`);
-  assert.match(DIC.es["hoja.intro"], /22 de octubre de 2026/);
-  assert.equal(VERSION_HOJA, "2026-10-22");
-  assert.match(DIC.es["hoja.anon_texto"], /interés legítimo \(art\. 6\.1\.f RGPD\)/);
-  assert.match(DIC.es["hoja.anon_texto"], /Puedes oponerte cuando quieras/);
-  assert.match(DIC.es["hoja.datos_derechos"], /Agencia Española de Protección de Datos/);
-  // Titular dado por Mikel el 2026-12-02 (igual que /privacidad).
-  for (const i of ["es", "en", "pt"]) {
-    assert.match(DIC[i]["hoja.datos_responsable"], /Mikel Etxeberria, (tax ID \(NIF\)|NIF) 30658807Z/);
-    assert.match(DIC[i]["hoja.datos_responsable"], /datos@costaviva\.org/);
-    assert.match(DIC[i]["hoja.enlaces"], /href="\/terminos"[\s\S]*href="\/privacidad"/);
-  }
+test("Google: sin aceptación guardada, una cuenta nueva ve el aviso antes de entrar", () => {
+  assert.match(login, /id="cajaAceptarGoogle"/);
+  const caja = login.slice(login.indexOf('id="cajaAceptarGoogle"'), login.indexOf('id="cajaRegistroEsperando"'));
+  assert.match(caja, /data-i18n-html="login\.aviso_alta"/);
+  assert.match(caja, /data-i18n="login\.aviso_alta_estadisticas"/);
+  assert.match(login, /if \(!esCuentaNueva\(session\.user\)\) \{ await entrarTrasCanje\(mensajeEl\); return; \}\n  mostrarPantalla\(cajaAceptarGoogle\);/);
 });
 
 const eur = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
-const nzd = (c) => "NZ$" + (c / 100).toFixed(2);
 
-test("hoja: los precios son los de precios-zonas.json (UE en es/pt, NZ y UE en en)", () => {
-  const ue = tablaZona(config, "ue_eee").planes, nz = tablaZona(config, "nz").planes;
-  for (const i of ["es", "pt"]) {
-    const t = DIC[i]["hoja.pago_precios"];
-    for (const c of [ue.regional.mensual, ue.regional.anual, ue.mundial.mensual, ue.mundial.anual, ue.regional.fundador_anual, ue.mundial.fundador_anual]) assert.ok(t.includes(eur(c)), `${i}: ${eur(c)}`);
-    assert.ok(t.includes(String(config.plazas_fundador)), `${i}: plazas de fundador`);
-  }
-  const en = DIC.en["hoja.pago_precios"];
-  for (const c of [nz.regional.mensual, nz.regional.anual, nz.mundial.mensual, nz.mundial.anual, nz.regional.fundador_anual, nz.mundial.fundador_anual]) assert.ok(en.includes(nzd(c)), `en: ${nzd(c)}`);
-  for (const c of [ue.regional.mensual, ue.regional.anual]) assert.ok(en.includes("€" + (c / 100).toFixed(2)), "en: precio UE");
-  for (const i of ["es", "en", "pt"]) assert.match(DIC[i]["hoja.pago_prueba"], /14/);
+test("precios: /empieza enseña los de precios-zonas.json (Premium regional UE) y la prueba de 14 días", () => {
+  const ue = tablaZona(config, "ue_eee").planes;
+  const e = leer("empieza.html");
+  for (const c of [ue.regional.mensual, ue.regional.anual]) assert.ok(e.includes(eur(c)), `empieza: ${eur(c)}`);
+  assert.match(e, /14 días gratis/);
+  // Y terminos.html, todos (regional, Mundial y fundador) en la UE.
+  const t = leer("terminos.html");
+  for (const c of [ue.regional.mensual, ue.regional.anual, ue.mundial.mensual, ue.mundial.anual, ue.regional.fundador_anual, ue.mundial.fundador_anual]) assert.ok(t.includes(eur(c)), `terminos: ${eur(c)}`);
 });
 
 test("oposición: suscripcion.html tiene la casilla y la RPC tiene su migración (solo authenticated)", () => {
