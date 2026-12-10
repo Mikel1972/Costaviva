@@ -183,37 +183,44 @@ Sin pares todavía.
 <!-- /evaluacion:es -->
 
 <!-- evaluacion:nz -->
-## Nueva Zelanda — evaluación del 2026-12-09
+## Nueva Zelanda — evaluación del 2026-12-10
 
-### Temperatura del agua (°C) (NZ) — sin_datos
+### Temperatura del agua (°C) (NZ) — prospectiva
 
-Sin pares todavía.
+| días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 67 | 1 | 0.1021 | 0.1672 | 0.6223 | 0.389 | — | no | prospectiva |
 
-### Agua más cálida o más fría de lo normal (°C sobre la media de la fecha) (NZ) — sin_datos
+### Agua más cálida o más fría de lo normal (°C sobre la media de la fecha) (NZ) — prospectiva
 
-Sin pares todavía.
+| días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 66 | 1 | 0.1026 | 0.1427 | 0.6223 | 0.281 | — | no | prospectiva |
 
-### Ola de calor marina / agua más fría de lo normal (Hobday) (NZ) — sin_datos
+### Ola de calor marina / agua más fría de lo normal (Hobday) (NZ) — prospectiva
 
-Sin pares todavía.
+| días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 66 | 1 | 0 | 0 | 0.0152 | — | — | no | prospectiva |
 
 ### Clorofila del satélite (mg/m³; error en log10) (NZ) — retrospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 804 | 12 | 0.1369 | 0.1558 | 0.1496 | 0.122 | 5.53 | sí | retrospectiva |
-| 1 | 737 | 11 | 0.1428 | 0.1703 | 0.1498 | 0.162 | 7.03 | sí | retrospectiva |
-| 2 | 670 | 10 | 0.1458 | 0.1706 | 0.1526 | 0.145 | 6.2 | sí | retrospectiva |
-| 3 | 603 | 9 | 0.1492 | 0.1728 | 0.1542 | 0.137 | 7.57 | no | retrospectiva |
-| 4 | 536 | 8 | 0.1545 | 0.18 | 0.1569 | 0.142 | 5.5 | no | retrospectiva |
-| 5 | 469 | 7 | 0.1592 | 0.1937 | 0.159 | 0.178 | 3.7 | no | retrospectiva |
-| 6 | 402 | 6 | 0.1607 | 0.1943 | 0.1602 | 0.173 | 2.45 | no | retrospectiva |
-| 7 | 335 | 5 | 0.1616 | 0.1858 | 0.1621 | 0.131 | 1.54 | no | retrospectiva |
+| 0 | 871 | 13 | 0.1355 | 0.1521 | 0.15 | 0.109 | 4.28 | sí | retrospectiva |
+| 1 | 804 | 12 | 0.1435 | 0.1713 | 0.1506 | 0.162 | 7.76 | sí | retrospectiva |
+| 2 | 737 | 11 | 0.1471 | 0.1726 | 0.1534 | 0.147 | 6.92 | sí | retrospectiva |
+| 3 | 670 | 10 | 0.1503 | 0.173 | 0.1551 | 0.131 | 7.78 | sí | retrospectiva |
+| 4 | 603 | 9 | 0.1553 | 0.1809 | 0.1576 | 0.142 | 6.26 | no | retrospectiva |
+| 5 | 536 | 8 | 0.1597 | 0.1924 | 0.1597 | 0.17 | 3.96 | no | retrospectiva |
+| 6 | 469 | 7 | 0.1614 | 0.1948 | 0.161 | 0.171 | 2.88 | no | retrospectiva |
+| 7 | 402 | 6 | 0.1624 | 0.1908 | 0.1628 | 0.149 | 2.1 | no | retrospectiva |
 
 ### Distancia al frente térmico más cercano (km) (NZ) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 68 | 1 | 0 | 0 | — | — | — | no | prospectiva |
+| 0 | 136 | 2 | 0 | 0 | — | — | 0 | no | prospectiva |
+| 1 | 68 | 1 | 2.3721 | 7.0559 | — | 0.664 | — | no | prospectiva |
 
 <!-- /evaluacion:nz -->
