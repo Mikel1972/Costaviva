@@ -263,7 +263,8 @@ test("el script del contador va también al navegar dentro de la web (pasos del 
   assert.equal(V.conContador(new Request("https://costaviva.org/diario"), html), false);
   assert.equal(V.conContador(new Request("https://costaviva.org/spots"), { status: 404, headers: html.headers }), false);
   assert.match(leer("functions/_middleware.js"), /visita \|\| conContador\(request, original\)/);
-  assert.match(leer("login.html"), /cvPaso\?\.\("alta_ok"\)/);
+  assert.match(leer("login.html"), /pasoEmbudo\("alta_ok"\)/);
+  assert.match(leer("login.html"), /window\.cvPaso\?\.\(nombre, origen \|\| undefined\)/);
   assert.match(leer("assets/js/visita.js"), /a\[href\^="\/login\?alta=1"\]/);
 });
 
@@ -287,22 +288,96 @@ test("alta: cursor en el email, CAPTCHA solo si hace falta y botón claro (2026-
   }
 });
 
-test("entrar con Google: botón en alta y entrar, hoja antes del alta y vuelta sin pedir contraseña", () => {
+test("entrar con Google: botón en alta y entrar, aviso de condiciones y vuelta sin pedir contraseña", () => {
   const h = leer("login.html");
   assert.match(h, /id="btnGoogleAlta"/);
   assert.match(h, /id="btnGoogleLogin"/);
   assert.match(h, /signInWithOAuth\(\{\s*provider: "google"/);
   assert.match(h, /redirectTo: `\$\{window\.location\.origin\}\/login\?google=1`/);
   // La vuelta de Google se trata antes que el ?code= de los enlaces de email.
-  assert.ok(h.indexOf('query.get("google") === "1"') < h.indexOf("mostrarPantallaNuevaContrasena();\n    return;"));
-  // Alta con Google: la hoja de condiciones primero; al volver, se guarda.
-  assert.match(h, /if \(!hojaAceptadaEn\) \{ trasHoja = "google"; abrirHoja\(\); return; \}/);
+  assert.ok(h.indexOf('query.get("google") === "1"') < h.indexOf("await trasEnlaceEmail(recuperar);"));
+  // Alta con Google (2026-12-10): pulsarlo con el aviso a la vista es la
+  // aceptación; se guarda en este navegador y, al volver, en el metadato.
+  assert.match(h, /function iniciarGoogle\(\) \{\n  pasoEmbudo\("alta_google"\);\n  irAGoogle\(new Date\(\)\);/);
   assert.match(h, /updateUser\(\{ data: metadatosAceptacion\(/);
   assert.match(h, /fijar_uso_capturas_estadisticas", \{ p_usar: true \}/);
   for (const l of ["es", "en", "pt"]) {
     const t = leer(`assets/i18n/${l}.js`);
     for (const k of ["login.google", "login.o_email", "login.google_error"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
   }
+});
+
+// Alta más corta (2026-12-10): cuatro pasos más del embudo, mismas listas
+// cerradas; la fuente y la campaña pueden venir del primer contacto.
+test("pasos del alta: vista, error, Google y enlace, con el origen del primer contacto", () => {
+  const baliza = (cuerpo, cab = {}) => V.visitaDeBaliza(cuerpo, new Request("https://costaviva.org/contar-visita", {
+    method: "POST", headers: { origin: "https://costaviva.org", "user-agent": "Mozilla/5.0 (iPhone)", ...cab },
+  }));
+  assert.deepEqual(V.PASOS, {
+    cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_ok",
+    alta_vista: "paso_alta_vista", alta_error: "paso_alta_error", alta_google: "paso_alta_google", alta_enlace: "paso_alta_enlace",
+  });
+  // Nombres válidos para la columna pagina (minúsculas y guion bajo).
+  for (const p of Object.values(V.PASOS)) assert.match(p, /^paso_[a-z_]+$/);
+  assert.deepEqual(baliza({ paso: "alta_vista", ruta: "/login?alta=1" }), { p_pagina: "paso_alta_vista", p_fuente: "directo", p_campana: null });
+  // Con el primer contacto, manda él (aunque la URL no lleve UTM).
+  assert.deepEqual(baliza({ paso: "alta_vista", ruta: "/login?alta=1", origen: { fuente: "instagram", campana: "20261209-reel" } }),
+    { p_pagina: "paso_alta_vista", p_fuente: "instagram", p_campana: "20261209-reel" });
+  assert.deepEqual(baliza({ paso: "alta_enlace", ruta: "/login", origen: { fuente: "google", campana: null } }),
+    { p_pagina: "paso_alta_enlace", p_fuente: "google", p_campana: null });
+  assert.equal(baliza({ paso: "alta_error", ruta: "/login?alta=1" }).p_pagina, "paso_alta_error");
+  assert.equal(baliza({ paso: "alta_google", ruta: "/login?alta=1" }).p_pagina, "paso_alta_google");
+  // Un origen fuera de las listas no cuela nada (ni emails en la campaña).
+  assert.deepEqual(baliza({ paso: "alta_vista", ruta: "/login?alta=1&utm_source=facebook", origen: { fuente: "mi@email.com", campana: "x" } }),
+    { p_pagina: "paso_alta_vista", p_fuente: "facebook", p_campana: null });
+  assert.deepEqual(baliza({ paso: "alta_vista", ruta: "/login", origen: { fuente: "google", campana: "pepe@gmail.com" } }),
+    { p_pagina: "paso_alta_vista", p_fuente: "google", p_campana: null });
+  // El clic en la llamada no usa el origen (su campaña es el tipo de página).
+  assert.equal(baliza({ paso: "cta", ruta: "/spots", origen: { fuente: "instagram" } }).p_campana, "spots");
+  // Nombres raros del objeto no son pasos.
+  assert.equal(baliza({ paso: "toString", ruta: "/login" }), null);
+  assert.equal(baliza({ paso: "__proto__", ruta: "/login" }), null);
+  // login.html los manda en su sitio.
+  const h = leer("login.html");
+  for (const p of ["alta_vista", "alta_error", "alta_google", "alta_enlace", "alta_ok", "alta"]) assert.match(h, new RegExp(`pasoEmbudo\\("${p}"`), p);
+});
+
+test("alta sin contraseña: el enlace entra en la app; recuperar sigue pidiendo la nueva (comun auth.md A11)", () => {
+  const h = leer("login.html");
+  const g = h.slice(h.indexOf("async function gestionarAccesoInicial()"), h.indexOf("gestionarAccesoInicial();"));
+  // Ni el ?code= ni el hash del alta llevan a crear la contraseña: deciden en trasEnlaceEmail.
+  assert.match(g, /await trasEnlaceEmail\(recuperar\);/);
+  assert.match(g, /await trasEnlaceEmail\(recuperar \|\| tipoHash === "recovery"\);/);
+  const t = h.slice(h.indexOf("async function trasEnlaceEmail("));
+  assert.match(t, /if \(esRecuperacion \|\| \(session && metodosSesion\(session\)\.includes\("recovery"\)\)\) \{\n    mostrarPantallaNuevaContrasena\(\);/);
+  assert.match(t, /await entrarTrasCanje\(mensajeEl\);/);
+  // El email de recuperación vuelve marcado.
+  assert.match(h, /redirectTo: `\$\{window\.location\.origin\}\/login\?recuperar=1`/);
+  // Entrar con un enlace al email (cuentas sin contraseña), sin crear cuentas.
+  assert.match(h, /id="btnEntrarEnlace"/);
+  assert.match(h, /shouldCreateUser: false, emailRedirectTo: `\$\{window\.location\.origin\}\/login`, captchaToken/);
+  // Crear o cambiar la contraseña más tarde, desde «Tu cuenta».
+  assert.match(h, /query\.get\("contrasena"\) === "1"/);
+  assert.match(leer("suscripcion.html"), /href="\/login\?contrasena=1"/);
+  for (const l of ["es", "en", "pt"]) {
+    const d = leer(`assets/i18n/${l}.js`);
+    for (const k of ["login.entrar_enlace", "login.enlace_entrar_enviado", "login.sin_cuenta_enlace", "susc.contrasena_titulo", "susc.contrasena_boton"]) assert.ok(d.includes(`"${k}"`), `${l} ${k}`);
+  }
+});
+
+test("CAPTCHA del alta y del login: invisible salvo que haga falta, y se pide al pulsar", () => {
+  const h = leer("login.html");
+  // Un solo render para los dos widgets, con interaction-only y execute.
+  assert.equal((h.match(/window\.turnstile\.render\(/g) || []).length, 1);
+  assert.match(h, /appearance: "interaction-only",\n      execution: "execute",/);
+  assert.match(h, /window\.turnstile\.execute\(id\)/);
+  // Sin token no se llama a Supabase (Captcha protection lo exige).
+  for (const llamada of ["signInWithPassword", "resetPasswordForEmail"]) {
+    const antes = h.slice(0, h.indexOf(`supabase.auth.${llamada}(`));
+    assert.ok(antes.lastIndexOf('await tokenTurnstile("login")') > 0, llamada);
+  }
+  const alta = h.slice(h.indexOf("async function enviarAlta()"));
+  assert.ok(alta.indexOf('await tokenTurnstile("registro")') < alta.indexOf("signInWithOtp"));
 });
 
 // Filtro de robots del contador (2026-12-02): en su propio fichero, corre aquí.

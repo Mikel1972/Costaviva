@@ -298,14 +298,23 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   }
 }
 
-// Hoja de condiciones del alta (2026-10-22): «Continuar» abre la hoja, el
-// botón no se activa sin «He leído y acepto», y al aceptar se pide el enlace
-// del alta con la versión aceptada y las estadísticas por interés legítimo.
-// Turnstile se sustituye por uno de mentira (su script no se carga aquí).
+// Alta más corta (2026-12-10; antes, hoja de condiciones a pantalla completa):
+// el botón pide el enlace directamente, con el aviso de las condiciones en una
+// línea debajo, y la aceptación viaja en el metadato con su versión y forma.
+// Turnstile se sustituye por uno de mentira (su script no se carga aquí); el
+// de verdad, con execution "execute", solo da el token al pulsar.
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
-  test(`${nombre}: el alta pide aceptar la hoja de condiciones antes de crear la cuenta`, async () => {
+  test(`${nombre}: el alta pide el enlace con un clic, con el aviso de las condiciones debajo`, async () => {
     const ctx = await contexto(opciones, { conSesion: false });
-    await ctx.addInitScript(() => { window.turnstile = { render: () => 1, getResponse: () => "token-de-prueba", reset: () => {} }; });
+    await ctx.addInitScript(() => {
+      window.__turnstile = { ejecutado: 0 };
+      window.turnstile = {
+        render: (sel, o) => { window.__turnstile.opciones = o; return 1; },
+        getResponse: () => "",
+        execute: () => { window.__turnstile.ejecutado++; setTimeout(() => window.__turnstile.opciones.callback("token-de-prueba"), 10); },
+        reset: () => {},
+      };
+    });
     const peticiones = [];
     await ctx.route("https://imncbmizxkorotpeisic.supabase.co/auth/v1/otp**", (route) => {
       if (route.request().method() === "POST") peticiones.push(route.request().postDataJSON());
@@ -314,39 +323,83 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
     const { pagina, errores } = await abrir(ctx, "/login?alta=1");
     await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
     assert.equal(await pagina.locator("#checkDatosCapturas").count(), 0, "sin la casilla de capturas anónimas");
-    await pagina.fill("#emailRegistro", "nuevo@costaviva.test");
-    await pagina.click("#btnContinuarRegistro");
-    const hoja = pagina.locator("#hojaCondiciones");
-    await hoja.waitFor({ state: "visible" });
-    assert.equal(peticiones.length, 0, "sin aceptar no se pide el enlace");
-    assert.equal(await pagina.locator("#btnAceptarHoja").isDisabled(), true);
-    for (const t of ["Protección de datos (RGPD)", "Estadísticas anónimas", "Condiciones de pago", "Datos de terceros y disponibilidad"]) {
-      assert.ok(await pagina.getByText(t).count(), `falta «${t}»`);
-    }
-    // El texto se desplaza y la casilla y el botón quedan dentro de la pantalla.
-    const caja = await pagina.locator("#btnAceptarHoja").boundingBox();
-    assert.ok(caja.y + caja.height <= opciones.viewport.height, "el botón se ve sin desplazar");
-    const cuerpo = await pagina.$eval("#hojaCuerpo", (e) => ({ alto: e.clientHeight, total: e.scrollHeight }));
-    assert.ok(cuerpo.total > cuerpo.alto, "el texto se desplaza dentro de la hoja");
+    assert.equal(await pagina.locator("#hojaCondiciones").count(), 0, "sin la hoja a pantalla completa");
+    assert.equal(await pagina.locator("#cajaRegistroDatos input[type=checkbox]").count(), 0, "sin casillas");
+    // El aviso, debajo del botón y a la vista sin desplazar.
+    const aviso = pagina.locator("#cajaRegistroDatos .aviso-alta").first();
+    assert.match(await aviso.textContent(), /Al crear la cuenta aceptas los términos y la política de privacidad\./);
+    assert.equal(await aviso.locator('a[href="/terminos"]').count(), 1);
+    assert.equal(await aviso.locator('a[href="/privacidad"]').count(), 1);
+    const cajaBoton = await pagina.locator("#btnContinuarRegistro").boundingBox();
+    const cajaAviso = await aviso.boundingBox();
+    assert.ok(cajaAviso.y >= cajaBoton.y + cajaBoton.height - 1, "el aviso va debajo del botón");
+    assert.ok(cajaAviso.y + cajaAviso.height <= opciones.viewport.height, "el aviso se ve sin desplazar");
+    assert.match(await pagina.locator("#cajaRegistroDatos .aviso-alta.pequeno").textContent(), /Puedes oponerte cuando quieras/);
+    // CAPTCHA: invisible salvo que haga falta, y se ejecuta al pulsar, no al cargar.
+    const op = await pagina.evaluate(() => ({ appearance: window.__turnstile.opciones?.appearance, execution: window.__turnstile.opciones?.execution, ejecutado: window.__turnstile.ejecutado }));
+    assert.deepEqual(op, { appearance: "interaction-only", execution: "execute", ejecutado: 0 });
     const ancho = await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     assert.ok(ancho, "sin desplazamiento horizontal");
-    await pagina.check("#checkHoja");
-    assert.equal(await pagina.locator("#btnAceptarHoja").isDisabled(), false);
-    if (opciones.isMobile && process.env.CAPTURA_HOJA) await pagina.screenshot({ path: process.env.CAPTURA_HOJA });
-    await pagina.click("#btnAceptarHoja");
+    await pagina.fill("#emailRegistro", "nuevo@costaviva.test");
+    await pagina.click("#btnContinuarRegistro");
     await pagina.locator("#cajaRegistroEsperando").waitFor({ state: "visible" });
-    assert.equal(await hoja.isVisible(), false);
     assert.equal(peticiones.length, 1);
+    assert.equal(await pagina.evaluate(() => window.__turnstile.ejecutado), 1);
+    assert.equal(peticiones[0].gotrue_meta_security?.captcha_token, "token-de-prueba");
     const datos = peticiones[0].data;
     assert.equal("codigo_postal" in datos, false, "el alta ya no pide código postal");
     assert.equal(datos.consiente_uso_datos_capturas, true);
     assert.match(datos.condiciones_alta_version, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(datos.condiciones_alta_forma, "aviso");
     assert.ok(!Number.isNaN(Date.parse(datos.condiciones_alta_aceptadas_en)));
     assert.equal(datos.condiciones_alta_idioma, "es");
+    assert.match(await pagina.locator("#cajaRegistroEsperando").textContent(), /sin contraseña/);
     assert.deepEqual(errores, []);
     await ctx.close();
   });
 }
+
+// Entrar sin contraseña (2026-12-10): «Entrar con un enlace al email» pide el
+// enlace sin crear cuentas.
+test("móvil: entrar con un enlace al email, sin contraseña", async () => {
+  const ctx = await contexto(MOVIL, { conSesion: false });
+  await ctx.addInitScript(() => { window.turnstile = { render: () => 1, getResponse: () => "token-de-prueba", execute: () => {}, reset: () => {} }; });
+  const peticiones = [];
+  await ctx.route("https://imncbmizxkorotpeisic.supabase.co/auth/v1/otp**", (route) => {
+    if (route.request().method() === "POST") peticiones.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" });
+  });
+  const { pagina, errores } = await abrir(ctx, "/login");
+  await pagina.locator("#cajaLogin").waitFor({ state: "visible" });
+  await pagina.fill("#email", "ya@costaviva.test");
+  await pagina.click("#btnEntrarEnlace");
+  await pagina.locator("#mensaje.ok").waitFor({ state: "visible" });
+  assert.equal(peticiones.length, 1);
+  assert.equal(peticiones[0].create_user, false);
+  assert.equal(peticiones[0].email, "ya@costaviva.test");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+// /empieza (2026-12-10): en un iPhone 13 (390×844) el botón se ve sin
+// desplazar, con «Sin tarjeta…» y la pista del enlace; hay otro al final.
+test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", async () => {
+  const ctx = await contexto({ ...MOVIL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }, { conSesion: false });
+  const { pagina, errores } = await abrir(ctx, "/empieza?ref=ABCDEFGH");
+  const primero = pagina.locator("a.cta").first();
+  await primero.waitFor({ state: "visible" });
+  const caja = await primero.boundingBox();
+  assert.ok(caja.y + caja.height <= 844, `el botón cabe en la primera pantalla (${Math.round(caja.y + caja.height)} px)`);
+  const letra = await pagina.locator(".arriba .letra").boundingBox();
+  assert.ok(letra.y < caja.y + caja.height + 120, "«Sin tarjeta…» va junto al botón");
+  assert.match(await pagina.locator(".arriba .pista").textContent(), /sin contraseña/);
+  assert.equal(await pagina.locator("a.cta").count(), 2);
+  // El código de amigo pasa a los dos botones.
+  for (const href of await pagina.locator("a.cta").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) assert.equal(href, "/login?alta=1&ref=ABCDEFGH");
+  if (process.env.CAPTURA_EMPIEZA) await pagina.screenshot({ path: process.env.CAPTURA_EMPIEZA });
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
 
 // Base por IP (2026-11-25): sin base ni código postal, el mapa propone la
 // zona aproximada (Cloudflare) y «Sí» la guarda en perfiles.base_*.

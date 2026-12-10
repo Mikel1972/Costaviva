@@ -333,6 +333,15 @@
     <p class="detalle" id="mensajeMarBueno" role="status"></p>
   </div>
 
+  <!-- Contraseña (2026-12-10, alta sin contraseña): no hace falta, se entra
+       con un enlace al email; quien la quiera la crea o la cambia en
+       /login?contrasena=1 (updateUser con la sesión abierta). -->
+  <div id="bloqueContrasena" class="amigo">
+    <h2 data-i18n="susc.contrasena_titulo">🔑 Contraseña</h2>
+    <p class="detalle" data-i18n="susc.contrasena_explica">No hace falta: siempre puedes entrar con un enlace al email. Si prefieres entrar con contraseña, créala o cámbiala aquí.</p>
+    <p class="detalle"><a href="/login?contrasena=1" data-i18n="susc.contrasena_boton">Crear o cambiar la contraseña</a></p>
+  </div>
+
   <!-- Borrar mi cuenta (2026-12-02, RGPD R5, aprobado por Mikel): POST
        /borrar-cuenta (functions/_lib/borrar-cuenta.js) con la palabra
        tecleada en la ventana de abajo. Siempre visible con sesión. -->

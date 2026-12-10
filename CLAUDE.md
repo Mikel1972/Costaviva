@@ -277,18 +277,65 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W17) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
   playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
 
-## Hoja de condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel)
+## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 
-- **Alta** (`login.html`): «Continuar» abre la hoja de condiciones (protección
-  de datos RGPD, estadísticas anónimas, condiciones de pago, datos de terceros
-  y disponibilidad, enlaces a /terminos y /privacidad; claves `hoja.*` en
-  es/en/pt). Sin marcar «He leído y acepto» el botón no se activa y no se pide
-  el enlace. Ya no hay casillas de términos ni de "Autorizo el uso anónimo".
+En un mes, ~130 visitas de Google y ~60 de Facebook/Instagram llegaron a
+/empieza o /login y **ninguna** mandó el email (las 5 altas fueron
+invitaciones). Cinco cambios:
+
+1. **Embudo del alta, anónimo**: mismos recuentos de `visitas_publicas`
+   (`contar_visita_publica`, sin IP ni nada de la persona) con cuatro pasos
+   más: `paso_alta_vista` (se ve el formulario), `paso_alta_error` (falla el
+   envío), `paso_alta_google` (pulsa Google en el alta) y `paso_alta_enlace`
+   (vuelve del email con la cuenta recién creada); `paso_alta` (empieza a
+   escribir) y `paso_alta_ok` (enlace enviado) siguen igual. Fuente y campaña
+   = primer contacto (`origen.js`, o el metadato `origen` de la cuenta al
+   volver del enlace), filtradas por las listas cerradas en el servidor
+   (`PASOS` y `pasoDeBaliza` de `functions/_lib/visitas.js`; `pasoEmbudo()`
+   en login.html). Los cuatro nuevos necesitan la migración
+   `20261210120000_visitas_pasos_alta.sql` (PR aparte, **sin aplicar**,
+   pendiente del sí de Mikel): sin ella la función los ignora sin error.
+   Leerlo: `select dia, pagina, fuente, campana, visitas from
+   visitas_publicas where pagina like 'paso_alta%' order by dia desc`.
+2. **/empieza**: el botón va justo debajo de la entrada (se ve sin desplazar
+   en un iPhone 13), con «✉️ Te enviamos un enlace al email, sin contraseña» y
+   la letra pequeña de precios; otro botón al final.
+3. **Condiciones en una línea** bajo el botón del alta (`login.aviso_alta`):
+   «Al crear la cuenta aceptas los términos y la política de privacidad»,
+   y debajo, aparte, el aviso del derecho de oposición a las estadísticas
+   (`login.aviso_alta_estadisticas`, art. 21.4 RGPD). Sin casillas. La hoja a
+   pantalla completa (claves `hoja.titulo`, `hoja.datos_*`…) ya no existe.
+4. **Sin contraseña**: el enlace del email entra directo en la app
+   (`trasEnlaceEmail`). Solo la recuperación pide la contraseña nueva
+   (comun auth.md A11): `resetPasswordForEmail` vuelve con `?recuperar=1`,
+   el hash `type=recovery` o, de respaldo, el claim `amr` = `recovery` del
+   token. «Entrar con un enlace al email» en la caja de entrar
+   (`signInWithOtp` con `shouldCreateUser: false`). Crear o cambiar la
+   contraseña más tarde: «¿Sin contraseña o la olvidaste?» o «Tu cuenta» →
+   🔑 Contraseña (`/login?contrasena=1`, `updateUser` con la sesión).
+5. **Turnstile**: los dos widgets con `appearance: "interaction-only"` y
+   `execution: "execute"` (el desafío corre al pulsar, `tokenTurnstile()`),
+   creados cuando su caja se ve. Supabase sigue exigiendo el token (Captcha
+   protection). Que no salga nunca la casilla depende del **modo del widget
+   en Cloudflare** (Turnstile → widget «costa viva» → Widget Mode: Managed →
+   Non-interactive o Invisible); eso lo cambia Mikel en el panel.
+
+Tests: `test/captacion.test.js` (pasos, sin contraseña, CAPTCHA),
+`test/hoja-condiciones.test.js` (aviso y metadato) y `test/navegador/`.
+
+## Condiciones del alta y estadísticas por interés legítimo (2026-10-22, diseño de Mikel; aviso de una línea desde el 2026-12-10)
+
+- **Alta** (`login.html`): desde el 2026-12-10 el aviso de una línea bajo el
+  botón (arriba); antes, una hoja a pantalla completa con «He leído y
+  acepto». Las cuentas de esa época llevan `condiciones_alta_version`
+  2026-10-22 sin `condiciones_alta_forma`.
 - **Aceptación**: en el metadato del alta (`assets/js/hoja-condiciones.js`,
-  `metadatosAceptacion`): `condiciones_alta_version` (`VERSION_HOJA`),
-  `condiciones_alta_aceptadas_en`, `condiciones_alta_idioma` en
-  `auth.users.raw_user_meta_data`, sin SQL. Si cambia el texto, sube
-  `VERSION_HOJA` (y la fecha de `hoja.intro`).
+  `metadatosAceptacion`): `condiciones_alta_version` (`VERSION_HOJA`,
+  2026-12-10), `condiciones_alta_aceptadas_en`, `condiciones_alta_idioma` y
+  `condiciones_alta_forma` (`aviso`) en `auth.users.raw_user_meta_data`, sin
+  SQL. Si cambia el texto del aviso, sube `VERSION_HOJA`. Google: se guarda
+  en este navegador al pulsar y se escribe al volver (`updateUser`); una
+  cuenta nueva sin aceptación guardada ve el aviso en `cajaAceptarGoogle`.
 - **Estadísticas anónimas = interés legítimo (art. 6.1.f) con oposición**: el
   alta manda `consiente_uso_datos_capturas: true` (lo copia el trigger de
   siempre). Oponerse: Mi suscripción → «Tus datos» (`suscripcion.html`), RPC
@@ -310,9 +357,9 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   En «Tus datos», una cuenta avisada y no opuesta ve la casilla marcada:
   desmarcarla es oponerse. `enviar` necesita el secret `RESEND_API_KEY`
   también en GitHub. Test: `test/aviso-condiciones.test.js`.
-- Precios de la hoja: `test/hoja-condiciones.test.js` los compara con
-  `precios-zonas.json` (si cambian, cambia `hoja.pago_precios`). Prueba en el
-  navegador del alta y de «Tus datos» en `test/navegador/`.
+- Precios: `test/hoja-condiciones.test.js` compara los de /empieza y
+  /terminos con `precios-zonas.json`. Prueba en el navegador del alta y de
+  «Tus datos» en `test/navegador/`.
 
 ## Idiomas: español, inglés y portugués (2026-10-09, base para Nueva Zelanda; portugués europeo desde el 2026-10-11)
 
