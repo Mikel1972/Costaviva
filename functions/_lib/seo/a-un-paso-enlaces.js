@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-06). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-07). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -23,6 +23,11 @@ export const A_UN_PASO = [
   "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
+  "ruta": "/en/tides/nz-waihi-beach",
+  "idioma": "en",
+  "texto": "Waihi Beach / Bowentown tides"
+ },
+ {
   "ruta": "/en/aprende/anzuelo-circular",
   "idioma": "en",
   "texto": "Circle hook"
@@ -33,19 +38,19 @@ export const A_UN_PASO = [
   "texto": "Rod and reel maintenance"
  },
  {
-  "ruta": "/en/tides/nz-waihi-beach",
+  "ruta": "/en/spots/nz-kawakawa-bay",
   "idioma": "en",
-  "texto": "Waihi Beach / Bowentown tides"
- },
- {
-  "ruta": "/aprende/carrete-partes",
-  "idioma": "es",
-  "texto": "El carrete: tipos y partes"
+  "texto": "Fishing at Kawakawa Bay"
  },
  {
   "ruta": "/en/tides/nz-mangawhai-heads",
   "idioma": "en",
   "texto": "Mangawhai Heads tides"
+ },
+ {
+  "ruta": "/aprende/carrete-partes",
+  "idioma": "es",
+  "texto": "El carrete: tipos y partes"
  },
  {
   "ruta": "/en/species/chopa",
@@ -63,18 +68,13 @@ export const A_UN_PASO = [
   "texto": "Merluza"
  },
  {
+  "ruta": "/pt/aprende/nudo-albright",
+  "idioma": "pt",
+  "texto": "Nó Albright"
+ },
+ {
   "ruta": "/en/aprende/inchiku",
   "idioma": "en",
   "texto": "Inchiku"
- },
- {
-  "ruta": "/en/tides/nz-motunau-beach",
-  "idioma": "en",
-  "texto": "Motunau Beach tides"
- },
- {
-  "ruta": "/mareas/bakio",
-  "idioma": "es",
-  "texto": "Mareas en Bakio"
  }
 ];
