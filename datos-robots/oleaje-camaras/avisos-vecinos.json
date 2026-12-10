@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-10T15:09:58.469Z",
+ "actualizado": "2026-12-10T17:37:28.415Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 4,
+   "alto": 3,
    "bajo": 1,
    "spots": [
     "bakio"
@@ -21,7 +21,7 @@
   },
   {
    "clave": "mundaka",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -29,7 +29,7 @@
   },
   {
    "clave": "orio",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "orio"
@@ -42,54 +42,17 @@
    "spots": [
     "donostia"
    ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-04T15:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-12-03T15:38:12.243Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T15:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-12-03T15:38:12.243Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-03T15:38:12.243Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-03T21:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-03T15:38:12.243Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-04T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-03T15:38:12.243Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1754,6 +1717,33 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-10T15:09:58.469Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T15:00",
+   "antes": 0.9,
+   "referencia": 0.8,
+   "visto": "2026-12-10T17:37:28.415Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T18:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-10T17:37:28.415Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T15:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-10T17:37:28.415Z"
   }
  ]
 }
