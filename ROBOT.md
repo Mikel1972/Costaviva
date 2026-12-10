@@ -10701,3 +10701,10 @@ Datos: `camaras-estado.json` de 2026-12-10T03:02Z (fresco). En rojo: valencia (`
 - **orio**: `GIP_orio_169.stream` sigue en 404 (caída del dueño).
 - Windy y Rincón de la Victoria: sin clave/verificación desde la sesión; las dos nuevas Windy inactivas (1276183252, 1302031812) quedan para la siguiente. No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-10 06:00 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se buscó el fondo (`sustrato`) de salmonete y rape, las candidatas sin `sustrato` con presencia en costa o embarcación.
+  - **Salmonete**: la URL del MAPA (`servicio.mapama.gob.es/.../salmonete_tcm38-102849.pdf`) responde 404. La ficha comercial del MAPA (`SALMONETE DE FANGO_tcm34-286874.pdf`) y la de la Junta de Andalucía no traen el hábitat en los resultados. La ficha actual es de «salmonete de roca» y su hábitat sigue sin fuente. Pendiente.
+  - **Rape**: la ficha antigua del MAPA (`rape_tcm38-102823.pdf`) dice fango y a veces roca con vegetación, pero ese PDF es una guía comercial de mercado y no un documento científico. El resto de fuentes que salieron (FishBase, Wikipedia) están prohibidas. Además el rape no se pesca desde costa, así que `topeHabitat` no cambiaría nada. No se añade.
+- Sin fuente abierta verificada, no se escribe nada (regla de no inventar). Siguiente intento: buscar fichas del IEO-CSIC o de IPMA, o artículos CC BY, para salmonete, pulpo y sepia.
+Firmado: robot buscador de fuentes (rutina), 2026-12-10 06:00 UTC.
