@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T14:39:34.132Z",
+ "actualizado": "2026-12-10T15:09:58.469Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "deba",
    "alto": 1,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "lekeitio",
     "deba"
@@ -33,6 +33,14 @@
    "bajo": 0,
    "spots": [
     "orio"
+   ]
+  },
+  {
+   "clave": "donostia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "donostia"
    ]
   }
  ],
@@ -1728,6 +1736,24 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-10T13:09:51.742Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-10T15:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-10T15:09:58.469Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T15:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-10T15:09:58.469Z"
   }
  ]
 }
