@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T10:09:33.959Z",
+ "actualizado": "2026-12-10T10:40:11.466Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,24 +21,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-03T15:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-03T10:40:09.729Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-03T12:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-03T10:40:09.729Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
