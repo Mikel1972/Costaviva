@@ -80,3 +80,27 @@ test("va solo en el email (nunca en el Issue ni en el workflow) y la función es
   assert.match(sql, /grant execute on function public\.embudo_semanal\(\) to service_role;/);
   assert.doesNotMatch(sql, /\bemail\b[^)]*::text|jsonb_build_object\('email'/);
 });
+
+// Alta más corta (2026-12-10): cuatro pasos más del alta en el contador.
+// La migración amplía la misma lista cerrada en la restricción de la tabla y
+// en la función, sin tocar fuentes, tope ni permisos.
+test("migración de los pasos del alta: misma lista en la tabla y en la función, mismos permisos", () => {
+  const sql = leer("supabase/migrations/20261210120000_visitas_pasos_alta.sql");
+  const nuevos = ["paso_alta_vista", "paso_alta_error", "paso_alta_google", "paso_alta_enlace"];
+  const deCheck = sql.match(/check \(pagina in \(([\s\S]*?)\)\);/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  const deFuncion = sql.match(/p_pagina not in \(([\s\S]*?)\) then/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(deCheck, deFuncion);
+  const antes = leer("supabase/migrations/20261126230000_visitas_pasos.sql").match(/check \(pagina in \(([\s\S]*?)\)\);/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(deCheck, [...antes, ...nuevos], "las de antes, más las cuatro nuevas");
+  // Todo paso que manda el servidor cabe en la lista.
+  return import("../functions/_lib/visitas.js").then((V) => {
+    for (const p of Object.values(V.PASOS)) assert.ok(deCheck.includes(p), p);
+    for (const p of V.PAGINAS_CONTADAS) assert.ok(deCheck.includes(p), p);
+  }).then(() => {
+    assert.match(sql, /security definer\nset search_path = public, extensions/);
+    assert.match(sql, /revoke all on function public\.contar_visita_publica\(text, text, text\) from public, anon, authenticated;/);
+    assert.match(sql, /grant execute on function public\.contar_visita_publica\(text, text, text\) to anon, authenticated, service_role;/);
+    assert.match(sql, /anon-ok/);
+    assert.doesNotMatch(sql, /\b(begin|commit);/i);
+  });
+});
