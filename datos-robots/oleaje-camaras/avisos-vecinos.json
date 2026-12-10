@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-10T09:09:57.140Z",
+ "actualizado": "2026-12-10T09:40:12.375Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 6,
+   "alto": 5,
    "bajo": 1,
    "spots": [
     "bakio"
@@ -21,24 +21,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-04T09:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-12-03T09:39:56.535Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-04T09:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-03T09:39:56.535Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1703,6 +1685,33 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-10T09:09:57.140Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T09:00",
+   "antes": 1,
+   "referencia": 0.8,
+   "visto": "2026-12-10T09:40:12.375Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T09:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-10T09:40:12.375Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-10T12:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-10T09:40:12.375Z"
   }
  ]
 }
