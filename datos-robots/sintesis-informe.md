@@ -1,17 +1,17 @@
-<!-- SINTESIS fecha=2026-12-09 hasta_commit=c1b39fd3ea51cf8206ae78ab5ec8f6df505a2bf0 -->
+<!-- SINTESIS fecha=2026-12-10 hasta_commit=5383f020b664e93d1bf702830ac958f0d4961713 -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-Dos pasadas de cámaras (Bizkaia): el buscador de fuentes no cambió código ni creó spots, y el robot de cámaras caídas revisó el estado de las 03:01 UTC. Siguen en rojo: Valencia (404 del dueño, 235 fallos), Orio (sin respuesta, 128 fallos; Zarautz del mismo servidor sí responde), Pasaia y Bakio (se paran al anochecer, revisar de día) y Mundaka (imagen con Last-Modified del 25-oct; pendiente de comparar fotogramas de día). Rincón de la Victoria (YouTube sin directo) y Windy (Roses ×2 inexistente, Cambrils inactiva) sin poder verificarse desde la sesión.
+El robot de cámaras caídas pasó esta mañana (datos frescos de las 03:02 UTC). En rojo: Valencia (la imagen sigue dando 404, retirada por el dueño, sin alternativa), Orio (stream en 404, caída del dueño), Mundaka (la imagen de KOSTASystem/AZTI lleva congelada desde el 25-oct, 46 días; sin alternativa verificada, la app la oculta tras 24 h sin señal), Pasaia (no está rota: es la última foto de ayer, hay que revisarla con luz), Rincón de la Victoria (YouTube) y varias de Windy (dos de Roses ya no existen y tres están inactivas; sin clave desde la sesión no se pudieron verificar). No se cambió código.
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** zona Bizkaia: puntaluzero (parada desde el 25-oct, 45 días; no gastar más pasadas), Bermeo (webcam.html ahora 404), Gorliz (301, ya descartada) y Plentzia (IP de la escuela de surf rechaza la conexión; listados sin origen verificable). Ningún término funcionó por primera vez ni apareció un tipo de dueño nuevo.
+**Términos de búsqueda:** "webcam Mundaka en directo" (Mundaka); no hay constancia de que funcionara ningún término nuevo ni de un tipo de dueño nuevo.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (sin entrada suya).
+**Robot de experiencia de usuario:** no le tocaba pasar hoy.
 **Robot de patrones de uso:** no le tocaba pasar esta semana.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Sin entradas nuevas de buenas prácticas de otras apps ni de estudios institucionales.
-**Robot de especies:** no le tocaba pasar hoy.
+Hoy tocaba la pasada de fichas de especies (sustrato). No hay hallazgos de buenas prácticas de otras apps ni de estudios institucionales en las entradas de hoy.
+**Robot de especies:** pasó hoy (jueves), sin cambios en especies.json. Buscó el fondo del salmonete y del rape: para el salmonete la ficha del MAPA da 404 y las demás no traen el hábitat; para el rape solo había una guía comercial (y el resto de fuentes, FishBase y Wikipedia, están prohibidas), además no se pesca desde costa. Al no haber fuente abierta verificada, no se escribió nada. Siguiente intento: fichas del IEO-CSIC o IPMA, o artículos CC BY, para salmonete, pulpo y sepia.
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
 Ninguna fuente nueva desde la última síntesis.
