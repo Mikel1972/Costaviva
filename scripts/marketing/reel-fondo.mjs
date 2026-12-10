@@ -20,6 +20,7 @@
 //                         con --posiciones 1 imprime dónde cae cada etiqueta
 //   --nivel-inicial -20   variante que arranca con el mar ya a −20 m
 //   --render '{...}'      sobreescribe la configuración (pruebas de cámara)
+//   --max-mb 8            tope del MP4 (si se pasa, dos pasadas a ese tamaño)
 //   --trabajo <dir>       datos y caché (por defecto /tmp/reel-fondo-<id>);
 //   --datos rehacer       vuelve a correr preparar_datos.py
 //   ~5 min por vídeo en CPU (WebGL por SwiftShader). Ffmpeg en el PATH.
@@ -146,15 +147,24 @@ async function main() {
 
     const salida = resolve(A.salida || join(RAIZ, "scripts", "marketing", `reel-fondo-${id}.mp4`));
     mkdirSync(dirname(salida), { recursive: true });
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(cfg.fps), "-i", join(dir, "f%04d.png"),
-      "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
-      "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-profile:v", "high",
-      "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", salida]);
+    // Calidad alta (CRF 18) y, si pasa de --max-mb (8 MB por defecto, lo que
+    // aceptan los robots de reels), dos pasadas al bitrate que cabe.
+    const maxMb = Number(A["max-mb"] || 8);
+    const entrada = ["-framerate", String(cfg.fps), "-i", join(dir, "f%04d.png")];
+    const video = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", "yuv420p", "-profile:v", "high"];
+    const audio = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"];
+    execFileSync("ffmpeg", ["-v", "error", "-y", ...entrada, ...audio.slice(0, 4), ...video, "-crf", "18", ...audio.slice(4), salida]);
+    if (statSync(salida).size > maxMb * 1e6) {
+      const kbps = Math.floor((maxMb * 1e6 * 8 * 0.95) / cfg.duracion / 1000 - 96);
+      const log = join(dir, "pasada");
+      execFileSync("ffmpeg", ["-v", "error", "-y", ...entrada, ...video, "-b:v", `${kbps}k`, "-pass", "1", "-passlogfile", log, "-an", "-f", "null", "-"]);
+      execFileSync("ffmpeg", ["-v", "error", "-y", ...entrada, ...audio.slice(0, 4), ...video, "-b:v", `${kbps}k`, "-pass", "2", "-passlogfile", log, ...audio.slice(4), salida]);
+    }
     console.log(`MP4: ${salida} (${(statSync(salida).size / 1e6).toFixed(1)} MB)`);
 
     // Hoja de contactos: 8 fotogramas repartidos, 4x2.
     const hoja = A.hoja || salida.replace(/\.mp4$/, "-contactos.png");
-    const elegidos = [0.2, 1.6, 3, 4.5, 6.5, 8.5, 10.6, 12.6].map((s) => Math.min(Math.round(s * cfg.fps), total - 1));
+    const elegidos = [0.2, 2.0, 3.2, 4.6, 6.5, 8.5, 10.6, 12.6].map((s) => Math.min(Math.round(s * cfg.fps), total - 1));
     execFileSync("ffmpeg", ["-v", "error", "-y", ...elegidos.flatMap((n) => ["-i", join(dir, `f${String(n).padStart(4, "0")}.png`)]),
       "-filter_complex", elegidos.map((_, i) => `[${i}:v]scale=360:640[s${i}]`).join(";") + ";" + elegidos.map((_, i) => `[s${i}]`).join("") + "xstack=inputs=8:layout=0_0|360_0|720_0|1080_0|0_640|360_640|720_640|1080_640",
       hoja]);

@@ -1,15 +1,15 @@
 {
   "id": "vasco",
   "caja": {
-    "oeste": -3.4,
+    "oeste": -3.3,
     "este": -1.3,
-    "sur": 43.25,
-    "norte": 44.2
+    "sur": 43.22,
+    "norte": 44.3
   },
   "mar": "emodnet",
   "tierra": "copernicus",
   "paso_m": 100,
-  "nivel_final_m": -3800,
+  "nivel_final_m": -3500,
   "titulo": "¿Qué hay bajo<br>la costa vasca?",
   "frase_final": "Los peces viven en los veriles y cantiles. <em>Costaviva te dice cuándo ir.</em>",
   "cta": "costaviva.org",
@@ -64,12 +64,13 @@
       "lon": -1.431,
       "lat": 43.642,
       "ajuste": {
-        "palo": 55
+        "palo": -45,
+        "dx": 20
       }
     },
     {
       "texto": "Veril de 50 m",
-      "sub": "aquí se pesca",
+      "sub": "zona de pesca",
       "tipo": "veril",
       "isobata": -50,
       "lon": -2.6,
@@ -99,34 +100,63 @@
       "lat": 43.663,
       "minimo_radio_km": 1,
       "ajuste": {
-        "palo": -80,
-        "dx": -170
+        "palo": 110,
+        "dx": -130
       },
       "margen_m": 560
     },
     {
       "texto": "Talud continental",
       "tipo": "rasgo",
-      "lon": -2.9,
+      "lon": -2.0,
       "lat": 43.58,
       "ajuste": {
         "palo": 110,
         "dx": -60
       },
       "hasta_m": -2600,
-      "sub": "cae unos 850 m en 4 km"
+      "sub": "cae más de 1.000 m en 7 km"
     },
     {
       "texto": "Cañón de Capbreton",
-      "sub": "más de 3.000 m",
+      "sub": "más de 2.500 m",
       "tipo": "rasgo",
-      "lon": -3.2,
-      "lat": 43.784,
-      "minimo_radio_km": 2,
+      "lon": -2.85,
+      "lat": 43.76,
+      "minimo_radio_km": 3,
       "ajuste": {
         "palo": 170,
         "dx": 40
       }
     }
-  ]
+  ],
+  "render": {
+    "camara": {
+      "azimut": [
+        -3,
+        2
+      ],
+      "elevacion": [
+        52,
+        62
+      ],
+      "distancia": [
+        260,
+        520
+      ],
+      "objetivo": [
+        [
+          -5,
+          -3,
+          38
+        ],
+        [
+          12,
+          -6,
+          8
+        ]
+      ],
+      "hasta": 12
+    }
+  }
 }

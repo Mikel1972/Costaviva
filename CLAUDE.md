@@ -8145,10 +8145,13 @@ simulados se llaman **«predicción»**, nunca «poco fiable» (Mikel).
 ## Reel «¿Qué hay bajo la costa...?» (2026-12-09)
 
 `scripts/marketing/reel-fondo.mjs` (sin IA, gratis, no publica nada): bloque
-3D del relieve real, el mar se vacía de 0 a −3.800 m, contador «NIVEL DEL
+3D del relieve real, el mar se vacía de 0 a −3.500 m, contador «NIVEL DEL
 MAR», etiquetas que salen al quedar al aire y cierre con CTA; 1080x1920,
-13 s, 30 fps, H.264 + AAC mudo, faststart, y hoja de contactos de 8
-fotogramas. Aspecto «Azulejo atlántico» (cobalto, ocre, crema; Fraunces y
+13 s, 30 fps, H.264 + AAC mudo, faststart, ≤ 8 MB (`--max-mb`), y hoja de
+contactos de 8 fotogramas. **Norte arriba** (Mikel, 2026-12-10): cámara
+desde el sur mirando al norte, costa de izquierda a derecha abajo y el mar
+encima; nada de vistas giradas. Etiquetas con texto prudente («zona de
+pesca», no «aquí se pesca»). Aspecto «Azulejo atlántico» (cobalto, ocre, crema; Fraunces y
 Atkinson de `assets/fonts`). Piezas en `scripts/marketing/reel-fondo/`:
 `preparar_datos.py` (+ `requirements.txt`) descarga EMODnet DTM 2024 por WCS
 (o GEBCO_2026 por OPeNDAP fuera de Europa) y Copernicus DEM GLO-90 (AWS Open
