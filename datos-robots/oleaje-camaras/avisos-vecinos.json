@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-11T11:40:07.781Z",
+ "actualizado": "2026-12-11T12:10:28.034Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1771,6 +1771,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-11T10:10:14.468Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-11T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-11T12:10:28.034Z"
   }
  ]
 }
