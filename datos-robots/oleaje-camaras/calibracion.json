@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-11T02:37:30.935Z",
- "lineasHistorial": 16852,
+ "fecha": "2026-12-11T03:07:22.338Z",
+ "lineasHistorial": 16855,
  "etiquetas": 2445,
  "etiquetasClaude": 385,
  "calibracion": {
@@ -419,9 +419,9 @@
    "correlacion": 0.508
   },
   "nz-riverton/principal": {
-   "a": 4.8481,
+   "a": 4.8472,
    "p": 0.5,
-   "n": 1651,
+   "n": 1652,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 113,
    "franjasClaude": [
@@ -504,9 +504,9 @@
    "correlacion": 0
   },
   "nz-aramoana/principal": {
-   "a": 6.0933,
+   "a": 6.0759,
    "p": 0.5,
-   "n": 152,
+   "n": 153,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 4,
    "franjasClaude": [
@@ -515,12 +515,12 @@
     "2026-11-07T22",
     "2026-12-06T22"
    ],
-   "dias": 49,
+   "dias": 50,
    "hMin": 0.18,
    "hMax": 2.76,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.333
+   "correlacion": 0.336
   },
   "deba/principal": {
    "a": 2.2915,
@@ -656,8 +656,8 @@
    "sustituye": true,
    "motivo": "≥ 3 días con alturas variadas",
    "ruido": {
-    "ruido": 0.744,
-    "pares": 52
+    "ruido": 0.764,
+    "pares": 53
    }
   },
   "nz-riverton": {
@@ -665,7 +665,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1397
+    "pares": 1398
    }
   }
  },
@@ -713,7 +713,7 @@
    "cerca": -0.157
   },
   "nz-riverton": {
-   "n": 559,
+   "n": 560,
    "suficiente": true,
    "lineas": null,
    "cerca": null
