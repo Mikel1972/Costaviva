@@ -1,21 +1,13 @@
 {
- "actualizado": "2026-12-11T17:37:27.574Z",
+ "actualizado": "2026-12-11T18:07:27.735Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "mundaka",
-   "alto": 4,
+   "alto": 3,
    "bajo": 0,
    "spots": [
     "mundaka"
-   ]
-  },
-  {
-   "clave": "zarautz",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
    ]
   },
   {
@@ -49,6 +41,14 @@
    "bajo": 5,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 4,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
    ]
   }
  ],
