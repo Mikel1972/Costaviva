@@ -1,17 +1,17 @@
-<!-- SINTESIS fecha=2026-12-10 hasta_commit=5383f020b664e93d1bf702830ac958f0d4961713 -->
+<!-- SINTESIS fecha=2026-12-11 hasta_commit=0916f3ef591a418c1d049cf32ca11240dedd89cd -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas pasó esta mañana (datos frescos de las 03:02 UTC). En rojo: Valencia (la imagen sigue dando 404, retirada por el dueño, sin alternativa), Orio (stream en 404, caída del dueño), Mundaka (la imagen de KOSTASystem/AZTI lleva congelada desde el 25-oct, 46 días; sin alternativa verificada, la app la oculta tras 24 h sin señal), Pasaia (no está rota: es la última foto de ayer, hay que revisarla con luz), Rincón de la Victoria (YouTube) y varias de Windy (dos de Roses ya no existen y tres están inactivas; sin clave desde la sesión no se pudieron verificar). No se cambió código.
+El robot de cámaras caídas (05:50 UTC) revisó el estado de las 03:01 UTC: Altea y Benidorm ya se han recuperado (fallo puntual). Siguen caídas por el dueño Valencia (404, 332 fallos), Orio (sin respuesta, 225 fallos) y Pasaia (imagen plana); Bakio y Mundaka salen congeladas, pero era de noche, así que hay que revisarlas de día. En Windy y Rincón de la Victoria no pudo verificar nada desde la sesión. No cambió código. El texto no dice nada nuevo sobre calibración ni sobre pasadas de corrientes, presión o caudal.
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** "webcam Mundaka en directo" (Mundaka); no hay constancia de que funcionara ningún término nuevo ni de un tipo de dueño nuevo.
+**Términos de búsqueda:** no consta ninguno en las novedades de hoy.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy.
-**Robot de patrones de uso:** no le tocaba pasar esta semana.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); no hay entrada suya.
+**Robot de patrones de uso:** no le tocaba pasar esta semana (sábados); no hay entrada suya.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Hoy tocaba la pasada de fichas de especies (sustrato). No hay hallazgos de buenas prácticas de otras apps ni de estudios institucionales en las entradas de hoy.
-**Robot de especies:** pasó hoy (jueves), sin cambios en especies.json. Buscó el fondo del salmonete y del rape: para el salmonete la ficha del MAPA da 404 y las demás no traen el hábitat; para el rape solo había una guía comercial (y el resto de fuentes, FishBase y Wikipedia, están prohibidas), además no se pesca desde costa. Al no haber fuente abierta verificada, no se escribió nada. Siguiente intento: fichas del IEO-CSIC o IPMA, o artículos CC BY, para salmonete, pulpo y sepia.
+El robot buscador de fuentes (viernes, estudios sobre factores) miró turbidez y caudal/salinidad frente a capturas de lubina y dorada desde costa en Iberia y no encontró estudios aplicables; no tocó reglas, código ni `especies.json`. Concursos: no revisó ninguna federación.
+**Robot de especies:** no le tocaba pasar hoy (corre los jueves).
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis.
+Ninguna fuente nueva desde la última síntesis. Solo hay tres pistas sin leer a fondo (Frontiers in Marine Science 2023 sobre caudal y lubina juvenil en Inglaterra y Gales; un estudio sudafricano antiguo sobre turbidez; Alós et al. 2015 sobre pesca recreativa en el Mediterráneo). Ninguna mide lo que buscábamos, así que no merecen integrarse.
