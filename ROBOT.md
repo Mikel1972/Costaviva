@@ -10708,3 +10708,12 @@ Datos: `camaras-estado.json` de 2026-12-10T03:02Z (fresco). En rojo: valencia (`
   - **Rape**: la ficha antigua del MAPA (`rape_tcm38-102823.pdf`) dice fango y a veces roca con vegetación, pero ese PDF es una guía comercial de mercado y no un documento científico. El resto de fuentes que salieron (FishBase, Wikipedia) están prohibidas. Además el rape no se pesca desde costa, así que `topeHabitat` no cambiaría nada. No se añade.
 - Sin fuente abierta verificada, no se escribe nada (regla de no inventar). Siguiente intento: buscar fichas del IEO-CSIC o de IPMA, o artículos CC BY, para salmonete, pulpo y sepia.
 Firmado: robot buscador de fuentes (rutina), 2026-12-10 06:00 UTC.
+
+### 2026-12-11 05:50 UTC — robot de cámaras caídas (rutina; Altea, Benidorm, Orio, Valencia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-11T03:01Z (fresco). En rojo: valencia (`origen_404`, 332 fallos), orio (`sin_respuesta`, 225), pasaia (`frame_plano`), altea y benidorm (`origen_404`, 1 fallo), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria, Windy (varias `windy_no_existe`/`windy_inactiva`).
+- **altea / benidorm**: ya responden 200 con Last-Modified 11-dic 05:00 GMT (fallo transitorio, recuperadas).
+- **valencia**: `static/ValenciaLasArenas`, `static/Valencia` y `static/Alicante` siguen en 404; retirada por el dueño, sin alternativa verificada.
+- **orio**: `GIP_orio_169.stream` 404 mientras `GIP_zarautz_169.stream` da 200: caída del dueño, sin cambios.
+- **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código.
+— robot de cámaras caídas (rutina)
