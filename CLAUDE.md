@@ -8212,3 +8212,13 @@ Afinar: `--cuadros 0,3,6,12 --posiciones 1` saca PNG sueltos y dónde cae cada
 etiqueta. Uso y opciones en la cabecera del script (~5 min por vídeo en
 CPU). Créditos en pantalla obligatorios (EMODnet CC BY 4.0, Copernicus DEM,
 GEBCO).
+
+## Reel del agua que se enfría: datos de temperatura (2026-12-11)
+
+`datos-reel-sst.yml` (sin IA, gratis, solo a mano) + 
+`scripts/marketing/descargar-sst-reel.py`: temperatura del agua diaria
+observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
+`IFREMER-ATL-SST-L4-NRT-OBS_FULL_TIME_SERIE`, 0,02°, DOI 10.48670/moi-00152)
+en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
+(5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
+Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
