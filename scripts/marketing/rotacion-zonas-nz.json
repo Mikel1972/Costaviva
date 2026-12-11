@@ -11,11 +11,12 @@
     "nelson-marlborough",
     "canterbury",
     "otago",
-    "southland"
+    "southland",
+    "west-coast"
   ],
   "ciclo": 1,
-  "ultimaZona": "southland",
-  "ultimaRegion": "nz_southland",
-  "ultimoSpot": "nz-te-waewae-bay",
-  "fecha": "2026-12-04T05:21:50.304Z"
+  "ultimaZona": "west-coast",
+  "ultimaRegion": "nz_challenger",
+  "ultimoSpot": "nz-hokitika-beach",
+  "fecha": "2026-12-11T05:21:17.927Z"
 }

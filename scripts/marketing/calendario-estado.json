@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-06-post-nz": {
-      "tipo": "condiciones-nz",
-      "campana": "20261106-condiciones-nz-opunake",
-      "en": "2026-11-05T05:40:42.044Z"
-    },
     "2026-11-06-reel": {
       "tipo": "reel-peces",
       "campana": "20261106-reel-peces-ribadeo",
@@ -199,6 +194,11 @@
       "tipo": "reel-finde",
       "campana": "20261211-reel-finde-atlantico-norte",
       "en": "2026-12-10T17:36:02.282Z"
+    },
+    "2026-12-12-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20261212-reel-condiciones-nz-hokitika-beach",
+      "en": "2026-12-11T05:22:04.801Z"
     }
   },
   "ultimaFuncion": "alarma"
