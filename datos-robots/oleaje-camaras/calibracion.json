@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-11T07:07:23.589Z",
- "lineasHistorial": 16877,
+ "fecha": "2026-12-11T08:38:05.140Z",
+ "lineasHistorial": 16890,
  "etiquetas": 2445,
  "etiquetasClaude": 385,
  "calibracion": {
@@ -419,9 +419,9 @@
    "correlacion": 0.508
   },
   "nz-riverton/principal": {
-   "a": 4.8405,
+   "a": 4.8395,
    "p": 0.5,
-   "n": 1659,
+   "n": 1660,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 113,
    "franjasClaude": [
@@ -671,10 +671,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 100,
+   "n": 101,
    "suficiente": true,
-   "lineas": -0.057,
-   "cerca": 0.087
+   "lineas": -0.061,
+   "cerca": 0.085
   },
   "sopelana": {
    "n": 83,
@@ -695,10 +695,10 @@
    "cerca": 0.315
   },
   "zarautz": {
-   "n": 36,
+   "n": 37,
    "suficiente": false,
-   "lineas": -0.257,
-   "cerca": -0.388
+   "lineas": -0.265,
+   "cerca": -0.432
   },
   "zumaia": {
    "n": 21,
@@ -731,10 +731,10 @@
    "cerca": 0.234
   },
   "bakio": {
-   "n": 64,
+   "n": 65,
    "suficiente": true,
-   "lineas": 0.048,
-   "cerca": -0.076
+   "lineas": 0.034,
+   "cerca": -0.11
   },
   "donostia": {
    "n": 15,
