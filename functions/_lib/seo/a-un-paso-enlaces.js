@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-07). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-08). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -8,9 +8,9 @@ export const A_UN_PASO = [
   "texto": "Kawakawa Bay tides"
  },
  {
-  "ruta": "/aprende/cana-partes",
-  "idioma": "es",
-  "texto": "La caña: partes y cómo leer sus datos"
+  "ruta": "/en/tides/nz-waihi-beach",
+  "idioma": "en",
+  "texto": "Waihi Beach / Bowentown tides"
  },
  {
   "ruta": "/en/spots/region/portugal",
@@ -23,9 +23,9 @@ export const A_UN_PASO = [
   "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
-  "ruta": "/en/tides/nz-waihi-beach",
+  "ruta": "/en/tides/nz-kaikoura",
   "idioma": "en",
-  "texto": "Waihi Beach / Bowentown tides"
+  "texto": "Kaikoura tides"
  },
  {
   "ruta": "/en/aprende/anzuelo-circular",
@@ -33,14 +33,14 @@ export const A_UN_PASO = [
   "texto": "Circle hook"
  },
  {
-  "ruta": "/en/aprende/cana-carrete-mantenimiento",
-  "idioma": "en",
-  "texto": "Rod and reel maintenance"
- },
- {
   "ruta": "/en/spots/nz-kawakawa-bay",
   "idioma": "en",
   "texto": "Fishing at Kawakawa Bay"
+ },
+ {
+  "ruta": "/en/aprende/cana-carrete-mantenimiento",
+  "idioma": "en",
+  "texto": "Rod and reel maintenance"
  },
  {
   "ruta": "/en/tides/nz-mangawhai-heads",
@@ -48,14 +48,24 @@ export const A_UN_PASO = [
   "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/aprende/carrete-partes",
+  "ruta": "/aprende/cana-partes",
   "idioma": "es",
-  "texto": "El carrete: tipos y partes"
+  "texto": "La caña: partes y cómo leer sus datos"
  },
  {
   "ruta": "/en/species/chopa",
   "idioma": "en",
   "texto": "Black seabream"
+ },
+ {
+  "ruta": "/aprende/carrete-partes",
+  "idioma": "es",
+  "texto": "El carrete: tipos y partes"
+ },
+ {
+  "ruta": "/pt/aprende/nudo-albright",
+  "idioma": "pt",
+  "texto": "Nó Albright"
  },
  {
   "ruta": "/pt/aprende/nudo-fg",
@@ -66,15 +76,5 @@ export const A_UN_PASO = [
   "ruta": "/especies/merluza",
   "idioma": "es",
   "texto": "Merluza"
- },
- {
-  "ruta": "/pt/aprende/nudo-albright",
-  "idioma": "pt",
-  "texto": "Nó Albright"
- },
- {
-  "ruta": "/en/aprende/inchiku",
-  "idioma": "en",
-  "texto": "Inchiku"
  }
 ];
