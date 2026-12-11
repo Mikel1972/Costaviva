@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-11T09:37:46.056Z",
- "lineasHistorial": 16910,
+ "fecha": "2026-12-11T09:41:10.188Z",
+ "lineasHistorial": 16919,
  "etiquetas": 2445,
  "etiquetasClaude": 385,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.171
   },
   "zarautz/dinamico": {
-   "a": 2.6454,
+   "a": 2.6458,
    "p": 0.5,
-   "n": 1483,
+   "n": 1484,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 44,
    "franjasClaude": [
@@ -120,9 +120,9 @@
    "correlacion": -0.39
   },
   "zumaia/a": {
-   "a": 2.7838,
+   "a": 2.7789,
    "p": 0.5,
-   "n": 136,
+   "n": 137,
    "nEtiquetas": 35,
    "nEtiquetasClaude": 5,
    "franjasClaude": [
@@ -132,17 +132,17 @@
     "2026-11-01T16",
     "2026-11-05T16"
    ],
-   "dias": 33,
+   "dias": 34,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.046
+   "correlacion": 0.045
   },
   "deba/rompiente": {
-   "a": 2.249,
+   "a": 2.2489,
    "p": 0.5,
-   "n": 482,
+   "n": 483,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -162,7 +162,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.16
+   "correlacion": 0.161
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -289,9 +289,9 @@
    "correlacion": 0.01
   },
   "berria/dinamico": {
-   "a": 2.2131,
+   "a": 2.2133,
    "p": 0.5,
-   "n": 770,
+   "n": 771,
    "nEtiquetas": 235,
    "nEtiquetasClaude": 26,
    "franjasClaude": [
@@ -311,7 +311,7 @@
     "2026-12-06T12",
     "2026-12-07T12"
    ],
-   "dias": 63,
+   "dias": 64,
    "hMin": 0.18,
    "hMax": 4.73,
    "errorRel": 1,
@@ -568,8 +568,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.544,
-    "pares": 924
+    "ruido": 0.546,
+    "pares": 925
    }
   },
   "getaria": {
@@ -592,8 +592,8 @@
    "sustituye": true,
    "motivo": "145 etiquetas",
    "ruido": {
-    "ruido": 0.772,
-    "pares": 169
+    "ruido": 0.762,
+    "pares": 170
    }
   },
   "mutriku": {
@@ -671,10 +671,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 103,
+   "n": 104,
    "suficiente": true,
-   "lineas": -0.068,
-   "cerca": 0.082
+   "lineas": -0.073,
+   "cerca": 0.08
   },
   "sopelana": {
    "n": 84,
