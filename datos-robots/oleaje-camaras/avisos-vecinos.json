@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-11T14:09:32.358Z",
+ "actualizado": "2026-12-11T14:40:07.485Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1825,6 +1825,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-11T14:09:32.358Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T15:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-11T14:40:07.485Z"
   }
  ]
 }
