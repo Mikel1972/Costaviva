@@ -10717,3 +10717,10 @@ Datos: `camaras-estado.json` de 2026-12-11T03:01Z (fresco). En rojo: valencia (`
 - **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
 - Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-11 06:05 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (turbidez, caudal y salinidad)
+- Factores mirados: turbidez del agua y caudal de río/salinidad en rías frente a capturabilidad de lubina y dorada desde costa en Iberia. Concursos: no se revisó ninguna federación (sin margen).
+- Resultado: sin novedades. Dos búsquedas no dieron ningún estudio con pesca recreativa en Iberia que mida turbidez o caudal contra capturas. Lo más cercano, solo como pista (no leído a fondo, sin regla): Frontiers in Marine Science 2023 (10.3389/fmars.2023.1209311), caudal del río y abundancia de lubina juvenil en estuarios de Inglaterra y Gales (juveniles, no pesca, otra zona); un estudio sudafricano antiguo según el cual a más turbidez baja la tasa de alimentación de depredadores visuales (otra especie y zona); Alós et al. 2015, CJFAS (pesca recreativa en el Mediterráneo, no trata turbidez).
+- Reglas existentes (río crecido, turbidez de submarina, de Mikel y científicas): sin contraste nuevo; no se tocó nada. Sin cambios en código ni en `especies.json`; no se creó rama.
+- Pendiente para otra viernes: luz y luna, migraciones; buscar estudios de Ría Formosa, Tajo o Guadalquivir con CPUE y salinidad.
+Firmado: robot buscador de fuentes (rutina), 2026-12-11 06:05 UTC.
