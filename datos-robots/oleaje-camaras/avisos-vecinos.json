@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-11T13:39:56.624Z",
+ "actualizado": "2026-12-11T14:09:32.358Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,6 +28,14 @@
    ]
   },
   {
+   "clave": "zumaia",
+   "alto": 2,
+   "bajo": 1,
+   "spots": [
+    "zumaia"
+   ]
+  },
+  {
    "clave": "bakio",
    "alto": 2,
    "bajo": 4,
@@ -38,7 +46,7 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 5,
    "spots": [
     "hondarribia"
    ]
@@ -1799,6 +1807,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-11T13:39:56.624Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-11T18:00",
+   "antes": 1.1,
+   "referencia": 0.7,
+   "visto": "2026-12-11T14:09:32.358Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-11T21:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-11T14:09:32.358Z"
   }
  ]
 }
