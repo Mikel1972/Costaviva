@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-11T18:07:27.735Z",
+ "actualizado": "2026-12-11T18:37:25.355Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "clave": "bakio",
-   "alto": 3,
+   "alto": 4,
    "bajo": 4,
    "spots": [
     "bakio"
@@ -29,7 +29,7 @@
   {
    "clave": "deba",
    "alto": 1,
-   "bajo": 2,
+   "bajo": 3,
    "spots": [
     "lekeitio",
     "deba"
@@ -1834,6 +1834,24 @@
    "antes": 1,
    "referencia": 0.8,
    "visto": "2026-12-11T17:37:27.574Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-12T18:00",
+   "antes": 0.9,
+   "referencia": 0.5,
+   "visto": "2026-12-11T18:37:25.355Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-12T18:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-11T18:37:25.355Z"
   }
  ]
 }
