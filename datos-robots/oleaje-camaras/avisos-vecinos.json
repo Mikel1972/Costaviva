@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-11T10:39:49.297Z",
+ "actualizado": "2026-12-11T11:09:41.296Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 5,
    "bajo": 0,
    "spots": [
     "mundaka"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 4,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
    ]
   },
   {
