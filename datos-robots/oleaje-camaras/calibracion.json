@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-11T12:08:04.367Z",
- "lineasHistorial": 16971,
+ "fecha": "2026-12-11T12:37:44.090Z",
+ "lineasHistorial": 16980,
  "etiquetas": 2445,
  "etiquetasClaude": 385,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3212,
+   "a": 1.3225,
    "p": 0.5,
-   "n": 477,
+   "n": 478,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -24,7 +24,7 @@
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.093
+   "correlacion": -0.094
   },
   "hondarribia/bocana": {
    "a": 2.7689,
@@ -58,9 +58,9 @@
    "correlacion": 0.172
   },
   "zarautz/dinamico": {
-   "a": 2.6469,
+   "a": 2.6468,
    "p": 0.5,
-   "n": 1488,
+   "n": 1489,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 44,
    "franjasClaude": [
@@ -103,7 +103,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.177
+   "correlacion": 0.178
   },
   "zumaia/c": {
    "a": 1.6676,
@@ -223,9 +223,9 @@
    "correlacion": -0.04
   },
   "sopelana/principal": {
-   "a": 2.1555,
+   "a": 2.1538,
    "p": 0.5,
-   "n": 346,
+   "n": 347,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 15,
    "franjasClaude": [
@@ -568,8 +568,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.55,
-    "pares": 928
+    "ruido": 0.551,
+    "pares": 929
    }
   },
   "getaria": {
@@ -671,10 +671,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 107,
+   "n": 108,
    "suficiente": true,
-   "lineas": -0.088,
-   "cerca": 0.095
+   "lineas": -0.085,
+   "cerca": 0.089
   },
   "sopelana": {
    "n": 87,
@@ -683,10 +683,10 @@
    "cerca": -0.155
   },
   "castrourdiales": {
-   "n": 33,
+   "n": 34,
    "suficiente": false,
-   "lineas": -0.292,
-   "cerca": 0.222
+   "lineas": -0.325,
+   "cerca": 0.269
   },
   "hondarribia": {
    "n": 63,
@@ -701,10 +701,10 @@
    "cerca": -0.409
   },
   "zumaia": {
-   "n": 23,
+   "n": 24,
    "suficiente": false,
-   "lineas": -0.183,
-   "cerca": -0.123
+   "lineas": -0.047,
+   "cerca": -0.23
   },
   "nz-napier": {
    "n": 23,
