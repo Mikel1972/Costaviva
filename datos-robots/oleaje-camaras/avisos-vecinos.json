@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-11T18:37:25.355Z",
+ "actualizado": "2026-12-11T19:07:29.649Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "mundaka",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "mundaka"
-   ]
-  },
   {
    "clave": "zumaia",
    "alto": 2,
@@ -53,24 +45,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-05T18:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-04T18:37:54.414Z"
-  },
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-05T18:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-04T18:37:54.414Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
