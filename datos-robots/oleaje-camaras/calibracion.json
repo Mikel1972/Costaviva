@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-11T09:41:10.188Z",
- "lineasHistorial": 16919,
+ "fecha": "2026-12-11T10:07:59.547Z",
+ "lineasHistorial": 16930,
  "etiquetas": 2445,
  "etiquetasClaude": 385,
  "calibracion": {
@@ -58,9 +58,9 @@
    "correlacion": 0.171
   },
   "zarautz/dinamico": {
-   "a": 2.6458,
+   "a": 2.6459,
    "p": 0.5,
-   "n": 1484,
+   "n": 1485,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 44,
    "franjasClaude": [
@@ -140,9 +140,9 @@
    "correlacion": 0.045
   },
   "deba/rompiente": {
-   "a": 2.2489,
+   "a": 2.2486,
    "p": 0.5,
-   "n": 483,
+   "n": 484,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -568,8 +568,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.546,
-    "pares": 925
+    "ruido": 0.547,
+    "pares": 926
    }
   },
   "getaria": {
@@ -584,16 +584,16 @@
    "sustituye": true,
    "motivo": "42 etiquetas",
    "ruido": {
-    "ruido": 0.659,
-    "pares": 46
+    "ruido": 0.684,
+    "pares": 47
    }
   },
   "deba": {
    "sustituye": true,
    "motivo": "145 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 170
+    "ruido": 0.753,
+    "pares": 171
    }
   },
   "mutriku": {
@@ -671,16 +671,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 104,
+   "n": 105,
    "suficiente": true,
-   "lineas": -0.073,
-   "cerca": 0.08
+   "lineas": -0.08,
+   "cerca": 0.082
   },
   "sopelana": {
-   "n": 84,
+   "n": 85,
    "suficiente": true,
-   "lineas": -0.123,
-   "cerca": -0.133
+   "lineas": -0.14,
+   "cerca": -0.141
   },
   "castrourdiales": {
    "n": 30,
@@ -701,10 +701,10 @@
    "cerca": -0.432
   },
   "zumaia": {
-   "n": 22,
+   "n": 23,
    "suficiente": false,
-   "lineas": -0.322,
-   "cerca": -0.216
+   "lineas": -0.183,
+   "cerca": -0.123
   },
   "nz-napier": {
    "n": 23,
@@ -731,10 +731,10 @@
    "cerca": 0.234
   },
   "bakio": {
-   "n": 65,
+   "n": 66,
    "suficiente": true,
-   "lineas": 0.034,
-   "cerca": -0.11
+   "lineas": 0.014,
+   "cerca": -0.1
   },
   "donostia": {
    "n": 15,
