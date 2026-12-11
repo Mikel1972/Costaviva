@@ -1,7 +1,7 @@
 {
-  "ultimoSpot": "aguarda",
-  "ultimoClip": "pexels-pez-roca-algas.mp4",
-  "fecha": "2026-11-27T17:14:40.507Z",
+  "ultimoSpot": "aguilas",
+  "ultimoClip": "pexels-dorada.mp4",
+  "fecha": "2026-12-11T17:14:06.495Z",
   "historial": [
     {
       "slug": "acoruna",
@@ -10,6 +10,10 @@
     {
       "slug": "aguarda",
       "fecha": "2026-11-28"
+    },
+    {
+      "slug": "aguilas",
+      "fecha": "2026-12-12"
     }
   ]
 }

@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-06-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261106-reel-peces-ribadeo",
-      "en": "2026-11-04T23:59:25.106Z"
-    },
     "2026-11-07-reel": {
       "tipo": "reel-peces",
       "campana": "20261107-reel-peces-cullera",
@@ -194,6 +189,11 @@
       "tipo": "reel-finde",
       "campana": "20261211-reel-finde-atlantico-norte",
       "en": "2026-12-10T17:36:02.282Z"
+    },
+    "2026-12-12-reel": {
+      "tipo": "reel-peces",
+      "campana": "20261212-reel-peces-aguilas",
+      "en": "2026-12-11T17:14:06.495Z"
     },
     "2026-12-12-reel-nz": {
       "tipo": "reel-condiciones",
