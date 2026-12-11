@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-11T00:37:28.661Z",
+ "generado": "2026-12-11T01:07:27.112Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 582,
+  "examenes": 581,
   "suspensos": 1
  },
  "suspensos24h": [
@@ -25,7 +25,7 @@
  "camaras": {
   "nz-aramoana": {
    "spot": "nz-aramoana",
-   "examenes": 7,
+   "examenes": 6,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
