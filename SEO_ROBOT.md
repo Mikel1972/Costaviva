@@ -87,3 +87,10 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
+
+## 2026-12-11 06:4x UTC (viernes)
+- SEO_ESTADO.md es de hoy (05:08 UTC). Indexadas 207 de 300 inspeccionadas (69 %; el 1-dic eran 115, 38 %); 53 "Descubierta: sin indexar" y 40 "Google no reconoce esta URL" (solo /spots, /mareas y /en|/pt de las 300 primeras). Google, 28 días: 124 clics, 14.817 impresiones, CTR 0,8 %, posición 18,9. Últimos 7 días: 55 clics y 6.606 impresiones (los 7 anteriores: 44 y 6.332).
+- PARTE A, B y C: ningún cambio. El 9-dic ya entró un cambio de títulos "a un paso" (9 páginas, PR 785, medida titulos-a-un-paso-9dic) y el de mareas de pueblos; todas congeladas hasta el 23-dic. Veredictos de comun: 23-oct mejora; 20-nov y 24-nov siguen pendientes. Nada que revertir.
+- Sin lote de martes fusionado esta semana: no hay "Pedir indexación (Mikel)".
+- Partes D (KPIs), E y F: solo martes. DeepL: no toca hoy.
+- Esperado próxima pasada: primeros s1 de /spots (20-nov) y /especies (24-nov); indexadas 207 o más; "Descubierta" a la baja.
