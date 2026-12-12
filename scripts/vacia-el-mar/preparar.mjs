@@ -95,7 +95,7 @@ const ZONAS = {
     escala_color: 4,
     texto_compartir: "What's under the Hauraki Gulf? Drain it with your finger:",
     fuentes: [
-      "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
+      "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid, smoothed; near Waiheke, LINZ Waiheke Island Coastal LiDAR (2025-2026), CC BY 4.0",
       "Land: LINZ (Toitū Te Whenua), New Zealand LiDAR 1m DEM, CC BY 4.0; Copernicus DEM GLO-90 where there is no LiDAR",
     ],
     aviso: "Vertical relief ×12 under the sea, ×3 on land. Not for navigation.",
