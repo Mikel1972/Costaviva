@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T21:07:31.704Z",
+ "actualizado": "2026-12-12T21:37:38.656Z",
  "dias": 7,
  "repetidos": [
   {
@@ -8,14 +8,6 @@
    "bajo": 0,
    "spots": [
     "bakio"
-   ]
-  },
-  {
-   "clave": "zumaia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zumaia"
    ]
   },
   {
@@ -28,24 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T21:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-05T21:37:26.398Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T21:00",
-   "antes": 0.7,
-   "referencia": 0.5,
-   "visto": "2026-12-05T21:37:26.398Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1719,6 +1693,15 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-12T18:37:27.371Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T21:00",
+   "antes": 0.8,
+   "referencia": 0.4,
+   "visto": "2026-12-12T21:37:38.656Z"
   }
  ]
 }
