@@ -16,9 +16,10 @@
 
 import { META_CLAVE_LINZ, FORMA_CLAVE_LINZ } from "../../assets/js/capa-satelite.js";
 
-// Páginas con el mapa del satélite (las dos formas de index.html) y las de
-// «Vacía el mar» de Nueva Zelanda (2026-12-12: foto de LINZ en la tierra).
-export const PAGINAS_CON_MAPA = new Set(["/", "/index.html", "/en/drain-the-sea/hauraki-gulf", "/en/drain-the-sea/hauraki-gulf.html"]);
+// Páginas con el mapa del satélite (las dos formas de index.html). «Drain
+// the Hauraki Gulf» ya no la necesita: lleva su foto de LINZ horneada en
+// webp (scripts/vacia-el-mar/linz_nz.py, 2026-12-12).
+export const PAGINAS_CON_MAPA = new Set(["/", "/index.html"]);
 
 export function claveLinzValida(valor) {
   const c = String(valor ?? "").trim();

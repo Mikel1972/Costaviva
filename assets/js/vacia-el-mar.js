@@ -97,7 +97,11 @@ async function arrancar() {
 
 function montar(THREE, MapControls, D, H) {
   const { nx, ny } = D, EX = D.exageracion;
-  const kmz = (m) => m / 1000 * EX;
+  // Exageración de la tierra (Hauraki, 2026-12-12): el golfo no pasa de −78 m
+  // y necesita ×12, pero con ×12 las colinas de Waiheke salían como pinchos.
+  // Por encima de 0 m va EXT; la superficie sigue siendo continua en la orilla.
+  const EXT = D.exageracion_tierra ?? EX;
+  const kmz = (m) => m / 1000 * (m > 0 ? EXT : EX);
   const base = kmz(D.min_m - 400);
   const ancho = D.ancho_km, alto = D.alto_km;
 
@@ -181,7 +185,7 @@ function montar(THREE, MapControls, D, H) {
   const rampaGLSL = RAMPA.map(([d, c], i) => `if (d >= ${d.toFixed(1)}) { c0 = ${v3(c)}; d0 = ${d.toFixed(1)}; ` +
     (i + 1 < RAMPA.length ? `c1 = ${v3(RAMPA[i + 1][1])}; d1 = ${RAMPA[i + 1][0].toFixed(1)}; }` : "c1 = c0; d1 = d0 + 1.0; }")).join("\n");
   const comun = `
-    uniform sampler2D H; uniform vec2 tam; uniform float EX, celdaM, nivel, base, escalaColor, cerca;
+    uniform sampler2D H; uniform vec2 tam; uniform float EX, EXT, celdaM, nivel, base, escalaColor, cerca;
     float altL(vec2 p) { return texture(H, p).r; }
     // Bicúbica B-spline con 4 lecturas bilineales: suaviza la rejilla de cerca.
     float alt(vec2 uv) {
@@ -199,16 +203,19 @@ function montar(THREE, MapControls, D, H) {
       ${rampaGLSL}
       return mix(c0, c1, smoothstep(0.0, 1.0, clamp((d - d0) / (d1 - d0), 0.0, 1.0)));
     }
+    // Altura en km de la escena (la tierra con su propia exageración).
+    float ykm(float m) { return m / 1000.0 * (m > 0.0 ? EXT : EX); }
+    float mDeY(float y) { return y * 1000.0 / (y > 0.0 ? EXT : EX); }
     vec3 normalEn(vec2 p, float realce) {
       vec2 t = 1.0 / tam;
       float hx = alt(p + vec2(t.x, 0.0)) - alt(p - vec2(t.x, 0.0));
       float hy = alt(p + vec2(0.0, t.y)) - alt(p - vec2(0.0, t.y));
-      float e = EX * realce;
+      float e = (alt(p) > 0.0 ? EXT : EX) * realce;
       return normalize(vec3(-hx * e / (2.0 * celdaM), 1.0, -hy * e / (2.0 * celdaM)));
     }`;
   // Uniformes compartidos por todas las mallas (mismo objeto: se cambia una vez).
   const U = {
-    EX: { value: EX }, nivel: { value: 0 }, base: { value: base }, veril: { value: D.veril_m ?? -50 }, cerca: { value: 0 }, escalaColor: { value: D.escala_color ?? 1 },
+    EX: { value: EX }, EXT: { value: EXT }, nivel: { value: 0 }, base: { value: base }, veril: { value: D.veril_m ?? -50 }, cerca: { value: 0 }, escalaColor: { value: D.escala_color ?? 1 },
     luz: { value: new THREE.Vector3(-1.0, 1.25, -0.85).normalize() },
   };
 
@@ -263,7 +270,7 @@ function montar(THREE, MapControls, D, H) {
           if (vPared > 0.001) {
             // Pared del bloque: estratos por altura, más oscura hacia abajo.
             vec3 ng = normalize(cross(dFdx(vPos), dFdy(vPos)));
-            float y = vPos.y / EX * 1000.0;
+            float y = mDeY(vPos.y);
             vec3 c = y > 0.0 ? vec3(0.80, 0.74, 0.62) : rampa(-y) * 0.62;
             float banda = 0.92 + 0.08 * step(0.5, fract(y / 250.0));
             float lado = 0.75 + 0.25 * abs(dot(normalize(vec3(ng.x, 0.0, ng.z) + 1e-5), normalize(vec3(-1.0, 0.0, -0.4))));
@@ -328,55 +335,6 @@ function montar(THREE, MapControls, D, H) {
   const pasoG = D.paso_km;
   const general = new THREE.Mesh(malla(H, nx, ny, -ancho / 2 + pasoG / 2, alto / 2 - pasoG / 2, pasoG, true), materialTerreno(texGeneral, nx, ny, pasoG));
   scene.add(general);
-  // Nueva Zelanda: foto de LINZ Basemaps en vivo (CC BY 4.0). La clave va
-  // ligada al dominio costaviva.org y la pone el middleware en <meta
-  // name="linz-basemaps-key"> (functions/_lib/linz-basemaps.js); nunca está en
-  // el repo. Sin ella (local, previews) la tierra sigue en crema. Las teselas
-  // WebMercator se pintan en un lienzo con la rejilla de la página (grados
-  // lineales) y ese lienzo es la foto general.
-  if (!D.foto && D.foto_linz) {
-    import("./capa-satelite.js").then(async ({ claveLinzDePagina, urlTeselaLinz }) => {
-      const clave = claveLinzDePagina();
-      if (!clave) { estado.fotoGeneral = "sin clave de LINZ"; return; }
-      estado.fotoGeneral = "pidiendo";
-      const tex = await fotoDeTeselas(urlTeselaLinz(clave), 11);
-      general.material.uniforms.foto.value = tex; general.material.uniforms.hayFoto.value = 1;
-      estado.fotoGeneral = `ok LINZ ${tex.image.width}×${tex.image.height}`; pedir();
-    }).catch((e) => { estado.fotoGeneral = `error LINZ: ${e?.message || e}`; pedir(); });
-  }
-  async function fotoDeTeselas(plantilla, z) {
-    const c = D.caja, latc = (c.sur + c.norte) / 2, lonc = (c.oeste + c.este) / 2;
-    const kx = 111.32 * Math.cos(latc * Math.PI / 180), ky = 110.57;
-    const oeste = lonc - ancho / 2 / kx, este = lonc + ancho / 2 / kx, norte = latc + alto / 2 / ky, sur = latc - alto / 2 / ky;
-    const n = 2 ** z, rad = Math.PI / 180;
-    const tx = (lon) => (lon + 180) / 360 * n;
-    const ty = (lat) => (1 - Math.log(Math.tan(lat * rad) + 1 / Math.cos(lat * rad)) / Math.PI) / 2 * n;
-    const latDe = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / rad;
-    const lienzoFoto = document.createElement("canvas");
-    lienzoFoto.width = 2048; lienzoFoto.height = Math.round(2048 * alto / ancho);
-    const g = lienzoFoto.getContext("2d");
-    g.fillStyle = "rgb(200,190,170)"; g.fillRect(0, 0, lienzoFoto.width, lienzoFoto.height);
-    const trabajos = [];
-    for (let y = Math.floor(ty(norte)); y <= Math.floor(ty(sur)); y++) for (let x = Math.floor(tx(oeste)); x <= Math.floor(tx(este)); x++) {
-      trabajos.push(new Promise((ok) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180, lat0 = latDe(y), lat1 = latDe(y + 1);
-          const px0 = (lon0 - oeste) / (este - oeste) * lienzoFoto.width, px1 = (lon1 - oeste) / (este - oeste) * lienzoFoto.width;
-          const py0 = (norte - lat0) / (norte - sur) * lienzoFoto.height, py1 = (norte - lat1) / (norte - sur) * lienzoFoto.height;
-          g.drawImage(img, px0, py0, px1 - px0, py1 - py0);
-          ok();
-        };
-        img.onerror = () => ok();   // tesela que falta (mar abierto): queda el relleno
-        img.src = plantilla.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-      }));
-    }
-    await Promise.all(trabajos);
-    const t = new THREE.CanvasTexture(lienzoFoto);
-    t.flipY = false; t.anisotropy = anisotropia; t.needsUpdate = true;
-    return t;
-  }
   if (D.foto) {
     estado.fotoGeneral = "pidiendo";
     cargarFoto(datos(D.foto)).then((t) => { general.material.uniforms.foto.value = t; general.material.uniforms.hayFoto.value = 1; estado.fotoGeneral = `ok ${t.image?.width}×${t.image?.height}`; pedir(); })
@@ -407,7 +365,7 @@ function montar(THREE, MapControls, D, H) {
         float h = altL(p);
         vec3 ng = normalize(cross(dFdx(vPos), dFdy(vPos)));
         bool tapa = ng.y > 0.5;
-        float y = vPos.y / EX * 1000.0;
+        float y = mDeY(vPos.y);
         if (!tapa && y < h) discard;
         float prof = max(tapa ? (nivel - h) : (nivel - y), 0.0);
         vec3 c = mix(vec3(0.16, 0.50, 0.84), vec3(0.05, 0.22, 0.62), smoothstep(0.0, 1200.0, prof));
