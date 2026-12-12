@@ -1,26 +1,11 @@
 {
- "generado": "2026-12-12T12:39:52.252Z",
+ "generado": "2026-12-12T13:09:27.470Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 582,
+  "examenes": 584,
   "suspensos": 2
  },
- "suspensos24h": [
-  {
-   "fecha": "2026-12-11T12:40:02.000Z",
-   "camara": "bakio",
-   "spot": "bakio",
-   "banda": "1-2",
-   "mostrado": [
-    0.6,
-    0.7
-   ],
-   "fuente": "modelo_corregido_camara",
-   "error": 0.35,
-   "suspenso": true,
-   "por": "claude"
-  }
- ],
+ "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
   "nz-riverton": {
@@ -286,20 +271,11 @@
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 62,
+   "examenes": 63,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:20:59.879065+00:00",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-04T22:20:59.951578+00:00",
      "banda": "<0.5",
@@ -329,6 +305,15 @@
     },
     {
      "fecha": "2026-12-10T13:00:35.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-12T13:01:25.000Z",
      "banda": "<0.5",
      "mostrado": [
       0.4,
@@ -502,20 +487,11 @@
   },
   "sopelana": {
    "spot": "sopelana",
-   "examenes": 47,
+   "examenes": 48,
    "suspensos": 0,
    "errorMedio": 0.1,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-04T22:26:19.088192+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.4,
-      0.4
-     ],
-     "error": 0.1
-    },
     {
      "fecha": "2026-12-04T22:26:19.169536+00:00",
      "banda": "0.5-1",
@@ -551,6 +527,15 @@
       1.1
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-12T12:04:13.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.8,
+      1
+     ],
+     "error": 0.1
     }
    ]
   },
