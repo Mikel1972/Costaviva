@@ -92,8 +92,17 @@ def sin_agua(im, mar, m_px, franja_m=400):
     agua &= distance_transform_edt(~mar) * m_px <= franja_m
     if not agua.any() or (agua | mar).all():
         return im
+    # Media de la tierra de alrededor (gaussiana de ~80 m): el píxel más
+    # cercano a secas dejaba abanicos de rayas en las calas.
+    from scipy.ndimage import gaussian_filter
+    bueno = (~(agua | mar)).astype(np.float32)
+    sig = max(1.0, 80 / m_px)
+    den = gaussian_filter(bueno, sig)
     _, (jj, ii) = distance_transform_edt(agua | mar, return_indices=True)
-    im[agua] = im[jj[agua], ii[agua]]
+    for c in range(3):
+        num = gaussian_filter(im[..., c] * bueno, sig)
+        canal = im[..., c]
+        canal[agua] = np.where(den[agua] > 0.02, num[agua] / np.maximum(den[agua], 1e-6), canal[jj[agua], ii[agua]])
     return im
 ANCHO_GENERAL = 2048
 LADO_TESELA = 512
@@ -293,7 +302,7 @@ def main():
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
-        "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
+        "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Auckland 0.075m Urban Aerial Photos (2024-2025), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }
     Z["fuentes_foto"] = [Z["fuentes_foto"][f] for f in fuentes]
     json.dump(Z, open(ruta_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
