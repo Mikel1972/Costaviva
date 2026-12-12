@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-12T07:07:19.316Z",
- "lineasHistorial": 17111,
+ "fecha": "2026-12-12T08:38:13.219Z",
+ "lineasHistorial": 17122,
  "etiquetas": 2453,
  "etiquetasClaude": 393,
  "calibracion": {
@@ -677,10 +677,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 110,
+   "n": 111,
    "suficiente": true,
    "lineas": -0.087,
-   "cerca": 0.088
+   "cerca": 0.065
   },
   "sopelana": {
    "n": 89,
@@ -689,10 +689,10 @@
    "cerca": -0.172
   },
   "castrourdiales": {
-   "n": 35,
+   "n": 36,
    "suficiente": false,
-   "lineas": -0.359,
-   "cerca": 0.309
+   "lineas": -0.341,
+   "cerca": 0.231
   },
   "hondarribia": {
    "n": 64,
@@ -701,10 +701,10 @@
    "cerca": 0.383
   },
   "zarautz": {
-   "n": 39,
+   "n": 40,
    "suficiente": false,
-   "lineas": -0.246,
-   "cerca": -0.367
+   "lineas": -0.25,
+   "cerca": -0.355
   },
   "zumaia": {
    "n": 25,
