@@ -8409,3 +8409,7 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
 - No se puede cambiar el vídeo de un reel publicado sin perder el contador:
   los cambios van en el texto o en reels nuevos.
 - Nada se publica sin el «sí» de Mikel (PUBLICACION_AUTOMATICA=false).
+- Público real del reel de temperatura (12/12): 99,9 % no seguidores, 95 %
+  España, 94 % hombres, 54 % de 45 a 64 años (85 % con más de 35). Letras
+  grandes y ritmo tranquilo; compartir pensando en WhatsApp; cuidar también
+  Facebook, donde está mucho de ese público.
