@@ -1,20 +1,19 @@
 {
- "actualizado": "2026-12-12T06:37:23.421Z",
+ "actualizado": "2026-12-12T07:07:25.630Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "deba",
-   "alto": 1,
-   "bajo": 3,
+   "clave": "zarautz",
+   "alto": 4,
+   "bajo": 0,
    "spots": [
-    "lekeitio",
-    "deba"
+    "zarautz"
    ]
   },
   {
    "clave": "bakio",
    "alto": 8,
-   "bajo": 3,
+   "bajo": 2,
    "spots": [
     "bakio"
    ]
@@ -22,17 +21,9 @@
   {
    "clave": "hondarribia",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 4,
    "spots": [
     "hondarribia"
-   ]
-  },
-  {
-   "clave": "zarautz",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
    ]
   },
   {
@@ -45,24 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T06:00",
-   "antes": 1.1,
-   "referencia": 0.9,
-   "visto": "2026-12-05T06:37:25.749Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T06:00",
-   "antes": 0.8,
-   "referencia": 0.5,
-   "visto": "2026-12-05T06:37:25.749Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
