@@ -97,7 +97,8 @@ const GUIONES = {
 const G = GUIONES[zona], pagina = paginaDeZona(zona);
 if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
 const carpeta = join(dirname(salida), `cuadros-${zona}`);
-if (existsSync(carpeta)) rmSync(carpeta, { recursive: true });
+// SEGUIR=1 reanuda: conserva los cuadros ya capturados.
+if (existsSync(carpeta) && !process.env.SEGUIR) rmSync(carpeta, { recursive: true });
 mkdirSync(carpeta, { recursive: true });
 
 const navegador = await chromium.launch({
@@ -134,6 +135,7 @@ const total = Math.round(G.duracion * FPS);
 const lista = soloCuadros || Array.from({ length: total }, (_, i) => i);
 const t0 = Date.now();
 for (const i of lista) {
+  if (process.env.SEGUIR && !soloCuadros && existsSync(join(carpeta, `f${String(i).padStart(4, "0")}.png`))) continue;
   const e = G.guion(i / FPS, v, D);
   await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo); }, e);
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
@@ -141,7 +143,7 @@ for (const i of lista) {
   await p.waitForTimeout(260);
   while (Date.now() < limite && (await p.evaluate(() => window.__vaciaElMar.pendientes())) > 0) await p.waitForTimeout(150);
   await p.evaluate(() => window.__vaciaElMar.cuadro());
-  await p.screenshot({ path: join(carpeta, `f${String(i).padStart(4, "0")}.png`) });
+  await p.screenshot({ path: join(carpeta, `f${String(i).padStart(4, "0")}.png`), timeout: 120000 });
   if (i % 30 === 0) console.log(`cuadro ${i}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
 }
 await navegador.close();
