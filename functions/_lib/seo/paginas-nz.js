@@ -20,6 +20,7 @@ import { AREAS_MPI, URL_APP_MPI, URL_REGLAS_MPI, normativaArea } from "../../../
 import { ATRIBUCION_LINZ, AVISO_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
+import { descripcionMareaNZ } from "./descripcion-mareas.js";
 import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, ZONA_NZ } from "./paginas-en.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -64,8 +65,6 @@ const L = {
     },
     mareas: {
       titulo: (n) => `Mareas hoy y mañana en ${n} (Nueva Zelanda): pleamar y bajamar | Costaviva`,
-      desc: (n, r, ola, viento) => `Mareas de hoy en ${n}, Nueva Zelanda${r ? `: ${r}` : ""}${ola ? `; olas ${ola}` : ""}${viento ? `, viento ${viento}` : ""}. Predicciones de LINZ, gratis y sin cuenta.`,
-      proxPl: "próxima pleamar", proxBj: "bajamar",
       migas: "Mareas", h1: (n) => `Mareas hoy en ${n}`, ahora: "Marea ahora", ahoraEtq: "Ahora", sigPl: "Próxima pleamar", sigBj: "Próxima bajamar",
       tabla: "Pleamares y bajamares hoy y mañana", dia: "Día", tipo: "Marea", hora: "Hora (NZ)", altura: "Altura", hoyD: "Hoy", mananaD: "Mañana", sinTabla: "Ahora mismo no hay horas de marea para este spot.",
       prev: "Olas y viento en las próximas horas", horaCol: "Hora", olas: "Olas", viento: "Viento", agua: "Agua", notaPrev: "Meteorología marina: MET Norway (CC BY 4.0) y Generated using E.U. Copernicus Marine Service Information. Previsión del modelo: en la orilla puede ser distinta.",
@@ -122,8 +121,6 @@ const L = {
     },
     mareas: {
       titulo: (n) => `Marés hoje e amanhã em ${n} (Nova Zelândia): preia-mar e baixa-mar | Costaviva`,
-      desc: (n, r, ola, viento) => `Marés de hoje em ${n}, Nova Zelândia${r ? `: ${r}` : ""}${ola ? `; ondas ${ola}` : ""}${viento ? `, vento ${viento}` : ""}. Previsões da LINZ, grátis e sem conta.`,
-      proxPl: "próxima preia-mar", proxBj: "baixa-mar",
       migas: "Marés", h1: (n) => `Marés hoje em ${n}`, ahora: "Maré agora", ahoraEtq: "Agora", sigPl: "Próxima preia-mar", sigBj: "Próxima baixa-mar",
       tabla: "Preia-mares e baixa-mares hoje e amanhã", dia: "Dia", tipo: "Maré", hora: "Hora (NZ)", altura: "Altura", hoyD: "Hoje", mananaD: "Amanhã", sinTabla: "Neste momento não há horas de maré para este pesqueiro.",
       prev: "Ondas e vento nas próximas horas", horaCol: "Hora", olas: "Ondas", viento: "Vento", agua: "Água", notaPrev: "Meteorologia marinha: MET Norway (CC BY 4.0) e Generated using E.U. Copernicus Marine Service Information. Previsão do modelo: junto à costa pode ser diferente.",
@@ -335,10 +332,10 @@ ${T.cta()}
     const ruta = `/mareas/${spot.slug}`;
     const pleamar = m?.proximas?.find((e) => e.tipo === "pleamar");
     const bajamar = m?.proximas?.find((e) => e.tipo === "bajamar");
-    const b = spotPrev?.bloques?.[0];
-    const resumen = [pleamar && `${M.proxPl} ${textoEvento(pleamar)}`, bajamar && `${M.proxBj} ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
     const titulo = M.titulo(spot.nombre);
-    const descripcion = M.desc(spot.nombre, resumen, b?.altura ? `${b.altura[0]}–${b.altura[1]} m` : null, b?.viento != null ? `${b.viento} km/h${b.dirViento ? ` ${b.dirViento}` : ""}` : null);
+    // Sin horas ni valores desde el 2026-12-12 (fin de mareas-nz-hoy-y-manana,
+    // descripcion-mareas.js). Título y h1 sin cambios en es/pt.
+    const descripcion = descripcionMareaNZ(spot.nombre, idioma, { pueblo: spot.pueblo });
     const migas = [{ nombre: M.migas, ruta: p(`/${T.rutaMareas}`) }, ...(zona ? [{ nombre: zona.nombre, ruta: rZonaMareas(zona.slug) }] : []), { nombre: spot.nombre, ruta: rMarea(spot.slug) }];
     const ld = [
       { "@context": "https://schema.org", "@type": "Place", name: spot.nombre, geo: { "@type": "GeoCoordinates", latitude: spot.lat, longitude: spot.lon }, url: `${DOMINIO}${rMarea(spot.slug)}` },

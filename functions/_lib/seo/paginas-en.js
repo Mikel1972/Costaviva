@@ -21,7 +21,7 @@
 
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
 import { rutaIdioma } from "./idiomas.js";
-import { DOMINIO, esc, documento, migasHtml, migasJsonLd, imagenOg, ctaArriba, PRECIO_NZ } from "./base.js";
+import { DOMINIO, esc, documento, migasHtml, migasJsonLd, imagenOg, ctaArriba, PRECIO_NZ, TITULO_MAX } from "./base.js";
 import { bloqueProfundidadNZ, bloqueCamarasNZ, bloqueCambiosTemporadaNZ } from "./extra-nz.js";
 import { ZONAS_NZ, zonaDeSpotNZ } from "../nz/zonas-nz.js";
 import { PUEBLOS_NZ } from "../nz/pueblos-nz.js";
@@ -29,6 +29,7 @@ import { AREAS_MPI, URL_APP_MPI, URL_REGLAS_MPI, normativaArea } from "../../../
 import { ATRIBUCION_LINZ, AVISO_LINZ, URL_LICENCIA_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
+import { descripcionMareaNZ } from "./descripcion-mareas.js";
 
 export const ZONA_NZ = "Pacific/Auckland";
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -217,14 +218,31 @@ ${lista.map((e) => `<tr${e.ahora && e.meses.length < 12 ? ' class="ahora"' : ""}
 
 const kmTexto = (km) => String(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
 
+// Título y descripción propios de alguna ficha de spot de NZ, según lo que
+// se busca en Search Console (medida mareas-nz-kawakawa-ctr, 2026-12-12).
+// Solo lo que la página enseña con sus datos: Kawakawa Bay lleva la tabla
+// de especies del área MPI (pargo, kingfish y kahawai, desde costa y barco),
+// la profundidad de GEBCO («lo que alcanza un barco que sale de aquí»), olas,
+// viento y agua de hoy (MET Norway/Copernicus), mareas de LINZ, normas de MPI
+// y spots cercanos. «kawakawa bay boat ramp» no: en OSM el punto del spot es
+// un muelle (man_made=pier), no una rampa, y la página no habla de rampas.
+// test/mareas-nz-kawakawa.test.js comprueba que cada promesa está en la página.
+export const SPOT_NZ_PROPIO = {
+  "nz-kawakawa-bay": {
+    titulo: "Kawakawa Bay fishing: what to catch, tides & marine weather today | Costaviva",
+    descripcion: "Fishing at Kawakawa Bay, Hauraki Gulf: snapper, kingfish, kahawai and more from the shore or a boat, depth offshore, LINZ tides, today's waves, wind and water temperature, and nearby spots.",
+  },
+};
+
 export function paginaSpotNZ(spot, todos, d) {
   const { especiesDatos, spotPrev, reservas, profundidad, mes } = d;
   const zona = zonaDeSpotNZ(spot);
   const porModalidad = especiesDeSpotNZ(especiesDatos, spot, mes);
   const intro = introSpotNZ(spot, porModalidad, mes);
   const ruta = `/spots/${spot.slug}`;
-  const titulo = `Fishing at ${spot.nombre}, NZ: species, season, tides and today's conditions | Costaviva`;
-  const descripcion = `Fishing at ${spot.nombre}${zona ? ` (${zona.nombre})` : ""}, New Zealand: what to catch from the shore, from a boat and spearfishing, season by month, LINZ tides, today's waves and wind, and links to the MPI fishing rules.`;
+  const propio = SPOT_NZ_PROPIO[spot.slug];
+  const titulo = propio?.titulo || `Fishing at ${spot.nombre}, NZ: species, season, tides and today's conditions | Costaviva`;
+  const descripcion = propio?.descripcion || `Fishing at ${spot.nombre}${zona ? ` (${zona.nombre})` : ""}, New Zealand: what to catch from the shore, from a boat and spearfishing, season by month, LINZ tides, today's waves and wind, and links to the MPI fishing rules.`;
   const migas = [{ nombre: "Spots", ruta: "/en/spots" }, ...(zona ? [{ nombre: zona.nombre, ruta: `/en/spots/region/${zona.slug}` }] : []), { nombre: spot.nombre, ruta: rutaIdioma(ruta, "en") }];
   const ld = [
     {
@@ -335,6 +353,21 @@ export function mareasDiasNZ(eventos, ahora = Date.now()) {
     .map((e) => ({ dia: fecha(e.t) === hoy ? "today" : "tomorrow", fechaISO: fecha(e.t), tipo: e.tipo, hora: hora(e.t), altura: Math.round(e.h * 100) / 100, pasada: e.t < ahora }));
 }
 
+// Título de /en/tides/nz-* (2026-12-12, medida mareas-nz-kawakawa-ctr). El
+// de 2026-11-28 («X tides today and tomorrow: high & low tide times», por
+// «kawakawa bay tides», «… tomorrow», «high tide … today») no dio clics en
+// dos semanas: Kawakawa Bay, ~270 impresiones en posición ~10 y 0 clics.
+// Ahora «&» y el motivo de la visita, la pesca. El más largo que quepa en
+// TITULO_MAX sin la marca; si no cabe ninguno, el último y acortarTitulo()
+// recorta la cola como siempre.
+export function tituloMareaNZ(nombre) {
+  const opciones = [
+    `${nombre} tides today & tomorrow: high & low tide times for fishing`,
+    `${nombre} tides today & tomorrow: high & low tide times`,
+  ];
+  return `${opciones.find((t) => t.length <= TITULO_MAX) || opciones[opciones.length - 1]} | Costaviva`;
+}
+
 export function paginaMareaNZ(spot, todos, d) {
   const { spotPrev, dias = [] } = d;
   const m = spotPrev?.marea || null;
@@ -342,12 +375,11 @@ export function paginaMareaNZ(spot, todos, d) {
   const ruta = `/mareas/${spot.slug}`; // → /en/tides/… (rutaIdioma)
   const pleamar = m?.proximas?.find((e) => e.tipo === "pleamar");
   const bajamar = m?.proximas?.find((e) => e.tipo === "bajamar");
-  const b = spotPrev?.bloques?.[0];
-  const resumen = [pleamar && `next high tide ${textoEvento(pleamar)}`, bajamar && `low tide ${textoEvento(bajamar)}`].filter(Boolean).join(", ");
-  // 2026-11-28 (Search Console): «kawakawa bay tides» (30 impresiones, 0
-  // clics, pos. ~8), «… tides tomorrow», «high tide … tomorrow».
-  const titulo = `${spot.nombre} tides today and tomorrow: high & low tide times | Costaviva`;
-  const descripcion = `Tide times today at ${spot.nombre}, New Zealand${resumen ? `: ${resumen}` : ""}${b?.altura ? `; waves ${b.altura[0]}–${b.altura[1]} m` : ""}${b?.viento != null ? `, wind ${b.viento} km/h${b.dirViento ? ` ${b.dirViento}` : ""}` : ""}. LINZ tide predictions, free and without an account.`;
+  // Título: tituloMareaNZ(). Descripción sin horas ni valores (2026-12-12,
+  // fin de mareas-nz-hoy-y-manana): descripcionMareaNZ() de
+  // descripcion-mareas.js. Las horas siguen en la página.
+  const titulo = tituloMareaNZ(spot.nombre);
+  const descripcion = descripcionMareaNZ(spot.nombre, "en", { pueblo: spot.pueblo });
   const migas = [{ nombre: "Tides", ruta: "/en/tides" }, ...(zona ? [{ nombre: zona.nombre, ruta: `/en/tides/region/${zona.slug}` }] : []), { nombre: spot.nombre, ruta: rutaIdioma(ruta, "en") }];
   const ld = [
     { "@context": "https://schema.org", "@type": "Place", name: spot.nombre, geo: { "@type": "GeoCoordinates", latitude: spot.lat, longitude: spot.lon }, url: `${DOMINIO}${rutaIdioma(ruta, "en")}` },
