@@ -12,5 +12,5 @@ export async function onRequestGet(context) {
     const f = datos.fichas.find((x) => x.id === slug);
     if (!f) return html404({ que: "ficha", volver: "/pt/aprende", volverTexto: "Ver toda a formação" });
     return { html: await conEspeciesDeGuia(paginaFicha(datos, f, "pt").html, context, cargarJson, cargarEspecies, f.id, "pt") };
-  }, huella([datos, ESTILOS, "enlaces-especies-1"]));
+  }, huella([datos, ESTILOS, "enlaces-especies-1", "preguntas-aprende-1"]));
 }

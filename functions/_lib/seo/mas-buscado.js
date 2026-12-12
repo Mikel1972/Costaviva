@@ -7,8 +7,15 @@
 // rehace los martes y viernes. Solo enlaces en el idioma de la página.
 // Puro: test/a-un-paso.test.js.
 import { A_UN_PASO } from "./a-un-paso-enlaces.js";
+import { OBJETIVOS_SEO } from "./objetivos-seo.js";
 
-export const MAX_ENLACES = 8;
+// 8 → 16 (2026-12-12, medida seo-20-paginas): en inglés ya había 12 páginas a
+// un paso y solo salían 8.
+export const MAX_ENLACES = 16;
+
+// Primero las de la medida seo-20-paginas (texto escrito como se busca) y
+// después las de a-un-paso.js que no estén ya.
+export const LISTA_MAS_BUSCADO = [...OBJETIVOS_SEO, ...A_UN_PASO.filter((p) => !OBJETIVOS_SEO.some((o) => o.ruta === p.ruta))];
 
 // Escape propio: base.js importa este módulo (conCache) y así no hay ciclo.
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -21,14 +28,14 @@ const TITULO = { es: "Lo más buscado", en: "Most searched", pt: "Mais procurado
 
 export const idiomaDe = (ruta) => (/^\/en(\/|$)/.test(ruta) ? "en" : /^\/pt(\/|$)/.test(ruta) ? "pt" : "es");
 
-export function enlacesMasBuscado(ruta, lista = A_UN_PASO, max = MAX_ENLACES) {
+export function enlacesMasBuscado(ruta, lista = LISTA_MAS_BUSCADO, max = MAX_ENLACES) {
   const idioma = idiomaDe(ruta);
   return (lista || []).filter((p) => p.idioma === idioma && p.ruta !== ruta).slice(0, max);
 }
 
 // Sección (o "" si no hay enlaces en este idioma). `clase` de la lista: las
 // páginas de mareas escritas a mano usan la suya.
-export function bloqueMasBuscado(ruta, { lista = A_UN_PASO, claseLista = "chips" } = {}) {
+export function bloqueMasBuscado(ruta, { lista = LISTA_MAS_BUSCADO, claseLista = "chips" } = {}) {
   const enlaces = enlacesMasBuscado(ruta, lista);
   if (!enlaces.length) return "";
   const idioma = idiomaDe(ruta);

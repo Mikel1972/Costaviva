@@ -14,6 +14,8 @@
 import { DOMINIO, esc, documento, migasHtml, migasJsonLd, cta, ctaPt, imagenOg } from "./base.js";
 import { ctaEn } from "./paginas-en.js";
 import { rutaIdioma } from "./idiomas.js";
+import { faqHtml, faqLd } from "./faq-region.js";
+import { preguntasFicha } from "./preguntas-aprende.js";
 
 // Títulos de fichas que no son material de pesca de costa y barco
 // (2026-11-26, Bing: «General rules in Spain: types, which to use and uses
@@ -221,15 +223,23 @@ function paginaMaterial(datos, f, idioma) {
     { "@context": "https://schema.org", "@type": "Article", headline: f.nombre, description: f.resumen, inLanguage: idioma, url: `${DOMINIO}${enlace(ruta, idioma)}`, publisher: ORG_LD, author: ORG_LD },
     migasJsonLd(migas),
   ];
+  // Paso a paso de los materiales que lo tienen (inchiku, pescar fondeado…):
+  // estaba en los datos y no salía (2026-12-12). Con su HowTo, como los nudos.
+  if (f.pasos?.length) ld.push({ "@context": "https://schema.org", "@type": "HowTo", name: f.nombre, description: f.resumen, inLanguage: idioma, step: f.pasos.map((p, i) => ({ "@type": "HowToStep", position: i + 1, text: p })), publisher: ORG_LD });
+  const preguntas = preguntasFicha(f, idioma);
+  if (preguntas.length) ld.push(faqLd(preguntas, idioma));
   const lista = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  const bloque = (id, titulo, html) => `<details class="tema bloque tarjeta" id="${id}"><summary><strong>${titulo}</strong></summary>${html}</details>`;
+  // El primer apartado (y el paso a paso) salen abiertos: la respuesta a la
+  // vista sin tocar nada; el resto sigue desplegable (2026-12-12).
+  const bloque = (id, titulo, html, abierto = false) => `<details class="tema bloque tarjeta" id="${id}"${abierto ? " open" : ""}><summary><strong>${titulo}</strong></summary>${html}</details>`;
   const hermanas = fichasDeTema(datos, f.tema).filter((x) => x.id !== f.id);
   const anzuelos = f.tema === "anzuelos";
   const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(f.nombre)}</h1>
 ${f.otros_nombres?.length ? `<p class="cientifico">${esc(t.tambien)}: ${f.otros_nombres.map(esc).join(" · ")}</p>` : ""}
 <p class="intro"><strong>${esc(t.queEs)}:</strong> ${esc(f.para)} ${esc(f.resumen)}</p>
-${f.como_es?.length ? bloque("como-es", esc(t.comoEs), lista(f.como_es)) : ""}
+${f.pasos?.length ? bloque("pasos", esc(t.pasos), `<ol>${f.pasos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol>`, true) : ""}
+${f.como_es?.length ? bloque("como-es", esc(t.comoEs), lista(f.como_es), !f.pasos?.length) : ""}
 ${f.colores?.length ? bloque("colores", esc(t.colores), `<ul>${f.colores.map((c) => `<li><strong>${esc(c.color)}:</strong> ${esc(c.para)}</li>`).join("")}</ul>`) : ""}
 ${f.pasarse?.length ? bloque("pasarse", esc(t.pasarse), f.pasarse.map((x) => `<p>${esc(x)}</p>`).join("")) : ""}
 ${f.por_especie?.length ? bloque("por-especie", esc(f.por_especie_titulo || t.porEspecie), `<table class="tabla-especies"><thead><tr><th>${esc(anzuelos ? t.colPez : t.colPesca)}</th><th>${esc(anzuelos ? t.colAnzuelo : t.colTamano)}</th></tr></thead><tbody>${f.por_especie.map((e) => `<tr><td>${esc(e.pez)}</td><td><strong>${esc(e.tam)}</strong>${e.nota ? `<br><span class="nota">${esc(e.nota)}</span>` : ""}</td></tr>`).join("")}</tbody></table><p class="nota">${esc(t.orientativo)}${anzuelos ? esc(t.orientativoAnzuelo) : ""}</p>`) : ""}
@@ -238,6 +248,7 @@ ${f.usos_costa?.length ? bloque("costa", esc(t.costa), lista(f.usos_costa)) : ""
 ${f.usos_embarcacion?.length ? bloque("embarcacion", esc(t.embarcacion), lista(f.usos_embarcacion)) : ""}
 ${f.ojo ? bloque("ojo", esc(t.ojo), `<p>${esc(f.ojo)}</p>`) : ""}
 ${bloque("fuentes", esc(t.fuentes), `<ul>${f.fuentes.map((x) => `<li><a href="${esc(x.url)}" rel="noopener nofollow" target="_blank">${esc(x.titulo)}</a></li>`).join("")}</ul><p class="nota">${esc(t.consultadas(f.consultada))}</p>`)}
+${faqHtml(preguntas, idioma)}
 ${hermanas.length ? `<section aria-labelledby="t-mas"><h2 id="t-mas">${esc(t.mas(nombreTema.split(":")[0].toLowerCase()))}</h2><ul class="chips">${hermanas.map((x) => `<li><a href="${esc(enlace(`/aprende/${x.id}`, idioma))}">${esc(x.nombre)}</a></li>`).join("")}</ul></section>` : ""}
 ${t.cta()}
 <p><a href="${esc(enlace("/aprende", idioma))}">${esc(t.todo)}</a></p>`;
@@ -266,6 +277,8 @@ export function paginaFicha(datos, f, idioma = "es") {
     },
     migasJsonLd(migas),
   ];
+  const preguntas = preguntasFicha(f, idioma);
+  if (preguntas.length) ld.push(faqLd(preguntas, idioma));
   const hermanas = fichasDeTema(datos, f.tema).filter((x) => x.id !== f.id);
   const enlaces = f.resistencia ? f.resistencia.fuentes.map((u, i) => `<a href="${esc(u)}" rel="noopener nofollow" target="_blank">${i + 1}</a>`).join(", ") : "";
   const cuerpo = `${migasHtml(migas, idioma)}
@@ -280,6 +293,7 @@ ${f.resistencia ? `<details class="tema bloque tarjeta" id="resistencia"><summar
 ${f.bien_con?.length ? `<details class="tema bloque tarjeta" id="bien-con"><summary><strong>${esc(t.bienCon)}</strong></summary><p>${f.bien_con.map((s) => esc(t.sedal[s] || s)).join(", ")}.</p></details>` : ""}
 ${f.ojo ? `<details class="tema bloque tarjeta" id="ojo"><summary><strong>${esc(t.ojo)}</strong></summary><p>${esc(f.ojo)}</p></details>` : ""}
 <details class="tema bloque tarjeta" id="fuentes"><summary><strong>${esc(t.fuente)}</strong></summary><p class="nota"><a href="${esc(f.fuente.url)}" rel="noopener nofollow" target="_blank">${esc(f.fuente.titulo)}</a> (${esc(t.consultada(f.fuente.consultada))}). ${esc(t.textoPropio)}</p></details>
+${faqHtml(preguntas, idioma)}
 ${hermanas.length ? `<section aria-labelledby="t-mas"><h2 id="t-mas">${esc(t.mas(nombreTema.toLowerCase()))}</h2><ul class="chips">${hermanas.map((x) => `<li><a href="${esc(enlace(`/aprende/${x.id}`, idioma))}">${esc(x.nombre)}</a></li>`).join("")}</ul></section>` : ""}
 <p class="nota">${esc(t.sirvePara)}: ${capitulos.map((c) => `${esc(c.emoji)} ${esc(c.nombre.toLowerCase())}`).join(" · ")}</p>
 ${t.cta()}

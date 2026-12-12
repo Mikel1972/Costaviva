@@ -290,7 +290,10 @@ export function introEspecie(f, mes) {
   const n = f.nombres.es;
   const partes = [];
   partes.push(`${n}${f.nombres.cientifico ? ` (${f.nombres.cientifico})` : ""}: dónde y cuándo se pesca en España y Portugal, tallas mínimas y cebos.`);
-  if (f.modalidades.length) partes.push(`Se pesca ${f.modalidades.map((m) => m.nombre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
+  // «Se pesca desde costa y desde embarcación» (antes «Se pesca costa y
+  // embarcación», 2026-12-12).
+  const MODO = { costa: "desde costa", embarcacion: "desde embarcación", submarina: "en pesca submarina" };
+  if (f.modalidades.length) partes.push(`Se pesca ${f.modalidades.map((m) => MODO[m.id] || m.nombre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
   const ahora = f.temporada.filter((t) => t.ahora && !t.veda).map((t) => t.nombre);
   if (ahora.length) partes.push(`En ${mesLargo(mes)} está de temporada en ${ahora.join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
   const max = f.tallas.length ? Math.max(...f.tallas.map((t) => t.cm)) : null;
