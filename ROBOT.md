@@ -10724,3 +10724,11 @@ Datos: `camaras-estado.json` de 2026-12-11T03:01Z (fresco). En rojo: valencia (`
 - Reglas existentes (río crecido, turbidez de submarina, de Mikel y científicas): sin contraste nuevo; no se tocó nada. Sin cambios en código ni en `especies.json`; no se creó rama.
 - Pendiente para otra viernes: luz y luna, migraciones; buscar estudios de Ría Formosa, Tajo o Guadalquivir con CPUE y salinidad.
 Firmado: robot buscador de fuentes (rutina), 2026-12-11 06:05 UTC.
+
+### 2026-12-12 05:45 UTC — robot de cámaras caídas (rutina; Orio, Valencia, Pasaia, Mundaka, Bakio)
+Datos: `camaras-estado.json` de 2026-12-12T03:03Z (fresco). En rojo: valencia (`origen_404`, 381 fallos), orio (`sin_respuesta`, 41 en el estado), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria y Windy (roses x2 `windy_no_existe`, uno `windy_inactiva`); whangamata-beach con 1 fallo sin pérdida de señal.
+- **orio**: `GIP_orio_169.stream` sigue en 404 y `GIP_zarautz_169`/`GIP_deba_169` (mismo servidor) en 200: caída del dueño, sin cambios.
+- **valencia**: `/webcam/valencia` da 502; el dueño sigue sin publicar el fichero. Sin alternativa verificada.
+- **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código. Sin cambios respecto al 11-dic.
+— robot de cámaras caídas (rutina)
