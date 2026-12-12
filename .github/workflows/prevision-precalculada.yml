@@ -6,6 +6,8 @@ name: Previsión precalculada (cada 30 min)
 # gratis corta a los 10 ms: trampa 26 de comun), y la deja en Supabase
 # Storage fuentes-gratuitas/prevision/es.json. /prevision la sirve tal cual;
 # si falta o tiene más de 75 min, la calcula como antes. Sin IA.
+# Desde el 2026-12-12 también la de Nueva Zelanda (prevision/nz.json, para
+# /prevision?region=nz), en un paso aparte que no tumba el de España.
 #
 # Usa las mismas fuentes que la web: desde el 2026-12-05, MET Norway y
 # Copernicus Marine (instantáneas del bucket); Open-Meteo solo si existe el
@@ -90,6 +92,26 @@ jobs:
         run: |
           mkdir -p /tmp/prevision
           node scripts/prevision/precalcular.mjs /tmp/prevision/es.json
+      # Nueva Zelanda (2026-12-12): /prevision?region=nz costaba 40-600 ms de
+      # CPU por cálculo en Cloudflare (aviso de más de 100 cortes en 24 h).
+      # Mismo código (calcularPrevisionRegion), se sube como prevision/nz.json.
+      # Si falla, se sube solo la de España y la Function la calcula como antes.
+      - name: Calcular Nueva Zelanda
+        continue-on-error: true
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+          METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
+          FUENTE_MAR: ${{ vars.FUENTE_MAR }}
+          FUENTE_VIENTO: ${{ vars.FUENTE_VIENTO }}
+          FUENTE_PRESION: ${{ vars.FUENTE_PRESION }}
+          FUENTE_NUBES_LLUVIA: ${{ vars.FUENTE_NUBES_LLUVIA }}
+          FUENTE_TEMPERATURA: ${{ vars.FUENTE_TEMPERATURA }}
+          FUENTE_OLEAJE: ${{ vars.FUENTE_OLEAJE }}
+          FUENTE_TEMP_AGUA: ${{ vars.FUENTE_TEMP_AGUA }}
+          FUENTE_MAREA: ${{ vars.FUENTE_MAREA }}
+          FUENTE_CORRIENTE: ${{ vars.FUENTE_CORRIENTE }}
+        run: node scripts/prevision/precalcular.mjs /tmp/prevision/nz.json nz || { rm -f /tmp/prevision/nz.json; exit 1; }
       - name: Subir a Supabase Storage
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

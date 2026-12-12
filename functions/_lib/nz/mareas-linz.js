@@ -207,7 +207,38 @@ export function descomprimirEventos(c) {
 
 // Junta los años (cada uno: { puertos: { nombreTabla: compacto } }) en una
 // sola serie ordenada para la tabla `nombre`.
+//
+// Memorizado por isolate (2026-12-12, límite de CPU del plan gratis): los
+// años llegan memorizados (assets-memo.js), así que la misma tabla se
+// descomprimía y ordenaba entera (~1.400 extremos por año) en cada spot y en
+// cada petición. El resultado no se modifica en ningún sitio.
+const idsAnio = new WeakMap();
+let siguienteIdAnio = 1;
+const memoTablas = new Map();
+function claveAnios(anios) {
+  const ids = [];
+  for (const a of anios || []) {
+    if (!a || typeof a !== "object") return null;
+    let id = idsAnio.get(a);
+    if (!id) { id = siguienteIdAnio++; idsAnio.set(a, id); }
+    ids.push(id);
+  }
+  return ids.join(",");
+}
 export function eventosTabla(anios, nombre) {
+  const clave = claveAnios(anios);
+  if (clave === null) return calcularEventosTabla(anios, nombre);
+  const k = `${clave}|${nombre}`;
+  let r = memoTablas.get(k);
+  if (!r) {
+    // Años nuevos (otro despliegue o cambio de año): fuera lo de antes.
+    if (memoTablas.size > 400) memoTablas.clear();
+    r = calcularEventosTabla(anios, nombre);
+    memoTablas.set(k, r);
+  }
+  return r;
+}
+function calcularEventosTabla(anios, nombre) {
   const todos = [];
   for (const a of anios || []) {
     const c = a?.puertos?.[nombre];
@@ -281,13 +312,27 @@ export function asignarPuerto(spot, catalogo) {
 }
 
 // Extremos (UTC) del puerto de un spot. `anios`: los JSON anuales.
+// Los de un secundario, memorizados como eventosTabla (por objeto de
+// catálogo, años y puerto).
+const memoSecundarios = new WeakMap();
 export function eventosDePuerto(puerto, catalogo, anios) {
   if (!puerto) return [];
   if (puerto.tabla) return eventosTabla(anios, puerto.tabla);
   const sec = catalogo?.secundarios?.[puerto.id];
   const est = sec?.estandar ? catalogo.secundarios[sec.estandar] : null;
   if (!est?.tabla) return [];
-  return derivarSecundario(eventosTabla(anios, est.tabla), sec, est);
+  const clave = claveAnios(anios);
+  if (clave === null) return derivarSecundario(eventosTabla(anios, est.tabla), sec, est);
+  let m = memoSecundarios.get(catalogo);
+  if (!m) { m = new Map(); memoSecundarios.set(catalogo, m); }
+  const k = `${clave}|${puerto.id}`;
+  let r = m.get(k);
+  if (!r) {
+    if (m.size > 2000) m.clear();
+    r = derivarSecundario(eventosTabla(anios, est.tabla), sec, est);
+    m.set(k, r);
+  }
+  return r;
 }
 
 // Constantes (MHWS, MLWS...) del puerto: las del secundario por id o, para
@@ -334,10 +379,19 @@ export function coeficientePleamar(eventos, i, constantes) {
 
 // Coeficiente del día local (el mayor de sus pleamares, como en las tablas
 // españolas que dan uno por pleamar y se lee el del día).
+//
+// Solo se formatea la fecha local de los extremos a menos de 2 días del
+// día pedido (2026-12-12): antes se formateaban (Intl, caro) todas las
+// pleamares de dos años en cada spot, ~0,6 s de CPU por /prevision?region=nz.
+// Ninguna zona horaria se aparta más de 14 h de UTC, así que el resultado es
+// el mismo.
 export function coeficienteDia(eventos, diaLocal, constantes, tz = ZONA_NZ) {
   let max = null;
+  const md = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(diaLocal || ""));
+  const inicio = md ? Date.UTC(+md[1], +md[2] - 1, +md[3]) - 2 * 24 * 60 * MIN_MS : -Infinity;
+  const fin = md ? inicio + 5 * 24 * 60 * MIN_MS : Infinity;
   eventos.forEach((e, i) => {
-    if (e.tipo !== "pleamar" || etiquetaLocal(e.t, tz).slice(0, 10) !== diaLocal) return;
+    if (e.tipo !== "pleamar" || e.t < inicio || e.t > fin || etiquetaLocal(e.t, tz).slice(0, 10) !== diaLocal) return;
     const c = coeficientePleamar(eventos, i, constantes);
     if (c !== null && (max === null || c > max)) max = c;
   });

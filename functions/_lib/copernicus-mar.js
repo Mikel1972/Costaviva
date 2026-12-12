@@ -135,10 +135,25 @@ export function puntoAOpenMeteo(punto, inicio, sp, { lat, lon, hourly = [], curr
 
 // Celda de mar más cercana en las cajas de alrededor del punto (la que esté
 // a menos distancia de verdad, haversine; no la primera que aparezca).
+//
+// Primero solo la caja del punto (2026-12-12, límite de CPU del plan
+// gratis): cada caja pesa 0,2-0,8 MB y parsear las 4 costaba 15-35 ms por
+// /meteo/marine. Si su celda más cercana está más cerca que cualquier punto
+// de fuera de la caja (cotaFueraDeCaja, con 1 km de margen), las demás no
+// pueden mejorarla y no se leen; si no, se leen y se elige entre todas, como
+// antes.
 export async function celdaCercana(lat, lon, opciones) {
-  const ficheros = await Promise.all(
-    cajasCercanas(lat, lon).map((k) => leerInstantanea(`mar/celdas/${k}.json`, opciones))
-  );
+  const propia = claveCaja(lat, lon);
+  const otras = cajasCercanas(lat, lon).filter((k) => k !== propia);
+  const leer = (k) => leerInstantanea(`mar/celdas/${k}.json`, opciones);
+  const deLaPropia = await leer(propia);
+  const enLaPropia = mejorCelda(lat, lon, [deLaPropia]);
+  if (enLaPropia && enLaPropia.d <= cotaFueraDeCaja(lat, lon) - 1) return enLaPropia;
+  const ficheros = await Promise.all(otras.map(leer));
+  return mejorCelda(lat, lon, [deLaPropia, ...ficheros]);
+}
+
+function mejorCelda(lat, lon, ficheros) {
   let mejor = null;
   for (const f of ficheros) {
     if (!f) continue;
@@ -148,6 +163,19 @@ export async function celdaCercana(lat, lon, opciones) {
     }
   }
   return mejor;
+}
+
+// Distancia mínima (km, haversine) del punto a cualquier punto fuera de su
+// caja de 0,5°: al paralelo o al meridiano del borde más cercano.
+export function cotaFueraDeCaja(lat, lon) {
+  const R = 6371;
+  const rad = Math.PI / 180;
+  const lat0 = Math.floor(lat * 2) / 2;
+  const lon0 = Math.floor(lon * 2) / 2;
+  const dLat = Math.min(lat - lat0, lat0 + 0.5 - lat) * rad * R;
+  const dLon = Math.min(lon - lon0, lon0 + 0.5 - lon) * rad;
+  const aMeridiano = R * Math.asin(Math.min(1, Math.cos(lat * rad) * Math.sin(dLon)));
+  return Math.min(dLat, aMeridiano);
 }
 
 // Resuelve cada coordenada pedida a un punto de la instantánea.
