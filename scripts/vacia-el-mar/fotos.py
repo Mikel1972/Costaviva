@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Fotos de la tierra para «Vacía el mar» (2026-12-12, pedido de Mikel).
+
+Sin IA, gratis. Se bajan UNA vez al preparar los datos y se guardan como
+texturas propias (webp) junto a las teselas de alturas: la página no pide
+nada a servidores de terceros (CSP, fiabilidad y condiciones de uso).
+
+Fuentes (todas permiten uso comercial citando la fuente; créditos en la
+página, functions/_lib/vacia-el-mar.js):
+  - España: PNOA máxima actualidad, © Instituto Geográfico Nacional
+    (scne.es), CC BY 4.0. WMS https://www.ign.es/wms-inspire/pnoa-ma
+  - Francia: IGN BD ORTHO, Licence Ouverte 2.0 (Etalab). WMTS
+    https://data.geopf.fr/wmts (ORTHOIMAGERY.ORTHOPHOTOS, PM): su WMS
+    (data.geopf.fr/wms-r) tardaba minutos por petición.
+  - Nueva Zelanda: LINZ aerial imagery basemap, CC BY 4.0
+    (https://basemaps.linz.govt.nz, teselas WebMercator).
+NO usar EOX s2cloudless 2018+ (no comercial).
+
+La rejilla de la página es equirectangular en grados (preparar_datos.py del
+reel), así que un GetMap en EPSG:4326 con la caja de cada tesela cae justo
+encima. Lo blanco o negro de un WMS (sin cobertura) se rellena con la otra
+fuente. El mar (altura < −1 m en la rejilla original) se pinta de un color
+liso: la página solo usa la foto en tierra y así el webp pesa menos.
+
+Salida: assets/vacia-el-mar/zonas/<zona>-v<V>/foto-general.webp (2048 px de
+ancho) y foto-<tesela>.webp (512 px) para cada tesela con tierra; añade
+"foto" a <zona>.json (a la zona y a cada tesela).
+
+Uso:
+  python3 -I fotos.py <assets/vacia-el-mar/zonas/<zona>.json> <carpeta de trabajo de la región> [cache]
+"""
+import io
+import json
+import math
+import os
+import subprocess
+import sys
+import urllib.parse
+
+import numpy as np
+from PIL import Image
+
+FUENTES = {
+    "vasco": ["pnoa", "ign-fr"],
+    # LINZ Basemaps pide una clave de API (gratis, ?api=...): sin ella contesta
+    # 400 «API Key Invalid». Hasta tenerla, Hauraki va sin foto (tierra crema).
+    # Con clave: "hauraki": ["linz"] y LINZ_API_KEY en el entorno.
+    "hauraki": [],
+}
+ANCHO_GENERAL = 2048
+LADO_TESELA = 512
+CALIDAD = 72
+UA = "Costaviva-vacia-el-mar/1.0 (+https://costaviva.org)"
+
+
+def curl(url, destino, tiempo=120):
+    if not os.path.exists(destino) or os.path.getsize(destino) == 0:
+        subprocess.run(["curl", "-sf", "-m", str(tiempo), "--retry", "2", "-A", UA, "-o", destino, url], check=True)
+    with open(destino, "rb") as fh:
+        return fh.read()
+
+
+def wms(base, capa, bbox, w, h, cache):
+    oeste, sur, este, norte = bbox
+    q = urllib.parse.urlencode({"SERVICE": "WMS", "REQUEST": "GetMap", "VERSION": "1.3.0", "LAYERS": capa, "STYLES": "",
+                                "CRS": "EPSG:4326", "BBOX": f"{sur},{oeste},{norte},{este}", "WIDTH": w, "HEIGHT": h,
+                                "FORMAT": "image/jpeg"})
+    nombre = os.path.join(cache, f"{capa.replace(':', '_')}_{oeste:.5f}_{sur:.5f}_{este:.5f}_{norte:.5f}_{w}x{h}.jpg")
+    datos = curl(f"{base}?{q}", nombre)
+    return np.asarray(Image.open(io.BytesIO(datos)).convert("RGB").resize((w, h)), dtype=np.float32)
+
+
+XYZ = {
+    "linz": ("https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api=" + os.environ.get("LINZ_API_KEY", ""), 19, None),
+    # Fuera de Francia el WMTS del IGN no contesta (se queda colgado): solo
+    # se piden teselas al este del Bidasoa.
+    "ign-fr": ("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS"
+               "&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg", 19, -1.80),
+}
+
+
+def teselas_xyz(fuente, bbox, w, h, cache, tierra):
+    """Teselas WebMercator (LINZ, IGN Francia) reproyectadas a la rejilla en grados."""
+    plantilla, zmax, oeste_min = XYZ[fuente]
+    oeste, sur, este, norte = bbox
+    grados_px = (este - oeste) / w
+    z = max(0, min(zmax, int(round(math.log2(360 / (grados_px * 256 * math.cos(math.radians((sur + norte) / 2))))))))
+    n = 2 ** z
+    lon = oeste + (np.arange(w) + 0.5) * (este - oeste) / w
+    lat = norte - (np.arange(h) + 0.5) * (norte - sur) / h
+    fx = (lon + 180) / 360 * n * 256
+    fy = (1 - np.log(np.tan(np.radians(lat)) + 1 / np.cos(np.radians(lat))) / math.pi) / 2 * n * 256
+    tx0, tx1 = int(fx.min() // 256), int(fx.max() // 256)
+    ty0, ty1 = int(fy.min() // 256), int(fy.max() // 256)
+    # Solo las teselas que caen sobre tierra (en el mar abierto, el IGN no contesta).
+    con_tierra = set(zip((fy[:, None] // 256).astype(int).repeat(w, 1)[tierra].tolist(), (fx[None, :] // 256).astype(int).repeat(h, 0)[tierra].tolist()))
+    mosaico = np.zeros(((ty1 - ty0 + 1) * 256, (tx1 - tx0 + 1) * 256, 3), dtype=np.float32)
+    for ty in range(ty0, ty1 + 1):
+        for tx in range(tx0, tx1 + 1):
+            if (oeste_min is not None and (tx + 1) / n * 360 - 180 < oeste_min) or (ty, tx) not in con_tierra:
+                continue
+            f = os.path.join(cache, f"{fuente}_{z}_{tx}_{ty}")
+            try:
+                im = Image.open(io.BytesIO(curl(plantilla.format(z=z, x=tx, y=ty), f, 30))).convert("RGB")
+                mosaico[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = np.asarray(im, dtype=np.float32)
+            except Exception as e:  # sin tesela (mar abierto): queda negro
+                print(f"  {fuente} {z}/{tx}/{ty}: {e}", flush=True)
+    xs = np.clip((fx - tx0 * 256).astype(int), 0, mosaico.shape[1] - 1)
+    ys = np.clip((fy - ty0 * 256).astype(int), 0, mosaico.shape[0] - 1)
+    return mosaico[ys[:, None], xs[None, :]]
+
+
+def foto(fuentes, bbox, w, h, cache, tierra):
+    """La primera fuente y, solo si le falta TIERRA, las siguientes."""
+    salida, falta = None, None
+    for f in fuentes:
+        if f == "pnoa":
+            im = wms("https://www.ign.es/wms-inspire/pnoa-ma", "OI.OrthoimageCoverage", bbox, w, h, cache)
+        else:
+            im = teselas_xyz(f, bbox, w, h, cache, tierra)
+        vacio = (im.min(axis=2) > 247) | (im.max(axis=2) < 6)
+        if salida is None:
+            salida, falta = im, vacio
+        else:
+            salida[falta] = im[falta]
+            falta &= vacio
+        if not (falta & tierra).any():
+            break
+    return salida, falta
+
+
+def main():
+    ruta_json, carpeta = sys.argv[1], sys.argv[2]
+    Z = json.load(open(ruta_json, encoding="utf-8"))
+    cache = sys.argv[3] if len(sys.argv) > 3 else os.path.join(carpeta, "cache-fotos")
+    os.makedirs(cache, exist_ok=True)
+    D = json.load(open(os.path.join(carpeta, "datos.json"), encoding="utf-8"))
+    nx, ny, P = D["nx"], D["ny"], D["paso_km"]
+    H = np.fromfile(os.path.join(carpeta, "alturas.f32"), dtype=np.float32).reshape(ny, nx)
+    ancho, alto = nx * P, ny * P
+    c = Z["caja"]
+    latc, lonc = (c["sur"] + c["norte"]) / 2, (c["oeste"] + c["este"]) / 2
+    kx, ky = 111.32 * math.cos(math.radians(latc)), 110.57
+    fuentes = FUENTES[Z["zona"]]
+    if not fuentes:
+        print(f"{Z['zona']}: sin fuente de fotos configurada, no se hace nada")
+        return
+    carpeta_salida = os.path.join(os.path.dirname(ruta_json), Z["alturas"].replace(".bin", ""))
+    os.makedirs(carpeta_salida, exist_ok=True)
+
+    def altura(xk, yk):
+        fi = np.clip((xk + ancho / 2) / P - 0.5, 0, nx - 1.001)
+        fj = np.clip((alto / 2 - yk) / P - 0.5, 0, ny - 1.001)
+        i, j = fi.astype(int), fj.astype(int)
+        a, b = fi - i, fj - j
+        return (H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b
+
+    def hacer(nombre, x0, x1, yN, yS, w):
+        h = max(2, int(round(w * (yN - yS) / (x1 - x0))))
+        bbox = (lonc + x0 / kx, latc + yS / ky, lonc + x1 / kx, latc + yN / ky)
+        xs = x0 + (np.arange(w) + 0.5) * (x1 - x0) / w
+        ys = yN - (np.arange(h) + 0.5) * (yN - yS) / h
+        mar = altura(xs[None, :], ys[:, None]) < -1
+        im, falta = foto(fuentes, bbox, w, h, cache, ~mar)
+        relleno = np.median(im[~(mar | falta)], axis=0) if (~(mar | falta)).any() else np.array([120, 120, 100])
+        im[mar | falta] = relleno
+        f = os.path.join(carpeta_salida, nombre)
+        Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(f, "WEBP", quality=CALIDAD, method=6)
+        print(f"  {nombre}: {w}×{h}, {os.path.getsize(f) // 1024} KB, {100 * (1 - (mar | falta).mean()):.0f} % tierra con foto", flush=True)
+        return os.path.relpath(f, os.path.dirname(ruta_json))
+
+    Z["foto"] = hacer("foto-general.webp", -ancho / 2, ancho / 2, alto / 2, -alto / 2, ANCHO_GENERAL)
+    for t in Z["teselas"]:
+        if t["max_m"] <= 0:
+            continue
+        p = t["paso_km"]
+        x0, yN = t["x0"] - p / 2, t["y0"] + p / 2
+        x1, yS = t["x0"] + (t["nx"] - 0.5) * p, t["y0"] - (t["ny"] - 0.5) * p
+        t["foto"] = hacer("foto-" + os.path.basename(t["archivo"]).replace(".bin", ".webp"), x0, x1, yN, yS, LADO_TESELA)
+    Z["fuentes_foto"] = {
+        "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
+        "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
+        "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
+    }
+    Z["fuentes_foto"] = [Z["fuentes_foto"][f] for f in fuentes]
+    json.dump(Z, open(ruta_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    with open(ruta_json, "a", encoding="utf-8") as fh:
+        fh.write("\n")
+
+
+if __name__ == "__main__":
+    main()

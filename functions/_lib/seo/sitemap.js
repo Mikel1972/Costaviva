@@ -7,6 +7,7 @@ import { especiesDePais } from "../regiones-activas.js";
 import { urlsEn } from "./paginas-en.js";
 import { IB } from "./paginas-ib.js";
 import { NZ } from "./paginas-nz.js";
+import { PAGINAS_VACIA } from "../vacia-el-mar.js";
 
 // Fecha de la última revisión de la portada, privacidad y las páginas de
 // mareas (su contenido de datos cambia cada hora, la plantilla no). En
@@ -50,8 +51,8 @@ export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion
     ...(formacion ? [u("/aprende", formacion.version, "weekly", "0.8"), ...formacion.fichas.map((f) => u(`/aprende/${f.id}`, formacion.version, "monthly", "0.6"))] : []),
     // Formación en inglés y portugués (2026-11-20, mismos id que en español).
     ...[["/en", formacionEn], ["/pt", formacionPt]].flatMap(([p, fo]) => (fo ? [u(`${p}/aprende`, fo.version, "weekly", "0.7"), ...fo.fichas.map((f) => u(`${p}/aprende/${f.id}`, fo.version, "monthly", "0.5"))] : [])),
-    // «Vacía el mar» (2026-12-12): relieve 3D de la costa vasca.
-    u("/vacia-el-mar", FECHA_VACIA_EL_MAR, "monthly", "0.6"),
+    // «Vacía el mar» (2026-12-12): relieve 3D, una página por zona e idioma.
+    ...PAGINAS_VACIA.map((p) => u(p.ruta, FECHA_VACIA_EL_MAR, "monthly", "0.6")),
     u("/privacidad", FECHA_PAGINAS_FIJAS, "yearly", "0.2"),
     // Privacidad traducida (2026-11-20, espejo de idiomas).
     u("/en/privacidad", FECHA_ESPEJO, "yearly", "0.2"),

@@ -2,18 +2,17 @@
 // (2026-12-12), sin DOM ni three.js, para poder probarlas en Node
 // (test/vacia-el-mar.test.js). La página está en assets/js/vacia-el-mar.js.
 
-// Zonas publicadas (lista cerrada: ?zona=<id> nunca pide una ruta que venga
-// de la URL). Cada una es solo datos: assets/vacia-el-mar/zonas/<id>.json y
-// sus .bin (scripts/vacia-el-mar/preparar.mjs).
-export const ZONAS = ["vasco"];
+// Zonas publicadas (lista cerrada: la página dice la suya en <main
+// data-zona> y nunca se pide una ruta que no esté aquí). Cada una es solo
+// datos: assets/vacia-el-mar/zonas/<id>.json y sus .bin
+// (scripts/vacia-el-mar/preparar.mjs) y su página (functions/_lib/vacia-el-mar.js).
+export const ZONAS = ["vasco", "hauraki"];
 export const ZONA_INICIAL = "vasco";
-export function zonaDeUrl(search) {
-  const z = new URLSearchParams(search).get("zona");
-  return ZONAS.includes(z) ? z : ZONA_INICIAL;
-}
+export const zonaDePagina = (z) => (ZONAS.includes(z) ? z : ZONA_INICIAL);
 
-// «−1.234 m» con el signo menos de verdad y punto de miles.
-export const fmtNivel = (m) => (m < -0.5 ? "−" : "") + Math.abs(Math.round(m)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " m";
+// «−1.234 m» con el signo menos de verdad y separador de miles del idioma
+// (punto en español, coma en inglés).
+export const fmtNivel = (m, idioma = "es") => (m < -0.5 ? "−" : "") + Math.abs(Math.round(m)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, idioma === "en" ? "," : ".") + " m";
 
 // Deslizador 0..1000 → metros. Cuadrático: la mitad del recorrido cubre los
 // primeros ~850 m y el veril de 50 m cae al ~12 %, donde está lo que se pesca.
@@ -29,7 +28,8 @@ export function rectTesela(t) {
 // Niveles de detalle: a qué distancia de la cámara al punto que se mira (km)
 // se cargan las teselas de cada nivel y en qué radio alrededor de ese punto.
 // Con esto, como mucho ~16 teselas de 100 m a la vez (≈ 270.000 vértices).
-export const LOD = { 1: { distancia: 30, radio: 0.8 }, 2: { distancia: 12, radio: 1.2 } };
+// Las finas (25 m, 6,4 km por tesela) solo muy cerca: como mucho ~9 a la vez.
+export const LOD = { 1: { distancia: 30, radio: 0.8 }, 2: { distancia: 9, radio: 0.6 } };
 
 // Teselas que tocan la vista: punto mirado (x, y en km) y distancia.
 export function teselasNecesarias(teselas, x, y, distancia) {

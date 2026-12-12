@@ -6,8 +6,11 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ZONAS, zonaDeUrl, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, teselasNecesarias, rectTesela, sinSolapes } from "../assets/js/vacia-el-mar-calculo.js";
+import { ZONAS, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, teselasNecesarias, rectTesela, sinSolapes } from "../assets/js/vacia-el-mar-calculo.js";
 import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
+import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
+import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
+import { execFileSync } from "node:child_process";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -18,6 +21,7 @@ test("cifra del nivel: menos de verdad y punto de miles", () => {
   assert.equal(fmtNivel(-0.3), "0 m");
   assert.equal(fmtNivel(-50.4), "−50 m");
   assert.equal(fmtNivel(-3398.7), "−3.399 m");
+  assert.equal(fmtNivel(-3398.7, "en"), "−3,399 m");
 });
 
 test("deslizador cuadrático: ida y vuelta, el veril de 50 m cerca del principio", () => {
@@ -28,11 +32,21 @@ test("deslizador cuadrático: ida y vuelta, el veril de 50 m cerca del principio
   assert.ok(deslizadorDeNivel(-50, min) < 150, "el veril cae en el primer 15 % del recorrido");
 });
 
-test("?zona= solo admite zonas de la lista (nunca una ruta de la URL)", () => {
-  assert.equal(zonaDeUrl(""), "vasco");
-  assert.equal(zonaDeUrl("?zona=vasco"), "vasco");
-  assert.equal(zonaDeUrl("?zona=../../functions/x"), "vasco");
-  assert.equal(zonaDeUrl("?zona=hauraki"), ZONAS.includes("hauraki") ? "hauraki" : "vasco");
+test("la zona de la página solo puede ser una de la lista (nunca una ruta)", () => {
+  assert.equal(zonaDePagina(undefined), "vasco");
+  assert.equal(zonaDePagina("hauraki"), "hauraki");
+  assert.equal(zonaDePagina("../../functions/x"), "vasco");
+  assert.deepEqual(PAGINAS_VACIA.map((p) => p.zona).sort(), [...ZONAS].sort(), "una página por zona");
+});
+
+test("/vacia-el-mar y ?zona= del prototipo redirigen (301) a la página de la zona", () => {
+  assert.equal(destinoVaciaElMar(""), "/vacia-el-mar/costa-vasca");
+  assert.equal(destinoVaciaElMar("?zona=vasco&m=200"), "/vacia-el-mar/costa-vasca?m=200");
+  assert.equal(destinoVaciaElMar("?zona=hauraki"), "/en/drain-the-sea/hauraki-gulf");
+  assert.equal(destinoVaciaElMar("?zona=x&m=javascript:1"), "/vacia-el-mar/costa-vasca");
+  const r = redirigir({ request: new Request("https://costaviva.org/vacia-el-mar?zona=hauraki&m=30") });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get("location"), "/en/drain-the-sea/hauraki-gulf?m=30");
 });
 
 test("etiquetas sin pisarse: se queda la primera", () => {
@@ -45,7 +59,9 @@ for (const id of ZONAS) {
     assert.equal(D.zona, id);
     assert.equal(statSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.alturas)).size, D.nx * D.ny * 2, "vista general");
     assert.ok(D.min_m < D.max_m && D.exageracion > 1);
-    assert.match(D.aviso, /No sirve para navegar/);
+    assert.match(D.aviso, /No sirve para navegar|Not for navigation/);
+    if (D.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.foto)), D.foto);
+    for (const t of D.teselas) if (t.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", t.foto)), t.foto);
     assert.ok(D.fuentes.some((f) => /EMODnet|GEBCO/.test(f)), "crédito de la batimetría");
     for (const t of D.teselas) {
       const f = join(RAIZ, "assets/vacia-el-mar/zonas", t.archivo);
@@ -58,33 +74,45 @@ for (const id of ZONAS) {
     for (const e of D.etiquetas) assert.ok(["pueblo", "veril", "rasgo"].includes(e.tipo), e.texto);
     // Lejos no se carga ninguna tesela; de cerca, pocas.
     assert.deepEqual(teselasNecesarias(D.teselas, 0, 0, 200), []);
-    const cerca = teselasNecesarias(D.teselas, 0, -40, 25);
-    assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 25 km`);
+    if (D.teselas.length) {
+      const cerca = teselasNecesarias(D.teselas, 0, -40, 25);
+      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 25 km`);
+    }
   });
 }
 
-test("vasco: la tesela fina de Capbreton se carga al acercarse a la cabecera del cañón", () => {
+test("vasco: las teselas finas (Capbreton y Bermeo–Getaria) se cargan al acercarse", () => {
   const D = zona("vasco");
-  const fina = D.teselas.find((t) => t.nivel === 2 && t.id === "capbreton");
-  assert.ok(fina && fina.paso_km <= 0.03);
-  assert.ok(D.fuentes.some((f) => /SHOM/.test(f)));
-  assert.ok(teselasNecesarias(D.teselas, 63.7, -10.3, 5).includes(fina));
-  assert.ok(!teselasNecesarias(D.teselas, 63.7, -10.3, 40).includes(fina));
+  const finas = D.teselas.filter((t) => t.nivel === 2 && t.id.startsWith("capbreton"));
+  assert.ok(finas.length && finas.every((t) => t.paso_km <= 0.03));
+  assert.ok(D.fuentes.some((f) => /SHOM/.test(f)) && D.fuentes.some((f) => /MAPA/.test(f)));
+  assert.ok(teselasNecesarias(D.teselas, 63.7, -10.3, 5).some((t) => finas.includes(t)));
+  assert.ok(!teselasNecesarias(D.teselas, 63.7, -10.3, 40).some((t) => finas.includes(t)));
+  // De Bermeo a Getaria, también a 25 m (isóbatas del MAPA).
+  assert.ok(teselasNecesarias(D.teselas, -34, -36.5, 4).some((t) => t.nivel === 2 && t.id.startsWith("bermeo-getaria")));
 });
 
-test("página: pública, en el sitemap, en las pruebas del navegador, con créditos y sin on*=", () => {
-  assert.ok(esRutaPermitida("/vacia-el-mar") && esRutaPermitida("/vacia-el-mar.html"));
-  assert.match(leer("sitemap.xml"), /<loc>https:\/\/costaviva\.org\/vacia-el-mar<\/loc>/);
-  assert.match(leer("test/navegador/navegador.test.mjs"), /"\/vacia-el-mar"/);
-  const html = leer("vacia-el-mar.html");
-  assert.match(html, /<link rel="canonical" href="https:\/\/costaviva\.org\/vacia-el-mar" \/>/);
-  assert.match(html, /og:image" content="https:\/\/costaviva\.org\/assets\/og\/vacia-el-mar\.jpg"/);
-  assert.ok(existsSync(join(RAIZ, "assets/og/vacia-el-mar.jpg")), "imagen OG");
-  assert.match(html, /EMODnet/);
-  assert.match(html, /Copernicus DEM/);
-  assert.match(html, /No sirve para navegar/);
-  assert.doesNotMatch(html, /\son[a-z]+=/i);
+test("páginas generadas al día (node scripts/vacia-el-mar/generar-paginas.mjs)", () => {
+  execFileSync(process.execPath, [join(RAIZ, "scripts/vacia-el-mar/generar-paginas.mjs"), "--check"]);
 });
+
+for (const p of PAGINAS_VACIA) {
+  test(`página ${p.ruta}: pública, en el sitemap y en las pruebas del navegador, con créditos, OG y sin on*=`, () => {
+    assert.ok(esRutaPermitida(p.ruta) && esRutaPermitida(`${p.ruta}.html`));
+    assert.ok(leer("sitemap.xml").includes(`<loc>https://costaviva.org${p.ruta}</loc>`));
+    assert.ok(leer("test/navegador/navegador.test.mjs").includes(`"${p.ruta}"`));
+    const html = leer(p.archivo);
+    assert.ok(html.includes(`<link rel="canonical" href="https://costaviva.org${p.ruta}" />`));
+    assert.ok(html.includes(`<html lang="${p.idioma}"`) && html.includes(`data-zona="${p.zona}"`));
+    assert.ok(existsSync(join(RAIZ, p.og.slice(1))), `imagen OG ${p.og}`);
+    assert.match(html, /Copernicus DEM/);
+    assert.match(html, p.idioma === "es" ? /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/ : /GEBCO/);
+    if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional[\s\S]*Licence Ouverte/);
+    assert.match(html, p.idioma === "es" ? /No sirve para navegar/ : /Not for navigation/);
+    assert.match(html.match(/<script\b[^>]*>/g).find((x) => !/application\/json/.test(x)), /errores-navegador\.js/, "errores-navegador.js el primero");
+    assert.doesNotMatch(html, /\son[a-z]+=/i);
+  });
+}
 
 test("three.js alojado aquí con su licencia MIT", () => {
   const dir = "assets/vendor/three-0.170.0";

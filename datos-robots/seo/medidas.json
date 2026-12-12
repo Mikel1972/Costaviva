@@ -318,7 +318,7 @@
       "fecha": "2026-12-12",
       "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
       "pr": [],
-      "paginas": ["^/vacia-el-mar$"]
+      "paginas": ["^/vacia-el-mar/[a-z-]+$", "^/en/drain-the-sea/[a-z-]+$"]
     }
   ]
 }

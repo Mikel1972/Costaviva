@@ -26,7 +26,7 @@
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
 // Sin contador propio ni cookies.
-import { zonaDeUrl, ZONA_INICIAL, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, sinSolapes } from "./vacia-el-mar-calculo.js";
+import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
 const VENDOR = "/assets/vendor/three-0.170.0";
@@ -35,12 +35,16 @@ const RAMPA = [
   [500, "#94B8E6"], [1000, "#6890DC"], [2000, "#3A63CC"], [3000, "#2142AE"], [4200, "#0F2A8F"],
 ];
 // Paradas del botón con «reducir movimiento» (sin animación): saltos.
-const PARADAS = [-50, -150, -700, -1500];
 const MAX_TAPAS = 24;
 const DIST_MIN = 0.8;   // km: de cerca se ve 1-3 km de ancho
 
 const $ = (id) => document.getElementById(id);
 const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Textos de la página en su idioma (<script type="application/json" id="textos">,
+// functions/_lib/vacia-el-mar.js).
+const T = (() => { try { return JSON.parse($("textos").textContent); } catch { return {}; } })();
+const IDIOMA = document.documentElement.lang || "es";
+const fmt = (m) => fmtNivel(m, IDIOMA);
 
 function webgl2() {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
@@ -60,7 +64,7 @@ function decodificar(buf, min, max) {
 
 async function arrancar() {
   if (!webgl2()) return sinWebgl();
-  const zona = zonaDeUrl(location.search);
+  const zona = zonaDePagina(document.querySelector("main")?.dataset.zona);
   let THREE, OrbitControls, meta, buf;
   try {
     const pedirMeta = bajar(`${DIR_ZONAS}/${zona}.json`, "json");
@@ -71,7 +75,7 @@ async function arrancar() {
       pedirMeta.then((m) => bajar(`${DIR_ZONAS}/${m.alturas}`)),
     ]);
   } catch (e) {
-    $("cargando").textContent = "No se ha podido cargar el relieve. Prueba a recargar la página.";
+    $("cargando").textContent = T.error || "Error";
     throw e;
   }
   montar(THREE, OrbitControls, meta, decodificar(buf, meta.min_m, meta.max_m));
@@ -132,7 +136,7 @@ function montar(THREE, OrbitControls, D, H) {
   const rampaGLSL = RAMPA.map(([d, c], i) => `if (d >= ${d.toFixed(1)}) { c0 = ${v3(c)}; d0 = ${d.toFixed(1)}; ` +
     (i + 1 < RAMPA.length ? `c1 = ${v3(RAMPA[i + 1][1])}; d1 = ${RAMPA[i + 1][0].toFixed(1)}; }` : "c1 = c0; d1 = d0 + 1.0; }")).join("\n");
   const comun = `
-    uniform sampler2D H; uniform vec2 tam; uniform float EX, celdaM, nivel, base;
+    uniform sampler2D H; uniform vec2 tam; uniform float EX, celdaM, nivel, base, escalaColor, cerca;
     float altL(vec2 p) { return texture(H, p).r; }
     // Bicúbica B-spline con 4 lecturas bilineales: suaviza la rejilla de cerca.
     float alt(vec2 uv) {
@@ -145,26 +149,38 @@ function montar(THREE, OrbitControls, D, H) {
       return g0.y * (g0.x * altL(h0) + g1.x * altL(vec2(h1.x, h0.y))) + g1.y * (g0.x * altL(vec2(h0.x, h1.y)) + g1.x * altL(h1));
     }
     vec3 rampa(float d) {
+      d *= escalaColor;   // zonas someras (Hauraki): la rampa entera en menos metros
       vec3 c0 = vec3(1.0), c1 = vec3(1.0); float d0 = 0.0, d1 = 1.0;
       ${rampaGLSL}
       return mix(c0, c1, smoothstep(0.0, 1.0, clamp((d - d0) / (d1 - d0), 0.0, 1.0)));
     }
-    vec3 normalEn(vec2 p) {
+    vec3 normalEn(vec2 p, float realce) {
       vec2 t = 1.0 / tam;
       float hx = alt(p + vec2(t.x, 0.0)) - alt(p - vec2(t.x, 0.0));
       float hy = alt(p + vec2(0.0, t.y)) - alt(p - vec2(0.0, t.y));
-      return normalize(vec3(-hx * EX / (2.0 * celdaM), 1.0, -hy * EX / (2.0 * celdaM)));
+      float e = EX * realce;
+      return normalize(vec3(-hx * e / (2.0 * celdaM), 1.0, -hy * e / (2.0 * celdaM)));
     }`;
   // Uniformes compartidos por todas las mallas (mismo objeto: se cambia una vez).
   const U = {
-    EX: { value: EX }, nivel: { value: 0 }, base: { value: base }, veril: { value: -50 },
+    EX: { value: EX }, nivel: { value: 0 }, base: { value: base }, veril: { value: D.veril_m ?? -50 }, cerca: { value: 0 }, escalaColor: { value: D.escala_color ?? 1 },
     luz: { value: new THREE.Vector3(-1.0, 1.25, -0.85).normalize() },
   };
 
+  // Foto de la tierra (scripts/vacia-el-mar/fotos.py): webp propio, misma
+  // caja que la textura de alturas, fila 0 = norte. Sin foto, esmalte crema.
+  const sinFoto = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1);
+  sinFoto.needsUpdate = true;
+  const anisotropia = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const cargarFoto = (url) => new THREE.TextureLoader().loadAsync(url).then((t) => {
+    t.flipY = false; t.anisotropy = anisotropia; t.needsUpdate = true;
+    return t;
+  });
   function materialTerreno(tex, w, hh, pasoKm) {
     return new THREE.ShaderMaterial({
       uniforms: {
         ...U, H: { value: tex }, tam: { value: new THREE.Vector2(w, hh) }, celdaM: { value: pasoKm * 1000 },
+        foto: { value: sinFoto }, hayFoto: { value: 0 },
         tapas: { value: Array.from({ length: MAX_TAPAS }, () => new THREE.Vector4()) }, nTapas: { value: 0 },
       },
       glslVersion: THREE.GLSL3,
@@ -175,6 +191,7 @@ function montar(THREE, OrbitControls, D, H) {
         precision highp float;
         ${comun}
         uniform vec3 luz; uniform float veril; uniform vec4 tapas[${MAX_TAPAS}]; uniform int nTapas;
+        uniform sampler2D foto; uniform float hayFoto;
         in vec2 vUv; in vec3 vPos; in float vPared; out vec4 color;
         void main() {
           // Bajo una tesela más fina ya cargada, esta malla no se pinta.
@@ -194,15 +211,29 @@ function montar(THREE, OrbitControls, D, H) {
             color = vec4(c, 1.0); return;
           }
           float h = alt(vUv);
-          vec3 n = normalEn(vUv);
+          // De cerca, el fondo se sombrea con el relieve ×4 más marcado (solo
+          // la luz, no la forma): si no, en la plataforma casi llana no se ve nada.
+          vec3 n = normalEn(vUv, h < 0.0 ? 1.0 + 3.0 * cerca : 1.0);
           float dif = max(dot(n, luz), 0.0);
           float rel = max(dot(n, normalize(vec3(0.8, 0.9, 0.5))), 0.0);
           float pend = 1.0 - n.y;
           vec3 c;
           float fw = max(fwidth(h), 0.001);
           if (h >= 0.0) {
-            c = mix(vec3(0.96, 0.93, 0.86), vec3(0.88, 0.82, 0.70), clamp(h / 900.0, 0.0, 1.0));
-            c *= 0.30 + 0.85 * dif + 0.12 * rel;
+            if (hayFoto > 0.5) {
+              // Foto con un retoque para que case con la marca: algo menos de
+              // saturación, un punto cálido (ocre) y más clara en las sombras.
+              vec3 f = texture(foto, vUv).rgb;
+              float l = dot(f, vec3(0.299, 0.587, 0.114));
+              f = mix(vec3(l), f, 0.82) * vec3(1.05, 1.0, 0.9);
+              c = pow(clamp(f, 0.0, 1.0), vec3(0.85));
+              c *= 0.55 + 0.62 * dif + 0.10 * rel;
+              // Orilla: un hilo de arena hacia el agua.
+              c = mix(vec3(0.93, 0.85, 0.62), c, smoothstep(0.0, 6.0, h));
+            } else {
+              c = mix(vec3(0.96, 0.93, 0.86), vec3(0.88, 0.82, 0.70), clamp(h / 900.0, 0.0, 1.0));
+              c *= 0.30 + 0.85 * dif + 0.12 * rel;
+            }
           } else {
             float d = -h;
             c = rampa(d);
@@ -215,7 +246,7 @@ function montar(THREE, OrbitControls, D, H) {
             c *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 1.1, li));
             // De cerca (fwidth pequeño) aparecen isóbatas cada 10 m hasta −200.
             float li10 = abs(fract(h / 10.0 + 0.5) - 0.5) * 10.0 / fw;
-            c *= 1.0 - 0.10 * (1.0 - smoothstep(0.0, 1.1, li10)) * (1.0 - smoothstep(0.4, 1.6, fw)) * step(d, 200.0);
+            c *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 1.1, li10)) * (1.0 - smoothstep(0.4, 1.6, fw)) * step(d, 200.0);
             float lv = abs(h - veril) / fw;
             float alAire = step(nivel, veril - 1.0);
             c = mix(c, vec3(1.0, 0.97, 0.88), alAire * (1.0 - smoothstep(0.6, 1.8, lv)) * 0.95);
@@ -235,6 +266,8 @@ function montar(THREE, OrbitControls, D, H) {
   const pasoG = D.paso_km;
   const general = new THREE.Mesh(malla(H, nx, ny, -ancho / 2 + pasoG / 2, alto / 2 - pasoG / 2, pasoG, true), materialTerreno(texGeneral, nx, ny, pasoG));
   scene.add(general);
+  if (D.foto) cargarFoto(`${DIR_ZONAS}/${D.foto}`).then((t) => { general.material.uniforms.foto.value = t; general.material.uniforms.hayFoto.value = 1; pedir(); })
+    .catch((e) => console.warn("vacia-el-mar: foto general", e));
 
   // Agua: caja de la base al nivel. La tapa se tapa sola con la prueba de
   // profundidad donde el fondo asoma; las paredes de cristal, solo donde hay agua.
@@ -304,10 +337,12 @@ function montar(THREE, OrbitControls, D, H) {
   async function cargar(t) {
     t.estado = "pidiendo"; pidiendo++;
     try {
-      const h = decodificar(await bajar(`${DIR_ZONAS}/${t.archivo}`), t.min_m, t.max_m);
-      if (t.estado !== "pidiendo") return;   // ya no hace falta
+      const [bin, fotoT] = await Promise.all([bajar(`${DIR_ZONAS}/${t.archivo}`), t.foto ? cargarFoto(`${DIR_ZONAS}/${t.foto}`).catch(() => null) : null]);
+      const h = decodificar(bin, t.min_m, t.max_m);
+      if (t.estado !== "pidiendo") { fotoT?.dispose(); return; }   // ya no hace falta
       t.h = h;
       t.malla = new THREE.Mesh(malla(h, t.nx, t.ny, t.x0, t.y0, t.paso_km, false), materialTerreno(textura(h, t.nx, t.ny), t.nx, t.ny, t.paso_km));
+      if (fotoT) { t.malla.material.uniforms.foto.value = fotoT; t.malla.material.uniforms.hayFoto.value = 1; }
       scene.add(t.malla);
       t.estado = "lista";
       ponerTapas(); pedir();
@@ -319,6 +354,8 @@ function montar(THREE, OrbitControls, D, H) {
     if (t.malla) {
       scene.remove(t.malla);
       t.malla.geometry.dispose(); t.malla.material.uniforms.H.value.dispose(); t.malla.material.dispose();
+      const f = t.malla.material.uniforms.foto.value;
+      if (f !== sinFoto) f.dispose();
     }
     t.malla = null; t.h = null; t.estado = "no";
   }
@@ -390,10 +427,11 @@ function montar(THREE, OrbitControls, D, H) {
     const asp = camera.aspect, tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const elev = THREE.MathUtils.degToRad(asp < 1 ? 62 : 50);
     // En vertical se recorta un poco de los lados para que la costa se vea grande.
-    const dAncho = (ancho * (asp < 1 ? 0.41 : 0.56)) / (tanV * asp);
+    const V = D.vista || { vertical: [0, 0], horizontal: [0, 0], ancho_vertical: 0.45 };
+    const dAncho = (ancho * (asp < 1 ? V.ancho_vertical : 0.56)) / (tanV * asp);
     const dAlto = (alto * 0.62 * Math.sin(elev) + 0.1 * alto) / tanV;
     const d = asp < 1 ? dAncho : Math.max(dAncho, dAlto);
-    return { objetivo: new THREE.Vector3(0, 0, asp < 1 ? -4 : 6), pos: (o) => new THREE.Vector3(0, Math.sin(elev) * d, Math.cos(elev) * d + o.z) };
+    return { objetivo: new THREE.Vector3(...(([x, z]) => [x, 0, z])(asp < 1 ? V.vertical : V.horizontal)), pos: (o) => new THREE.Vector3(0, Math.sin(elev) * d, Math.cos(elev) * d + o.z) };
   }
   function encuadrar() {
     const v = vistaInicial();
@@ -504,6 +542,7 @@ function montar(THREE, OrbitControls, D, H) {
     const d = camera.position.distanceTo(controls.target);
     if (Math.abs(d - distAntes) / Math.max(d, 1e-3) < 0.1) return;
     distAntes = d;
+    U.cerca.value = 1 - THREE.MathUtils.smoothstep(d, 3, 25);
     camera.near = Math.min(Math.max(d * 0.02, 0.01), 2);
     camera.far = d * 30 + 500;
     camera.updateProjectionMatrix();
@@ -556,24 +595,24 @@ function montar(THREE, OrbitControls, D, H) {
 
   // ------------------------------------------------ deslizador y botones
   const desl = $("nivel"), cifra = $("cifra"), aviso = $("aviso");
-  $("marca-fondo").textContent = fmtNivel(D.min_m);
+  $("marca-fondo").textContent = fmt(D.min_m);
   function ponerNivel(m, { mover = true } = {}) {
     m = Math.min(0, Math.max(D.min_m, m));
     U.nivel.value = m;
     agua.visible = m > D.min_m + 1;
-    cifra.textContent = fmtNivel(m);
-    desl.setAttribute("aria-valuetext", `${fmtNivel(m).replace(" m", "")} metros`);
+    cifra.textContent = fmt(m);
+    desl.setAttribute("aria-valuetext", `${fmt(m).replace(" m", "")} ${T.metros || "m"}`);
     if (mover) desl.value = String(deslizadorDeNivel(m, D.min_m));
     pedir();
   }
   const vaciar = $("vaciar");
-  const pararAnimacion = () => { animando = null; vaciar.textContent = "▶ Vaciar"; };
+  const pararAnimacion = () => { animando = null; vaciar.textContent = T.vaciar; };
   desl.addEventListener("input", () => { pararAnimacion(); ponerNivel(nivelDeDeslizador(Number(desl.value), D.min_m), { mover: false }); });
   function vaciarAnimado() {
     const s0 = Number(desl.value) >= 995 ? 0 : Number(desl.value);
     const dur = 11000 * (1 - s0 / 1000);
     let t0 = null;
-    vaciar.textContent = "❚❚ Pausa";
+    vaciar.textContent = T.pausa;
     animando = (t) => {
       if (t0 === null) t0 = t;
       const s = Math.min(1000, s0 + (t - t0) / dur * (1000 - s0));
@@ -588,7 +627,7 @@ function montar(THREE, OrbitControls, D, H) {
     if (reducir) {
       // Sin animación: cada toque baja a la siguiente parada.
       const m = U.nivel.value;
-      const sig = PARADAS.find((p) => p < m - 1) ?? (m <= D.min_m + 1 ? 0 : D.min_m);
+      const sig = (D.paradas || []).find((p) => p < m - 1) ?? (m <= D.min_m + 1 ? 0 : D.min_m);
       ponerNivel(sig);
       return;
     }
@@ -599,7 +638,6 @@ function montar(THREE, OrbitControls, D, H) {
 
   $("compartir").addEventListener("click", async () => {
     const url = new URL(location.pathname, location.origin);
-    if (D.zona !== ZONA_INICIAL) url.searchParams.set("zona", D.zona);
     const m = Math.round(U.nivel.value);
     if (m < 0) url.searchParams.set("m", String(-m));
     const datos = { title: document.title, text: D.texto_compartir, url: url.toString() };
@@ -608,9 +646,9 @@ function montar(THREE, OrbitControls, D, H) {
     } catch (e) { if (e?.name === "AbortError") return; }
     try {
       await navigator.clipboard.writeText(datos.url);
-      aviso.textContent = "Enlace copiado. Pégalo donde quieras.";
+      aviso.textContent = T.copiado;
     } catch {
-      aviso.textContent = `Copia este enlace: ${datos.url}`;
+      aviso.textContent = `${T.copia} ${datos.url}`;
     }
   });
 

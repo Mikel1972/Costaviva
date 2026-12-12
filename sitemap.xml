@@ -3571,7 +3571,13 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://costaviva.org/vacia-el-mar</loc>
+    <loc>https://costaviva.org/vacia-el-mar/costa-vasca</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/en/drain-the-sea/hauraki-gulf</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -1,0 +1,172 @@
+// functions/_lib/vacia-el-mar.js — páginas de «Vacía el mar» (2026-12-12):
+// una por zona e idioma (decisión de Mikel). Datos puros y la plantilla HTML;
+// scripts/vacia-el-mar/generar-paginas.mjs escribe los .html estáticos
+// (vacia-el-mar/<zona>.html, en/drain-the-sea/<zona>.html) y el sitemap y la
+// redirección de /vacia-el-mar?zona= (functions/vacia-el-mar/index.js) leen
+// de aquí. La lógica 3D está en assets/js/vacia-el-mar.js, que lee la zona
+// de <main data-zona>; los datos de cada zona, en assets/vacia-el-mar/zonas/.
+
+const DOMINIO = "https://costaviva.org";
+const BEACON_CF = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>`;
+const EMODNET = `<a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a>`;
+
+export const PAGINAS_VACIA = [
+  {
+    zona: "vasco", idioma: "es", locale: "es_ES",
+    ruta: "/vacia-el-mar/costa-vasca", archivo: "vacia-el-mar/costa-vasca.html",
+    titulo: "Vacía el mar: el fondo de la costa vasca en 3D",
+    descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo la costa vasca: el veril de 50 m, la plataforma y el cañón de Capbreton, a más de 2.500 m. Relieve real en 3D.",
+    ogTitulo: "Vacía el mar: ¿qué hay bajo la costa vasca?",
+    ogDescripcion: "Baja el nivel del mar con el dedo y descubre el veril, la plataforma y el cañón de Capbreton en 3D.",
+    og: "/assets/og/vacia-el-mar.jpg", ogAlt: "Relieve 3D de la costa vasca con el mar a medio vaciar",
+    marca: "Ir a la app",
+    h1: "Vacía <em>el mar</em>",
+    entrada: "¿Qué hay bajo la costa vasca? Baja el nivel del mar y mira aparecer el veril de 50&nbsp;m, la plataforma llana y el cañón de Capbreton, que se hunde a más de 2.500&nbsp;m a pocos kilómetros de la playa. Es el relieve real, medido.",
+    ariaEscena: "Relieve 3D de la costa vasca",
+    ariaLienzo: "Bloque 3D del relieve de la costa vasca, de Bermeo a Capbreton, con el agua al nivel elegido",
+    marcas: ["0 m", "−50", "−200", "−1.000"],
+    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
+    creditosTitulo: "De dónde salen los datos",
+    creditos: [
+      `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+      `De cerca, de Bermeo a Getaria: Ministerio de Agricultura, Pesca y Alimentación (MAPA), <a href="https://www.mapa.gob.es/es/cartografia-y-sig/ide/descargas/pesca/plataforma-batimetria">Batimetría de la Plataforma Continental</a> (isóbatas 1:50.000), CC BY 4.0.`,
+      `De cerca, cabecera del cañón de Capbreton: SHOM, DTM 1/64' (2018), vía ${EMODNET} (levantamientos de alta resolución, HRSM), CC BY 4.0.`,
+      `Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+      `Foto de la tierra: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0; en Francia, IGN BD ORTHO (Licence Ouverte 2.0).`,
+      `De Bermeo (Bizkaia) a Capbreton (Landas): rejilla de 300 m de lejos, de 100 m al acercarse y de 25 m de Bermeo a Getaria y en la cabecera del cañón. <strong>Relieve exagerado ×5 en vertical. No sirve para navegar.</strong>`,
+    ],
+    textos: {
+      rotulo: "NIVEL DEL MAR", deslizador: "Nivel del mar", ayuda: "Gira con un dedo · acerca con dos · doble toque: ir ahí",
+      verTodo: "Ver todo", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
+      sinWebgl: "Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:",
+      copiado: "Enlace copiado. Pégalo donde quieras.", copia: "Copia este enlace:", metros: "metros", error: "No se ha podido cargar el relieve. Prueba a recargar la página.",
+    },
+  },
+  {
+    zona: "hauraki", idioma: "en", locale: "en_NZ",
+    ruta: "/en/drain-the-sea/hauraki-gulf", archivo: "en/drain-the-sea/hauraki-gulf.html",
+    titulo: "Drain the Hauraki Gulf: the seafloor in 3D",
+    descripcion: "Lower the sea with your finger and see what lies under the Hauraki Gulf: a shallow, flat basin between Auckland and the Coromandel. Real relief in 3D.",
+    ogTitulo: "Drain the Hauraki Gulf: what's under the water?",
+    ogDescripcion: "Lower the sea level with your finger and uncover the seafloor of the Hauraki Gulf in 3D.",
+    og: "/assets/og/drain-the-sea-hauraki-gulf.jpg", ogAlt: "3D relief of the Hauraki Gulf with the sea half drained",
+    marca: "Open the app",
+    h1: "Drain <em>the Hauraki Gulf</em>",
+    entrada: "What's under the Hauraki Gulf? Lower the sea level and watch the seafloor appear: most of the gulf is less than 50&nbsp;m deep, a flat basin between Auckland, Waiheke and the Coromandel. It's the real, measured relief.",
+    ariaEscena: "3D relief of the Hauraki Gulf",
+    ariaLienzo: "3D block of the Hauraki Gulf relief, from Auckland to the Coromandel, with the water at the chosen level",
+    marcas: ["0 m", "−10", "−20", "−40"],
+    cta: `When is it worth going fishing? <a href="/en/spots">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
+    creditosTitulo: "Where the data comes from",
+    creditos: [
+      `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).`,
+      `Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).`,
+      `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong>`,
+    ],
+    textos: {
+      rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Rotate with one finger · zoom with two · double tap: go there",
+      verTodo: "Show all", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
+      sinWebgl: "Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:",
+      copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
+    },
+  },
+];
+
+export const paginaDeZona = (zona) => PAGINAS_VACIA.find((p) => p.zona === zona) || null;
+
+// /vacia-el-mar y /vacia-el-mar?zona=<id>&m=<metros> → la página de la zona
+// (301). Una zona que no existe va a la primera; m solo si es un número.
+export function destinoVaciaElMar(search) {
+  const q = new URLSearchParams(search);
+  const p = paginaDeZona(q.get("zona")) || PAGINAS_VACIA[0];
+  const m = q.get("m");
+  return p.ruta + (/^\d{1,5}$/.test(m || "") ? `?m=${m}` : "");
+}
+
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export function htmlVaciaElMar(p) {
+  const T = p.textos;
+  const url = DOMINIO + p.ruta;
+  return `<!DOCTYPE html>
+<html lang="${p.idioma}" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${esc(p.titulo)}</title>
+<meta name="description" content="${esc(p.descripcion)}" />
+<!-- GENERADO por scripts/vacia-el-mar/generar-paginas.mjs desde
+     functions/_lib/vacia-el-mar.js: no editar a mano. «Vacía el mar»
+     (2026-12-12, prototipo). Sin on*= (CSP con nonce). -->
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="${url}" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="${p.locale}" />
+<meta property="og:site_name" content="Costaviva" />
+<meta property="og:url" content="${url}" />
+<meta property="og:title" content="${esc(p.ogTitulo)}" />
+<meta property="og:description" content="${esc(p.ogDescripcion)}" />
+<meta property="og:image" content="${DOMINIO}${p.og}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${esc(p.ogAlt)}" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#060C26" />
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0/three.module.min.js">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/vacia-el-mar.css">
+</head>
+<body>
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg" alt="" width="30" height="30">Costaviva</a>
+  <a class="ir" href="/">${esc(p.marca)}</a>
+</header>
+<div class="cenefa" aria-hidden="true"></div>
+<main data-zona="${p.zona}">
+  <h1>${p.h1}</h1>
+  <p class="entrada">${p.entrada}</p>
+
+  <section class="escena" aria-label="${esc(p.ariaEscena)}">
+    <canvas id="gl" role="img" aria-label="${esc(p.ariaLienzo)}"></canvas>
+    <div id="etiquetas" aria-hidden="true"></div>
+    <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">${esc(T.rotulo)}</span><output id="cifra">0 m</output></div>
+    <p class="ayuda" id="ayuda">${esc(T.ayuda)}</p>
+    <button type="button" id="ver-todo">${esc(T.verTodo)}</button>
+    <div class="cargando" id="cargando">${esc(T.cargando)}</div>
+    <div id="sin-webgl" hidden>
+      <p>${esc(T.sinWebgl)}</p>
+      <img src="${p.og}" alt="${esc(p.ogAlt)}" width="1200" height="630" loading="lazy">
+    </div>
+  </section>
+
+  <div class="mandos">
+    <label for="nivel">${esc(T.deslizador)}</label>
+    <input type="range" id="nivel" min="0" max="1000" step="1" value="0" aria-valuetext="0 ${esc(T.metros)}">
+    <div class="marcas" aria-hidden="true">${p.marcas.map((m) => `<span>${m}</span>`).join("")}<span id="marca-fondo"></span></div>
+    <div class="botones">
+      <button type="button" class="principal" id="vaciar">${esc(T.vaciar)}</button>
+      <button type="button" id="llenar">${esc(T.llenar)}</button>
+      <button type="button" id="compartir">${esc(T.compartir)}</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="cta">${p.cta}</p>
+
+  <section class="creditos" aria-labelledby="creditos-t">
+    <h2 id="creditos-t">${esc(p.creditosTitulo)}</h2>
+${p.creditos.map((c) => `    <p>${c}</p>`).join("\n")}
+  </section>
+</main>
+<script type="application/json" id="textos">${JSON.stringify(T).replace(/</g, "\\u003c")}</script>
+<script src="/assets/js/errores-navegador.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar.js"></script>
+${BEACON_CF}
+</body>
+</html>
+`;
+}
