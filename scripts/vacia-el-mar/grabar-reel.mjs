@@ -63,21 +63,21 @@ const GUIONES = {
     duracion: 22,
     guion(t, v, D) {
       const fondo = D.min_m;
-      const estrecho = { x: -7.5, y: -20.5 };   // estrecho de Tamaki, al sur de Waiheke
+      const estrecho = { x: -8, y: -18 };   // Waiheke y el estrecho de Tamaki
       let nivel = 0, x = v.x, y = v.y, d = v.d, elev = 55, rumbo = 0;
       const kVac = tramo(t, 3, 11);
       nivel = fondo * Math.pow(kVac, 1.6);
       rumbo = -12 * suave((t - 3) / 8);
       const kVuelo = tramo(t, 11, 18);
       if (t > 11) {
-        nivel = mezcla(fondo, -18, tramo(t, 11, 16.5));
+        nivel = mezcla(fondo, -12, tramo(t, 11, 16.5));
         x = mezcla(v.x, estrecho.x, kVuelo); y = mezcla(v.y, estrecho.y, kVuelo);
-        d = mezclaLog(v.d, 26, kVuelo); elev = mezcla(55, 42, kVuelo); rumbo = mezcla(-12, 0, kVuelo);
+        d = mezclaLog(v.d, 32, kVuelo); elev = mezcla(55, 52, kVuelo); rumbo = mezcla(-12, 0, kVuelo);
       }
       if (t > 18) {
         const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
         x = estrecho.x; y = estrecho.y;
-        d = mezclaLog(mezclaLog(26, 14, kIn), 17, kOut); elev = mezcla(42, 38, kIn); nivel = -18;
+        d = mezclaLog(mezclaLog(32, 19, kIn), 23, kOut); elev = mezcla(52, 48, kIn); nivel = -12;
       }
       return { nivel, x, y, d, elev, rumbo };
     },
