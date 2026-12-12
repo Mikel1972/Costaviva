@@ -12,5 +12,19 @@
   "issue": 858,
   "creadoEn": "2026-12-12T20:15:02.082Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261215-reel-datos-sst-nz-hauraki",
+  "formato": "sst",
+  "zona": "nz-hauraki",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "cambio",
+  "fecha": "2026-12-15",
+  "hora": "07:00",
+  "fichero": "assets/marketing/reels/datos/2026-12-15-sst-nz-hauraki.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-12T20:18:59.963Z",
+  "modo": "a mano"
  }
 ]
