@@ -1,0 +1,145 @@
+// «Vacía el mar» (2026-12-12, prototipo): cuentas puras, datos de cada zona
+// coherentes con sus .bin, créditos y aviso de navegación, y la página
+// registrada como pública (lista blanca, sitemap, pruebas del navegador).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, statSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { resolucionFoto, distanciaMinimaFoto, finasNecesarias, LOD_FINAS } from "../assets/js/vacia-el-mar-calculo.js";
+import { ZONAS, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, teselasNecesarias, rectTesela, sinSolapes } from "../assets/js/vacia-el-mar-calculo.js";
+import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
+import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
+import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
+import { execFileSync } from "node:child_process";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
+const zona = (id) => JSON.parse(leer(`assets/vacia-el-mar/zonas/${id}.json`));
+
+test("cifra del nivel: menos de verdad y punto de miles", () => {
+  assert.equal(fmtNivel(0), "0 m");
+  assert.equal(fmtNivel(-0.3), "0 m");
+  assert.equal(fmtNivel(-50.4), "−50 m");
+  assert.equal(fmtNivel(-3398.7), "−3.399 m");
+  assert.equal(fmtNivel(-3398.7, "en"), "−3,399 m");
+});
+
+test("deslizador cuadrático: ida y vuelta, el veril de 50 m cerca del principio", () => {
+  const min = -3398.73;
+  assert.equal(nivelDeDeslizador(0, min), -0);
+  assert.equal(nivelDeDeslizador(1000, min), min);
+  for (const m of [-10, -50, -200, -1000, -3000]) assert.ok(Math.abs(nivelDeDeslizador(deslizadorDeNivel(m, min), min) - m) < 8, `${m}`);
+  assert.ok(deslizadorDeNivel(-50, min) < 150, "el veril cae en el primer 15 % del recorrido");
+});
+
+test("la zona de la página solo puede ser una de la lista (nunca una ruta)", () => {
+  assert.equal(zonaDePagina(undefined), "vasco");
+  assert.equal(zonaDePagina("hauraki"), "hauraki");
+  assert.equal(zonaDePagina("../../functions/x"), "vasco");
+  assert.deepEqual(PAGINAS_VACIA.map((p) => p.zona).sort(), [...ZONAS].sort(), "una página por zona");
+});
+
+test("/vacia-el-mar y ?zona= del prototipo redirigen (301) a la página de la zona", () => {
+  assert.equal(destinoVaciaElMar(""), "/vacia-el-mar/costa-vasca");
+  assert.equal(destinoVaciaElMar("?zona=vasco&m=200"), "/vacia-el-mar/costa-vasca?m=200");
+  assert.equal(destinoVaciaElMar("?zona=hauraki"), "/en/drain-the-sea/hauraki-gulf");
+  assert.equal(destinoVaciaElMar("?zona=x&m=javascript:1"), "/vacia-el-mar/costa-vasca");
+  const r = redirigir({ request: new Request("https://costaviva.org/vacia-el-mar?zona=hauraki&m=30") });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get("location"), "/en/drain-the-sea/hauraki-gulf?m=30");
+});
+
+test("de cerca, la cámara no se acerca más de lo que da la foto; fotos finas, pocas a la vez", () => {
+  const D = zona("vasco");
+  const puerto = [-33.93, -37.43];   // puerto de Bermeo: franja con fotos finas
+  assert.ok(resolucionFoto(D, ...puerto) < 2, "foto fina en Bermeo");
+  assert.ok(distanciaMinimaFoto(resolucionFoto(D, ...puerto), 400, 38) < 0.8, "en Bermeo manda DIST_MIN");
+  const interior = [-20, -55];       // tierra adentro, sin foto fina
+  assert.ok(resolucionFoto(D, ...interior) > 10);
+  assert.ok(distanciaMinimaFoto(resolucionFoto(D, ...interior), 400, 38) > 3);
+  assert.ok(finasNecesarias(D.fotos_finas, ...puerto, 6).length <= LOD_FINAS.max);
+  assert.deepEqual(finasNecesarias(D.fotos_finas, ...puerto, 20), []);
+});
+
+test("etiquetas sin pisarse: se queda la primera", () => {
+  assert.deepEqual(sinSolapes([{ x0: 0, x1: 10, y0: 0, y1: 10 }, { x0: 5, x1: 15, y0: 5, y1: 15 }, null, { x0: 20, x1: 30, y0: 0, y1: 10 }]), [true, false, false, true]);
+});
+
+for (const id of ZONAS) {
+  test(`zona ${id}: tamaños de los .bin, teselas, créditos y aviso`, () => {
+    const D = zona(id);
+    assert.equal(D.zona, id);
+    assert.equal(statSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.alturas)).size, D.nx * D.ny * 2, "vista general");
+    assert.ok(D.min_m < D.max_m && D.exageracion > 1);
+    assert.match(D.aviso, /No sirve para navegar|Not for navigation/);
+    if (D.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.foto)), D.foto);
+    for (const t of D.teselas) if (t.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", t.foto)), t.foto);
+    assert.ok(D.fuentes.some((f) => /EMODnet|GEBCO/.test(f)), "crédito de la batimetría");
+    for (const t of D.teselas) {
+      const f = join(RAIZ, "assets/vacia-el-mar/zonas", t.archivo);
+      assert.ok(existsSync(f), t.archivo);
+      assert.equal(statSync(f).size, t.nx * t.ny * 2, t.archivo);
+      const r = rectTesela(t);
+      assert.ok(r.x0 >= -D.ancho_km / 2 - 0.2 && r.x1 <= D.ancho_km / 2 + 0.2 && r.yS >= -D.alto_km / 2 - 0.2 && r.yN <= D.alto_km / 2 + 0.2, `${t.archivo} dentro de la caja`);
+    }
+    // Solo pueblos y rasgos del fondo: nada de puntos de pesca concretos.
+    for (const e of D.etiquetas) assert.ok(["pueblo", "veril", "rasgo"].includes(e.tipo), e.texto);
+    // Lejos no se carga ninguna tesela; de cerca, pocas.
+    assert.deepEqual(teselasNecesarias(D.teselas, 0, 0, 200), []);
+    if (D.teselas.length) {
+      const cerca = teselasNecesarias(D.teselas, 0, -40, 25);
+      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 25 km`);
+    }
+  });
+}
+
+test("vasco: las teselas finas (Capbreton y Bermeo–Getaria) se cargan al acercarse", () => {
+  const D = zona("vasco");
+  const finas = D.teselas.filter((t) => t.nivel === 2 && t.id.startsWith("capbreton"));
+  assert.ok(finas.length && finas.every((t) => t.paso_km <= 0.03));
+  assert.ok(D.fuentes.some((f) => /SHOM/.test(f)) && D.fuentes.some((f) => /MAPA/.test(f)));
+  assert.ok(teselasNecesarias(D.teselas, 63.7, -10.3, 5).some((t) => finas.includes(t)));
+  assert.ok(!teselasNecesarias(D.teselas, 63.7, -10.3, 40).some((t) => finas.includes(t)));
+  // De Bermeo a Getaria, también a 25 m (isóbatas del MAPA).
+  assert.ok(teselasNecesarias(D.teselas, -34, -36.5, 4).some((t) => t.nivel === 2 && t.id.startsWith("bermeo-getaria")));
+});
+
+test("páginas generadas al día (node scripts/vacia-el-mar/generar-paginas.mjs)", () => {
+  execFileSync(process.execPath, [join(RAIZ, "scripts/vacia-el-mar/generar-paginas.mjs"), "--check"]);
+});
+
+for (const p of PAGINAS_VACIA) {
+  test(`página ${p.ruta}: pública, en el sitemap y en las pruebas del navegador, con créditos, OG y sin on*=`, () => {
+    assert.ok(esRutaPermitida(p.ruta) && esRutaPermitida(`${p.ruta}.html`));
+    assert.ok(leer("sitemap.xml").includes(`<loc>https://costaviva.org${p.ruta}</loc>`));
+    assert.ok(leer("test/navegador/navegador.test.mjs").includes(`"${p.ruta}"`));
+    const html = leer(p.archivo);
+    assert.ok(html.includes(`<link rel="canonical" href="https://costaviva.org${p.ruta}" />`));
+    assert.ok(html.includes(`<html lang="${p.idioma}"`) && html.includes(`data-zona="${p.zona}"`));
+    assert.ok(existsSync(join(RAIZ, p.og.slice(1))), `imagen OG ${p.og}`);
+    assert.match(html, /Copernicus DEM/);
+    assert.match(html, p.idioma === "es" ? /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/ : /GEBCO/);
+    if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional[\s\S]*Licence Ouverte/);
+    assert.match(html, p.idioma === "es" ? /No sirve para navegar/ : /Not for navigation/);
+    assert.match(html.match(/<script\b[^>]*>/g).find((x) => !/application\/json/.test(x)), /errores-navegador\.js/, "errores-navegador.js el primero");
+    assert.doesNotMatch(html, /\son[a-z]+=/i);
+  });
+}
+
+test("cada URL de datos lleva la huella de la zona (caché vieja) y los shaders piden highp", () => {
+  const js = leer("assets/js/vacia-el-mar.js");
+  assert.equal((js.match(/\$\{DIR_ZONAS\}\//g) || []).length, 1, "solo dentro de datos()");
+  assert.equal((js.match(/precision highp float; precision highp int; precision highp sampler2D;/g) || []).length, 2);
+  assert.doesNotMatch(js, /sin\(q\.x/, "sin rizado periódico en el agua (rejilla de manchas en iOS)");
+  for (const p of PAGINAS_VACIA) assert.match(leer(p.archivo), /data-version="[0-9a-f]{12}"/);
+  // Los mandos de grabación (vista, nivel...) solo existen con ?grabar=1.
+  assert.match(js, /if \(GRABAR\) Object\.assign\(window\.__vaciaElMar, \{\s*vista:/);
+});
+
+test("three.js alojado aquí con su licencia MIT", () => {
+  const dir = "assets/vendor/three-0.170.0";
+  assert.match(leer(`${dir}/LICENSE.txt`), /MIT License/);
+  assert.match(leer(`${dir}/three.module.min.js`).slice(0, 200), /SPDX-License-Identifier: MIT/);
+  assert.match(leer(`${dir}/OrbitControls.js`), /from '\.\/three\.module\.min\.js'/);
+});

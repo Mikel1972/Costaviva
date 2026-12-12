@@ -8259,3 +8259,81 @@ observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
 en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
 (5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
 Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
+
+## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
+
+Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`
+(es) y `/en/drain-the-sea/hauraki-gulf` (en). Bloque 3D del relieve real con
+un deslizador «Nivel del mar» de 0 al fondo (cuadrático), «▶ Vaciar», giro y
+zoom con el dedo (zoom hacia el dedo, doble toque para ir a un punto, «Ver
+todo»), etiquetas que salen al quedar al aire (solo pueblos y rasgos del
+fondo, nada de puntos de pesca), compartir (`?m=<metros>`), créditos y aviso
+«no sirve para navegar». Para prensa local y foros. Sin contador propio:
+solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
+
+- **Páginas GENERADAS**: `functions/_lib/vacia-el-mar.js` (`PAGINAS_VACIA`:
+  textos, créditos, OG; `htmlVaciaElMar`) → `node scripts/vacia-el-mar/generar-paginas.mjs`
+  escribe `vacia-el-mar/<zona>.html` y `en/drain-the-sea/<zona>.html` (el test
+  falla si están desfasadas). El sitemap sale de `PAGINAS_VACIA`.
+  `/vacia-el-mar` y `/vacia-el-mar?zona=<id>&m=` (prototipo) → 301 a la página
+  (`functions/vacia-el-mar/index.js`). Lista blanca: `/vacia-el-mar` y el
+  prefijo `/vacia-el-mar/`; las inglesas entran por `/en/`.
+- **Zonas = datos**: `assets/vacia-el-mar/zonas/<id>.json` (+ `.bin` y fotos).
+  La página dice su zona en `<main data-zona>` (lista cerrada `ZONAS` de
+  `assets/js/vacia-el-mar-calculo.js`) y sus textos de botones en
+  `<script type="application/json" id="textos">`. Zona nueva = entrada en
+  `ZONAS` de `scripts/vacia-el-mar/preparar.mjs` + id en `ZONAS` del cálculo +
+  página en `PAGINAS_VACIA`.
+- **Datos** (`preparar.mjs`, desde la carpeta de trabajo del reel
+  `scripts/marketing/reel-fondo/preparar_datos.py`): vista general (vasco
+  300 m, Hauraki 150 m), teselas de 100 m al acercarse (vasco) y teselas de
+  25 m donde hay fuente fina:
+  - cabecera del cañón de Capbreton: SHOM, DTM 1/64' (2018) vía EMODnet
+    Bathymetry HRSM (`540_DTM_1-64_Canyon`), CC BY 4.0;
+  - Bermeo–Getaria (−2,93…−2,07, 43,30…43,58): isóbatas cada 5 m (−5 a
+    −295) de la «Batimetría de la Plataforma Continental» del MAPA, CC BY 4.0,
+    pedidas solo para esa caja por OGC API Features
+    (`wmts.mapama.gob.es/sig-api/ogc/features/v1`, colección
+    `pesca:ccmm_batimetria_plataforma`; la descarga entera de 871 MB lleva
+    reCAPTCHA y no hace falta) y pasadas a rejilla de 25 m con
+    `scripts/vacia-el-mar/mapa_plataforma.py` (Delaunay lineal; scipy).
+  Todo en Uint16; la malla gruesa se descarta bajo la fina, faldones contra
+  rendijas, lectura bicúbica, isóbatas cada 10 m de cerca.
+- **Fotos de la tierra** (`scripts/vacia-el-mar/fotos.py`, después de
+  `preparar.mjs`): se bajan UNA vez y van como webp propios (2048 px la
+  general, 512 px por tesela con tierra); la página no pide nada a terceros.
+  España PNOA (© IGN, CC BY 4.0, WMS `www.ign.es/wms-inspire/pnoa-ma`),
+  Francia IGN BD ORTHO (Licence Ouverte 2.0, WMS `data.geopf.fr/wms-r`),
+  Nueva Zelanda LINZ Basemaps aerial (CC BY 4.0). **Nunca** EOX s2cloudless
+  (no comercial). En el shader, foto solo en tierra (altura > 0), retocada
+  (menos saturación, punto ocre) y un hilo de arena en la orilla.
+  **Fotos finas** (~1,6 m/px, webp RGBA de 1,6 km a 1024 px: con 2048 px el
+  iPhone iba justo de memoria): solo la franja de tierra a menos de 1,5 km
+  del mar y los pueblos de Bakio a Hondarribia (PNOA); transparentes fuera.
+  Se cargan con la cámara a menos de 7 km, las 8 más cercanas
+  (`LOD_FINAS`), hasta 6 por malla (un sampler por hueco). Si crecen mucho
+  (más costa), mejor un bucket R2 que el repo. En tierra la cámara no se
+  acerca más de lo que da la foto del sitio (`distanciaMinimaFoto`, 1,5 px
+  de pantalla por px de foto) y fuera de la franja avisa «acércate a la costa».
+- **Mandos de mapa** (Mikel: «se gira cuando quiero ir en alguna dirección»):
+  MapControls (vendor, misma versión). Un dedo mueve el mapa sobre el suelo,
+  dos pellizcan, giran (giro de los dedos) e inclinan (los dos en vertical;
+  gestos propios en captura antes que los de MapControls). Ratón: izquierdo
+  mueve, derecho o Ctrl gira. Brújula (▲N) para volver a norte arriba.
+- Cada URL de datos lleva `?v=<huella>` de la zona (`<main data-version>`,
+  generar-paginas.mjs): sin ella, un iPhone siguió un día con el JSON viejo.
+- **Pantalla completa** (botón ⛶): API de pantalla completa donde existe y,
+  en el iPhone, «pseudo» con la clase `.pantalla-completa` en `<html>`
+  (escena fija a 100dvh, mandos flotando abajo con safe-area); se sale con el
+  botón, Esc o atrás. `?debug=1`: recuadro de diagnóstico encima de la escena.
+- Vista inicial calculada con las esquinas del bloque y el aspecto real del
+  lienzo (55° en vertical, 48° en horizontal); se recalcula al girar mientras
+  nadie haya movido la cámara. Nunca se guarda la cámara entre visitas.
+- three.js 0.170.0 **alojado aquí** (`assets/vendor/three-0.170.0/`, MIT, con
+  `LICENSE.txt`). Solo se importa con WebGL 2; sin él, mensaje e imagen OG.
+  Se dibuja solo cuando algo cambia; densidad de píxeles con tope 2 que baja
+  sola. `prefers-reduced-motion`: sin vuelos y «Vaciar» por paradas.
+- OG: `scripts/vacia-el-mar/captura-og.mjs`. Caché: `/assets/vendor/*` un año,
+  `/assets/vacia-el-mar/*` un día (versión en los nombres).
+- Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
+  `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.

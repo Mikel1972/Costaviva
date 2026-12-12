@@ -1,0 +1,16 @@
+{
+  "uso": "Datos y fotos de las páginas «Vacía el mar» (assets/vacia-el-mar/zonas/), 2026-12-12. Los créditos visibles están en functions/_lib/vacia-el-mar.js (PAGINAS_VACIA.creditos) y salen en cada página.",
+  "fuentes": [
+    { "que": "Batimetría general (vasco)", "fuente": "EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024)", "licencia": "CC BY 4.0", "uso_comercial": true, "atribucion": "obligatoria", "obtencion": "WCS de EMODnet (scripts/marketing/reel-fondo/preparar_datos.py)" },
+    { "que": "Cabecera del cañón de Capbreton, 25 m (vasco)", "fuente": "SHOM, DTM 1/64' (2018), vía EMODnet Bathymetry HRSM (540_DTM_1-64_Canyon)", "licencia": "CC BY 4.0 (producto de EMODnet; acceso «public» en su ficha)", "uso_comercial": true, "atribucion": "SHOM y EMODnet", "obtencion": "https://downloads.emodnet-bathymetry.eu/high_resolution/540_DTM_1-64_Canyon.emo.zip" },
+    { "que": "Bermeo–Getaria, 25 m (vasco)", "fuente": "Ministerio de Agricultura, Pesca y Alimentación (MAPA), Batimetría de la Plataforma Continental (isóbatas cada 5 m, 1:50.000)", "licencia": "CC BY 4.0 (citar al MAPA como fuente y titular)", "uso_comercial": true, "atribucion": "obligatoria", "obtencion": "OGC API Features https://wmts.mapama.gob.es/sig-api/ogc/features/v1, colección pesca:ccmm_batimetria_plataforma (scripts/vacia-el-mar/mapa_plataforma.py)" },
+    { "que": "Altura de la tierra (vasco y Hauraki)", "fuente": "Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)", "licencia": "Licencia de Copernicus DEM GLO-90 (uso libre, también comercial, con atribución)", "uso_comercial": true, "atribucion": "obligatoria" },
+    { "que": "Foto de la tierra en España (vasco)", "fuente": "PNOA máxima actualidad, © Instituto Geográfico Nacional (scne.es)", "licencia": "CC BY 4.0", "uso_comercial": true, "atribucion": "«PNOA cedido por © Instituto Geográfico Nacional»", "obtencion": "WMS https://www.ign.es/wms-inspire/pnoa-ma (scripts/vacia-el-mar/fotos.py)" },
+    { "que": "Foto de la tierra en Francia (vasco)", "fuente": "IGN, BD ORTHO", "licencia": "Licence Ouverte 2.0 (Etalab)", "uso_comercial": true, "atribucion": "obligatoria", "obtencion": "WMTS https://data.geopf.fr/wmts (scripts/vacia-el-mar/fotos.py)" },
+    { "que": "Batimetría (Hauraki)", "fuente": "GEBCO Compilation Group (2026) GEBCO_2026 Grid", "licencia": "Dominio público, con atribución", "uso_comercial": true, "atribucion": "obligatoria" }
+  ],
+  "descartadas": [
+    { "fuente": "EOX Sentinel-2 cloudless 2018+", "motivo": "No comercial (CC BY-NC-SA 4.0)" },
+    { "fuente": "LINZ Basemaps (foto de Hauraki)", "motivo": "CC BY 4.0, pero exige clave de API (gratis); sin ella contesta 400. Pendiente: conseguir la clave y poner LINZ_API_KEY al correr fotos.py" }
+  ]
+}
