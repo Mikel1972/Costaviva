@@ -34,7 +34,7 @@ const mezclaLog = (a, b, k) => Math.exp(mezcla(Math.log(a), Math.log(b), k));
 // `vista` es la vista inicial de la página para la franja útil (la mide el script).
 const GUIONES = {
   vasco: {
-    duracion: 22,
+    duracion: 26,
     guion(t, v, D) {
       const fondo = D.min_m;
       const puerto = { x: -33.93, y: -37.43 }, ria = { x: -32.8, y: -38.2 };
@@ -56,11 +56,16 @@ const GUIONES = {
         x = mezcla(ria.x, puerto.x, kIn); y = mezcla(ria.y, puerto.y, kIn);
         d = mezclaLog(mezclaLog(6, 1.5, kIn), 2.3, kOut); elev = mezcla(48, 55, kIn); nivel = -60;
       }
+      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m) mientras la cámara se aleja.
+      if (t > 22) {
+        const kAlto = tramo(t, 22, 25.2);
+        d = mezclaLog(2.3, 4.5, kAlto); elev = mezcla(55, 64, kAlto); nivel = mezcla(-60, 0, kAlto);
+      }
       return { nivel, x, y, d, elev, rumbo };
     },
   },
   hauraki: {
-    duracion: 22,
+    duracion: 26,
     guion(t, v, D) {
       const fondo = D.min_m;
       const estrecho = { x: -8, y: -18 };   // Waiheke y el estrecho de Tamaki
@@ -78,6 +83,11 @@ const GUIONES = {
         const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
         x = estrecho.x; y = estrecho.y;
         d = mezclaLog(mezclaLog(32, 19, kIn), 23, kOut); elev = mezcla(52, 48, kIn); nivel = -12;
+      }
+      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m).
+      if (t > 22) {
+        const kAlto = tramo(t, 22, 25.2);
+        d = mezclaLog(23, 40, kAlto); elev = mezcla(48, 52, kAlto); nivel = mezcla(-12, 0, kAlto);
       }
       return { nivel, x, y, d, elev, rumbo };
     },
@@ -116,6 +126,8 @@ const v = { x: inicial.objetivo[0], y: -inicial.objetivo[2], d: inicial.d };
 // sin-timeout: es un fichero local servido por el servidor falso de la prueba, dentro del navegador.
 const D = await p.evaluate((u) => fetch(u).then((r) => r.json()), `/assets/vacia-el-mar/zonas/${zona}.json`);
 await p.setViewportSize({ width: W, height: H });
+// Mar opaco: el fondo solo se ve cuando sale del agua.
+await p.evaluate(() => window.__vaciaElMar.opaco(1));
 await p.waitForTimeout(1000);
 
 const total = Math.round(G.duracion * FPS);

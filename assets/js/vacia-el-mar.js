@@ -386,7 +386,7 @@ function montar(THREE, MapControls, D, H) {
   // Agua: caja de la base al nivel. La tapa se tapa sola con la prueba de
   // profundidad donde el fondo asoma; las paredes de cristal, solo donde hay agua.
   const aguaMat = new THREE.ShaderMaterial({
-    uniforms: { ...U, H: { value: texGeneral }, tam: { value: new THREE.Vector2(nx, ny) }, celdaM: { value: pasoG * 1000 }, caja: { value: new THREE.Vector2(ancho, alto) } },
+    uniforms: { ...U, H: { value: texGeneral }, tam: { value: new THREE.Vector2(nx, ny) }, celdaM: { value: pasoG * 1000 }, caja: { value: new THREE.Vector2(ancho, alto) }, opaco: { value: 0 } },
     glslVersion: THREE.GLSL3, transparent: true, depthWrite: false,
     vertexShader: `
       out vec3 vPos;
@@ -400,7 +400,7 @@ function montar(THREE, MapControls, D, H) {
     fragmentShader: `
       precision highp float; precision highp int; precision highp sampler2D;
       ${comun}
-      uniform vec3 luz; uniform vec2 caja;
+      uniform vec3 luz; uniform vec2 caja; uniform float opaco;
       in vec3 vPos; out vec4 color;
       void main() {
         vec2 p = clamp(vec2(vPos.x / caja.x + 0.5, vPos.z / caja.y + 0.5), 0.5 / tam, 1.0 - 0.5 / tam);
@@ -412,6 +412,8 @@ function montar(THREE, MapControls, D, H) {
         float prof = max(tapa ? (nivel - h) : (nivel - y), 0.0);
         vec3 c = mix(vec3(0.16, 0.50, 0.84), vec3(0.05, 0.22, 0.62), smoothstep(0.0, 1200.0, prof));
         float a = tapa ? mix(0.70, 0.94, smoothstep(0.0, 300.0, prof)) : 0.80;
+        // Solo para grabar: mar opaco y de un color, que no deje adivinar el fondo.
+        if (tapa) { c = mix(c, vec3(0.10, 0.36, 0.72), opaco); a = mix(a, 1.0, opaco); }
         if (tapa) {
           // Superficie lisa: el rizado con senos del reel salía en el iPhone
           // como una rejilla de manchas (2026-12-12). Solo un brillo ancho y
@@ -836,6 +838,7 @@ function montar(THREE, MapControls, D, H) {
       usuarioMovio = true; controls.update(); revisarLod(); pedir();
     },
     nivel: (m) => { animando = null; ponerNivel(m); },
+    opaco: (k) => { aguaMat.uniforms.opaco.value = k; pedir(); },
     // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
     pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),
     cuadro: () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
