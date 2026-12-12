@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-12T08:40:09.226Z",
+ "actualizado": "2026-12-12T09:09:49.289Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 8,
@@ -19,9 +11,25 @@
    ]
   },
   {
-   "clave": "hondarribia",
+   "clave": "mutriku",
    "alto": 0,
    "bajo": 4,
+   "spots": [
+    "mutriku"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 0,
+   "bajo": 6,
    "spots": [
     "hondarribia"
    ]
@@ -1691,6 +1699,42 @@
    "antes": 0.7,
    "referencia": 0.4,
    "visto": "2026-12-12T06:37:23.421Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-12T09:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-12T09:09:49.289Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-12T12:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-12T09:09:49.289Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-12T15:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-12T09:09:49.289Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-12T21:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-12T09:09:49.289Z"
   }
  ]
 }
