@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T10:10:24.004Z",
+ "actualizado": "2026-12-12T10:39:41.268Z",
  "dias": 7,
  "repetidos": [
   {
@@ -41,42 +41,9 @@
    "spots": [
     "mutriku"
    ]
-  },
-  {
-   "clave": "bakio",
-   "alto": 8,
-   "bajo": 2,
-   "spots": [
-    "bakio"
-   ]
-  },
-  {
-   "clave": "zarautz",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
-  {
-   "clave": "mutriku",
-   "alto": 0,
-   "bajo": 3,
-   "spots": [
-    "mutriku"
-   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-05T12:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-12-05T10:35:16.747Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
