@@ -46,6 +46,7 @@ from rasterio.warp import reproject, Resampling, transform_bounds  # noqa: E402
 
 IMAGERY = "https://nz-imagery.s3.ap-southeast-2.amazonaws.com/"
 ELEVATION = "https://nz-elevation.s3.ap-southeast-2.amazonaws.com/"
+COASTAL = "https://nz-coastal.s3.ap-southeast-2.amazonaws.com/"
 UA = "Costaviva-vacia-el-mar/1.0 (+https://costaviva.org)"
 
 # Fotos, de abajo arriba: cada capa tapa a la anterior donde tiene dato.
@@ -60,13 +61,18 @@ CAPAS_FOTO = [
     {"id": "auckland-0.25m", "url": IMAGERY + "auckland/auckland_2024_0.25m/rgb/2193/",
      "credito": "Auckland 0.25m Rural Aerial Photos (2024)"},
 ]
+# LiDAR costero topobatimétrico (tierra y fondo cercano, hasta ~−28 m) de
+# Waiheke y alrededores (bucket público nz-coastal, CC BY 4.0). Es lo único
+# medido en el golfo dentro de la caja; fuera manda GEBCO.
+TOPOBATIMETRIA = [{"id": "waiheke-coastal-10m", "url": COASTAL + "auckland/waiheke-island_2025-2026/dem_10m/2193/",
+                   "credito": "Auckland - Waiheke Island Coastal LiDAR 10m DEM (2025-2026)"}]
 DEM = {"id": "nz-dem-1m", "url": ELEVATION + "new-zealand/new-zealand/dem_1m/2193/",
        "credito": "New Zealand LiDAR 1m DEM"}
 
 
 def _json(url, cache):
     os.makedirs(cache, exist_ok=True)
-    nombre = os.path.join(cache, url.replace(IMAGERY, "img_").replace(ELEVATION, "elev_").replace("/", "_"))
+    nombre = os.path.join(cache, url.replace(IMAGERY, "img_").replace(ELEVATION, "elev_").replace(COASTAL, "costa_").replace("/", "_"))
     if not os.path.exists(nombre):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -200,9 +206,38 @@ def main():
     sin_dem = (H > 0) & (con == 0)
     resto = (H > 0) & ~tierra_linz & ~sin_dem
     nuevo[resto] = np.clip(media[resto], 0.5, 30)
-    nuevo.astype(np.float32).tofile(actual)
     print(f"tierra LINZ: {tierra_linz.sum()} celdas; orilla {resto.sum()}; sin DEM {sin_dem.sum()}; "
           f"máx {np.nanmax(nuevo):.0f} m (antes {H.max():.0f} m)")
+    nuevo = fondo(nuevo, H, bbox, F, cache)
+    nuevo.astype(np.float32).tofile(actual)
+
+
+def fondo(nuevo, H, bbox, F, cache):
+    """Fondo del mar (2026-12-12, Mikel: «escalones» en el golfo vaciado).
+    GEBCO en el golfo viene en metros enteros y con mesetas (−30, −30, −30…):
+    a ×12 sobre un fondo casi llano salían terrazas. Se suaviza solo el mar
+    (gaussiana normalizada de 4 celdas, ~600 m, sin mezclar la tierra), se
+    pone encima el LiDAR topobatimétrico de Waiheke donde lo hay (fundido en
+    600 m en su borde) y el mar sigue siendo mar en la orilla de la tierra."""
+    from scipy.ndimage import gaussian_filter, distance_transform_edt
+    ny, nx = nuevo.shape
+    mar = nuevo <= 0
+    v = np.where(mar, np.minimum(H, -0.5), 0.0).astype(np.float64)
+    w = mar.astype(np.float64)
+    liso = gaussian_filter(v, 4.0) / np.maximum(gaussian_filter(w, 4.0), 1e-6)
+    B = mosaico(TOPOBATIMETRIA, bbox, nx * F, ny * F, cache, bandas=(1,), remuestreo=Resampling.average)[:, :, 0]
+    B[B >= 0] = np.nan          # solo el fondo: la tierra ya la da el DEM de 1 m
+    bl = B.reshape(ny, F, nx, F).transpose(0, 2, 1, 3).reshape(ny, nx, F * F)
+    con = np.isfinite(bl).sum(axis=2)
+    bat = np.where(con > 0, np.nansum(bl, axis=2) / np.maximum(con, 1), np.nan)
+    hay = (con >= (F * F) / 2) & mar
+    peso = np.clip(distance_transform_edt(hay) / 4.0, 0, 1)
+    res = np.where(hay, liso * (1 - peso) + np.nan_to_num(bat) * peso, liso)
+    salida = nuevo.copy()
+    salida[mar] = np.minimum(res[mar], -0.5)
+    print(f"fondo: suavizado; LiDAR topobatimétrico en {hay.sum()} celdas; "
+          f"{(salida[mar] - H[mar]).std():.1f} m de cambio típico; mín {salida.min():.1f} m")
+    return salida
 
 
 if __name__ == "__main__":
