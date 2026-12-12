@@ -1,0 +1,226 @@
+// scripts/marketing/reels-datos/robot.mjs — robot de reels con datos reales
+// (2026-12-12, Mikel: «hay que hacer de otras zonas también. Pon un robot a
+// generar cosas de estas constantemente, sobre todo las ideas que vemos que
+// funcionan»). Sin IA ni APIs de pago. Lo corre reels-datos-robot.yml.
+//
+//   node robot.mjs preparar --mercado es|nz [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
+//       (--solo-disparadores: solo si la previsión trae temporal; si no, nada)
+//       elige formato y zona (aprendizaje.mjs), descarga los datos, escribe el
+//       guion, monta el MP4 y la hoja de contactos en assets/marketing/reels/datos/
+//       y deja la pieza en $RUNNER_TEMP/reel-datos-pieza.json. Con --ensayo no
+//       toca el repo ni mira Issues: deja todo en esa carpeta.
+//   node robot.mjs issue --pieza ruta
+//       abre el Issue de borrador (etiqueta marketing) y apunta su número.
+//
+// NUNCA publica: el Issue lleva la pieza con soloManual y la publica a mano
+// el workflow «Publicar post de Instagram» cuando Mikel dice sí.
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, appendFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { elegir, azar, preferenciasGancho } from "./aprendizaje.mjs";
+import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
+import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
+import { RUTA_METRICAS, RUTA_REGISTRO, leerJson } from "./metricas.mjs";
+import { extraerPieza } from "../pieza-issue.mjs";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const RAIZ = join(AQUI, "..", "..", "..");
+const PY = process.env.PYTHON || "python3";
+const REPO = process.env.GITHUB_REPOSITORY || "Mikel1972/costaviva";
+const TMP = process.env.RUNNER_TEMP || tmpdir();
+const GUARDAR = 6; // MP4 que se quedan en el árbol además de los de Issues abiertos
+
+function args() {
+  const a = {};
+  const v = process.argv.slice(3);
+  for (let i = 0; i < v.length; i++) {
+    if (v[i].startsWith("--")) {
+      const k = v[i].slice(2);
+      a[k] = v[i + 1] && !v[i + 1].startsWith("--") ? v[++i] : true;
+    }
+  }
+  return a;
+}
+
+function salida(clave, valor) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${clave}=${valor}\n`);
+}
+
+function py(script, argumentos) {
+  execFileSync(PY, ["-I", join(AQUI, script), ...argumentos], { stdio: "inherit" });
+}
+
+function gh(argumentos, entrada) {
+  return execFileSync("gh", argumentos, { encoding: "utf8", input: entrada, maxBuffer: 50 * 1024 * 1024 });
+}
+
+function issuesMarketingAbiertos() {
+  return JSON.parse(gh(["api", `repos/${REPO}/issues?labels=marketing&state=open&per_page=100`]));
+}
+
+// Deja en el árbol los MP4 (y hojas) de Issues abiertos y los GUARDAR más nuevos.
+function limpiar(issues) {
+  const dir = join(RAIZ, CARPETA);
+  if (!existsSync(dir)) return;
+  const textos = issues.map((i) => i.body || "").join("\n");
+  const mp4 = readdirSync(dir).filter((f) => f.endsWith(".mp4")).sort();
+  const quedan = new Set(mp4.slice(-GUARDAR));
+  for (const f of mp4) {
+    const base = f.replace(/\.mp4$/, "");
+    if (quedan.has(f) || textos.includes(base)) continue;
+    for (const x of [f, `${base}-hoja.jpg`]) if (existsSync(join(dir, x))) rmSync(join(dir, x));
+    console.log(`Borrado del árbol (sigue en el historial de git): ${f}`);
+  }
+}
+
+// Baja y analiza los datos de un formato en una zona; null si no hay datos.
+function cifrasDe(f, zona, trabajo, a, fecha) {
+  // --datos dir: usar un .npz ya descargado (pruebas en local, sin credenciales).
+  const previo = typeof a.datos === "string" ? join(a.datos, `${zona.id}${f.id === "sst" ? "" : `-${f.id}`}.npz`) : null;
+  const npz = previo && existsSync(previo) ? previo : join(trabajo, `${zona.id}-${f.id}.npz`);
+  const cifrasRuta = join(trabajo, `${zona.id}-${f.id}-cifras.json`);
+  try {
+    if (npz !== previo) py(f.scripts.descargar, ["--zona", zona.id, "--salida", npz, ...(f.necesitaFecha ? ["--fecha", fecha] : [])]);
+    py(f.scripts.analizar, ["--zona", zona.id, "--datos", npz, "--salida", cifrasRuta]);
+  } catch (e) {
+    console.log(`::warning::${f.id}/${zona.id}: sin datos (${String(e.message).split("\n")[0]}); sigo.`);
+    return null;
+  }
+  return { npz, cifras: JSON.parse(readFileSync(cifrasRuta, "utf8")) };
+}
+
+async function preparar() {
+  const a = args();
+  const mercado = a.mercado === "nz" ? "nz" : "es";
+  const ensayo = typeof a.ensayo === "string" ? a.ensayo : null;
+  const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
+  const metricas = leerJson(RUTA_METRICAS, { resumen: {} });
+  const registro = leerJson(RUTA_REGISTRO, []);
+  const semilla = Number.isFinite(+a.semilla) && a.semilla !== true ? +a.semilla : Math.floor(Date.now() / 3600000);
+  const forzar = { zona: typeof a.zona === "string" && a.zona ? a.zona : undefined, formato: typeof a.formato === "string" && a.formato ? a.formato : undefined };
+  const trabajo = ensayo || join(TMP, "reels-datos");
+  mkdirSync(trabajo, { recursive: true });
+  const issues = ensayo ? [] : issuesMarketingAbiertos();
+  const ocupadas = ocupadasDeIssues(issues, extraerPieza);
+  const hueco = (f, z) => proponerHueco({ mercado: z.mercado, ocupadas, desde: f.antelacionDias ?? 2 });
+  const ultimaZona = registro.at(-1)?.zona ?? null;
+  let elegido = null;
+  let eleccion = { modo: "disparador", candidatos: [] };
+
+  // 1. Disparadores (temporal): si la previsión trae temporal en alguna zona, va primero.
+  if (!forzar.formato && !forzar.zona) {
+    for (const f of FORMATOS.filter((x) => x.disparador)) {
+      const hallazgos = [];
+      for (const zona of zonasJson.zonas.filter((z) => z.mercado === mercado && f.zonas(z) && z.id !== ultimaZona)) {
+        const h = hueco(f, zona);
+        const publicacion = momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]);
+        const r = cifrasDe(f, zona, trabajo, a, h.fecha);
+        if (!r) continue;
+        const g = f.guion(r.cifras, zona, { publicacion });
+        // El mismo temporal en la misma zona no se repite.
+        const repetido = registro.some((p) => p.formato === f.id && p.zona === zona.id && p.pico === r.cifras.pico?.hora?.slice(0, 10));
+        if (g && !repetido) hallazgos.push({ f, zona, ...r, g, hueco: h, fuerza: r.cifras.pico.valor });
+      }
+      hallazgos.sort((p, q) => q.fuerza - p.fuerza);
+      if (hallazgos.length) {
+        const x = hallazgos[0];
+        elegido = { ...x, c: { formato: f.id, zona: x.zona.id, valor: "—", usos: registro.filter((p) => p.zona === x.zona.id && p.formato === f.id).length } };
+        eleccion.candidatos = hallazgos.map((h) => ({ zona: h.zona.id, valor: `${h.fuerza} m` }));
+        console.log(`Temporal en la previsión: ${hallazgos.map((h) => `${h.zona.id} ${h.fuerza} m`).join(", ")}`);
+        break;
+      }
+    }
+  }
+  if (!elegido && a["solo-disparadores"]) {
+    console.log("Ningún disparador (sin temporal en la previsión): hoy no hay borrador.");
+    salida("generada", "false");
+    return;
+  }
+
+  // 2. Lo normal: el aprendizaje elige formato y zona.
+  if (!elegido) {
+    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar });
+    console.log(`Elección (${eleccion.modo}, tirada ${eleccion.tirada ?? "-"}): ${eleccion.candidatos.slice(0, 5).map((c) => `${c.formato}/${c.zona}=${c.valor}`).join(", ")}`);
+    if (!eleccion.candidatos.length) throw new Error("no hay ningún formato ni zona posible");
+    for (const c of eleccion.candidatos.slice(0, 3)) {
+      const f = formatoPorId(c.formato);
+      const zona = zonasJson.zonas.find((z) => z.id === c.zona);
+      const h = hueco(f, zona);
+      const r = cifrasDe(f, zona, trabajo, a, h.fecha);
+      if (!r) continue;
+      const ultimo = [...registro].reverse().find((p) => p.zona === c.zona && p.formato === c.formato)?.gancho ?? null;
+      const g = f.guion(r.cifras, zona, {
+        preferencias: preferenciasGancho(metricas.resumen, f.id), ultimo,
+        forzado: typeof a.gancho === "string" ? a.gancho : null,
+        publicacion: momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]),
+      });
+      if (!g) {
+        console.log(`${c.formato}/${c.zona}: los datos no dan para un gancho honesto; pruebo la siguiente.`);
+        continue;
+      }
+      elegido = { c, f, zona, ...r, g, hueco: h };
+      break;
+    }
+  }
+  if (!elegido) throw new Error("ninguna de las zonas candidatas dio un reel honesto");
+  const { c, f, zona, npz, cifras, g } = elegido;
+  const { fecha, hora } = elegido.hueco;
+  const nombre = nombreFichero({ fecha, formato: f.id, zona: zona.id });
+  const camp = campana({ fecha, formato: f.id, zona: zona.id });
+  const pieza = construirPieza({
+    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho,
+    captionInstagram: f.pie(g, zona, cifras, { campana: camp, red: "instagram" }),
+    captionFacebook: f.pie(g, zona, cifras, { campana: camp, red: "facebook" }),
+  });
+  const destino = ensayo || join(RAIZ, CARPETA);
+  mkdirSync(destino, { recursive: true });
+  const guionRuta = join(trabajo, `${zona.id}-${f.id}-guion.json`);
+  writeFileSync(guionRuta, JSON.stringify(g, null, 1));
+  py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),
+    "--hoja", join(destino, `${nombre}-hoja.jpg`), "--semilla", String(semilla % 16)]);
+
+  const porque = [
+    `Elección: **${eleccion.modo}** (${{ explotar: "lo que mejor puntúa", explorar: "probar lo menos probado", disparador: "la previsión trae temporal", "a mano": "pedida a mano" }[eleccion.modo] || ""}); formato \`${f.id}\`, zona \`${zona.id}\` (valor ${c.valor}, ${c.usos} borradores antes).`,
+    `Gancho: \`${g.gancho}\` (umbral superado con datos reales). Otras candidatas: ${eleccion.candidatos.slice(1, 4).map((x) => `${x.zona} (${x.valor})`).join(", ") || "ninguna"}.`,
+    ...(f.porque ? f.porque(g, cifras) : []),
+    `Formatos vetados por el aprendizaje: ${(metricas.resumen?.vetados || []).join(", ") || "ninguno"}.`,
+  ];
+  const rutaPieza = join(TMP, "reel-datos-pieza.json");
+  writeFileSync(rutaPieza, JSON.stringify({ pieza, porque }, null, 1));
+  if (ensayo) {
+    writeFileSync(join(ensayo, "issue.md"), `# ${tituloIssue(pieza)}\n\n${cuerpoIssue(pieza, porque)}\n`);
+  } else {
+    registro.push({ campana: pieza.campana, formato: f.id, zona: zona.id, idioma: zona.idioma, mercado: zona.mercado, gancho: g.gancho, fecha, hora,
+      ...(cifras.pico ? { pico: cifras.pico.hora.slice(0, 10) } : {}), fichero: `${CARPETA}/${nombre}.mp4`, issue: null, creadoEn: pieza.creadoEn, modo: eleccion.modo });
+    mkdirSync(dirname(RUTA_REGISTRO), { recursive: true });
+    writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
+    limpiar(issues);
+  }
+  console.log(`Pieza: ${tituloIssue(pieza)}\n${pieza.publicUrl}`);
+  salida("generada", "true");
+  salida("mp4", `${CARPETA}/${nombre}.mp4`);
+  salida("pieza", rutaPieza);
+}
+
+function abrirIssue() {
+  const a = args();
+  const { pieza, porque } = JSON.parse(readFileSync(a.pieza, "utf8"));
+  const cuerpo = JSON.stringify({ title: tituloIssue(pieza), body: cuerpoIssue(pieza, porque), labels: ["marketing"] });
+  const r = JSON.parse(gh(["api", "-X", "POST", `repos/${REPO}/issues`, "--input", "-"], cuerpo));
+  console.log(`Issue #${r.number}: ${r.html_url}`);
+  const registro = leerJson(RUTA_REGISTRO, []);
+  const p = registro.find((x) => x.campana === pieza.campana);
+  if (p) p.issue = r.number;
+  writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
+  salida("issue", String(r.number));
+}
+
+const orden = process.argv[2];
+if (orden === "preparar") await preparar();
+else if (orden === "issue") abrirIssue();
+else {
+  console.error("uso: node robot.mjs preparar|issue …");
+  process.exit(2);
+}
