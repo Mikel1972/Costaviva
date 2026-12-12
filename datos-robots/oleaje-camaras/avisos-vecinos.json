@@ -1,11 +1,11 @@
 {
- "actualizado": "2026-12-12T13:09:27.025Z",
+ "actualizado": "2026-12-12T14:09:41.470Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
    "alto": 8,
-   "bajo": 2,
+   "bajo": 0,
    "spots": [
     "bakio"
    ]
@@ -13,25 +13,9 @@
   {
    "clave": "mutriku",
    "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "mutriku"
-   ]
-  },
-  {
-   "clave": "deba",
-   "alto": 1,
-   "bajo": 2,
-   "spots": [
-    "deba"
-   ]
-  },
-  {
-   "clave": "hondarribia",
-   "alto": 0,
    "bajo": 3,
    "spots": [
-    "hondarribia"
+    "mutriku"
    ]
   }
  ],

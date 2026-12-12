@@ -1,24 +1,24 @@
 // Generado por scripts/oleaje-camaras/medir-espuma.mjs (coef-costa.js). No editar a mano.
 export default {
- "generado": "2026-12-11T13:09:40.283Z",
- "n": 2391,
+ "generado": "2026-12-12T14:09:38.037Z",
+ "n": 2402,
  "k": 8,
  "global": {
   "coef": 0.266,
-  "n": 2391
+  "n": 2402
  },
  "camaras": {
   "zarautz": {
-   "coef": 0.384,
-   "n": 553,
+   "coef": 0.385,
+   "n": 555,
    "tamanos": {
     "pequeno": {
-     "coef": 0.484,
-     "n": 266,
+     "coef": 0.486,
+     "n": 268,
      "periodos": {
       "corto": {
-       "coef": 0.429,
-       "n": 118
+       "coef": 0.434,
+       "n": 120
       },
       "largo": {
        "coef": 0.532,
@@ -57,16 +57,16 @@ export default {
    }
   },
   "deba": {
-   "coef": 0.247,
-   "n": 174,
+   "coef": 0.248,
+   "n": 176,
    "tamanos": {
     "pequeno": {
-     "coef": 0.359,
-     "n": 64,
+     "coef": 0.36,
+     "n": 66,
      "periodos": {
       "corto": {
        "coef": 0.377,
-       "n": 29
+       "n": 31
       },
       "largo": {
        "coef": 0.348,
@@ -154,18 +154,18 @@ export default {
   },
   "hondarribia": {
    "coef": 0.138,
-   "n": 618,
+   "n": 620,
    "tamanos": {
     "pequeno": {
-     "coef": 0.302,
-     "n": 139,
+     "coef": 0.301,
+     "n": 141,
      "periodos": {
       "corto": {
-       "coef": 0.295,
-       "n": 78
+       "coef": 0.293,
+       "n": 80
       },
       "largo": {
-       "coef": 0.326,
+       "coef": 0.325,
        "n": 61
       }
      }
@@ -245,43 +245,43 @@ export default {
    }
   },
   "donostia": {
-   "coef": 0.252,
-   "n": 45,
+   "coef": 0.261,
+   "n": 47,
    "tamanos": {
     "pequeno": {
-     "coef": 0.314,
-     "n": 22,
+     "coef": 0.33,
+     "n": 24,
      "periodos": {
       "corto": {
-       "coef": 0.273,
-       "n": 9
+       "coef": 0.303,
+       "n": 11
       },
       "largo": {
-       "coef": 0.345,
+       "coef": 0.351,
        "n": 13
       }
      }
     },
     "medio": {
-     "coef": 0.212,
+     "coef": 0.213,
      "n": 18,
      "periodos": {
       "corto": {
-       "coef": 0.233,
+       "coef": 0.234,
        "n": 13
       },
       "largo": {
-       "coef": 0.185,
+       "coef": 0.186,
        "n": 5
       }
      }
     },
     "grande": {
-     "coef": 0.178,
+     "coef": 0.18,
      "n": 5,
      "periodos": {
       "largo": {
-       "coef": 0.176,
+       "coef": 0.177,
        "n": 5
       }
      }
@@ -297,7 +297,7 @@ export default {
      "n": 20,
      "periodos": {
       "corto": {
-       "coef": 0.36,
+       "coef": 0.361,
        "n": 13
       },
       "largo": {
@@ -328,19 +328,19 @@ export default {
    }
   },
   "sopelana": {
-   "coef": 0.429,
-   "n": 120,
+   "coef": 0.433,
+   "n": 121,
    "tamanos": {
     "pequeno": {
-     "coef": 0.649,
-     "n": 46,
+     "coef": 0.658,
+     "n": 47,
      "periodos": {
       "corto": {
-       "coef": 0.7,
-       "n": 15
+       "coef": 0.721,
+       "n": 16
       },
       "largo": {
-       "coef": 0.634,
+       "coef": 0.636,
        "n": 31
       }
      }
@@ -376,15 +376,15 @@ export default {
    "n": 20,
    "tamanos": {
     "pequeno": {
-     "coef": 0.631,
+     "coef": 0.632,
      "n": 9,
      "periodos": {
       "corto": {
-       "coef": 0.614,
+       "coef": 0.615,
        "n": 8
       },
       "largo": {
-       "coef": 0.669,
+       "coef": 0.67,
        "n": 1
       }
      }
@@ -404,11 +404,11 @@ export default {
      }
     },
     "grande": {
-     "coef": 0.353,
+     "coef": 0.352,
      "n": 1,
      "periodos": {
       "corto": {
-       "coef": 0.363,
+       "coef": 0.362,
        "n": 1
       }
      }
@@ -420,15 +420,15 @@ export default {
    "n": 51,
    "tamanos": {
     "pequeno": {
-     "coef": 0.533,
+     "coef": 0.535,
      "n": 5,
      "periodos": {
       "corto": {
-       "coef": 0.529,
+       "coef": 0.53,
        "n": 1
       },
       "largo": {
-       "coef": 0.596,
+       "coef": 0.597,
        "n": 4
       }
      }
@@ -468,7 +468,7 @@ export default {
      "n": 21,
      "periodos": {
       "corto": {
-       "coef": 0.456,
+       "coef": 0.457,
        "n": 8
       },
       "largo": {
@@ -522,29 +522,29 @@ export default {
      }
     },
     "medio": {
-     "coef": 0.349,
+     "coef": 0.348,
      "n": 28,
      "periodos": {
       "corto": {
-       "coef": 0.294,
+       "coef": 0.293,
        "n": 18
       },
       "largo": {
-       "coef": 0.43,
+       "coef": 0.429,
        "n": 10
       }
      }
     },
     "grande": {
-     "coef": 0.349,
+     "coef": 0.348,
      "n": 3,
      "periodos": {
       "corto": {
-       "coef": 0.362,
+       "coef": 0.361,
        "n": 2
       },
       "largo": {
-       "coef": 0.355,
+       "coef": 0.354,
        "n": 1
       }
      }
@@ -560,7 +560,7 @@ export default {
      "n": 6,
      "periodos": {
       "corto": {
-       "coef": 0.33,
+       "coef": 0.331,
        "n": 1
       },
       "largo": {
@@ -574,7 +574,7 @@ export default {
      "n": 4,
      "periodos": {
       "corto": {
-       "coef": 0.169,
+       "coef": 0.168,
        "n": 2
       },
       "largo": {
@@ -588,7 +588,7 @@ export default {
      "n": 1,
      "periodos": {
       "largo": {
-       "coef": 0.143,
+       "coef": 0.142,
        "n": 1
       }
      }
@@ -596,31 +596,31 @@ export default {
    }
   },
   "nz-aramoana": {
-   "coef": 0.291,
-   "n": 27,
+   "coef": 0.29,
+   "n": 28,
    "tamanos": {
     "pequeno": {
-     "coef": 0.317,
-     "n": 25,
+     "coef": 0.314,
+     "n": 26,
      "periodos": {
       "corto": {
-       "coef": 0.315,
-       "n": 25
+       "coef": 0.312,
+       "n": 26
       }
      }
     },
     "medio": {
-     "coef": 0.189,
+     "coef": 0.187,
      "n": 2,
      "periodos": {
       "corto": {
-       "coef": 0.181,
+       "coef": 0.18,
        "n": 2
       }
      }
     },
     "grande": {
-     "coef": 0.178,
+     "coef": 0.176,
      "n": 0,
      "periodos": {}
     }
@@ -631,7 +631,7 @@ export default {
    "n": 19,
    "tamanos": {
     "pequeno": {
-     "coef": 0.869,
+     "coef": 0.87,
      "n": 19,
      "periodos": {
       "corto": {
@@ -641,20 +641,20 @@ export default {
      }
     },
     "medio": {
-     "coef": 0.439,
+     "coef": 0.438,
      "n": 0,
      "periodos": {}
     },
     "grande": {
-     "coef": 0.394,
+     "coef": 0.392,
      "n": 0,
      "periodos": {}
     }
    }
   },
   "nz-riverton": {
-   "coef": 0.173,
-   "n": 111,
+   "coef": 0.172,
+   "n": 112,
    "tamanos": {
     "pequeno": {
      "coef": 0.268,
@@ -685,16 +685,16 @@ export default {
      }
     },
     "grande": {
-     "coef": 0.1,
-     "n": 13,
+     "coef": 0.098,
+     "n": 14,
      "periodos": {
       "corto": {
-       "coef": 0.092,
+       "coef": 0.091,
        "n": 5
       },
       "largo": {
-       "coef": 0.092,
-       "n": 8
+       "coef": 0.089,
+       "n": 9
       }
      }
     }
@@ -702,13 +702,13 @@ export default {
   }
  },
  "efectoTamano": {
-  "pequeno": 1.412,
-  "medio": 0.864,
-  "grande": 0.775
+  "pequeno": 1.416,
+  "medio": 0.863,
+  "grande": 0.773
  },
  "globalTamanos": {
-  "pequeno": 0.435,
+  "pequeno": 0.437,
   "medio": 0.239,
-  "grande": 0.202
+  "grande": 0.201
  }
 };
