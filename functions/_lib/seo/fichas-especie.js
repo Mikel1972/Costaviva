@@ -65,6 +65,8 @@ const T = {
     temporadaAhora: (z) => `de temporada ahora en ${z}`, fueraTemporada: (z, l) => `en ${z}: ${l}`, fondo: (f) => `fondo de ${f}`,
     sustrato: { roca: "roca", arena: "arena", fango: "fango" },
     sinSpots: "No hay spots de Costaviva en las zonas de esta especie.",
+    modos: { costa: "desde costa", embarcacion: "desde embarcación", submarina: "en pesca submarina" },
+    dondeRespuesta: (modos, noCosta, zonas) => `${modos ? `Se pesca ${modos}${noCosta ? ", no desde costa," : ""} en` : "Está en"} ${zonas}.`,
     reconocer: (n) => `Cómo reconocer ${n}`, cientifico: "Nombre científico", nombres: "Otros nombres", grupo: "Grupo",
     grupos: { pez: "pez", cefalopodo: "cefalópodo", crustaceo: "crustáceo", molusco: "molusco" },
     prefiere: "Fondo que prefiere", prof: "Profundidad habitual", hasta: (m) => `hasta unos ${m} m`,
@@ -89,6 +91,8 @@ const T = {
     temporadaAhora: (z) => `in season now in ${z}`, fueraTemporada: (z, l) => `in ${z}: ${l}`, fondo: (f) => `${f} seabed`,
     sustrato: { roca: "rocky", arena: "sandy", fango: "muddy" },
     sinSpots: "There are no Costaviva spots in this species' areas.",
+    modos: { costa: "from the shore", embarcacion: "from a boat", submarina: "by spearfishing" },
+    dondeRespuesta: (modos, noCosta, zonas) => `${modos ? `Caught ${modos}${noCosta ? ", not from the shore," : ""} in` : "Found in"} ${zonas}.`,
     reconocer: (n) => `How to recognise ${n}`, cientifico: "Scientific name", nombres: "Other names", grupo: "Group",
     grupos: { pez: "fish", cefalopodo: "cephalopod", crustaceo: "crustacean", molusco: "mollusc" },
     prefiere: "Preferred seabed", prof: "Usual depth", hasta: (m) => `down to about ${m} m`,
@@ -113,6 +117,8 @@ const T = {
     temporadaAhora: (z) => `na época agora em ${z}`, fueraTemporada: (z, l) => `em ${z}: ${l}`, fondo: (f) => `fundo de ${f}`,
     sustrato: { roca: "rocha", arena: "areia", fango: "lodo" },
     sinSpots: "Não há pesqueiros da Costaviva nas zonas desta espécie.",
+    modos: { costa: "de terra", embarcacion: "de embarcação", submarina: "na caça submarina" },
+    dondeRespuesta: (modos, noCosta, zonas) => `${modos ? `Pesca-se ${modos}${noCosta ? ", não de terra," : ""} em` : "Está em"} ${zonas}.`,
     reconocer: (n) => `Como reconhecer ${n}`, cientifico: "Nome científico", nombres: "Outros nomes", grupo: "Grupo",
     grupos: { pez: "peixe", cefalopodo: "cefalópode", crustaceo: "crustáceo", molusco: "molusco" },
     prefiere: "Fundo preferido", prof: "Profundidade habitual", hasta: (m) => `até cerca de ${m} m`,
@@ -258,8 +264,23 @@ export function spotsDeEspecie(e, spots, mes, tipoFondo = null, max = 6) {
   return { total: presentes.length, elegidos };
 }
 
+// Respuesta directa a «dónde se pesca X» (2026-12-12, medida
+// `seo-20-paginas`: «donde se pesca la merluza» en posición ~5 con una lista
+// de spots como única respuesta): modalidades con `aplica: true`, «no desde
+// costa» solo si el dato dice `aplica: false`, y las zonas con meses de
+// presencia. Solo datos de especies.json.
+export function respuestaDondeSePesca(e, idioma = "es") {
+  const L = textos(idioma);
+  const zonas = zonasDeEspecie(e).map((z) => nombreZona(z.zona, idioma));
+  if (!zonas.length) return "";
+  const modos = ["costa", "embarcacion", "submarina"].filter((m) => e?.modalidades?.[m]?.aplica === true).map((m) => L.modos[m]);
+  const noCosta = e?.modalidades?.costa?.aplica === false && modos.length > 0;
+  return L.dondeRespuesta(listaY(modos, L.y), noCosta, listaY(zonas, L.y));
+}
+
 export function bloqueDondeSePesca(e, spots, mes, tipoFondo, idioma = "es") {
   const L = textos(idioma);
+  const respuesta = respuestaDondeSePesca(e, idioma);
   const n = nombreEspecieIdioma(e, idioma).toLowerCase();
   const { elegidos } = spotsDeEspecie(e, spots, mes, tipoFondo);
   const nombreSpot = (s) => (s.pais === "nz" ? s.nombre : nombreCortoSpot(s.nombre));
@@ -270,7 +291,7 @@ export function bloqueDondeSePesca(e, spots, mes, tipoFondo, idioma = "es") {
       return `<li><a href="${esc(rutaIdioma(`/spots/${c.spot.slug}`, idioma))}">${esc(nombreSpot(c.spot))}</a> <span class="nota">${esc(porque)}</span></li>`;
     }).join("")}</ul><p class="nota">${esc(L.dondeNota)}</p>`
     : `<p class="nota">${esc(L.sinSpots)}</p>`;
-  return `<section class="tarjeta" aria-labelledby="t-donde-unico"><h2 id="t-donde-unico">${esc(L.donde(n))}</h2>\n${cuerpo}</section>`;
+  return `<section class="tarjeta" aria-labelledby="t-donde-unico"><h2 id="t-donde-unico">${esc(L.donde(n))}</h2>\n${respuesta ? `<p class="respuesta-donde"><strong>${esc(respuesta)}</strong></p>\n` : ""}${cuerpo}</section>`;
 }
 
 // Foto de la especie (datos/especies-fotos.json) válida para publicar: ruta

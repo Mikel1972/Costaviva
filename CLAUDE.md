@@ -3235,6 +3235,31 @@ CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
 - Título, descripción y h1 sin tocar. Medida `a-un-paso`. Test
   `test/a-un-paso.test.js`.
 
+### Las 20 páginas con más recorrido (2026-12-12, Mikel: «tendríamos que estar en 70-80 clics a la semana»)
+
+Medida `seo-20-paginas` (hasta el 2027-01-02): 21 páginas en posición 4-20
+con impresiones y ~0 clics (lista, base y cómo leerla en `medidas.json`).
+Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
+
+- **Aprende** (`preguntas-aprende.js`, es/en/pt): preguntas con la redacción
+  de lo buscado para circle hook, limpiar caña y carrete, inchiku, pescar
+  fondeado, nudo FG y Albright; las respuestas son SOLO campos de la ficha
+  (para, resumen, pasos, como_es, medidas, ojo, resistencia), visibles y con
+  FAQPage. En todos los materiales: el paso a paso (estaba en los datos y no
+  salía) abierto y con HowTo, y el primer apartado abierto.
+- **Especies** (es/en/pt): respuesta a «dónde se pesca X» encima de los spots
+  (`respuestaDondeSePesca`, «no desde costa» solo con `aplica: false`), el
+  nombre español en en/pt («In Spanish it is called “chopa”») e intro «Se
+  pesca desde embarcación».
+- **Mareas de España y Portugal en en/pt** (`mareas-hoy-ib.js`): tabla de
+  todas las pleamares y bajamares de hoy y mañana antes de la llamada y sus
+  preguntas con FAQPage, como /mareas en español. Sin `hoyManana`, nada.
+- **Enlaces**: `objetivos-seo.js` (a mano) va delante de la lista de
+  a-un-paso en «Lo más buscado», que pasa de 8 a 16 enlaces.
+- Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (mide su CTR
+  `mareas-nz-kawakawa-ctr`). «high tide kaiapoi» queda fuera: sin puerto de
+  LINZ cerca, no hay respuesta honesta.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía
