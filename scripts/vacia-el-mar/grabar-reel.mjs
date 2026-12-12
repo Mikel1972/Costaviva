@@ -34,31 +34,52 @@ const mezclaLog = (a, b, k) => Math.exp(mezcla(Math.log(a), Math.log(b), k));
 // `vista` es la vista inicial de la página para la franja útil (la mide el script).
 const GUIONES = {
   vasco: {
-    duracion: 26,
+    duracion: 29,
     guion(t, v, D) {
       const fondo = D.min_m;
       const puerto = { x: -33.93, y: -37.43 }, ria = { x: -32.8, y: -38.2 };
+      // Eje del cañón de Capbreton (lo más hondo de cada franja), de la cabecera al oeste.
+      const eje = [[62, -10], [48, -14.5], [36, -15.5], [24, -16], [12, -13.5], [0, -9], [-12, -6], [-22, -3.5]];
+      const largos = [0];
+      for (let k = 1; k < eje.length; k++) largos.push(largos[k - 1] + Math.hypot(eje[k][0] - eje[k - 1][0], eje[k][1] - eje[k - 1][1]));
+      const enEje = (k) => {
+        const L = k * largos[largos.length - 1];
+        let n = 1; while (n < eje.length - 1 && largos[n] < L) n++;
+        const f = (L - largos[n - 1]) / (largos[n] - largos[n - 1]);
+        return [mezcla(eje[n - 1][0], eje[n][0], f), mezcla(eje[n - 1][1], eje[n][1], f)];
+      };
+      const rumboEn = (k) => { const a = enEje(Math.max(k - 0.08, 0)), b = enEje(Math.min(k + 0.08, 1)); return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI; };
       let nivel = 0, x = v.x, y = v.y, d = v.d, elev = 55, rumbo = 0;
-      // 3-11 s: el mar se vacía (la curva del deslizador: despacio arriba) y la cámara gira despacio.
-      const kVac = tramo(t, 3, 11);
-      nivel = fondo * Math.pow(kVac, 2.2);
-      rumbo = 14 * suave((t - 3) / 8);
-      // 11-18 s: vuelo a Bermeo–Mundaka y el mar vuelve a −60 m.
-      const kVuelo = tramo(t, 11, 18);
-      if (t > 11) {
-        nivel = mezcla(fondo, -60, tramo(t, 11, 16.5));
-        x = mezcla(v.x, ria.x, kVuelo); y = mezcla(v.y, ria.y, kVuelo);
-        d = mezclaLog(v.d, 6, kVuelo); elev = mezcla(55, 48, kVuelo); rumbo = mezcla(14, 0, kVuelo);
+      // 3-10 s: el mar se vacía.
+      nivel = fondo * Math.pow(tramo(t, 3, 10), 2.2);
+      // 10-12.5 s: bajar a la cabecera del cañón, mirando al oeste.
+      if (t > 10) {
+        const k = tramo(t, 10, 12.5);
+        x = mezcla(v.x, eje[0][0], k); y = mezcla(v.y, eje[0][1], k);
+        d = mezclaLog(v.d, 16, k); elev = mezcla(55, 32, k); rumbo = mezcla(0, rumboEn(0), k);
       }
-      // 18-22 s: acercarse al puerto de Bermeo (~1,5 km) y separarse un poco.
+      // 12.5-18 s: recorrer el cañón hacia el oeste.
+      if (t > 12.5) {
+        const k = tramo(t, 12.5, 18);
+        [x, y] = enEje(k); d = 16; elev = 32; rumbo = rumboEn(k);
+      }
+      // 18-22.5 s: salir del cañón hacia Bermeo; el mar sube a −60 m.
       if (t > 18) {
-        const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
-        x = mezcla(ria.x, puerto.x, kIn); y = mezcla(ria.y, puerto.y, kIn);
-        d = mezclaLog(mezclaLog(6, 1.5, kIn), 2.3, kOut); elev = mezcla(48, 55, kIn); nivel = -60;
+        const k = tramo(t, 18, 22.5), fin = eje[eje.length - 1];
+        x = mezcla(fin[0], ria.x, k); y = mezcla(fin[1], ria.y, k);
+        // Subir por encima y bajar luego: de cerca la rejilla gruesa de la plataforma se ve en facetas.
+        d = mezclaLog(16, 6, k) * (1 + 1.6 * Math.sin(Math.PI * k)); elev = mezcla(32, 48, k) + 12 * Math.sin(Math.PI * k); rumbo = mezcla(rumboEn(1), 0, k);
+        nivel = mezcla(fondo, -60, tramo(t, 18.5, 22));
       }
-      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m) mientras la cámara se aleja.
-      if (t > 22) {
-        const kAlto = tramo(t, 22, 25.2);
+      // 22.5-25.3 s: al puerto de Bermeo y separarse un poco.
+      if (t > 22.5) {
+        const kIn = tramo(t, 22.5, 24.3), kOut = tramo(t, 24.3, 25.3);
+        x = mezcla(ria.x, puerto.x, kIn); y = mezcla(ria.y, puerto.y, kIn);
+        d = mezclaLog(mezclaLog(6, 1.5, kIn), 2.3, kOut); elev = mezcla(48, 55, kIn); rumbo = 0; nivel = -60;
+      }
+      // 25.3-29 s: el mar vuelve a llenarse hasta arriba (0 m).
+      if (t > 25.3) {
+        const kAlto = tramo(t, 25.3, 28.3);
         d = mezclaLog(2.3, 4.5, kAlto); elev = mezcla(55, 64, kAlto); nivel = mezcla(-60, 0, kAlto);
       }
       return { nivel, x, y, d, elev, rumbo };
