@@ -52,3 +52,35 @@ test("la Function lee la precalculada reciente y descarta la vieja o la que fall
   assert.equal(await leerPrevisionPrecalculada({}, { fetchImpl: servir("", false), ahora: AHORA }), null);
   assert.equal(await leerPrevisionPrecalculada({}, { fetchImpl: async () => { throw new Error("red"); }, ahora: AHORA }), null);
 });
+
+// Nueva Zelanda (2026-12-12, límite de CPU de Cloudflare): /prevision?region=nz
+// sirve la del robot tal cual, sin calcular nada.
+test("/prevision?region=nz sirve prevision/nz.json del robot sin calcular", async () => {
+  const { onRequestGet } = await import("../functions/prevision.js");
+  const texto = armarJson({ region: "nz", spots: [{ slug: "nz-piha" }] }, new Date(Date.now() - 5 * 60000));
+  const pedidas = [];
+  const guardados = { fetch: globalThis.fetch, caches: globalThis.caches };
+  const puestas = [];
+  globalThis.caches = { default: { match: async () => undefined, put: async (k, r) => { puestas.push([k.url, r.headers.get("x-cv-generado")]); } } };
+  globalThis.fetch = async (u) => { pedidas.push(String(u instanceof Request ? u.url : u)); return String(u).endsWith("/prevision/nz.json") ? new Response(texto) : new Response("no", { status: 500 }); };
+  try {
+    const r = await onRequestGet({ request: new Request("https://costaviva.org/prevision?region=nz"), env: {}, waitUntil() {} });
+    assert.equal(await r.text(), texto);
+    assert.deepEqual(pedidas.filter((u) => !u.endsWith("/prevision/nz.json")), [], "no pide nada más");
+    const [clave, generado] = puestas.find(([k]) => k.endsWith("/prevision?region=nz"));
+    assert.ok(clave);
+    assert.ok(Math.abs(Number(generado) - Date.now()) < 5000, "fresca 30 min desde que se lee");
+  } finally {
+    globalThis.fetch = guardados.fetch;
+    globalThis.caches = guardados.caches;
+  }
+});
+
+test("el robot lee los datos de LINZ del repo como env.ASSETS", async () => {
+  const { assetsDelRepo } = await import("../scripts/prevision/precalcular.mjs");
+  const a = assetsDelRepo();
+  const r = await a.fetch(new URL("https://costaviva.org/datos/nz/linz-puertos.json"));
+  assert.equal(r.status, 200);
+  assert.ok((await r.json()).tablas);
+  assert.equal((await a.fetch("https://costaviva.org/datos/nz/no-existe.json")).status, 404);
+});
