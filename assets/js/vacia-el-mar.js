@@ -4,7 +4,7 @@
 //
 // Viene del reel «¿Qué hay bajo la costa...?» (scripts/marketing/reel-fondo/
 // plantilla.html): misma rampa de color por profundidad (ocre en lo que se
-// pesca, crema en el borde de la plataforma, azulejo y cobalto en lo hondo),
+// pesca, crema en el borde de la plataforma, azulejo y cobalto en lo más profundo),
 // veril de 50 m en crema y filo ocre donde el agua corta el fondo. Para el
 // móvil y para acercarse mucho:
 //   - Vista general de 300 m (536×398, Uint16) y teselas de detalle que se

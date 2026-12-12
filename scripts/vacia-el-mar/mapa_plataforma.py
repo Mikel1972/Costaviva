@@ -124,7 +124,7 @@ def main():
     ii, jj = fi.astype(int), fj.astype(int)
     a, b = fi - ii, fj - jj
     ref = (H[jj, ii] * (1 - a) + H[jj, ii + 1] * a) * (1 - b) + (H[jj + 1, ii] * (1 - a) + H[jj + 1, ii + 1] * a) * b
-    # Más hondo que la última isóbata (−295 m) ya no es dato del MAPA.
+    # Más profundo que la última isóbata (−295 m) ya no es dato del MAPA.
     T[sin_dato | (ref >= 0) | (T > -0.5) | (T < -300)] = np.nan
     T.tofile(salida + ".f32")
     meta = {"x0": round(float(xa), 4), "y0": round(float(ya), 4), "paso_km": PASO_KM, "nx": tx, "ny": ty,

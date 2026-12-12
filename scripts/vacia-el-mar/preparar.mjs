@@ -80,7 +80,7 @@ const ZONAS = {
       { de: "Plataforma continental", sub: "llana, entre −100 y −150 m" },
       { de: "Cañón de Capbreton", sub: "−200 m a 4 km de la playa", cerca: 63 },
       { de: "Talud continental", sub: "cae más de 1.000 m en 7 km" },
-      { de: "Cañón de Capbreton", sub: "más de 2.500 m de hondo", cerca: -47 },
+      { de: "Cañón de Capbreton", sub: "más de 2.500 m de profundidad", cerca: -47 },
     ],
   },
   hauraki: {
