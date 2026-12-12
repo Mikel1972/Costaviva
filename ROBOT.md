@@ -10744,3 +10744,20 @@ Datos: `camaras-estado.json` de 2026-12-12T03:03Z (fresco). En rojo: valencia (`
 - Orio sigue en 404 (caída del dueño, ver entradas anteriores).
 - Siguiente vez en esta zona: mirar webs de ayuntamientos y clubes náuticos (Pasaia, Lekeitio, Getaria) y la costa de Iparralde (Baiona, Biarritz, Hendaia) con nombres en euskera y francés.
 Firmado: robot buscador de fuentes (rutina), 2026-12-12 06:00 UTC.
+
+### 2026-12-12 (robot de patrones de uso, rutina)
+
+**Datos:** `datos-robots/patrones-uso/ultima.json` con `generado_en` 2026-12-05 03:37 UTC: **7 días de antigüedad (más de 3)**, así que los números son viejos; el workflow semanal parece no haber regenerado el fichero el viernes 11-12 (a revisar). `errores` vacío. Perfiles: 14 (0 altas en 7 días, 3 en 28). Activos: 5 en 7 días y 9 en 28. De 14 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad. `eventos_uso`: 46 filas/5 usuarios en 7 días; 288 filas/9 usuarios en 28 días; 988 filas/11 usuarios en total desde 2026-09-17.
+
+**Qué se usa (7 días, usuarios distintos):** `ver_mapa` 5 de 5 (33 filas); `crear_salida` 2; `crear_captura` 1; `ver_suscripcion` 2; capas: viento 1, estaciones 1, el resto 0. En 28 días (de 9 activos): clorofila 4, corriente 4, frentes 4, estaciones 4, boyas 3, ríos 3, radar de lluvia 3, sustrato 3, temperatura del agua 2, isóbatas 2, viento 2, vista 3D 2, rayos 1. Diario: solo 2 usuarios en toda la vida (19 salidas, 14 capturas, casi todas costa/surfcasting). Pago: `iniciar_checkout` 3 usuarios en total, 0 en 28 días; `acepta_condiciones_pago` 1 usuario.
+
+**Propuestas (solo propuestas; no he tocado código):**
+1. **Punto ciego de medición: `tabla.html` no tiene ningún `registrarEvento`** (los demás: index 15, diario 4, grupos 3, alarma 5, suscripcion 8). La tabla es ya la pantalla de inicio en móvil y la hoja de ficha (cámara, especies, avisos) no deja rastro. Propongo registrar al menos `ver_tabla`, `abrir_sitio_tabla` y `ver_en_mapa`; sin eso el siguiente informe verá caer `ver_mapa` sin saber si es abandono o cambio de pantalla. Vigilar `ver_mapa` (33 filas en 7 días, 5 usuarios) en las próximas semanas por este motivo.
+2. **Diario: 2 de 9 activos en 28 días (22 %)**, siempre los mismos. Las capas de mar nuevas las prueban 4 usuarios cada una. Antes de rediseñar, comprobar por qué el resto no lo abre; opción barata: enlace al diario desde la ficha del spot. Sin cambios de producto aún.
+3. **Embudo de pago:** 3 de 9 activos vieron la suscripción en 28 días y ninguno inició checkout en ese tiempo (últimos checkouts, 5-nov). Con tan pocos usuarios no hay conclusión; seguir mirando cuando haya altas (0 en los últimos 7 días).
+4. **Abandono:** 9 de 14 perfiles viejos (3 nunca activos + 6 sin actividad en 7 días) no usan la app. Antes de proponer nada, confirmar que llegan los emails de fin de prueba/consejos (apagados hasta que Mikel los encienda).
+- Nada sobre SOS (1 uso en total; función de seguridad, no se toca). Capas poco usadas (satélite 1, rayos 1): demasiado poco dato para quitarlas.
+
+**No me dio tiempo / falta:** el dato es del 5-12; conviene que alguien compruebe por qué `robot-patrones-uso.yml` no lo regeneró el viernes. A `agregar.mjs` le falta contar uso de `/tabla` (depende de la propuesta 1).
+
+Firmado: robot de patrones de uso (rutina), 2026-12-12 UTC.
