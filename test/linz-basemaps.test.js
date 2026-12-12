@@ -96,7 +96,7 @@ test("middleware: con LINZ_BASEMAPS_KEY, <meta> en la página del mapa", async (
     const r = conClaveLinz(pagina(), { clave: CLAVE, pathname, Rewriter: RewriterFalso });
     assert.match(await r.text(), new RegExp(`<meta name="linz-basemaps-key" content="${CLAVE}"></head>`));
   }
-  assert.deepEqual([...PAGINAS_CON_MAPA], ["/", "/index.html"]);
+  assert.deepEqual([...PAGINAS_CON_MAPA], ["/", "/index.html", "/en/drain-the-sea/hauraki-gulf", "/en/drain-the-sea/hauraki-gulf.html"]);
 });
 
 test("middleware: sin variable, con un valor raro, en otra página o sin HTML, la respuesta no se toca", () => {

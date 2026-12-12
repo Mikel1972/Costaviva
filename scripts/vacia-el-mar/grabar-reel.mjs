@@ -22,7 +22,8 @@ import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
 const [zona, salida, ...resto] = process.argv.slice(2);
 if (!zona || !salida) { console.error("Uso: node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros a,b,c]"); process.exit(1); }
 const soloCuadros = resto[0] === "--cuadros" ? resto[1].split(",").map(Number) : null;
-const FPS = 30, W = 1080, H = 1920, ALTO_UTIL = 1260;
+// 540×960 CSS a densidad 2 = 1080×1920: etiquetas legibles en el móvil.
+const FPS = 30, W = 540, H = 960, ALTO_UTIL = 630, DPR = 2;
 
 const suave = (x) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const tramo = (t, a, b) => suave((t - a) / (b - a));
@@ -93,9 +94,9 @@ const navegador = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
-// Primero con la franja útil (1080×1260) para que la página calcule su vista
+// Primero con la franja útil (540×630 CSS = 1080×1260) para que la página calcule su vista
 // inicial ahí; luego a 1080×1920: la misma vista deja libres arriba y abajo.
-const ctx = await navegador.newContext({ viewport: { width: W, height: ALTO_UTIL }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: pagina.idioma });
+const ctx = await navegador.newContext({ viewport: { width: W, height: ALTO_UTIL }, deviceScaleFactor: DPR, reducedMotion: "reduce", locale: pagina.idioma });
 await prepararContexto(ctx, { conSesion: false });
 const p = await ctx.newPage();
 const errores = [];

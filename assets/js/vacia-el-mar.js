@@ -328,6 +328,55 @@ function montar(THREE, MapControls, D, H) {
   const pasoG = D.paso_km;
   const general = new THREE.Mesh(malla(H, nx, ny, -ancho / 2 + pasoG / 2, alto / 2 - pasoG / 2, pasoG, true), materialTerreno(texGeneral, nx, ny, pasoG));
   scene.add(general);
+  // Nueva Zelanda: foto de LINZ Basemaps en vivo (CC BY 4.0). La clave va
+  // ligada al dominio costaviva.org y la pone el middleware en <meta
+  // name="linz-basemaps-key"> (functions/_lib/linz-basemaps.js); nunca está en
+  // el repo. Sin ella (local, previews) la tierra sigue en crema. Las teselas
+  // WebMercator se pintan en un lienzo con la rejilla de la página (grados
+  // lineales) y ese lienzo es la foto general.
+  if (!D.foto && D.foto_linz) {
+    import("./capa-satelite.js").then(async ({ claveLinzDePagina, urlTeselaLinz }) => {
+      const clave = claveLinzDePagina();
+      if (!clave) { estado.fotoGeneral = "sin clave de LINZ"; return; }
+      estado.fotoGeneral = "pidiendo";
+      const tex = await fotoDeTeselas(urlTeselaLinz(clave), 11);
+      general.material.uniforms.foto.value = tex; general.material.uniforms.hayFoto.value = 1;
+      estado.fotoGeneral = `ok LINZ ${tex.image.width}×${tex.image.height}`; pedir();
+    }).catch((e) => { estado.fotoGeneral = `error LINZ: ${e?.message || e}`; pedir(); });
+  }
+  async function fotoDeTeselas(plantilla, z) {
+    const c = D.caja, latc = (c.sur + c.norte) / 2, lonc = (c.oeste + c.este) / 2;
+    const kx = 111.32 * Math.cos(latc * Math.PI / 180), ky = 110.57;
+    const oeste = lonc - ancho / 2 / kx, este = lonc + ancho / 2 / kx, norte = latc + alto / 2 / ky, sur = latc - alto / 2 / ky;
+    const n = 2 ** z, rad = Math.PI / 180;
+    const tx = (lon) => (lon + 180) / 360 * n;
+    const ty = (lat) => (1 - Math.log(Math.tan(lat * rad) + 1 / Math.cos(lat * rad)) / Math.PI) / 2 * n;
+    const latDe = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / rad;
+    const lienzoFoto = document.createElement("canvas");
+    lienzoFoto.width = 2048; lienzoFoto.height = Math.round(2048 * alto / ancho);
+    const g = lienzoFoto.getContext("2d");
+    g.fillStyle = "rgb(200,190,170)"; g.fillRect(0, 0, lienzoFoto.width, lienzoFoto.height);
+    const trabajos = [];
+    for (let y = Math.floor(ty(norte)); y <= Math.floor(ty(sur)); y++) for (let x = Math.floor(tx(oeste)); x <= Math.floor(tx(este)); x++) {
+      trabajos.push(new Promise((ok) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180, lat0 = latDe(y), lat1 = latDe(y + 1);
+          const px0 = (lon0 - oeste) / (este - oeste) * lienzoFoto.width, px1 = (lon1 - oeste) / (este - oeste) * lienzoFoto.width;
+          const py0 = (norte - lat0) / (norte - sur) * lienzoFoto.height, py1 = (norte - lat1) / (norte - sur) * lienzoFoto.height;
+          g.drawImage(img, px0, py0, px1 - px0, py1 - py0);
+          ok();
+        };
+        img.onerror = () => ok();   // tesela que falta (mar abierto): queda el relleno
+        img.src = plantilla.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+      }));
+    }
+    await Promise.all(trabajos);
+    const t = new THREE.CanvasTexture(lienzoFoto);
+    t.flipY = false; t.anisotropy = anisotropia; t.needsUpdate = true;
+    return t;
+  }
   if (D.foto) {
     estado.fotoGeneral = "pidiendo";
     cargarFoto(datos(D.foto)).then((t) => { general.material.uniforms.foto.value = t; general.material.uniforms.hayFoto.value = 1; estado.fotoGeneral = `ok ${t.image?.width}×${t.image?.height}`; pedir(); })

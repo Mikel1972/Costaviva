@@ -62,6 +62,7 @@ export const PAGINAS_VACIA = [
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).`,
       `Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).`,
+      `Aerial imagery: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution">LINZ CC BY 4.0 © Imagery Basemap contributors</a>.`,
       `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong>`,
     ],
     textos: {
