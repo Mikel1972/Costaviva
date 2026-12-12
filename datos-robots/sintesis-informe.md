@@ -1,17 +1,21 @@
-<!-- SINTESIS fecha=2026-12-11 hasta_commit=0916f3ef591a418c1d049cf32ca11240dedd89cd -->
+<!-- SINTESIS fecha=2026-12-12 hasta_commit=bf6fdb8b03068c7c10460f9d977d132f527396b1 -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas (05:50 UTC) revisó el estado de las 03:01 UTC: Altea y Benidorm ya se han recuperado (fallo puntual). Siguen caídas por el dueño Valencia (404, 332 fallos), Orio (sin respuesta, 225 fallos) y Pasaia (imagen plana); Bakio y Mundaka salen congeladas, pero era de noche, así que hay que revisarlas de día. En Windy y Rincón de la Victoria no pudo verificar nada desde la sesión. No cambió código. El texto no dice nada nuevo sobre calibración ni sobre pasadas de corrientes, presión o caudal.
+El robot de cámaras caídas pasó el 12-dic a las 05:45 UTC con el estado fresco de las 03:03 UTC: siguen en rojo Valencia (`origen_404`, el dueño no publica el fichero), Orio (stream `GIP_orio_169` en 404 mientras Zarautz y Deba, del mismo servidor, responden 200: caída del dueño), Pasaia (`frame_plano`), Bakio y Mundaka (`frame_congelado` de madrugada; revisar de día) y algunas externas (Rincón de la Victoria y Windy, sin poder verificarse desde la sesión). Sin cambios de código y sin cambios respecto al 11-dic. Del resto de pasadas de datos (corrientes, presión, caudal) no hay entrada nueva en ROBOT.md.
+
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** no consta ninguno en las novedades de hoy.
+
+**Términos de búsqueda:** "webcam en directo playa Gipuzkoa Hondarribia Zumaia Getaria Pasaia Lekeitio cámara mar" (Gipuzkoa). No funcionó: solo salieron agregadores. No apareció ningún tipo de dueño nuevo. Para la próxima vez en esta zona: webs de ayuntamientos y clubes náuticos (Pasaia, Lekeitio, Getaria) y Iparralde (Baiona, Biarritz, Hendaia) con nombres en euskera y francés.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); no hay entrada suya.
-**Robot de patrones de uso:** no le tocaba pasar esta semana (sábados); no hay entrada suya.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); sin entrada suya.
+
+**Robot de patrones de uso:** no le tocaba pasar esta semana (corre los sábados) y no dejó entrada en las últimas 24 h.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-El robot buscador de fuentes (viernes, estudios sobre factores) miró turbidez y caudal/salinidad frente a capturas de lubina y dorada desde costa en Iberia y no encontró estudios aplicables; no tocó reglas, código ni `especies.json`. Concursos: no revisó ninguna federación.
+Sin entradas nuevas de buenas prácticas de otras apps ni de estudios institucionales en las últimas 24 h.
+
 **Robot de especies:** no le tocaba pasar hoy (corre los jueves).
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis. Solo hay tres pistas sin leer a fondo (Frontiers in Marine Science 2023 sobre caudal y lubina juvenil en Inglaterra y Gales; un estudio sudafricano antiguo sobre turbidez; Alós et al. 2015 sobre pesca recreativa en el Mediterráneo). Ninguna mide lo que buscábamos, así que no merecen integrarse.
+Ninguna fuente nueva desde la última síntesis. Lo que salió en la búsqueda de Gipuzkoa (Windfinder/Zumaia, enterat.com, in2thebeach, webcams.org.ru) son agregadores o reenvíos de YouTube, sin permiso del dueño ni encuadre comprobado: no se integró nada.
