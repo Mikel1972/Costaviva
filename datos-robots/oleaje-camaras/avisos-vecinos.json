@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T18:07:27.422Z",
+ "actualizado": "2026-12-12T18:37:27.371Z",
  "dias": 7,
  "repetidos": [
   {
@@ -8,6 +8,14 @@
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "zumaia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zumaia"
    ]
   },
   {
@@ -1711,6 +1719,24 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-12T17:37:24.580Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T18:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-12T18:37:27.371Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T00:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-12T18:37:27.371Z"
   }
  ]
 }
