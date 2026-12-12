@@ -1,37 +1,53 @@
 {
- "generado_en": "2026-12-05T03:37:13.597Z",
+ "generado_en": "2026-12-12T11:50:11.806Z",
  "nota": "Solo agregados. Un valor aparece si lo usan al menos 2 usuarios distintos; el resto va en \"otros\". Sin cuentas de prueba.",
  "perfiles": {
-  "total": 14,
-  "aprobados": 14,
-  "altas_7d": 0,
+  "total": 16,
+  "aprobados": 16,
+  "altas_7d": 2,
   "altas_28d": 3
  },
  "usuarios_activos": {
-  "7d": 5,
+  "7d": 4,
   "28d": 9
  },
  "abandono": {
   "perfiles_con_mas_de_7_dias": 14,
   "nunca_activos": 3,
-  "sin_actividad_en_7_dias": 6,
-  "activos_en_7_dias": 5
+  "sin_actividad_en_7_dias": 9,
+  "activos_en_7_dias": 2
  },
  "eventos_uso": {
   "7d": {
-   "filas": 46,
-   "usuarios": 5
+   "filas": 58,
+   "usuarios": 4
   },
   "28d": {
-   "filas": 288,
+   "filas": 204,
    "usuarios": 9
   },
   "total": {
-   "filas": 988,
-   "usuarios": 11
+   "filas": 1046,
+   "usuarios": 13
   },
   "primero": "2026-09-17T17:29:34.481857+00:00",
   "por_tipo": {
+   "abrir_tabla": {
+    "7d": {
+     "filas": 17,
+     "usuarios": 3
+    },
+    "28d": {
+     "filas": 17,
+     "usuarios": 3
+    },
+    "total": {
+     "filas": 17,
+     "usuarios": 3
+    },
+    "primero": "2026-12-09T10:12:53.606714+00:00",
+    "ultimo": "2026-12-12T05:15:18.138103+00:00"
+   },
    "acepta_condiciones_pago": {
     "7d": {
      "filas": 0,
@@ -59,8 +75,8 @@
    },
    "aviso_mar_bueno_si": {
     "7d": {
-     "filas": 1,
-     "usuarios": 1
+     "filas": 0,
+     "usuarios": 0
     },
     "28d": {
      "filas": 1,
@@ -79,15 +95,15 @@
      "usuarios": 1
     },
     "28d": {
-     "filas": 9,
-     "usuarios": 2
+     "filas": 6,
+     "usuarios": 1
     },
     "total": {
-     "filas": 14,
+     "filas": 17,
      "usuarios": 2
     },
     "primero": "2026-10-09T14:54:13.397454+00:00",
-    "ultimo": "2026-12-04T00:10:50.79071+00:00",
+    "ultimo": "2026-12-07T14:22:30.914408+00:00",
     "detalle": {
      "especie": {
       "valores": [
@@ -98,8 +114,8 @@
        }
       ],
       "otros_con_menos_de_2_usuarios": {
-       "valores": 7,
-       "veces": 12
+       "valores": 10,
+       "veces": 15
       }
      },
      "tecnica": {
@@ -112,7 +128,7 @@
       ],
       "otros_con_menos_de_2_usuarios": {
        "valores": 1,
-       "veces": 7
+       "veces": 10
       }
      }
     }
@@ -120,18 +136,18 @@
    "crear_salida": {
     "7d": {
      "filas": 3,
-     "usuarios": 2
+     "usuarios": 1
     },
     "28d": {
-     "filas": 8,
+     "filas": 7,
      "usuarios": 2
     },
     "total": {
-     "filas": 19,
+     "filas": 22,
      "usuarios": 2
     },
     "primero": "2026-09-19T13:44:35.849044+00:00",
-    "ultimo": "2026-12-03T22:49:23.777243+00:00",
+    "ultimo": "2026-12-08T09:18:51.040193+00:00",
     "detalle": {
      "tipo_salida": {
       "valores": [
@@ -143,39 +159,45 @@
       ],
       "otros_con_menos_de_2_usuarios": {
        "valores": 1,
-       "veces": 4
+       "veces": 7
       }
      }
     }
    },
    "crear_ubicacion_personalizada": {
     "7d": {
-     "filas": 0,
-     "usuarios": 0
-    },
-    "28d": {
-     "filas": 0,
-     "usuarios": 0
-    },
-    "total": {
-     "filas": 1,
+     "filas": 3,
      "usuarios": 1
     },
+    "28d": {
+     "filas": 3,
+     "usuarios": 1
+    },
+    "total": {
+     "filas": 4,
+     "usuarios": 2
+    },
     "primero": "2026-10-09T14:51:53.212402+00:00",
-    "ultimo": "2026-10-09T14:51:53.212402+00:00",
+    "ultimo": "2026-12-12T05:14:05.096486+00:00",
     "detalle": {
      "tipo": {
       "valores": [],
       "otros_con_menos_de_2_usuarios": {
-       "valores": 1,
-       "veces": 1
+       "valores": 2,
+       "veces": 4
       }
      },
      "publica": {
-      "valores": [],
+      "valores": [
+       {
+        "valor": "false",
+        "veces": 4,
+        "usuarios": 2
+       }
+      ],
       "otros_con_menos_de_2_usuarios": {
-       "valores": 1,
-       "veces": 1
+       "valores": 0,
+       "veces": 0
       }
      }
     }
@@ -222,8 +244,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 2,
-     "usuarios": 2
+     "filas": 0,
+     "usuarios": 0
     },
     "total": {
      "filas": 10,
@@ -345,8 +367,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 7,
-     "usuarios": 3
+     "filas": 3,
+     "usuarios": 1
     },
     "total": {
      "filas": 29,
@@ -357,44 +379,44 @@
    },
    "ver_capa_clorofila": {
     "7d": {
-     "filas": 0,
-     "usuarios": 0
+     "filas": 2,
+     "usuarios": 2
     },
     "28d": {
-     "filas": 5,
-     "usuarios": 4
+     "filas": 3,
+     "usuarios": 2
     },
     "total": {
-     "filas": 44,
-     "usuarios": 7
+     "filas": 46,
+     "usuarios": 8
     },
     "primero": "2026-10-08T15:29:54.719875+00:00",
-    "ultimo": "2026-11-20T10:50:53.443904+00:00"
+    "ultimo": "2026-12-09T12:38:35.610938+00:00"
    },
    "ver_capa_corriente": {
     "7d": {
+     "filas": 2,
+     "usuarios": 2
+    },
+    "28d": {
+     "filas": 2,
+     "usuarios": 2
+    },
+    "total": {
+     "filas": 29,
+     "usuarios": 6
+    },
+    "primero": "2026-10-09T07:37:10.436286+00:00",
+    "ultimo": "2026-12-09T12:42:31.968335+00:00"
+   },
+   "ver_capa_estaciones": {
+    "7d": {
      "filas": 0,
      "usuarios": 0
     },
     "28d": {
-     "filas": 5,
-     "usuarios": 4
-    },
-    "total": {
-     "filas": 27,
-     "usuarios": 5
-    },
-    "primero": "2026-10-09T07:37:10.436286+00:00",
-    "ultimo": "2026-11-10T19:37:13.755683+00:00"
-   },
-   "ver_capa_estaciones": {
-    "7d": {
      "filas": 1,
      "usuarios": 1
-    },
-    "28d": {
-     "filas": 5,
-     "usuarios": 4
     },
     "total": {
      "filas": 27,
@@ -405,19 +427,19 @@
    },
    "ver_capa_frentes": {
     "7d": {
-     "filas": 0,
-     "usuarios": 0
+     "filas": 1,
+     "usuarios": 1
     },
     "28d": {
-     "filas": 6,
-     "usuarios": 4
+     "filas": 2,
+     "usuarios": 2
     },
     "total": {
-     "filas": 41,
-     "usuarios": 4
+     "filas": 42,
+     "usuarios": 5
     },
     "primero": "2026-10-09T07:11:37.381025+00:00",
-    "ultimo": "2026-11-19T19:11:27.459918+00:00"
+    "ultimo": "2026-12-09T12:41:03.071261+00:00"
    },
    "ver_capa_isobatas": {
     "7d": {
@@ -425,8 +447,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 4,
-     "usuarios": 2
+     "filas": 0,
+     "usuarios": 0
     },
     "total": {
      "filas": 15,
@@ -441,8 +463,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 7,
-     "usuarios": 3
+     "filas": 1,
+     "usuarios": 1
     },
     "total": {
      "filas": 23,
@@ -457,8 +479,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 1,
-     "usuarios": 1
+     "filas": 0,
+     "usuarios": 0
     },
     "total": {
      "filas": 13,
@@ -473,8 +495,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 8,
-     "usuarios": 3
+     "filas": 2,
+     "usuarios": 1
     },
     "total": {
      "filas": 28,
@@ -485,60 +507,60 @@
    },
    "ver_capa_satelite": {
     "7d": {
-     "filas": 0,
-     "usuarios": 0
+     "filas": 1,
+     "usuarios": 1
     },
     "28d": {
      "filas": 1,
      "usuarios": 1
     },
     "total": {
-     "filas": 1,
-     "usuarios": 1
+     "filas": 2,
+     "usuarios": 2
     },
     "primero": "2026-11-09T09:42:37.233004+00:00",
-    "ultimo": "2026-11-09T09:42:37.233004+00:00"
+    "ultimo": "2026-12-09T12:42:10.292675+00:00"
    },
    "ver_capa_sustrato": {
     "7d": {
-     "filas": 0,
-     "usuarios": 0
-    },
-    "28d": {
-     "filas": 5,
-     "usuarios": 3
-    },
-    "total": {
-     "filas": 26,
-     "usuarios": 7
-    },
-    "primero": "2026-10-08T13:09:16.060554+00:00",
-    "ultimo": "2026-11-09T09:41:19.731885+00:00"
-   },
-   "ver_capa_temperatura_agua": {
-    "7d": {
-     "filas": 0,
-     "usuarios": 0
-    },
-    "28d": {
-     "filas": 4,
-     "usuarios": 2
-    },
-    "total": {
-     "filas": 35,
-     "usuarios": 5
-    },
-    "primero": "2026-10-08T15:30:20.40891+00:00",
-    "ultimo": "2026-11-20T10:50:49.319548+00:00"
-   },
-   "ver_capa_viento": {
-    "7d": {
-     "filas": 2,
+     "filas": 1,
      "usuarios": 1
     },
     "28d": {
-     "filas": 9,
+     "filas": 1,
+     "usuarios": 1
+    },
+    "total": {
+     "filas": 27,
+     "usuarios": 8
+    },
+    "primero": "2026-10-08T13:09:16.060554+00:00",
+    "ultimo": "2026-12-09T12:43:07.634004+00:00"
+   },
+   "ver_capa_temperatura_agua": {
+    "7d": {
+     "filas": 3,
      "usuarios": 2
+    },
+    "28d": {
+     "filas": 5,
+     "usuarios": 2
+    },
+    "total": {
+     "filas": 38,
+     "usuarios": 6
+    },
+    "primero": "2026-10-08T15:30:20.40891+00:00",
+    "ultimo": "2026-12-09T12:38:59.560246+00:00"
+   },
+   "ver_capa_viento": {
+    "7d": {
+     "filas": 0,
+     "usuarios": 0
+    },
+    "28d": {
+     "filas": 2,
+     "usuarios": 1
     },
     "total": {
      "filas": 54,
@@ -549,35 +571,35 @@
    },
    "ver_mapa": {
     "7d": {
-     "filas": 33,
-     "usuarios": 5
+     "filas": 21,
+     "usuarios": 3
     },
     "28d": {
-     "filas": 192,
+     "filas": 143,
      "usuarios": 9
     },
     "total": {
-     "filas": 511,
-     "usuarios": 11
+     "filas": 532,
+     "usuarios": 13
     },
     "primero": "2026-09-17T17:29:34.481857+00:00",
-    "ultimo": "2026-12-04T23:27:34.109529+00:00"
+    "ultimo": "2026-12-12T05:15:47.405148+00:00"
    },
    "ver_suscripcion": {
     "7d": {
-     "filas": 3,
-     "usuarios": 2
+     "filas": 1,
+     "usuarios": 1
     },
     "28d": {
      "filas": 4,
      "usuarios": 3
     },
     "total": {
-     "filas": 39,
-     "usuarios": 5
+     "filas": 40,
+     "usuarios": 6
     },
     "primero": "2026-09-23T15:55:06.435739+00:00",
-    "ultimo": "2026-12-01T20:52:25.53045+00:00"
+    "ultimo": "2026-12-12T05:06:10.842396+00:00"
    },
    "ver_vista_3d": {
     "7d": {
@@ -585,8 +607,8 @@
      "usuarios": 0
     },
     "28d": {
-     "filas": 5,
-     "usuarios": 2
+     "filas": 0,
+     "usuarios": 0
     },
     "total": {
      "filas": 5,
@@ -597,12 +619,7 @@
    }
   },
   "por_dia_28d": {
-   "2026-11-07": 14,
-   "2026-11-08": 64,
-   "2026-11-09": 49,
-   "2026-11-10": 9,
-   "2026-11-11": 2,
-   "2026-11-14": 5,
+   "2026-11-14": 1,
    "2026-11-15": 5,
    "2026-11-16": 9,
    "2026-11-19": 20,
@@ -619,7 +636,13 @@
    "2026-12-01": 12,
    "2026-12-02": 4,
    "2026-12-03": 12,
-   "2026-12-04": 11
+   "2026-12-04": 11,
+   "2026-12-06": 6,
+   "2026-12-07": 5,
+   "2026-12-08": 3,
+   "2026-12-09": 26,
+   "2026-12-11": 2,
+   "2026-12-12": 16
   }
  },
  "capturas": {
@@ -628,11 +651,11 @@
    "usuarios": 1
   },
   "28d": {
-   "filas": 9,
-   "usuarios": 2
+   "filas": 6,
+   "usuarios": 1
   },
   "total": {
-   "filas": 14,
+   "filas": 17,
    "usuarios": 2
   },
   "especie": {
@@ -644,22 +667,22 @@
     }
    ],
    "otros_con_menos_de_2_usuarios": {
-    "valores": 5,
-    "veces": 12
+    "valores": 7,
+    "veces": 15
    }
   }
  },
  "salidas_pesca": {
   "7d": {
    "filas": 3,
-   "usuarios": 2
+   "usuarios": 1
   },
   "28d": {
-   "filas": 8,
+   "filas": 7,
    "usuarios": 2
   },
   "total": {
-   "filas": 16,
+   "filas": 19,
    "usuarios": 2
   },
   "tipo_salida": {
@@ -672,14 +695,14 @@
    ],
    "otros_con_menos_de_2_usuarios": {
     "valores": 1,
-    "veces": 4
+    "veces": 7
    }
   },
   "spot_slug": {
    "valores": [
     {
      "valor": "(vacío)",
-     "veces": 4,
+     "veces": 7,
      "usuarios": 2
     }
    ],
@@ -701,8 +724,8 @@
   }
  },
  "spots_usuario": {
-  "total": 2,
-  "usuarios": 1
+  "total": 5,
+  "usuarios": 2
  },
  "cuentas_de_prueba_excluidas": 2,
  "errores": []
