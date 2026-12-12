@@ -45,6 +45,16 @@ const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const T = (() => { try { return JSON.parse($("textos").textContent); } catch { return {}; } })();
 const IDIOMA = document.documentElement.lang || "es";
 const fmt = (m) => fmtNivel(m, IDIOMA);
+// Versión de los datos de la zona (huella de sus ficheros, la pone
+// generar-paginas.mjs en <main data-version>): va en cada URL de datos, así
+// un navegador con la versión vieja en caché (un día) no la reutiliza. Pasó
+// el 2026-12-12: el iPhone de Mikel siguió con el JSON sin fotos.
+const VERSION_DATOS = document.querySelector("main")?.dataset.version || "";
+const datos = (r) => `${DIR_ZONAS}/${r}${VERSION_DATOS ? `?v=${VERSION_DATOS}` : ""}`;
+// ?debug=1: recuadro con lo que dice el navegador de WebGL y qué fotos y
+// teselas han cargado (para depurar en un móvil sin consola).
+const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
+const estado = { fotoGeneral: "sin foto", fotosOk: 0, fotosError: [], teselasOk: 0, teselasError: 0 };
 
 function webgl2() {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
@@ -67,12 +77,12 @@ async function arrancar() {
   const zona = zonaDePagina(document.querySelector("main")?.dataset.zona);
   let THREE, OrbitControls, meta, buf;
   try {
-    const pedirMeta = bajar(`${DIR_ZONAS}/${zona}.json`, "json");
+    const pedirMeta = bajar(datos(`${zona}.json`), "json");
     [THREE, { OrbitControls }, meta, buf] = await Promise.all([
       import(`${VENDOR}/three.module.min.js`),
       import(`${VENDOR}/OrbitControls.js`),
       pedirMeta,
-      pedirMeta.then((m) => bajar(`${DIR_ZONAS}/${m.alturas}`)),
+      pedirMeta.then((m) => bajar(datos(m.alturas))),
     ]);
   } catch (e) {
     $("cargando").textContent = T.error || "Error";
@@ -93,6 +103,29 @@ function montar(THREE, OrbitControls, D, H) {
     renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (e) { sinWebgl(); return; }
   renderer.setClearColor(0x000000, 0);
+  let cajaDebug = null;
+  if (DEBUG) {
+    cajaDebug = document.createElement("pre");
+    cajaDebug.id = "debug";
+    cajaDebug.style.cssText = "position:absolute;left:8px;bottom:34px;max-width:calc(100% - 16px);max-height:45%;overflow:auto;margin:0;padding:5px 7px;font:10px/1.3 ui-monospace,monospace;white-space:pre-wrap;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:8px;opacity:.92;z-index:3;pointer-events:auto";
+    lienzo.parentElement.appendChild(cajaDebug);
+  }
+  const gl = renderer.getContext();
+  const infoGl = (() => {
+    try {
+      const alta = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+      const media = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      return [
+        `${gl.getParameter(gl.VERSION)} · ${gl.getParameter(gl.SHADING_LANGUAGE_VERSION)}`,
+        `GPU: ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)}`,
+        `highp frag: precisión ${alta.precision} bits (rango ${alta.rangeMin}/${alta.rangeMax}) · mediump ${media.precision}`,
+        `unidades de textura (frag): ${gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)} · textura máx. ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}`,
+        `float linear: ${!!gl.getExtension("OES_texture_float_linear")} · anisótropo: ${renderer.capabilities.getMaxAnisotropy()} · three precision: ${renderer.capabilities.precision}`,
+        `UA: ${navigator.userAgent}`,
+      ].join("\n");
+    } catch (e) { return `info GL: ${e}`; }
+  })();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 4000);
 
@@ -188,7 +221,7 @@ function montar(THREE, OrbitControls, D, H) {
         in float pared; out vec2 vUv; out vec3 vPos; out float vPared;
         void main() { vUv = uv; vPos = position; vPared = pared; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
-        precision highp float;
+        precision highp float; precision highp int; precision highp sampler2D;
         ${comun}
         uniform vec3 luz; uniform float veril; uniform vec4 tapas[${MAX_TAPAS}]; uniform int nTapas;
         uniform sampler2D foto; uniform float hayFoto;
@@ -266,8 +299,11 @@ function montar(THREE, OrbitControls, D, H) {
   const pasoG = D.paso_km;
   const general = new THREE.Mesh(malla(H, nx, ny, -ancho / 2 + pasoG / 2, alto / 2 - pasoG / 2, pasoG, true), materialTerreno(texGeneral, nx, ny, pasoG));
   scene.add(general);
-  if (D.foto) cargarFoto(`${DIR_ZONAS}/${D.foto}`).then((t) => { general.material.uniforms.foto.value = t; general.material.uniforms.hayFoto.value = 1; pedir(); })
-    .catch((e) => console.warn("vacia-el-mar: foto general", e));
+  if (D.foto) {
+    estado.fotoGeneral = "pidiendo";
+    cargarFoto(datos(D.foto)).then((t) => { general.material.uniforms.foto.value = t; general.material.uniforms.hayFoto.value = 1; estado.fotoGeneral = `ok ${t.image?.width}×${t.image?.height}`; pedir(); })
+      .catch((e) => { estado.fotoGeneral = `error: ${e?.message || e?.type || e}`; console.warn("vacia-el-mar: foto general", e); pedir(); });
+  }
 
   // Agua: caja de la base al nivel. La tapa se tapa sola con la prueba de
   // profundidad donde el fondo asoma; las paredes de cristal, solo donde hay agua.
@@ -284,7 +320,7 @@ function montar(THREE, OrbitControls, D, H) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: `
-      precision highp float;
+      precision highp float; precision highp int; precision highp sampler2D;
       ${comun}
       uniform vec3 luz; uniform vec2 caja;
       in vec3 vPos; out vec4 color;
@@ -299,12 +335,14 @@ function montar(THREE, OrbitControls, D, H) {
         vec3 c = mix(vec3(0.16, 0.50, 0.84), vec3(0.05, 0.22, 0.62), smoothstep(0.0, 1200.0, prof));
         float a = tapa ? mix(0.70, 0.94, smoothstep(0.0, 300.0, prof)) : 0.80;
         if (tapa) {
+          // Superficie lisa: el rizado con senos del reel salía en el iPhone
+          // como una rejilla de manchas (2026-12-12). Solo un brillo ancho y
+          // el reflejo del cielo en rasante.
           vec3 v = normalize(cameraPosition - vPos);
-          vec2 q = vPos.xz * 0.35;
-          vec3 n = normalize(vec3(0.03 * sin(q.x * 3.1) + 0.02 * sin(q.y * 4.7), 1.0, 0.03 * cos(q.y * 2.3)));
-          float spec = pow(max(dot(reflect(-luz, n), v), 0.0), 60.0);
+          vec3 n = vec3(0.0, 1.0, 0.0);
+          float spec = pow(max(dot(reflect(-luz, n), v), 0.0), 8.0);
           float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-          c += vec3(1.0, 0.95, 0.85) * spec * 0.35 + vec3(0.6, 0.75, 1.0) * fres * 0.25;
+          c += vec3(1.0, 0.95, 0.85) * spec * 0.12 + vec3(0.6, 0.75, 1.0) * fres * 0.25;
         } else {
           c *= 0.85;
         }
@@ -337,16 +375,18 @@ function montar(THREE, OrbitControls, D, H) {
   async function cargar(t) {
     t.estado = "pidiendo"; pidiendo++;
     try {
-      const [bin, fotoT] = await Promise.all([bajar(`${DIR_ZONAS}/${t.archivo}`), t.foto ? cargarFoto(`${DIR_ZONAS}/${t.foto}`).catch(() => null) : null]);
+      const [bin, fotoT] = await Promise.all([bajar(datos(t.archivo)), t.foto ? cargarFoto(datos(t.foto)).then((f) => { estado.fotosOk++; return f; })
+        .catch((e) => { estado.fotosError.push(`${t.foto}: ${e?.message || e?.type || e}`); return null; }) : null]);
       const h = decodificar(bin, t.min_m, t.max_m);
       if (t.estado !== "pidiendo") { fotoT?.dispose(); return; }   // ya no hace falta
       t.h = h;
       t.malla = new THREE.Mesh(malla(h, t.nx, t.ny, t.x0, t.y0, t.paso_km, false), materialTerreno(textura(h, t.nx, t.ny), t.nx, t.ny, t.paso_km));
       if (fotoT) { t.malla.material.uniforms.foto.value = fotoT; t.malla.material.uniforms.hayFoto.value = 1; }
       scene.add(t.malla);
-      t.estado = "lista";
+      t.estado = "lista"; estado.teselasOk++;
       ponerTapas(); pedir();
     } catch (e) {
+      estado.teselasError++;
       t.estado = "error"; console.warn("vacia-el-mar: tesela", t.archivo, e);
     } finally { pidiendo--; revisarLod(); }
   }
@@ -578,6 +618,12 @@ function montar(THREE, OrbitControls, D, H) {
     ajustarPlanos();
     renderer.render(scene, camera);
     colocarEtiquetas(anchoPx, altoPx);
+    if (cajaDebug) {
+      cajaDebug.textContent = `${infoGl}\nzona ${D.zona} · datos v=${VERSION_DATOS || "(sin)"} · dpr ${renderer.getPixelRatio()} (dispositivo ${window.devicePixelRatio}) · ${fps.ultimo} fps\n` +
+        `foto general: ${estado.fotoGeneral}\nteselas listas ${teselas.filter((q) => q.estado === "lista").length} (cargadas ${estado.teselasOk}, errores ${estado.teselasError}) · fotos de tesela ok ${estado.fotosOk}, errores ${estado.fotosError.length}` +
+        (estado.fotosError.length ? `\n${estado.fotosError.slice(-3).join("\n")}` : "") +
+        `\ncámara a ${camera.position.distanceTo(controls.target).toFixed(1)} km · nivel ${Math.round(U.nivel.value)} m`;
+    }
     if (sigue) {
       if (!fps.desde) fps.desde = t;
       fps.cuadros++;

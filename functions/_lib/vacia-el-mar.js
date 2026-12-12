@@ -85,7 +85,9 @@ export function destinoVaciaElMar(search) {
 
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function htmlVaciaElMar(p) {
+// version: huella de los ficheros de datos de la zona (generar-paginas.mjs);
+// la página la pasa en cada URL de datos para saltarse la caché vieja.
+export function htmlVaciaElMar(p, version = "") {
   const T = p.textos;
   const url = DOMINIO + p.ruta;
   return `<!DOCTYPE html>
@@ -126,7 +128,7 @@ export function htmlVaciaElMar(p) {
   <a class="ir" href="/">${esc(p.marca)}</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="${p.zona}">
+<main data-zona="${p.zona}" data-version="${esc(version)}">
   <h1>${p.h1}</h1>
   <p class="entrada">${p.entrada}</p>
 

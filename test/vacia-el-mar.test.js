@@ -114,6 +114,14 @@ for (const p of PAGINAS_VACIA) {
   });
 }
 
+test("cada URL de datos lleva la huella de la zona (caché vieja) y los shaders piden highp", () => {
+  const js = leer("assets/js/vacia-el-mar.js");
+  assert.equal((js.match(/\$\{DIR_ZONAS\}\//g) || []).length, 1, "solo dentro de datos()");
+  assert.equal((js.match(/precision highp float; precision highp int; precision highp sampler2D;/g) || []).length, 2);
+  assert.doesNotMatch(js, /sin\(q\.x/, "sin rizado periódico en el agua (rejilla de manchas en iOS)");
+  for (const p of PAGINAS_VACIA) assert.match(leer(p.archivo), /data-version="[0-9a-f]{12}"/);
+});
+
 test("three.js alojado aquí con su licencia MIT", () => {
   const dir = "assets/vendor/three-0.170.0";
   assert.match(leer(`${dir}/LICENSE.txt`), /MIT License/);
