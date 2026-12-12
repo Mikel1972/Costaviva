@@ -37,7 +37,7 @@ export const PAGINAS_VACIA = [
     ],
     textos: {
       rotulo: "NIVEL DEL MAR", deslizador: "Nivel del mar", ayuda: "Gira con un dedo · acerca con dos · doble toque: ir ahí",
-      verTodo: "Ver todo", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
+      verTodo: "Ver todo", completa: "⛶ Pantalla completa", salir: "✕ Salir", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
       sinWebgl: "Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:",
       copiado: "Enlace copiado. Pégalo donde quieras.", copia: "Copia este enlace:", metros: "metros", error: "No se ha podido cargar el relieve. Prueba a recargar la página.",
     },
@@ -65,7 +65,7 @@ export const PAGINAS_VACIA = [
     ],
     textos: {
       rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Rotate with one finger · zoom with two · double tap: go there",
-      verTodo: "Show all", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
+      verTodo: "Show all", completa: "⛶ Full screen", salir: "✕ Exit", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
       sinWebgl: "Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:",
       copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
     },
@@ -138,6 +138,7 @@ export function htmlVaciaElMar(p, version = "") {
     <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">${esc(T.rotulo)}</span><output id="cifra">0 m</output></div>
     <p class="ayuda" id="ayuda">${esc(T.ayuda)}</p>
     <button type="button" id="ver-todo">${esc(T.verTodo)}</button>
+    <button type="button" id="completa" aria-pressed="false">${esc(T.completa)}</button>
     <div class="cargando" id="cargando">${esc(T.cargando)}</div>
     <div id="sin-webgl" hidden>
       <p>${esc(T.sinWebgl)}</p>

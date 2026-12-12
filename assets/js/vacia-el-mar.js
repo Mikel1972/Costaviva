@@ -26,7 +26,7 @@
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
 // Sin contador propio ni cookies.
-import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, sinSolapes } from "./vacia-el-mar-calculo.js";
+import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
 const VENDOR = "/assets/vendor/three-0.170.0";
@@ -36,6 +36,9 @@ const RAMPA = [
 ];
 // Paradas del botón con «reducir movimiento» (sin animación): saltos.
 const MAX_TAPAS = 24;
+// Fotos finas (~1,6 m/px, franja de costa) que puede usar a la vez cada malla:
+// una textura por hueco (H + foto + 6 = 8 de las 16 de un iPhone).
+const MAX_FINAS = 6;
 const DIST_MIN = 0.8;   // km: de cerca se ve 1-3 km de ancho
 
 const $ = (id) => document.getElementById(id);
@@ -105,10 +108,18 @@ function montar(THREE, OrbitControls, D, H) {
   renderer.setClearColor(0x000000, 0);
   let cajaDebug = null;
   if (DEBUG) {
+    // Encima de la escena (no sobre ella: no tapa ni se come los toques) y
+    // plegable tocando «Depuración».
+    const plegable = document.createElement("details");
+    plegable.open = true;
+    plegable.style.cssText = "margin:0 0 8px;font:10px/1.3 ui-monospace,monospace;color:var(--tinta-2)";
+    const titulo = document.createElement("summary");
+    titulo.textContent = "Depuración (?debug=1)";
     cajaDebug = document.createElement("pre");
     cajaDebug.id = "debug";
-    cajaDebug.style.cssText = "position:absolute;left:8px;bottom:34px;max-width:calc(100% - 16px);max-height:45%;overflow:auto;margin:0;padding:5px 7px;font:10px/1.3 ui-monospace,monospace;white-space:pre-wrap;background:var(--fondo);color:var(--tinta);border:1px solid var(--linea);border-radius:8px;opacity:.92;z-index:3;pointer-events:auto";
-    lienzo.parentElement.appendChild(cajaDebug);
+    cajaDebug.style.cssText = "margin:4px 0 0;padding:5px 7px;white-space:pre-wrap;background:var(--superficie);color:var(--tinta);border:1px solid var(--linea);border-radius:8px;pointer-events:none";
+    plegable.append(titulo, cajaDebug);
+    lienzo.closest(".escena").before(plegable);
   }
   const gl = renderer.getContext();
   const infoGl = (() => {
@@ -204,7 +215,9 @@ function montar(THREE, OrbitControls, D, H) {
   // caja que la textura de alturas, fila 0 = norte. Sin foto, esmalte crema.
   const sinFoto = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1);
   sinFoto.needsUpdate = true;
-  const anisotropia = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  // Mipmaps (los pone three por defecto) y filtro anisótropo al máximo que
+  // dé la GPU (hasta 16): sin él la foto se emborrona en rasante.
+  const anisotropia = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   const cargarFoto = (url) => new THREE.TextureLoader().loadAsync(url).then((t) => {
     t.flipY = false; t.anisotropy = anisotropia; t.needsUpdate = true;
     return t;
@@ -214,6 +227,8 @@ function montar(THREE, OrbitControls, D, H) {
       uniforms: {
         ...U, H: { value: tex }, tam: { value: new THREE.Vector2(w, hh) }, celdaM: { value: pasoKm * 1000 },
         foto: { value: sinFoto }, hayFoto: { value: 0 },
+        ...Object.fromEntries(Array.from({ length: MAX_FINAS }, (_, k) => [`fina${k}`, { value: sinFoto }])),
+        rectFinas: { value: Array.from({ length: MAX_FINAS }, () => new THREE.Vector4()) }, nFinas: { value: 0 },
         tapas: { value: Array.from({ length: MAX_TAPAS }, () => new THREE.Vector4()) }, nTapas: { value: 0 },
       },
       glslVersion: THREE.GLSL3,
@@ -225,6 +240,15 @@ function montar(THREE, OrbitControls, D, H) {
         ${comun}
         uniform vec3 luz; uniform float veril; uniform vec4 tapas[${MAX_TAPAS}]; uniform int nTapas;
         uniform sampler2D foto; uniform float hayFoto;
+        uniform vec4 rectFinas[${MAX_FINAS}]; uniform int nFinas;
+        ${Array.from({ length: MAX_FINAS }, (_, k) => `uniform sampler2D fina${k};`).join(" ")}
+        // Foto fina en este punto si la hay (rect: x0, yS, x1, yN en km). Los
+        // samplers no se pueden indexar con variables en GLSL ES 3.00: un if por hueco.
+        vec4 fotoFina(vec2 q) {
+          ${Array.from({ length: MAX_FINAS }, (_, k) => `if (${k} < nFinas) { vec4 r = rectFinas[${k}];
+            if (q.x >= r.x && q.x <= r.z && q.y >= r.y && q.y <= r.w) { vec4 m = texture(fina${k}, vec2((q.x - r.x) / (r.z - r.x), (r.w - q.y) / (r.w - r.y))); if (m.a > 0.5) return vec4(m.rgb, 1.0); } }`).join("\n          ")}
+          return vec4(0.0);
+        }
         in vec2 vUv; in vec3 vPos; in float vPared; out vec4 color;
         void main() {
           // Bajo una tesela más fina ya cargada, esta malla no se pinta.
@@ -233,7 +257,9 @@ function montar(THREE, OrbitControls, D, H) {
             vec4 r = tapas[k];
             if (vPos.x > r.x && vPos.x < r.z && -vPos.z > r.y && -vPos.z < r.w) discard;
           }
-          if (vPared > 0.5) {
+          // Pared: cualquier fragmento de un triángulo que toque el anillo de
+          // borde (con > 0.5 la mitad de la pared salía con la foto estirada).
+          if (vPared > 0.001) {
             // Pared del bloque: estratos por altura, más oscura hacia abajo.
             vec3 ng = normalize(cross(dFdx(vPos), dFdy(vPos)));
             float y = vPos.y / EX * 1000.0;
@@ -257,12 +283,14 @@ function montar(THREE, OrbitControls, D, H) {
               // Foto con un retoque para que case con la marca: algo menos de
               // saturación, un punto cálido (ocre) y más clara en las sombras.
               vec3 f = texture(foto, vUv).rgb;
+              vec4 ff = fotoFina(vec2(vPos.x, -vPos.z));
+              if (ff.a > 0.5) f = ff.rgb;
               float l = dot(f, vec3(0.299, 0.587, 0.114));
               f = mix(vec3(l), f, 0.82) * vec3(1.05, 1.0, 0.9);
               c = pow(clamp(f, 0.0, 1.0), vec3(0.85));
               c *= 0.55 + 0.62 * dif + 0.10 * rel;
               // Orilla: un hilo de arena hacia el agua.
-              c = mix(vec3(0.93, 0.85, 0.62), c, smoothstep(0.0, 6.0, h));
+              c = mix(vec3(0.93, 0.85, 0.62), c, smoothstep(0.0, 1.5, h));
             } else {
               c = mix(vec3(0.96, 0.93, 0.86), vec3(0.88, 0.82, 0.70), clamp(h / 900.0, 0.0, 1.0));
               c *= 0.30 + 0.85 * dif + 0.12 * rel;
@@ -384,7 +412,7 @@ function montar(THREE, OrbitControls, D, H) {
       if (fotoT) { t.malla.material.uniforms.foto.value = fotoT; t.malla.material.uniforms.hayFoto.value = 1; }
       scene.add(t.malla);
       t.estado = "lista"; estado.teselasOk++;
-      ponerTapas(); pedir();
+      ponerTapas(); ponerFinas(); pedir();
     } catch (e) {
       estado.teselasError++;
       t.estado = "error"; console.warn("vacia-el-mar: tesela", t.archivo, e);
@@ -399,6 +427,45 @@ function montar(THREE, OrbitControls, D, H) {
     }
     t.malla = null; t.h = null; t.estado = "no";
   }
+  // ---------------------------------------------- fotos finas de la costa
+  // Solo muy cerca (LOD_FINAS) y solo las que tocan la vista; mientras
+  // cargan se ve la foto de la tesela (nunca un hueco en blanco).
+  const finas = (D.fotos_finas || []).map((f) => ({ ...f, estado: "no", tex: null }));
+  function ponerFinas() {
+    const listas = finas.filter((f) => f.estado === "lista").sort((a, b) => distF(a) - distF(b));
+    const asignar = (mat, r) => {
+      const toca = r ? listas.filter((f) => f.x1 > r.x0 && f.x0 < r.x1 && f.yN > r.yS && f.yS < r.yN) : listas;
+      const n = Math.min(toca.length, MAX_FINAS);
+      for (let k = 0; k < MAX_FINAS; k++) {
+        mat.uniforms[`fina${k}`].value = k < n ? toca[k].tex : sinFoto;
+        if (k < n) mat.uniforms.rectFinas.value[k].set(toca[k].x0, toca[k].yS, toca[k].x1, toca[k].yN);
+      }
+      mat.uniforms.nFinas.value = n;
+    };
+    asignar(general.material, null);
+    for (const t of teselas) if (t.estado === "lista") asignar(t.malla.material, t.rect);
+  }
+  const distF = (f) => { const cx = (f.x0 + f.x1) / 2 - controls.target.x, cy = (f.yS + f.yN) / 2 + controls.target.z; return cx * cx + cy * cy; };
+  function revisarFinas(d) {
+    const necesarias = new Set(finasNecesarias(finas, controls.target.x, -controls.target.z, d));
+    let cambio = false;
+    for (const f of finas) {
+      if (!necesarias.has(f) && f.estado !== "no") {
+        if (f.tex) f.tex.dispose();
+        f.tex = null; f.estado = "no"; cambio = true;
+      }
+    }
+    for (const f of [...necesarias].filter((q) => q.estado === "no").sort((a, b) => distF(a) - distF(b)).slice(0, MAX_FINAS)) {
+      f.estado = "pidiendo";
+      cargarFoto(datos(f.archivo)).then((tex) => {
+        if (f.estado !== "pidiendo") { tex.dispose(); return; }
+        f.tex = tex; f.estado = "lista"; estado.finasOk = (estado.finasOk || 0) + 1;
+        ponerFinas(); pedir();
+      }).catch((e) => { f.estado = "error"; estado.fotosError.push(`${f.archivo}: ${e?.message || e?.type || e}`); });
+    }
+    if (cambio) { ponerFinas(); pedir(); }
+  }
+
   let lodPendiente = null;
   function revisarLod() {
     if (lodPendiente) return;
@@ -415,6 +482,7 @@ function montar(THREE, OrbitControls, D, H) {
         .sort((a, b) => b.nivel - a.nivel || dist2(a) - dist2(b));
       for (const t of faltan) { if (pidiendo >= 4) break; cargar(t); }
       if (cambio) { ponerTapas(); pedir(); }
+      revisarFinas(d);
     }, 200);
   }
   const dist2 = (t) => { const cx = (t.rect.x0 + t.rect.x1) / 2 - controls.target.x, cy = (t.rect.yS + t.rect.yN) / 2 + controls.target.z; return cx * cx + cy * cy; };
@@ -463,15 +531,47 @@ function montar(THREE, OrbitControls, D, H) {
   controls.minDistance = DIST_MIN;
   controls.maxDistance = 700;
   controls.rotateSpeed = 0.7;
+  // Vista inicial (y «Ver todo»): oblicua, norte arriba, 55° en vertical y
+  // 48° en horizontal, y la distancia y el punto mirado que hacen que las 8
+  // esquinas del bloque quepan en el lienzo con su proporción real (en
+  // vertical se deja recortar un poco los lados para que el bloque llene el
+  // alto). Se recalcula al girar el móvil o cambiar de tamaño mientras nadie
+  // haya movido la cámara. Nada de la cámara se guarda entre visitas. Las
+  // paredes cuentan solo hasta un décimo de su altura: abajo son casi del
+  // color del fondo y, si cuentan enteras, el bloque queda arriba y pequeño.
+  const prueba = new THREE.PerspectiveCamera();
+  const esquinas = [];
+  for (const x of [-ancho / 2, ancho / 2]) for (const z of [-alto / 2, alto / 2]) for (const y of [base * 0.1, kmz(Math.max(D.max_m, 0)) * 0.5]) esquinas.push(new THREE.Vector3(x, y, z));
+  const pv = new THREE.Vector3();
   function vistaInicial() {
-    const asp = camera.aspect, tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const elev = THREE.MathUtils.degToRad(asp < 1 ? 62 : 50);
-    // En vertical se recorta un poco de los lados para que la costa se vea grande.
-    const V = D.vista || { vertical: [0, 0], horizontal: [0, 0], ancho_vertical: 0.45 };
-    const dAncho = (ancho * (asp < 1 ? V.ancho_vertical : 0.56)) / (tanV * asp);
-    const dAlto = (alto * 0.62 * Math.sin(elev) + 0.1 * alto) / tanV;
-    const d = asp < 1 ? dAncho : Math.max(dAncho, dAlto);
-    return { objetivo: new THREE.Vector3(...(([x, z]) => [x, 0, z])(asp < 1 ? V.vertical : V.horizontal)), pos: (o) => new THREE.Vector3(0, Math.sin(elev) * d, Math.cos(elev) * d + o.z) };
+    const asp = camera.aspect;
+    const vertical = asp < 1;
+    const elev = THREE.MathUtils.degToRad(vertical ? 55 : 48);
+    // Cuanto más alto y estrecho el lienzo (pantalla completa en vertical),
+    // más se deja recortar de los lados para que el bloque llene el alto.
+    const limX = vertical ? Math.min(2.1, Math.max(1.5, 1.5 * 0.68 / asp)) : 0.96, limY = 0.9;
+    prueba.fov = camera.fov; prueba.aspect = asp; prueba.near = 0.5; prueba.far = 5000; prueba.updateProjectionMatrix();
+    const dir = new THREE.Vector3(0, Math.sin(elev), Math.cos(elev));
+    const encaja = (d, oz) => {
+      prueba.position.set(0, 0, oz).addScaledVector(dir, d);
+      prueba.lookAt(0, 0, oz); prueba.updateMatrixWorld();
+      let x = 0, yMin = Infinity, yMax = -Infinity;
+      for (const e of esquinas) { pv.copy(e).project(prueba); x = Math.max(x, Math.abs(pv.x)); yMin = Math.min(yMin, pv.y); yMax = Math.max(yMax, pv.y); }
+      return { cabe: x <= limX && yMax <= limY && yMin >= -limY, centro: (yMin + yMax) / 2 };
+    };
+    // La distancia más corta a la que cabe, y entre las que casi la igualan,
+    // la que deja el bloque centrado en alto.
+    const opciones = [];
+    for (let oz = -alto * 0.3; oz <= alto * 0.3; oz += alto / 60) {
+      let a = 5, b = 3000;
+      if (!encaja(b, oz).cabe) continue;
+      for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (encaja(m, oz).cabe) b = m; else a = m; }
+      opciones.push({ d: b, oz, centro: Math.abs(encaja(b, oz).centro) });
+    }
+    const dMin = Math.min(...opciones.map((o) => o.d));
+    const mejor = opciones.filter((o) => o.d <= dMin * 1.02).sort((p, q) => p.centro - q.centro)[0] || { d: 400, oz: 0 };
+    const objetivo = new THREE.Vector3(0, 0, mejor.oz);
+    return { objetivo, pos: (o) => o.clone().addScaledVector(dir, mejor.d) };
   }
   function encuadrar() {
     const v = vistaInicial();
@@ -515,7 +615,7 @@ function montar(THREE, OrbitControls, D, H) {
       ultimoToque.t = 0; enfocar(e.clientX, e.clientY);
     } else ultimoToque = { t: ahora, x: e.clientX, y: e.clientY };
   });
-  $("ver-todo").addEventListener("click", () => { const v = vistaInicial(); volar(v.objetivo, v.pos(v.objetivo)); });
+  $("ver-todo").addEventListener("click", () => { usuarioMovio = false; const v = vistaInicial(); volar(v.objetivo, v.pos(v.objetivo)); });
 
   // ------------------------------------------------------------- etiquetas
   const capa = $("etiquetas");
@@ -566,6 +666,8 @@ function montar(THREE, OrbitControls, D, H) {
   // cuadro) y baja de medio en medio si va a menos de 28 cuadros/s.
   let dprMax = Math.min(window.devicePixelRatio || 1, 2);
   let anchoPx = 0, altoPx = 0, dprPuesto = 0;
+  let usuarioMovio = false;
+  controls.addEventListener("start", () => { usuarioMovio = true; });
   function medir() {
     const r = lienzo.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
@@ -575,7 +677,7 @@ function montar(THREE, OrbitControls, D, H) {
     renderer.setPixelRatio(dprMax);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    if (nuevo) encuadrar();
+    if (nuevo || !usuarioMovio) encuadrar();
   }
   let distAntes = 0;
   function ajustarPlanos() {
@@ -599,6 +701,7 @@ function montar(THREE, OrbitControls, D, H) {
   window.__vaciaElMar = {
     fps: () => fps.ultimo, muestras: () => fps.muestras.slice(), dpr: () => renderer.getPixelRatio(), nivel: () => U.nivel.value,
     teselas: () => teselas.filter((t) => t.estado === "lista").map((t) => t.archivo),
+    finas: () => finas.filter((f) => f.estado === "lista").map((f) => f.archivo),
     camara: () => ({ d: camera.position.distanceTo(controls.target), objetivo: controls.target.toArray() }),
     // Para las capturas y las pruebas: mirar un punto (km) desde una distancia.
     mirar: (x, y, d, elevGrados = 55) => {
@@ -620,9 +723,9 @@ function montar(THREE, OrbitControls, D, H) {
     colocarEtiquetas(anchoPx, altoPx);
     if (cajaDebug) {
       cajaDebug.textContent = `${infoGl}\nzona ${D.zona} · datos v=${VERSION_DATOS || "(sin)"} · dpr ${renderer.getPixelRatio()} (dispositivo ${window.devicePixelRatio}) · ${fps.ultimo} fps\n` +
-        `foto general: ${estado.fotoGeneral}\nteselas listas ${teselas.filter((q) => q.estado === "lista").length} (cargadas ${estado.teselasOk}, errores ${estado.teselasError}) · fotos de tesela ok ${estado.fotosOk}, errores ${estado.fotosError.length}` +
+        `foto general: ${estado.fotoGeneral}\nteselas listas ${teselas.filter((q) => q.estado === "lista").length} (cargadas ${estado.teselasOk}, errores ${estado.teselasError}) · fotos de tesela ok ${estado.fotosOk}, errores ${estado.fotosError.length} · fotos finas listas ${finas.filter((f) => f.estado === "lista").length} de ${finas.length}` +
         (estado.fotosError.length ? `\n${estado.fotosError.slice(-3).join("\n")}` : "") +
-        `\ncámara a ${camera.position.distanceTo(controls.target).toFixed(1)} km · nivel ${Math.round(U.nivel.value)} m`;
+        `\ncámara a ${camera.position.distanceTo(controls.target).toFixed(1)} km, ${(90 - THREE.MathUtils.radToDeg(controls.getPolarAngle())).toFixed(0)}° sobre el horizonte · lienzo ${anchoPx}×${altoPx} (aspecto ${camera.aspect.toFixed(2)}) · nivel ${Math.round(U.nivel.value)} m`;
     }
     if (sigue) {
       if (!fps.desde) fps.desde = t;
@@ -638,6 +741,7 @@ function montar(THREE, OrbitControls, D, H) {
   }
   controls.addEventListener("change", () => { pedir(); revisarLod(); });
   new ResizeObserver(pedir).observe(lienzo);
+  window.addEventListener("orientationchange", () => setTimeout(pedir, 300));
 
   // ------------------------------------------------ deslizador y botones
   const desl = $("nivel"), cifra = $("cifra"), aviso = $("aviso");
@@ -697,6 +801,51 @@ function montar(THREE, OrbitControls, D, H) {
       aviso.textContent = `${T.copia} ${datos.url}`;
     }
   });
+
+  // ------------------------------------------------ pantalla completa
+  // API de pantalla completa donde la hay; en el iPhone (solo la tiene para
+  // vídeos) y si falla, «pseudo»: la clase .pantalla-completa en <html> fija
+  // la escena a toda la pantalla (assets/css/vacia-el-mar.css). En los dos
+  // casos los mandos se mudan dentro de la escena y flotan abajo. Se sale con
+  // el botón, Esc o el gesto de atrás (una entrada en el historial).
+  const escena = lienzo.closest(".escena"), mandos = document.querySelector(".mandos"), botonCompleta = $("completa");
+  const sitioMandos = { padre: mandos.parentNode, despues: mandos.nextSibling };
+  let completa = false, conApi = false, conHistorial = false;
+  function ponerCompleta(si) {
+    if (si === completa) return;
+    completa = si;
+    document.documentElement.classList.toggle("pantalla-completa", si);
+    if (si) escena.appendChild(mandos);
+    else sitioMandos.padre.insertBefore(mandos, sitioMandos.despues);
+    botonCompleta.textContent = si ? T.salir : T.completa;
+    botonCompleta.setAttribute("aria-pressed", String(si));
+    usuarioMovio = false;   // se reencuadra al nuevo tamaño
+    pedir();
+  }
+  async function entrar() {
+    ponerCompleta(true);
+    conApi = false;
+    const pedirApi = escena.requestFullscreen || escena.webkitRequestFullscreen;
+    if (pedirApi && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      try { await pedirApi.call(escena); conApi = true; } catch { conApi = false; }
+    }
+    if (!conApi) { try { history.pushState({ vaciaCompleta: 1 }, ""); conHistorial = true; } catch { conHistorial = false; } }
+  }
+  function salir({ desdeHistorial = false } = {}) {
+    if (!completa) return;
+    if (conApi && (document.fullscreenElement || document.webkitFullscreenElement)) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document).catch?.(() => {});
+    }
+    ponerCompleta(false);
+    if (conHistorial && !desdeHistorial) { conHistorial = false; history.back(); }
+    conHistorial = false;
+  }
+  botonCompleta.addEventListener("click", () => (completa ? salir() : entrar()));
+  const alCambiarApi = () => { if (conApi && !(document.fullscreenElement || document.webkitFullscreenElement)) { conApi = false; ponerCompleta(false); } };
+  document.addEventListener("fullscreenchange", alCambiarApi);
+  document.addEventListener("webkitfullscreenchange", alCambiarApi);
+  window.addEventListener("popstate", () => { if (completa && conHistorial) salir({ desdeHistorial: true }); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && completa && !conApi) salir(); });
 
   // ?m=200 abre con el mar ya bajado 200 m (lo que se comparte).
   const pedidoM = Number(new URLSearchParams(location.search).get("m"));

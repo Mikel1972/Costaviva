@@ -41,6 +41,15 @@ export function teselasNecesarias(teselas, x, y, distancia) {
   });
 }
 
+// Fotos finas de la costa (~1,6 m/px): solo con la cámara a menos de 7 km
+// del punto mirado (una vista de ~5 km de ancho) y las que tocan ese entorno.
+export const LOD_FINAS = { distancia: 7, radio: 0.8 };
+export function finasNecesarias(finas, x, y, distancia) {
+  if (distancia > LOD_FINAS.distancia) return [];
+  const radio = distancia * LOD_FINAS.radio + 0.3;
+  return finas.filter((f) => f.x1 >= x - radio && f.x0 <= x + radio && f.yN >= y - radio && f.yS <= y + radio);
+}
+
 // Etiquetas sin pisarse: se colocan por orden y se esconde la que choca con
 // una ya puesta. cajas: [{ x0, y0, x1, y1 } | null] en píxeles.
 export function sinSolapes(cajas) {

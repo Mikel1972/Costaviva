@@ -8307,6 +8307,20 @@ solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
   Nueva Zelanda LINZ Basemaps aerial (CC BY 4.0). **Nunca** EOX s2cloudless
   (no comercial). En el shader, foto solo en tierra (altura > 0), retocada
   (menos saturación, punto ocre) y un hilo de arena en la orilla.
+  **Fotos finas** (~1,6 m/px, 91 webp RGBA de 3,2 km, 21 MB): solo la franja
+  de tierra a menos de 1,5 km del mar y los pueblos de Bakio a Hondarribia
+  (PNOA); transparentes fuera. Se cargan con la cámara a menos de 7 km
+  (`LOD_FINAS`), hasta 6 por malla (un sampler por hueco). Si crecen mucho
+  (más costa), mejor un bucket R2 que el repo.
+- Cada URL de datos lleva `?v=<huella>` de la zona (`<main data-version>`,
+  generar-paginas.mjs): sin ella, un iPhone siguió un día con el JSON viejo.
+- **Pantalla completa** (botón ⛶): API de pantalla completa donde existe y,
+  en el iPhone, «pseudo» con la clase `.pantalla-completa` en `<html>`
+  (escena fija a 100dvh, mandos flotando abajo con safe-area); se sale con el
+  botón, Esc o atrás. `?debug=1`: recuadro de diagnóstico encima de la escena.
+- Vista inicial calculada con las esquinas del bloque y el aspecto real del
+  lienzo (55° en vertical, 48° en horizontal); se recalcula al girar mientras
+  nadie haya movido la cámara. Nunca se guarda la cámara entre visitas.
 - three.js 0.170.0 **alojado aquí** (`assets/vendor/three-0.170.0/`, MIT, con
   `LICENSE.txt`). Solo se importa con WebGL 2; sin él, mensaje e imagen OG.
   Se dibuja solo cuando algo cambia; densidad de píxeles con tope 2 que baja

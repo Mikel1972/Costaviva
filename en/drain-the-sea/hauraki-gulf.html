@@ -46,6 +46,7 @@
     <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">SEA LEVEL</span><output id="cifra">0 m</output></div>
     <p class="ayuda" id="ayuda">Rotate with one finger · zoom with two · double tap: go there</p>
     <button type="button" id="ver-todo">Show all</button>
+    <button type="button" id="completa" aria-pressed="false">⛶ Full screen</button>
     <div class="cargando" id="cargando">Loading the relief…</div>
     <div id="sin-webgl" hidden>
       <p>Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:</p>
@@ -74,7 +75,7 @@
     <p>Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong></p>
   </section>
 </main>
-<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Rotate with one finger · zoom with two · double tap: go there","verTodo":"Show all","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page."}</script>
+<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Rotate with one finger · zoom with two · double tap: go there","verTodo":"Show all","completa":"⛶ Full screen","salir":"✕ Exit","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page."}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>

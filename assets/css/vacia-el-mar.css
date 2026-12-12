@@ -46,7 +46,7 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
 .botones button { flex: 1 1 140px; min-height: 48px; font: inherit; font-weight: 700; font-size: 17px; border-radius: 12px; cursor: pointer;
   border: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--tinta); }
 .botones button.principal { background: var(--ocre); color: var(--sobre-ocre); border-color: var(--ocre); }
-#ver-todo:focus-visible, .botones button:focus-visible, input[type="range"]:focus-visible, a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+#ver-todo:focus-visible, #completa:focus-visible, .botones button:focus-visible, input[type="range"]:focus-visible, a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 #aviso { min-height: 1.4em; margin: 8px 0 0; font-size: 14px; color: var(--tinta-2); }
 .cta { margin: 22px 0 0; padding: 16px; border-radius: 16px; background: var(--superficie-2); border: 1px solid var(--linea); font-size: 17px; line-height: 1.4; }
 .cta a { color: var(--ocre); font-weight: 700; }
@@ -60,4 +60,35 @@ input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--
   .escena { grid-column: 1; grid-row: 3 / span 3; height: min(78vh, 760px); }
   .mandos, .cta, .creditos { grid-column: 2; }
   .mandos { margin-top: 0; }
+}
+
+/* Pantalla completa (2026-12-12, Mikel). Con la API de pantalla completa
+   donde existe (Android, ordenador) y, en el iPhone (no la tiene para nada
+   que no sea un vídeo), «pseudo pantalla completa»: la escena fija ocupando
+   toda la pantalla y el resto de la página oculto. Los mandos flotan abajo,
+   compactos, respetando las zonas seguras (muesca, barra de inicio). */
+#completa { position: absolute; right: 10px; top: 58px; min-height: 40px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 14px; border-radius: 999px;
+  border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); cursor: pointer; }
+html.pantalla-completa, html.pantalla-completa body { overflow: hidden; overscroll-behavior: none; }
+html.pantalla-completa .escena { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh; max-height: none;
+  border-radius: 0; border: 0; margin: 0; }
+html.pantalla-completa .nivel-cifra { left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); }
+html.pantalla-completa .nivel-cifra output { font-size: clamp(32px, 8vw, 56px); }
+html.pantalla-completa #ver-todo { right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+html.pantalla-completa #completa { right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 48px); }
+html.pantalla-completa .ayuda { display: none; }
+html.pantalla-completa .escena .mandos { position: absolute; z-index: 2; margin: 0; padding: 8px 10px;
+  left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+  max-width: 640px; margin-inline: auto; background: var(--fondo); opacity: .94; border-radius: 14px; }
+html.pantalla-completa .escena .mandos label, html.pantalla-completa .escena .marcas { display: none; }
+html.pantalla-completa .escena .mandos input[type="range"] { height: 36px; }
+html.pantalla-completa .escena .botones { gap: 6px; flex-wrap: nowrap; }
+html.pantalla-completa .escena .botones button { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 0 6px; white-space: nowrap; }
+html.pantalla-completa .escena #aviso { position: absolute; bottom: 100%; left: 0; margin: 0 0 6px; }
+html.pantalla-completa .escena #aviso:empty { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  html.pantalla-completa .escena .mandos { display: flex; align-items: center; gap: 8px; right: auto; width: min(560px, calc(100vw - 180px)); }
+  html.pantalla-completa .escena .mandos input[type="range"] { flex: 1 1 auto; min-width: 120px; }
+  html.pantalla-completa .escena .botones { flex: 0 0 auto; }
+  html.pantalla-completa .escena .botones button { flex: 0 0 auto; }
 }

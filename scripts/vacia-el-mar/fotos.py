@@ -47,6 +47,20 @@ FUENTES = {
     # Con clave: "hauraki": ["linz"] y LINZ_API_KEY en el entorno.
     "hauraki": [],
 }
+# Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
+# de Bermeo): teselas de 3,2 km a 2048 px (~1,6 m/px) solo en la franja de
+# costa (tierra a menos de 1,5 km del mar) y los pueblos, y solo donde hay
+# PNOA (al oeste del Bidasoa). La página las pide solo muy cerca.
+FINAS = {
+    "vasco": {
+        "fuente": "pnoa", "oeste_de": -1.78, "lado_km": 3.2, "px": 2048, "franja_km": 1.5,
+        "pueblos": {"Bakio": (-2.811, 43.429), "Bermeo": (-2.724, 43.421), "Mundaka": (-2.698, 43.407), "Elantxobe": (-2.638, 43.403),
+                    "Lekeitio": (-2.505, 43.363), "Ondarroa": (-2.419, 43.321), "Mutriku": (-2.385, 43.307), "Deba": (-2.352, 43.295),
+                    "Zumaia": (-2.252, 43.295), "Getaria": (-2.204, 43.303), "Zarautz": (-2.170, 43.284), "Orio": (-2.126, 43.279),
+                    "Donostia": (-1.981, 43.318), "Pasaia": (-1.920, 43.325), "Hondarribia": (-1.790, 43.366)},
+    },
+}
+CALIDAD_FINA = 70
 ANCHO_GENERAL = 2048
 LADO_TESELA = 512
 CALIDAD = 72
@@ -177,6 +191,52 @@ def main():
         x0, yN = t["x0"] - p / 2, t["y0"] + p / 2
         x1, yS = t["x0"] + (t["nx"] - 0.5) * p, t["y0"] - (t["ny"] - 0.5) * p
         t["foto"] = hacer("foto-" + os.path.basename(t["archivo"]).replace(".bin", ".webp"), x0, x1, yN, yS, LADO_TESELA)
+    cfg = FINAS.get(Z["zona"])
+    Z["fotos_finas"] = []
+    if cfg:
+        from scipy.ndimage import distance_transform_edt
+        tierra = H > 0
+        franja = tierra & (distance_transform_edt(tierra) * P <= cfg["franja_km"])
+        X100 = (np.arange(nx) + 0.5) * P - ancho / 2
+        Y100 = alto / 2 - (np.arange(ny) + 0.5) * P
+        for lon, lat in cfg["pueblos"].values():
+            x, y = (lon - lonc) * kx, (lat - latc) * ky
+            franja |= tierra & ((X100[None, :] - x) ** 2 + (Y100[:, None] - y) ** 2 <= cfg["franja_km"] ** 2)
+        franja &= (lonc + X100[None, :] / kx) < cfg["oeste_de"]
+        # Lo que se guarda de cada tesela: la franja más 300 m de margen (y el
+        # mar cercano, que la foto de la orilla sirve igual). Fuera, transparente:
+        # la página usa ahí la foto normal de la tesela y el webp pesa mucho menos.
+        from scipy.ndimage import binary_dilation
+        guardar = binary_dilation(franja, iterations=3)
+        L = cfg["lado_km"]
+        nti, ntj = math.ceil(ancho / L), math.ceil(alto / L)
+        for tj in range(ntj):
+            for ti in range(nti):
+                x0, yN = -ancho / 2 + ti * L, alto / 2 - tj * L
+                x1, yS = min(x0 + L, ancho / 2), max(yN - L, -alto / 2)
+                cols = (X100 >= x0) & (X100 < x1)
+                filas = (Y100 <= yN) & (Y100 > yS)
+                if not franja[np.ix_(filas, cols)].any():
+                    continue
+                w = cfg["px"]
+                h = max(2, int(round(w * (yN - yS) / (x1 - x0))))
+                bbox = (lonc + x0 / kx, latc + yS / ky, lonc + x1 / kx, latc + yN / ky)
+                xs = x0 + (np.arange(w) + 0.5) * (x1 - x0) / w
+                ys = yN - (np.arange(h) + 0.5) * (yN - yS) / h
+                ii = np.clip(((xs + ancho / 2) / P).astype(int), 0, nx - 1)
+                jj = np.clip(((alto / 2 - ys) / P).astype(int), 0, ny - 1)
+                dentro = guardar[jj[:, None], ii[None, :]]
+                im, falta = foto([cfg["fuente"]], bbox, w, h, cache, dentro)
+                ok = dentro & ~falta
+                im[~ok] = np.median(im[ok], axis=0) if ok.any() else np.array([120, 120, 100])
+                rgba = np.dstack([np.clip(im, 0, 255).astype(np.uint8), (ok * 255).astype(np.uint8)])
+                nombre = f"fina-{ti}-{tj}.webp"
+                f = os.path.join(carpeta_salida, nombre)
+                Image.fromarray(rgba, "RGBA").save(f, "WEBP", quality=CALIDAD_FINA, method=6)
+                Z["fotos_finas"].append({"archivo": os.path.relpath(f, os.path.dirname(ruta_json)), "x0": round(x0, 4), "x1": round(x1, 4), "yS": round(yS, 4), "yN": round(yN, 4)})
+                print(f"  {nombre}: {w}×{h}, {os.path.getsize(f) // 1024} KB", flush=True)
+        total = sum(os.path.getsize(os.path.join(os.path.dirname(ruta_json), t["archivo"])) for t in Z["fotos_finas"])
+        print(f"  fotos finas: {len(Z['fotos_finas'])}, {total / 1e6:.1f} MB", flush=True)
     Z["fuentes_foto"] = {
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",

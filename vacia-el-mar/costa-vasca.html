@@ -36,7 +36,7 @@
   <a class="ir" href="/">Ir a la app</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="vasco" data-version="55dfdd62cd98">
+<main data-zona="vasco" data-version="60b34538cb95">
   <h1>Vacía <em>el mar</em></h1>
   <p class="entrada">¿Qué hay bajo la costa vasca? Baja el nivel del mar y mira aparecer el veril de 50&nbsp;m, la plataforma llana y el cañón de Capbreton, que se hunde a más de 2.500&nbsp;m a pocos kilómetros de la playa. Es el relieve real, medido.</p>
 
@@ -46,6 +46,7 @@
     <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">NIVEL DEL MAR</span><output id="cifra">0 m</output></div>
     <p class="ayuda" id="ayuda">Gira con un dedo · acerca con dos · doble toque: ir ahí</p>
     <button type="button" id="ver-todo">Ver todo</button>
+    <button type="button" id="completa" aria-pressed="false">⛶ Pantalla completa</button>
     <div class="cargando" id="cargando">Cargando el relieve…</div>
     <div id="sin-webgl" hidden>
       <p>Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:</p>
@@ -77,7 +78,7 @@
     <p>De Bermeo (Bizkaia) a Capbreton (Landas): rejilla de 300 m de lejos, de 100 m al acercarse y de 25 m de Bermeo a Getaria y en la cabecera del cañón. <strong>Relieve exagerado ×5 en vertical. No sirve para navegar.</strong></p>
   </section>
 </main>
-<script type="application/json" id="textos">{"rotulo":"NIVEL DEL MAR","deslizador":"Nivel del mar","ayuda":"Gira con un dedo · acerca con dos · doble toque: ir ahí","verTodo":"Ver todo","cargando":"Cargando el relieve…","vaciar":"▶ Vaciar","pausa":"❚❚ Pausa","llenar":"↺ Llenar","compartir":"Compartir","sinWebgl":"Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:","copiado":"Enlace copiado. Pégalo donde quieras.","copia":"Copia este enlace:","metros":"metros","error":"No se ha podido cargar el relieve. Prueba a recargar la página."}</script>
+<script type="application/json" id="textos">{"rotulo":"NIVEL DEL MAR","deslizador":"Nivel del mar","ayuda":"Gira con un dedo · acerca con dos · doble toque: ir ahí","verTodo":"Ver todo","completa":"⛶ Pantalla completa","salir":"✕ Salir","cargando":"Cargando el relieve…","vaciar":"▶ Vaciar","pausa":"❚❚ Pausa","llenar":"↺ Llenar","compartir":"Compartir","sinWebgl":"Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:","copiado":"Enlace copiado. Pégalo donde quieras.","copia":"Copia este enlace:","metros":"metros","error":"No se ha podido cargar el relieve. Prueba a recargar la página."}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
