@@ -1533,6 +1533,26 @@ async function responderRegion(context, region) {
   const cacheKey = new Request(`${url.origin}/prevision?region=${region}${auth.publica ? "" : "&vista-previa=1"}`);
   // Calcula y guarda (con su hora). Devuelve { cuerpo, guardar }.
   const calcularYGuardar = async () => {
+    // Precalculada por el robot (2026-12-12, como la de España): calcularla
+    // aquí costaba 40-600 ms de CPU y el plan gratis corta a los 10 ms
+    // (aviso de Cloudflare: más de 100 cortes en 24 h). Se sirve el texto tal
+    // cual, sin parsearlo. En la caché cuenta desde que se lee (30 min
+    // fresca), salvo que la del robot ya tenga más de 30 min: entonces con su
+    // hora, para volver a leerla pronto. Si falta o tiene más de
+    // MAX_EDAD_PRECALCULADA_MIN, se calcula aquí como siempre.
+    const pre = auth.publica && REGIONES_PRECALCULADAS.includes(region)
+      ? await leerPrevisionPrecalculada(env, { ruta: rutaPrecalculadaRegion(region) })
+      : null;
+    if (pre) {
+      const guardar = cache.put(cacheKey, new Response(pre.texto, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": `public, max-age=${TTL_REGION_S + VIEJA_MAX_REGION_S}`,
+          "x-cv-generado": String(Math.round(Date.now() - (pre.edad * 60 > TTL_REGION_S ? pre.edad * 60000 : 0))),
+        },
+      }));
+      return { cuerpo: pre.texto, guardar };
+    }
     const datos = await previsionRegionNZ(spots, env, url.origin);
     const cuerpo = JSON.stringify(datos, null, 2);
     const conError = datos.spots.filter((s) => s.error).length;
@@ -1573,6 +1593,15 @@ async function responderRegion(context, region) {
 // hasta 45 min más mientras se recalcula detrás. Las copias de antes del
 // 2026-12-03 (sin x-cv-generado) se sirven como frescas hasta que caducan.
 export const TTL_REGION_S = 1800;
+// Regiones que el robot deja precalculadas (prevision-precalculada.yml).
+export const REGIONES_PRECALCULADAS = Object.freeze(["nz"]);
+export const rutaPrecalculadaRegion = (region) => `prevision/${region}.json`;
+// La previsión de una región como la sirve /prevision?region=<id>, para el
+// robot (scripts/prevision/precalcular.mjs). `env.ASSETS`: los ficheros del
+// repo (datos/nz/), que en Cloudflare sirve Pages.
+export function calcularPrevisionRegion(region, env, origen, ahora = Date.now()) {
+  return previsionRegionNZ(spotsDeRegion(region), env, origen, ahora);
+}
 export const VIEJA_MAX_REGION_S = 45 * 60;
 const recalculandoRegion = new Map();
 export function estadoCopiaRegion(resp, ahora = Date.now()) {
@@ -1648,8 +1677,8 @@ export function conEstacionesAemet(texto, estaciones) {
   return String(texto).replace(/\}\s*$/, `,"estacionesAemet":${JSON.stringify(estaciones ?? null)}}`);
 }
 
-export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now() } = {}) {
-  const url = `${baseInstantaneas(env)}/${RUTA_PREVISION_PRECALCULADA}`;
+export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now(), ruta = RUTA_PREVISION_PRECALCULADA } = {}) {
+  const url = `${baseInstantaneas(env)}/${ruta}`;
   const clave = new Request(url);
   const cache = globalThis.caches?.default;
   try {

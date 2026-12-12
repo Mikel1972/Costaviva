@@ -165,7 +165,7 @@ test("sitemap: las URL de España de siempre (285 con la de licencia), NZ en los
   const es = urls.filter((u) => !u.loc.includes("/en/") && !u.loc.includes("/pt/") && !u.loc.includes("/aprende") && !deNZ(u));
   assert.equal(urls.filter((u) => u.loc.includes("/aprende")).length, 3 * (1 + formacion.fichas.length));
   const en = urls.filter((u) => u.loc.includes("/en/") && !u.loc.includes("/aprende"));
-  assert.equal(es.length, 285); // + /spots/fishing-licence (2026-11-28)
+  assert.equal(es.length, 286); // + /spots/fishing-licence (2026-11-28) + /vacia-el-mar (2026-12-12)
   const esNz = urls.filter((u) => !u.loc.includes("/en/") && !u.loc.includes("/pt/") && deNZ(u));
   assert.equal(esNz.filter((u) => /\/spots\/nz-/.test(u.loc)).length, SPOTS_NZ.length);
   assert.equal(urls.filter((u) => /\/pt\/spots\/nz-/.test(u.loc)).length, SPOTS_NZ.length);

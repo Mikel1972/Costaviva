@@ -412,10 +412,43 @@ export async function cargarJson(context, ruta) {
 // Una petición con tiempo máximo; null si falla o tarda. No se aborta: si
 // tarda, la página sale sin ese dato pero la petición sigue (waitUntil) y
 // deja caliente la caché de /prevision para la siguiente visita.
+//
+// /prevision (y ?region=nz) pesa ~0,6 MB y cada página de mareas o spots la
+// parseaba entera: 5-8 ms de CPU por petición de un plan que corta a los
+// 10 ms (aviso de Cloudflare del 2026-12-12, robots rastreando cientos de
+// páginas). Ahora se memoriza por isolate MEMO_PREVISION_MS: la previsión
+// cambia cada 30 min y la propia /prevision ya se sirve de caché 10 min. Lo
+// que se memoriza es el objeto parseado: quien lo usa NO debe modificarlo
+// (como cargarJson). Un fallo (null) no se memoriza. Como cargarJson, solo
+// con env.ASSETS (producción): en los tests cada petición va a su fetch.
+export const MEMO_PREVISION_MS = 5 * 60 * 1000;
+const memoPrevision = new Map();
+export function vaciarMemoPrevision() {
+  memoPrevision.clear();
+}
+function esPrevision(url) {
+  try {
+    return new URL(url).pathname === "/prevision";
+  } catch {
+    return false;
+  }
+}
 export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = null) {
-  const peticion = fetchConTiempo(url)
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+  const memorizar = Boolean(context?.env?.ASSETS) && esPrevision(url);
+  const memo = memorizar ? memoPrevision.get(String(url)) : null;
+  let peticion;
+  if (memo && Date.now() - memo.t < MEMO_PREVISION_MS) {
+    peticion = memo.p;
+  } else {
+    peticion = fetchConTiempo(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (memorizar) {
+      const entrada = { t: Date.now(), p: peticion };
+      memoPrevision.set(String(url), entrada);
+      peticion.then((d) => { if (d == null && memoPrevision.get(String(url)) === entrada) memoPrevision.delete(String(url)); });
+    }
+  }
   context?.waitUntil?.(peticion);
   let t;
   const limite = new Promise((resolve) => { t = setTimeout(() => resolve(null), ms); });

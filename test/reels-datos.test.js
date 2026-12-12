@@ -1,0 +1,305 @@
+// Robot de reels de datos (2026-12-12): formato de números, guion del formato
+// «temperatura del agua», pie, aprendizaje (puntuación y elector), pieza e
+// Issue, y que la publicación automática nunca saque sus borradores.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { num, grados, delta, fechaCorta, fechaLarga, diaSemana, ddmm, semanas } from "../scripts/marketing/reels-datos/formato.mjs";
+import { candidatos, elegirGancho, guion, pie, sinCortes } from "../scripts/marketing/reels-datos/formatos/sst.mjs";
+import { FORMATOS } from "../scripts/marketing/reels-datos/formatos/index.mjs";
+import { puntuar, resumir, elegir, azar, clasificar, mediana, preferenciasGancho } from "../scripts/marketing/reels-datos/aprendizaje.mjs";
+import { proponerHueco, construirPieza, tituloIssue, cuerpoIssue, campana, ocupadasDeIssues, momentoUtc } from "../scripts/marketing/reels-datos/pieza.mjs";
+import * as temporal from "../scripts/marketing/reels-datos/formatos/temporal.mjs";
+import * as corrientes from "../scripts/marketing/reels-datos/formatos/corrientes.mjs";
+import { horaLocal } from "../scripts/marketing/reels-datos/formato.mjs";
+import { tocaMedir } from "../scripts/marketing/reels-datos/metricas.mjs";
+import { extraerPieza } from "../scripts/marketing/pieza-issue.mjs";
+import { decidir, piezaSegura, mercadoDePublicada } from "../scripts/marketing/veto.mjs";
+
+const ZONAS = JSON.parse(readFileSync(new URL("../scripts/marketing/reels-datos/zonas.json", import.meta.url), "utf8"));
+const zona = (id) => ZONAS.zonas.find((z) => z.id === id);
+
+function cifras(extra = {}) {
+  const dias = 85;
+  const fechas = Array.from({ length: dias }, (_, i) => new Date(Date.UTC(2026, 8, 16 + i)).toISOString().slice(0, 10));
+  return {
+    zona: "galicia-rias-baixas", dias, fechas: [fechas[0], fechas.at(-1)], dias_fechas: fechas,
+    serie: fechas.map((_, i) => 17.2 - (2.4 * i) / (dias - 1)), km_costa: 12, celdas_costa: 700,
+    dataset: "IFREMER-ATL-SST-L4-NRT-OBS_FULL_TIME_SERIE", doi: "10.48670/moi-00152", escala: [13, 21],
+    cambio: {
+      6: { desde: fechas[-43 + dias], hasta: fechas.at(-1), inicio: 15.0, fin: 14.8, delta: -0.2 },
+      8: { desde: fechas[dias - 57], hasta: fechas.at(-1), inicio: 15.8, fin: 14.8, delta: -1.02 },
+      12: { desde: fechas[0], hasta: fechas.at(-1), inicio: 17.2, fin: 14.8, delta: -2.4 },
+    },
+    anomalia: null,
+    extremos: { calida: { valor: 15.4, lon: -9.2, lat: 42.6, pueblo: "Muros", km: 10 }, fria: { valor: 13.5, lon: -8.75, lat: 42.65, pueblo: "Ribeira", km: 12 }, delta: 1.9 },
+    ...extra,
+  };
+}
+
+test("números y fechas en español e inglés", () => {
+  assert.equal(num(14.25, "es"), "14,3");
+  assert.equal(num(14.25, "en"), "14.3");
+  assert.equal(num(-2.44, "es"), "−2,4");
+  assert.equal(grados(15, "es"), "15,0 °C");
+  assert.equal(delta(-2.4, "es"), "−2,4 °C");
+  assert.equal(delta(1.2, "en"), "+1.2 °C");
+  assert.equal(delta(-0.01, "es"), "0,0 °C");
+  assert.equal(fechaCorta("2026-12-09", "es"), "9 dic");
+  assert.equal(fechaCorta("2026-12-09", "en"), "9 Dec");
+  assert.equal(fechaLarga("2026-10-14", "es"), "14 de octubre");
+  assert.equal(fechaLarga("2025-12-09", "en", true), "9 December 2025");
+  assert.equal(diaSemana("2026-12-13", "es"), "domingo");
+  assert.equal(ddmm("2026-01-05"), "05/01");
+  assert.equal(semanas(8, "en"), "8 weeks");
+  assert.throws(() => num(NaN));
+});
+
+test("gancho: la ventana con más cambio, umbrales y nada inventado", () => {
+  const c = candidatos(cifras());
+  const cambio = c.find((x) => x.gancho === "cambio");
+  assert.equal(cambio.semanas, 12);
+  assert.ok(c.some((x) => x.gancho === "extremos"));
+  // Sin cambios grandes, ni anomalía, ni extremos lejos de un pueblo: nada.
+  const flojo = cifras({ cambio: { 8: { delta: 0.4, inicio: 15, fin: 15.4 } }, extremos: { calida: { valor: 15, pueblo: "A", km: 40 }, fria: { valor: 13, pueblo: "B", km: 5 }, delta: 2 } });
+  assert.equal(elegirGancho(flojo), null);
+  assert.equal(guion(flojo, zona("galicia-rias-baixas")), null);
+  // Extremos con el mismo pueblo no valen.
+  const mismo = cifras({ cambio: {}, extremos: { calida: { valor: 15, pueblo: "A", km: 4 }, fria: { valor: 13, pueblo: "A", km: 5 }, delta: 2 } });
+  assert.equal(candidatos(mismo).length, 0);
+  // Preferencias aprendidas y no repetir el último gancho de la zona.
+  assert.equal(elegirGancho(cifras(), { preferencias: { extremos: 2 } }).gancho, "extremos");
+  assert.equal(elegirGancho(cifras(), { ultimo: "cambio" }).gancho, "extremos");
+  assert.equal(elegirGancho(cifras(), { forzado: "anomalia" }), null);
+});
+
+test("guion del vídeo en español y en inglés", () => {
+  const g = guion(cifras(), zona("galicia-rias-baixas"), { forzado: "cambio" });
+  assert.equal(g.pregunta, "¿Cuánto se ha enfriado el mar en las Rías Baixas?");
+  assert.equal(g.respuesta, "−2,4 °C en 12 semanas");
+  assert.equal(g.ventana.dias, 85);
+  assert.equal(g.fechasTexto.length, g.valoresTexto.length);
+  assert.equal(g.cierre.grande, "Mándaselo a quien pesca contigo");
+  assert.match(g.creditos[0], /Generated using E\.U\. Copernicus Marine Service Information/);
+  assert.match(g.creditos[1], /doi\.org\/10\.48670\/moi-00152/);
+  const nz = guion(cifras({ anomalia: { fecha: "2026-12-09", antes: 18.2, ahora: 19.6, delta: 1.4 } }), zona("nz-hauraki"), { forzado: "anomalia" });
+  assert.equal(nz.pregunta, "Is the sea in the Hauraki Gulf warmer than a year ago?");
+  assert.equal(nz.respuesta, "Yes: 1.4 °C warmer");
+  assert.equal(nz.cierre.grande, "Send this to your fishing buddy");
+  const ext = guion(cifras(), zona("galicia-rias-baixas"), { forzado: "extremos" });
+  assert.equal(ext.marcadores.length, 2);
+  assert.equal(ext.respuesta, "Cerca de Muros: 15,4 °C");
+  assert.equal(sinCortes("in the Bay of Plenty").replace(/ /g, "_"), "in the Bay_of_Plenty");
+});
+
+test("pie: cifras reales, crédito, compartir y sin huecos", () => {
+  const z = zona("galicia-rias-baixas");
+  const c = cifras();
+  const g = guion(c, z, { forzado: "cambio" });
+  const t = pie(g, z, c, { campana: "20261214-reel-datos-sst-galicia-rias-baixas" });
+  assert.match(t, /de 17,2 °C a 14,8 °C: 2,4 °C menos en 12 semanas/);
+  assert.match(t, /Generated using E\.U\. Copernicus Marine Service Information \(doi\.org\/10\.48670\/moi-00152\)/);
+  assert.match(t, /GEBCO/);
+  assert.match(t, /Mándaselo a quien pesca contigo/);
+  assert.match(t, /utm_source=instagram&utm_medium=social&utm_campaign=20261214-reel-datos-sst-galicia-rias-baixas \(o en el enlace de la bio\)/);
+  assert.doesNotMatch(t, /undefined|NaN|null|\{| /);
+  assert.doesNotMatch(t, /la primera app|garantiza/i);
+  const fb = pie(g, z, c, { campana: "x", red: "facebook" });
+  assert.doesNotMatch(fb, /enlace de la bio/);
+  const zn = zona("nz-hauraki");
+  const en = pie(guion(c, zn, { forzado: "cambio" }), zn, c, { campana: "x" });
+  assert.match(en, /Send this to your fishing buddy/);
+  assert.match(en, /cooler in 12 weeks/);
+  assert.match(en, /#nzfishing/);
+});
+
+test("zonas: todas con máscara, producto y pueblos; NZ en inglés", () => {
+  const ids = new Set();
+  for (const z of ZONAS.zonas) {
+    assert.ok(!ids.has(z.id), z.id);
+    ids.add(z.id);
+    assert.ok(ZONAS.productos[z.producto], z.id);
+    assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/mascaras/${z.id}.png`, import.meta.url)), `falta la máscara de ${z.id}`);
+    assert.ok(z.lugares.length >= 3, z.id);
+    assert.equal(z.idioma, z.mercado === "nz" ? "en" : "es");
+    if (z.mercado === "nz") assert.ok(z.id.startsWith("nz-"), "las zonas de NZ empiezan por nz- (la campaña lleva -nz-)");
+  }
+  assert.ok(ids.size >= 20);
+  for (const f of FORMATOS) for (const k of ["descargar", "analizar", "render"]) {
+    assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/${f.scripts[k]}`, import.meta.url)), `${f.id}: falta ${k}`);
+  }
+});
+
+test("aprendizaje: puntuación relativa a la mediana del mercado", () => {
+  const ref = { reproducciones: 110, visionado_medio_ms: 4000 };
+  assert.equal(mediana([3, 1, 2]), 2);
+  assert.ok(Math.abs(puntuar({ reproducciones: 110 }, ref)) < 1e-9);
+  assert.ok(puntuar({ reproducciones: 767, visionado_medio_ms: 11000, seguidores: 2 }, ref) > 3);
+  assert.ok(puntuar({ reproducciones: 5 }, ref) < -2);
+  assert.equal(puntuar({}, ref), null);
+});
+
+test("aprendizaje: veta un formato que falla una y otra vez", () => {
+  const reels = [];
+  for (let i = 0; i < 6; i++) reels.push({ campana: `n${i}`, formato: "normas", mercado: "es", medidas: { reproducciones: 120 } });
+  for (let i = 0; i < 3; i++) reels.push({ campana: `a${i}`, formato: "archivo", mercado: "es", medidas: { reproducciones: 5 } });
+  reels.push({ campana: "s", formato: "sst", zona: "golfo-bizkaia", idioma: "es", gancho: "cambio", mercado: "es", medidas: { reproducciones: 767, seguidores: 2 } });
+  const r = resumir(reels);
+  assert.deepEqual(r.vetados, ["archivo"]);
+  assert.ok(r.formatos.sst.puntuacion > r.formatos.normas.puntuacion);
+  assert.ok(preferenciasGancho(r, "sst").cambio > 0);
+  // Con solo dos reels malos no se veta (podría ser mala suerte).
+  assert.deepEqual(resumir(reels.filter((x) => x.campana !== "a2")).vetados, []);
+});
+
+test("elector: 70 % lo mejor, 30 % explorar, nunca la misma zona seguida", () => {
+  const formatos = [{ id: "sst", zonas: () => true }, { id: "malo", zonas: () => true }];
+  const resumen = { formatos: { sst: { n: 3, puntuacion: 1.5 }, malo: { n: 3, puntuacion: -2 } }, combos: { "sst|asturias|es": { n: 1, puntuacion: 2 } }, vetados: ["malo"] };
+  const zonas = ZONAS.zonas;
+  const exp = elegir({ formatos, zonas, mercado: "es", resumen, historial: [{ zona: "euskadi", formato: "sst" }], aleatorio: () => 0.1 });
+  assert.equal(exp.modo, "explotar");
+  assert.equal(exp.candidatos[0].zona, "asturias");
+  assert.ok(exp.candidatos.every((c) => c.formato === "sst" && c.mercado === "es" && c.zona !== "euskadi"));
+  const sigue = elegir({ formatos, zonas, mercado: "es", resumen, historial: [{ zona: "asturias", formato: "sst" }], aleatorio: () => 0.1 });
+  assert.notEqual(sigue.candidatos[0].zona, "asturias");
+  const hist = [{ zona: "cantabria", formato: "sst" }, { zona: "cantabria", formato: "sst" }];
+  const explora = elegir({ formatos, zonas, mercado: "es", resumen, historial: hist, aleatorio: azar(7) });
+  if (explora.modo === "explorar") assert.equal(explora.candidatos[0].usos, 0);
+  // Explorar siempre lo menos usado.
+  const ex2 = elegir({ formatos, zonas, mercado: "es", resumen, historial: hist, aleatorio: (() => { const v = [0.9, 0.5]; return () => v.shift() ?? 0.5; })() });
+  assert.equal(ex2.modo, "explorar");
+  assert.equal(ex2.candidatos[0].usos, 0);
+  const nz = elegir({ formatos, zonas, mercado: "nz", resumen, historial: [], aleatorio: () => 0.1 });
+  assert.ok(nz.candidatos.every((c) => c.idioma === "en" && c.zona.startsWith("nz-")));
+  // A mano: zona y formato forzados (aunque el formato esté vetado).
+  const mano = elegir({ formatos, zonas, mercado: "es", resumen, historial: [{ zona: "canarias" }], forzar: { zona: "canarias", formato: "malo" } });
+  assert.equal(mano.modo, "a mano");
+  assert.deepEqual(mano.candidatos.map((c) => `${c.formato}/${c.zona}`), ["malo/canarias"]);
+  // Mismo azar con la misma semilla.
+  assert.equal(azar(42)(), azar(42)());
+});
+
+test("clasificar campañas: las del robot por su registro, las viejas por el nombre", () => {
+  const reg = [{ campana: "20261215-reel-datos-sst-nz-hauraki", formato: "sst", zona: "nz-hauraki", idioma: "en", mercado: "nz", gancho: "cambio" }];
+  assert.equal(clasificar("20261215-reel-datos-sst-nz-hauraki", reg).zona, "nz-hauraki");
+  assert.equal(clasificar("20261212-reel-agua-se-enfria").formato, "sst");
+  assert.equal(clasificar("20261212-reel-peces-aguilas").formato, "archivo");
+  assert.equal(clasificar("20261207-reel-acierto-nz-b-calamar").mercado, "nz");
+  assert.equal(clasificar("20261101-post-especie"), null);
+});
+
+test("métricas: a partir de 48 h y hasta la medida final de 7 días", () => {
+  const ahora = Date.parse("2026-12-12T12:00:00Z");
+  const post = (h) => ({ fecha: new Date(ahora - h * 3600e3).toISOString() });
+  assert.equal(tocaMedir(post(20), null, ahora), false);
+  assert.equal(tocaMedir(post(50), null, ahora), true);
+  assert.equal(tocaMedir(post(60), { medidoEn: new Date(ahora - 10 * 3600e3).toISOString() }, ahora), false);
+  assert.equal(tocaMedir(post(100), { medidoEn: new Date(ahora - 30 * 3600e3).toISOString() }, ahora), true);
+  assert.equal(tocaMedir(post(400), { final: true }, ahora), false);
+});
+
+test("pieza e Issue: formato de #849, hueco libre y solo a mano", () => {
+  const ocupadas = ocupadasDeIssues([{ body: "<!-- PIEZA {\"fecha\":\"2026-12-14\",\"mercado\":\"es\"} -->" }, { body: "sin pieza" }], extraerPieza);
+  assert.deepEqual(ocupadas, [{ fecha: "2026-12-14", mercado: "es" }]);
+  const ahora = new Date("2026-12-12T19:00:00Z");
+  assert.deepEqual(proponerHueco({ mercado: "es", ahora, ocupadas }), { fecha: "2026-12-15", hora: "18:30" });
+  // NZ ya es día 13 a esa hora: pasado mañana allí es el 15, y una pieza de España no lo ocupa.
+  assert.deepEqual(proponerHueco({ mercado: "nz", ahora, ocupadas: [{ fecha: "2026-12-15", mercado: "es" }] }), { fecha: "2026-12-15", hora: "07:00" });
+  assert.match(campana({ fecha: "2026-12-15", formato: "sst", zona: "nz-hauraki" }), /-nz-/);
+  const p = construirPieza({ fecha: "2026-12-15", hora: "18:30", mercado: "es", formato: "sst", zona: "galicia-rias-baixas", gancho: "cambio", captionInstagram: "Texto de Instagram con datos reales", captionFacebook: "Texto de Facebook con datos reales", creadoEn: "2026-12-12T19:00:00Z" });
+  assert.equal(tituloIssue(p), "🎬 Reel Instagram + Facebook — reel-datos-sst-galicia-rias-baixas — martes 15/12 a las 18:30");
+  assert.equal(p.publicUrl, "https://costaviva.org/assets/marketing/reels/datos/2026-12-15-sst-galicia-rias-baixas.mp4");
+  assert.equal(p.clip.personaIdentificable, false);
+  assert.ok(piezaSegura(p).ok);
+  const cuerpo = cuerpoIssue(p, ["motivo"]);
+  assert.match(cuerpo, /🎬 Vídeo: https:\/\/costaviva\.org\/assets\/marketing\/reels\/datos\//);
+  assert.match(cuerpo, /Hoja de contactos: https:\/\/costaviva\.org\/.+-hoja\.jpg/);
+  assert.match(cuerpo, /```\nTexto de Instagram con datos reales\n```/);
+  const vuelta = extraerPieza(cuerpo);
+  for (const k of ["tipo", "esReel", "publicUrl", "campana", "fecha", "hora", "dia", "mercado", "clip", "captionInstagram", "captionFacebook", "creadoEn"]) assert.ok(k in vuelta, k);
+  assert.equal(vuelta.soloManual, true);
+  assert.equal(mercadoDePublicada({ campana: campana({ fecha: "2026-12-15", formato: "sst", zona: "nz-hauraki" }) }), "nz");
+  // La publicación automática nunca saca un borrador del robot, aunque esté activada.
+  const d = decidir({ issue: 1, pieza: vuelta, etiquetas: ["marketing"], comentarios: [], dueno: "Mikel1972", creado: "2026-12-12T19:00:00Z", ahora: new Date("2026-12-16T12:00:00Z"), automatica: "true" });
+  assert.equal(d.accion, "saltar");
+  assert.match(d.motivo, /solo a mano/);
+});
+
+test("workflow del robot: sin IA, nunca publica, cron fuera de 06-09 del Pacífico", () => {
+  const yml = readFileSync(new URL("../.github/workflows/reels-datos-robot.yml", import.meta.url), "utf8");
+  assert.doesNotMatch(yml, /ANTHROPIC|claude -p|publicar-pieza|media_publish|open-meteo/i);
+  const crons = [...yml.matchAll(/cron: "(\d+) (\d+) \* \* ([\d*])"/g)];
+  assert.equal(crons.filter((c) => c[3] !== "*").length, 3, "3 borradores por semana");
+  assert.equal(crons.filter((c) => c[3] === "*").length, 2, "vigía diario de temporales (España y NZ)");
+  for (const [, min, hora] of crons) {
+    assert.notEqual(+min % 30, 0, "minuto con jitter");
+    // 06-09 en Pacífico = 14-17 UTC (13-16 en verano): fuera.
+    assert.ok(+hora < 13 || +hora > 17, `hora ${hora} UTC cae en la franja cargada`);
+  }
+});
+
+test("hora local de la zona y momento de publicación en UTC", () => {
+  assert.deepEqual(horaLocal("2026-12-15T17:00", "Europe/Madrid", "es"), { fecha: "2026-12-15", hora: "18:00", dia: "martes", corto: "mar 15 · 18:00" });
+  assert.equal(horaLocal("2026-12-15T17:00", "Pacific/Auckland", "en").corto, "Wed 16 · 06:00");
+  assert.equal(momentoUtc("2026-12-15", "18:30", "Europe/Madrid").toISOString(), "2026-12-15T17:30:00.000Z");
+  assert.equal(momentoUtc("2026-07-15", "18:30", "Europe/Madrid").toISOString(), "2026-07-15T16:30:00.000Z");
+  assert.equal(momentoUtc("2026-12-16", "07:00", "Pacific/Auckland").toISOString(), "2026-12-15T18:00:00.000Z");
+});
+
+function cifrasTemporal(extra = {}) {
+  const horas = Array.from({ length: 43 }, (_, i) => new Date(Date.UTC(2026, 11, 14, 6 + i)).toISOString().slice(0, 16));
+  return { horas, paso_horas: 1, indice_pico: 30, doi: "10.48670/moi-00025", modelo: "IBI", dataset: "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i",
+    pico: { valor: 5.2, hora: horas[30], lon: -3.6, lat: 43.6, pueblo: "Santander", km: 12 }, lectura: horas.map((_, i) => 2 + i / 10),
+    inicio_costa: 2, max_mar_adentro: 7.4, escala: [0, 8], ...extra };
+}
+
+test("temporal: solo con temporal de verdad, frente a un pueblo y antes del pico", () => {
+  const z = zona("cantabria");
+  const c = cifrasTemporal();
+  assert.ok(temporal.hayTemporal(c, z));
+  assert.equal(temporal.hayTemporal({ ...c, pico: { ...c.pico, valor: 3.5 } }, z), false);
+  assert.equal(temporal.hayTemporal({ ...c, pico: { ...c.pico, valor: 3.5 } }, zona("baleares")), true, "en el Mediterráneo basta con 3 m");
+  assert.equal(temporal.hayTemporal({ ...c, pico: { ...c.pico, km: 40 } }, z), false);
+  assert.equal(temporal.hayTemporal(c, z, new Date("2026-12-15T11:00:00Z")), false, "el pico (12:00 UTC) llega antes de 3 h después de publicar");
+  assert.ok(temporal.hayTemporal(c, z, new Date("2026-12-14T17:30:00Z")));
+  const g = temporal.guion(c, z, {});
+  assert.equal(g.pregunta, "¿Cuándo llega el temporal a Cantabria?");
+  assert.equal(g.respuesta, "Martes, 13:00: 5,2 m");
+  assert.match(g.respuestaSub, /previsión del modelo/);
+  assert.equal(g.valoresTexto.length, c.horas.length);
+  assert.equal(g.fechasTexto[0], "lun 14 · 07:00");
+  assert.equal(temporal.guion(c, zona("portugal-norte")).pregunta, "¿Cuándo llega el temporal al norte de Portugal?");
+  const t = temporal.pie(g, z, c, { campana: "x" });
+  assert.match(t, /del modelo de oleaje IBI de Copernicus Marine/);
+  assert.match(t, /alguna ola suelta será bastante mayor/);
+  assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
+  assert.doesNotMatch(t, /undefined|NaN|null/);
+  const en = temporal.guion({ ...c, modelo: "global" }, zona("nz-canterbury"), {});
+  assert.equal(en.pregunta, "When does the big swell hit Canterbury?");
+  assert.match(temporal.pie(en, zona("nz-canterbury"), c, { campana: "x" }), /Send this to your fishing buddy/);
+});
+
+test("corrientes: cambio de sentido real y nudos de la lectura", () => {
+  const z = zona("estrecho");
+  const horas = Array.from({ length: 25 }, (_, i) => new Date(Date.UTC(2026, 11, 14, 23 + i)).toISOString().slice(0, 16));
+  const c = { horas, tz: "Europe/Madrid", doi: "10.48670/moi-00027", modelo: "IBI", dataset: "x", lectura: horas.map((_, i) => 1.9 * Math.sin(i / 2)), cambios: 4, max_positivo: 1.88, max_negativo: 0.84, max_vista: 3.2, escala: [0, 4] };
+  const g = corrientes.guion(c, z);
+  assert.equal(g.pregunta, "¿Hacia dónde corre el agua en el Estrecho?");
+  assert.equal(g.respuesta, "Cambia de sentido 4 veces en un día");
+  assert.equal(g.respuestaSub, "Hasta 1,9 nudos hacia el Mediterráneo y 0,8 hacia el Atlántico");
+  assert.equal(g.valoresSub[0], "hacia el Mediterráneo");
+  assert.equal(corrientes.guion({ ...c, cambios: 0 }, z), null);
+  assert.equal(corrientes.guion({ ...c, max_positivo: 0.5, max_negativo: 0.3 }, z), null);
+  const t = corrientes.pie(g, z, c, { campana: "x" });
+  assert.match(t, /para el 15 de diciembre/);
+  assert.match(t, /no una medida/);
+  assert.equal(corrientes.default.zonas(zona("galicia-rias-baixas")), false);
+  assert.ok(corrientes.default.zonas(zona("nz-wellington")));
+});
+
+test("elector: el temporal solo sale por su disparador", () => {
+  const r = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: {}, historial: [], aleatorio: () => 0.1 });
+  assert.ok(r.candidatos.every((c) => c.formato !== "temporal"));
+  assert.ok(r.candidatos.some((c) => c.formato === "corrientes" && c.zona === "estrecho"));
+  assert.ok(r.candidatos.every((c) => !(c.formato === "sst" && c.zona === "estrecho")));
+});

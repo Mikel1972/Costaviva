@@ -1,0 +1,109 @@
+/* «Vacía el mar» (2026-12-12): estilos de las páginas por zona
+   (vacia-el-mar/<zona>.html, en/drain-the-sea/<zona>.html), generadas por
+   scripts/vacia-el-mar/generar-paginas.mjs. Solo tokens de tokens.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--fondo); color: var(--tinta); font-family: var(--f-texto); }
+.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); }
+.marca { display: inline-flex; align-items: center; gap: 8px; color: var(--tinta); text-decoration: none; font-family: var(--f-titulo); font-weight: 800; font-size: 20px; }
+.marca img { width: 30px; height: 30px; }
+.cab .ir { color: var(--tinta-2); font-size: 15px; }
+.cenefa { height: 8px; background: var(--cenefa); opacity: .7; }
+main { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
+h1 { font-family: var(--f-titulo); font-weight: 800; font-size: clamp(34px, 9vw, 64px); line-height: 1; letter-spacing: -1px; margin: 18px 0 8px; }
+h1 em { font-style: normal; color: var(--ocre); }
+.entrada { font-size: 17px; line-height: 1.45; color: var(--tinta-2); margin: 0 0 14px; max-width: 46em; }
+.escena { position: relative; height: clamp(380px, 62vh, 780px); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 45%, var(--cromo-2) 0%, var(--cromo) 45%, var(--fondo) 100%);
+  border: 1px solid var(--linea); }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#etiquetas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.et { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .5s; will-change: transform; }
+.et.ver { opacity: 1; }
+.et .punto { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--sobre-cromo); box-shadow: 0 0 0 2px var(--fondo); }
+.et .palo { position: absolute; left: -1px; width: 2px; bottom: 0; height: 28px; background: var(--sobre-cromo); opacity: .8; }
+.et .txt { position: absolute; bottom: 28px; transform: translateX(-50%); white-space: nowrap; text-align: center;
+  background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); border-radius: 999px; padding: 3px 10px; font-size: 13px; line-height: 1.2; font-weight: 700; }
+.et .txt small { display: block; font-weight: 400; color: var(--tinta-2); font-size: 11.5px; }
+.et.rasgo .txt, .et.veril .txt { border-radius: 10px; border-color: var(--ocre); }
+.et.rasgo .punto, .et.veril .punto { background: var(--ocre); }
+.nivel-cifra { position: absolute; left: 14px; top: 12px; pointer-events: none; text-shadow: 0 2px 14px var(--fondo); }
+.nivel-cifra .rotulo { display: block; font-weight: 700; font-size: 12px; letter-spacing: .2em; color: var(--ocre); }
+.nivel-cifra output { display: block; font-family: var(--f-titulo); font-weight: 800; font-size: clamp(40px, 11vw, 72px); line-height: 1; color: var(--sobre-cromo); font-variant-numeric: tabular-nums; }
+.ayuda { position: absolute; right: 12px; bottom: 10px; margin: 0; font-size: 12.5px; color: var(--sobre-cromo-2); pointer-events: none; }
+[hidden] { display: none !important; }
+#ver-todo { position: absolute; right: 10px; top: 10px; min-height: 40px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 14px; border-radius: 999px;
+  border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); cursor: pointer; }
+.cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sobre-cromo-2); font-size: 15px; }
+#sin-webgl { position: absolute; inset: 0; margin: 0; padding: 16px; display: grid; align-content: center; gap: 12px; text-align: center; background: var(--fondo); color: var(--tinta); }
+#sin-webgl[hidden] { display: none; }
+#sin-webgl img { width: 100%; max-width: 640px; margin: 0 auto; border-radius: 12px; }
+.mandos { margin: 14px 0 0; padding: 14px; border-radius: 16px; background: var(--superficie); border: 1px solid var(--linea); }
+.mandos label { display: block; font-weight: 700; font-size: 15px; margin: 0 0 6px; }
+input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--ocre); cursor: pointer; }
+.marcas { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--tinta-2); margin: 0 0 12px; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.botones button { flex: 1 1 140px; min-height: 48px; font: inherit; font-weight: 700; font-size: 17px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--tinta); }
+.botones button.principal { background: var(--ocre); color: var(--sobre-ocre); border-color: var(--ocre); }
+#ver-todo:focus-visible, #completa:focus-visible, .botones button:focus-visible, input[type="range"]:focus-visible, a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+#aviso { min-height: 1.4em; margin: 8px 0 0; font-size: 14px; color: var(--tinta-2); }
+.cta { margin: 22px 0 0; padding: 16px; border-radius: 16px; background: var(--superficie-2); border: 1px solid var(--linea); font-size: 17px; line-height: 1.4; }
+.cta a { color: var(--ocre); font-weight: 700; }
+.creditos { margin: 22px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--tinta-2); }
+.creditos h2 { font-family: var(--f-titulo); font-size: 18px; color: var(--tinta); margin: 0 0 6px; }
+.creditos a { color: var(--tinta); }
+.creditos p { margin: 0 0 6px; }
+@media (min-width: 960px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 22px; align-items: start; }
+  main > h1, main > .entrada { grid-column: 1 / -1; }
+  .escena { grid-column: 1; grid-row: 3 / span 3; height: min(78vh, 760px); }
+  .mandos, .cta, .creditos { grid-column: 2; }
+  .mandos { margin-top: 0; }
+}
+
+/* Pantalla completa (2026-12-12, Mikel). Con la API de pantalla completa
+   donde existe (Android, ordenador) y, en el iPhone (no la tiene para nada
+   que no sea un vídeo), «pseudo pantalla completa»: la escena fija ocupando
+   toda la pantalla y el resto de la página oculto. Los mandos flotan abajo,
+   compactos, respetando las zonas seguras (muesca, barra de inicio). */
+#completa { position: absolute; right: 10px; top: 58px; min-height: 40px; padding: 0 14px; font: inherit; font-weight: 700; font-size: 14px; border-radius: 999px;
+  border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); cursor: pointer; }
+html.pantalla-completa, html.pantalla-completa body { overflow: hidden; overscroll-behavior: none; }
+html.pantalla-completa .escena { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100vh; height: 100dvh; max-height: none;
+  border-radius: 0; border: 0; margin: 0; }
+html.pantalla-completa .nivel-cifra { left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); }
+html.pantalla-completa .nivel-cifra output { font-size: clamp(32px, 8vw, 56px); }
+html.pantalla-completa #ver-todo { right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+html.pantalla-completa #completa { right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 48px); }
+html.pantalla-completa .ayuda { display: none; }
+html.pantalla-completa .escena .mandos { position: absolute; z-index: 2; margin: 0; padding: 8px 10px;
+  left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+  max-width: 640px; margin-inline: auto; background: var(--fondo); opacity: .94; border-radius: 14px; }
+html.pantalla-completa .escena .mandos label, html.pantalla-completa .escena .marcas { display: none; }
+html.pantalla-completa .escena .mandos input[type="range"] { height: 36px; }
+html.pantalla-completa .escena .botones { gap: 6px; flex-wrap: nowrap; }
+html.pantalla-completa .escena .botones button { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 0 6px; white-space: nowrap; }
+html.pantalla-completa .escena #aviso { position: absolute; bottom: 100%; left: 0; margin: 0 0 6px; }
+html.pantalla-completa .escena #aviso:empty { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  html.pantalla-completa .escena .mandos { display: flex; align-items: center; gap: 8px; right: auto; width: min(560px, calc(100vw - 180px)); }
+  html.pantalla-completa .escena .mandos input[type="range"] { flex: 1 1 auto; min-width: 120px; }
+  html.pantalla-completa .escena .botones { flex: 0 0 auto; }
+  html.pantalla-completa .escena .botones button { flex: 0 0 auto; }
+}
+
+/* Brújula: vuelve a norte arriba; la flecha gira con el mapa. */
+#norte { position: absolute; right: 10px; top: 106px; width: 44px; height: 44px; padding: 0; border-radius: 50%; font: inherit; cursor: pointer;
+  border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); display: grid; place-items: center; }
+#norte span { display: grid; place-items: center; line-height: .9; font-size: 11px; color: var(--ocre); will-change: transform; }
+#norte b { font-size: 12px; color: var(--tinta); }
+#norte:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+html.pantalla-completa #norte { right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 96px); }
+/* Aviso de que de cerca no hay más detalle fuera de la franja de costa. */
+#pista { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 8px 14px; border-radius: 999px;
+  background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); font-size: 14px; pointer-events: none; text-align: center; max-width: 80%; }
+/* Pantalla completa: si el navegador no deja pintar bajo la muesca, que esa
+   franja sea del color del fondo de la escena y no se note. */
+html.pantalla-completa, html.pantalla-completa body { background: var(--cromo); }
+html.pantalla-completa .escena { left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; min-height: 100vh; min-height: 100dvh; }

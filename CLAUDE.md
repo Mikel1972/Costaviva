@@ -6965,6 +6965,8 @@ Plan gratis de Pages Functions: **10 ms de CPU por petición**; si se pasa, Clou
 
 - **Copia vieja mientras se rehace (2026-12-03)**: `conCache` guarda cada página `ttl` + `vidaVieja(ttl)` (45 min las de datos de hoy, 23 h las fijas) con `x-cv-generado`/`x-cv-ttl`; pasado `ttl` sirve la copia (`x-cv-cache: vieja`, max-age 60) y la rehace con `waitUntil`, una vez por isolate. `/prevision?region=nz` igual (30 min fresca + 45 min vieja, como los 75 min de la precalculada de España). Antes, la primera visita tras caducar esperaba a /prevision y /meteo (2-4 s). Test `test/cache-vieja.test.js`. Medida `cache-vieja`.
 
+- **Aviso de Cloudflare del 2026-12-12** («más de 100 veces en 24 h» por encima del límite de CPU del plan gratis; no se pasa a pago). Banco local (Node, `process.cpuUsage`, mismas URL que rastrean Bing y Google): `/prevision?region=nz` gastaba ~600 ms por cálculo (`coeficienteDia` de LINZ formateaba con `Intl` todas las pleamares de dos años en cada spot), `/spots/<slug>` y `/mareas/<slug>` 15-50 ms (reparsear los ~0,6 MB de `/prevision` en cada página y el índice hora a hora con todos los motivos de todas las especies). Ahora: NZ precalculada por el robot (`prevision/nz.json`) y, si falta, ~40 ms; `coeficienteDia` solo mira ±2 días; `eventosTabla`/`eventosDePuerto` y `reservasCercanas` memorizados por isolate; `pedirConLimite` memoriza `/prevision` 5 min (`MEMO_PREVISION_MS`, solo con `env.ASSETS`); `indiceSpotHoras` puntúa sin textos y solo escribe los motivos de la mejor especie de cada hora; `celdaCercana` lee primero solo su caja de `mar/celdas`. Mismo HTML byte a byte en las 125 URL del banco. Páginas de spot por la mañana: 20-50 ms → 10-14 ms. Lo que queda: la primera petición de cada isolate (JIT) y el índice de las fichas de spot a primera hora.
+
 ## Previsión precalculada (2026-11-22)
 
 `prevision-precalculada.yml` (sin IA; la lanza pg_cron a las :22 y :52 de cada hora,
@@ -8259,3 +8261,132 @@ observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
 en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
 (5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
 Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
+
+## Robot de reels de datos: borradores sin IA que aprenden de las métricas (2026-12-12)
+
+Mikel: «hay que hacer de otras zonas también. Pon un robot a generar cosas de
+estas constantemente, sobre todo las ideas que vemos que funcionan».
+`reels-datos-robot.yml` (sin IA ni APIs de pago; ~6-8 min por pasada) +
+`scripts/marketing/reels-datos/`. **Solo prepara borradores, nunca publica**:
+cada pieza lleva `soloManual: true` y `publicar-con-veto.mjs` la salta aunque
+se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram»
+(`issue_number`) cuando Mikel dice sí.
+
+- **Calendario**: domingo 20:41 y jueves 19:52 UTC (España), martes 09:23 UTC
+  (NZ); vigía diario de temporales 05:17 UTC (España) y 21:43 UTC (NZ), que
+  solo deja borrador si la previsión trae uno. A mano: `mercado`, `zona`,
+  `formato`, `gancho`, `ensayo` (artefacto, sin comitear ni abrir Issue). Las PR
+  que tocan el robot hacen un ensayo (Rías Baixas, Hauraki, Estrecho).
+- **Cada pasada**: `metricas.mjs` mide los reels publicados (Graph API, mismo
+  token; views, reach, saved, shares, total_interactions,
+  ig_reels_avg_watch_time, follows; de 48 h a 7 días) →
+  `datos-robots/marketing/reels-metricas.json` → `robot.mjs preparar` elige →
+  baja los datos de Copernicus Marine → guion (JS puro) → MP4 1080x1920 de
+  17 s con música propia y hoja de contactos JPEG en
+  `assets/marketing/reels/datos/` (commit del bot a main, como
+  `robot-reel-instagram.yml`; quedan los 6 últimos y los de Issues abiertos) →
+  Issue `marketing` con el formato de #849 (vídeo, hoja, texto, «por qué esta
+  pieza» y `<!-- PIEZA -->`). Registro de borradores:
+  `datos-robots/marketing/reels-datos-piezas.json`.
+- **Formatos = módulos** (`formatos/<id>.mjs` + `<id>/descargar|analizar|render.py`;
+  montaje común en `video.py`: pregunta 0-3 s con el mapa ya en movimiento,
+  cifra que cambia, respuesta con números, cierre «Mándaselo a quien pesca
+  contigo» + costaviva.org): `sst` (temperatura del agua L4, el reel que
+  funcionó: ganchos cambio en 6/8/12 semanas, anomalía frente al año
+  anterior, punto más templado/más frío junto a un pueblo), `temporal`
+  (PREVISIÓN de oleaje IBI/global con estelas; solo por disparador: ola en la
+  franja de costa ≥ 4 m, ≥ 3 m en el Mediterráneo, a < 20 km de un pueblo
+  rotulado y con el pico después de publicar) y `corrientes` (corriente con
+  marea del día de publicación, partículas; zonas con `lectura`: Estrecho y
+  Cook Strait). Sin umbral superado no hay reel: prueba otra zona.
+- **Zonas** (`zonas.json`, 21): las regiones de España/Portugal y 5 de NZ (en
+  inglés). Máscaras de tierra de GEBCO en `mascaras/` (`preparar_mascaras.py`,
+  una vez; `--hoja` para ver encuadres). Solo pueblos y regiones, nunca
+  puntos de pesca. Créditos en pantalla y en el texto: «Generated using E.U.
+  Copernicus Marine Service Information» + DOI y GEBCO.
+- **Aprendizaje** (`aprendizaje.mjs`): cada reel se puntúa contra la mediana
+  de su mercado (log2 de reproducciones, + visionado medio, + compartidos,
+  guardados y seguidores); por formato, formato×zona×idioma y gancho, con
+  encogimiento hacia 0. 70 % lo que mejor puntúa, 30 % lo menos probado;
+  nunca la misma zona dos borradores seguidos; un formato con ≥ 3 reels y
+  media ≤ −1,5 deja de proponerse (el «archivo» de los reels de peces cae ahí
+  en cuanto haya 3 medidos). Tests: `test/reels-datos.test.js`,
+  `test/reels_datos_test.py`.
+
+## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
+
+Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`
+(es) y `/en/drain-the-sea/hauraki-gulf` (en). Bloque 3D del relieve real con
+un deslizador «Nivel del mar» de 0 al fondo (cuadrático), «▶ Vaciar», giro y
+zoom con el dedo (zoom hacia el dedo, doble toque para ir a un punto, «Ver
+todo»), etiquetas que salen al quedar al aire (solo pueblos y rasgos del
+fondo, nada de puntos de pesca), compartir (`?m=<metros>`), créditos y aviso
+«no sirve para navegar». Para prensa local y foros. Sin contador propio:
+solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
+
+- **Páginas GENERADAS**: `functions/_lib/vacia-el-mar.js` (`PAGINAS_VACIA`:
+  textos, créditos, OG; `htmlVaciaElMar`) → `node scripts/vacia-el-mar/generar-paginas.mjs`
+  escribe `vacia-el-mar/<zona>.html` y `en/drain-the-sea/<zona>.html` (el test
+  falla si están desfasadas). El sitemap sale de `PAGINAS_VACIA`.
+  `/vacia-el-mar` y `/vacia-el-mar?zona=<id>&m=` (prototipo) → 301 a la página
+  (`functions/vacia-el-mar/index.js`). Lista blanca: `/vacia-el-mar` y el
+  prefijo `/vacia-el-mar/`; las inglesas entran por `/en/`.
+- **Zonas = datos**: `assets/vacia-el-mar/zonas/<id>.json` (+ `.bin` y fotos).
+  La página dice su zona en `<main data-zona>` (lista cerrada `ZONAS` de
+  `assets/js/vacia-el-mar-calculo.js`) y sus textos de botones en
+  `<script type="application/json" id="textos">`. Zona nueva = entrada en
+  `ZONAS` de `scripts/vacia-el-mar/preparar.mjs` + id en `ZONAS` del cálculo +
+  página en `PAGINAS_VACIA`.
+- **Datos** (`preparar.mjs`, desde la carpeta de trabajo del reel
+  `scripts/marketing/reel-fondo/preparar_datos.py`): vista general (vasco
+  300 m, Hauraki 150 m), teselas de 100 m al acercarse (vasco) y teselas de
+  25 m donde hay fuente fina:
+  - cabecera del cañón de Capbreton: SHOM, DTM 1/64' (2018) vía EMODnet
+    Bathymetry HRSM (`540_DTM_1-64_Canyon`), CC BY 4.0;
+  - Bermeo–Getaria (−2,93…−2,07, 43,30…43,58): isóbatas cada 5 m (−5 a
+    −295) de la «Batimetría de la Plataforma Continental» del MAPA, CC BY 4.0,
+    pedidas solo para esa caja por OGC API Features
+    (`wmts.mapama.gob.es/sig-api/ogc/features/v1`, colección
+    `pesca:ccmm_batimetria_plataforma`; la descarga entera de 871 MB lleva
+    reCAPTCHA y no hace falta) y pasadas a rejilla de 25 m con
+    `scripts/vacia-el-mar/mapa_plataforma.py` (Delaunay lineal; scipy).
+  Todo en Uint16; la malla gruesa se descarta bajo la fina, faldones contra
+  rendijas, lectura bicúbica, isóbatas cada 10 m de cerca.
+- **Fotos de la tierra** (`scripts/vacia-el-mar/fotos.py`, después de
+  `preparar.mjs`): se bajan UNA vez y van como webp propios (2048 px la
+  general, 512 px por tesela con tierra); la página no pide nada a terceros.
+  España PNOA (© IGN, CC BY 4.0, WMS `www.ign.es/wms-inspire/pnoa-ma`),
+  Francia IGN BD ORTHO (Licence Ouverte 2.0, WMS `data.geopf.fr/wms-r`),
+  Nueva Zelanda LINZ Basemaps aerial (CC BY 4.0). **Nunca** EOX s2cloudless
+  (no comercial). En el shader, foto solo en tierra (altura > 0), retocada
+  (menos saturación, punto ocre) y un hilo de arena en la orilla.
+  **Fotos finas** (~1,6 m/px, webp RGBA de 1,6 km a 1024 px: con 2048 px el
+  iPhone iba justo de memoria): solo la franja de tierra a menos de 1,5 km
+  del mar y los pueblos de Bakio a Hondarribia (PNOA); transparentes fuera.
+  Se cargan con la cámara a menos de 7 km, las 8 más cercanas
+  (`LOD_FINAS`), hasta 6 por malla (un sampler por hueco). Si crecen mucho
+  (más costa), mejor un bucket R2 que el repo. En tierra la cámara no se
+  acerca más de lo que da la foto del sitio (`distanciaMinimaFoto`, 1,5 px
+  de pantalla por px de foto) y fuera de la franja avisa «acércate a la costa».
+- **Mandos de mapa** (Mikel: «se gira cuando quiero ir en alguna dirección»):
+  MapControls (vendor, misma versión). Un dedo mueve el mapa sobre el suelo,
+  dos pellizcan, giran (giro de los dedos) e inclinan (los dos en vertical;
+  gestos propios en captura antes que los de MapControls). Ratón: izquierdo
+  mueve, derecho o Ctrl gira. Brújula (▲N) para volver a norte arriba.
+- Cada URL de datos lleva `?v=<huella>` de la zona (`<main data-version>`,
+  generar-paginas.mjs): sin ella, un iPhone siguió un día con el JSON viejo.
+- **Pantalla completa** (botón ⛶): API de pantalla completa donde existe y,
+  en el iPhone, «pseudo» con la clase `.pantalla-completa` en `<html>`
+  (escena fija a 100dvh, mandos flotando abajo con safe-area); se sale con el
+  botón, Esc o atrás. `?debug=1`: recuadro de diagnóstico encima de la escena.
+- Vista inicial calculada con las esquinas del bloque y el aspecto real del
+  lienzo (55° en vertical, 48° en horizontal); se recalcula al girar mientras
+  nadie haya movido la cámara. Nunca se guarda la cámara entre visitas.
+- three.js 0.170.0 **alojado aquí** (`assets/vendor/three-0.170.0/`, MIT, con
+  `LICENSE.txt`). Solo se importa con WebGL 2; sin él, mensaje e imagen OG.
+  Se dibuja solo cuando algo cambia; densidad de píxeles con tope 2 que baja
+  sola. `prefers-reduced-motion`: sin vuelos y «Vaciar» por paradas.
+- OG: `scripts/vacia-el-mar/captura-og.mjs`. Caché: `/assets/vendor/*` un año,
+  `/assets/vacia-el-mar/*` un día (versión en los nombres).
+- Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
+  `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.

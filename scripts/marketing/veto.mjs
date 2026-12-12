@@ -72,7 +72,7 @@ export function momentoPublicacion(pieza, creadoIssue) {
 }
 
 // Solo piezas de nuestra plantilla, servidas desde costaviva.org/assets/marketing.
-const URL_PROPIA = /^https:\/\/costaviva\.org\/assets\/marketing\/(?:reels\/)?[A-Za-z0-9._-]+\.(png|jpe?g|mp4)$/;
+const URL_PROPIA = /^https:\/\/costaviva\.org\/assets\/marketing\/(?:reels\/(?:datos\/)?)?[A-Za-z0-9._-]+\.(png|jpe?g|mp4)$/;
 const HUECOS = /\{ENLACE\}|\bundefined\b|\bNaN\b|\bnull\b|\[object /;
 export function piezaSegura(pieza) {
   if (!pieza || typeof pieza !== "object") return { ok: false, motivo: "el Issue no lleva la pieza" };
@@ -124,6 +124,9 @@ export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno,
   if (String(automatica ?? "").trim().toLowerCase() !== "true") return r("saltar", "PUBLICACION_AUTOMATICA no es true");
   if (!abierto) return r("saltar", "Issue cerrado");
   if (!pieza) return r("saltar", "Issue sin pieza");
+  // Borradores del robot de reels de datos (2026-12-12): solo a mano, con el
+  // sí de Mikel, aunque la publicación automática esté activada.
+  if (pieza.soloManual) return r("saltar", "pieza solo a mano (robot de reels de datos)");
   // Nueva Zelanda: hasta el 2026-11-07 solo a mano; desde entonces, como
   // España, sola con 12 h de veto (Mikel: "Publica").
   if (etiquetas.includes(ETIQUETA_REVISAR)) return r("saltar", `etiqueta ${ETIQUETA_REVISAR}`);

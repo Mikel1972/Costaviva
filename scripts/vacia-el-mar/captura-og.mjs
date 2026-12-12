@@ -1,0 +1,45 @@
+// scripts/vacia-el-mar/captura-og.mjs — imágenes OG (1200×630) de las páginas
+// de «Vacía el mar», sacadas de la propia página con el mar a medio vaciar.
+// Sin IA ni red: usa el servidor falso de las pruebas del navegador
+// (test/navegador/web.mjs) y WebGL por SwiftShader (sin GPU).
+//   npm i --no-save --no-package-lock playwright@1.56.1
+//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/captura-og.mjs
+import { chromium } from "playwright";
+import { join } from "node:path";
+import { prepararContexto, ORIGEN, RAIZ } from "../../test/navegador/web.mjs";
+import { PAGINAS_VACIA } from "../../functions/_lib/vacia-el-mar.js";
+
+// Nivel de la foto: a medio vaciar, donde se ve lo que cuenta cada zona.
+const NIVEL = { vasco: 850, hauraki: 30 };
+const PIE = { vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org" };
+
+const navegador = await chromium.launch({
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
+for (const p of PAGINAS_VACIA) {
+  const ctx = await navegador.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, locale: p.idioma });
+  await prepararContexto(ctx, { conSesion: false });
+  const pg = await ctx.newPage();
+  await pg.goto(`${ORIGEN}${p.ruta}?m=${NIVEL[p.zona]}`, { waitUntil: "load" });
+  await pg.waitForFunction(() => window.__vaciaElMar, null, { timeout: 60000 });
+  await pg.addStyleTag({ content: `
+    .escena { position: fixed !important; inset: 0 !important; height: auto !important; border-radius: 0 !important; border: 0 !important; z-index: 5; }
+    #ayuda, #ver-todo { display: none !important; }
+    .og-titulo { position: fixed; right: 36px; top: 26px; z-index: 6; text-align: right; font-family: var(--f-titulo); color: var(--sobre-cromo); text-shadow: 0 2px 18px var(--fondo); }
+    .og-titulo b { display: block; font-size: 60px; line-height: 1; font-weight: 800; }
+    .og-titulo b em { font-style: normal; color: var(--ocre); }
+    .og-titulo span { font-family: var(--f-texto); font-size: 22px; font-weight: 700; }` });
+  await pg.evaluate(([h1, pie]) => {
+    const d = document.createElement("div");
+    d.className = "og-titulo";
+    d.innerHTML = `<b>${h1}</b><span>${pie}</span>`;
+    document.body.appendChild(d);
+    window.dispatchEvent(new Event("resize"));
+  }, [p.h1, PIE[p.zona]]);
+  await pg.waitForTimeout(4000);
+  await pg.screenshot({ path: join(RAIZ, p.og.slice(1)), type: "jpeg", quality: 85 });
+  console.log(p.og);
+  await ctx.close();
+}
+await navegador.close();

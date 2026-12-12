@@ -121,7 +121,13 @@ export function textoMotivo(clave, vars, idioma, metrico = false) {
   }
   return t(clave, v, idioma);
 }
-const tx = (clave, vars) => ({ clave, vars: vars || null, texto: textoMotivo(clave, vars), textoEs: textoMotivo(clave, vars, "es", true) });
+// Sin textos (2026-12-12, CPU de las páginas públicas): indiceSpotHoras
+// puntúa primero todas las especies sin escribir los motivos (la puntuación
+// no depende de ellos) y luego calcula entera solo la mejor de cada hora.
+let sinTextos = false;
+const tx = (clave, vars) => (sinTextos
+  ? { clave, vars: vars || null, texto: "", textoEs: "" }
+  : { clave, vars: vars || null, texto: textoMotivo(clave, vars), textoEs: textoMotivo(clave, vars, "es", true) });
 import {
   regionPescaPorCoordenadas, zonaPorCoordenadas, minutosLocales, msAproxDeEtiqueta, usaDatosGenerales, ZONA_POR_DEFECTO,
   paisDeRegion, AREAS_NZ,
@@ -548,8 +554,14 @@ export function calcularVentana(especie, reglasDefecto, horas, contexto) {
   const region = contexto.region || regionPorCoordenadas(contexto.lat, contexto.lon);
   const zona = contexto.zona || zonaPorCoordenadas(contexto.lat, contexto.lon);
   const b0 = contexto.b0 ?? 0;
-  const marea = analizarMarea(horas.map((h) => h.nivelMar ?? null));
+  // contexto.mareaSerie: la misma cuenta, hecha una vez por indiceSpot e
+  // indiceSpotHoras para todas las especies (2026-12-12). Solo se lee.
+  const marea = contexto.mareaSerie || analizarMarea(horas.map((h) => h.nivelMar ?? null));
   const solCache = {};
+  // Reglas expertas del ámbito: solo dependen del mes (la especie, la
+  // modalidad y la región son las de toda la llamada). Se calculaban en cada
+  // hora (2026-12-12, CPU de las páginas públicas); solo se leen.
+  const ambitoPorMes = new Map();
   // Un rango cuya única fuente es no comercial (FishBase, CC BY-NC) se
   // conserva en el JSON marcado como pendiente, pero NO puntúa.
   const tempExcluida = !!especie.temperatura_agua?.excluir_del_calculo;
@@ -573,7 +585,8 @@ export function calcularVentana(especie, reglasDefecto, horas, contexto) {
     // tienen dato (para la fiabilidad: "% del peso con dato").
     const cobertura = { total: 0, conDato: 0 };
     const ambito = { especieId: especie.id, modalidad, region, mes };
-    const { reglas: expertas, sustituidos } = reglasEnAmbito(contexto.reglasExpertas, ambito);
+    if (!ambitoPorMes.has(mes)) ambitoPorMes.set(mes, reglasEnAmbito(contexto.reglasExpertas, ambito));
+    const { reglas: expertas, sustituidos } = ambitoPorMes.get(mes);
     const cuenta = (factor, hayDato) => {
       if (sustituidos.has(factor)) return false;
       const w = Math.abs(pesoLogOdds(reglas[factor]));
@@ -870,6 +883,7 @@ export function indiceSpot(datos, horas, i, contexto) {
   if (!candidatas.length) return { puntuacion: null, motivo: "sin_especies", region, modalidad, version: INDICE_VERSION };
   const ctx = {
     ...contexto, modalidad, region, soloIndice: i,
+    mareaSerie: analizarMarea(horas.map((x) => x.nivelMar ?? null)),
     reglasModalidad: contexto.reglasModalidad ?? datos.reglas_por_modalidad,
     reglasExpertas: contexto.reglasExpertas ?? datos.reglas_expertas,
     b0: contexto.b0 ?? datos.indice?.b0_logodds ?? 0,
@@ -911,19 +925,40 @@ export function indiceSpotHoras(datos, horas, indices, contexto) {
     porMes.get(mes).push(i);
   }
   const salida = new Map();
+  const mareaSerie = analizarMarea(horas.map((x) => x.nivelMar ?? null));
   for (const [mes, idx] of porMes) {
     const candidatas = especiesDeTemporada(datos, region, mes, modalidad);
     if (!candidatas.length) { for (const i of idx) salida.set(i, null); continue; }
     const ctx = {
-      ...contexto, modalidad, region, soloIndice: null, soloIndices: new Set(idx),
+      ...contexto, modalidad, region, soloIndice: null, soloIndices: new Set(idx), mareaSerie,
       reglasModalidad: contexto.reglasModalidad ?? datos.reglas_por_modalidad,
       reglasExpertas: contexto.reglasExpertas ?? datos.reglas_expertas,
       b0: contexto.b0 ?? datos.indice?.b0_logodds ?? 0,
     };
-    const porEspecie = candidatas.map((e) => ({ e, rs: calcularVentana(e, datos.reglas_por_defecto, horas, ctx) }));
+    // 1) Puntuación de cada especie en cada hora, sin textos. 2) La mejor de
+    // cada hora, calculada entera (los motivos) solo en las horas que gana.
+    // Mismo resultado que calcularlo todo con textos (test/valor-marea.test.js).
+    let porEspecie;
+    sinTextos = true;
+    try {
+      porEspecie = candidatas.map((e) => ({ e, rs: calcularVentana(e, datos.reglas_por_defecto, horas, ctx) }));
+    } finally {
+      sinTextos = false;
+    }
+    const ganadora = new Map();
     for (const i of idx) {
       const mejor = porEspecie.map(({ e, rs }) => ({ e, r: rs[i] }))
         .sort((a, b) => b.r.puntuacion - a.r.puntuacion || datos.especies.indexOf(a.e) - datos.especies.indexOf(b.e))[0];
+      if (!ganadora.has(mejor.e)) ganadora.set(mejor.e, []);
+      ganadora.get(mejor.e).push(i);
+    }
+    const completas = new Map();
+    for (const [e, horasGanadas] of ganadora) {
+      completas.set(e, calcularVentana(e, datos.reglas_por_defecto, horas, { ...ctx, soloIndices: new Set(horasGanadas) }));
+    }
+    for (const i of idx) {
+      const e = [...ganadora].find(([, hs]) => hs.includes(i))[0];
+      const mejor = { e, r: completas.get(e)[i] };
       salida.set(i, {
         hora: horas[i].hora, puntuacion: mejor.r.puntuacion, resultado: mejor.r, avisoOla: mejor.r.avisoOla || null,
         especie: { id: mejor.e.id, nombre: I18n.nombre(mejor.e), nombreEs: mejor.e.nombres.es },

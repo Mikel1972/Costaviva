@@ -56,6 +56,11 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Página para clubes y asociaciones (2026-11-09): nos escriben ellos (LSSI).
   "/clubes.html",
   "/clubes",
+  // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
+  // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
+  // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).
+  // Sus datos y three.js van bajo /assets/ (ya público).
+  "/vacia-el-mar",
   // admin.html no es secreto: su seguridad real está en Supabase
   // (es_admin() y las funciones security definer), no en ocultar la URL.
   "/admin.html",
@@ -166,7 +171,8 @@ const ARCHIVOS_PUBLICOS = new Set([
 //   /pt/      — páginas públicas en portugués (2026-10-11): spots y mareas de
 //               Portugal y especies (functions/pt/...). /pt a secas redirige.
 //   /aprende/ — centro de formación (2026-11-20, functions/aprende/).
-const PREFIJOS_PUBLICOS = ["/assets/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/"];
+//   /vacia-el-mar/ — «Vacía el mar» por zona (2026-12-12, estáticas).
+const PREFIJOS_PUBLICOS = ["/assets/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/"];
 
 export function esRutaPermitida(pathname) {
   if (ARCHIVOS_PUBLICOS.has(pathname)) return true;

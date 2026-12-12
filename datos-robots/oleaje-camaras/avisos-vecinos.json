@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T14:09:41.470Z",
+ "actualizado": "2026-12-12T22:07:31.067Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,60 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T15:00",
-   "antes": 1.1,
-   "referencia": 0.9,
-   "visto": "2026-12-05T15:38:07.614Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T15:00",
-   "antes": 0.8,
-   "referencia": 0.5,
-   "visto": "2026-12-05T15:38:07.614Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T18:00",
-   "antes": 1,
-   "referencia": 0.9,
-   "visto": "2026-12-05T18:37:40.438Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T18:00",
-   "antes": 0.7,
-   "referencia": 0.5,
-   "visto": "2026-12-05T18:37:40.438Z"
-  },
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T21:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-05T21:37:26.398Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T21:00",
-   "antes": 0.7,
-   "referencia": 0.5,
-   "visto": "2026-12-05T21:37:26.398Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1711,6 +1657,51 @@
    "antes": 0.7,
    "referencia": 0.6,
    "visto": "2026-12-12T12:39:48.722Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T15:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-12T17:37:24.580Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-12T21:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-12T17:37:24.580Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T18:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-12T18:37:27.371Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T00:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-12T18:37:27.371Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T21:00",
+   "antes": 0.8,
+   "referencia": 0.4,
+   "visto": "2026-12-12T21:37:38.656Z"
   }
  ]
 }

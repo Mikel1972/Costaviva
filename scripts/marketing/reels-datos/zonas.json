@@ -1,0 +1,186 @@
+{
+  "_comentario": "Zonas del robot de reels de datos (2026-12-12). Una zona = una caja de mapa vertical (centro + alto en grados de latitud; el ancho sale solo con el aspecto del vídeo), los pueblos que se rotulan (solo pueblos y regiones, nunca puntos de pesca), la franja para las cifras (cajas lon0,lat0,lon1,lat1 donde cuenta la costa; vacío = toda la caja) y el producto de Copernicus Marine. Las máscaras de tierra (mascaras/<id>.png) salen de GEBCO con preparar_mascaras.py: si se cambia una caja, hay que regenerarla.",
+  "productos": {
+    "atl": { "dataset": "IFREMER-ATL-SST-L4-NRT-OBS_FULL_TIME_SERIE", "producto": "SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025", "doi": "10.48670/moi-00152", "resolucion": 0.02 },
+    "med": { "dataset": "SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2", "producto": "SST_MED_SST_L4_NRT_OBSERVATIONS_010_004", "doi": "10.48670/moi-00172", "resolucion": 0.0083 },
+    "glo": { "dataset": "METOFFICE-GLO-SST-L4-NRT-OBS-SST-V2", "producto": "SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001", "doi": "10.48670/moi-00165", "resolucion": 0.05 },
+    "olas-ibi": { "dataset": "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i", "producto": "IBI_ANALYSISFORECAST_WAV_005_005", "doi": "10.48670/moi-00025", "variables": ["VHM0", "VMDR"], "modelo": "IBI" },
+    "olas-glo": { "dataset": "cmems_mod_glo_wav_anfc_0.083deg_PT3H-i", "producto": "GLOBAL_ANALYSISFORECAST_WAV_001_027", "doi": "10.48670/moi-00017", "variables": ["VHM0", "VMDR"], "modelo": "global" },
+    "corr-ibi": { "dataset": "cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m", "producto": "IBI_ANALYSISFORECAST_PHY_005_001", "doi": "10.48670/moi-00027", "variables": ["uo", "vo"], "modelo": "IBI" },
+    "corr-glo": { "dataset": "cmems_mod_glo_phy_anfc_merged-uv_PT1H-i", "producto": "GLOBAL_ANALYSISFORECAST_PHY_001_024", "doi": "10.48670/moi-00016", "variables": ["utotal", "vtotal"], "modelo": "global" }
+  },
+  "zonas": [
+    {
+      "id": "euskadi", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "la costa vasca", "donde": "en la costa vasca",
+      "centro": [-2.4, 43.66], "alto": 1.5,
+      "lugares": [["Bilbao", -2.935, 43.263, "d"], ["Bermeo", -2.722, 43.42, "i"], ["Lekeitio", -2.505, 43.363, "d"], ["Getaria", -2.204, 43.303, "d"], ["Donostia", -1.981, 43.318, "d"]],
+      "franja": [[-3.3, 43.2, -1.75, 43.7]],
+      "hashtags": ["#costavasca", "#cantabrico", "#bizkaia", "#gipuzkoa"]
+    },
+    {
+      "id": "cantabria", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "Cantabria", "donde": "en Cantabria",
+      "centro": [-3.85, 43.68], "alto": 1.35,
+      "lugares": [["San Vicente de la Barquera", -4.40, 43.385, "d"], ["Suances", -4.04, 43.43, "i"], ["Santander", -3.80, 43.462, "d"], ["Laredo", -3.413, 43.41, "d"]],
+      "franja": [[-4.55, 43.3, -3.15, 43.8]],
+      "hashtags": ["#cantabria", "#cantabrico", "#santander"]
+    },
+    {
+      "id": "asturias", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "Asturias", "donde": "en Asturias",
+      "centro": [-5.65, 43.92], "alto": 2.1,
+      "lugares": [["Luarca", -6.537, 43.543, "d"], ["Avilés", -5.925, 43.556, "i"], ["Gijón", -5.66, 43.545, "d"], ["Ribadesella", -5.06, 43.46, "d"]],
+      "franja": [[-7.05, 43.35, -4.5, 43.8]],
+      "hashtags": ["#asturias", "#cantabrico", "#gijon"]
+    },
+    {
+      "id": "galicia-coruna", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "A Coruña", "donde": "en la costa de A Coruña",
+      "centro": [-8.55, 43.5], "alto": 1.45,
+      "lugares": [["Fisterra", -9.265, 42.905, "d"], ["Malpica", -8.81, 43.32, "i"], ["A Coruña", -8.396, 43.362, "d"], ["Ferrol", -8.233, 43.483, "d"], ["Cedeira", -8.06, 43.66, "d"]],
+      "franja": [],
+      "hashtags": ["#galicia", "#acoruna", "#costadamorte"]
+    },
+    {
+      "id": "galicia-rias-baixas", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "las Rías Baixas", "donde": "en las Rías Baixas",
+      "centro": [-9.0, 42.42], "alto": 1.35,
+      "lugares": [["Muros", -9.06, 42.775, "d"], ["Ribeira", -8.99, 42.555, "d"], ["Sanxenxo", -8.81, 42.40, "d"], ["Pontevedra", -8.645, 42.43, "d"], ["Vigo", -8.72, 42.24, "d"], ["Baiona", -8.85, 42.118, "d"]],
+      "franja": [],
+      "hashtags": ["#galicia", "#riasbaixas", "#vigo"]
+    },
+    {
+      "id": "portugal-norte", "mercado": "es", "tz": "Europe/Lisbon", "idioma": "es", "producto": "atl",
+      "lugar": "el norte de Portugal", "donde": "en el norte de Portugal",
+      "centro": [-9.0, 41.3], "alto": 1.65,
+      "lugares": [["Viana do Castelo", -8.83, 41.69, "d"], ["Póvoa de Varzim", -8.76, 41.38, "d"], ["Porto", -8.61, 41.15, "d"], ["Espinho", -8.64, 41.01, "d"], ["Aveiro", -8.65, 40.64, "d"]],
+      "franja": [],
+      "hashtags": ["#portugal", "#porto", "#pescaportugal"]
+    },
+    {
+      "id": "lisboa", "mercado": "es", "tz": "Europe/Lisbon", "idioma": "es", "producto": "atl",
+      "lugar": "Lisboa", "donde": "frente a Lisboa",
+      "centro": [-9.35, 38.78], "alto": 1.65,
+      "lugares": [["Peniche", -9.38, 39.36, "d"], ["Ericeira", -9.42, 38.96, "d"], ["Cascais", -9.42, 38.70, "i"], ["Lisboa", -9.14, 38.72, "d"], ["Sesimbra", -9.10, 38.44, "d"], ["Setúbal", -8.89, 38.52, "d"]],
+      "franja": [],
+      "hashtags": ["#portugal", "#lisboa", "#pescaportugal"]
+    },
+    {
+      "id": "algarve", "mercado": "es", "tz": "Europe/Lisbon", "idioma": "es", "producto": "atl",
+      "lugar": "el Algarve", "donde": "en el Algarve",
+      "centro": [-8.2, 36.95], "alto": 1.9,
+      "lugares": [["Sagres", -8.94, 37.01, "d"], ["Lagos", -8.67, 37.10, "d"], ["Portimão", -8.54, 37.14, "d"], ["Faro", -7.935, 37.02, "d"], ["Tavira", -7.65, 37.13, "d"]],
+      "franja": [],
+      "hashtags": ["#algarve", "#portugal", "#pescaportugal"]
+    },
+    {
+      "id": "cadiz-estrecho", "mercado": "es", "idioma": "es", "producto": "atl",
+      "lugar": "Cádiz y el Estrecho", "donde": "en Cádiz y el Estrecho",
+      "centro": [-5.95, 36.25], "alto": 1.4,
+      "lugares": [["Cádiz", -6.29, 36.53, "d"], ["Conil", -6.09, 36.28, "d"], ["Barbate", -5.92, 36.19, "d"], ["Tarifa", -5.60, 36.01, "d"], ["Algeciras", -5.45, 36.13, "i"], ["Tánger", -5.81, 35.77, "d"]],
+      "franja": [[-7.0, 35.95, -5.0, 37.0]],
+      "hashtags": ["#cadiz", "#estrechodegibraltar", "#tarifa", "#andalucia"]
+    },
+    {
+      "id": "estrecho", "mercado": "es", "idioma": "es", "producto": "atl",
+      "formatos": ["corrientes"],
+      "lugar": "el Estrecho", "donde": "en el Estrecho",
+      "centro": [-5.55, 36.0], "alto": 0.95,
+      "lugares": [["Barbate", -5.922, 36.19, "d"], ["Tarifa", -5.604, 36.013, "d"], ["Algeciras", -5.453, 36.13, "i"], ["Ceuta", -5.316, 35.889, "i"], ["Tánger", -5.812, 35.767, "d"]],
+      "franja": [],
+      "lectura": { "caja": [-5.7, 35.84, -5.5, 36.03], "nombre": "Frente a Tarifa", "eje": 90, "positivo": "hacia el Mediterráneo", "negativo": "hacia el Atlántico" },
+      "hashtags": ["#estrechodegibraltar", "#tarifa", "#algeciras", "#ceuta"]
+    },
+    {
+      "id": "malaga-almeria", "mercado": "es", "idioma": "es", "producto": "med",
+      "lugar": "la costa de Málaga y Almería", "donde": "entre Málaga y Almería",
+      "centro": [-3.55, 36.45], "alto": 2.9,
+      "lugares": [["Marbella", -4.88, 36.51, "d"], ["Málaga", -4.42, 36.72, "d"], ["Nerja", -3.88, 36.75, "d"], ["Motril", -3.52, 36.75, "d"], ["Adra", -3.02, 36.75, "d"], ["Almería", -2.46, 36.84, "i"]],
+      "franja": [[-5.3, 36.3, -1.8, 37.2]],
+      "hashtags": ["#malaga", "#almeria", "#costadelsol", "#andalucia"]
+    },
+    {
+      "id": "murcia-alicante", "mercado": "es", "idioma": "es", "producto": "med",
+      "lugar": "Murcia y Alicante", "donde": "en Murcia y Alicante",
+      "centro": [-0.75, 38.0], "alto": 1.9,
+      "lugares": [["Águilas", -1.58, 37.41, "d"], ["Mazarrón", -1.26, 37.56, "d"], ["Cartagena", -0.98, 37.60, "d"], ["Torrevieja", -0.68, 37.98, "d"], ["Alicante", -0.48, 38.345, "d"], ["Benidorm", -0.13, 38.54, "i"]],
+      "franja": [],
+      "hashtags": ["#murcia", "#alicante", "#mediterraneo"]
+    },
+    {
+      "id": "valencia", "mercado": "es", "idioma": "es", "producto": "med",
+      "lugar": "la costa de Valencia", "donde": "en la costa de Valencia",
+      "centro": [0.05, 39.55], "alto": 1.75,
+      "lugares": [["Peníscola", 0.40, 40.36, "d"], ["Castelló", -0.04, 39.99, "d"], ["Valencia", -0.33, 39.47, "d"], ["Cullera", -0.25, 39.16, "d"], ["Gandia", -0.17, 38.97, "d"], ["Dénia", 0.11, 38.84, "d"]],
+      "franja": [],
+      "hashtags": ["#valencia", "#comunitatvalenciana", "#mediterraneo"]
+    },
+    {
+      "id": "cataluna", "mercado": "es", "idioma": "es", "producto": "med",
+      "lugar": "Cataluña", "donde": "en la costa catalana",
+      "centro": [2.05, 41.45], "alto": 2.7,
+      "lugares": [["Roses", 3.18, 42.26, "i"], ["Palamós", 3.13, 41.85, "i"], ["Blanes", 2.79, 41.67, "d"], ["Barcelona", 2.17, 41.38, "d"], ["Sitges", 1.81, 41.24, "d"], ["Tarragona", 1.25, 41.12, "d"], ["Delta de l'Ebre", 0.87, 40.72, "d"]],
+      "franja": [],
+      "hashtags": ["#catalunya", "#barcelona", "#mediterraneo"]
+    },
+    {
+      "id": "baleares", "mercado": "es", "idioma": "es", "producto": "med",
+      "lugar": "Baleares", "donde": "en Baleares",
+      "centro": [2.85, 39.5], "alto": 3.4,
+      "lugares": [["Eivissa", 1.43, 38.91, "d"], ["Palma", 2.65, 39.57, "d"], ["Alcúdia", 3.12, 39.85, "d"], ["Ciutadella", 3.84, 40.0, "i"], ["Maó", 4.26, 39.89, "i"]],
+      "franja": [],
+      "hashtags": ["#baleares", "#mallorca", "#menorca", "#ibiza"]
+    },
+    {
+      "id": "canarias", "mercado": "es", "tz": "Atlantic/Canary", "idioma": "es", "producto": "atl",
+      "lugar": "Canarias", "donde": "en Canarias",
+      "centro": [-15.75, 28.65], "alto": 5.6,
+      "lugares": [["Santa Cruz de La Palma", -17.76, 28.68, "d"], ["Santa Cruz de Tenerife", -16.25, 28.47, "d"], ["Las Palmas", -15.42, 28.12, "d"], ["Arrecife", -13.55, 28.96, "i"]],
+      "franja": [[-18.5, 27.4, -13.3, 29.5]],
+      "hashtags": ["#canarias", "#tenerife", "#grancanaria", "#pescacanarias"]
+    },
+    {
+      "id": "nz-hauraki", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "lugar": "the Hauraki Gulf", "donde": "in the Hauraki Gulf",
+      "centro": [175.15, -36.55], "alto": 1.8,
+      "lugares": [["Whangaparāoa", 174.75, -36.63, "i"], ["Auckland", 174.76, -36.85, "i"], ["Waiheke Island", 175.05, -36.80, "d"], ["Coromandel", 175.50, -36.76, "d"], ["Great Barrier Island", 175.42, -36.20, "d"], ["Thames", 175.54, -37.14, "d"]],
+      "franja": [],
+      "hashtags": ["#haurakigulf", "#auckland", "#nzfishing", "#fishingnz"]
+    },
+    {
+      "id": "nz-bay-of-plenty", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "lugar": "the Bay of Plenty", "donde": "in the Bay of Plenty",
+      "centro": [176.75, -37.45], "alto": 2.3,
+      "lugares": [["Waihi Beach", 175.94, -37.40, "d"], ["Tauranga", 176.17, -37.69, "i"], ["Mount Maunganui", 176.18, -37.64, "d"], ["Whakatāne", 176.99, -37.95, "d"], ["Ōpōtiki", 177.29, -38.01, "d"]],
+      "franja": [],
+      "hashtags": ["#bayofplenty", "#tauranga", "#nzfishing", "#fishingnz"]
+    },
+    {
+      "id": "nz-northland", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "lugar": "Northland", "donde": "off Northland",
+      "centro": [173.85, -35.15], "alto": 2.8,
+      "lugares": [["Cape Reinga", 172.68, -34.43, "d"], ["Kaitaia", 173.27, -35.11, "d"], ["Bay of Islands", 174.12, -35.22, "d"], ["Whangārei", 174.32, -35.73, "d"], ["Dargaville", 173.87, -35.94, "i"], ["Mangawhai", 174.58, -36.13, "d"]],
+      "franja": [],
+      "hashtags": ["#northland", "#bayofislands", "#nzfishing", "#fishingnz"]
+    },
+    {
+      "id": "nz-wellington", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "formatos": ["sst", "temporal", "corrientes"],
+      "lectura": { "caja": [174.45, -41.42, 174.7, -41.2], "nombre": "In Cook Strait", "eje": 135, "positivo": "toward the Pacific", "negativo": "toward the Tasman" },
+      "lugar": "Cook Strait", "donde": "around Wellington and Cook Strait",
+      "centro": [174.35, -41.25], "alto": 2.6,
+      "lugares": [["Nelson", 173.28, -41.27, "d"], ["Picton", 174.00, -41.29, "d"], ["Blenheim", 173.95, -41.51, "i"], ["Kāpiti", 175.00, -40.91, "d"], ["Wellington", 174.78, -41.29, "d"], ["Cape Palliser", 175.29, -41.61, "i"]],
+      "franja": [],
+      "hashtags": ["#wellington", "#cookstrait", "#nzfishing", "#fishingnz"]
+    },
+    {
+      "id": "nz-canterbury", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "lugar": "Canterbury", "donde": "off Canterbury",
+      "centro": [172.85, -43.2], "alto": 2.9,
+      "lugares": [["Kaikōura", 173.68, -42.40, "d"], ["Christchurch", 172.64, -43.53, "i"], ["Akaroa", 172.97, -43.80, "d"], ["Timaru", 171.25, -44.40, "d"]],
+      "franja": [],
+      "hashtags": ["#canterbury", "#christchurch", "#kaikoura", "#nzfishing"]
+    }
+  ]
+}
