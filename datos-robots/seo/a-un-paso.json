@@ -1,7 +1,7 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-11T20:00:03.570Z",
- "hasta": "2026-12-08",
+ "generado": "2026-12-12T05:09:21.667Z",
+ "hasta": "2026-12-09",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
@@ -64,22 +64,34 @@
   },
   {
    "ruta": "/en/tides/nz-waihi-beach",
-   "impresiones": 64,
+   "impresiones": 82,
    "clics": 1,
-   "posicion": 13.3,
-   "ctr": 1.6,
+   "posicion": 12.5,
+   "ctr": 1.2,
    "consultas": [
     {
      "q": "bowentown tides",
-     "impresiones": 23,
+     "impresiones": 30,
      "clics": 0,
-     "posicion": 10.3
+     "posicion": 10
     },
     {
      "q": "high tide waihi beach",
-     "impresiones": 8,
+     "impresiones": 12,
      "clics": 0,
-     "posicion": 18
+     "posicion": 15.7
+    },
+    {
+     "q": "bowentown tides today",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 10.6
+    },
+    {
+     "q": "bowentown tides tomorrow",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 10
     },
     {
      "q": "high tide bowentown today",
@@ -88,121 +100,45 @@
      "posicion": 10.2
     },
     {
-     "q": "bowentown tides tomorrow",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 10.5
-    },
-    {
      "q": "high tide bowentown",
      "impresiones": 4,
      "clics": 0,
      "posicion": 11.3
     },
     {
-     "q": "bowentown tides today",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 11.3
-    },
-    {
-     "q": "high tide waihi beach tomorrow",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 12
-    },
-    {
      "q": "low tide waihi beach today",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 12.5
+    },
+    {
+     "q": "high tide waihi beach today",
      "impresiones": 3,
      "clics": 0,
-     "posicion": 13
+     "posicion": 13.3
     }
    ],
    "idioma": "en",
    "texto": "Waihi Beach / Bowentown tides"
   },
   {
-   "ruta": "/en/spots/region/portugal",
-   "impresiones": 53,
-   "clics": 0,
-   "posicion": 9.1,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "fishing",
-     "impresiones": 52,
-     "clics": 0,
-     "posicion": 9.1
-    },
-    {
-     "q": "common fish in portugal",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 9
-    }
-   ],
-   "idioma": "en",
-   "texto": "Fishing in Portugal"
-  },
-  {
-   "ruta": "/en/tides/nz-gulf-harbour",
-   "impresiones": 50,
-   "clics": 0,
-   "posicion": 9.4,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "gulf harbour tides",
-     "impresiones": 19,
-     "clics": 0,
-     "posicion": 9.3
-    },
-    {
-     "q": "high tide gulf harbour",
-     "impresiones": 11,
-     "clics": 0,
-     "posicion": 9.2
-    },
-    {
-     "q": "gulf harbour tide",
-     "impresiones": 7,
-     "clics": 0,
-     "posicion": 8.6
-    },
-    {
-     "q": "high tide whangaparaoa today",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 11.5
-    },
-    {
-     "q": "low tide whangaparaoa",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 9.3
-    },
-    {
-     "q": "high tide whangaparaoa",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 9
-    }
-   ],
-   "idioma": "en",
-   "texto": "Gulf Harbour (Whangaparaoa) tides"
-  },
-  {
    "ruta": "/en/tides/nz-kaikoura",
-   "impresiones": 49,
+   "impresiones": 65,
    "clics": 0,
-   "posicion": 19.1,
+   "posicion": 18.9,
    "ctr": 0,
    "consultas": [
     {
      "q": "high tide kaiapoi",
-     "impresiones": 26,
+     "impresiones": 39,
      "clics": 0,
-     "posicion": 15.1
+     "posicion": 15
+    },
+    {
+     "q": "kaiapoi high tide",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 26.4
     },
     {
      "q": "low tide kaikoura",
@@ -215,12 +151,6 @@
      "impresiones": 3,
      "clics": 0,
      "posicion": 23
-    },
-    {
-     "q": "ocean fun tide times",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 28.7
     },
     {
      "q": "kaikoura low tide",
@@ -251,6 +181,76 @@
    "texto": "Kaikoura tides"
   },
   {
+   "ruta": "/en/tides/nz-gulf-harbour",
+   "impresiones": 55,
+   "clics": 0,
+   "posicion": 9.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "gulf harbour tides",
+     "impresiones": 22,
+     "clics": 0,
+     "posicion": 9.3
+    },
+    {
+     "q": "high tide gulf harbour",
+     "impresiones": 11,
+     "clics": 0,
+     "posicion": 9.2
+    },
+    {
+     "q": "gulf harbour tide",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 8.6
+    },
+    {
+     "q": "high tide whangaparaoa today",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 11.5
+    },
+    {
+     "q": "low tide whangaparaoa",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 9.4
+    },
+    {
+     "q": "high tide whangaparaoa",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 9
+    }
+   ],
+   "idioma": "en",
+   "texto": "Gulf Harbour (Whangaparaoa) tides"
+  },
+  {
+   "ruta": "/en/spots/region/portugal",
+   "impresiones": 53,
+   "clics": 0,
+   "posicion": 9.1,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "fishing",
+     "impresiones": 52,
+     "clics": 0,
+     "posicion": 9.1
+    },
+    {
+     "q": "common fish in portugal",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 9
+    }
+   ],
+   "idioma": "en",
+   "texto": "Fishing in Portugal"
+  },
+  {
    "ruta": "/en/aprende/anzuelo-circular",
    "impresiones": 39,
    "clics": 0,
@@ -272,65 +272,6 @@
    ],
    "idioma": "en",
    "texto": "Circle hook"
-  },
-  {
-   "ruta": "/en/spots/nz-kawakawa-bay",
-   "impresiones": 38,
-   "clics": 0,
-   "posicion": 19.5,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "kawakawa bay fishing spots",
-     "impresiones": 10,
-     "clics": 0,
-     "posicion": 11.7
-    },
-    {
-     "q": "kawakawa bay fishing",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 16.5
-    },
-    {
-     "q": "kawakawa bay",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "kawakawa bay beach",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 34
-    },
-    {
-     "q": "kawakawa bay marine weather",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 21
-    },
-    {
-     "q": "kawakawa beach",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 58
-    },
-    {
-     "q": "high tide kawakawa bay",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 4
-    },
-    {
-     "q": "kawakawa bay boat ramp",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 26
-    }
-   ],
-   "idioma": "en",
-   "texto": "Fishing at Kawakawa Bay"
   },
   {
    "ruta": "/en/aprende/cana-carrete-mantenimiento",
@@ -381,9 +322,9 @@
   },
   {
    "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 33,
+   "impresiones": 34,
    "clics": 0,
-   "posicion": 16.4,
+   "posicion": 17.6,
    "ctr": 0,
    "consultas": [
     {
@@ -439,63 +380,63 @@
    "texto": "Mangawhai Heads tides"
   },
   {
-   "ruta": "/aprende/cana-partes",
-   "impresiones": 30,
+   "ruta": "/pt/aprende/nudo-albright",
+   "impresiones": 29,
    "clics": 0,
-   "posicion": 17.5,
+   "posicion": 8.8,
    "ctr": 0,
    "consultas": [
     {
-     "q": "partes de la caña de pescar",
-     "impresiones": 8,
+     "q": "nó albright",
+     "impresiones": 11,
      "clics": 0,
-     "posicion": 9
+     "posicion": 8.4
     },
     {
-     "q": "parte intermedia en el nudo de una caña",
+     "q": "albright knot",
      "impresiones": 6,
      "clics": 0,
-     "posicion": 19
+     "posicion": 8.7
     },
     {
-     "q": "parte de una caña de pescar",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 28.5
-    },
-    {
-     "q": "partes de caña de pescar",
+     "q": "nó albright união de linhas",
      "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.7
+    },
+    {
+     "q": "como faz cada um",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 3
+    },
+    {
+     "q": "no albright pesca",
+     "impresiones": 2,
      "clics": 0,
      "posicion": 11
     },
     {
-     "q": "partes de la caña",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 6.7
-    },
-    {
-     "q": "cañá",
+     "q": "bright knot",
      "impresiones": 1,
      "clics": 0,
-     "posicion": 78
+     "posicion": 12
     },
     {
-     "q": "caña de pescar partes",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "cña",
+     "q": "como emendar linha multifilamento",
      "impresiones": 1,
      "clics": 0,
      "posicion": 1
+    },
+    {
+     "q": "knot albright",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 16
     }
    ],
-   "idioma": "es",
-   "texto": "La caña: partes y cómo leer sus datos"
+   "idioma": "pt",
+   "texto": "Nó Albright"
   },
   {
    "ruta": "/en/species/chopa",
@@ -527,92 +468,39 @@
    "texto": "Black seabream"
   },
   {
-   "ruta": "/aprende/carrete-partes",
+   "ruta": "/especies/merluza",
    "impresiones": 25,
    "clics": 0,
-   "posicion": 16.3,
+   "posicion": 7.6,
    "ctr": 0,
    "consultas": [
     {
-     "q": "partes de un carrete",
-     "impresiones": 15,
+     "q": "donde se pesca la merluza",
+     "impresiones": 9,
      "clics": 0,
-     "posicion": 7.5
+     "posicion": 6
     },
     {
-     "q": "el carrete",
+     "q": "donde se pesca la merluza en españa",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 3.9
+    },
+    {
+     "q": "merluza donde se pesca",
      "impresiones": 7,
      "clics": 0,
-     "posicion": 39.6
+     "posicion": 4.6
     },
     {
-     "q": "carrete",
-     "impresiones": 3,
+     "q": "cria de la merluza",
+     "impresiones": 1,
      "clics": 0,
-     "posicion": 5.7
+     "posicion": 73
     }
    ],
    "idioma": "es",
-   "texto": "El carrete: tipos y partes"
-  },
-  {
-   "ruta": "/pt/aprende/nudo-albright",
-   "impresiones": 25,
-   "clics": 0,
-   "posicion": 8.3,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "nó albright",
-     "impresiones": 11,
-     "clics": 0,
-     "posicion": 8.4
-    },
-    {
-     "q": "albright knot",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 8.7
-    },
-    {
-     "q": "como faz cada um",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 3
-    },
-    {
-     "q": "no albright pesca",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 11
-    },
-    {
-     "q": "bright knot",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 12
-    },
-    {
-     "q": "knot albright",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 16
-    },
-    {
-     "q": "no albright",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 4
-    },
-    {
-     "q": "nó albright união de linhas",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 4
-    }
-   ],
-   "idioma": "pt",
-   "texto": "Nó Albright"
+   "texto": "Merluza"
   },
   {
    "ruta": "/pt/aprende/nudo-fg",
@@ -650,33 +538,145 @@
    "texto": "Nó FG"
   },
   {
-   "ruta": "/especies/merluza",
-   "impresiones": 22,
+   "ruta": "/en/tides/nz-motunau-beach",
+   "impresiones": 24,
    "clics": 0,
-   "posicion": 4.9,
+   "posicion": 11.5,
    "ctr": 0,
    "consultas": [
     {
-     "q": "donde se pesca la merluza",
-     "impresiones": 9,
+     "q": "motunau beach tides",
+     "impresiones": 16,
      "clics": 0,
-     "posicion": 6
+     "posicion": 9.2
     },
     {
-     "q": "donde se pesca la merluza en españa",
-     "impresiones": 7,
+     "q": "motunau tide times",
+     "impresiones": 3,
      "clics": 0,
-     "posicion": 3.9
+     "posicion": 9
     },
     {
-     "q": "merluza donde se pesca",
-     "impresiones": 6,
+     "q": "motunau tides",
+     "impresiones": 3,
      "clics": 0,
-     "posicion": 4.3
+     "posicion": 15.3
+    },
+    {
+     "q": "high tide motueka",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 46
+    },
+    {
+     "q": "motunau beach tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
     }
    ],
-   "idioma": "es",
-   "texto": "Merluza"
+   "idioma": "en",
+   "texto": "Motunau Beach tides"
+  },
+  {
+   "ruta": "/en/tides/nz-half-moon-bay",
+   "impresiones": 20,
+   "clics": 0,
+   "posicion": 13.1,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "half moon bay tide",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 10.1
+    },
+    {
+     "q": "half moon bay tide times",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 9.7
+    },
+    {
+     "q": "high tide half moon bay",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 8
+    },
+    {
+     "q": "low tide half moon bay",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 7
+    },
+    {
+     "q": "beachlands tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 36
+    },
+    {
+     "q": "changing tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 67
+    },
+    {
+     "q": "half moon bay tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "half moon bay tides today",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 8
+    }
+   ],
+   "idioma": "en",
+   "texto": "Half Moon Bay (Bucklands Beach) tides"
+  },
+  {
+   "ruta": "/en/aprende/inchiku",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 13.1,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "inchiku",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 13.4
+    },
+    {
+     "q": "inchiku fishing",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 15.4
+    },
+    {
+     "q": "inchiku jigs",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 10
+    },
+    {
+     "q": "inchiku jig",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 12
+    },
+    {
+     "q": "inchiku varalice",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    }
+   ],
+   "idioma": "en",
+   "texto": "Inchiku"
   }
  ]
 }

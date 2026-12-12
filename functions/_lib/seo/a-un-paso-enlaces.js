@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-08). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-09). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -13,9 +13,9 @@ export const A_UN_PASO = [
   "texto": "Waihi Beach / Bowentown tides"
  },
  {
-  "ruta": "/en/spots/region/portugal",
+  "ruta": "/en/tides/nz-kaikoura",
   "idioma": "en",
-  "texto": "Fishing in Portugal"
+  "texto": "Kaikoura tides"
  },
  {
   "ruta": "/en/tides/nz-gulf-harbour",
@@ -23,19 +23,14 @@ export const A_UN_PASO = [
   "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
-  "ruta": "/en/tides/nz-kaikoura",
+  "ruta": "/en/spots/region/portugal",
   "idioma": "en",
-  "texto": "Kaikoura tides"
+  "texto": "Fishing in Portugal"
  },
  {
   "ruta": "/en/aprende/anzuelo-circular",
   "idioma": "en",
   "texto": "Circle hook"
- },
- {
-  "ruta": "/en/spots/nz-kawakawa-bay",
-  "idioma": "en",
-  "texto": "Fishing at Kawakawa Bay"
  },
  {
   "ruta": "/en/aprende/cana-carrete-mantenimiento",
@@ -48,9 +43,9 @@ export const A_UN_PASO = [
   "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/aprende/cana-partes",
-  "idioma": "es",
-  "texto": "La caña: partes y cómo leer sus datos"
+  "ruta": "/pt/aprende/nudo-albright",
+  "idioma": "pt",
+  "texto": "Nó Albright"
  },
  {
   "ruta": "/en/species/chopa",
@@ -58,14 +53,9 @@ export const A_UN_PASO = [
   "texto": "Black seabream"
  },
  {
-  "ruta": "/aprende/carrete-partes",
+  "ruta": "/especies/merluza",
   "idioma": "es",
-  "texto": "El carrete: tipos y partes"
- },
- {
-  "ruta": "/pt/aprende/nudo-albright",
-  "idioma": "pt",
-  "texto": "Nó Albright"
+  "texto": "Merluza"
  },
  {
   "ruta": "/pt/aprende/nudo-fg",
@@ -73,8 +63,18 @@ export const A_UN_PASO = [
   "texto": "Nó FG"
  },
  {
-  "ruta": "/especies/merluza",
-  "idioma": "es",
-  "texto": "Merluza"
+  "ruta": "/en/tides/nz-motunau-beach",
+  "idioma": "en",
+  "texto": "Motunau Beach tides"
+ },
+ {
+  "ruta": "/en/tides/nz-half-moon-bay",
+  "idioma": "en",
+  "texto": "Half Moon Bay (Bucklands Beach) tides"
+ },
+ {
+  "ruta": "/en/aprende/inchiku",
+  "idioma": "en",
+  "texto": "Inchiku"
  }
 ];
