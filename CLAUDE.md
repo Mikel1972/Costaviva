@@ -8390,3 +8390,22 @@ solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
   `/assets/vacia-el-mar/*` un día (versión en los nombres).
 - Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
   `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.
+
+## Lecciones de los reels (2026-12-12, decididas con Mikel)
+
+Caso real: «¿Por qué el pescado cambia de sitio en invierno?» (SST de Copernicus
+animada día a día) hizo ~1.700 reproducciones el primer día, 16,8 % de omisión,
+11 s de media y 4 seguidores, frente a ~110-134 de los anteriores (55-63 % de
+omisión). Los reels de stock del robot antiguo se quedaron en 5.
+
+- Datos reales que se mueven desde el primer fotograma; nada de stock ni IA.
+- Pregunta grande arriba en el primer segundo; cifras y fechas reales.
+- 15-20 s; un sitio con nombre que la gente reconozca.
+- Cierre en pantalla con «Mándaselo a quien pesca contigo» (EN «Send this to
+  your fishing buddy») + costaviva.org: los compartidos son lo que más empuja.
+- En el texto, una pregunta concreta para comentar sobre el tema del reel
+  (p. ej. «¿Hasta qué profundidad has pescado tú?»). Mikel no quiere la de
+  «¿A cuántos grados sales a pescar?».
+- No se puede cambiar el vídeo de un reel publicado sin perder el contador:
+  los cambios van en el texto o en reels nuevos.
+- Nada se publica sin el «sí» de Mikel (PUBLICACION_AUTOMATICA=false).
