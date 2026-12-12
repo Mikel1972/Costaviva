@@ -8262,6 +8262,57 @@ en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
 (5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
 Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
 
+## Robot de reels de datos: borradores sin IA que aprenden de las métricas (2026-12-12)
+
+Mikel: «hay que hacer de otras zonas también. Pon un robot a generar cosas de
+estas constantemente, sobre todo las ideas que vemos que funcionan».
+`reels-datos-robot.yml` (sin IA ni APIs de pago; ~6-8 min por pasada) +
+`scripts/marketing/reels-datos/`. **Solo prepara borradores, nunca publica**:
+cada pieza lleva `soloManual: true` y `publicar-con-veto.mjs` la salta aunque
+se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram»
+(`issue_number`) cuando Mikel dice sí.
+
+- **Calendario**: domingo 20:41 y jueves 19:52 UTC (España), martes 09:23 UTC
+  (NZ); vigía diario de temporales 05:17 UTC (España) y 21:43 UTC (NZ), que
+  solo deja borrador si la previsión trae uno. A mano: `mercado`, `zona`,
+  `formato`, `gancho`, `ensayo` (artefacto, sin comitear ni abrir Issue). Las PR
+  que tocan el robot hacen un ensayo (Rías Baixas, Hauraki, Estrecho).
+- **Cada pasada**: `metricas.mjs` mide los reels publicados (Graph API, mismo
+  token; views, reach, saved, shares, total_interactions,
+  ig_reels_avg_watch_time, follows; de 48 h a 7 días) →
+  `datos-robots/marketing/reels-metricas.json` → `robot.mjs preparar` elige →
+  baja los datos de Copernicus Marine → guion (JS puro) → MP4 1080x1920 de
+  17 s con música propia y hoja de contactos JPEG en
+  `assets/marketing/reels/datos/` (commit del bot a main, como
+  `robot-reel-instagram.yml`; quedan los 6 últimos y los de Issues abiertos) →
+  Issue `marketing` con el formato de #849 (vídeo, hoja, texto, «por qué esta
+  pieza» y `<!-- PIEZA -->`). Registro de borradores:
+  `datos-robots/marketing/reels-datos-piezas.json`.
+- **Formatos = módulos** (`formatos/<id>.mjs` + `<id>/descargar|analizar|render.py`;
+  montaje común en `video.py`: pregunta 0-3 s con el mapa ya en movimiento,
+  cifra que cambia, respuesta con números, cierre «Mándaselo a quien pesca
+  contigo» + costaviva.org): `sst` (temperatura del agua L4, el reel que
+  funcionó: ganchos cambio en 6/8/12 semanas, anomalía frente al año
+  anterior, punto más templado/más frío junto a un pueblo), `temporal`
+  (PREVISIÓN de oleaje IBI/global con estelas; solo por disparador: ola en la
+  franja de costa ≥ 4 m, ≥ 3 m en el Mediterráneo, a < 20 km de un pueblo
+  rotulado y con el pico después de publicar) y `corrientes` (corriente con
+  marea del día de publicación, partículas; zonas con `lectura`: Estrecho y
+  Cook Strait). Sin umbral superado no hay reel: prueba otra zona.
+- **Zonas** (`zonas.json`, 21): las regiones de España/Portugal y 5 de NZ (en
+  inglés). Máscaras de tierra de GEBCO en `mascaras/` (`preparar_mascaras.py`,
+  una vez; `--hoja` para ver encuadres). Solo pueblos y regiones, nunca
+  puntos de pesca. Créditos en pantalla y en el texto: «Generated using E.U.
+  Copernicus Marine Service Information» + DOI y GEBCO.
+- **Aprendizaje** (`aprendizaje.mjs`): cada reel se puntúa contra la mediana
+  de su mercado (log2 de reproducciones, + visionado medio, + compartidos,
+  guardados y seguidores); por formato, formato×zona×idioma y gancho, con
+  encogimiento hacia 0. 70 % lo que mejor puntúa, 30 % lo menos probado;
+  nunca la misma zona dos borradores seguidos; un formato con ≥ 3 reels y
+  media ≤ −1,5 deja de proponerse (el «archivo» de los reels de peces cae ahí
+  en cuanto haya 3 medidos). Tests: `test/reels-datos.test.js`,
+  `test/reels_datos_test.py`.
+
 ## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
 
 Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`

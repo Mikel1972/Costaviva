@@ -1,0 +1,215 @@
+name: Robot de reels de datos (borradores, nunca publica)
+
+# 2026-12-12, Mikel: «hay que hacer de otras zonas también. Pon un robot a
+# generar cosas de estas constantemente, sobre todo las ideas que vemos que
+# funcionan». Sin IA ni APIs de pago (repo público: minutos de Actions
+# gratis; ~6-8 min por pasada).
+#
+# Cada pasada: mide los reels publicados (Instagram Graph API, mismo token
+# que la publicación) → elige formato y zona (70 % lo que mejor puntúa, 30 %
+# explorar; nunca la misma zona dos veces seguidas) → baja la temperatura del
+# agua de Copernicus Marine → monta el MP4 y la hoja de contactos → los
+# comitea en assets/marketing/reels/datos/ (como robot-reel-instagram.yml,
+# para que tengan URL pública en costaviva.org) → abre el Issue de borrador
+# (etiqueta marketing, formato de #849). NUNCA publica: la pieza lleva
+# soloManual y publicar-con-veto.mjs la salta; la publica el workflow
+# «Publicar post de Instagram» cuando Mikel dice sí.
+#
+# Calendario: 3 borradores por semana (2 de España, 1 de NZ), con minutos
+# sueltos y fuera de las 06-09 del Pacífico; además, un vigía diario por
+# mercado que solo deja borrador si la previsión de oleaje trae temporal
+# (formato «temporal», para que salga antes de que llegue).
+# Formatos (scripts/marketing/reels-datos/formatos/): sst (temperatura del
+# agua, el que funcionó), temporal (previsión de oleaje) y corrientes
+# (corriente con marea en el Estrecho y Cook Strait). A mano: mercado, zona, formato,
+# gancho; «ensayo» deja el vídeo como artefacto sin tocar el repo ni Issues.
+# Las PR que tocan el robot hacen un ensayo (una zona de España y una de NZ).
+#
+# Secrets: COPERNICUSMARINE_USERNAME/_PASSWORD (ya puestos),
+# META_PAGE_ACCESS_TOKEN (opcional: sin él no aprende de métricas nuevas).
+
+on:
+  schedule:
+    - cron: "41 20 * * 0"   # domingo, España
+    - cron: "23 9 * * 2"    # martes, Nueva Zelanda (noche allí)
+    - cron: "52 19 * * 4"   # jueves, España
+    # Vigía diario de temporales (solo hay borrador si la previsión trae uno).
+    - cron: "17 5 * * *"    # España
+    - cron: "43 21 * * *"   # Nueva Zelanda
+  workflow_dispatch:
+    inputs:
+      mercado:
+        description: "es (España, en español) o nz (Nueva Zelanda, en inglés)"
+        type: choice
+        options: ["es", "nz"]
+        default: "es"
+      zona:
+        description: "Forzar una zona de scripts/marketing/reels-datos/zonas.json (p. ej. galicia-rias-baixas, nz-hauraki); vacío = la elige el robot"
+        required: false
+        type: string
+      formato:
+        description: "Forzar un formato (sst, temporal, corrientes); vacío = el robot (temporal solo si la previsión lo trae)"
+        required: false
+        type: string
+      gancho:
+        description: "Forzar el gancho del formato sst (cambio, anomalia, extremos); vacío = el robot"
+        required: false
+        type: string
+      ensayo:
+        description: "Ensayo: solo el vídeo como artefacto, sin comitear ni abrir Issue"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - "scripts/marketing/reels-datos/**"
+      - ".github/workflows/reels-datos-robot.yml"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: reels-datos-robot-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  borrador:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar ffmpeg y las librerías
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
+
+      - name: Medir los reels publicados (aprendizaje)
+        env:
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: node scripts/marketing/reels-datos/metricas.mjs
+
+      - name: Preparar el reel
+        id: preparar
+        env:
+          PYTHONUNBUFFERED: "1"
+          GH_TOKEN: ${{ github.token }}
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          MERCADO: ${{ inputs.mercado || ((github.event.schedule == '23 9 * * 2' || github.event.schedule == '43 21 * * *') && 'nz') || 'es' }}
+          SOLO_DISPARADORES: ${{ (github.event.schedule == '17 5 * * *' || github.event.schedule == '43 21 * * *') && 'true' || 'false' }}
+          ZONA: ${{ inputs.zona }}
+          FORMATO: ${{ inputs.formato }}
+          GANCHO: ${{ inputs.gancho }}
+          ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
+        run: |
+          for v in "$ZONA" "$FORMATO" "$GANCHO"; do
+            [[ -z "$v" || "$v" =~ ^[a-z0-9-]+$ ]] || { echo "::error::valor no válido: $v"; exit 1; }
+          done
+          A=(preparar --mercado "$MERCADO")
+          [ -n "$ZONA" ] && A+=(--zona "$ZONA")
+          [ -n "$FORMATO" ] && A+=(--formato "$FORMATO")
+          [ -n "$GANCHO" ] && A+=(--gancho "$GANCHO")
+          [ "$SOLO_DISPARADORES" = "true" ] && A+=(--solo-disparadores)
+          if [ "$ENSAYO" = "true" ]; then A+=(--ensayo "$RUNNER_TEMP/ensayo"); mkdir -p "$RUNNER_TEMP/ensayo"; fi
+          node scripts/marketing/reels-datos/robot.mjs "${A[@]}"
+
+      - name: Guardar el ensayo
+        if: ${{ inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-datos-ensayo
+          path: ${{ runner.temp }}/ensayo
+          retention-days: 7
+
+      - name: Comitear lo aprendido (sin borrador)
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada != 'true' }}
+        run: |
+          git config user.name "Claude (robot Costaviva)"
+          git config user.email "actions@github.com"
+          git add -A datos-robots/marketing
+          if git diff --cached --quiet; then echo "Nada nuevo."; exit 0; fi
+          git commit -q -m "Robot de reels de datos: métricas de los reels [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Comitear el reel y lo aprendido
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        run: |
+          git config user.name "Claude (robot Costaviva)"
+          git config user.email "actions@github.com"
+          git add -A assets/marketing/reels/datos datos-robots/marketing
+          if git diff --cached --quiet; then echo "::error::no hay nada que comitear"; exit 1; fi
+          git commit -q -m "Robot de reels de datos: borrador ${{ steps.preparar.outputs.mp4 }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Esperar a que el vídeo esté en costaviva.org
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        env:
+          MP4: ${{ steps.preparar.outputs.mp4 }}
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sfI "https://costaviva.org/$MP4" | grep -qi 'content-type: video/mp4'; then echo "En línea: https://costaviva.org/$MP4"; exit 0; fi
+            sleep 20
+          done
+          echo "::warning::El vídeo aún no responde en costaviva.org (despliegue lento); el Issue se abre igual."
+
+      - name: Abrir el Issue de borrador
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/marketing/reels-datos/robot.mjs issue --pieza "${{ steps.preparar.outputs.pieza }}"
+          git add datos-robots/marketing
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Robot de reels de datos: número del Issue [skip ci]"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+          fi
+
+  # Ensayo en las PR que tocan el robot: temperatura en una zona de España y
+  # una de NZ y corrientes en el Estrecho, sin
+  # comitear ni abrir Issues. Las de Dependabot no tienen los secrets.
+  ensayo-pr:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar ffmpeg y las librerías
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
+      - name: Ensayo (España, NZ y corrientes)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ensayo/es" "$RUNNER_TEMP/ensayo/nz"
+          node scripts/marketing/reels-datos/robot.mjs preparar --mercado es --zona galicia-rias-baixas --ensayo "$RUNNER_TEMP/ensayo/es"
+          node scripts/marketing/reels-datos/robot.mjs preparar --mercado nz --zona nz-hauraki --ensayo "$RUNNER_TEMP/ensayo/nz"
+          mkdir -p "$RUNNER_TEMP/ensayo/corrientes"
+          node scripts/marketing/reels-datos/robot.mjs preparar --mercado es --zona estrecho --formato corrientes --ensayo "$RUNNER_TEMP/ensayo/corrientes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-datos-ensayo-pr
+          path: ${{ runner.temp }}/ensayo
+          retention-days: 5

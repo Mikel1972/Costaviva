@@ -1,0 +1,167 @@
+// scripts/marketing/reels-datos/aprendizaje.mjs — aprender qué reels
+// funcionan, sin IA (2026-12-12). Lógica pura: test/reels-datos.test.js.
+//
+// 1. Cada reel publicado se puntúa contra la mediana de su mercado (España y
+//    NZ tienen públicos muy distintos): log2 de reproducciones relativas,
+//    más medio punto por cada vez que dobla el tiempo medio de visionado, más
+//    compartidos, guardados y seguidores (lo que de verdad trae gente).
+// 2. Se agrega por formato, por formato×zona×idioma y por gancho, con
+//    «encogimiento» hacia 0 (= un reel normal): con 1 reel no se cree nada.
+// 3. El elector propone la siguiente pieza: 70 % lo que mejor puntúa, 30 %
+//    explorar lo menos probado; nunca la misma zona dos borradores seguidos, y
+//    un formato que lleva 3 o más reels muy por debajo de la media (como el
+//    vídeo de archivo) deja de proponerse.
+
+export const EXPLOTAR = 0.7;
+export const ENCOGER = 1; // reels «fantasma» con puntuación 0 que se suman a cada grupo
+export const VETO = { minimo: 3, media: -1.5 }; // ~35 % de las reproducciones normales, sin nada más
+
+const log2 = (x) => Math.log(x) / Math.LN2;
+
+export function mediana(xs) {
+  const v = xs.filter((x) => typeof x === "number" && Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+// Formato, zona e idioma de una campaña. Las del robot vienen en su
+// registro; las anteriores se deducen del nombre («20261212-reel-agua-se-enfria»).
+export function clasificar(campana, registro = []) {
+  const c = String(campana || "");
+  const propia = registro.find((p) => p.campana === c);
+  if (propia) return { formato: propia.formato, zona: propia.zona, idioma: propia.idioma, mercado: propia.mercado, gancho: propia.gancho ?? null };
+  const mercado = /-nz(-|$)/.test(c) ? "nz" : "es";
+  const idioma = mercado === "nz" ? "en" : "es";
+  if (/reel-agua-se-enfria/.test(c)) return { formato: "sst", zona: "golfo-bizkaia", idioma, mercado, gancho: "cambio" };
+  const m = /reel-([a-z]+)/.exec(c);
+  if (!m) return null;
+  // Los de peces y condiciones llevaban vídeo de archivo de fondo.
+  const familia = { peces: "archivo", condiciones: "archivo" }[m[1]] || m[1];
+  return { formato: familia, zona: null, idioma, mercado, gancho: null };
+}
+
+// m: { reproducciones, alcance, guardados, compartidos, seguidores, visionado_medio_ms }
+// ref: { reproducciones, visionado_medio_ms } (medianas del mercado)
+export function puntuar(m, ref) {
+  const vistas = m.reproducciones ?? m.alcance;
+  if (vistas == null || !ref?.reproducciones) return null;
+  let s = log2((vistas + 10) / (ref.reproducciones + 10));
+  if (m.visionado_medio_ms && ref.visionado_medio_ms) s += 0.5 * log2(m.visionado_medio_ms / ref.visionado_medio_ms);
+  const eng = 0.5 * ((m.compartidos || 0) + (m.guardados || 0)) + 1.0 * (m.seguidores || 0);
+  return s + Math.min(1.5, eng);
+}
+
+function referencias(reels) {
+  const ref = {};
+  for (const mercado of ["es", "nz"]) {
+    const del = reels.filter((r) => r.mercado === mercado);
+    const base = del.length >= 3 ? del : reels;
+    ref[mercado] = {
+      reproducciones: mediana(base.map((r) => r.medidas?.reproducciones ?? r.medidas?.alcance)),
+      visionado_medio_ms: mediana(base.map((r) => r.medidas?.visionado_medio_ms)),
+    };
+  }
+  return ref;
+}
+
+function grupo(acc, clave, s) {
+  const g = (acc[clave] ||= { n: 0, suma: 0 });
+  g.n += 1;
+  g.suma += s;
+}
+
+function cerrar(acc) {
+  const out = {};
+  for (const [k, g] of Object.entries(acc)) {
+    out[k] = { n: g.n, media: +(g.suma / g.n).toFixed(3), puntuacion: +(g.suma / (g.n + ENCOGER)).toFixed(3) };
+  }
+  return out;
+}
+
+// reels: [{ campana, formato, zona, idioma, mercado, gancho, medidas }]
+export function resumir(reels) {
+  const validos = reels.filter((r) => r.formato && r.medidas);
+  const ref = referencias(validos);
+  const formatos = {}, combos = {}, ganchos = {};
+  const puntuados = [];
+  for (const r of validos) {
+    const s = puntuar(r.medidas, ref[r.mercado] || ref.es);
+    if (s == null) continue;
+    puntuados.push({ campana: r.campana, puntuacion: +s.toFixed(3) });
+    grupo(formatos, r.formato, s);
+    if (r.zona) grupo(combos, `${r.formato}|${r.zona}|${r.idioma}`, s);
+    if (r.gancho) grupo(ganchos, `${r.formato}:${r.gancho}`, s);
+  }
+  const f = cerrar(formatos);
+  const vetados = Object.entries(f).filter(([, g]) => g.n >= VETO.minimo && g.media <= VETO.media).map(([k]) => k);
+  return { referencias: ref, reels: puntuados, formatos: f, combos: cerrar(combos), ganchos: cerrar(ganchos), vetados };
+}
+
+// Preferencias de gancho de un formato para el guion: { cambio: 0.3, ... }
+export function preferenciasGancho(resumen, formato) {
+  const out = {};
+  for (const [k, g] of Object.entries(resumen?.ganchos || {})) {
+    const [f, gancho] = k.split(":");
+    if (f === formato) out[gancho] = g.puntuacion;
+  }
+  return out;
+}
+
+// Generador pseudoaleatorio con semilla (mulberry32): mismo día, misma elección.
+export function azar(semilla) {
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Propone la siguiente pieza. Devuelve candidatos en orden (el robot prueba
+// el primero y, si sus datos no dan para un gancho honesto, el siguiente).
+//   formatos: [{ id, zonas(z) }]  zonas: zonas.json  mercado: es | nz
+//   resumen: resumir()  historial: registro de borradores (más reciente al final)
+export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {} }) {
+  const vetados = new Set(resumen.vetados || []);
+  const ultima = historial.at(-1)?.zona ?? null;
+  const usos = (f, z) => historial.filter((p) => p.formato === f && p.zona === z).length;
+  const cuando = (z) => {
+    for (let i = historial.length - 1; i >= 0; i--) if (historial[i].zona === z) return i;
+    return -1;
+  };
+  let cands = [];
+  for (const f of formatos) {
+    if (forzar.formato && f.id !== forzar.formato) continue;
+    if (vetados.has(f.id) && !forzar.formato) continue;
+    // Los formatos con disparador (temporal) solo salen cuando sus datos lo piden.
+    if (f.disparador && forzar.formato !== f.id) continue;
+    for (const z of zonas) {
+      if (z.mercado !== mercado && !forzar.zona) continue;
+      if (forzar.zona && z.id !== forzar.zona) continue;
+      if (!f.zonas(z)) continue;
+      if (z.id === ultima && !forzar.zona) continue;
+      const combo = resumen.combos?.[`${f.id}|${z.id}|${z.idioma}`];
+      const base = resumen.formatos?.[f.id]?.puntuacion ?? 0;
+      // Sin datos de la combinación, vale lo que su formato (encogido).
+      const valor = combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base;
+      cands.push({ formato: f.id, zona: z.id, idioma: z.idioma, mercado: z.mercado, valor: +valor.toFixed(3), usos: usos(f.id, z.id), cuando: cuando(z.id) });
+    }
+  }
+  if (!cands.length) return { modo: "nada", candidatos: [] };
+  const tirada = aleatorio();
+  const modo = forzar.zona || forzar.formato ? "a mano" : tirada < EXPLOTAR ? "explotar" : "explorar";
+  const porValor = (a, b) => b.valor - a.valor || a.cuando - b.cuando || a.usos - b.usos;
+  const porNovedad = (a, b) => a.usos - b.usos || a.cuando - b.cuando || b.valor - a.valor;
+  cands.sort(modo === "explorar" ? porNovedad : porValor);
+  if (modo === "explorar") {
+    // Entre las menos probadas, una al azar (si no, siempre saldría la primera de la lista).
+    const menos = cands.filter((c) => c.usos === cands[0].usos);
+    const i = Math.floor(aleatorio() * menos.length);
+    const elegido = menos[i];
+    cands = [elegido, ...cands.filter((c) => c !== elegido)];
+  }
+  return { modo, tirada: +tirada.toFixed(3), candidatos: cands };
+}

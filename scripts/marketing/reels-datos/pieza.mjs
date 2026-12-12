@@ -1,0 +1,122 @@
+// scripts/marketing/reels-datos/pieza.mjs — la pieza y su Issue (lógica
+// pura, test/reels-datos.test.js). Mismo formato que los Issues #829/#849
+// para que «Publicar post de Instagram» (publicar-pieza.mjs) la publique con
+// solo el número del Issue. El robot NUNCA publica: la pieza lleva
+// `soloManual: true` y publicar-con-veto.mjs la salta aunque alguien active
+// PUBLICACION_AUTOMATICA.
+import { incrustarPieza } from "../pieza-issue.mjs";
+import { diaSemana, ddmm } from "./formato.mjs";
+
+export const HORA = { es: "18:30", nz: "07:00" }; // hora local de cada mercado
+export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland" };
+export const CARPETA = "assets/marketing/reels/datos";
+export const URL_BASE = "https://costaviva.org";
+
+export function fechaLocal(ahora, zonaHoraria) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zonaHoraria, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
+}
+
+function masDias(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+// Primer día desde pasado mañana (hora del mercado) sin otro Issue de
+// marketing abierto del mismo mercado: así Mikel tiene al menos un día para
+// verlo y no se pisan dos piezas.
+// ocupadas: [{ fecha: "AAAA-MM-DD", mercado }]
+// desde: 2 = pasado mañana (lo normal); 1 = mañana (temporal: tiene que salir antes del pico).
+export function proponerHueco({ mercado, ahora = new Date(), ocupadas = [], desde = 2 }) {
+  const hoy = fechaLocal(ahora, ZONA_HORARIA[mercado]);
+  const tomadas = new Set(ocupadas.filter((o) => (o.mercado || "es") === mercado).map((o) => o.fecha));
+  for (let i = desde; i < 30; i++) {
+    const f = masDias(hoy, i);
+    if (!tomadas.has(f)) return { fecha: f, hora: HORA[mercado] };
+  }
+  return { fecha: masDias(hoy, 30), hora: HORA[mercado] };
+}
+
+// "2026-12-15" + "18:30" en Europe/Madrid -> Date (UTC).
+export function momentoUtc(fecha, hora, tz) {
+  const supuesto = new Date(`${fecha}T${hora}:00Z`);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(supuesto).map((x) => [x.type, x.value]));
+  const visto = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return new Date(supuesto.getTime() - (visto - supuesto.getTime()));
+}
+
+export function nombreFichero({ fecha, formato, zona }) {
+  return `${fecha}-${formato}-${zona}`;
+}
+
+export function campana({ fecha, formato, zona }) {
+  // Las de NZ llevan «-nz-» (mercadoDePublicada de veto.mjs); las zonas de NZ ya empiezan por «nz-».
+  return `${fecha.replace(/-/g, "")}-reel-datos-${formato}-${zona}`;
+}
+
+export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, captionInstagram, captionFacebook, creadoEn = new Date().toISOString() }) {
+  const nombre = nombreFichero({ fecha, formato, zona });
+  const c = campana({ fecha, formato, zona });
+  return {
+    tipo: `reel-datos-${formato}-${zona}`,
+    esReel: true,
+    publicUrl: `${URL_BASE}/${CARPETA}/${nombre}.mp4`,
+    campana: c,
+    fecha,
+    hora,
+    dia: diaSemana(fecha, "es"),
+    mercado,
+    clip: { carpeta: "datos", fichero: `copernicus-${formato}-${zona}`, personaIdentificable: false },
+    captionInstagram,
+    captionFacebook,
+    creadoEn,
+    soloManual: true,
+    formato,
+    zona,
+    gancho,
+    hojaUrl: `${URL_BASE}/${CARPETA}/${nombre}-hoja.jpg`,
+  };
+}
+
+export function tituloIssue(p) {
+  return `🎬 Reel Instagram + Facebook — ${p.tipo} — ${p.dia} ${ddmm(p.fecha)} a las ${p.hora}`;
+}
+
+// porque: líneas de texto (elección del robot y cifras), sin datos personales.
+export function cuerpoIssue(p, porque = []) {
+  const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : "hora de España";
+  return [
+    `Pieza preparada para **${p.dia} ${ddmm(p.fecha)} a las ${p.hora}** (${zona}). Aún no se ha publicado nada.`,
+    "",
+    "**Borrador del robot de reels de datos: solo sale a mano, con el sí de Mikel** (la publicación automática lo salta aunque se active).",
+    "",
+    `🎬 Vídeo: ${p.publicUrl}`,
+    "",
+    `🖼 Hoja de contactos: ${p.hojaUrl}`,
+    "",
+    "**Texto para Instagram:**",
+    "",
+    "```",
+    p.captionInstagram,
+    "```",
+    "",
+    "<details><summary>Por qué esta pieza (robot sin IA)</summary>",
+    "",
+    ...porque.map((l) => `- ${l}`),
+    "",
+    "</details>",
+    "",
+    incrustarPieza(p),
+  ].join("\n");
+}
+
+// Fechas ocupadas por Issues abiertos de marketing (cuerpo con la pieza).
+export function ocupadasDeIssues(issues, extraer) {
+  const out = [];
+  for (const i of issues) {
+    const p = extraer(i.body);
+    if (p?.fecha) out.push({ fecha: p.fecha, mercado: p.mercado || "es" });
+  }
+  return out;
+}
