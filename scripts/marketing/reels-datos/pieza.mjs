@@ -8,6 +8,8 @@ import { incrustarPieza } from "../pieza-issue.mjs";
 import { diaSemana, ddmm } from "./formato.mjs";
 
 export const HORA = { es: "18:30", nz: "07:00" }; // hora local de cada mercado
+// Madrid a propósito: es la hora del mercado español (la del calendario de
+// publicación y de los Issues), no la de un spot.
 export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland" };
 export const CARPETA = "assets/marketing/reels/datos";
 export const URL_BASE = "https://costaviva.org";

@@ -11,6 +11,7 @@ export const UMBRAL = { atlantico: 4.0, mediterraneo: 3.0, kmPueblo: 25, margenH
 const COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
 const GEBCO = "GEBCO Compilation Group (2026) GEBCO 2026 Grid";
 
+// Madrid a propósito solo si la zona no trae su `tz` (Portugal y Canarias la traen).
 const zonaHoraria = (z) => z.tz || (z.mercado === "nz" ? "Pacific/Auckland" : "Europe/Madrid");
 export const umbral = (z) => (z.producto === "med" ? UMBRAL.mediterraneo : UMBRAL.atlantico);
 
