@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Drain the Hauraki Gulf: the seafloor in 3D</title>
+<meta name="description" content="Lower the sea with your finger and see what lies under the Hauraki Gulf: a shallow, flat basin between Auckland and the Coromandel. Real relief in 3D." />
+<!-- GENERADO por scripts/vacia-el-mar/generar-paginas.mjs desde
+     functions/_lib/vacia-el-mar.js: no editar a mano. «Vacía el mar»
+     (2026-12-12, prototipo). Sin on*= (CSP con nonce). -->
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://costaviva.org/en/drain-the-sea/hauraki-gulf" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_NZ" />
+<meta property="og:site_name" content="Costaviva" />
+<meta property="og:url" content="https://costaviva.org/en/drain-the-sea/hauraki-gulf" />
+<meta property="og:title" content="Drain the Hauraki Gulf: what's under the water?" />
+<meta property="og:description" content="Lower the sea level with your finger and uncover the seafloor of the Hauraki Gulf in 3D." />
+<meta property="og:image" content="https://costaviva.org/assets/og/drain-the-sea-hauraki-gulf.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="3D relief of the Hauraki Gulf with the sea half drained" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#060C26" />
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0/three.module.min.js">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/vacia-el-mar.css">
+</head>
+<body>
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg" alt="" width="30" height="30">Costaviva</a>
+  <a class="ir" href="/">Open the app</a>
+</header>
+<div class="cenefa" aria-hidden="true"></div>
+<main data-zona="hauraki">
+  <h1>Drain <em>the Hauraki Gulf</em></h1>
+  <p class="entrada">What's under the Hauraki Gulf? Lower the sea level and watch the seafloor appear: most of the gulf is less than 50&nbsp;m deep, a flat basin between Auckland, Waiheke and the Coromandel. It's the real, measured relief.</p>
+
+  <section class="escena" aria-label="3D relief of the Hauraki Gulf">
+    <canvas id="gl" role="img" aria-label="3D block of the Hauraki Gulf relief, from Auckland to the Coromandel, with the water at the chosen level"></canvas>
+    <div id="etiquetas" aria-hidden="true"></div>
+    <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">SEA LEVEL</span><output id="cifra">0 m</output></div>
+    <p class="ayuda" id="ayuda">Rotate with one finger · zoom with two · double tap: go there</p>
+    <button type="button" id="ver-todo">Show all</button>
+    <div class="cargando" id="cargando">Loading the relief…</div>
+    <div id="sin-webgl" hidden>
+      <p>Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:</p>
+      <img src="/assets/og/drain-the-sea-hauraki-gulf.jpg" alt="3D relief of the Hauraki Gulf with the sea half drained" width="1200" height="630" loading="lazy">
+    </div>
+  </section>
+
+  <div class="mandos">
+    <label for="nivel">Sea level</label>
+    <input type="range" id="nivel" min="0" max="1000" step="1" value="0" aria-valuetext="0 metres">
+    <div class="marcas" aria-hidden="true"><span>0 m</span><span>−10</span><span>−20</span><span>−40</span><span id="marca-fondo"></span></div>
+    <div class="botones">
+      <button type="button" class="principal" id="vaciar">▶ Drain</button>
+      <button type="button" id="llenar">↺ Refill</button>
+      <button type="button" id="compartir">Share</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="cta">When is it worth going fishing? <a href="/en/spots">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.</p>
+
+  <section class="creditos" aria-labelledby="creditos-t">
+    <h2 id="creditos-t">Where the data comes from</h2>
+    <p>Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).</p>
+    <p>Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).</p>
+    <p>Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong></p>
+  </section>
+</main>
+<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Rotate with one finger · zoom with two · double tap: go there","verTodo":"Show all","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page."}</script>
+<script src="/assets/js/errores-navegador.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
+</body>
+</html>
