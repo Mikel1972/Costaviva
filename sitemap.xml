@@ -3571,6 +3571,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://costaviva.org/vacia-el-mar</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://costaviva.org/privacidad</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>

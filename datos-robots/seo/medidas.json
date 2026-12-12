@@ -312,6 +312,13 @@
         "^/mareas/(bakio|donostia)$",
         "^/pt/mareas/peniche$"
       ]
+    },
+    {
+      "id": "vacia-el-mar",
+      "fecha": "2026-12-12",
+      "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
+      "pr": [],
+      "paginas": ["^/vacia-el-mar$"]
     }
   ]
 }

@@ -24,6 +24,8 @@ export const FECHA_EN = "2026-10-11";
 export const FECHA_PT = "2026-10-11";
 // Espejo de idiomas: Nueva Zelanda en español y portugués, privacidad traducida.
 export const FECHA_ESPEJO = "2026-11-20";
+// «Vacía el mar» (página escrita a mano, vacia-el-mar.html).
+export const FECHA_VACIA_EL_MAR = "2026-12-12";
 
 export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion = null, formacionEn = null, formacionPt = null }) {
   const fEsp = fechaDatos(especies?.version) || FECHA_PAGINAS_FIJAS;
@@ -48,6 +50,8 @@ export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion
     ...(formacion ? [u("/aprende", formacion.version, "weekly", "0.8"), ...formacion.fichas.map((f) => u(`/aprende/${f.id}`, formacion.version, "monthly", "0.6"))] : []),
     // Formación en inglés y portugués (2026-11-20, mismos id que en español).
     ...[["/en", formacionEn], ["/pt", formacionPt]].flatMap(([p, fo]) => (fo ? [u(`${p}/aprende`, fo.version, "weekly", "0.7"), ...fo.fichas.map((f) => u(`${p}/aprende/${f.id}`, fo.version, "monthly", "0.5"))] : [])),
+    // «Vacía el mar» (2026-12-12): relieve 3D de la costa vasca.
+    u("/vacia-el-mar", FECHA_VACIA_EL_MAR, "monthly", "0.6"),
     u("/privacidad", FECHA_PAGINAS_FIJAS, "yearly", "0.2"),
     // Privacidad traducida (2026-11-20, espejo de idiomas).
     u("/en/privacidad", FECHA_ESPEJO, "yearly", "0.2"),

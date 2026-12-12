@@ -36,7 +36,7 @@ async function contexto(opciones, prep) {
 // admin.html queda fuera: solo la usa Mikel y sus datos no se pueden
 // imitar con respuestas vacías.
 const CON_LOGIN = ["/", "/diario", "/tabla", "/alarma", "/grupos", "/suscripcion", "/etiquetar-olas"];
-const SIN_LOGIN = ["/login", "/privacidad", "/en/privacidad", "/pt/privacidad", "/terminos", "/empieza", "/clubes", "/404"];
+const SIN_LOGIN = ["/login", "/privacidad", "/en/privacidad", "/pt/privacidad", "/terminos", "/empieza", "/clubes", "/vacia-el-mar", "/404"];
 
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   test(`${nombre}: cada página carga sin errores de JavaScript y pasa la accesibilidad básica`, async () => {

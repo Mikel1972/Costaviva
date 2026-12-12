@@ -41,3 +41,11 @@
 # lleva versión en el nombre.
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# «Vacía el mar» (2026-12-12): three.js alojado aquí en una carpeta con la
+# versión en el nombre (otra versión = otra carpeta), así que un año. Las
+# zonas, un día: el .bin lleva versión en el nombre, el .json no.
+/assets/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vacia-el-mar/*
+  Cache-Control: public, max-age=86400

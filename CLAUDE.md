@@ -8259,3 +8259,47 @@ observada (L4 sin huecos, `SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025`, dataset
 en una caja del golfo de Bizkaia → NetCDF compacto como artefacto `sst-reel`
 (5 días). No escribe en Storage ni publica; el vídeo se monta fuera.
 Crédito en pantalla: «Datos: Copernicus Marine Service (E.U.)».
+
+## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO)
+
+`/vacia-el-mar` (`vacia-el-mar.html`, pública, en el sitemap y en `SIN_LOGIN`
+de las pruebas del navegador): bloque 3D del relieve real de la costa vasca
+(Bermeo–Capbreton) con un deslizador «Nivel del mar» de 0 al fondo
+(cuadrático: el veril de 50 m cae al ~12 %), botón «▶ Vaciar», giro/zoom con
+el dedo, doble toque para ir a un punto, «Ver todo», etiquetas que salen al
+quedar al aire (solo pueblos y rasgos del fondo, nada de puntos de pesca),
+compartir (Web Share o copiar enlace, `?m=<metros>`), créditos y aviso
+«×5, no sirve para navegar». Para prensa local y foros. Sin contador propio:
+solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
+
+- **Zonas = datos** (Mikel, 2026-12-12: después del País Vasco, el golfo de
+  Hauraki en inglés, «Drain the Hauraki Gulf»; luego, opcional, «Sube el mar»
+  orientativo con enlaces a KOSTAEGOKI / NIWA / NZ SeaRise).
+  `assets/vacia-el-mar/zonas/<id>.json` (tamaño, rango, exageración, idioma,
+  textos, créditos, etiquetas, teselas) + sus `.bin`, escritos por
+  `scripts/vacia-el-mar/preparar.mjs` desde la carpeta de trabajo del reel
+  (`scripts/marketing/reel-fondo/preparar_datos.py`). `?zona=<id>` solo de la
+  lista cerrada `ZONAS` de `assets/js/vacia-el-mar-calculo.js`. Zona nueva =
+  entrada en `ZONAS` del script + id en esa lista (+ página/textos en su idioma).
+- **Niveles de detalle**: vista general de 300 m (536×398, Uint16, 420 KB) y
+  teselas que se cargan al acercarse (`LOD` de `vacia-el-mar-calculo.js`):
+  100 m (123 teselas de 12,8 km, ~33 KB cada una, a menos de 30 km) y 25 m
+  donde hay levantamiento de alta resolución (hoy solo la cabecera del cañón
+  de Capbreton: SHOM, DTM 1/64' de 2018 vía EMODnet Bathymetry HRSM,
+  `540_DTM_1-64_Canyon`, a menos de 12 km). La malla gruesa se descarta bajo
+  la fina; faldones contra rendijas; alturas en texturas R16F con lectura
+  bicúbica (sin escalones de cerca); isóbatas cada 10 m al acercarse.
+- three.js 0.170.0 **alojado aquí** (`assets/vendor/three-0.170.0/`, MIT, con
+  `LICENSE.txt`; OrbitControls con el import cambiado a ruta relativa), solo
+  se importa si hay WebGL 2; sin WebGL 2, mensaje e imagen OG. Se dibuja solo
+  cuando algo cambia; densidad de píxeles con tope 2 que baja si va a menos
+  de 28 cuadros/s. `prefers-reduced-motion`: sin amortiguación ni vuelos, y
+  «Vaciar» salta por paradas (−50, −150, −700, −1.500, fondo).
+- Imagen OG: `scripts/vacia-el-mar/captura-og.mjs` (la propia página en
+  SwiftShader). Caché: `/assets/vendor/*` un año (versión en la carpeta),
+  `/assets/vacia-el-mar/*` un día (versión en el nombre del `.bin`).
+- Tests: `test/vacia-el-mar.test.js` (en tests.yml) y la página en
+  `test/navegador/navegador.test.mjs`. Medida `vacia-el-mar` en medidas.json.
+- Pendiente para la versión completa: datos más finos junto a la costa
+  (EMODnet DTM ~115 m y Copernicus DEM 90 m es lo que hay ahora de Bermeo o
+  Getaria; ver la PR), página por zona e idioma y Hauraki.
