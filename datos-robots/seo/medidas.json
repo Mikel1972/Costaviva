@@ -118,7 +118,10 @@
       "fecha": "2026-11-28",
       "titulo": "Mareas de NZ: título y h1 «<lugar> tides today and tomorrow: high & low tide times» (es/pt: «hoy y mañana»), por «kawakawa bay tides» (30 impresiones, 0 clics) y búsquedas con «tomorrow»",
       "pr": [],
-      "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"]
+      "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"],
+      "cerrada": "2026-12-12",
+      "resultado": "Search Console, páginas /en/tides/nz-* (filas búsqueda+página de gsc-consultas.json; las búsquedas anónimas no salen). Antes, 22-28/11 (7 días, resta de las ventanas de 28 días hasta el 21/11 y el 28/11; incluye el propio 28/11): 325 impresiones = 46,4/día, 0 clics, CTR 0 %, posición media 16,3. Después, 30/11-6/12 (semana completa): 534 = 76,3/día, 2 clics = 0,29/día (new plymouth tides y tides waihi beach today), CTR 0,37 %, posición 20,6. Kawakawa Bay (/en/tides/nz-kawakawa-bay): 24,9 → 14,0 impresiones/día, 0 → 0 clics, posición 9,7 → 10,3; 28 días hasta el 9/12: 280 impresiones, 0 clics, posición 10,0.",
+      "conclusion": "Sin efecto medible. Las impresiones suben, pero subieron igual en todo NZ (Google indexando las páginas: ~142 → ~268 impresiones/día de nzl en el mismo tiempo) y la posición empeora algo por búsquedas nuevas más genéricas. 2 clics en una semana es ruido. En Kawakawa Bay el título coincide casi palabra por palabra con lo buscado y aun así 0 clics en ~270 impresiones en la posición 10: el título solo no basta. La descripción con horas (envejece en Google) pasa a la versión sin horas y se prueba un título y descripción con la pesca: medida mareas-nz-kawakawa-ctr."
     },
     {
       "id": "licencia-pesca",
@@ -275,6 +278,20 @@
       "pr": [],
       "paginas": [
         "^/mareas/(getxo|laspalmas|santander|santona)$"
+      ]
+    },
+    {
+      "id": "mareas-nz-kawakawa-ctr",
+      "fecha": "2026-12-12",
+      "hasta": "2026-12-26",
+      "titulo": "Mareas de NZ (fin de mareas-nz-hoy-y-manana): descripción sin horas ni valores en en/es/pt («Kawakawa Bay tide times today & tomorrow: every high and low tide from official LINZ predictions, plus waves, wind, water temperature, sun and moon to plan your fishing…»); título en inglés «<lugar> tides today & tomorrow: high & low tide times for fishing» (si cabe en 70; h1 y títulos es/pt sin cambios). Ficha /en/spots/nz-kawakawa-bay: «Kawakawa Bay fishing: what to catch, tides & marine weather today» y descripción con especies, profundidad, mareas, olas, viento, agua y spots cercanos (sin rampa: la página no la tiene)",
+      "metrica": "CTR y clics/día de /en/tides/nz-kawakawa-bay y de /en/tides/nz-* (y posición, para no confundir un cambio de posición con uno de CTR); /en/spots/nz-kawakawa-bay aparte (pocas impresiones)",
+      "base": "/en/tides/nz-*: 76,3 impresiones/día, 0,29 clics/día, CTR 0,37 %, posición 20,6 (30/11-6/12). /en/tides/nz-kawakawa-bay: 14,0 impresiones/día, 0 clics, posición 10,3 (30/11-6/12); 280 impresiones, 0 clics, posición 10,0 en 28 días hasta el 9/12. /en/spots/nz-kawakawa-bay: 2,1 impresiones/día, 0 clics, posición 21,8 (30/11-6/12); 41 impresiones, 0 clics, posición 21 en 28 días. La medida a-un-paso (contenido de estas páginas, desde el 3/12) aún corre: mirar el CTR, no las impresiones",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-[a-z0-9-]+$",
+        "^(/pt)?/mareas/nz-[a-z0-9-]+$",
+        "^/en/spots/nz-kawakawa-bay$"
       ]
     }
   ]

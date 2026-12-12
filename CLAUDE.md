@@ -3248,12 +3248,24 @@ CTR < 2 % en posición <= 20), sumando todas las búsquedas y países de
   cambia a mitad de una medida de SEO que mide título o descripción.
   /mareas/(getxo|laspalmas|santander|santona) siguieron con la descripción
   con datos hasta el 2026-12-09 (`pueblos-mareas`); ese día se quitó su
-  línea y pasaron a la medida `mareas-descripcion-pueblos`. Nueva Zelanda (`mareas-nz-hoy-y-manana`,
-  hasta el **2026-12-12**) sale de `paginas-en.js`/`paginas-nz.js`, que siguen
-  con horas en la descripción: al acabar la medida, pasarlas a
-  `descripcionMarea` (o un texto propio de LINZ) y quitar su línea.
+  línea y pasaron a la medida `mareas-descripcion-pueblos`. Nueva Zelanda
+  (`mareas-nz-hoy-y-manana`) acabó el 2026-12-12: /en/tides/nz-*,
+  /mareas/nz-* y /pt/mareas/nz-* usan `descripcionMareaNZ()` (mismo fichero:
+  sin horas ni valores, con LINZ, sin coeficiente; los pueblos sin olas ni
+  viento, que su página no tiene). Hoy no queda ninguna línea.
   `test/mareas-descripcion.test.js` comprueba que cada `hasta` = fecha de su
   medida + 14 días.
+- **Mareas de NZ y Kawakawa Bay (2026-12-12, medida `mareas-nz-kawakawa-ctr`
+  hasta el 26/12).** Resultado de `mareas-nz-hoy-y-manana` (en su entrada de
+  `medidas.json`): sin efecto medible; Kawakawa Bay, ~270 impresiones en
+  posición ~10 y 0 clics. Título de /en/tides/nz-*: `tituloMareaNZ()` de
+  `paginas-en.js` («X tides today & tomorrow: high & low tide times for
+  fishing» si cabe en 70, si no sin «for fishing»); h1 y títulos es/pt sin
+  cambios. /en/spots/nz-kawakawa-bay con título y descripción propios
+  (`SPOT_NZ_PROPIO`), solo con lo que la página enseña (especies del área
+  MPI, profundidad, olas/viento/agua, LINZ, cercanos). Sin «boat ramp»: el
+  punto OSM del spot es un muelle y la página no habla de rampas. Prueba:
+  `test/mareas-nz-kawakawa.test.js`.
 - **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
   `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
   sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
