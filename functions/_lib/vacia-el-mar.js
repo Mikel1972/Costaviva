@@ -61,9 +61,9 @@ export const PAGINAS_VACIA = [
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).`,
-      `Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).`,
-      `Aerial imagery: <a href="https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution">LINZ CC BY 4.0 © Imagery Basemap contributors</a>.`,
-      `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong>`,
+      `Land: <a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a>, New Zealand LiDAR 1m DEM, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; where there is no LiDAR, Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).`,
+      `Aerial and satellite imagery: <a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a>, Auckland 0.25m Rural Aerial Photos (2024), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
+      `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12 under the sea, ×3 on land. Not for navigation.</strong>`,
     ],
     textos: {
       rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Drag to move · pinch to zoom · twist with two fingers to rotate",

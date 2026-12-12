@@ -12,8 +12,10 @@ página, functions/_lib/vacia-el-mar.js):
   - Francia: IGN BD ORTHO, Licence Ouverte 2.0 (Etalab). WMTS
     https://data.geopf.fr/wmts (ORTHOIMAGERY.ORTHOPHOTOS, PM): su WMS
     (data.geopf.fr/wms-r) tardaba minutos por petición.
-  - Nueva Zelanda: LINZ aerial imagery basemap, CC BY 4.0
-    (https://basemaps.linz.govt.nz, teselas WebMercator).
+  - Nueva Zelanda: fotos aéreas rurales de LINZ y su mosaico de satélite
+    de 10 m, CC BY 4.0, leídos de los buckets públicos nz-imagery (COG en
+    AWS Open Data, sin clave): linz_nz.py. LINZ Basemaps pide clave y ya no
+    se usa para hornear.
 NO usar EOX s2cloudless 2018+ (no comercial).
 
 La rejilla de la página es equirectangular en grados (preparar_datos.py del
@@ -42,11 +44,13 @@ from PIL import Image
 
 FUENTES = {
     "vasco": ["pnoa", "ign-fr"],
-    # LINZ Basemaps pide una clave de API (gratis, ?api=...): sin ella contesta
-    # 400 «API Key Invalid». Hasta tenerla, Hauraki va sin foto (tierra crema).
-    # Con clave: "hauraki": ["linz"] y LINZ_API_KEY en el entorno.
-    "hauraki": [],
+    # Buckets públicos de LINZ (linz_nz.py): sin clave.
+    "hauraki": ["linz-s3"],
 }
+# Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
+# tiene teselas de detalle con foto, así que la general va a 4096 (~20 m/px):
+# es lo que se ve en todo el golfo hasta acercarse a menos de 7 km.
+ANCHO_GENERAL_ZONA = {"hauraki": 4096}
 # Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
 # de Bermeo): teselas de 1,6 km a 1024 px (~1,6 m/px; con 2048 px el iPhone
 # iba justo de memoria de texturas) solo en la franja de
@@ -59,6 +63,16 @@ FINAS = {
                     "Lekeitio": (-2.505, 43.363), "Ondarroa": (-2.419, 43.321), "Mutriku": (-2.385, 43.307), "Deba": (-2.352, 43.295),
                     "Zumaia": (-2.252, 43.295), "Getaria": (-2.204, 43.303), "Zarautz": (-2.170, 43.284), "Orio": (-2.126, 43.279),
                     "Donostia": (-1.981, 43.318), "Pasaia": (-1.920, 43.325), "Hondarribia": (-1.790, 43.366)},
+    },
+    # Hauraki (2026-12-12): franja de costa de Waiheke, el estrecho de Tamaki
+    # y la costa este de Auckland (lo que enseña el reel), en teselas de
+    # 3,2 km a 1024 px (~3 m/px; las fotos aéreas de LINZ son de 0,25 m).
+    "hauraki": {
+        "fuente": "linz-s3", "lado_km": 3.2, "px": 1024, "franja_km": 1.5,
+        # Solo dentro de esta caja (lon, lat): de Devonport a Waiheke y Ponui.
+        "caja": (174.76, -36.95, 175.20, -36.74),
+        "pueblos": {"Oneroa": (175.008, -36.785), "Onetangi": (175.087, -36.774), "Devonport": (174.797, -36.830),
+                    "Half Moon Bay": (174.898, -36.882)},
     },
 }
 CALIDAD_FINA = 70
@@ -131,6 +145,10 @@ def foto(fuentes, bbox, w, h, cache, tierra):
     for f in fuentes:
         if f == "pnoa":
             im = wms("https://www.ign.es/wms-inspire/pnoa-ma", "OI.OrthoimageCoverage", bbox, w, h, cache)
+        elif f == "linz-s3":
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import linz_nz
+            im = np.nan_to_num(linz_nz.mosaico(linz_nz.CAPAS_FOTO, bbox, w, h, os.path.join(cache, "stac")), nan=0.0)
         else:
             im = teselas_xyz(f, bbox, w, h, cache, tierra)
         vacio = (im.min(axis=2) > 247) | (im.max(axis=2) < 6)
@@ -184,7 +202,12 @@ def main():
         print(f"  {nombre}: {w}×{h}, {os.path.getsize(f) // 1024} KB, {100 * (1 - (mar | falta).mean()):.0f} % tierra con foto", flush=True)
         return os.path.relpath(f, os.path.dirname(ruta_json))
 
-    Z["foto"] = hacer("foto-general.webp", -ancho / 2, ancho / 2, alto / 2, -alto / 2, ANCHO_GENERAL)
+    ancho_general = ANCHO_GENERAL_ZONA.get(Z["zona"], ANCHO_GENERAL)
+    Z["foto"] = hacer("foto-general.webp", -ancho / 2, ancho / 2, alto / 2, -alto / 2, ancho_general)
+    if ancho_general != ANCHO_GENERAL:
+        Z["foto_px"] = ancho_general
+    else:
+        Z.pop("foto_px", None)
     for t in Z["teselas"]:
         if t["max_m"] <= 0:
             continue
@@ -203,7 +226,12 @@ def main():
         for lon, lat in cfg["pueblos"].values():
             x, y = (lon - lonc) * kx, (lat - latc) * ky
             franja |= tierra & ((X100[None, :] - x) ** 2 + (Y100[:, None] - y) ** 2 <= cfg["franja_km"] ** 2)
-        franja &= (lonc + X100[None, :] / kx) < cfg["oeste_de"]
+        if "oeste_de" in cfg:
+            franja &= (lonc + X100[None, :] / kx) < cfg["oeste_de"]
+        if "caja" in cfg:
+            co, cs, ce, cn = cfg["caja"]
+            LON, LAT = lonc + X100[None, :] / kx, latc + Y100[:, None] / ky
+            franja &= (LON >= co) & (LON <= ce) & (LAT >= cs) & (LAT <= cn)
         # Lo que se guarda de cada tesela: la franja más 300 m de margen (y el
         # mar cercano, que la foto de la orilla sirve igual). Fuera, transparente:
         # la página usa ahí la foto normal de la tesela y el webp pesa mucho menos.
@@ -242,6 +270,7 @@ def main():
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
+        "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }
     Z["fuentes_foto"] = [Z["fuentes_foto"][f] for f in fuentes]
     json.dump(Z, open(ruta_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

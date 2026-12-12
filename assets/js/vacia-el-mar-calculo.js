@@ -68,7 +68,7 @@ export function resolucionFoto(D, x, y) {
     if (dentro(r) && (!mejor || t.nivel > mejor.nivel)) mejor = t;
   }
   if (mejor) return (mejor.nx * mejor.paso_km * 1000) / 512;
-  return D.foto ? D.ancho_km * 1000 / 2048 : Infinity;
+  return D.foto ? D.ancho_km * 1000 / (D.foto_px || 2048) : Infinity;
 }
 // Distancia mínima de la cámara (km) para que cada píxel de foto no ocupe
 // más de AUMENTO_MAX píxeles CSS de pantalla (más cerca solo se ve borroso).

@@ -85,20 +85,20 @@ const ZONAS = {
   },
   hauraki: {
     idioma: "en", nombre: "Hauraki Gulf", exageracion: 12, veril_m: -20, factor: 1, teselas: false,
+    // El fondo necesita ×12 (no pasa de −78 m), pero la tierra a ×12 eran
+    // pinchos (Waiheke de 2,8 km de alto): la tierra va a ×3.
+    exageracion_tierra: 3,
     paradas: [-10, -20, -35, -50],
     vista: { vertical: [0, 2], horizontal: [0, 2], ancho_vertical: 0.5 },
     // El golfo no pasa de −78 m: la rampa de color (pensada hasta −4.200 m)
     // se estira ×4 para que se vean las diferencias.
     escala_color: 4,
-    // Foto de la tierra de LINZ Basemaps en vivo (la clave va ligada al
-    // dominio y la pone el middleware en <meta>; nunca en el repo).
-    foto_linz: true,
     texto_compartir: "What's under the Hauraki Gulf? Drain it with your finger:",
     fuentes: [
       "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
-      "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
+      "Land: LINZ (Toitū Te Whenua), New Zealand LiDAR 1m DEM, CC BY 4.0; Copernicus DEM GLO-90 where there is no LiDAR",
     ],
-    aviso: "Vertical relief ×12. Not for navigation.",
+    aviso: "Vertical relief ×12 under the sea, ×3 on land. Not for navigation.",
     caja: { oeste: 174.7, este: 175.6, sur: -37.0, norte: -36.3 },
     finos: [],
     etiquetas: [
@@ -265,7 +265,7 @@ const salida = {
   zona, idioma: Z.idioma, nombre: Z.nombre, alturas: `${zona}-v${VERSION}.bin`,
   nx: mx, ny: my, paso_km: +(P * F).toFixed(4), ancho_km: +ancho.toFixed(3), alto_km: +alto.toFixed(3),
   caja: Z.caja, min_m: general.min, max_m: general.max, codificacion: "uint16 lineal min_m..max_m, fila 0 = norte",
-  exageracion: Z.exageracion, veril_m: Z.veril_m, paradas: Z.paradas, vista: Z.vista, escala_color: Z.escala_color ?? 1, ...(Z.foto_linz ? { foto_linz: true } : {}), texto_compartir: Z.texto_compartir, fuentes, aviso: Z.aviso,
+  exageracion: Z.exageracion, ...(Z.exageracion_tierra ? { exageracion_tierra: Z.exageracion_tierra } : {}), veril_m: Z.veril_m, paradas: Z.paradas, vista: Z.vista, escala_color: Z.escala_color ?? 1, texto_compartir: Z.texto_compartir, fuentes, aviso: Z.aviso,
   etiquetas, teselas,
 };
 writeFileSync(join(DIR, `${zona}.json`), JSON.stringify(salida) + "\n");

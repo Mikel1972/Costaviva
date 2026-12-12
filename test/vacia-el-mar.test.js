@@ -62,6 +62,18 @@ test("de cerca, la cámara no se acerca más de lo que da la foto; fotos finas, 
   assert.deepEqual(finasNecesarias(D.fotos_finas, ...puerto, 20), []);
 });
 
+test("Hauraki: foto propia horneada (sin clave de LINZ), tierra menos exagerada que el fondo", () => {
+  const D = zona("hauraki");
+  assert.ok(D.foto && existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.foto)), "foto general en el repo");
+  assert.equal(D.foto_linz, undefined, "nada de teselas de LINZ Basemaps en vivo");
+  assert.ok(D.fotos_finas.length > 0 && D.fotos_finas.every((f) => existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", f.archivo))));
+  assert.ok(D.exageracion_tierra > 1 && D.exageracion_tierra < D.exageracion);
+  assert.match(D.aviso, /×3 on land/);
+  const waiheke = [-8.9, -15.5];
+  assert.ok(resolucionFoto(D, ...waiheke) < 25, "foto general a 4096 px");
+  assert.ok(D.fuentes_foto.some((f) => /LINZ/.test(f) && /CC BY 4\.0/.test(f)));
+});
+
 test("etiquetas sin pisarse: se queda la primera", () => {
   assert.deepEqual(sinSolapes([{ x0: 0, x1: 10, y0: 0, y1: 10 }, { x0: 5, x1: 15, y0: 5, y1: 15 }, null, { x0: 20, x1: 30, y0: 0, y1: 10 }]), [true, false, false, true]);
 });
