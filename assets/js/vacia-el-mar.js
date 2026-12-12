@@ -26,7 +26,7 @@
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
 // Sin contador propio ni cookies.
-import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, sinSolapes } from "./vacia-el-mar-calculo.js";
+import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
 const VENDOR = "/assets/vendor/three-0.170.0";
@@ -78,12 +78,12 @@ function decodificar(buf, min, max) {
 async function arrancar() {
   if (!webgl2()) return sinWebgl();
   const zona = zonaDePagina(document.querySelector("main")?.dataset.zona);
-  let THREE, OrbitControls, meta, buf;
+  let THREE, MapControls, meta, buf;
   try {
     const pedirMeta = bajar(datos(`${zona}.json`), "json");
-    [THREE, { OrbitControls }, meta, buf] = await Promise.all([
+    [THREE, { MapControls }, meta, buf] = await Promise.all([
       import(`${VENDOR}/three.module.min.js`),
-      import(`${VENDOR}/OrbitControls.js`),
+      import(`${VENDOR}/MapControls.js`),
       pedirMeta,
       pedirMeta.then((m) => bajar(datos(m.alturas))),
     ]);
@@ -91,10 +91,10 @@ async function arrancar() {
     $("cargando").textContent = T.error || "Error";
     throw e;
   }
-  montar(THREE, OrbitControls, meta, decodificar(buf, meta.min_m, meta.max_m));
+  montar(THREE, MapControls, meta, decodificar(buf, meta.min_m, meta.max_m));
 }
 
-function montar(THREE, OrbitControls, D, H) {
+function montar(THREE, MapControls, D, H) {
   const { nx, ny } = D, EX = D.exageracion;
   const kmz = (m) => m / 1000 * EX;
   const base = kmz(D.min_m - 400);
@@ -466,6 +466,27 @@ function montar(THREE, OrbitControls, D, H) {
     if (cambio) { ponerFinas(); pedir(); }
   }
 
+  // Sin acercarse más de lo que da la foto (en tierra): fuera de la franja de
+  // costa con fotos finas, la foto es de 12-25 m por píxel y de muy cerca solo
+  // se ve borrosa. En el mar manda DIST_MIN (el fondo no lleva foto).
+  let pistaHasta = 0;
+  function limitarAcercamiento(d) {
+    const x = controls.target.x, y = -controls.target.z;
+    let minD = DIST_MIN, porFoto = false;
+    if (D.foto && alturaEn(x, y) > 0) {
+      const res = resolucionFoto(D, x, y);
+      const m = distanciaMinimaFoto(res, altoPx || 400, camera.fov);
+      if (m > minD) { minD = m; porFoto = res > 3; }
+    }
+    controls.minDistance = minD;
+    if (porFoto && d < minD * 1.15 && performance.now() > pistaHasta) {
+      const pista = $("pista");
+      pista.textContent = T.masCerca; pista.hidden = false;
+      pistaHasta = performance.now() + 6000;
+      setTimeout(() => { pista.hidden = true; }, 3000);
+    }
+  }
+
   let lodPendiente = null;
   function revisarLod() {
     if (lodPendiente) return;
@@ -483,6 +504,7 @@ function montar(THREE, OrbitControls, D, H) {
       for (const t of faltan) { if (pidiendo >= 4) break; cargar(t); }
       if (cambio) { ponerTapas(); pedir(); }
       revisarFinas(d);
+      limitarAcercamiento(d);
     }, 200);
   }
   const dist2 = (t) => { const cx = (t.rect.x0 + t.rect.x1) / 2 - controls.target.x, cy = (t.rect.yS + t.rect.yN) / 2 + controls.target.z; return cx * cx + cy * cy; };
@@ -522,10 +544,47 @@ function montar(THREE, OrbitControls, D, H) {
   }
 
   // ------------------------------------------------------------- cámara
-  const controls = new OrbitControls(camera, lienzo);
+  // Mandos de mapa (2026-12-12, Mikel: «se gira cuando quiero ir en alguna
+  // dirección»): como Google Maps. Un dedo arrastra el mapa (el punto bajo el
+  // dedo se queda debajo: pan sobre el suelo, screenSpacePanning false); dos
+  // dedos pellizcan para acercar, se giran para rotar y, arrastrados los dos
+  // en vertical, inclinan (eso lo añade gestosDosDedos, abajo). Ratón:
+  // izquierdo mueve, derecho o Ctrl+izquierdo gira e inclina, rueda acerca
+  // hacia el cursor.
+  // Gestos de dos dedos propios: van en captura, ANTES que los de MapControls,
+  // para poder apagar su pan mientras se inclina.
+  const dedos = new Map();
+  let anterior = null;
+  const leerDos = () => {
+    const [a, b] = [...dedos.values()];
+    return { ang: Math.atan2(b.y - a.y, b.x - a.x), dist: Math.hypot(b.x - a.x, b.y - a.y), my: (a.y + b.y) / 2, mx: (a.x + b.x) / 2, dyA: a.dy, dyB: b.dy };
+  };
+  lienzo.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, dy: 0 }); anterior = dedos.size === 2 ? leerDos() : null; } }, true);
+  lienzo.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "touch" || !dedos.has(e.pointerId)) return;
+    const d = dedos.get(e.pointerId);
+    d.dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
+    if (dedos.size !== 2 || !anterior) return;
+    const ahora = leerDos();
+    let giro = ahora.ang - anterior.ang;
+    if (giro > Math.PI) giro -= 2 * Math.PI; else if (giro < -Math.PI) giro += 2 * Math.PI;
+    const dMy = ahora.my - anterior.my, dMx = ahora.mx - anterior.mx, dDist = Math.abs(ahora.dist - anterior.dist);
+    // Inclinar: los dos dedos hacia arriba o hacia abajo a la vez, sin pellizcar.
+    const inclinar = Math.abs(dMy) > 1.5 * Math.abs(dMx) && Math.abs(dMy) > dDist && ahora.dyA * ahora.dyB > 0;
+    controls.enablePan = !inclinar;
+    if (inclinar) controls._rotateUp(2 * Math.PI * dMy / lienzo.clientHeight * 0.5);
+    else if (Math.abs(giro) > 0.002) controls._rotateLeft(-giro);
+    anterior = ahora;
+    pedir();
+  }, true);
+  const quitar = (e) => { dedos.delete(e.pointerId); anterior = dedos.size === 2 ? leerDos() : null; if (dedos.size < 2) controls.enablePan = true; };
+  lienzo.addEventListener("pointerup", quitar, true);
+  lienzo.addEventListener("pointercancel", quitar, true);
+  const controls = new MapControls(camera, lienzo);
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
   controls.enableDamping = !reducir;
   controls.dampingFactor = 0.08;
-  controls.screenSpacePanning = true;
+  controls.screenSpacePanning = false;
   controls.zoomToCursor = true;
   controls.maxPolarAngle = THREE.MathUtils.degToRad(82);
   controls.minDistance = DIST_MIN;
@@ -614,6 +673,13 @@ function montar(THREE, OrbitControls, D, H) {
     if (ahora - ultimoToque.t < 350 && Math.hypot(e.clientX - ultimoToque.x, e.clientY - ultimoToque.y) < 40) {
       ultimoToque.t = 0; enfocar(e.clientX, e.clientY);
     } else ultimoToque = { t: ahora, x: e.clientX, y: e.clientY };
+  });
+  // Brújula: vuelve a norte arriba sin cambiar inclinación ni distancia.
+  const flechaNorte = $("norte").querySelector("span");
+  $("norte").addEventListener("click", () => {
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    s.theta = 0;
+    volar(controls.target.clone(), controls.target.clone().add(new THREE.Vector3().setFromSpherical(s)));
   });
   $("ver-todo").addEventListener("click", () => { usuarioMovio = false; const v = vistaInicial(); volar(v.objetivo, v.pos(v.objetivo)); });
 
@@ -721,6 +787,7 @@ function montar(THREE, OrbitControls, D, H) {
     ajustarPlanos();
     renderer.render(scene, camera);
     colocarEtiquetas(anchoPx, altoPx);
+    flechaNorte.style.transform = `rotate(${controls.getAzimuthalAngle().toFixed(3)}rad)`;
     if (cajaDebug) {
       cajaDebug.textContent = `${infoGl}\nzona ${D.zona} · datos v=${VERSION_DATOS || "(sin)"} · dpr ${renderer.getPixelRatio()} (dispositivo ${window.devicePixelRatio}) · ${fps.ultimo} fps\n` +
         `foto general: ${estado.fotoGeneral}\nteselas listas ${teselas.filter((q) => q.estado === "lista").length} (cargadas ${estado.teselasOk}, errores ${estado.teselasError}) · fotos de tesela ok ${estado.fotosOk}, errores ${estado.fotosError.length} · fotos finas listas ${finas.filter((f) => f.estado === "lista").length} de ${finas.length}` +

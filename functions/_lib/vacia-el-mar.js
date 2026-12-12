@@ -36,7 +36,8 @@ export const PAGINAS_VACIA = [
       `De Bermeo (Bizkaia) a Capbreton (Landas): rejilla de 300 m de lejos, de 100 m al acercarse y de 25 m de Bermeo a Getaria y en la cabecera del cañón. <strong>Relieve exagerado ×5 en vertical. No sirve para navegar.</strong>`,
     ],
     textos: {
-      rotulo: "NIVEL DEL MAR", deslizador: "Nivel del mar", ayuda: "Gira con un dedo · acerca con dos · doble toque: ir ahí",
+      rotulo: "NIVEL DEL MAR", deslizador: "Nivel del mar", ayuda: "Arrastra para moverte · pellizca para acercar · gira con dos dedos",
+      norte: "Norte arriba", masCerca: "Para ver más detalle, acércate a la costa",
       verTodo: "Ver todo", completa: "⛶ Pantalla completa", salir: "✕ Salir", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
       sinWebgl: "Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:",
       copiado: "Enlace copiado. Pégalo donde quieras.", copia: "Copia este enlace:", metros: "metros", error: "No se ha podido cargar el relieve. Prueba a recargar la página.",
@@ -64,7 +65,8 @@ export const PAGINAS_VACIA = [
       `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12. Not for navigation.</strong>`,
     ],
     textos: {
-      rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Rotate with one finger · zoom with two · double tap: go there",
+      rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Drag to move · pinch to zoom · twist with two fingers to rotate",
+      norte: "North up", masCerca: "More detail only near the coast",
       verTodo: "Show all", completa: "⛶ Full screen", salir: "✕ Exit", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
       sinWebgl: "Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:",
       copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
@@ -139,6 +141,8 @@ export function htmlVaciaElMar(p, version = "") {
     <p class="ayuda" id="ayuda">${esc(T.ayuda)}</p>
     <button type="button" id="ver-todo">${esc(T.verTodo)}</button>
     <button type="button" id="completa" aria-pressed="false">${esc(T.completa)}</button>
+    <button type="button" id="norte" aria-label="${esc(T.norte)}" title="${esc(T.norte)}"><span aria-hidden="true">▲<b>N</b></span></button>
+    <p id="pista" role="status" aria-live="polite" hidden></p>
     <div class="cargando" id="cargando">${esc(T.cargando)}</div>
     <div id="sin-webgl" hidden>
       <p>${esc(T.sinWebgl)}</p>

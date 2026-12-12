@@ -8307,11 +8307,19 @@ solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
   Nueva Zelanda LINZ Basemaps aerial (CC BY 4.0). **Nunca** EOX s2cloudless
   (no comercial). En el shader, foto solo en tierra (altura > 0), retocada
   (menos saturación, punto ocre) y un hilo de arena en la orilla.
-  **Fotos finas** (~1,6 m/px, 91 webp RGBA de 3,2 km, 21 MB): solo la franja
-  de tierra a menos de 1,5 km del mar y los pueblos de Bakio a Hondarribia
-  (PNOA); transparentes fuera. Se cargan con la cámara a menos de 7 km
+  **Fotos finas** (~1,6 m/px, webp RGBA de 1,6 km a 1024 px: con 2048 px el
+  iPhone iba justo de memoria): solo la franja de tierra a menos de 1,5 km
+  del mar y los pueblos de Bakio a Hondarribia (PNOA); transparentes fuera.
+  Se cargan con la cámara a menos de 7 km, las 8 más cercanas
   (`LOD_FINAS`), hasta 6 por malla (un sampler por hueco). Si crecen mucho
-  (más costa), mejor un bucket R2 que el repo.
+  (más costa), mejor un bucket R2 que el repo. En tierra la cámara no se
+  acerca más de lo que da la foto del sitio (`distanciaMinimaFoto`, 1,5 px
+  de pantalla por px de foto) y fuera de la franja avisa «acércate a la costa».
+- **Mandos de mapa** (Mikel: «se gira cuando quiero ir en alguna dirección»):
+  MapControls (vendor, misma versión). Un dedo mueve el mapa sobre el suelo,
+  dos pellizcan, giran (giro de los dedos) e inclinan (los dos en vertical;
+  gestos propios en captura antes que los de MapControls). Ratón: izquierdo
+  mueve, derecho o Ctrl gira. Brújula (▲N) para volver a norte arriba.
 - Cada URL de datos lleva `?v=<huella>` de la zona (`<main data-version>`,
   generar-paginas.mjs): sin ella, un iPhone siguió un día con el JSON viejo.
 - **Pantalla completa** (botón ⛶): API de pantalla completa donde existe y,

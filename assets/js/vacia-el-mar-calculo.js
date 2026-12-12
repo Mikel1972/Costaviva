@@ -43,11 +43,39 @@ export function teselasNecesarias(teselas, x, y, distancia) {
 
 // Fotos finas de la costa (~1,6 m/px): solo con la cámara a menos de 7 km
 // del punto mirado (una vista de ~5 km de ancho) y las que tocan ese entorno.
-export const LOD_FINAS = { distancia: 7, radio: 0.8 };
+// Como mucho LOD_FINAS.max a la vez (las más cercanas): 1024×1024 con
+// mipmaps son ~5,6 MB de GPU cada una, y el iPhone va justo de memoria.
+export const LOD_FINAS = { distancia: 7, radio: 0.6, max: 8 };
 export function finasNecesarias(finas, x, y, distancia) {
   if (distancia > LOD_FINAS.distancia) return [];
   const radio = distancia * LOD_FINAS.radio + 0.3;
-  return finas.filter((f) => f.x1 >= x - radio && f.x0 <= x + radio && f.yN >= y - radio && f.yS <= y + radio);
+  const d2 = (f) => ((f.x0 + f.x1) / 2 - x) ** 2 + ((f.yS + f.yN) / 2 - y) ** 2;
+  return finas.filter((f) => f.x1 >= x - radio && f.x0 <= x + radio && f.yN >= y - radio && f.yS <= y + radio)
+    .sort((a, b) => d2(a) - d2(b)).slice(0, LOD_FINAS.max);
+}
+
+// Resolución de la foto más fina que hay (o habrá al acercarse) en un punto
+// de tierra, en metros por píxel de foto: fotos finas, foto de la tesela de
+// detalle más fina o foto general.
+export function resolucionFoto(D, x, y) {
+  const dentro = (r) => x >= r.x0 && x <= r.x1 && y >= r.yS && y <= r.yN;
+  const fina = (D.fotos_finas || []).find(dentro);
+  if (fina) return (fina.x1 - fina.x0) * 1000 / 1024;
+  let mejor = null;
+  for (const t of D.teselas || []) {
+    if (!t.foto) continue;
+    const r = rectTesela(t);
+    if (dentro(r) && (!mejor || t.nivel > mejor.nivel)) mejor = t;
+  }
+  if (mejor) return (mejor.nx * mejor.paso_km * 1000) / 512;
+  return D.foto ? D.ancho_km * 1000 / 2048 : Infinity;
+}
+// Distancia mínima de la cámara (km) para que cada píxel de foto no ocupe
+// más de AUMENTO_MAX píxeles CSS de pantalla (más cerca solo se ve borroso).
+export const AUMENTO_MAX = 1.5;
+export function distanciaMinimaFoto(resM, altoPx, fovGrados) {
+  if (!Number.isFinite(resM)) return 0;
+  return resM * altoPx / (AUMENTO_MAX * 2 * Math.tan(fovGrados * Math.PI / 360) * 1000);
 }
 
 // Etiquetas sin pisarse: se colocan por orden y se esconde la que choca con

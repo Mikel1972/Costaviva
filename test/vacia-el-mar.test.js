@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolucionFoto, distanciaMinimaFoto, finasNecesarias, LOD_FINAS } from "../assets/js/vacia-el-mar-calculo.js";
 import { ZONAS, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, teselasNecesarias, rectTesela, sinSolapes } from "../assets/js/vacia-el-mar-calculo.js";
 import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
@@ -47,6 +48,18 @@ test("/vacia-el-mar y ?zona= del prototipo redirigen (301) a la página de la zo
   const r = redirigir({ request: new Request("https://costaviva.org/vacia-el-mar?zona=hauraki&m=30") });
   assert.equal(r.status, 301);
   assert.equal(r.headers.get("location"), "/en/drain-the-sea/hauraki-gulf?m=30");
+});
+
+test("de cerca, la cámara no se acerca más de lo que da la foto; fotos finas, pocas a la vez", () => {
+  const D = zona("vasco");
+  const puerto = [-33.93, -37.43];   // puerto de Bermeo: franja con fotos finas
+  assert.ok(resolucionFoto(D, ...puerto) < 2, "foto fina en Bermeo");
+  assert.ok(distanciaMinimaFoto(resolucionFoto(D, ...puerto), 400, 38) < 0.8, "en Bermeo manda DIST_MIN");
+  const interior = [-20, -55];       // tierra adentro, sin foto fina
+  assert.ok(resolucionFoto(D, ...interior) > 10);
+  assert.ok(distanciaMinimaFoto(resolucionFoto(D, ...interior), 400, 38) > 3);
+  assert.ok(finasNecesarias(D.fotos_finas, ...puerto, 6).length <= LOD_FINAS.max);
+  assert.deepEqual(finasNecesarias(D.fotos_finas, ...puerto, 20), []);
 });
 
 test("etiquetas sin pisarse: se queda la primera", () => {

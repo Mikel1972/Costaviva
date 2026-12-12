@@ -48,12 +48,13 @@ FUENTES = {
     "hauraki": [],
 }
 # Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
-# de Bermeo): teselas de 3,2 km a 2048 px (~1,6 m/px) solo en la franja de
+# de Bermeo): teselas de 1,6 km a 1024 px (~1,6 m/px; con 2048 px el iPhone
+# iba justo de memoria de texturas) solo en la franja de
 # costa (tierra a menos de 1,5 km del mar) y los pueblos, y solo donde hay
 # PNOA (al oeste del Bidasoa). La página las pide solo muy cerca.
 FINAS = {
     "vasco": {
-        "fuente": "pnoa", "oeste_de": -1.78, "lado_km": 3.2, "px": 2048, "franja_km": 1.5,
+        "fuente": "pnoa", "oeste_de": -1.78, "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
         "pueblos": {"Bakio": (-2.811, 43.429), "Bermeo": (-2.724, 43.421), "Mundaka": (-2.698, 43.407), "Elantxobe": (-2.638, 43.403),
                     "Lekeitio": (-2.505, 43.363), "Ondarroa": (-2.419, 43.321), "Mutriku": (-2.385, 43.307), "Deba": (-2.352, 43.295),
                     "Zumaia": (-2.252, 43.295), "Getaria": (-2.204, 43.303), "Zarautz": (-2.170, 43.284), "Orio": (-2.126, 43.279),
