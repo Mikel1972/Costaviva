@@ -10732,3 +10732,15 @@ Datos: `camaras-estado.json` de 2026-12-12T03:03Z (fresco). En rojo: valencia (`
 - **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
 - Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código. Sin cambios respecto al 11-dic.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-12 06:00 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona País Vasco — Gipuzkoa (y Baiona)
+- Zona de hoy: N = semana 50 × 2 + 1 = 101 → zona 1. Búsqueda web "webcam en directo playa Gipuzkoa Hondarribia Zumaia Getaria Pasaia Lekeitio cámara mar" y petición HTTP a las páginas que salieron.
+- Resultado: sin cámaras nuevas integradas, sin spots creados, sin cambios de código. Lo que salió son agregadores, no dueños del stream:
+  - Windfinder (`es.windfinder.com/webcams/zumaia_faro`, 200): agregador, solo imagen de terceros. Sin permiso del dueño ni comprobación visual del encuadre; no se integra.
+  - enterat.com (Ondarreta, La Concha, Zurriola, Igeldo): reenvían streams de YouTube. YouTube va solo como enlace y no se pudo ver el encuadre desde esta red.
+  - in2thebeach (Hondarribia): da 301 y no se siguió el redirect; Hondarribia ya tiene la cámara de la Diputación.
+  - Getaria (webcams.org.ru): agregador genérico sin verificar.
+  - Pasaia, Lekeitio y Baiona: sin resultados útiles esta pasada.
+- Orio sigue en 404 (caída del dueño, ver entradas anteriores).
+- Siguiente vez en esta zona: mirar webs de ayuntamientos y clubes náuticos (Pasaia, Lekeitio, Getaria) y la costa de Iparralde (Baiona, Biarritz, Hendaia) con nombres en euskera y francés.
+Firmado: robot buscador de fuentes (rutina), 2026-12-12 06:00 UTC.
