@@ -90,6 +90,9 @@ const ZONAS = {
     // El golfo no pasa de −78 m: la rampa de color (pensada hasta −4.200 m)
     // se estira ×4 para que se vean las diferencias.
     escala_color: 4,
+    // Foto de la tierra de LINZ Basemaps en vivo (la clave va ligada al
+    // dominio y la pone el middleware en <meta>; nunca en el repo).
+    foto_linz: true,
     texto_compartir: "What's under the Hauraki Gulf? Drain it with your finger:",
     fuentes: [
       "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
@@ -262,7 +265,7 @@ const salida = {
   zona, idioma: Z.idioma, nombre: Z.nombre, alturas: `${zona}-v${VERSION}.bin`,
   nx: mx, ny: my, paso_km: +(P * F).toFixed(4), ancho_km: +ancho.toFixed(3), alto_km: +alto.toFixed(3),
   caja: Z.caja, min_m: general.min, max_m: general.max, codificacion: "uint16 lineal min_m..max_m, fila 0 = norte",
-  exageracion: Z.exageracion, veril_m: Z.veril_m, paradas: Z.paradas, vista: Z.vista, escala_color: Z.escala_color ?? 1, texto_compartir: Z.texto_compartir, fuentes, aviso: Z.aviso,
+  exageracion: Z.exageracion, veril_m: Z.veril_m, paradas: Z.paradas, vista: Z.vista, escala_color: Z.escala_color ?? 1, ...(Z.foto_linz ? { foto_linz: true } : {}), texto_compartir: Z.texto_compartir, fuentes, aviso: Z.aviso,
   etiquetas, teselas,
 };
 writeFileSync(join(DIR, `${zona}.json`), JSON.stringify(salida) + "\n");
