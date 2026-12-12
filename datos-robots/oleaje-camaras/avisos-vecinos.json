@@ -1,21 +1,45 @@
 {
- "actualizado": "2026-12-12T10:07:44.650Z",
+ "actualizado": "2026-12-12T10:10:24.004Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 0,
-   "bajo": 5,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "zumaia",
    "alto": 2,
    "bajo": 1,
    "spots": [
     "zumaia"
+   ]
+  },
+  {
+   "clave": "bakio",
+   "alto": 8,
+   "bajo": 2,
+   "spots": [
+    "bakio"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 0,
+   "bajo": 4,
+   "spots": [
+    "hondarribia"
+   ]
+  },
+  {
+   "clave": "mutriku",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "mutriku"
    ]
   },
   {
