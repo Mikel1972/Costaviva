@@ -34,7 +34,7 @@ const mezclaLog = (a, b, k) => Math.exp(mezcla(Math.log(a), Math.log(b), k));
 // `vista` es la vista inicial de la página para la franja útil (la mide el script).
 const GUIONES = {
   vasco: {
-    duracion: 22,
+    duracion: 26,
     guion(t, v, D) {
       const fondo = D.min_m;
       const puerto = { x: -33.93, y: -37.43 }, ria = { x: -32.8, y: -38.2 };
@@ -56,11 +56,16 @@ const GUIONES = {
         x = mezcla(ria.x, puerto.x, kIn); y = mezcla(ria.y, puerto.y, kIn);
         d = mezclaLog(mezclaLog(6, 1.5, kIn), 2.3, kOut); elev = mezcla(48, 55, kIn); nivel = -60;
       }
+      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m) mientras la cámara se aleja.
+      if (t > 22) {
+        const kAlto = tramo(t, 22, 25.2);
+        d = mezclaLog(2.3, 4.5, kAlto); elev = mezcla(55, 64, kAlto); nivel = mezcla(-60, 0, kAlto);
+      }
       return { nivel, x, y, d, elev, rumbo };
     },
   },
   hauraki: {
-    duracion: 22,
+    duracion: 26,
     guion(t, v, D) {
       const fondo = D.min_m;
       const estrecho = { x: -8, y: -18 };   // Waiheke y el estrecho de Tamaki
@@ -79,6 +84,11 @@ const GUIONES = {
         x = estrecho.x; y = estrecho.y;
         d = mezclaLog(mezclaLog(32, 19, kIn), 23, kOut); elev = mezcla(52, 48, kIn); nivel = -12;
       }
+      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m).
+      if (t > 22) {
+        const kAlto = tramo(t, 22, 25.2);
+        d = mezclaLog(23, 40, kAlto); elev = mezcla(48, 52, kAlto); nivel = mezcla(-12, 0, kAlto);
+      }
       return { nivel, x, y, d, elev, rumbo };
     },
   },
@@ -87,7 +97,8 @@ const GUIONES = {
 const G = GUIONES[zona], pagina = paginaDeZona(zona);
 if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
 const carpeta = join(dirname(salida), `cuadros-${zona}`);
-if (existsSync(carpeta)) rmSync(carpeta, { recursive: true });
+// SEGUIR=1 reanuda: conserva los cuadros ya capturados.
+if (existsSync(carpeta) && !process.env.SEGUIR) rmSync(carpeta, { recursive: true });
 mkdirSync(carpeta, { recursive: true });
 
 const navegador = await chromium.launch({
@@ -116,12 +127,15 @@ const v = { x: inicial.objetivo[0], y: -inicial.objetivo[2], d: inicial.d };
 // sin-timeout: es un fichero local servido por el servidor falso de la prueba, dentro del navegador.
 const D = await p.evaluate((u) => fetch(u).then((r) => r.json()), `/assets/vacia-el-mar/zonas/${zona}.json`);
 await p.setViewportSize({ width: W, height: H });
+// Mar opaco: el fondo solo se ve cuando sale del agua.
+await p.evaluate(() => window.__vaciaElMar.opaco(1));
 await p.waitForTimeout(1000);
 
 const total = Math.round(G.duracion * FPS);
 const lista = soloCuadros || Array.from({ length: total }, (_, i) => i);
 const t0 = Date.now();
 for (const i of lista) {
+  if (process.env.SEGUIR && !soloCuadros && existsSync(join(carpeta, `f${String(i).padStart(4, "0")}.png`))) continue;
   const e = G.guion(i / FPS, v, D);
   await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo); }, e);
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
@@ -129,7 +143,7 @@ for (const i of lista) {
   await p.waitForTimeout(260);
   while (Date.now() < limite && (await p.evaluate(() => window.__vaciaElMar.pendientes())) > 0) await p.waitForTimeout(150);
   await p.evaluate(() => window.__vaciaElMar.cuadro());
-  await p.screenshot({ path: join(carpeta, `f${String(i).padStart(4, "0")}.png`) });
+  await p.screenshot({ path: join(carpeta, `f${String(i).padStart(4, "0")}.png`), timeout: 120000 });
   if (i % 30 === 0) console.log(`cuadro ${i}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
 }
 await navegador.close();
