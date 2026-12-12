@@ -26,6 +26,7 @@ import json
 import math
 import os
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -46,6 +47,7 @@ from rasterio.warp import reproject, Resampling, transform_bounds  # noqa: E402
 
 IMAGERY = "https://nz-imagery.s3.ap-southeast-2.amazonaws.com/"
 ELEVATION = "https://nz-elevation.s3.ap-southeast-2.amazonaws.com/"
+COASTAL = "https://nz-coastal.s3.ap-southeast-2.amazonaws.com/"
 UA = "Costaviva-vacia-el-mar/1.0 (+https://costaviva.org)"
 
 # Fotos, de abajo arriba: cada capa tapa a la anterior donde tiene dato.
@@ -59,18 +61,35 @@ CAPAS_FOTO = [
      "credito": "Waikato 0.3m Rural Aerial Photos (2023-2024)"},
     {"id": "auckland-0.25m", "url": IMAGERY + "auckland/auckland_2024_0.25m/rgb/2193/",
      "credito": "Auckland 0.25m Rural Aerial Photos (2024)"},
+    # La rural de 2024 no cubre Waiheke ni la costa este de Auckland: la de
+    # 7,5 cm sí (salvo el este de Waiheke). Se lee a su vista más reducida
+    # (2,4 m), una petición por hoja de 1:1000.
+    {"id": "auckland-0.075m", "url": IMAGERY + "auckland/auckland_2024_0.075m/rgb/2193/",
+     "credito": "Auckland 0.075m Urban Aerial Photos (2024-2025)"},
 ]
+# LiDAR costero topobatimétrico (tierra y fondo cercano, hasta ~−28 m) de
+# Waiheke y alrededores (bucket público nz-coastal, CC BY 4.0). Es lo único
+# medido en el golfo dentro de la caja; fuera manda GEBCO.
+TOPOBATIMETRIA = [{"id": "waiheke-coastal-10m", "url": COASTAL + "auckland/waiheke-island_2025-2026/dem_10m/2193/",
+                   "credito": "Auckland - Waiheke Island Coastal LiDAR 10m DEM (2025-2026)"}]
 DEM = {"id": "nz-dem-1m", "url": ELEVATION + "new-zealand/new-zealand/dem_1m/2193/",
        "credito": "New Zealand LiDAR 1m DEM"}
 
 
 def _json(url, cache):
     os.makedirs(cache, exist_ok=True)
-    nombre = os.path.join(cache, url.replace(IMAGERY, "img_").replace(ELEVATION, "elev_").replace("/", "_"))
+    nombre = os.path.join(cache, url.replace(IMAGERY, "img_").replace(ELEVATION, "elev_").replace(COASTAL, "costa_").replace("/", "_"))
     if not os.path.exists(nombre):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            datos = r.read()
+        for intento in range(5):   # con 32 hilos, alguna conexión se corta
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    datos = r.read()
+                break
+            except OSError:
+                if intento == 4:
+                    raise
+                time.sleep(2 * (intento + 1))
         with open(nombre + ".tmp", "wb") as fh:
             fh.write(datos)
         os.replace(nombre + ".tmp", nombre)
@@ -82,7 +101,7 @@ def items(capa, bbox, cache):
     """COG de la colección que tocan bbox (oeste, sur, este, norte en grados)."""
     col = _json(capa["url"] + "collection.json", cache)
     enlaces = [l["href"] for l in col["links"] if l["rel"] == "item"]
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(32) as ex:
         its = list(ex.map(lambda h: _json(capa["url"] + h.removeprefix("./"), cache), enlaces))
     o, s, e, n = bbox
     salida = []
@@ -200,9 +219,47 @@ def main():
     sin_dem = (H > 0) & (con == 0)
     resto = (H > 0) & ~tierra_linz & ~sin_dem
     nuevo[resto] = np.clip(media[resto], 0.5, 30)
-    nuevo.astype(np.float32).tofile(actual)
     print(f"tierra LINZ: {tierra_linz.sum()} celdas; orilla {resto.sum()}; sin DEM {sin_dem.sum()}; "
           f"máx {np.nanmax(nuevo):.0f} m (antes {H.max():.0f} m)")
+    nuevo = fondo(nuevo, H, bbox, F, cache)
+    nuevo.astype(np.float32).tofile(actual)
+
+
+def fondo(nuevo, H, bbox, F, cache):
+    """Fondo del mar (2026-12-12, Mikel: «escalones» en el golfo vaciado).
+    GEBCO en el golfo viene en metros enteros y con mesetas (−30, −30, −30…):
+    a ×12 sobre un fondo casi llano salían terrazas. Se suaviza solo el mar
+    (gaussiana normalizada de 4 celdas, ~600 m, sin mezclar la tierra), se
+    pone encima el LiDAR topobatimétrico de Waiheke donde lo hay (con GEBCO
+    corregido a su alrededor para que no quede escalón) y el mar sigue siendo mar en la orilla de la tierra."""
+    from scipy.ndimage import gaussian_filter, distance_transform_edt
+    ny, nx = nuevo.shape
+    mar = nuevo <= 0
+    v = np.where(mar, np.minimum(H, -0.5), 0.0).astype(np.float64)
+    w = mar.astype(np.float64)
+    liso = gaussian_filter(v, 4.0) / np.maximum(gaussian_filter(w, 4.0), 1e-6)
+    B = mosaico(TOPOBATIMETRIA, bbox, nx * F, ny * F, cache, bandas=(1,), remuestreo=Resampling.average)[:, :, 0]
+    B[B >= 0] = np.nan          # solo el fondo: la tierra ya la da el DEM de 1 m
+    bl = B.reshape(ny, F, nx, F).transpose(0, 2, 1, 3).reshape(ny, nx, F * F)
+    con = np.isfinite(bl).sum(axis=2)
+    bat = np.where(con > 0, np.nansum(bl, axis=2) / np.maximum(con, 1), np.nan)
+    hay = (con >= (F * F) / 2) & mar
+    # GEBCO cerca de Waiheke va hasta 8 m más hondo que el LiDAR: fundir en
+    # 600 m dejaba un escalón recto en el borde del LiDAR. Se corrige GEBCO
+    # alrededor con la diferencia media (gaussiana de ~1,5 km) y se apaga
+    # despacio lejos del LiDAR; dentro manda el LiDAR.
+    s = 10.0
+    dif = np.where(hay, np.nan_to_num(bat) - liso, 0.0)
+    cob = gaussian_filter(hay.astype(np.float64), s)
+    corr = gaussian_filter(dif, s) / np.maximum(cob, 1e-6) * np.clip(cob * 4, 0, 1)
+    base = liso + np.where(cob > 1e-4, corr, 0.0)
+    peso = np.clip(distance_transform_edt(hay) / 4.0, 0, 1)
+    res = np.where(hay, base * (1 - peso) + np.nan_to_num(bat) * peso, base)
+    salida = nuevo.copy()
+    salida[mar] = np.minimum(res[mar], -0.5)
+    print(f"fondo: suavizado; LiDAR topobatimétrico en {hay.sum()} celdas; "
+          f"{(salida[mar] - H[mar]).std():.1f} m de cambio típico; mín {salida.min():.1f} m")
+    return salida
 
 
 if __name__ == "__main__":

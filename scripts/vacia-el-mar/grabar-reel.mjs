@@ -89,7 +89,9 @@ const GUIONES = {
     duracion: 26,
     guion(t, v, D) {
       const fondo = D.min_m;
-      const estrecho = { x: -8, y: -18 };   // Waiheke y el estrecho de Tamaki
+      // Waiheke y el estrecho de Tamaki; al final, Oneroa y Matiatia de cerca
+      // (a menos de 7 km cargan las fotos finas de ~3 m/px).
+      const estrecho = { x: -10, y: -17 }, oneroa = { x: -13.4, y: -14.6 };
       let nivel = 0, x = v.x, y = v.y, d = v.d, elev = 55, rumbo = 0;
       const kVac = tramo(t, 3, 11);
       nivel = fondo * Math.pow(kVac, 1.6);
@@ -98,17 +100,19 @@ const GUIONES = {
       if (t > 11) {
         nivel = mezcla(fondo, -12, tramo(t, 11, 16.5));
         x = mezcla(v.x, estrecho.x, kVuelo); y = mezcla(v.y, estrecho.y, kVuelo);
-        d = mezclaLog(v.d, 32, kVuelo); elev = mezcla(55, 52, kVuelo); rumbo = mezcla(-12, 0, kVuelo);
+        d = mezclaLog(v.d, 18, kVuelo); elev = mezcla(55, 50, kVuelo); rumbo = mezcla(-12, 0, kVuelo);
       }
+      // 18-22 s: bajar hasta Oneroa y Matiatia (~5,5 km) con el fondo a −12 m.
       if (t > 18) {
-        const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
-        x = estrecho.x; y = estrecho.y;
-        d = mezclaLog(mezclaLog(32, 19, kIn), 23, kOut); elev = mezcla(52, 48, kIn); nivel = -12;
+        const kIn = tramo(t, 18, 21.6);
+        x = mezcla(estrecho.x, oneroa.x, kIn); y = mezcla(estrecho.y, oneroa.y, kIn);
+        d = mezclaLog(18, 5.5, kIn); elev = mezcla(50, 56, kIn); rumbo = mezcla(0, 10, kIn); nivel = -12;
       }
-      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m).
+      // 22-26 s: el mar vuelve a llenarse hasta arriba (0 m) y la cámara se separa un poco.
       if (t > 22) {
         const kAlto = tramo(t, 22, 25.2);
-        d = mezclaLog(23, 40, kAlto); elev = mezcla(48, 52, kAlto); nivel = mezcla(-12, 0, kAlto);
+        x = oneroa.x; y = oneroa.y;
+        d = mezclaLog(5.5, 6.6, kAlto); elev = mezcla(56, 60, kAlto); rumbo = 10; nivel = mezcla(-12, 0, kAlto);
       }
       return { nivel, x, y, d, elev, rumbo };
     },

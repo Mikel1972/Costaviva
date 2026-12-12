@@ -68,7 +68,8 @@ FINAS = {
     # y la costa este de Auckland (lo que enseña el reel), en teselas de
     # 3,2 km a 1024 px (~3 m/px; las fotos aéreas de LINZ son de 0,25 m).
     "hauraki": {
-        "fuente": "linz-s3", "lado_km": 3.2, "px": 1024, "franja_km": 1.5,
+        # franja de 4 km: Waiheke entera (el reel acaba a pocos km de Oneroa).
+        "fuente": "linz-s3", "lado_km": 3.2, "px": 1024, "franja_km": 4.0,
         # Solo dentro de esta caja (lon, lat): de Devonport a Waiheke y Ponui.
         "caja": (174.76, -36.95, 175.20, -36.74),
         "pueblos": {"Oneroa": (175.008, -36.785), "Onetangi": (175.087, -36.774), "Devonport": (174.797, -36.830),
@@ -76,6 +77,33 @@ FINAS = {
     },
 }
 CALIDAD_FINA = 70
+# Zonas donde la foto tiene agua dentro de la tierra de las alturas (la orilla
+# del DEM y la de la foto no casan del todo): en Hauraki salía un ribete
+# turquesa en tierra (2026-12-12). Ahí se rellena con la tierra más cercana.
+SIN_AGUA_EN_TIERRA = {"hauraki"}
+
+
+def sin_agua(im, mar, m_px, franja_m=400):
+    """Píxeles azules o turquesa en tierra a menos de franja_m de la orilla →
+    el color del píxel de tierra «de verdad» más cercano."""
+    from scipy.ndimage import distance_transform_edt
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    agua = (b > r + 20) & (g > r + 20) & (b > 60) & ~mar
+    agua &= distance_transform_edt(~mar) * m_px <= franja_m
+    if not agua.any() or (agua | mar).all():
+        return im
+    # Media de la tierra de alrededor (gaussiana de ~80 m): el píxel más
+    # cercano a secas dejaba abanicos de rayas en las calas.
+    from scipy.ndimage import gaussian_filter
+    bueno = (~(agua | mar)).astype(np.float32)
+    sig = max(1.0, 80 / m_px)
+    den = gaussian_filter(bueno, sig)
+    _, (jj, ii) = distance_transform_edt(agua | mar, return_indices=True)
+    for c in range(3):
+        num = gaussian_filter(im[..., c] * bueno, sig)
+        canal = im[..., c]
+        canal[agua] = np.where(den[agua] > 0.02, num[agua] / np.maximum(den[agua], 1e-6), canal[jj[agua], ii[agua]])
+    return im
 ANCHO_GENERAL = 2048
 LADO_TESELA = 512
 CALIDAD = 72
@@ -195,6 +223,8 @@ def main():
         ys = yN - (np.arange(h) + 0.5) * (yN - yS) / h
         mar = altura(xs[None, :], ys[:, None]) < -1
         im, falta = foto(fuentes, bbox, w, h, cache, ~mar)
+        if Z["zona"] in SIN_AGUA_EN_TIERRA:
+            im = sin_agua(im, (altura(xs[None, :], ys[:, None]) < 0) | falta, (x1 - x0) * 1000 / w)
         relleno = np.median(im[~(mar | falta)], axis=0) if (~(mar | falta)).any() else np.array([120, 120, 100])
         im[mar | falta] = relleno
         f = os.path.join(carpeta_salida, nombre)
@@ -256,6 +286,8 @@ def main():
                 jj = np.clip(((alto / 2 - ys) / P).astype(int), 0, ny - 1)
                 dentro = guardar[jj[:, None], ii[None, :]]
                 im, falta = foto([cfg["fuente"]], bbox, w, h, cache, dentro)
+                if Z["zona"] in SIN_AGUA_EN_TIERRA:
+                    im = sin_agua(im, (altura(xs[None, :], ys[:, None]) < 0) | falta, (x1 - x0) * 1000 / w)
                 ok = dentro & ~falta
                 im[~ok] = np.median(im[ok], axis=0) if ok.any() else np.array([120, 120, 100])
                 rgba = np.dstack([np.clip(im, 0, 255).astype(np.uint8), (ok * 255).astype(np.uint8)])
@@ -270,7 +302,7 @@ def main():
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
-        "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
+        "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Auckland 0.075m Urban Aerial Photos (2024-2025), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }
     Z["fuentes_foto"] = [Z["fuentes_foto"][f] for f in fuentes]
     json.dump(Z, open(ruta_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

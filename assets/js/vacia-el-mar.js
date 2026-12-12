@@ -37,8 +37,9 @@ const RAMPA = [
 // Paradas del botón con «reducir movimiento» (sin animación): saltos.
 const MAX_TAPAS = 24;
 // Fotos finas (~1,6 m/px, franja de costa) que puede usar a la vez cada malla:
-// una textura por hueco (H + foto + 6 = 8 de las 16 de un iPhone).
-const MAX_FINAS = 6;
+// una textura por hueco (H + foto + 8 = 10 de las 16 de un iPhone; son las
+// mismas 8 que ya carga LOD_FINAS.max, así que no gasta más memoria).
+const MAX_FINAS = 8;
 const DIST_MIN = 0.8;   // km: de cerca se ve 1-3 km de ancho
 
 const $ = (id) => document.getElementById(id);
