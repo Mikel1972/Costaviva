@@ -1,0 +1,151 @@
+// scripts/vacia-el-mar/grabar-reel.mjs — reel vertical (1080×1920, 30 fps)
+// de una página «Vacía el mar», fotograma a fotograma (2026-12-12, Mikel:
+// «haz el reel»). Sin IA, sin red, no publica nada.
+//
+// WebGL sin GPU (SwiftShader) va a 2-3 cuadros/s, así que no se graba la
+// pantalla: para cada fotograma el guion pone nivel del mar y cámara con
+// window.__vaciaElMar (vista, nivel), espera a que no quede nada por cargar
+// (pendientes) y hace una captura. Solo la vista 3D a toda la pantalla, sin
+// mandos ni textos de la página (los títulos y la música van aparte), y la
+// acción en el centro: arriba y abajo quedan ~330 px para títulos.
+//
+// Uso (playwright como en las pruebas del navegador):
+//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/grabar-reel.mjs <vasco|hauraki> <salida.mp4> [--cuadros 0,90,300]
+// Con --cuadros solo saca esos PNG (para afinar el guion).
+import { chromium } from "playwright";
+import { mkdirSync, rmSync, statSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { prepararContexto, ORIGEN } from "../../test/navegador/web.mjs";
+import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
+
+const [zona, salida, ...resto] = process.argv.slice(2);
+if (!zona || !salida) { console.error("Uso: node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros a,b,c]"); process.exit(1); }
+const soloCuadros = resto[0] === "--cuadros" ? resto[1].split(",").map(Number) : null;
+const FPS = 30, W = 1080, H = 1920, ALTO_UTIL = 1260;
+
+const suave = (x) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const tramo = (t, a, b) => suave((t - a) / (b - a));
+const mezcla = (a, b, k) => a + (b - a) * k;
+const mezclaLog = (a, b, k) => Math.exp(mezcla(Math.log(a), Math.log(b), k));
+
+// Guiones: t (s) → { nivel (m), x, y (km, punto mirado), d (km), elev, rumbo (grados) }.
+// `vista` es la vista inicial de la página para la franja útil (la mide el script).
+const GUIONES = {
+  vasco: {
+    duracion: 22,
+    guion(t, v, D) {
+      const fondo = D.min_m;
+      const puerto = { x: -33.93, y: -37.43 }, ria = { x: -32.8, y: -38.2 };
+      let nivel = 0, x = v.x, y = v.y, d = v.d, elev = 55, rumbo = 0;
+      // 3-11 s: el mar se vacía (la curva del deslizador: despacio arriba) y la cámara gira despacio.
+      const kVac = tramo(t, 3, 11);
+      nivel = fondo * Math.pow(kVac, 2.2);
+      rumbo = 14 * suave((t - 3) / 8);
+      // 11-18 s: vuelo a Bermeo–Mundaka y el mar vuelve a −60 m.
+      const kVuelo = tramo(t, 11, 18);
+      if (t > 11) {
+        nivel = mezcla(fondo, -60, tramo(t, 11, 16.5));
+        x = mezcla(v.x, ria.x, kVuelo); y = mezcla(v.y, ria.y, kVuelo);
+        d = mezclaLog(v.d, 6, kVuelo); elev = mezcla(55, 48, kVuelo); rumbo = mezcla(14, 0, kVuelo);
+      }
+      // 18-22 s: acercarse al puerto de Bermeo (~1,5 km) y separarse un poco.
+      if (t > 18) {
+        const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
+        x = mezcla(ria.x, puerto.x, kIn); y = mezcla(ria.y, puerto.y, kIn);
+        d = mezclaLog(mezclaLog(6, 1.5, kIn), 2.3, kOut); elev = mezcla(48, 55, kIn); nivel = -60;
+      }
+      return { nivel, x, y, d, elev, rumbo };
+    },
+  },
+  hauraki: {
+    duracion: 22,
+    guion(t, v, D) {
+      const fondo = D.min_m;
+      const estrecho = { x: -7.5, y: -20.5 };   // estrecho de Tamaki, al sur de Waiheke
+      let nivel = 0, x = v.x, y = v.y, d = v.d, elev = 55, rumbo = 0;
+      const kVac = tramo(t, 3, 11);
+      nivel = fondo * Math.pow(kVac, 1.6);
+      rumbo = -12 * suave((t - 3) / 8);
+      const kVuelo = tramo(t, 11, 18);
+      if (t > 11) {
+        nivel = mezcla(fondo, -18, tramo(t, 11, 16.5));
+        x = mezcla(v.x, estrecho.x, kVuelo); y = mezcla(v.y, estrecho.y, kVuelo);
+        d = mezclaLog(v.d, 26, kVuelo); elev = mezcla(55, 42, kVuelo); rumbo = mezcla(-12, 0, kVuelo);
+      }
+      if (t > 18) {
+        const kIn = tramo(t, 18, 20.6), kOut = tramo(t, 20.6, 22);
+        x = estrecho.x; y = estrecho.y;
+        d = mezclaLog(mezclaLog(26, 14, kIn), 17, kOut); elev = mezcla(42, 38, kIn); nivel = -18;
+      }
+      return { nivel, x, y, d, elev, rumbo };
+    },
+  },
+};
+
+const G = GUIONES[zona], pagina = paginaDeZona(zona);
+if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
+const carpeta = join(dirname(salida), `cuadros-${zona}`);
+if (existsSync(carpeta)) rmSync(carpeta, { recursive: true });
+mkdirSync(carpeta, { recursive: true });
+
+const navegador = await chromium.launch({
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
+// Primero con la franja útil (1080×1260) para que la página calcule su vista
+// inicial ahí; luego a 1080×1920: la misma vista deja libres arriba y abajo.
+const ctx = await navegador.newContext({ viewport: { width: W, height: ALTO_UTIL }, deviceScaleFactor: 1, reducedMotion: "reduce", locale: pagina.idioma });
+await prepararContexto(ctx, { conSesion: false });
+const p = await ctx.newPage();
+const errores = [];
+p.on("pageerror", (e) => errores.push(e.message));
+await p.goto(`${ORIGEN}${pagina.ruta}?grabar=1`, { waitUntil: "load" });
+await p.waitForFunction(() => window.__vaciaElMar?.vista, null, { timeout: 60000 });
+await p.addStyleTag({ content: `
+  html, body { overflow: hidden !important; background: var(--fondo) !important; }
+  body > *:not(main), main > *:not(.escena) { display: none !important; }
+  .escena { position: fixed !important; inset: 0 !important; height: auto !important; border: 0 !important; border-radius: 0 !important; }
+  .nivel-cifra, #ver-todo, #completa, #norte, .ayuda, #pista, .cargando, #sin-webgl { display: none !important; }
+  .et { transition: none !important; }` });
+await p.evaluate(() => window.dispatchEvent(new Event("resize")));
+await p.waitForTimeout(1500);
+const inicial = await p.evaluate(() => window.__vaciaElMar.camara());
+const v = { x: inicial.objetivo[0], y: -inicial.objetivo[2], d: inicial.d };
+// sin-timeout: es un fichero local servido por el servidor falso de la prueba, dentro del navegador.
+const D = await p.evaluate((u) => fetch(u).then((r) => r.json()), `/assets/vacia-el-mar/zonas/${zona}.json`);
+await p.setViewportSize({ width: W, height: H });
+await p.waitForTimeout(1000);
+
+const total = Math.round(G.duracion * FPS);
+const lista = soloCuadros || Array.from({ length: total }, (_, i) => i);
+const t0 = Date.now();
+for (const i of lista) {
+  const e = G.guion(i / FPS, v, D);
+  await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo); }, e);
+  // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
+  const limite = Date.now() + 30000;
+  await p.waitForTimeout(260);
+  while (Date.now() < limite && (await p.evaluate(() => window.__vaciaElMar.pendientes())) > 0) await p.waitForTimeout(150);
+  await p.evaluate(() => window.__vaciaElMar.cuadro());
+  await p.screenshot({ path: join(carpeta, `f${String(i).padStart(4, "0")}.png`) });
+  if (i % 30 === 0) console.log(`cuadro ${i}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
+}
+await navegador.close();
+if (errores.length) console.warn("errores de la página:", errores);
+if (soloCuadros) { console.log(`PNG en ${carpeta}`); process.exit(0); }
+
+// H.264 Main, yuv420p, faststart, sin audio; si pasa de 15 MB, más compresión.
+for (const crf of [20, 23, 26, 29]) {
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(carpeta, "f%04d.png"),
+    "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", String(crf), "-movflags", "+faststart", "-an", salida]);
+  const mb = statSync(salida).size / 1e6;
+  console.log(`${salida}: ${mb.toFixed(1)} MB (crf ${crf})`);
+  if (mb <= 15) break;
+}
+// Hoja de contactos: 8 fotogramas repartidos.
+const elegidos = Array.from({ length: 8 }, (_, k) => Math.round(k * (total - 1) / 7));
+execFileSync("ffmpeg", ["-v", "error", "-y", ...elegidos.flatMap((n) => ["-i", join(carpeta, `f${String(n).padStart(4, "0")}.png`)]),
+  "-filter_complex", `${elegidos.map((_, k) => `[${k}:v]scale=270:480[s${k}]`).join(";")};${elegidos.map((_, k) => `[s${k}]`).join("")}xstack=inputs=8:layout=0_0|w0_0|w0+w1_0|w0+w1+w2_0|0_h0|w0_h0|w0+w1_h0|w0+w1+w2_h0`,
+  salida.replace(/\.mp4$/, "-contactos.png")]);
+console.log(salida.replace(/\.mp4$/, "-contactos.png"));

@@ -57,6 +57,7 @@ const datos = (r) => `${DIR_ZONAS}/${r}${VERSION_DATOS ? `?v=${VERSION_DATOS}` :
 // ?debug=1: recuadro con lo que dice el navegador de WebGL y qué fotos y
 // teselas han cargado (para depurar en un móvil sin consola).
 const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
+const GRABAR = new URLSearchParams(location.search).get("grabar") === "1";
 const estado = { fotoGeneral: "sin foto", fotosOk: 0, fotosError: [], teselasOk: 0, teselasError: 0 };
 
 function webgl2() {
@@ -775,6 +776,21 @@ function montar(THREE, MapControls, D, H) {
       controls.target.copy(o); camera.position.set(o.x, o.y + Math.sin(e) * d, o.z + Math.cos(e) * d); controls.update(); revisarLod(); pedir();
     },
   };
+  // Solo con ?grabar=1 (scripts/vacia-el-mar/grabar-reel.mjs, vídeos fotograma
+  // a fotograma; no se enlaza en ningún sitio y no cambia nada de la página):
+  // punto mirado (km, a nivel 0), distancia, elevación y rumbo (0 = norte arriba).
+  if (GRABAR) Object.assign(window.__vaciaElMar, {
+    vista: (x, y, d, elevGrados = 55, rumboGrados = 0) => {
+      const o = new THREE.Vector3(x, 0, -y);
+      const s = new THREE.Spherical(d, THREE.MathUtils.degToRad(90 - elevGrados), THREE.MathUtils.degToRad(rumboGrados));
+      controls.target.copy(o); camera.position.copy(o).add(new THREE.Vector3().setFromSpherical(s));
+      usuarioMovio = true; controls.update(); revisarLod(); pedir();
+    },
+    nivel: (m) => { animando = null; ponerNivel(m); },
+    // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
+    pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),
+    cuadro: () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
+  });
   function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } }
   function pintar(t) {
     pedido = false;

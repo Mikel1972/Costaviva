@@ -133,6 +133,8 @@ test("cada URL de datos lleva la huella de la zona (caché vieja) y los shaders 
   assert.equal((js.match(/precision highp float; precision highp int; precision highp sampler2D;/g) || []).length, 2);
   assert.doesNotMatch(js, /sin\(q\.x/, "sin rizado periódico en el agua (rejilla de manchas en iOS)");
   for (const p of PAGINAS_VACIA) assert.match(leer(p.archivo), /data-version="[0-9a-f]{12}"/);
+  // Los mandos de grabación (vista, nivel...) solo existen con ?grabar=1.
+  assert.match(js, /if \(GRABAR\) Object\.assign\(window\.__vaciaElMar, \{\s*vista:/);
 });
 
 test("three.js alojado aquí con su licencia MIT", () => {
