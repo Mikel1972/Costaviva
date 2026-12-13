@@ -4,7 +4,8 @@ Cada formato pone su mapa (`capa(fi)`: RGB del mar, del alto del mapa) y su
 guion (formatos/<id>.mjs, con todos los textos ya formateados); esto pone lo
 demás, igual en todos para que se reconozcan:
 
-  0-3 s     la pregunta arriba; el mapa ya se mueve desde el primer fotograma
+  0-3 s     la pregunta arriba y, debajo, la cifra más llamativa (la
+            respuesta o `cifraGancho`); el mapa ya se mueve desde el primer fotograma
   3-11,5 s  `etiquetaValor` + la cifra del paso, que va cambiando
   11,5-14,5 la respuesta con las cifras (y, si toca, puntos marcados)
   14,5-17   cierre: «Mándaselo a quien pesca contigo» + costaviva.org
@@ -194,9 +195,16 @@ class Video:
         return self.banda[clave]
 
     def banda_pregunta(self):
+        # 2026-12-13 (curva de retención del reel vasco: la mitad se va en los
+        # 5 primeros segundos): la cifra más llamativa ya en los 3 primeros,
+        # debajo de la pregunta (`cifraGancho` del guion o, si no, la respuesta).
         def f(d):
-            fu, ls = bloque(d, self.g["pregunta"], self.L["titulo"], 80, W - 120, 3)
-            texto_centrado(d, ls, fu, 245, comun.CREMA)
+            cifra = (self.g.get("cifraGancho") or self.g.get("respuesta") or "").replace("\u00a0", " ")
+            fu, ls = bloque(d, self.g["pregunta"], self.L["titulo"], 72 if cifra else 80, W - 120, 2 if cifra else 3)
+            texto_centrado(d, ls, fu, 165 if cifra else 245, comun.CREMA)
+            if cifra:
+                fc, lc = bloque(d, cifra, self.L["negrita"], 56, W - 120, 2)
+                texto_centrado(d, lc, fc, 340, comun.OCRE)
         return self._banda("pregunta", f)
 
     def banda_valor(self, i):

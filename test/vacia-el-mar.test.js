@@ -180,6 +180,11 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     const v = { x: 0, y: 0, d: 100 };
     assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, `${id}: foto fina en el puerto del reel`);
     assert.equal(G.duracion, TIEMPOS.duracion);
+    assert.ok(G.duracion >= 20 && G.duracion <= 23, "reel corto (22 s + 2 s de cierre)");
+    // Curva de retención: el mar ya baja y la cámara ya se mueve desde el primer fotograma.
+    const a = G.guion(0, v, D), b = G.guion(1 / 30, v, D), c1 = G.guion(1, v, D);
+    assert.ok(b.nivel < a.nivel && c1.nivel < -10, `${id}: el mar baja desde el principio`);
+    assert.ok(b.d !== a.d || b.x !== a.x, `${id}: la cámara se mueve desde el principio`);
     for (let t = 0; t <= G.duracion; t += 0.5) {
       const e = G.guion(t, v, D);
       assert.equal(e.rumbo, 0, `${id} t=${t}: norte arriba`);
@@ -189,14 +194,18 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     }
     assert.ok(Math.abs(G.guion(0, v, D).nivel) < 1e-9, "mar lleno al principio");
     assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+    for (let t = TIEMPOS.puerto[0]; t <= G.duracion; t += 0.25) assert.ok(G.guion(t, v, D).d <= 5.5, `${id} t=${t}: cerca del puerto, dentro del alcance de las fotos finas`);
     assert.ok(Math.abs(G.guion(TIEMPOS.vaciar[1], v, D).nivel - D.min_m) < 1, "se vacía entero");
-    assert.equal(G.guion(24, v, D).nivel, c.nivelPuerto);
+    assert.equal(G.guion(16.5, v, D).nivel, c.nivelPuerto);
     // El rasgo del rótulo está en los datos y su profundidad se redondea hacia abajo.
     const R = rotulos(id, D, "/x");
     const e = D.etiquetas.find((x) => x.texto === c.rasgo.etiqueta);
     assert.equal(R.rasgo.alt_m, e.alt_m);
     assert.ok(Number(R.rotulos[2].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
     assert.ok(R.rotulos[3].texto.includes(String(Math.abs(c.nivelPuerto))), "el rótulo del puerto dice la cota del guion");
+    // La cifra más llamativa (real, redondeada hacia abajo) en los 3 primeros segundos.
+    assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3 && /\d/.test(R.rotulos[0].sub), "cifra en el gancho");
+    assert.ok(Number(R.rotulos[0].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
     assert.ok(c.historia.includes(`−${Math.abs(c.nivelPuerto)} m`), "el pie dice la misma cota");
     assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
   }
