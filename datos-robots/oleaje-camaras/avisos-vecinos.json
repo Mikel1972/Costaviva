@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T12:09:37.501Z",
+ "actualizado": "2026-12-13T12:40:34.969Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,42 +12,14 @@
   },
   {
    "clave": "deba",
-   "alto": 4,
+   "alto": 3,
    "bajo": 0,
    "spots": [
-    "deba",
     "lekeitio"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-07T12:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-12-06T12:40:09.816Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-07T12:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-06T12:40:09.816Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T15:00",
-   "antes": 1,
-   "referencia": 0.7,
-   "visto": "2026-12-06T12:40:09.816Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",
@@ -1559,6 +1531,24 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-13T11:09:37.831Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-14T12:00",
+   "antes": 0.8,
+   "referencia": 0.4,
+   "visto": "2026-12-13T12:40:34.969Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-13T15:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-13T12:40:34.969Z"
   }
  ]
 }
