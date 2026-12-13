@@ -70,6 +70,14 @@ jobs:
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           META_IG_BUSINESS_ACCOUNT_ID: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID }}
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          # Cuentas de NZ y Portugal (2026-12-13, scripts/marketing/cuentas.mjs):
+          # cada pieza sale solo en la de su mercado; sin estas, no se publica.
+          META_PAGE_ACCESS_TOKEN_NZ: ${{ secrets.META_PAGE_ACCESS_TOKEN_NZ }}
+          META_IG_BUSINESS_ACCOUNT_ID_NZ: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID_NZ }}
+          META_PAGE_ID_NZ: ${{ vars.META_PAGE_ID_NZ }}
+          META_PAGE_ACCESS_TOKEN_PT: ${{ secrets.META_PAGE_ACCESS_TOKEN_PT }}
+          META_IG_BUSINESS_ACCOUNT_ID_PT: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID_PT }}
+          META_PAGE_ID_PT: ${{ vars.META_PAGE_ID_PT }}
         working-directory: scripts/marketing
         run: node publicar-con-veto.mjs
 

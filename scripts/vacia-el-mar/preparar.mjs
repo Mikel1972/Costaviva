@@ -207,6 +207,27 @@ const ZONAS = {
       { de: "Golfo de Bizkaia", sub: "más de 3.600 m, a más de 60 km de Santander" },
     ],
   },
+  // 2026-12-13 (embudo de Portugal, Mikel): o canhão da Nazaré, primeira zona
+  // em português. A cabeça do canhão fica a ~2 km da praia.
+  nazare: {
+    idioma: "pt", nombre: "Nazaré", exageracion: 3, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-10, -100, -1000, -4000],
+    vista: { vertical: [18, 0], horizontal: [0, 2], ancho_vertical: 0.55 },
+    texto_compartir: "O que há debaixo do mar da Nazaré? Esvazie o mar com o dedo:",
+    fuentes: [
+      "Batimetria: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relevo exagerado ×3 na vertical. Não serve para navegar.",
+    caja: { oeste: -10.25, este: -8.95, sur: 39.36, norte: 39.78 },
+    finos: [],
+    etiquetas: [
+      { de: "Nazaré" }, { de: "São Martinho do Porto" }, { de: "Peniche" }, { de: "Berlengas" },
+      { de: "Cabeça do canhão", sub: "mais de 200 m a menos de 2 km da costa" },
+      { de: "Plataforma continental", sub: "entre −50 e −150 m" },
+      { de: "Canhão da Nazaré", sub: "mais de 4.100 m de profundidade" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];

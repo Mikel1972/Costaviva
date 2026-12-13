@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Esvazie o mar: o canhão da Nazaré em 3D</title>
+<meta name="description" content="Baixe o nível do mar com o dedo e veja o que há debaixo da Nazaré: um canhão submarino que começa junto à praia e desce a mais de 4.100 m. Relevo real em 3D." />
+<!-- GENERADO por scripts/vacia-el-mar/generar-paginas.mjs desde
+     functions/_lib/vacia-el-mar.js: no editar a mano. «Vacía el mar»
+     (2026-12-12, prototipo). Sin on*= (CSP con nonce). -->
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://costaviva.org/pt/esvazia-o-mar/nazare" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_PT" />
+<meta property="og:site_name" content="Costaviva" />
+<meta property="og:url" content="https://costaviva.org/pt/esvazia-o-mar/nazare" />
+<meta property="og:title" content="Esvazie o mar: o que há debaixo da Nazaré?" />
+<meta property="og:description" content="Baixe o nível do mar com o dedo e descubra o canhão da Nazaré, da praia a mais de 4.100 m de profundidade, em 3D." />
+<meta property="og:image" content="https://costaviva.org/assets/og/esvazia-o-mar-nazare.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Relevo 3D do canhão da Nazaré com o mar meio vazio" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#060C26" />
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0/three.module.min.js">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/vacia-el-mar.css">
+</head>
+<body>
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg" alt="" width="30" height="30">Costaviva</a>
+  <a class="ir" href="/">Abrir a aplicação</a>
+</header>
+<div class="cenefa" aria-hidden="true"></div>
+<main data-zona="nazare" data-version="0bf828733f7e">
+  <h1>Esvazie <em>o mar</em></h1>
+  <p class="entrada">O que há debaixo do mar da Nazaré? Baixe o nível do mar e veja aparecer o canhão da Nazaré: a menos de 2&nbsp;km da costa já tem mais de 200&nbsp;m de fundo e, mar adentro, desce a mais de 4.100&nbsp;m. É o relevo real, medido.</p>
+
+  <section class="escena" aria-label="Relevo 3D do canhão da Nazaré">
+    <canvas id="gl" role="img" aria-label="Bloco 3D do relevo da costa da Nazaré e do seu canhão submarino, de Peniche a São Martinho do Porto e mar adentro, com a água ao nível escolhido"></canvas>
+    <div id="etiquetas" aria-hidden="true"></div>
+    <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">NÍVEL DO MAR</span><output id="cifra">0 m</output></div>
+    <p class="ayuda" id="ayuda">Arraste para se mover · afaste os dedos para aproximar · rode com dois dedos</p>
+    <button type="button" id="ver-todo">Ver tudo</button>
+    <button type="button" id="completa" aria-pressed="false">⛶ Ecrã inteiro</button>
+    <button type="button" id="norte" aria-label="Norte para cima" title="Norte para cima"><span aria-hidden="true">▲<b>N</b></span></button>
+    <p id="pista" role="status" aria-live="polite" hidden></p>
+    <div class="cargando" id="cargando">A carregar o relevo…</div>
+    <div id="sin-webgl" hidden>
+      <p>O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:</p>
+      <img src="/assets/og/esvazia-o-mar-nazare.jpg" alt="Relevo 3D do canhão da Nazaré com o mar meio vazio" width="1200" height="630" loading="lazy">
+    </div>
+  </section>
+
+  <div class="mandos">
+    <label for="nivel">Nível do mar</label>
+    <input type="range" id="nivel" min="0" max="1000" step="1" value="0" aria-valuetext="0 metros">
+    <div class="marcas" aria-hidden="true"><span>0 m</span><span>−50</span><span>−200</span><span>−1.000</span><span id="marca-fondo"></span></div>
+    <div class="botones">
+      <button type="button" class="principal" id="vaciar">▶ Esvaziar</button>
+      <button type="button" id="llenar">↺ Encher</button>
+      <button type="button" id="compartir">Partilhar</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="cta">Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.</p>
+
+  <section class="creditos" aria-labelledby="creditos-t">
+    <h2 id="creditos-t">De onde vêm os dados</h2>
+    <p>Fundo: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a> Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.</p>
+    <p>Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA).</p>
+    <p>Fotografia da terra: <a href="https://www.dgterritorio.gov.pt/">Direção-Geral do Território (DGT)</a>, Ortofotos 2018, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p>De Peniche a São Martinho do Porto e mar adentro até à boca do canhão: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×3 na vertical. Não serve para navegar.</strong></p>
+  </section>
+</main>
+<script type="application/json" id="textos">{"rotulo":"NÍVEL DO MAR","deslizador":"Nível do mar","ayuda":"Arraste para se mover · afaste os dedos para aproximar · rode com dois dedos","norte":"Norte para cima","masCerca":"Para ver mais pormenor, aproxime-se da costa","verTodo":"Ver tudo","completa":"⛶ Ecrã inteiro","salir":"✕ Sair","cargando":"A carregar o relevo…","vaciar":"▶ Esvaziar","pausa":"❚❚ Pausa","llenar":"↺ Encher","compartir":"Partilhar","sinWebgl":"O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:","copiado":"Ligação copiada. Cole-a onde quiser.","copia":"Copie esta ligação:","metros":"metros","error":"Não foi possível carregar o relevo. Tente recarregar a página."}</script>
+<script src="/assets/js/errores-navegador.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
+</body>
+</html>

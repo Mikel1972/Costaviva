@@ -43,8 +43,8 @@ export function clasificar(campana, registro = []) {
   const c = String(campana || "");
   const propia = registro.find((p) => p.campana === c);
   if (propia) return { formato: propia.formato, zona: propia.zona, idioma: propia.idioma, mercado: propia.mercado, gancho: propia.gancho ?? null };
-  const mercado = /-nz(-|$)/.test(c) ? "nz" : "es";
-  const idioma = mercado === "nz" ? "en" : "es";
+  const mercado = /-nz(-|$)/.test(c) ? "nz" : /-pt(-|$)/.test(c) ? "pt" : "es";
+  const idioma = { nz: "en", pt: "pt" }[mercado] || "es";
   if (/reel-agua-se-enfria/.test(c)) return { formato: "sst", zona: "golfo-bizkaia", idioma, mercado, gancho: "cambio" };
   // «Vacía el mar» publicados a mano (13/12 costa vasca, 14/12 Hauraki).
   if (/reel-vacia-el-mar/.test(c)) return { formato: "vacia", zona: "euskadi", idioma, mercado, gancho: "vaciar" };
@@ -69,7 +69,7 @@ export function puntuar(m, ref) {
 
 function referencias(reels) {
   const ref = {};
-  for (const mercado of ["es", "nz"]) {
+  for (const mercado of ["es", "nz", "pt"]) {
     const del = reels.filter((r) => r.mercado === mercado);
     const base = del.length >= 3 ? del : reels;
     ref[mercado] = {

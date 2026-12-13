@@ -16,7 +16,11 @@
 //   12-18 s   el mar sube a `nivelPuerto` y la cámara llega al puerto, donde
 //             hay foto fina (scripts/vacia-el-mar/fotos.py, FINAS);
 //   18-21 s   el mar vuelve a 0 m (22 s en total, más 2 s de cierre).
-// Siempre norte arriba (rumbo 0): Mikel no quiere vistas giradas.
+// Norte arriba (rumbo 0): Mikel no quiere vistas giradas. Excepción
+// (2026-12-13, Mikel para la Nazaré): en las zonas con `rumboEje` la cámara
+// vuela A LO LARGO del cañón, mirando hacia donde va (como el vuelo de
+// Capbreton del reel vasco), baja entre las paredes y vuelve a norte arriba
+// antes de llegar al puerto.
 // Las cifras de los rótulos salen de los datos (etiquetas de la zona con su
 // profundidad real) y del propio guion (el nivel del mar en el puerto).
 
@@ -44,6 +48,12 @@ export function guionTipo(cfg) {
   const T = TIEMPOS;
   const { eje, dEje = 16, elevEje = 34, ria, puerto, nivelPuerto, dPuerto = 1.6 } = cfg;
   const dRia = cfg.dRia ?? 6, elevPuerto = cfg.elevPuerto ?? 55;
+  // Rumbo del eje en k (grados; misma convención que el vuelo vasco de grabar-reel.mjs).
+  const rumboEn = (k) => {
+    if (!cfg.rumboEje) return 0;
+    const a = puntoEje(eje, Math.max(k - 0.08, 0)), b = puntoEje(eje, Math.min(k + 0.08, 1));
+    return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI;
+  };
   return {
     duracion: T.duracion,
     contador: true,
@@ -58,20 +68,22 @@ export function guionTipo(cfg) {
       const ix = v.x + (cfg.inicio?.[0] ?? 0), iy = v.y + (cfg.inicio?.[1] ?? 0);
       const x0 = mezcla(ix, (ix + eje[0][0]) / 2, kC), y0 = mezcla(iy, (iy + eje[0][1]) / 2, kC);
       const d0 = mezclaLog(v.d, v.d * 0.8, kC), e0 = mezcla(55, 50, kC);
-      let x = x0, y = y0, d = d0, elev = e0;
+      let x = x0, y = y0, d = d0, elev = e0, rumbo = 0;
       if (t > T.bajar[0]) {
         const k = tramo(t, ...T.bajar);
         x = mezcla(x0, eje[0][0], k); y = mezcla(y0, eje[0][1], k);
-        d = mezclaLog(d0, dEje, k); elev = mezcla(e0, elevEje, k);
+        d = mezclaLog(d0, dEje, k); elev = mezcla(e0, elevEje, k); rumbo = mezcla(0, rumboEn(0), k);
       }
       if (t > T.recorrer[0]) {
-        [x, y] = puntoEje(eje, tramo(t, ...T.recorrer)); d = dEje; elev = elevEje;
+        const k = tramo(t, ...T.recorrer);
+        [x, y] = puntoEje(eje, k); d = dEje; elev = elevEje; rumbo = rumboEn(k);
       }
       if (t > T.ir[0]) {
         // De lejos mientras sube el mar (se ve toda la costa) y, al final, bajada al puerto.
         const kPos = tramo(t, T.ir[0], T.ir[1] - 1), kBaja = tramo(t, T.ir[1] - 2, T.ir[1]), fin = eje.at(-1);
         x = mezcla(fin[0], ria[0], kPos); y = mezcla(fin[1], ria[1], kPos);
-        d = mezclaLog(Math.max(dEje, 30), dRia, kBaja); elev = mezcla(elevEje, 48, kPos);
+        d = mezclaLog(cfg.rumboEje ? dEje : Math.max(dEje, 30), dRia, kBaja); elev = mezcla(elevEje, 48, kPos);
+        rumbo = mezcla(rumboEn(1), 0, kPos);
         nivel = mezcla(fondo, nivelPuerto, tramo(t, T.ir[0] + 0.3, T.ir[1] - 1));
       }
       if (t > T.puerto[0]) {
@@ -85,7 +97,8 @@ export function guionTipo(cfg) {
         // Como mucho a 5,5 km: más lejos se descargan las fotos finas (LOD_FINAS, 7 km) y el final sale borroso.
         d = mezclaLog(dPuerto * 1.5, Math.min(dPuerto * 3, 5.5), k); elev = mezcla(elevPuerto, elevPuerto + 7, k); nivel = mezcla(nivelPuerto, 0, k);
       }
-      return { nivel, x, y, d, elev, rumbo: 0 };
+      if (t > T.puerto[0]) rumbo = 0;
+      return { nivel, x, y, d, elev, rumbo };
     },
   };
 }
@@ -145,6 +158,21 @@ export const ZONAS_REEL = {
     eje: [[-42, -10], [-28, -8], [-10, -6], [10, -8]],
     ria: [35.5, -5.6], puerto: [37.2, -6.8], nivelPuerto: -20, dPuerto: 1.5, dEje: 32, elevEje: 40, dRia: 4,
   },
+  // 2026-12-13 (Mikel): a Nazaré, em português. Voo ao longo do canhão, do
+  // fundo (mais de 4.100 m) até à cabeça, quase na praia, e acaba na Nazaré.
+  nazare: {
+    revisado: true,   // fotogramas mirados el 13/12: vuelo por el cañón, Nazaré nítida a −30 m
+    sitio: "o mar da Nazaré",
+    gancho: "Um canhão de mais de {n} m que começa a 2 km da praia",
+    rasgo: { nombre: "o canhão da Nazaré", frase: "…e voamos pelo<br>canhão da Nazaré", etiqueta: "Canhão da Nazaré" },
+    lugarPuerto: "Nazaré",
+    historia: "Esvaziamos o mar e voamos pelo canhão da Nazaré, do fundo, a {rasgo}, até à cabeça do canhão, que chega quase à praia. Acabamos na Nazaré, com o mar a −30 m: o canhão continua cheio de água junto à costa. E voltamos a enchê-lo.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, DGT (Ortofotos 2018)",
+    rumboEje: true,
+    // Eixo do canhão (o mais fundo de cada faixa), do fundo para a costa.
+    eje: [[-34, -6.8], [-24, -7], [-12, -9], [0, -8], [8, -5.6], [16, 2], [26, 4.5], [36, 4.3], [41, 2.8]],
+    ria: [43.2, 2.4], puerto: [45.0, 2.5], nivelPuerto: -30, dPuerto: 2.2, dEje: 16, elevEje: 30, dRia: 4,
+  },
   cantabria: {
     revisado: true,
     sitio: "el mar de Cantabria",
@@ -167,6 +195,7 @@ const miles = (n, idioma) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, idioma =
 // Profundidad honesta para un rótulo: hacia abajo a la centena («más de 3.200 m»).
 export function masDe(altM, idioma = "es") {
   const n = Math.floor(Math.abs(altM) / 100) * 100;
+  if (idioma === "pt") return `mais de ${miles(n, "pt")} m de profundidade`;
   return idioma === "en" ? `over ${miles(n, "en")} m deep` : `más de ${miles(n, "es")} m de profundidad`;
 }
 
@@ -184,7 +213,16 @@ export function rotulos(zona, D, ruta) {
   // El rótulo del puerto sale cuando el mar ya está a su cota (antes, el
   // contador decía −2.226 m con «con el mar a −15 m» encima).
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(e.alt_m) / 100) * 100, D.idioma));
-  const lista = en
+  const pt = D.idioma === "pt";
+  const lista = pt
+    ? [
+        { desde: 0, hasta: T.gancho, texto: `O que há debaixo<br>d${c.sitio}?`, sub: gancho },
+        { desde: T.gancho, hasta: T.bajar[0], texto: "Esvaziamos o mar…" },
+        { desde: T.bajar[0], hasta: T.ir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, "pt") },
+        { desde: T.ir[1] - 1, hasta: T.llenar[0], texto: `Na ${c.lugarPuerto},<br>com o mar a ${nivel}` },
+        { desde: T.llenar[0], hasta: T.duracion, texto: "…e o mar volta" },
+      ]
+    : en
     ? [
         { desde: 0, hasta: T.gancho, texto: `What's under<br>${c.sitio}?`, sub: gancho },
         { desde: T.gancho, hasta: T.bajar[0], texto: "We drain the sea…" },
@@ -200,7 +238,9 @@ export function rotulos(zona, D, ruta) {
         { desde: T.llenar[0], hasta: T.duracion, texto: "…y vuelve el mar" },
       ];
   const web = `costaviva.org${ruta}`;
-  const cierre = en
+  const cierre = pt
+    ? { arriba: "Agora é a sua vez", grande: "Esvazie o mar", ocre: "em 3D", web, comparte: "Envie a quem<br>pesca consigo" }
+    : en
     ? { arriba: "Your turn", grande: "Drain the sea", ocre: "in 3D", web, comparte: "Send this to your<br>fishing buddy" }
     : { arriba: "Ahora tú", grande: "Vacía el mar", ocre: "en 3D", web, comparte: "Mándaselo a quien<br>pesca contigo" };
   return { rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre };

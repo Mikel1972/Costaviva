@@ -7,10 +7,14 @@
 import { incrustarPieza } from "../pieza-issue.mjs";
 import { diaSemana, ddmm } from "./formato.mjs";
 
-export const HORA = { es: "18:30", nz: "07:00" }; // hora local de cada mercado
+// Hora fuerte local de cada mercado. NZ a las 19:30 desde el 2026-12-13 (la
+// misma secuencia en los tres países, secuencia.mjs); antes, 07:00.
+export const HORA = { es: "18:30", nz: "19:30", pt: "18:30" };
 // Madrid a propósito: es la hora del mercado español (la del calendario de
 // publicación y de los Issues), no la de un spot.
-export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland" };
+// Portugal (2026-12-13): mercado propio en portugués, solo a mano hasta que
+// exista su cuenta de Instagram.
+export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland", pt: "Europe/Lisbon" };
 export const CARPETA = "assets/marketing/reels/datos";
 export const URL_BASE = "https://costaviva.org";
 
@@ -54,6 +58,7 @@ export function nombreFichero({ fecha, formato, zona }) {
 
 export function campana({ fecha, formato, zona }) {
   // Las de NZ llevan «-nz-» (mercadoDePublicada de veto.mjs); las zonas de NZ ya empiezan por «nz-».
+  // Las del mercado de Portugal, «-pt-» (zonas «pt-…», 2026-12-13).
   return `${fecha.replace(/-/g, "")}-reel-datos-${formato}-${zona}`;
 }
 
@@ -74,6 +79,9 @@ export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, ca
     captionFacebook,
     creadoEn,
     soloManual: true,
+    // Cuenta de Instagram/Facebook de la pieza (cuentas.mjs): la de su
+    // mercado, nunca la de España para NZ o Portugal.
+    cuenta: mercado,
     formato,
     zona,
     gancho,
@@ -87,12 +95,14 @@ export function tituloIssue(p) {
 
 // porque: líneas de texto (elección del robot y cifras), sin datos personales.
 export function cuerpoIssue(p, porque = []) {
-  const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : "hora de España";
+  const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : p.mercado === "pt" ? "hora de Portugal" : "hora de España";
   return [
     `Pieza preparada para **${p.dia} ${ddmm(p.fecha)} a las ${p.hora}** (${zona}). Aún no se ha publicado nada.`,
     "",
     "**Borrador del robot de reels de datos: solo sale a mano, con el sí de Mikel** (la publicación automática lo salta aunque se active).",
     "",
+    ...(p.mercado === "pt" ? ["⏸ **Pendiente de cuenta de Instagram de Portugal**: no se publica en la cuenta de España. «Publicar post de Instagram» la rechaza mientras no existan `META_IG_BUSINESS_ACCOUNT_ID_PT`, `META_PAGE_ID_PT` y el secret `META_PAGE_ACCESS_TOKEN_PT`.", ""] : []),
+    ...(p.mercado === "nz" ? ["⏸ **Solo para la cuenta de Nueva Zelanda (@costaviva.nz)**: no se publica en la de España. «Publicar post de Instagram» la rechaza mientras no existan `META_IG_BUSINESS_ACCOUNT_ID_NZ`, `META_PAGE_ID_NZ` y el secret `META_PAGE_ACCESS_TOKEN_NZ`.", ""] : []),
     `🎬 Vídeo: ${p.publicUrl}`,
     "",
     `🖼 Hoja de contactos: ${p.hojaUrl}`,

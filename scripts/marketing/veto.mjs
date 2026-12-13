@@ -19,6 +19,7 @@
 // identificables), textos sin huecos, token válido (si falta
 // pages_manage_posts, solo Instagram).
 
+import { cuentaDePieza, textoFaltaCuenta } from "./cuentas.mjs";
 import { hoyMadrid, instanteEn, MERCADOS } from "./calendario.mjs";
 
 export const HORAS_AVISO = 12;
@@ -119,7 +120,8 @@ export function publicadaHoy(publicados = [], ahora, mercado = "es") {
 //   avisar    -> no se publica y hay que decírselo a Mikel en el Issue
 // El token se mira aparte (ajustarPorToken): así solo se llama a Meta
 // cuando de verdad toca publicar.
-export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno, creado, abierto = true, ahora = new Date(), automatica, publicados = {} }) {
+// cuentaLista(cuenta): ¿tiene la cuenta de la pieza sus credenciales? (cuentas.mjs)
+export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno, creado, abierto = true, ahora = new Date(), automatica, publicados = {}, cuentaLista = () => true }) {
   const r = (accion, motivo, extra = {}) => ({ accion, motivo, redes: [], notas: [], ...extra });
   if (String(automatica ?? "").trim().toLowerCase() !== "true") return r("saltar", "PUBLICACION_AUTOMATICA no es true");
   if (!abierto) return r("saltar", "Issue cerrado");
@@ -127,6 +129,10 @@ export function decidir({ issue, pieza, etiquetas = [], comentarios = [], dueno,
   // Borradores del robot de reels de datos (2026-12-12): solo a mano, con el
   // sí de Mikel, aunque la publicación automática esté activada.
   if (pieza.soloManual) return r("saltar", "pieza solo a mano (robot de reels de datos)");
+  // Cada mercado, en su cuenta (2026-12-13): sin la de NZ o Portugal
+  // configurada, la pieza espera (nunca sale en la de España).
+  const cuenta = cuentaDePieza(pieza);
+  if (!cuentaLista(cuenta)) return r("avisar", textoFaltaCuenta(cuenta), { clave: `sin-cuenta-${cuenta}` });
   // Nueva Zelanda: hasta el 2026-11-07 solo a mano; desde entonces, como
   // España, sola con 12 h de veto (Mikel: "Publica").
   if (etiquetas.includes(ETIQUETA_REVISAR)) return r("saltar", `etiqueta ${ETIQUETA_REVISAR}`);

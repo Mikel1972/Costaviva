@@ -183,6 +183,14 @@
       "hashtags": ["#canterbury", "#christchurch", "#kaikoura", "#nzfishing"]
     },
     {
+      "id": "pt-nazare", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "nazare", "formatos": ["vacia"],
+      "lugar": "a Nazaré", "donde": "na Nazaré",
+      "centro": [-9.35, 39.55], "alto": 0.9,
+      "lugares": [["Peniche", -9.38, 39.36, "d"], ["São Martinho do Porto", -9.137, 39.512, "d"], ["Nazaré", -9.071, 39.601, "d"]],
+      "franja": [],
+      "hashtags": ["#nazare", "#portugal", "#pescaportugal"]
+    },
+    {
       "id": "golfo-bizkaia", "mercado": "es", "idioma": "es", "producto": "atl",
       "formatos": ["bonito"],
       "lugar": "el Cantábrico", "donde": "al Cantábrico",

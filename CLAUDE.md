@@ -8739,3 +8739,59 @@ encontradas y arregladas (PR «Embudo NZ y Portugal»):
 - Las visitas a /pt/ **no se cuentan** (`paginaContada` solo conoce /en/):
   necesita SQL (`pt_spots`, `pt_mareas`, `pt_especies` en
   `contar_visita_publica`), en PR aparte pendiente del sí de Mikel.
+
+### «Esvazie o mar» na Nazaré y mercado `pt` del robot de reels (2026-12-13)
+
+- **Página** `/pt/esvazia-o-mar/nazare` (primera de «Vacía el mar» en
+  portugués; `TEXTOS_PT` en `functions/_lib/vacia-el-mar.js`): EMODnet +
+  Copernicus DEM, de Peniche a São Martinho y mar adentro hasta la boca del
+  cañón (caja −10,25/−8,95 × 39,36/39,78; ×3 en vertical). Cifras de los
+  datos: cabeza del cañón a −272 m a 3,4 km de la costa (−200 m a 1,6 km),
+  «Canhão da Nazaré» a −4.172 m (rótulo «mais de 4.100 m»). Región de datos:
+  `scripts/marketing/reel-fondo/regiones/canhao-nazare.json` (`nazare.json`
+  es la del reel antiguo «¿Qué hay bajo…?», no tocarla).
+- **Fotos de Portugal**: `dgt-pt-2018` de `fotos.py` = Ortofotos 2018 de la
+  DGT (CC BY 4.0, dados.gov.pt), WMS solo en EPSG:3857/3763 y PNG, pedido
+  como teselas WebMercator y con nivel ≥ 12 (por debajo sale blanco). Las de
+  2021 (`dgt-pt`) solo cubren el norte (hasta ~39,58° N) y la costura en la
+  Nazaré se veía: no mezclarlas. El servidor corta conexiones (curl 35):
+  repetir `fotos.py` hasta 0 fallos (la caché salta lo ya bajado).
+- **Reel**: guion `nazare` de `guiones.mjs` con **`rumboEje`** (Mikel: «como el
+  vuelo de Capbreton»): el mar se vacía desde el primer fotograma, la cámara
+  vuela a lo largo del eje del cañón del fondo hacia la costa mirando hacia
+  donde va, vuelve a norte arriba al llegar y acaba en la Nazaré con el mar a
+  −30 m (el cañón sigue con agua junto a la playa); rótulos en portugués
+  (`rotulos()` admite `pt`). El resto de zonas siguen siempre norte arriba.
+- **Mercado `pt`** del robot (`--mercado pt`, solo a mano: no hay cron hasta
+  que exista la cuenta de Instagram de Portugal): zona `pt-nazare` con
+  `formatos: ["vacia"]` (solo formatos con textos en portugués), hora 18:30
+  de Lisboa, campañas con `-pt-` (`aprendizaje.mjs` las separa). Las piezas
+  del robot son siempre `soloManual`. Las zonas `portugal-norte`, `lisboa` y
+  `algarve` siguen en el mercado `es` (en español) hasta que sst/temporal
+  tengan textos en portugués.
+- Las páginas en inglés de «Drain the sea» llevan a `/empieza?lang=en` (antes
+  a /en/spots, sin alta).
+
+### Una cuenta de Instagram por país y la misma secuencia en los tres (2026-12-13, Mikel)
+
+- **Los reels de NZ y Portugal NO salen de la cuenta de España**
+  (@costavivaapp). `scripts/marketing/cuentas.mjs`: cada pieza lleva `cuenta`
+  (`es`/`nz`/`pt`; en las antiguas se deduce del mercado o de «-nz-»/«-pt-»
+  en la campaña) y se publica SOLO con las credenciales de esa cuenta:
+  `META_PAGE_ACCESS_TOKEN_NZ` (secret), `META_IG_BUSINESS_ACCOUNT_ID_NZ` y
+  `META_PAGE_ID_NZ` (variables; NZ = @costaviva.nz, Página «Costaviva New
+  Zealand», id 1421740947699164); igual con `_PT`. Sin ellas,
+  `publicar-pieza.mjs` sale con código 5 («pendiente de la cuenta…») y la
+  publicación automática avisa en el Issue y espera. Para activar NZ o
+  Portugal: crear esas variables y el secret (los workflows ya los pasan).
+  `publicar-borrador-instagram.mjs` ya no crea borradores de NZ en la cuenta
+  de España.
+- **Misma secuencia** (`secuencia.mjs`, test `test/reels-secuencia.test.js`):
+  las 3 pasadas semanales del robot de reels de datos (job `plan` de
+  `reels-datos-robot.yml`, o «todos» a mano) eligen un formato con el
+  aprendizaje de España y preparan su pieza en España, NZ y Portugal, cada
+  una con su zona, idioma y cuenta, el mismo día a la hora fuerte local
+  (18:30 Madrid y Lisboa, 19:30 Auckland). Cada mercado con sus reglas
+  (cuota, cadaDias, unaVezPorZona, nunca dos seguidos); sin zona posible, se
+  salta. Los borradores se graban uno detrás de otro (`max-parallel: 1`: el
+  mismo registro). El vigía diario de disparadores sigue siendo por mercado.
