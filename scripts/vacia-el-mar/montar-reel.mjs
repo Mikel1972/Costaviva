@@ -5,7 +5,7 @@
 //
 // Rótulos (guiones.mjs → rotulos()): pregunta con el sitio, «Vaciamos el
 // mar…», el rasgo con su profundidad real, el puerto con el nivel del mar del
-// guion y «…y vuelve el mar»; cierre de 3,5 s «Ahora tú · Vacía el mar en 3D ·
+// guion y «…y vuelve el mar»; cierre de 2 s «Ahora tú · Vacía el mar en 3D ·
 // costaviva.org/<página>» + «Mándaselo a quien pesca contigo». Música original
 // (scripts/marketing/reels-datos/musica.py). Letras grandes: el público real
 // tiene 45-64 años (CLAUDE.md, «Lecciones de los reels»).
@@ -26,7 +26,8 @@ if (!zona || !mudo || !salida) { console.error("Uso: node scripts/vacia-el-mar/m
 const opcion = (k) => { const i = resto.indexOf(`--${k}`); return i >= 0 ? resto[i + 1] : null; };
 const hoja = opcion("hoja") || salida.replace(/\.mp4$/, "-hoja.jpg");
 const semilla = Number(opcion("semilla") || 0);
-const CIERRE = 3.5, FUNDIDO = 0.3;
+// Cierre de 2 s: en el reel vasco la retención caía en el cierre (13/12).
+const CIERRE = 2, FUNDIDO = 0.25;
 
 const pagina = paginaDeZona(zona);
 const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
@@ -97,7 +98,7 @@ for (const crf of [20, 23, 26, 29]) {
   if (mb <= 15) break;
 }
 // Hoja de contactos: un fotograma en medio de cada rótulo, más el cierre (y uno más al principio del vaciado).
-const tiempos = [...R.rotulos.map((r) => (r.desde + Math.min(r.hasta, dur)) / 2), 11, 24.3, dur + CIERRE / 2].sort((a, b) => a - b).slice(0, 8);
+const tiempos = [...R.rotulos.map((r) => (r.desde + Math.min(r.hasta, dur)) / 2), 10, 16.5, dur + CIERRE / 2].sort((a, b) => a - b).slice(0, 8);
 const marcos = tiempos.map((t, i) => { const f = join(tmp, `h${i}.jpg`); execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", t.toFixed(2), "-i", salida, "-frames:v", "1", "-vf", "scale=270:480", f]); return f; });
 execFileSync("ffmpeg", ["-v", "error", "-y", ...marcos.flatMap((f) => ["-i", f]), "-filter_complex",
   `${marcos.map((_, k) => `[${k}:v]`).join("")}xstack=inputs=${marcos.length}:layout=0_0|w0_0|w0+w1_0|w0+w1+w2_0|0_h0|w0_h0|w0+w1_h0|w0+w1+w2_h0`, "-q:v", "4", hoja]);

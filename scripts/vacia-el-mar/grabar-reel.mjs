@@ -121,6 +121,13 @@ const GUIONES = {
   },
 };
 
+// Curva de retención del reel vasco (13/12): la mitad se iba en los 3 s de
+// mar quieto del principio. Vasco y Hauraki empiezan ya vaciando (se quitan
+// esos 3 s); las zonas nuevas lo llevan en su guion.
+for (const z of ["vasco", "hauraki"]) {
+  const g = GUIONES[z].guion;
+  GUIONES[z] = { ...GUIONES[z], duracion: GUIONES[z].duracion - 3, guion: (t, v, D) => g(t + 3, v, D) };
+}
 // Zonas nuevas (2026-12-13): guion común de scripts/vacia-el-mar/guiones.mjs.
 Object.assign(GUIONES, GUIONES_ZONAS);
 const G = GUIONES[zona], pagina = paginaDeZona(zona);

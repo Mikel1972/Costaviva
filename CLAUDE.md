@@ -8631,6 +8631,15 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
   España, 94 % hombres, 54 % de 45 a 64 años (85 % con más de 35). Letras
   grandes y ritmo tranquilo; compartir pensando en WhatsApp; cuidar también
   Facebook, donde está mucho de ese público.
+- **Movimiento y cifra en los 3 primeros segundos** (curva de retención del
+  «Vacía el mar» vasco, 13/12, aplicado con el sí de Mikel): con 3 s de mar
+  quieto al principio se fue la mitad en los 5 primeros segundos; luego la
+  retención quedó casi plana (40-50 %) hasta el cierre, donde cayó. Desde
+  el primer fotograma algo se mueve (el mar ya baja, la cámara ya va) y la
+  cifra real más llamativa sale con la pregunta (`cifraGancho` o la
+  respuesta debajo de la pregunta en `reels-datos/video.py`; el gancho de
+  `guiones.mjs` en «Vacía el mar»). Reels de 22-25 s con el centro apretado
+  y cierre de 2 s como mucho.
 
 ## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
 
@@ -8655,15 +8664,17 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   de `fotos.py` + id en `ZONAS` del cálculo + página en `PAGINAS_VACIA` (con
   `fecha` para el sitemap) + OG (`SOLO=<zona> captura-og.mjs`) + navegador.
 - **Guion común** (`scripts/vacia-el-mar/guiones.mjs`, `ZONAS_REEL`): la
-  receta del vasco (pregunta con el sitio 0-3 s, vaciado 3-10 s, rasgo
-  10-18 s, puerto con el mar a `nivelPuerto` 18-25 s, el mar vuelve), norte
+  receta del vasco corregida con su curva de retención (22 s: el mar baja
+  desde el primer fotograma, 0-7 s, con la pregunta y la cifra del rasgo
+  en los 3 primeros; rasgo 7-12 s; puerto con el mar a `nivelPuerto`
+  12-18 s; el mar vuelve 18-21 s; cierre de 2 s), norte
   arriba siempre, contador «NIVEL DEL MAR» abajo. Las cifras de los rótulos
   salen de los datos: la profundidad de la etiqueta del rasgo redondeada hacia
   abajo («más de 3.200 m») y la cota del guion en el puerto; lo comprueba
   `test/vacia-el-mar.test.js`. De cerca, el fondo de −3.000 a −4.800 m es un
   azul casi liso: el rasgo se recorre de lejos (`dEje` ~30 km).
 - **Montaje** (`scripts/vacia-el-mar/montar-reel.mjs`): rótulos (Playwright,
-  Fraunces/Atkinson), cierre de 3,5 s «Ahora tú · Vacía el mar en 3D ·
+  Fraunces/Atkinson), cierre de 2 s «Ahora tú · Vacía el mar en 3D ·
   costaviva.org/<página>» + «Mándaselo a quien pesca contigo», música propia
   (`reels-datos/musica.py`) y hoja de contactos.
 - **Formato `vacia` del robot** (`formatos/vacia.mjs`): sin descargas; graba
