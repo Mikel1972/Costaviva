@@ -55,13 +55,14 @@ FUENTES = {
     "rias-baixas": ["pnoa"],
     "cantabria": ["pnoa"],
     "cook-strait": ["linz-s3"],
+    "kaikoura": ["linz-s3"],
     # Solo 2018: la de 2021 acaba justo en la Nazaré y la costura se veía (otra luz y otra estación).
     "nazare": ["dgt-pt-2018"],
 }
 # Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
 # tiene teselas de detalle con foto, así que la general va a 4096 (~20 m/px):
 # es lo que se ve en todo el golfo hasta acercarse a menos de 7 km.
-ANCHO_GENERAL_ZONA = {"hauraki": 4096, "cook-strait": 4096}
+ANCHO_GENERAL_ZONA = {"hauraki": 4096, "cook-strait": 4096, "kaikoura": 4096}
 # Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
 # de Bermeo): teselas de 1,6 km a 1024 px (~1,6 m/px; con 2048 px el iPhone
 # iba justo de memoria de texturas) solo en la franja de
@@ -115,6 +116,12 @@ FINAS = {
         "fuente": "dgt-pt-2018", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
         "caja": (-9.095, 39.575, -9.055, 39.612),
         "pueblos": {"Nazaré": (-9.0708, 39.6014), "Porto da Nazaré": (-9.0745, 39.5855)},
+    },
+    # Kaikōura: el pueblo y la península (el reel sale del cañón por encima).
+    "kaikoura": {
+        "fuente": "linz-s3", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
+        "caja": (173.655, -42.445, 173.735, -42.390),
+        "pueblos": {"Kaikōura": (173.681, -42.401)},
     },
     "cook-strait": {
         # Franja de 2 km: el reel llega al puerto mirando al norte y lo que
@@ -381,6 +388,7 @@ def main():
         "dgt-pt": "Ortofotos 2021 © Direção-Geral do Território (DGT), CC BY 4.0",
         "dgt-pt-2018": "Ortofotos 2018 © Direção-Geral do Território (DGT), CC BY 4.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
+        "linz-s3-kaikoura": "Imagery: LINZ (Toitū Te Whenua), Canterbury 0.25m Rural Aerial Photos (2025) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
         "linz-s3-cook-strait": "Imagery: LINZ (Toitū Te Whenua), Wellington 0.075m Urban Aerial Photos (2025), Wellington 0.25m Rural Aerial Photos (2024-2025), Marlborough 0.25m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
         "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Auckland 0.075m Urban Aerial Photos (2024-2025), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }

@@ -127,13 +127,15 @@ export const ZONAS_REEL = {
     revisado: true,
     sitio: "Cook Strait",
     gancho: "A canyon over {n} m deep",
-    rasgo: { nombre: "the Cook Strait Canyon", frase: "…down into the<br>Cook Strait Canyon", etiqueta: "Cook Strait Canyon" },
+    rasgo: { nombre: "the Cook Strait Canyon", frase: "…and fly up the<br>Cook Strait Canyon", etiqueta: "Cook Strait Canyon" },
     lugarPuerto: "Wellington",
-    historia: "We drain the sea and drop into the Cook Strait Canyon, {rasgo}, on its way down to the Hikurangi Trough. Then we fly to Wellington Harbour with the sea at −15 m, and fill it back up.",
+    historia: "We drain the sea and fly up the Cook Strait Canyon, from {rasgo}, where it heads down to the Hikurangi Trough, up towards the strait. Then we fly to Wellington Harbour with the sea at −15 m, and fill it back up.",
     datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
     // Del fondo de la fosa de Hikurangi, cañón arriba, hacia el estrecho.
     eje: [[30, -39], [29, -32], [26, -25], [21, -18], [13, -15.5], [5, -14], [-2, -10], [-5, 0]],
-    ria: [13.2, 19.9], puerto: [13.5, 20.8], nivelPuerto: -15, dPuerto: 2.6, dEje: 36, elevEje: 45, dRia: 4, elevPuerto: 50,
+    ria: [13.2, 19.9], puerto: [13.5, 20.8], nivelPuerto: -15, dPuerto: 2.6, dEje: 12, elevEje: 26, dRia: 4, elevPuerto: 50,
+    // 14/12 (Mikel: «exactamente el mismo» que el vasco): vuelo bajo por el eje del cañón, del fondo hacia el estrecho.
+    rumboEje: true,
   },
   tenerife: {
     revisado: true,
@@ -186,6 +188,26 @@ export const ZONAS_REEL = {
     inicio: [-8, 0],   // que Santander entre en el primer fotograma
     ria: [-17.0, -25.8], puerto: [-17.5, -27.2], nivelPuerto: -10, dPuerto: 2.2, dEje: 32, elevEje: 40, dRia: 4,
   },
+  // 2026-12-14 (Mikel: «exactamente el mismo [que el vasco], en zonas con
+  // cañones»): vuelo por el eje del cañón, del fondo a la cabecera, entre las
+  // paredes, y salida por encima del pueblo.
+  kaikoura: {
+    revisado: true,   // fotogramas mirados el 14/12: vuelo bajo hacia la cabecera, península nítida a −20 m
+    sitio: "the sea off Kaikōura",
+    gancho: "A canyon over {n} m deep less than 5 km off the coast",
+    ganchoEtiqueta: "Canyon head",
+    rasgo: { nombre: "the Kaikōura Canyon", frase: "…and fly up the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
+    lugarPuerto: "Kaikōura",
+    historia: "We drain the sea and fly up the Kaikōura Canyon, from {rasgo} to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we come out over Kaikōura with the sea at −20 m, and fill it back up.",
+    datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
+    rumboEje: true,
+    // Eje del cañón (lo más hondo de cada franja), del fondo a la cabecera.
+    // De lejos, el fondo de −2.000 m es un azul casi liso: el vuelo empieza a
+    // media altura del cañón, bajo y cerca, donde se ven las paredes.
+    eje: [[3, -9.5], [-3, -7], [-8, -6], [-12, -5], [-14.5, -1.5], [-17, 3]],
+    inicio: [-8, 0],   // que el pueblo y la península entren en el primer fotograma
+    ria: [-16.8, 8.5], puerto: [-16.6, 11.2], nivelPuerto: -20, dPuerto: 2.6, dEje: 10, elevEje: 24, dRia: 4,
+  },
 };
 
 export const GUIONES_ZONAS = Object.fromEntries(Object.entries(ZONAS_REEL).map(([z, c]) => [z, guionTipo(c)]));
@@ -212,7 +234,11 @@ export function rotulos(zona, D, ruta) {
   // La cifra más llamativa en los 3 primeros segundos (curva de retención).
   // El rótulo del puerto sale cuando el mar ya está a su cota (antes, el
   // contador decía −2.226 m con «con el mar a −15 m» encima).
-  const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(e.alt_m) / 100) * 100, D.idioma));
+  // `ganchoEtiqueta`: la cifra del gancho sale de otra etiqueta (Kaikōura: la
+  // cabecera del cañón, a −1.000 m cerca de la costa; el vuelo, por el fondo).
+  const eg = c.ganchoEtiqueta ? D.etiquetas.find((x) => x.texto === c.ganchoEtiqueta) : e;
+  if (!eg) throw new Error(`${zona}: la etiqueta del gancho ${c.ganchoEtiqueta} no está en los datos`);
+  const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(eg.alt_m) / 100) * 100, D.idioma));
   const pt = D.idioma === "pt";
   const lista = pt
     ? [

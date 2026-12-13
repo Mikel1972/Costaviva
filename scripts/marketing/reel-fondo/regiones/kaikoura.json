@@ -1,0 +1,45 @@
+{
+  "id": "kaikoura",
+  "caja": {
+    "oeste": 173.45,
+    "este": 174.35,
+    "sur": -42.85,
+    "norte": -42.2
+  },
+  "mar": "gebco",
+  "tierra": "copernicus",
+  "paso_m": 150,
+  "creditos": [
+    "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
+    "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Kaikōura",
+      "tipo": "pueblo",
+      "lon": 173.681,
+      "lat": -42.401
+    },
+    {
+      "texto": "Canyon head",
+      "tipo": "rasgo",
+      "lon": 173.72,
+      "lat": -42.46,
+      "minimo_radio_km": 3
+    },
+    {
+      "texto": "Kaikōura Canyon",
+      "tipo": "rasgo",
+      "lon": 174.2,
+      "lat": -42.62,
+      "minimo_radio_km": 6
+    },
+    {
+      "texto": "50 m contour",
+      "tipo": "veril",
+      "isobata": -50,
+      "lon": 173.75,
+      "lat": -42.43
+    }
+  ]
+}

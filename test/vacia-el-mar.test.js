@@ -101,8 +101,10 @@ for (const id of ZONAS) {
     // Lejos no se carga ninguna tesela; de cerca, pocas.
     assert.deepEqual(teselasNecesarias(D.teselas, 0, 0, 200), []);
     if (D.teselas.length) {
-      const cerca = teselasNecesarias(D.teselas, 0, -40, 25);
-      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 25 km`);
+      // Cerca de una tesela se carga (y pocas): mirando al centro de la primera.
+      const r0 = rectTesela(D.teselas[0]);
+      const cerca = teselasNecesarias(D.teselas, (r0.x0 + r0.x1) / 2, (r0.yS + r0.yN) / 2, 5);
+      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 5 km`);
     }
   });
 }
@@ -166,7 +168,7 @@ test("three.js alojado aquí con su licencia MIT", () => {
 test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
   const dir = join(RAIZ, "assets/vacia-el-mar/zonas");
   const peso = (ruta) => { const st = statSync(ruta); if (!st.isDirectory()) return st.size; return execFileSync("du", ["-sb", ruta], { encoding: "utf8" }).split("\t")[0] * 1; };
-  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait", "nazare"]) {
+  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait", "nazare", "kaikoura"]) {
     const D = zona(id);
     const total = peso(join(dir, `${id}.json`)) + peso(join(dir, D.alturas)) + peso(join(dir, D.alturas.replace(/\.bin$/, "")));
     assert.ok(total < 8e6, `${id}: ${(total / 1e6).toFixed(1)} MB`);

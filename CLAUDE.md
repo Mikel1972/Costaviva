@@ -8660,7 +8660,19 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   10 m, rurales de Wellington y Marlborough y la urbana de 7,5 cm solo para
   las fotos de cerca, `max_res_m` en `CAPAS_FOTO_ZONA` de `linz_nz.py`; puerto
   de Wellington). Regiones de datos en `scripts/marketing/reel-fondo/regiones/`.
-  `/vacia-el-mar/cantabria` (13/12, Mikel a un seguidor: «¡Cantabria va en la
+  `/en/drain-the-sea/kaikoura` (14/12, Mikel tras las 16.400 reproducciones
+  del vasco: «exactamente el mismo, todo lo espectacular que puedas, en zonas
+  con cañones»): GEBCO suavizado (300 m); el fondo pasa de −1.000 m a menos
+  de 5 km de la costa (4,7 km en la rejilla) y el cañón de −2.200 m. La
+  orilla de GEBCO + Copernicus a 150 m salía en escalones de cerca: rejilla
+  fina de 25 m con el LiDAR de LINZ alrededor del pueblo y la península
+  (`scripts/vacia-el-mar/costa_fina_nz.py`, `finos` tipo rejilla). Foto solo
+  de la rural de Canterbury 2025 (la urbana de 5 cm daba otro color y salían
+  cuadros). Reel con `rumboEje` (vuelo bajo por el eje, del fondo a la
+  cabecera, como el vasco) y `ganchoEtiqueta` (la cifra del gancho sale de la
+  cabecera, no del fondo). Cook Strait pasa al mismo vuelo (antes lo veía de
+  lejos a 36 km).
+, Mikel a un seguidor: «¡Cantabria va en la
   siguiente!»): talud a −3.317 m a menos de 40 km de la costa (sin nombre de
   cañón: los datos no dicen cuál es); el reel llega a Santander con el mar a
   −10 m, que en la rejilla de EMODnet deja la bahía casi sin agua; foto fina
