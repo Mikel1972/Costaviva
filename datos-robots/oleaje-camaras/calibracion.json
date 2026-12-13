@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-13T11:37:48.526Z",
- "lineasHistorial": 17388,
+ "fecha": "2026-12-13T12:07:45.794Z",
+ "lineasHistorial": 17399,
  "etiquetas": 2469,
  "etiquetasClaude": 409,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3254,
+   "a": 1.3262,
    "p": 0.5,
-   "n": 481,
+   "n": 482,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -19,7 +19,7 @@
     "2026-11-26T08",
     "2026-11-26T14"
    ],
-   "dias": 63,
+   "dias": 64,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
@@ -60,9 +60,9 @@
    "correlacion": 0.17
   },
   "zarautz/dinamico": {
-   "a": 2.6432,
+   "a": 2.6424,
    "p": 0.5,
-   "n": 1519,
+   "n": 1520,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 48,
    "franjasClaude": [
@@ -108,7 +108,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.179
+   "correlacion": 0.178
   },
   "zumaia/c": {
    "a": 1.6676,
@@ -146,9 +146,9 @@
    "correlacion": 0.049
   },
   "deba/rompiente": {
-   "a": 2.2422,
+   "a": 2.2403,
    "p": 0.5,
-   "n": 501,
+   "n": 502,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 15,
    "franjasClaude": [
@@ -170,7 +170,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.163
+   "correlacion": 0.162
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -558,8 +558,8 @@
    "sustituye": true,
    "motivo": "144 etiquetas",
    "ruido": {
-    "ruido": 0.741,
-    "pares": 180
+    "ruido": 0.742,
+    "pares": 181
    }
   },
   "donostia": {
@@ -582,8 +582,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.553,
-    "pares": 953
+    "ruido": 0.554,
+    "pares": 954
    }
   },
   "getaria": {
@@ -606,8 +606,8 @@
    "sustituye": true,
    "motivo": "145 etiquetas",
    "ruido": {
-    "ruido": 0.753,
-    "pares": 179
+    "ruido": 0.743,
+    "pares": 180
    }
   },
   "mutriku": {
@@ -685,10 +685,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 119,
+   "n": 120,
    "suficiente": true,
    "lineas": -0.135,
-   "cerca": 0.07
+   "cerca": 0.071
   },
   "sopelana": {
    "n": 93,
@@ -703,10 +703,10 @@
    "cerca": 0.266
   },
   "hondarribia": {
-   "n": 66,
+   "n": 67,
    "suficiente": true,
-   "lineas": 0.028,
-   "cerca": 0.392
+   "lineas": 0.027,
+   "cerca": 0.398
   },
   "zarautz": {
    "n": 40,
