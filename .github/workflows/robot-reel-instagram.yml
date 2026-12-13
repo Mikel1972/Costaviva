@@ -87,9 +87,9 @@ jobs:
     runs-on: ubuntu-24.04  # Playwright 1.56.1 no soporta Ubuntu 26.04 (2026-11-06)
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -149,7 +149,7 @@ jobs:
       # quedan como artefacto para que Mikel los suba a mano; no se comitean.
       - name: Guardar el reel en portugués para subirlo a mano
         if: steps.generar.outputs.manual == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reel-portugues
           path: |

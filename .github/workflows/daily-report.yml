@@ -132,13 +132,13 @@ jobs:
       # para verificar que la llamada viene de verdad de este repo.
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Historial completo (no el shallow clone por defecto) — hace
           # falta para poder contar TODOS los commits del robot autónomo
           # en el paso de KPIs de evolución autónoma, más abajo.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -211,7 +211,7 @@ jobs:
         # de alta a mano en Search Console -> Configuración -> Usuarios y
         # permisos.
         id: auth_google
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           # OJO: el ID real del proveedor lleva un guion delante
           # ("-github-actions-provider", no "github-actions-provider") --
@@ -793,7 +793,7 @@ jobs:
         # Se publica aunque haya fallado un paso anterior (p.ej. la síntesis):
         # el informe con los datos reales llega igual y el job queda en rojo.
         if: ${{ !cancelled() }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require("fs");

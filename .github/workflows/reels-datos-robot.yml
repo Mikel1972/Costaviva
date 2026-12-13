@@ -105,10 +105,10 @@ jobs:
       matriz: ${{ steps.plan.outputs.matriz }}
       hay: ${{ steps.plan.outputs.hay }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - name: Decidir qué se prepara y en qué mercados
@@ -142,15 +142,15 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matriz) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -202,7 +202,7 @@ jobs:
 
       - name: Guardar el ensayo
         if: ${{ inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reel-datos-ensayo-${{ matrix.mercado }}
           path: ${{ runner.temp }}/ensayo
@@ -280,11 +280,11 @@ jobs:
           # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.
           - { nombre: vacia-pt, args: "--mercado pt --zona pt-nazare --formato vacia" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Instalar ffmpeg y las librerías
@@ -303,7 +303,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ensayo"
           node scripts/marketing/reels-datos/robot.mjs preparar ${{ matrix.args }} --ensayo "$RUNNER_TEMP/ensayo" --ignorar-disparador
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
           name: reel-datos-ensayo-${{ matrix.nombre }}
