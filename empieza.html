@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Prueba Costaviva Premium 14 días gratis</title>
+<!-- Idiomas (2026-12-13, embudo de NZ y Portugal): los reels y las bios de
+     NZ y de Portugal traen aquí a gente que no habla español. Misma regla que
+     la app (assets/js/i18n.js): ?lang= del enlace (/nz, /pt) > elegido a mano
+     > perfil > región (zona horaria) > navegador. -->
+<script src="/assets/js/errores-navegador.js"></script>
+<script src="/assets/i18n/es.js"></script>
+<script src="/assets/i18n/en.js"></script>
+<script src="/assets/i18n/pt.js"></script>
+<script src="/assets/js/i18n.js"></script>
+<title data-i18n="empieza.titulo">Prueba Costaviva Premium 14 días gratis</title>
 <meta name="description" content="Índice de pesca, ola, viento y marea de tu spot hora a hora, diario de pesca y grupos con tu cuadrilla. Prueba Costaviva Premium 14 días gratis." />
 <!-- Página de entrada de las campañas (Instagram, Facebook) y de "Invita a
      un amigo" (2026-10-09). No se indexa: el contenido para buscadores está
@@ -46,56 +55,62 @@
   .letra a { color: var(--blanco); }
   .ya { margin-top: 22px; text-align: center; font-size: 15px; }
   .ya a { color: var(--blanco); font-weight: 700; }
-  .bf { background: #0F2A8F; color: #fff; border-left: 4px solid #F2AE00; border-radius: 12px; padding: 10px 14px; font-size: 15px; line-height: 1.45; }
-  .bf b { color: #FFC24B; }
 </style>
 </head>
 <body>
 <main>
   <div class="marca">Costaviva</div>
-  <p class="volver"><a href="/">← Volver a Costaviva</a></p>
-  <!-- Black Friday 2x1 (2026-11-26): se enseña solo del 27 al 30/11 (ventanaBf de assets/js/plan.js). -->
-  <p class="bf" id="cintaBf" hidden>🖤 <b>Black Friday 2x1</b>, <span id="cintaBfHasta">hasta el lunes 30</span>: crea tu cuenta gratis y, si te pasas al plan anual con el código <b>BLACKFRIDAY</b>, regalas otro año de Premium a un amigo.</p>
-  <h1>¿Merece la pena ir hoy a pescar?</h1>
-  <p class="entrada">Mira el índice de pesca, la ola, el viento y la marea de tu spot, hora a hora, antes de cargar el coche.</p>
+  <p class="volver"><a href="/" data-i18n="empieza.volver">← Volver a Costaviva</a></p>
+  <h1 data-i18n="empieza.h1">¿Merece la pena ir hoy a pescar?</h1>
+  <p class="entrada" data-i18n="empieza.entrada">Mira el índice de pesca, la ola, el viento y la marea de tu spot, hora a hora, antes de cargar el coche.</p>
 
-  <p class="regalo" id="regalo">🎁 Te ha invitado un amigo. Crea tu cuenta con este enlace y tendrás tus 14 días de Premium gratis.</p>
+  <p class="regalo" id="regalo" data-i18n="empieza.regalo">🎁 Te ha invitado un amigo. Crea tu cuenta con este enlace y tendrás tus 14 días de Premium gratis.</p>
 
   <div class="arriba">
-    <a class="boton-principal cta" href="/login?alta=1">Prueba Premium 14 días gratis</a>
-    <p class="pista">✉️ Te enviamos un enlace al email, sin contraseña.</p>
-    <p class="letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
+    <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
+    <p class="pista" data-i18n="empieza.pista">✉️ Te enviamos un enlace al email, sin contraseña.</p>
+    <p class="letra" id="letraPrecios" data-i18n="empieza.letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
   </div>
 
   <ul>
-    <li><strong>Índice de pesca de tu spot</strong><span>Una nota de 0 a 100 hora a hora, con los motivos que la suben o la bajan. Es una orientación con reglas públicas, no una garantía.</span></li>
-    <li><strong>Ola, viento, marea y profundidad del fondo</strong><span>Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.</span></li>
-    <li><strong>Tu diario y tu cuadrilla</strong><span>Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
+    <li><strong data-i18n="empieza.f1_t">Índice de pesca de tu spot</strong><span data-i18n="empieza.f1">Una nota de 0 a 100 hora a hora, con los motivos que la suben o la bajan. Es una orientación con reglas públicas, no una garantía.</span></li>
+    <li><strong data-i18n="empieza.f2_t">Ola, viento, marea y profundidad del fondo</strong><span data-i18n="empieza.f2">Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.</span></li>
+    <li><strong data-i18n="empieza.f3_t">Tu diario y tu cuadrilla</strong><span data-i18n="empieza.f3">Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
   </ul>
 
-  <a class="boton-principal cta" href="/login?alta=1">Prueba Premium 14 días gratis</a>
-  <p class="letra">Sin tarjeta y sin contraseña.<br>
-    <a href="/privacidad">Privacidad</a> · <a href="/mareas">Mareas gratis y sin cuenta</a></p>
-  <p class="ya">¿Ya tienes cuenta? <a href="/login">Entra</a></p>
+  <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
+  <p class="letra"><span data-i18n="empieza.sin_tarjeta">Sin tarjeta y sin contraseña.</span><br>
+    <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
+  <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
 </main>
-<script src="/assets/js/errores-navegador.js"></script>
 <script type="module">
 // Primer contacto (fuente/campaña de una lista cerrada) y código de amigo:
 // se recuerdan en este navegador hasta que se crea la cuenta. Ver
 // assets/js/origen.js y privacidad.html. Sin cookies ni terceros.
 import { capturarOrigen, normalizarRef } from "/assets/js/origen.js";
-import { ventanaBf } from "/assets/js/plan.js";
-const bf = ventanaBf();
-if (bf) {
-  document.getElementById("cintaBf").hidden = false;
-  if (bf.ultimoDia) document.getElementById("cintaBfHasta").textContent = "¡último día!";
-}
 capturarOrigen();
+const idioma = window.I18n ? I18n.idioma() : "es";
 const ref = normalizarRef(new URLSearchParams(location.search).get("ref"));
-if (ref) {
-  document.getElementById("regalo").classList.add("visible");
-  for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1&ref=${ref}`;
+if (ref) document.getElementById("regalo").classList.add("visible");
+// El alta sigue en el idioma de esta página aunque el móvil esté en otro
+// (2026-12-13): el ?lang= pasa al enlace del alta.
+const extra = (ref ? `&ref=${ref}` : "") + (idioma !== "es" ? `&lang=${idioma}` : "");
+for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1${extra}`;
+if (idioma !== "es") document.getElementById("enlaceEntra").href = `/login?lang=${idioma}`;
+// Enlaces a las páginas en su idioma.
+if (idioma === "en") {
+  document.getElementById("enlacePrivacidad").href = "/en/privacidad";
+  document.getElementById("enlaceMareas").href = "/en/tides";
+} else if (idioma === "pt") {
+  document.getElementById("enlacePrivacidad").href = "/pt/privacidad";
+  document.getElementById("enlaceMareas").href = "/pt/mareas/region/portugal";
 }
+// Precios de Nueva Zelanda en NZD (precios-zonas.json, zona nz): a quien
+// está en NZ (zona horaria o ?lang=en de /nz). El cobro real lo decide el
+// país de la conexión en el checkout; esto es solo el texto.
+const region = window.I18n && I18n.region ? I18n.region() : null;
+const deNz = region === "nueva_zelanda" || new URLSearchParams(location.search).get("utm_campaign") === "bio-nz";
+if (idioma === "en" && deNz) document.getElementById("letraPrecios").textContent = I18n.t("empieza.letra_nz");
 </script>
 </body>
 </html>

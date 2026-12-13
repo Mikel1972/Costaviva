@@ -27,9 +27,9 @@ const PT = leerDiccionario(new URL("../assets/i18n/pt.js", import.meta.url));
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
 
 // Páginas de la app ya traducidas. admin.html se queda en español a propósito.
-export const PAGINAS_I18N = ["index.html", "diario.html", "tabla.html", "alarma.html", "grupos.html", "login.html", "suscripcion.html"];
+export const PAGINAS_I18N = ["index.html", "diario.html", "tabla.html", "alarma.html", "grupos.html", "login.html", "suscripcion.html", "empieza.html"];
 // Sin menú de cuenta: el idioma se cambia desde las demás páginas.
-const SIN_SELECTOR = new Set(["suscripcion.html"]);
+const SIN_SELECTOR = new Set(["suscripcion.html", "empieza.html"]);
 
 // Textos del HTML que se quedan igual en los dos idiomas.
 const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "WhatsApp", "Pexels"]);
@@ -125,7 +125,7 @@ for (const pagina of PAGINAS_I18N) {
         n++;
       }
     }
-    assert.ok(n > 20, `${pagina}: casi sin marcas de idioma (${n})`);
+    assert.ok(n > (pagina === "empieza.html" ? 15 : 20), `${pagina}: casi sin marcas de idioma (${n})`);
   });
 
   test(`${pagina}: carga los diccionarios y el núcleo antes que ningún otro script, y tiene el selector`, () => {
@@ -191,6 +191,11 @@ test("elegir idioma: a mano > perfil > región > navegador > español", () => {
   // Sin región, un navegador en portugués (también de Brasil: la app solo tiene el europeo).
   assert.equal(I18n.elegirIdioma({ region: null, navegador: "pt-PT" }), "pt");
   assert.equal(I18n.elegirIdioma({ region: null, navegador: "pt-BR" }), "pt");
+  // ?lang= del enlace (2026-12-13, bios /nz y /pt): por encima del perfil y la región, por debajo de lo elegido a mano.
+  assert.equal(I18n.elegirIdioma({ url: "en", perfil: null, region: "cantabrico", navegador: "es-ES" }), "en");
+  assert.equal(I18n.elegirIdioma({ url: "pt", perfil: "es", region: "nueva_zelanda" }), "pt");
+  assert.equal(I18n.elegirIdioma({ guardado: "es", url: "en" }), "es");
+  assert.equal(I18n.elegirIdioma({ url: "xx", region: "nueva_zelanda" }), "en");
   assert.equal(I18n.elegirIdioma({ guardado: "es", region: "portugal" }), "es", "lo elegido a mano manda");
   // Nueva Zelanda en inglés, aunque el navegador diga español.
   assert.equal(I18n.elegirIdioma({ region: "nueva_zelanda", navegador: "es-ES" }), "en");

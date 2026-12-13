@@ -59,6 +59,10 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Enlace corto de la biografía de Instagram (2026-12-13): /ig redirige a
   // /empieza con utm_campaign=bio (functions/ig.js).
   "/ig",
+  // Bios de las cuentas de Instagram de Nueva Zelanda y Portugal
+  // (2026-12-13): /nz y /pt redirigen a /empieza en inglés y en portugués
+  // (functions/nz.js, functions/pt/index.js). /pt ya estaba en la lista.
+  "/nz",
   // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
   // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
   // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).
@@ -145,7 +149,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/aprende",
   // Nueva Zelanda en inglés (functions/en/index.js redirige a /en/spots).
   "/en",
-  // Portugués (functions/pt/index.js redirige a /pt/spots/region/portugal).
+  // Portugués: /pt es el enlace de la bio de Instagram de Portugal (functions/pt/index.js, 2026-12-13).
   "/pt",
   // Proxy de Open-Meteo para el navegador (functions/meteo/[api].js). Rutas
   // exactas, no el prefijo /meteo/: solo existen estas dos APIs.

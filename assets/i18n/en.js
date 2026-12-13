@@ -1844,6 +1844,26 @@
   "tabla.salto_antes": "Earlier hours",
   "tabla.salto_despues": "Later hours",
   "tabla.mover_lados": "Scroll the table sideways",
-  "tabla.ficha.ver_mas": "Show {n} more"
+  "tabla.ficha.ver_mas": "Show {n} more",
+  "empieza.titulo": "Try Costaviva Premium free for 14 days",
+  "empieza.volver": "← Back to Costaviva",
+  "empieza.h1": "Is it worth going fishing today?",
+  "empieza.entrada": "Check the fishing index, swell, wind and tide at your spot, hour by hour, before you load the car.",
+  "empieza.regalo": "🎁 A friend invited you. Create your account with this link and you get 14 days of Premium free.",
+  "empieza.boton": "Try Premium free for 14 days",
+  "empieza.pista": "✉️ We email you a link, no password.",
+  "empieza.letra": "No card. Then, if you want to keep Premium, €3.99/month or €34.99/year (VAT included); if not, you keep the free plan with the map, tides, basic conditions and Global Fishing Watch commercial fishing activity.",
+  "empieza.letra_nz": "No card. Then, if you want to keep Premium, NZ$11.99/month or NZ$97.99/year; if not, you keep the free plan with the map, tides, basic conditions and Global Fishing Watch commercial fishing activity.",
+  "empieza.f1_t": "Fishing index for your spot",
+  "empieza.f1": "A score from 0 to 100, hour by hour, with the reasons that push it up or down. A guide built on public rules, not a guarantee.",
+  "empieza.f2_t": "Swell, wind, tide and seabed depth",
+  "empieza.f2": "Sea data for every spot, river flow, water clarity and webcams on one map.",
+  "empieza.f3_t": "Your logbook and your fishing crew",
+  "empieza.f3": "Log every trip and the app saves the sea conditions at the time. Private groups to share spots and catches.",
+  "empieza.sin_tarjeta": "No card and no password.",
+  "empieza.privacidad": "Privacy",
+  "empieza.mareas": "Free tides, no account needed",
+  "empieza.ya": "Already have an account?",
+  "empieza.entra": "Log in"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

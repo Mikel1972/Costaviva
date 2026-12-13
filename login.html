@@ -424,6 +424,38 @@
 <script src="/assets/js/errores.js"></script>
 <script src="/assets/js/region-pais.js"></script>
 <script type="module">
+// Mareas de la portada en el idioma y la región de quien la ve (2026-12-13,
+// embudo de NZ y Portugal): en inglés y portugués, las mismas páginas bajo
+// /en/ y /pt/; en Nueva Zelanda, sus regiones en vez de las de España.
+(function mareasPortadaLocales() {
+  const idioma = I18n.idioma();
+  if (idioma === "es") return;
+  const nav = document.querySelector(".mareas-portada");
+  if (!nav) return;
+  const PREFIJO = idioma === "en" ? { "/mareas": "/en/tides", "/spots": "/en/spots", "/especies": "/en/species" }
+    : { "/mareas": "/pt/mareas", "/spots": "/pt/spots", "/especies": "/pt/especies" };
+  for (const a of nav.querySelectorAll("a[href^='/']")) {
+    const h = a.getAttribute("href");
+    const base = Object.keys(PREFIJO).find((k) => h === k || h.startsWith(`${k}/`));
+    if (base) a.setAttribute("href", PREFIJO[base] + h.slice(base.length));
+  }
+  // En portugués, Portugal la primera.
+  const pt = idioma === "pt" && nav.querySelector("a[href='/pt/mareas/region/portugal']");
+  if (pt) pt.closest("ul").prepend(pt.closest("li"));
+  if (idioma === "en" && I18n.region() === "nueva_zelanda") {
+    const lista = nav.querySelector("ul");
+    const NZ = [["northland", "Northland"], ["auckland-hauraki-gulf", "Auckland & Hauraki Gulf"], ["coromandel", "Coromandel"],
+      ["bay-of-plenty", "Bay of Plenty"], ["wellington", "Wellington & Wairarapa"], ["canterbury", "Canterbury"]];
+    lista.replaceChildren(...NZ.map(([slug, nombre]) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `/en/tides/region/${slug}`;
+      a.textContent = nombre;
+      li.append(a);
+      return li;
+    }), (() => { const li = document.createElement("li"); const a = document.createElement("a"); a.href = "/en/tides"; a.textContent = I18n.t("login.todos_spots"); li.append(a); return li; })());
+  }
+})();
 // ---------------------------------------------------------------------------
 // Acceso vía Supabase Auth (Cloudflare Pages + Supabase + JS vanilla).
 // Alta abierta, auto-aprobada (ver CLAUDE.md, 2026-09-17). Desde el
@@ -936,7 +968,9 @@ const esCuentaNueva = (user) => Date.now() - new Date(user.created_at).getTime()
 async function guardarAceptacionGoogle(fecha) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return;
-  await supabase.auth.updateUser({ data: metadatosAceptacion(fecha, I18n.idioma()) });
+  // Cuenta nueva sin idioma: el de esta página (emails en su idioma, 2026-12-13).
+  const idiomaNuevo = esCuentaNueva(session.user) && !session.user.user_metadata?.idioma ? { idioma: I18n.idioma() } : {};
+  await supabase.auth.updateUser({ data: { ...metadatosAceptacion(fecha, I18n.idioma()), ...idiomaNuevo } });
   // Cuenta nueva: estadísticas anónimas por interés legítimo, como el alta
   // por email (el trigger las deja en false si el metadato no venía).
   if (esCuentaNueva(session.user)) {
@@ -1001,6 +1035,10 @@ async function enviarAlta() {
       captchaToken,
       data: {
         ...metadatosAceptacion(aceptadaEn, I18n.idioma()),
+        // Idioma de la cuenta (2026-12-13): los emails de bienvenida y de la
+        // prueba salen en user_metadata.idioma; sin él, un alta de NZ los
+        // recibía en español.
+        idioma: I18n.idioma(),
         ...(codigoInvitacion() ? { codigo_invitacion: codigoInvitacion() } : {}),
         ...(leerPrimerContacto() ? { origen: leerPrimerContacto() } : {}),
         ...(leerRef() ? { ref: leerRef() } : {}),

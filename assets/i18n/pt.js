@@ -1846,6 +1846,26 @@
   "tabla.salto_antes": "Horas anteriores",
   "tabla.salto_despues": "Horas seguintes",
   "tabla.mover_lados": "Mover a tabela para os lados",
-  "tabla.ficha.ver_mas": "Ver mais {n}"
+  "tabla.ficha.ver_mas": "Ver mais {n}",
+  "empieza.titulo": "Experimente a Costaviva Premium 14 dias grátis",
+  "empieza.volver": "← Voltar à Costaviva",
+  "empieza.h1": "Vale a pena ir hoje à pesca?",
+  "empieza.entrada": "Veja o índice de pesca, a ondulação, o vento e a maré do seu pesqueiro, hora a hora, antes de carregar o carro.",
+  "empieza.regalo": "🎁 Foi convidado por um amigo. Crie a sua conta com esta ligação e terá 14 dias de Premium grátis.",
+  "empieza.boton": "Experimente o Premium 14 dias grátis",
+  "empieza.pista": "✉️ Enviamos-lhe uma ligação por email, sem palavra-passe.",
+  "empieza.letra": "Sem cartão. Depois, se quiser continuar com o Premium, 3,99 €/mês ou 34,99 €/ano (IVA incluído); se não, continua grátis com o mapa, as marés, as condições básicas e a atividade de pesca comercial da Global Fishing Watch.",
+  "empieza.letra_nz": "Sem cartão. Depois, se quiser continuar com o Premium, 11,99 NZD/mês ou 97,99 NZD/ano; se não, continua grátis com o mapa, as marés, as condições básicas e a atividade de pesca comercial da Global Fishing Watch.",
+  "empieza.f1_t": "Índice de pesca do seu pesqueiro",
+  "empieza.f1": "Uma nota de 0 a 100 hora a hora, com os motivos que a fazem subir ou descer. É uma orientação com regras públicas, não uma garantia.",
+  "empieza.f2_t": "Ondulação, vento, maré e profundidade do fundo",
+  "empieza.f2": "Os dados do mar de cada pesqueiro, caudal dos rios, turbidez da água e câmaras num só mapa.",
+  "empieza.f3_t": "O seu diário e o seu grupo de pesca",
+  "empieza.f3": "Registe cada saída e a aplicação guarda o mar que estava. Grupos privados para partilhar locais e capturas.",
+  "empieza.sin_tarjeta": "Sem cartão e sem palavra-passe.",
+  "empieza.privacidad": "Privacidade",
+  "empieza.mareas": "Marés grátis e sem conta",
+  "empieza.ya": "Já tem conta?",
+  "empieza.entra": "Entrar"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

@@ -1844,6 +1844,26 @@
   "tabla.salto_antes": "Horas anteriores",
   "tabla.salto_despues": "Horas siguientes",
   "tabla.mover_lados": "Mover la tabla a los lados",
-  "tabla.ficha.ver_mas": "Ver {n} más"
+  "tabla.ficha.ver_mas": "Ver {n} más",
+  "empieza.titulo": "Prueba Costaviva Premium 14 días gratis",
+  "empieza.volver": "← Volver a Costaviva",
+  "empieza.h1": "¿Merece la pena ir hoy a pescar?",
+  "empieza.entrada": "Mira el índice de pesca, la ola, el viento y la marea de tu spot, hora a hora, antes de cargar el coche.",
+  "empieza.regalo": "🎁 Te ha invitado un amigo. Crea tu cuenta con este enlace y tendrás tus 14 días de Premium gratis.",
+  "empieza.boton": "Prueba Premium 14 días gratis",
+  "empieza.pista": "✉️ Te enviamos un enlace al email, sin contraseña.",
+  "empieza.letra": "Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.",
+  "empieza.letra_nz": "Sin tarjeta. Después, si quieres seguir con Premium, 11,99 NZD/mes o 97,99 NZD/año; si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.",
+  "empieza.f1_t": "Índice de pesca de tu spot",
+  "empieza.f1": "Una nota de 0 a 100 hora a hora, con los motivos que la suben o la bajan. Es una orientación con reglas públicas, no una garantía.",
+  "empieza.f2_t": "Ola, viento, marea y profundidad del fondo",
+  "empieza.f2": "Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.",
+  "empieza.f3_t": "Tu diario y tu cuadrilla",
+  "empieza.f3": "Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.",
+  "empieza.sin_tarjeta": "Sin tarjeta y sin contraseña.",
+  "empieza.privacidad": "Privacidad",
+  "empieza.mareas": "Mareas gratis y sin cuenta",
+  "empieza.ya": "¿Ya tienes cuenta?",
+  "empieza.entra": "Entra"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

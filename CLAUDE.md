@@ -8702,3 +8702,40 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   respeta esos días desde su última pieza en el mercado aunque se pida a mano
   (`robot.mjs`, `hueco`). Ensayo de las PR a 6 fotogramas/s
   (`VACIA_FPS`).
+
+## Embudo de Nueva Zelanda y Portugal (2026-12-13, Mikel: «mejorar al máximo lo de NZ para que de allí también nos lleguen altas. Como de Portugal»)
+
+Datos del 13/12 (GSC + `visitas_publicas` + `auth.users`): en las dos últimas
+semanas NZ hizo 23 clics de Google (3.700 impresiones, posición ~18) y
+Portugal 19 (860, posición ~12); en 30 días las páginas /en/ recibieron ~70
+visitas de buscadores y solo 2 clics en «Start free» (`paso_cta` con campaña
+`en_spots`). Altas: **una** en inglés (8/11) y **ninguna** en portugués. Fugas
+encontradas y arregladas (PR «Embudo NZ y Portugal»):
+
+- **/empieza solo estaba en español**, y ahí llevan los reels de NZ
+  (`20261206-reel-acierto-nz-b-calamar`: 11 visitas de Facebook) y el robot de
+  reels. Ahora va en es/en/pt con el i18n de la app (claves `empieza.*`, en
+  `PAGINAS_I18N` del test) y, en inglés desde NZ (zona horaria o
+  `utm_campaign=bio-nz`), con los precios en NZD (`empieza.letra_nz`). Pasa el
+  idioma al alta (`/login?alta=1&lang=xx`). Sin la cinta de Black Friday.
+- **`?lang=en|pt|es`** en cualquier página con i18n (`deUrl()` de
+  `assets/js/i18n.js`): elegido a mano > `?lang=` > perfil > región >
+  navegador. No se guarda.
+- **Bios de Instagram por país**: `/nz` (functions/nz.js) → `/empieza?lang=en`
+  con `utm_campaign=bio-nz`; `/pt` (functions/pt/index.js) →
+  `/empieza?lang=pt` con `bio-pt` (antes, 301 a los pesqueiros de Portugal).
+  Como `/ig` (bio de España).
+- **Emails en su idioma**: el alta (email y Google) guarda
+  `user_metadata.idioma`; antes solo `condiciones_alta_idioma`, y los emails
+  de bienvenida y de la prueba (que leen `idioma`) salían en español al alta
+  de NZ. El portugués de esos emails falta: las funciones SQL de
+  `avisar-fin-prueba` solo distinguen `en`/`es` (propuesta aparte, con SQL).
+- **Portugal abre el mapa en Portugal** (`vistaInicial` de index.html; antes
+  Bizkaia). Las vistas guardadas «Portugal» y «Canarias» del selector ahora
+  encuadran su zona al arrancar (antes solo NZ).
+- **Portada del login**: en inglés y portugués, las mareas y pesqueiros
+  enlazan a /en/ y /pt/; desde NZ, las regiones de NZ; en portugués, Portugal
+  la primera.
+- Las visitas a /pt/ **no se cuentan** (`paginaContada` solo conoce /en/):
+  necesita SQL (`pt_spots`, `pt_mareas`, `pt_especies` en
+  `contar_visita_publica`), en PR aparte pendiente del sí de Mikel.
