@@ -1,0 +1,66 @@
+# Seguridad de cada PR, sin IA y sin secretos (comun/estandares/seguridad.md,
+# «En cada PR»). Dos comprobaciones, y las dos miran SOLO lo nuevo de la PR:
+#  - secretos: gitleaks sobre los commits de la PR (base..head). Si alguien
+#    (persona o robot) sube una clave, la PR sale en rojo antes de fusionar.
+#    --redact: el registro nunca enseña el secreto (algún repo es público).
+#  - codigo: Semgrep con las reglas públicas de JavaScript, secretos y
+#    GitHub Actions, comparando con la base de la PR (--baseline-commit): lo
+#    que ya estaba en main no hace saltar la PR; lo nuevo, sí.
+# Un falso positivo de gitleaks se silencia con su huella en .gitleaksignore;
+# uno de Semgrep, con un comentario `nosemgrep: <regla>` en la línea y el
+# motivo. Nunca se apaga el workflow para pasar una PR.
+name: Seguridad de la PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  secretos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks sobre los commits de la PR
+        env:
+          VERSION: 8.29.1
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
+          fichero="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$fichero" "$url/$fichero"
+          curl -sSfL -o "$RUNNER_TEMP/sumas.txt" "$url/gitleaks_${VERSION}_checksums.txt"
+          (cd "$RUNNER_TEMP" && grep " ${fichero}\$" sumas.txt | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/$fichero" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --log-opts="${BASE}..${HEAD}" \
+            --redact --no-banner --exit-code 1
+
+  codigo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Semgrep (solo hallazgos nuevos de la PR)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          set -euo pipefail
+          pipx run --spec semgrep==1.187.0 semgrep scan \
+            --config p/javascript --config p/secrets --config p/github-actions \
+            --baseline-commit "$BASE" --error --metrics off
