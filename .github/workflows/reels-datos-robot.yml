@@ -21,9 +21,14 @@ name: Robot de reels de datos (borradores, nunca publica)
 # (formato «temporal», para que salga antes de que llegue).
 # Formatos (scripts/marketing/reels-datos/formatos/): sst (temperatura del
 # agua, el que funcionó), temporal (previsión de oleaje) y corrientes
-# (corriente con marea en el Estrecho y Cook Strait). A mano: mercado, zona, formato,
-# gancho; «ensayo» deja el vídeo como artefacto sin tocar el repo ni Issues.
-# Las PR que tocan el robot hacen un ensayo (una zona de España y una de NZ).
+# (corriente con marea en el Estrecho y Cook Strait). Desde el 2026-12-13
+# (ideas de mapped.earth elegidas por Mikel): frentes (semanal), bonito (agua
+# de 16-18 °C, junio-octubre), faros (uno por zona, de vez en cuando) y, por
+# disparador en el vigía diario, pluma (río), afloramiento (Galicia y
+# Portugal) y viento (los jueves, para el finde). Nunca dos borradores
+# seguidos del mismo formato. A mano: mercado, zona, formato, gancho;
+# «ensayo» deja el vídeo como artefacto sin tocar el repo ni Issues.
+# Las PR que tocan el robot hacen un ensayo de cada formato (en paralelo).
 #
 # Secrets: COPERNICUSMARINE_USERNAME/_PASSWORD (ya puestos),
 # META_PAGE_ACCESS_TOKEN (opcional: sin él no aprende de métricas nuevas).
@@ -48,7 +53,7 @@ on:
         required: false
         type: string
       formato:
-        description: "Forzar un formato (sst, temporal, corrientes); vacío = el robot (temporal solo si la previsión lo trae)"
+        description: "Forzar un formato (sst, temporal, corrientes, frentes, bonito, faros, pluma, afloramiento, viento); vacío = el robot (los de disparador solo si sus datos lo piden)"
         required: false
         type: string
       gancho:
@@ -59,6 +64,10 @@ on:
         description: "Ensayo: solo el vídeo como artefacto, sin comitear ni abrir Issue"
         type: boolean
         default: false
+      hasta:
+        description: "Ensayo: datos hasta este día (AAAA-MM-DD; p. ej. un verano pasado para el bonito); vacío = hoy"
+        required: false
+        type: string
   pull_request:
     paths:
       - "scripts/marketing/reels-datos/**"
@@ -113,8 +122,9 @@ jobs:
           FORMATO: ${{ inputs.formato }}
           GANCHO: ${{ inputs.gancho }}
           ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
+          HASTA: ${{ inputs.hasta }}
         run: |
-          for v in "$ZONA" "$FORMATO" "$GANCHO"; do
+          for v in "$ZONA" "$FORMATO" "$GANCHO" "$HASTA"; do
             [[ -z "$v" || "$v" =~ ^[a-z0-9-]+$ ]] || { echo "::error::valor no válido: $v"; exit 1; }
           done
           A=(preparar --mercado "$MERCADO")
@@ -122,7 +132,8 @@ jobs:
           [ -n "$FORMATO" ] && A+=(--formato "$FORMATO")
           [ -n "$GANCHO" ] && A+=(--gancho "$GANCHO")
           [ "$SOLO_DISPARADORES" = "true" ] && A+=(--solo-disparadores)
-          if [ "$ENSAYO" = "true" ]; then A+=(--ensayo "$RUNNER_TEMP/ensayo"); mkdir -p "$RUNNER_TEMP/ensayo"; fi
+          if [ "$ENSAYO" = "true" ]; then A+=(--ensayo "$RUNNER_TEMP/ensayo" --ignorar-disparador); mkdir -p "$RUNNER_TEMP/ensayo"; fi
+          [ "$ENSAYO" = "true" ] && [ -n "$HASTA" ] && A+=(--hasta "$HASTA")
           node scripts/marketing/reels-datos/robot.mjs "${A[@]}"
 
       - name: Guardar el ensayo
@@ -176,15 +187,30 @@ jobs:
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
           fi
 
-  # Ensayo en las PR que tocan el robot: temperatura en una zona de España y
-  # una de NZ y corrientes en el Estrecho, sin
-  # comitear ni abrir Issues. Las de Dependabot no tienen los secrets.
+  # Ensayo en las PR que tocan el robot: un vídeo de cada formato, en
+  # paralelo, sin comitear ni abrir Issues (los de disparador, con los datos de
+  # hoy aunque no salte; el bonito, con el verano pasado). Las de Dependabot no
+  # tienen los secrets.
   ensayo-pr:
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: sst-es, args: "--mercado es --zona galicia-rias-baixas --formato sst" }
+          - { nombre: sst-nz, args: "--mercado nz --zona nz-hauraki --formato sst" }
+          - { nombre: corrientes, args: "--mercado es --zona estrecho --formato corrientes" }
+          - { nombre: frentes, args: "--mercado es --zona asturias --formato frentes" }
+          - { nombre: frentes-nz, args: "--mercado nz --zona nz-northland --formato frentes" }
+          - { nombre: bonito, args: "--mercado es --zona golfo-bizkaia --formato bonito --hasta 2026-07-15" }
+          - { nombre: afloramiento, args: "--mercado es --zona galicia-rias-baixas --formato afloramiento" }
+          - { nombre: pluma, args: "--mercado es --zona mino --formato pluma" }
+          - { nombre: viento, args: "--mercado es --zona cadiz-estrecho --formato viento" }
+          - { nombre: faros, args: "--mercado es --zona costa-da-morte --formato faros" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -197,19 +223,17 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
-      - name: Ensayo (España, NZ y corrientes)
+      - name: Ensayo (${{ matrix.nombre }})
         env:
           PYTHONUNBUFFERED: "1"
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
           COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
         run: |
-          mkdir -p "$RUNNER_TEMP/ensayo/es" "$RUNNER_TEMP/ensayo/nz"
-          node scripts/marketing/reels-datos/robot.mjs preparar --mercado es --zona galicia-rias-baixas --ensayo "$RUNNER_TEMP/ensayo/es"
-          node scripts/marketing/reels-datos/robot.mjs preparar --mercado nz --zona nz-hauraki --ensayo "$RUNNER_TEMP/ensayo/nz"
-          mkdir -p "$RUNNER_TEMP/ensayo/corrientes"
-          node scripts/marketing/reels-datos/robot.mjs preparar --mercado es --zona estrecho --formato corrientes --ensayo "$RUNNER_TEMP/ensayo/corrientes"
+          mkdir -p "$RUNNER_TEMP/ensayo"
+          node scripts/marketing/reels-datos/robot.mjs preparar ${{ matrix.args }} --ensayo "$RUNNER_TEMP/ensayo" --ignorar-disparador
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
         with:
-          name: reel-datos-ensayo-pr
+          name: reel-datos-ensayo-${{ matrix.nombre }}
           path: ${{ runner.temp }}/ensayo
           retention-days: 5

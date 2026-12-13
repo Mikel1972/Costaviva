@@ -126,6 +126,10 @@ class Video:
         self.cierre = self._cierre()
         self.banda = {}
 
+    def etiqueta_escala(self, v):
+        """Texto de cada marca de la leyenda (los formatos en escala log lo cambian)."""
+        return f"{v:g}" if self.g["idioma"] == "en" else f"{v:g}".replace(".", ",")
+
     def colorear(self, campo):
         idx = np.clip(((campo - self.vmin) / (self.vmax - self.vmin) * (len(self.lut) - 1)).astype(np.int32), 0, len(self.lut) - 1)
         return self.lut[idx]
@@ -159,7 +163,7 @@ class Video:
         while v <= self.vmax + 1e-6:
             x = x0 + (v - self.vmin) / span * (x1 - x0)
             d.line([x, yb + hb, x, yb + hb + 8], fill=comun.CREMA + (255,), width=2)
-            etiqueta = f"{v:g}" if self.g["idioma"] == "en" else f"{v:g}".replace(".", ",")
+            etiqueta = self.etiqueta_escala(v)
             d.text((x, yb - 8), etiqueta, font=ft, fill=comun.CREMA + (255,), anchor="md")
             v += paso
         d.text((x1 + 14, yb + hb / 2), self.g.get("unidad", "°C"), font=ft, fill=comun.CREMA + (255,), anchor="lm")
@@ -221,7 +225,7 @@ class Video:
     def mapa(self, fi):
         rgb = self.capa(fi)
         rgb = rgb * (1 - self.tierra) + np.array(self.fondo_tierra, np.float32) * self.tierra
-        rgb = rgb * (1 - self.costa) + np.array(comun.COSTA, np.float32) * self.costa
+        rgb = rgb * (1 - self.costa) + np.array(getattr(self, "color_costa", comun.COSTA), np.float32) * self.costa
         return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
 
     def fotograma(self, t):

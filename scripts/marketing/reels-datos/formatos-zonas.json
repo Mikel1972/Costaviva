@@ -1,0 +1,29 @@
+{
+  "_comentario": "Qué zonas de zonas.json hace cada formato nuevo (2026-12-13) y lo propio de cada una (frentes: todas las de sst; pluma: solo ríos con la boca bien a la vista en el encuadre —el Nervión y el Ebro caen en el borde—). Lo leen formatos/<id>.mjs y <id>/*.py. Solo sitios con nombre (pueblos, ríos, faros), nunca puntos de pesca.",
+  "bonito": {
+    "golfo-bizkaia": {
+      "puertos": [["Luarca", -6.55, 43.62], ["Gijón", -5.66, 43.62], ["Santoña", -3.44, 43.50], ["Bermeo", -2.72, 43.50], ["Donostia", -1.98, 43.40]],
+      "temporada": [6, 10]
+    }
+  },
+  "afloramiento": {
+    "galicia-rias-baixas": { "punto": [-9.5, 42.4], "nombre": "las Rías Baixas", "temporada": [4, 10] },
+    "portugal-norte": { "punto": [-9.3, 41.3], "nombre": "el norte de Portugal", "temporada": [4, 10] },
+    "lisboa": { "punto": [-9.6, 39.2], "nombre": "Peniche y Lisboa", "temporada": [4, 10] }
+  },
+  "pluma": {
+    "mino": { "rio": "Miño", "del": "del Miño", "boca": [-8.875, 41.866], "pueblo": "A Guarda" },
+    "portugal-norte": { "rio": "Duero", "del": "del Duero", "boca": [-8.675, 41.142], "pueblo": "Porto" },
+    "lisboa": { "rio": "Tajo", "del": "del Tajo", "boca": [-9.31, 38.665], "pueblo": "Lisboa" }
+  },
+  "viento": {
+    "cadiz-estrecho": { "tipo": "estrecho", "punto": [-5.62, 35.98], "nombre": "Tarifa" },
+    "euskadi": { "tipo": "galerna", "punto": [-2.75, 43.5], "nombre": "Bermeo", "temporada": [5, 10] },
+    "nz-wellington": { "tipo": "cook", "punto": [174.6, -41.3], "nombre": "Cook Strait" }
+  },
+  "faros": {
+    "costa-da-morte": { "orden": 1 },
+    "algarve": { "orden": 2 },
+    "cantabria": { "orden": 3 }
+  }
+}

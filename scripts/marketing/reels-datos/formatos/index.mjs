@@ -11,11 +11,21 @@
 import sst from "./sst.mjs";
 import temporal from "./temporal.mjs";
 import corrientes from "./corrientes.mjs";
+// Formatos nuevos (2026-12-13, ideas de mapped.earth elegidas por Mikel).
+import frentes from "./frentes.mjs";
+import bonito from "./bonito.mjs";
+import afloramiento from "./afloramiento.mjs";
+import pluma from "./pluma.mjs";
+import viento from "./viento.mjs";
+import faros from "./faros.mjs";
 
-// disparador: true = solo cuando sus datos lo piden (temporal en la previsión).
+// disparador: true = solo cuando sus datos lo piden (temporal, afloramiento,
+//   pluma de río, viento del finde); se miran en este orden.
+// temporada / cadaDias / unaVezPorZona / cuota / activo: ver calendario.mjs.
+// clave(cifras) / fuerza(cifras): para no repetir un suceso y ordenar zonas.
 // necesitaFecha: true = baja los datos del día de publicación (--fecha).
 // antelacionDias: hueco de publicación desde mañana (1) en vez de pasado mañana (2).
-export const FORMATOS = [sst, temporal, corrientes];
+export const FORMATOS = [sst, temporal, corrientes, frentes, bonito, faros, pluma, afloramiento, viento];
 
 export function formato(id) {
   const f = FORMATOS.find((x) => x.id === id);

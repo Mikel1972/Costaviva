@@ -12,6 +12,8 @@
 //    un formato que lleva 3 o más reels muy por debajo de la media (como el
 //    vídeo de archivo) deja de proponerse.
 
+import { permitido, repiteFormato } from "./calendario.mjs";
+
 export const EXPLOTAR = 0.7;
 export const ENCOGER = 1; // reels «fantasma» con puntuación 0 que se suman a cada grupo
 export const VETO = { minimo: 3, media: -1.5 }; // ~35 % de las reproducciones normales, sin nada más
@@ -124,7 +126,8 @@ export function azar(semilla) {
 // el primero y, si sus datos no dan para un gancho honesto, el siguiente).
 //   formatos: [{ id, zonas(z) }]  zonas: zonas.json  mercado: es | nz
 //   resumen: resumir()  historial: registro de borradores (más reciente al final)
-export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {} }) {
+//   hoy: "AAAA-MM-DD" del mercado (temporadas y «cada N días» de calendario.mjs)
+export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {}, hoy = null }) {
   const vetados = new Set(resumen.vetados || []);
   const ultima = historial.at(-1)?.zona ?? null;
   const usos = (f, z) => historial.filter((p) => p.formato === f && p.zona === z).length;
@@ -143,6 +146,7 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       if (forzar.zona && z.id !== forzar.zona) continue;
       if (!f.zonas(z)) continue;
       if (z.id === ultima && !forzar.zona) continue;
+      if (!forzar.formato && !permitido(f, z, { historial, hoy, mercado })) continue;
       const combo = resumen.combos?.[`${f.id}|${z.id}|${z.idioma}`];
       const base = resumen.formatos?.[f.id]?.puntuacion ?? 0;
       // Sin datos de la combinación, vale lo que su formato (encogido).
@@ -151,6 +155,11 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
     }
   }
   if (!cands.length) return { modo: "nada", candidatos: [] };
+  // Nunca dos borradores seguidos del mismo formato en el mercado (si queda otro).
+  if (!forzar.formato) {
+    const otros = cands.filter((c) => !repiteFormato(c.formato, historial, mercado));
+    if (otros.length) cands = otros;
+  }
   const tirada = aleatorio();
   const modo = forzar.zona || forzar.formato ? "a mano" : tirada < EXPLOTAR ? "explotar" : "explorar";
   const porValor = (a, b) => b.valor - a.valor || a.cuando - b.cuando || a.usos - b.usos;

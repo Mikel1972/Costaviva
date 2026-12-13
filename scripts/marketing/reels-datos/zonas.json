@@ -181,6 +181,33 @@
       "lugares": [["Kaikōura", 173.68, -42.40, "d"], ["Christchurch", 172.64, -43.53, "i"], ["Akaroa", 172.97, -43.80, "d"], ["Timaru", 171.25, -44.40, "d"]],
       "franja": [],
       "hashtags": ["#canterbury", "#christchurch", "#kaikoura", "#nzfishing"]
+    },
+    {
+      "id": "golfo-bizkaia", "mercado": "es", "idioma": "es", "producto": "atl",
+      "formatos": ["bonito"],
+      "lugar": "el Cantábrico", "donde": "al Cantábrico",
+      "centro": [-4.5, 44.6], "alto": 5.5,
+      "lugares": [["Luarca", -6.537, 43.543, "d"], ["Gijón", -5.66, 43.545, "d"], ["Santander", -3.80, 43.462, "d"], ["Bermeo", -2.722, 43.42, "d"], ["Donostia", -1.981, 43.318, "i"]],
+      "franja": [],
+      "hashtags": ["#bonito", "#costerabonito", "#cantabrico", "#pescadealtura"]
+    },
+    {
+      "id": "costa-da-morte", "mercado": "es", "idioma": "es", "producto": "atl",
+      "formatos": ["faros"],
+      "lugar": "la Costa da Morte", "donde": "en la Costa da Morte",
+      "centro": [-9.05, 43.09], "alto": 1.0,
+      "lugares": [["Fisterra", -9.265, 42.905, "d"], ["Muxía", -9.217, 43.103, "d"], ["Camariñas", -9.18, 43.13, "d"], ["Laxe", -9.005, 43.22, "d"], ["Malpica", -8.81, 43.32, "d"]],
+      "franja": [],
+      "hashtags": ["#costadamorte", "#galicia", "#faros", "#pescanocturna"]
+        },
+    {
+      "id": "mino", "mercado": "es", "idioma": "es", "producto": "atl",
+      "formatos": ["pluma"],
+      "lugar": "la desembocadura del Miño", "donde": "en la desembocadura del Miño",
+      "centro": [-8.98, 41.95], "alto": 0.9,
+      "lugares": [["Baiona", -8.85, 42.118, "d"], ["A Guarda", -8.874, 41.902, "d"], ["Caminha", -8.838, 41.875, "d"], ["Viana do Castelo", -8.83, 41.69, "d"]],
+      "franja": [],
+      "hashtags": ["#mino", "#aguarda", "#caminha", "#galicia", "#portugal"]
     }
   ]
 }
