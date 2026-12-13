@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-13T09:39:33.526Z",
+ "actualizado": "2026-12-13T10:10:25.827Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -12,33 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-07T09:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-12-06T09:40:08.450Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-07T09:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-06T09:40:08.450Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T12:00",
-   "antes": 1.2,
-   "referencia": 0.7,
-   "visto": "2026-12-06T10:09:27.530Z"
-  },
   {
    "slug": "plentzia",
    "camara": "bakio",
@@ -1550,6 +1523,15 @@
    "antes": 0.9,
    "referencia": 0.4,
    "visto": "2026-12-13T09:39:33.526Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T12:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-13T10:10:25.827Z"
   }
  ]
 }
