@@ -165,20 +165,22 @@ export function rotulos(zona, D, ruta) {
   const T = TIEMPOS;
   const nivel = `${menos}${miles(Math.abs(c.nivelPuerto), D.idioma)} m`;
   // La cifra más llamativa en los 3 primeros segundos (curva de retención).
+  // El rótulo del puerto sale cuando el mar ya está a su cota (antes, el
+  // contador decía −2.226 m con «con el mar a −15 m» encima).
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(e.alt_m) / 100) * 100, D.idioma));
   const lista = en
     ? [
         { desde: 0, hasta: T.gancho, texto: `What's under<br>${c.sitio}?`, sub: gancho },
         { desde: T.gancho, hasta: T.bajar[0], texto: "We drain the sea…" },
         { desde: T.bajar[0], hasta: T.ir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, "en") },
-        { desde: T.ir[0] + 0.5, hasta: T.llenar[0], texto: `Off ${c.lugarPuerto},<br>with the sea at ${nivel}` },
+        { desde: T.ir[1] - 1, hasta: T.llenar[0], texto: `Off ${c.lugarPuerto},<br>with the sea at ${nivel}` },
         { desde: T.llenar[0], hasta: T.duracion, texto: "…and the sea comes back" },
       ]
     : [
         { desde: 0, hasta: T.gancho, texto: `¿Qué hay bajo<br>${c.sitio}?`, sub: gancho },
         { desde: T.gancho, hasta: T.bajar[0], texto: "Vaciamos el mar…" },
         { desde: T.bajar[0], hasta: T.ir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, "es") },
-        { desde: T.ir[0] + 0.5, hasta: T.llenar[0], texto: `Frente a ${c.lugarPuerto},<br>con el mar a ${nivel}` },
+        { desde: T.ir[1] - 1, hasta: T.llenar[0], texto: `Frente a ${c.lugarPuerto},<br>con el mar a ${nivel}` },
         { desde: T.llenar[0], hasta: T.duracion, texto: "…y vuelve el mar" },
       ];
   const web = `costaviva.org${ruta}`;

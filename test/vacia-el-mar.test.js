@@ -203,6 +203,8 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     assert.equal(R.rasgo.alt_m, e.alt_m);
     assert.ok(Number(R.rotulos[2].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
     assert.ok(R.rotulos[3].texto.includes(String(Math.abs(c.nivelPuerto))), "el rótulo del puerto dice la cota del guion");
+    // Y solo cuando el mar ya está a esa cota (el contador no dice otra cosa).
+    for (let t = R.rotulos[3].desde; t < R.rotulos[3].hasta; t += 0.1) assert.ok(Math.abs(G.guion(t, v, D).nivel - c.nivelPuerto) < 1, `${id} t=${t.toFixed(1)}: rótulo del puerto con el mar a su cota`);
     // La cifra más llamativa (real, redondeada hacia abajo) en los 3 primeros segundos.
     assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3 && /\d/.test(R.rotulos[0].sub), "cifra en el gancho");
     assert.ok(Number(R.rotulos[0].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
