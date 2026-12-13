@@ -74,6 +74,13 @@
   function guardado() {
     try { var a = almacen(); return a ? normaliza(a.getItem(CLAVE_LS)) : null; } catch (e) { return null; }
   }
+  // ?lang=en|pt|es en la URL (2026-12-13, embudo de NZ y Portugal): los
+  // enlaces de las bios (/nz, /pt) y de los reels fijan el idioma de la
+  // página aunque el móvil esté en otro. No se guarda: solo esta visita (y
+  // las páginas que lo pasan en sus enlaces, como /empieza al alta).
+  function deUrl() {
+    try { return normaliza(new URLSearchParams(raiz.location.search).get("lang")); } catch (e) { return null; }
+  }
   function dePerfil() {
     try {
       var a = almacen();
@@ -176,15 +183,15 @@
   }
 
   // Exportada para el test: el orden de preferencia, sin tocar nada.
-  //   elegido a mano > perfil > región > navegador > español
+  //   elegido a mano > ?lang= del enlace > perfil > región > navegador > español
   function elegirIdioma(o) {
     o = o || {};
-    return normaliza(o.guardado) || normaliza(o.perfil) || idiomaDeRegion(o.region) || normaliza(o.navegador) || "es";
+    return normaliza(o.guardado) || normaliza(o.url) || normaliza(o.perfil) || idiomaDeRegion(o.region) || normaliza(o.navegador) || "es";
   }
 
   var actual = hayDom
     ? elegirIdioma({
-      guardado: guardado(), perfil: dePerfil(),
+      guardado: guardado(), url: deUrl(), perfil: dePerfil(),
       region: regionInicial({ guardada: regionGuardada(), zona: zonaDispositivo() }),
       navegador: deNavegador(),
     })

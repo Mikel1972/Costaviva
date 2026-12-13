@@ -299,7 +299,9 @@ test("entrar con Google: botón en alta y entrar, aviso de condiciones y vuelta 
   // Alta con Google (2026-12-10): pulsarlo con el aviso a la vista es la
   // aceptación; se guarda en este navegador y, al volver, en el metadato.
   assert.match(h, /function iniciarGoogle\(\) \{\n  pasoEmbudo\("alta_google"\);\n  irAGoogle\(new Date\(\)\);/);
-  assert.match(h, /updateUser\(\{ data: metadatosAceptacion\(/);
+  assert.match(h, /updateUser\(\{ data: \{ \.\.\.metadatosAceptacion\(/);
+  // Cuenta nueva por Google: también el idioma (emails en su idioma, 2026-12-13).
+  assert.match(h, /idiomaNuevo = esCuentaNueva\(session\.user\)/);
   assert.match(h, /fijar_uso_capturas_estadisticas", \{ p_usar: true \}/);
   for (const l of ["es", "en", "pt"]) {
     const t = leer(`assets/i18n/${l}.js`);
@@ -382,3 +384,27 @@ test("CAPTCHA del alta y del login: invisible salvo que haga falta, y se pide al
 
 // Filtro de robots del contador (2026-12-02): en su propio fichero, corre aquí.
 import "./visitas-sin-robots.test.js";
+
+// Embudo de NZ y Portugal (2026-12-13): el alta guarda el idioma de la
+// página en user_metadata.idioma (de ahí salen los emails de bienvenida y de
+// la prueba), /empieza va en los tres idiomas y las bios /nz y /pt fijan el
+// idioma con ?lang=.
+test("alta: guarda user_metadata.idioma; /empieza traducible; /nz y /pt con su idioma y campaña", async () => {
+  const h = leer("login.html");
+  assert.match(h, /shouldCreateUser: true,[\s\S]{0,400}idioma: I18n\.idioma\(\),/);
+  const e = leer("empieza.html");
+  assert.match(e, /<script src="\/assets\/js\/i18n\.js"><\/script>/);
+  assert.match(e, /`&lang=\$\{idioma\}`/);
+  const { DESTINO_NZ } = await import("../functions/nz.js");
+  const { DESTINO_PT, onRequest } = await import("../functions/pt/index.js");
+  assert.equal(DESTINO_NZ, "/empieza?lang=en&utm_source=instagram&utm_medium=social&utm_campaign=bio-nz");
+  assert.equal(DESTINO_PT, "/empieza?lang=pt&utm_source=instagram&utm_medium=social&utm_campaign=bio-pt");
+  const r = onRequest({ request: new Request("https://costaviva.org/pt") });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("location"), "https://costaviva.org/empieza?lang=pt&utm_source=instagram&utm_medium=social&utm_campaign=bio-pt");
+  assert.equal(esRutaPermitida("/nz"), true);
+  assert.equal(esRutaPermitida("/pt"), true);
+  // La campaña de la bio pasa el filtro del contador (campanaValida).
+  assert.deepEqual(V.visitaAContar(new Request("https://costaviva.org" + DESTINO_NZ, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" } }),
+    { status: 200, headers: new Headers({ "content-type": "text/html" }) }), { p_pagina: "empieza", p_fuente: "instagram", p_campana: "bio-nz" });
+});

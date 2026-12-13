@@ -1993,6 +1993,9 @@ function vistaInicial() {
   if (elegida) return { region: regionDatosDeVista(elegida), vista: elegida, fija: true };
   let r = null;
   try { r = window.I18n && I18n.region ? I18n.region() : null; } catch (e) { r = null; }
+  // Portugal (2026-12-13, embudo de Portugal): quien está en Portugal abre
+  // el mapa en Portugal, no en Bizkaia (antes se iba a la costa vasca).
+  if (r === "portugal") return { region: "es", vista: "pt", fija: false };
   return { region: r === "nueva_zelanda" ? "nz" : "es", fija: false };
 }
 const VISTA_INICIAL = vistaInicial();
@@ -2747,9 +2750,12 @@ const lonEnVista = (lon) => (lon < FRANJA_LONGITUD[0] ? lon + 360 : lon);
 const lonEstandar = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
 // Arranque en NZ: el país entero, no una zona (fitBounds sobre
 // VISTAS_REGION.nz; también si la vista guardada en el selector es "nz").
+// Portugal y Canarias igual (2026-12-13): elegidas en el selector o, en
+// Portugal, por la región del usuario; antes abrían en Bizkaia. "es" sigue
+// arrancando en Bizkaia.
 (function encuadrarArranque() {
   const id = VISTA_INICIAL.vista || VISTA_INICIAL_REGION[VISTA_INICIAL.region].encuadre;
-  if (id !== "nz" || !VISTAS_REGION[id]) return;
+  if (!id || id === "es" || !VISTAS_REGION[id]) return;
   map.fitBounds(VISTAS_REGION[id].limites, { padding: [12, 12] });
   if (map.getZoom() < ZOOM_MIN_SPOTS) map.setZoom(ZOOM_MIN_SPOTS);
 })();
