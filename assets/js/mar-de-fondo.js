@@ -7,9 +7,10 @@
 // fuerza por el mar de fondo".
 //
 // Física (sin IA, sin red; lo usan /prevision y la ventana de actividad):
-//   - Open-Meteo Marine separa la mar de fondo (swell_wave_height y
-//     swell_wave_period, de los modelos ECMWF WAM / Météo-France MFWAM) de la
-//     mar de viento. Ningún satélite mide esto en la orilla: los altímetros
+//   - Los modelos de oleaje separan la mar de fondo (swell_wave_height y
+//     swell_wave_period) de la mar de viento: desde el 2026-12-05, Copernicus
+//     Marine IBI (VHM0_SW1/VTM01_SW1, sin periodo de pico: se usa el medio
+//     por el cociente de las boyas); antes, Open-Meteo Marine. Ningún satélite mide esto en la orilla: los altímetros
 //     (Sentinel-3/6, Jason-3) dan la altura total en mar abierto y el SAR de
 //     Sentinel-1 y CFOSAT la mar de fondo lejos de costa; esos datos ya
 //     alimentan los modelos.
@@ -81,7 +82,8 @@ export const VALOR_RESACA = { suave: 0, moderada: -0.3, fuerte: -0.7, muy_fuerte
 // plan acordado con Mikel). La fórmula de la subida del agua usa el periodo
 // de PICO (Tp, el que miden las boyas). Con 30 días de las 26 boyas de
 // Puertos del Estado (19/10-18/11/2026):
-//   swell_wave_period (periodo MEDIO de la mar de fondo de Open-Meteo) se
+//   swell_wave_period (periodo MEDIO de la mar de fondo; la calibración se
+//     hizo con Open-Meteo, hoy es Copernicus VTM01_SW1) se
 //     queda corto: Tp de la boya / modelo = 1,29 de mediana en el Cantábrico
 //     y Galicia (2,3 s menos de media; 2,8 s con temporal);
 //   swell_wave_peak_period (periodo de PICO) casi clava la boya: 0,98

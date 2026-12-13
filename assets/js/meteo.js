@@ -76,9 +76,12 @@
   //   { fuente: "openmeteo" | "gratuitas", token: <JWT de la sesión> }
   // El proxy comprueba en el servidor que el token es de un admin; si no,
   // responde 403. Esas respuestas no cambian la atribución de la página.
+  //   { libre: true } (2026-12-13, el diario): `libre=1`, el proxy no usa
+  //   Open-Meteo nunca (ni con API key).
   function pedirMeteo(api, consulta, opciones) {
     var o = opciones || {};
     var url = urlMeteo(api, consulta);
+    if (o.libre) url += "&libre=1";
     var init;
     if (o.fuente) {
       url += "&fuente=" + encodeURIComponent(o.fuente);
