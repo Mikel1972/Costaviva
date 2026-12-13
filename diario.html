@@ -2891,12 +2891,14 @@ function anadirArchivoAInputFotos(file) {
 // (2026-12-04, Mikel): el desplegable se queda sin elegir, con «En este
 // spot» arriba y un aviso corto. Un nombre que no está se deja escrito en
 // «¿Cuál?» por si se elige «Otra».
-function aplicarEspecieIdentificada(nombreEspecie) {
+// Desde el 2026-12-13 se busca también por el nombre científico que da la
+// foto (dos brecas llegaron como «Pandora» y «Pagel / Breca»).
+function aplicarEspecieIdentificada(nombreEspecie, cientifico = null) {
   const especieSel = document.getElementById("capturaEspecie");
   const aviso = document.getElementById("avisoEspecieSpot");
   const valores = new Set(Array.from(especieSel.options).map((o) => o.value).filter((v) => v && v !== "Otra"));
-  const enLista = nombreEspecie
-    ? EspeciesCaptura.buscarEspecie(EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad), nombreEspecie)
+  const enLista = nombreEspecie || cientifico
+    ? EspeciesCaptura.especieDeIdentificacion(EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad), { especie: nombreEspecie, cientifico })
     : null;
   const valor = enLista && valores.has(enLista.nombre) ? enLista.nombre
     : [...valores].find((v) => EspeciesCaptura.normNombre(v) === EspeciesCaptura.normNombre(nombreEspecie)) || null;
@@ -2971,7 +2973,7 @@ async function identificarFotoDesdeArchivo(file) {
     }
     if (!resp.ok) throw new Error(resultado.error || `HTTP ${resp.status}`);
 
-    aplicarEspecieIdentificada(resultado.especie || "");
+    aplicarEspecieIdentificada(resultado.especie || "", resultado.cientifico || null);
     estimacionFoto = {
       especie_estimada: resultado.especie ? String(resultado.especie).slice(0, 80) : null,
       talla_estimada_cm: resultado.talla_foto_cm ?? resultado.talla_cm ?? null,

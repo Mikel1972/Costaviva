@@ -59,6 +59,7 @@ import { indiceSpot } from "../../assets/js/ventana-actividad.js";
 import { muestrasTempAgua, evaluarSesgo, publicarSesgo, propuestasSesgo } from "./sesgo-temp-agua.mjs";
 import { muestrasCondiciones, sesgoCondiciones, publicarCondiciones, candidatosCorreccion } from "./sesgo-condiciones.mjs";
 import { agruparMomentos } from "./momentos.mjs";
+import { catalogoEspecies, buscarEspecie } from "../../assets/js/especies-captura.js";
 import { muestrasTallaFoto, gruposTallaFoto, calibracionTallaFoto, CONFIG_TALLA_FOTO, muestrasPesoFoto, gruposPesoFoto, calibracionPesoFoto, confusionesEspecie } from "../../assets/js/talla-foto.js";
 import { evaluarSombra, publicarSombra, VARIABLES_SOMBRA, RADIO_KM, decodificarHistorico, rasgosCaso, contextosFrentesCasos } from "./frentes-sombra.mjs";
 
@@ -288,7 +289,9 @@ export function ejecutar(p) {
   const gruposTalla = gruposTallaFoto(muestrasTalla);
   const gruposTallaPub = gruposTalla.filter((g) => g.personas >= CONFIG_TALLA_FOTO.min_personas);
   const gruposPeso = gruposPesoFoto(muestrasPeso);
-  const confusionesFoto = confusionesEspecie(capturasDiario);
+  // Nombres llevados a su especie de la lista («Pandora» = «Breca»).
+  const catalogoFoto = catalogoEspecies(datos);
+  const confusionesFoto = confusionesEspecie(capturasDiario, undefined, { canon: (n) => buscarEspecie(catalogoFoto, n)?.nombre || null });
 
   // 4. Vigilancia
   const fr = frescura([...fuentesRepo, ...fuentesTablas], ahora);
