@@ -8660,6 +8660,12 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   10 m, rurales de Wellington y Marlborough y la urbana de 7,5 cm solo para
   las fotos de cerca, `max_res_m` en `CAPAS_FOTO_ZONA` de `linz_nz.py`; puerto
   de Wellington). Regiones de datos en `scripts/marketing/reel-fondo/regiones/`.
+  `/vacia-el-mar/cantabria` (13/12, Mikel a un seguidor: «¡Cantabria va en la
+  siguiente!»): talud a −3.317 m a menos de 40 km de la costa (sin nombre de
+  cañón: los datos no dicen cuál es); el reel llega a Santander con el mar a
+  −10 m, que en la rejilla de EMODnet deja la bahía casi sin agua; foto fina
+  en la bahía y Puerto Chico. La página centra siempre el bloque (en vertical
+  recorta los lados); el reel corrige el primer encuadre con `inicio`.
   Zona nueva = región + entrada en `ZONAS` de `preparar.mjs` + `FUENTES`/`FINAS`
   de `fotos.py` + id en `ZONAS` del cálculo + página en `PAGINAS_VACIA` (con
   `fecha` para el sitemap) + OG (`SOLO=<zona> captura-og.mjs`) + navegador.
@@ -8692,5 +8698,7 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   cada 3 y uno por semana; a mano no cuenta. Las campañas
   `reel-vacia-el-mar`/`reel-drain-hauraki` se clasifican como `vacia`, así
   que sus métricas de Instagram lo mantienen
-  arriba (o lo bajan) como a los demás. Ensayo de las PR a 6 fotogramas/s
+  arriba (o lo bajan) como a los demás. La fecha propuesta de un formato con `cadaDias`
+  respeta esos días desde su última pieza en el mercado aunque se pida a mano
+  (`robot.mjs`, `hueco`). Ensayo de las PR a 6 fotogramas/s
   (`VACIA_FPS`).

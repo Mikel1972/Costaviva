@@ -53,7 +53,10 @@ export function guionTipo(cfg) {
       const kV = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
       let nivel = fondo * Math.pow(kV, 1.5);
       const kC = kV * (2 - kV);   // la cámara arranca ya moviéndose y frena al final
-      const x0 = mezcla(v.x, (v.x + eje[0][0]) / 2, kC), y0 = mezcla(v.y, (v.y + eje[0][1]) / 2, kC);
+      // `inicio`: desplazamiento (km) del primer encuadre respecto a la vista de
+      // la página (que siempre centra el bloque y en vertical recorta los lados).
+      const ix = v.x + (cfg.inicio?.[0] ?? 0), iy = v.y + (cfg.inicio?.[1] ?? 0);
+      const x0 = mezcla(ix, (ix + eje[0][0]) / 2, kC), y0 = mezcla(iy, (iy + eje[0][1]) / 2, kC);
       const d0 = mezclaLog(v.d, v.d * 0.8, kC), e0 = mezcla(55, 50, kC);
       let x = x0, y = y0, d = d0, elev = e0;
       if (t > T.bajar[0]) {
@@ -141,6 +144,19 @@ export const ZONAS_REEL = {
     // Del talud, por la plataforma, hasta las Cíes.
     eje: [[-42, -10], [-28, -8], [-10, -6], [10, -8]],
     ria: [35.5, -5.6], puerto: [37.2, -6.8], nivelPuerto: -20, dPuerto: 1.5, dEje: 32, elevEje: 40, dRia: 4,
+  },
+  cantabria: {
+    revisado: true,
+    sitio: "el mar de Cantabria",
+    gancho: "Más de {n} m a menos de 40 km de la costa",
+    rasgo: { nombre: "el talud continental", frase: "…y bajamos al<br>talud continental", etiqueta: "Talud continental" },
+    lugarPuerto: "Santander",
+    historia: "Vaciamos el mar y bajamos al talud continental, que cae a {rasgo} a menos de 40 km de la costa. Luego vamos a Santander, con el mar a −10 m: la bahía se queda casi sin agua. Y lo volvemos a llenar.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN)",
+    // Por una de las cárcavas del talud, de la plataforma hacia el fondo.
+    eje: [[8, -8], [10, 0], [10, 8], [6, 14]],
+    inicio: [-8, 0],   // que Santander entre en el primer fotograma
+    ria: [-17.0, -25.8], puerto: [-17.5, -27.2], nivelPuerto: -10, dPuerto: 2.2, dEje: 32, elevEje: 40, dRia: 4,
   },
 };
 
