@@ -12,7 +12,8 @@ import { diasExtraPorReferidos, idsDeMetadata, compartenTarjeta, hashHex, premia
 import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
-const SQL_ORIGEN = leer("supabase/migrations/20261009100000_captacion_origen_visitas.sql") + leer("supabase/migrations/20261011220000_visitas_en.sql");
+const SQL_ORIGEN = leer("supabase/migrations/20261009100000_captacion_origen_visitas.sql") + leer("supabase/migrations/20261011220000_visitas_en.sql")
+  + leer("supabase/migrations/20261214090000_embudo_portugal.sql");
 
 test("las listas de fuentes coinciden en el navegador, el servidor y la base de datos", () => {
   assert.deepEqual(O.FUENTES, V.FUENTES);
@@ -27,6 +28,12 @@ test("visitas de NZ: /en/spots, /en/tides y /en/species se cuentan aparte (KPIs 
   assert.equal(V.paginaContada("/en/species/snapper"), "en_species");
   assert.equal(V.paginaContada("/en"), null);
   assert.equal(V.paginaContada("/mareas/bakio"), "mareas");
+  // Portugal (2026-12-13): /pt/ también, aparte.
+  assert.equal(V.paginaContada("/pt/mareas/peniche"), "pt_mareas");
+  assert.equal(V.paginaContada("/pt/spots/region/portugal"), "pt_spots");
+  assert.equal(V.paginaContada("/pt/especies"), "pt_especies");
+  assert.equal(V.paginaContada("/pt"), null);
+  assert.equal(V.paginaContada("/pt/esvazia-o-mar/nazare"), null);
 });
 
 test("origen: UTM, alias, referrer y descarte de datos personales", () => {

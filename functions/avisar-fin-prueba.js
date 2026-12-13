@@ -42,7 +42,7 @@ const LIMITE_POR_PASADA = 10;
 
 // Hora de Madrid a propósito (ZONA_NEGOCIO): fechas de la suscripción en los emails.
 function fecha(valor, idioma = "es") {
-  return new Date(valor).toLocaleDateString(idioma === "en" ? "en-NZ" : "es-ES", {
+  return new Date(valor).toLocaleDateString(idioma === "en" ? "en-NZ" : idioma === "pt" ? "pt-PT" : "es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -54,9 +54,30 @@ const PIE = [``, `— Costaviva`, `https://costaviva.org`];
 const PLANES = {
   es: `Planes Premium:  https://costaviva.org/suscripcion  (desde 3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)`,
   en: `Premium plans:  https://costaviva.org/suscripcion  (prices in your currency, tax included; cancel any time)`,
+  pt: `Planos Premium:  https://costaviva.org/suscripcion  (desde 3,99 €/mês ou 34,99 €/ano, IVA incluído; cancela quando quiser)`,
 };
 
 function emailBienvenida(pruebaTerminaEn, idioma = "es") {
+  // Português europeu (2026-12-13, embudo de Portugal).
+  if (idioma === "pt") {
+    return {
+      asunto: "Bem-vindo à Costaviva: 14 dias de Premium grátis",
+      cuerpo: [
+        `Olá,`,
+        ``,
+        `Obrigado por se registar na Costaviva. Tem 14 dias de Premium grátis, sem cartão, até ${fecha(pruebaTerminaEn, "pt")}.`,
+        ``,
+        `O Premium acrescenta o índice de pesca e a janela de atividade, as camadas do mar, as webcams, o seu diário de pesca, os grupos e o alarme SOS. O mapa, as marés e as condições básicas são sempre grátis.`,
+        ``,
+        `Quando a experiência terminar, passa simplesmente para o plano grátis: não se cobra nada e não se apaga nada. Avisamos uns dias antes.`,
+        ``,
+        PLANES.pt,
+        ``,
+        `Boas pescarias!`,
+        ...PIE,
+      ].join("\n"),
+    };
+  }
   if (idioma === "en") {
     return {
       asunto: "Welcome to Costaviva: 14 days of Premium, free",
@@ -96,6 +117,23 @@ function emailBienvenida(pruebaTerminaEn, idioma = "es") {
 }
 
 function emailRecordatorio(finEn, idioma = "es") {
+  if (idioma === "pt") {
+    return {
+      asunto: `A sua experiência Premium na Costaviva termina a ${fecha(finEn, "pt")}`,
+      cuerpo: [
+        `Olá,`,
+        ``,
+        `A sua experiência grátis de Premium termina a ${fecha(finEn, "pt")}. Depois continua com o plano grátis (mapa, marés e condições básicas). Os seus dados ficam guardados.`,
+        ``,
+        `Se quiser continuar com o Premium, pode subscrever antes:`,
+        ``,
+        PLANES.pt,
+        ``,
+        `Se não, não precisa de fazer nada.`,
+        ...PIE,
+      ].join("\n"),
+    };
+  }
   if (idioma === "en") {
     return {
       asunto: `Your Costaviva Premium trial ends on ${fecha(finEn, "en")}`,
@@ -131,6 +169,23 @@ function emailRecordatorio(finEn, idioma = "es") {
 }
 
 function emailPasoAGratis(idioma = "es") {
+  if (idioma === "pt") {
+    return {
+      asunto: "A sua experiência Premium na Costaviva terminou",
+      cuerpo: [
+        `Olá,`,
+        ``,
+        `A sua experiência grátis de Premium terminou e a sua conta passa para o plano grátis: o mapa, as marés e as condições básicas continuam disponíveis.`,
+        ``,
+        `As suas saídas, capturas, fotografias e locais continuam guardados. Se subscrever o Premium em qualquer altura, tem tudo como deixou.`,
+        ``,
+        PLANES.pt,
+        ``,
+        `Obrigado por ter experimentado.`,
+        ...PIE,
+      ].join("\n"),
+    };
+  }
   if (idioma === "en") {
     return {
       asunto: "Your Costaviva Premium trial has ended",
