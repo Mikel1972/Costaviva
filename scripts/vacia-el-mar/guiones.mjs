@@ -70,7 +70,8 @@ export function guionTipo(cfg) {
       if (t > T.llenar[0]) {
         const k = tramo(t, ...T.llenar);
         x = puerto[0]; y = puerto[1];
-        d = mezclaLog(dPuerto * 1.5, dPuerto * 3, k); elev = mezcla(elevPuerto, elevPuerto + 7, k); nivel = mezcla(nivelPuerto, 0, k);
+        // Como mucho a 5,5 km: más lejos se descargan las fotos finas (LOD_FINAS, 7 km) y el final sale borroso.
+        d = mezclaLog(dPuerto * 1.5, Math.min(dPuerto * 3, 5.5), k); elev = mezcla(elevPuerto, elevPuerto + 7, k); nivel = mezcla(nivelPuerto, 0, k);
       }
       return { nivel, x, y, d, elev, rumbo: 0 };
     },

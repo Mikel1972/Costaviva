@@ -189,6 +189,7 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     }
     assert.ok(Math.abs(G.guion(0, v, D).nivel) < 1e-9, "mar lleno al principio");
     assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+    for (let t = TIEMPOS.puerto[0]; t <= G.duracion; t += 0.25) assert.ok(G.guion(t, v, D).d <= 5.5, `${id} t=${t}: cerca del puerto, dentro del alcance de las fotos finas`);
     assert.ok(Math.abs(G.guion(TIEMPOS.vaciar[1], v, D).nivel - D.min_m) < 1, "se vacía entero");
     assert.equal(G.guion(24, v, D).nivel, c.nivelPuerto);
     // El rasgo del rótulo está en los datos y su profundidad se redondea hacia abajo.
