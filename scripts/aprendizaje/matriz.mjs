@@ -139,10 +139,16 @@ export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], av
     for (const c of cs) {
       const hora = hhmm(c.hora) || mitad.hora;
       const ids = idsEspecie(mapa, c.especie);
+      // Devueltas al mar (2026-12-13): un recuento (cantidad) sin talla ni
+      // peso; sin hora ni punto es «en toda la salida»: va a la mitad de la
+      // salida y a su lugar, marcado como repartido, nunca como un punto.
+      const devuelta = c.devuelta === true;
+      const cantidad = Number.isInteger(c.cantidad) && c.cantidad > 0 ? c.cantidad : 1;
       out.push({
         ...base, ...enSuPunto(c), clave: `captura:${c.id}`, tipo: "captura", captura_id: c.id, hora, hora_estimada: !hhmm(c.hora) || (!c.hora && mitad.estimada),
-        fecha: fechaDeHora(s, hora), especie: ids[0] || normalizarEspecie(c.especie), especie_en_indice: !!ids[0], cantidad: 1,
-        que: { talla_cm: r(c.talla_cm ?? c.talla_estimada_cm, 1), talla_medida: c.talla_medida ?? null, peso_g: r(c.peso_g ?? c.peso_estimado_g, 0), tecnica: c.tecnica || null },
+        fecha: fechaDeHora(s, hora), especie: ids[0] || normalizarEspecie(c.especie), especie_en_indice: !!ids[0], cantidad,
+        ...(devuelta ? { devuelta: true, repartida: !hhmm(c.hora) && !puntoValido(c) } : {}),
+        que: devuelta ? { talla_cm: null, talla_medida: null, peso_g: null, tecnica: c.tecnica || null } : { talla_cm: r(c.talla_cm ?? c.talla_estimada_cm, 1), talla_medida: c.talla_medida ?? null, peso_g: r(c.peso_g ?? c.peso_estimado_g, 0), tecnica: c.tecnica || null },
         app: c.condiciones && typeof c.condiciones === "object" ? c.condiciones : null,
       });
     }
@@ -444,7 +450,10 @@ async function main() {
   catch (e) { if (e.status !== 400) throw e; salidas = await get(`salidas_pesca?select=${COLS_S}&order=fecha.asc`); }
   let capturas;
   const COLS_C = "id,salida_id,especie,hora,talla_cm,talla_estimada_cm,talla_medida,peso_g,peso_estimado_g,tecnica,cebo,senuelo,aparejo,condiciones";
-  try { capturas = await get(`capturas?select=${COLS_C},lat,lon`); }
+  // devuelta/cantidad (migración 20261213120000): sin ellas, como antes.
+  try { capturas = await get(`capturas?select=${COLS_C},lat,lon,devuelta,cantidad`); }
+  catch (e00) { if (e00.status !== 400) throw e00; capturas = null; }
+  if (!capturas) try { capturas = await get(`capturas?select=${COLS_C},lat,lon`); }
   catch (e) {
     if (e.status !== 400) throw e;
     try { capturas = await get(`capturas?select=${COLS_C}`); }

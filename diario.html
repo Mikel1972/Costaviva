@@ -342,6 +342,8 @@ import { solLuna } from "/assets/js/sol-luna.js";
 import { extrasMomento, HOURLY_MARINO_EXTRAS, HOURLY_TIEMPO_EXTRAS } from "/assets/js/extras-momento.js";
 // Temperatura del agua medida con sonda (2026-10-10).
 import * as TempSonda from "/assets/js/temp-agua-sonda.js";
+// Peces devueltos al mar: recuento por salida (2026-12-13).
+import * as Devueltas from "/assets/js/devueltas.js";
 // «Real» de la salida al concluirla: toda la ventana, con boya (2026-12-13).
 import * as RealSalida from "/assets/js/real-salida.js";
 import { bytesDeBase64 } from "/assets/js/capas-mar.js";
@@ -586,6 +588,8 @@ const ESPECIES = EspeciesCaptura.ESPECIES_LEGADO;
 // a las de arriba en el desplegable, para que a partir de la siguiente
 // vez ya aparezcan como opción real. "Otra" se queda siempre la última.
 let especiesComunidad = [];
+// null: sin saber aún si existen capturas.devuelta/cantidad (cargarDatos).
+let columnasDevueltas = null;
 async function cargarEspeciesComunidad() {
   if (navigator.onLine === false) return; // sin cobertura: no se espera a los reintentos
   const { data, error } = await supabase.from("especies_comunidad").select("nombre, nombre_cientifico").order("nombre");
@@ -754,6 +758,14 @@ async function cargarDatos() {
     (capturas || []).forEach((c) => {
       (capturasPorSalida[c.salida_id] = capturasPorSalida[c.salida_id] || []).push(c);
     });
+    if (capturas?.length) columnasDevueltas = "devuelta" in capturas[0];
+  }
+  // ¿Existen ya capturas.devuelta/cantidad? (migración
+  // 20261213120000_capturas_devueltas.sql). Sin capturas que mirar, se
+  // pregunta una vez; sin las columnas, el botón no sale.
+  if (columnasDevueltas === null && navigator.onLine !== false) {
+    const { error: errCols } = await supabase.from("capturas").select("devuelta, cantidad").limit(1);
+    columnasDevueltas = !errCols;
   }
   // Marcas de pesca de las salidas en barco (2026-11-08, Mikel): varios
   // puntos con nombre por salida, como las marcas de una sonda/plotter.
@@ -831,7 +843,9 @@ async function cargarDatos() {
 function construirSalidasPorFecha({ salidas, capturasPorSalida, marcasPorSalida, picadasPorSalida, avistamientosPorSalida = {} }) {
   salidasPorFecha = {};
   salidas.forEach((s) => {
-    (salidasPorFecha[s.fecha] = salidasPorFecha[s.fecha] || []).push({ salida: s, capturas: capturasPorSalida[s.id] || [], marcas: marcasPorSalida[s.id] || [], picadas: picadasPorSalida[s.id] || [], avistamientos: avistamientosPorSalida[s.id] || [] });
+    // Las devueltas al mar (recuentos) van aparte de las capturas (2026-12-13).
+    const { guardadas, devueltas } = Devueltas.separarCapturas(capturasPorSalida[s.id] || []);
+    (salidasPorFecha[s.fecha] = salidasPorFecha[s.fecha] || []).push({ salida: s, capturas: guardadas, devueltas, marcas: marcasPorSalida[s.id] || [], picadas: picadasPorSalida[s.id] || [], avistamientos: avistamientosPorSalida[s.id] || [] });
   });
 }
 // Aviso de que se está viendo la copia guardada (sin cobertura).
@@ -872,7 +886,7 @@ function renderCalendario() {
     if (iso === hoyISO) el.classList.add("hoy");
     const entradas = salidasPorFecha[iso];
     if (entradas && entradas.length) {
-      el.classList.add(entradas.some((e) => e.capturas.length) ? "verde" : "rojo");
+      el.classList.add(entradas.some((e) => e.capturas.length || e.devueltas?.length) ? "verde" : "rojo");
     }
     el.textContent = String(dia);
     el.addEventListener("click", () => abrirDia(iso, fecha));
@@ -1808,7 +1822,7 @@ async function guardarSalida(fecha, idExistente) {
     // Picadas en total, nunca menos que las capturas (2026-12-13, concluir.js).
     ...(() => {
       const previa = idExistente ? Object.values(salidasPorFecha).flat().find((e) => e.salida.id === idExistente) : null;
-      const p = picadasAGuardar({ picadas, indice_factores: contexto.indice_factores }, cuentaCapturas(previa?.capturas || []), picadas);
+      const p = picadasAGuardar({ picadas, indice_factores: contexto.indice_factores }, cuentaCapturas([...(previa?.capturas || []), ...(previa?.devueltas || [])]), picadas);
       return p ? { picadas: p.picadas, indice_factores: p.indice_factores } : { picadas };
     })(),
     // ¿Qué buscabas? (opcional; migración 20261204220000_matriz_momentos.sql).
@@ -2446,6 +2460,7 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
 // abajo (#zonaFormulario), no se edita en línea sobre este resumen.
 async function resumenEntradaHTML(entrada, idx) {
   const { salida, capturas } = entrada;
+  const devueltas = entrada.devueltas || [];
   const tarjetas = await Promise.all(capturas.map((c) => tarjetaCapturaHTML(c, salida)));
   // "En curso" (pedido explícito del usuario): una entrada nueva empieza
   // abierta — se puede ir añadiendo capturas y notas mientras dura la
@@ -2467,10 +2482,12 @@ async function resumenEntradaHTML(entrada, idx) {
       </div>
       ${salida.notas ? `<p style="font-size:13px; margin-top:8px;">${escNombre(salida.notas)}</p>` : ""}
       ${contextoHTML(salida)}
-      ${picadasHTML(salida, idx, entrada.picadas || [], cuentaCapturas(capturas))}
+      ${picadasHTML(salida, idx, entrada.picadas || [], cuentaCapturas([...capturas, ...devueltas]))}
       ${avistamientosHTML(idx, entrada.avistamientos || [])}
       <div style="margin-top:14px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.capturas_n", { n: capturas.length })}</div>
+      ${capturas.length || devueltas.length ? `<div class="detalle resumen-capturas" style="font-size:13px; font-weight:600; margin:4px 0 6px;">${escNombre(Devueltas.textoResumen(capturas, devueltas, I18n.t("diario.devueltas.palabra")))}</div>` : ""}
       ${tarjetas.join("") || `<p style="font-size:12px; color:var(--tinta-3);">${I18n.t("diario.ninguna")}</p>`}
+      ${devueltasHTML(devueltas, idx)}
       ${salida.tipo_salida === "embarcacion" ? marcasHTML(entrada.marcas || [], idx, enCurso) : ""}
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="secundario anadir-captura" data-idx="${idx}" style="margin-top:0; flex:1;">${I18n.t("diario.mas_anadir_captura")}</button>
@@ -2717,6 +2734,64 @@ async function registrarAvistamiento(salida, tipo) {
   return true;
 }
 
+// Devueltas al mar (2026-12-13, assets/js/devueltas.js): un recuento por
+// salida («unas 25 cabrillas»), opcional, sin talla ni foto. Hora y punto
+// opcionales: vacíos = en toda la salida. Solo con la migración aplicada.
+function devueltasHTML(devueltas, idx) {
+  if (!columnasDevueltas) return "";
+  const lista = devueltas.map((d) => `
+    <li class="marca-pesca">
+      <span>🐟 ${escNombre(`${d.cantidad || 1} × ${d.especie}`)}${d.hora ? ` · 🕐 ${escNombre(String(d.hora).slice(0, 5))}` : ""}${PuntoCaptura.puntoValido(d) ? " 📍" : ""}</span>
+      <span style="display:flex; gap:10px; flex-shrink:0;">
+        <button type="button" class="cambiar-devuelta" data-id="${d.id}" data-n="${d.cantidad || 1}">${I18n.t("diario.devueltas.cambiar")}</button>
+        <button type="button" class="borrar-devuelta" data-id="${d.id}" style="color:var(--peligro);">${I18n.t("mapa.panel.borrar")}</button>
+      </span>
+    </li>`).join("");
+  return `
+    <div style="margin-top:14px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.devueltas.titulo")}</div>
+    ${lista ? `<ul class="marcas-pesca">${lista}</ul>` : ""}
+    <div class="form-devueltas" data-idx="${idx}" hidden></div>
+    <button type="button" class="secundario anadir-devueltas" data-idx="${idx}" style="margin-top:6px; width:100%;">${I18n.t("diario.devueltas.anadir")}</button>`;
+}
+function formularioDevueltasHTML(idx) {
+  const nombres = [...new Set([...Devueltas.ESPECIES_SUGERIDAS, ...todasLasEspecies().map((e) => e.nombre).filter((n) => n !== "Otra")])];
+  return `
+    <label for="devEspecie${idx}">${I18n.t("diario.devueltas.especie")}</label>
+    <input id="devEspecie${idx}" list="devEspecies${idx}" value="${escNombre(Devueltas.ESPECIES_SUGERIDAS[0])}" autocomplete="off" maxlength="60">
+    <datalist id="devEspecies${idx}">${nombres.map((n) => `<option value="${escNombre(n)}">`).join("")}</datalist>
+    <label for="devCantidad${idx}">${I18n.t("diario.devueltas.cantidad")}</label>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="secundario dev-menos" style="margin:0; width:auto; padding:8px 14px;" aria-label="−1">−</button>
+      <input id="devCantidad${idx}" inputmode="numeric" value="1" style="text-align:center; max-width:90px;">
+      <button type="button" class="secundario dev-mas" style="margin:0; width:auto; padding:8px 14px;" aria-label="+1">+</button>
+    </div>
+    <label for="devHora${idx}">${I18n.t("diario.devueltas.hora")}</label>
+    <input id="devHora${idx}" type="time" value="">
+    <label style="display:flex; gap:8px; align-items:center; font-weight:400;"><input type="checkbox" id="devGps${idx}" style="width:auto;"> ${I18n.t("diario.devueltas.gps")}</label>
+    <div class="nota-ficha">${I18n.t("diario.devueltas.ayuda")}</div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button type="button" class="principal guardar-devueltas" style="margin-top:0; flex:1;">${I18n.t("diario.devueltas.guardar")}</button>
+      <button type="button" class="secundario cancelar-devueltas" style="margin-top:0; flex:1;">${I18n.t("comun.cancelar")}</button>
+    </div>`;
+}
+async function guardarDevueltas(salida, idx, boton) {
+  const especieEscrita = document.getElementById(`devEspecie${idx}`)?.value || "";
+  const especie = EspeciesCaptura.nombreDeLista(especiesIndiceCargado, especieEscrita, especiesComunidad) || especieEscrita.trim();
+  const cantidad = Devueltas.leerCantidad(document.getElementById(`devCantidad${idx}`)?.value);
+  let punto = null;
+  if (document.getElementById(`devGps${idx}`)?.checked) {
+    try { punto = await posicionGPS(); } catch { punto = null; }
+  }
+  const fila = Devueltas.filaDevuelta({ salidaId: salida.id, especie, cantidad, hora: document.getElementById(`devHora${idx}`)?.value || null, punto });
+  if (!fila) { alert(I18n.t("diario.devueltas.falta")); return false; }
+  boton.disabled = true;
+  const { error } = await supabase.from("capturas").insert({ ...fila, user_id: usuario.id });
+  if (error) { console.warn("Devueltas:", error.message); alert(I18n.t("diario.devueltas.error")); boton.disabled = false; return false; }
+  registrarEvento("crear_devueltas", { cantidad: fila.cantidad });
+  await ajustarPicadas(salida.id);
+  return true;
+}
+
 // Cada captura implica una picada (2026-12-13): tras guardar una, las
 // picadas de la salida pasan a «en total» y nunca quedan por debajo de las
 // capturas (concluir.js). Se lee lo último de la base de datos para no pisar
@@ -2792,7 +2867,9 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
   // Recordatorio suave, nunca bloquea (Mikel, 2026-12-04): sin «¿Qué
   // buscabas?» el aprendizaje no puede saber si un rato sin picar fue un intento
   // fallido.
-  const recordatorio = Objetivo.faltaObjetivo(salida) ? `\n\n${I18n.t("diario.objetivo_recordatorio")}` : "";
+  const recordatorio = (Objetivo.faltaObjetivo(salida) ? `\n\n${I18n.t("diario.objetivo_recordatorio")}` : "")
+    // Una línea opcional, nunca obliga (Mikel: «que no sea obligatorio marcar»).
+    + (columnasDevueltas && !capturas.some(Devueltas.esDevuelta) ? `\n\n${I18n.t("diario.devueltas.recordatorio")}` : "");
   if (!confirm(`${I18n.t("diario.confirmar_concluir")}${recordatorio}`)) return;
   const marea = await mareaDeConclusion(salida.lat, salida.lon, salida.hora_inicio?.slice(0, 5), salida.hora_fin.slice(0, 5), salida.fecha);
   // Histórico previsto/real (2026-11-08, Mikel: "analiza todos los elementos
@@ -2872,7 +2949,8 @@ function mostrarFormularioEditarEntrada(iso, salida) {
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", salida.hora_inicio ? salida.hora_inicio.slice(0, 5) : null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", salida.hora_fin ? salida.hora_fin.slice(0, 5) : null);
   document.getElementById("salidaNotas").value = salida.notas || "";
-  const picadasForm = picadasMostradas(salida, cuentaCapturas(Object.values(salidasPorFecha).flat().find((e) => e.salida.id === salida.id)?.capturas || []));
+  const entradaForm = Object.values(salidasPorFecha).flat().find((e) => e.salida.id === salida.id);
+  const picadasForm = picadasMostradas(salida, cuentaCapturas([...(entradaForm?.capturas || []), ...(entradaForm?.devueltas || [])]));
   document.getElementById("salidaPicadas").value = picadasForm === null ? "" : String(picadasForm);
   document.getElementById("salidaTempSonda").value = TempSonda.textoCampo(salida.indice_factores?.temp_agua_sonda?.medida_c, I18n.usaComa());
   document.getElementById("btnGuardarSalida").textContent = I18n.t("diario.guardar_cambios");
@@ -3173,13 +3251,50 @@ async function abrirDia(iso, fechaObj) {
     btn.addEventListener("click", () => mostrarFormularioNuevaCaptura(iso, entradas[+btn.dataset.idx].salida.id));
   });
   const recargarDia = async () => { await cargarDatos(); renderCalendario(); abrirDia(iso, fechaObj); };
+  // Devueltas al mar (2026-12-13).
+  contEl.querySelectorAll(".anadir-devueltas").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = +btn.dataset.idx;
+      const caja = contEl.querySelector(`.form-devueltas[data-idx="${idx}"]`);
+      if (!caja) return;
+      caja.innerHTML = formularioDevueltasHTML(idx);
+      caja.hidden = false;
+      btn.hidden = true;
+      const campo = caja.querySelector(`#devCantidad${idx}`);
+      const mover = (d) => { campo.value = String(Math.max(1, Math.min(Devueltas.MAX_CANTIDAD, (Devueltas.leerCantidad(campo.value) || 1) + d))); };
+      caja.querySelector(".dev-menos").addEventListener("click", () => mover(-1));
+      caja.querySelector(".dev-mas").addEventListener("click", () => mover(1));
+      caja.querySelector(".cancelar-devueltas").addEventListener("click", () => { caja.hidden = true; caja.innerHTML = ""; btn.hidden = false; });
+      caja.querySelector(".guardar-devueltas").addEventListener("click", async (ev) => {
+        if (await guardarDevueltas(entradas[idx].salida, idx, ev.currentTarget)) recargarDia();
+      });
+    });
+  });
+  contEl.querySelectorAll(".cambiar-devuelta").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const n = Devueltas.leerCantidad(prompt(I18n.t("diario.devueltas.pide_cantidad"), btn.dataset.n));
+      if (!n) return;
+      const { error } = await supabase.from("capturas").update({ cantidad: n }).eq("id", btn.dataset.id).select("id");
+      if (error) { alert(I18n.t("diario.devueltas.error")); return; }
+      const salidaId = entradas.find((e) => (e.devueltas || []).some((d) => d.id === btn.dataset.id))?.salida.id;
+      await ajustarPicadas(salidaId);
+      recargarDia();
+    });
+  });
+  contEl.querySelectorAll(".borrar-devuelta").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(I18n.t("diario.devueltas.confirmar_borrar"))) return;
+      await supabase.from("capturas").delete().eq("id", btn.dataset.id);
+      recargarDia();
+    });
+  });
   contEl.querySelectorAll(".cambiar-picadas").forEach((btn) => {
     btn.addEventListener("click", async () => {
       btn.disabled = true;
       const entrada = entradas[+btn.dataset.idx];
       const salida = entrada.salida;
       const delta = Number(btn.dataset.delta);
-      const nCapturas = cuentaCapturas(entrada.capturas || []);
+      const nCapturas = cuentaCapturas([...(entrada.capturas || []), ...(entrada.devueltas || [])]);
       const nuevo = Math.max(nCapturas, Math.min(999, (picadasMostradas(salida, nCapturas) ?? 0) + delta));
       const cambio = picadasAGuardar(salida, nCapturas, nuevo) || { picadas: nuevo };
       const { data, error } = await supabase.from("salidas_pesca").update(cambio).eq("id", salida.id).select("id");
@@ -3238,7 +3353,7 @@ async function abrirDia(iso, fechaObj) {
     });
   });
   contEl.querySelectorAll(".concluir-entrada").forEach((btn) => {
-    btn.addEventListener("click", () => concluirEntrada(iso, fechaObj, entradas[+btn.dataset.idx].salida, entradas[+btn.dataset.idx].capturas || []));
+    btn.addEventListener("click", () => concluirEntrada(iso, fechaObj, entradas[+btn.dataset.idx].salida, [...(entradas[+btn.dataset.idx].capturas || []), ...(entradas[+btn.dataset.idx].devueltas || [])]));
   });
   contEl.querySelectorAll(".copiar-declaracion").forEach((btn) => {
     btn.addEventListener("click", async () => {

@@ -48,6 +48,20 @@ con txipi, «0 picadas», unas 25 cabrillas devueltas).
   salida». `sesgo-condiciones.mjs` agrupa además por `fuente_real` (boya o
   modelo). Arreglado de paso: `viento_dir` se guardaba null (Number("N")).
   Test: `test/real-salida.test.js`.
+- **🐟 Devueltas al mar** (PR con SQL, pendiente del sí de Mikel:
+  `supabase/migrations/20261213120000_capturas_devueltas.sql`, columnas
+  `capturas.devuelta` y `capturas.cantidad` 1-999; RLS igual, por fila; la
+  estadística anónima suma la cantidad). Un recuento POR SALIDA, opcional
+  («unas 25 cabrillas, en todas partes»): especie + cantidad (−/+ o
+  escrita), hora y GPS opcionales (vacíos = toda la salida). Sin talla, peso
+  ni foto; nunca bloquea el concluir (una línea opcional en el confirm).
+  Cuenta en picadas y capturas por su cantidad. La tarjeta: «2 × Breca · 25
+  × Cabrilla devueltas». `assets/js/devueltas.js`; el botón solo sale si
+  existen las columnas (`columnasDevueltas`, se pregunta con un select).
+  Aprendizaje: `matriz.mjs` les da `cantidad`, `devuelta` y `repartida` (sin
+  hora ni punto: mitad y lugar de la salida, no un punto), sin talla;
+  `datos.mjs` y `matriz.mjs` leen las columnas con respaldo si faltan. Test:
+  `test/devueltas.test.js`.
 - **Sonda**: la clave engañosa `open_meteo_c` ya no se escribe: `serie_c`
   (v 2 de `temp_agua_sonda`); las viejas se leen (`valorSerie`) y el sesgo
   separa «open_meteo» (lo que de verdad lo era, por `fuente_serie`) de
