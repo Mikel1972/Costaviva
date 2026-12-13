@@ -107,6 +107,7 @@ jobs:
       - name: Medir los reels publicados (aprendizaje)
         env:
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}  # Issues de borradores cerrados como «not planned» = descartados
         run: node scripts/marketing/reels-datos/metricas.mjs
 
       - name: Preparar el reel

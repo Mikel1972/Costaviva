@@ -14,9 +14,10 @@
 // Sin token (o caducado) no mide, avisa y recalcula el resumen con lo que ya
 // había: el robot sigue con lo aprendido hasta entonces.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { clasificar, resumir } from "./aprendizaje.mjs";
+import { clasificar, resumir, marcarRechazos } from "./aprendizaje.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -71,10 +72,32 @@ async function metrica(postId, nombre, token) {
   return typeof v === "number" ? v : null;
 }
 
+// Borradores descartados a mano: Issues del registro cerrados como «not
+// planned». Sin GH_TOKEN (o si gh falla) se sigue con lo ya marcado.
+function rechazosDeGithub(registro) {
+  if (!process.env.GH_TOKEN) return 0;
+  const repo = process.env.GITHUB_REPOSITORY || "Mikel1972/costaviva";
+  const issues = [];
+  for (const p of registro) {
+    if (p.issue == null || p.rechazada) continue;
+    try {
+      issues.push(JSON.parse(execFileSync("gh", ["api", `repos/${repo}/issues/${p.issue}`, "--jq", "{number, state, state_reason, closed_at}"], { encoding: "utf8" })));
+    } catch (e) {
+      console.log(`::warning::No se pudo leer el Issue #${p.issue}: ${String(e.message).split("\n")[0]}`);
+    }
+  }
+  return marcarRechazos(registro, issues);
+}
+
 async function main() {
   const token = process.env.META_PAGE_ACCESS_TOKEN;
   const datos = leerJson(RUTA_METRICAS, { reels: [] });
   const registro = leerJson(RUTA_REGISTRO, []);
+  const nuevos = rechazosDeGithub(registro);
+  if (nuevos) {
+    writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
+    console.log(`Borradores descartados a mano (nuevos): ${nuevos}.`);
+  }
   const porCampana = new Map(datos.reels.map((r) => [r.campana, r]));
   const ahora = Date.now();
   let medidos = 0;
@@ -110,7 +133,7 @@ async function main() {
   // Clasificación al día (el registro del robot puede haber crecido).
   const reels = [...porCampana.values()].map((r) => ({ ...r, ...(clasificar(r.campana, registro) || {}) }))
     .sort((a, b) => String(a.publicadoEn).localeCompare(String(b.publicadoEn)));
-  const resumen = resumir(reels);
+  const resumen = resumir(reels, registro.filter((p) => p.rechazada));
   mkdirSync(dirname(RUTA_METRICAS), { recursive: true });
   writeFileSync(RUTA_METRICAS, JSON.stringify({
     actualizado: new Date(ahora).toISOString(),

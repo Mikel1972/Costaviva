@@ -78,18 +78,24 @@ const cifrasFrentes = {
   doi: "10.48670/moi-00152", dataset: "x", umbral: 0.1, km_celda: 1.8, escala: [12, 16],
   fechas: ["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"],
   km_frentes: [40, 42, 50, 61, 58, 70, 66, 72, 81.4], pct_mar: [1, 1, 1, 1, 1, 1, 1, 1, 1], hace_semana_km: 50,
-  principal: { lon: -9.2, lat: 42.6, km: 34.2, gradiente: 0.2, pueblo: "Ribeira", km_pueblo: 18, calida: { valor: 14.6, lon: -9.1, lat: 42.6 }, fria: { valor: 13.4, lon: -9.3, lat: 42.6 } },
+  principal: { lon: -9.2, lat: 42.6, km: 34.2, gradiente: 0.2, pueblo: "Ribeira", km_pueblo: 12, px_largo: 420, a_la_vista: true, calida: { valor: 15.2, lon: -9.1, lat: 42.6 }, fria: { valor: 13.4, lon: -9.3, lat: 42.6 } },
 };
 
 test("frentes: umbral honesto, textos con cifras reales y créditos", () => {
   const z = zona("galicia-rias-baixas");
   const g = frentes.guion(cifrasFrentes, z);
   assert.equal(g.respuesta, "Frente a Ribeira");
-  assert.equal(g.respuestaSub, "14,6 °C a un lado y 13,4 °C al otro");
+  assert.equal(g.respuestaSub, "15,2 °C a un lado y 13,4 °C al otro");
   assert.equal(g.valoresTexto.at(-1), "81 km");
   assert.match(g.pregunta, /^¿Dónde se juntan dos aguas hoy en las Rías Baixas\?$/);
   assert.equal(frentes.guion({ ...cifrasFrentes, principal: { ...cifrasFrentes.principal, km: 8 } }, z), null);
   assert.equal(frentes.guion({ ...cifrasFrentes, principal: { ...cifrasFrentes.principal, fria: { valor: 14.3 } } }, z), null);
+  // El descartado por Mikel (Asturias, 13/12): 0,8 °C, 21 km, a 26 km de Avilés -> no.
+  const asturias = { ...cifrasFrentes.principal, km: 20.8, km_pueblo: 25.9, px_largo: 180, calida: { valor: 14.82 }, fria: { valor: 14.01 } };
+  assert.equal(frentes.guion({ ...cifrasFrentes, principal: asturias }, z), null);
+  assert.equal(frentes.guion({ ...cifrasFrentes, principal: { ...cifrasFrentes.principal, km_pueblo: 22 } }, z), null, "lejos de un pueblo");
+  assert.equal(frentes.guion({ ...cifrasFrentes, principal: { ...cifrasFrentes.principal, px_largo: 200 } }, z), null, "pequeño en el vídeo");
+  assert.equal(frentes.guion({ ...cifrasFrentes, principal: { ...cifrasFrentes.principal, a_la_vista: false } }, z), null, "tapado");
   const t = frentes.pie(g, z, cifrasFrentes, PIE);
   assert.match(t, /No es garantía de pescado/);
   assert.match(t, /Hace una semana eran 50 km/);
@@ -236,4 +242,29 @@ test("faros: guion con la luna de esa noche y los faros con nombre", () => {
   const t = faros.pie(g, z, c, PIE);
   assert.match(t, /© OpenStreetMap contributors \(ODbL\)/);
   assert.match(t, /para navegar, la carta náutica/);
+});
+
+test("aprendizaje: un borrador descartado a mano puntúa muy mal y no se repite pronto", async () => {
+  const { resumir, marcarRechazos, rechazadoReciente, RECHAZO } = await import("../scripts/marketing/reels-datos/aprendizaje.mjs");
+  const registro = [
+    { campana: "20261218-reel-datos-frentes-asturias", formato: "frentes", zona: "asturias", idioma: "es", mercado: "es", issue: 874 },
+    { campana: "20261217-reel-datos-faros-costa-da-morte", formato: "faros", zona: "costa-da-morte", idioma: "es", mercado: "es", issue: 873 },
+  ];
+  const n = marcarRechazos(registro, [
+    { number: 874, state: "closed", state_reason: "not_planned", closed_at: "2026-12-13T17:30:00Z" },
+    { number: 873, state: "open", state_reason: null },
+  ]);
+  assert.equal(n, 1);
+  assert.ok(registro[0].rechazada && !registro[1].rechazada);
+  const r = resumir([], registro.filter((p) => p.rechazada));
+  assert.equal(r.formatos.frentes.media, RECHAZO);
+  assert.ok(r.combos["frentes|asturias|es"].puntuacion < -1);
+  assert.ok(rechazadoReciente(registro, "frentes", "asturias", "2026-12-20"));
+  assert.ok(!rechazadoReciente(registro, "frentes", "asturias", "2027-03-01"), "pasados 60 días vuelve a poder salir");
+  const e = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: r, historial: registro, aleatorio: () => 0.1, hoy: "2026-12-20" });
+  assert.ok(e.candidatos.every((c) => !(c.formato === "frentes" && c.zona === "asturias")));
+  assert.ok(e.candidatos.findIndex((c) => c.formato === "frentes") > e.candidatos.findIndex((c) => c.formato === "sst"), "frentes baja en la lista");
+  // Tres descartes de un formato lo vetan, como tres reels malos.
+  const tres = ["a", "b", "c"].map((x) => ({ campana: x, formato: "frentes", zona: x, rechazada: true }));
+  assert.deepEqual(resumir([], tres).vetados, ["frentes"]);
 });

@@ -148,8 +148,14 @@ def analizar(z, d):
             if vc is not None and vf is not None:
                 break
         pueblo, kmp = geo.cercano(z["lugares"], lon, lat)
+        # ¿Se ve bien en el vídeo? Largo del frente en píxeles (diagonal de su
+        # caja) y si su punto marcado cae en la parte que no tapa Instagram.
+        cx, cy = comun.a_pixel(comun.caja(z), LO[celdas], LA[celdas])
+        px_largo = float(np.hypot(cx.max() - cx.min(), cy.max() - cy.min()))
+        mx, my = comun.a_pixel(comun.caja(z), lon, lat)
         principal = {"lon": round(lon, 3), "lat": round(lat, 3), "km": round(float(celdas.sum()) * kc, 1),
                      "gradiente": round(gmax, 3), "pueblo": pueblo, "km_pueblo": kmp,
+                     "px_largo": round(px_largo), "a_la_vista": bool(comun.visible(float(mx), float(my))),
                      "calida": None if vc is None else {"valor": round(vc, 2), "lon": round(cal[0], 3), "lat": round(cal[1], 3)},
                      "fria": None if vf is None else {"valor": round(vf, 2), "lon": round(fri[0], 3), "lat": round(fri[1], 3)}}
     visibles = sst[:, dentro & np.isfinite(sst[-1])]

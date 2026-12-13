@@ -8,12 +8,18 @@ import { grados, num, fechaCorta, fechaLarga } from "../formato.mjs";
 import { sinCortes } from "./sst.mjs";
 import { COPERNICUS, GEBCO, cierre, finalPie, limpio, kmTexto } from "./textos.mjs";
 
-export const UMBRAL = { km: 15, delta: 0.6, kmPueblo: 30 };
+// 2026-12-13, Mikel descartó el primero (Asturias, 0,8 °C, 21 km a 26 km de
+// Avilés): «El de frentes no dice nada». Ahora solo sale un frente que se vea
+// a la primera: ≥ 1,5 °C de un lado a otro, ≥ 30 km de largo, ≥ 300 px en el
+// vídeo (casi un tercio del ancho), con su punto a la vista y a ≤ 15 km de un
+// pueblo rotulado. Si no, esa semana no hay frentes.
+export const UMBRAL = { km: 30, delta: 1.5, kmPueblo: 15, px: 300 };
 
 export function hayFrente(cifras) {
   const p = cifras?.principal;
   if (!p || !p.calida || !p.fria) return false;
-  return p.km >= UMBRAL.km && p.calida.valor - p.fria.valor >= UMBRAL.delta && p.km_pueblo <= UMBRAL.kmPueblo;
+  return p.km >= UMBRAL.km && p.calida.valor - p.fria.valor >= UMBRAL.delta && p.km_pueblo <= UMBRAL.kmPueblo
+    && (p.px_largo ?? 0) >= UMBRAL.px && p.a_la_vista === true;
 }
 
 export function guion(cifras, zona) {
