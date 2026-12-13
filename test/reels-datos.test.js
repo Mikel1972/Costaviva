@@ -8,6 +8,8 @@ import { num, grados, delta, fechaCorta, fechaLarga, diaSemana, ddmm, semanas } 
 import { candidatos, elegirGancho, guion, pie, sinCortes } from "../scripts/marketing/reels-datos/formatos/sst.mjs";
 import { FORMATOS } from "../scripts/marketing/reels-datos/formatos/index.mjs";
 import { puntuar, resumir, elegir, azar, clasificar, mediana, preferenciasGancho } from "../scripts/marketing/reels-datos/aprendizaje.mjs";
+import { permitido } from "../scripts/marketing/reels-datos/calendario.mjs";
+import * as vacia from "../scripts/marketing/reels-datos/formatos/vacia.mjs";
 import { proponerHueco, construirPieza, tituloIssue, cuerpoIssue, campana, ocupadasDeIssues, momentoUtc } from "../scripts/marketing/reels-datos/pieza.mjs";
 import * as temporal from "../scripts/marketing/reels-datos/formatos/temporal.mjs";
 import * as corrientes from "../scripts/marketing/reels-datos/formatos/corrientes.mjs";
@@ -125,7 +127,7 @@ test("zonas: todas con máscara, producto y pueblos; NZ en inglés", () => {
     if (z.mercado === "nz") assert.ok(z.id.startsWith("nz-"), "las zonas de NZ empiezan por nz- (la campaña lleva -nz-)");
   }
   assert.ok(ids.size >= 20);
-  for (const f of FORMATOS) for (const k of ["descargar", "analizar", "render"]) {
+  for (const f of FORMATOS.filter((x) => x.scripts)) for (const k of ["descargar", "analizar", "render"]) {
     assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/${f.scripts[k]}`, import.meta.url)), `${f.id}: falta ${k}`);
   }
 });
@@ -302,4 +304,71 @@ test("elector: el temporal solo sale por su disparador", () => {
   assert.ok(r.candidatos.every((c) => c.formato !== "temporal"));
   assert.ok(r.candidatos.some((c) => c.formato === "corrientes" && c.zona === "estrecho"));
   assert.ok(r.candidatos.every((c) => !(c.formato === "sst" && c.zona === "estrecho")));
+});
+
+// «Vacía el mar» (2026-12-13): prioridad del robot, pero con cadencia (Mikel:
+// «lo de vaciar, no todas seguidas»).
+test("vacia: la puntuación de partida más alta, pero nunca dos seguidos ni más de 1 de cada 3 ni 2 en una semana", () => {
+  const hoy = "2026-12-20";
+  const f = vacia.default;
+  const sinDatos = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: {}, historial: [], aleatorio: () => 0.1, hoy });
+  assert.equal(sinDatos.candidatos[0].formato, "vacia", "sin métricas, vacia va primero");
+  // Con métricas de otros formatos buenas, sigue arriba por su prior.
+  const resumen = { formatos: { sst: { n: 2, puntuacion: 0.8 } }, combos: {} };
+  assert.equal(elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen, historial: [], aleatorio: () => 0.1, hoy }).candidatos[0].formato, "vacia");
+  const b = (formato, fecha, mercado = "es", zona = "galicia-coruna") => ({ formato, fecha, creadoEn: `${fecha}T10:00:00Z`, mercado, zona });
+  const z = ZONAS.zonas.find((x) => x.id === "asturias");
+  const ok = (h) => permitido(f, z, { historial: h, hoy, mercado: "es" });
+  // El último borrador fue vacia → no.
+  assert.equal(ok([b("sst", "2026-12-01"), b("vacia", "2026-12-05", "es", "canarias")]), false);
+  // Uno entre medias tampoco basta (como mucho 1 de cada 3).
+  assert.equal(ok([b("vacia", "2026-12-05", "es", "canarias"), b("sst", "2026-12-08")]), false);
+  // Dos de otros formatos después y más de una semana → sí.
+  assert.equal(ok([b("vacia", "2026-12-05", "es", "canarias"), b("sst", "2026-12-08"), b("corrientes", "2026-12-10", "es", "estrecho")]), true);
+  // Dos de otros formatos después, pero el vacia es de hace menos de 7 días → no (uno por semana).
+  assert.equal(ok([b("vacia", "2026-12-16", "es", "canarias"), b("sst", "2026-12-17"), b("sst", "2026-12-18")]), false);
+  // Cada mercado lleva su cuenta: un vacia de NZ no frena el de España.
+  assert.equal(ok([b("sst", "2026-12-01"), b("frentes", "2026-12-02"), b("vacia", "2026-12-19", "nz", "nz-wellington")]), true);
+  // En el elector: con vacia el último, propone otro formato.
+  const r = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: {}, historial: [b("vacia", "2026-12-05", "es", "canarias")], aleatorio: () => 0.1, hoy });
+  assert.ok(r.candidatos.length && r.candidatos.every((c) => c.formato !== "vacia"));
+  // Simulación de 15 borradores seguidos (uno cada 3 días) con el elector:
+  // nunca dos vacia seguidos, como mucho 1 de cada 3, y cada zona una vez.
+  const hist = [];
+  for (let i = 0; i < 15; i++) {
+    const dia = new Date(Date.UTC(2026, 11, 20 + 3 * i)).toISOString().slice(0, 10);
+    const e = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: {}, historial: hist, aleatorio: () => 0.1, hoy: dia });
+    const c = e.candidatos[0];
+    hist.push({ formato: c.formato, zona: c.zona, mercado: "es", fecha: dia, creadoEn: `${dia}T10:00:00Z` });
+  }
+  const seq = hist.map((h) => h.formato);
+  assert.ok(seq.includes("vacia"), seq.join(","));
+  for (let i = 2; i < seq.length; i++) assert.ok(seq.slice(i - 2, i + 1).filter((x) => x === "vacia").length <= 1, seq.join(","));
+  const zonasVacia = hist.filter((h) => h.formato === "vacia").map((h) => h.zona);
+  assert.equal(new Set(zonasVacia).size, zonasVacia.length);
+  // A mano (formato forzado) no cuenta la cadencia.
+  const mano = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", resumen: {}, historial: [b("vacia", "2026-12-19", "es", "canarias")], forzar: { formato: "vacia", zona: "asturias" }, hoy });
+  assert.equal(mano.candidatos[0].formato, "vacia");
+});
+
+test("vacia: zonas con página y guion; las ya publicadas a mano no se repiten; pie con enlace a la página y UTM", () => {
+  assert.equal(vacia.default.zonas(zona("euskadi")), false, "la vasca ya se publicó a mano");
+  assert.equal(vacia.default.zonas(zona("nz-hauraki")), false);
+  assert.ok(vacia.default.zonas(zona("asturias")));
+  assert.ok(vacia.default.zonas(zona("nz-wellington")));
+  assert.equal(vacia.default.zonas(zona("valencia")), false);
+  for (const [id, frase, ruta] of [["asturias", /cañón de Avilés/, "/vacia-el-mar/asturias"], ["nz-wellington", /Cook Strait Canyon/, "/en/drain-the-sea/cook-strait"]]) {
+    const z = zona(id);
+    const c = vacia.cifras(z);
+    const g = vacia.guion(c, z);
+    assert.equal(g.gancho, "vaciar");
+    const t = vacia.pie(g, z, c, { campana: `20261216-reel-datos-vacia-${id}`, red: "instagram" });
+    assert.ok(t.includes(`costaviva.org${ruta}?utm_source=instagram&utm_medium=social&utm_campaign=20261216-reel-datos-vacia-${id}`));
+    assert.match(t, frase);
+    assert.match(t, /No sirve para navegar|Not for navigation/);
+    assert.match(t, z.idioma === "es" ? /Mándaselo a quien pesca contigo/ : /Send this to your fishing buddy/);
+    assert.doesNotMatch(t, /\{rasgo\}/);
+  }
+  assert.equal(clasificar("20261213-reel-vacia-el-mar").formato, "vacia");
+  assert.equal(clasificar("20261214-reel-drain-hauraki-nz").formato, "vacia");
 });

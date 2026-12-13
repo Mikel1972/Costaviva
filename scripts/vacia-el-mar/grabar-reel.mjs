@@ -18,12 +18,14 @@ import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { prepararContexto, ORIGEN } from "../../test/navegador/web.mjs";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
+import { GUIONES_ZONAS } from "./guiones.mjs";
 
 const [zona, salida, ...resto] = process.argv.slice(2);
 if (!zona || !salida) { console.error("Uso: node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros a,b,c]"); process.exit(1); }
 const soloCuadros = resto[0] === "--cuadros" ? resto[1].split(",").map(Number) : null;
 // 540×960 CSS a densidad 2 = 1080×1920: etiquetas legibles en el móvil.
-const FPS = 30, W = 540, H = 960, ALTO_UTIL = 630, DPR = 2;
+// VACIA_FPS (p. ej. 6): ensayo rápido del robot en las PR, mismo guion con menos cuadros.
+const FPS = Number(process.env.VACIA_FPS) || 30, W = 540, H = 960, ALTO_UTIL = 630, DPR = 2;
 
 const suave = (x) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const tramo = (t, a, b) => suave((t - a) / (b - a));
@@ -119,6 +121,8 @@ const GUIONES = {
   },
 };
 
+// Zonas nuevas (2026-12-13): guion común de scripts/vacia-el-mar/guiones.mjs.
+Object.assign(GUIONES, GUIONES_ZONAS);
 const G = GUIONES[zona], pagina = paginaDeZona(zona);
 if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
 const carpeta = join(dirname(salida), `cuadros-${zona}`);
@@ -145,6 +149,11 @@ await p.addStyleTag({ content: `
   .escena { position: fixed !important; inset: 0 !important; height: auto !important; border: 0 !important; border-radius: 0 !important; }
   .nivel-cifra, #ver-todo, #completa, #norte, .ayuda, #pista, .cargando, #sin-webgl { display: none !important; }
   .et { transition: none !important; }` });
+// Guiones nuevos: el contador «NIVEL DEL MAR» de la página abajo, grande (la cifra que cambia).
+if (G.contador) await p.addStyleTag({ content: `
+  .nivel-cifra { display: block !important; left: 0 !important; right: 0 !important; top: auto !important; bottom: 62px !important; text-align: center; }
+  .nivel-cifra .rotulo { font-size: 15px !important; }
+  .nivel-cifra output { font-size: 52px !important; }` });
 await p.evaluate(() => window.dispatchEvent(new Event("resize")));
 await p.waitForTimeout(1500);
 const inicial = await p.evaluate(() => window.__vaciaElMar.camara());

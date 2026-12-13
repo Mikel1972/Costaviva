@@ -8622,3 +8622,55 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
   España, 94 % hombres, 54 % de 45 a 64 años (85 % con más de 35). Letras
   grandes y ritmo tranquilo; compartir pensando en WhatsApp; cuidar también
   Facebook, donde está mucho de ese público.
+
+## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
+
+Caso real: el reel «Vacía el mar» de la costa vasca (13/12 12:00) hizo 2.864
+reproducciones en 4 h 40, 15 s de visionado medio, 15 guardados, 26 visitas
+al perfil, 7 clics al enlace de la bio y las 2 primeras altas orgánicas desde
+Instagram; el del mapa de temperatura, ~2.300 en total y 0 clics. Mikel: que
+sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
+
+- **Zonas nuevas** (PR #870; 1,6-3,2 MB cada una, la vasca pesa 33: sin
+  batimetría fina; foto fina solo alrededor del puerto del reel, `FINAS` de
+  `fotos.py` con `caja`): `/vacia-el-mar/asturias` (cañón de Avilés −3.279 m y
+  llanura abisal −4.723 m en sus etiquetas; foto fina en Cudillero),
+  `/vacia-el-mar/tenerife` (la isla entera, del canal de Gran Canaria −2.681 m
+  al Teide; Los Cristianos), `/vacia-el-mar/rias-baixas` (talud −2.229 m;
+  puerto de Vigo), todas EMODnet + PNOA, y `/en/drain-the-sea/cook-strait`
+  (GEBCO suavizado con `suavizar_mar_km`, sin terrazas; LINZ: satélite de
+  10 m, rurales de Wellington y Marlborough y la urbana de 7,5 cm solo para
+  las fotos de cerca, `max_res_m` en `CAPAS_FOTO_ZONA` de `linz_nz.py`; puerto
+  de Wellington). Regiones de datos en `scripts/marketing/reel-fondo/regiones/`.
+  Zona nueva = región + entrada en `ZONAS` de `preparar.mjs` + `FUENTES`/`FINAS`
+  de `fotos.py` + id en `ZONAS` del cálculo + página en `PAGINAS_VACIA` (con
+  `fecha` para el sitemap) + OG (`SOLO=<zona> captura-og.mjs`) + navegador.
+- **Guion común** (`scripts/vacia-el-mar/guiones.mjs`, `ZONAS_REEL`): la
+  receta del vasco (pregunta con el sitio 0-3 s, vaciado 3-10 s, rasgo
+  10-18 s, puerto con el mar a `nivelPuerto` 18-25 s, el mar vuelve), norte
+  arriba siempre, contador «NIVEL DEL MAR» abajo. Las cifras de los rótulos
+  salen de los datos: la profundidad de la etiqueta del rasgo redondeada hacia
+  abajo («más de 3.200 m») y la cota del guion en el puerto; lo comprueba
+  `test/vacia-el-mar.test.js`. De cerca, el fondo de −3.000 a −4.800 m es un
+  azul casi liso: el rasgo se recorre de lejos (`dEje` ~30 km).
+- **Montaje** (`scripts/vacia-el-mar/montar-reel.mjs`): rótulos (Playwright,
+  Fraunces/Atkinson), cierre de 3,5 s «Ahora tú · Vacía el mar en 3D ·
+  costaviva.org/<página>» + «Mándaselo a quien pesca contigo», música propia
+  (`reels-datos/musica.py`) y hoja de contactos.
+- **Formato `vacia` del robot** (`formatos/vacia.mjs`): sin descargas; graba
+  en Actions con el Chrome del runner y WebGL por SwiftShader (comprobado en
+  la PR #871: ~0,65 fotogramas/s, unos 25 min los 870; `timeout-minutes: 75`).
+  Solo zonas con `revisado: true` en `ZONAS_REEL` (alguien ha mirado los
+  fotogramas): hoy Asturias, Tenerife y Cook Strait; Rías Baixas tiene guion
+  pero falta afinarlo (en el ensayo el puerto de Vigo quedaba bajo el rótulo). Pie con enlace a la página de la zona
+  y UTM. Zonas del robot con `vacia` en `zonas.json`; las ya publicadas a mano
+  (vasco, Hauraki) están en `HECHAS` y cada zona sale una sola vez.
+  **Prioridad con cadencia**: `prior` 1,5 en `aprendizaje.mjs` (la
+  puntuación del formato se encoge hacia él, no hacia 0) y, con
+  `calendario.mjs`, `cuota { max: 1, ventana: 3 }` + `cadaDias: 7` +
+  `unaVezPorZona`: nunca dos `vacia` seguidos en un mercado, como mucho 1 de
+  cada 3 y uno por semana; a mano no cuenta. Las campañas
+  `reel-vacia-el-mar`/`reel-drain-hauraki` se clasifican como `vacia`, así
+  que sus métricas de Instagram lo mantienen
+  arriba (o lo bajan) como a los demás. Ensayo de las PR a 6 fotogramas/s
+  (`VACIA_FPS`).

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Zonas del robot de reels de datos (2026-12-12). Una zona = una caja de mapa vertical (centro + alto en grados de latitud; el ancho sale solo con el aspecto del vídeo), los pueblos que se rotulan (solo pueblos y regiones, nunca puntos de pesca), la franja para las cifras (cajas lon0,lat0,lon1,lat1 donde cuenta la costa; vacío = toda la caja) y el producto de Copernicus Marine. Las máscaras de tierra (mascaras/<id>.png) salen de GEBCO con preparar_mascaras.py: si se cambia una caja, hay que regenerarla.",
+  "_comentario": "Zonas del robot de reels de datos (2026-12-12). Una zona = una caja de mapa vertical (centro + alto en grados de latitud; el ancho sale solo con el aspecto del vídeo), los pueblos que se rotulan (solo pueblos y regiones, nunca puntos de pesca), la franja para las cifras (cajas lon0,lat0,lon1,lat1 donde cuenta la costa; vacío = toda la caja) y el producto de Copernicus Marine. Las máscaras de tierra (mascaras/<id>.png) salen de GEBCO con preparar_mascaras.py: si se cambia una caja, hay que regenerarla. `vacia` (2026-12-13): id de la zona de «Vacía el mar» (assets/vacia-el-mar/zonas/) que le toca a esta zona en el formato vacia.",
   "productos": {
     "atl": { "dataset": "IFREMER-ATL-SST-L4-NRT-OBS_FULL_TIME_SERIE", "producto": "SST_ATL_SST_L4_NRT_OBSERVATIONS_010_025", "doi": "10.48670/moi-00152", "resolucion": 0.02 },
     "med": { "dataset": "SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2", "producto": "SST_MED_SST_L4_NRT_OBSERVATIONS_010_004", "doi": "10.48670/moi-00172", "resolucion": 0.0083 },
@@ -11,7 +11,7 @@
   },
   "zonas": [
     {
-      "id": "euskadi", "mercado": "es", "idioma": "es", "producto": "atl",
+      "id": "euskadi", "mercado": "es", "idioma": "es", "producto": "atl", "vacia": "vasco",
       "lugar": "la costa vasca", "donde": "en la costa vasca",
       "centro": [-2.4, 43.66], "alto": 1.5,
       "lugares": [["Bilbao", -2.935, 43.263, "d"], ["Bermeo", -2.722, 43.42, "i"], ["Lekeitio", -2.505, 43.363, "d"], ["Getaria", -2.204, 43.303, "d"], ["Donostia", -1.981, 43.318, "d"]],
@@ -27,7 +27,7 @@
       "hashtags": ["#cantabria", "#cantabrico", "#santander"]
     },
     {
-      "id": "asturias", "mercado": "es", "idioma": "es", "producto": "atl",
+      "id": "asturias", "mercado": "es", "idioma": "es", "producto": "atl", "vacia": "asturias",
       "lugar": "Asturias", "donde": "en Asturias",
       "centro": [-5.65, 43.92], "alto": 2.1,
       "lugares": [["Luarca", -6.537, 43.543, "d"], ["Avilés", -5.925, 43.556, "i"], ["Gijón", -5.66, 43.545, "d"], ["Ribadesella", -5.06, 43.46, "d"]],
@@ -43,7 +43,7 @@
       "hashtags": ["#galicia", "#acoruna", "#costadamorte"]
     },
     {
-      "id": "galicia-rias-baixas", "mercado": "es", "idioma": "es", "producto": "atl",
+      "id": "galicia-rias-baixas", "mercado": "es", "idioma": "es", "producto": "atl", "vacia": "rias-baixas",
       "lugar": "las Rías Baixas", "donde": "en las Rías Baixas",
       "centro": [-9.0, 42.42], "alto": 1.35,
       "lugares": [["Muros", -9.06, 42.775, "d"], ["Ribeira", -8.99, 42.555, "d"], ["Sanxenxo", -8.81, 42.40, "d"], ["Pontevedra", -8.645, 42.43, "d"], ["Vigo", -8.72, 42.24, "d"], ["Baiona", -8.85, 42.118, "d"]],
@@ -133,7 +133,7 @@
       "hashtags": ["#baleares", "#mallorca", "#menorca", "#ibiza"]
     },
     {
-      "id": "canarias", "mercado": "es", "tz": "Atlantic/Canary", "idioma": "es", "producto": "atl",
+      "id": "canarias", "mercado": "es", "tz": "Atlantic/Canary", "idioma": "es", "producto": "atl", "vacia": "tenerife",
       "lugar": "Canarias", "donde": "en Canarias",
       "centro": [-15.75, 28.65], "alto": 5.6,
       "lugares": [["Santa Cruz de La Palma", -17.76, 28.68, "d"], ["Santa Cruz de Tenerife", -16.25, 28.47, "d"], ["Las Palmas", -15.42, 28.12, "d"], ["Arrecife", -13.55, 28.96, "i"]],
@@ -141,7 +141,7 @@
       "hashtags": ["#canarias", "#tenerife", "#grancanaria", "#pescacanarias"]
     },
     {
-      "id": "nz-hauraki", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "id": "nz-hauraki", "mercado": "nz", "idioma": "en", "producto": "glo", "vacia": "hauraki",
       "lugar": "the Hauraki Gulf", "donde": "in the Hauraki Gulf",
       "centro": [175.15, -36.55], "alto": 1.8,
       "lugares": [["Whangaparāoa", 174.75, -36.63, "i"], ["Auckland", 174.76, -36.85, "i"], ["Waiheke Island", 175.05, -36.80, "d"], ["Coromandel", 175.50, -36.76, "d"], ["Great Barrier Island", 175.42, -36.20, "d"], ["Thames", 175.54, -37.14, "d"]],
@@ -165,7 +165,7 @@
       "hashtags": ["#northland", "#bayofislands", "#nzfishing", "#fishingnz"]
     },
     {
-      "id": "nz-wellington", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "id": "nz-wellington", "mercado": "nz", "idioma": "en", "producto": "glo", "vacia": "cook-strait",
       "formatos": ["sst", "temporal", "corrientes"],
       "lectura": { "caja": [174.45, -41.42, 174.7, -41.2], "nombre": "In Cook Strait", "eje": 135, "positivo": "toward the Pacific", "negativo": "toward the Tasman" },
       "lugar": "Cook Strait", "donde": "around Wellington and Cook Strait",

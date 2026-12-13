@@ -18,6 +18,8 @@ import afloramiento from "./afloramiento.mjs";
 import pluma from "./pluma.mjs";
 import viento from "./viento.mjs";
 import faros from "./faros.mjs";
+// «Vacía el mar» (2026-12-13, prioridad de Mikel con cadencia).
+import vacia from "./vacia.mjs";
 
 // disparador: true = solo cuando sus datos lo piden (temporal, afloramiento,
 //   pluma de río, viento del finde); se miran en este orden.
@@ -25,7 +27,10 @@ import faros from "./faros.mjs";
 // clave(cifras) / fuerza(cifras): para no repetir un suceso y ordenar zonas.
 // necesitaFecha: true = baja los datos del día de publicación (--fecha).
 // antelacionDias: hueco de publicación desde mañana (1) en vez de pasado mañana (2).
-export const FORMATOS = [sst, temporal, corrientes, frentes, bonito, faros, pluma, afloramiento, viento];
+// prior: puntuación de partida mientras no tiene métricas propias (vacia).
+// cifras(zona) / renderizar({ guion, salida, hoja, semilla }): formatos en JS,
+// sin scripts de Python (vacia).
+export const FORMATOS = [sst, temporal, corrientes, frentes, bonito, faros, pluma, afloramiento, viento, vacia];
 
 export function formato(id) {
   const f = FORMATOS.find((x) => x.id === id);
