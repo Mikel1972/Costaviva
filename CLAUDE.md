@@ -7837,6 +7837,36 @@ Open-Meteo**. Lógica pura en `assets/js/avisos-agua.js` (tests
   cambio de versión: antes eran siempre null y no hay dato diario de
   Copernicus anterior al primer día del robot. En la exportación anónima,
   `anomalia_temp_agua` (rejilla 0,5) y la categoría `ola_calor_marina`.
+## Puerto de salida en barco: puertos de OSM y los más cercanos (2026-12-13)
+
+Mikel: «En el diario, cuando le doy a puerto de salida no me aparece el menú
+de puertos. Debiera sugerir los más cercanos al GPS del momento.» Causa: en
+barco el desplegable solo ofrecía spots de tipo `embarcacion` (los ~90 fijos
+son todos de costa), así que salía «Mi ubicación» y nada más.
+
+- Datos: `assets/datos/puertos-salida.json` (~70 KB; `[id, nombre, lat, lon,
+  pais]`), OpenStreetMap por Overpass (marinas, `harbour`, `landuse=harbour`,
+  `seamark:type=harbour`; rampas `leisure=slipway` solo en NZ), **ODbL** (lo
+  dice el JSON y la nota bajo el desplegable). Lo genera A MANO
+  `scripts/puertos/generar-puertos-salida.mjs` (cajas de ES con islas, PT con
+  Azores y Madeira, NZ; sin Francia ni Gibraltar; fuera lo que esté tierra
+  adentro a > 3 km de la orilla, astilleros, ferris, etc.; nombres genéricos
+  con el pueblo de `pueblos-costa.json`). La réplica de Overpass que
+  respondía: `maps.mail.ru` (`--cache DIR` para reintentar por cajas). Los
+  `puertos.json` de la flota y las lonxas son otra cosa (AIS), no se tocan.
+- Desplegable en barco: «Mi ubicación», «📍 Cerca de ti» (8 puertos más
+  cercanos a ≤ 80 km, con km; GPS de una vez con tope de 10 s, sin bloquear:
+  se pinta ya y se repinta al llegar sin perder lo elegido; sin GPS, «Cerca
+  de tu última salida»), favoritos y ubicaciones de barco propias, y el resto
+  «Puertos · <región>» (la del punto primero, alfabético). En costa y
+  submarinismo, si el permiso de ubicación ya está dado, los 5 spots más
+  cercanos arriba.
+- Valor `puerto:<id>` en `spot_slug` (nunca choca con un spot); `spot_nombre`,
+  `lat` y `lon` los del puerto. Al editar, el sitio guardado se conserva
+  aunque ya no esté en las listas (`sitioEditado`). Lógica pura en
+  `assets/js/puertos-salida.js`; tests `test/puertos-salida.test.js` y
+  `test/navegador/diario-puertos.test.mjs` (GPS simulado en Bermeo).
+
 ## Avistamientos del diario (2026-12-08)
 
 Idea de las Ocean Sessions de Copernicus (previsión de medusas con lo que ve

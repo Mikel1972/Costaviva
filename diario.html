@@ -333,6 +333,8 @@ import * as ColaSinConexion from "/assets/js/cola-sin-conexion.js";
 // Desplegable de especie por bloques: «En este spot», resto y «Otra» (2026-12-04).
 import * as EspeciesCaptura from "/assets/js/especies-captura.js";
 import * as PuntoCaptura from "/assets/js/punto-captura.js";
+// Puerto de salida en barco: puertos de OSM, los más cercanos primero (2026-12-13).
+import * as Puertos from "/assets/js/puertos-salida.js";
 // ¿Qué buscabas? de la salida (2026-12-04, aprendizaje por momentos).
 import * as Objetivo from "/assets/js/objetivo-salida.js";
 import { declaracionNecesaria, puntoEnEspanaOPortugal, textoParaDeclarar, etiquetaFinActividad, icsRecordatorio, leerDeclaradas, marcarDeclarada } from "/assets/js/declaracion-capturas.js";
@@ -1437,16 +1439,142 @@ const etiquetaTipoSalida = { costa: I18n.t("mapa.ubic.tipo_costa"), embarcacion:
 // spotEncajaConTipoSalida) — cambiar el tipo de salida cambia qué spots
 // tiene sentido ofrecer, así que las <option> del Spot se regeneran cada
 // vez que cambia el tipo, no una sola vez al abrir el formulario.
+//
+// En barco (2026-12-13, Mikel: «cuando le doy a puerto de salida no me
+// aparece el menú de puertos. Debiera sugerir los más cercanos al GPS del
+// momento»): «Mi ubicación», los puertos más cercanos al GPS (o, sin él, a
+// la última salida), las ubicaciones de barco propias y favoritas, y el resto
+// de puertos por región. Los puertos van con valor «puerto:<id>»
+// (assets/js/puertos-salida.js) para no chocar con los slugs de los spots.
+let puertosSalida = null;          // [{ id, nombre, lat, lon, pais }] o null (sin cargar)
+let promesaPuertos = null;
+let posicionFormulario = null;     // { lat, lon } del GPS de este rato
+let promesaPosicion = null;
+let sitioEditado = null;           // { slug, nombre, lat, lon } de la salida que se edita
+function cargarPuertosSalida() {
+  if (!promesaPuertos) {
+    promesaPuertos = fetch("/assets/datos/puertos-salida.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { puertosSalida = Puertos.puertosDeJson(j); return puertosSalida; })
+      .catch((e) => { console.warn("Puertos de salida no disponibles:", e?.message); promesaPuertos = null; puertosSalida = puertosSalida || []; return puertosSalida; });
+  }
+  return promesaPuertos;
+}
+// GPS de una vez, con tope de tiempo; nunca bloquea el formulario. En costa
+// y submarinismo solo si el permiso ya está dado (no se pregunta por esto).
+async function pedirPosicionFormulario(soloSiPermitido) {
+  if (posicionFormulario) return posicionFormulario;
+  if (!navigator.geolocation) return null;
+  if (soloSiPermitido) {
+    try {
+      const est = await navigator.permissions?.query({ name: "geolocation" });
+      if (est?.state !== "granted") return null;
+    } catch (e) { return null; }
+  }
+  if (!promesaPosicion) {
+    promesaPosicion = new Promise((res) => navigator.geolocation.getCurrentPosition(
+      (pos) => { posicionFormulario = { lat: pos.coords.latitude, lon: pos.coords.longitude }; res(posicionFormulario); },
+      () => { promesaPosicion = null; res(null); },
+      { timeout: 10000, maximumAge: 300000, enableHighAccuracy: false },
+    ));
+  }
+  return promesaPosicion;
+}
+function puntoDeReferencia() {
+  if (posicionFormulario) return { punto: posicionFormulario, gps: true };
+  const ultima = Puertos.puntoDeUltimaSalida(Object.values(salidasPorFecha).flat().map((e) => e.salida));
+  return ultima ? { punto: ultima, gps: false } : { punto: null, gps: false };
+}
+// Sitio (spot, ubicación propia o puerto) de un valor del desplegable.
+function resolverSitio(valor) {
+  if (!valor) return null;
+  const spot = todosLosSpotsDiario().find((s) => s.slug === valor);
+  if (spot) return spot;
+  if (Puertos.esValorPuerto(valor)) {
+    const p = (puertosSalida || []).find((x) => x.id === Puertos.idDeValor(valor));
+    if (p) return { slug: valor, nombre: p.nombre, lat: p.lat, lon: p.lon, esPuerto: true };
+  }
+  // Al editar: el sitio guardado aunque ya no esté en las listas (puerto
+  // regenerado, spot borrado): se conserva tal cual.
+  if (sitioEditado && sitioEditado.slug === valor && sitioEditado.lat != null && Number.isFinite(+sitioEditado.lat)) return sitioEditado;
+  return null;
+}
+const ORDEN_REGIONES_PUERTOS = ["cantabrico", "atlantico_norte", "portugal", "golfo_cadiz", "mediterraneo", "baleares", "canarias", "madeira", "azores", "nueva_zelanda"];
+function etiquetaKm(km) {
+  return I18n.distancia(Puertos.kmCorto(km), km < 1 ? 1 : 0);
+}
+function opcionesPuertos(bloquePropias) {
+  const opcionPuerto = (p, km) => `<option value="${escNombre(Puertos.valorPuerto(p))}">${escNombre(p.nombre)}${km != null ? ` · ${etiquetaKm(km)}` : ""}</option>`;
+  if (puertosSalida === null) return `${bloquePropias}<option value="" disabled>${I18n.t("diario.puertos.cargando")}</option>`;
+  const { punto, gps } = puntoDeReferencia();
+  const { cercanos, regiones } = Puertos.bloquesPuertos(puertosSalida, {
+    punto, regionDe: Regiones.regionPorCoordenadas, ordenRegiones: ORDEN_REGIONES_PUERTOS, locale: I18n.locale?.() || "es",
+  });
+  const bloqueCerca = cercanos.length
+    ? `<optgroup label="${I18n.t(gps ? "diario.puertos.cerca_gps" : "diario.puertos.cerca_ultima")}">${cercanos.map((p) => opcionPuerto(p, p.km)).join("")}</optgroup>`
+    : "";
+  const bloquesRegion = regiones.map(({ region, puertos }) =>
+    `<optgroup label="${escNombre(I18n.t("diario.puertos.region", { region: I18n.t(`diario.puertos.r.${region || "otros"}`) }))}">${puertos.map((p) => opcionPuerto(p)).join("")}</optgroup>`).join("");
+  return `${bloqueCerca}${bloquePropias}${bloquesRegion}`;
+}
 function opcionesSpotsPara(tipoSalida) {
   const todos = todosLosSpotsDiario().filter((s) => spotEncajaConTipoSalida(s, tipoSalida));
   const favoritos = todos.filter((s) => favoritosClaves.has(s.slug));
   const resto = todos.filter((s) => !favoritosClaves.has(s.slug));
-  const opcion = (s) => `<option value="${escNombre(s.slug)}">${escNombre(s.nombre)}${s.esUsuario ? " 📍" : ""}</option>`;
-  const bloqueFavoritos = favoritos.length ? `<optgroup label="${I18n.t("diario.favoritos")}">${favoritos.map(opcion).join("")}</optgroup>` : "";
-  const bloqueResto = resto.length
-    ? `<optgroup label="${I18n.t("diario.todos_spots")}">${resto.map(opcion).join("")}</optgroup>`
-    : `<option value="" disabled>${I18n.t("diario.sin_spots_tipo")}</option>`;
-  return `<option value="">${I18n.t("diario.mi_ubicacion")}</option>${bloqueFavoritos}${bloqueResto}`;
+  const opcion = (s, km) => `<option value="${escNombre(s.slug)}">${escNombre(s.nombre)}${s.esUsuario ? " 📍" : ""}${km != null ? ` · ${etiquetaKm(km)}` : ""}</option>`;
+  const bloqueFavoritos = favoritos.length ? `<optgroup label="${I18n.t("diario.favoritos")}">${favoritos.map((s) => opcion(s)).join("")}</optgroup>` : "";
+  // El sitio de la salida que se edita, si no está en ninguna lista (p. ej.
+  // una salida en barco antigua con un spot de costa): sin esto el
+  // desplegable caería en «Mi ubicación» y al guardar se cambiaría el sitio.
+  const conocidos = new Set(todos.map((s) => s.slug));
+  if (tipoSalida === "embarcacion") for (const p of puertosSalida || []) conocidos.add(Puertos.valorPuerto(p));
+  const bloqueEditado = sitioEditado && !conocidos.has(sitioEditado.slug)
+    ? `<option value="${escNombre(sitioEditado.slug)}">${escNombre(sitioEditado.nombre || sitioEditado.slug)}</option>` : "";
+  const miUbicacion = `<option value="">${I18n.t("diario.mi_ubicacion")}</option>${bloqueEditado}`;
+  if (tipoSalida === "embarcacion") {
+    const propias = resto.length ? `<optgroup label="${I18n.t("diario.puertos.tus_ubicaciones")}">${resto.map((s) => opcion(s)).join("")}</optgroup>` : "";
+    return `${miUbicacion}${opcionesPuertos(bloqueFavoritos + propias)}`;
+  }
+  // Costa y submarinismo: si ya hay GPS (permiso dado), los 5 más cercanos
+  // arriba (a ≤ 30 km).
+  const cerca = posicionFormulario ? Puertos.masCercanos(todos, posicionFormulario, { n: 5, maxKm: 30 }) : [];
+  const bloqueCerca = cerca.length ? `<optgroup label="${I18n.t("diario.puertos.cerca_gps")}">${cerca.map((s) => opcion(s, s.km)).join("")}</optgroup>` : "";
+  const enCerca = new Set(cerca.map((s) => s.slug));
+  const restoSinCerca = resto.filter((s) => !enCerca.has(s.slug));
+  const bloqueResto = restoSinCerca.length
+    ? `<optgroup label="${I18n.t("diario.todos_spots")}">${restoSinCerca.map((s) => opcion(s)).join("")}</optgroup>`
+    : (cerca.length ? "" : `<option value="" disabled>${I18n.t("diario.sin_spots_tipo")}</option>`);
+  return `${miUbicacion}${bloqueCerca}${bloqueFavoritos}${bloqueResto}`;
+}
+// Vuelve a pintar las opciones (llegan los puertos o el GPS) sin perder lo
+// elegido. Si el desplegable está abierto/enfocado, espera a que se cierre
+// para no cambiarle las opciones debajo del dedo.
+function refrescarOpcionesSpot() {
+  const sel = document.getElementById("salidaSpot");
+  const tipoEl = document.getElementById("salidaTipo");
+  if (!sel || !tipoEl) return;
+  if (document.activeElement === sel) {
+    if (!sel.dataset.refrescoPendiente) {
+      sel.dataset.refrescoPendiente = "1";
+      sel.addEventListener("blur", () => { delete sel.dataset.refrescoPendiente; refrescarOpcionesSpot(); }, { once: true });
+    }
+    return;
+  }
+  const valor = sel.value;
+  sel.innerHTML = opcionesSpotsPara(tipoEl.value);
+  if ([...sel.options].some((o) => o.value === valor && !o.disabled)) sel.value = valor;
+}
+// Pinta ya y, en segundo plano, carga lo que falte (puertos, GPS) y repinta.
+function prepararSitiosSalida(tipo) {
+  const sel = document.getElementById("salidaSpot");
+  if (sel) {
+    const valor = sel.value || sitioEditado?.slug || "";
+    sel.innerHTML = opcionesSpotsPara(tipo);
+    if ([...sel.options].some((o) => o.value === valor && !o.disabled)) sel.value = valor;
+  }
+  const esBarco = tipo === "embarcacion";
+  if (esBarco && puertosSalida === null) cargarPuertosSalida().then(refrescarOpcionesSpot);
+  if (!posicionFormulario) pedirPosicionFormulario(!esBarco).then((p) => { if (p) refrescarOpcionesSpot(); });
 }
 
 // Un único formulario, reutilizado para crear una entrada nueva y para
@@ -1465,6 +1593,7 @@ function formularioSalida() {
     <select id="salidaSpot">
       ${opcionesSpotsPara("costa")}
     </select>
+    <div class="nota-ficha" id="notaPuertos" style="margin:2px 0 4px;" hidden>${I18n.t("diario.puertos.atribucion")}</div>
     <label>${I18n.t("diario.salida.objetivo")}</label>
     <div class="nota-ficha" style="margin:2px 0 4px;">${I18n.t("diario.salida.objetivo_ayuda")}</div>
     <div class="chips-objetivo" id="objetivoEspecies"></div>
@@ -1540,8 +1669,7 @@ async function ibiDeLaSalida(lat, lon, fecha) {
 let objetivoSeleccion = new Set();
 let tecnicasSeleccion = new Set();
 function salidaDelFormulario(fecha) {
-  const slug = document.getElementById("salidaSpot")?.value;
-  const spot = slug ? todosLosSpotsDiario().find((s) => s.slug === slug) : null;
+  const spot = resolverSitio(document.getElementById("salidaSpot")?.value);
   return { lat: spot?.lat ?? null, lon: spot?.lon ?? null, spot_slug: spot?.slug ?? null, tipo_salida: document.getElementById("salidaTipo")?.value || "costa", fecha };
 }
 async function pintarObjetivo(fecha) {
@@ -1596,7 +1724,8 @@ async function guardarSalida(fecha, idExistente) {
   const horaInicio = selectorHoraInicio.valor();
   const horaFin = selectorHoraFin.valor();
   const tipoSalida = document.getElementById("salidaTipo").value;
-  const spot = todosLosSpotsDiario().find((s) => s.slug === spotSlug);
+  // Spot, ubicación propia o puerto («puerto:<id>»): lat/lon del sitio.
+  const spot = resolverSitio(spotSlug);
   const sonda = TempSonda.leerTempSonda(document.getElementById("salidaTempSonda").value);
   if (!sonda.ok) {
     mensajeEl.className = "mensaje error";
@@ -2630,11 +2759,13 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
 function pintarEtiquetaSpot(tipo) {
   const el = document.getElementById("etiquetaSalidaSpot");
   if (el) el.textContent = I18n.t(tipo === "embarcacion" ? "diario.salida.puerto" : "diario.salida.spot");
+  const nota = document.getElementById("notaPuertos");
+  if (nota) nota.hidden = tipo !== "embarcacion";
 }
 
 function engancharFormularioSalida(iso, idExistente) {
   document.getElementById("salidaTipo").addEventListener("change", (e) => {
-    document.getElementById("salidaSpot").innerHTML = opcionesSpotsPara(e.target.value);
+    prepararSitiosSalida(e.target.value);
     pintarEtiquetaSpot(e.target.value);
   });
   document.getElementById("btnCancelarSalida").addEventListener("click", cancelarFormulario);
@@ -2643,7 +2774,9 @@ function engancharFormularioSalida(iso, idExistente) {
 
 function mostrarFormularioNuevaEntrada(iso) {
   const zona = document.getElementById("zonaFormulario");
+  sitioEditado = null;
   zona.innerHTML = formularioSalida();
+  prepararSitiosSalida("costa");
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", null);
   objetivoSeleccion = new Set();
@@ -2655,10 +2788,10 @@ function mostrarFormularioNuevaEntrada(iso) {
 
 function mostrarFormularioEditarEntrada(iso, salida) {
   const zona = document.getElementById("zonaFormulario");
+  sitioEditado = salida.spot_slug ? { slug: salida.spot_slug, nombre: salida.spot_nombre, lat: salida.lat, lon: salida.lon } : null;
   zona.innerHTML = formularioSalida();
   document.getElementById("salidaTipo").value = salida.tipo_salida || "costa";
-  document.getElementById("salidaSpot").innerHTML = opcionesSpotsPara(document.getElementById("salidaTipo").value);
-  document.getElementById("salidaSpot").value = salida.spot_slug || "";
+  prepararSitiosSalida(document.getElementById("salidaTipo").value);
   pintarEtiquetaSpot(salida.tipo_salida);
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", salida.hora_inicio ? salida.hora_inicio.slice(0, 5) : null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", salida.hora_fin ? salida.hora_fin.slice(0, 5) : null);
