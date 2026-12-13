@@ -228,6 +228,35 @@ const ZONAS = {
       { de: "Canhão da Nazaré", sub: "mais de 4.100 m de profundidade" },
     ],
   },
+  // 2026-12-14 (Mikel: «exactamente el mismo [que el vasco], en zonas con cañones»).
+  kaikoura: {
+    idioma: "en", nombre: "Kaikōura", exageracion: 3, exageracion_tierra: 1.5, veril_m: -50, factor: 1, teselas: false, suavizar_mar_km: 0.3,
+    paradas: [-50, -500, -1000, -2000],
+    vista: { vertical: [0, 0], horizontal: [0, 0], ancho_vertical: 0.75 },
+    texto_compartir: "What's under the sea off Kaikōura? Drain it with your finger:",
+    fuentes: [
+      "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid, smoothed",
+      "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
+    ],
+    aviso: "Vertical relief ×3 under the sea, ×1.5 on land. Not for navigation.",
+    caja: { oeste: 173.45, este: 174.35, sur: -42.85, norte: -42.2 },
+    // La orilla de GEBCO + Copernicus a 150 m salía en escalones de cerca:
+    // 25 m con el LiDAR de LINZ alrededor del pueblo y la península
+    // (scripts/vacia-el-mar/costa_fina_nz.py).
+    finos: [
+      {
+        id: "kaikoura-costa", formato: "rejilla", archivo: "linz-kaikoura",
+        nombre: "Kaikōura y la península",
+        fuente: "Kaikōura and the peninsula, 25 m: LINZ (Toitū Te Whenua), New Zealand LiDAR 1m DEM, CC BY 4.0",
+      },
+    ],
+    etiquetas: [
+      { de: "Kaikōura" },
+      { de: "50 m contour" },
+      { de: "Canyon head", sub: "past 1,000 m less than 5 km from the coast" },
+      { de: "Kaikōura Canyon", sub: "over 2,200 m deep" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];

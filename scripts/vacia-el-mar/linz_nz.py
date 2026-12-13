@@ -70,6 +70,11 @@ CAPAS_FOTO = [
 # Otras zonas (2026-12-13): base de satélite de 10 m y, encima, las fotos
 # aéreas rurales y urbanas más recientes de la zona.
 CAPAS_FOTO_ZONA = {
+    "kaikoura": [
+        CAPAS_FOTO[0],
+        {"id": "canterbury-0.25m", "url": IMAGERY + "canterbury/canterbury_2025_0.25m/rgb/2193/",
+         "credito": "Canterbury 0.25m Rural Aerial Photos (2025)"},
+    ],
     "cook-strait": [
         CAPAS_FOTO[0],
         {"id": "marlborough-0.25m", "url": IMAGERY + "marlborough/marlborough_2023_0.25m/rgb/2193/",
