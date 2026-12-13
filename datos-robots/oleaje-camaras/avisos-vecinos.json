@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T13:39:54.399Z",
+ "actualizado": "2026-12-13T14:10:29.445Z",
  "dias": 7,
  "repetidos": [
   {
@@ -1549,6 +1549,15 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-13T12:40:34.969Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-13T15:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-13T14:10:29.445Z"
   }
  ]
 }
