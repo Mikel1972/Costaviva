@@ -36,7 +36,7 @@
 // otro: 403 sin pedir nada a nadie y antes de mirar la caché. Sin `fuente`,
 // nada cambia (no se llama a Supabase).
 import { validarConsultaProxy, claveCacheProxy } from "../_lib/open-meteo.js";
-import { pedirDatosMeteo, firmaFuentes, envConFuenteForzada, FUENTES_FORZABLES } from "../_lib/fuentes.js";
+import { pedirDatosMeteo, firmaFuentes, envConFuenteForzada, envSinOpenMeteo, FUENTES_FORZABLES } from "../_lib/fuentes.js";
 import { requireAdmin } from "../_lib/admin.js";
 
 function json(cuerpo, status, extra = {}) {
@@ -69,6 +69,17 @@ export async function onRequestGet(context) {
     forzada = forzadas[0];
     consulta.delete("fuente");
     env = envConFuenteForzada(env, forzada);
+  }
+
+  // `libre=1` (2026-12-13, el diario): nunca Open-Meteo, ni con key ni con
+  // FUENTE_*=openmeteo (envSinOpenMeteo). Público: solo quita una fuente.
+  const libres = consulta.getAll("libre");
+  if (libres.length) {
+    if (libres.length > 1 || libres[0] !== "1") {
+      return json({ error: true, reason: "libre: solo libre=1" }, 400, { "cache-control": "no-store" });
+    }
+    consulta.delete("libre");
+    env = envSinOpenMeteo(env);
   }
 
   const v = validarConsultaProxy(api, consulta);

@@ -2277,6 +2277,30 @@ spots de NZ salían sin bloques (Copernicus aún no tenía NZ).
   plazo, no observación. Tests: `test/pasado-met.test.js`.
 - Comparación al hacer el cambio (5/12): ver la descripción de la PR #773.
 
+- **El diario, sin Open-Meteo pase lo que pase (2026-12-13, Mikel: «quita
+  Open-Meteo»)**: todas sus peticiones al proxy van con `libre=1`
+  (`meteoLibre` en diario.html; `pedirMeteo(api, q, { libre: true })` en
+  `meteo.js`). El proxy, con `libre=1` (público: solo quita una fuente),
+  aplica `envSinOpenMeteo(env)` de `fuentes.js`: sin key y sin
+  `FUENTE_*=openmeteo`, así que aunque algún día exista
+  `OPEN_METEO_API_KEY` el diario sigue en MET Norway / ERA5 / ECMWF /
+  Copernicus; firma de caché propia. `fuenteOla` sin dato ya no supone
+  Open-Meteo (antes aplicaba el ×1,38 de Gipuzkoa). Pasado: atmósfera de
+  ERA5 (y lo guardado de MET, 8 días); mar solo los
+  `MAX_DIAS_PASADO_MAR = 9` días que guarda la instantánea de Copernicus
+  (`descargar-ibi.py --dias-atras 10`): más atrás no se pide mar ni marea,
+  la salida se guarda «parcial» con `indice_factores.condiciones_nota =
+  "sin_mar_fecha_antigua"` y la ficha lo dice (`diario.estado.sin_mar`).
+  Ya no hay los ~92 días de Open-Meteo. Tests: `test/sin-open-meteo.test.js`
+  (libre=1 con key y FUENTE_*=openmeteo: ni una petición),
+  `test/indice-pesca-v2.test.js`. Lo que queda de Open-Meteo en el resto de
+  la app (todo solo con key, que no existe): series por spot
+  (`scripts/series/`), aprendizaje (`datos.mjs`, `matriz.mjs`),
+  observaciones, `comparar-boyas.mjs`, `periodo-boyas.mjs`, turbidez,
+  espuma de cámaras (NZ fuerza `FUENTE_MAR=openmeteo`), el selector de
+  administrador de index.html (`fuente=openmeteo`) y el ×1,38 por defecto
+  de `fuenteOla` en index.html, `planificador.js` y `seo/indice-hoy.js`.
+
 **Pendiente (paso 2 y siguientes):**
 - Series históricas por spot (`series-spots.yml`, `scripts/series/`),
   aprendizaje (`scripts/aprendizaje/datos.mjs`, `matriz.mjs`) y

@@ -289,7 +289,7 @@
 <script src="/assets/js/errores.js"></script>
 <!-- Visor de fotos de las capturas: ampliar y guardar (2026-11-08). -->
 <script src="/assets/js/visor-foto.js"></script>
-<!-- Open-Meteo siempre por nuestro proxy /meteo/, ver assets/js/meteo.js. -->
+<!-- Datos meteorológicos siempre por nuestro proxy /meteo/ (con libre=1: nunca Open-Meteo), ver assets/js/meteo.js. -->
 <script src="/assets/js/meteo.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -662,7 +662,7 @@ async function cargarSpotsUsuario() {
 
 // Spots de las otras regiones en el desplegable (Nueva Zelanda, activa desde
 // el 2026-10-11): la lista sale de /prevision?region=nz&lista=1, que no gasta
-// Open-Meteo y está en caché. Con /diario.html?region=<otra> (y &clave=...
+// datos meteorológicos y está en caché. Con /diario.html?region=<otra> (y &clave=...
 // si no es admin) se suma también la de una región aún oculta (vista previa,
 // functions/_lib/vista-previa.js).
 const REGIONES_DIARIO = ["nz"];
@@ -973,6 +973,11 @@ function horaActualISO(zona = Regiones.ZONA_POR_DEFECTO) {
   return Regiones.horaLocalISO(zona);
 }
 const consultaZona = (lat, lon) => Regiones.paramZona(Regiones.zonaPorCoordenadas(lat, lon));
+// El diario sin Open-Meteo (2026-12-13, Costaviva es comercial): todas sus
+// peticiones al proxy /meteo/ van con libre=1, que nunca usa Open-Meteo aunque
+// exista OPEN_METEO_API_KEY (functions/meteo/[api].js, envSinOpenMeteo).
+// Atmósfera de MET Norway / ERA5, mar de Copernicus Marine, rachas de ECMWF.
+const meteoLibre = (api, consulta) => pedirMeteo(api, consulta, { libre: true });
 
 // Coeficiente de marea por spot (2026-09-13, ver el comentario largo en
 // functions/prevision.js): el índice "nacional" por fase lunar (más
@@ -1101,7 +1106,9 @@ const FACTOR_OLEAJE_GIPUZKOA = 1.38;
 // Solo con oleaje de Open-Meteo (con el que se calibró contra la boya de
 // Pasaia): con Copernicus IBI (por defecto desde el 2026-12-05) es 1, igual
 // que factorOleaje() de functions/prevision.js. `fuente`: fuenteOla(marino).
-function factorOleaje(lat, lon, fuente = "openmeteo") {
+// Con libre=1 (2026-12-13) el diario ya no recibe oleaje de Open-Meteo: queda
+// por las salidas guardadas antes, que no se recalculan.
+function factorOleaje(lat, lon, fuente = "copernicus") {
   if (fuente !== "openmeteo") return 1;
   const c = CAJA_OLEAJE_GIPUZKOA;
   const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
@@ -1109,8 +1116,10 @@ function factorOleaje(lat, lon, fuente = "openmeteo") {
 }
 
 // De qué fuente salió la altura de ola de una respuesta de /meteo/marine.
+// Sin saberlo, Copernicus (2026-12-13: con libre=1 nunca es Open-Meteo; antes
+// el «no sé» aplicaba el ×1,38 de Open-Meteo en Gipuzkoa).
 function fuenteOla(marino) {
-  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo";
+  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "copernicus";
 }
 
 async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaFinSalida) {
@@ -1124,9 +1133,11 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
   // mismo día. Ahora: la hora sale siempre de la fecha de la salida
   // (mediodía si no hay hora, marcado como estimado), boya y /luna solo si
   // la salida es de hoy (si no, luna calculada para esa fecha), y una fecha
-  // fuera del alcance de Open-Meteo (más de 90 días atrás o más de 15
-  // adelante) deja las condiciones a null con condiciones_estado diciendo
-  // por qué, en vez de pedir y guardar otra cosa.
+  // fuera de alcance (más de 90 días atrás o más de 15 adelante) deja las
+  // condiciones a null con condiciones_estado diciendo por qué, en vez de
+  // pedir y guardar otra cosa. Desde el 2026-12-13 (sin Open-Meteo, ver
+  // condiciones-salida.js): más de MAX_DIAS_PASADO_MAR días atrás no hay mar
+  // guardado; se guarda la atmósfera (ERA5) y la ficha lo dice.
   // La Marine API pide una ventana más ancha (±8 días alrededor de la fecha,
   // ~17 días — un ciclo vivas-muertas completo, ~14.77 días) para calcular
   // coeficientePorSpot(); la atmósfera, de 5 días antes al día siguiente
@@ -1158,15 +1169,20 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
   const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   try {
     const [marino, viento, luna, datosEspecies] = await Promise.all([
-      pedirMeteo("marine", `${coord}&start_date=${v.mar.inicio}&end_date=${v.mar.fin}&hourly=wave_height,sea_level_height_msl,sea_surface_temperature`),
-      pedirMeteo("forecast", `${coord}&start_date=${v.atmosfera.inicio}&end_date=${v.atmosfera.fin}&hourly=windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation&windspeed_unit=kmh`),
+      // Más atrás de lo que guarda la instantánea de Copernicus no hay mar: no
+      // se pide (CPU de la Function para nada) y se dice en la ficha.
+      plan.mar
+        ? meteoLibre("marine", `${coord}&start_date=${v.mar.inicio}&end_date=${v.mar.fin}&hourly=wave_height,sea_level_height_msl,sea_surface_temperature`)
+        : Promise.resolve({ hourly: { time: [] }, sin_mar: true }),
+      meteoLibre("forecast", `${coord}&start_date=${v.atmosfera.inicio}&end_date=${v.atmosfera.fin}&hourly=windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation&windspeed_unit=kmh`),
       // /luna calcula siempre la de hoy: solo sirve para salidas de hoy.
       plan.modo === "hoy" || plan.modo === "sin_fecha"
         ? fetch(`/luna?lat=${lat}&lon=${lon}`).then((r) => r.json()).catch(() => null)
         : Promise.resolve(null),
       cargarEspeciesIndice().catch(() => null),
     ]);
-    if (marino?.error || viento?.error) resultado.condiciones_estado = "parcial";
+    if (marino?.error || viento?.error || marino?.sin_mar) resultado.condiciones_estado = "parcial";
+    if (plan.nota) Object.defineProperty(resultado, "notaCondiciones", { value: plan.nota, enumerable: false, writable: true });
     const horas = marino.hourly?.time || [];
     const horasViento = viento.hourly?.time || [];
     const opcionesHora = { hoy, horaActual: horaActualISO(zona) };
@@ -1174,7 +1190,8 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     // longitudes distintas; cada una busca su propio índice por fecha+hora.
     const { i: idx, estimada } = CondSalida.indiceHoraSalida(horas, fechaRef, horaElegida, opcionesHora);
     const { i: idxViento } = CondSalida.indiceHoraSalida(horasViento, fechaRef, horaElegida, opcionesHora);
-    if (idx < 0 && idxViento < 0) resultado.condiciones_estado = "sin_dato_hora";
+    if (idx < 0 && idxViento < 0 && !marino?.sin_mar) resultado.condiciones_estado = "sin_dato_hora";
+    else if (idx < 0 && idxViento < 0) resultado.condiciones_estado = "sin_dato_fecha_antigua";
 
     if (idx >= 0) {
       const alturaCruda = marino.hourly?.wave_height?.[idx];
@@ -1319,6 +1336,8 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
       }
     }
     if (estimada && resultado.indice_factores) resultado.indice_factores.hora_estimada = true;
+    // Fecha sin mar guardado (más de MAX_DIAS_PASADO_MAR días): se dice en la ficha.
+    if (plan.nota) resultado.indice_factores = { ...(resultado.indice_factores || {}), condiciones_nota: plan.nota };
   } catch (e) {
     console.warn("No se pudo obtener contexto ambiental:", e.message);
     resultado.condiciones_estado = "error";
@@ -1375,12 +1394,15 @@ function cargarEspeciesIndice() {
 // sola llamada a la Marine API, ventana corta (un solo día, no hace
 // falta la ventana ancha de ±8 días que solo usa el coeficiente de
 // marea).
+// ¿Hay mar guardado para esa fecha en ese punto? (instantánea de Copernicus,
+// condiciones-salida.js MAX_DIAS_PASADO_MAR). Si no, ni se pide.
+const hayMar = (lat, lon, fecha) => CondSalida.marDisponible(fecha, horaActualISO(Regiones.zonaPorCoordenadas(lat, lon)).slice(0, 10));
 async function mareaEnMomento(lat, lon, hora, fecha) {
-  if (!hora || !Number.isFinite(lat) || !Number.isFinite(lon)) return { altura: null, tendencia: null };
+  if (!hora || !Number.isFinite(lat) || !Number.isFinite(lon) || !hayMar(lat, lon, fecha)) return { altura: null, tendencia: null };
   try {
     // Dos días (fecha y la siguiente) por si la hora redondeada cruza medianoche.
     const rangoFechas = fecha ? `start_date=${fecha}&end_date=${CondSalida.sumarDias(fecha, 1)}` : "forecast_days=2";
-    const marino = await pedirMeteo("marine", `latitude=${lat}&longitude=${lon}&${consultaZona(lat, lon)}&${rangoFechas}&hourly=sea_level_height_msl`);
+    const marino = await meteoLibre("marine", `latitude=${lat}&longitude=${lon}&${consultaZona(lat, lon)}&${rangoFechas}&hourly=sea_level_height_msl`);
     const horas = marino.hourly?.time || [];
     const serie = marino.hourly?.sea_level_height_msl || [];
     const validas = serie.filter((v) => v !== null && v !== undefined);
@@ -1410,10 +1432,10 @@ async function mareaEnMomento(lat, lon, hora, fecha) {
 // cae en el día siguiente y hace falta esa franja horaria en la serie.
 async function mareaDeConclusion(lat, lon, horaInicio, horaFin, fecha) {
   const vacio = { alturaFin: null, tendenciaFin: null, picoTipo: null, picoHora: null };
-  if (!horaInicio || !horaFin || !fecha || !Number.isFinite(lat) || !Number.isFinite(lon)) return vacio;
+  if (!horaInicio || !horaFin || !fecha || !Number.isFinite(lat) || !Number.isFinite(lon) || !hayMar(lat, lon, fecha)) return vacio;
   try {
     const manana = (() => { const d = new Date(fecha + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
-    const marino = await pedirMeteo("marine", `latitude=${lat}&longitude=${lon}&${consultaZona(lat, lon)}&start_date=${fecha}&end_date=${CondSalida.sumarDias(fecha, 2)}&hourly=sea_level_height_msl`);
+    const marino = await meteoLibre("marine", `latitude=${lat}&longitude=${lon}&${consultaZona(lat, lon)}&start_date=${fecha}&end_date=${CondSalida.sumarDias(fecha, 2)}&hourly=sea_level_height_msl`);
     const horas = marino.hourly?.time || [];
     const serie = marino.hourly?.sea_level_height_msl || [];
     const validas = serie.filter((v) => v !== null && v !== undefined);
@@ -1930,10 +1952,13 @@ function contextoHTML(salida) {
     sin_dato_hora: I18n.t("diario.estado.sin_hora"),
     error: I18n.t("diario.estado.error"),
   };
-  const notaEstado = TEXTO_ESTADO[salida.condiciones_estado]
-    ? `<div class="detalle" style="font-size:11px; color:var(--peligro-texto); margin-top:4px;">⚠ ${TEXTO_ESTADO[salida.condiciones_estado]}</div>`
+  const textoEstado = TEXTO_ESTADO[salida.condiciones_estado]
+    || (salida.indice_factores?.condiciones_nota === "sin_mar_fecha_antigua" ? I18n.t("diario.estado.sin_mar") : null);
+  const notaEstado = textoEstado
+    ? `<div class="detalle" style="font-size:11px; color:var(--peligro-texto); margin-top:4px;">⚠ ${textoEstado}</div>`
     : "";
-  // Atribución obligatoria de Open-Meteo (CC BY 4.0) junto a sus datos.
+  // Atribución obligatoria de las fuentes (MET Norway, Copernicus, ECMWF,
+  // ERA5; CC BY 4.0 / licencia de Copernicus) junto a sus datos.
   const notaMeteo = `<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || I18n.t("mapa.atrib.meteo_corta")}</div>`;
   return `<div class="contexto-ambiental">${filas.map(([e, v]) => `<div class="dato"><div class="etq">${e}</div><div class="val">${v}</div></div>`).join("")}</div>${notaEstado}${notaIndice}${notaBoya}${notaSonda}${notaReal}${notaCoef}${notaMeteo}`;
 }
@@ -2573,8 +2598,8 @@ async function extrasDeMomento(salida, fecha, hora) {
   const coord = `latitude=${salida.lat}&longitude=${salida.lon}&${consultaZona(salida.lat, salida.lon)}`;
   const rango = `start_date=${CondSalida.sumarDias(fecha, -3)}&end_date=${CondSalida.sumarDias(fecha, 1)}`;
   const [marino, tiempo] = await Promise.all([
-    pedirMeteo("marine", `${coord}&${rango}&hourly=${HOURLY_MARINO_EXTRAS}`).catch(() => null),
-    pedirMeteo("forecast", `${coord}&${rango}&hourly=${HOURLY_TIEMPO_EXTRAS}&windspeed_unit=kmh`).catch(() => null),
+    hayMar(salida.lat, salida.lon, fecha) ? meteoLibre("marine", `${coord}&${rango}&hourly=${HOURLY_MARINO_EXTRAS}`).catch(() => null) : Promise.resolve(null),
+    meteoLibre("forecast", `${coord}&${rango}&hourly=${HOURLY_TIEMPO_EXTRAS}&windspeed_unit=kmh`).catch(() => null),
   ]);
   return extrasMomento({ etiqueta: `${fecha}T${hora}`, marino, tiempo });
 }

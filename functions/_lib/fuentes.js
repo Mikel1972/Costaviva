@@ -413,6 +413,20 @@ export function fuentesUsadas(datos) {
   return [...s];
 }
 
+// Sin Open-Meteo pase lo que pase (2026-12-13, el diario): el proxy /meteo/
+// con `libre=1` quita la key y cualquier interruptor FUENTE_*=openmeteo, así
+// que fuenteDeVariable solo puede elegir MET Norway, ERA5, ECMWF o
+// Copernicus; lo que solo daría Open-Meteo sale null. Público (no amplía
+// nada: solo quita una fuente). Firma de caché propia (sin "om").
+export function envSinOpenMeteo(env = {}) {
+  const e = { ...env };
+  delete e.OPEN_METEO_API_KEY;
+  for (const k of Object.keys(e)) {
+    if (k.startsWith("FUENTE_") && typeof e[k] === "string" && e[k].trim().toLowerCase() === "openmeteo") delete e[k];
+  }
+  return e;
+}
+
 // Fuente forzada por el selector de administrador del panel de spot
 // (2026-10-08, fase 2): solo la honra el proxy /meteo/ DESPUÉS de comprobar
 // en el servidor que quien llama es admin (functions/_lib/admin.js). Quita

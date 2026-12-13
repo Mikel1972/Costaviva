@@ -18,7 +18,7 @@ import {
 } from "../assets/js/reglas-expertas.js";
 import {
   planCondiciones, ventanasConsulta, indiceHoraSalida, horaRedondeada, lunaDeFecha, tendenciaPresion,
-  serieHoraria, resumenIndice, diasEntre,
+  serieHoraria, resumenIndice, diasEntre, marDisponible, MAX_DIAS_PASADO_MAR,
 } from "../assets/js/condiciones-salida.js";
 import { validarConsultaProxy } from "../functions/_lib/open-meteo.js";
 
@@ -715,7 +715,25 @@ test("diario: plan por fecha (hoy, pasado, antigua sin dato, futuro, lejana)", (
   assert.equal(planCondiciones(null, hoy).modo, "sin_fecha");
 });
 
-test("diario: las ventanas caben en el proxy /meteo/ (≤ 31 días) y en lo que sirve Open-Meteo", () => {
+test("diario sin Open-Meteo (2026-12-13): más de 9 días atrás no hay mar guardado; se dice, no se inventa", () => {
+  const hoy = "2026-12-13";
+  assert.equal(planCondiciones("2026-12-13", hoy).mar, true);
+  assert.equal(planCondiciones("2026-12-04", hoy).mar, true, "9 días: aún hay mar en la instantánea");
+  const sinMar = planCondiciones("2026-12-03", hoy);
+  assert.equal(sinMar.modo, "pasado");
+  assert.equal(sinMar.pedir, true, "la atmósfera sí (ERA5)");
+  assert.equal(sinMar.mar, false);
+  assert.equal(sinMar.nota, "sin_mar_fecha_antigua");
+  assert.equal(MAX_DIAS_PASADO_MAR, 9);
+  assert.equal(marDisponible("2026-12-04", hoy), true);
+  assert.equal(marDisponible("2026-11-01", hoy), false);
+  assert.equal(marDisponible("2026-12-20", hoy), true, "el futuro se pide");
+  const html = readFileSync(new URL("../diario.html", import.meta.url), "utf8");
+  assert.match(html, /condiciones_nota: plan\.nota/);
+  assert.match(html, /I18n\.t\("diario\.estado\.sin_mar"\)/);
+});
+
+test("diario: las ventanas caben en el proxy /meteo/ (≤ 31 días)", () => {
   const hoy = "2026-10-08";
   for (const fecha of ["2026-10-08", "2026-09-20", "2026-07-12", "2026-10-20"]) {
     const v = ventanasConsulta(fecha, hoy);

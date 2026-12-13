@@ -10,7 +10,9 @@
 //  - cambio de la temperatura del agua en 3 días;
 //  - punto del ciclo de marea: última pleamar/bajamar, minutos desde ella y
 //    hasta la siguiente, y el rango de esa marea (cuánta agua se mueve).
-// Puro: entra lo que devuelve Open-Meteo (series horarias en hora local) y
+// Puro: entra lo que devuelve el proxy /meteo/ con la forma de Open-Meteo
+// (desde el diario, libre=1: MET Norway/ERA5, Copernicus Marine y ECMWF;
+// series horarias en hora local) y
 // la etiqueta local "AAAA-MM-DDTHH:MM" del momento. Test en
 // test/extras-momento.test.js.
 
@@ -82,7 +84,7 @@ export function extrasMomento({ etiqueta, marino = null, tiempo = null }) {
   return out;
 }
 
-// Parámetros de Open-Meteo que necesita extrasMomento (3 días antes para
+// Parámetros (nombres de la API de Open-Meteo, que imita el proxy) que necesita extrasMomento (3 días antes para
 // lluvia y cambios, 1 después para la siguiente pleamar/bajamar).
 export const HOURLY_MARINO_EXTRAS = "sea_level_height_msl,wave_period,wave_direction,swell_wave_height,swell_wave_period,sea_surface_temperature";
 export const HOURLY_TIEMPO_EXTRAS = "pressure_msl,precipitation,temperature_2m,wind_gusts_10m,winddirection_10m";
