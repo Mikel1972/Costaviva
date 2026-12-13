@@ -223,6 +223,64 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   await ctx.close();
 });
 
+test("ordenador 1280×800: la tabla de horas se mueve a la derecha sin bajar hasta su pie (‹ ›, barra pegada y rueda)", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", viewport: { width: 1280, height: 800 }, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await preparar(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"]', { timeout: 30000 });
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  // La hoja, con la tabla arriba del todo (como Mikel al empezar a leerla).
+  await pagina.evaluate(() => { const v = document.getElementById("hojaScroll"); v.scrollTop += document.getElementById("detalleTabla").getBoundingClientRect().top - v.getBoundingClientRect().top; });
+  await pagina.waitForSelector("#desplazaTabla.a-la-vista", { timeout: 5000 });
+  const medidas = await pagina.evaluate(() => {
+    const r = (id) => document.getElementById(id).getBoundingClientRect();
+    const c = document.getElementById("detalleTabla");
+    return { fila: r("desplazaTabla"), caja: r("detalleTabla"), ancho: c.scrollWidth, visible: c.clientWidth, vis: getComputedStyle(document.getElementById("desplazaTabla")).visibility };
+  });
+  assert.ok(medidas.ancho > medidas.visible, "la tabla desborda a lo ancho");
+  assert.equal(medidas.vis, "visible");
+  assert.ok(medidas.fila.top >= 0 && medidas.fila.bottom <= 800, `la fila se ve en la pantalla: ${JSON.stringify(medidas.fila)}`);
+  assert.ok(medidas.caja.bottom > medidas.fila.top, "el pie de la tabla (su barra nativa) queda debajo: sin la fila no se llegaba");
+  const x = () => pagina.evaluate(() => document.getElementById("detalleTabla").scrollLeft);
+  const pulgarX = () => pagina.evaluate(() => document.querySelector("#desplazaTabla .pulgar").getBoundingClientRect().left);
+  // › mueve la tabla a la derecha y el pulgar la sigue.
+  const x0 = await x(), p0 = await pulgarX();
+  const pulgar = await pagina.locator("#desplazaTabla .pulgar").boundingBox();
+  assert.ok(pulgar.width >= 32 && pulgar.height >= 10 && pulgar.y + pulgar.height <= 800, `pulgar visible: ${JSON.stringify(pulgar)}`);
+  await pagina.click('#desplazaTabla [data-salto="1"]');
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 20, x0, { timeout: 5000 });
+  await pagina.waitForTimeout(600);
+  assert.ok(await pulgarX() > p0, "el pulgar sigue a la tabla");
+  // Arrastrar el pulgar con el ratón mueve la tabla.
+  const x1 = await x();
+  const b = await pagina.locator("#desplazaTabla .pulgar").boundingBox();
+  await pagina.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await pagina.mouse.down();
+  await pagina.mouse.move(b.x + b.width / 2 + 120, b.y + b.height / 2, { steps: 5 });
+  await pagina.mouse.up();
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 50, x1, { timeout: 5000 });
+  // La rueda sobre la fila también; y ‹ vuelve.
+  const x2 = await x();
+  await pagina.hover("#desplazaTabla .pista");
+  await pagina.mouse.wheel(0, 300);
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 50, x2, { timeout: 5000 });
+  if (process.env.CAPTURA_TABLA) await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-escritorio-desplaza.png") });
+  const x3 = await x();
+  await pagina.click('#desplazaTabla [data-salto="-1"]');
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft < a - 20, x3, { timeout: 5000 });
+  // Con la hoja arriba del todo y la tabla aún por debajo, la fila no se ve.
+  await pagina.evaluate(() => { document.querySelector("#detalleFicha details[data-bloque='especies']")?.setAttribute("open", ""); document.getElementById("hojaScroll").scrollTop = 0; });
+  await pagina.waitForTimeout(200);
+  const arriba = await pagina.evaluate(() => {
+    const c = document.getElementById("detalleTabla").getBoundingClientRect(), v = document.getElementById("hojaScroll").getBoundingClientRect();
+    return { fuera: c.top > v.bottom - 8, vis: getComputedStyle(document.getElementById("desplazaTabla")).visibility };
+  });
+  if (arriba.fuera) assert.equal(arriba.vis, "hidden");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
+  await ctx.close();
+});
+
 test("móvil: cerca de Getxo solo pueblos de mar abierto; un punto propio en la ría de Bilbao toma los datos del pueblo de costa", async () => {
   const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.335, longitude: -3.01 } });
   await preparar(ctx);
