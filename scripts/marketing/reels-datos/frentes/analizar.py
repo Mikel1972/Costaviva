@@ -24,8 +24,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import comun  # noqa: E402
 import geo  # noqa: E402
 
-# °C por km. ATL (0,02°) y MED (~0,01°) son L4 finos; OSTIA (0,05°) suaviza más.
-UMBRAL = {"atl": 0.10, "med": 0.10, "glo": 0.05}
+# °C por km. 0,08 como la capa 〰 Frentes de la app en ATL y MED; en OSTIA
+# (NZ, 0,05°) con 0,05 salía un 10-24 % del mar de «frente» (ensayo del
+# 2026-12-13 en Northland): 0,10.
+UMBRAL = {"atl": 0.08, "med": 0.08, "glo": 0.10}
 MINIMO = 4
 LADO_KM = 6.0
 
@@ -58,11 +60,27 @@ def gradiente(t, lats, lons):
     return np.hypot(gx, gy), gx, gy
 
 
+def adelgazar(g, gx, gy):
+    """Supresión de no máximos (como Canny): solo la cresta del gradiente, una
+    celda de ancho; así las celdas de frente × su tamaño ≈ los km de frente."""
+    p = np.pad(np.where(np.isfinite(g), g, -np.inf), 1, constant_values=-np.inf)
+    v = lambda dy, dx: p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx]  # noqa: E731
+    ang = (np.degrees(np.arctan2(gy, gx)) + 180) % 180  # gy hacia el norte = fila −1
+    a = np.where(np.isfinite(ang), ang, 0)
+    e_o = (a < 22.5) | (a >= 157.5)
+    ne = (a >= 22.5) & (a < 67.5)
+    n_s = (a >= 67.5) & (a < 112.5)
+    no = (a >= 112.5) & (a < 157.5)
+    c1 = np.select([e_o, ne, n_s, no], [v(0, 1), v(-1, 1), v(-1, 0), v(-1, -1)])
+    c2 = np.select([e_o, ne, n_s, no], [v(0, -1), v(1, -1), v(1, 0), v(1, 1)])
+    return np.isfinite(g) & (g >= c1) & (g >= c2)
+
+
 def frentes(t, lats, lons, umbral, minimo=MINIMO, dentro=None):
-    """Máscara de frentes (bool), etiquetas y tamaños de las manchas que quedan."""
+    """Máscara de frentes (bool, una celda de ancho), etiquetas y tamaños de las manchas que quedan."""
     m = mediana3(t)
     g, gx, gy = gradiente(m, lats, lons)
-    f = np.isfinite(g) & (g >= umbral)
+    f = np.isfinite(g) & (g >= umbral) & adelgazar(g, gx, gy)
     if dentro is not None:
         f &= dentro
     et, tam = geo.componentes(f)

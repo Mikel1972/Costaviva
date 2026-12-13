@@ -40,7 +40,9 @@ export function guion(cifras, zona) {
   let respuestaSub;
   if (e.llego) {
     respuesta = e.primera && !e.desdeElPrincipio ? `Este año, el ${fechaLarga(e.primera, "es")}` : "Ya está aquí";
-    respuestaSub = `${grados(e.valor, "es")} frente a ${e.puerto}. El bonito suele buscar agua de ${lo} a ${hi} °C`;
+    respuestaSub = e.valor > hi + 0.5
+      ? `Hoy, ${grados(e.valor, "es")} frente a ${e.puerto}: ya más caliente que la franja de ${lo} a ${hi} °C`
+      : `${grados(e.valor, "es")} frente a ${e.puerto}. El bonito suele buscar agua de ${lo} a ${hi} °C`;
   } else {
     respuesta = "Todavía no";
     respuestaSub = cifras.dist_km != null

@@ -63,16 +63,17 @@ class Afloramiento(oscuro.Oscuro):
             for x in range(PASO_FLECHA // 2, comun.W, PASO_FLECHA):
                 u, v = float(self.U[i][y, x]), float(self.V[i][y, x])
                 r = math.hypot(u, v)
-                if r < 1:
+                if r < 2:
                     continue
                 largo = min(110, 9 * r)
+                punta = min(26, 0.35 * largo)
                 dx, dy = u / r * largo, -v / r * largo
                 x0, y0, x1, y1 = x - dx / 2, y - dy / 2, x + dx / 2, y + dy / 2
                 col = tuple(int(c * alfa) for c in comun.CREMA)
                 d.line([x0, y0, x1, y1], fill=col, width=6)
                 ang = math.atan2(dy, dx)
                 for s in (-1, 1):
-                    d.line([x1, y1, x1 - 26 * math.cos(ang + s * 0.5), y1 - 26 * math.sin(ang + s * 0.5)], fill=col, width=6)
+                    d.line([x1, y1, x1 - punta * math.cos(ang + s * 0.5), y1 - punta * math.sin(ang + s * 0.5)], fill=col, width=6)
         return np.asarray(im, np.float32)
 
     def capa(self, fi):

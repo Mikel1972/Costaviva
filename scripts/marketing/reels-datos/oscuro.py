@@ -30,6 +30,6 @@ def pantalla(base, luz):
 
 
 class Oscuro(video.Video):
-    fondo_tierra = (17, 21, 33)
-    color_costa = (70, 86, 120)
+    fondo_tierra = (34, 39, 54)   # algo más clara que el mar sin dato, para que se lea la costa
+    color_costa = (86, 102, 138)
     paleta = "noche"

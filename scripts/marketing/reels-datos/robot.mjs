@@ -184,6 +184,12 @@ async function preparar() {
       break;
     }
   }
+  if (!elegido && ensayo) {
+    // En un ensayo (PR o a mano), que los datos de hoy no den para un reel es un resultado, no un fallo.
+    console.log("::warning::Ensayo: ninguna de las zonas candidatas dio un reel honesto con los datos de hoy.");
+    salida("generada", "false");
+    return;
+  }
   if (!elegido) throw new Error("ninguna de las zonas candidatas dio un reel honesto");
   const { c, f, zona, npz, cifras, g } = elegido;
   const { fecha, hora } = elegido.hueco;

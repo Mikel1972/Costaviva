@@ -8,7 +8,7 @@ import { grados, num, fechaCorta, fechaLarga } from "../formato.mjs";
 import { sinCortes } from "./sst.mjs";
 import { COPERNICUS, GEBCO, cierre, finalPie, limpio, kmTexto } from "./textos.mjs";
 
-export const UMBRAL = { km: 15, delta: 0.6, kmPueblo: 40 };
+export const UMBRAL = { km: 15, delta: 0.6, kmPueblo: 30 };
 
 export function hayFrente(cifras) {
   const p = cifras?.principal;

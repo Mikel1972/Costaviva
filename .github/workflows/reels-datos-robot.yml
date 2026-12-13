@@ -204,11 +204,11 @@ jobs:
           - { nombre: sst-es, args: "--mercado es --zona galicia-rias-baixas --formato sst" }
           - { nombre: sst-nz, args: "--mercado nz --zona nz-hauraki --formato sst" }
           - { nombre: corrientes, args: "--mercado es --zona estrecho --formato corrientes" }
-          - { nombre: frentes, args: "--mercado es --zona asturias --formato frentes" }
-          - { nombre: frentes-nz, args: "--mercado nz --zona nz-northland --formato frentes" }
-          - { nombre: bonito, args: "--mercado es --zona golfo-bizkaia --formato bonito --hasta 2026-07-15" }
+          - { nombre: frentes, args: "--mercado es --formato frentes" }
+          - { nombre: frentes-nz, args: "--mercado nz --formato frentes" }
+          - { nombre: bonito, args: "--mercado es --zona golfo-bizkaia --formato bonito --hasta 2026-06-15" }
           - { nombre: afloramiento, args: "--mercado es --zona galicia-rias-baixas --formato afloramiento" }
-          - { nombre: pluma, args: "--mercado es --zona mino --formato pluma" }
+          - { nombre: pluma, args: "--mercado es --zona mino --formato pluma --hasta 2026-11-29" }
           - { nombre: viento, args: "--mercado es --zona cadiz-estrecho --formato viento" }
           - { nombre: faros, args: "--mercado es --zona costa-da-morte --formato faros" }
     steps:

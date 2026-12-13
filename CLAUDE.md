@@ -8464,9 +8464,10 @@ común en `oscuro.py` (estilo), `geo.py` (puro, solo numpy), `sst_corta.py`,
 borradores (`soloManual`), nunca publica.
 
 - **`frentes`** «¿Dónde se juntan dos aguas hoy?»: frentes térmicos (Sobel
-  sobre la SST L4, ≥ 0,10 °C/km; 0,05 en OSTIA para NZ; manchas ≥ 4 celdas) de
+  sobre la SST L4 adelgazado a una celda, ≥ 0,08 °C/km; 0,10 en OSTIA para NZ;
+  manchas ≥ 4 celdas) de
   la última semana; al final el más largo, el pueblo y los °C a cada lado.
-  Umbral: ≥ 15 km, ≥ 0,6 °C de salto, a ≤ 40 km de un pueblo. Uno por semana y
+  Umbral: ≥ 15 km, ≥ 0,6 °C de salto, a ≤ 30 km de un pueblo. Uno por semana y
   mercado (`cadaDias: 7`), todas las zonas de `sst`.
 - **`bonito`** «¿Cuándo llega el agua del bonito al Cantábrico?»: zona nueva
   `golfo-bizkaia`; brilla el agua de 16-18 °C, la «ventana preferente» de

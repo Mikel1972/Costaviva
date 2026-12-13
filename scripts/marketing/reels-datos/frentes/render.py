@@ -39,7 +39,7 @@ class Frentes(oscuro.Oscuro):
         i1 = min(i0 + 1, self.n - 1)
         w = fi - i0
         campo = self.rej.ampliar((1 - w) * self.campos[i0] + w * self.campos[i1])
-        base = self.colorear(campo) * 0.55
+        base = self.colorear(campo) * 0.75
         linea = (1 - w) * self.lineas[i0] + w * self.lineas[i1]
         nitida = np.clip((linea - 0.25) / 0.35, 0, 1) * self.mar
         return oscuro.pantalla(base, oscuro.resplandor(nitida, LUZ, radio=9, nucleo=0.9, halo=1.4))

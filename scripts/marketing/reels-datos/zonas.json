@@ -205,7 +205,7 @@
       "formatos": ["pluma"],
       "lugar": "la desembocadura del Miño", "donde": "en la desembocadura del Miño",
       "centro": [-8.98, 41.95], "alto": 0.9,
-      "lugares": [["Baiona", -8.85, 42.118, "d"], ["A Guarda", -8.874, 41.902, "d"], ["Caminha", -8.838, 41.875, "d"], ["Viana do Castelo", -8.83, 41.69, "d"]],
+      "lugares": [["Baiona", -8.85, 42.118, "d"], ["A Guarda", -8.874, 41.902, "d"], ["Viana do Castelo", -8.83, 41.69, "d"]],
       "franja": [],
       "hashtags": ["#mino", "#aguarda", "#caminha", "#galicia", "#portugal"]
     }

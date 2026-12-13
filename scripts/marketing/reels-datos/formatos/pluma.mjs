@@ -32,6 +32,9 @@ export function semanaIso(iso) {
 
 const DIAS_VIDEO = 21;
 
+// La medida se corta a tope_km de la boca (más lejos suele ser la franja turbia de toda la costa).
+const alTope = (km, c) => c.tope_km != null && km >= 0.95 * c.tope_km;
+
 export function guion(cifras, zona, opciones = {}) {
   const hay = hayPluma(cifras);
   if (!hay && !opciones.ignorarDisparador) return null;
@@ -52,10 +55,10 @@ export function guion(cifras, zona, opciones = {}) {
     escala: cifras.escala,
     ventana: { desde: fechas[0], hasta: fechas.at(-1), dias: n },
     fechasTexto: fechas.map((f) => fechaCorta(f, "es")),
-    valoresTexto: km.map((k) => (k == null ? "nubes" : `${kmTexto(k)} km`)),
+    valoresTexto: km.map((k) => (k == null ? "nubes" : alTope(k, cifras) ? `+${kmTexto(cifras.tope_km)} km` : `${kmTexto(k)} km`)),
     etiquetaValor: `Agua turbia ${cifras.del}`,
     pregunta: `¿Hasta dónde llega el ${rio} en el mar?`,
-    respuesta: `Hasta ${kmTexto(u.km)} km de la boca`,
+    respuesta: alTope(u.km, cifras) ? `Más de ${kmTexto(cifras.tope_km)} km de la boca` : `Hasta ${kmTexto(u.km)} km de la boca`,
     respuestaSub: hay
       ? `El ${fechaLarga(u.fecha, "es")}: ${u.area} km² de agua turbia. Lo normal estas semanas, ${kmTexto(cifras.mediana_km)} km`
       : `El ${fechaLarga(u.fecha, "es")}, ${u.area} km² de agua turbia (lo normal estas semanas, ${kmTexto(cifras.mediana_km)} km)`,
@@ -71,7 +74,7 @@ export function pie(gu, zona, cifras, { campana, red = "instagram" }) {
   const d = gu.datos;
   const cuerpo = [
     `${gu.preguntaPie} 🌊`,
-    `Es el agua turbia (materia en suspensión) vista desde satélite, día a día, del ${fechaLarga(gu.ventana.desde, "es")} al ${fechaLarga(gu.ventana.hasta, "es")}. El ${fechaLarga(d.fecha, "es")} el agua turbia unida a la desembocadura ${d.del} llegaba a unos ${kmTexto(d.km)} km de la boca y ocupaba ${d.area} km²; lo normal estas semanas, ${kmTexto(d.mediana)} km. Con nubes, cada punto enseña el último dato sin nubes de hasta 4 días; donde no hay, queda oscuro.`,
+    `Es el agua turbia (materia en suspensión) vista desde satélite, día a día, del ${fechaLarga(gu.ventana.desde, "es")} al ${fechaLarga(gu.ventana.hasta, "es")}. El ${fechaLarga(d.fecha, "es")} el agua turbia unida a la desembocadura ${d.del} llegaba ${alTope(d.km, cifras) ? `a más de ${kmTexto(cifras.tope_km)} km (no se mide más lejos)` : `a unos ${kmTexto(d.km)} km`} de la boca y ocupaba ${d.area} km²; lo normal estas semanas, ${kmTexto(d.mediana)} km. Con nubes, cada punto enseña el último dato sin nubes de hasta 4 días; donde no hay, queda oscuro.`,
     "En el borde del agua turbia se suele buscar la lubina (el robalo en Portugal). Con el río crecido, ojo en las desembocaduras: más corriente y troncos.",
     "¿Pescas tú cuando el río viene sucio o esperas a que limpie?",
   ];

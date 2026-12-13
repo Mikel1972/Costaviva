@@ -26,7 +26,8 @@ import geo  # noqa: E402
 UMBRAL_SPM = 4.0   # g/m³
 EDAD_MAX = 4       # días
 SEMILLA_KM = 8.0
-TOPE_KM = 80.0
+TOPE_KM = 35.0     # más lejos ya suele ser la franja turbia de toda la costa
+                   # (ensayo del 2026-12-13: el 22-11 «70 km» era la costa entera)
 
 
 def compuesto(stack, edad_max=EDAD_MAX):
@@ -86,7 +87,7 @@ def analizar(z, d):
     mx = campos[np.isfinite(campos)]
     return {"zona": z["id"], "dataset": str(d["dataset"]), "doi": str(d["doi"]), "rio": cfg["rio"], "del": cfg["del"], "boca": cfg["boca"],
             "pueblo": cfg["pueblo"], "fechas": fechas, "km": km, "area": area, "edad": edad,
-            "mediana_km": round(float(np.median(con)), 1) if con else None, "ultimo": ultimo, "umbral_spm": UMBRAL_SPM,
+            "mediana_km": round(float(np.median(con)), 1) if con else None, "ultimo": ultimo, "umbral_spm": UMBRAL_SPM, "tope_km": TOPE_KM,
             "escala": [-0.5, round(float(max(1.0, np.log10(max(10.0, np.nanpercentile(mx, 99.5))))), 2) if mx.size else 1.7]}
 
 
