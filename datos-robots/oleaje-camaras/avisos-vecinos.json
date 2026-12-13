@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T14:10:29.445Z",
+ "actualizado": "2026-12-13T14:39:52.692Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,15 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-06T15:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-12-06T14:39:42.633Z"
-  },
   {
    "slug": "donostia",
    "camara": "donostia",
