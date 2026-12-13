@@ -39,7 +39,7 @@ const IGUALES_PERMITIDOS = new Set([
   "hoja.nota_premium",
   "susc.bf_ph_codigo", "mapa.panel.banda_mas3", "comun.admin", "prec.premium", "prec.premium_region", "mapa.capa.spots", "mapa.caudal.normal", "mapa.rio.humedad",
   "mapa.marea.coef", "mapa.va.natural", "va.ola.rango", "va.region.atlantico_norte", "va.region.portugal",
-  "va.region.madeira", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",
+  "va.region.madeira", "diario.puertos.r.atlantico_norte", "diario.puertos.r.portugal", "diario.puertos.r.madeira", "diario.puertos.r.azores", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",
   "login.region.cantabria", "login.region.asturias", "login.region.galicia", "login.region.portugal",
   // Selector de región del mapa (NZ, 2026-10-11): "New Zealand" en los dos.
   "mapa.region.nz", "mapa.region.chip_nz", "mapa.region.pt",
