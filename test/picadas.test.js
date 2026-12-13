@@ -68,5 +68,5 @@ test("picadas: el diario ajusta al guardar una captura y al concluir", () => {
   assert.match(html, /await ajustarPicadas\(salidaId\);/);
   assert.match(html, /await ajustarPicadas\(captura\.salida_id\);/);
   assert.match(html, /const ajustePicadas = picadasAGuardar\(salida, cuentaCapturas\(capturas\)\);/);
-  assert.match(html, /picadasHTML\(salida, idx, entrada\.picadas \|\| \[\], cuentaCapturas\(capturas\)\)/);
+  assert.match(html, /picadasHTML\(salida, idx, entrada\.picadas \|\| \[\], cuentaCapturas\(\[\.\.\.capturas, \.\.\.devueltas\]\)\)/);
 });

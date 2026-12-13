@@ -87,7 +87,14 @@ export async function leerDiario({ url, key, emailsPrueba = [] }) {
   // hora y marea de cada captura (2026-09-19): momentos de actividad.
   const COLS_CAP = "salida_id,especie,creado_en,hora,marea_altura,marea_tendencia";
   const COLS_TALLA = "talla_cm,talla_estimada_cm,talla_medida,especie_estimada";
+  // Devueltas al mar (migración 20261213120000): recuentos con `cantidad`.
   try {
+    capturas = await leerTodo(url, key, "capturas", `${COLS_CAP},${COLS_TALLA},peso_g,peso_estimado_g,peso_medido,condiciones,devuelta,cantidad`);
+  } catch (e00) {
+    if (e00.status !== 400) throw e00;
+    errores.push("capturas sin devuelta/cantidad (migración 20261213120000)");
+  }
+  if (!capturas) try {
     try {
       // condiciones de cada captura (migración 20261116120000).
       capturas = await leerTodo(url, key, "capturas", `${COLS_CAP},${COLS_TALLA},peso_g,peso_estimado_g,peso_medido,condiciones`);
