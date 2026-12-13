@@ -8453,6 +8453,75 @@ se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram�
   en cuanto haya 3 medidos). Tests: `test/reels-datos.test.js`,
   `test/reels_datos_test.py`.
 
+## Reels de datos: seis formatos nuevos (2026-12-13, ideas de mapped.earth elegidas por Mikel)
+
+Mikel eligió 6 ideas (#3, #5, #6, #8, #9 y #10 de la lista inspirada en
+mapped.earth: solo la técnica —fondo oscuro, el dato brillando, reloj o fecha
+siempre a la vista—, nada de su arte ni su marca). Son módulos del robot de
+arriba (`formatos/<id>.mjs` + `<id>/descargar|analizar|render.py`), con lo
+común en `oscuro.py` (estilo), `geo.py` (puro, solo numpy), `sst_corta.py`,
+`formatos/textos.mjs` y lo de cada zona en `formatos-zonas.json`. Siempre
+borradores (`soloManual`), nunca publica.
+
+- **`frentes`** «¿Dónde se juntan dos aguas hoy?»: frentes térmicos (Sobel
+  sobre la SST L4 adelgazado a una celda, ≥ 0,08 °C/km; 0,10 en OSTIA para NZ;
+  manchas ≥ 4 celdas) de
+  la última semana; al final el más largo, el pueblo y los °C a cada lado.
+  Umbral: ≥ 15 km, ≥ 0,6 °C de salto, a ≤ 30 km de un pueblo. Uno por semana y
+  mercado (`cadaDias: 7`), todas las zonas de `sst`.
+- **`bonito`** «¿Cuándo llega el agua del bonito al Cantábrico?»: zona nueva
+  `golfo-bizkaia`; brilla el agua de 16-18 °C, la «ventana preferente» de
+  Sagarminaga y Arrizabalaga 2010 (Fish. Oceanogr. 19:121-134, AZTI; se cita
+  el dato). Siempre «agua del bonito», nunca «hay bonito». Junio-octubre, uno
+  por semana. **Sin variante de NZ**: la evaluación oficial del curricán de la
+  costa oeste (Kendrick 2021, FAR 2021/35) no encontró relación con la SST y no
+  hay un rango comprobable.
+- **`afloramiento`** (disparador): índice de Bakun con la tensión del viento
+  observada (Copernicus Marine `WIND_GLO_PHY_L4_NRT_012_004`) ≥ 500 m³/s/km de
+  media 5 días Y costa ≥ 1 °C más fría que el mar a 40-80 km, abril-octubre;
+  Rías Baixas, norte de Portugal y Lisboa. Termina con la clorofila L4
+  (`OCEANCOLOUR_ATL_BGC_L4_NRT_009_116`). Uno por zona y mes.
+- **`pluma`** (disparador) «¿Hasta dónde llega el Miño en el mar?»: SPM del
+  `OCEANCOLOUR_ATL_BGC_L3_NRT_009_111` (sí trae SPM), compuesto con lo último
+  sin nubes ≤ 4 días, pluma ≥ 4 g/m³ unida a la boca. Salta con ≥ 15 km y el
+  doble de la mediana de 4 semanas (el NRT guarda ~30 días: no hay p95 de
+  años). Miño (zona nueva `mino`), Duero y Tajo; el Nervión y el Ebro caen en
+  el borde del encuadre. Una por riada (semana ISO).
+- **`viento`** (disparador de los jueves, sale el viernes): partículas de la
+  previsión de ECMWF Open Data (10u/10v, HTTP Range, funciones de
+  `descargar-rachas-ecmwf.py`) de viernes a domingo: «¿Levante o poniente
+  este finde?» (Tarifa), «¿Viene galerna?» (Bermeo, mayo-octubre, solo si el
+  modelo ve el giro brusco al NW) y «Northerly or southerly?» (Cook Strait).
+- **`faros`** «¿Sabes leer los faros de la Costa da Morte?»: luces de OSM
+  (`seamark:light:*`, ODbL; copia por zona en `faros/osm/`, Overpass y, si se
+  cae, la API de OSM por teselas de costa) destellando a su ritmo real (el
+  vídeo va a tiempo real) sobre el relieve GEBCO, con la luna de esa noche
+  (`lunaCalculada`). Una vez por zona (Costa da Morte, Algarve, Cantabria),
+  como mucho cada 3 semanas. Zona nueva `costa-da-morte`.
+- **Calendario** (`calendario.mjs`, pegado en `elegir`): `temporada`,
+  `cadaDias`, `unaVezPorZona`, `cuota {max, ventana}` (sirve para la regla
+  de «vacía»: 1 de cada 3) y `activo` (día en que mira un disparador). Nunca
+  dos borradores seguidos del mismo formato en el mismo mercado (el elector
+  cae en lo que haya si no queda otro; los disparadores se saltan). Los
+  formatos nuevos empiezan con puntuación 0 y el aprendizaje los puntúa como
+  al resto. Disparadores en el vigía diario, en este orden: temporal, pluma,
+  afloramiento, viento; `clave`/`fuerza` de cada formato para no repetir un
+  suceso.
+- **Licencias resueltas**: Copernicus Marine (todo lo de arriba) comercial con
+  cita; ECMWF Open Data CC BY 4.0; OSM ODbL; GEBCO libre con cita.
+  **GloFAS (CEMS)**: la licencia CEMS-FLOODS permite reproducir, distribuir y
+  adaptar con la cita «Generated using Copernicus Emergency Management Service
+  information [año]» (no es un aviso de inundación), pero la descarga pide una
+  cuenta y un token del EWDS: no se usa; el disparador de la pluma mira el
+  propio satélite. **Puertos del Estado**: no se usa (su aviso legal de datos
+  abiertos da 404; sin confirmar). **HydroRIVERS**: no hace falta (no se
+  dibujan ríos). FishBase, eBird y Open-Meteo: nunca.
+- `--hasta AAAA-MM-DD` (ensayos con un verano pasado) e `--ignorar-disparador`
+  (solo con `--ensayo`) en `robot.mjs`; el lanzamiento a mano con «ensayo» los
+  pasa. Las PR del robot hacen un ensayo de cada formato en paralelo
+  (artefactos `reel-datos-ensayo-<formato>`). Tests:
+  `test/reels-formatos.test.js` y `test/reels_datos_test.py`.
+
 ## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
 
 Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`

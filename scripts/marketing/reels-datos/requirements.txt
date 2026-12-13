@@ -3,3 +3,5 @@ copernicusmarine==2.5.0
 pillow==13.0.0
 fonttools==4.69.1
 brotli==1.2.1
+# Formato «viento»: GRIB2 de ECMWF Open Data (la misma versión que requirements-rachas.txt).
+eccodes==2.41.0

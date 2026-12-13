@@ -4,7 +4,11 @@
 // funcionan»). Sin IA ni APIs de pago. Lo corre reels-datos-robot.yml.
 //
 //   node robot.mjs preparar --mercado es|nz [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
-//       (--solo-disparadores: solo si la previsión trae temporal; si no, nada)
+//       (--solo-disparadores: solo si algún disparador salta —temporal, afloramiento,
+//        pluma de río, viento del finde—; si no, nada)
+//       (--hasta AAAA-MM-DD: datos hasta ese día, para ensayos fuera de temporada;
+//        --ignorar-disparador, solo con --ensayo: monta el vídeo con los datos
+//        de hoy aunque el disparador no salte, para ver cómo queda)
 //       elige formato y zona (aprendizaje.mjs), descarga los datos, escribe el
 //       guion, monta el MP4 y la hoja de contactos en assets/marketing/reels/datos/
 //       y deja la pieza en $RUNNER_TEMP/reel-datos-pieza.json. Con --ensayo no
@@ -21,7 +25,8 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { elegir, azar, preferenciasGancho } from "./aprendizaje.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
-import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
+import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
+import { permitido, repiteFormato } from "./calendario.mjs";
 import { RUTA_METRICAS, RUTA_REGISTRO, leerJson } from "./metricas.mjs";
 import { extraerPieza } from "../pieza-issue.mjs";
 
@@ -82,7 +87,8 @@ function cifrasDe(f, zona, trabajo, a, fecha) {
   const npz = previo && existsSync(previo) ? previo : join(trabajo, `${zona.id}-${f.id}.npz`);
   const cifrasRuta = join(trabajo, `${zona.id}-${f.id}-cifras.json`);
   try {
-    if (npz !== previo) py(f.scripts.descargar, ["--zona", zona.id, "--salida", npz, ...(f.necesitaFecha ? ["--fecha", fecha] : [])]);
+    const hasta = typeof a.hasta === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.hasta) ? ["--hasta", a.hasta] : [];
+    if (npz !== previo) py(f.scripts.descargar, ["--zona", zona.id, "--salida", npz, ...(f.necesitaFecha ? ["--fecha", fecha] : hasta)]);
     py(f.scripts.analizar, ["--zona", zona.id, "--datos", npz, "--salida", cifrasRuta]);
   } catch (e) {
     console.log(`::warning::${f.id}/${zona.id}: sin datos (${String(e.message).split("\n")[0]}); sigo.`);
@@ -106,42 +112,55 @@ async function preparar() {
   const ocupadas = ocupadasDeIssues(issues, extraerPieza);
   const hueco = (f, z) => proponerHueco({ mercado: z.mercado, ocupadas, desde: f.antelacionDias ?? 2 });
   const ultimaZona = registro.at(-1)?.zona ?? null;
+  const hoy = typeof a.hasta === "string" ? a.hasta : fechaLocal(new Date(), ZONA_HORARIA[mercado]);
+  const ignorarDisparador = Boolean(ensayo && a["ignorar-disparador"]);
   let elegido = null;
   let eleccion = { modo: "disparador", candidatos: [] };
 
-  // 1. Disparadores (temporal): si la previsión trae temporal en alguna zona, va primero.
+  // 1. Disparadores (temporal, afloramiento, pluma de río, viento del finde):
+  // si los datos de alguna zona lo piden, van primero. Nunca dos seguidos del
+  // mismo formato; cada formato dice qué días mira (activo) y su temporada.
   if (!forzar.formato && !forzar.zona) {
     for (const f of FORMATOS.filter((x) => x.disparador)) {
+      if (repiteFormato(f.id, registro, mercado)) {
+        console.log(`${f.id}: el último borrador de ${mercado} ya fue de este formato; lo salto.`);
+        continue;
+      }
       const hallazgos = [];
-      for (const zona of zonasJson.zonas.filter((z) => z.mercado === mercado && f.zonas(z) && z.id !== ultimaZona)) {
+      const zonasF = zonasJson.zonas.filter((z) => z.mercado === mercado && f.zonas(z) && z.id !== ultimaZona
+        && (!f.activo || f.activo(z, hoy)) && permitido(f, z, { historial: registro, hoy, mercado }));
+      for (const zona of zonasF) {
         const h = hueco(f, zona);
         const publicacion = momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]);
         const r = cifrasDe(f, zona, trabajo, a, h.fecha);
         if (!r) continue;
         const g = f.guion(r.cifras, zona, { publicacion });
-        // El mismo temporal en la misma zona no se repite.
-        const repetido = registro.some((p) => p.formato === f.id && p.zona === zona.id && p.pico === r.cifras.pico?.hora?.slice(0, 10));
-        if (g && !repetido) hallazgos.push({ f, zona, ...r, g, hueco: h, fuerza: r.cifras.pico.valor });
+        // El mismo suceso (temporal, pluma, afloramiento...) en la misma zona no se repite.
+        const clave = f.clave ? f.clave(r.cifras) : r.cifras.pico?.hora?.slice(0, 10);
+        const repetido = clave != null && registro.some((p) => p.formato === f.id && p.zona === zona.id && (p.clave ?? p.pico) === clave);
+        const fuerza = f.fuerza ? f.fuerza(r.cifras) : r.cifras.pico.valor;
+        if (g && !repetido) hallazgos.push({ f, zona, ...r, g, hueco: h, fuerza, clave });
       }
       hallazgos.sort((p, q) => q.fuerza - p.fuerza);
       if (hallazgos.length) {
         const x = hallazgos[0];
+        const unidad = f.unidadFuerza ?? "m";
         elegido = { ...x, c: { formato: f.id, zona: x.zona.id, valor: "—", usos: registro.filter((p) => p.zona === x.zona.id && p.formato === f.id).length } };
-        eleccion.candidatos = hallazgos.map((h) => ({ zona: h.zona.id, valor: `${h.fuerza} m` }));
-        console.log(`Temporal en la previsión: ${hallazgos.map((h) => `${h.zona.id} ${h.fuerza} m`).join(", ")}`);
+        eleccion.candidatos = hallazgos.map((h) => ({ zona: h.zona.id, valor: `${h.fuerza} ${unidad}` }));
+        console.log(`Disparador ${f.id}: ${hallazgos.map((h) => `${h.zona.id} ${h.fuerza} ${unidad}`).join(", ")}`);
         break;
       }
     }
   }
   if (!elegido && a["solo-disparadores"]) {
-    console.log("Ningún disparador (sin temporal en la previsión): hoy no hay borrador.");
+    console.log("Ningún disparador (ni temporal, ni afloramiento, ni pluma, ni viento del finde): hoy no hay borrador.");
     salida("generada", "false");
     return;
   }
 
   // 2. Lo normal: el aprendizaje elige formato y zona.
   if (!elegido) {
-    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar });
+    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy });
     console.log(`Elección (${eleccion.modo}, tirada ${eleccion.tirada ?? "-"}): ${eleccion.candidatos.slice(0, 5).map((c) => `${c.formato}/${c.zona}=${c.valor}`).join(", ")}`);
     if (!eleccion.candidatos.length) throw new Error("no hay ningún formato ni zona posible");
     for (const c of eleccion.candidatos.slice(0, 3)) {
@@ -155,6 +174,7 @@ async function preparar() {
         preferencias: preferenciasGancho(metricas.resumen, f.id), ultimo,
         forzado: typeof a.gancho === "string" ? a.gancho : null,
         publicacion: momentoUtc(h.fecha, h.hora, zona.tz || ZONA_HORARIA[zona.mercado]),
+        ignorarDisparador,
       });
       if (!g) {
         console.log(`${c.formato}/${c.zona}: los datos no dan para un gancho honesto; pruebo la siguiente.`);
@@ -163,6 +183,12 @@ async function preparar() {
       elegido = { c, f, zona, ...r, g, hueco: h };
       break;
     }
+  }
+  if (!elegido && ensayo) {
+    // En un ensayo (PR o a mano), que los datos de hoy no den para un reel es un resultado, no un fallo.
+    console.log("::warning::Ensayo: ninguna de las zonas candidatas dio un reel honesto con los datos de hoy.");
+    salida("generada", "false");
+    return;
   }
   if (!elegido) throw new Error("ninguna de las zonas candidatas dio un reel honesto");
   const { c, f, zona, npz, cifras, g } = elegido;
@@ -182,7 +208,7 @@ async function preparar() {
     "--hoja", join(destino, `${nombre}-hoja.jpg`), "--semilla", String(semilla % 16)]);
 
   const porque = [
-    `Elección: **${eleccion.modo}** (${{ explotar: "lo que mejor puntúa", explorar: "probar lo menos probado", disparador: "la previsión trae temporal", "a mano": "pedida a mano" }[eleccion.modo] || ""}); formato \`${f.id}\`, zona \`${zona.id}\` (valor ${c.valor}, ${c.usos} borradores antes).`,
+    `Elección: **${eleccion.modo}** (${{ explotar: "lo que mejor puntúa", explorar: "probar lo menos probado", disparador: "sus datos lo piden (disparador)", "a mano": "pedida a mano" }[eleccion.modo] || ""}); formato \`${f.id}\`, zona \`${zona.id}\` (valor ${c.valor}, ${c.usos} borradores antes).`,
     `Gancho: \`${g.gancho}\` (umbral superado con datos reales). Otras candidatas: ${eleccion.candidatos.slice(1, 4).map((x) => `${x.zona} (${x.valor})`).join(", ") || "ninguna"}.`,
     ...(f.porque ? f.porque(g, cifras) : []),
     `Formatos vetados por el aprendizaje: ${(metricas.resumen?.vetados || []).join(", ") || "ninguno"}.`,
@@ -193,7 +219,7 @@ async function preparar() {
     writeFileSync(join(ensayo, "issue.md"), `# ${tituloIssue(pieza)}\n\n${cuerpoIssue(pieza, porque)}\n`);
   } else {
     registro.push({ campana: pieza.campana, formato: f.id, zona: zona.id, idioma: zona.idioma, mercado: zona.mercado, gancho: g.gancho, fecha, hora,
-      ...(cifras.pico ? { pico: cifras.pico.hora.slice(0, 10) } : {}), fichero: `${CARPETA}/${nombre}.mp4`, issue: null, creadoEn: pieza.creadoEn, modo: eleccion.modo });
+      ...(cifras.pico?.hora ? { pico: cifras.pico.hora.slice(0, 10) } : {}), ...(elegido.clave != null ? { clave: elegido.clave } : {}), fichero: `${CARPETA}/${nombre}.mp4`, issue: null, creadoEn: pieza.creadoEn, modo: eleccion.modo });
     mkdirSync(dirname(RUTA_REGISTRO), { recursive: true });
     writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
     limpiar(issues);
