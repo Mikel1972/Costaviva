@@ -12,6 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -171,4 +172,35 @@ test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
     assert.ok(D.fotos_finas.length > 0 && D.fotos_finas.length <= 16, `${id}: pocas fotos finas`);
     assert.ok(D.fotos_finas.every((f) => existsSync(join(dir, f.archivo))));
   }
+});
+
+test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo entero, puerto a su cota", () => {
+  for (const [id, G] of Object.entries(GUIONES_ZONAS)) {
+    const D = zona(id), c = ZONAS_REEL[id];
+    const v = { x: 0, y: 0, d: 100 };
+    assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, `${id}: foto fina en el puerto del reel`);
+    assert.equal(G.duracion, TIEMPOS.duracion);
+    for (let t = 0; t <= G.duracion; t += 0.5) {
+      const e = G.guion(t, v, D);
+      assert.equal(e.rumbo, 0, `${id} t=${t}: norte arriba`);
+      assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1, `${id} t=${t}: nivel ${e.nivel}`);
+      assert.ok(e.d > 0.5 && Number.isFinite(e.x) && Number.isFinite(e.y));
+      assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `${id} t=${t}: dentro de la caja`);
+    }
+    assert.ok(Math.abs(G.guion(0, v, D).nivel) < 1e-9, "mar lleno al principio");
+    assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+    assert.ok(Math.abs(G.guion(TIEMPOS.vaciar[1], v, D).nivel - D.min_m) < 1, "se vacía entero");
+    assert.equal(G.guion(24, v, D).nivel, c.nivelPuerto);
+    // El rasgo del rótulo está en los datos y su profundidad se redondea hacia abajo.
+    const R = rotulos(id, D, "/x");
+    const e = D.etiquetas.find((x) => x.texto === c.rasgo.etiqueta);
+    assert.equal(R.rasgo.alt_m, e.alt_m);
+    assert.ok(Number(R.rotulos[2].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
+    assert.ok(R.rotulos[3].texto.includes(String(Math.abs(c.nivelPuerto))), "el rótulo del puerto dice la cota del guion");
+    assert.ok(c.historia.includes(`−${Math.abs(c.nivelPuerto)} m`), "el pie dice la misma cota");
+    assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
+  }
+  assert.equal(masDe(-3279, "es"), "más de 3.200 m de profundidad");
+  assert.equal(masDe(-1614, "en"), "over 1,600 m deep");
+  assert.deepEqual(puntoEje([[0, 0], [10, 0]], 0.5), [5, 0]);
 });

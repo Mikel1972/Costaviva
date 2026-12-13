@@ -170,7 +170,7 @@ const ZONAS = {
   "rias-baixas": {
     idioma: "es", nombre: "Rías Baixas", exageracion: 5, veril_m: -100, factor: 3, teselas: true,
     paradas: [-20, -50, -100, -1000],
-    vista: { vertical: [6, 0], horizontal: [4, 0], ancho_vertical: 0.62 },
+    vista: { vertical: [16, 2], horizontal: [6, 0], ancho_vertical: 0.7 },
     texto_compartir: "¿Qué hay bajo el mar de las Rías Baixas? Baja el mar con el dedo:",
     fuentes: [
       "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",

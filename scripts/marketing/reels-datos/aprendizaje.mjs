@@ -11,6 +11,10 @@
 //    explorar lo menos probado; nunca la misma zona dos borradores seguidos, y
 //    un formato que lleva 3 o más reels muy por debajo de la media (como el
 //    vídeo de archivo) deja de proponerse.
+// 4. Puntuación de partida (`prior` del formato, 2026-12-13): la puntuación
+//    del formato se encoge hacia su prior en vez de hacia 0. `vacia` empieza
+//    la más alta (el reel vasco, 13/12); su cadencia (Mikel: «lo de vaciar,
+//    no todas seguidas») va con `cuota` y `cadaDias` de calendario.mjs.
 
 import { permitido, repiteFormato } from "./calendario.mjs";
 
@@ -36,6 +40,9 @@ export function clasificar(campana, registro = []) {
   const mercado = /-nz(-|$)/.test(c) ? "nz" : "es";
   const idioma = mercado === "nz" ? "en" : "es";
   if (/reel-agua-se-enfria/.test(c)) return { formato: "sst", zona: "golfo-bizkaia", idioma, mercado, gancho: "cambio" };
+  // «Vacía el mar» publicados a mano (13/12 costa vasca, 14/12 Hauraki).
+  if (/reel-vacia-el-mar/.test(c)) return { formato: "vacia", zona: "euskadi", idioma, mercado, gancho: "vaciar" };
+  if (/reel-drain-hauraki/.test(c)) return { formato: "vacia", zona: "nz-hauraki", idioma: "en", mercado: "nz", gancho: "vaciar" };
   const m = /reel-([a-z]+)/.exec(c);
   if (!m) return null;
   // Los de peces y condiciones llevaban vídeo de archivo de fondo.
@@ -148,7 +155,10 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       if (z.id === ultima && !forzar.zona) continue;
       if (!forzar.formato && !permitido(f, z, { historial, hoy, mercado })) continue;
       const combo = resumen.combos?.[`${f.id}|${z.id}|${z.idioma}`];
-      const base = resumen.formatos?.[f.id]?.puntuacion ?? 0;
+      // Encogida hacia el prior del formato (0 si no tiene): suma/(n+1) + prior/(n+1).
+      const g = resumen.formatos?.[f.id];
+      const prior = f.prior ?? 0;
+      const base = g ? g.puntuacion + (prior * ENCOGER) / (g.n + ENCOGER) : prior;
       // Sin datos de la combinación, vale lo que su formato (encogido).
       const valor = combo ? (combo.puntuacion * combo.n + base * ENCOGER) / (combo.n + ENCOGER) : base;
       cands.push({ formato: f.id, zona: z.id, idioma: z.idioma, mercado: z.mercado, valor: +valor.toFixed(3), usos: usos(f.id, z.id), cuando: cuando(z.id) });

@@ -82,6 +82,12 @@ function limpiar(issues) {
 
 // Baja y analiza los datos de un formato en una zona; null si no hay datos.
 function cifrasDe(f, zona, trabajo, a, fecha) {
+  if (f.cifras) {   // formatos sin descarga (vacia): los datos ya están en el repo
+    try { return { npz: null, cifras: f.cifras(zona) }; } catch (e) {
+      console.log(`::warning::${f.id}/${zona.id}: ${String(e.message).split("\n")[0]}; sigo.`);
+      return null;
+    }
+  }
   // --datos dir: usar un .npz ya descargado (pruebas en local, sin credenciales).
   const previo = typeof a.datos === "string" ? join(a.datos, `${zona.id}${f.id === "sst" ? "" : `-${f.id}`}.npz`) : null;
   const npz = previo && existsSync(previo) ? previo : join(trabajo, `${zona.id}-${f.id}.npz`);
@@ -196,7 +202,7 @@ async function preparar() {
   const nombre = nombreFichero({ fecha, formato: f.id, zona: zona.id });
   const camp = campana({ fecha, formato: f.id, zona: zona.id });
   const pieza = construirPieza({
-    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho,
+    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho, clip: f.clip,
     captionInstagram: f.pie(g, zona, cifras, { campana: camp, red: "instagram" }),
     captionFacebook: f.pie(g, zona, cifras, { campana: camp, red: "facebook" }),
   });
@@ -204,7 +210,8 @@ async function preparar() {
   mkdirSync(destino, { recursive: true });
   const guionRuta = join(trabajo, `${zona.id}-${f.id}-guion.json`);
   writeFileSync(guionRuta, JSON.stringify(g, null, 1));
-  py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),
+  if (f.renderizar) f.renderizar({ guion: g, salida: join(destino, `${nombre}.mp4`), hoja: join(destino, `${nombre}-hoja.jpg`), semilla: semilla % 16 });
+  else py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),
     "--hoja", join(destino, `${nombre}-hoja.jpg`), "--semilla", String(semilla % 16)]);
 
   const porque = [

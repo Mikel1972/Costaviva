@@ -57,7 +57,7 @@ export function campana({ fecha, formato, zona }) {
   return `${fecha.replace(/-/g, "")}-reel-datos-${formato}-${zona}`;
 }
 
-export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, captionInstagram, captionFacebook, creadoEn = new Date().toISOString() }) {
+export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, captionInstagram, captionFacebook, clip = "copernicus", creadoEn = new Date().toISOString() }) {
   const nombre = nombreFichero({ fecha, formato, zona });
   const c = campana({ fecha, formato, zona });
   return {
@@ -69,7 +69,7 @@ export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, ca
     hora,
     dia: diaSemana(fecha, "es"),
     mercado,
-    clip: { carpeta: "datos", fichero: `copernicus-${formato}-${zona}`, personaIdentificable: false },
+    clip: { carpeta: "datos", fichero: `${clip}-${formato}-${zona}`, personaIdentificable: false },
     captionInstagram,
     captionFacebook,
     creadoEn,

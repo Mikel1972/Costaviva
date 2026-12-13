@@ -1,0 +1,173 @@
+// scripts/vacia-el-mar/guiones.mjs — guiones de los reels «Vacía el mar» de
+// las zonas nuevas (2026-12-13, Mikel: prioridad del robot). Lógica pura (sin
+// navegador): la usan grabar-reel.mjs (cámara y nivel de cada fotograma),
+// montar-reel.mjs (rótulos) y el formato `vacia` del robot de reels
+// (scripts/marketing/reels-datos/formatos/vacia.mjs). Tests:
+// test/vacia-el-mar.test.js.
+//
+// Todas siguen la receta del reel vasco que funcionó (13/12: 2.864
+// reproducciones en 4 h 40, 7 clics al enlace de la bio):
+//   0-3 s     mar opaco y la pregunta con el nombre del sitio;
+//   3-10 s    el mar se vacía hasta el fondo de la zona;
+//   10-18 s   la cámara baja al rasgo más llamativo (cañón, fosa) y lo recorre;
+//   18-25,3 s el mar sube a `nivelPuerto` y la cámara llega al puerto, donde
+//             hay foto fina (scripts/vacia-el-mar/fotos.py, FINAS);
+//   25,3-29 s el mar vuelve a 0 m.
+// Siempre norte arriba (rumbo 0): Mikel no quiere vistas giradas.
+// Las cifras de los rótulos salen de los datos (etiquetas de la zona con su
+// profundidad real) y del propio guion (el nivel del mar en el puerto).
+
+const suave = (x) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const tramo = (t, a, b) => suave((t - a) / (b - a));
+const mezcla = (a, b, k) => a + (b - a) * k;
+const mezclaLog = (a, b, k) => Math.exp(mezcla(Math.log(a), Math.log(b), k));
+
+export const TIEMPOS = { vaciar: [3, 10], bajar: [10, 12.5], recorrer: [12.5, 18], ir: [18, 22.5], puerto: [22.5, 25.3], llenar: [25.3, 28.3], duracion: 29 };
+
+// Punto del eje (lista de [x, y] en km) a la fracción k de su longitud.
+export function puntoEje(eje, k) {
+  const largos = [0];
+  for (let i = 1; i < eje.length; i++) largos.push(largos[i - 1] + Math.hypot(eje[i][0] - eje[i - 1][0], eje[i][1] - eje[i - 1][1]));
+  const L = Math.min(Math.max(k, 0), 1) * largos.at(-1);
+  let n = 1;
+  while (n < eje.length - 1 && largos[n] < L) n++;
+  const f = (L - largos[n - 1]) / (largos[n] - largos[n - 1] || 1);
+  return [mezcla(eje[n - 1][0], eje[n][0], f), mezcla(eje[n - 1][1], eje[n][1], f)];
+}
+
+// cfg: { eje, dEje, elevEje, ria, puerto, nivelPuerto, dPuerto }
+// Devuelve guion(t, v, D) → { nivel, x, y, d, elev, rumbo } (v: vista inicial).
+export function guionTipo(cfg) {
+  const T = TIEMPOS;
+  const { eje, dEje = 16, elevEje = 34, ria, puerto, nivelPuerto, dPuerto = 1.6 } = cfg;
+  const dRia = cfg.dRia ?? 6, elevPuerto = cfg.elevPuerto ?? 55;
+  return {
+    duracion: T.duracion,
+    contador: true,
+    guion(t, v, D) {
+      const fondo = D.min_m;
+      let nivel = fondo * Math.pow(tramo(t, ...T.vaciar), 2.2), x = v.x, y = v.y, d = v.d, elev = 55;
+      if (t > T.bajar[0]) {
+        const k = tramo(t, ...T.bajar);
+        x = mezcla(v.x, eje[0][0], k); y = mezcla(v.y, eje[0][1], k);
+        d = mezclaLog(v.d, dEje, k); elev = mezcla(55, elevEje, k);
+      }
+      if (t > T.recorrer[0]) {
+        [x, y] = puntoEje(eje, tramo(t, ...T.recorrer)); d = dEje; elev = elevEje;
+      }
+      if (t > T.ir[0]) {
+        // De lejos mientras sube el mar (se ve toda la costa) y, al final, bajada al puerto.
+        const kPos = tramo(t, T.ir[0], T.ir[1] - 1), kBaja = tramo(t, T.ir[1] - 2, T.ir[1]), fin = eje.at(-1);
+        x = mezcla(fin[0], ria[0], kPos); y = mezcla(fin[1], ria[1], kPos);
+        d = mezclaLog(Math.max(dEje, 30), dRia, kBaja); elev = mezcla(elevEje, 48, kPos);
+        nivel = mezcla(fondo, nivelPuerto, tramo(t, T.ir[0] + 0.5, T.ir[1] - 1));
+      }
+      if (t > T.puerto[0]) {
+        const kIn = tramo(t, T.puerto[0], T.puerto[1] - 1), kOut = tramo(t, T.puerto[1] - 1, T.puerto[1]);
+        x = mezcla(ria[0], puerto[0], kIn); y = mezcla(ria[1], puerto[1], kIn);
+        d = mezclaLog(mezclaLog(dRia, dPuerto, kIn), dPuerto * 1.5, kOut); elev = mezcla(48, elevPuerto, kIn); nivel = nivelPuerto;
+      }
+      if (t > T.llenar[0]) {
+        const k = tramo(t, ...T.llenar);
+        x = puerto[0]; y = puerto[1];
+        d = mezclaLog(dPuerto * 1.5, dPuerto * 3, k); elev = mezcla(elevPuerto, elevPuerto + 7, k); nivel = mezcla(nivelPuerto, 0, k);
+      }
+      return { nivel, x, y, d, elev, rumbo: 0 };
+    },
+  };
+}
+
+// Zonas con reel del robot. `rasgo.etiqueta` es el texto de una etiqueta de
+// assets/vacia-el-mar/zonas/<zona>.json: su profundidad real va al rótulo.
+// `revisado: true` = alguien ha mirado los fotogramas (foto nítida en el
+// puerto, sin primer plano borroso, rótulos legibles): solo esas las usa el
+// robot. Afinar con `grabar-reel.mjs <zona> x.mp4 --cuadros 0,330,540,690,760`.
+export const ZONAS_REEL = {
+  asturias: {
+    revisado: true,
+    sitio: "el mar de Asturias",
+    rasgo: { nombre: "el cañón de Avilés", frase: "…y bajamos al<br>cañón de Avilés", etiqueta: "Cañón de Avilés" },
+    lugarPuerto: "Cudillero",
+    // Texto del pie del reel ({rasgo} = profundidad real, «más de 3.200 m de profundidad»).
+    historia: "Vaciamos el mar y bajamos al cañón de Avilés: un tajo submarino de {rasgo} que nace frente a Cabo Peñas. Luego vamos a Cudillero, con el mar a −40 m, y lo volvemos a llenar.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN)",
+    // De la cabecera, frente a Cabo Peñas, cañón abajo hacia el norte (de lejos:
+    // de cerca, el fondo de −3.000 a −4.800 m es un azul casi liso).
+    eje: [[1, -3], [-2, 6], [-7, 11], [-11, 17]],
+    ria: [-15.6, -28], puerto: [-15.8, -29.1], nivelPuerto: -40, dPuerto: 1.5, dEje: 34, elevEje: 42, dRia: 4,
+  },
+  "cook-strait": {
+    revisado: true,
+    sitio: "Cook Strait",
+    rasgo: { nombre: "the Cook Strait Canyon", frase: "…down into the<br>Cook Strait Canyon", etiqueta: "Cook Strait Canyon" },
+    lugarPuerto: "Wellington",
+    historia: "We drain the sea and drop into the Cook Strait Canyon, {rasgo}, on its way down to the Hikurangi Trough. Then we fly to Wellington Harbour with the sea at −15 m, and fill it back up.",
+    datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
+    // Del fondo de la fosa de Hikurangi, cañón arriba, hacia el estrecho.
+    eje: [[30, -39], [29, -32], [26, -25], [21, -18], [13, -15.5], [5, -14], [-2, -10], [-5, 0]],
+    ria: [13.2, 19.9], puerto: [13.5, 20.8], nivelPuerto: -15, dPuerto: 2.6, dEje: 36, elevEje: 45, dRia: 4, elevPuerto: 50,
+  },
+  tenerife: {
+    revisado: true,
+    sitio: "el mar de Tenerife",
+    rasgo: { nombre: "el fondo entre Tenerife y Gran Canaria", frase: "…y bajamos entre<br>Tenerife y Gran Canaria", etiqueta: "Entre Tenerife y Gran Canaria" },
+    lugarPuerto: "Los Cristianos",
+    historia: "Vaciamos el mar y Tenerife aparece entera: una montaña que nace a {rasgo}, en el canal hacia Gran Canaria, y sube hasta el Teide. Luego vamos a Los Cristianos, con el mar a −30 m, y lo volvemos a llenar.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN)",
+    // Por fuera de la costa sureste, mirando a la isla que sube del fondo, hacia el sur.
+    eje: [[34, -8], [26, -16], [16, -24], [4, -31]],
+    ria: [-18.6, -26.8], puerto: [-18.7, -27.6], nivelPuerto: -30, dPuerto: 2.2, dEje: 40, elevEje: 34, dRia: 4,
+  },
+  "rias-baixas": {
+    sitio: "las Rías Baixas",
+    rasgo: { nombre: "el talud continental", frase: "…y bajamos al<br>talud continental", etiqueta: "Talud continental" },
+    lugarPuerto: "Vigo",
+    historia: "Vaciamos el mar y bajamos al talud continental, que cae a {rasgo} frente a las Rías Baixas. Luego entramos en la ría de Vigo, con el mar a −20 m, y lo volvemos a llenar.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN)",
+    // Del talud, por la plataforma, hasta las Cíes.
+    eje: [[-42, -10], [-28, -8], [-10, -6], [10, -8]],
+    ria: [35.5, -5.6], puerto: [37.2, -6.8], nivelPuerto: -20, dPuerto: 1.5, dEje: 32, elevEje: 40, dRia: 4,
+  },
+};
+
+export const GUIONES_ZONAS = Object.fromEntries(Object.entries(ZONAS_REEL).map(([z, c]) => [z, guionTipo(c)]));
+
+const menos = "−";
+const miles = (n, idioma) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, idioma === "en" ? "," : ".");
+// Profundidad honesta para un rótulo: hacia abajo a la centena («más de 3.200 m»).
+export function masDe(altM, idioma = "es") {
+  const n = Math.floor(Math.abs(altM) / 100) * 100;
+  return idioma === "en" ? `over ${miles(n, "en")} m deep` : `más de ${miles(n, "es")} m de profundidad`;
+}
+
+// Rótulos del reel: [{ desde, hasta, texto, sub? }] en segundos, más el cierre.
+// D: el JSON de la zona; ruta: la de su página (functions/_lib/vacia-el-mar.js).
+export function rotulos(zona, D, ruta) {
+  const c = ZONAS_REEL[zona];
+  if (!c) throw new Error(`zona sin reel: ${zona}`);
+  const en = D.idioma === "en";
+  const e = D.etiquetas.find((x) => x.texto === c.rasgo.etiqueta);
+  if (!e || !(e.alt_m < -100)) throw new Error(`${zona}: el rasgo ${c.rasgo.etiqueta} no está en los datos`);
+  const T = TIEMPOS;
+  const nivel = `${menos}${miles(Math.abs(c.nivelPuerto), D.idioma)} m`;
+  const lista = en
+    ? [
+        { desde: 0, hasta: T.vaciar[0], texto: `What's under<br>${c.sitio}?` },
+        { desde: T.vaciar[0], hasta: T.bajar[0], texto: "We drain the sea…" },
+        { desde: T.bajar[0], hasta: T.ir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, "en") },
+        { desde: T.ir[0] + 1, hasta: T.llenar[0], texto: `Off ${c.lugarPuerto},<br>with the sea at ${nivel}` },
+        { desde: T.llenar[0], hasta: T.duracion, texto: "…and the sea comes back" },
+      ]
+    : [
+        { desde: 0, hasta: T.vaciar[0], texto: `¿Qué hay bajo<br>${c.sitio}?` },
+        { desde: T.vaciar[0], hasta: T.bajar[0], texto: "Vaciamos el mar…" },
+        { desde: T.bajar[0], hasta: T.ir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, "es") },
+        { desde: T.ir[0] + 1, hasta: T.llenar[0], texto: `Frente a ${c.lugarPuerto},<br>con el mar a ${nivel}` },
+        { desde: T.llenar[0], hasta: T.duracion, texto: "…y vuelve el mar" },
+      ];
+  const web = `costaviva.org${ruta}`;
+  const cierre = en
+    ? { arriba: "Your turn", grande: "Drain the sea", ocre: "in 3D", web, comparte: "Send this to your<br>fishing buddy" }
+    : { arriba: "Ahora tú", grande: "Vacía el mar", ocre: "en 3D", web, comparte: "Mándaselo a quien<br>pesca contigo" };
+  return { rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre };
+}

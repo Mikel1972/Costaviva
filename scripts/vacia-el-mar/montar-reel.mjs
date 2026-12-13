@@ -1,0 +1,105 @@
+// scripts/vacia-el-mar/montar-reel.mjs — rótulos, cierre y música de un reel
+// «Vacía el mar» grabado con grabar-reel.mjs (2026-12-13). Sin IA, sin red,
+// no publica nada. Antes se hacía a mano (rótulos de Playwright y música
+// sintetizada); ahora lo usa también el robot de reels (formato `vacia`).
+//
+// Rótulos (guiones.mjs → rotulos()): pregunta con el sitio, «Vaciamos el
+// mar…», el rasgo con su profundidad real, el puerto con el nivel del mar del
+// guion y «…y vuelve el mar»; cierre de 3,5 s «Ahora tú · Vacía el mar en 3D ·
+// costaviva.org/<página>» + «Mándaselo a quien pesca contigo». Música original
+// (scripts/marketing/reels-datos/musica.py). Letras grandes: el público real
+// tiene 45-64 años (CLAUDE.md, «Lecciones de los reels»).
+//
+//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/montar-reel.mjs <zona> <mudo.mp4> <salida.mp4> [--hoja h.jpg] [--semilla n]
+import { chromium } from "playwright";
+import { readFileSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
+import { rotulos } from "./guiones.mjs";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const [zona, mudo, salida, ...resto] = process.argv.slice(2);
+if (!zona || !mudo || !salida) { console.error("Uso: node scripts/vacia-el-mar/montar-reel.mjs <zona> <mudo.mp4> <salida.mp4> [--hoja h.jpg] [--semilla n]"); process.exit(1); }
+const opcion = (k) => { const i = resto.indexOf(`--${k}`); return i >= 0 ? resto[i + 1] : null; };
+const hoja = opcion("hoja") || salida.replace(/\.mp4$/, "-hoja.jpg");
+const semilla = Number(opcion("semilla") || 0);
+const CIERRE = 3.5, FUNDIDO = 0.3;
+
+const pagina = paginaDeZona(zona);
+const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
+const R = rotulos(zona, D, pagina.ruta);
+const fuente = (f) => `data:font/woff2;base64,${readFileSync(join(RAIZ, "assets/fonts", f)).toString("base64")}`;
+const css = `
+@font-face{font-family:F;src:url(${fuente("Fraunces-latin.woff2")}) format('woff2');font-weight:100 900}
+@font-face{font-family:F;src:url(${fuente("Fraunces-latin-ext.woff2")}) format('woff2');font-weight:100 900;unicode-range:U+0100-024F,U+2010-2212}
+@font-face{font-family:A;src:url(${fuente("Atkinson-700-latin.woff2")}) format('woff2');font-weight:700}
+body{margin:0;width:1080px;height:1920px;background:transparent;position:relative;font-family:A;font-weight:700}
+.c{position:absolute;left:60px;right:60px;text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.6)}
+.t{font-family:F;font-weight:800;font-size:74px;line-height:1.08;top:120px}
+.s{font-size:50px;line-height:1.25}
+.o{color:#F2AE00}
+.banda{position:absolute;left:0;right:0;top:0;height:470px;background:linear-gradient(#060C26 0%,rgba(6,12,38,.9) 66%,rgba(6,12,38,0) 100%)}
+.cta{background:#0F2A8F;width:1080px;height:1920px;position:absolute;inset:0}`;
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/&lt;br&gt;/g, "<br>");
+// Banda oscura arriba: las etiquetas del 3D no se cruzan con el rótulo.
+const htmlRotulo = (r) => `<div class="banda"></div><div class="c t">${esc(r.texto)}${r.sub ? `<div class="o" style="font-family:A;font-size:50px;margin-top:18px">${esc(r.sub)}</div>` : ""}</div>`;
+const c = R.cierre;
+const htmlCierre = `<div class="cta"></div>
+<div class="c s" style="top:560px;font-size:58px">${esc(c.arriba)}</div>
+<div class="c t" style="top:680px;font-size:104px">${esc(c.grande)}<br><span class="o">${esc(c.ocre)}</span></div>
+<div class="c s" style="top:1060px;font-size:${c.web.length > 36 ? 40 : 46}px">${esc(c.web)}</div>
+<div class="c s" style="top:1330px;font-size:54px;left:110px;right:110px;padding:28px 20px;border:4px solid #F2AE00;border-radius:28px;color:#F2AE00;text-shadow:none">${esc(c.comparte)}</div>`;
+
+const tmp = join(tmpdir(), `montar-${zona}-${process.pid}`);
+rmSync(tmp, { recursive: true, force: true });
+mkdirSync(tmp, { recursive: true });
+const nav = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const pg = await nav.newPage({ viewport: { width: 1080, height: 1920 } });
+const pngs = [];
+for (const [i, h] of [...R.rotulos.map(htmlRotulo), htmlCierre].entries()) {
+  await pg.setContent(`<html><head><style>${css}</style></head><body>${h}</body></html>`);
+  await pg.evaluate(() => document.fonts.ready);
+  const f = join(tmp, `r${i}.png`);
+  await pg.screenshot({ path: f, omitBackground: true });
+  pngs.push(f);
+}
+await nav.close();
+
+const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mudo], { encoding: "utf8" }));
+const total = dur + CIERRE;
+const wav = join(tmp, "musica.wav");
+execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(Math.ceil(total + 1)), String(semilla)], { stdio: "inherit" });
+
+// Rótulos encima del vídeo, con fundido; luego el cierre y la música.
+const filtros = [];
+let previo = "[0:v]";
+R.rotulos.forEach((r, i) => {
+  const a = r.desde, b = Math.min(r.hasta, dur);
+  filtros.push(`[${i + 1}:v]format=rgba,fade=t=in:st=${a}:d=${FUNDIDO}:alpha=1,fade=t=out:st=${(b - FUNDIDO).toFixed(2)}:d=${FUNDIDO}:alpha=1[o${i}]`);
+  filtros.push(`${previo}[o${i}]overlay=0:0:enable='between(t,${a},${b})'[v${i}]`);
+  previo = `[v${i}]`;
+});
+const nC = R.rotulos.length + 1;
+filtros.push(`${previo}fps=30,format=yuv420p,setsar=1[vid]`);
+filtros.push(`[${nC}:v]fps=30,format=yuv420p,setsar=1,trim=duration=${CIERRE},fade=t=in:st=0:d=0.25[cie]`);
+filtros.push(`[vid][cie]concat=n=2:v=1:a=0[todo]`);
+filtros.push(`[${nC + 1}:a]atrim=0:${total.toFixed(2)},afade=t=out:st=${(total - 2).toFixed(2)}:d=2[aud]`);
+const entradas = ["-i", mudo, ...R.rotulos.flatMap((_, i) => ["-loop", "1", "-t", String(dur), "-i", pngs[i]]), "-loop", "1", "-t", String(CIERRE), "-i", pngs.at(-1), "-i", wav];
+for (const crf of [20, 23, 26, 29]) {
+  execFileSync("ffmpeg", ["-v", "error", "-y", ...entradas, "-filter_complex", filtros.join(";"), "-map", "[todo]", "-map", "[aud]",
+    "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", String(crf), "-r", "30",
+    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", salida]);
+  const mb = statSync(salida).size / 1e6;
+  console.log(`${salida}: ${mb.toFixed(1)} MB (crf ${crf}), ${total.toFixed(1)} s`);
+  if (mb <= 15) break;
+}
+// Hoja de contactos: un fotograma en medio de cada rótulo, más el cierre (y uno más al principio del vaciado).
+const tiempos = [...R.rotulos.map((r) => (r.desde + Math.min(r.hasta, dur)) / 2), 11, 24.3, dur + CIERRE / 2].sort((a, b) => a - b).slice(0, 8);
+const marcos = tiempos.map((t, i) => { const f = join(tmp, `h${i}.jpg`); execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", t.toFixed(2), "-i", salida, "-frames:v", "1", "-vf", "scale=270:480", f]); return f; });
+execFileSync("ffmpeg", ["-v", "error", "-y", ...marcos.flatMap((f) => ["-i", f]), "-filter_complex",
+  `${marcos.map((_, k) => `[${k}:v]`).join("")}xstack=inputs=${marcos.length}:layout=0_0|w0_0|w0+w1_0|w0+w1+w2_0|0_h0|w0_h0|w0+w1_h0|w0+w1+w2_h0`, "-q:v", "4", hoja]);
+console.log(hoja);
+rmSync(tmp, { recursive: true, force: true });
