@@ -9,6 +9,7 @@
 // semanal.mjs publica solo agregados y nunca ids, fechas, spots ni
 // coordenadas (el repo es público).
 
+import { picadasMostradas, cuentaCapturas } from "../../assets/js/concluir.js";
 import { regionPorCoordenadas } from "../../assets/js/ventana-actividad.js";
 import { momentosSalida } from "./momentos.mjs";
 
@@ -85,14 +86,20 @@ export function usuariosExcluidos({ perfiles = [], emailsPrueba = [], propios = 
 // salidas: filas de salidas_pesca; capturas: [{ salida_id, especie }];
 // excluir: Set de user_id (cuentas de prueba y oposiciones, usuariosExcluidos); propios: Set de user_id del
 // dueño (tabla administradores). hoy: "AAAA-MM-DD".
-// picadas = las que NO se sacaron (Mikel, 2026-11-08); la actividad total de
-// la salida son picadas + capturas. Por hora, si la salida tiene inicio y fin.
+// Actividad (picadas en total) por hora, si la salida tiene inicio y fin.
+// Hasta el 2026-12-13 `picadas` eran las que NO se sacaron (Mikel,
+// 2026-11-08) y la actividad era picadas + capturas; desde ese día el diario
+// guarda el TOTAL (cada captura es una picada) y lo marca con
+// indice_factores.picadas_total (assets/js/concluir.js, picadasMostradas).
+// `capturas`: peces (cuentaCapturas: cada fila 1 o su `cantidad`).
 export function picadasPorHora(s, capturas = 0) {
-  if (!Number.isInteger(s.picadas) || !s.hora_inicio || !s.hora_fin) return null;
+  if (!s.hora_inicio || !s.hora_fin) return null;
+  const total = picadasMostradas(s, capturas);
+  if (total === null) return null;
   const min = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
   let dur = min(s.hora_fin) - min(s.hora_inicio);
   if (dur <= 0) dur += 24 * 60;
-  return dur >= 15 ? +((s.picadas + capturas) / (dur / 60)).toFixed(2) : null;
+  return dur >= 15 ? +(total / (dur / 60)).toFixed(2) : null;
 }
 
 export function casosDesdeDiario({ salidas = [], capturas = [], picadas = [], excluir = new Set(), propios = new Set(), datos, hoy }) {
@@ -133,9 +140,10 @@ export function casosDesdeDiario({ salidas = [], capturas = [], picadas = [], ex
       // Picadas apuntadas (2026-11-08): null si no se apuntaron; por hora si
       // la salida tiene inicio y fin. Para comparar la ventana de actividad
       // con lo que de verdad picó, no solo con lo que se sacó.
-      picadas: Number.isInteger(s.picadas) ? s.picadas : null,
-      // Actividad = picadas sin sacar + capturas, por hora.
-      actividad_hora: picadasPorHora(s, cs.length),
+      // En total desde el 2026-12-13 (las antiguas, convertidas: + capturas).
+      picadas: picadasMostradas(s, cuentaCapturas(cs)),
+      // Actividad = picadas en total, por hora.
+      actividad_hora: picadasPorHora(s, cuentaCapturas(cs)),
       // Cada picada y captura con su hora, marea y condiciones (momentos.mjs).
       momentos: momentosSalida(picadasPorSalida.get(s.id) || [], cs, s),
       guardado: p === null ? null : {

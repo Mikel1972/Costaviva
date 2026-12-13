@@ -296,7 +296,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { cargarCompartidas, htmlCasillaCompartir, htmlEtiquetaCompartida, sincronizarCompartida } from "/assets/js/compartir-captura.js";
 // Índice de pesca v2 y condiciones por fecha de la salida (2026-10-08).
 import * as VentanaActividad from "/assets/js/ventana-actividad.js";
-import { pendientesConcluir } from "/assets/js/concluir.js";
+import { pendientesConcluir, cuentaCapturas, picadasMostradas, picadasAGuardar } from "/assets/js/concluir.js";
 import { entradaDeSpot, urlPunto, entradaDePunto, contextoFondo } from "/assets/js/capa-tipo-fondo.js";
 
 // Tipo de fondo de la salida para el índice (2026-11-09, Mikel: "pero
@@ -342,6 +342,8 @@ import { solLuna } from "/assets/js/sol-luna.js";
 import { extrasMomento, HOURLY_MARINO_EXTRAS, HOURLY_TIEMPO_EXTRAS } from "/assets/js/extras-momento.js";
 // Temperatura del agua medida con sonda (2026-10-10).
 import * as TempSonda from "/assets/js/temp-agua-sonda.js";
+// «Real» de la salida al concluirla: toda la ventana, con boya (2026-12-13).
+import * as RealSalida from "/assets/js/real-salida.js";
 import { bytesDeBase64 } from "/assets/js/capas-mar.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
@@ -1188,7 +1190,13 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     // por la boya: con él se compara la sonda (2026-10-10). No enumerable para
     // que no viaje en el insert (no es una columna).
     Object.defineProperty(resultado, "modeloTempAgua", {
-      value: { horaSerie: idx >= 0 ? horas[idx] : null, openMeteo: idx >= 0 ? (marino.hourly?.sea_surface_temperature?.[idx] ?? null) : null, fuenteSerie: marino?.fuentes_datos || null, boya: null },
+      value: { horaSerie: idx >= 0 ? horas[idx] : null, serie: idx >= 0 ? (marino.hourly?.sea_surface_temperature?.[idx] ?? null) : null, fuenteSerie: marino?.fuentes_datos || null, boya: null },
+      enumerable: false, writable: true,
+    });
+    // Las dos series tal cual, para el «real» de toda la salida al concluirla
+    // (assets/js/real-salida.js, 2026-12-13). No enumerable: no va al insert.
+    Object.defineProperty(resultado, "series", {
+      value: { marino, tiempo: viento, factorOla: factorOleaje(lat, lon, fuenteOla(marino)) },
       enumerable: false, writable: true,
     });
     // sea_level_height_msl es una anomalía respecto al nivel medio del mar
@@ -1769,13 +1777,18 @@ async function guardarSalida(fecha, idExistente) {
   if (sonda.valor !== null) {
     const m = contexto.modeloTempAgua || {};
     const ibi = await ibiDeLaSalida(lat, lon, fecha).catch(() => null);
-    const reg = TempSonda.registroSonda({ medida: sonda.valor, horaSerie: m.horaSerie, openMeteo: m.openMeteo, fuenteSerie: m.fuenteSerie, ibi, boya: m.boya });
+    const reg = TempSonda.registroSonda({ medida: sonda.valor, horaSerie: m.horaSerie, serie: m.serie, fuenteSerie: m.fuenteSerie, ibi, boya: m.boya });
     contexto.indice_factores = { ...(contexto.indice_factores || {}), temp_agua_sonda: reg };
   }
   const datos = {
     user_id: usuario.id, fecha, spot_slug: spot?.slug ?? null, spot_nombre: spot?.nombre ?? "Ubicación actual",
     lat, lon, notas, hora_inicio: horaInicio, hora_fin: horaFin, tipo_salida: tipoSalida, ...contexto,
-    picadas,
+    // Picadas en total, nunca menos que las capturas (2026-12-13, concluir.js).
+    ...(() => {
+      const previa = idExistente ? Object.values(salidasPorFecha).flat().find((e) => e.salida.id === idExistente) : null;
+      const p = picadasAGuardar({ picadas, indice_factores: contexto.indice_factores }, cuentaCapturas(previa?.capturas || []), picadas);
+      return p ? { picadas: p.picadas, indice_factores: p.indice_factores } : { picadas };
+    })(),
     // ¿Qué buscabas? (opcional; migración 20261204220000_matriz_momentos.sql).
     especies_objetivo: Objetivo.limpiarSeleccion([...objetivoSeleccion]),
     tecnicas_objetivo: tecnicasSeleccion.size ? TECNICAS.filter((t) => tecnicasSeleccion.has(t)) : null,
@@ -1872,10 +1885,24 @@ function contextoHTML(salida) {
     ? `<div class="detalle nota-ficha">${I18n.t("diario.sonda.nota", {
       v: CondSalida.textoTemp(sondaReg.medida_c, 2),
       modelos: [
-        Number.isFinite(sondaReg.open_meteo_c) ? I18n.t("diario.sonda.serie", { v: CondSalida.textoTemp(sondaReg.open_meteo_c) }) : null,
+        Number.isFinite(TempSonda.valorSerie(sondaReg)) ? I18n.t("diario.sonda.serie", { v: CondSalida.textoTemp(TempSonda.valorSerie(sondaReg)) }) : null,
         Number.isFinite(sondaReg.ibi?.c) ? (sondaReg.ibi.km >= 0.5 ? I18n.t("diario.sonda.ibi_km", { v: CondSalida.textoTemp(sondaReg.ibi.c), km: I18n.distancia(Math.max(1, Math.round(sondaReg.ibi.km)), 0) }) : I18n.t("diario.sonda.ibi", { v: CondSalida.textoTemp(sondaReg.ibi.c) })) : null,
         Number.isFinite(sondaReg.boya?.c) ? I18n.t("diario.sonda.boya", { v: CondSalida.textoTemp(sondaReg.boya.c) }) : null,
       ].filter(Boolean).join(" · ") || I18n.t("diario.sonda.sin_modelo"),
+    })}</div>`
+    : "";
+  // Lo que hubo durante toda la salida, al concluirla (2026-12-13,
+  // real-salida.js): una línea, con la boya si midió el mar.
+  const w = fIdx?.real?.ventana;
+  const notaReal = w && (w.viento_kmh_media != null || w.oleaje_altura_max != null || w.temp_agua_media != null)
+    ? `<div class="detalle nota-ficha">${I18n.t("diario.real.linea", {
+      desde: escNombre(w.desde), hasta: escNombre(w.hasta),
+      datos: [
+        w.viento_kmh_media != null ? I18n.t("diario.real.viento", { media: escNombre(I18n.viento(w.viento_kmh_media, w.viento_dir || "")), max: w.viento_kmh_max != null ? I18n.velocidad(w.viento_kmh_max) : "—" }) : null,
+        w.oleaje_altura_max != null ? I18n.t("diario.real.ola", { rango: w.oleaje_altura_min != null && w.oleaje_altura_min !== w.oleaje_altura_max ? I18n.rangoMetros(w.oleaje_altura_min, w.oleaje_altura_max, 1) : I18n.metros(w.oleaje_altura_max, 1) }) : null,
+        w.temp_agua_media != null ? I18n.t("diario.real.agua", { v: CondSalida.textoTemp(w.temp_agua_media) }) : null,
+        w.boya?.nombre ? I18n.t("diario.real.boya", { boya: escNombre(w.boya.nombre) }) : (w.oleaje_altura_max != null ? I18n.t("diario.real.modelo") : null),
+      ].filter(Boolean).join(" · "),
     })}</div>`
     : "";
   // Coeficiente real por spot, no el índice "nacional" de tides4fishing y
@@ -1908,7 +1935,7 @@ function contextoHTML(salida) {
     : "";
   // Atribución obligatoria de Open-Meteo (CC BY 4.0) junto a sus datos.
   const notaMeteo = `<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || I18n.t("mapa.atrib.meteo_corta")}</div>`;
-  return `<div class="contexto-ambiental">${filas.map(([e, v]) => `<div class="dato"><div class="etq">${e}</div><div class="val">${v}</div></div>`).join("")}</div>${notaEstado}${notaIndice}${notaBoya}${notaSonda}${notaCoef}${notaMeteo}`;
+  return `<div class="contexto-ambiental">${filas.map(([e, v]) => `<div class="dato"><div class="etq">${e}</div><div class="val">${v}</div></div>`).join("")}</div>${notaEstado}${notaIndice}${notaBoya}${notaSonda}${notaReal}${notaCoef}${notaMeteo}`;
 }
 
 let actualizarAvisoTalla = () => {};
@@ -2337,6 +2364,7 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
     if (error) { mensajeEl.className = "mensaje error"; mensajeEl.textContent = traducirError(error, I18n.t("diario.error_captura")); btn.disabled = false; return; }
     capturaId = captura.id;
     registrarEvento("crear_captura", { especie, tecnica: tecnica || null });
+    await ajustarPicadas(salidaId);
     // En barco y con la jornada en curso, la captura deja sola una marca
     // en el punto donde se está (GPS), con el nombre del pez (2026-11-08,
     // Mikel: "detectar el punto en el que se está, ya que normalmente no
@@ -2414,7 +2442,7 @@ async function resumenEntradaHTML(entrada, idx) {
       </div>
       ${salida.notas ? `<p style="font-size:13px; margin-top:8px;">${escNombre(salida.notas)}</p>` : ""}
       ${contextoHTML(salida)}
-      ${picadasHTML(salida, idx, entrada.picadas || [])}
+      ${picadasHTML(salida, idx, entrada.picadas || [], cuentaCapturas(capturas))}
       ${avistamientosHTML(idx, entrada.avistamientos || [])}
       <div style="margin-top:14px; font-family:var(--f-texto); font-weight:500; font-size:11px; color:var(--tinta-3);">${I18n.t("diario.capturas_n", { n: capturas.length })}</div>
       ${tarjetas.join("") || `<p style="font-size:12px; color:var(--tinta-3);">${I18n.t("diario.ninguna")}</p>`}
@@ -2479,6 +2507,9 @@ async function marcarAqui(salida, boton) {
 // en las que NO se sacó el pez. Picadas + capturas = actividad total. El aprendizaje semanal las compara con la ventana de
 // actividad (tres horas "activas" con dos picadas no es lo mismo que nada).
 // Mientras la jornada sigue en curso, "+1 picada" suma sin abrir el formulario.
+// Desde el 2026-12-13 el número es el TOTAL de picadas (cada captura cuenta
+// como una y se suma sola; nunca menos que las capturas): concluir.js,
+// picadasMostradas/picadasAGuardar. Las filas antiguas se convierten al tocarlas.
 function numeroPicadas(texto) {
   const t = String(texto ?? "").trim();
   if (!t) return null;
@@ -2661,8 +2692,27 @@ async function registrarAvistamiento(salida, tipo) {
   return true;
 }
 
-function picadasHTML(salida, idx, lista = []) {
-  const n = Number.isInteger(salida.picadas) ? salida.picadas : null;
+// Cada captura implica una picada (2026-12-13): tras guardar una, las
+// picadas de la salida pasan a «en total» y nunca quedan por debajo de las
+// capturas (concluir.js). Se lee lo último de la base de datos para no pisar
+// un número que el pescador acabe de cambiar. Un fallo aquí no pierde nada:
+// se vuelve a ajustar al concluir.
+async function ajustarPicadas(salidaId) {
+  if (!salidaId) return;
+  try {
+    const [{ data: s }, { data: cs }] = await Promise.all([
+      supabase.from("salidas_pesca").select("id, picadas, indice_factores").eq("id", salidaId).single(),
+      supabase.from("capturas").select("*").eq("salida_id", salidaId),
+    ]);
+    if (!s) return;
+    const cambio = picadasAGuardar(s, cuentaCapturas(cs || []));
+    if (cambio) await supabase.from("salidas_pesca").update(cambio).eq("id", salidaId);
+  } catch (e) { console.warn("Picadas de la salida:", e?.message || e); }
+}
+
+function picadasHTML(salida, idx, lista = [], nCapturas = 0) {
+  // En total, con las capturas dentro (2026-12-13, concluir.js).
+  const n = picadasMostradas(salida, nCapturas);
   // Cada picada, a la vista y editable (Mikel, 2026-11-16: "las horas de
   // cada picada se deben visualizar y poder editar"): una pastilla por
   // picada con la hora, la flecha de la marea y ✏️; tocarla cambia la hora.
@@ -2672,7 +2722,7 @@ function picadasHTML(salida, idx, lista = []) {
   return `<div class="fila-picadas">
       <span>🎣 ${n === null ? I18n.t("diario.picadas_sin") : I18n.t(n === 1 ? "diario.picadas_1" : "diario.picadas_n", { n })}</span>
       <span style="display:flex; gap:6px;">
-        ${n ? `<button type="button" class="secundario cambiar-picadas" data-idx="${idx}" data-delta="-1" aria-label="${I18n.t("diario.picada_menos")}">−</button>` : ""}
+        ${n > nCapturas ? `<button type="button" class="secundario cambiar-picadas" data-idx="${idx}" data-delta="-1" aria-label="${I18n.t("diario.picada_menos")}">−</button>` : ""}
         ${n === null ? `<button type="button" class="secundario cambiar-picadas" data-idx="${idx}" data-delta="0">${I18n.t("diario.picadas_ninguna")}</button>` : ""}
         <button type="button" class="secundario cambiar-picadas" data-idx="${idx}" data-delta="1">${I18n.t("diario.picada_mas")}</button>
       </span>
@@ -2690,25 +2740,18 @@ function cancelarFormulario() {
 function horaActualHHMM(zona = Regiones.ZONA_POR_DEFECTO) {
   return new Intl.DateTimeFormat("es-ES", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
 }
-// Lo que hubo de verdad a la hora de la salida, para compararlo con lo que
-// se predijo al crearla. horas_antes: cuánto antes de empezar se guardó la
-// previsión (si se apuntó la salida después de pescar, ~0: no sirve para
-// medir la previsión y el aprendizaje la descarta).
-function registroReal(salida, post) {
-  const num = (v) => (Number.isFinite(Number(v)) && v !== null ? Number(v) : null);
-  const inicio = salida.hora_inicio ? Date.parse(`${salida.fecha}T${salida.hora_inicio.slice(0, 5)}:00`) : NaN;
-  const creada = Date.parse(salida.creado_en || "");
-  const horasAntes = Number.isFinite(inicio) && Number.isFinite(creada) ? +((inicio - creada) / 3600000).toFixed(1) : null;
-  return {
-    guardado_en: new Date().toISOString(),
-    horas_antes: horasAntes,
-    fuente: post.boya_usada ? "analisis_modelo+boya" : "analisis_modelo",
-    viento_kmh: num(post.viento_kmh), viento_dir: num(post.viento_dir),
-    oleaje_altura_min: num(post.oleaje_altura_min), oleaje_altura_max: num(post.oleaje_altura_max),
-    presion_valor: num(post.presion_valor), temp_agua: num(post.temp_agua),
-    nubosidad: num(post.nubosidad), precipitacion: num(post.precipitacion),
-    boya_usada: post.boya_usada || null,
-  };
+// Lo que hubo de verdad durante la salida, para compararlo con lo que se
+// predijo al crearla: assets/js/real-salida.js (2026-12-13: toda la ventana
+// hora_inicio..hora_fin, con la boya medida si la hay; antes, solo la hora de
+// inicio y del modelo). Las boyas: boyas/serie-24h.json del bucket público
+// (Puertos del Estado vía Copernicus Marine In Situ, últimas 24 h), leído
+// aquí en el navegador: nada de CPU en las Functions.
+const URL_BOYAS_SERIE = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/boyas/serie-24h.json`;
+async function boyasSerie() {
+  try {
+    const r = await fetch(URL_BOYAS_SERIE, { cache: "no-cache" });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
 }
 
 async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
@@ -2730,22 +2773,30 @@ async function concluirEntrada(iso, fechaObj, salida, capturas = []) {
   // Histórico previsto/real (2026-11-08, Mikel: "analiza todos los elementos
   // con nuestras predicciones y vete adaptándolas; crea los históricos").
   // Lo guardado al crear la salida es la PREVISIÓN de ese momento; al
-  // concluir se vuelve a pedir lo mismo para la misma hora, que ahora es el
-  // análisis del modelo y, si la salida es de hoy, la boya medida. Va en
+  // concluir se vuelve a pedir lo mismo para la misma hora (análisis o
+  // previsión corta del modelo) y, desde el 2026-12-13, el resumen de toda la
+  // salida con la boya medida más cercana si la hay (real-salida.js). Va en
   // indice_factores.real (jsonb que ya existe). El aprendizaje semanal
   // (scripts/aprendizaje/sesgo-condiciones.mjs) compara las dos por zona.
   let real = null;
   try {
-    const post = await contextoAmbiental(Number(salida.lat), Number(salida.lon), salida.hora_inicio?.slice(0, 5) || null, salida.tipo_salida, salida.fecha, salida.hora_fin.slice(0, 5));
-    real = registroReal(salida, post);
+    const [post, boyas] = await Promise.all([
+      contextoAmbiental(Number(salida.lat), Number(salida.lon), salida.hora_inicio?.slice(0, 5) || null, salida.tipo_salida, salida.fecha, salida.hora_fin.slice(0, 5)),
+      salida.tipo_salida === "embarcacion" ? boyasSerie() : Promise.resolve(null),
+    ]);
+    real = RealSalida.registroReal({ salida, post, boyas, zona: Regiones.zonaPorCoordenadas(Number(salida.lat), Number(salida.lon)) });
   } catch (e) { console.warn("Histórico real de la salida:", e?.message); }
+  // Picadas en total, al menos las capturas (2026-12-13, concluir.js).
+  const ajustePicadas = picadasAGuardar(salida, cuentaCapturas(capturas));
+  const factores = { ...(salida.indice_factores || {}), ...(ajustePicadas?.indice_factores || {}), ...(real ? { real } : {}) };
   const { error } = await supabase
     .from("salidas_pesca")
     .update({
       concluida: true,
+      ...(ajustePicadas ? { picadas: ajustePicadas.picadas } : {}),
       marea_altura_fin: marea.alturaFin, marea_tendencia_fin: marea.tendenciaFin,
       marea_pico_tipo: marea.picoTipo, marea_pico_hora: marea.picoHora,
-      ...(real ? { indice_factores: { ...(salida.indice_factores || {}), real } } : {}),
+      ...(real || ajustePicadas ? { indice_factores: factores } : {}),
     })
     .eq("id", salida.id);
   if (error) { alert(traducirError(error, I18n.t("diario.error_concluir"))); return; }
@@ -2796,7 +2847,8 @@ function mostrarFormularioEditarEntrada(iso, salida) {
   selectorHoraInicio = crearSelectorHora("ruedaSalidaInicio", salida.hora_inicio ? salida.hora_inicio.slice(0, 5) : null);
   selectorHoraFin = crearSelectorHora("ruedaSalidaFin", salida.hora_fin ? salida.hora_fin.slice(0, 5) : null);
   document.getElementById("salidaNotas").value = salida.notas || "";
-  document.getElementById("salidaPicadas").value = Number.isInteger(salida.picadas) ? String(salida.picadas) : "";
+  const picadasForm = picadasMostradas(salida, cuentaCapturas(Object.values(salidasPorFecha).flat().find((e) => e.salida.id === salida.id)?.capturas || []));
+  document.getElementById("salidaPicadas").value = picadasForm === null ? "" : String(picadasForm);
   document.getElementById("salidaTempSonda").value = TempSonda.textoCampo(salida.indice_factores?.temp_agua_sonda?.medida_c, I18n.usaComa());
   document.getElementById("btnGuardarSalida").textContent = I18n.t("diario.guardar_cambios");
   objetivoSeleccion = new Set(Array.isArray(salida.especies_objetivo) ? salida.especies_objetivo : []);
@@ -3102,8 +3154,10 @@ async function abrirDia(iso, fechaObj) {
       const entrada = entradas[+btn.dataset.idx];
       const salida = entrada.salida;
       const delta = Number(btn.dataset.delta);
-      const nuevo = Math.max(0, Math.min(999, (Number.isInteger(salida.picadas) ? salida.picadas : 0) + delta));
-      const { data, error } = await supabase.from("salidas_pesca").update({ picadas: nuevo }).eq("id", salida.id).select("id");
+      const nCapturas = cuentaCapturas(entrada.capturas || []);
+      const nuevo = Math.max(nCapturas, Math.min(999, (picadasMostradas(salida, nCapturas) ?? 0) + delta));
+      const cambio = picadasAGuardar(salida, nCapturas, nuevo) || { picadas: nuevo };
+      const { data, error } = await supabase.from("salidas_pesca").update(cambio).eq("id", salida.id).select("id");
       if (error || !data?.length) { alert(I18n.t("diario.picadas_error")); btn.disabled = false; return; }
       // Con la jornada en curso, cada "+1" guarda la picada con su hora y lo
       // que había en ese momento; "−" quita la última apuntada.
@@ -3229,6 +3283,7 @@ async function subirApunte(item) {
   if (item.tipo === "captura") {
     const { data: captura, error } = await supabase.from("capturas").insert({ ...item.datos, user_id: usuario.id }).select().single();
     if (error || !captura) return fallo(error);
+    await ajustarPicadas(captura.salida_id);
     registrarEvento("crear_captura", { especie: item.datos.especie, tecnica: item.datos.tecnica || null, sin_conexion: true });
     if (item.datos.hora && item.salida) completarCaptura(captura.id, item.salida, item.datos.hora, PuntoCaptura.puntoValido(item.datos));
     if (item.compartir) {

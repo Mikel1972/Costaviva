@@ -1125,7 +1125,7 @@ cargarMatriz();
 // solo enseña zonas con 5 personas o más.
 async function cargarSondaPropia() {
   const resumen = document.getElementById("resumenSondaPropia");
-  const NOMBRE = { open_meteo: "Previsión (Open-Meteo)", ibi: "Capa IBI de Copernicus", boya: "Boya" };
+  const NOMBRE = { serie: "Serie de la salida (Copernicus)", open_meteo: "Previsión (Open-Meteo, salidas antiguas)", ibi: "Capa IBI de Copernicus", boya: "Boya" };
   const c = (x) => String(x).replace(".", ",");
   try {
     const { data: { session } } = await supabase.auth.getSession();

@@ -9,21 +9,25 @@
 // por zona del aprendizaje semanal). Tests: test/temp-agua-sonda.test.js.
 //
 // Dónde se guarda: salidas_pesca.indice_factores.temp_agua_sonda (jsonb que
-// ya existe; sin migración). Forma (v 1):
-//   { v: 1, medida_c, hora_serie, open_meteo_c, fuente_serie,
+// ya existe; sin migración). Forma (v 2, desde el 2026-12-13):
+//   { v: 2, medida_c, hora_serie, serie_c, fuente_serie,
 //     ibi: { c, km, fecha, hora_utc } | null, boya: { nombre, c } | null }
-// open_meteo_c es el valor de la serie de mar de la salida a su hora ANTES de
-// cambiarlo por la boya (fuente_serie dice si esa serie venía de Open-Meteo o
-// de Copernicus, según FUENTE_TEMP_AGUA). ibi sale de la capa 🌡 del día
+// serie_c es el valor de la serie de mar de la salida a su hora ANTES de
+// cambiarlo por la boya; fuente_serie dice de dónde venía esa serie
+// (["copernicus"] desde el 2026-12-05). Los registros v 1 lo llamaban
+// open_meteo_c aunque fuera de Copernicus: se siguen leyendo (valorSerie) y
+// el aprendizaje separa lo que de verdad era Open-Meteo (modelo "open_meteo")
+// de lo demás (modelo "serie"), para comparar lo mismo con lo mismo.
+// ibi sale de la capa 🌡 del día
 // (12:00 UTC, celda de mar más cercana a ≤ 5 km) y solo si la capa es de la
 // fecha de la salida.
 
 import { valorCercano } from "./capas-mar.js";
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const MIN_C = 0;
 export const MAX_C = 35;
-export const MODELOS = ["open_meteo", "ibi", "boya"];
+export const MODELOS = ["serie", "open_meteo", "ibi", "boya"];
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
@@ -57,24 +61,39 @@ export function ibiParaSalida(capa, bytes, lat, lon, fecha) {
 }
 
 // Registro que se guarda junto a la salida (null si no hay medida).
-export function registroSonda({ medida, horaSerie = null, openMeteo = null, fuenteSerie = null, ibi = null, boya = null }) {
+export function registroSonda({ medida, horaSerie = null, serie = null, fuenteSerie = null, ibi = null, boya = null }) {
   if (!Number.isFinite(medida)) return null;
   return {
     v: VERSION,
     medida_c: r2(medida),
     hora_serie: horaSerie || null,
-    open_meteo_c: num(openMeteo) === null ? null : r2(openMeteo),
+    serie_c: num(serie) === null ? null : r2(serie),
     fuente_serie: Array.isArray(fuenteSerie) && fuenteSerie.length ? fuenteSerie : null,
     ibi: ibi && num(ibi.c) !== null ? ibi : null,
     boya: boya && num(boya.c) !== null ? { nombre: String(boya.nombre || ""), c: r2(boya.c) } : null,
   };
 }
 
+// Valor de la serie de la salida (serie_c, o open_meteo_c de los v 1).
+export function valorSerie(reg) {
+  return num(reg?.serie_c) ?? num(reg?.open_meteo_c);
+}
+
+// ¿La serie era de verdad Open-Meteo? Lo dice fuente_serie; los registros
+// sin fuente_serie son anteriores a las fuentes libres (2026-10-08): Open-Meteo.
+export function serieDeOpenMeteo(reg) {
+  const f = reg?.fuente_serie;
+  if (Array.isArray(f) && f.length) return f.includes("openmeteo");
+  return num(reg?.serie_c) === null && num(reg?.open_meteo_c) !== null;
+}
+
 // Medida − modelo, por modelo (null si ese modelo no tenía dato).
 export function diferencias(reg) {
   if (!reg || num(reg.medida_c) === null) return null;
   const d = (m) => (num(m) === null ? null : r2(reg.medida_c - m));
-  return { open_meteo: d(reg.open_meteo_c), ibi: d(reg.ibi?.c), boya: d(reg.boya?.c) };
+  const s = d(valorSerie(reg));
+  const om = serieDeOpenMeteo(reg);
+  return { serie: om ? null : s, open_meteo: om ? s : null, ibi: d(reg.ibi?.c), boya: d(reg.boya?.c) };
 }
 
 // Una muestra para el sesgo a partir de una fila de salidas_pesca (o null).

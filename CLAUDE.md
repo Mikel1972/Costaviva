@@ -6,6 +6,53 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Diario: breca, picadas en total y «real» de toda la salida (2026-12-13, Mikel: «Sí, arregla los tres»)
+
+Salida de Mikel del 13/12 (barco, Armintza, 10:05-15:38, 2 brecas a jigging
+con txipi, «0 picadas», unas 25 cabrillas devueltas).
+
+- **Breca y cabrilla en el Cantábrico**: no tenían `presencia.cantabrico` en
+  `assets/datos/especies.json`, así que el índice nunca las ponía en el
+  ranking. Añadida con el criterio A de `obis_cc_by` (OBIS, solo conjuntos
+  CC BY/CC0; consulta 2026-12-13: breca 126 registros de 3 conjuntos,
+  cabrilla 114 de 2) + `mikel_campo_bizkaia`; cabrilla también en Azores
+  (78 de 4). Todo el año (residentes, heurística como besugo/aligote). Sin
+  temperatura ni profundidad: FishBase y la ficha FAO no son de uso
+  comercial; no puntúan. Test: `test/breca-cantabrico.test.js`.
+- **Picadas en total**: `salidas_pesca.picadas` pasa a ser el TOTAL de
+  picadas (cada captura, también las devueltas con su `cantidad`, es una
+  picada): nunca menos que las capturas, sin pisar un número mayor.
+  Antes eran «sin sacar el pez» (2026-11-08). Las filas nuevas llevan
+  `indice_factores.picadas_total = true` (sin migración); una antigua se
+  convierte al tocarla (total = sin sacar + capturas). `assets/js/concluir.js`
+  (`picadasMostradas`, `picadasAGuardar`, `cuentaCapturas`); el diario ajusta
+  al guardar una captura (`ajustarPicadas`), al concluir, en −/+ y en el
+  formulario. El aprendizaje (`casos.mjs`, `picadasPorHora`) mira la marca
+  para no sumar dos veces. Con capturas, «faltan las picadas» ya no bloquea
+  el concluir. Test: `test/picadas.test.js`.
+- **«Real» de toda la salida** (`assets/js/real-salida.js`, v 2 de
+  `indice_factores.real`): arriba, con las claves de siempre, la hora de
+  inicio (lo que compara `sesgo-condiciones.mjs` con la previsión: lo mismo
+  con lo mismo); en `ventana`, el resumen de hora_inicio..hora_fin (viento
+  medio/máximo y dirección por vectores, ola mín./máx., nubes, lluvia
+  total, presión inicio/fin/tendencia, agua media/mín./máx.). Cada valor
+  dice su fuente en `fuentes` («boya:<nombre>» o «modelo:<metno|era5|copernicus>»).
+  Boya: solo en barco, la más cercana a ≤ 40 km con lecturas en al menos la
+  mitad de las horas, de `boyas/serie-24h.json` (nuevo: `boyas-copernicus.py
+  --salida-serie`, últimas 24 h, Puertos del Estado vía Copernicus In Situ;
+  fichero aparte para no engordar `copernicus.json`, que lee /prevision) y
+  leído en el navegador. Para Armintza/Bakio: Bilbao II (costera, ~19 km) y,
+  si no tiene lecturas, Bilbao-Vizcaya (exterior, ~26 km). Solo ola y agua:
+  el viento medido no está en esa fuente (modelo). Al concluir otro día
+  (> 24 h), sin boya: modelo. La ficha enseña una línea «🧭 Durante la
+  salida». `sesgo-condiciones.mjs` agrupa además por `fuente_real` (boya o
+  modelo). Arreglado de paso: `viento_dir` se guardaba null (Number("N")).
+  Test: `test/real-salida.test.js`.
+- **Sonda**: la clave engañosa `open_meteo_c` ya no se escribe: `serie_c`
+  (v 2 de `temp_agua_sonda`); las viejas se leen (`valorSerie`) y el sesgo
+  separa «open_meteo» (lo que de verdad lo era, por `fuente_serie`) de
+  «serie».
+
 ## Retención de datos (RGPD) (2026-12-02, comun `estandares/datos-personales.md`)
 
 Lo del usuario (diario, fotos, spots, grupos, contactos de emergencia,

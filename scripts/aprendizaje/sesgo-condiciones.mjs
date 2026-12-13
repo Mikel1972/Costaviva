@@ -15,11 +15,20 @@
 // (indice_factores.real.horas_antes ≥ 1): si se apuntó después de pescar, la
 // "previsión" ya era el análisis y no mide nada.
 //
+// Lo mismo con lo mismo (2026-12-13): desde la versión 2 de `real`
+// (assets/js/real-salida.js) el registro trae también el resumen de toda la
+// salida (`real.ventana`), pero aquí se sigue comparando la HORA DE INICIO
+// (las claves de arriba), que es la que predijo la salida. Y cada variable
+// dice si lo real fue medido por una boya o es el modelo (`real.fuentes`):
+// los grupos van por zona × variable × fuente_real ("boya" | "modelo"), para
+// no mezclar el error frente a una medida con el error frente al análisis.
+//
 // PRIVACIDAD (repo público): un grupo zona × variable solo se publica con 5
 // personas distintas o más, como el resto del aprendizaje. Nunca se corrige
 // nada solo: con muestra suficiente sale una propuesta para el sí de Mikel.
 
 import { regionPorCoordenadas } from "../../assets/js/ventana-actividad.js";
+import { fuenteRealDe } from "../../assets/js/real-salida.js";
 
 export const VARIABLES = {
   viento_kmh: { previsto: "viento_kmh", real: "viento_kmh", unidad: "km/h", nombre: "viento" },
@@ -45,7 +54,7 @@ export function muestrasCondiciones({ salidas = [], excluir = new Set(), propios
     for (const [variable, v] of Object.entries(VARIABLES)) {
       const p = num(s[v.previsto]), r = num(real[v.real]);
       if (p === null || r === null) continue;
-      out.push({ zona, variable, error: +(p - r).toFixed(3), previsto: p, real: r, horas_antes: antes, usuario: s.user_id, propio: propios.has(s.user_id), fecha: s.fecha });
+      out.push({ zona, variable, fuente_real: fuenteRealDe(real, v.real), error: +(p - r).toFixed(3), previsto: p, real: r, horas_antes: antes, usuario: s.user_id, propio: propios.has(s.user_id), fecha: s.fecha });
     }
   }
   return out;
@@ -56,22 +65,22 @@ export function muestrasCondiciones({ salidas = [], excluir = new Set(), propios
 export function sesgoCondiciones(muestras) {
   const grupos = new Map();
   for (const m of muestras) {
-    const k = `${m.zona}|${m.variable}`;
+    const k = `${m.zona}|${m.variable}|${m.fuente_real || "modelo"}`;
     if (!grupos.has(k)) grupos.set(k, []);
     grupos.get(k).push(m);
   }
   return [...grupos.entries()].map(([k, ms]) => {
-    const [zona, variable] = k.split("|");
+    const [zona, variable, fuente_real] = k.split("|");
     const n = ms.length;
     const media = ms.reduce((a, m) => a + m.error, 0) / n;
     const mae = ms.reduce((a, m) => a + Math.abs(m.error), 0) / n;
     const sd = n > 1 ? Math.sqrt(ms.reduce((a, m) => a + (m.error - media) ** 2, 0) / (n - 1)) : null;
     return {
-      zona, variable, unidad: VARIABLES[variable].unidad, n,
+      zona, variable, fuente_real, unidad: VARIABLES[variable].unidad, n,
       personas: new Set(ms.map((m) => (m.propio ? "dueño" : m.usuario))).size,
       sesgo: +media.toFixed(2), error_medio: +mae.toFixed(2), error_tipico: sd === null ? null : +(sd / Math.sqrt(n)).toFixed(3),
     };
-  }).sort((a, b) => a.zona.localeCompare(b.zona) || a.variable.localeCompare(b.variable));
+  }).sort((a, b) => a.zona.localeCompare(b.zona) || a.variable.localeCompare(b.variable) || a.fuente_real.localeCompare(b.fuente_real));
 }
 
 // Lo que se puede publicar en el repo público (5 personas o más).
