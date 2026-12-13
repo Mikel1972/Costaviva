@@ -40,5 +40,19 @@
   "issue": 873,
   "creadoEn": "2026-12-13T17:01:05.784Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261218-reel-datos-frentes-asturias",
+  "formato": "frentes",
+  "zona": "asturias",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "frente",
+  "fecha": "2026-12-18",
+  "hora": "18:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-18-frentes-asturias.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-13T17:05:38.917Z",
+  "modo": "a mano"
  }
 ]
