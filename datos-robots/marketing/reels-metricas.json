@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T09:18:38.169Z",
+ "actualizado": "2026-12-13T17:01:00.586Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -818,17 +818,17 @@
    "mercado": "es",
    "gancho": null,
    "medidas": {
-    "reproducciones": 48,
-    "alcance": 45,
+    "reproducciones": 60,
+    "alcance": 55,
     "guardados": 0,
     "compartidos": 0,
     "interacciones": 0,
-    "visionado_medio_ms": 3444,
+    "visionado_medio_ms": 3469,
     "seguidores": null
    },
-   "medidoEn": "2026-12-12T20:13:49.940Z",
-   "edadHoras": 152,
-   "final": false
+   "medidoEn": "2026-12-13T17:01:00.586Z",
+   "edadHoras": 173,
+   "final": true
   },
   {
    "campana": "20261207-reel-acierto-nz-b-calamar",
@@ -1100,7 +1100,7 @@
    },
    {
     "campana": "20261206-reel-acierto-b-calamar",
-    "puntuacion": -1.041
+    "puntuacion": -0.765
    },
    {
     "campana": "20261207-reel-acierto-nz-b-calamar",
@@ -1166,8 +1166,8 @@
    },
    "acierto": {
     "n": 4,
-    "media": -0.021,
-    "puntuacion": -0.016
+    "media": 0.049,
+    "puntuacion": 0.039
    },
    "visibilidad": {
     "n": 1,

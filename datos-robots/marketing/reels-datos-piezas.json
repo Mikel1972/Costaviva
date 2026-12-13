@@ -26,5 +26,19 @@
   "issue": 859,
   "creadoEn": "2026-12-12T20:18:59.963Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261217-reel-datos-faros-costa-da-morte",
+  "formato": "faros",
+  "zona": "costa-da-morte",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "faros",
+  "fecha": "2026-12-17",
+  "hora": "18:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-17-faros-costa-da-morte.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-13T17:01:05.784Z",
+  "modo": "a mano"
  }
 ]
