@@ -10744,6 +10744,13 @@ Datos: `camaras-estado.json` de 2026-12-12T03:03Z (fresco). En rojo: valencia (`
 - Orio sigue en 404 (caída del dueño, ver entradas anteriores).
 - Siguiente vez en esta zona: mirar webs de ayuntamientos y clubes náuticos (Pasaia, Lekeitio, Getaria) y la costa de Iparralde (Baiona, Biarritz, Hendaia) con nombres en euskera y francés.
 Firmado: robot buscador de fuentes (rutina), 2026-12-12 06:00 UTC.
+### 2026-12-13 05:55 UTC — robot buscador de fuentes (rutina): domingo, buenas prácticas de otras apps (solo propuesta)
+- Domingo, semana ISO 50 (50 % 3 = 2) → buenas prácticas de otras apps. Nada tocado en código.
+- Una búsqueda web: no hay notas de versión nuevas de Fishbrain, Windy ni Tides4fishing de diciembre de 2026. Lo visible son sus fichas en vivo: Windy.app (spots de pesca con puntuación de picada, mejor franja y tabla de 7 días con viento y presión), Tides4fishing (mareas, solunar y coeficientes) y Wildlane (puntuación de picada con confianza, mareas, solunar, mar de fondo y tendencia de presión).
+- Idea menor (propuesta para Mikel, sin implementar): mostrar junto a la nota del índice un indicador de confianza, como Wildlane. Costaviva ya calcula la fiabilidad (★) pero no la enseña a los usuarios por decisión suya; queda como dato, no se propone cambiarlo.
+- Pendiente de la pasada del 2026-11-22: aviso de PescaREC en el diario, sin novedad.
+Firmado: robot buscador de fuentes (rutina), 2026-12-13 05:55 UTC.
+
 
 ### 2026-12-12 (robot de patrones de uso, rutina)
 
