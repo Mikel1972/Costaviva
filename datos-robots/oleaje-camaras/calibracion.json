@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-13T11:07:42.679Z",
- "lineasHistorial": 17378,
+ "fecha": "2026-12-13T11:37:48.526Z",
+ "lineasHistorial": 17388,
  "etiquetas": 2469,
  "etiquetasClaude": 409,
  "calibracion": {
@@ -60,9 +60,9 @@
    "correlacion": 0.17
   },
   "zarautz/dinamico": {
-   "a": 2.6427,
+   "a": 2.6432,
    "p": 0.5,
-   "n": 1518,
+   "n": 1519,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 48,
    "franjasClaude": [
@@ -108,7 +108,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.178
+   "correlacion": 0.179
   },
   "zumaia/c": {
    "a": 1.6676,
@@ -346,9 +346,9 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.1841,
+   "a": 2.1855,
    "p": 0.5,
-   "n": 139,
+   "n": 140,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -359,7 +359,7 @@
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.311
+   "correlacion": 0.314
   },
   "getaria/malkorbe": {
    "a": 2.4231,
@@ -583,7 +583,7 @@
    "motivo": "468 etiquetas",
    "ruido": {
     "ruido": 0.553,
-    "pares": 952
+    "pares": 953
    }
   },
   "getaria": {
@@ -685,10 +685,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 118,
+   "n": 119,
    "suficiente": true,
-   "lineas": -0.136,
-   "cerca": 0.069
+   "lineas": -0.135,
+   "cerca": 0.07
   },
   "sopelana": {
    "n": 93,
