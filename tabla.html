@@ -89,6 +89,22 @@
      llegar a ella, ocupa la pantalla bajo la cabecera. */
   .hoja-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .hoja-cuerpo { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100dvh - var(--menu-alto, 56px) - 64px); }
+  /* Fila pegada al pie de la hoja para mover la tabla a los lados
+     (desplazamiento-horizontal.js): ‹ › y una barra propia (pista y
+     pulgar) que la refleja. Solo si la tabla desborda; invisible (sin dejar hueco que salte)
+     mientras la tabla no está en pantalla. */
+  .desplaza-tabla { position: sticky; bottom: 0; z-index: 4; display: none; align-items: center; gap: 6px; padding: 4px 8px; background: var(--superficie); border-top: 1px solid var(--linea); visibility: hidden; }
+  .desplaza-tabla.desborda { display: flex; }
+  .desplaza-tabla.a-la-vista { visibility: visible; }
+  .desplaza-tabla .salto { flex: none; width: 40px; height: 34px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); font: inherit; font-size: 22px; line-height: 1; font-weight: 800; cursor: pointer; padding: 0; }
+  .desplaza-tabla .salto:disabled { opacity: .35; cursor: default; }
+  .desplaza-tabla .salto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .desplaza-tabla .pista { flex: 1; min-width: 0; position: relative; height: 34px; cursor: pointer; touch-action: none; border-radius: 10px; }
+  .desplaza-tabla .pista::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 5px; background: var(--linea); }
+  .desplaza-tabla .pulgar { position: absolute; left: 0; top: 9px; height: 16px; border-radius: 8px; background: var(--tinta-2); cursor: grab; }
+  .desplaza-tabla .pista:hover .pulgar, .desplaza-tabla.arrastrando .pulgar { background: var(--tinta); }
+  .desplaza-tabla.arrastrando .pulgar { cursor: grabbing; }
+  .desplaza-tabla .pista:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   .hoja-pie { padding: 8px 12px 12px; font-size: 11px; color: var(--tinta-2); }
   .hoja-pie .atribucion-meteo, .atribucion-meteo { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 6px; }
   .atribucion-meteo a, .atribucion-extra a { color: inherit; text-decoration: underline; }
@@ -353,6 +369,13 @@
     </details>
   </div>
   <div class="hoja-cuerpo" id="detalleTabla"></div>
+  <!-- Mover la tabla a los lados sin bajar hasta su pie (2026-12-13, Mikel):
+       pegada abajo mientras la tabla está a la vista. assets/js/desplazamiento-horizontal.js -->
+  <div class="desplaza-tabla" id="desplazaTabla" aria-hidden="true">
+    <button type="button" class="salto" data-salto="-1" aria-label="Horas anteriores" title="Horas anteriores" data-i18n-aria-label="tabla.salto_antes" data-i18n-title="tabla.salto_antes">‹</button>
+    <div class="pista" role="scrollbar" aria-controls="detalleTabla" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="Mover la tabla a los lados" data-i18n-aria-label="tabla.mover_lados"><div class="pulgar"></div></div>
+    <button type="button" class="salto" data-salto="1" aria-label="Horas siguientes" title="Horas siguientes" data-i18n-aria-label="tabla.salto_despues" data-i18n-title="tabla.salto_despues">›</button>
+  </div>
   <div class="leyenda-tabla">
     <span><span data-i18n="tabla.ley.bueno">bueno</span><i class="barra barra-sem" aria-hidden="true"></i><span data-i18n="tabla.ley.malo">malo</span></span>
     <span><span data-i18n="tabla.ley.poco">poco</span><i class="barra barra-sec" aria-hidden="true"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>

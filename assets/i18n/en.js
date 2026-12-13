@@ -1841,6 +1841,9 @@
   "tabla.ficha.licencia_donde": "Where to get it, area by area",
   "tabla.ficha.licencia_dgrm": "Official DGRM page",
   "tabla.ficha.ir_tabla": "⬇️ Hourly table",
+  "tabla.salto_antes": "Earlier hours",
+  "tabla.salto_despues": "Later hours",
+  "tabla.mover_lados": "Scroll the table sideways",
   "tabla.ficha.ver_mas": "Show {n} more"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

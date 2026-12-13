@@ -1843,6 +1843,9 @@
   "tabla.ficha.licencia_donde": "Onde se tira, zona a zona",
   "tabla.ficha.licencia_dgrm": "Página oficial da DGRM",
   "tabla.ficha.ir_tabla": "⬇️ Tabela de horas",
+  "tabla.salto_antes": "Horas anteriores",
+  "tabla.salto_despues": "Horas seguintes",
+  "tabla.mover_lados": "Mover a tabela para os lados",
   "tabla.ficha.ver_mas": "Ver mais {n}"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);
