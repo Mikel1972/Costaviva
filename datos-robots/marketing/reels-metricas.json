@@ -1123,6 +1123,13 @@
     "puntuacion": -1.696
    }
   ],
+  "rechazos": [
+   {
+    "campana": "20261218-reel-datos-frentes-asturias",
+    "puntuacion": -3,
+    "rechazada": true
+   }
+  ],
   "formatos": {
    "archivo": {
     "n": 20,
@@ -1183,9 +1190,20 @@
     "n": 1,
     "media": 2.173,
     "puntuacion": 1.087
+   },
+   "frentes": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
    }
   },
-  "combos": {},
+  "combos": {
+   "frentes|asturias|es": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   }
+  },
   "ganchos": {},
   "vetados": []
  }

@@ -8467,7 +8467,10 @@ borradores (`soloManual`), nunca publica.
   sobre la SST L4 adelgazado a una celda, ≥ 0,08 °C/km; 0,10 en OSTIA para NZ;
   manchas ≥ 4 celdas) de
   la última semana; al final el más largo, el pueblo y los °C a cada lado.
-  Umbral: ≥ 15 km, ≥ 0,6 °C de salto, a ≤ 30 km de un pueblo. Uno por semana y
+  **Desde el 2026-12-13 (Mikel descartó el de Asturias, #874: «El de frentes
+  no dice nada»)** solo sale un frente obvio: ≥ 1,5 °C de salto, ≥ 30 km,
+  ≥ 300 px en el vídeo, con su punto a la vista y a ≤ 15 km de un pueblo
+  rotulado; si no, esa semana no hay frentes. Uno por semana y
   mercado (`cadaDias: 7`), todas las zonas de `sst`.
 - **`bonito`** «¿Cuándo llega el agua del bonito al Cantábrico?»: zona nueva
   `golfo-bizkaia`; brilla el agua de 16-18 °C, la «ventana preferente» de
@@ -8516,6 +8519,12 @@ borradores (`soloManual`), nunca publica.
   propio satélite. **Puertos del Estado**: no se usa (su aviso legal de datos
   abiertos da 404; sin confirmar). **HydroRIVERS**: no hace falta (no se
   dibujan ríos). FishBase, eBird y Open-Meteo: nunca.
+- **Borradores descartados a mano** (2026-12-13): `metricas.mjs` mira con
+  `GH_TOKEN` los Issues del registro; cerrado como «not planned» =
+  `rechazada` en `reels-datos-piezas.json`. Cuenta como un reel de −3 en su
+  formato y formato×zona (tres descartes vetan el formato) y esa combinación
+  no se propone en 60 días (`rechazadoReciente`). Para descartar: cerrar el
+  Issue como «not planned» («Close as not planned»).
 - `--hasta AAAA-MM-DD` (ensayos con un verano pasado) e `--ignorar-disparador`
   (solo con `--ensayo`) en `robot.mjs`; el lanzamiento a mano con «ensayo» los
   pasa. Las PR del robot hacen un ensayo de cada formato en paralelo

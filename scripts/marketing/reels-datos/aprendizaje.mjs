@@ -21,6 +21,12 @@ import { permitido, repiteFormato } from "./calendario.mjs";
 export const EXPLOTAR = 0.7;
 export const ENCOGER = 1; // reels «fantasma» con puntuación 0 que se suman a cada grupo
 export const VETO = { minimo: 3, media: -1.5 }; // ~35 % de las reproducciones normales, sin nada más
+// Borrador descartado a mano por Mikel (Issue cerrado como «not planned»,
+// 2026-12-13: «El de frentes no dice nada»): cuenta como un reel muy malo
+// de su formato y de su formato×zona, y esa combinación no se vuelve a
+// proponer en DIAS_RECHAZO días.
+export const RECHAZO = -3;
+export const DIAS_RECHAZO = 60;
 
 const log2 = (x) => Math.log(x) / Math.LN2;
 
@@ -89,7 +95,8 @@ function cerrar(acc) {
 }
 
 // reels: [{ campana, formato, zona, idioma, mercado, gancho, medidas }]
-export function resumir(reels) {
+// rechazos: entradas del registro con `rechazada` (borradores descartados a mano).
+export function resumir(reels, rechazos = []) {
   const validos = reels.filter((r) => r.formato && r.medidas);
   const ref = referencias(validos);
   const formatos = {}, combos = {}, ganchos = {};
@@ -102,9 +109,16 @@ export function resumir(reels) {
     if (r.zona) grupo(combos, `${r.formato}|${r.zona}|${r.idioma}`, s);
     if (r.gancho) grupo(ganchos, `${r.formato}:${r.gancho}`, s);
   }
+  const descartes = [];
+  for (const r of rechazos) {
+    if (!r?.formato || !r.rechazada) continue;
+    descartes.push({ campana: r.campana, puntuacion: RECHAZO, rechazada: true });
+    grupo(formatos, r.formato, RECHAZO);
+    if (r.zona) grupo(combos, `${r.formato}|${r.zona}|${r.idioma || "es"}`, RECHAZO);
+  }
   const f = cerrar(formatos);
   const vetados = Object.entries(f).filter(([, g]) => g.n >= VETO.minimo && g.media <= VETO.media).map(([k]) => k);
-  return { referencias: ref, reels: puntuados, formatos: f, combos: cerrar(combos), ganchos: cerrar(ganchos), vetados };
+  return { referencias: ref, reels: puntuados, rechazos: descartes, formatos: f, combos: cerrar(combos), ganchos: cerrar(ganchos), vetados };
 }
 
 // Preferencias de gancho de un formato para el guion: { cambio: 0.3, ... }
@@ -115,6 +129,30 @@ export function preferenciasGancho(resumen, formato) {
     if (f === formato) out[gancho] = g.puntuacion;
   }
   return out;
+}
+
+// ¿Descartó Mikel un borrador de este formato y zona hace menos de DIAS_RECHAZO días?
+export function rechazadoReciente(historial, formato, zona, hoy) {
+  return historial.some((p) => p.rechazada && p.formato === formato && p.zona === zona
+    && (!hoy || !p.rechazadaEn || (Date.parse(`${hoy}T12:00:00Z`) - Date.parse(p.rechazadaEn)) / 86400e3 < DIAS_RECHAZO));
+}
+
+// Borradores del registro cuyo Issue se cerró como «not planned» (descartado
+// a mano). issues: [{ number, state, state_reason, closed_at }]. Devuelve
+// cuántos se marcaron (el registro se cambia en el sitio).
+export function marcarRechazos(registro, issues) {
+  const porNumero = new Map(issues.map((i) => [i.number, i]));
+  let n = 0;
+  for (const p of registro) {
+    const i = p.issue != null ? porNumero.get(p.issue) : null;
+    if (!i || p.rechazada) continue;
+    if (i.state === "closed" && i.state_reason === "not_planned") {
+      p.rechazada = true;
+      p.rechazadaEn = i.closed_at || null;
+      n++;
+    }
+  }
+  return n;
 }
 
 // Generador pseudoaleatorio con semilla (mulberry32): mismo día, misma elección.
@@ -153,6 +191,7 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       if (forzar.zona && z.id !== forzar.zona) continue;
       if (!f.zonas(z)) continue;
       if (z.id === ultima && !forzar.zona) continue;
+      if (!forzar.formato && rechazadoReciente(historial, f.id, z.id, hoy)) continue;
       if (!forzar.formato && !permitido(f, z, { historial, hoy, mercado })) continue;
       const combo = resumen.combos?.[`${f.id}|${z.id}|${z.idioma}`];
       // Encogida hacia el prior del formato (0 si no tiene): suma/(n+1) + prior/(n+1).
