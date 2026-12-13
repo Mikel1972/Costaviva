@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T20:07:45.498Z",
+ "actualizado": "2026-12-13T20:37:33.868Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "clave": "deba",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "lekeitio"
@@ -1459,6 +1459,15 @@
    "antes": 0.8,
    "referencia": 0.4,
    "visto": "2026-12-13T18:37:33.113Z"
+  },
+  {
+   "slug": "lekeitio",
+   "camara": "deba",
+   "tipo": "alto",
+   "horaISO": "2026-12-14T03:00",
+   "antes": 0.4,
+   "referencia": 0.3,
+   "visto": "2026-12-13T20:37:33.868Z"
   }
  ]
 }
