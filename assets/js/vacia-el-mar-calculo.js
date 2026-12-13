@@ -6,7 +6,7 @@
 // data-zona> y nunca se pide una ruta que no esté aquí). Cada una es solo
 // datos: assets/vacia-el-mar/zonas/<id>.json y sus .bin
 // (scripts/vacia-el-mar/preparar.mjs) y su página (functions/_lib/vacia-el-mar.js).
-export const ZONAS = ["vasco", "hauraki", "asturias", "tenerife", "rias-baixas", "cook-strait"];
+export const ZONAS = ["vasco", "hauraki", "asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait"];
 export const ZONA_INICIAL = "vasco";
 export const zonaDePagina = (z) => (ZONAS.includes(z) ? z : ZONA_INICIAL);
 

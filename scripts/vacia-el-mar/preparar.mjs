@@ -185,6 +185,28 @@ const ZONAS = {
       { de: "Talud continental", sub: "más de 2.200 m de profundidad" },
     ],
   },
+  // 2026-12-13 (Mikel a un seguidor: «¡Cantabria va en la siguiente!»).
+  cantabria: {
+    idioma: "es", nombre: "costa de Cantabria", exageracion: 4, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-10, -50, -1000, -3000],
+    vista: { vertical: [-6, 8], horizontal: [-4, 6], ancho_vertical: 0.75 },
+    texto_compartir: "¿Qué hay bajo el mar de Cantabria? Baja el mar con el dedo:",
+    fuentes: [
+      "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relieve exagerado ×4 en vertical. No sirve para navegar.",
+    caja: { oeste: -4.05, este: -3.1, sur: 43.36, norte: 44.05 },
+    finos: [],
+    etiquetas: [
+      { de: "Santander" }, { de: "Santoña" }, { de: "Laredo" }, { de: "Castro Urdiales" },
+      { de: "Bahía de Santander", sub: "casi toda a menos de 10 m" },
+      { de: "Veril de 50 m" },
+      { de: "Plataforma continental", sub: "llana, entre −100 y −200 m" },
+      { de: "Talud continental", sub: "más de 3.300 m de profundidad" },
+      { de: "Golfo de Bizkaia", sub: "más de 3.600 m, a más de 60 km de Santander" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];

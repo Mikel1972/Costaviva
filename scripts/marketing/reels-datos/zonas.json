@@ -19,7 +19,7 @@
       "hashtags": ["#costavasca", "#cantabrico", "#bizkaia", "#gipuzkoa"]
     },
     {
-      "id": "cantabria", "mercado": "es", "idioma": "es", "producto": "atl",
+      "id": "cantabria", "mercado": "es", "idioma": "es", "producto": "atl", "vacia": "cantabria",
       "lugar": "Cantabria", "donde": "en Cantabria",
       "centro": [-3.85, 43.68], "alto": 1.35,
       "lugares": [["San Vicente de la Barquera", -4.40, 43.385, "d"], ["Suances", -4.04, 43.43, "i"], ["Santander", -3.80, 43.462, "d"], ["Laredo", -3.413, 43.41, "d"]],

@@ -25,6 +25,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { elegir, azar, preferenciasGancho } from "./aprendizaje.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
+import { diasEntre } from "./calendario.mjs";
 import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
 import { permitido, repiteFormato } from "./calendario.mjs";
 import { RUTA_METRICAS, RUTA_REGISTRO, leerJson } from "./metricas.mjs";
@@ -116,7 +117,15 @@ async function preparar() {
   mkdirSync(trabajo, { recursive: true });
   const issues = ensayo ? [] : issuesMarketingAbiertos();
   const ocupadas = ocupadasDeIssues(issues, extraerPieza);
-  const hueco = (f, z) => proponerHueco({ mercado: z.mercado, ocupadas, desde: f.antelacionDias ?? 2 });
+  // Formatos con `cadaDias` (vacia, frentes, faros): la fecha de publicación
+  // también respeta esos días desde la última pieza del formato en el mercado
+  // (aunque se pida a mano), para que no salgan dos en la misma semana.
+  const hueco = (f, z) => {
+    let desde = f.antelacionDias ?? 2;
+    const previa = f.cadaDias ? registro.filter((p) => p.formato === f.id && (p.mercado || "es") === z.mercado && p.fecha).map((p) => p.fecha).sort().at(-1) : null;
+    if (previa) desde = Math.max(desde, diasEntre(fechaLocal(new Date(), ZONA_HORARIA[z.mercado]), previa) + f.cadaDias);
+    return proponerHueco({ mercado: z.mercado, ocupadas, desde });
+  };
   const ultimaZona = registro.at(-1)?.zona ?? null;
   const hoy = typeof a.hasta === "string" ? a.hasta : fechaLocal(new Date(), ZONA_HORARIA[mercado]);
   const ignorarDisparador = Boolean(ensayo && a["ignorar-disparador"]);

@@ -165,7 +165,7 @@ test("three.js alojado aquí con su licencia MIT", () => {
 test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
   const dir = join(RAIZ, "assets/vacia-el-mar/zonas");
   const peso = (ruta) => { const st = statSync(ruta); if (!st.isDirectory()) return st.size; return execFileSync("du", ["-sb", ruta], { encoding: "utf8" }).split("\t")[0] * 1; };
-  for (const id of ["asturias", "tenerife", "rias-baixas", "cook-strait"]) {
+  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait"]) {
     const D = zona(id);
     const total = peso(join(dir, `${id}.json`)) + peso(join(dir, D.alturas)) + peso(join(dir, D.alturas.replace(/\.bin$/, "")));
     assert.ok(total < 8e6, `${id}: ${(total / 1e6).toFixed(1)} MB`);
@@ -207,7 +207,7 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     for (let t = R.rotulos[3].desde; t < R.rotulos[3].hasta; t += 0.1) assert.ok(Math.abs(G.guion(t, v, D).nivel - c.nivelPuerto) < 1, `${id} t=${t.toFixed(1)}: rótulo del puerto con el mar a su cota`);
     // La cifra más llamativa (real, redondeada hacia abajo) en los 3 primeros segundos.
     assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3 && /\d/.test(R.rotulos[0].sub), "cifra en el gancho");
-    assert.ok(Number(R.rotulos[0].sub.replace(/[^0-9]/g, "")) <= Math.abs(e.alt_m));
+    assert.ok(Number(R.rotulos[0].sub.match(/\d[\d.,]*/)[0].replace(/[.,]/g, "")) <= Math.abs(e.alt_m), "la primera cifra del gancho es la profundidad, hacia abajo");
     assert.ok(c.historia.includes(`−${Math.abs(c.nivelPuerto)} m`), "el pie dice la misma cota");
     assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
   }

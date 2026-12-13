@@ -49,6 +49,7 @@ FUENTES = {
     "asturias": ["pnoa"],
     "tenerife": ["pnoa"],
     "rias-baixas": ["pnoa"],
+    "cantabria": ["pnoa"],
     "cook-strait": ["linz-s3"],
 }
 # Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
@@ -95,6 +96,12 @@ FINAS = {
         "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.2,
         "caja": (-8.745, 42.228, -8.700, 42.250),
         "pueblos": {"Vigo": (-8.7226, 42.2406)},
+    },
+    # Santander: la bahía y Puerto Chico (el reel llega ahí con el mar a −10 m).
+    "cantabria": {
+        "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
+        "caja": (-3.830, 43.440, -3.772, 43.478),
+        "pueblos": {"Santander": (-3.8044, 43.4623), "Puerto Chico": (-3.797, 43.4625)},
     },
     "cook-strait": {
         # Franja de 2 km: el reel llega al puerto mirando al norte y lo que
