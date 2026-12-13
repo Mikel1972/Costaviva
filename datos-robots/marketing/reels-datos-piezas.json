@@ -84,5 +84,19 @@
   "issue": 878,
   "creadoEn": "2026-12-13T18:16:18.741Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261225-reel-datos-vacia-cantabria",
+  "formato": "vacia",
+  "zona": "cantabria",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "vaciar",
+  "fecha": "2026-12-25",
+  "hora": "18:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-25-vacia-cantabria.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-13T19:28:39.205Z",
+  "modo": "a mano"
  }
 ]
