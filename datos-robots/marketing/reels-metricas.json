@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T17:48:54.622Z",
+ "actualizado": "2026-12-13T18:16:16.239Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -841,17 +841,17 @@
    "mercado": "nz",
    "gancho": null,
    "medidas": {
-    "reproducciones": 11,
-    "alcance": 8,
+    "reproducciones": 29,
+    "alcance": 24,
     "guardados": 0,
     "compartidos": 0,
     "interacciones": 0,
-    "visionado_medio_ms": 5161,
+    "visionado_medio_ms": 3800,
     "seguidores": null
    },
-   "medidoEn": "2026-12-12T20:13:49.940Z",
-   "edadHoras": 146,
-   "final": false
+   "medidoEn": "2026-12-13T18:16:16.239Z",
+   "edadHoras": 168,
+   "final": true
   },
   {
    "campana": "20261208-reel-normas-abadejo",
@@ -953,7 +953,7 @@
     "visionado_medio_ms": 3408
    },
    "nz": {
-    "reproducciones": 29,
+    "reproducciones": 34.5,
     "visionado_medio_ms": 2222
    }
   },
@@ -992,7 +992,7 @@
    },
    {
     "campana": "20261105-reel-especie-nz-kingfish",
-    "puntuacion": -0.75
+    "puntuacion": -0.94
    },
    {
     "campana": "20261105-reel-peces-santona",
@@ -1012,7 +1012,7 @@
    },
    {
     "campana": "20261114-reel-condiciones-nz-kaiteriteri",
-    "puntuacion": 0.837
+    "puntuacion": 0.647
    },
    {
     "campana": "20261114-reel-peces-santander",
@@ -1032,7 +1032,7 @@
    },
    {
     "campana": "20261121-reel-condiciones-nz-motunau-beach",
-    "puntuacion": -0.484
+    "puntuacion": -0.674
    },
    {
     "campana": "20261122-reel-galicia",
@@ -1060,7 +1060,7 @@
    },
    {
     "campana": "20261128-reel-condiciones-nz-moeraki",
-    "puntuacion": -0.789
+    "puntuacion": -0.979
    },
    {
     "campana": "20261128-reel-peces-aguarda",
@@ -1084,7 +1084,7 @@
    },
    {
     "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
-    "puntuacion": 0.223
+    "puntuacion": 0.032
    },
    {
     "campana": "20261205-reel-acierto-calamar",
@@ -1092,7 +1092,7 @@
    },
    {
     "campana": "20261205-reel-acierto-nz-calamar",
-    "puntuacion": 1.002
+    "puntuacion": 0.812
    },
    {
     "campana": "20261205-reel-visibilidad",
@@ -1104,7 +1104,7 @@
    },
    {
     "campana": "20261207-reel-acierto-nz-b-calamar",
-    "puntuacion": -0.285
+    "puntuacion": 0.197
    },
    {
     "campana": "20261208-reel-normas-abadejo",
@@ -1116,7 +1116,7 @@
    },
    {
     "campana": "20261211-reel-snapper-nz",
-    "puntuacion": 2.173
+    "puntuacion": 1.983
    },
    {
     "campana": "20261211-reel-finde-atlantico-norte",
@@ -1133,13 +1133,13 @@
   "formatos": {
    "archivo": {
     "n": 20,
-    "media": -0.44,
-    "puntuacion": -0.419
+    "media": -0.478,
+    "puntuacion": -0.456
    },
    "especie": {
     "n": 1,
-    "media": -0.75,
-    "puntuacion": -0.375
+    "media": -0.94,
+    "puntuacion": -0.47
    },
    "black": {
     "n": 3,
@@ -1173,8 +1173,8 @@
    },
    "acierto": {
     "n": 4,
-    "media": 0.049,
-    "puntuacion": 0.039
+    "media": 0.121,
+    "puntuacion": 0.097
    },
    "visibilidad": {
     "n": 1,
@@ -1188,8 +1188,8 @@
    },
    "snapper": {
     "n": 1,
-    "media": 2.173,
-    "puntuacion": 1.087
+    "media": 1.983,
+    "puntuacion": 0.992
    },
    "frentes": {
     "n": 1,
