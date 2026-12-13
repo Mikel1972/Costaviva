@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-13T10:37:45.437Z",
- "lineasHistorial": 17365,
+ "fecha": "2026-12-13T11:07:42.679Z",
+ "lineasHistorial": 17378,
  "etiquetas": 2469,
  "etiquetasClaude": 409,
  "calibracion": {
@@ -60,9 +60,9 @@
    "correlacion": 0.17
   },
   "zarautz/dinamico": {
-   "a": 2.6429,
+   "a": 2.6427,
    "p": 0.5,
-   "n": 1517,
+   "n": 1518,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 48,
    "franjasClaude": [
@@ -146,9 +146,9 @@
    "correlacion": 0.049
   },
   "deba/rompiente": {
-   "a": 2.2436,
+   "a": 2.2422,
    "p": 0.5,
-   "n": 500,
+   "n": 501,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 15,
    "franjasClaude": [
@@ -165,7 +165,7 @@
     "2026-12-11T12",
     "2026-12-12T12"
    ],
-   "dias": 62,
+   "dias": 63,
    "hMin": 0.2,
    "hMax": 6.97,
    "errorRel": 1,
@@ -198,9 +198,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.6179,
+   "a": 1.6163,
    "p": 0.5,
-   "n": 267,
+   "n": 268,
    "nEtiquetas": 60,
    "nEtiquetasClaude": 26,
    "franjasClaude": [
@@ -225,12 +225,12 @@
     "2026-12-11T12",
     "2026-12-12T12"
    ],
-   "dias": 61,
+   "dias": 62,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.038
+   "correlacion": -0.039
   },
   "sopelana/principal": {
    "a": 2.155,
@@ -346,9 +346,9 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.1871,
+   "a": 2.1841,
    "p": 0.5,
-   "n": 138,
+   "n": 139,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -574,16 +574,16 @@
    "sustituye": true,
    "motivo": "30 etiquetas",
    "ruido": {
-    "ruido": 0.399,
-    "pares": 55
+    "ruido": 0.437,
+    "pares": 56
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.552,
-    "pares": 951
+    "ruido": 0.553,
+    "pares": 952
    }
   },
   "getaria": {
@@ -739,10 +739,10 @@
    "cerca": -0.178
   },
   "orio": {
-   "n": 12,
+   "n": 13,
    "suficiente": false,
-   "lineas": 0.673,
-   "cerca": 0.262
+   "lineas": 0.745,
+   "cerca": 0.142
   },
   "bakio": {
    "n": 73,
