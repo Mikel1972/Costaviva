@@ -10761,3 +10761,11 @@ Firmado: robot buscador de fuentes (rutina), 2026-12-12 06:00 UTC.
 **No me dio tiempo / falta:** el dato es del 5-12; conviene que alguien compruebe por qué `robot-patrones-uso.yml` no lo regeneró el viernes. A `agregar.mjs` le falta contar uso de `/tabla` (depende de la propuesta 1).
 
 Firmado: robot de patrones de uso (rutina), 2026-12-12 UTC.
+
+### 2026-12-13 05:45 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia, Bakio, Mundaka)
+Datos: `camaras-estado.json` de 2026-12-13T03:01Z (fresco). En rojo: valencia (`origen_404`, 431 fallos), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria (`youtube_sin_directo`) y 3 de Windy (2 `windy_no_existe`, 1 `windy_inactiva`).
+- **valencia**: `static/ValenciaLasArenas` y `static/Valencia` (streaming.comunitatvalenciana.com) siguen en 404 hoy; retirada por el dueño, sin alternativa verificada (ya revisado 11 y 12-dic, no repito búsquedas).
+- **pasaia**: la imagen de Detectia responde 200 pero su Last-Modified es 12-dic 18:04 GMT (sin actualizar desde el anochecer); es de noche, revisar de día antes de tocar nada.
+- **bakio / mundaka**: congeladas a las 03:00 UTC = noche; sin acción. (`/webcam/<slug>` da 404 porque usan otra vía, no es dato nuevo.)
+- Windy (`windy_no_existe` x2, `windy_inactiva`) y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`; pendientes para la siguiente pasada.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
