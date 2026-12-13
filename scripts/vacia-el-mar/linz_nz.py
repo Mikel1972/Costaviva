@@ -67,6 +67,19 @@ CAPAS_FOTO = [
     {"id": "auckland-0.075m", "url": IMAGERY + "auckland/auckland_2024_0.075m/rgb/2193/",
      "credito": "Auckland 0.075m Urban Aerial Photos (2024-2025)"},
 ]
+# Otras zonas (2026-12-13): base de satélite de 10 m y, encima, las fotos
+# aéreas rurales y urbanas más recientes de la zona.
+CAPAS_FOTO_ZONA = {
+    "cook-strait": [
+        CAPAS_FOTO[0],
+        {"id": "marlborough-0.25m", "url": IMAGERY + "marlborough/marlborough_2023_0.25m/rgb/2193/",
+         "credito": "Marlborough 0.25m Rural Aerial Photos (2023-2024)"},
+        {"id": "wellington-0.25m", "url": IMAGERY + "wellington/wellington_2024_0.25m/rgb/2193/",
+         "credito": "Wellington 0.25m Rural Aerial Photos (2024-2025)"},
+        {"id": "wellington-0.075m", "url": IMAGERY + "wellington/wellington_2025_0.075m/rgb/2193/",
+         "credito": "Wellington 0.075m Urban Aerial Photos (2025)", "max_res_m": 5},
+    ],
+}
 # LiDAR costero topobatimétrico (tierra y fondo cercano, hasta ~−28 m) de
 # Waiheke y alrededores (bucket público nz-coastal, CC BY 4.0). Es lo único
 # medido en el golfo dentro de la caja; fuera manda GEBCO.
@@ -172,6 +185,9 @@ def mosaico(capas, bbox, w, h, cache, bandas=(1, 2, 3), remuestreo=Resampling.av
     res_m = (e - o) / w * 111320 * math.cos(math.radians((s + n) / 2))
     salida = np.full((h, w, len(bandas)), np.nan, dtype=np.float32)
     for capa in capas:
+        # Capas muy finas (urbanas de 7,5 cm) solo para fotos de cerca.
+        if capa.get("max_res_m") and res_m > capa["max_res_m"]:
+            continue
         hrefs = items(capa, bbox, cache)
         with ThreadPoolExecutor(hilos) as ex:
             trozos = list(ex.map(lambda u: _leer(u, bbox, w, h, res_m, list(bandas), remuestreo), hrefs))

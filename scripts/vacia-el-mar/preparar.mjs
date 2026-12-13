@@ -106,6 +106,85 @@ const ZONAS = {
       { de: "20 m contour", texto: "Gulf floor", sub: "flat, 20 to 40 m deep" },
     ],
   },
+  // 2026-12-13 (Mikel: «Vacía el mar» de otras zonas, prioridad del robot).
+  // Más ligeras que la vasca: sin fuentes finas de batimetría y fotos finas
+  // solo alrededor de uno o dos puertos (scripts/vacia-el-mar/fotos.py).
+  asturias: {
+    idioma: "es", nombre: "costa de Asturias", exageracion: 4, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-50, -150, -1000, -3000],
+    vista: { vertical: [-4, 10], horizontal: [-4, 6], ancho_vertical: 0.75 },
+    texto_compartir: "¿Qué hay bajo el mar de Asturias? Baja el mar con el dedo:",
+    fuentes: [
+      "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relieve exagerado ×4 en vertical. No sirve para navegar.",
+    caja: { oeste: -6.45, este: -5.45, sur: 43.45, norte: 44.2 },
+    finos: [],
+    etiquetas: [
+      { de: "Cudillero" }, { de: "Avilés" }, { de: "Luanco" }, { de: "Gijón" }, { de: "Cabo Peñas" },
+      { de: "Veril de 50 m" },
+      { de: "Plataforma continental", sub: "llana, entre −100 y −200 m" },
+      { de: "Cañón de Avilés", sub: "más de 3.200 m de profundidad" },
+      { de: "Llanura abisal", sub: "más de 4.700 m, a 70 km de Cudillero" },
+    ],
+  },
+  "cook-strait": {
+    idioma: "en", nombre: "Cook Strait", exageracion: 4, exageracion_tierra: 2, veril_m: -50, factor: 1, teselas: false, suavizar_mar_km: 0.45,
+    paradas: [-50, -200, -800, -1600],
+    vista: { vertical: [0, 2], horizontal: [0, 2], ancho_vertical: 0.8 },
+    texto_compartir: "What's under Cook Strait? Drain it with your finger:",
+    fuentes: [
+      "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
+      "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
+    ],
+    aviso: "Vertical relief ×4 under the sea, ×2 on land. Not for navigation.",
+    caja: { oeste: 173.9, este: 175.35, sur: -41.95, norte: -41.0 },
+    finos: [],
+    etiquetas: [
+      { de: "Wellington" }, { de: "Picton" }, { de: "Cape Palliser" },
+      { de: "Cook Strait", sub: "between the two islands" },
+      { de: "Cook Strait Canyon", sub: "over 1,600 m deep" },
+      { de: "Hikurangi Trough", sub: "over 2,500 m deep" },
+    ],
+  },
+  tenerife: {
+    idioma: "es", nombre: "Tenerife", exageracion: 2, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-50, -200, -1000, -2500],
+    vista: { vertical: [0, 4], horizontal: [0, 2], ancho_vertical: 0.8 },
+    texto_compartir: "¿Qué hay bajo el mar de Tenerife? Baja el mar con el dedo:",
+    fuentes: [
+      "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relieve exagerado ×2 en vertical. No sirve para navegar.",
+    caja: { oeste: -17.0, este: -16.05, sur: 27.95, norte: 28.65 },
+    finos: [],
+    etiquetas: [
+      { de: "Santa Cruz" }, { de: "Los Cristianos" }, { de: "Puerto de la Cruz" },
+      { de: "Teide", sub: "el pico más alto de España" },
+      { de: "Veril de 50 m" },
+      { de: "Entre Tenerife y Gran Canaria", sub: "más de 2.600 m de profundidad" },
+    ],
+  },
+  "rias-baixas": {
+    idioma: "es", nombre: "Rías Baixas", exageracion: 5, veril_m: -100, factor: 3, teselas: true,
+    paradas: [-20, -50, -100, -1000],
+    vista: { vertical: [6, 0], horizontal: [4, 0], ancho_vertical: 0.62 },
+    texto_compartir: "¿Qué hay bajo el mar de las Rías Baixas? Baja el mar con el dedo:",
+    fuentes: [
+      "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relieve exagerado ×5 en vertical. No sirve para navegar.",
+    caja: { oeste: -9.75, este: -8.6, sur: 41.95, norte: 42.65 },
+    finos: [],
+    etiquetas: [
+      { de: "Vigo" }, { de: "Cangas" }, { de: "Baiona" }, { de: "Bueu" }, { de: "Sanxenxo" }, { de: "Illas Cíes" },
+      { de: "Veril de 100 m", sub: "la plataforma, llana y ancha" },
+      { de: "Talud continental", sub: "más de 2.200 m de profundidad" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];
@@ -115,6 +194,27 @@ const buf = readFileSync(join(carpeta, "alturas.f32"));
 const H = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
 const { nx, ny, paso_km: P } = D;
 const ancho = nx * P, alto = ny * P;
+// GEBCO (15", ~460 m) remuestreado a 150 m se ve en terrazas de cerca: el
+// fondo se suaviza (gaussiana de `suavizar_mar_km`) y la tierra no se toca.
+if (Z.suavizar_mar_km) {
+  const sig = Z.suavizar_mar_km / P, r = Math.ceil(3 * sig);
+  const k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sig * sig)));
+  const pasada = (src, dx, dy) => {
+    const out = new Float32Array(src.length);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let s = 0, w = 0;
+      for (let q = -r; q <= r; q++) {
+        const ii = Math.min(nx - 1, Math.max(0, i + q * dx)), jj = Math.min(ny - 1, Math.max(0, j + q * dy));
+        s += src[jj * nx + ii] * k[q + r]; w += k[q + r];
+      }
+      out[j * nx + i] = s / w;
+    }
+    return out;
+  };
+  const S = pasada(pasada(H, 1, 0), 0, 1);
+  // Solo el mar, y sin subir por encima de −0,5 m (la orilla sigue siendo orilla).
+  for (let q = 0; q < H.length; q++) if (H[q] < 0) H[q] = Math.min(S[q], -0.5);
+}
 const DIR = join(RAIZ, "assets", "vacia-el-mar", "zonas");
 const DIR_T = join(DIR, `${zona}-v${VERSION}`);
 if (existsSync(DIR_T)) rmSync(DIR_T, { recursive: true });

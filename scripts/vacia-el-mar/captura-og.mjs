@@ -10,14 +10,19 @@ import { prepararContexto, ORIGEN, RAIZ } from "../../test/navegador/web.mjs";
 import { PAGINAS_VACIA } from "../../functions/_lib/vacia-el-mar.js";
 
 // Nivel de la foto: a medio vaciar, donde se ve lo que cuenta cada zona.
-const NIVEL = { vasco: 850, hauraki: 30 };
-const PIE = { vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org" };
+const NIVEL = { vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, "cook-strait": 400 };
+const PIE = {
+  vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org",
+  asturias: "¿Qué hay bajo el mar de Asturias? · costaviva.org", tenerife: "¿Qué hay bajo el mar de Tenerife? · costaviva.org", "rias-baixas": "¿Qué hay bajo las Rías Baixas? · costaviva.org", "cook-strait": "What's under Cook Strait? · costaviva.org",
+};
+// SOLO=zona,zona: solo esas imágenes (las demás no se tocan).
+const SOLO = process.env.SOLO ? process.env.SOLO.split(",") : null;
 
 const navegador = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
-for (const p of PAGINAS_VACIA) {
+for (const p of PAGINAS_VACIA.filter((x) => !SOLO || SOLO.includes(x.zona))) {
   const ctx = await navegador.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, locale: p.idioma });
   await prepararContexto(ctx, { conSesion: false });
   const pg = await ctx.newPage();
