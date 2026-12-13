@@ -56,5 +56,19 @@
   "modo": "a mano",
   "rechazada": true,
   "rechazadaEn": "2026-12-13T17:30:00Z"
+ },
+ {
+  "campana": "20261218-reel-datos-vacia-asturias",
+  "formato": "vacia",
+  "zona": "asturias",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "vaciar",
+  "fecha": "2026-12-18",
+  "hora": "18:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-18-vacia-asturias.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-13T17:48:55.221Z",
+  "modo": "a mano"
  }
 ]
