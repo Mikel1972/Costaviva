@@ -53,8 +53,17 @@ function variantes(texto) {
   return [...new Set(partes.filter(Boolean))];
 }
 
+// Otros nombres que no están en especies.json (un nombre por idioma) y que la
+// foto o el pescador usan de verdad (2026-12-13, Mikel: dos brecas que la
+// foto llamó «Pandora» y «Pagel / Breca» se quedaron sin reconocer).
+// «Pandora» es el nombre inglés y el de la FAO; «pagel»/«pagell», el de la
+// costa mediterránea. Solo nombres que no son de otra especie de la lista.
+export const ALIAS_EXTRA = {
+  breca: ["pandora", "pagel", "pagell", "pagel comun", "pargo breca"],
+};
+
 function entradaDeDatos(e) {
-  const alias = new Set([...Object.values(e.nombres || {}).flatMap(variantes), ...variantes(e.cientifico)]);
+  const alias = new Set([...Object.values(e.nombres || {}).flatMap(variantes), ...variantes(e.cientifico), ...(ALIAS_EXTRA[e.id] || []).flatMap(variantes)]);
   return { nombre: e.nombres?.es || e.id, cientifico: e.cientifico || null, ids: [e.id], pais: VA.paisEspecie(e), alias };
 }
 
@@ -89,12 +98,31 @@ export function catalogoEspecies(datos, comunidad = [], { region = null } = {}) 
 
 // Entrada del catálogo para un nombre, sin distinguir mayúsculas ni acentos
 // (nombre exacto primero; después cualquiera de sus nombres o el científico).
+// Si el nombre entero no está, se prueba cada parte («Pagel / Breca» →
+// «pagel», «breca»; «Breca (pandora)» → «breca», «pandora»), en orden.
 export function buscarEspecie(catalogo, nombre) {
   const n = normNombre(nombre);
   if (!n || n === normNombre(OTRA)) return null;
-  return catalogo.find((e) => normNombre(e.nombre) === n)
-    || catalogo.find((e) => e.alias?.has(n))
-    || null;
+  const exacta = catalogo.find((e) => normNombre(e.nombre) === n) || catalogo.find((e) => e.alias?.has(n));
+  if (exacta) return exacta;
+  for (const parte of variantes(n)) {
+    if (parte === n || parte === normNombre(OTRA)) continue;
+    const e = catalogo.find((x) => normNombre(x.nombre) === parte) || catalogo.find((x) => x.alias?.has(parte));
+    if (e) return e;
+  }
+  return null;
+}
+
+// Especie de la lista para lo que devolvió la foto (identificar-captura):
+// primero por el nombre científico, que no depende de cómo se llame en cada
+// puerto, y si no, por el nombre común.
+export function especieDeIdentificacion(catalogo, { especie = null, cientifico = null } = {}) {
+  const c = normNombre(cientifico);
+  if (c) {
+    const e = catalogo.find((x) => normNombre(x.cientifico) === c) || buscarEspecie(catalogo, cientifico);
+    if (e) return e;
+  }
+  return especie ? buscarEspecie(catalogo, especie) : null;
 }
 
 // Nombre con el que se guarda lo escrito bajo «Otra»: el de la lista si ya

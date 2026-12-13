@@ -19,7 +19,7 @@
 
 // La foto aprende a calcular la talla (2026-11-09): calibración por especie
 // del aprendizaje semanal (assets/js/talla-foto.js).
-import { aplicarCalibracion } from "../assets/js/talla-foto.js";
+import { aplicarCalibracion, claveEspecie } from "../assets/js/talla-foto.js";
 import CALIBRACION_TALLA from "../assets/js/talla-foto-calibracion.js";
 
 // Registro del gasto en public.uso_claude (comun, estandares/claude-api.md C5).
@@ -269,10 +269,27 @@ function json(status, obj) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 }
 
+// Rasgos para distinguir especies parecidas, escritos a mano (no de
+// memoria del modelo). Se usan en el prompt fijo y, cuando el aprendizaje
+// semanal publica una confusión «dijo X y era Y», detrás de esa línea con
+// los rasgos de Y (textoConfusiones). Claves = claveEspecie() del nombre.
+// Espáridos rojizos (2026-12-13, Mikel: «No ha detectado la breca en
+// ninguna de las dos fotos»; el 2026-12-06 otra breca salió como «Pargo»).
+// «El carmín de la branquia» es de Mikel, pescador con experiencia.
+export const RASGOS_ESPECIE = {
+  breca: "Breca (Pagellus erythrinus): rosa-rojiza, con el borde del opérculo y la branquia de color carmín intenso (\"el carmín de la branquia\"), puntitos azules en la parte alta de los costados cuando está fresca, SIN mancha negra en el nacimiento de la pectoral ni al principio de la línea lateral; cuerpo más bajo y alargado que el pargo y hocico más puntiagudo.",
+  besugo: "Besugo (Pagellus bogaraveo): gris rojizo, ojo muy grande y una mancha negra grande al principio de la línea lateral, encima de la pectoral; sin el carmín de la branquia de la breca.",
+  aligote: "Aligote (Pagellus acarne): rosado plateado y más pálido, con una mancha oscura en la axila (base) de la aleta pectoral; sin el carmín de la branquia de la breca.",
+  pargo: "Pargo (Pagrus pagrus): rosa-rojo también con puntitos azules, pero de cuerpo más alto, perfil de la frente empinado y puntas de la cola blanquecinas; sin el carmín de la branquia de la breca.",
+  sargo: "Sargo (Diplodus sargus): gris plateado con bandas verticales oscuras y una mancha negra en el pedúnculo de la cola; nunca rosa-rojizo.",
+};
+const ROJIZOS = ["breca", "besugo", "aligote", "pargo", "sargo"];
+
 export const PROMPT_IDENTIFICACION = `Eres un asistente de pesca recreativa en España. Te doy una foto de un pez recién pescado.
 
 Identifica, si puedes:
-- "especie": el nombre común en español más probable (ej. "Lubina", "Sargo", "Congrio", "Calamar / chipirón"). Si no estás razonablemente seguro de la especie, pon "" (cadena vacía) — no adivines al azar.
+- "especie": el nombre común en español más probable, el oficial de España y uno solo (ej. "Lubina", "Sargo", "Congrio", "Calamar / chipirón", "Breca"; nunca "Pandora" ni "Pagel" para la breca). Si no estás razonablemente seguro de la especie, pon "" (cadena vacía) — no adivines al azar.
+- "cientifico": el nombre científico de esa especie (ej. "Pagellus erythrinus"), o "" si "especie" es "".
 - "talla_cm": longitud aproximada en centímetros, SOLO si en la foto hay algo que sirva de referencia real de escala (una mano, un aparejo o cebo de tamaño reconocible, el suelo con baldosas, etc.). Si no hay ninguna referencia de escala fiable en la imagen, pon null — nunca inventes un número de talla sin base real en la foto.
 - "peso_g": peso aproximado en gramos, estimado a partir de la especie y la talla — pon null si talla_cm es null o la especie es incierta.
 - "confianza": "alta", "media" o "baja", tu propia confianza en el conjunto de la estimación.
@@ -283,8 +300,12 @@ Peces alargados como serpientes (2026-11-10: dos congrios pescados en el mar se 
 - Morena: sin aletas pectorales, dibujo jaspeado o moteado y dientes muy visibles.
 Si no se distinguen la boca ni dónde empieza la dorsal, pon la más probable en el mar (congrio) y confianza "baja".
 
+Espáridos rosados o rojizos (breca, besugo, aligote, pargo) y el sargo. Mira primero el borde del opérculo, la base de la pectoral y el principio de la línea lateral:
+${ROJIZOS.map((k) => `- ${RASGOS_ESPECIE[k]}`).join("\n")}
+Un espárido rosa-rojizo con el carmín en la branquia y sin manchas negras es una breca. Si dudas entre ellos, pon el más probable con confianza "media" o "baja" en vez de "".
+
 Responde ÚNICAMENTE con el JSON, sin texto antes ni después:
-{"especie": "...", "talla_cm": ..., "peso_g": ..., "confianza": "..."}`;
+{"especie": "...", "cientifico": "...", "talla_cm": ..., "peso_g": ..., "confianza": "..."}`;
 
 // Cuerpo de la petición a la API de mensajes. Lo usan este endpoint y el
 // script de evaluación (scripts/eval-identificacion/evaluar.mjs), para que
@@ -295,7 +316,13 @@ Responde ÚNICAMENTE con el JSON, sin texto antes ni después:
 export function textoConfusiones(confusiones = []) {
   const lista = (confusiones || []).filter((c) => c?.dijo && c?.era).slice(0, 8);
   if (!lista.length) return "";
-  return `\n\nErrores que has cometido otras veces con fotos de pescadores (revísalos antes de responder):\n${lista.map((c) => `- Dijiste "${c.dijo}" y era "${c.era}" (${c.n} veces).`).join("\n")}`;
+  // Los rasgos de la especie correcta, si están escritos y no van ya en el
+  // prompt fijo (los espáridos rojizos ya van).
+  const rasgos = (era) => {
+    const k = claveEspecie(era);
+    return RASGOS_ESPECIE[k] && !ROJIZOS.includes(k) ? ` ${RASGOS_ESPECIE[k]}` : "";
+  };
+  return `\n\nErrores que has cometido otras veces con fotos de pescadores (revísalos antes de responder):\n${lista.map((c) => `- Dijiste "${c.dijo}" y era "${c.era}" (${c.n} veces).${rasgos(c.era)}`).join("\n")}`;
 }
 
 export function cuerpoPeticion({ imagenBase64, tipoMime, modelo = MODELO, confusiones = CALIBRACION_TALLA?.confusiones || [] }) {
@@ -344,6 +371,7 @@ export function interpretarRespuesta(datos) {
   return {
     resultado: {
       especie: typeof r.especie === "string" && r.especie.trim() ? r.especie.trim() : null,
+      cientifico: typeof r.cientifico === "string" && r.cientifico.trim() ? r.cientifico.trim().slice(0, 80) : null,
       talla_cm: typeof r.talla_cm === "number" ? r.talla_cm : null,
       peso_g: typeof r.peso_g === "number" ? r.peso_g : null,
       confianza: r.confianza || null,

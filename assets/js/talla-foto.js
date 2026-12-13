@@ -109,21 +109,38 @@ export function calibracionPesoFoto(grupos, cfg = CONFIG_PESO_FOTO) {
 // (2026-11-10, Mikel: dos congrios propuestos como "Anguila"). Una confusión
 // con 5 casos o más de 3 personas o más se publica y la función la añade al
 // prompt (identificar-captura.js, textoConfusiones).
-export const CONFIG_CONFUSIONES = { min_casos: 5, min_personas: 3 };
-export function confusionesEspecie({ salidas = [], capturas = [], excluir = new Set(), propios = new Set() }, cfg = CONFIG_CONFUSIONES) {
+//
+// Desde el 2026-12-13 (Mikel: «Debe aprender», tras dos brecas sin
+// reconocer):
+//   - `canon(nombre)` lleva cada nombre a su especie de la lista (el
+//     aprendizaje semanal le pasa la de especies.json): «Pandora» y «Breca»
+//     son la misma especie y ya no cuentan como error.
+//   - Las correcciones del dueño (administradores, `propios`) se publican
+//     desde 2 casos aunque sea él solo: los demás siguen necesitando 5 casos
+//     de 3 personas (el repo es público). Se publica solo lo del dueño
+//     (n = sus casos), nunca mezclado con lo de otros.
+export const CONFIG_CONFUSIONES = { min_casos: 5, min_personas: 3, min_casos_dueno: 2 };
+export function confusionesEspecie({ salidas = [], capturas = [], excluir = new Set(), propios = new Set() }, cfg = CONFIG_CONFUSIONES, { canon = (x) => x } = {}) {
   const dueno = new Map(salidas.map((s) => [s.id, s.user_id]));
   const g = new Map();
   for (const c of capturas) {
     const usuario = dueno.get(c.salida_id);
     if (!usuario || excluir.has(usuario) || !c.especie_estimada || !c.especie) continue;
-    const dijo = claveEspecie(c.especie_estimada), era = claveEspecie(c.especie);
+    const dijoN = canon(c.especie_estimada) || c.especie_estimada, eraN = canon(c.especie) || c.especie;
+    const dijo = claveEspecie(dijoN), era = claveEspecie(eraN);
     if (!dijo || !era || dijo === era) continue;
     const k = `${dijo}|${era}`;
-    if (!g.has(k)) g.set(k, { dijo: c.especie_estimada, era: c.especie, n: 0, personas: new Set() });
-    const x = g.get(k); x.n++; x.personas.add(propios.has(usuario) ? "dueño" : usuario);
+    if (!g.has(k)) g.set(k, { dijo: dijoN, era: eraN, n: 0, n_dueno: 0, personas: new Set() });
+    const x = g.get(k); x.n++;
+    if (propios.has(usuario)) x.n_dueno++;
+    x.personas.add(propios.has(usuario) ? "dueño" : usuario);
   }
-  return [...g.values()].filter((x) => x.n >= cfg.min_casos && x.personas.size >= cfg.min_personas)
-    .sort((a, b) => b.n - a.n).map(({ dijo, era, n, personas }) => ({ dijo, era, n, personas: personas.size }));
+  const out = [];
+  for (const x of g.values()) {
+    if (x.n >= cfg.min_casos && x.personas.size >= cfg.min_personas) out.push({ dijo: x.dijo, era: x.era, n: x.n, personas: x.personas.size });
+    else if (x.n_dueno >= (cfg.min_casos_dueno ?? Infinity)) out.push({ dijo: x.dijo, era: x.era, n: x.n_dueno, personas: 1 });
+  }
+  return out.sort((a, b) => b.n - a.n);
 }
 
 // Calibración publicable: { especie: { n, margen_cm, sesgo_cm (0 si no es claro) } }.

@@ -6451,6 +6451,31 @@ calidad.
   degradación (aviso, no rojo). Si sale `sin_suscripcion`, la cuenta de
   `SMOKE_TEST_EMAIL` no tiene acceso y conviene darle acceso permanente.
 
+## Identificación por foto: breca y aprendizaje de correcciones (2026-12-13, Mikel: «No ha detectado la breca en ninguna de las dos fotos. Debe aprender»)
+
+- **Qué pasó**: la foto sí acertó la especie, pero con otro nombre: dijo
+  «Pandora» y «Pagel / Breca» (las dos son *Pagellus erythrinus*). El
+  desplegable no las encontró (`buscarEspecie` no partía «A / B» y la breca
+  solo tenía «Breca», «Bica», «Common pandora») y se quedó sin elegir. El
+  2026-12-06 otra breca salió como «Pargo» (error de verdad).
+- **Arreglo**: el modelo devuelve también `cientifico` y el diario busca
+  primero por él (`especieDeIdentificacion` de `especies-captura.js`);
+  `buscarEspecie` prueba cada parte de «A / B» y «A (B)»; `ALIAS_EXTRA` da a
+  la breca «pandora», «pagel», «pagell». El prompt pide el nombre oficial de
+  España (nunca «Pandora»/«Pagel») y lleva `RASGOS_ESPECIE` escritos a mano
+  para breca, besugo, aligote, pargo y sargo; el de la breca incluye «el
+  carmín de la branquia» (Mikel). ~350 tokens más por foto (≈0,00004 USD).
+- **Aprende sin IA programada**: `capturas.especie_estimada` (lo que dijo
+  la foto) frente a `especie` (lo que guardó el pescador) ya se guardaba. El
+  aprendizaje semanal (`confusionesEspecie`, sin IA) ahora lleva los dos
+  nombres a su especie de la lista (sinónimos no cuentan como error) y
+  publica las correcciones del dueño (administradores) desde 2 casos; las de
+  los demás siguen necesitando 5 casos de 3 personas (repo público). Van a
+  `talla-foto-calibracion.js` y la función las añade al prompt, con los
+  rasgos de `RASGOS_ESPECIE` de la especie correcta si están escritos.
+- **Conjunto dorado**: `test/identificacion-especie.test.js`. Añade un caso
+  por cada nombre real que la foto devuelva y el desplegable no reconozca.
+
 ## Token de Instagram: por qué murió en una hora y cómo regenerarlo (2026-09-25)
 
 **Diagnóstico real, no "caducó a los 60 días".** El secret
