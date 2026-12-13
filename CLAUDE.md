@@ -8771,3 +8771,27 @@ encontradas y arregladas (PR «Embudo NZ y Portugal»):
   tengan textos en portugués.
 - Las páginas en inglés de «Drain the sea» llevan a `/empieza?lang=en` (antes
   a /en/spots, sin alta).
+
+### Una cuenta de Instagram por país y la misma secuencia en los tres (2026-12-13, Mikel)
+
+- **Los reels de NZ y Portugal NO salen de la cuenta de España**
+  (@costavivaapp). `scripts/marketing/cuentas.mjs`: cada pieza lleva `cuenta`
+  (`es`/`nz`/`pt`; en las antiguas se deduce del mercado o de «-nz-»/«-pt-»
+  en la campaña) y se publica SOLO con las credenciales de esa cuenta:
+  `META_PAGE_ACCESS_TOKEN_NZ` (secret), `META_IG_BUSINESS_ACCOUNT_ID_NZ` y
+  `META_PAGE_ID_NZ` (variables; NZ = @costaviva.nz, Página «Costaviva New
+  Zealand», id 1421740947699164); igual con `_PT`. Sin ellas,
+  `publicar-pieza.mjs` sale con código 5 («pendiente de la cuenta…») y la
+  publicación automática avisa en el Issue y espera. Para activar NZ o
+  Portugal: crear esas variables y el secret (los workflows ya los pasan).
+  `publicar-borrador-instagram.mjs` ya no crea borradores de NZ en la cuenta
+  de España.
+- **Misma secuencia** (`secuencia.mjs`, test `test/reels-secuencia.test.js`):
+  las 3 pasadas semanales del robot de reels de datos (job `plan` de
+  `reels-datos-robot.yml`, o «todos» a mano) eligen un formato con el
+  aprendizaje de España y preparan su pieza en España, NZ y Portugal, cada
+  una con su zona, idioma y cuenta, el mismo día a la hora fuerte local
+  (18:30 Madrid y Lisboa, 19:30 Auckland). Cada mercado con sus reglas
+  (cuota, cadaDias, unaVezPorZona, nunca dos seguidos); sin zona posible, se
+  salta. Los borradores se graban uno detrás de otro (`max-parallel: 1`: el
+  mismo registro). El vigía diario de disparadores sigue siendo por mercado.

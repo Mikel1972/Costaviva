@@ -13,7 +13,9 @@
 //   CREATION_ID   opcional: contenedor de Instagram a publicar (Issues
 //                 antiguos sin bloque de pieza).
 //   META_PAGE_ACCESS_TOKEN (secret), META_IG_BUSINESS_ACCOUNT_ID y
-//   META_PAGE_ID (variables).
+//   META_PAGE_ID (variables) de España; las de NZ y Portugal acaban en _NZ
+//   y _PT (cuentas.mjs, 2026-12-13): cada pieza sale SOLO en la cuenta de su
+//   mercado y, si esa cuenta no está configurada, no se publica (código 5).
 //
 // Instagram: /media_publish del contenedor que creó el robot (caduca a las
 // 24 h). Facebook: se publica ahora mismo en la Página, con el Page token
@@ -30,12 +32,14 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { extraerPieza, redesPedidas, tipoDeError, SALIDA_TOKEN_CADUCADO, SALIDA_SIN_PERMISO } from "./pieza-issue.mjs";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
+import { cuentaDePieza, credenciales, cuentaConfigurada, textoFaltaCuenta, SALIDA_SIN_CUENTA, CUENTAS } from "./cuentas.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const API = "https://graph.facebook.com/v21.0";
-const TOKEN = process.env.META_PAGE_ACCESS_TOKEN;
-const IG_ID = process.env.META_IG_BUSINESS_ACCOUNT_ID;
-const PAGE_ID = process.env.META_PAGE_ID;
+// Se fijan en main() con las credenciales de la cuenta de la pieza (cuentas.mjs).
+let TOKEN = "";
+let IG_ID = "";
+let PAGE_ID = "";
 const ISSUE = String(process.env.ISSUE_NUMBER || "").trim();
 
 class ErrorMeta extends Error {
@@ -158,17 +162,26 @@ function apuntar(fichero, linea) {
 }
 
 async function main() {
-  if (!TOKEN) {
-    console.error("Falta META_PAGE_ACCESS_TOKEN");
-    process.exit(1);
-  }
   const { pieza: piezaIssue, etiquetas, estado } = leerIssue();
+  // Cada pieza, en la cuenta de su mercado y con sus credenciales; nunca en
+  // la de España por no tener las suyas (decisión de Mikel, 2026-12-13).
+  const cuenta = cuentaDePieza(piezaIssue || {});
+  if (!cuentaConfigurada(cuenta)) {
+    const motivo = cuenta === "es" ? "Falta META_PAGE_ACCESS_TOKEN o META_IG_BUSINESS_ACCOUNT_ID" : textoFaltaCuenta(cuenta);
+    console.error(motivo);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `resumen<<FIN_RESUMEN\n⏸ No publicada: ${motivo}\nFIN_RESUMEN\nhechos=0\nfallos=1\n`);
+    process.exit(cuenta === "es" ? 1 : SALIDA_SIN_CUENTA);
+  }
+  ({ token: TOKEN, igId: IG_ID, pageId: PAGE_ID } = credenciales(cuenta));
+  console.log(`Cuenta: ${CUENTAS[cuenta].nombre}`);
   // Solo Issues del robot (etiqueta marketing) y abiertos: nada de publicar
   // un texto que alguien haya puesto en otro Issue.
   if (ISSUE && !etiquetas.includes("marketing")) throw new Error(`El Issue #${ISSUE} no tiene la etiqueta "marketing"`);
   if (ISSUE && estado && estado !== "OPEN") throw new Error(`El Issue #${ISSUE} está cerrado: ¿ya se publicó?`);
   const pieza = piezaIssue || {};
-  const creationId = String(process.env.CREATION_ID || "").trim() || pieza.creationId;
+  // El borrador guardado en la pieza se hizo con la cuenta de España: en otra
+  // cuenta se crea uno nuevo (contenedorListo) con su propio token.
+  const creationId = cuenta === "es" ? String(process.env.CREATION_ID || "").trim() || pieza.creationId : null;
   let redes = redesPedidas(process.env.REDES);
   if (!piezaIssue) {
     // Issue antiguo (antes del 2026-10-09) o sin Issue: solo Instagram.

@@ -17,6 +17,7 @@ import { dirname, join } from "node:path";
 import { extraerPieza } from "./pieza-issue.mjs";
 import { decidir, ajustarPorToken, textoRedes, marcaAviso, yaAvisado, ETIQUETA_REVISAR } from "./veto.mjs";
 import { consultarToken } from "./estado-token.mjs";
+import { cuentaDePieza, credenciales, cuentaConfigurada } from "./cuentas.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO = process.env.GITHUB_REPOSITORY || "Mikel1972/Costaviva";
@@ -53,7 +54,7 @@ async function main() {
     instagram: leerJsonl("posts-publicados.jsonl").filter((p) => !p.red || p.red === "instagram"),
     facebook: leerJsonl("posts-facebook.jsonl"),
   };
-  let token = null;
+  const tokens = {};
   let publicadas = 0;
 
   for (const issue of issues) {
@@ -61,13 +62,18 @@ async function main() {
     const comentarios = JSON.parse(gh(["api", `repos/${REPO}/issues/${issue.number}/comments?per_page=100`]))
       .map((c) => ({ autor: c.user?.login || "", cuerpo: c.body || "" }));
     const etiquetas = (issue.labels || []).map((l) => l.name);
+    const pieza = extraerPieza(issue.body);
     let d = decidir({
-      issue: issue.number, pieza: extraerPieza(issue.body), etiquetas, comentarios, dueno: DUENO,
+      issue: issue.number, pieza, etiquetas, comentarios, dueno: DUENO,
       creado: issue.createdAt, abierto: issue.state === "OPEN", ahora: new Date(), automatica: AUTOMATICA, publicados,
+      cuentaLista: (c) => cuentaConfigurada(c, process.env),
     });
     if (d.accion === "publicar") {
-      token ??= await consultarToken({ token: process.env.META_PAGE_ACCESS_TOKEN, igId: process.env.META_IG_BUSINESS_ACCOUNT_ID, pageId: process.env.META_PAGE_ID });
-      d = ajustarPorToken(d, token);
+      // El token de la cuenta de la pieza (España, NZ o Portugal), nunca otro.
+      const cuenta = cuentaDePieza(pieza);
+      const c = credenciales(cuenta, process.env);
+      tokens[cuenta] ??= await consultarToken({ token: c.token, igId: c.igId, pageId: c.pageId });
+      d = ajustarPorToken(d, tokens[cuenta]);
     }
     console.log(`#${issue.number}: ${d.accion} (${d.motivo})${d.redes.length ? ` -> ${d.redes.join(" + ")}` : ""}`);
 

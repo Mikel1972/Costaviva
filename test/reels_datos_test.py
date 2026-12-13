@@ -15,7 +15,7 @@ x, y = comun.a_pixel((lon0, lat0, lon1, lat1), lon0, lat1)
 assert (round(x), round(y)) == (0, comun.MAP_Y0)
 assert cambios_de_sentido([0.5, 0.3, 0.05, -0.05, -0.4, -0.2, 0.3]) == 2
 assert cambios_de_sentido([0.5, 0.08, -0.08, 0.5]) == 0, "el ruido cerca de 0 no cuenta"
-FORMATOS = ("sst", "temporal", "corrientes", "frentes", "bonito", "afloramiento", "pluma", "viento", "faros")
+FORMATOS = ("sst", "temporal", "corrientes", "frentes", "bonito", "afloramiento", "pluma", "viento", "faros", "vacia")
 for z in comun.zonas()["zonas"]:
     assert all(f in FORMATOS for f in comun.formatos_de(z)), z["id"]
 

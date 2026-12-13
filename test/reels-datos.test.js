@@ -208,7 +208,7 @@ test("pieza e Issue: formato de #849, hueco libre y solo a mano", () => {
   const ahora = new Date("2026-12-12T19:00:00Z");
   assert.deepEqual(proponerHueco({ mercado: "es", ahora, ocupadas }), { fecha: "2026-12-15", hora: "18:30" });
   // NZ ya es día 13 a esa hora: pasado mañana allí es el 15, y una pieza de España no lo ocupa.
-  assert.deepEqual(proponerHueco({ mercado: "nz", ahora, ocupadas: [{ fecha: "2026-12-15", mercado: "es" }] }), { fecha: "2026-12-15", hora: "07:00" });
+  assert.deepEqual(proponerHueco({ mercado: "nz", ahora, ocupadas: [{ fecha: "2026-12-15", mercado: "es" }] }), { fecha: "2026-12-15", hora: "19:30" });
   assert.match(campana({ fecha: "2026-12-15", formato: "sst", zona: "nz-hauraki" }), /-nz-/);
   const p = construirPieza({ fecha: "2026-12-15", hora: "18:30", mercado: "es", formato: "sst", zona: "galicia-rias-baixas", gancho: "cambio", captionInstagram: "Texto de Instagram con datos reales", captionFacebook: "Texto de Facebook con datos reales", creadoEn: "2026-12-12T19:00:00Z" });
   assert.equal(tituloIssue(p), "🎬 Reel Instagram + Facebook — reel-datos-sst-galicia-rias-baixas — martes 15/12 a las 18:30");
@@ -235,6 +235,10 @@ test("workflow del robot: sin IA, nunca publica, cron fuera de 06-09 del Pacífi
   const crons = [...yml.matchAll(/cron: "(\d+) (\d+) \* \* ([\d*])"/g)];
   assert.equal(crons.filter((c) => c[3] !== "*").length, 3, "3 borradores por semana");
   assert.equal(crons.filter((c) => c[3] === "*").length, 2, "vigía diario de temporales (España y NZ)");
+  // La misma secuencia en los tres países (2026-12-13): plan + un borrador por mercado, uno detrás de otro.
+  assert.match(yml, /robot\.mjs plan --mercados es,nz,pt/);
+  assert.match(yml, /max-parallel: 1/);
+  assert.match(yml, /matrix: \$\{\{ fromJSON\(needs\.plan\.outputs\.matriz\) \}\}/);
   for (const [, min, hora] of crons) {
     assert.notEqual(+min % 30, 0, "minuto con jitter");
     // 06-09 en Pacífico = 14-17 UTC (13-16 en verano): fuera.
