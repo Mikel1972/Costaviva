@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T08:40:01.659Z",
+ "actualizado": "2026-12-13T09:09:34.387Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,24 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-06T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-06T08:49:17.032Z"
-  },
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-06T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-06T08:49:17.032Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
