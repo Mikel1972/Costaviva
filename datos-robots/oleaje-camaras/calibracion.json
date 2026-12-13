@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-13T10:08:07.202Z",
- "lineasHistorial": 17354,
+ "fecha": "2026-12-13T10:37:45.437Z",
+ "lineasHistorial": 17365,
  "etiquetas": 2469,
  "etiquetasClaude": 409,
  "calibracion": {
@@ -60,9 +60,9 @@
    "correlacion": 0.17
   },
   "zarautz/dinamico": {
-   "a": 2.6434,
+   "a": 2.6429,
    "p": 0.5,
-   "n": 1516,
+   "n": 1517,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 48,
    "franjasClaude": [
@@ -301,9 +301,9 @@
    "correlacion": 0.006
   },
   "berria/dinamico": {
-   "a": 2.2131,
+   "a": 2.2119,
    "p": 0.5,
-   "n": 784,
+   "n": 785,
    "nEtiquetas": 235,
    "nEtiquetasClaude": 27,
    "franjasClaude": [
@@ -324,7 +324,7 @@
     "2026-12-07T12",
     "2026-12-12T14"
    ],
-   "dias": 65,
+   "dias": 66,
    "hMin": 0.18,
    "hMax": 4.73,
    "errorRel": 1,
@@ -346,9 +346,9 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.1896,
+   "a": 2.1871,
    "p": 0.5,
-   "n": 137,
+   "n": 138,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -359,7 +359,7 @@
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.31
+   "correlacion": 0.311
   },
   "getaria/malkorbe": {
    "a": 2.4231,
@@ -574,8 +574,8 @@
    "sustituye": true,
    "motivo": "30 etiquetas",
    "ruido": {
-    "ruido": 0.437,
-    "pares": 54
+    "ruido": 0.399,
+    "pares": 55
    }
   },
   "zarautz": {
@@ -583,7 +583,7 @@
    "motivo": "468 etiquetas",
    "ruido": {
     "ruido": 0.552,
-    "pares": 950
+    "pares": 951
    }
   },
   "getaria": {
@@ -685,10 +685,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 117,
+   "n": 118,
    "suficiente": true,
-   "lineas": -0.133,
-   "cerca": 0.072
+   "lineas": -0.136,
+   "cerca": 0.069
   },
   "sopelana": {
    "n": 93,
@@ -739,15 +739,15 @@
    "cerca": -0.178
   },
   "orio": {
-   "n": 11,
+   "n": 12,
    "suficiente": false,
-   "lineas": 0.574,
-   "cerca": 0.253
+   "lineas": 0.673,
+   "cerca": 0.262
   },
   "bakio": {
-   "n": 72,
+   "n": 73,
    "suficiente": true,
-   "lineas": 0.008,
+   "lineas": 0.009,
    "cerca": -0.09
   },
   "donostia": {
