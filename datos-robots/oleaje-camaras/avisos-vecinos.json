@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-13T21:07:34.785Z",
+ "actualizado": "2026-12-13T21:37:41.180Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 8,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "deba",
    "alto": 4,
@@ -17,36 +9,17 @@
    "spots": [
     "lekeitio"
    ]
+  },
+  {
+   "clave": "bakio",
+   "alto": 8,
+   "bajo": 0,
+   "spots": [
+    "bakio"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-07T21:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-06T21:37:27.451Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-07T21:00",
-   "antes": 0.4,
-   "referencia": 0.3,
-   "visto": "2026-12-06T21:37:27.451Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-07T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-06T21:37:27.451Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1468,6 +1441,15 @@
    "antes": 0.4,
    "referencia": 0.3,
    "visto": "2026-12-13T20:37:33.868Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-14T21:00",
+   "antes": 0.8,
+   "referencia": 0.4,
+   "visto": "2026-12-13T21:37:41.180Z"
   }
  ]
 }
