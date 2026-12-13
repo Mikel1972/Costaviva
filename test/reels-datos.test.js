@@ -123,7 +123,9 @@ test("zonas: todas con máscara, producto y pueblos; NZ en inglés", () => {
     assert.ok(ZONAS.productos[z.producto], z.id);
     assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/mascaras/${z.id}.png`, import.meta.url)), `falta la máscara de ${z.id}`);
     assert.ok(z.lugares.length >= 3, z.id);
-    assert.equal(z.idioma, z.mercado === "nz" ? "en" : "es");
+    assert.equal(z.idioma, { nz: "en", pt: "pt" }[z.mercado] || "es");
+    // Mercado de Portugal (2026-12-13): zonas «pt-…» (la campaña lleva -pt-) y solo formatos con textos en portugués.
+    if (z.mercado === "pt") assert.ok(z.id.startsWith("pt-") && z.formatos?.every((f) => f === "vacia"), z.id);
     if (z.mercado === "nz") assert.ok(z.id.startsWith("nz-"), "las zonas de NZ empiezan por nz- (la campaña lleva -nz-)");
   }
   assert.ok(ids.size >= 20);

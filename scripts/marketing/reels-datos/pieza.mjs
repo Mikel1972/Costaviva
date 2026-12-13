@@ -7,10 +7,12 @@
 import { incrustarPieza } from "../pieza-issue.mjs";
 import { diaSemana, ddmm } from "./formato.mjs";
 
-export const HORA = { es: "18:30", nz: "07:00" }; // hora local de cada mercado
+export const HORA = { es: "18:30", nz: "07:00", pt: "18:30" }; // hora local de cada mercado
 // Madrid a propósito: es la hora del mercado español (la del calendario de
 // publicación y de los Issues), no la de un spot.
-export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland" };
+// Portugal (2026-12-13): mercado propio en portugués, solo a mano hasta que
+// exista su cuenta de Instagram.
+export const ZONA_HORARIA = { es: "Europe/Madrid", nz: "Pacific/Auckland", pt: "Europe/Lisbon" };
 export const CARPETA = "assets/marketing/reels/datos";
 export const URL_BASE = "https://costaviva.org";
 
@@ -54,6 +56,7 @@ export function nombreFichero({ fecha, formato, zona }) {
 
 export function campana({ fecha, formato, zona }) {
   // Las de NZ llevan «-nz-» (mercadoDePublicada de veto.mjs); las zonas de NZ ya empiezan por «nz-».
+  // Las del mercado de Portugal, «-pt-» (zonas «pt-…», 2026-12-13).
   return `${fecha.replace(/-/g, "")}-reel-datos-${formato}-${zona}`;
 }
 
@@ -87,7 +90,7 @@ export function tituloIssue(p) {
 
 // porque: líneas de texto (elección del robot y cifras), sin datos personales.
 export function cuerpoIssue(p, porque = []) {
-  const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : "hora de España";
+  const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : p.mercado === "pt" ? "hora de Portugal" : "hora de España";
   return [
     `Pieza preparada para **${p.dia} ${ddmm(p.fecha)} a las ${p.hora}** (${zona}). Aún no se ha publicado nada.`,
     "",

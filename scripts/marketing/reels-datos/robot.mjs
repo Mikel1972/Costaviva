@@ -3,7 +3,7 @@
 // generar cosas de estas constantemente, sobre todo las ideas que vemos que
 // funcionan»). Sin IA ni APIs de pago. Lo corre reels-datos-robot.yml.
 //
-//   node robot.mjs preparar --mercado es|nz [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
+//   node robot.mjs preparar --mercado es|nz|pt [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
 //       (--solo-disparadores: solo si algún disparador salta —temporal, afloramiento,
 //        pluma de río, viento del finde—; si no, nada)
 //       (--hasta AAAA-MM-DD: datos hasta ese día, para ensayos fuera de temporada;
@@ -106,7 +106,7 @@ function cifrasDe(f, zona, trabajo, a, fecha) {
 
 async function preparar() {
   const a = args();
-  const mercado = a.mercado === "nz" ? "nz" : "es";
+  const mercado = ["nz", "pt"].includes(a.mercado) ? a.mercado : "es";
   const ensayo = typeof a.ensayo === "string" ? a.ensayo : null;
   const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
   const metricas = leerJson(RUTA_METRICAS, { resumen: {} });

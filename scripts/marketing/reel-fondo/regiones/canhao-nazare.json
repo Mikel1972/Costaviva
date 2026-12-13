@@ -1,0 +1,63 @@
+{
+  "id": "canhao-nazare",
+  "caja": {
+    "oeste": -10.25,
+    "este": -8.95,
+    "sur": 39.36,
+    "norte": 39.78
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    "Fotografia: Ortofotos 2018 © Direção-Geral do Território (DGT), CC BY 4.0"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Nazaré",
+      "tipo": "pueblo",
+      "lon": -9.0705,
+      "lat": 39.6012
+    },
+    {
+      "texto": "São Martinho do Porto",
+      "tipo": "pueblo",
+      "lon": -9.1365,
+      "lat": 39.5121
+    },
+    {
+      "texto": "Peniche",
+      "tipo": "pueblo",
+      "lon": -9.3807,
+      "lat": 39.3558
+    },
+    {
+      "texto": "Cabeça do canhão",
+      "tipo": "rasgo",
+      "lon": -9.1,
+      "lat": 39.605,
+      "minimo_radio_km": 2
+    },
+    {
+      "texto": "Canhão da Nazaré",
+      "tipo": "rasgo",
+      "lon": -10.13,
+      "lat": 39.575,
+      "minimo_radio_km": 3
+    },
+    {
+      "texto": "Plataforma continental",
+      "tipo": "rasgo",
+      "lon": -9.2,
+      "lat": 39.72
+    },
+    {
+      "texto": "Berlengas",
+      "tipo": "pueblo",
+      "lon": -9.5083,
+      "lat": 39.4144
+    }
+  ]
+}

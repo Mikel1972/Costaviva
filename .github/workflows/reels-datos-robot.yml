@@ -47,9 +47,9 @@ on:
   workflow_dispatch:
     inputs:
       mercado:
-        description: "es (España, en español) o nz (Nueva Zelanda, en inglés)"
+        description: "es (España, en español), nz (Nueva Zelanda, en inglés) o pt (Portugal, en portugués; solo a mano)"
         type: choice
-        options: ["es", "nz"]
+        options: ["es", "nz", "pt"]
         default: "es"
       zona:
         description: "Forzar una zona de scripts/marketing/reels-datos/zonas.json (p. ej. galicia-rias-baixas, nz-hauraki); vacío = la elige el robot"
@@ -224,6 +224,8 @@ jobs:
           - { nombre: faros, args: "--mercado es --zona costa-da-morte --formato faros" }
           # vacia a 6 fotogramas por segundo (VACIA_FPS): graba y monta sin gastar 25 min.
           - { nombre: vacia, args: "--mercado es --zona asturias --formato vacia" }
+          # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.
+          - { nombre: vacia-pt, args: "--mercado pt --zona pt-nazare --formato vacia" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

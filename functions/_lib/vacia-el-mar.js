@@ -25,6 +25,15 @@ const TEXTOS_EN = {
   copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
 };
 
+// Português europeu (2026-12-13, embudo de Portugal; glossário i18n/glosario-pt.json).
+const TEXTOS_PT = {
+  rotulo: "NÍVEL DO MAR", deslizador: "Nível do mar", ayuda: "Arraste para se mover · afaste os dedos para aproximar · rode com dois dedos",
+  norte: "Norte para cima", masCerca: "Para ver mais pormenor, aproxime-se da costa",
+  verTodo: "Ver tudo", completa: "⛶ Ecrã inteiro", salir: "✕ Sair", cargando: "A carregar o relevo…", vaciar: "▶ Esvaziar", pausa: "❚❚ Pausa", llenar: "↺ Encher", compartir: "Partilhar",
+  sinWebgl: "O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:",
+  copiado: "Ligação copiada. Cole-a onde quiser.", copia: "Copie esta ligação:", metros: "metros", error: "Não foi possível carregar o relevo. Tente recarregar a página.",
+};
+
 export const PAGINAS_VACIA = [
   {
     zona: "vasco", idioma: "es", locale: "es_ES",
@@ -72,7 +81,7 @@ export const PAGINAS_VACIA = [
     ariaEscena: "3D relief of the Hauraki Gulf",
     ariaLienzo: "3D block of the Hauraki Gulf relief, from Auckland to the Coromandel, with the water at the chosen level",
     marcas: ["0 m", "−10", "−20", "−40"],
-    cta: `When is it worth going fishing? <a href="/en/spots">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
+    cta: `When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution), smoothed; close to Waiheke, <a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a> Waiheke Island Coastal LiDAR (2025-2026), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
@@ -200,7 +209,7 @@ export const PAGINAS_VACIA = [
     ariaEscena: "3D relief of Cook Strait",
     ariaLienzo: "3D block of the Cook Strait relief, from Picton to Wellington and Cape Palliser, with the water at the chosen level",
     marcas: ["0 m", "−50", "−200", "−1,000"],
-    cta: `When is it worth going fishing? <a href="/en/spots">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
+    cta: `When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).`,
@@ -209,6 +218,31 @@ export const PAGINAS_VACIA = [
       `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×4 under the sea, ×2 on land. Not for navigation.</strong>`,
     ],
     textos: TEXTOS_EN,
+  },
+  // 2026-12-13 (embudo de Portugal): o canhão da Nazaré, a primeira em português.
+  {
+    zona: "nazare", idioma: "pt", locale: "pt_PT", fecha: "2026-12-13",
+    ruta: "/pt/esvazia-o-mar/nazare", archivo: "pt/esvazia-o-mar/nazare.html",
+    titulo: "Esvazie o mar: o canhão da Nazaré em 3D",
+    descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo da Nazaré: um canhão submarino que começa junto à praia e desce a mais de 4.100 m. Relevo real em 3D.",
+    ogTitulo: "Esvazie o mar: o que há debaixo da Nazaré?",
+    ogDescripcion: "Baixe o nível do mar com o dedo e descubra o canhão da Nazaré, da praia a mais de 4.100 m de profundidade, em 3D.",
+    og: "/assets/og/esvazia-o-mar-nazare.jpg", ogAlt: "Relevo 3D do canhão da Nazaré com o mar meio vazio",
+    marca: "Abrir a aplicação",
+    h1: "Esvazie <em>o mar</em>",
+    entrada: "O que há debaixo do mar da Nazaré? Baixe o nível do mar e veja aparecer o canhão da Nazaré: a menos de 2&nbsp;km da costa já tem mais de 200&nbsp;m de fundo e, mar adentro, desce a mais de 4.100&nbsp;m. É o relevo real, medido.",
+    ariaEscena: "Relevo 3D do canhão da Nazaré",
+    ariaLienzo: "Bloco 3D do relevo da costa da Nazaré e do seu canhão submarino, de Peniche a São Martinho do Porto e mar adentro, com a água ao nível escolhido",
+    marcas: ["0 m", "−50", "−200", "−1.000"],
+    cta: `Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.`,
+    creditosTitulo: "De onde vêm os dados",
+    creditos: [
+      `Fundo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+      `Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+      `Fotografia da terra: <a href="https://www.dgterritorio.gov.pt/">Direção-Geral do Território (DGT)</a>, Ortofotos 2018, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
+      `De Peniche a São Martinho do Porto e mar adentro até à boca do canhão: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×3 na vertical. Não serve para navegar.</strong>`,
+    ],
+    textos: TEXTOS_PT,
   },
 ];
 
