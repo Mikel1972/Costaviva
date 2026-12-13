@@ -5662,9 +5662,11 @@
     },
     "embarcacion": {
      "aplica": true,
-     "fuentes": [],
+     "fuentes": [
+      "mikel_campo_bizkaia"
+     ],
      "tipo_fuente": "heuristica_experta",
-     "criterio": "Se pesca también desde embarcación (fondo, curricán o jigging según la especie): práctica habitual de pesca recreativa.",
+     "criterio": "Desde embarcación a fondo (cebo) o a jigging ligero sobre roca, arena y grava de la plataforma (heurística experta; capturas de Mikel a jigging con txipi frente a Armintza, 2026-12-13). Sin rango de profundidad con fuente abierta de uso comercial: la profundidad no puntúa.",
      "profundidad_m": null,
      "zona": null
     },
@@ -5684,6 +5686,30 @@
     "verificado": false
    },
    "presencia": {
+    "cantabrico": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "fuentes": [
+      "obis_cc_by",
+      "mikel_campo_bizkaia"
+     ],
+     "verificado": false,
+     "tipo_fuente": "heuristica_experta",
+     "criterio": "Especie residente: sin fuente abierta de estacionalidad para la pesca recreativa, se muestra todo el año (heurística experta). La fuente solo respalda que está en la región.",
+     "nota": "Criterio A: 126 registros de 3 conjuntos de datos con licencia libre (CC BY 4.0) en OBIS en la región (consulta 2026-12-13: ICES French Southern Atlantic Bottom Trawl Survey, RADIALES NW Spain y MNHN). Capturas de Mikel a jigging desde embarcación frente a Armintza el 2026-12-13. Añadida ese día: faltaba en el índice del Cantábrico."
+    },
     "mediterraneo": {
      "meses": [
       1,
@@ -8053,6 +8079,53 @@
     "verificado": false
    },
    "presencia": {
+    "cantabrico": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "fuentes": [
+      "obis_cc_by",
+      "mikel_campo_bizkaia"
+     ],
+     "verificado": false,
+     "tipo_fuente": "heuristica_experta",
+     "criterio": "Especie residente: sin fuente abierta de estacionalidad para la pesca recreativa, se muestra todo el año (heurística experta). La fuente solo respalda que está en la región.",
+     "nota": "Criterio A: 114 registros de 2 conjuntos de datos con licencia libre (CC BY 4.0) en OBIS en la región (consulta 2026-12-13). Mikel la pesca a menudo en Bizkaia (unas 25 devueltas al mar el 2026-12-13). Añadida ese día."
+    },
+    "azores": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "fuentes": [
+      "obis_cc_by"
+     ],
+     "verificado": false,
+     "tipo_fuente": "heuristica_experta",
+     "criterio": "Especie residente: sin fuente abierta de estacionalidad para la pesca recreativa, se muestra todo el año (heurística experta). La fuente solo respalda que está en la región.",
+     "nota": "Criterio A: 78 registros de 4 conjuntos de datos con licencia libre en OBIS en la región (consulta 2026-12-13)."
+    },
     "canarias": {
      "meses": [
       3,

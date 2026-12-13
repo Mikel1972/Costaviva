@@ -148,72 +148,84 @@
     },
     {
       "puesto": 10,
-      "id": "rodaballo",
+      "id": "breca",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 11,
-      "id": "remol",
+      "id": "cabrilla",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 12,
-      "id": "rascacio",
+      "id": "rodaballo",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 13,
-      "id": "maragota",
+      "id": "remol",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 14,
-      "id": "raya",
+      "id": "rascacio",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 15,
-      "id": "chopa",
+      "id": "maragota",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 16,
-      "id": "mojarra",
+      "id": "raya",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 17,
-      "id": "herrera",
+      "id": "chopa",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 18,
-      "id": "pintarroja",
+      "id": "mojarra",
       "nota": 59,
       "nivel": "medio"
     },
     {
       "puesto": 19,
+      "id": "herrera",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 20,
+      "id": "pintarroja",
+      "nota": 59,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 21,
       "id": "sargo",
       "nota": 58,
       "nivel": "medio"
     },
     {
-      "puesto": 20,
+      "puesto": 22,
       "id": "jurel",
       "nota": 54,
       "nivel": "medio"
     },
     {
-      "puesto": 21,
+      "puesto": 23,
       "id": "pulpo",
       "nota": 50,
       "nivel": "medio"
@@ -229,14 +241,14 @@
     },
     {
       "id": "pintarroja",
-      "puesto": 18,
+      "puesto": 20,
       "nota": 59,
       "nivel": "medio",
       "resaltada": false
     },
     {
       "id": "pulpo",
-      "puesto": 21,
+      "puesto": 23,
       "nota": 50,
       "nivel": "medio",
       "resaltada": false
