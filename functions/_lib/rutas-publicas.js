@@ -56,6 +56,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Página para clubes y asociaciones (2026-11-09): nos escriben ellos (LSSI).
   "/clubes.html",
   "/clubes",
+  // Enlace corto de la biografía de Instagram (2026-12-13): /ig redirige a
+  // /empieza con utm_campaign=bio (functions/ig.js).
+  "/ig",
   // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
   // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
   // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).
