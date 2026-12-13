@@ -1,0 +1,56 @@
+{
+  "id": "cook-strait",
+  "caja": {
+    "oeste": 173.9,
+    "este": 175.35,
+    "sur": -41.95,
+    "norte": -41.0
+  },
+  "mar": "gebco",
+  "tierra": "copernicus",
+  "paso_m": 150,
+  "creditos": [
+    "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid",
+    "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Wellington",
+      "tipo": "pueblo",
+      "lon": 174.777,
+      "lat": -41.289
+    },
+    {
+      "texto": "Picton",
+      "tipo": "pueblo",
+      "lon": 174.006,
+      "lat": -41.292
+    },
+    {
+      "texto": "Cape Palliser",
+      "tipo": "pueblo",
+      "lon": 175.29,
+      "lat": -41.61
+    },
+    {
+      "texto": "Cook Strait",
+      "tipo": "rasgo",
+      "lon": 174.55,
+      "lat": -41.3
+    },
+    {
+      "texto": "Cook Strait Canyon",
+      "tipo": "rasgo",
+      "lon": 174.9,
+      "lat": -41.7,
+      "minimo_radio_km": 8
+    },
+    {
+      "texto": "Hikurangi Trough",
+      "tipo": "rasgo",
+      "lon": 175.165,
+      "lat": -41.882,
+      "minimo_radio_km": 10
+    }
+  ]
+}

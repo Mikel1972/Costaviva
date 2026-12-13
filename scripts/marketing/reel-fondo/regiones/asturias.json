@@ -1,0 +1,75 @@
+{
+  "id": "asturias",
+  "caja": {
+    "oeste": -6.45,
+    "este": -5.45,
+    "sur": 43.45,
+    "norte": 44.2
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Cudillero",
+      "tipo": "pueblo",
+      "lon": -6.1466,
+      "lat": 43.5633
+    },
+    {
+      "texto": "Avilés",
+      "tipo": "pueblo",
+      "lon": -5.925,
+      "lat": 43.556
+    },
+    {
+      "texto": "Luanco",
+      "tipo": "pueblo",
+      "lon": -5.792,
+      "lat": 43.614
+    },
+    {
+      "texto": "Gijón",
+      "tipo": "pueblo",
+      "lon": -5.662,
+      "lat": 43.545
+    },
+    {
+      "texto": "Veril de 50 m",
+      "tipo": "veril",
+      "isobata": -50,
+      "lon": -6.0,
+      "lat": 43.62
+    },
+    {
+      "texto": "Plataforma continental",
+      "tipo": "rasgo",
+      "lon": -5.75,
+      "lat": 43.72
+    },
+    {
+      "texto": "Cabo Peñas",
+      "tipo": "pueblo",
+      "lon": -5.849,
+      "lat": 43.655
+    },
+    {
+      "texto": "Cañón de Avilés",
+      "tipo": "rasgo",
+      "lon": -5.95,
+      "lat": 44.0,
+      "minimo_radio_km": 8
+    },
+    {
+      "texto": "Llanura abisal",
+      "tipo": "rasgo",
+      "lon": -5.95,
+      "lat": 44.17,
+      "minimo_radio_km": 6
+    }
+  ]
+}

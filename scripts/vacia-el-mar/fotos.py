@@ -46,11 +46,15 @@ FUENTES = {
     "vasco": ["pnoa", "ign-fr"],
     # Buckets públicos de LINZ (linz_nz.py): sin clave.
     "hauraki": ["linz-s3"],
+    "asturias": ["pnoa"],
+    "tenerife": ["pnoa"],
+    "rias-baixas": ["pnoa"],
+    "cook-strait": ["linz-s3"],
 }
 # Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
 # tiene teselas de detalle con foto, así que la general va a 4096 (~20 m/px):
 # es lo que se ve en todo el golfo hasta acercarse a menos de 7 km.
-ANCHO_GENERAL_ZONA = {"hauraki": 4096}
+ANCHO_GENERAL_ZONA = {"hauraki": 4096, "cook-strait": 4096}
 # Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
 # de Bermeo): teselas de 1,6 km a 1024 px (~1,6 m/px; con 2048 px el iPhone
 # iba justo de memoria de texturas) solo en la franja de
@@ -74,6 +78,30 @@ FINAS = {
         "caja": (174.76, -36.95, 175.20, -36.74),
         "pueblos": {"Oneroa": (175.008, -36.785), "Onetangi": (175.087, -36.774), "Devonport": (174.797, -36.830),
                     "Half Moon Bay": (174.898, -36.882)},
+    },
+    # 2026-12-13: zonas nuevas, ligeras. Fotos finas solo alrededor del
+    # puerto al que se acerca el reel (grabar-reel.mjs), no toda la costa.
+    "asturias": {
+        "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.2,
+        "caja": (-6.185, 43.548, -6.105, 43.580),
+        "pueblos": {"Cudillero": (-6.1466, 43.5633)},
+    },
+    "tenerife": {
+        "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.2,
+        "caja": (-16.735, 28.035, -16.700, 28.062),
+        "pueblos": {"Los Cristianos": (-16.716, 28.050)},
+    },
+    "rias-baixas": {
+        "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.2,
+        "caja": (-8.745, 42.228, -8.700, 42.250),
+        "pueblos": {"Vigo": (-8.7226, 42.2406)},
+    },
+    "cook-strait": {
+        # Franja de 2 km: el reel llega al puerto mirando al norte y lo que
+        # queda delante (Te Aro, Mount Victoria) tiene que verse nítido.
+        "fuente": "linz-s3", "lado_km": 1.6, "px": 1024, "franja_km": 2.0,
+        "caja": (174.755, -41.318, 174.825, -41.270),
+        "pueblos": {"Wellington": (174.779, -41.286), "Oriental Bay": (174.792, -41.292)},
     },
 }
 CALIDAD_FINA = 70
@@ -167,6 +195,9 @@ def teselas_xyz(fuente, bbox, w, h, cache, tierra):
     return mosaico[ys[:, None], xs[None, :]]
 
 
+ZONA = [None]  # zona que se está haciendo (capas de LINZ por zona)
+
+
 def foto(fuentes, bbox, w, h, cache, tierra):
     """La primera fuente y, solo si le falta TIERRA, las siguientes."""
     salida, falta = None, None
@@ -176,7 +207,8 @@ def foto(fuentes, bbox, w, h, cache, tierra):
         elif f == "linz-s3":
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import linz_nz
-            im = np.nan_to_num(linz_nz.mosaico(linz_nz.CAPAS_FOTO, bbox, w, h, os.path.join(cache, "stac")), nan=0.0)
+            capas = linz_nz.CAPAS_FOTO_ZONA.get(ZONA[0], linz_nz.CAPAS_FOTO)
+            im = np.nan_to_num(linz_nz.mosaico(capas, bbox, w, h, os.path.join(cache, "stac")), nan=0.0)
         else:
             im = teselas_xyz(f, bbox, w, h, cache, tierra)
         vacio = (im.min(axis=2) > 247) | (im.max(axis=2) < 6)
@@ -203,6 +235,7 @@ def main():
     latc, lonc = (c["sur"] + c["norte"]) / 2, (c["oeste"] + c["este"]) / 2
     kx, ky = 111.32 * math.cos(math.radians(latc)), 110.57
     fuentes = FUENTES[Z["zona"]]
+    ZONA[0] = Z["zona"]
     if not fuentes:
         print(f"{Z['zona']}: sin fuente de fotos configurada, no se hace nada")
         return
@@ -302,9 +335,10 @@ def main():
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
+        "linz-s3-cook-strait": "Imagery: LINZ (Toitū Te Whenua), Wellington 0.075m Urban Aerial Photos (2025), Wellington 0.25m Rural Aerial Photos (2024-2025), Marlborough 0.25m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
         "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Auckland 0.075m Urban Aerial Photos (2024-2025), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }
-    Z["fuentes_foto"] = [Z["fuentes_foto"][f] for f in fuentes]
+    Z["fuentes_foto"] = [Z["fuentes_foto"].get(f"{f}-{Z['zona']}", Z["fuentes_foto"][f]) for f in fuentes]
     json.dump(Z, open(ruta_json, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     with open(ruta_json, "a", encoding="utf-8") as fh:
         fh.write("\n")

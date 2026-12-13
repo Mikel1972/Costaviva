@@ -3583,6 +3583,30 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://costaviva.org/vacia-el-mar/asturias</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/vacia-el-mar/tenerife</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/vacia-el-mar/rias-baixas</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/en/drain-the-sea/cook-strait</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://costaviva.org/privacidad</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>

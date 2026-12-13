@@ -131,8 +131,11 @@ for (const p of PAGINAS_VACIA) {
     assert.ok(html.includes(`<html lang="${p.idioma}"`) && html.includes(`data-zona="${p.zona}"`));
     assert.ok(existsSync(join(RAIZ, p.og.slice(1))), `imagen OG ${p.og}`);
     assert.match(html, /Copernicus DEM/);
-    assert.match(html, p.idioma === "es" ? /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/ : /GEBCO/);
-    if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional[\s\S]*Licence Ouverte/);
+    assert.match(html, p.idioma === "es" ? /EMODnet/ : /GEBCO/);
+    if (p.zona === "vasco") assert.match(html, /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/);
+    if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional/);
+    if (p.zona === "vasco") assert.match(html, /Licence Ouverte/);
+    if (p.idioma === "en") assert.match(html, /LINZ[\s\S]*CC BY 4\.0/);
     assert.match(html, p.idioma === "es" ? /No sirve para navegar/ : /Not for navigation/);
     assert.match(html.match(/<script\b[^>]*>/g).find((x) => !/application\/json/.test(x)), /errores-navegador\.js/, "errores-navegador.js el primero");
     assert.doesNotMatch(html, /\son[a-z]+=/i);
@@ -154,4 +157,18 @@ test("three.js alojado aquí con su licencia MIT", () => {
   assert.match(leer(`${dir}/LICENSE.txt`), /MIT License/);
   assert.match(leer(`${dir}/three.module.min.js`).slice(0, 200), /SPDX-License-Identifier: MIT/);
   assert.match(leer(`${dir}/OrbitControls.js`), /from '\.\/three\.module\.min\.js'/);
+});
+
+// Zonas nuevas (2026-12-13): ligeras, con foto fina solo en el puerto del
+// reel, y guiones con cifras sacadas de los datos.
+test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
+  const dir = join(RAIZ, "assets/vacia-el-mar/zonas");
+  const peso = (ruta) => { const st = statSync(ruta); if (!st.isDirectory()) return st.size; return execFileSync("du", ["-sb", ruta], { encoding: "utf8" }).split("\t")[0] * 1; };
+  for (const id of ["asturias", "tenerife", "rias-baixas", "cook-strait"]) {
+    const D = zona(id);
+    const total = peso(join(dir, `${id}.json`)) + peso(join(dir, D.alturas)) + peso(join(dir, D.alturas.replace(/\.bin$/, "")));
+    assert.ok(total < 8e6, `${id}: ${(total / 1e6).toFixed(1)} MB`);
+    assert.ok(D.fotos_finas.length > 0 && D.fotos_finas.length <= 16, `${id}: pocas fotos finas`);
+    assert.ok(D.fotos_finas.every((f) => existsSync(join(dir, f.archivo))));
+  }
 });
