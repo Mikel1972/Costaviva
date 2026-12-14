@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-14T09:38:20.869Z",
- "lineasHistorial": 17558,
+ "fecha": "2026-12-14T10:07:56.302Z",
+ "lineasHistorial": 17569,
  "etiquetas": 2478,
  "etiquetasClaude": 418,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3255,
+   "a": 1.3261,
    "p": 0.5,
-   "n": 485,
+   "n": 486,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -24,12 +24,12 @@
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.094
+   "correlacion": -0.095
   },
   "hondarribia/bocana": {
-   "a": 2.8175,
+   "a": 2.8029,
    "p": 0.5,
-   "n": 69,
+   "n": 70,
    "nEtiquetas": 13,
    "nEtiquetasClaude": 3,
    "franjasClaude": [
@@ -37,12 +37,12 @@
     "2026-10-12T16",
     "2026-12-13T12"
    ],
-   "dias": 37,
+   "dias": 38,
    "hMin": 0.05,
    "hMax": 1.05,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.042
+   "correlacion": -0.043
   },
   "donostia/principal": {
    "a": 2.9695,
@@ -61,9 +61,9 @@
    "correlacion": 0.17
   },
   "zarautz/dinamico": {
-   "a": 2.6391,
+   "a": 2.6388,
    "p": 0.5,
-   "n": 1530,
+   "n": 1531,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 50,
    "franjasClaude": [
@@ -350,15 +350,15 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.1855,
+   "a": 2.1832,
    "p": 0.5,
-   "n": 140,
+   "n": 141,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
     "2026-11-04T16"
    ],
-   "dias": 37,
+   "dias": 38,
    "hMin": 0.3,
    "hMax": 5.39,
    "errorRel": 1,
@@ -563,7 +563,7 @@
    "motivo": "144 etiquetas",
    "ruido": {
     "ruido": 0.743,
-    "pares": 182
+    "pares": 183
    }
   },
   "donostia": {
@@ -578,16 +578,16 @@
    "sustituye": true,
    "motivo": "30 etiquetas",
    "ruido": {
-    "ruido": 0.437,
-    "pares": 56
+    "ruido": 0.476,
+    "pares": 57
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.564,
-    "pares": 959
+    "ruido": 0.566,
+    "pares": 960
    }
   },
   "getaria": {
