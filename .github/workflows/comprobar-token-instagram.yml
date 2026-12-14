@@ -21,7 +21,15 @@ name: Comprobar token de Instagram
 # Page token de la Página META_PAGE_ID (último paso). Nunca publica nada.
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      # 2026-12-14: una cuenta por país (scripts/marketing/cuentas.mjs). Cada
+      # una tiene sus credenciales con su sufijo (_NZ, _PT); España, sin sufijo.
+      cuenta:
+        description: "Cuenta a comprobar: es (@costavivaapp), nz (@costaviva.nz) o pt"
+        type: choice
+        options: [es, nz, pt]
+        default: es
 
 # Mínimo por defecto (auditoría 2026-11-30); los jobs que escriben lo
 # piden en su propio bloque permissions.
@@ -34,8 +42,8 @@ jobs:
     steps:
       - name: Validar el token guardado
         env:
-          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
-          IG_ID: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets[format('META_PAGE_ACCESS_TOKEN{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
+          IG_ID: ${{ vars[format('META_IG_BUSINESS_ACCOUNT_ID{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
         run: |
           if [ -z "$META_PAGE_ACCESS_TOKEN" ]; then
             echo "::error::No hay ningún token guardado en el secret META_PAGE_ACCESS_TOKEN."
@@ -108,8 +116,8 @@ jobs:
 
       - name: Comprobar que el token llega de verdad a la cuenta de Instagram
         env:
-          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
-          IG_ID: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets[format('META_PAGE_ACCESS_TOKEN{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
+          IG_ID: ${{ vars[format('META_IG_BUSINESS_ACCOUNT_ID{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
         run: |
           # Un token puede ser válido y tener los permisos, y aun así no dar
           # acceso a ESTA cuenta de Instagram (activo no asignado al Usuario
@@ -134,8 +142,8 @@ jobs:
       - name: Comprobar que el token sirve para la Página de Facebook
         if: always()
         env:
-          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
-          PAGE_ID: ${{ vars.META_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets[format('META_PAGE_ACCESS_TOKEN{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
+          PAGE_ID: ${{ vars[format('META_PAGE_ID{0}', fromJSON('{"es":"","nz":"_NZ","pt":"_PT"}')[inputs.cuenta || 'es'])] }}
         run: |
           if [ -z "$PAGE_ID" ]; then
             echo "::error::Falta la variable de repositorio META_PAGE_ID (id de la Página de Facebook). Sin ella no se puede publicar en Facebook."
