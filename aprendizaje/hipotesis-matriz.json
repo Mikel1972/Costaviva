@@ -15,5 +15,22 @@
   "primera_vez": "AAAA-MM-DD",
   "ultima_revision": "AAAA-MM-DD"
  },
- "hipotesis": []
+ "hipotesis": [],
+ "revisiones": [
+  {
+   "fecha": "2026-12-14",
+   "exportacion": "2026-12-13",
+   "momentos": 37,
+   "publicados": 31,
+   "resultado": "sin hipótesis nuevas: no hay datos suficientes",
+   "motivos": [
+    "Las 31 filas publicadas solo traen variables astronómicas (coeficiente, luna, altura del sol, horas de luz) y, en 12, la anomalía del agua; ninguna trae ola, viento, presión, agua, marea, lluvia ni «antes» (72 h a 30 días), y los índices por especie están vacíos: la serie del spot no llegó a los momentos.",
+    "analisis_sin_ia no trae todas_las_horas (línea base) en ningún grupo: sin ella no se puede saber si una condición distingue algo.",
+    "Esfuerzo sin captura buscando la especie: 0 en breca, cabrilla, calamar y sargo; 2 en pintarroja (invierno) y 3 en pulpo, con medianas casi iguales a las de las capturas. Ninguna especie llega a 15 con captura ni a 15 sin captura (mínimo de matriz.hipotesis).",
+    "10 de 31 momentos con objetivo desconocido (7 salidas sin nada y 3 picadas): quedan fuera de la comparación.",
+    "Personas: las filas publicadas son del dueño (las de otros, retenidas por k = 5); falta llegar a 5 personas.",
+    "fraccion_prueba: la exportación no tiene fecha y no se puede comprobar el signo en el 30 % más reciente."
+   ]
+  }
+ ]
 }
