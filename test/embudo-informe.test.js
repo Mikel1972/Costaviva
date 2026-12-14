@@ -95,7 +95,7 @@ test("migración de los pasos del alta: misma lista en la tabla y en la función
   // Todo paso que manda el servidor cabe en la lista.
   return import("../functions/_lib/visitas.js").then((V) => {
     for (const p of Object.values(V.PASOS)) assert.ok(deCheck.includes(p), p);
-    for (const p of V.PAGINAS_CONTADAS) assert.ok(deCheck.includes(p), p);
+    for (const p of V.PAGINAS_CONTADAS.filter((x) => !x.startsWith("pt_"))) assert.ok(deCheck.includes(p), p);
   }).then(() => {
     assert.match(sql, /security definer\nset search_path = public, extensions/);
     assert.match(sql, /revoke all on function public\.contar_visita_publica\(text, text, text\) from public, anon, authenticated;/);
@@ -103,4 +103,27 @@ test("migración de los pasos del alta: misma lista en la tabla y en la función
     assert.match(sql, /anon-ok/);
     assert.doesNotMatch(sql, /\b(begin|commit);/i);
   });
+});
+
+// Embudo de Portugal (2026-12-13): la migración añade pt_* a la misma lista
+// cerrada de la tabla y de la función, sin tocar fuentes, tope ni permisos,
+// y los emails de la prueba salen también en portugués.
+test("migración del embudo de Portugal: pt_* en la tabla y en la función; emails en pt", async () => {
+  const sql = leer("supabase/migrations/20261214090000_embudo_portugal.sql");
+  const deCheck = sql.match(/check \(pagina in \(([\s\S]*?)\)\);/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  const deFuncion = sql.match(/p_pagina not in \(([\s\S]*?)\) then/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(deCheck, deFuncion);
+  const antes = leer("supabase/migrations/20261210120000_visitas_pasos_alta.sql").match(/check \(pagina in \(([\s\S]*?)\)\);/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  assert.deepEqual(deCheck, [...antes, "pt_spots", "pt_mareas", "pt_especies"]);
+  const V = await import("../functions/_lib/visitas.js");
+  for (const p of V.PAGINAS_CONTADAS) assert.ok(deCheck.includes(p), p);
+  assert.match(sql, /grant execute on function public\.contar_visita_publica\(text, text, text\) to anon, authenticated, service_role;/);
+  assert.doesNotMatch(sql, /\b(begin|commit);/i);
+  for (const f of ["usuarios_bienvenida_pendiente_email", "usuarios_fin_prueba_pendiente_recordatorio", "usuarios_fin_prueba_pendiente_desactivar"]) {
+    assert.match(sql, new RegExp(`create or replace function public\\.${f}\\(\\)[\\s\\S]*?idioma_email_cuenta\\(u\\.raw_user_meta_data\\)`), f);
+  }
+  assert.match(sql, /when 'pt' then 'pt'/);
+  const js = leer("functions/avisar-fin-prueba.js");
+  assert.match(js, /Bem-vindo à Costaviva/);
+  assert.match(js, /if \(idioma === "pt"\)/);
 });

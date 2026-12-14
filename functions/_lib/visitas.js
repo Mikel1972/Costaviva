@@ -20,7 +20,10 @@ export const FUENTES = [
 // en_*: páginas de Nueva Zelanda en inglés (/en/spots, /en/tides, /en/species),
 // para separar las visitas de NZ en KPIS.md (2026-10-11). Necesitan la
 // migración 20261011220000_visitas_en.sql; sin ella, la función las ignora.
-export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species"];
+// pt_*: páginas de Portugal en portugués (/pt/spots, /pt/mareas, /pt/especies,
+// 2026-12-13, embudo de Portugal). Necesitan la migración
+// 20261214090000_embudo_portugal.sql; sin ella, la función las ignora.
+export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies"];
 
 const ALIAS = {
   ig: "instagram", insta: "instagram", "instagram.com": "instagram",
@@ -81,6 +84,7 @@ export function paginaContada(pathname) {
   if (p === "/login" || p === "/login.html") return "login";
   for (const t of ["mareas", "spots", "especies"]) if (p === `/${t}` || p.startsWith(`/${t}/`)) return t;
   for (const t of ["spots", "tides", "species"]) if (p === `/en/${t}` || p.startsWith(`/en/${t}/`)) return `en_${t}`;
+  for (const t of ["spots", "mareas", "especies"]) if (p === `/pt/${t}` || p.startsWith(`/pt/${t}/`)) return `pt_${t}`;
   return null;
 }
 
