@@ -378,25 +378,40 @@ export const ZONAS_REEL = {
   },
   // 2026-12-14 (contenido de Portugal): o canhão de Setúbal, com o mesmo
   // padrão da Nazaré. Começa sobre Sesimbra; a cabeça do canhão fica na baía
-  // de Setúbal, a uns 10 km da costa de Tróia.
+  // de Setúbal, a uns 10 km da costa (Praia do Carvalhal, a sul da Comporta).
   setubal: {
-    revisado: true,   // fotogramas mirados el 14/12 (patrón ciudad-cañón, como a Nazaré)
+    revisado: true,   // fotogramas mirados el 14/12 (v3: trepar, como a Nazaré)
     patron: "ciudad-cañon",
     sitio: "o mar de Sesimbra",
     gancho: "Um canhão de mais de {n} m ao largo de Sesimbra",
     rasgo: { nombre: "o canhão de Setúbal", frase: "…e entramos no<br>canhão de Setúbal", etiqueta: "Canhão de Setúbal" },
     lugarPuerto: "Sesimbra",
-    historia: "Começamos sobre Sesimbra e esvaziamos o mar. Voamos por cima do canhão de Setúbal até ao fim, a {rasgo}, entramos nele e percorremo-lo até à cabeça, na baía de Setúbal. Saímos pela última parede, subimos ao céu e viramo-nos para ver o mar voltar a encher tudo.",
+    historia: "Começamos sobre Sesimbra e esvaziamos o mar. Olhamos o canhão de Setúbal vazio, que chega a {rasgo}, descemos a ele e percorremo-lo devagar até à cabeça, na baía de Setúbal. Subimos pela última parede e vamos até ao céu: a cabeça, com mais de 300 m de fundo, fica a menos de 10 km da Praia do Carvalhal. Depois, o mar volta a encher tudo.",
     datos: "EMODnet Bathymetry, Copernicus DEM, DGT (Ortofotos 2018)",
     // Eixo do canhão (o mais fundo de cada faixa), da cabeça, na baía, para o fundo.
     eje: [[42, 1.5], [36, -0.5], [25, 0.3], [15, -0.3], [5, 1], [-2, -3.5], [-9, -7], [-14, -13.5], [-22, -15], [-28, -22], [-35, -23.5], [-42, -20.5], [-46, -19]],
-    puerto: [24.3, 17.8], dPuerto: 3.4, elevPuerto: 50, dAlto: 70, elevAlto: 55, dEje: 16, elevEje: 30, dCielo: 110, elevCielo: 60,
+    puerto: [24.3, 17.8], dPuerto: 3.4, elevPuerto: 50, dAlto: 60, elevAlto: 55, dEje: 9, elevEje: 32,
     // A cabeça fica a 25 km de Sesimbra e a plataforma da frente é lisa: ao
     // princípio olha para sul, para o canhão que aparece à frente da vila.
     haciaInicio: [23, 5], rumboInicio: 170, dSalida: 28,
-    // Ao fim, vira-se para norte: a baía a encher, com Sesimbra, a Arrábida,
-    // Setúbal e Tróia à frente (centroFinal: o ponto olhado, fora do eixo).
-    centroFinal: [34, 12], dFinal: 40, elevFinal: 42, rumboFinal: -10,
+    // v3 (14/12, Mikel, o mesmo que na Nazaré): mais devagar pelo canhão,
+    // trepar a última parede e sair ao céu a ver como a cabeça está perto de
+    // terra. 22,5 s + 2 de fecho.
+    tiempos: { gancho: 3, vaciar: [0, 6.5], ciudad: [0, 3.5], alto: [3.5, 6], entrar: [6, 8.5], recorrer: [8.5, 14.5], trepar: [14.5, 17.5], subir: [17.5, 20], girar: [17.5, 20], llenar: [20, 22.5], duracion: 22.5 },
+    // Alto a olhar o canhão vazio; entra a −1.000 m (x 25) e não no fundo:
+    // 17 km de canhão em 6 s (antes ~95 km em 6,5 s), com o ponto olhado NO
+    // fundo (zEje: o mais fundo a menos de 0,8 km de cada vértice, dados da zona).
+    altoHasta: [19, 2], entrada: [25, 0.3],
+    zEje: [-395, -672, -996, -1681, -2022, -2151, -2660, -3082, -3377, -3590, -3956, -4222, -4345],
+    dEjeFin: 5, elevEjeFin: 26,
+    // Última parede: do fundo da cabeça (−346 m, x 42) à plataforma (−55 m,
+    // x 47) para este, ~5 km; o resto até à praia é plataforma lisa.
+    trepar: { ruta: [[42, 1.5, -335], [43.5, 1.6, -295], [44.2, 2.1, -245], [44.7, 2.5, -180], [45.3, 2.8, -130], [46, 3.2, -85], [47, 3.5, -50]], d: 2.4, elev: 16 },
+    // Praia do Carvalhal (Grândola, 38,3056 N −8,7805 O): a terra mais perto da
+    // cabeça; o canhão passa dos 300 m a 9,3 km (dados da zona).
+    farol: { texto: "Praia do Carvalhal", x: 52.82, y: 2.83, alt_m: 3, desde: 14.5, rotulo: { texto: "Em frente à<br>Praia do Carvalhal", sub: "mais de 300 m a menos de 10 km" } },
+    // No fim, do mar a olhar para terra: a cabeça, a praia e, ao fundo, Tróia e a Arrábida.
+    centroFinal: [46.5, 2.6], dFinal: 26, elevFinal: 42, rumboFinal: -78,
     nivelPuerto: 0,
   },
 
