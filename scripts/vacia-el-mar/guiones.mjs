@@ -119,9 +119,56 @@ export function guionTipo(cfg) {
 //             vuelve a 0 m; 21,5-22 quieto; luego el cierre (montar-reel.mjs).
 export const TIEMPOS_CC = { gancho: 3, vaciar: [0, 7.5], ciudad: [0, 4], alto: [4, 7.5], entrar: [7.5, 9], recorrer: [9, 15.5], subir: [15.5, 18.5], girar: [18.5, 21.5], llenar: [18.5, 21.5], duracion: 22 };
 
+// Variante «trepar la pared final» (2026-12-14, Mikel con el reel de la
+// Nazaré: «más lento por el cañón», «subir la pared final como quien la
+// escala» y «salir al cielo viendo lo cerca que está la cabeza del faro»).
+// Solo con `trepar` en la zona; sin él, el patrón de siempre. Tiempos propios
+// (`tiempos` de la zona, encima de TIEMPOS_CC), por ejemplo:
+//   0-3,5 s   bajo sobre el pueblo, el mar ya baja;
+//   3,5-6,5   mar adentro, alto, mirando el cañón vacío (`altoHasta`);
+//   6,5-8,5   baja y entra en el cañón en `entrada` (no por el final: se
+//             recorre menos cañón para ir más despacio);
+//   8,5-14,5  recorre el eje hasta la cabecera, bajo, con el punto mirado en
+//             el fondo (`zEje`, metros por vértice del eje): paredes en el
+//             encuadre y no un azul liso;
+//   14,5-17,5 trepa la pared final (`trepar.ruta`, [x, y, z m] del pie a la
+//             orilla): bajo, cerca de la pared, mirando pendiente arriba;
+//   17,5-20   sale hacia el cielo, retrocediendo, hasta encuadrar la cabeza
+//             con la costa (`centroFinal`, `rumboFinal`…; `farol`: etiqueta
+//             y rótulo propios);
+//   20-22,5   el mar vuelve a 0 m; luego el cierre (montar-reel.mjs).
+// El guion devuelve además `z` (metros): la altura del punto mirado.
+export const tiemposDe = (cfg) => ({ ...TIEMPOS_CC, ...(cfg.tiempos || {}) });
+
+// Fracción (0-1) de la longitud de `eje` del punto del eje más cercano a p.
+export function fraccionEje(eje, p) {
+  const largos = [0];
+  for (let i = 1; i < eje.length; i++) largos.push(largos[i - 1] + Math.hypot(eje[i][0] - eje[i - 1][0], eje[i][1] - eje[i - 1][1]));
+  let mejor = Infinity, k = 0;
+  for (let i = 1; i < eje.length; i++) {
+    const [ax, ay] = eje[i - 1], dx = eje[i][0] - ax, dy = eje[i][1] - ay, L2 = dx * dx + dy * dy || 1;
+    const f = Math.min(Math.max(((p[0] - ax) * dx + (p[1] - ay) * dy) / L2, 0), 1);
+    const dist = Math.hypot(ax + dx * f - p[0], ay + dy * f - p[1]);
+    if (dist < mejor) { mejor = dist; k = (largos[i - 1] + f * (largos[i] - largos[i - 1])) / largos.at(-1); }
+  }
+  return k;
+}
+// Valor por vértice (vals) interpolado a la fracción k de la longitud de eje.
+function valorEje(eje, vals, k) {
+  const largos = [0];
+  for (let i = 1; i < eje.length; i++) largos.push(largos[i - 1] + Math.hypot(eje[i][0] - eje[i - 1][0], eje[i][1] - eje[i - 1][1]));
+  const L = Math.min(Math.max(k, 0), 1) * largos.at(-1);
+  let n = 1;
+  while (n < eje.length - 1 && largos[n] < L) n++;
+  return mezcla(vals[n - 1], vals[n], (L - largos[n - 1]) / (largos[n] - largos[n - 1] || 1));
+}
+// Ritmo casi constante (pico 1,5 veces la media; `suave` llega a 3): por
+// dentro del cañón la velocidad que se ve es la del pico.
+const lento = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
+
 const angulo = (a) => ((a + 540) % 360) - 180;
 export function guionCiudadCanon(cfg) {
-  const T = TIEMPOS_CC;
+  const T = tiemposDe(cfg);
   const { puerto, dEje = 16, elevEje = 30, dPuerto = 2.6, elevPuerto = 50, dAlto = 70, elevAlto = 55, dCielo = 120, elevCielo = 62 } = cfg;
   const vuelo = [...cfg.eje].reverse();            // del fondo a la cabecera
   const rumboEn = (k) => {
@@ -131,10 +178,10 @@ export function guionCiudadCanon(cfg) {
   const rDentro = rumboEn(0), rCabeza = rumboEn(1);
   const fondoEje = vuelo[0], cabeza = vuelo.at(-1), centro = cfg.centroFinal ?? puntoEje(vuelo, cfg.kFinal ?? 0.6);
   const dFinal = cfg.dFinal ?? 80, elevFinal = cfg.elevFinal ?? 66;
-  // Rumbo final: mar adentro por defecto; `rumboFinal` lo abre hacia un lado para que la costa siga en el encuadre.
-  const rFinal = cfg.rumboFinal ?? rFuera;
   // Mirando mar adentro: la dirección de conjunto, de la cabecera al fondo.
   const rFuera = Math.atan2(-(fondoEje[0] - cabeza[0]), fondoEje[1] - cabeza[1]) * 180 / Math.PI;
+  // Rumbo final: mar adentro por defecto; `rumboFinal` lo abre hacia un lado para que la costa siga en el encuadre.
+  const rFinal = cfg.rumboFinal ?? rFuera;
   // Salida del pueblo (0-4 s; por defecto hacia la cabecera, mirando mar
   // adentro, y subiendo a 2,2 veces dPuerto). Setúbal: el pueblo está lejos
   // de la cabecera y la plataforma de delante es lisa; mira al cañón que
@@ -142,10 +189,21 @@ export function guionCiudadCanon(cfg) {
   const hacia = cfg.haciaInicio ?? cabeza, dSalida = cfg.dSalida ?? dPuerto * 2.2, rInicio = cfg.rumboInicio ?? rFuera;
   // Pasada la cabecera (hacia el pueblo), donde se sube al cielo.
   const tras = (() => { const a = puntoEje(vuelo, 0.92); const L = Math.hypot(cabeza[0] - a[0], cabeza[1] - a[1]) || 1; return [cabeza[0] + (cabeza[0] - a[0]) / L * 4, cabeza[1] + (cabeza[1] - a[1]) / L * 4]; })();
+  // Variante «trepar» (ver arriba).
+  const TR = cfg.trepar;
+  const altoHasta = cfg.altoHasta ?? fondoEje;
+  const kE = cfg.entrada ? fraccionEje(vuelo, cfg.entrada) : 0;
+  const zVuelo = cfg.zEje ? [...cfg.zEje].reverse() : null;
+  const zEn = (k) => (zVuelo ? valorEje(vuelo, zVuelo, k) : 0);
+  const dEjeFin = cfg.dEjeFin ?? dEje, elevEjeFin = cfg.elevEjeFin ?? elevEje;
+  const ruta = TR?.ruta, rutaXY = ruta?.map((p) => [p[0], p[1]]);
+  const rTrepar = TR ? (TR.rumbo ?? Math.atan2(-(ruta.at(-1)[0] - ruta[0][0]), ruta.at(-1)[1] - ruta[0][1]) * 180 / Math.PI) : 0;
+  const zFinal = cfg.zFinal ?? 0;
   return {
     duracion: T.duracion,
     contador: true,
     patron: "ciudad-cañon",
+    tiempos: T,
     guion(t, v, D) {
       const fondo = D.min_m;
       const kV = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
@@ -154,15 +212,49 @@ export function guionCiudadCanon(cfg) {
       const kC = Math.min(t / T.ciudad[1], 1);
       const sal = 0.25 * kC * kC;
       let x = mezcla(puerto[0], hacia[0], sal), y = mezcla(puerto[1], hacia[1], sal);
-      let d = mezclaLog(dPuerto, dSalida, kC * kC), elev = mezcla(elevPuerto, elevPuerto + 4, kC), rumbo = rInicio;
+      let d = mezclaLog(dPuerto, dSalida, kC * kC), elev = mezcla(elevPuerto, elevPuerto + 4, kC), rumbo = rInicio, z = 0;
       if (t > T.alto[0]) {
         // Mar adentro, alto, por encima del cañón vacío hasta su final.
         const k = tramo(t, ...T.alto);
         const x0 = mezcla(puerto[0], hacia[0], 0.25), y0 = mezcla(puerto[1], hacia[1], 0.25);
-        x = mezcla(x0, fondoEje[0], k); y = mezcla(y0, fondoEje[1], k);
+        x = mezcla(x0, altoHasta[0], k); y = mezcla(y0, altoHasta[1], k);
         // Sube deprisa al principio: de cerca, la plataforma (rejilla de 100 m) se ve borrosa.
         d = mezclaLog(dSalida, dAlto, Math.min(Math.sqrt(k) * 1.4, 1)); elev = mezcla(elevPuerto + 4, elevAlto, k);
         rumbo = rInicio + angulo(rFuera - rInicio) * k;
+      }
+      if (TR) {
+        const entrada = puntoEje(vuelo, kE), rEntrada = rumboEn(kE);
+        if (t > T.entrar[0]) {
+          // Baja y entra en el cañón en `entrada`, girando para mirar a la costa.
+          const k = tramo(t, ...T.entrar);
+          x = mezcla(altoHasta[0], entrada[0], k); y = mezcla(altoHasta[1], entrada[1], k); z = mezcla(0, zEn(kE), k);
+          d = mezclaLog(dAlto, dEje, k); elev = mezcla(elevAlto, elevEje, k); rumbo = rFuera + angulo(rEntrada - rFuera) * k;
+        }
+        if (t > T.recorrer[0]) {
+          const k = lento((t - T.recorrer[0]) / (T.recorrer[1] - T.recorrer[0])), kk = mezcla(kE, 1, k);
+          [x, y] = puntoEje(vuelo, kk); z = zEn(kk);
+          d = mezclaLog(dEje, dEjeFin, k); elev = mezcla(elevEje, elevEjeFin, k); rumbo = rEntrada + angulo(rumboEn(kk) - rEntrada);
+        }
+        if (t > T.trepar[0]) {
+          // Trepa la pared final: el punto mirado sube por la pendiente y la
+          // cámara, baja y cerca, va detrás mirando pendiente arriba.
+          const k = lento((t - T.trepar[0]) / (T.trepar[1] - T.trepar[0])), kA = lento(Math.min(k * 2, 1));
+          [x, y] = puntoEje(rutaXY, k); z = valorEje(rutaXY, ruta.map((p) => p[2]), k);
+          d = mezclaLog(dEjeFin, TR.d, kA); elev = mezcla(elevEjeFin, TR.elev, kA); rumbo = rCabeza + angulo(rTrepar - rCabeza) * kA;
+        }
+        if (t > T.subir[0]) {
+          // Sale al cielo retrocediendo: la cabeza del cañón y la costa juntas.
+          const k = tramo(t, ...T.subir), fin = ruta.at(-1);
+          x = mezcla(fin[0], centro[0], k); y = mezcla(fin[1], centro[1], k); z = mezcla(fin[2], zFinal, k);
+          d = mezclaLog(TR.d, dFinal, k); elev = mezcla(TR.elev, elevFinal, k); rumbo = rTrepar + angulo(rFinal - rTrepar) * k;
+        }
+        if (t > T.llenar[0]) {
+          // Quieto (apenas se separa) mientras vuelve el mar.
+          const k = tramo(t, ...T.llenar);
+          x = centro[0]; y = centro[1]; z = zFinal; d = dFinal * (1 + 0.08 * k); elev = elevFinal; rumbo = rFinal;
+          nivel = mezcla(fondo, 0, k);
+        }
+        return { nivel, x, y, d, elev, rumbo, z };
       }
       if (t > T.entrar[0]) {
         // Baja y entra por el final, girando para mirar a la costa.
@@ -257,13 +349,30 @@ export const ZONAS_REEL = {
     gancho: "Um canhão de mais de {n} m que começa a 2 km da praia",
     rasgo: { nombre: "o canhão da Nazaré", frase: "…e entramos no<br>canhão da Nazaré", etiqueta: "Canhão da Nazaré" },
     lugarPuerto: "Nazaré",
-    historia: "Começamos sobre a Nazaré e esvaziamos o mar. Voamos por cima do canhão até ao fim, a {rasgo}, entramos nele e percorremo-lo até à cabeça, mesmo em frente à praia. Saímos pela última parede, subimos ao céu e viramo-nos para ver o mar voltar a encher tudo.",
+    historia: "Começamos sobre a Nazaré e esvaziamos o mar. Olhamos o canhão vazio, que chega a {rasgo}, descemos a ele e percorremo-lo devagar até à cabeça, mesmo em frente à praia. Trepamos a última parede e subimos ao céu: o canhão passa dos 150 m de fundo a menos de 1 km do Farol da Nazaré. Depois, o mar volta a encher tudo.",
     datos: "EMODnet Bathymetry, Copernicus DEM, DGT (Ortofotos 2018)",
     // Eixo do canhão (o mais fundo de cada faixa), da cabeça, junto à praia, para o fundo.
     eje: [[41, 2.8], [36, 4.3], [26, 4.5], [16, 2], [8, -5.6], [0, -8], [-12, -9], [-24, -7], [-34, -6.8], [-44, -4], [-49, -0.5]],
-    puerto: [45.0, 2.6], dPuerto: 2.6, elevPuerto: 50, dAlto: 70, elevAlto: 55, dEje: 16, elevEje: 30, dCielo: 110, elevCielo: 60,
-    // Al final, de espaldas a la Nazaré mirando el cañón y el mar abierto (la costa en primer plano).
-    kFinal: 0.96, dFinal: 34, elevFinal: 48, rumboFinal: -15,
+    puerto: [45.0, 2.6], dPuerto: 2.6, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 7.5, elevEje: 32,
+    // v3 (14/12, Mikel tras ver la v2): más despacio por el cañón, trepar la
+    // pared final como quien la escala y salir al cielo viendo lo cerca que
+    // está la cabeza del Farol da Nazaré. 22,5 s + 2 de cierre.
+    tiempos: { gancho: 3, vaciar: [0, 6.5], ciudad: [0, 3.5], alto: [3.5, 6], entrar: [6, 8.5], recorrer: [8.5, 14.5], trepar: [14.5, 17.5], subir: [17.5, 20], girar: [17.5, 20], llenar: [20, 22.5], duracion: 22.5 },
+    // Alto mirando mar adentro el cañón vacío hasta los 4.100 m; entra a
+    // −800 m (x 26) y no en el fondo: 15 km de cañón en 6 s (antes ~100 km
+    // en 6,5 s), con el punto mirado EN el fondo (zEje: lo más hondo a menos
+    // de 0,8 km de cada vértice del eje, datos de la zona) y la cámara baja.
+    altoHasta: [18, 1.5], entrada: [26, 4.5],
+    zEje: [-260, -450, -800, -1170, -1640, -2070, -2930, -3430, -3780, -4020, -4190],
+    dEjeFin: 4, elevEjeFin: 24,
+    // Pared final: el talweg de la cabeza, de −200 m (x 43,3) a la orilla
+    // (x 45,1) en 1,8 km; el punto mirado va unos metros por encima del fondo.
+    trepar: { ruta: [[41, 2.8, -255], [42.4, 2.65, -220], [43.3, 2.6, -185], [43.9, 2.8, -140], [44.5, 2.7, -75], [45.1, 2.8, 5], [45.6, 2.9, 25]], d: 1.3, elev: 9 },
+    // Farol da Nazaré (Forte de São Miguel Arcanjo, 39,6055 N −9,0857 O):
+    // el canhão pasa de −150 m a 0,93 km y de −200 m a 1,6 km (datos de la zona).
+    farol: { texto: "Farol da Nazaré", x: 44.13, y: 3.93, alt_m: 0, desde: 14.5, rotulo: { texto: "Ao lado do<br>Farol da Nazaré", sub: "o canhão passa dos 150 m a menos de 1 km" } },
+    // Al final, desde el mar mirando a tierra: la cabeza, el farol y la vila.
+    centroFinal: [42.7, 3.0], dFinal: 9, elevFinal: 36, rumboFinal: -75,
     // Sem cota no porto: o mar volta a 0 m (rótulos do padrão).
     nivelPuerto: 0,
   },
@@ -315,16 +424,34 @@ export const ZONAS_REEL = {
     ganchoEtiqueta: "Canyon head",
     rasgo: { nombre: "the Kaikōura Canyon", frase: "…and into the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
     lugarPuerto: "Kaikōura",
-    historia: "We start over Kaikōura and drain the sea. We fly out over the empty canyon to its far end, {rasgo}, drop in and fly it back to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we climb out over the last wall and turn round to watch the sea fill it all back up.",
+    historia: "We start over Kaikōura and drain the sea. We look out over the empty canyon, {rasgo}, drop in and fly slowly up it to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we climb the last wall and rise into the sky to see how close it all is to Kaikōura, before the sea fills it back up.",
     datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
     // Eje del cañón (lo más hondo de cada franja), de la cabecera, frente a la
     // península, al fondo; la cámara lo recorre al revés (patrón ciudad-cañón).
-    eje: [[-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
-    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 60, elevAlto: 55, dEje: 10, elevEje: 24, dCielo: 70, elevCielo: 60,
-    // Al final, girados ~180°: desde encima de la costa, mirando mar adentro
-    // al cañón que se llena, con el pueblo y la península en primer plano
-    // (mirando mar adentro desde el mar, con el mar ya lleno, sale todo azul).
-    kFinal: 1, dFinal: 40, elevFinal: 26, rumboFinal: -165,
+    // v3 (14/12): el eje empieza en el pie de la pared final (x −22), al
+    // oeste de la antigua cabecera (−17, 3): ahí el fondo sube de −1.050 m a
+    // la orilla en ~6 km.
+    eje: [[-22, 4.5], [-19.5, 3.5], [-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
+    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 24, elevEje: 50,
+    // v3 (14/12, Mikel, lo mismo que en la Nazaré): más despacio por el
+    // cañón (entra en x −8 y no en el fondo: 19 km en 6 s, antes ~50 km en
+    // 6,5 s), bajo, con el punto mirado en el fondo (zEje: lo más hondo a
+    // menos de 0,8 km de cada vértice, datos de la zona); trepa la pared
+    // final mirando pendiente arriba y sale al cielo con la cabecera, la
+    // costa, el pueblo y la península en el mismo encuadre. 22,5 s + 2.
+    tiempos: { gancho: 3, vaciar: [0, 6.5], ciudad: [0, 3.5], alto: [3.5, 6], entrar: [6, 8.5], recorrer: [8.5, 14.5], trepar: [14.5, 17.5], subir: [17.5, 20], girar: [17.5, 20], llenar: [20, 22.5], duracion: 22.5 },
+    altoHasta: [-6, -4], entrada: [-8, -6],
+    zEje: [-1050, -1130, -1240, -1350, -1320, -1350, -1560, -1750, -2080, -2200],
+    // Más alto que en la Nazaré: el fondo de GEBCO suavizado es liso y, de
+    // cerca, a más de 1.000 m sale azul oscuro sin relieve; así entran las
+    // dos paredes y el borde de la plataforma.
+    dEjeFin: 12, elevEjeFin: 36,
+    // Pared final: de −1.020 m (y 4,5) a la orilla (y ~11) hacia el norte.
+    trepar: { ruta: [[-22, 4.5, -1000], [-22.1, 5.5, -800], [-22.3, 6.6, -540], [-22.4, 7.6, -350], [-22.7, 8.6, -130], [-23.3, 9.6, -10], [-24.2, 11.2, 20]], d: 5, elev: 15 },
+    // Etiqueta solo del reel: la península (tierra en los datos, 62 m).
+    farol: { texto: "Kaikōura Peninsula", x: -16.5, y: 11.3, alt_m: 62, desde: 14.5, rotulo: { texto: "Right off<br>Kaikōura", sub: "past 1,000 m less than 5 km from shore" } },
+    // Al final, desde el mar mirando a tierra: la cabecera, la costa, el pueblo y la península.
+    centroFinal: [-20.5, 8.5], dFinal: 15, elevFinal: 38, rumboFinal: -25,
     nivelPuerto: 0,
   },
 };
@@ -359,14 +486,24 @@ export function rotulos(zona, D, ruta) {
   if (!eg) throw new Error(`${zona}: la etiqueta del gancho ${c.ganchoEtiqueta} no está en los datos`);
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(eg.alt_m) / 100) * 100, D.idioma));
   const pt = D.idioma === "pt";
-  const TC = TIEMPOS_CC;
-  const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta"] }[pt ? "pt" : en ? "en" : "es"];
+  const TC = tiemposDe(c);
+  const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar", "…y subimos por<br>la última pared"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back", "…and climb<br>the last wall"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta", "…e subimos pela<br>última parede"] }[pt ? "pt" : en ? "en" : "es"];
   const pregunta = pt ? `O que há debaixo<br>d${c.sitio}?` : en ? `What's under<br>${c.sitio}?` : `¿Qué hay bajo<br>${c.sitio}?`;
-  const lista = c.patron === "ciudad-cañon"
+  const idiomaR = pt ? "pt" : en ? "en" : "es";
+  const lista = c.patron === "ciudad-cañon" && c.trepar
     ? [
         { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
         { desde: TC.gancho, hasta: TC.entrar[0], texto: L[0] },
-        { desde: TC.entrar[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, pt ? "pt" : en ? "en" : "es") },
+        { desde: TC.entrar[0], hasta: TC.trepar[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
+        { desde: TC.trepar[0], hasta: TC.subir[0], texto: L[3] },
+        c.farol?.rotulo ? { desde: TC.subir[0], hasta: TC.llenar[0], ...c.farol.rotulo } : { desde: TC.subir[0], hasta: TC.llenar[0], texto: L[1] },
+        { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
+      ]
+    : c.patron === "ciudad-cañon"
+    ? [
+        { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
+        { desde: TC.gancho, hasta: TC.entrar[0], texto: L[0] },
+        { desde: TC.entrar[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
         { desde: TC.subir[0], hasta: TC.llenar[0], texto: L[1] },
         { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
       ]
