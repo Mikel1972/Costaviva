@@ -18,6 +18,12 @@ name: Corrientes medidas por radar HF (Copernicus)
 # Una red sin fichero no borra nada: sigue lo anterior. Los diarios de más de
 # 45 días se borran (limpiar-radar-hf.mjs). ~30 s y ~4 MB por pasada.
 #
+# 2026-12-14: el schedule de GitHub solo salía 1-2 veces al día (huecos de
+# 16-20 h; el vigía de frescura pide 14 h). Ahora lo lanza
+# prevision-precalculada.yml (pg_cron cada 30 min) con workflow_dispatch
+# cuando indice.json tiene 5 h 45 min o más (scripts/fuentes/lanzar-radar-hf.mjs);
+# el schedule queda de respaldo.
+#
 # Activación igual que fuentes-gratuitas.yml: los `schedule` solo con la
 # variable FUENTES_GRATUITAS=true; a mano siempre. Respeta AUTOMATION_PAUSED.
 # Sin `pull_request`: las PR (también las de Dependabot) no lo lanzan, así

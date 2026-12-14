@@ -27,6 +27,13 @@ name: Previsión precalculada (cada 30 min)
 # ::warning:: en el resumen del run (/prevision estaba en Open-Meteo). Si
 # MET falla, el cálculo sigue (continue-on-error) y se reintenta a los 30 min.
 # Solo con la variable FUENTES_GRATUITAS=true, como el cron de antes.
+#
+# 2026-12-14: igual con las corrientes del radar HF. El schedule de
+# corrientes-radar.yml (4 al día) solo salía 1-2 veces al día y el vigía de
+# frescura (14 h) salía en rojo. Al final, si corrientes-radar/indice.json
+# tiene 5 h 45 min o más y no hay una ejecución suya de la última hora y
+# media, se lanza con workflow_dispatch (scripts/fuentes/lanzar-radar-hf.mjs,
+# GITHUB_TOKEN con actions: write). Nunca tumba la previsión.
 
 on:
   schedule:
@@ -44,6 +51,10 @@ jobs:
   calcular:
     if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Solo para lanzar corrientes-radar.yml (último paso).
+      actions: write
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -117,3 +128,10 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUBIR_CACHE_SEGUNDOS: "300"
         run: node scripts/fuentes/subir-storage.mjs /tmp/prevision prevision
+      # Aunque la previsión haya fallado: no depende de ella.
+      - name: Radar HF (lanzar corrientes-radar.yml si toca)
+        if: ${{ !cancelled() && vars.FUENTES_GRATUITAS == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/fuentes/lanzar-radar-hf.mjs

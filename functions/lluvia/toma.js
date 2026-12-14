@@ -8,7 +8,7 @@
 // y solo las teselas de VENTANA. Cada toma es inmutable: se guarda en la
 // caché del edge 24 h (lo que dura en el bucket), así que el bucket recibe
 // como mucho 3 peticiones por toma y zona de Cloudflare, no por usuario.
-import { S3_BASE, CABECERA_BYTES, VENTANA, VENTANA_FINA, desdeSello, claveToma, parsearIfds, teselasVentana, empaquetar } from "../_lib/radar-opera.js";
+import { BUCKETS, CABECERA_BYTES, VENTANA, VENTANA_FINA, desdeSello, claveToma, parsearIfds, teselasVentana, empaquetar } from "../_lib/radar-opera.js";
 import { fetchConTiempo } from "../_lib/fetch-con-tiempo.js";
 
 const error = (status, reason) =>
@@ -40,21 +40,27 @@ export async function onRequestGet(context) {
     const c = await cache.match(clave);
     if (c) return c;
   }
-  const origen = S3_BASE + claveToma(ms);
-  let paquete;
-  try {
-    const cab = await rango(origen, 0, CABECERA_BYTES - 1);
-    const info = teselasVentana(parsearIfds(cab), ventana);
-    // En paralelo (2026-11-09): el bucket está en Varsovia; una tras otra
-    // sumaban ~0,5 s por tesela.
-    const trozos = await Promise.all(info.teselas.map((tes) => (tes.len ? rango(origen, tes.off, tes.off + tes.len - 1) : new Uint8Array(0))));
-    paquete = empaquetar({
-      t: new Date(ms).toISOString().replace(".000Z", "Z"),
-      ancho: info.ancho, alto: info.alto, tw: info.tw, th: info.th, bandas: info.bandas, factor: ventana.factor,
-      teselas: info.teselas.map(({ col, fila, len }) => ({ col, fila, len })),
-    }, trozos);
-  } catch (e) {
-    return error(e.status === 404 || e.status === 403 ? 404 : 502, "toma de radar no disponible");
+  // El principal y, si falla, el de respaldo (mismas claves; 2026-12-14).
+  let paquete, fallo;
+  for (const base of BUCKETS) {
+    const origen = base + claveToma(ms);
+    try {
+      const cab = await rango(origen, 0, CABECERA_BYTES - 1);
+      const info = teselasVentana(parsearIfds(cab), ventana);
+      // En paralelo (2026-11-09): una tras otra sumaban ~0,5 s por tesela.
+      const trozos = await Promise.all(info.teselas.map((tes) => (tes.len ? rango(origen, tes.off, tes.off + tes.len - 1) : new Uint8Array(0))));
+      paquete = empaquetar({
+        t: new Date(ms).toISOString().replace(".000Z", "Z"),
+        ancho: info.ancho, alto: info.alto, tw: info.tw, th: info.th, bandas: info.bandas, factor: ventana.factor,
+        teselas: info.teselas.map(({ col, fila, len }) => ({ col, fila, len })),
+      }, trozos);
+      break;
+    } catch (e) {
+      fallo = e;
+    }
+  }
+  if (!paquete) {
+    return error(fallo?.status === 404 || fallo?.status === 403 ? 404 : 502, "toma de radar no disponible");
   }
   const respuesta = new Response(paquete, {
     headers: { "content-type": "application/octet-stream", "cache-control": "public, max-age=86400, immutable" },

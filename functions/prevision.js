@@ -1171,34 +1171,43 @@ async function datosCaudalCantabrico() {
 // Una fila por bloque (cortando en cada `data-codigo=`) y regex simples
 // dentro de cada bloque: un regex único sobre toda la tabla cruzaba de fila
 // cuando una tenía los umbrales en "-" (ROBOT.md 2026-10-08: `sella` daba el
-// caudal del Piloña y `ason` salía null). Hay dos estaciones "Arriondas"
-// (Piloña y Sella), por eso se busca por río + estación.
+// caudal del Piloña y `ason` salía null).
+// Cada río se busca por el CÓDIGO de su estación (`data-codigo`) y, si
+// faltara, por río + nombre de estación (igual o que empiece por él). El
+// 2026-12 el SAIH renombró «Arriondas» a «Arriondas - Sella» (y «Arriondas -
+// Piloña») y `sella` salía null cada día en el vigía de frescura; los códigos
+// no cambiaron. `estacion` sigue siendo el nombre corto de siempre.
+export const CAUDAL_CANTABRICO_ESTACIONES = [
+  { slugRio: "sella", codigo: "1292", rio: "Sella", estacion: "Arriondas" },
+  { slugRio: "besaya", codigo: "1237", rio: "Besaya", estacion: "Puente de Torres" },
+  { slugRio: "pas", codigo: "1215", rio: "Pas", estacion: "Puente Viesgo" },
+  { slugRio: "ason", codigo: "1201", rio: "Asón", estacion: "Ramales de la Victoria" },
+  { slugRio: "eo", codigo: "1426", rio: "Eo", estacion: "A Pontenova" },
+];
 export function parsearCaudalCantabrico(html) {
-  const filas = html.split(/(?=<tr[^>]*data-codigo=")/).slice(1).map((b) => {
+  const filas = String(html || "").split(/(?=<tr[^>]*data-codigo=")/).slice(1).map((b) => {
+    const codigo = b.match(/data-codigo="([^"]*)"/)?.[1] || null;
     const textos = [...b.matchAll(/<span class="_texto">([^<]+)<\/span>/g)].map((m) => m[1].trim());
-    const caudal = b.match(/title="Caudal río[^"]*"><span class="[a-z]+">([0-9.]+)<\/span>/);
+    const caudal = b.match(/title="Caudal río[^"]*"><span class="[a-z]*">([0-9.]+)<\/span>/);
     const umbrales = [...b.matchAll(/&nbsp;<span>([^<]*)<\/span>/g)].map((m) => (/^\d+(\.\d+)?$/.test(m[1].trim()) ? parseFloat(m[1]) : null));
     const act = b.match(/class="td-actualizacion">([^<]+)</);
     return {
-      rio: textos[1], estacion: textos[2], caudal: caudal ? parseFloat(caudal[1]) : null,
+      codigo, rio: textos[1], estacion: textos[2], caudal: caudal ? parseFloat(caudal[1]) : null,
       umbralBajo: umbrales[0] ?? null, umbralAlto: umbrales[2] ?? null,
-      actualizado: act ? act[1].trim() : null,
+      actualizado: act && /\d/.test(act[1]) ? act[1].trim() : null,
     };
   });
 
-  const buscar = (rio, estacion) => {
-    const f = filas.find((x) => x.rio === rio && x.estacion === estacion && x.caudal != null);
-    return f
-      ? { caudal: f.caudal, actualizado: f.actualizado, estacion: f.estacion, umbralBajo: f.umbralBajo, umbralAlto: f.umbralAlto }
+  const resultado = {};
+  for (const e of CAUDAL_CANTABRICO_ESTACIONES) {
+    const nombre = (x) => x === e.estacion || String(x || "").startsWith(`${e.estacion} -`);
+    const f = filas.find((x) => x.codigo === e.codigo && x.caudal != null)
+      || filas.find((x) => x.rio === e.rio && nombre(x.estacion) && x.caudal != null);
+    resultado[e.slugRio] = f
+      ? { caudal: f.caudal, actualizado: f.actualizado, estacion: e.estacion, umbralBajo: f.umbralBajo, umbralAlto: f.umbralAlto }
       : null;
-  };
-  return {
-    sella: buscar("Sella", "Arriondas"),
-    besaya: buscar("Besaya", "Puente de Torres"),
-    pas: buscar("Pas", "Puente Viesgo"),
-    ason: buscar("Asón", "Ramales de la Victoria"),
-    eo: buscar("Eo", "A Pontenova"),
-  };
+  }
+  return resultado;
 }
 
 // Confederación Hidrográfica del Júcar — Júcar, Turia, Mijares. Página con
@@ -1208,10 +1217,24 @@ async function datosCaudalJucar() {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
   }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const html = await resp.text();
+  return parsearCaudalJucar(await resp.text());
+}
+
+// Desde el 2026-12-02 saih.chj.es contesta a cualquier petición automática
+// con la página «Request Rejected» de su cortafuegos (200 y 247 bytes; visto
+// en prevision-precalculada.yml y a mano el 2026-12-14): no es un cambio de
+// formato de la página.
+// No se intenta saltar (ni disfrazarse de navegador): sin dato del Júcar,
+// Turia y Mijares, con el motivo claro para el vigía de frescura
+// (CAUDALES_SIN_SERVICIO en scripts/vigia/frescura-campos.mjs).
+export function parsearCaudalJucar(html) {
+  html = String(html || "");
+  if (/<title>\s*Request Rejected\s*<\/title>/i.test(html)) {
+    throw new Error("saih.chj.es rechaza las peticiones automáticas (cortafuegos: «Request Rejected»)");
+  }
   const inicio = html.indexOf("let aforos = [") + "let aforos = ".length;
   const fin = html.indexOf("];", inicio) + 1;
-  if (inicio < "let aforos = ".length || fin < 0) throw new Error("no se encontró el array de aforos");
+  if (inicio < "let aforos = ".length || fin < 1) throw new Error("no se encontró el array de aforos");
   const aforos = JSON.parse(html.slice(inicio, fin));
 
   const buscar = (nombre) => {
@@ -1301,15 +1324,45 @@ export function parsearCaudalCataluna(filas) {
   return resultado;
 }
 
+// Ríos de cada cuenca. Si una cuenca falla, sus ríos salen `null` (la app no
+// pinta caudal) y el motivo va en `errores.<cuenca>` (2026-12-14). Antes el
+// `error` de una tapaba el de otra y sus ríos ni aparecían. El vigía de
+// frescura (scripts/vigia/frescura-campos.mjs, CUENCAS_CAUDAL) usa la misma
+// lista: test/vigia-frescura.test.js comprueba que coinciden.
+export const CUENCAS_CAUDAL = {
+  cantabrico: ["sella", "besaya", "pas", "ason", "eo"],
+  jucar: ["jucar", "turia", "mijares"],
+  segura: ["segura"],
+  galicia: ["lagares"],
+  catalunya: CAUDAL_CATALUNYA_ESTACIONES.map((e) => e.slugRio),
+};
+
+export function unirCaudales(porCuenca) {
+  const out = {};
+  const errores = {};
+  for (const [cuenca, rios] of Object.entries(CUENCAS_CAUDAL)) {
+    const r = porCuenca[cuenca];
+    if (!r || r.error) {
+      errores[cuenca] = String(r?.error || "sin respuesta").slice(0, 200);
+      for (const rio of rios) out[rio] = null;
+    } else {
+      for (const rio of rios) out[rio] = r[rio] ?? null;
+    }
+  }
+  if (Object.keys(errores).length) out.errores = errores;
+  return out;
+}
+
 async function datosCaudalTodos() {
+  const fallo = (e) => ({ error: String(e) });
   const [cantabrico, jucar, segura, galicia, catalunya] = await Promise.all([
-    datosCaudalCantabrico().catch((e) => ({ error: String(e) })),
-    datosCaudalJucar().catch((e) => ({ error: String(e) })),
-    datosCaudalSegura().catch((e) => ({ error: String(e) })),
-    datosCaudalGalicia().catch((e) => ({ error: String(e) })),
-    datosCaudalCataluna().catch((e) => ({ error: String(e) })),
+    datosCaudalCantabrico().catch(fallo),
+    datosCaudalJucar().catch(fallo),
+    datosCaudalSegura().catch(fallo),
+    datosCaudalGalicia().catch(fallo),
+    datosCaudalCataluna().catch(fallo),
   ]);
-  return { ...cantabrico, ...jucar, ...segura, ...galicia, ...catalunya };
+  return unirCaudales({ cantabrico, jucar, segura, galicia, catalunya });
 }
 
 // ---------------------------------------------------------------------------

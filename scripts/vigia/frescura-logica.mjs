@@ -1,7 +1,7 @@
 // Vigía de frescura: lógica pura (sin red). La usa scripts/vigia/frescura.mjs
 // y la prueba test/vigia-frescura.test.js. Los campos y sus umbrales están en
 // scripts/vigia/frescura-campos.mjs.
-import { CAMPOS, CLAVES_PREVISION, CLAVES_SPOT, CLAVES_BLOQUE } from "./frescura-campos.mjs";
+import { CAMPOS, CLAVES_PREVISION, CLAVES_SPOT, CLAVES_BLOQUE, CUENCAS_CAUDAL, CAUDALES_SIN_SERVICIO } from "./frescura-campos.mjs";
 
 const H = 3600 * 1000;
 
@@ -101,14 +101,35 @@ export const EXTRACTORES = {
     return { fecha: aMs(r?.actualizado) };
   },
 
-  caudales(d) {
+  // Por cuenca (2026-12-14): una cuenca que falla saca sus ríos null y el
+  // motivo en `errores`; si está en CAUDALES_SIN_SERVICIO y no ha pasado su
+  // fecha de revisión, se dice en el detalle pero no pone el campo en rojo.
+  // Un río null con su cuenca respondiendo SÍ es problema (estación renombrada).
+  caudales(d, { ahora = Date.now(), sinServicio = CAUDALES_SIN_SERVICIO } = {}) {
     const c = d?.caudales && typeof d.caudales === "object" ? d.caudales : {};
-    const rios = Object.entries(c).filter(([k]) => k !== "error");
-    const conDato = rios.filter(([, v]) => v && v.actualizado);
-    const sin = rios.filter(([, v]) => !v).map(([k]) => k);
-    const detalle = `${conDato.length} de ${rios.length} ríos con dato${sin.length ? ` (sin dato: ${sin.join(", ")})` : ""}`;
+    const errores = { ...(c.errores || {}) };
+    if (c.error) errores.desconocida = c.error; // formato de antes del 2026-12-14
+    const rios = Object.entries(c).filter(([k]) => k !== "error" && k !== "errores");
+    const conDato = rios.filter(([, v]) => v && v.caudal != null);
+    const sin = rios.filter(([, v]) => !v || v.caudal == null).map(([k]) => k);
     const fecha = maxFecha(conDato.map(([, v]) => v.actualizado));
-    if (c.error) return { fecha, detalle, problema: `una cuenca falla: ${String(c.error).slice(0, 120)}` };
+    const hoy = new Date(ahora).toISOString().slice(0, 10);
+    const problemas = [];
+    const avisos = [];
+    for (const [cuenca, motivo] of Object.entries(errores)) {
+      const conocida = sinServicio[cuenca];
+      if (conocida && hoy <= conocida.revisar) avisos.push(`${cuenca} sin servicio conocido desde ${conocida.desde} (${conocida.motivo}; se revisa el ${conocida.revisar})`);
+      else if (conocida) problemas.push(`${cuenca} sigue caída y pasó su fecha de revisión (${conocida.revisar}): ${String(motivo).slice(0, 120)}`);
+      else problemas.push(`la cuenca ${cuenca} falla: ${String(motivo).slice(0, 120)}`);
+    }
+    const deCuencaCaida = new Set(Object.keys(errores).flatMap((k) => CUENCAS_CAUDAL[k] || []));
+    const sueltos = sin.filter((r) => !deCuencaCaida.has(r));
+    if (sueltos.length) problemas.push(`sin dato de ${sueltos.join(", ")} con su cuenca respondiendo (¿estación renombrada?)`);
+    for (const [cuenca] of Object.entries(sinServicio)) {
+      if (!(cuenca in errores) && (CUENCAS_CAUDAL[cuenca] || []).some((r) => c[r]?.caudal != null)) avisos.push(`${cuenca} vuelve a responder: quitarla de CAUDALES_SIN_SERVICIO`);
+    }
+    const detalle = [`${conDato.length} de ${rios.length} ríos con dato${sin.length ? ` (sin dato: ${sin.join(", ")})` : ""}`, ...avisos].join("; ");
+    if (problemas.length) return { fecha, detalle, problema: problemas.join("; ") };
     return { fecha, detalle };
   },
 
