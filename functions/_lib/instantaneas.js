@@ -47,7 +47,11 @@ export function vaciarMemoriaInstantaneas() {
 // caché, que Supabase cobra como egress. mar/ se regenera una vez al día
 // (04:47 UTC): 6 h de frescura. Las rachas de ECMWF (atmosfera/rachas-*.json)
 // cambian cada 12 h: 1 h.
-export function ttlEdge(ruta, cacheTtl = 900) {
+// Los pasados de MET de días anteriores a ayer ya no cambian: 7 días
+// (2026-12-14; antes cada centro de datos los revalidaba cada 15 min).
+export function ttlEdge(ruta, cacheTtl = 900, ahora = Date.now()) {
+  const pasado = /^atmosfera\/pasado\/[a-z]+\/(\d{4}-\d{2}-\d{2})-/.exec(String(ruta));
+  if (pasado && Date.parse(`${pasado[1]}T00:00:00Z`) < ahora - 2 * 86400e3) return Math.max(cacheTtl, RETENER_S);
   if (String(ruta).startsWith("mar/")) return Math.max(cacheTtl, 6 * 3600);
   if (String(ruta).startsWith("atmosfera/rachas-")) return Math.max(cacheTtl, 3600);
   return cacheTtl;
@@ -69,6 +73,12 @@ export function ttlEdge(ruta, cacheTtl = 900) {
 export const RETENER_S = 7 * 86400;
 const H_GUARDADO = "x-cv-guardado";
 const H_ETAG = "x-cv-etag";
+
+// Binding de Workers KV de las Functions (Pages → Settings → Bindings).
+export function kvFuentes(env) {
+  const kv = env && env.FUENTES_KV;
+  return kv && typeof kv.getWithMetadata === "function" && typeof kv.put === "function" ? kv : null;
+}
 
 // Almacén: la Cache API en Cloudflare; en los robots (Node) un doble en disco
 // (scripts/fuentes/cache-disco.mjs, que se instala en
@@ -106,7 +116,37 @@ async function guardarCopia(cache, url, cuerpo, { etag, tipo, ahora }) {
 // Devuelve { estado: 200, cuerpo, tipo, origen } (cuerpo: texto, o
 // ArrayBuffer con `binario`), o { estado: 404 } si no existe. Lanza si
 // Supabase falla y no hay copia. `origen`: "copia" | "304" | "red" | "vieja".
-export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Date.now(), frescoS = 900, binario = false } = {}) {
+//
+// `kv` (opcional, env.FUENTES_KV, Workers KV): segundo nivel GLOBAL. La
+// Cache API es por centro de datos y con ~55 centros cada versión nueva de
+// un fichero se bajaba de Supabase ~55 veces (mar/celdas/*: 340 ficheros,
+// ~1.600 pares centro-fichero al día). Con KV, el primer centro que ve una
+// versión nueva la deja allí y los demás la leen de KV (gratis, sin egress).
+// Solo se escribe en KV con un 200 de Supabase (versión nueva): ~500
+// escrituras/día como mucho, bajo el límite de 1.000 del plan gratis; los
+// 304 no escriben. Sin el binding, todo funciona igual sin este nivel.
+export const KV_EXPIRA_S = 8 * 86400;
+
+async function deKv(kv, url, binario) {
+  if (!kv) return null;
+  try {
+    const { value, metadata } = await kv.getWithMetadata(url, { type: binario ? "arrayBuffer" : "text", cacheTtl: 60 });
+    return value == null ? null : { cuerpo: value, etag: metadata?.etag || "", tipo: metadata?.tipo || "", comprobado: Number(metadata?.comprobado) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+async function aKv(kv, url, cuerpo, { etag, tipo, ahora }) {
+  if (!kv) return;
+  try {
+    await kv.put(url, cuerpo, { expirationTtl: KV_EXPIRA_S, metadata: { etag, tipo, comprobado: ahora } });
+  } catch {
+    // Límite de escrituras del día u otro fallo: solo se pierde el atajo.
+  }
+}
+
+export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Date.now(), frescoS = 900, binario = false, kv = null } = {}) {
   const cache = almacen();
   const copia = cache ? await copiaGuardada(cache, url) : null;
   const cuerpoDe = (r) => (binario ? r.arrayBuffer() : r.text());
@@ -114,20 +154,34 @@ export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Da
   if (copia && !cache.revalidarSiempre && edad >= 0 && edad < frescoS * 1000) {
     return { estado: 200, cuerpo: await cuerpoDe(copia.r), tipo: copia.tipo, origen: "copia" };
   }
+  // Segundo nivel global: si otro centro la bajó de Supabase hace menos de
+  // la frescura, se usa sin ir a Supabase (y la copia local cuenta desde
+  // entonces). Si no, se pregunta con su ETag: si sigue siendo la última,
+  // 304 sin cuerpo.
+  const global = await deKv(kv, url, binario);
+  if (global && ahora - global.comprobado >= 0 && ahora - global.comprobado < frescoS * 1000) {
+    await guardarCopia(cache, url, global.cuerpo, { etag: global.etag, tipo: global.tipo, ahora: global.comprobado });
+    return { estado: 200, cuerpo: global.cuerpo, tipo: global.tipo, origen: "kv" };
+  }
   const vieja = async (motivo) => {
-    if (!copia) throw motivo;
-    return { estado: 200, cuerpo: await cuerpoDe(copia.r), tipo: copia.tipo, origen: "vieja" };
+    if (copia) return { estado: 200, cuerpo: await cuerpoDe(copia.r), tipo: copia.tipo, origen: "vieja" };
+    if (global) return { estado: 200, cuerpo: global.cuerpo, tipo: global.tipo, origen: "vieja" };
+    throw motivo;
   };
+  // La de KV es al menos tan nueva como la nuestra (solo se escribe con 200).
+  const etagPrevia = global?.etag || copia?.etag || "";
   let resp;
   try {
-    resp = await fetchImpl(url, copia?.etag ? { headers: { "if-none-match": copia.etag } } : {});
+    resp = await fetchImpl(url, etagPrevia ? { headers: { "if-none-match": etagPrevia } } : {});
   } catch (e) {
     return vieja(e);
   }
-  if (resp.status === 304 && copia) {
-    const cuerpo = await cuerpoDe(copia.r);
-    await guardarCopia(cache, url, cuerpo, { etag: copia.etag, tipo: copia.tipo, ahora });
-    return { estado: 200, cuerpo, tipo: copia.tipo, origen: "304" };
+  if (resp.status === 304 && (copia || global)) {
+    const deCopia = copia && copia.etag === etagPrevia;
+    const cuerpo = deCopia ? await cuerpoDe(copia.r) : global.cuerpo;
+    const tipo = deCopia ? copia.tipo : global.tipo;
+    await guardarCopia(cache, url, cuerpo, { etag: etagPrevia, tipo, ahora });
+    return { estado: 200, cuerpo, tipo, origen: "304" };
   }
   // Supabase da 400 a un objeto que no existe.
   if (resp.status === 404 || resp.status === 400) return { estado: 404 };
@@ -138,7 +192,9 @@ export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Da
   }
   const cuerpo = await cuerpoDe(resp);
   const tipo = resp.headers?.get?.("content-type") || "";
-  await guardarCopia(cache, url, cuerpo, { etag: resp.headers?.get?.("etag") || "", tipo, ahora });
+  const etag = resp.headers?.get?.("etag") || "";
+  await guardarCopia(cache, url, cuerpo, { etag, tipo, ahora });
+  await aKv(kv, url, cuerpo, { etag, tipo, ahora });
   return { estado: 200, cuerpo, tipo, origen: "red" };
 }
 
@@ -163,10 +219,10 @@ export async function leerInstantanea(ruta, opciones = {}) {
 
 // Baja y parsea la instantánea (copia de la Cache API o Supabase); la deja
 // en memoria. null si no existe. Sin comprobar la edad (eso, quien la pide).
-async function bajarInstantanea(url, ruta, { fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
+async function bajarInstantanea(url, ruta, { env = {}, fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
   let r;
   try {
-    r = await leerConCache(url, { fetchImpl, ahora, frescoS: ttlEdge(ruta, cacheTtl) });
+    r = await leerConCache(url, { fetchImpl, ahora, frescoS: ttlEdge(ruta, cacheTtl, ahora), kv: kvFuentes(env) });
   } catch (e) {
     if (e?.status) {
       const err = new Error(`instantánea ${ruta} HTTP ${e.status}`);

@@ -34,7 +34,7 @@ import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
 import { factorPlazo, PLAZOS_APP } from "./_lib/sesgo-plazo.js";
 // Boyas del mapa vía Copernicus Marine In Situ (instantánea en Storage).
-import { leerInstantanea, baseInstantaneas, leerConCache } from "./_lib/instantaneas.js";
+import { leerInstantanea, baseInstantaneas, leerConCache, kvFuentes } from "./_lib/instantaneas.js";
 import { referenciaMarea, desplazamientoReferencia, FUENTE_REFERENCIA } from "./_lib/marea-referencia.js";
 import { REGIONES } from "./mareas/_regiones.js";
 const SPOTS_PORTUGAL = REGIONES.find((r) => r.slug === "portugal")?.spots || new Set();
@@ -1684,9 +1684,10 @@ export function conEstacionesAemet(texto, estaciones) {
 export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now(), ruta = RUTA_PREVISION_PRECALCULADA } = {}) {
   const url = `${baseInstantaneas(env)}/${ruta}`;
   try {
-    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S });
+    const kv = kvFuentes(env);
+    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S, kv });
     if (r.estado === 200 && r.origen === "copia" && edadPrecalculadaMin(r.cuerpo, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
-      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0 });
+      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0, kv });
     }
     if (r.estado !== 200) return null;
     const texto = r.cuerpo;

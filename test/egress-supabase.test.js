@@ -168,3 +168,44 @@ test("prevision-precalculada.yml guarda la copia en disco entre pasadas", () => 
   assert.equal((wf.match(/CV_CACHE_INSTANTANEAS:/g) || []).length, 2);
   assert.match(readFileSync(join(RAIZ, "scripts/prevision/precalcular.mjs"), "utf8"), /import "\.\.\/fuentes\/cache-disco\.mjs";/);
 });
+
+function kvFalso() {
+  const m = new Map();
+  let escrituras = 0;
+  return {
+    m,
+    get escrituras() { return escrituras; },
+    async getWithMetadata(k) { const e = m.get(k); return e ? { value: e.value, metadata: e.metadata } : { value: null, metadata: null }; },
+    async put(k, value, { metadata }) { escrituras++; m.set(k, { value, metadata }); },
+  };
+}
+
+test("KV (env.FUENTES_KV): un centro baja la versión nueva y los demás la leen de KV; 304 sin escribir", async () => {
+  const original = globalThis.caches;
+  try {
+    const url = "https://x.supabase.co/storage/v1/object/public/fuentes-gratuitas/mar/celdas/1_2.json";
+    const kv = kvFalso();
+    const cuerpo = { v: '{"c":1}' }, etag = { v: '"k1"' };
+    const { pedidas, fetchImpl } = supabaseFalso(cuerpo, etag);
+    const t0 = Date.parse("2026-12-14T10:00:00Z");
+    globalThis.caches = { default: cacheFalsa() }; // centro A
+    assert.equal((await leerConCache(url, { fetchImpl, ahora: t0, frescoS: 600, kv })).origen, "red");
+    assert.equal(kv.escrituras, 1);
+    globalThis.caches = { default: cacheFalsa() }; // centro B: de KV, sin Supabase
+    const b = await leerConCache(url, { fetchImpl, ahora: t0 + 60e3, frescoS: 600, kv });
+    assert.deepEqual([b.cuerpo, b.origen, pedidas.length], ['{"c":1}', "kv", 1]);
+    globalThis.caches = { default: cacheFalsa() }; // centro C, pasada la frescura: 304 con el ETag de KV
+    const c = await leerConCache(url, { fetchImpl, ahora: t0 + 3600e3, frescoS: 600, kv });
+    assert.deepEqual([c.cuerpo, c.origen, pedidas[1].inm, kv.escrituras], ['{"c":1}', "304", '"k1"', 1]);
+  } finally {
+    if (original === undefined) delete globalThis.caches; else globalThis.caches = original;
+  }
+});
+
+test("los pasados de MET de antes de ayer no se revalidan cada 15 min", async () => {
+  const { ttlEdge } = await import("../functions/_lib/instantaneas.js");
+  const ahora = Date.parse("2026-12-14T10:00:00Z");
+  assert.equal(ttlEdge("atmosfera/pasado/es/2026-12-10-spots.json", 900, ahora), RETENER_S);
+  assert.equal(ttlEdge("atmosfera/pasado/nz/2026-12-13-rejilla.json", 900, ahora), 900);
+  assert.equal(ttlEdge("atmosfera/pasado/es/2026-12-14-spots.json", 900, ahora), 900);
+});

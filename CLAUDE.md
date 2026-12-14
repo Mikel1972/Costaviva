@@ -8859,6 +8859,17 @@ Arreglo (sin coste, sin SQL):
   la copia (la edad máxima la siguen vigilando `comprobarEdad` y
   `MAX_EDAD_PRECALCULADA_MIN`). La usan `leerInstantanea` y
   `leerPrevisionPrecalculada`.
+- **Segundo nivel global, Workers KV (`env.FUENTES_KV`, opcional)**: aun con
+  304, cada centro tiene que bajar UNA vez cada versión nueva (~1.600 pares
+  centro-celda al día solo en `mar/celdas/*`, ~450 MB/día). Con el binding, el
+  primer centro que baja una versión la deja en KV y los demás la leen de ahí
+  (gratis); solo se escribe en KV con un 200 (versión nueva, ~500/día como
+  mucho, límite gratis 1.000). Sin el binding todo funciona igual. **Pendiente
+  de Mikel**: Cloudflare → Storage & Databases → KV → crear `costaviva-fuentes`;
+  Pages → costaviva → Settings → Bindings → KV namespace, nombre
+  `FUENTES_KV`, en Production (y Preview); "Retry deployment".
+- Pasados de MET de antes de ayer (`atmosfera/pasado/<r>/<día>-*`): frescura
+  7 días (ya no cambian).
 - `/fg/<ruta>` (`functions/fg/[[ruta]].js`): el navegador pide los ficheros
   del bucket a la propia web, que los sirve con `leerConCache`. En el código
   del navegador la URL del bucket solo está en `assets/js/fuentes-url.js`

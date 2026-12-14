@@ -6,10 +6,12 @@
 // contaba como egress. Ahora pasan por leerConCache: copia en la Cache API de
 // Cloudflare con su ETag, revalidada con If-None-Match (304 sin cuerpo) al
 // caducar. Sin parsear nada (CPU mínima, plan gratis de 10 ms).
+// Con env.FUENTES_KV, segundo nivel global (no para las teselas de
+// relieve: miles de ficheros, gastarían las escrituras del día).
 // Solo GET, solo ese bucket, rutas sin "..". Son datos públicos de
 // previsión (ningún dato de usuarios). test/egress-supabase.test.js impide
 // volver a leer el bucket directamente desde el navegador.
-import { baseInstantaneas, leerConCache, ttlEdge } from "../_lib/instantaneas.js";
+import { baseInstantaneas, leerConCache, ttlEdge, kvFuentes } from "../_lib/instantaneas.js";
 
 // Frescura de la copia (s): la de las Functions para mar/ y rachas; 5 min el
 // resto (capas, series, boyas: los robots las rehacen cada 30 min o más).
@@ -28,7 +30,7 @@ export async function onRequestGet({ request, env }) {
   if (!rutaValida(ruta)) return new Response("no encontrado", { status: 404 });
   let r;
   try {
-    r = await leerConCache(`${baseInstantaneas(env)}/${ruta}`, { frescoS: ttlEdge(ruta, FRESCO_FG_S), binario: true });
+    r = await leerConCache(`${baseInstantaneas(env)}/${ruta}`, { frescoS: ttlEdge(ruta, FRESCO_FG_S), binario: true, kv: ruta.startsWith("relieve-emodnet/") ? null : kvFuentes(env) });
   } catch (e) {
     return new Response("almacén no disponible", { status: 502, headers: { "cache-control": "no-store" } });
   }
