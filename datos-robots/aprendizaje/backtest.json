@@ -1,12 +1,12 @@
 {
- "generado_en": "2026-12-07T16:14:21.403Z",
- "semana": "2026-W50",
+ "generado_en": "2026-12-14T04:42:12.757Z",
+ "semana": "2026-W51",
  "nota": "Solo agregados de 5 usuarios distintos o más (o solo del dueño). p = índice/100 de la mejor especie a la hora de la salida; y = se pescó algo. Sin ids, fechas, horas, spots ni coordenadas.",
  "datos": {
-  "casos": 14,
+  "casos": 16,
   "por_fuente": {
    "recalculado": 0,
-   "guardado": 14,
+   "guardado": 16,
    "sin_indice": 3
   },
   "descartes": {
@@ -31,15 +31,15 @@
     "motivo": "menos de 5 usuarios distintos"
    },
    "embarcacion": {
-    "n": 5,
-    "positivos": 5,
-    "tasa": 1,
-    "brier": 0.1237,
-    "brier_referencia": 0,
-    "habilidad_brier": null,
-    "logloss": 0.426,
-    "auc": null,
-    "ece_puntos": 34.16,
+    "n": 7,
+    "positivos": 6,
+    "tasa": 0.8571,
+    "brier": 0.1597,
+    "brier_referencia": 0.1224,
+    "habilidad_brier": -0.3045,
+    "logloss": 0.5007,
+    "auc": 0.6667,
+    "ece_puntos": 19.09,
     "calibracion": [
      {
       "desde": 0,
@@ -65,9 +65,9 @@
      {
       "desde": 60,
       "hasta": 80,
-      "n": 4,
-      "indice_medio": 68.8,
-      "tasa_real": 100
+      "n": 6,
+      "indice_medio": 68.7,
+      "tasa_real": 83.3
      },
      {
       "desde": 80,
@@ -113,7 +113,7 @@
    "aporte_medio_logodds": 0.21,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00549
+   "ablacion_logloss": 0.00481
   },
   "regla:coeficientes_altos": {
    "oculto": true,
@@ -125,7 +125,7 @@
    "aporte_medio_logodds": -0.35,
    "tasa_pesca_si_suma": null,
    "tasa_pesca_si_resta": 1,
-   "ablacion_logloss": -0.00861
+   "ablacion_logloss": -0.00754
   },
   "regla:lubina_noche_invierno": {
    "oculto": true,
@@ -141,7 +141,7 @@
    "aporte_medio_logodds": 0.14,
    "tasa_pesca_si_suma": 0,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.00738
+   "ablacion_logloss": -0.00646
   },
   "regla:presion_bajando_6h": {
    "n": 1,
@@ -149,7 +149,7 @@
    "aporte_medio_logodds": 0.072,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00109
+   "ablacion_logloss": 0.00095
   },
   "temperatura": {
    "oculto": true,
@@ -157,14 +157,18 @@
   }
  },
  "ajuste": {
-  "casos_ajuste": 10,
-  "casos_prueba": 4,
+  "casos_ajuste": 11,
+  "casos_prueba": 5,
   "b0": null,
   "automaticos": [],
   "no_aplicados": null,
   "validacion": null,
   "panel": null,
   "descartados": [
+   {
+    "u": "marea",
+    "motivo": "pocos casos"
+   },
    {
     "u": "temperatura",
     "motivo": "pocos casos"

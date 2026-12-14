@@ -1,6 +1,6 @@
 {
  "nota": "Aprendizaje semanal del índice (scripts/aprendizaje/semanal.mjs). Solo agregados. Lo enseña admin.html.",
- "semana": "2026-W50",
+ "semana": "2026-W51",
  "version": "v2-logistica-2026-10-08",
  "global": {
   "oculto": true,
@@ -29,7 +29,7 @@
    "aporte_medio_logodds": 0.21,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00549
+   "ablacion_logloss": 0.00481
   },
   "regla:coeficientes_altos": {
    "oculto": true,
@@ -41,7 +41,7 @@
    "aporte_medio_logodds": -0.35,
    "tasa_pesca_si_suma": null,
    "tasa_pesca_si_resta": 1,
-   "ablacion_logloss": -0.00861
+   "ablacion_logloss": -0.00754
   },
   "regla:lubina_noche_invierno": {
    "oculto": true,
@@ -57,7 +57,7 @@
    "aporte_medio_logodds": 0.14,
    "tasa_pesca_si_suma": 0,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.00738
+   "ablacion_logloss": -0.00646
   },
   "regla:presion_bajando_6h": {
    "n": 1,
@@ -65,7 +65,7 @@
    "aporte_medio_logodds": 0.072,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00109
+   "ablacion_logloss": 0.00095
   },
   "temperatura": {
    "oculto": true,
