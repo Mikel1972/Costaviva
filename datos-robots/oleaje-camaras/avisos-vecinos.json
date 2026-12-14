@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-14T18:07:45.286Z",
+ "actualizado": "2026-12-14T18:37:39.939Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 7,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "deba",
    "alto": 1,
@@ -20,60 +12,39 @@
    ]
   },
   {
+   "clave": "bakio",
+   "alto": 6,
+   "bajo": 0,
+   "spots": [
+    "bakio"
+   ]
+  },
+  {
    "clave": "zumaia",
+   "alto": 3,
+   "bajo": 1,
+   "spots": [
+    "zumaia"
+   ]
+  },
+  {
+   "clave": "zarautz",
    "alto": 3,
    "bajo": 0,
    "spots": [
-    "zumaia"
+    "zarautz"
+   ]
+  },
+  {
+   "clave": "orio",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "orio"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-08T18:00",
-   "antes": 0.3,
-   "referencia": 0.2,
-   "visto": "2026-12-07T18:37:26.777Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-08T18:00",
-   "antes": 0.5,
-   "referencia": 0.2,
-   "visto": "2026-12-07T18:37:26.777Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-08T18:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-07T18:37:26.777Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-08T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-07T18:37:26.777Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-08T18:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-07T18:37:26.777Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1531,6 +1502,42 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-14T17:38:01.205Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-15T18:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-14T18:37:39.939Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-15T18:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-14T18:37:39.939Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-15T18:00",
+   "antes": 0.6,
+   "referencia": 0.4,
+   "visto": "2026-12-14T18:37:39.939Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-15T18:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-14T18:37:39.939Z"
   }
  ]
 }
