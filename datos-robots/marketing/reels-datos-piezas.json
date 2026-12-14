@@ -154,5 +154,19 @@
   "issue": 896,
   "creadoEn": "2026-12-14T09:12:03.001Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20261219-reel-datos-sst-nz-bay-of-plenty",
+  "formato": "sst",
+  "zona": "nz-bay-of-plenty",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "cambio",
+  "fecha": "2026-12-19",
+  "hora": "19:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-19-sst-nz-bay-of-plenty.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-14T09:16:14.244Z",
+  "modo": "secuencia"
  }
 ]
