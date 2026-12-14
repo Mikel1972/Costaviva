@@ -66,6 +66,11 @@ export function fuenteDeReferrer(referrer, hostPropio = "costaviva.org") {
   let host;
   try { host = new URL(referrer).hostname.toLowerCase(); } catch { return null; }
   if (!host || host === hostPropio || host.endsWith(`.${hostPropio}`) || host.endsWith(".pages.dev")) return null;
+  // Vuelta del propio acceso (2026-12-14): al volver de «Continuar con
+  // Google» el referrer es accounts.google.com y al abrir el enlace del email
+  // puede ser Supabase. No son de dónde vino la persona (antes, «google»
+  // orgánico). Misma lista que esVueltaDeAcceso de functions/_lib/visitas.js.
+  if (host === "accounts.google.com" || host.endsWith(".supabase.co")) return null;
   const es = (d) => host === d || host.endsWith(`.${d}`);
   if (es("instagram.com")) return { fuente: "instagram", medio: "social" };
   if (es("facebook.com") || es("fb.com") || es("messenger.com")) return { fuente: "facebook", medio: "social" };

@@ -235,6 +235,24 @@
   .aviso-alta { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--tinta-2); }
   .aviso-alta a { color: var(--acento); }
   .aviso-alta.pequeno { margin-top: 4px; font-size: 11.5px; color: var(--tinta-3); }
+  /* Entrada para quien llega de fuera (2026-12-14, Mikel: «sí» al embudo):
+     de un reel, un anuncio o la bio (utm_source) o desde /empieza, el alta
+     va primero con un botón grande, y «Ya tengo cuenta» pequeño debajo.
+     Quien vuelve sin utm ve el login de siempre. */
+  .entrada-nuevo { width: 100%; max-width: 360px; margin: 0 0 12px; text-align: center; }
+  .entrada-nuevo .btn-empezar {
+    margin: 0; padding: 14px 16px; border-radius: 12px; font-size: 18px; letter-spacing: 0.2px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .entrada-nuevo .btn-ya-cuenta {
+    width: auto; margin: 8px auto 0; padding: 6px 10px; background: transparent; border: none;
+    color: var(--fondo); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .entrada-nuevo .btn-ya-cuenta[aria-pressed="true"] { text-decoration: none; opacity: 0.85; }
+  /* En la entrada de los nuevos sobran el título y el «Ya tengo cuenta» del
+     final de la caja del alta: los dan los dos botones de arriba. */
+  html.entrada-nuevos #cajaRegistroDatos h1, html.entrada-nuevos #btnYaTengoCuenta { display: none; }
+  @media (max-width: 860px) { .entrada-nuevo { max-width: 420px; } }
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -284,6 +302,12 @@
   </div>
 
   <div class="lado-acceso">
+<!-- Entrada para quien llega de fuera (2026-12-14): ver .entrada-nuevo y el
+     script de debajo de las cajas. -->
+<div class="entrada-nuevo" id="entradaNuevo" hidden>
+  <button type="button" class="btn-empezar" id="btnNuevoEmpezar" aria-controls="cajaRegistroDatos" aria-pressed="true" data-i18n="login.nuevo_empezar">Empezar gratis 14 días</button>
+  <button type="button" class="btn-ya-cuenta" id="btnNuevoEntrar" aria-controls="cajaLogin" aria-pressed="false" data-i18n="login.nuevo_entrar">Ya tengo cuenta · Entrar</button>
+</div>
 <div class="caja" id="cajaLogin">
   <h1>Costaviva</h1>
   <p class="sub" data-i18n="login.accede">Accede con tu cuenta</p>
@@ -405,6 +429,33 @@
     <button type="submit" id="btnGuardarNuevaContrasena" data-i18n="login.guardar_entrar">Guardar y entrar</button>
   </form>
 </div>
+<script>
+  // ¿Llega de fuera? (2026-12-14) Con utm_source (reels, anuncios, la bio),
+  // con ?alta=1 (el botón de /empieza y de las páginas públicas) o desde
+  // /empieza: el alta va primero. «Entra» de /empieza lleva ?entrar=1. Se
+  // decide aquí, sin esperar al módulo (que baja supabase-js), para que no
+  // se vea el login un instante y luego cambie. Quien vuelve del enlace del
+  // email o de Google no pasa por aquí (sin utm ni alta).
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var nuevo = false;
+      if (q.get("entrar") !== "1") {
+        if (q.get("alta") === "1" || q.get("utm_source")) nuevo = true;
+        else if (document.referrer) {
+          var r = new URL(document.referrer);
+          nuevo = r.origin === location.origin && /^\/empieza(\.html)?$/.test(r.pathname);
+        }
+      }
+      window.CV_ENTRADA_NUEVOS = nuevo;
+      if (!nuevo) return;
+      document.documentElement.classList.add("entrada-nuevos");
+      document.getElementById("entradaNuevo").hidden = false;
+      document.getElementById("cajaLogin").style.display = "none";
+      document.getElementById("cajaRegistroDatos").style.display = "block";
+    } catch (e) { window.CV_ENTRADA_NUEVOS = false; }
+  })();
+</script>
     <div class="conseguir-app">
       <p class="conseguir-app-titulo" data-i18n="login.llevatela">Llévatela contigo</p>
       <div class="conseguir-app-fila">
@@ -502,11 +553,25 @@ const cajaNuevaContrasena = document.getElementById("cajaNuevaContrasena");
 const cajaAceptarGoogle = document.getElementById("cajaAceptarGoogle");
 const TODAS_LAS_CAJAS = [cajaLogin, cajaRegistroDatos, cajaRegistroEsperando, cajaNuevaContrasena, cajaAceptarGoogle];
 
+const entradaNuevo = document.getElementById("entradaNuevo");
+const btnNuevoEmpezar = document.getElementById("btnNuevoEmpezar");
+const btnNuevoEntrar = document.getElementById("btnNuevoEntrar");
+
 function mostrarPantalla(caja) {
   TODAS_LAS_CAJAS.forEach((c) => { c.style.display = c === caja ? "block" : "none"; });
+  // Los dos botones de la entrada de los nuevos, solo con el alta o el login.
+  entradaNuevo.hidden = !(window.CV_ENTRADA_NUEVOS && (caja === cajaLogin || caja === cajaRegistroDatos));
+  btnNuevoEmpezar.setAttribute("aria-pressed", String(caja === cajaRegistroDatos));
+  btnNuevoEntrar.setAttribute("aria-pressed", String(caja === cajaLogin));
   // Cada CAPTCHA se prepara solo cuando su caja se ve (ver más abajo).
   if (caja === cajaLogin) asegurarWidgetLogin();
-  if (caja === cajaRegistroDatos) asegurarWidgetRegistro();
+  if (caja === cajaRegistroDatos) {
+    asegurarWidgetRegistro();
+    // Embudo (2026-12-14): se ve el formulario del alta, venga de donde venga
+    // (?alta=1, utm, /empieza, «Crear cuenta», «Empezar gratis»...). Antes
+    // solo se contaba en dos caminos. cvPaso lo cuenta una vez por página.
+    pasoEmbudo("alta_vista");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -648,19 +713,29 @@ function reiniciarTurnstile(clave) {
 
 document.getElementById("btnIrARegistro").addEventListener("click", () => {
   mostrarPantalla(cajaRegistroDatos);
-  pasoEmbudo("alta_vista");
 });
 // /login?alta=1 (2026-09-28): el botón "Prueba 14 días gratis" de las páginas
 // públicas de mareas llega directo al formulario de alta, sin un clic más.
-// Solo cambia qué caja se ve primero; el alta en sí no se toca.
-if (new URLSearchParams(window.location.search).get("alta") === "1") {
+// Desde el 2026-12-14 también quien llega con utm_source o desde /empieza
+// (window.CV_ENTRADA_NUEVOS, script de debajo de las cajas). Solo cambia qué
+// caja se ve primero; el alta en sí no se toca.
+if (window.CV_ENTRADA_NUEVOS) {
   mostrarPantalla(cajaRegistroDatos);
-  pasoEmbudo("alta_vista");
   // Vino a darse de alta: el cursor ya en el email (2026-11-28).
-  try { document.getElementById("emailRegistro").focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  if (new URLSearchParams(window.location.search).get("alta") === "1") {
+    try { document.getElementById("emailRegistro").focus({ preventScroll: true }); } catch (e) { /* nada */ }
+  }
 } else if (cajaLogin.style.display !== "none") {
   asegurarWidgetLogin();
 }
+btnNuevoEmpezar.addEventListener("click", () => {
+  mostrarPantalla(cajaRegistroDatos);
+  try { document.getElementById("emailRegistro").focus({ preventScroll: true }); } catch (e) { /* nada */ }
+});
+btnNuevoEntrar.addEventListener("click", () => {
+  mostrarPantalla(cajaLogin);
+  try { document.getElementById("email").focus({ preventScroll: true }); } catch (e) { /* nada */ }
+});
 document.getElementById("btnYaTengoCuenta").addEventListener("click", () => {
   mostrarPantalla(cajaLogin);
 });
@@ -948,9 +1023,19 @@ const mensajeRegistroEl = document.getElementById("mensajeRegistro");
 // la canjea entrarTrasCanje() como siempre.
 // ---------------------------------------------------------------------------
 const CLAVE_HOJA_GOOGLE = "costaviva.hojaGoogle";
+// Embudo (2026-12-14): de las 10 altas del 12-13/12, 9 fueron con Google y
+// casi todas con el botón de «Entrar», que no contaba nada. Al pulsarlo no se
+// sabe si la cuenta es nueva: se apunta aquí y, si al volver lo es, cuenta
+// como alta_google (no se cuentan los que ya tenían cuenta).
+const CLAVE_GOOGLE_ENTRAR = "costaviva.googleDesdeEntrar";
 function iniciarGoogle() {
+  try { localStorage.removeItem(CLAVE_GOOGLE_ENTRAR); } catch (e) { /* nada */ }
   pasoEmbudo("alta_google");
   irAGoogle(new Date());
+}
+function googleDesdeEntrar() {
+  try { localStorage.setItem(CLAVE_GOOGLE_ENTRAR, "1"); } catch (e) { /* sin almacenamiento: no se cuenta */ }
+  irAGoogle();
 }
 async function irAGoogle(aceptadaEn = null) {
   // Desde «Entrar» no se acepta nada antes (ya tiene cuenta); si resulta ser
@@ -975,13 +1060,13 @@ async function guardarAceptacionGoogle(fecha) {
   // por email (el trigger las deja en false si el metadato no venía).
   if (esCuentaNueva(session.user)) {
     await supabase.rpc("fijar_uso_capturas_estadisticas", { p_usar: true });
-    pasoEmbudo("alta_ok");
   }
   try { localStorage.removeItem(CLAVE_HOJA_GOOGLE); } catch (e) { /* nada */ }
 }
 async function terminarGoogle() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { mostrarMensaje(I18n.t("login.google_error"), "error"); return; }
+  contarVueltaGoogle(session.user);
   if (session.user.user_metadata?.condiciones_alta_version) { await entrarTrasCanje(mensajeEl); return; }
   let guardada = null;
   try { guardada = localStorage.getItem(CLAVE_HOJA_GOOGLE); } catch (e) { /* nada */ }
@@ -991,7 +1076,17 @@ async function terminarGoogle() {
   mostrarPantalla(cajaAceptarGoogle);
 }
 document.getElementById("btnGoogleAlta").addEventListener("click", iniciarGoogle);
-document.getElementById("btnGoogleLogin").addEventListener("click", () => irAGoogle());
+document.getElementById("btnGoogleLogin").addEventListener("click", googleDesdeEntrar);
+// Embudo (2026-12-14): vuelve de Google con la cuenta recién creada (primera
+// vez: sin la aceptación guardada en la cuenta). Es el «alta_enlace» de
+// Google; antes contaba como alta_ok («email del alta enviado»), que no lo es.
+function contarVueltaGoogle(user) {
+  let desdeEntrar = false;
+  try { desdeEntrar = localStorage.getItem(CLAVE_GOOGLE_ENTRAR) === "1"; localStorage.removeItem(CLAVE_GOOGLE_ENTRAR); } catch (e) { /* nada */ }
+  if (!user || !esCuentaNueva(user) || user.user_metadata?.condiciones_alta_version) return;
+  if (desdeEntrar) pasoEmbudo("alta_google");
+  pasoEmbudo("alta_enlace");
+}
 document.getElementById("btnAceptarGoogle").addEventListener("click", async () => {
   document.getElementById("btnAceptarGoogle").disabled = true;
   await guardarAceptacionGoogle(new Date());
