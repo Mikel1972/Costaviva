@@ -140,5 +140,19 @@
   "issue": 894,
   "creadoEn": "2026-12-14T00:59:27.754Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261219-reel-datos-sst-euskadi",
+  "formato": "sst",
+  "zona": "euskadi",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "cambio",
+  "fecha": "2026-12-19",
+  "hora": "18:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-19-sst-euskadi.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-14T09:12:03.001Z",
+  "modo": "secuencia"
  }
 ]
