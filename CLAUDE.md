@@ -8921,8 +8921,7 @@ Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
 **Variante «trepar la pared final»** (2026-12-14, Mikel tras ver la v2 de la
 Nazaré y Kaikōura: «más lento por el cañón», «subir la pared final como
 quien la escala», «salir al cielo viendo lo cerca que está la cabeza del
-faro»). Solo en las zonas con `trepar` (hoy `nazare` y `kaikoura`; Sesimbra
-sigue igual): `tiempos` propios (22,5 s + 2 de cierre); alto mirando el cañón
+faro»). Solo en las zonas con `trepar` (hoy `nazare`, `kaikoura` y `setubal`): `tiempos` propios (22,5 s + 2 de cierre); alto mirando el cañón
 vacío (`altoHasta`); entra en `entrada` y no por el fondo (menos cañón y más
 despacio: ~4 km/s de pico, antes más de 30); el punto mirado va por el fondo
 (`zEje`, metros por vértice, sacados de los datos: el test lo comprueba; la
@@ -8956,6 +8955,17 @@ suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
   que aparece delante de la villa, subiendo más deprisa) y `centroFinal` (el
   punto mirado al final, fuera del eje: la bahía, la Arrábida, Setúbal y
   Tróia llenándose, `rumboFinal: -10`).
+- **Reel v3** (14/12, Mikel: lo mismo que en la Nazaré): `trepar` también
+  aquí. Entra en el eje a −1.000 m (x 25: 17 km de cañón en 6 s), trepa la
+  pared de la cabeza hacia el este (de −346 m a la plataforma a −50 m en
+  ~5 km; la pared no llega a la orilla: el test lo admite con
+  `orilla: false`) y sale al cielo mirando a tierra desde el mar
+  (`centroFinal [46,5, 2,6]`, `rumboFinal: -78`) con la cabeza y la costa en
+  el encuadre. Etiqueta y rótulo del reel: «Praia do Carvalhal» (Grândola,
+  38,3056 N −8,7805 O), la tierra más cercana a la cabeza según los datos
+  (Sesimbra a 24 km, Cabo Espichel a 30, la punta de Tróia a 21): «Em frente
+  à Praia do Carvalhal · mais de 300 m a menos de 10 km» (−300 m a 9,3 km;
+  el test lo comprueba).
 - Robot: zona `pt-setubal` (mercado `pt`, solo `vacia`, máscara en
   `mascaras/`). Borrador del 29/12 en Issue aparte (`soloManual`, cuenta `pt`).
 
