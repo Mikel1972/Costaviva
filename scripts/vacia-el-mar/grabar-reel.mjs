@@ -10,7 +10,7 @@
 // acción en el centro: arriba y abajo quedan ~330 px para títulos.
 //
 // Uso (playwright como en las pruebas del navegador):
-//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/grabar-reel.mjs <vasco|hauraki> <salida.mp4> [--cuadros 0,90,300]
+//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros 0,90,300] [--patron ciudad-cañon|tipo]
 // Con --cuadros solo saca esos PNG (para afinar el guion).
 import { chromium } from "playwright";
 import { mkdirSync, rmSync, statSync, existsSync } from "node:fs";
@@ -18,11 +18,18 @@ import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { prepararContexto, ORIGEN } from "../../test/navegador/web.mjs";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
-import { GUIONES_ZONAS } from "./guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, guionCiudadCanon, guionTipo } from "./guiones.mjs";
 
 const [zona, salida, ...resto] = process.argv.slice(2);
 if (!zona || !salida) { console.error("Uso: node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros a,b,c]"); process.exit(1); }
-const soloCuadros = resto[0] === "--cuadros" ? resto[1].split(",").map(Number) : null;
+const opcion = (k) => { const i = resto.indexOf(`--${k}`); return i >= 0 ? resto[i + 1] : null; };
+const soloCuadros = opcion("cuadros") ? opcion("cuadros").split(",").map(Number) : null;
+// --patron ciudad-cañon | tipo: elegir el guion de una zona de ZONAS_REEL a mano
+// (2026-12-13). «ciudad-cañon» = storyboard de Mikel para la Nazaré (sobre el
+// pueblo → mar adentro por encima → entra por el final del cañón → lo recorre
+// → sube al cielo → gira y vuelve el mar); necesita `eje` (cabecera → fondo) y
+// `puerto` en la zona. Por defecto, el `patron` de la zona.
+const patron = opcion("patron");
 // 540×960 CSS a densidad 2 = 1080×1920: etiquetas legibles en el móvil.
 // VACIA_FPS (p. ej. 6): ensayo rápido del robot en las PR, mismo guion con menos cuadros.
 const FPS = Number(process.env.VACIA_FPS) || 30, W = 540, H = 960, ALTO_UTIL = 630, DPR = 2;
@@ -130,6 +137,7 @@ for (const z of ["vasco", "hauraki"]) {
 }
 // Zonas nuevas (2026-12-13): guion común de scripts/vacia-el-mar/guiones.mjs.
 Object.assign(GUIONES, GUIONES_ZONAS);
+if (patron && ZONAS_REEL[zona]) GUIONES[zona] = /^ciudad-ca[nñ]on$/.test(patron) ? guionCiudadCanon(ZONAS_REEL[zona]) : guionTipo(ZONAS_REEL[zona]);
 const G = GUIONES[zona], pagina = paginaDeZona(zona);
 if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
 const carpeta = join(dirname(salida), `cuadros-${zona}`);

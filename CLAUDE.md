@@ -8807,3 +8807,20 @@ encontradas y arregladas (PR «Embudo NZ y Portugal»):
   (cuota, cadaDias, unaVezPorZona, nunca dos seguidos); sin zona posible, se
   salta. Los borradores se graban uno detrás de otro (`max-parallel: 1`: el
   mismo registro). El vigía diario de disparadores sigue siendo por mercado.
+
+### Patrón de reel «ciudad-cañón» (2026-12-13, storyboard de Mikel para la Nazaré)
+
+Mikel: «Debiera empezar sobrevolando la ciudad y mientras el agua desaparece…»
+y, corregido, «al revés, entra al cañón por el final». `guionCiudadCanon` de
+`scripts/vacia-el-mar/guiones.mjs` (zona con `patron: "ciudad-cañon"`, o
+`grabar-reel.mjs <zona> x.mp4 --patron ciudad-cañon`), tiempos en
+`TIEMPOS_CC`: 0-4 s bajo sobre el pueblo (`puerto`, con foto fina) y el mar ya
+baja; 4-7,5 s mar adentro por encima del cañón vacío hasta su final; 7,5-9 s
+baja y entra por el final girando hacia la costa; 9-15,5 s recorre el `eje`
+(se da de la cabecera al fondo; se vuela al revés) entre las paredes;
+15,5-18,5 s sale por la pared de la cabecera y sube al cielo; 18,5-21,5 s gira
+y el mar vuelve a 0 m; cierre de 2 s. El encuadre final se ajusta con
+`kFinal`, `dFinal`, `elevFinal` y `rumboFinal` (mirando solo mar adentro el
+final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
+derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
+Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
