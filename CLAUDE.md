@@ -6,6 +6,31 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Emails de Supabase Auth en es/en/pt (2026-12-14)
+
+Alta (Confirm signup), enlace para entrar (Magic link), «olvidé mi
+contraseña» (Reset password) y cambio de email (Change email address) en
+español, inglés y portugués europeo: `supabase/templates/<plantilla>.html` y
+los asuntos en `supabase/templates/asuntos.json`. Cuerpo y asunto son
+plantillas de Go que eligen con `user_metadata.idioma` (o, si falta,
+`condiciones_alta_idioma`); sin ninguno, español. `printf "%v"` dentro de
+`with .Data`: un metadato ausente no rompe el envío (probado con
+text/template y html/template de Go). **Viven en el panel de Supabase**
+(Authentication → Emails → Templates): no hay workflow con token de la API
+de gestión, así que un cambio aquí no llega solo; se vuelve a pegar.
+El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
+sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
+entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
+
+## Reels: nunca «mar vasco» (2026-12-14, Mikel, tras el comentario de un seguidor)
+
+El mar es el **golfo de Bizkaia**; si se habla de la costa, el
+**Cantábrico** («costa vasca» sí vale). `scripts/marketing/reels-datos/terminos.mjs`
+lo corrige en los pies de la pieza del robot (`construirPieza`) y en los
+rótulos de «Vacía el mar» (`rotulos()` de guiones.mjs), y
+`test/sin-mar-vasco.test.js` falla si aparece en los generadores, zonas,
+páginas o textos generados. Los Issues ya publicados no se tocan.
+
 ## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
 
 El vigía salía en rojo cada día desde el 11/12. Causas y arreglos:
@@ -583,9 +608,8 @@ infinitivo; tratamiento impersonal o "você" con moderación).
   en.js Y a pt.js. admin.html se queda en español a propósito.
 - **Pendiente (inventario, sin tocar)**: emails (`avisar-fin-prueba.js`:
   bienvenida, aviso y fin de prueba, enchufe; `_lib/invitaciones.js`:
-  invitación; `sos-alerta.js`: SOS a contactos; plantillas de Supabase Auth
-  —enlace de alta y "olvidé mi contraseña"— en el panel de Supabase, un solo
-  idioma), Stripe (productos y precios en EUR en el panel de Stripe,
+  invitación; `sos-alerta.js`: SOS a contactos; las plantillas de Supabase
+  Auth ya van en tres idiomas, ver «Emails de Supabase Auth en es/en/pt»), Stripe (productos y precios en EUR en el panel de Stripe,
   Checkout sin `locale` → idioma del navegador; textos del portal), avisos al
   admin (informe diario, altas: se quedan en español), nombres de spots, ríos,
   boyas, especies, normativa, reglas expertas y zona horaria Europe/Madrid
