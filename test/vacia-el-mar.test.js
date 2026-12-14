@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -179,6 +179,7 @@ test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
 
 test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo entero, puerto a su cota", () => {
   for (const [id, G] of Object.entries(GUIONES_ZONAS)) {
+    if (ZONAS_REEL[id].patron === "ciudad-cañon") continue;   // su propio test, abajo
     const D = zona(id), c = ZONAS_REEL[id];
     const v = { x: 0, y: 0, d: 100 };
     assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, `${id}: foto fina en el puerto del reel`);
@@ -222,24 +223,42 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
   assert.deepEqual(puntoEje([[0, 0], [10, 0]], 0.5), [5, 0]);
 });
 
-// Nazaré (2026-12-13, Mikel): primera zona en portugués. Vuela a lo largo del
-// cañón, del fondo hacia la costa (mirando al este), y acaba en la Nazaré.
-test("nazaré: página en portugués, vuelo por el cañón hacia la costa y rótulos en pt", () => {
+// Nazaré (2026-12-13, Mikel): primera zona en portugués, con el patrón
+// «ciudad-cañón» (storyboard de Mikel): sobre la Nazaré con el mar ya
+// bajando, mar adentro por encima del cañón, entra por el final, lo recorre
+// hasta la cabecera, sube al cielo, gira y el mar vuelve.
+test("nazaré: patrón ciudad-cañón, del pueblo al final del cañón y de vuelta por dentro, rótulos en pt", () => {
   const D = zona("nazare"), c = ZONAS_REEL.nazare, G = GUIONES_ZONAS.nazare;
+  const T = TIEMPOS_CC, v = { x: 0, y: 0, d: 100 };
   assert.equal(D.idioma, "pt");
-  const v = { x: 0, y: 0, d: 100 };
-  const mitad = G.guion((TIEMPOS.recorrer[0] + TIEMPOS.recorrer[1]) / 2, v, D);
-  assert.ok(mitad.rumbo < -45 && mitad.rumbo > -135, `mirando al este (${mitad.rumbo})`);
-  const a = G.guion(TIEMPOS.recorrer[0] + 0.2, v, D), b = G.guion(TIEMPOS.recorrer[1] - 0.2, v, D);
-  assert.ok(b.x > a.x + 40, "del fondo hacia la costa");
-  assert.ok(c.eje[0][0] < c.eje.at(-1)[0]);
+  assert.equal(G.patron, "ciudad-cañon");
+  assert.ok(G.duracion >= 20 && G.duracion <= 23);
+  const e0 = G.guion(0, v, D), e1 = G.guion(1 / 30, v, D);
+  assert.ok(Math.abs(e0.nivel) < 1e-9 && e1.nivel < 0, "el mar baja desde el primer fotograma");
+  assert.ok(Math.hypot(e0.x - c.puerto[0], e0.y - c.puerto[1]) < 0.5 && e0.d < 4, "empieza bajo, sobre la Nazaré");
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en la Nazaré");
+  const alto = G.guion(T.alto[1], v, D);
+  assert.ok(alto.d > 40 && alto.x < c.eje.at(-1)[0] + 2, "mar adentro, alto, hasta el final del cañón");
+  const a = G.guion(T.recorrer[0] + 0.2, v, D), b = G.guion(T.recorrer[1] - 0.2, v, D);
+  assert.ok(b.x > a.x + 60, "dentro del cañón, del fondo hacia la costa");
+  assert.ok(Math.abs(G.guion((T.recorrer[0] + T.recorrer[1]) / 2, v, D).nivel - D.min_m) < 1, "con el mar vacío");
+  assert.ok(G.guion(T.subir[1], v, D).d > 80, "sube al cielo");
+  const gi = G.guion(T.girar[0], v, D).rumbo, gf = G.guion(T.girar[1], v, D).rumbo;
+  assert.ok(Math.abs(((gf - gi + 540) % 360) - 180) > 60, "gira para mirar el cañón y el mar");
+  assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+  for (let t = 0; t <= G.duracion; t += 0.25) {
+    const e = G.guion(t, v, D);
+    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && e.d > 0.5 && Number.isFinite(e.rumbo), `t=${t}`);
+    assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `t=${t}: dentro de la caja`);
+  }
   const R = rotulos("nazare", D, "/pt/esvazia-o-mar/nazare");
   assert.match(R.rotulos[0].texto, /O que há debaixo<br>do mar da Nazaré\?/);
+  assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3);
   assert.match(R.rotulos[0].sub, /^Um canhão de mais de 4\.100 m/);
   assert.equal(R.rotulos[2].sub, "mais de 4.100 m de profundidade");
-  assert.match(R.rotulos[3].texto, /Na Nazaré,<br>com o mar a −30 m/);
-  assert.equal(R.cierre.grande, "Esvazie o mar");
+  assert.equal(R.rotulos.at(-1).texto, "…e o mar volta");
+  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)));
+  assert.equal(R.cierre.comparte, "Envie a quem<br>pesca consigo");
   assert.equal(masDe(-4172, "pt"), "mais de 4.100 m de profundidade");
-  const cab = D.etiquetas.find((e) => e.texto === "Cabeça do canhão");
-  assert.ok(cab.alt_m < -200, "a cabeça do canhão passa dos 200 m");
+  assert.ok(D.etiquetas.find((e) => e.texto === "Cabeça do canhão").alt_m < -200);
 });

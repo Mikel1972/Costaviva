@@ -103,6 +103,87 @@ export function guionTipo(cfg) {
   };
 }
 
+// Patrón «ciudad-cañón» (2026-12-13, Mikel con la Nazaré: «Debiera empezar
+// sobrevolando la ciudad y mientras el agua desaparece…», corregido: «Al
+// revés, entra al cañón por el final»). Para zonas con un cañón que nace
+// junto a un pueblo (`patron: "ciudad-cañon"`; `eje` de la cabecera, junto
+// a la costa, al fondo; `puerto` = el pueblo):
+//   0-4 s     bajo sobre el pueblo (foto fina) y el mar ya baja desde el
+//             primer fotograma (cifra en los 3 primeros segundos);
+//   4-7,5 s   sale mar adentro POR ENCIMA del cañón vacío hasta su final;
+//   7,5-9 s   baja y entra en el cañón por el final, girando hacia la costa;
+//   9-15,5 s  recorre el eje del fondo a la cabecera, entre las paredes;
+//   15,5-18,5 sale por la pared de la cabecera y sube hacia el cielo;
+//   18,5-21,5 gira ~180° para mirar el cañón y el mar abierto, y el mar
+//             vuelve a 0 m; 21,5-22 quieto; luego el cierre (montar-reel.mjs).
+export const TIEMPOS_CC = { gancho: 3, vaciar: [0, 7.5], ciudad: [0, 4], alto: [4, 7.5], entrar: [7.5, 9], recorrer: [9, 15.5], subir: [15.5, 18.5], girar: [18.5, 21.5], llenar: [18.5, 21.5], duracion: 22 };
+
+const angulo = (a) => ((a + 540) % 360) - 180;
+export function guionCiudadCanon(cfg) {
+  const T = TIEMPOS_CC;
+  const { puerto, dEje = 16, elevEje = 30, dPuerto = 2.6, elevPuerto = 50, dAlto = 70, elevAlto = 55, dCielo = 120, elevCielo = 62 } = cfg;
+  const vuelo = [...cfg.eje].reverse();            // del fondo a la cabecera
+  const rumboEn = (k) => {
+    const a = puntoEje(vuelo, Math.max(k - 0.06, 0)), b = puntoEje(vuelo, Math.min(k + 0.06, 1));
+    return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI;
+  };
+  const rDentro = rumboEn(0), rCabeza = rumboEn(1);
+  const fondoEje = vuelo[0], cabeza = vuelo.at(-1), centro = puntoEje(vuelo, cfg.kFinal ?? 0.6);
+  const dFinal = cfg.dFinal ?? 80, elevFinal = cfg.elevFinal ?? 66;
+  // Rumbo final: mar adentro por defecto; `rumboFinal` lo abre hacia un lado para que la costa siga en el encuadre.
+  const rFinal = cfg.rumboFinal ?? rFuera;
+  // Mirando mar adentro: la dirección de conjunto, de la cabecera al fondo.
+  const rFuera = Math.atan2(-(fondoEje[0] - cabeza[0]), fondoEje[1] - cabeza[1]) * 180 / Math.PI;
+  // Pasada la cabecera (hacia el pueblo), donde se sube al cielo.
+  const tras = (() => { const a = puntoEje(vuelo, 0.92); const L = Math.hypot(cabeza[0] - a[0], cabeza[1] - a[1]) || 1; return [cabeza[0] + (cabeza[0] - a[0]) / L * 4, cabeza[1] + (cabeza[1] - a[1]) / L * 4]; })();
+  return {
+    duracion: T.duracion,
+    contador: true,
+    patron: "ciudad-cañon",
+    guion(t, v, D) {
+      const fondo = D.min_m;
+      const kV = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
+      let nivel = fondo * Math.pow(kV, 1.5);
+      // 0-4 s: sobre el pueblo, ya moviéndose hacia el mar y subiendo un poco.
+      const kC = Math.min(t / T.ciudad[1], 1);
+      const sal = 0.25 * kC * kC;
+      let x = mezcla(puerto[0], cabeza[0], sal), y = mezcla(puerto[1], cabeza[1], sal);
+      let d = mezclaLog(dPuerto, dPuerto * 2.2, kC * kC), elev = mezcla(elevPuerto, elevPuerto + 4, kC), rumbo = rFuera;
+      if (t > T.alto[0]) {
+        // Mar adentro, alto, por encima del cañón vacío hasta su final.
+        const k = tramo(t, ...T.alto);
+        const x0 = mezcla(puerto[0], cabeza[0], 0.25), y0 = mezcla(puerto[1], cabeza[1], 0.25);
+        x = mezcla(x0, fondoEje[0], k); y = mezcla(y0, fondoEje[1], k);
+        // Sube deprisa al principio: de cerca, la plataforma (rejilla de 100 m) se ve borrosa.
+        d = mezclaLog(dPuerto * 2.2, dAlto, Math.min(Math.sqrt(k) * 1.4, 1)); elev = mezcla(elevPuerto + 4, elevAlto, k);
+      }
+      if (t > T.entrar[0]) {
+        // Baja y entra por el final, girando para mirar a la costa.
+        const k = tramo(t, ...T.entrar);
+        x = fondoEje[0]; y = fondoEje[1];
+        d = mezclaLog(dAlto, dEje, k); elev = mezcla(elevAlto, elevEje, k); rumbo = rFuera + angulo(rDentro - rFuera) * k;
+      }
+      if (t > T.recorrer[0]) {
+        const k = tramo(t, ...T.recorrer);
+        [x, y] = puntoEje(vuelo, k); d = dEje; elev = elevEje; rumbo = rumboEn(k);
+      }
+      if (t > T.subir[0]) {
+        const k = tramo(t, ...T.subir);
+        x = mezcla(cabeza[0], tras[0], k); y = mezcla(cabeza[1], tras[1], k);
+        d = mezclaLog(dEje, dCielo, k); elev = mezcla(elevEje, elevCielo, k); rumbo = rCabeza;
+      }
+      if (t > T.girar[0]) {
+        const k = tramo(t, ...T.girar);
+        // Encuadre final más cenital y más cerca: mirando mar adentro no se ve el borde del bloque.
+        x = mezcla(tras[0], centro[0], k); y = mezcla(tras[1], centro[1], k);
+        d = mezclaLog(dCielo, dFinal, k); elev = mezcla(elevCielo, elevFinal, k); rumbo = rCabeza + angulo(rFinal - rCabeza) * k;
+      }
+      if (t > T.llenar[0]) nivel = mezcla(fondo, 0, tramo(t, ...T.llenar));
+      return { nivel, x, y, d, elev, rumbo };
+    },
+  };
+}
+
 // Zonas con reel del robot. `rasgo.etiqueta` es el texto de una etiqueta de
 // assets/vacia-el-mar/zonas/<zona>.json: su profundidad real va al rótulo.
 // `revisado: true` = alguien ha mirado los fotogramas (foto nítida en el
@@ -163,18 +244,23 @@ export const ZONAS_REEL = {
   // 2026-12-13 (Mikel): a Nazaré, em português. Voo ao longo do canhão, do
   // fundo (mais de 4.100 m) até à cabeça, quase na praia, e acaba na Nazaré.
   nazare: {
-    revisado: true,   // fotogramas mirados el 13/12: vuelo por el cañón, Nazaré nítida a −30 m
+    revisado: true,   // fotogramas mirados el 13/12 (patrón ciudad-cañón, storyboard de Mikel)
+    patron: "ciudad-cañon",
     sitio: "o mar da Nazaré",
     gancho: "Um canhão de mais de {n} m que começa a 2 km da praia",
-    rasgo: { nombre: "o canhão da Nazaré", frase: "…e voamos pelo<br>canhão da Nazaré", etiqueta: "Canhão da Nazaré" },
+    rasgo: { nombre: "o canhão da Nazaré", frase: "…e entramos no<br>canhão da Nazaré", etiqueta: "Canhão da Nazaré" },
     lugarPuerto: "Nazaré",
-    historia: "Esvaziamos o mar e voamos pelo canhão da Nazaré, do fundo, a {rasgo}, até à cabeça do canhão, que chega quase à praia. Acabamos na Nazaré, com o mar a −30 m: o canhão continua cheio de água junto à costa. E voltamos a enchê-lo.",
+    historia: "Começamos sobre a Nazaré e esvaziamos o mar. Voamos por cima do canhão até ao fim, a {rasgo}, entramos nele e percorremo-lo até à cabeça, mesmo em frente à praia. Saímos pela última parede, subimos ao céu e viramo-nos para ver o mar voltar a encher tudo.",
     datos: "EMODnet Bathymetry, Copernicus DEM, DGT (Ortofotos 2018)",
-    rumboEje: true,
-    // Eixo do canhão (o mais fundo de cada faixa), do fundo para a costa.
-    eje: [[-34, -6.8], [-24, -7], [-12, -9], [0, -8], [8, -5.6], [16, 2], [26, 4.5], [36, 4.3], [41, 2.8]],
-    ria: [43.2, 2.4], puerto: [45.0, 2.5], nivelPuerto: -30, dPuerto: 2.2, dEje: 16, elevEje: 30, dRia: 4,
+    // Eixo do canhão (o mais fundo de cada faixa), da cabeça, junto à praia, para o fundo.
+    eje: [[41, 2.8], [36, 4.3], [26, 4.5], [16, 2], [8, -5.6], [0, -8], [-12, -9], [-24, -7], [-34, -6.8], [-44, -4], [-49, -0.5]],
+    puerto: [45.0, 2.6], dPuerto: 2.6, elevPuerto: 50, dAlto: 70, elevAlto: 55, dEje: 16, elevEje: 30, dCielo: 110, elevCielo: 60,
+    // Al final, de espaldas a la Nazaré mirando el cañón y el mar abierto (la costa en primer plano).
+    kFinal: 0.96, dFinal: 34, elevFinal: 48, rumboFinal: -15,
+    // Sem cota no porto: o mar volta a 0 m (rótulos do padrão).
+    nivelPuerto: 0,
   },
+
   cantabria: {
     revisado: true,
     sitio: "el mar de Cantabria",
@@ -210,7 +296,7 @@ export const ZONAS_REEL = {
   },
 };
 
-export const GUIONES_ZONAS = Object.fromEntries(Object.entries(ZONAS_REEL).map(([z, c]) => [z, guionTipo(c)]));
+export const GUIONES_ZONAS = Object.fromEntries(Object.entries(ZONAS_REEL).map(([z, c]) => [z, c.patron === "ciudad-cañon" ? guionCiudadCanon(c) : guionTipo(c)]));
 
 const menos = "−";
 const miles = (n, idioma) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, idioma === "en" ? "," : ".");
@@ -240,7 +326,18 @@ export function rotulos(zona, D, ruta) {
   if (!eg) throw new Error(`${zona}: la etiqueta del gancho ${c.ganchoEtiqueta} no está en los datos`);
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(eg.alt_m) / 100) * 100, D.idioma));
   const pt = D.idioma === "pt";
-  const lista = pt
+  const TC = TIEMPOS_CC;
+  const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta"] }[pt ? "pt" : en ? "en" : "es"];
+  const pregunta = pt ? `O que há debaixo<br>d${c.sitio}?` : en ? `What's under<br>${c.sitio}?` : `¿Qué hay bajo<br>${c.sitio}?`;
+  const lista = c.patron === "ciudad-cañon"
+    ? [
+        { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
+        { desde: TC.gancho, hasta: TC.entrar[0], texto: L[0] },
+        { desde: TC.entrar[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, pt ? "pt" : en ? "en" : "es") },
+        { desde: TC.subir[0], hasta: TC.llenar[0], texto: L[1] },
+        { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
+      ]
+    : pt
     ? [
         { desde: 0, hasta: T.gancho, texto: `O que há debaixo<br>d${c.sitio}?`, sub: gancho },
         { desde: T.gancho, hasta: T.bajar[0], texto: "Esvaziamos o mar…" },
