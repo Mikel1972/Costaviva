@@ -1,67 +1,13 @@
 {
- "generado": "2026-12-14T22:07:56.803Z",
+ "generado": "2026-12-14T22:15:18.985Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 587,
+  "examenes": 586,
   "suspensos": 2
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
-  "bakio": {
-   "spot": "bakio",
-   "examenes": 36,
-   "suspensos": 2,
-   "errorMedio": 0.09,
-   "racha": 2,
-   "ultimos": [
-    {
-     "fecha": "2026-12-09T12:40:02.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0.2
-    },
-    {
-     "fecha": "2026-12-09T13:10:02.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0.15
-    },
-    {
-     "fecha": "2026-12-09T13:40:01.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0.15
-    },
-    {
-     "fecha": "2026-12-10T12:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.55
-    },
-    {
-     "fecha": "2026-12-11T12:40:02.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0.35
-    }
-   ]
-  },
   "nz-riverton": {
    "spot": "nz-riverton",
    "examenes": 18,
@@ -383,6 +329,60 @@
       0.3
      ],
      "error": 0
+    }
+   ]
+  },
+  "bakio": {
+   "spot": "bakio",
+   "examenes": 35,
+   "suspensos": 2,
+   "errorMedio": 0.09,
+   "racha": 2,
+   "ultimos": [
+    {
+     "fecha": "2026-12-09T12:40:02.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0.2
+    },
+    {
+     "fecha": "2026-12-09T13:10:02.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0.15
+    },
+    {
+     "fecha": "2026-12-09T13:40:01.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0.15
+    },
+    {
+     "fecha": "2026-12-10T12:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0.55
+    },
+    {
+     "fecha": "2026-12-11T12:40:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.6,
+      0.7
+     ],
+     "error": 0.35
     }
    ]
   },
