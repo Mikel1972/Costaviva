@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-14T09:53:35.312Z",
+ "generado": "2026-12-14T09:54:38.176Z",
  "resumen": {
   "ok": 28,
   "viejo": 1,
@@ -66,7 +66,7 @@
     "functions/prevision.js (datosCamarasPorSpot)"
    ],
    "diagnostico": "Si camara_estado es fresca y la app no, revisar datosCamarasPorSpot (límite de filas, filtro). Si no, ver camaras_bd.",
-   "edad_horas": 0.8,
+   "edad_horas": 0.9,
    "estado": "ok",
    "detalle": "158 cámaras, 15 sin señal",
    "fecha": "2026-12-14T09:02:40.842Z"
@@ -376,7 +376,7 @@
     "functions/_lib/copernicus-mar.js"
    ],
    "diagnostico": "Con más de 36 h los spots de NZ se quedan sin olas, agua ni corriente. Mirar fuentes-gratuitas.yml (capas_nz, cuenta de Copernicus).",
-   "edad_horas": 3,
+   "edad_horas": 3.1,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-14T06:50:46.000Z"
@@ -467,7 +467,7 @@
     "scripts/fuentes/descargar-capas.py --region nz"
    ],
    "diagnostico": "Mirar fuentes-gratuitas.yml (job capas_nz).",
-   "edad_horas": 3,
+   "edad_horas": 3.1,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-14T06:51:07.000Z"
@@ -482,7 +482,7 @@
     "scripts/fuentes/descargar-era5.py"
    ],
    "diagnostico": "Mirar fuentes-gratuitas.yml (job pasado).",
-   "edad_horas": 10.1,
+   "edad_horas": 10.2,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-13T23:45:23.000Z"
@@ -546,7 +546,7 @@
    "edad_horas": 0,
    "estado": "ok",
    "detalle": "Creciente, 24 %",
-   "fecha": "2026-12-14T09:53:35.312Z"
+   "fecha": "2026-12-14T09:54:38.176Z"
   },
   {
    "id": "comparativa_fuentes",
@@ -573,7 +573,7 @@
     "scripts/observaciones/"
    ],
    "diagnostico": "Mirar observaciones.yml.",
-   "edad_horas": 136.6,
+   "edad_horas": 136.7,
    "estado": "ok",
    "detalle": "",
    "fecha": "2026-12-08T17:15:26.000Z"
@@ -592,7 +592,7 @@
    "edad_horas": 0,
    "estado": "ok",
    "detalle": "años 2026, 2027 cubiertos",
-   "fecha": "2026-12-14T09:53:35.312Z"
+   "fecha": "2026-12-14T09:54:38.176Z"
   }
  ]
 }
