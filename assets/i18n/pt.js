@@ -1018,6 +1018,8 @@
   "login.codigo_postal": "Código postal",
   "login.continuar": "Continuar",
   "login.ya_tengo_cuenta": "Já tenho conta",
+  "login.nuevo_empezar": "Começar grátis 14 dias",
+  "login.nuevo_entrar": "Já tenho conta · Entrar",
   "login.revisa_email": "Veja o seu email",
   "login.enlace_enviado": "Enviámos-lhe uma ligação para o seu email. Abra-a e entra diretamente, sem palavra-passe. Se não a vir, veja no correio não desejado.",
   "login.volver": "Voltar",

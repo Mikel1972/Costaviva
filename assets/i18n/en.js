@@ -1016,6 +1016,8 @@
   "login.codigo_postal": "Postcode",
   "login.continuar": "Continue",
   "login.ya_tengo_cuenta": "I already have an account",
+  "login.nuevo_empezar": "Start free for 14 days",
+  "login.nuevo_entrar": "I have an account · Sign in",
   "login.revisa_email": "Check your email",
   "login.enlace_enviado": "We have sent a link to your email. Open it and you are straight in, no password needed. If you can't see it, check your spam folder.",
   "login.volver": "Back",
