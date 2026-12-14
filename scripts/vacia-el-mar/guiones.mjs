@@ -278,21 +278,24 @@ export const ZONAS_REEL = {
   // cañones»): vuelo por el eje del cañón, del fondo a la cabecera, entre las
   // paredes, y salida por encima del pueblo.
   kaikoura: {
-    revisado: true,   // fotogramas mirados el 14/12: vuelo bajo hacia la cabecera, península nítida a −20 m
+    revisado: true,   // fotogramas mirados el 14/12 (patrón ciudad-cañón, storyboard de Mikel)
+    patron: "ciudad-cañon",
     sitio: "the sea off Kaikōura",
-    gancho: "A canyon over {n} m deep less than 5 km off the coast",
+    gancho: "Past {n} m, under 5 km from shore",
     ganchoEtiqueta: "Canyon head",
-    rasgo: { nombre: "the Kaikōura Canyon", frase: "…and fly up the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
+    rasgo: { nombre: "the Kaikōura Canyon", frase: "…and into the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
     lugarPuerto: "Kaikōura",
-    historia: "We drain the sea and fly up the Kaikōura Canyon, from {rasgo} to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we come out over Kaikōura with the sea at −20 m, and fill it back up.",
+    historia: "We start over Kaikōura and drain the sea. We fly out over the empty canyon to its far end, {rasgo}, drop in and fly it back to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we climb out over the last wall and turn round to watch the sea fill it all back up.",
     datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
-    rumboEje: true,
-    // Eje del cañón (lo más hondo de cada franja), del fondo a la cabecera.
-    // De lejos, el fondo de −2.000 m es un azul casi liso: el vuelo empieza a
-    // media altura del cañón, bajo y cerca, donde se ven las paredes.
-    eje: [[3, -9.5], [-3, -7], [-8, -6], [-12, -5], [-14.5, -1.5], [-17, 3]],
-    inicio: [-8, 0],   // que el pueblo y la península entren en el primer fotograma
-    ria: [-16.8, 8.5], puerto: [-16.6, 11.2], nivelPuerto: -20, dPuerto: 2.6, dEje: 10, elevEje: 24, dRia: 4,
+    // Eje del cañón (lo más hondo de cada franja), de la cabecera, frente a la
+    // península, al fondo; la cámara lo recorre al revés (patrón ciudad-cañón).
+    eje: [[-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
+    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 60, elevAlto: 55, dEje: 10, elevEje: 24, dCielo: 70, elevCielo: 60,
+    // Al final, girados ~180°: desde encima de la costa, mirando mar adentro
+    // al cañón que se llena, con el pueblo y la península en primer plano
+    // (mirando mar adentro desde el mar, con el mar ya lleno, sale todo azul).
+    kFinal: 1, dFinal: 40, elevFinal: 26, rumboFinal: -165,
+    nivelPuerto: 0,
   },
 };
 

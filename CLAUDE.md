@@ -8671,7 +8671,12 @@ sea lo primero del robot, pero «lo de vaciar, no todas seguidas».
   cuadros). Reel con `rumboEje` (vuelo bajo por el eje, del fondo a la
   cabecera, como el vasco) y `ganchoEtiqueta` (la cifra del gancho sale de la
   cabecera, no del fondo). Cook Strait pasa al mismo vuelo (antes lo veía de
-  lejos a 36 km).
+  lejos a 36 km). Storyboard de Mikel (14/12): Kaikōura usa el patrón
+  «ciudad-cañón» (bajo sobre el pueblo, alto hasta el final del cañón, entra
+  por el fondo, lo recorre hasta la cabecera, sube al cielo y gira ~180°).
+  Mirando mar adentro con el mar ya lleno sale todo azul: el final mira mar
+  adentro desde detrás del pueblo (`rumboFinal: -165`, `dFinal: 40`,
+  `elevFinal: 26`), con el pueblo y la península en primer plano.
 , Mikel a un seguidor: «¡Cantabria va en la
   siguiente!»): talud a −3.317 m a menos de 40 km de la costa (sin nombre de
   cañón: los datos no dicen cuál es); el reel llega a Santander con el mar a
