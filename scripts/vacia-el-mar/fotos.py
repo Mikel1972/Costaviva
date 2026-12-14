@@ -58,6 +58,7 @@ FUENTES = {
     "kaikoura": ["linz-s3"],
     # Solo 2018: la de 2021 acaba justo en la Nazaré y la costura se veía (otra luz y otra estación).
     "nazare": ["dgt-pt-2018"],
+    "setubal": ["dgt-pt-2018"],
 }
 # Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
 # tiene teselas de detalle con foto, así que la general va a 4096 (~20 m/px):
@@ -116,6 +117,12 @@ FINAS = {
         "fuente": "dgt-pt-2018", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
         "caja": (-9.095, 39.575, -9.055, 39.612),
         "pueblos": {"Nazaré": (-9.0708, 39.6014), "Porto da Nazaré": (-9.0745, 39.5855)},
+    },
+    # Sesimbra (2026-12-14): a vila e o porto de pesca, onde começa o reel.
+    "setubal": {
+        "fuente": "dgt-pt-2018", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
+        "caja": (-9.128, 38.430, -9.088, 38.452),
+        "pueblos": {"Sesimbra": (-9.1018, 38.4436), "Porto de Sesimbra": (-9.111, 38.4405)},
     },
     # Kaikōura: el pueblo y la península (el reel sale del cañón por encima).
     "kaikoura": {

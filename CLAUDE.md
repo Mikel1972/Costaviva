@@ -8918,6 +8918,26 @@ final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
 derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
 Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
 
+### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
+
+- **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +
+  Copernicus DEM + DGT 2018, do Cabo Espichel a Tróia e mar adentro até ao
+  fim do canhão (caja −10,05/−8,72 × 37,98/38,58; ×3 en vertical; 7 MB).
+  Cifras de los datos: «Canhão de Setúbal» a −4.272 m (rótulo «mais de
+  4.200 m»), cabeza del cañón a −349 m a ~10 km de la costa de Tróia; el eje
+  pasa a ~17 km al sur de Sesimbra (−980 m). Región:
+  `regiones/canhao-setubal.json`. Sesimbra y no Cascais: Cascais está sobre
+  el cañón de Lisboa, no el de Setúbal.
+- **Reel** (`setubal` en `ZONAS_REEL`, patrón ciudad-cañón): la cabecera está a
+  25 km de Sesimbra y la plataforma de delante es lisa, así que el guion tiene
+  tres opciones nuevas de `guionCiudadCanon` (sin ellas, igual que antes):
+  `haciaInicio`/`rumboInicio`/`dSalida` (0-4 s mirando al sur, al cañón
+  que aparece delante de la villa, subiendo más deprisa) y `centroFinal` (el
+  punto mirado al final, fuera del eje: la bahía, la Arrábida, Setúbal y
+  Tróia llenándose, `rumboFinal: -10`).
+- Robot: zona `pt-setubal` (mercado `pt`, solo `vacia`, máscara en
+  `mascaras/`). Borrador del 29/12 en Issue aparte (`soloManual`, cuenta `pt`).
+
 ## Egress de Supabase: nada lee el bucket sin copia (2026-12-14, aviso de restricción para el 21 dic)
 
 Ciclo 3 dic - 3 ene, a los 11 días: 8,77 GB de "cached egress" (límite 5 GB

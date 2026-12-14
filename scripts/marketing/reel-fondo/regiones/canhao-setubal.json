@@ -1,0 +1,57 @@
+{
+  "id": "canhao-setubal",
+  "caja": {
+    "oeste": -10.05,
+    "este": -8.72,
+    "sur": 37.98,
+    "norte": 38.58
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    "Fotografia: Ortofotos 2018 © Direção-Geral do Território (DGT), CC BY 4.0"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Sesimbra",
+      "tipo": "pueblo",
+      "lon": -9.1018,
+      "lat": 38.4436
+    },
+    {
+      "texto": "Setúbal",
+      "tipo": "pueblo",
+      "lon": -8.8926,
+      "lat": 38.5244
+    },
+    {
+      "texto": "Cabo Espichel",
+      "tipo": "pueblo",
+      "lon": -9.2155,
+      "lat": 38.4138
+    },
+    {
+      "texto": "Cabeça do canhão",
+      "tipo": "rasgo",
+      "lon": -8.88,
+      "lat": 38.30,
+      "minimo_radio_km": 2
+    },
+    {
+      "texto": "Canhão de Setúbal",
+      "tipo": "rasgo",
+      "lon": -9.85,
+      "lat": 38.10,
+      "minimo_radio_km": 3
+    },
+    {
+      "texto": "Plataforma continental",
+      "tipo": "rasgo",
+      "lon": -8.98,
+      "lat": 38.38
+    }
+  ]
+}
