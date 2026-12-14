@@ -126,5 +126,19 @@
   "issue": 893,
   "creadoEn": "2026-12-14T00:37:28.172Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261223-reel-datos-vacia-nz-canterbury",
+  "formato": "vacia",
+  "zona": "nz-canterbury",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "vaciar",
+  "fecha": "2026-12-23",
+  "hora": "19:30",
+  "fichero": "assets/marketing/reels/datos/2026-12-23-vacia-nz-canterbury.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-14T00:59:27.754Z",
+  "modo": "a mano"
  }
 ]
