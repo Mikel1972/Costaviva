@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-14T08:40:04.823Z",
+ "actualizado": "2026-12-14T09:10:38.866Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-07T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-07T09:10:01.598Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
