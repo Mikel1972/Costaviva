@@ -7164,6 +7164,21 @@ Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad
 - Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
 - Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
 
+### 2026-12-14 08:30 UTC — robot de experiencia de usuario (rutina)
+
+**Aviso de dato viejo:** `datos-robots/experiencia/ultima.json` dice `generado_en` 2026-12-07T02:45Z (7 días; el commit del fichero en main es del 13/12 pero el contenido sigue siendo del 7/12). El sondeo dominical del 13/12 no refrescó el dato o no se comiteó: revisar `robot-experiencia-usuario.yml`. Todo lo de abajo es del 7/12.
+
+**Qué miré:** 105 spots compactos (marea, presión, bloque actual), 12 completos, boyas, casos límite y la salida de diario de prueba.
+
+**Todo bien:** `spots_con_error` vacío y avisos del sondeo vacíos. Mareas coherentes por zona (Cantábrico ~4,3 m en Ondarroa/Mutriku/Deba; Mediterráneo 0-0,6 m; Canarias 1,6 m), presión 1024-1036 hPa, agua 15,1 °C en Bakio en diciembre, fuentes copernicus+metno. Casos límite con error claro (400/404 JSON). Diario: sin diferencias entre enviado y guardado, la cuenta B ni la ve ni la borra, y se borró (204, ya no existe).
+
+**Hallazgos:**
+1. `/identificar-captura` sin sesión respondió 404 con la página HTML «Página no encontrada», no 401/403. La ruta está en `functions/_lib/rutas-publicas.js:108` y existe `functions/identificar-captura.js`, así que no debería ser 404; no gasta IA, pero el sondeo pudo pedir con GET en vez de POST o la ruta no resuelve. Por comprobar (leve).
+2. Palma: alturas de marea negativas (bajamar -0,19 m, pleamar -0,12 m del día 8; rango de 7 cm). Un usuario espera un número positivo; viene de referenciar al nivel medio del puerto (`functions/_lib/marea-referencia.js`). Cosmético.
+3. `coefAbrigo` null en 97 spots y `coefCosta` null en 84: parece estructural (solo los abrigados llevan coeficiente), no fallo.
+
+**Pendiente para la próxima pasada:** confirmar por qué `ultima.json` no se refrescó; que `sondear.mjs` pida `/identificar-captura` con POST sin cuerpo y registre método y content-type.
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
