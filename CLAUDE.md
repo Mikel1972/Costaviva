@@ -8918,6 +8918,27 @@ final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
 derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
 Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
 
+**Variante «trepar la pared final»** (2026-12-14, Mikel tras ver la v2 de la
+Nazaré y Kaikōura: «más lento por el cañón», «subir la pared final como
+quien la escala», «salir al cielo viendo lo cerca que está la cabeza del
+faro»). Solo en las zonas con `trepar` (hoy `nazare` y `kaikoura`; Sesimbra
+sigue igual): `tiempos` propios (22,5 s + 2 de cierre); alto mirando el cañón
+vacío (`altoHasta`); entra en `entrada` y no por el fondo (menos cañón y más
+despacio: ~4 km/s de pico, antes más de 30); el punto mirado va por el fondo
+(`zEje`, metros por vértice, sacados de los datos: el test lo comprueba; la
+página acepta la altura del punto mirado en `vista` solo con `?grabar=1`),
+`dEjeFin`/`elevEjeFin` acercan la cámara al llegar; `trepar.ruta` ([x, y, z])
+sube del pie de la pared a la orilla con la cámara baja (`d`, `elev`) mirando
+pendiente arriba; sale al cielo retrocediendo hasta `centroFinal` con la
+cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
+(grabar-reel.mjs la añade al JSON de la zona en la grabación; la página
+pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
+y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
+0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
+orilla). Kaikōura va más alto por dentro (`dEje` 40 → 18): su fondo de GEBCO
+suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
+(x −22).
+
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 
 - **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +
