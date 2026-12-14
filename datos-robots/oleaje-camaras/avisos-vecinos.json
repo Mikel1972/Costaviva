@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-14T10:09:44.198Z",
+ "actualizado": "2026-12-14T10:39:42.476Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "deba",
    "alto": 3,
@@ -37,15 +29,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-08T00:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-07T10:31:39.462Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
