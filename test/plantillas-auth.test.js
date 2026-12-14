@@ -59,12 +59,16 @@ test("las plantillas están en los tres idiomas, con el enlace en cada uno", () 
   }
 });
 
-test("asuntos en los tres idiomas, con la misma elección de idioma", () => {
+test("asuntos en los tres idiomas y de 255 caracteres como mucho", () => {
   for (const n of PLANTILLAS) {
     const a = ASUNTOS[n];
-    assert.ok(typeof a === "string" && a.startsWith(CABECERA), `${n}: asunto`);
+    // Supabase limita el asunto a 255 caracteres (2026-12-14): cabecera corta
+    // que solo mira user_metadata.idioma; el cuerpo mantiene la completa.
+    const CAB_ASUNTO = '{{$i := printf "%v" .Data.idioma}}';
+    assert.ok(typeof a === "string" && a.startsWith(CAB_ASUNTO), `${n}: asunto`);
+    assert.ok(a.length <= 255, `${n}: asunto de ${a.length} caracteres (máx. 255)`);
     assert.doesNotMatch(a, /\n/, `${n}: el asunto es una sola línea`);
-    const m = a.slice(CABECERA.length).match(/^\{\{ if eq \$i "en" \}\}([^{}]+)\{\{ else if eq \$i "pt" \}\}([^{}]+)\{\{ else \}\}([^{}]+)\{\{ end \}\}$/);
+    const m = a.slice(CAB_ASUNTO.length).match(/^\{\{if eq \$i "en"\}\}([^{}]+)\{\{else if eq \$i "pt"\}\}([^{}]+)\{\{else\}\}([^{}]+)\{\{end\}\}$/);
     assert.ok(m, `${n}: asunto con ramas en, pt y es`);
     const [, en, pt, es] = m;
     assert.ok(new Set([en, pt, es]).size === 3, `${n}: tres asuntos distintos`);
