@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-14T14:08:07.512Z",
- "lineasHistorial": 17649,
+ "fecha": "2026-12-14T14:38:14.687Z",
+ "lineasHistorial": 17658,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
@@ -237,9 +237,9 @@
    "correlacion": -0.038
   },
   "sopelana/principal": {
-   "a": 2.1692,
+   "a": 2.1717,
    "p": 0.5,
-   "n": 360,
+   "n": 361,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 19,
    "franjasClaude": [
