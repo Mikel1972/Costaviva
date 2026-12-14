@@ -164,3 +164,38 @@ test("workflow: sin IA, sin pull_request, programado solo con FUENTES_GRATUITAS 
   const codigo = py.split('"""')[2];
   assert.doesNotMatch(codigo, /hfrnode|emodnet/i);
 });
+
+// 2026-12-14: el schedule de corrientes-radar.yml salía 1-2 veces al día y el
+// vigía (14 h) se ponía en rojo. Lo lanza prevision-precalculada.yml (pg_cron
+// cada 30 min) cuando indice.json tiene 5 h 45 min o más.
+import { decidirLanzamiento, LANZAR_HORAS, ESPERA_MIN } from "../scripts/fuentes/lanzar-radar-hf.mjs";
+import { CAMPOS } from "../scripts/vigia/frescura-campos.mjs";
+
+test("lanzar el radar HF: por edad, sin repetir mientras hay una ejecución reciente", () => {
+  const ahora = Date.parse("2026-12-14T10:00:00Z");
+  const hace = (h) => new Date(ahora - h * 3600e3).toISOString();
+  assert.equal(LANZAR_HORAS, 5.75);
+  assert.equal(ESPERA_MIN, 90);
+  assert.equal(decidirLanzamiento({ lastModified: hace(3), ahora }).lanzar, false);
+  assert.equal(decidirLanzamiento({ lastModified: hace(6), ahora }).lanzar, true);
+  assert.equal(decidirLanzamiento({ lastModified: null, ahora }).lanzar, true, "sin fecha: lanzar");
+  const enCurso = decidirLanzamiento({ lastModified: hace(7), ahora, runs: [{ created_at: hace(0.5), status: "in_progress" }] });
+  assert.equal(enCurso.lanzar, false);
+  assert.match(enCurso.motivo, /menos de 90 min/);
+  assert.equal(decidirLanzamiento({ lastModified: hace(7), ahora, runs: [{ created_at: hace(2), status: "completed" }] }).lanzar, true);
+  // Umbral de lanzamiento + espera entre intentos + la pasada (~2 min) caben
+  // holgados en las 14 h del vigía.
+  assert.ok(LANZAR_HORAS + ESPERA_MIN / 60 + 0.5 < CAMPOS.find((c) => c.id === "corrientes_radar_hf").max_horas);
+});
+
+test("prevision-precalculada.yml lanza corrientes-radar.yml con el GITHUB_TOKEN, sin tumbar la previsión", () => {
+  const y = readFileSync(new URL("../.github/workflows/prevision-precalculada.yml", import.meta.url), "utf8");
+  assert.match(y, /actions: write/);
+  const paso = y.slice(y.indexOf("name: Radar HF"));
+  assert.match(paso, /continue-on-error: true/);
+  assert.match(paso, /!cancelled\(\)/);
+  assert.match(paso, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(paso, /lanzar-radar-hf\.mjs/);
+  const r = readFileSync(new URL("../.github/workflows/corrientes-radar.yml", import.meta.url), "utf8");
+  assert.match(r, /workflow_dispatch:/);
+});

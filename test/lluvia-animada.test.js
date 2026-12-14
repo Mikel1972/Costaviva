@@ -15,7 +15,7 @@ import {
 } from "../assets/js/lluvia-animada.js";
 import {
   VENTANA, sello, desdeSello, claveToma, prefijosDia, parsearListado, tomasVentana,
-  parsearIfds, teselasVentana, empaquetar,
+  parsearIfds, teselasVentana, empaquetar, urlListado, siguienteToken, BUCKETS, S3_BASE,
 } from "../functions/_lib/radar-opera.js";
 import { deflateSync } from "node:zlib";
 
@@ -185,6 +185,31 @@ test("listado del bucket: solo DBZH .tiff, ventana de 3 h hasta la última", () 
   const v = tomasVentana(horas).map((t) => sello(t));
   assert.deepEqual(v, ["202610080740", "202610080745", "202610081035", "202610081040"]);
   assert.deepEqual(tomasVentana([]), []);
+});
+
+// 2026-12-14: el bucket de cloudferro dejó de recibir tomas tras la caída del
+// 11/11 (EUMETNET movió el servicio el 2026-12-08). Principal + respaldo, y el
+// listado empieza en la ventana: el día trae ~940 claves (DBZH, RATE y ACRR,
+// h5 y tiff) y sin `start-after` el corte de 1000 perdería las más nuevas.
+test("buckets de OPERA: el nuevo principal y el de respaldo, nunca el de cloudferro", () => {
+  assert.equal(S3_BASE, "https://s3.r1.cloud.eumetsat.int/openradar-24h/");
+  assert.deepEqual(BUCKETS, [S3_BASE, "https://object-store.os-api.cci1.ecmwf.int/openradar-24h-backup/"]);
+  assert.ok(BUCKETS.every((b) => !b.includes("cloudferro")));
+});
+
+test("listado: empieza en la primera toma de la ventana y sigue páginas truncadas", () => {
+  const u = new URL(urlListado(S3_BASE, "2026/12/14/OPERA/COMP/", Date.parse("2026-12-14T05:37:00Z")));
+  assert.equal(u.searchParams.get("list-type"), "2");
+  assert.equal(u.searchParams.get("prefix"), "2026/12/14/OPERA/COMP/");
+  assert.equal(u.searchParams.get("start-after"), "2026/12/14/OPERA/COMP/OPERA@20261214T0537");
+  // Ventana que empieza ayer: en el prefijo de hoy no corta nada.
+  const ayer = new URL(urlListado(S3_BASE, "2026/12/14/OPERA/COMP/", Date.parse("2026-12-13T22:10:00Z")));
+  assert.ok(ayer.searchParams.get("start-after") < "2026/12/14/OPERA/COMP/OPERA@20261214T0000");
+  const pag2 = new URL(urlListado(S3_BASE, "2026/12/14/OPERA/COMP/", 0, "abc=="));
+  assert.equal(pag2.searchParams.get("continuation-token"), "abc==");
+  assert.equal(pag2.searchParams.get("start-after"), null);
+  assert.equal(siguienteToken("<IsTruncated>false</IsTruncated>"), null);
+  assert.equal(siguienteToken("<IsTruncated>true</IsTruncated><NextContinuationToken>x&amp;y</NextContinuationToken>"), "x&y");
 });
 
 // GeoTIFF sintético con la misma forma que el de OPERA: imagen completa

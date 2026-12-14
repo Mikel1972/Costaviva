@@ -6,6 +6,40 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
+
+El vigía salía en rojo cada día desde el 11/12. Causas y arreglos:
+
+- **Radar de lluvia, 0 tomas**: EUMETNET cambió de proveedor tras la caída
+  del 11/11 y desde el 2026-12-08 el bucket es
+  `s3.r1.cloud.eumetsat.int/openradar-24h` (respaldo
+  `object-store.os-api.cci1.ecmwf.int/openradar-24h-backup`, mismas claves y
+  mismo GeoTIFF); el de cloudferro ya no recibe tomas. `BUCKETS` de
+  `functions/_lib/radar-opera.js`: `tomas.js` y `toma.js` prueban el
+  principal y luego el respaldo. El listado empieza en la ventana
+  (`start-after`, `urlListado`) y sigue páginas: el día trae ~940 claves
+  (DBZH, RATE y ACRR) y el corte de 1000 perdería las últimas. Retraso visto
+  el 14/12: ~15-20 min (antes 5-10).
+- **Caudales**: el Sella salía null porque el SAIH Cantábrico renombró
+  «Arriondas» a «Arriondas - Sella»; ahora se busca por código de estación
+  (`CAUDAL_CANTABRICO_ESTACIONES`, 1292 el Sella). El Júcar: saih.chj.es
+  contesta «Request Rejected» (cortafuegos) a toda petición automática desde
+  el 2026-12-02; **no se salta**. Sus ríos salen null y el motivo en
+  `caudales.errores.jucar` (`unirCaudales`, por cuenca; antes un `error`
+  tapaba los demás). En el vigía va en `CAUDALES_SIN_SERVICIO` con fecha de
+  revisión (15/01/2027): se ve en el detalle, no pone rojo hasta esa fecha.
+  Un río null con su cuenca respondiendo SÍ es rojo.
+- **Radar HF (16 h > 14 h)**: el `schedule` de `corrientes-radar.yml` salía
+  1-2 veces al día (trampa 15). Sin migración: el último paso de
+  `prevision-precalculada.yml` (pg_cron cada 30 min) lo lanza con
+  workflow_dispatch y el `GITHUB_TOKEN` (`actions: write`) si
+  `corrientes-radar/indice.json` tiene 5 h 45 min o más y no hay una
+  ejecución suya de los últimos 90 min (`scripts/fuentes/lanzar-radar-hf.mjs`).
+  El umbral de 14 h se queda: los datos ya llegan con 4-5 h de retraso y el
+  planificador solo enseña los de ≤ 12 h.
+- Claves de bloque nuevas clasificadas: `alturaModelo` (previsión),
+  `fuenteAltura` y `factorCamara` (cámaras).
+
 ## Embudo del alta: contadores y entrada de los nuevos (2026-12-14, Mikel: «sí»)
 
 Del 11 al 14/12: 10 altas (9 con Google, 1 por email) y el embudo contaba
@@ -2433,8 +2467,9 @@ la del modelo IBI; esto es «lo medido hace unas horas».
   costa no tienen dato (frente a Getaria el primero sale a ~12 km).
 - **Robot** `scripts/fuentes/descargar-radar-hf.py` (netCDF4 1.7.2 y numpy
   fijos en `requirements-radar.txt`), workflow propio
-  `corrientes-radar.yml` (02:47, 08:47, 14:47 y 20:47 UTC con
-  `FUENTES_GRATUITAS=true`, y a mano; pausa; sin `pull_request`). Baja el
+  `corrientes-radar.yml` (lo lanza `prevision-precalculada.yml` cuando
+  `indice.json` tiene ≥ 5 h 45 min; schedule de respaldo 02:47, 08:47, 14:47
+  y 20:47 UTC con `FUENTES_GRATUITAS=true`, y a mano; pausa; sin `pull_request`). Baja el
   fichero de hoy y el de ayer de cada red; solo celdas-hora con `QCflag`,
   `GDOP_QC` y `VART_QC` = 1, < 3 m/s y a ≤ 30 km de algún spot o boya
   (`puntos.mjs`). Sube a `fuentes-gratuitas/corrientes-radar/`:
@@ -3989,7 +4024,8 @@ pasa de 20 min).
   usa **una cada 10 min y siempre la última publicada** (decisión de Mikel
   2026-10-08, `submuestrear()`): ~19 tomas en 3 h; el refresco de cada
   minuto mete la nueva al momento.
-  Bucket S3 público de 24 h `s3.waw3-1.cloudferro.com/openradar-24h`, sin
+  Bucket S3 público de 24 h `s3.r1.cloud.eumetsat.int/openradar-24h` (desde
+  el 2026-12-14; antes cloudferro, ver «Vigía de frescura en rojo»), sin
   clave ni coste. **Licencia CC BY 4.0** ("EUMETNET ... has decided to
   distribute these products under the CC BY 4.0 license",
   github.com/EUMETNET/openradardata-documentation). Atribución en el mapa.

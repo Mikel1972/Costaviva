@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CAMPOS, CLAVES_PREVISION, CLAVES_SPOT, CLAVES_BLOQUE } from "../scripts/vigia/frescura-campos.mjs";
+import { CAMPOS, CLAVES_PREVISION, CLAVES_SPOT, CLAVES_BLOQUE, CUENCAS_CAUDAL, CAUDALES_SIN_SERVICIO } from "../scripts/vigia/frescura-campos.mjs";
+import { CUENCAS_CAUDAL as CUENCAS_PREVISION, unirCaudales, parsearCaudalJucar } from "../functions/prevision.js";
 import { EXTRACTORES, aMs, madridAUtc, evaluar, clavesSinUmbral, textoInforme, resultadoJson, formatoEdad } from "../scripts/vigia/frescura-logica.mjs";
 
 const H = 3600 * 1000;
@@ -98,7 +99,7 @@ test("extractores de /prevision", () => {
     ],
     turbidez: { x: { actualizado: "2026-10-11" }, y: { actualizado: "2026-10-12" } },
     camaras: { x: { comprobadoEn: "2026-12-02T21:30:00Z", sinSenal: true } },
-    caudales: { besaya: { actualizado: "22:50 | 02-12-2026" }, sella: null, error: "Error: no se encontró el array de aforos" },
+    caudales: { besaya: { caudal: 4.2, actualizado: "22:50 | 02-12-2026" }, sella: null, error: "Error: no se encontró el array de aforos" },
     rayosNacional: { actualizado: "2026-12-02T20:00:00Z" },
     monteRios: { r: { p: { actualizado: "2026-12-02T00:10:00Z" } } },
   };
@@ -150,4 +151,70 @@ test("formatoEdad", () => {
   assert.equal(formatoEdad(13.24), "13.2 h");
   assert.equal(formatoEdad(72), "3 días");
   assert.equal(formatoEdad(null), "?");
+});
+
+// 2026-12-14: caudales por cuenca. El Júcar (saih.chj.es) rechaza las
+// peticiones automáticas desde el 2026-12-02; el Sella salía null por una
+// estación renombrada. Ninguno de los dos debe esconderse.
+test("caudales: la lista de cuencas del vigía es la de /prevision", () => {
+  assert.deepEqual(CUENCAS_CAUDAL, CUENCAS_PREVISION);
+  for (const [k, v] of Object.entries(CAUDALES_SIN_SERVICIO)) {
+    assert.ok(k in CUENCAS_CAUDAL, k);
+    assert.match(v.desde, /^\d{4}-\d{2}-\d{2}$/, k);
+    assert.match(v.revisar, /^\d{4}-\d{2}-\d{2}$/, k);
+    assert.ok(v.motivo.length > 20, k);
+    // Una excepción no puede durar más de ~3 meses sin volver a mirarla.
+    assert.ok(Date.parse(v.revisar) - Date.parse(v.desde) <= 100 * 24 * H, `${k}: revisar antes`);
+  }
+});
+
+test("unirCaudales: una cuenca caída saca sus ríos null y su motivo, sin tapar las demás", () => {
+  const ok = { caudal: 1, actualizado: "10:15 | 14-12-2026" };
+  const u = unirCaudales({
+    cantabrico: { sella: ok, besaya: ok, pas: ok, ason: ok, eo: ok },
+    jucar: { error: "Error: saih.chj.es rechaza" },
+    segura: { error: "Error: HTTP 500" },
+    galicia: { lagares: { caudal: 2 } },
+    catalunya: { tordera: ok, muga: null },
+  });
+  assert.equal(u.jucar, null);
+  assert.equal(u.turia, null);
+  assert.equal(u.segura, null);
+  assert.deepEqual(Object.keys(u.errores).sort(), ["jucar", "segura"]);
+  assert.equal(u.muga, null);
+  assert.equal(unirCaudales({ cantabrico: {}, jucar: {}, segura: {}, galicia: {}, catalunya: {} }).errores, undefined);
+});
+
+test("Júcar: la página «Request Rejected» del cortafuegos da un error claro", () => {
+  const rechazo = "<html><head><title>Request Rejected</title></head><body>The requested URL was rejected.</body></html>";
+  assert.throws(() => parsearCaudalJucar(rechazo), /rechaza las peticiones automáticas/);
+  assert.throws(() => parsearCaudalJucar("<html></html>"), /array de aforos/);
+  const v = parsearCaudalJucar('<script>let aforos = [{"fldTNombre":"EA 89 HUERTO MULET","lastValue":"12.345","lastValueFecha":"14/12/2026 10:00"}];</script>');
+  assert.equal(v.jucar.caudal, 12.35);
+  assert.equal(v.turia, null);
+});
+
+test("vigía de caudales: cuenca conocida caída = aviso hasta su revisión; río suelto sin dato = rojo", () => {
+  const sin = { jucar: { desde: "2026-12-02", revisar: "2027-01-15", motivo: "cortafuegos de saih.chj.es" } };
+  const ok = { caudal: 1, actualizado: "10:15 | 14-12-2026" };
+  const base = { sella: ok, besaya: ok, pas: ok, ason: ok, eo: ok, jucar: null, turia: null, mijares: null, segura: { caudal: 3 }, lagares: { caudal: 2 }, tordera: ok, muga: ok, errores: { jucar: "Error: saih.chj.es rechaza" } };
+  const hoy = Date.parse("2026-12-14T12:00:00Z");
+  const a = EXTRACTORES.caudales({ caudales: base }, { ahora: hoy, sinServicio: sin });
+  assert.equal(a.problema, undefined);
+  assert.match(a.detalle, /9 de 12 ríos con dato/);
+  assert.match(a.detalle, /jucar sin servicio conocido desde 2026-12-02/);
+  assert.equal(a.fecha, aMs("10:15 | 14-12-2026"));
+  const tarde = EXTRACTORES.caudales({ caudales: base }, { ahora: Date.parse("2027-01-16T12:00:00Z"), sinServicio: sin });
+  assert.match(tarde.problema, /pasó su fecha de revisión/);
+  const sella = EXTRACTORES.caudales({ caudales: { ...base, sella: null } }, { ahora: hoy, sinServicio: sin });
+  assert.match(sella.problema, /sin dato de sella con su cuenca respondiendo/);
+  const otra = EXTRACTORES.caudales({ caudales: { ...base, segura: null, errores: { ...base.errores, segura: "HTTP 500" } } }, { ahora: hoy, sinServicio: sin });
+  assert.match(otra.problema, /la cuenca segura falla/);
+  const vuelve = EXTRACTORES.caudales({ caudales: { ...base, jucar: ok, turia: ok, mijares: ok, errores: undefined } }, { ahora: hoy, sinServicio: sin });
+  assert.equal(vuelve.problema, undefined);
+  assert.match(vuelve.detalle, /vuelve a responder/);
+});
+
+test("claves de bloque de la corrección por cámara tienen campo", () => {
+  for (const k of ["alturaModelo", "fuenteAltura", "factorCamara"]) assert.ok(k in CLAVES_BLOQUE, k);
 });

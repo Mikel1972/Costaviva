@@ -10,8 +10,14 @@
 //   4.0 license" (github.com/EUMETNET/openradardata-documentation,
 //   docs/1-ORD-API-overview.md). Uso comercial permitido con atribución.
 //   Incluye los radares de AEMET (España), IPMA (Portugal) y Météo-France.
-// - Acceso: bucket S3 público de 24 h (s3.waw3-1.cloudferro.com/openradar-24h),
-//   sin clave y sin coste. NO manda cabeceras CORS, por eso pasa por aquí.
+// - Acceso: bucket S3 público de 24 h, sin clave y sin coste. NO manda
+//   cabeceras CORS, por eso pasa por aquí. Desde el 2026-12-08 el principal
+//   es s3.r1.cloud.eumetsat.int/openradar-24h y el de respaldo
+//   object-store.os-api.cci1.ecmwf.int/openradar-24h-backup (mismas claves).
+//   El de antes (s3.waw3-1.cloudferro.com) dejó de recibir tomas con la caída
+//   del proveedor del 11/11 (docs/1-ORD-API-overview.md de
+//   EUMETNET/openradardata-documentation): el radar de la app se quedó sin
+//   tomas hasta el 2026-12-14 y el vigía de frescura lo marcaba cada día.
 // - Formato: GeoTIFF "cloud optimized", 3800x4400 px de 1 km en Lambert
 //   azimutal equivalente (lat0 55, lon0 10, x0 1 950 000, y0 -2 100 000),
 //   float32, 2 bandas (dBZ y calidad), deflate, teselas de 512 px y vistas
@@ -23,7 +29,9 @@
 // no lo permite): reenvía las teselas comprimidas que cubren España y
 // Portugal, y el navegador las descomprime y pinta (assets/js/lluvia-animada.js).
 
-export const S3_BASE = "https://s3.waw3-1.cloudferro.com/openradar-24h/";
+export const S3_BASE = "https://s3.r1.cloud.eumetsat.int/openradar-24h/";
+export const S3_RESPALDO = "https://object-store.os-api.cci1.ecmwf.int/openradar-24h-backup/";
+export const BUCKETS = [S3_BASE, S3_RESPALDO];
 export const HORAS_VENTANA = 3;
 // Ventana de la vista de 4 km (nivel con 950 px de ancho) que cubre lat
 // 34,5-45,5 y lon -11 a 5 (Península, Baleares, golfo de Bizkaia). Calculada
@@ -67,6 +75,25 @@ export function prefijosDia(ahoraMs, horas = HORAS_VENTANA) {
     if (!out.includes(p)) out.push(p);
   }
   return out;
+}
+
+// URL del ListObjectsV2 de un prefijo de día. El día trae también ACRR y RATE
+// (h5 y tiff, ~940 claves al día): sin `start-after` el listado de 1000 se
+// quedaría corto a última hora y perdería las tomas más nuevas, así que se
+// empieza en la primera que hace falta (`desdeMs`).
+export function urlListado(base, prefijo, desdeMs, token = null) {
+  const q = new URLSearchParams({ "list-type": "2", prefix: prefijo });
+  if (token) q.set("continuation-token", token);
+  else if (Number.isFinite(desdeMs)) q.set("start-after", `${prefijo}OPERA@${sello(desdeMs).slice(0, 8)}T${sello(desdeMs).slice(8)}`);
+  return `${base}?${q}`;
+}
+
+// Token para la página siguiente de un listado truncado, o null.
+export function siguienteToken(xml) {
+  const s = String(xml || "");
+  if (!/<IsTruncated>true<\/IsTruncated>/.test(s)) return null;
+  const m = /<NextContinuationToken>([^<]+)<\/NextContinuationToken>/.exec(s);
+  return m ? m[1].replace(/&amp;/g, "&") : null;
 }
 
 // Horas (ms) de las tomas DBZH .tiff de un ListObjectsV2 de S3.

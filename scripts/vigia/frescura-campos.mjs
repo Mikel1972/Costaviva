@@ -111,7 +111,7 @@ export const CAMPOS = [
     max_horas: 6,
     workflow_productor: "ninguno: en vivo desde las confederaciones (SAIH)",
     ficheros: ["functions/prevision.js (datosCaudalTodos y los datosCaudal* de cada cuenca)"],
-    diagnostico: "Una cuenca con `error` es que su web cambió (p. ej. «no se encontró el array de aforos» = saih.chj.es, Júcar). Mirar la función de esa cuenca.",
+    diagnostico: "`caudales.errores.<cuenca>` dice qué cuenca falla y por qué; sus ríos salen null. Un río null con su cuenca respondiendo = la estación cambió de nombre o de código en la web (caso del Sella el 2026-12: «Arriondas» pasó a «Arriondas - Sella»): mirar CAUDAL_CANTABRICO_ESTACIONES / la función de esa cuenca. Las cuencas caídas por causas ajenas están en CAUDALES_SIN_SERVICIO (abajo) con fecha de revisión: pasada la fecha, vuelve a rojo.",
   },
   {
     id: "estaciones_aemet",
@@ -263,9 +263,9 @@ export const CAMPOS = [
     lector: "storage",
     ruta: "corrientes-radar/indice.json",
     max_horas: 14,
-    workflow_productor: "corrientes-radar.yml (02:47, 08:47, 14:47 y 20:47 UTC)",
+    workflow_productor: "corrientes-radar.yml: lo lanza prevision-precalculada.yml (pg_cron cada 30 min) cuando indice.json tiene 5 h 45 min o más; su schedule de 02:47/08:47/14:47/20:47 UTC queda de respaldo",
     ficheros: ["scripts/fuentes/descargar-radar-hf.py", "assets/js/corrientes-radar.js"],
-    diagnostico: "Se sube cada 6 h. Sin él, el planificador no da «corriente medida» y la matriz no guarda corriente_radar (nada se rompe). Mirar corrientes-radar.yml y la lista del bucket S3 de Copernicus (latest/AAAAMMDD/).",
+    diagnostico: "Se sube cada ~6 h. El schedule de GitHub solo salía 1-2 veces al día (huecos de 16-20 h, trampa 15), por eso lo lanza el paso «Radar HF» de prevision-precalculada.yml (scripts/fuentes/lanzar-radar-hf.mjs). Si está viejo: mirar ese paso (permiso actions: write) y las ejecuciones de corrientes-radar.yml; luego la lista del bucket S3 de Copernicus (latest/AAAAMMDD/). Sin él, el planificador no da «corriente medida» y la matriz no guarda corriente_radar (nada se rompe).",
   },
   {
     id: "rachas_ecmwf_nz",
@@ -366,9 +366,9 @@ export const CAMPOS = [
     ruta: "/lluvia/tomas",
     extraer: "radarLluvia",
     max_horas: 1,
-    workflow_productor: "ninguno: en vivo desde el bucket openradar-24h",
+    workflow_productor: "ninguno: en vivo desde el bucket openradar-24h de EUMETNET (principal s3.r1.cloud.eumetsat.int, respaldo object-store.os-api.cci1.ecmwf.int)",
     ficheros: ["functions/lluvia/tomas.js", "functions/_lib/radar-opera.js"],
-    diagnostico: "Sin tomas: el bucket s3.waw3-1.cloudferro.com/openradar-24h no tiene la composición OPERA/COMP de hoy (cambio de ruta o de proveedor). Mirar el listado del bucket a mano.",
+    diagnostico: "Sin tomas: ninguno de los dos buckets (BUCKETS de functions/_lib/radar-opera.js) tiene la composición OPERA/COMP de las últimas horas. Mirar el listado a mano (?list-type=2&prefix=AAAA/MM/DD/OPERA/COMP/) y docs/1-ORD-API-overview.md de EUMETNET/openradardata-documentation: el 2026-12-08 EUMETNET cambió de proveedor y el bucket viejo de cloudferro se quedó sin tomas.",
   },
   {
     id: "cielo_metar",
@@ -437,6 +437,30 @@ export const CAMPOS = [
   },
 ];
 
+// Ríos de cada cuenca de /prevision (caudales). Copia de CUENCAS_CAUDAL de
+// functions/prevision.js (no se importa: arrastraría toda la Function);
+// test/vigia-frescura.test.js comprueba que coinciden.
+export const CUENCAS_CAUDAL = {
+  cantabrico: ["sella", "besaya", "pas", "ason", "eo"],
+  jucar: ["jucar", "turia", "mijares"],
+  segura: ["segura"],
+  galicia: ["lagares"],
+  catalunya: ["tordera", "muga"],
+};
+
+// Cuencas caídas por causas ajenas que no tienen arreglo por nuestra parte:
+// el vigía las enseña en el detalle (no las esconde) pero no pone el campo
+// en rojo HASTA `revisar` (AAAA-MM-DD, UTC). Pasada esa fecha vuelve a rojo
+// para que alguien mire otra vez si hay otra fuente. Nunca sin motivo ni sin
+// fecha; si la cuenca vuelve a responder, quitarla de aquí.
+export const CAUDALES_SIN_SERVICIO = {
+  jucar: {
+    desde: "2026-12-02",
+    revisar: "2027-01-15",
+    motivo: "saih.chj.es contesta «Request Rejected» (cortafuegos) a toda petición automática; no se salta y no hay otra fuente abierta conocida con el dato de hoy",
+  },
+};
+
 // Claves de /prevision: cada una dice qué campo de arriba vigila su frescura,
 // o `null` si no tiene fecha propia (coordenadas, nombres, cálculos sobre los
 // datos ya vigilados). test/vigia-frescura.test.js falla si /prevision
@@ -483,4 +507,12 @@ export const CLAVES_BLOQUE = {
   corriente: "prevision_precalculada", dirCorriente: "prevision_precalculada",
   revisadoVecinos: "oleaje_camaras",
   alturaCamara: "oleaje_camaras",
+  // Corrección de la altura con las cámaras (functions/_lib/oleaje-camaras.js):
+  // alturaModelo es la del modelo antes de corregir (misma frescura que la
+  // previsión); fuenteAltura (camara | modelo_corregido_camara |
+  // modelo_ajustado_vecina) y factorCamara (cociente cámara/modelo) salen de
+  // la última lectura de las cámaras.
+  alturaModelo: "prevision_precalculada",
+  fuenteAltura: "oleaje_camaras",
+  factorCamara: "oleaje_camaras",
 };

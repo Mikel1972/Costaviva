@@ -4,7 +4,7 @@
 // del listado del bucket público de 24 h. Ver functions/_lib/radar-opera.js.
 // Caché del edge de 60 s: como mucho una consulta al bucket por minuto y
 // por zona de Cloudflare, y una toma nueva tarda <= 1 min en aparecer.
-import { S3_BASE, prefijosDia, parsearListado, tomasVentana } from "../_lib/radar-opera.js";
+import { BUCKETS, HORAS_VENTANA, prefijosDia, parsearListado, tomasVentana, urlListado, siguienteToken } from "../_lib/radar-opera.js";
 import { fetchConTiempo } from "../_lib/fetch-con-tiempo.js";
 
 const json = (cuerpo, status, extra = {}) =>
@@ -18,17 +18,19 @@ export async function onRequestGet(context) {
     const c = await cache.match(clave);
     if (c) return c;
   }
+  // El principal y, si falla o no tiene tomas, el de respaldo (2026-12-14).
   let horas = [];
-  try {
-    for (const prefijo of prefijosDia(Date.now())) {
-      const r = await fetchConTiempo(`${S3_BASE}?list-type=2&prefix=${encodeURIComponent(prefijo)}`);
-      if (!r.ok) throw new Error(`listado ${r.status}`);
-      horas.push(...parsearListado(await r.text()));
+  for (const base of BUCKETS) {
+    try {
+      horas = await listarTomas(base, Date.now());
+    } catch {
+      horas = [];
     }
-  } catch (e) {
+    if (horas.length) break;
+  }
+  if (!horas.length) {
     return json({ error: true, reason: "Radar no disponible ahora mismo" }, 502, { "cache-control": "no-store" });
   }
-  horas = [...new Set(horas)].sort((a, b) => a - b);
   const tomas = tomasVentana(horas).map((t) => new Date(t).toISOString().replace(".000Z", "Z"));
   const respuesta = json(
     { fuente: "EUMETNET OPERA", licencia: "CC BY 4.0", tomas, ultima: tomas[tomas.length - 1] || null },
@@ -41,6 +43,25 @@ export async function onRequestGet(context) {
     context.waitUntil(cache.put(clave, guardar));
   }
   return respuesta;
+}
+
+// Tomas (ms) de un bucket desde (ahora - HORAS_VENTANA - 1 h). Como mucho 3
+// páginas por día (en 4 h hay ~160 claves: una sola página casi siempre).
+async function listarTomas(base, ahora) {
+  const desde = ahora - (HORAS_VENTANA + 1) * 3600000;
+  const horas = [];
+  for (const prefijo of prefijosDia(ahora)) {
+    let token = null;
+    for (let pagina = 0; pagina < 3; pagina++) {
+      const r = await fetchConTiempo(urlListado(base, prefijo, desde, token));
+      if (!r.ok) throw new Error(`listado ${r.status}`);
+      const xml = await r.text();
+      horas.push(...parsearListado(xml));
+      token = siguienteToken(xml);
+      if (!token) break;
+    }
+  }
+  return [...new Set(horas)].sort((a, b) => a - b);
 }
 
 export function onRequest() {
