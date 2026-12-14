@@ -46,6 +46,7 @@
 // test/avisos-agua.test.js, test/agua-diaria.test.js,
 // test/climatologia_agua_test.py.
 
+import { URL_FG } from "./fuentes-url.js";
 export const CONFIG_AVISOS_AGUA = {
   percentil_alto: 0.9,
   percentil_bajo: 0.1,
@@ -64,7 +65,7 @@ export function fuenteAguaComercial(m) {
   return /copernicus|cmems|era5/i.test(f);
 }
 
-export const URL_FUENTES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/";
+export const URL_FUENTES = URL_FG;
 export const ATRIBUCION_COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
 
 const r1 = (x) => +Number(x).toFixed(1);

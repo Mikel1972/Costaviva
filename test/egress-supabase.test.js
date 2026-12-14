@@ -1,0 +1,170 @@
+// Egress de Supabase (2026-12-14): 8,8 GB de "cached egress" de 5 GB del plan
+// gratis a los 11 días del ciclo, restricción anunciada para el 21 dic. Lo
+// gastaban las Functions (la Cache API es por centro de datos y cada copia
+// caducada se volvía a bajar entera), los robots de Actions (cada pasada
+// bajaba todo de nuevo) y el navegador (leía el bucket directamente).
+// Estas pruebas impiden volver atrás.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync, mkdtempSync } from "node:fs";
+import { join, relative } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { leerConCache, leerInstantanea, vaciarMemoriaInstantaneas, RETENER_S } from "../functions/_lib/instantaneas.js";
+import { rutaValida, onRequestGet as fg } from "../functions/fg/[[ruta]].js";
+import { baseFuentes } from "../assets/js/fuentes-url.js";
+import { cacheDisco, podarCacheDisco } from "../scripts/fuentes/cache-disco.mjs";
+import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const BUCKET_PUBLICO = /storage\/v1\/object\/public\/fuentes-gratuitas/;
+
+function ficheros(dir, filtro, fuera = new Set(["node_modules", ".git"])) {
+  const out = [];
+  for (const n of readdirSync(dir)) {
+    if (fuera.has(n)) continue;
+    const p = join(dir, n);
+    const st = statSync(p);
+    if (st.isDirectory()) out.push(...ficheros(p, filtro, fuera));
+    else if (filtro(p)) out.push(p);
+  }
+  return out;
+}
+
+test("el navegador no lee el bucket fuentes-gratuitas de Supabase directamente (va por /fg/)", () => {
+  const html = readdirSync(RAIZ).filter((n) => n.endsWith(".html")).map((n) => join(RAIZ, n));
+  const otros = ["en", "pt", "assets"].flatMap((d) => ficheros(join(RAIZ, d), (p) => /\.(html|js|mjs)$/.test(p)));
+  const sw = [join(RAIZ, "sw.js")];
+  const malos = [...html, ...otros, ...sw]
+    .filter((p) => relative(RAIZ, p) !== join("assets", "js", "fuentes-url.js"))
+    .filter((p) => BUCKET_PUBLICO.test(readFileSync(p, "utf8")))
+    .map((p) => relative(RAIZ, p));
+  assert.deepEqual(malos, [], "usa URL_FG de assets/js/fuentes-url.js o /fg/<ruta>");
+});
+
+test("las Functions solo leen el bucket a través de instantaneas.js (leerConCache)", () => {
+  const fs = ficheros(join(RAIZ, "functions"), (p) => p.endsWith(".js"));
+  const conUrl = fs.filter((p) => /storage\/v1\/object\/public/.test(readFileSync(p, "utf8"))).map((p) => relative(RAIZ, p));
+  assert.deepEqual(conUrl, [join("functions", "_lib", "instantaneas.js")]);
+  // Quien construye la URL con baseInstantaneas() tiene que leerla con leerConCache.
+  const sinCache = fs
+    .filter((p) => !p.endsWith(join("_lib", "instantaneas.js")))
+    .filter((p) => { const s = readFileSync(p, "utf8"); return /baseInstantaneas\(/.test(s) && !/leerConCache\(/.test(s); })
+    .map((p) => relative(RAIZ, p));
+  assert.deepEqual(sinCache, []);
+});
+
+test("/fg/ es pública, solo del bucket y sin rutas raras", () => {
+  assert.ok(esRutaPermitida("/fg/capas/sst.json"));
+  assert.ok(rutaValida("capas/nz/temperatura-agua.json"));
+  assert.ok(rutaValida("corrientes-radar/Red%20X/ultimo.json"));
+  assert.ok(rutaValida("relieve-emodnet/5/15/12.png"));
+  for (const r of ["", "../x.json", "a/../b", "a//b", "a/./b", "a/%2e%2e/b", "a%2Fb", "a?b", "a b"]) assert.equal(rutaValida(r), false, r);
+});
+
+test("fuentes-url: /fg/ en el navegador, el bucket fuera de él", () => {
+  assert.equal(baseFuentes({ protocol: "https:", origin: "https://costaviva.org" }), "https://costaviva.org/fg/");
+  assert.match(baseFuentes(null), /^https:\/\/imncbmizxkorotpeisic\.supabase\.co\/storage\/v1\/object\/public\/fuentes-gratuitas\/$/);
+  assert.match(baseFuentes({ protocol: "file:", origin: "null" }), /supabase\.co/);
+});
+
+// Cache API de mentira, con clone() como la de verdad.
+function cacheFalsa() {
+  const m = new Map();
+  return { m, match: async (k) => m.get(k.url)?.clone(), put: async (k, r) => { m.set(k.url, new Response(await r.arrayBuffer(), { headers: r.headers })); } };
+}
+
+function supabaseFalso(cuerpo, etag) {
+  const pedidas = [];
+  const fetchImpl = async (url, opts = {}) => {
+    const inm = opts.headers?.["if-none-match"];
+    pedidas.push({ url, inm });
+    if (inm && inm === etag.v) return new Response(null, { status: 304 });
+    return new Response(cuerpo.v, { status: 200, headers: { etag: etag.v, "content-type": "application/json" } });
+  };
+  return { pedidas, fetchImpl };
+}
+
+test("leerConCache: fresca sin red; caducada, If-None-Match y 304 sin bajar el cuerpo; cambio, 200", async () => {
+  const original = globalThis.caches;
+  globalThis.caches = { default: cacheFalsa() };
+  try {
+    const url = "https://x.supabase.co/storage/v1/object/public/fuentes-gratuitas/prevision/es.json";
+    const cuerpo = { v: '{"a":1}' }, etag = { v: '"e1"' };
+    const { pedidas, fetchImpl } = supabaseFalso(cuerpo, etag);
+    const t0 = Date.parse("2026-12-14T10:00:00Z");
+    const a = await leerConCache(url, { fetchImpl, ahora: t0, frescoS: 600 });
+    assert.deepEqual([a.cuerpo, a.origen], ['{"a":1}', "red"]);
+    const b = await leerConCache(url, { fetchImpl, ahora: t0 + 300e3, frescoS: 600 });
+    assert.deepEqual([b.cuerpo, b.origen, pedidas.length], ['{"a":1}', "copia", 1]);
+    const c = await leerConCache(url, { fetchImpl, ahora: t0 + 700e3, frescoS: 600 });
+    assert.deepEqual([c.cuerpo, c.origen], ['{"a":1}', "304"]);
+    assert.equal(pedidas[1].inm, '"e1"');
+    // El 304 renueva la hora: fresca otros 10 min sin preguntar.
+    await leerConCache(url, { fetchImpl, ahora: t0 + 900e3, frescoS: 600 });
+    assert.equal(pedidas.length, 2);
+    cuerpo.v = '{"a":2}'; etag.v = '"e2"';
+    const d = await leerConCache(url, { fetchImpl, ahora: t0 + 2000e3, frescoS: 600 });
+    assert.deepEqual([d.cuerpo, d.origen], ['{"a":2}', "red"]);
+    // Supabase caído o restringido (402): se sirve la copia guardada.
+    const e = await leerConCache(url, { fetchImpl: async () => new Response("x", { status: 402 }), ahora: t0 + 9000e3, frescoS: 600 });
+    assert.deepEqual([e.cuerpo, e.origen], ['{"a":2}', "vieja"]);
+    const r = [...globalThis.caches.default.m.values()][0];
+    assert.equal(r.headers.get("cache-control"), `public, max-age=${RETENER_S}`);
+  } finally {
+    if (original === undefined) delete globalThis.caches; else globalThis.caches = original;
+  }
+});
+
+test("/fg/ sirve el fichero del bucket desde la copia, binario incluido", async () => {
+  const original = { caches: globalThis.caches, fetch: globalThis.fetch };
+  globalThis.caches = { default: cacheFalsa() };
+  const pedidas = [];
+  globalThis.fetch = async (u) => { pedidas.push(String(u)); return String(u).endsWith("/capas/sst.json") ? new Response('{"x":1}', { headers: { "content-type": "application/json", etag: '"1"' } }) : new Response("no", { status: 400 }); };
+  try {
+    const r1 = await fg({ request: new Request("https://costaviva.org/fg/capas/sst.json?t=1"), env: {} });
+    assert.equal(r1.status, 200);
+    assert.equal(await r1.text(), '{"x":1}');
+    assert.equal(r1.headers.get("content-type"), "application/json");
+    assert.match(pedidas[0], /supabase\.co\/storage\/v1\/object\/public\/fuentes-gratuitas\/capas\/sst\.json$/);
+    const r2 = await fg({ request: new Request("https://costaviva.org/fg/capas/sst.json"), env: {} });
+    assert.equal(await r2.text(), '{"x":1}');
+    assert.equal(pedidas.length, 1, "la segunda sale de la copia");
+    assert.equal((await fg({ request: new Request("https://costaviva.org/fg/no/existe.json"), env: {} })).status, 404);
+    assert.equal((await fg({ request: new Request("https://costaviva.org/fg/a/..%2f/b"), env: {} })).status, 404);
+  } finally {
+    globalThis.fetch = original.fetch;
+    if (original.caches === undefined) delete globalThis.caches; else globalThis.caches = original.caches;
+  }
+});
+
+test("robots: copia en disco que siempre revalida (304) y se poda", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cv-cache-"));
+  let ahora = Date.parse("2026-12-14T10:00:00Z");
+  const disco = cacheDisco(dir, { ahora: () => ahora });
+  const antes = globalThis.__cvCacheInstantaneas;
+  globalThis.__cvCacheInstantaneas = disco;
+  try {
+    vaciarMemoriaInstantaneas();
+    const cuerpo = { v: JSON.stringify({ generado_en: "2026-12-14T05:00:00Z", puntos: [1] }) }, etag = { v: '"m1"' };
+    const { pedidas, fetchImpl } = supabaseFalso(cuerpo, etag);
+    const a = await leerInstantanea("mar/spots.json", { fetchImpl, ahora });
+    vaciarMemoriaInstantaneas(); // otra pasada del robot
+    const b = await leerInstantanea("mar/spots.json", { fetchImpl, ahora: ahora + 60e3 });
+    assert.deepEqual(a, b);
+    assert.equal(pedidas.length, 2, "revalida siempre, aunque mar/ esté fresca 6 h");
+    assert.equal(pedidas[1].inm, '"m1"');
+    ahora += (RETENER_S + 1) * 1000;
+    assert.equal(podarCacheDisco(dir, ahora), 1);
+  } finally {
+    vaciarMemoriaInstantaneas();
+    if (antes === undefined) delete globalThis.__cvCacheInstantaneas; else globalThis.__cvCacheInstantaneas = antes;
+  }
+});
+
+test("prevision-precalculada.yml guarda la copia en disco entre pasadas", () => {
+  const wf = readFileSync(join(RAIZ, ".github/workflows/prevision-precalculada.yml"), "utf8");
+  assert.match(wf, /uses: actions\/cache@v4/);
+  assert.equal((wf.match(/CV_CACHE_INSTANTANEAS:/g) || []).length, 2);
+  assert.match(readFileSync(join(RAIZ, "scripts/prevision/precalcular.mjs"), "utf8"), /import "\.\.\/fuentes\/cache-disco\.mjs";/);
+});

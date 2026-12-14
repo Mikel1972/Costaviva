@@ -37,11 +37,12 @@ import * as FL from "./ficha-lugar.js";
 import { montarDesplazamientoHorizontal } from "./desplazamiento-horizontal.js";
 import { camarasExternasVisibles, htmlCamarasTerceros, htmlCamarasWindy, esCamaraWindy } from "./camaras-externas.js";
 import { REGIONES_ZONAS, regionZonasDe, zonasCercaDe } from "./zonas-sin-pesca.js";
+import { URL_FG } from "./fuentes-url.js";
 
 const I18n = globalThis.I18n;
 const t = (k, v) => I18n.t(k, v);
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
-const BUCKET = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas`;
+const BUCKET = URL_FG.replace(/\/$/, "");
 const CLAVE_VARS = "cv-tabla-variables";
 const CLAVE_LISTA = "cv-tabla-lista";
 const CLAVE_CENTRO = "cv-tabla-centro";

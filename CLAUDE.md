@@ -8829,3 +8829,48 @@ y el mar vuelve a 0 m; cierre de 2 s. El encuadre final se ajusta con
 final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
 derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
 Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
+
+## Egress de Supabase: nada lee el bucket sin copia (2026-12-14, aviso de restricción para el 21 dic)
+
+Ciclo 3 dic - 3 ene, a los 11 días: 8,77 GB de "cached egress" (límite 5 GB
+del plan gratis) y 3,81 GB de egress. Si sigue por encima, Supabase restringe
+el proyecto (la API contesta 402 y la app se rompe). Medido en los
+edge_logs de 24 h (`query_logs` del MCP de Supabase, solo lectura):
+
+- **Functions de Cloudflare, ~65 %** (~1,3 GB/día sin comprimir): la Cache
+  API es **por centro de datos**; ~55 centros (buscadores desde ORD, IAD,
+  ATL, SEA...) volvían a bajar ENTERO cada fichero cuando caducaba su copia:
+  `mar/celdas/*` (cada 6 h), `prevision/es.json` (0,56 MB cada 10-15 min),
+  `atmosfera/pasado/<región>/<día>` (que ya no cambia, cada 15 min),
+  `prevision/nz.json`. El `cf.cacheTtl` del fetch no sirve (supabase.co es
+  otra zona de Cloudflare: su caché, que Supabase cobra).
+- **Robots de Actions, ~27 %**: `prevision-precalculada.yml` (cada 30 min)
+  bajaba en cada pasada `mar/spots.json` (3,4 MB), `mar/nz/spots.json`
+  (1,7 MB), `atmosfera/todos.json` y `nz.json`.
+- Sesiones de Claude en la nube (AWS/GCP, UA `node`), ~7 %; navegador directo
+  al bucket, ~1,5 %.
+
+Arreglo (sin coste, sin SQL):
+
+- `leerConCache` en `functions/_lib/instantaneas.js`: la copia se guarda
+  7 días (`RETENER_S`) con su ETag y su hora; pasada la frescura de siempre
+  (`ttlEdge`) se pregunta con `If-None-Match` y, si no cambió, Supabase
+  contesta **304 sin cuerpo** (0 bytes). Si Supabase falla o da 402, se sirve
+  la copia (la edad máxima la siguen vigilando `comprobarEdad` y
+  `MAX_EDAD_PRECALCULADA_MIN`). La usan `leerInstantanea` y
+  `leerPrevisionPrecalculada`.
+- `/fg/<ruta>` (`functions/fg/[[ruta]].js`): el navegador pide los ficheros
+  del bucket a la propia web, que los sirve con `leerConCache`. En el código
+  del navegador la URL del bucket solo está en `assets/js/fuentes-url.js`
+  (`URL_FG`: `/fg/` en el navegador, el bucket en Node).
+- Robots: `scripts/fuentes/cache-disco.mjs` (con `CV_CACHE_INSTANTANEAS`)
+  guarda la copia en disco y revalida SIEMPRE (304); `actions/cache` la pasa
+  de una pasada a otra en `prevision-precalculada.yml`. Otro robot que lea
+  mucho del bucket: importa ese módulo y añade el mismo paso de caché.
+- `test/egress-supabase.test.js` falla si el navegador vuelve a leer el
+  bucket directamente o una Function lo lee sin `leerConCache`.
+
+Pendiente de medir tras el despliegue (mismo `query_logs` por ruta y
+`cf_cache_status`; los 304 salen con `content_length` 0). Sesiones de
+Claude: si ejecutas a mano scripts que leen instantáneas, pon
+`CV_CACHE_INSTANTANEAS=/tmp/cv-cache` para no bajar lo mismo cada vez.

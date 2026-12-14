@@ -133,7 +133,7 @@ test("desde costa no se usa la boya; sin series, solo la hora de inicio", () => 
 
 test("diario y robot de boyas: el real lee boyas/serie-24h.json y el workflow lo genera", () => {
   const html = readFileSync(new URL("../diario.html", import.meta.url), "utf8");
-  assert.match(html, /fuentes-gratuitas\/boyas\/serie-24h\.json/);
+  assert.match(html, /"\/fg\/boyas\/serie-24h\.json"/); // bucket fuentes-gratuitas por /fg/ (egress, 2026-12-14)
   assert.match(html, /Object\.defineProperty\(resultado, "series"/);
   const wf = readFileSync(new URL("../.github/workflows/boyas-copernicus.yml", import.meta.url), "utf8");
   assert.match(wf, /--salida-serie \/tmp\/boyas\/serie-24h\.json --serie-horas 24/);

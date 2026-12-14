@@ -18,6 +18,7 @@ import * as P from "./planificador.js";
 import * as C from "./planificador-candidatos.js";
 import * as R from "./corrientes-radar.js";
 import { zonaPorCoordenadas, fechaLocalISO, paramZona, msDeEtiqueta, isoLocal, ZONA_NEGOCIO } from "./regiones.js";
+import { URL_FG } from "./fuentes-url.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const SUPABASE_PUBLICA = "sb_publishable_lejW5ahh4yJ581PsI4ES4g_blUIkhLG";
@@ -51,7 +52,7 @@ export async function cargarFlota(io, hoy) {
 // toca la ruta. Sin índice o sin red: [] (el planificador sigue igual).
 export async function cargarRadar(io, puntos) {
   if (!io.externo) return [];
-  const base = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/corrientes-radar`;
+  const base = `${URL_FG}corrientes-radar`;
   const indice = await io.externo(`${base}/indice.json`).catch(() => null);
   const redes = R.redesCerca(indice, puntos);
   const ultimos = await Promise.all(redes.map((r) => io.externo(`${base}/${encodeURIComponent(r)}/ultimo.json`).catch(() => null)));
@@ -76,7 +77,7 @@ export function radarEnTramos(p, ultimos, ahora = Date.now()) {
 
 export async function cargarFrentes(io, base64) {
   if (!io.externo) return null;
-  const d = await io.externo(`${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/capas/frentes.json`).catch(() => null);
+  const d = await io.externo(`${URL_FG}capas/frentes.json`).catch(() => null);
   if (!d?.datos || !base64) return null;
   const bytes = base64(d.datos);
   return bytes?.length === d.filas * d.columnas ? { d, bytes } : null;

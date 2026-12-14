@@ -24,7 +24,7 @@ import {
   serieDesdeMet, serieAOpenMeteo, pedirMetNorway, userAgentMetNorway, urlMetNorway, interpolarSerie,
 } from "../functions/_lib/met-norway.js";
 import { puntoAOpenMeteo, pedirCopernicusMar, claveCaja } from "../functions/_lib/copernicus-mar.js";
-import { vaciarMemoriaInstantaneas, leerInstantanea, ttlEdge } from "../functions/_lib/instantaneas.js";
+import { vaciarMemoriaInstantaneas, leerInstantanea, ttlEdge, RETENER_S } from "../functions/_lib/instantaneas.js";
 import { pedirDatosMeteo, fuenteDeVariable, firmaFuentes, ATRIBUCIONES_HTML } from "../functions/_lib/fuentes.js";
 import { onRequestGet } from "../functions/meteo/[api].js";
 import { puntosInstantanea, pedirPunto } from "../scripts/fuentes/instantanea-met.mjs";
@@ -501,7 +501,7 @@ test("instantáneas: la Cache API del edge evita volver a Supabase; mar/ 6 h", a
     assert.equal(llamadas, 1);
     assert.deepEqual(a, b);
     const r = [...guardado.values()][0];
-    assert.equal(r.headers.get("cache-control"), "public, max-age=21600");
+    assert.equal(r.headers.get("cache-control"), `public, max-age=${RETENER_S}`); // se guarda 7 días; fresca 6 h, luego se revalida (ETag)
     assert.equal(ttlEdge("mar/celdas/77_0.json"), 21600);
     assert.equal(ttlEdge("atmosfera/todos.json"), 900);
     assert.equal(ttlEdge("pasado/2026-11-01/43_-9.json", 86400), 86400);
