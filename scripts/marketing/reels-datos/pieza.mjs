@@ -6,6 +6,7 @@
 // PUBLICACION_AUTOMATICA.
 import { incrustarPieza } from "../pieza-issue.mjs";
 import { diaSemana, ddmm } from "./formato.mjs";
+import { corregirTerminos } from "./terminos.mjs";
 
 // Hora fuerte local de cada mercado. NZ a las 19:30 desde el 2026-12-13 (la
 // misma secuencia en los tres países, secuencia.mjs); antes, 07:00.
@@ -75,8 +76,9 @@ export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, ca
     dia: diaSemana(fecha, "es"),
     mercado,
     clip: { carpeta: "datos", fichero: `${clip}-${formato}-${zona}`, personaIdentificable: false },
-    captionInstagram,
-    captionFacebook,
+    // Expresiones vetadas en los textos (2026-12-14, terminos.mjs): golfo de Bizkaia / Cantábrico.
+    captionInstagram: corregirTerminos(captionInstagram),
+    captionFacebook: corregirTerminos(captionFacebook),
     creadoEn,
     soloManual: true,
     // Cuenta de Instagram/Facebook de la pieza (cuentas.mjs): la de su

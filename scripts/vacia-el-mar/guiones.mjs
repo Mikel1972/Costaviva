@@ -23,6 +23,7 @@
 // antes de llegar al puerto.
 // Las cifras de los rótulos salen de los datos (etiquetas de la zona con su
 // profundidad real) y del propio guion (el nivel del mar en el puerto).
+import { corregirTodo } from "../marketing/reels-datos/terminos.mjs";
 
 const suave = (x) => { x = Math.min(Math.max(x, 0), 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const tramo = (t, a, b) => suave((t - a) / (b - a));
@@ -369,5 +370,6 @@ export function rotulos(zona, D, ruta) {
     : en
     ? { arriba: "Your turn", grande: "Drain the sea", ocre: "in 3D", web, comparte: "Send this to your<br>fishing buddy" }
     : { arriba: "Ahora tú", grande: "Vacía el mar", ocre: "en 3D", web, comparte: "Mándaselo a quien<br>pesca contigo" };
-  return { rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre };
+  // Expresiones vetadas (2026-12-14, Mikel, terminos.mjs): golfo de Bizkaia o Cantábrico.
+  return corregirTodo({ rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre });
 }
