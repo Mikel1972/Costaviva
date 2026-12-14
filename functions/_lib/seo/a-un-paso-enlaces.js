@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-10). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-11). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -53,11 +53,6 @@ export const A_UN_PASO = [
   "texto": "Black seabream"
  },
  {
-  "ruta": "/especies/merluza",
-  "idioma": "es",
-  "texto": "Merluza"
- },
- {
   "ruta": "/en/tides/nz-karitane",
   "idioma": "en",
   "texto": "Karitane tides"
@@ -71,6 +66,11 @@ export const A_UN_PASO = [
   "ruta": "/especies/breca",
   "idioma": "es",
   "texto": "Breca"
+ },
+ {
+  "ruta": "/especies/merluza",
+  "idioma": "es",
+  "texto": "Merluza"
  },
  {
   "ruta": "/mareas/bakio",

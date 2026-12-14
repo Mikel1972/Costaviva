@@ -3607,7 +3607,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://costaviva.org/en/drain-the-sea/kaikoura</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://costaviva.org/en/drain-the-sea/cook-strait</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://costaviva.org/pt/esvazia-o-mar/nazare</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

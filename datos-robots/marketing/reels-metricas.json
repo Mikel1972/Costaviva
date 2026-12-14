@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T19:58:51.667Z",
+ "actualizado": "2026-12-14T09:16:02.337Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -864,16 +864,16 @@
    "mercado": "es",
    "gancho": null,
    "medidas": {
-    "reproducciones": 119,
-    "alcance": 105,
+    "reproducciones": 202,
+    "alcance": 167,
     "guardados": 0,
     "compartidos": 0,
-    "interacciones": 0,
-    "visionado_medio_ms": 3981,
+    "interacciones": 2,
+    "visionado_medio_ms": 4874,
     "seguidores": null
    },
-   "medidoEn": "2026-12-12T20:13:49.940Z",
-   "edadHoras": 108,
+   "medidoEn": "2026-12-13T23:06:30.235Z",
+   "edadHoras": 135,
    "final": false
   },
   {
@@ -887,16 +887,16 @@
    "mercado": "es",
    "gancho": null,
    "medidas": {
-    "reproducciones": 140,
-    "alcance": 112,
-    "guardados": 0,
+    "reproducciones": 372,
+    "alcance": 240,
+    "guardados": 1,
     "compartidos": 0,
-    "interacciones": 0,
-    "visionado_medio_ms": 5872,
+    "interacciones": 7,
+    "visionado_medio_ms": 10099,
     "seguidores": null
    },
-   "medidoEn": "2026-12-12T20:13:49.940Z",
-   "edadHoras": 63,
+   "medidoEn": "2026-12-13T23:06:30.235Z",
+   "edadHoras": 90,
    "final": false
   },
   {
@@ -910,16 +910,16 @@
    "mercado": "nz",
    "gancho": null,
    "medidas": {
-    "reproducciones": 113,
-    "alcance": 106,
+    "reproducciones": 207,
+    "alcance": 184,
     "guardados": 0,
     "compartidos": 0,
     "interacciones": 1,
-    "visionado_medio_ms": 4546,
+    "visionado_medio_ms": 5658,
     "seguidores": null
    },
-   "medidoEn": "2026-12-12T20:13:49.940Z",
-   "edadHoras": 56,
+   "medidoEn": "2026-12-13T23:06:30.235Z",
+   "edadHoras": 83,
    "final": false
   },
   {
@@ -955,6 +955,10 @@
    "nz": {
     "reproducciones": 34.5,
     "visionado_medio_ms": 2222
+   },
+   "pt": {
+    "reproducciones": 103,
+    "visionado_medio_ms": 3150
    }
   },
   "reels": [
@@ -1108,15 +1112,15 @@
    },
    {
     "campana": "20261208-reel-normas-abadejo",
-    "puntuacion": 0.216
+    "puntuacion": 1.079
    },
    {
     "campana": "20261210-reel-fondo-vasco",
-    "puntuacion": 0.714
+    "puntuacion": 2.954
    },
    {
     "campana": "20261211-reel-snapper-nz",
-    "puntuacion": 1.983
+    "puntuacion": 2.96
    },
    {
     "campana": "20261211-reel-finde-atlantico-norte",
@@ -1158,8 +1162,8 @@
    },
    "normas": {
     "n": 3,
-    "media": 0.891,
-    "puntuacion": 0.668
+    "media": 1.178,
+    "puntuacion": 0.884
    },
    "finde": {
     "n": 3,
@@ -1183,13 +1187,13 @@
    },
    "fondo": {
     "n": 1,
-    "media": 0.714,
-    "puntuacion": 0.357
+    "media": 2.954,
+    "puntuacion": 1.477
    },
    "snapper": {
     "n": 1,
-    "media": 1.983,
-    "puntuacion": 0.992
+    "media": 2.96,
+    "puntuacion": 1.48
    },
    "frentes": {
     "n": 1,

@@ -1,71 +1,71 @@
 {
- "generado_en": "2026-12-07T16:14:21.403Z",
- "semana": "2026-W50",
+ "generado_en": "2026-12-14T04:42:12.757Z",
+ "semana": "2026-W51",
  "fuentes": [
   {
    "nombre": "Oleaje por cámara (espuma)",
    "estado": "ok",
-   "horas": 1,
+   "horas": 0,
    "cadencia_h": 24
   },
   {
    "nombre": "Calibración de cámaras",
    "estado": "ok",
-   "horas": 1,
+   "horas": 0,
    "cadencia_h": 24
   },
   {
    "nombre": "Etiquetas de olas de Claude (rutina diaria)",
    "estado": "ok",
-   "horas": 3,
+   "horas": 6,
    "cadencia_h": 48
   },
   {
    "nombre": "Salud de las cámaras",
-   "estado": "retrasada",
-   "horas": 13,
+   "estado": "ok",
+   "horas": 2,
    "cadencia_h": 6
   },
   {
    "nombre": "Patrones de uso (viernes)",
    "estado": "ok",
-   "horas": 61,
+   "horas": 41,
    "cadencia_h": 168
   },
   {
    "nombre": "Experiencia de usuario (domingo)",
    "estado": "ok",
-   "horas": 13,
+   "horas": 170,
    "cadencia_h": 168
   },
   {
    "nombre": "Observaciones abiertas GBIF (martes)",
    "estado": "ok",
-   "horas": 136,
+   "horas": 131,
    "cadencia_h": 168
   },
   {
    "nombre": "Síntesis del informe diario",
    "estado": "ok",
-   "horas": 9,
+   "horas": 22,
    "cadencia_h": 24
   },
   {
    "nombre": "Presión real por spot (cada hora)",
    "estado": "ok",
-   "horas": 0,
+   "horas": 1,
    "cadencia_h": 2
   },
   {
    "nombre": "Turbidez de las webcams (diaria)",
    "estado": "ok",
-   "horas": 21,
+   "horas": 2,
    "cadencia_h": 24
   },
   {
    "nombre": "Lecturas de oleaje por cámara",
    "estado": "ok",
-   "horas": 1,
+   "horas": 0,
    "cadencia_h": 24
   }
  ],
@@ -82,9 +82,9 @@
    "boya": "Bilbao-coast-buoy",
    "nombre": "Bilbao II (costera)",
    "semana": "2026-W50",
-   "n": 23,
-   "modelo_entre_boya": 1.029,
-   "corregido_entre_boya": 1.029
+   "n": 187,
+   "modelo_entre_boya": 0.995,
+   "corregido_entre_boya": 0.995
   },
   {
    "boya": "Donostia-buoy",
@@ -98,9 +98,9 @@
    "boya": "PasaiaII-coast-buoy",
    "nombre": "Pasaia II (costera)",
    "semana": "2026-W50",
-   "n": 47,
-   "modelo_entre_boya": 0.926,
-   "corregido_entre_boya": 0.926
+   "n": 405,
+   "modelo_entre_boya": 0.817,
+   "corregido_entre_boya": 0.817
   }
  ],
  "avisos_boyas": [
@@ -116,18 +116,18 @@
  "camaras": [
   {
    "camara": "bakio/principal",
-   "n": 232,
-   "etiquetas": 78,
-   "dias": 56,
+   "n": 268,
+   "etiquetas": 86,
+   "dias": 62,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "berria/dinamico",
-   "n": 758,
-   "etiquetas": 261,
-   "dias": 60,
+   "n": 786,
+   "etiquetas": 262,
+   "dias": 66,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -143,27 +143,27 @@
   },
   {
    "camara": "castrourdiales/principal",
-   "n": 254,
+   "n": 262,
    "etiquetas": 87,
-   "dias": 43,
+   "dias": 46,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "deba/principal",
-   "n": 33,
+   "n": 34,
    "etiquetas": 7,
-   "dias": 15,
+   "dias": 16,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "deba/rompiente",
-   "n": 472,
-   "etiquetas": 151,
-   "dias": 57,
+   "n": 504,
+   "etiquetas": 155,
+   "dias": 63,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -179,9 +179,9 @@
   },
   {
    "camara": "donostia/principal",
-   "n": 93,
-   "etiquetas": 26,
-   "dias": 33,
+   "n": 103,
+   "etiquetas": 28,
+   "dias": 38,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -197,18 +197,18 @@
   },
   {
    "camara": "hondarribia/bocana",
-   "n": 61,
-   "etiquetas": 15,
-   "dias": 33,
+   "n": 69,
+   "etiquetas": 16,
+   "dias": 37,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "hondarribia/principal",
-   "n": 465,
+   "n": 484,
    "etiquetas": 140,
-   "dias": 58,
+   "dias": 64,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -233,72 +233,72 @@
   },
   {
    "camara": "nz-aramoana/principal",
-   "n": 144,
+   "n": 158,
    "etiquetas": 4,
-   "dias": 46,
+   "dias": 52,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "nz-napier/principal",
-   "n": 138,
+   "n": 144,
    "etiquetas": 15,
-   "dias": 25,
-   "error": 0.773,
-   "error_antes": 0.758,
+   "dias": 28,
+   "error": 0.826,
+   "error_antes": 0.773,
    "empeora": false
   },
   {
    "camara": "nz-riverton/principal",
-   "n": 1572,
-   "etiquetas": 107,
-   "dias": 58,
+   "n": 1685,
+   "etiquetas": 114,
+   "dias": 63,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "orio/principal",
-   "n": 136,
+   "n": 140,
    "etiquetas": 31,
-   "dias": 36,
+   "dias": 37,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "sopelana/principal",
-   "n": 325,
-   "etiquetas": 106,
-   "dias": 43,
+   "n": 358,
+   "etiquetas": 113,
+   "dias": 49,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zarautz/dinamico",
-   "n": 1439,
-   "etiquetas": 464,
-   "dias": 61,
+   "n": 1528,
+   "etiquetas": 476,
+   "dias": 67,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zarautz/principal",
-   "n": 133,
+   "n": 138,
    "etiquetas": 44,
-   "dias": 37,
-   "error": 0.995,
-   "error_antes": 1,
+   "dias": 40,
+   "error": 0.989,
+   "error_antes": 0.995,
    "empeora": false
   },
   {
    "camara": "zumaia/a",
-   "n": 136,
-   "etiquetas": 40,
-   "dias": 33,
+   "n": 141,
+   "etiquetas": 41,
+   "dias": 34,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -309,7 +309,7 @@
    "etiquetas": 7,
    "dias": 7,
    "error": 0.861,
-   "error_antes": 0.903,
+   "error_antes": 0.861,
    "empeora": false
   }
  ],
@@ -334,10 +334,6 @@
   "motivo": "menos de 5 usuarios distintos en alguna de las dos ventanas"
  },
  "avisos": [
-  {
-   "tipo": "fuente",
-   "texto": "Salud de las cámaras: último dato hace 13 h (se espera cada 6 h)"
-  },
   {
    "tipo": "boya",
    "texto": "el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)"

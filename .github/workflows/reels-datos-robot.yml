@@ -15,7 +15,9 @@ name: Robot de reels de datos (borradores, nunca publica)
 # soloManual y publicar-con-veto.mjs la salta; la publica el workflow
 # «Publicar post de Instagram» cuando Mikel dice sí.
 #
-# Calendario: 3 borradores por semana (2 de España, 1 de NZ), con minutos
+# Calendario (desde el 2026-12-13, la misma secuencia en los tres países):
+# 3 pasadas por semana, cada una con la pieza del mismo formato en España,
+# NZ y Portugal (job `plan`; antes 2 de España y 1 de NZ), con minutos
 # sueltos y fuera de las 06-09 del Pacífico; además, un vigía diario por
 # mercado que solo deja borrador si la previsión de oleaje trae temporal
 # (formato «temporal», para que salga antes de que llegue).
@@ -38,19 +40,19 @@ name: Robot de reels de datos (borradores, nunca publica)
 
 on:
   schedule:
-    - cron: "41 20 * * 0"   # domingo, España
-    - cron: "23 9 * * 2"    # martes, Nueva Zelanda (noche allí)
-    - cron: "52 19 * * 4"   # jueves, España
+    - cron: "41 20 * * 0"   # domingo, los tres mercados
+    - cron: "23 9 * * 2"    # martes, los tres mercados
+    - cron: "52 19 * * 4"   # jueves, los tres mercados
     # Vigía diario de temporales (solo hay borrador si la previsión trae uno).
     - cron: "17 5 * * *"    # España
     - cron: "43 21 * * *"   # Nueva Zelanda
   workflow_dispatch:
     inputs:
       mercado:
-        description: "es (España, en español) o nz (Nueva Zelanda, en inglés)"
+        description: "todos (la misma secuencia en España, NZ y Portugal a la vez), es, nz o pt"
         type: choice
-        options: ["es", "nz"]
-        default: "es"
+        options: ["todos", "es", "nz", "pt"]
+        default: "todos"
       zona:
         description: "Forzar una zona de scripts/marketing/reels-datos/zonas.json (p. ej. galicia-rias-baixas, nz-hauraki); vacío = la elige el robot"
         required: false
@@ -88,11 +90,57 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  borrador:
+  # La misma secuencia en los tres países (2026-12-13, Mikel: «todos a la vez
+  # en los tres países»; scripts/marketing/reels-datos/secuencia.mjs): las
+  # pasadas semanales (y «todos» a mano) eligen UN formato y preparan su pieza
+  # en España, NZ y Portugal, cada una con su zona, su idioma y su cuenta, el
+  # mismo día a la hora fuerte de cada mercado. Un mercado sin zona o datos
+  # honestos para ese formato se salta. El vigía diario de disparadores y lo
+  # pedido a mano para un mercado siguen siendo de un solo mercado.
+  plan:
     if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matriz: ${{ steps.plan.outputs.matriz }}
+      hay: ${{ steps.plan.outputs.hay }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Decidir qué se prepara y en qué mercados
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERCADO: ${{ inputs.mercado || ((github.event.schedule == '43 21 * * *') && 'nz') || ((github.event.schedule == '17 5 * * *') && 'es') || 'todos' }}
+          SOLO_DISPARADORES: ${{ (github.event.schedule == '17 5 * * *' || github.event.schedule == '43 21 * * *') && 'true' || 'false' }}
+          ZONA: ${{ inputs.zona }}
+          FORMATO: ${{ inputs.formato }}
+          ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
+        run: |
+          # A mano con zona o formato, en ensayo o en el vigía: un solo mercado, como siempre.
+          if [ "$MERCADO" = "todos" ] && [ -z "$ZONA" ] && [ -z "$FORMATO" ] && [ "$ENSAYO" != "true" ] && [ "$SOLO_DISPARADORES" != "true" ]; then
+            node scripts/marketing/reels-datos/robot.mjs plan --mercados es,nz,pt
+          else
+            [ "$MERCADO" = "todos" ] && MERCADO=es
+            echo "matriz={\"include\":[{\"mercado\":\"$MERCADO\",\"formato\":\"\",\"candidatas\":\"\",\"fecha\":\"\"}]}" >> "$GITHUB_OUTPUT"
+            echo "hay=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  borrador:
+    needs: plan
+    if: ${{ needs.plan.outputs.hay == 'true' }}
     runs-on: ubuntu-24.04
     # vacia graba ~870 fotogramas con WebGL por software (~25 min).
     timeout-minutes: 75
+    # Uno detrás de otro: los tres escriben el mismo registro y comitean en main.
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matriz) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -127,18 +175,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
           COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
-          MERCADO: ${{ inputs.mercado || ((github.event.schedule == '23 9 * * 2' || github.event.schedule == '43 21 * * *') && 'nz') || 'es' }}
+          MERCADO: ${{ matrix.mercado }}
           SOLO_DISPARADORES: ${{ (github.event.schedule == '17 5 * * *' || github.event.schedule == '43 21 * * *') && 'true' || 'false' }}
           ZONA: ${{ inputs.zona }}
-          FORMATO: ${{ inputs.formato }}
+          FORMATO: ${{ matrix.formato || inputs.formato }}
+          CANDIDATAS: ${{ matrix.candidatas }}
+          FECHA: ${{ matrix.fecha }}
           GANCHO: ${{ inputs.gancho }}
           ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
           HASTA: ${{ inputs.hasta }}
         run: |
-          for v in "$ZONA" "$FORMATO" "$GANCHO" "$HASTA"; do
+          for v in "$MERCADO" "$ZONA" "$FORMATO" "$GANCHO" "$HASTA" "$FECHA"; do
             [[ -z "$v" || "$v" =~ ^[a-z0-9-]+$ ]] || { echo "::error::valor no válido: $v"; exit 1; }
           done
+          [[ -z "$CANDIDATAS" || "$CANDIDATAS" =~ ^[a-z0-9,-]+$ ]] || { echo "::error::candidatas no válidas"; exit 1; }
           A=(preparar --mercado "$MERCADO")
+          [ -n "$CANDIDATAS" ] && A+=(--candidatas "$CANDIDATAS")
+          [ -n "$FECHA" ] && A+=(--fecha "$FECHA")
           [ -n "$ZONA" ] && A+=(--zona "$ZONA")
           [ -n "$FORMATO" ] && A+=(--formato "$FORMATO")
           [ -n "$GANCHO" ] && A+=(--gancho "$GANCHO")
@@ -151,7 +204,7 @@ jobs:
         if: ${{ inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: reel-datos-ensayo
+          name: reel-datos-ensayo-${{ matrix.mercado }}
           path: ${{ runner.temp }}/ensayo
           retention-days: 7
 
@@ -224,6 +277,8 @@ jobs:
           - { nombre: faros, args: "--mercado es --zona costa-da-morte --formato faros" }
           # vacia a 6 fotogramas por segundo (VACIA_FPS): graba y monta sin gastar 25 min.
           - { nombre: vacia, args: "--mercado es --zona asturias --formato vacia" }
+          # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.
+          - { nombre: vacia-pt, args: "--mercado pt --zona pt-nazare --formato vacia" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -10776,3 +10776,11 @@ Datos: `camaras-estado.json` de 2026-12-13T03:01Z (fresco). En rojo: valencia (`
 - **bakio / mundaka**: congeladas a las 03:00 UTC = noche; sin acción. (`/webcam/<slug>` da 404 porque usan otra vía, no es dato nuevo.)
 - Windy (`windy_no_existe` x2, `windy_inactiva`) y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`; pendientes para la siguiente pasada.
 Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-14 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia, Tairua)
+Datos: `camaras-estado.json` de 2026-12-14T03:02Z (fresco). En rojo: valencia (`origen_404`), pasaia (`frame_plano`), ext-yt-rincon-victoria, 3 de Windy, Tairua y Pauanui (Cam-Era, `sin_respuesta`, 3 fallos) y bakio/mundaka (congeladas de noche).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404 (retirada por el dueño); sin alternativa verificada, ya buscada los días 11-13, no repito.
+- **pasaia**: Detectia responde 200 pero con Last-Modified 13-dic 18:04 GMT (no se actualiza de noche); revisar de día.
+- **tairua / pauanui (Cam-Era)**: el blob de Azure da 502 desde la red de la rutina; sin verificar (puede ser el proxy), solo 3 fallos seguidos: probable caída temporal. Sin acción.
+- Bakio/Mundaka: noche, sin acción. Windy x3 y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`, pendientes para la próxima pasada.
+Sin cambios en el código. — robot de cámaras caídas (rutina)

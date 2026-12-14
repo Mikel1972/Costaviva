@@ -1,62 +1,62 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-13T15:55:04.303Z",
- "hasta": "2026-12-10",
+ "generado": "2026-12-14T05:09:32.989Z",
+ "hasta": "2026-12-11",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
-   "impresiones": 317,
+   "impresiones": 374,
    "clics": 0,
-   "posicion": 10.6,
+   "posicion": 10.1,
    "ctr": 0,
    "consultas": [
     {
      "q": "kawakawa bay tides",
-     "impresiones": 80,
+     "impresiones": 101,
      "clics": 0,
-     "posicion": 10
+     "posicion": 9.5
     },
     {
      "q": "high tide kawakawa bay today",
-     "impresiones": 36,
+     "impresiones": 39,
      "clics": 0,
-     "posicion": 10.4
+     "posicion": 10.3
     },
     {
      "q": "kawakawa tides today",
-     "impresiones": 26,
+     "impresiones": 30,
      "clics": 0,
-     "posicion": 9.6
+     "posicion": 9.3
     },
     {
      "q": "kawakawa bay tide",
-     "impresiones": 23,
+     "impresiones": 28,
      "clics": 0,
-     "posicion": 8.8
-    },
-    {
-     "q": "kawakawa bay tides today",
-     "impresiones": 21,
-     "clics": 0,
-     "posicion": 9.8
+     "posicion": 8.4
     },
     {
      "q": "kawakawa bay tides tomorrow",
-     "impresiones": 21,
+     "impresiones": 24,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 8.9
     },
     {
-     "q": "high tide kawakawa bay tomorrow",
-     "impresiones": 14,
+     "q": "kawakawa bay tides today",
+     "impresiones": 23,
      "clics": 0,
      "posicion": 9.7
     },
     {
-     "q": "kawakawa bay low tide today",
-     "impresiones": 13,
+     "q": "kawakawa bay tide times",
+     "impresiones": 17,
      "clics": 0,
-     "posicion": 10
+     "posicion": 9.2
+    },
+    {
+     "q": "high tide kawakawa bay tomorrow",
+     "impresiones": 15,
+     "clics": 0,
+     "posicion": 9.8
     }
    ],
    "idioma": "en",
@@ -64,22 +64,28 @@
   },
   {
    "ruta": "/en/tides/nz-waihi-beach",
-   "impresiones": 100,
+   "impresiones": 129,
    "clics": 1,
-   "posicion": 12.1,
-   "ctr": 1,
+   "posicion": 11.4,
+   "ctr": 0.8,
    "consultas": [
     {
      "q": "bowentown tides",
-     "impresiones": 39,
+     "impresiones": 58,
      "clics": 0,
-     "posicion": 9.6
+     "posicion": 9.3
     },
     {
      "q": "high tide waihi beach",
-     "impresiones": 16,
+     "impresiones": 21,
      "clics": 0,
-     "posicion": 14.5
+     "posicion": 13.6
+    },
+    {
+     "q": "high tide bowentown",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 10
     },
     {
      "q": "bowentown tides today",
@@ -100,22 +106,16 @@
      "posicion": 10.2
     },
     {
-     "q": "high tide bowentown",
-     "impresiones": 4,
+     "q": "low tide waihi beach today",
+     "impresiones": 5,
      "clics": 0,
-     "posicion": 11.3
+     "posicion": 12.2
     },
     {
      "q": "high tide waihi beach today",
      "impresiones": 4,
      "clics": 0,
      "posicion": 12.8
-    },
-    {
-     "q": "low tide waihi beach today",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 12.5
     }
    ],
    "idioma": "en",
@@ -123,7 +123,7 @@
   },
   {
    "ruta": "/en/tides/nz-kaikoura",
-   "impresiones": 75,
+   "impresiones": 78,
    "clics": 0,
    "posicion": 19.8,
    "ctr": 0,
@@ -135,16 +135,16 @@
      "posicion": 15.4
     },
     {
+     "q": "low tide kaikoura",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 21.1
+    },
+    {
      "q": "kaiapoi high tide",
      "impresiones": 5,
      "clics": 0,
      "posicion": 26.4
-    },
-    {
-     "q": "low tide kaikoura",
-     "impresiones": 5,
-     "clics": 0,
-     "posicion": 19.6
     },
     {
      "q": "kaikoura low tide",
@@ -159,6 +159,12 @@
      "posicion": 23
     },
     {
+     "q": "kaikoura tides today",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.7
+    },
+    {
      "q": "kaimaumau tides",
      "impresiones": 3,
      "clics": 0,
@@ -169,12 +175,6 @@
      "impresiones": 3,
      "clics": 0,
      "posicion": 39.7
-    },
-    {
-     "q": "kaikoura tide times",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 19.5
     }
    ],
    "idioma": "en",
@@ -182,16 +182,16 @@
   },
   {
    "ruta": "/en/tides/nz-gulf-harbour",
-   "impresiones": 61,
+   "impresiones": 74,
    "clics": 0,
-   "posicion": 9.3,
+   "posicion": 9,
    "ctr": 0,
    "consultas": [
     {
      "q": "gulf harbour tides",
-     "impresiones": 24,
+     "impresiones": 30,
      "clics": 0,
-     "posicion": 9.2
+     "posicion": 9
     },
     {
      "q": "high tide gulf harbour",
@@ -207,21 +207,21 @@
     },
     {
      "q": "low tide whangaparaoa",
-     "impresiones": 7,
+     "impresiones": 9,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 8.4
     },
     {
      "q": "high tide whangaparaoa today",
-     "impresiones": 6,
+     "impresiones": 8,
      "clics": 0,
-     "posicion": 11.5
+     "posicion": 10.6
     },
     {
      "q": "high tide whangaparaoa",
-     "impresiones": 4,
+     "impresiones": 7,
      "clics": 0,
-     "posicion": 9
+     "posicion": 8.4
     }
    ],
    "idioma": "en",
@@ -275,9 +275,9 @@
   },
   {
    "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 36,
+   "impresiones": 37,
    "clics": 0,
-   "posicion": 17.6,
+   "posicion": 17.4,
    "ctr": 0,
    "consultas": [
     {
@@ -297,6 +297,12 @@
      "impresiones": 3,
      "clics": 0,
      "posicion": 19.3
+    },
+    {
+     "q": "mangawhai tides tomorrow",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 15.3
     },
     {
      "q": "high tide mangawhai today",
@@ -321,12 +327,6 @@
      "impresiones": 2,
      "clics": 0,
      "posicion": 19.5
-    },
-    {
-     "q": "mangawhai tides tomorrow",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 18
     }
    ],
    "idioma": "en",
@@ -375,9 +375,9 @@
   },
   {
    "ruta": "/en/tides/nz-half-moon-bay",
-   "impresiones": 27,
+   "impresiones": 33,
    "clics": 0,
-   "posicion": 18.9,
+   "posicion": 17.4,
    "ctr": 0,
    "consultas": [
     {
@@ -388,9 +388,21 @@
     },
     {
      "q": "half moon bay tide times",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 9.8
+    },
+    {
+     "q": "half moon bay tides",
      "impresiones": 3,
      "clics": 0,
-     "posicion": 9.7
+     "posicion": 14.7
+    },
+    {
+     "q": "half moon bay tides tomorrow",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 5.5
     },
     {
      "q": "haumoana tides",
@@ -415,18 +427,6 @@
      "impresiones": 1,
      "clics": 0,
      "posicion": 61
-    },
-    {
-     "q": "beachlands tides",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 36
-    },
-    {
-     "q": "changing tides",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 67
     }
    ],
    "idioma": "en",
@@ -462,52 +462,17 @@
    "texto": "Black seabream"
   },
   {
-   "ruta": "/especies/merluza",
-   "impresiones": 25,
-   "clics": 0,
-   "posicion": 7.6,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "donde se pesca la merluza",
-     "impresiones": 9,
-     "clics": 0,
-     "posicion": 6
-    },
-    {
-     "q": "donde se pesca la merluza en españa",
-     "impresiones": 8,
-     "clics": 0,
-     "posicion": 3.9
-    },
-    {
-     "q": "merluza donde se pesca",
-     "impresiones": 7,
-     "clics": 0,
-     "posicion": 4.6
-    },
-    {
-     "q": "cria de la merluza",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 73
-    }
-   ],
-   "idioma": "es",
-   "texto": "Merluza"
-  },
-  {
    "ruta": "/en/tides/nz-karitane",
-   "impresiones": 21,
+   "impresiones": 23,
    "clics": 0,
-   "posicion": 10.4,
+   "posicion": 10.3,
    "ctr": 0,
    "consultas": [
     {
      "q": "karitane tides",
-     "impresiones": 21,
+     "impresiones": 23,
      "clics": 0,
-     "posicion": 10.4
+     "posicion": 10.3
     }
    ],
    "idioma": "en",
@@ -588,6 +553,35 @@
    ],
    "idioma": "es",
    "texto": "Breca"
+  },
+  {
+   "ruta": "/especies/merluza",
+   "impresiones": 19,
+   "clics": 0,
+   "posicion": 8.9,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "donde se pesca la merluza",
+     "impresiones": 10,
+     "clics": 0,
+     "posicion": 6.4
+    },
+    {
+     "q": "donde se pesca la merluza en españa",
+     "impresiones": 8,
+     "clics": 0,
+     "posicion": 3.9
+    },
+    {
+     "q": "cria de la merluza",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 73
+    }
+   ],
+   "idioma": "es",
+   "texto": "Merluza"
   },
   {
    "ruta": "/mareas/bakio",

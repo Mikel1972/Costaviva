@@ -12,6 +12,10 @@ página, functions/_lib/vacia-el-mar.js):
   - Francia: IGN BD ORTHO, Licence Ouverte 2.0 (Etalab). WMTS
     https://data.geopf.fr/wmts (ORTHOIMAGERY.ORTHOPHOTOS, PM): su WMS
     (data.geopf.fr/wms-r) tardaba minutos por petición.
+  - Portugal: Ortofotos 2021 (zona norte) y 2018 (todo el continente) de
+    la Direção-Geral do Território (DGT), CC BY 4.0 (dados.gov.pt). WMS
+    https://cartografia.dgterritorio.gov.pt/ortos2021|ortos2018/service
+    (solo EPSG:3857/3763 y PNG: teselas WebMercator, `dgt-pt*`).
   - Nueva Zelanda: fotos aéreas rurales de LINZ y su mosaico de satélite
     de 10 m, CC BY 4.0, leídos de los buckets públicos nz-imagery (COG en
     AWS Open Data, sin clave): linz_nz.py. LINZ Basemaps pide clave y ya no
@@ -51,11 +55,14 @@ FUENTES = {
     "rias-baixas": ["pnoa"],
     "cantabria": ["pnoa"],
     "cook-strait": ["linz-s3"],
+    "kaikoura": ["linz-s3"],
+    # Solo 2018: la de 2021 acaba justo en la Nazaré y la costura se veía (otra luz y otra estación).
+    "nazare": ["dgt-pt-2018"],
 }
 # Ancho de la foto general por zona (por defecto ANCHO_GENERAL). Hauraki no
 # tiene teselas de detalle con foto, así que la general va a 4096 (~20 m/px):
 # es lo que se ve en todo el golfo hasta acercarse a menos de 7 km.
-ANCHO_GENERAL_ZONA = {"hauraki": 4096, "cook-strait": 4096}
+ANCHO_GENERAL_ZONA = {"hauraki": 4096, "cook-strait": 4096, "kaikoura": 4096}
 # Fotos finas (2026-12-12, Mikel: «no tiene definición completa» en el puerto
 # de Bermeo): teselas de 1,6 km a 1024 px (~1,6 m/px; con 2048 px el iPhone
 # iba justo de memoria de texturas) solo en la franja de
@@ -102,6 +109,19 @@ FINAS = {
         "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
         "caja": (-3.830, 43.440, -3.772, 43.478),
         "pueblos": {"Santander": (-3.8044, 43.4623), "Puerto Chico": (-3.797, 43.4625)},
+    },
+    # Nazaré (2026-12-13): a vila, a praia e o porto de abrigo, onde acaba o
+    # reel (a cabeça do canhão chega quase à praia).
+    "nazare": {
+        "fuente": "dgt-pt-2018", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
+        "caja": (-9.095, 39.575, -9.055, 39.612),
+        "pueblos": {"Nazaré": (-9.0708, 39.6014), "Porto da Nazaré": (-9.0745, 39.5855)},
+    },
+    # Kaikōura: el pueblo y la península (el reel sale del cañón por encima).
+    "kaikoura": {
+        "fuente": "linz-s3", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
+        "caja": (173.655, -42.445, 173.735, -42.390),
+        "pueblos": {"Kaikōura": (173.681, -42.401)},
     },
     "cook-strait": {
         # Franja de 2 km: el reel llega al puerto mirando al norte y lo que
@@ -168,7 +188,27 @@ XYZ = {
     # se piden teselas al este del Bidasoa.
     "ign-fr": ("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS"
                "&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg", 19, -1.80),
+    # Portugal (2026-12-13): WMS de la DGT en EPSG:3857 con la caja de cada
+    # tesela. Las de 2021 solo cubren el norte (hasta ~39,58° N, justo la
+    # Nazaré); al sur, las de 2018 (Portugal continental entero).
+    "dgt-pt": (lambda z, x, y: url_dgt("ortos2021", "Ortos2021-RGB", z, x, y), 19, None),
+    "dgt-pt-2018": (lambda z, x, y: url_dgt("ortos2018", "Ortos2018-RGB", z, x, y), 19, None),
 }
+
+
+def url_dgt(servicio, capa, z, x, y):
+    return f"https://cartografia.dgterritorio.gov.pt/{servicio}/service?" + urllib.parse.urlencode({
+        "SERVICE": "WMS", "REQUEST": "GetMap", "VERSION": "1.3.0", "LAYERS": capa, "STYLES": "", "CRS": "EPSG:3857",
+        "BBOX": ",".join(f"{v:.3f}" for v in caja_3857(z, x, y)), "WIDTH": 256, "HEIGHT": 256, "FORMAT": "image/png"})
+
+
+def caja_3857(z, x, y):
+    """Caja (oeste, sur, este, norte) en metros WebMercator de la tesela z/x/y."""
+    r = 6378137.0
+    lado = 2 * math.pi * r / 2 ** z
+    o = -math.pi * r + x * lado
+    n = math.pi * r - y * lado
+    return o, n - lado, o + lado, n
 
 
 def teselas_xyz(fuente, bbox, w, h, cache, tierra):
@@ -177,6 +217,9 @@ def teselas_xyz(fuente, bbox, w, h, cache, tierra):
     oeste, sur, este, norte = bbox
     grados_px = (este - oeste) / w
     z = max(0, min(zmax, int(round(math.log2(360 / (grados_px * 256 * math.cos(math.radians((sur + norte) / 2))))))))
+    # La DGT no dibuja nada (blanco) por debajo de ~1:150.000: nivel 12 como mínimo.
+    if fuente.startswith("dgt-pt"):
+        z = max(z, 12)
     n = 2 ** z
     lon = oeste + (np.arange(w) + 0.5) * (este - oeste) / w
     lat = norte - (np.arange(h) + 0.5) * (norte - sur) / h
@@ -193,7 +236,8 @@ def teselas_xyz(fuente, bbox, w, h, cache, tierra):
                 continue
             f = os.path.join(cache, f"{fuente}_{z}_{tx}_{ty}")
             try:
-                im = Image.open(io.BytesIO(curl(plantilla.format(z=z, x=tx, y=ty), f, 30))).convert("RGB")
+                url = plantilla(z, tx, ty) if callable(plantilla) else plantilla.format(z=z, x=tx, y=ty)
+                im = Image.open(io.BytesIO(curl(url, f, 30))).convert("RGB")
                 mosaico[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = np.asarray(im, dtype=np.float32)
             except Exception as e:  # sin tesela (mar abierto): queda negro
                 print(f"  {fuente} {z}/{tx}/{ty}: {e}", flush=True)
@@ -325,7 +369,7 @@ def main():
                 ii = np.clip(((xs + ancho / 2) / P).astype(int), 0, nx - 1)
                 jj = np.clip(((alto / 2 - ys) / P).astype(int), 0, ny - 1)
                 dentro = guardar[jj[:, None], ii[None, :]]
-                im, falta = foto([cfg["fuente"]], bbox, w, h, cache, dentro)
+                im, falta = foto(cfg.get("fuentes", [cfg["fuente"]]), bbox, w, h, cache, dentro)
                 if Z["zona"] in SIN_AGUA_EN_TIERRA:
                     im = sin_agua(im, (altura(xs[None, :], ys[:, None]) < 0) | falta, (x1 - x0) * 1000 / w)
                 ok = dentro & ~falta
@@ -341,7 +385,10 @@ def main():
     Z["fuentes_foto"] = {
         "pnoa": "Ortofoto: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0",
         "ign-fr": "Ortophoto : IGN BD ORTHO, Licence Ouverte 2.0",
+        "dgt-pt": "Ortofotos 2021 © Direção-Geral do Território (DGT), CC BY 4.0",
+        "dgt-pt-2018": "Ortofotos 2018 © Direção-Geral do Território (DGT), CC BY 4.0",
         "linz": "Aerial imagery: LINZ Basemaps, sourced from the LINZ Data Service, CC BY 4.0",
+        "linz-s3-kaikoura": "Imagery: LINZ (Toitū Te Whenua), Canterbury 0.25m Rural Aerial Photos (2025) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
         "linz-s3-cook-strait": "Imagery: LINZ (Toitū Te Whenua), Wellington 0.075m Urban Aerial Photos (2025), Wellington 0.25m Rural Aerial Photos (2024-2025), Marlborough 0.25m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
         "linz-s3": "Imagery: LINZ (Toitū Te Whenua), Auckland 0.25m Rural Aerial Photos (2024), Auckland 0.075m Urban Aerial Photos (2024-2025), Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), CC BY 4.0",
     }

@@ -3,7 +3,8 @@
 // generar cosas de estas constantemente, sobre todo las ideas que vemos que
 // funcionan»). Sin IA ni APIs de pago. Lo corre reels-datos-robot.yml.
 //
-//   node robot.mjs preparar --mercado es|nz [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
+//   node robot.mjs plan [--mercados es,nz,pt]   (la misma secuencia en los tres países: secuencia.mjs)
+//   node robot.mjs preparar --mercado es|nz|pt [--candidatas z1,z2] [--fecha AAAA-MM-DD] [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
 //       (--solo-disparadores: solo si algún disparador salta —temporal, afloramiento,
 //        pluma de río, viento del finde—; si no, nada)
 //       (--hasta AAAA-MM-DD: datos hasta ese día, para ensayos fuera de temporada;
@@ -26,10 +27,11 @@ import { fileURLToPath } from "node:url";
 import { elegir, azar, preferenciasGancho } from "./aprendizaje.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
 import { diasEntre } from "./calendario.mjs";
-import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
+import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA, HORA } from "./pieza.mjs";
 import { permitido, repiteFormato } from "./calendario.mjs";
 import { RUTA_METRICAS, RUTA_REGISTRO, leerJson } from "./metricas.mjs";
 import { extraerPieza } from "../pieza-issue.mjs";
+import { planComun, fechaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -106,7 +108,7 @@ function cifrasDe(f, zona, trabajo, a, fecha) {
 
 async function preparar() {
   const a = args();
-  const mercado = a.mercado === "nz" ? "nz" : "es";
+  const mercado = ["nz", "pt"].includes(a.mercado) ? a.mercado : "es";
   const ensayo = typeof a.ensayo === "string" ? a.ensayo : null;
   const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
   const metricas = leerJson(RUTA_METRICAS, { resumen: {} });
@@ -120,7 +122,11 @@ async function preparar() {
   // Formatos con `cadaDias` (vacia, frentes, faros): la fecha de publicación
   // también respeta esos días desde la última pieza del formato en el mercado
   // (aunque se pida a mano), para que no salgan dos en la misma semana.
+  // --fecha (la secuencia común de los tres países): ese día, a la hora del mercado.
+  const fechaFija = typeof a.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.fecha) ? a.fecha : null;
+  const candidatas = typeof a.candidatas === "string" ? a.candidatas.split(",").filter((z) => /^[a-z0-9-]+$/.test(z)) : null;
   const hueco = (f, z) => {
+    if (fechaFija) return { fecha: fechaFija, hora: HORA[z.mercado] };
     let desde = f.antelacionDias ?? 2;
     const previa = f.cadaDias ? registro.filter((p) => p.formato === f.id && (p.mercado || "es") === z.mercado && p.fecha).map((p) => p.fecha).sort().at(-1) : null;
     if (previa) desde = Math.max(desde, diasEntre(fechaLocal(new Date(), ZONA_HORARIA[z.mercado]), previa) + f.cadaDias);
@@ -176,6 +182,8 @@ async function preparar() {
   // 2. Lo normal: el aprendizaje elige formato y zona.
   if (!elegido) {
     eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy });
+    // Secuencia común: solo las zonas que eligió el plan, en su orden.
+    if (candidatas) eleccion = { ...eleccion, modo: "secuencia", candidatos: candidatas.map((z) => eleccion.candidatos.find((c) => c.zona === z)).filter(Boolean) };
     console.log(`Elección (${eleccion.modo}, tirada ${eleccion.tirada ?? "-"}): ${eleccion.candidatos.slice(0, 5).map((c) => `${c.formato}/${c.zona}=${c.valor}`).join(", ")}`);
     if (!eleccion.candidatos.length) throw new Error("no hay ningún formato ni zona posible");
     for (const c of eleccion.candidatos.slice(0, 3)) {
@@ -259,8 +267,39 @@ function abrirIssue() {
   salida("issue", String(r.number));
 }
 
+// La misma secuencia en los tres países (2026-12-13, Mikel): decide el
+// formato y, para cada mercado, sus zonas candidatas y el día común. Sale en
+// GITHUB_OUTPUT como `matriz` (una entrada por mercado) para el workflow.
+function plan() {
+  const a = args();
+  const mercados = typeof a.mercados === "string" ? a.mercados.split(",").filter((m) => MERCADOS_SECUENCIA.includes(m)) : MERCADOS_SECUENCIA;
+  const zonasJson = JSON.parse(readFileSync(join(AQUI, "zonas.json"), "utf8"));
+  const metricas = leerJson(RUTA_METRICAS, { resumen: {} });
+  const registro = leerJson(RUTA_REGISTRO, []);
+  const semilla = Number.isFinite(+a.semilla) && a.semilla !== true ? +a.semilla : Math.floor(Date.now() / 3600000);
+  const hoyDe = (m) => fechaLocal(new Date(), ZONA_HORARIA[m]);
+  const p = planComun({ formatos: FORMATOS, zonas: zonasJson.zonas, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), hoyDe, mercados });
+  console.log(`Formato del día: ${p.formato ?? "ninguno"} (${p.modo})`);
+  for (const s of p.saltados) console.log(`  ${s.mercado}: se salta (${s.motivo})`);
+  if (!p.piezas.length) { salida("matriz", JSON.stringify({ include: [] })); salida("hay", "false"); return; }
+  const f = formatoPorId(p.formato);
+  const ocupadas = ocupadasDeIssues(issuesMarketingAbiertos(), extraerPieza);
+  const desdeDe = (m) => {
+    let desde = f.antelacionDias ?? 2;
+    const previa = f.cadaDias ? registro.filter((x) => x.formato === f.id && (x.mercado || "es") === m && x.fecha).map((x) => x.fecha).sort().at(-1) : null;
+    if (previa) desde = Math.max(desde, diasEntre(hoyDe(m), previa) + f.cadaDias);
+    return proponerHueco({ mercado: m, ocupadas, desde }).fecha;
+  };
+  const fecha = fechaComun({ mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas });
+  const include = p.piezas.map((x) => ({ mercado: x.mercado, formato: p.formato, candidatas: x.candidatas.join(","), fecha }));
+  for (const x of include) console.log(`  ${x.mercado}: ${x.formato} en ${x.candidatas} el ${x.fecha} a las ${HORA[x.mercado]}`);
+  salida("matriz", JSON.stringify({ include }));
+  salida("hay", "true");
+}
+
 const orden = process.argv[2];
-if (orden === "preparar") await preparar();
+if (orden === "plan") plan();
+else if (orden === "preparar") await preparar();
 else if (orden === "issue") abrirIssue();
 else {
   console.error("uso: node robot.mjs preparar|issue …");

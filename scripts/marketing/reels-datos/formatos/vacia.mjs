@@ -45,12 +45,24 @@ export function guion(c, zona) {
 }
 
 export function pie(g, zona, c, { campana, red = "instagram" }) {
-  const es = g.idioma === "es";
+  const es = g.idioma === "es", pt = g.idioma === "pt";
   const Z = ZONAS_REEL[c.zonaVacia];
   const enlace = `costaviva.org${c.ruta}?utm_source=${red}&utm_medium=social&utm_campaign=${campana}`;
   const historia = Z.historia.replace("{rasgo}", masDe(c.rasgo.alt_m, g.idioma));
-  const tags = es ? ["#pesca", "#pescadesdecosta", "#pescaenbarco", ...zona.hashtags, "#costaviva"] : ["#fishing", "#nzfishing", "#boatfishing", ...zona.hashtags, "#costaviva"];
-  const lineas = es
+  const tags = pt ? ["#pesca", "#pescadesportiva", "#pescaemportugal", ...zona.hashtags, "#costaviva"] : es ? ["#pesca", "#pescadesdecosta", "#pescaenbarco", ...zona.hashtags, "#costaviva"] : ["#fishing", "#nzfishing", "#boatfishing", ...zona.hashtags, "#costaviva"];
+  // Português europeu (2026-12-13, mercado de Portugal).
+  const lineas = pt
+    ? [
+        `O que há debaixo d${c.sitio}? 🌊`,
+        historia,
+        "São dados reais do fundo, em 3D. Experimente: esvazie o mar com o dedo e procure o seu pesqueiro 👇",
+        `🔗 ${enlace}${red === "instagram" ? " (ou na ligação da bio)" : ""}`,
+        "Qual foi a maior profundidade a que já pescou?",
+        "Envie a quem pesca consigo 🎣",
+        `Relevo exagerado na vertical. Não serve para navegar.\nDados: ${Z.datos}.`,
+        [...new Set(tags)].join(" "),
+      ]
+    : es
     ? [
         `¿Qué hay bajo ${c.sitio}? 🌊`,
         historia,
@@ -93,7 +105,7 @@ export function renderizar({ guion: g, salida, hoja, semilla = 0 }) {
 
 export default {
   id: "vacia",
-  nombre: { es: "vacía el mar", en: "drain the sea" },
+  nombre: { es: "vacía el mar", en: "drain the sea", pt: "esvazie o mar" },
   prior: PRIOR,
   cuota: CUOTA,
   cadaDias: CADA_DIAS,

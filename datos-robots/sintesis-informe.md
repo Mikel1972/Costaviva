@@ -1,22 +1,18 @@
-<!-- SINTESIS fecha=2026-12-13 hasta_commit=73bcd63fb884b9a29479f7c4e4228d153302fb21 -->
+<!-- SINTESIS fecha=2026-12-14 hasta_commit=9916e0eb7b7e5a1195362672f3e1b9e0ce6e38e1 -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas (05:45 UTC) revisó `camaras-estado.json` (fresco, 03:01 UTC). En rojo: Valencia (`origen_404`, retirada por el dueño, sin alternativa verificada), Pasaia (imagen sin actualizar desde el anochecer; revisar de día), Bakio y Mundaka (congeladas a las 03:00 UTC, es de noche: sin acción), el directo de YouTube de Rincón de la Victoria y 3 de Windy (2 inexistentes, 1 inactiva), candidatas a retirar de `camaras-externas.js`. No se tocó código. Del resto de pasadas de datos (calibración, corrientes, presión, caudal) el texto no dice nada nuevo.
+El robot de cámaras caídas (05:50 UTC) revisó `camaras-estado.json` (fresco, 03:02 UTC). En rojo: Valencia (`origen_404`, retirada por el dueño; sin alternativa verificada, ya buscada los días 11-13, no se repite), Pasaia (`frame_plano`: Detectia responde 200 pero la imagen es del 13-dic 18:04 GMT, no se actualiza de noche; revisar de día), Tairua y Pauanui (Cam-Era, `sin_respuesta`, 3 fallos; el blob de Azure daba 502 desde la red de la rutina, sin verificar, probable caída temporal), más un directo de YouTube (Rincón de la Victoria) y 3 de Windy. Bakio y Mundaka salen congeladas solo por ser de noche. Sin cambios en el código. Windy x3 y YouTube Rincón de la Victoria quedan como candidatas a retirar de `camaras-externas.js` en la próxima pasada. Nada nuevo sobre calibración, corrientes, presión ni caudal en ROBOT.md.
 
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** el texto no menciona términos de webcams probados ni tipos de dueño nuevos.
+
+**Términos de búsqueda:** el texto no menciona ninguno esta pasada.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); sin entrada suya.
-**Robot de patrones de uso:** pasó el sábado 12-12, pero su dato (`ultima.json`) es del 5-12, 7 días viejo: el workflow del viernes parece no haberlo regenerado (a revisar). Con eso: 14 perfiles, 0 altas en 7 días (3 en 28), 5 activos en 7 días y 9 en 28. Propuestas (solo propuestas):
-1. **Punto ciego:** `tabla.html` no registra ningún evento (`registrarEvento`) y ya es la pantalla de inicio en móvil; sugiere registrar `ver_tabla`, `abrir_sitio_tabla` y `ver_en_mapa`. Hasta entonces, la caída de `ver_mapa` (33 filas en 7 días, 5 usuarios) no distinguirá abandono de cambio de pantalla.
-2. **Diario:** solo 2 de 9 activos en 28 días (siempre los mismos; 19 salidas y 14 capturas en toda la vida). Comprobar por qué el resto no lo abre; opción barata: enlace al diario desde la ficha del spot.
-3. **Pago:** 3 de 9 activos vieron la suscripción en 28 días y ninguno inició checkout (último, 5-nov). Pocos datos para concluir.
-4. **Abandono:** 9 de 14 perfiles viejos no usan la app; confirmar antes que llegan los emails de fin de prueba/consejos (apagados hasta que Mikel los encienda).
-Nada sobre SOS (1 uso en total).
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes) y no hay entrada suya.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Pasada de domingo del buscador de fuentes (buenas prácticas de otras apps): sin notas de versión nuevas de Fishbrain, Windy ni Tides4fishing en diciembre. Idea menor para Mikel, sin implementar: enseñar un indicador de confianza junto a la nota del índice, como Wildlane (Costaviva ya calcula la fiabilidad ★ pero no la muestra por decisión suya). Pendiente del 22-11 (aviso de PescaREC en el diario): sin novedad.
+Sin entradas nuevas de buenas prácticas de otras apps ni de estudios institucionales desde la última síntesis.
+
 **Robot de especies:** no le tocaba pasar hoy (corre los jueves).
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar

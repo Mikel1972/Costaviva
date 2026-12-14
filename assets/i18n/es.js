@@ -1016,6 +1016,8 @@
   "login.codigo_postal": "Código postal",
   "login.continuar": "Continuar",
   "login.ya_tengo_cuenta": "Ya tengo cuenta",
+  "login.nuevo_empezar": "Empezar gratis 14 días",
+  "login.nuevo_entrar": "Ya tengo cuenta · Entrar",
   "login.revisa_email": "Revisa tu email",
   "login.enlace_enviado": "Te hemos mandado un enlace a tu correo. Ábrelo y entras directamente, sin contraseña. Si no lo ves, mira en el correo no deseado.",
   "login.volver": "Volver",

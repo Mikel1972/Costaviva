@@ -305,7 +305,7 @@ test("entrar con Google: botón en alta y entrar, aviso de condiciones y vuelta 
   assert.ok(h.indexOf('query.get("google") === "1"') < h.indexOf("await trasEnlaceEmail(recuperar);"));
   // Alta con Google (2026-12-10): pulsarlo con el aviso a la vista es la
   // aceptación; se guarda en este navegador y, al volver, en el metadato.
-  assert.match(h, /function iniciarGoogle\(\) \{\n  pasoEmbudo\("alta_google"\);\n  irAGoogle\(new Date\(\)\);/);
+  assert.match(h, /function iniciarGoogle\(\) \{\n[^\n]*\n  pasoEmbudo\("alta_google"\);\n  irAGoogle\(new Date\(\)\);/);
   assert.match(h, /updateUser\(\{ data: \{ \.\.\.metadatosAceptacion\(/);
   // Cuenta nueva por Google: también el idioma (emails en su idioma, 2026-12-13).
   assert.match(h, /idiomaNuevo = esCuentaNueva\(session\.user\)/);

@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -85,7 +85,7 @@ for (const id of ZONAS) {
     assert.equal(D.zona, id);
     assert.equal(statSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.alturas)).size, D.nx * D.ny * 2, "vista general");
     assert.ok(D.min_m < D.max_m && D.exageracion > 1);
-    assert.match(D.aviso, /No sirve para navegar|Not for navigation/);
+    assert.match(D.aviso, /No sirve para navegar|Not for navigation|Não serve para navegar/);
     if (D.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", D.foto)), D.foto);
     for (const t of D.teselas) if (t.foto) assert.ok(existsSync(join(RAIZ, "assets/vacia-el-mar/zonas", t.foto)), t.foto);
     assert.ok(D.fuentes.some((f) => /EMODnet|GEBCO/.test(f)), "crédito de la batimetría");
@@ -101,8 +101,10 @@ for (const id of ZONAS) {
     // Lejos no se carga ninguna tesela; de cerca, pocas.
     assert.deepEqual(teselasNecesarias(D.teselas, 0, 0, 200), []);
     if (D.teselas.length) {
-      const cerca = teselasNecesarias(D.teselas, 0, -40, 25);
-      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 25 km`);
+      // Cerca de una tesela se carga (y pocas): mirando al centro de la primera.
+      const r0 = rectTesela(D.teselas[0]);
+      const cerca = teselasNecesarias(D.teselas, (r0.x0 + r0.x1) / 2, (r0.yS + r0.yN) / 2, 5);
+      assert.ok(cerca.length > 0 && cerca.length <= 25, `${cerca.length} teselas a 5 km`);
     }
   });
 }
@@ -132,12 +134,13 @@ for (const p of PAGINAS_VACIA) {
     assert.ok(html.includes(`<html lang="${p.idioma}"`) && html.includes(`data-zona="${p.zona}"`));
     assert.ok(existsSync(join(RAIZ, p.og.slice(1))), `imagen OG ${p.og}`);
     assert.match(html, /Copernicus DEM/);
-    assert.match(html, p.idioma === "es" ? /EMODnet/ : /GEBCO/);
+    assert.match(html, p.idioma === "en" ? /GEBCO/ : /EMODnet/);
     if (p.zona === "vasco") assert.match(html, /EMODnet[\s\S]*SHOM[\s\S]*MAPA|MAPA[\s\S]*SHOM/);
     if (p.idioma === "es") assert.match(html, /Instituto Geográfico Nacional/);
     if (p.zona === "vasco") assert.match(html, /Licence Ouverte/);
     if (p.idioma === "en") assert.match(html, /LINZ[\s\S]*CC BY 4\.0/);
-    assert.match(html, p.idioma === "es" ? /No sirve para navegar/ : /Not for navigation/);
+    if (p.idioma === "pt") assert.match(html, /Direção-Geral do Território[\s\S]*CC BY 4\.0/);
+    assert.match(html, { es: /No sirve para navegar/, en: /Not for navigation/, pt: /Não serve para navegar/ }[p.idioma]);
     assert.match(html.match(/<script\b[^>]*>/g).find((x) => !/application\/json/.test(x)), /errores-navegador\.js/, "errores-navegador.js el primero");
     assert.doesNotMatch(html, /\son[a-z]+=/i);
   });
@@ -165,7 +168,7 @@ test("three.js alojado aquí con su licencia MIT", () => {
 test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
   const dir = join(RAIZ, "assets/vacia-el-mar/zonas");
   const peso = (ruta) => { const st = statSync(ruta); if (!st.isDirectory()) return st.size; return execFileSync("du", ["-sb", ruta], { encoding: "utf8" }).split("\t")[0] * 1; };
-  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait"]) {
+  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait", "nazare", "kaikoura"]) {
     const D = zona(id);
     const total = peso(join(dir, `${id}.json`)) + peso(join(dir, D.alturas)) + peso(join(dir, D.alturas.replace(/\.bin$/, "")));
     assert.ok(total < 8e6, `${id}: ${(total / 1e6).toFixed(1)} MB`);
@@ -176,6 +179,7 @@ test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
 
 test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo entero, puerto a su cota", () => {
   for (const [id, G] of Object.entries(GUIONES_ZONAS)) {
+    if (ZONAS_REEL[id].patron === "ciudad-cañon") continue;   // su propio test, abajo
     const D = zona(id), c = ZONAS_REEL[id];
     const v = { x: 0, y: 0, d: 100 };
     assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, `${id}: foto fina en el puerto del reel`);
@@ -187,7 +191,10 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
     assert.ok(b.d !== a.d || b.x !== a.x, `${id}: la cámara se mueve desde el principio`);
     for (let t = 0; t <= G.duracion; t += 0.5) {
       const e = G.guion(t, v, D);
-      assert.equal(e.rumbo, 0, `${id} t=${t}: norte arriba`);
+      // Norte arriba, salvo el vuelo a lo largo del cañón (rumboEje, Nazaré): ahí
+      // la cámara mira hacia donde va, y vuelve a norte arriba en el puerto.
+      if (!c.rumboEje || t < TIEMPOS.bajar[0] || t >= TIEMPOS.puerto[0]) assert.equal(e.rumbo, 0, `${id} t=${t}: norte arriba`);
+      else assert.ok(Number.isFinite(e.rumbo) && Math.abs(e.rumbo) <= 180, `${id} t=${t}: rumbo ${e.rumbo}`);
       assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1, `${id} t=${t}: nivel ${e.nivel}`);
       assert.ok(e.d > 0.5 && Number.isFinite(e.x) && Number.isFinite(e.y));
       assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `${id} t=${t}: dentro de la caja`);
@@ -214,4 +221,44 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
   assert.equal(masDe(-3279, "es"), "más de 3.200 m de profundidad");
   assert.equal(masDe(-1614, "en"), "over 1,600 m deep");
   assert.deepEqual(puntoEje([[0, 0], [10, 0]], 0.5), [5, 0]);
+});
+
+// Nazaré (2026-12-13, Mikel): primera zona en portugués, con el patrón
+// «ciudad-cañón» (storyboard de Mikel): sobre la Nazaré con el mar ya
+// bajando, mar adentro por encima del cañón, entra por el final, lo recorre
+// hasta la cabecera, sube al cielo, gira y el mar vuelve.
+test("nazaré: patrón ciudad-cañón, del pueblo al final del cañón y de vuelta por dentro, rótulos en pt", () => {
+  const D = zona("nazare"), c = ZONAS_REEL.nazare, G = GUIONES_ZONAS.nazare;
+  const T = TIEMPOS_CC, v = { x: 0, y: 0, d: 100 };
+  assert.equal(D.idioma, "pt");
+  assert.equal(G.patron, "ciudad-cañon");
+  assert.ok(G.duracion >= 20 && G.duracion <= 23);
+  const e0 = G.guion(0, v, D), e1 = G.guion(1 / 30, v, D);
+  assert.ok(Math.abs(e0.nivel) < 1e-9 && e1.nivel < 0, "el mar baja desde el primer fotograma");
+  assert.ok(Math.hypot(e0.x - c.puerto[0], e0.y - c.puerto[1]) < 0.5 && e0.d < 4, "empieza bajo, sobre la Nazaré");
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en la Nazaré");
+  const alto = G.guion(T.alto[1], v, D);
+  assert.ok(alto.d > 40 && alto.x < c.eje.at(-1)[0] + 2, "mar adentro, alto, hasta el final del cañón");
+  const a = G.guion(T.recorrer[0] + 0.2, v, D), b = G.guion(T.recorrer[1] - 0.2, v, D);
+  assert.ok(b.x > a.x + 60, "dentro del cañón, del fondo hacia la costa");
+  assert.ok(Math.abs(G.guion((T.recorrer[0] + T.recorrer[1]) / 2, v, D).nivel - D.min_m) < 1, "con el mar vacío");
+  assert.ok(G.guion(T.subir[1], v, D).d > 80, "sube al cielo");
+  const gi = G.guion(T.girar[0], v, D).rumbo, gf = G.guion(T.girar[1], v, D).rumbo;
+  assert.ok(Math.abs(((gf - gi + 540) % 360) - 180) > 60, "gira para mirar el cañón y el mar");
+  assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+  for (let t = 0; t <= G.duracion; t += 0.25) {
+    const e = G.guion(t, v, D);
+    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && e.d > 0.5 && Number.isFinite(e.rumbo), `t=${t}`);
+    assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `t=${t}: dentro de la caja`);
+  }
+  const R = rotulos("nazare", D, "/pt/esvazia-o-mar/nazare");
+  assert.match(R.rotulos[0].texto, /O que há debaixo<br>do mar da Nazaré\?/);
+  assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3);
+  assert.match(R.rotulos[0].sub, /^Um canhão de mais de 4\.100 m/);
+  assert.equal(R.rotulos[2].sub, "mais de 4.100 m de profundidade");
+  assert.equal(R.rotulos.at(-1).texto, "…e o mar volta");
+  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)));
+  assert.equal(R.cierre.comparte, "Envie a quem<br>pesca consigo");
+  assert.equal(masDe(-4172, "pt"), "mais de 4.100 m de profundidade");
+  assert.ok(D.etiquetas.find((e) => e.texto === "Cabeça do canhão").alt_m < -200);
 });

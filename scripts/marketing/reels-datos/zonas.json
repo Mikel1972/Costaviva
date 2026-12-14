@@ -175,12 +175,20 @@
       "hashtags": ["#wellington", "#cookstrait", "#nzfishing", "#fishingnz"]
     },
     {
-      "id": "nz-canterbury", "mercado": "nz", "idioma": "en", "producto": "glo",
+      "id": "nz-canterbury", "mercado": "nz", "idioma": "en", "producto": "glo", "vacia": "kaikoura",
       "lugar": "Canterbury", "donde": "off Canterbury",
       "centro": [172.85, -43.2], "alto": 2.9,
       "lugares": [["Kaikōura", 173.68, -42.40, "d"], ["Christchurch", 172.64, -43.53, "i"], ["Akaroa", 172.97, -43.80, "d"], ["Timaru", 171.25, -44.40, "d"]],
       "franja": [],
       "hashtags": ["#canterbury", "#christchurch", "#kaikoura", "#nzfishing"]
+    },
+    {
+      "id": "pt-nazare", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "nazare", "formatos": ["vacia"],
+      "lugar": "a Nazaré", "donde": "na Nazaré",
+      "centro": [-9.35, 39.55], "alto": 0.9,
+      "lugares": [["Peniche", -9.38, 39.36, "d"], ["São Martinho do Porto", -9.137, 39.512, "d"], ["Nazaré", -9.071, 39.601, "d"]],
+      "franja": [],
+      "hashtags": ["#nazare", "#portugal", "#pescaportugal"]
     },
     {
       "id": "golfo-bizkaia", "mercado": "es", "idioma": "es", "producto": "atl",

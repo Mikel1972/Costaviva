@@ -207,6 +207,56 @@ const ZONAS = {
       { de: "Golfo de Bizkaia", sub: "más de 3.600 m, a más de 60 km de Santander" },
     ],
   },
+  // 2026-12-13 (embudo de Portugal, Mikel): o canhão da Nazaré, primeira zona
+  // em português. A cabeça do canhão fica a ~2 km da praia.
+  nazare: {
+    idioma: "pt", nombre: "Nazaré", exageracion: 3, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-10, -100, -1000, -4000],
+    vista: { vertical: [18, 0], horizontal: [0, 2], ancho_vertical: 0.55 },
+    texto_compartir: "O que há debaixo do mar da Nazaré? Esvazie o mar com o dedo:",
+    fuentes: [
+      "Batimetria: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relevo exagerado ×3 na vertical. Não serve para navegar.",
+    caja: { oeste: -10.25, este: -8.95, sur: 39.36, norte: 39.78 },
+    finos: [],
+    etiquetas: [
+      { de: "Nazaré" }, { de: "São Martinho do Porto" }, { de: "Peniche" }, { de: "Berlengas" },
+      { de: "Cabeça do canhão", sub: "mais de 200 m a menos de 2 km da costa" },
+      { de: "Plataforma continental", sub: "entre −50 e −150 m" },
+      { de: "Canhão da Nazaré", sub: "mais de 4.100 m de profundidade" },
+    ],
+  },
+  // 2026-12-14 (Mikel: «exactamente el mismo [que el vasco], en zonas con cañones»).
+  kaikoura: {
+    idioma: "en", nombre: "Kaikōura", exageracion: 3, exageracion_tierra: 1.5, veril_m: -50, factor: 1, teselas: false, suavizar_mar_km: 0.3,
+    paradas: [-50, -500, -1000, -2000],
+    vista: { vertical: [0, 0], horizontal: [0, 0], ancho_vertical: 0.75 },
+    texto_compartir: "What's under the sea off Kaikōura? Drain it with your finger:",
+    fuentes: [
+      "Bathymetry: GEBCO Compilation Group (2026) GEBCO_2026 Grid, smoothed",
+      "Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus (EU/ESA)",
+    ],
+    aviso: "Vertical relief ×3 under the sea, ×1.5 on land. Not for navigation.",
+    caja: { oeste: 173.45, este: 174.35, sur: -42.85, norte: -42.2 },
+    // La orilla de GEBCO + Copernicus a 150 m salía en escalones de cerca:
+    // 25 m con el LiDAR de LINZ alrededor del pueblo y la península
+    // (scripts/vacia-el-mar/costa_fina_nz.py).
+    finos: [
+      {
+        id: "kaikoura-costa", formato: "rejilla", archivo: "linz-kaikoura",
+        nombre: "Kaikōura y la península",
+        fuente: "Kaikōura and the peninsula, 25 m: LINZ (Toitū Te Whenua), New Zealand LiDAR 1m DEM, CC BY 4.0",
+      },
+    ],
+    etiquetas: [
+      { de: "Kaikōura" },
+      { de: "50 m contour" },
+      { de: "Canyon head", sub: "past 1,000 m less than 5 km from the coast" },
+      { de: "Kaikōura Canyon", sub: "over 2,200 m deep" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];
