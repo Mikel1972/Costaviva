@@ -6,6 +6,31 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Embudo del alta: contadores y entrada de los nuevos (2026-12-14, Mikel: «sí»)
+
+Del 11 al 14/12: 10 altas (9 con Google, 1 por email) y el embudo contaba
+paso_alta_vista 6, paso_alta_google 1, paso_alta_enlace 1 y paso_alta_ok 10.
+
+- **vista**: solo se contaba con ?alta=1 o «Crear cuenta»; ahora en
+  `mostrarPantalla(cajaRegistroDatos)` de login.html, venga de donde venga.
+- **google**: solo contaba el botón del alta, y casi todos pulsaron el de
+  «Entrar». Ese apunta `costaviva.googleDesdeEntrar` en localStorage y, si al
+  volver la cuenta es nueva, cuenta alta_google (los que ya tenían cuenta no).
+- **enlace**: la vuelta de Google con cuenta nueva no contaba (contaba como
+  alta_ok, de ahí el 10). Ahora `contarVueltaGoogle` cuenta alta_enlace y
+  **alta_ok es solo «email del alta enviado»**.
+- **fuente**: el referrer `accounts.google.com` salía como «google»
+  (buscador) en el paso y en el primer contacto (origen.js). Ahora la vuelta
+  del acceso (accounts.google.com, *.supabase.co) no es fuente:
+  `esVueltaDeAcceso` (visitas.js) y su copia en origen.js.
+- **Entrada de los nuevos**: con utm_source, ?alta=1 o desde /empieza, un
+  script clásico bajo las cajas (sin esperar a supabase-js) enseña el alta
+  con «Empezar gratis 14 días» grande arriba y «Ya tengo cuenta · Entrar»
+  pequeño (`#entradaNuevo`). Sin utm, el login de siempre. «Entra» de
+  /empieza lleva `?entrar=1`. Tests: `test/embudo-alta.test.js` y
+  `test/navegador/embudo-alta.test.mjs` (contador de verdad, balizas
+  recogidas en la prueba; capturas con CAPTURAS_EMBUDO=<carpeta>).
+
 ## Diario: breca, picadas en total y «real» de toda la salida (2026-12-13, Mikel: «Sí, arregla los tres»)
 
 Salida de Mikel del 13/12 (barco, Armintza, 10:05-15:38, 2 brecas a jigging

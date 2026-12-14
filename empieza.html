@@ -81,7 +81,7 @@
   <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
   <p class="letra"><span data-i18n="empieza.sin_tarjeta">Sin tarjeta y sin contraseña.</span><br>
     <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
-  <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
+  <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login?entrar=1" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
 </main>
 <script type="module">
 // Primer contacto (fuente/campaña de una lista cerrada) y código de amigo:
@@ -96,7 +96,9 @@ if (ref) document.getElementById("regalo").classList.add("visible");
 // (2026-12-13): el ?lang= pasa al enlace del alta.
 const extra = (ref ? `&ref=${ref}` : "") + (idioma !== "es" ? `&lang=${idioma}` : "");
 for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1${extra}`;
-if (idioma !== "es") document.getElementById("enlaceEntra").href = `/login?lang=${idioma}`;
+// «Entra» lleva ?entrar=1 (2026-12-14): login.html enseña el alta primero a
+// quien llega desde /empieza, salvo a quien pulsa aquí.
+if (idioma !== "es") document.getElementById("enlaceEntra").href = `/login?entrar=1&lang=${idioma}`;
 // Enlaces a las páginas en su idioma.
 if (idioma === "en") {
   document.getElementById("enlacePrivacidad").href = "/en/privacidad";

@@ -95,6 +95,11 @@ function fuenteDeReferer(referer, hostPropio) {
   let host;
   try { host = new URL(referer).hostname.toLowerCase(); } catch { return "directo"; }
   if (!host || host === hostPropio || host.endsWith(".pages.dev") || host === "costaviva.org") return "interna";
+  // Vuelta del propio acceso (2026-12-14): Google (accounts.google.com, al
+  // volver de «Continuar con Google») y Supabase (enlace del email) no son
+  // una fuente. Antes, las 9 altas con Google del 12-13/12 salían como
+  // «google» (buscador) en el embudo.
+  if (esVueltaDeAcceso(host)) return "interna";
   const es = (d) => host === d || host.endsWith(`.${d}`);
   if (es("instagram.com")) return "instagram";
   if (es("facebook.com") || es("fb.com") || es("messenger.com")) return "facebook";
@@ -107,6 +112,13 @@ function fuenteDeReferer(referer, hostPropio) {
   if (es("t.me") || es("telegram.org")) return "telegram";
   if (es("t.co") || es("x.com") || es("twitter.com")) return "x";
   return "otro";
+}
+
+// Hosts por los que pasa el propio acceso: misma lista que
+// assets/js/origen.js (test/embudo-alta.test.js comprueba que coinciden).
+export function esVueltaDeAcceso(host) {
+  const h = String(host || "").toLowerCase();
+  return h === "accounts.google.com" || h.endsWith(".supabase.co");
 }
 
 function campanaValida(texto) {
