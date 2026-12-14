@@ -18,6 +18,7 @@
 // Lo puro (estilo y vista inicial) se prueba en test/vista-3d.test.js.
 
 import { URL_PNOA, ATRIBUCION_PNOA, RECTANGULOS_ESPANA } from "./capa-satelite.js";
+import { URL_FG } from "./fuentes-url.js";
 
 export const URL_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 export const URL_TESELAS_OFM = "https://tiles.openfreemap.org/planet";
@@ -31,7 +32,7 @@ export const ATRIBUCION_OFM =
 // Relieve fino de EMODnet (DTM, ~115 m, CC BY 4.0) en teselas propias, que
 // prepara relieve-emodnet.yml (scripts/relieve/emodnet_teselas.py, mismas
 // zonas). Dentro de una zona se usa ese; fuera, el de AWS.
-export const URL_EMODNET = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/relieve-emodnet/{z}/{x}/{y}.png";
+export const URL_EMODNET = `${URL_FG}relieve-emodnet/{z}/{x}/{y}.png`;
 export const ATRIBUCION_EMODNET =
   'Relieve y fondo: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry Consortium (DTM)</a>, ' +
   '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';

@@ -28,7 +28,7 @@ export function baseInstantaneas(env) {
 }
 
 // Memoria por isolate (5 min): evita volver a bajar y parsear el mismo JSON
-// en cada petición. Encima, la caché del edge de Cloudflare (cf.cacheTtl).
+// en cada petición. Encima, la copia de la Cache API (leerConCache).
 const memoria = new Map();
 const MEMORIA_MS = 5 * 60 * 1000;
 
@@ -39,37 +39,163 @@ export function vaciarMemoriaInstantaneas() {
 
 // Devuelve el JSON, o null si no existe (404). Lanza si está caducada o si
 // el almacén falla. `maxEdadHoras`: Infinity para datos del pasado (ERA5),
-// que no caducan; `cacheTtl`: segundos en la caché del edge.
+// que no caducan; `cacheTtl`: segundos que la copia se da por buena sin
+// preguntar a Supabase.
 // Caché propia en el edge (2026-11-20, aviso de Supabase: la cuota de
-// "cached egress" del plan gratis, 5,5 GB/mes, superada). El `cf.cacheTtl`
-// del fetch NO sirve aquí: supabase.co también está en Cloudflare y la
-// petición va a SU caché, que Supabase cobra como egress. mar/spots.json
-// (2,5 MB) se bajaba ~370 veces al día (~0,9 GB/día). Ahora cada copia de la
-// web lo guarda con la Cache API de Cloudflare (gratis) y solo vuelve a
-// Supabase cuando caduca. mar/ se regenera una vez al día (04:47 UTC): 6 h
-// de caché la dejan siempre muy por debajo de MAX_EDAD_HORAS.
-// Las rachas de ECMWF (atmosfera/rachas-*.json) cambian cada 12 h: 1 h.
-export function ttlEdge(ruta, cacheTtl = 900) {
+// "cached egress" del plan gratis superada). El `cf.cacheTtl` del fetch NO
+// sirve aquí: supabase.co también está en Cloudflare y la petición va a SU
+// caché, que Supabase cobra como egress. mar/ se regenera una vez al día
+// (04:47 UTC): 6 h de frescura. Las rachas de ECMWF (atmosfera/rachas-*.json)
+// cambian cada 12 h: 1 h.
+// Los pasados de MET de días anteriores a ayer ya no cambian: 7 días
+// (2026-12-14; antes cada centro de datos los revalidaba cada 15 min).
+export function ttlEdge(ruta, cacheTtl = 900, ahora = Date.now()) {
+  const pasado = /^atmosfera\/pasado\/[a-z]+\/(\d{4}-\d{2}-\d{2})-/.exec(String(ruta));
+  if (pasado && Date.parse(`${pasado[1]}T00:00:00Z`) < ahora - 2 * 86400e3) return Math.max(cacheTtl, RETENER_S);
   if (String(ruta).startsWith("mar/")) return Math.max(cacheTtl, 6 * 3600);
   if (String(ruta).startsWith("atmosfera/rachas-")) return Math.max(cacheTtl, 3600);
   return cacheTtl;
 }
 
-async function deCacheEdge(url) {
+// --- Lectura con caché y revalidación (2026-12-14) -------------------------
+// Segundo aviso de Supabase (ciclo 3 dic - 3 ene: 8,8 GB de cached egress de
+// 5 GB, restricción el 21 dic). La Cache API es POR CENTRO DE DATOS de
+// Cloudflare: con ~55 centros (buscadores desde ORD, IAD, ATL...) cada uno
+// volvía a bajar entero cada fichero al caducar su copia: prevision/es.json
+// (0,56 MB) cada 10-15 min, atmosfera/pasado/es/<día> (que ya no cambia)
+// cada 15 min, mar/celdas/* cada 6 h. ~1,3 GB/día solo desde las Functions.
+// Ahora la copia se guarda RETENER_S (7 días) con su ETag y su hora; pasada
+// la frescura se pregunta a Supabase con If-None-Match: si no ha cambiado
+// contesta 304, sin cuerpo (0 bytes de egress), y se renueva la hora. Solo
+// se baja de nuevo lo que de verdad cambió. Si Supabase falla (o restringe
+// el proyecto: 402), se sirve la copia guardada; la edad máxima la sigue
+// vigilando quien llama (comprobarEdad, MAX_EDAD_PRECALCULADA_MIN).
+export const RETENER_S = 7 * 86400;
+const H_GUARDADO = "x-cv-guardado";
+const H_ETAG = "x-cv-etag";
+
+// Binding de Workers KV de las Functions (Pages → Settings → Bindings).
+export function kvFuentes(env) {
+  const kv = env && env.FUENTES_KV;
+  return kv && typeof kv.getWithMetadata === "function" && typeof kv.put === "function" ? kv : null;
+}
+
+// Almacén: la Cache API en Cloudflare; en los robots (Node) un doble en disco
+// (scripts/fuentes/cache-disco.mjs, que se instala en
+// globalThis.__cvCacheInstantaneas y pide revalidar siempre).
+function almacen() {
   try {
-    const r = await globalThis.caches?.default?.match(new Request(url));
-    return r ? await r.json() : undefined;
+    return globalThis.__cvCacheInstantaneas || globalThis.caches?.default || null;
   } catch {
-    return undefined;
+    return null;
   }
 }
 
-async function aCacheEdge(url, texto, ttl) {
+async function copiaGuardada(cache, url) {
   try {
-    await globalThis.caches?.default?.put(new Request(url), new Response(texto, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${ttl}` } }));
+    const r = await cache.match(new Request(url));
+    if (!r) return null;
+    return { r, guardado: Number(r.headers.get(H_GUARDADO)) || 0, etag: r.headers.get(H_ETAG) || "", tipo: r.headers.get("content-type") || "" };
+  } catch {
+    return null;
+  }
+}
+
+async function guardarCopia(cache, url, cuerpo, { etag, tipo, ahora }) {
+  if (!cache) return;
+  try {
+    const cabeceras = { "content-type": tipo || "application/json", "cache-control": `public, max-age=${RETENER_S}`, [H_GUARDADO]: String(ahora) };
+    if (etag) cabeceras[H_ETAG] = etag;
+    await cache.put(new Request(url), new Response(cuerpo, { headers: cabeceras }));
   } catch {
     // Sin Cache API (tests, local): solo la memoria del isolate.
   }
+}
+
+// Lee `url` (fichero público del bucket) pasando por la copia guardada.
+// Devuelve { estado: 200, cuerpo, tipo, origen } (cuerpo: texto, o
+// ArrayBuffer con `binario`), o { estado: 404 } si no existe. Lanza si
+// Supabase falla y no hay copia. `origen`: "copia" | "304" | "red" | "vieja".
+//
+// `kv` (opcional, env.FUENTES_KV, Workers KV): segundo nivel GLOBAL. La
+// Cache API es por centro de datos y con ~55 centros cada versión nueva de
+// un fichero se bajaba de Supabase ~55 veces (mar/celdas/*: 340 ficheros,
+// ~1.600 pares centro-fichero al día). Con KV, el primer centro que ve una
+// versión nueva la deja allí y los demás la leen de KV (gratis, sin egress).
+// Solo se escribe en KV con un 200 de Supabase (versión nueva): ~500
+// escrituras/día como mucho, bajo el límite de 1.000 del plan gratis; los
+// 304 no escriben. Sin el binding, todo funciona igual sin este nivel.
+export const KV_EXPIRA_S = 8 * 86400;
+
+async function deKv(kv, url, binario) {
+  if (!kv) return null;
+  try {
+    const { value, metadata } = await kv.getWithMetadata(url, { type: binario ? "arrayBuffer" : "text", cacheTtl: 60 });
+    return value == null ? null : { cuerpo: value, etag: metadata?.etag || "", tipo: metadata?.tipo || "", comprobado: Number(metadata?.comprobado) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+async function aKv(kv, url, cuerpo, { etag, tipo, ahora }) {
+  if (!kv) return;
+  try {
+    await kv.put(url, cuerpo, { expirationTtl: KV_EXPIRA_S, metadata: { etag, tipo, comprobado: ahora } });
+  } catch {
+    // Límite de escrituras del día u otro fallo: solo se pierde el atajo.
+  }
+}
+
+export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Date.now(), frescoS = 900, binario = false, kv = null } = {}) {
+  const cache = almacen();
+  const copia = cache ? await copiaGuardada(cache, url) : null;
+  const cuerpoDe = (r) => (binario ? r.arrayBuffer() : r.text());
+  const edad = copia ? ahora - copia.guardado : Infinity;
+  if (copia && !cache.revalidarSiempre && edad >= 0 && edad < frescoS * 1000) {
+    return { estado: 200, cuerpo: await cuerpoDe(copia.r), tipo: copia.tipo, origen: "copia" };
+  }
+  // Segundo nivel global: si otro centro la bajó de Supabase hace menos de
+  // la frescura, se usa sin ir a Supabase (y la copia local cuenta desde
+  // entonces). Si no, se pregunta con su ETag: si sigue siendo la última,
+  // 304 sin cuerpo.
+  const global = await deKv(kv, url, binario);
+  if (global && ahora - global.comprobado >= 0 && ahora - global.comprobado < frescoS * 1000) {
+    await guardarCopia(cache, url, global.cuerpo, { etag: global.etag, tipo: global.tipo, ahora: global.comprobado });
+    return { estado: 200, cuerpo: global.cuerpo, tipo: global.tipo, origen: "kv" };
+  }
+  const vieja = async (motivo) => {
+    if (copia) return { estado: 200, cuerpo: await cuerpoDe(copia.r), tipo: copia.tipo, origen: "vieja" };
+    if (global) return { estado: 200, cuerpo: global.cuerpo, tipo: global.tipo, origen: "vieja" };
+    throw motivo;
+  };
+  // La de KV es al menos tan nueva como la nuestra (solo se escribe con 200).
+  const etagPrevia = global?.etag || copia?.etag || "";
+  let resp;
+  try {
+    resp = await fetchImpl(url, etagPrevia ? { headers: { "if-none-match": etagPrevia } } : {});
+  } catch (e) {
+    return vieja(e);
+  }
+  if (resp.status === 304 && (copia || global)) {
+    const deCopia = copia && copia.etag === etagPrevia;
+    const cuerpo = deCopia ? await cuerpoDe(copia.r) : global.cuerpo;
+    const tipo = deCopia ? copia.tipo : global.tipo;
+    await guardarCopia(cache, url, cuerpo, { etag: etagPrevia, tipo, ahora });
+    return { estado: 200, cuerpo, tipo, origen: "304" };
+  }
+  // Supabase da 400 a un objeto que no existe.
+  if (resp.status === 404 || resp.status === 400) return { estado: 404 };
+  if (!resp.ok) {
+    const err = new Error(`HTTP ${resp.status}`);
+    err.status = resp.status;
+    return vieja(err);
+  }
+  const cuerpo = await cuerpoDe(resp);
+  const tipo = resp.headers?.get?.("content-type") || "";
+  const etag = resp.headers?.get?.("etag") || "";
+  await guardarCopia(cache, url, cuerpo, { etag, tipo, ahora });
+  await aKv(kv, url, cuerpo, { etag, tipo, ahora });
+  return { estado: 200, cuerpo, tipo, origen: "red" };
 }
 
 // Lecturas en curso por URL (2026-11-21): /prevision pide mar/spots.json
@@ -91,34 +217,22 @@ export async function leerInstantanea(ruta, opciones = {}) {
   return comprobarEdad(datos, ruta, ahora, maxEdadHoras);
 }
 
-// Baja y parsea la instantánea (Cache API del borde o Supabase); la deja en
-// memoria. null si no existe. Sin comprobar la edad (eso, quien la pide).
-async function bajarInstantanea(url, ruta, { fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
-  const ttl = ttlEdge(ruta, cacheTtl);
-  const enEdge = await deCacheEdge(url);
-  if (enEdge !== undefined) {
-    memoria.set(url, { t: ahora, datos: enEdge });
-    return enEdge;
-  }
-  let resp;
+// Baja y parsea la instantánea (copia de la Cache API o Supabase); la deja
+// en memoria. null si no existe. Sin comprobar la edad (eso, quien la pide).
+async function bajarInstantanea(url, ruta, { env = {}, fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
+  let r;
   try {
-    resp = await fetchImpl(url, { cf: { cacheTtl: ttl, cacheEverything: true } });
+    r = await leerConCache(url, { fetchImpl, ahora, frescoS: ttlEdge(ruta, cacheTtl, ahora), kv: kvFuentes(env) });
   } catch (e) {
+    if (e?.status) {
+      const err = new Error(`instantánea ${ruta} HTTP ${e.status}`);
+      err.status = e.status;
+      throw err;
+    }
     throw new Error(`instantánea ${ruta} sin respuesta: ${String(e?.message || e)}`);
   }
-  if (resp.status === 404 || resp.status === 400) {
-    memoria.set(url, { t: ahora, datos: null });
-    return null;
-  }
-  if (!resp.ok) {
-    const err = new Error(`instantánea ${ruta} HTTP ${resp.status}`);
-    err.status = resp.status;
-    throw err;
-  }
-  const texto = await resp.text();
-  const datos = JSON.parse(texto);
+  const datos = r.estado === 404 ? null : JSON.parse(r.cuerpo);
   memoria.set(url, { t: ahora, datos });
-  await aCacheEdge(url, texto, ttl);
   return datos;
 }
 

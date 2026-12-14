@@ -25,7 +25,8 @@
 // Atribución: atribucionSimulacion() da el texto de Copernicus Marine y los
 // DOIs del fichero (y MET Norway en la claridad), que hay que enseñar.
 
-export const URL_SIMULACIONES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/simulaciones/";
+import { URL_FG } from "./fuentes-url.js";
+export const URL_SIMULACIONES = `${URL_FG}simulaciones/`;
 export const ETIQUETA_SIMULACION = "predicción";
 export const VARIABLES_SIMULACION = ["agua", "anomalia", "racha", "clorofila", "frente", "claridad"];
 

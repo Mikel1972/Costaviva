@@ -179,7 +179,7 @@ const ARCHIVOS_PUBLICOS = new Set([
 //               Portugal y especies (functions/pt/...). /pt a secas redirige.
 //   /aprende/ — centro de formación (2026-11-20, functions/aprende/).
 //   /vacia-el-mar/ — «Vacía el mar» por zona (2026-12-12, estáticas).
-const PREFIJOS_PUBLICOS = ["/assets/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/"];
+const PREFIJOS_PUBLICOS = ["/assets/", "/fg/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/"];
 
 export function esRutaPermitida(pathname) {
   if (ARCHIVOS_PUBLICOS.has(pathname)) return true;

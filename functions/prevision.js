@@ -34,7 +34,7 @@ import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
 import { factorPlazo, PLAZOS_APP } from "./_lib/sesgo-plazo.js";
 // Boyas del mapa vía Copernicus Marine In Situ (instantánea en Storage).
-import { leerInstantanea, baseInstantaneas } from "./_lib/instantaneas.js";
+import { leerInstantanea, baseInstantaneas, leerConCache, kvFuentes } from "./_lib/instantaneas.js";
 import { referenciaMarea, desplazamientoReferencia, FUENTE_REFERENCIA } from "./_lib/marea-referencia.js";
 import { REGIONES } from "./mareas/_regiones.js";
 const SPOTS_PORTUGAL = REGIONES.find((r) => r.slug === "portugal")?.spots || new Set();
@@ -1730,20 +1730,20 @@ export function conEstacionesAemet(texto, estaciones) {
   return String(texto).replace(/\}\s*$/, `,"estacionesAemet":${JSON.stringify(estaciones ?? null)}}`);
 }
 
+// Lee con leerConCache (2026-12-14, egress de Supabase): copia guardada con
+// su ETag; caducada la frescura (10 min) se revalida con If-None-Match y, si
+// el robot no ha subido otra, Supabase contesta 304 sin cuerpo. Si la copia
+// fresca ya pasa de MAX_EDAD_PRECALCULADA_MIN, se revalida en el acto.
 export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now(), ruta = RUTA_PREVISION_PRECALCULADA } = {}) {
   const url = `${baseInstantaneas(env)}/${ruta}`;
-  const clave = new Request(url);
-  const cache = globalThis.caches?.default;
   try {
-    let texto = null;
-    const enCache = cache ? await cache.match(clave) : null;
-    if (enCache) texto = await enCache.text();
-    if (texto == null || edadPrecalculadaMin(texto, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
-      const r = await fetchImpl(url);
-      if (!r.ok) return null;
-      texto = await r.text();
-      if (cache) await cache.put(clave, new Response(texto, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${TTL_PREVISION_PRECALCULADA_S}` } }));
+    const kv = kvFuentes(env);
+    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S, kv });
+    if (r.estado === 200 && r.origen === "copia" && edadPrecalculadaMin(r.cuerpo, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
+      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0, kv });
     }
+    if (r.estado !== 200) return null;
+    const texto = r.cuerpo;
     const edad = edadPrecalculadaMin(texto, ahora);
     return edad <= MAX_EDAD_PRECALCULADA_MIN ? { texto, edad } : null;
   } catch {

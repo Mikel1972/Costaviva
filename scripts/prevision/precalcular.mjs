@@ -20,6 +20,8 @@
 //   sube una previsión rota: la Function seguirá calculando la suya).
 
 import { writeFileSync, readFileSync } from "node:fs";
+// Antes que nada: copia en disco con revalidación (CV_CACHE_INSTANTANEAS).
+import "../fuentes/cache-disco.mjs";
 import { calcularPrevisionEs, calcularPrevisionRegion } from "../../functions/prevision.js";
 
 export const ORIGEN = "https://costaviva.org";

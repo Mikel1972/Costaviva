@@ -3389,7 +3389,7 @@ document.getElementById("toggleBoyas").addEventListener("click", (e) => {
 // las de capas/nz/ (Copernicus GLOBAL; scripts/fuentes/descargar-capas.py
 // --region nz), en el resto las de siempre. Al pasar de una región a otra
 // con capas encendidas se piden las de la nueva (cambioRegionCapasMar).
-const URL_CAPAS_MAR_BASE = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/capas/";
+const URL_CAPAS_MAR_BASE = "/fg/capas/"; // por Cloudflare, sin egress de Supabase (2026-12-14)
 const prefijoCapasMarDe = (region) => (region === "nz" ? "nz/" : "");
 let prefijoCapasMar = prefijoCapasMarDe(regionDeCentro());
 const CAPAS_MAR = {

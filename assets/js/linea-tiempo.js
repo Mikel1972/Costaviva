@@ -31,8 +31,9 @@ import { solLuna } from "./sol-luna.js";
 import { msDeEtiqueta } from "./regiones.js";
 import { buscoEspecie } from "./objetivo-salida.js";
 import { PERIODO_LARGO_S } from "./mar-de-fondo.js";
+import { URL_FG } from "./fuentes-url.js";
 
-export const URL_SERIES = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/series/";
+export const URL_SERIES = `${URL_FG}series/`;
 
 // ---------------------------------------------------------------------------
 // Fechas y periodos

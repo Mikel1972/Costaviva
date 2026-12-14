@@ -1693,7 +1693,7 @@ function horaRangoTexto(salida) {
 // Capa 🌡 de Copernicus IBI (la del mapa, 12:00 UTC del día): solo para
 // salidas de hoy y solo cuando hay medida de sonda (208 KB, no en cada
 // guardado). Celda vacía junto a la costa → la de mar más cercana a ≤ 5 km.
-const URL_CAPAS_MAR = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/capas/";
+const URL_CAPAS_MAR = "/fg/capas/"; // por Cloudflare, sin egress de Supabase (2026-12-14)
 async function ibiDeLaSalida(lat, lon, fecha) {
   const hoy = horaActualISO(Regiones.zonaPorCoordenadas(lat, lon)).slice(0, 10);
   if (!fecha || fecha !== hoy) return null;
@@ -2846,7 +2846,7 @@ function horaActualHHMM(zona = Regiones.ZONA_POR_DEFECTO) {
 // inicio y del modelo). Las boyas: boyas/serie-24h.json del bucket público
 // (Puertos del Estado vía Copernicus Marine In Situ, últimas 24 h), leído
 // aquí en el navegador: nada de CPU en las Functions.
-const URL_BOYAS_SERIE = `${SUPABASE_URL}/storage/v1/object/public/fuentes-gratuitas/boyas/serie-24h.json`;
+const URL_BOYAS_SERIE = "/fg/boyas/serie-24h.json";
 async function boyasSerie() {
   try {
     const r = await fetch(URL_BOYAS_SERIE, { cache: "no-cache" });

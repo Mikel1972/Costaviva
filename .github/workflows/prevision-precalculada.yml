@@ -61,6 +61,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      # Copia de las instantáneas entre pasadas (2026-12-14, egress de
+      # Supabase): con su ETag, cada lectura pregunta con If-None-Match y lo
+      # que no cambió llega en un 304 sin cuerpo (scripts/fuentes/cache-disco.mjs).
+      - name: Copia de las instantáneas
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cache-instantaneas
+          key: instantaneas-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: instantaneas-
       - name: Edad de la instantánea de MET Norway
         id: edad
         if: ${{ vars.FUENTES_GRATUITAS == 'true' }}
@@ -88,6 +97,7 @@ jobs:
           echo "⚠️ Falló la instantánea de MET Norway; se reintenta en la próxima pasada." >> "$GITHUB_STEP_SUMMARY"
       - name: Calcular
         env:
+          CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
           FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
@@ -110,6 +120,7 @@ jobs:
       - name: Calcular Nueva Zelanda
         continue-on-error: true
         env:
+          CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
           OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
           FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
