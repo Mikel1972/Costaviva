@@ -8935,7 +8935,7 @@ cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
 pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
 y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
 0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
-orilla). Kaikōura va más alto por dentro (`dEje` 24): su fondo de GEBCO
+orilla). Kaikōura va más alto por dentro (`dEje` 40 → 18): su fondo de GEBCO
 suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
 (x −22).
 

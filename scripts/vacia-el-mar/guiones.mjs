@@ -370,7 +370,7 @@ export const ZONAS_REEL = {
     trepar: { ruta: [[41, 2.8, -255], [42.4, 2.65, -220], [43.3, 2.6, -185], [43.9, 2.8, -140], [44.5, 2.7, -75], [45.1, 2.8, 5], [45.6, 2.9, 25]], d: 1.3, elev: 9 },
     // Farol da Nazaré (Forte de São Miguel Arcanjo, 39,6055 N −9,0857 O):
     // el canhão pasa de −150 m a 0,93 km y de −200 m a 1,6 km (datos de la zona).
-    farol: { texto: "Farol da Nazaré", x: 44.13, y: 3.93, alt_m: 0, desde: 14.5, rotulo: { texto: "Ao lado do<br>Farol da Nazaré", sub: "o canhão passa dos 150 m a menos de 1 km" } },
+    farol: { texto: "Farol da Nazaré", x: 44.13, y: 3.93, alt_m: 0, desde: 14.5, rotulo: { texto: "Ao lado do<br>Farol da Nazaré", sub: "mais de 150 m a menos de 1 km" } },
     // Al final, desde el mar mirando a tierra: la cabeza, el farol y la vila.
     centroFinal: [42.7, 3.0], dFinal: 9, elevFinal: 36, rumboFinal: -75,
     // Sem cota no porto: o mar volta a 0 m (rótulos do padrão).
@@ -432,7 +432,7 @@ export const ZONAS_REEL = {
     // oeste de la antigua cabecera (−17, 3): ahí el fondo sube de −1.050 m a
     // la orilla en ~6 km.
     eje: [[-22, 4.5], [-19.5, 3.5], [-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
-    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 24, elevEje: 50,
+    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 40, elevEje: 55,
     // v3 (14/12, Mikel, lo mismo que en la Nazaré): más despacio por el
     // cañón (entra en x −8 y no en el fondo: 19 km en 6 s, antes ~50 km en
     // 6,5 s), bajo, con el punto mirado en el fondo (zEje: lo más hondo a
@@ -445,7 +445,7 @@ export const ZONAS_REEL = {
     // Más alto que en la Nazaré: el fondo de GEBCO suavizado es liso y, de
     // cerca, a más de 1.000 m sale azul oscuro sin relieve; así entran las
     // dos paredes y el borde de la plataforma.
-    dEjeFin: 12, elevEjeFin: 36,
+    dEjeFin: 18, elevEjeFin: 40,
     // Pared final: de −1.020 m (y 4,5) a la orilla (y ~11) hacia el norte.
     trepar: { ruta: [[-22, 4.5, -1000], [-22.1, 5.5, -800], [-22.3, 6.6, -540], [-22.4, 7.6, -350], [-22.7, 8.6, -130], [-23.3, 9.6, -10], [-24.2, 11.2, 20]], d: 5, elev: 15 },
     // Etiqueta solo del reel: la península (tierra en los datos, 62 m).
