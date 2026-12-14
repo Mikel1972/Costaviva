@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-14T21:07:51.218Z",
+ "actualizado": "2026-12-14T21:37:33.250Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "zumaia",
    "alto": 3,
-   "bajo": 1,
+   "bajo": 2,
    "spots": [
     "zumaia"
    ]
@@ -28,7 +28,7 @@
   },
   {
    "clave": "zarautz",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -44,42 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-08T21:00",
-   "antes": 0.5,
-   "referencia": 0.2,
-   "visto": "2026-12-07T21:37:27.456Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-08T21:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-07T21:37:27.456Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-08T03:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-07T21:37:27.456Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-08T21:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-07T21:37:27.456Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1537,6 +1501,24 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-14T18:37:39.939Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-15T21:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-14T21:37:33.250Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-15T21:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-14T21:37:33.250Z"
   }
  ]
 }
