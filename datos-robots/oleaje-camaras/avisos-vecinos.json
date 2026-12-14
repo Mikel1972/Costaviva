@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-14T00:37:33.449Z",
+ "actualizado": "2026-12-14T01:07:37.128Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "deba",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "lekeitio"
-   ]
-  },
-  {
    "clave": "bakio",
-   "alto": 9,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "deba",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "lekeitio"
    ]
   }
  ],
