@@ -18,6 +18,9 @@ plantillas de Go que eligen con `user_metadata.idioma` (o, si falta,
 text/template y html/template de Go). **Viven en el panel de Supabase**
 (Authentication → Emails → Templates): no hay workflow con token de la API
 de gestión, así que un cambio aquí no llega solo; se vuelve a pegar.
+El asunto tiene un máximo de 255 caracteres en Supabase: los de
+`asuntos.json` usan una cabecera corta que solo mira `.Data.idioma`
+(pegados así por Mikel el 2026-12-14); el test lo comprueba.
 El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
 sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
 entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
