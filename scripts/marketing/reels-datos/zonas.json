@@ -191,6 +191,14 @@
       "hashtags": ["#nazare", "#portugal", "#pescaportugal"]
     },
     {
+      "id": "pt-setubal", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "setubal", "formatos": ["vacia"],
+      "lugar": "Sesimbra", "donde": "em Sesimbra",
+      "centro": [-9.38, 38.28], "alto": 0.65,
+      "lugares": [["Sesimbra", -9.102, 38.444, "d"], ["Setúbal", -8.893, 38.524, "d"], ["Cabo Espichel", -9.216, 38.414, "i"]],
+      "franja": [],
+      "hashtags": ["#sesimbra", "#setubal", "#portugal", "#pescaportugal"]
+    },
+    {
       "id": "golfo-bizkaia", "mercado": "es", "idioma": "es", "producto": "atl",
       "formatos": ["bonito"],
       "lugar": "el Cantábrico", "donde": "al Cantábrico",

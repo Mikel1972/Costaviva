@@ -128,12 +128,17 @@ export function guionCiudadCanon(cfg) {
     return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI;
   };
   const rDentro = rumboEn(0), rCabeza = rumboEn(1);
-  const fondoEje = vuelo[0], cabeza = vuelo.at(-1), centro = puntoEje(vuelo, cfg.kFinal ?? 0.6);
+  const fondoEje = vuelo[0], cabeza = vuelo.at(-1), centro = cfg.centroFinal ?? puntoEje(vuelo, cfg.kFinal ?? 0.6);
   const dFinal = cfg.dFinal ?? 80, elevFinal = cfg.elevFinal ?? 66;
   // Rumbo final: mar adentro por defecto; `rumboFinal` lo abre hacia un lado para que la costa siga en el encuadre.
   const rFinal = cfg.rumboFinal ?? rFuera;
   // Mirando mar adentro: la dirección de conjunto, de la cabecera al fondo.
   const rFuera = Math.atan2(-(fondoEje[0] - cabeza[0]), fondoEje[1] - cabeza[1]) * 180 / Math.PI;
+  // Salida del pueblo (0-4 s; por defecto hacia la cabecera, mirando mar
+  // adentro, y subiendo a 2,2 veces dPuerto). Setúbal: el pueblo está lejos
+  // de la cabecera y la plataforma de delante es lisa; mira al cañón que
+  // tiene delante (`haciaInicio`, `rumboInicio`) y sube más (`dSalida`).
+  const hacia = cfg.haciaInicio ?? cabeza, dSalida = cfg.dSalida ?? dPuerto * 2.2, rInicio = cfg.rumboInicio ?? rFuera;
   // Pasada la cabecera (hacia el pueblo), donde se sube al cielo.
   const tras = (() => { const a = puntoEje(vuelo, 0.92); const L = Math.hypot(cabeza[0] - a[0], cabeza[1] - a[1]) || 1; return [cabeza[0] + (cabeza[0] - a[0]) / L * 4, cabeza[1] + (cabeza[1] - a[1]) / L * 4]; })();
   return {
@@ -147,15 +152,16 @@ export function guionCiudadCanon(cfg) {
       // 0-4 s: sobre el pueblo, ya moviéndose hacia el mar y subiendo un poco.
       const kC = Math.min(t / T.ciudad[1], 1);
       const sal = 0.25 * kC * kC;
-      let x = mezcla(puerto[0], cabeza[0], sal), y = mezcla(puerto[1], cabeza[1], sal);
-      let d = mezclaLog(dPuerto, dPuerto * 2.2, kC * kC), elev = mezcla(elevPuerto, elevPuerto + 4, kC), rumbo = rFuera;
+      let x = mezcla(puerto[0], hacia[0], sal), y = mezcla(puerto[1], hacia[1], sal);
+      let d = mezclaLog(dPuerto, dSalida, kC * kC), elev = mezcla(elevPuerto, elevPuerto + 4, kC), rumbo = rInicio;
       if (t > T.alto[0]) {
         // Mar adentro, alto, por encima del cañón vacío hasta su final.
         const k = tramo(t, ...T.alto);
-        const x0 = mezcla(puerto[0], cabeza[0], 0.25), y0 = mezcla(puerto[1], cabeza[1], 0.25);
+        const x0 = mezcla(puerto[0], hacia[0], 0.25), y0 = mezcla(puerto[1], hacia[1], 0.25);
         x = mezcla(x0, fondoEje[0], k); y = mezcla(y0, fondoEje[1], k);
         // Sube deprisa al principio: de cerca, la plataforma (rejilla de 100 m) se ve borrosa.
-        d = mezclaLog(dPuerto * 2.2, dAlto, Math.min(Math.sqrt(k) * 1.4, 1)); elev = mezcla(elevPuerto + 4, elevAlto, k);
+        d = mezclaLog(dSalida, dAlto, Math.min(Math.sqrt(k) * 1.4, 1)); elev = mezcla(elevPuerto + 4, elevAlto, k);
+        rumbo = rInicio + angulo(rFuera - rInicio) * k;
       }
       if (t > T.entrar[0]) {
         // Baja y entra por el final, girando para mirar a la costa.
@@ -258,6 +264,29 @@ export const ZONAS_REEL = {
     // Al final, de espaldas a la Nazaré mirando el cañón y el mar abierto (la costa en primer plano).
     kFinal: 0.96, dFinal: 34, elevFinal: 48, rumboFinal: -15,
     // Sem cota no porto: o mar volta a 0 m (rótulos do padrão).
+    nivelPuerto: 0,
+  },
+  // 2026-12-14 (contenido de Portugal): o canhão de Setúbal, com o mesmo
+  // padrão da Nazaré. Começa sobre Sesimbra; a cabeça do canhão fica na baía
+  // de Setúbal, a uns 10 km da costa de Tróia.
+  setubal: {
+    revisado: true,   // fotogramas mirados el 14/12 (patrón ciudad-cañón, como a Nazaré)
+    patron: "ciudad-cañon",
+    sitio: "o mar de Sesimbra",
+    gancho: "Um canhão de mais de {n} m ao largo de Sesimbra",
+    rasgo: { nombre: "o canhão de Setúbal", frase: "…e entramos no<br>canhão de Setúbal", etiqueta: "Canhão de Setúbal" },
+    lugarPuerto: "Sesimbra",
+    historia: "Começamos sobre Sesimbra e esvaziamos o mar. Voamos por cima do canhão de Setúbal até ao fim, a {rasgo}, entramos nele e percorremo-lo até à cabeça, na baía de Setúbal. Saímos pela última parede, subimos ao céu e viramo-nos para ver o mar voltar a encher tudo.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, DGT (Ortofotos 2018)",
+    // Eixo do canhão (o mais fundo de cada faixa), da cabeça, na baía, para o fundo.
+    eje: [[42, 1.5], [36, -0.5], [25, 0.3], [15, -0.3], [5, 1], [-2, -3.5], [-9, -7], [-14, -13.5], [-22, -15], [-28, -22], [-35, -23.5], [-42, -20.5], [-46, -19]],
+    puerto: [24.3, 17.8], dPuerto: 3.4, elevPuerto: 50, dAlto: 70, elevAlto: 55, dEje: 16, elevEje: 30, dCielo: 110, elevCielo: 60,
+    // A cabeça fica a 25 km de Sesimbra e a plataforma da frente é lisa: ao
+    // princípio olha para sul, para o canhão que aparece à frente da vila.
+    haciaInicio: [23, 5], rumboInicio: 170, dSalida: 28,
+    // Ao fim, vira-se para norte: a baía a encher, com Sesimbra, a Arrábida,
+    // Setúbal e Tróia à frente (centroFinal: o ponto olhado, fora do eixo).
+    centroFinal: [34, 12], dFinal: 40, elevFinal: 42, rumboFinal: -10,
     nivelPuerto: 0,
   },
 
