@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T09:10:39.198Z",
+ "actualizado": "2026-12-15T09:40:02.331Z",
  "dias": 7,
  "repetidos": [
   {
@@ -44,33 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-09T09:00",
-   "antes": 0.4,
-   "referencia": 0.2,
-   "visto": "2026-12-08T09:39:45.793Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-09T09:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-08T09:39:45.793Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-09T09:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-08T09:39:45.793Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",
