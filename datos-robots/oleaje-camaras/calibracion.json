@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-15T13:37:47.543Z",
- "lineasHistorial": 17855,
+ "fecha": "2026-12-15T14:07:48.418Z",
+ "lineasHistorial": 17865,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
@@ -697,10 +697,10 @@
    "cerca": 0.087
   },
   "sopelana": {
-   "n": 98,
+   "n": 99,
    "suficiente": true,
-   "lineas": -0.173,
-   "cerca": -0.152
+   "lineas": -0.177,
+   "cerca": -0.136
   },
   "castrourdiales": {
    "n": 37,
