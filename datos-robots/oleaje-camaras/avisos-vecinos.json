@@ -1,45 +1,21 @@
 {
- "actualizado": "2026-12-15T09:40:02.331Z",
+ "actualizado": "2026-12-15T10:09:57.346Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "deba",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 4,
    "spots": [
     "deba"
    ]
   },
   {
-   "clave": "donostia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "donostia"
-   ]
-  },
-  {
-   "clave": "hondarribia",
-   "alto": 0,
-   "bajo": 3,
-   "spots": [
-    "hondarribia"
-   ]
-  },
-  {
    "clave": "zarautz",
-   "alto": 5,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
-  {
-   "clave": "orio",
    "alto": 4,
    "bajo": 0,
    "spots": [
-    "orio"
+    "zarautz"
    ]
   }
  ],
