@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T13:09:57.668Z",
+ "actualizado": "2026-12-15T13:39:36.786Z",
  "dias": 7,
  "repetidos": [
   {
@@ -16,6 +16,14 @@
    "bajo": 0,
    "spots": [
     "zarautz"
+   ]
+  },
+  {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 5,
+   "spots": [
+    "castrourdiales"
    ]
   },
   {
@@ -1395,6 +1403,33 @@
    "antes": 1.4,
    "referencia": 1.3,
    "visto": "2026-12-15T12:10:01.414Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-15T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-15T13:39:36.786Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-16T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-15T13:39:36.786Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-16T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-15T13:39:36.786Z"
   }
  ]
 }
