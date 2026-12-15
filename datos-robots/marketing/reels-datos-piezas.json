@@ -182,5 +182,21 @@
   "issue": 905,
   "creadoEn": "2026-12-14T10:26:58.808Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261218-reel-datos-temporal-nz-northland",
+  "formato": "temporal",
+  "zona": "nz-northland",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "pico",
+  "fecha": "2026-12-18",
+  "hora": "19:30",
+  "pico": "2026-12-21",
+  "clave": "2026-12-21",
+  "fichero": "assets/marketing/reels/datos/2026-12-18-temporal-nz-northland.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-15T15:44:32.744Z",
+  "modo": "disparador"
  }
 ]
