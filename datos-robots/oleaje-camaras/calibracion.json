@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-15T08:38:07.307Z",
- "lineasHistorial": 17758,
+ "fecha": "2026-12-15T09:08:18.052Z",
+ "lineasHistorial": 17768,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
@@ -691,10 +691,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 120,
+   "n": 121,
    "suficiente": true,
-   "lineas": -0.135,
-   "cerca": 0.071
+   "lineas": -0.122,
+   "cerca": 0.087
   },
   "sopelana": {
    "n": 97,
