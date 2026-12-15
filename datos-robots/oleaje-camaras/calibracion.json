@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-15T11:38:04.557Z",
- "lineasHistorial": 17816,
+ "fecha": "2026-12-15T12:08:04.169Z",
+ "lineasHistorial": 17826,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3257,
+   "a": 1.325,
    "p": 0.5,
-   "n": 489,
+   "n": 490,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -19,7 +19,7 @@
     "2026-11-26T08",
     "2026-11-26T14"
    ],
-   "dias": 65,
+   "dias": 66,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
@@ -61,9 +61,9 @@
    "correlacion": 0.167
   },
   "zarautz/dinamico": {
-   "a": 2.6364,
+   "a": 2.636,
    "p": 0.5,
-   "n": 1541,
+   "n": 1542,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 51,
    "franjasClaude": [
@@ -202,9 +202,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.6164,
+   "a": 1.6138,
    "p": 0.5,
-   "n": 269,
+   "n": 270,
    "nEtiquetas": 60,
    "nEtiquetasClaude": 26,
    "franjasClaude": [
@@ -229,12 +229,12 @@
     "2026-12-11T12",
     "2026-12-12T12"
    ],
-   "dias": 63,
+   "dias": 64,
    "hMin": 0.27,
    "hMax": 4.62,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.038
+   "correlacion": -0.04
   },
   "sopelana/principal": {
    "a": 2.1741,
@@ -352,9 +352,9 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.2048,
+   "a": 2.2028,
    "p": 0.5,
-   "n": 146,
+   "n": 147,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -365,7 +365,7 @@
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.326
+   "correlacion": 0.329
   },
   "getaria/malkorbe": {
    "a": 2.4231,
@@ -580,16 +580,16 @@
    "sustituye": true,
    "motivo": "30 etiquetas",
    "ruido": {
-    "ruido": 0.476,
-    "pares": 61
+    "ruido": 0.437,
+    "pares": 62
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.555,
-    "pares": 967
+    "ruido": 0.56,
+    "pares": 968
    }
   },
   "getaria": {
@@ -745,10 +745,10 @@
    "cerca": -0.178
   },
   "orio": {
-   "n": 17,
+   "n": 18,
    "suficiente": false,
-   "lineas": 0.688,
-   "cerca": -0.019
+   "lineas": 0.641,
+   "cerca": -0.177
   },
   "bakio": {
    "n": 75,

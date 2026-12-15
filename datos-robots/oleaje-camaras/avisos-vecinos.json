@@ -1,7 +1,15 @@
 {
- "actualizado": "2026-12-15T11:40:06.762Z",
+ "actualizado": "2026-12-15T12:10:01.414Z",
  "dias": 7,
  "repetidos": [
+  {
+   "clave": "bakio",
+   "alto": 4,
+   "bajo": 0,
+   "spots": [
+    "bakio"
+   ]
+  },
   {
    "clave": "deba",
    "alto": 0,
@@ -1396,6 +1404,33 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-14T22:37:34.729Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-15T18:00",
+   "antes": 1.4,
+   "referencia": 1.3,
+   "visto": "2026-12-15T12:10:01.414Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-15T21:00",
+   "antes": 1.5,
+   "referencia": 1.3,
+   "visto": "2026-12-15T12:10:01.414Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-16T03:00",
+   "antes": 1.4,
+   "referencia": 1.3,
+   "visto": "2026-12-15T12:10:01.414Z"
   }
  ]
 }
