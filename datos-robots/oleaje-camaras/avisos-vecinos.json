@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T14:39:52.525Z",
+ "actualizado": "2026-12-15T14:42:57.672Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "bajo",
-   "horaISO": "2026-12-09T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-08T14:39:57.959Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
