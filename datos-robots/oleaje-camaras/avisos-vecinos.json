@@ -1,23 +1,7 @@
 {
- "actualizado": "2026-12-15T22:07:38.675Z",
+ "actualizado": "2026-12-15T22:37:55.626Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "zarautz"
-   ]
-  },
-  {
-   "clave": "castrourdiales",
-   "alto": 0,
-   "bajo": 7,
-   "spots": [
-    "castrourdiales"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 3,
@@ -27,11 +11,27 @@
    ]
   },
   {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 6,
+   "spots": [
+    "castrourdiales"
+   ]
+  },
+  {
    "clave": "zumaia",
    "alto": 0,
    "bajo": 3,
    "spots": [
     "zumaia"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "zarautz"
    ]
   }
  ],
