@@ -1,18 +1,18 @@
 {
- "actualizado": "2026-12-15T18:37:34.612Z",
+ "actualizado": "2026-12-15T19:07:41.150Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zumaia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 3,
    "spots": [
     "zumaia"
    ]
   },
   {
    "clave": "zarautz",
-   "alto": 5,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -21,7 +21,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 7,
+   "bajo": 6,
    "spots": [
     "castrourdiales"
    ]
