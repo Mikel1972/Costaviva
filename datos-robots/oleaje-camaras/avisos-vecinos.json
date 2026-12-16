@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-16T13:09:58.257Z",
+ "actualizado": "2026-12-16T13:40:22.199Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "castrourdiales",
-   "alto": 0,
-   "bajo": 12,
-   "spots": [
-    "castrourdiales"
-   ]
-  },
   {
    "clave": "zumaia",
    "alto": 0,
@@ -25,18 +17,17 @@
    "spots": [
     "zarautz"
    ]
+  },
+  {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 9,
+   "spots": [
+    "castrourdiales"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-09T15:00",
-   "antes": 0.1,
-   "referencia": null,
-   "visto": "2026-12-09T13:39:43.733Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
