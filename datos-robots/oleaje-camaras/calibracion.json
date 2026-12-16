@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-16T11:07:59.557Z",
- "lineasHistorial": 18033,
+ "fecha": "2026-12-16T11:37:53.831Z",
+ "lineasHistorial": 18042,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3271,
+   "a": 1.3269,
    "p": 0.5,
-   "n": 491,
+   "n": 492,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -61,9 +61,9 @@
    "correlacion": 0.179
   },
   "zarautz/dinamico": {
-   "a": 2.6376,
+   "a": 2.6382,
    "p": 0.5,
-   "n": 1551,
+   "n": 1552,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 51,
    "franjasClaude": [
@@ -237,9 +237,9 @@
    "correlacion": -0.04
   },
   "sopelana/principal": {
-   "a": 2.1691,
+   "a": 2.1692,
    "p": 0.5,
-   "n": 366,
+   "n": 367,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 19,
    "franjasClaude": [
@@ -352,9 +352,9 @@
    "correlacion": -0.062
   },
   "orio/principal": {
-   "a": 2.192,
+   "a": 2.1851,
    "p": 0.5,
-   "n": 152,
+   "n": 153,
    "nEtiquetas": 30,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -365,7 +365,7 @@
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.331
+   "correlacion": 0.329
   },
   "getaria/malkorbe": {
    "a": 2.4231,
@@ -565,7 +565,7 @@
    "motivo": "144 etiquetas",
    "ruido": {
     "ruido": 0.743,
-    "pares": 185
+    "pares": 186
    }
   },
   "donostia": {
@@ -580,16 +580,16 @@
    "sustituye": true,
    "motivo": "30 etiquetas",
    "ruido": {
-    "ruido": 0.476,
-    "pares": 65
+    "ruido": 0.502,
+    "pares": 66
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.564,
-    "pares": 975
+    "ruido": 0.566,
+    "pares": 976
    }
   },
   "getaria": {
@@ -709,10 +709,10 @@
    "cerca": 0.267
   },
   "hondarribia": {
-   "n": 76,
+   "n": 77,
    "suficiente": true,
-   "lineas": 0.017,
-   "cerca": 0.299
+   "lineas": 0.034,
+   "cerca": 0.304
   },
   "zarautz": {
    "n": 40,
@@ -745,10 +745,10 @@
    "cerca": -0.178
   },
   "orio": {
-   "n": 23,
+   "n": 24,
    "suficiente": false,
-   "lineas": 0.671,
-   "cerca": -0.223
+   "lineas": 0.654,
+   "cerca": -0.203
   },
   "bakio": {
    "n": 79,
