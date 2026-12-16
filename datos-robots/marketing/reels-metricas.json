@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T15:43:51.328Z",
+ "actualizado": "2026-12-16T01:14:39.170Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -956,16 +956,16 @@
    "mercado": "es",
    "gancho": "cambio",
    "medidas": {
-    "reproducciones": 3397,
-    "alcance": 2875,
+    "reproducciones": 3891,
+    "alcance": 3309,
     "guardados": 5,
     "compartidos": 3,
-    "interacciones": 33,
-    "visionado_medio_ms": 10978,
+    "interacciones": 35,
+    "visionado_medio_ms": 10450,
     "seguidores": null
    },
-   "medidoEn": "2026-12-14T22:43:45.756Z",
-   "edadHoras": 53,
+   "medidoEn": "2026-12-16T01:14:39.170Z",
+   "edadHoras": 80,
    "final": false
   },
   {
@@ -1174,7 +1174,7 @@
    },
    {
     "campana": "20261212-reel-agua-se-enfria",
-    "puntuacion": 7.088
+    "puntuacion": 7.248
    },
    {
     "campana": "20261213-reel-vacia-el-mar",
@@ -1251,8 +1251,8 @@
    },
    "sst": {
     "n": 1,
-    "media": 7.088,
-    "puntuacion": 3.544
+    "media": 7.248,
+    "puntuacion": 3.624
    },
    "vacia": {
     "n": 1,
@@ -1268,8 +1268,8 @@
   "combos": {
    "sst|golfo-bizkaia|es": {
     "n": 1,
-    "media": 7.088,
-    "puntuacion": 3.544
+    "media": 7.248,
+    "puntuacion": 3.624
    },
    "vacia|euskadi|es": {
     "n": 1,
@@ -1285,8 +1285,8 @@
   "ganchos": {
    "sst:cambio": {
     "n": 1,
-    "media": 7.088,
-    "puntuacion": 3.544
+    "media": 7.248,
+    "puntuacion": 3.624
    },
    "vacia:vaciar": {
     "n": 1,
