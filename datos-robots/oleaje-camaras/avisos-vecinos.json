@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T01:07:44.043Z",
+ "actualizado": "2026-12-16T01:37:33.648Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 6,
+   "bajo": 8,
    "spots": [
     "castrourdiales"
    ]
@@ -21,14 +21,14 @@
   {
    "clave": "zumaia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 6,
    "spots": [
     "zumaia"
    ]
   },
   {
    "clave": "zarautz",
-   "alto": 4,
+   "alto": 6,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -1430,6 +1430,60 @@
    "antes": 0.8,
    "referencia": 0.6,
    "visto": "2026-12-16T00:37:55.799Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-16T09:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-16T01:37:33.648Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-16T12:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-16T01:37:33.648Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-16T09:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-16T01:37:33.648Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-16T12:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-16T01:37:33.648Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-16T12:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-16T01:37:33.648Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-17T00:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-16T01:37:33.648Z"
   }
  ]
 }
