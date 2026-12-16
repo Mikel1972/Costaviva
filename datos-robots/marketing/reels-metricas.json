@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T09:39:10.784Z",
+ "actualizado": "2026-12-16T16:00:53.736Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -887,16 +887,16 @@
    "mercado": "es",
    "gancho": null,
    "medidas": {
-    "reproducciones": 691,
-    "alcance": 435,
-    "guardados": 2,
-    "compartidos": 1,
-    "interacciones": 18,
-    "visionado_medio_ms": 10523,
+    "reproducciones": 727,
+    "alcance": 458,
+    "guardados": 3,
+    "compartidos": 2,
+    "interacciones": 20,
+    "visionado_medio_ms": 10559,
     "seguidores": null
    },
-   "medidoEn": "2026-12-15T15:43:51.328Z",
-   "edadHoras": 130,
+   "medidoEn": "2026-12-16T16:00:53.736Z",
+   "edadHoras": 155,
    "final": false
   },
   {
@@ -910,16 +910,16 @@
    "mercado": "nz",
    "gancho": null,
    "medidas": {
-    "reproducciones": 317,
-    "alcance": 276,
+    "reproducciones": 331,
+    "alcance": 286,
     "guardados": 0,
     "compartidos": 0,
     "interacciones": 4,
-    "visionado_medio_ms": 6689,
+    "visionado_medio_ms": 6940,
     "seguidores": null
    },
-   "medidoEn": "2026-12-15T15:43:51.328Z",
-   "edadHoras": 123,
+   "medidoEn": "2026-12-16T16:00:53.736Z",
+   "edadHoras": 148,
    "final": false
   },
   {
@@ -979,16 +979,16 @@
    "mercado": "es",
    "gancho": "vaciar",
    "medidas": {
-    "reproducciones": 34328,
-    "alcance": 28219,
-    "guardados": 120,
-    "compartidos": 143,
-    "interacciones": 606,
-    "visionado_medio_ms": 18513,
+    "reproducciones": 35935,
+    "alcance": 29203,
+    "guardados": 129,
+    "compartidos": 150,
+    "interacciones": 639,
+    "visionado_medio_ms": 18540,
     "seguidores": null
    },
-   "medidoEn": "2026-12-15T15:43:51.328Z",
-   "edadHoras": 53,
+   "medidoEn": "2026-12-16T16:00:53.736Z",
+   "edadHoras": 77,
    "final": false
   }
  ],
@@ -1162,11 +1162,11 @@
    },
    {
     "campana": "20261210-reel-fondo-vasco",
-    "puntuacion": 4.776
+    "puntuacion": 4.851
    },
    {
     "campana": "20261211-reel-snapper-nz",
-    "puntuacion": 3.672
+    "puntuacion": 3.759
    },
    {
     "campana": "20261211-reel-finde-atlantico-norte",
@@ -1178,7 +1178,7 @@
    },
    {
     "campana": "20261213-reel-vacia-el-mar",
-    "puntuacion": 10.798
+    "puntuacion": 10.865
    }
   ],
   "rechazos": [
@@ -1241,13 +1241,13 @@
    },
    "fondo": {
     "n": 1,
-    "media": 4.776,
-    "puntuacion": 2.388
+    "media": 4.851,
+    "puntuacion": 2.426
    },
    "snapper": {
     "n": 1,
-    "media": 3.672,
-    "puntuacion": 1.836
+    "media": 3.759,
+    "puntuacion": 1.88
    },
    "sst": {
     "n": 1,
@@ -1256,8 +1256,8 @@
    },
    "vacia": {
     "n": 1,
-    "media": 10.798,
-    "puntuacion": 5.399
+    "media": 10.865,
+    "puntuacion": 5.433
    },
    "frentes": {
     "n": 1,
@@ -1273,8 +1273,8 @@
    },
    "vacia|euskadi|es": {
     "n": 1,
-    "media": 10.798,
-    "puntuacion": 5.399
+    "media": 10.865,
+    "puntuacion": 5.433
    },
    "frentes|asturias|es": {
     "n": 1,
@@ -1290,8 +1290,8 @@
    },
    "vacia:vaciar": {
     "n": 1,
-    "media": 10.798,
-    "puntuacion": 5.399
+    "media": 10.865,
+    "puntuacion": 5.433
    }
   },
   "vetados": []
