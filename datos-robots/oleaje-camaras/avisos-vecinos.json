@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-16T11:39:40.736Z",
+ "actualizado": "2026-12-16T12:10:43.562Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "bakio",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "bakio"
-   ]
-  },
   {
    "clave": "castrourdiales",
    "alto": 0,
@@ -36,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-09T12:00",
-   "antes": 0.4,
-   "referencia": 0.3,
-   "visto": "2026-12-09T12:10:05.699Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
