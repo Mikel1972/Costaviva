@@ -1,6 +1,6 @@
 # Comparativa de fuentes contra boyas de Puertos del Estado
 
-Generado sin IA por `scripts/fuentes/comparar-boyas.mjs` el 2026-12-16T02:36Z.
+Generado sin IA por `scripts/fuentes/comparar-boyas.mjs` el 2026-12-16T17:31Z.
 Ventana: últimos 14 días, 14 pronóstico(s) archivado(s) (cada uno, las 24 h siguientes a su hora).
 
 Cómo leerlo: **sesgo** = previsión − boya (negativo = la fuente se queda corta); **MAE** = error medio absoluto;
@@ -19,7 +19,7 @@ El viento de las boyas se mide a pocos metros sobre el mar y los modelos lo dan 
 
 | Fuente | n | Sesgo | MAE | RMSE |
 |---|---:|---:|---:|---:|
-| Copernicus IBI | 8051 | +0.7 | 1.8 | 3.2 |
+| Copernicus IBI | 8430 | +0.7 | 1.8 | 3.2 |
 
 ## Temperatura del agua (°C)
 
