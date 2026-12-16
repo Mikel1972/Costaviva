@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T12:39:41.227Z",
+ "actualizado": "2026-12-16T13:09:58.257Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-10T12:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-09T12:40:07.308Z"
-  },
   {
    "slug": "mutriku",
    "camara": "mutriku",
