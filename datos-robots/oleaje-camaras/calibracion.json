@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-16T13:38:12.213Z",
- "lineasHistorial": 18081,
+ "fecha": "2026-12-16T14:08:06.467Z",
+ "lineasHistorial": 18091,
  "etiquetas": 2484,
  "etiquetasClaude": 424,
  "calibracion": {
@@ -45,9 +45,9 @@
    "correlacion": -0.041
   },
   "donostia/principal": {
-   "a": 2.9441,
+   "a": 2.9396,
    "p": 0.5,
-   "n": 107,
+   "n": 108,
    "nEtiquetas": 26,
    "nEtiquetasClaude": 2,
    "franjasClaude": [
@@ -58,12 +58,12 @@
    "hMax": 5.34,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.18
+   "correlacion": 0.179
   },
   "zarautz/dinamico": {
-   "a": 2.6393,
+   "a": 2.6396,
    "p": 0.5,
-   "n": 1556,
+   "n": 1557,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 51,
    "franjasClaude": [
@@ -202,9 +202,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.6103,
+   "a": 1.6098,
    "p": 0.5,
-   "n": 274,
+   "n": 275,
    "nEtiquetas": 60,
    "nEtiquetasClaude": 26,
    "franjasClaude": [
@@ -307,9 +307,9 @@
    "correlacion": 0.007
   },
   "berria/dinamico": {
-   "a": 2.2085,
+   "a": 2.209,
    "p": 0.5,
-   "n": 798,
+   "n": 799,
    "nEtiquetas": 235,
    "nEtiquetasClaude": 27,
    "franjasClaude": [
@@ -588,8 +588,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.554,
-    "pares": 980
+    "ruido": 0.553,
+    "pares": 981
    }
   },
   "getaria": {
@@ -652,8 +652,8 @@
    "sustituye": true,
    "motivo": "235 etiquetas",
    "ruido": {
-    "ruido": 0.9,
-    "pares": 303
+    "ruido": 0.893,
+    "pares": 304
    }
   },
   "castrourdiales": {
@@ -697,10 +697,10 @@
    "cerca": 0.085
   },
   "sopelana": {
-   "n": 104,
+   "n": 105,
    "suficiente": true,
-   "lineas": -0.195,
-   "cerca": -0.094
+   "lineas": -0.19,
+   "cerca": -0.089
   },
   "castrourdiales": {
    "n": 41,
@@ -745,10 +745,10 @@
    "cerca": -0.178
   },
   "orio": {
-   "n": 25,
+   "n": 26,
    "suficiente": false,
-   "lineas": 0.648,
-   "cerca": -0.202
+   "lineas": 0.642,
+   "cerca": -0.188
   },
   "bakio": {
    "n": 80,
