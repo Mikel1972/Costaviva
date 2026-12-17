@@ -600,6 +600,20 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   assert.equal(new URL(pagina.url()).pathname, "/", "con parámetros no se manda a la tabla");
   await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
   assert.equal((await pagina.textContent("#panelNombre")).trim(), "Bakio");
+  // «¿Salgo?» (2026-12-17): arriba, a la vista, sin desbordar a 390 px.
+  assert.equal(await pagina.locator("#panelSalgo").isVisible(), true);
+  assert.equal(await pagina.locator("#panelSalgo .salgo-baldosa").count(), 4);
+  for (const id of ["#salgoOlaVal", "#salgoVientoVal", "#salgoMareaVal", "#salgoAguaVal"]) assert.match(await pagina.textContent(id), /\d|S\/D/, id);
+  assert.match(await pagina.textContent("#salgoMar"), /\d+|S\/D/);
+  assert.equal(await pagina.locator("#btnHojaPrevision").isVisible(), true);
+  assert.equal(await pagina.locator("#panelMasDatos").getAttribute("open"), null, "«Más datos» empieza plegado");
+  assert.equal(await pagina.locator("#panelOla").isVisible(), false);
+  const anchos = await pagina.evaluate(() => {
+    const p = document.getElementById("panel");
+    const s = document.getElementById("panelSalgo");
+    return [p.scrollWidth, p.clientWidth, Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right))];
+  });
+  assert.ok(anchos[0] <= anchos[1] && anchos[2] <= 390, `sin desplazamiento lateral: ${anchos}`);
   // «ⓒ Fuentes» (2026-12-17): cerrado, con el texto legal dentro; se abre al tocar.
   assert.equal(await pagina.locator("#panelFuentes").getAttribute("open"), null);
   assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), false);

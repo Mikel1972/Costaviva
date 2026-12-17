@@ -77,6 +77,21 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   (`hoja.corr_boya_corta`); ⓘ en cada fila con `htmlTabla(..., { botonInfo })`
   de hoja-prevision.js (`INFO_FILAS`: los textos `tabla.info.<id>` de /tabla;
   sin `botonInfo`, sin ⓘ, como en los tests de node).
+- **Paso 6, «¿Salgo?» arriba de la ficha del mapa** (`<section id="panelSalgo">`,
+  `pintarSalgo(s)` al final de `abrirPanel`): fila con el índice de mar
+  (`#panelIndice` + palabra de la leyenda, `data-nivel` colorea; ⓘ
+  `#infoIndiceMarBtn`) y el de pesca (`#salgoPescaNum` + especie, lo rellena
+  `pinta()` de `pintarIndicePesca`; oculto sin Premium); 4 baldosas 🌊 ola
+  (rango · periodo · rumbo, «🏖 orilla» si `olaEnOrillaSpot`), 💨 viento
+  (+ rachas de la hora, `wind_gusts_10m` en `datosHorariosSpot`, solo con
+  dato), 〰 marea (altura ↑/↓ · próxima pleamar/bajamar), 🌡 agua; línea ☁ 🌧
+  ⏲ 🧭 (`datoLineaSalgo`, nombre para lector de pantalla). Debajo, el aviso
+  de LINZ / cita de PdE (`#panelMareaFuente`, a la vista), «📋 Hora a hora»
+  y las webcams. ⛔ reservas, normativa NZ y avisos del agua van justo
+  detrás, a la vista; las tarjetas de antes (ola real, marea medida, coef.,
+  presión…) en `<details id="panelMasDatos">` cerrado. La caja grande del
+  índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
+  `test/navegador/tabla.test.mjs` (390 px sin desbordar).
 
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
