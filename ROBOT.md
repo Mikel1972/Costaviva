@@ -10793,3 +10793,8 @@ Datos: `camaras-estado.json` de 2026-12-17T03:02Z (fresco). En rojo: valencia, B
 - **pasaia**: Detectia sigue con Last-Modified 16-dic 18:04 GMT; es de noche (05:43 UTC), revisar de día.
 - Pendiente para la siguiente pasada: retirar de `camaras-externas.js` los 3 Windy y YouTube Rincón de la Victoria/Muro; mirar Pasaia de día.
 Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-17 06:00 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se miró el fondo del bacalao azul (`nz-blue-cod`, NZ, sin `sustrato`). Las fuentes (revisión de medidas BCO 8 de Fisheries NZ en mpi.govt.nz y el estudio de Southland en fs.fish.govt.nz) hablan de bordes de arrecife, fondos complejos y grava/arena junto a roca: fondo mixto, no un `preferido` limpio, y no pude abrir los PDF para citarlos con la URL comprobada. Si se añadiera, un `preferido: ["roca"]` limitaría mal; queda en `pendiente`, no se escribe.
+- Siguiente intento: nz-snapper, nz-tarakihi y nz-hapuku con fichas de Fisheries NZ (fs.fish.govt.nz), comprobando la URL con una petición real.
+Firmado: robot buscador de fuentes (rutina), 2026-12-17 06:00 UTC.
