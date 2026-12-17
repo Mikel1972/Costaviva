@@ -6,6 +6,21 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Cuadro de números arriba del panel de admin (2026-12-17, Mikel: «arriba, lo primero que vea»)
+
+Cuatro números al abrir `admin.html`, antes de Invitaciones: **Clientes que
+han pagado**, **Altas (en prueba)**, **No pasan a pago** (acumulado) y
+**Bajas**. Los da `functions/admin-resumen.js` (GET, `requireAdmin` antes de
+la service_role, solo recuentos, `no-store`); el cálculo puro y las
+definiciones exactas están en `functions/_lib/admin-resumen.js` y se
+explican en «Qué cuenta cada número» del propio panel. Cada cuenta cae en
+uno solo (paga / en prueba / prueba acabada sin pagar nunca / pagó y ya no
+paga); fuera admins, sus alias «+algo», accesos permanentes e invitaciones
+del 100 %. Las cuentas borradas no dejan rastro: no salen en «Bajas»
+(haría falta un contador nuevo con SQL). Sin SQL nuevo. Tests:
+`test/admin-resumen.test.js` y `test/navegador/admin-resumen.test.mjs`
+(`CAPTURA_ADMIN_KPI=<png>` guarda la captura del móvil).
+
 ## Bienvenida de tres pasos para las cuentas nuevas (2026-12-17)
 
 Medido el 17/12 (solo lectura): 27 altas desde el 11/12, 22 usaron la app el

@@ -123,6 +123,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Invitaciones con descuento (2026-10-08): admin-invitaciones exige
   // es_admin() en el servidor; canjear-invitacion, la sesión del invitado.
   "/admin-invitaciones",
+  // Cuadro de números de arriba de admin.html (2026-12-17): exige es_admin()
+  // en el servidor antes de leer con service_role; solo devuelve recuentos.
+  "/admin-resumen",
   "/canjear-invitacion",
   "/regalo-black-friday", // Black Friday 2x1 (2026-11-19)
   "/stripe-webhook",
