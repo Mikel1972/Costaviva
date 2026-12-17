@@ -159,10 +159,22 @@ jobs:
 
       - name: Comitear el reel (y dejar solo los 4 últimos)
         if: steps.generar.outputs.generada == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Claude (robot Costaviva)"
           git config user.email "actions@github.com"
-          ls -1 assets/marketing/reels/*.mp4 | sort | head -n -4 | xargs -r git rm -q --
+          # Nunca se borra un vídeo que use un Issue de marketing abierto
+          # (2026-12-17: se borraron «Drain the Hauraki Gulf» y el del
+          # Estrecho, programados y sin publicar). Si no se puede leer la
+          # lista de Issues, no se borra nada.
+          if abiertos=$(gh api "repos/${{ github.repository }}/issues?labels=marketing&state=open&per_page=100" --jq '.[].body'); then
+            ls -1 assets/marketing/reels/*.mp4 | sort | head -n -4 | while read -r f; do
+              if grep -qF "$(basename "$f" .mp4)" <<<"$abiertos"; then echo "Se queda (Issue abierto): $f"; else git rm -q -- "$f"; fi
+            done
+          else
+            echo "::warning::No se pudo leer la lista de Issues: no se borra ningún vídeo."
+          fi
           git add assets/marketing/reels/
           # Con spot o clip forzados el generador no escribe todos los ficheros
           # de rotación: añadir solo los que existen (si no, git add falla).
