@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T01:56:37.967Z",
+ "actualizado": "2026-12-17T11:43:22.071Z",
  "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
  "reels": [
   {
@@ -887,17 +887,17 @@
    "mercado": "es",
    "gancho": null,
    "medidas": {
-    "reproducciones": 727,
-    "alcance": 458,
+    "reproducciones": 750,
+    "alcance": 472,
     "guardados": 3,
     "compartidos": 2,
     "interacciones": 20,
-    "visionado_medio_ms": 10559,
+    "visionado_medio_ms": 10633,
     "seguidores": null
    },
-   "medidoEn": "2026-12-16T16:00:53.736Z",
-   "edadHoras": 155,
-   "final": false
+   "medidoEn": "2026-12-17T11:43:22.071Z",
+   "edadHoras": 174,
+   "final": true
   },
   {
    "campana": "20261211-reel-snapper-nz",
@@ -1162,7 +1162,7 @@
    },
    {
     "campana": "20261210-reel-fondo-vasco",
-    "puntuacion": 4.851
+    "puntuacion": 4.901
    },
    {
     "campana": "20261211-reel-snapper-nz",
@@ -1241,8 +1241,8 @@
    },
    "fondo": {
     "n": 1,
-    "media": 4.851,
-    "puntuacion": 2.426
+    "media": 4.901,
+    "puntuacion": 2.45
    },
    "snapper": {
     "n": 1,
