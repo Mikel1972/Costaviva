@@ -10784,3 +10784,12 @@ Datos: `camaras-estado.json` de 2026-12-14T03:02Z (fresco). En rojo: valencia (`
 - **tairua / pauanui (Cam-Era)**: el blob de Azure da 502 desde la red de la rutina; sin verificar (puede ser el proxy), solo 3 fallos seguidos: probable caída temporal. Sin acción.
 - Bakio/Mundaka: noche, sin acción. Windy x3 y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`, pendientes para la próxima pasada.
 Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-17 05:45 UTC — robot de cámaras caídas (rutina; Benidorm/Dénia/Peñíscola/Calpe, Orio, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-17T03:02Z (fresco). En rojo: valencia, Benidorm, Dénia, Peñíscola y Calpe (`origen_404`, los cuatro últimos con 1-2 fallos), orio, pasaia, bakio/mundaka (congeladas de noche), Tairua/Pauanui (Cam-Era), Windy x3, YouTube Rincón de la Victoria y Playa de Muro.
+- **Benidorm, Dénia, Peñíscola, Calpe**: caída pasajera del origen; hoy `static/<nombre>/webcam_mini.png` responde 200 con imagen de tamaño normal (160-260 KB). Se recuperarán solas en la próxima lectura de camaras-salud. Sin cambios.
+- **valencia**: `static/ValenciaLasArenas` sigue en 404 (retirada por el dueño; ya buscado en pasadas anteriores).
+- **orio**: `GIP_orio_169.stream/playlist.m3u8` sigue en 404 (caída del dueño, sin alternativa verificada).
+- **pasaia**: Detectia sigue con Last-Modified 16-dic 18:04 GMT; es de noche (05:43 UTC), revisar de día.
+- Pendiente para la siguiente pasada: retirar de `camaras-externas.js` los 3 Windy y YouTube Rincón de la Victoria/Muro; mirar Pasaia de día.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
