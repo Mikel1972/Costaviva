@@ -72,7 +72,7 @@ test("sin tramas ni rayados en las hojas comunes (Mikel: «parecen datos inváli
 });
 
 test("toda página que carga costaviva.css carga antes tokens.css", () => {
-  const paginas = [...readdirSync(RAIZ).filter((f) => f.endsWith(".html")), "en/privacidad.html", "pt/privacidad.html"];
+  const paginas = [...readdirSync(RAIZ).filter((f) => f.endsWith(".html")), "en/privacy.html", "pt/privacidade.html", "en/terms.html", "pt/termos.html", "en/cookies.html", "pt/cookies.html"];
   for (const p of paginas) {
     const html = leer(p);
     const i = html.indexOf('href="/assets/css/costaviva.css"');

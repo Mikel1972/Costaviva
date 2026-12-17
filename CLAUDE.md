@@ -6,6 +6,40 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
+
+- **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):
+  `/privacidad` `/terminos` `/cookies` (español, **versión de referencia**),
+  `/en/privacy` `/en/terms` `/en/cookies`, `/pt/privacidade` `/pt/termos`
+  `/pt/cookies`. Estáticas (cero CPU), con hreflang recíproco (x-default
+  español), en el sitemap y en `indexnow.js`. Las traducidas dicen que el
+  español es la referencia. `/en/privacidad` y `/pt/privacidad` (2026-11-20 →
+  2026-12-17) dan 301 (`functions/en|pt/privacidad.js`). `/terminos` ya no
+  lleva los tres idiomas: con `#en`/`#pt` o la app en inglés/portugués
+  (`costaviva.idioma`) salta a su traducción.
+- **Pies**: `enlacesLegales(idioma)` en `seo/base.js` (todas las páginas
+  generadas, 404 incluida) y en «Vacía el mar» (regenera con
+  `scripts/vacia-el-mar/generar-paginas.mjs`). A mano: `login.html`
+  (`login.legal_pie`, en todas las pantallas; `login.aviso_alta` enlaza los
+  términos y la privacidad de su idioma), `empieza.html` (cambia los href
+  por idioma), `clubes.html` y las propias páginas legales.
+- **Si cambias un texto legal**, cámbialo en los tres idiomas y la fecha de
+  «Última actualización». Titular de la privacidad igual en los tres; el de
+  los términos sigue «pendiente de completar» mientras `alta_fiscal.pendiente`
+  (test/plan.test.js). Precios UE y NZ de los términos = `precios-zonas.json`.
+- **Cookies** (`/cookies`): inventario honesto de lo que se guarda en el
+  dispositivo. Propias solo `cv_sesion` y `cv_interno` (técnicas). El resto
+  es localStorage/sessionStorage/IndexedDB/caché, técnico o de preferencias.
+  Cloudflare Web Analytics sin cookies. **Clave nueva de almacenamiento o
+  cookie nueva → añádela a las tres páginas de cookies**
+  (`test/legales.test.js` lee las claves del código y falla si falta una).
+  Sin aviso de cookies: todo es exento salvo **la webcam de Castlepoint
+  (NZ)**, que incrusta el reproductor de YouTube (pone `VISITOR_INFO1_LIVE`,
+  `YSC`… al cargar). Pendiente de decisión de Mikel (cargar al pulsar, solo
+  enlace o aviso); mientras, la página de cookies lo dice.
+- «Entrar con Google» en la privacidad (`#google`): Google es responsable
+  independiente; recibimos nombre, email, foto e identificador.
+
 ## Cuadro de números arriba del panel de admin (2026-12-17, Mikel: «arriba, lo primero que vea»)
 
 Cuatro números al abrir `admin.html`, antes de Invitaciones: **Clientes que

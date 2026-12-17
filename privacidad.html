@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Privacidad de tus capturas — Costaviva</title>
-<meta name="description" content="Qué hace Costaviva con las capturas de tu diario de pesca, qué se comparte de forma anónima y cómo retirarlo." />
+<title>Política de privacidad — Costaviva</title>
+<meta name="description" content="Qué datos trata Costaviva, para qué y durante cuánto tiempo: tu diario de pesca, la cuenta, Entrar con Google, los pagos, las cookies y tus derechos." />
 <link rel="canonical" href="https://costaviva.org/privacidad" />
 <link rel="alternate" hreflang="es" href="https://costaviva.org/privacidad">
-<link rel="alternate" hreflang="en" href="https://costaviva.org/en/privacidad">
-<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/privacidad">
+<link rel="alternate" hreflang="en" href="https://costaviva.org/en/privacy">
+<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/privacidade">
 <link rel="alternate" hreflang="x-default" href="https://costaviva.org/privacidad">
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <meta name="theme-color" content="#0F2A8F" />
@@ -26,6 +26,8 @@
   h2 { font-family: var(--f-titulo); font-size: 19px; margin: 26px 0 6px; }
   p, li { font-size: 14px; }
   .sub { color: var(--tinta-2); font-size: 13px; margin: 0 0 16px; }
+  .idiomas { font-size: 13px; margin: 0 0 12px; }
+  .legal-pie { font-size: 13px; margin-top: 24px; }
   .nota { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
   a { color: var(--acento); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
@@ -43,8 +45,9 @@
 <body>
 <main>
   <p><a href="/">← Volver a Costaviva</a></p>
-  <h1>Privacidad de tus capturas</h1>
-  <p class="sub">Qué hacemos con lo que apuntas en el diario de pesca y con los datos de pago. Última actualización: 10 de diciembre de 2026.</p>
+  <p class="idiomas" data-idiomas>Español · <a href="/en/privacy" hreflang="en" lang="en">English</a> · <a href="/pt/privacidade" hreflang="pt-PT" lang="pt-PT">Português</a></p>
+  <h1>Política de privacidad</h1>
+  <p class="sub">Qué hacemos con lo que apuntas en el diario de pesca, con tu cuenta y con los datos de pago. Última actualización: 17 de diciembre de 2026.</p>
 
   <h2 id="diario">Tu diario es privado</h2>
   <p>Las salidas, capturas, fotos, notas y ubicaciones que guardas en el diario no se muestran a otros
@@ -103,8 +106,9 @@
   <p>Para saber qué funciona para darnos a conocer, contamos las visitas a las páginas públicas (mareas, spots,
   especies, la página de entrada y la de acceso) <strong>solo como un número por día</strong>, tipo de página y
   de dónde llegan (por ejemplo "Instagram", "Google" o "entrada directa"). No guardamos tu IP, tu navegador,
-  la página desde la que vienes ni ningún identificador, y no usamos cookies ni rastreadores de terceros para
-  esto. Del mismo modo, como un número por día y sin saber quién, contamos los pasos del alta (ver el
+  la página desde la que vienes ni ningún identificador, y no usamos cookies para esto. Además, Cloudflare,
+  nuestro proveedor de alojamiento, mide las visitas a las páginas públicas y a la de acceso con su Web
+  Analytics, que tampoco usa cookies ni guarda nada en tu dispositivo. Del mismo modo, como un número por día y sin saber quién, contamos los pasos del alta (ver el
   formulario, pedir el enlace, volver del email) para saber dónde se queda la gente.</p>
   <p>Cuando creas una cuenta, guardamos junto a ella por dónde llegaste la primera vez: la fuente (de una lista
   cerrada: Instagram, Facebook, Google, un amigo…), el medio y el nombre de la campaña (por ejemplo
@@ -117,6 +121,18 @@
   nunca quiénes son. Para que cada amigo cuente una sola vez guardamos un resumen cifrado (hash) de su email,
   no el email; y para evitar abusos comprobamos con nuestro proveedor de pagos (Stripe) si se paga con la misma
   tarjeta, guardando solo otro resumen cifrado de la huella de la tarjeta, nunca su número.</p>
+
+  <h2 id="google">Entrar con Google</h2>
+  <p>Si eliges «Continuar con Google» para crear la cuenta o para entrar, Google comprueba quién eres y nos envía tu
+  nombre, tu email, tu foto de perfil y el identificador de tu cuenta de Google. Los guardamos junto a tu cuenta y
+  los usamos solo para crearla y dejarte entrar (base legal: el contrato contigo, art. 6.1.b del RGPD). No
+  recibimos tu contraseña de Google ni tenemos acceso a nada más de tu cuenta de Google (correo, contactos,
+  archivos).</p>
+  <p>Google trata esos datos como <strong>responsable independiente</strong>, según su
+  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad</a>, y sabe
+  que has usado tu cuenta de Google para entrar en Costaviva. Puedes quitar ese acceso cuando quieras en
+  <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">tu cuenta de Google</a>; tu
+  cuenta de Costaviva sigue existiendo y puedes entrar con el enlace que te enviamos por email.</p>
 
   <h2>Pagos y suscripción</h2>
   <p>Si te suscribes a Premium, el cobro lo hace nuestro proveedor de pagos, <a href="https://stripe.com/es/privacy" target="_blank" rel="noopener">Stripe</a>,
@@ -133,6 +149,13 @@
   la página desde la que escribes, el idioma, el tipo de dispositivo y el navegador (solo nombre y versión). Lo
   leemos nosotros; no se publica. Si marcas «Podéis responderme por email», podremos escribirte a tu email para
   contestarte. Como mucho 10 mensajes al día.</p>
+
+  <h2 id="cookies">Cookies y almacenamiento local</h2>
+  <p>No usamos cookies de publicidad ni de analítica. La web guarda en tu dispositivo solo lo necesario para
+  funcionar (tu sesión, el diario sin cobertura) y las preferencias que tú eliges (idioma, capas del mapa…), y
+  para eso no hace falta tu consentimiento. La única excepción es la webcam de Castlepoint (Nueva Zelanda): si la
+  abres, el reproductor de YouTube que la emite pone sus propias cookies. La lista completa, con cada nombre, para
+  qué sirve y cuánto dura, está en la <a href="/cookies">política de cookies</a>.</p>
 
   <h2 id="plazos">Cuánto tiempo guardamos cada dato</h2>
   <p>Lo que apuntas en la app se guarda mientras tengas la cuenta. Los datos técnicos que genera su uso se
@@ -173,14 +196,17 @@
   app y para las estadísticas anónimas. Guardamos tus datos mientras tengas la cuenta; los de facturación, los
   años que exige la ley fiscal.</p>
   <p><strong>Encargados</strong> (tratan datos solo para darnos el servicio): Supabase (base de datos y acceso),
-  Cloudflare (alojamiento de la web y CAPTCHA), Stripe (pagos), Resend (emails), Anthropic (identificar la especie
+  Cloudflare (alojamiento de la web, CAPTCHA y recuento de visitas sin cookies), Stripe (pagos), Resend (emails), Anthropic (identificar la especie
   de la foto que tú envíes) y GitHub (copia de seguridad cifrada). Algunos están fuera de la Unión Europea y
-  tratan los datos con las garantías que exige el RGPD. No vendemos tus datos ni los usamos para publicidad.</p>
+  tratan los datos con las garantías que exige el RGPD. No vendemos tus datos ni los usamos para publicidad.
+  Si entras con Google, Google es responsable independiente de lo que trata en su lado (ver
+  <a href="#google">Entrar con Google</a>).</p>
   <p class="nota">Para ejercer tus derechos (acceso, rectificación, supresión, oposición, limitación y
   portabilidad) sobre cualquier dato de tu cuenta, escribe a <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.
   Si crees que no los respetamos, puedes reclamar ante la Agencia Española de Protección de Datos
   (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</p>
   <p><a href="/diario">Volver al diario</a></p>
+  <p class="legal-pie"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/cookies">Cookies</a></p>
 </main>
 </body>
 </html>
