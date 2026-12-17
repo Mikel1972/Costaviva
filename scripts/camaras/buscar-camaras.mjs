@@ -229,11 +229,17 @@ export function enlaceMuerto({ status, ultimaModificacion }, ahoraMs = Date.now(
 
 // --- Spots cuya cámara lleva días caída (datos-robots/camaras-estado.json) ---
 // Cuentan como huecos para buscarles sustituta (Orio, Zumaia, Mutriku...).
-export const DIAS_CAIDA_HUECO = 7;
+// Desde el 2026-12-17: a los 3 días (reserva, scripts/camaras/sin-servicio.mjs)
+// y contando desde que la imagen dejó de cambiar (hash_desde): una congelada
+// renueva ultima_senal_en cada 30 min y nunca llegaba (Mundaka, 2 meses).
+export const DIAS_CAIDA_HUECO = 3;
 export function spotsConCamaraCaida(estado, ahoraMs = Date.now()) {
   return new Set((estado?.camaras || [])
-    .filter((c) => c.sin_senal && !String(c.spot_slug).startsWith("ext-"))
-    .filter((c) => { const t = Date.parse(c.ultima_senal_en || ""); return !Number.isFinite(t) || ahoraMs - t > DIAS_CAIDA_HUECO * 86400000; })
+    .filter((c) => c.sin_senal && !String(c.spot_slug).startsWith("ext-") && c.diagnostico?.estado !== "noche")
+    .filter((c) => {
+      const t = Math.min(...[c.ultima_senal_en, c.hash_desde].map((f) => Date.parse(f || "")).filter(Number.isFinite));
+      return !Number.isFinite(t) || ahoraMs - t > DIAS_CAIDA_HUECO * 86400000;
+    })
     .map((c) => c.spot_slug));
 }
 

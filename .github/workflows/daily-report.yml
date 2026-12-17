@@ -360,6 +360,23 @@ jobs:
         continue-on-error: true
         # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
 
+      - name: Cámaras sin servicio (reserva y reemplazo, sin IA)
+        # Añadido 2026-12-17 (Mikel, tras Mundaka: dos meses congelada sin que
+        # nadie se enterara). Cámaras con más de 3 días sin servicio (caída,
+        # congelada de día, imagen parada, directo terminado...): desde cuándo,
+        # por qué y qué se hace (buscando reemplazo / en reserva con su próxima
+        # revisión / para borrar a los 5 meses). Lee el volcado de
+        # camaras-salud.yml (datos-robots/camaras-reserva.json), sin red.
+        id: camaras_sin_servicio
+        run: |
+          {
+            echo "resultado<<EOF"
+            node scripts/camaras/informe-sin-servicio.mjs
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+        continue-on-error: true
+        # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
+
       - name: Frescura de los datos (vigía, sin IA)
         # Añadido 2026-12-02 (Mikel: «que chequee que todos los campos que
         # tenemos estén operativos todos los días con datos actuales»). Mismo
@@ -878,6 +895,7 @@ jobs:
               `${{ steps.fuentes.outputs.resultado }}`,
               `- Cámaras/webcams:`,
               `${{ steps.camaras.outputs.resultado }}`,
+              ...(`${{ steps.camaras_sin_servicio.outputs.resultado }}`.trim() ? [`- 📷 Cámaras sin servicio (más de 3 días):`, `${{ steps.camaras_sin_servicio.outputs.resultado }}`] : []),
               `- SEO (páginas públicas):`,
               `${{ steps.seo.outputs.resultado }}`,
               `- Search Console (rendimiento real de búsqueda):`,
@@ -958,6 +976,7 @@ jobs:
             paises=${{ steps.paises.outcome }}
             efectividad=${{ steps.efectividad.outcome }}
             camaras=${{ steps.camaras.outcome }}
+            camaras_sin_servicio=${{ steps.camaras_sin_servicio.outcome }}
             frescura=${{ steps.frescura.outcome }}
             marketing=${{ steps.marketing.outcome }}
             captacion=${{ steps.captacion.outcome }}
