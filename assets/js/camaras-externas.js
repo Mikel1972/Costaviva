@@ -108,6 +108,20 @@ export const CONDICIONES = {
     cita: "Windy (soporte, 2026-11-17): «Yes, you can use our Webcams API Free tier for this purpose, provided that the webcam feature is freely accessible to all users and is not placed behind a paywall or restricted to paid subscribers.» Atribución: «Webcams provided by windy.com - add new webcam», con enlaces a https://www.windy.com y https://www.windy.com/webcams/add.",
     contacto: "webcams@windy.com",
   },
+  // 2026-12-17: Surfline (dos cámaras sobre la barra de Mundaka). Su web
+  // contesta 403 a las peticiones automáticas, también a sus términos, así
+  // que no hay permiso expreso para insertarla en una app de pago: solo
+  // enlace a su página, que abre el usuario en su navegador.
+  surfline: {
+    dueno: "Surfline (Surfline/Wavetrak, Inc., EE. UU.)",
+    tipo_dueno: "privado",
+    modos_permitidos: ["enlace"],
+    analisis_permitido: false,
+    fuentes: ["https://www.surfline.com/terms-of-use"],
+    cita:
+      "Términos no legibles de forma automática (403 a robots, 2026-12-17). Sin permiso expreso para insertar " +
+      "sus cámaras en un servicio de pago ni para descargar o analizar sus fotogramas: solo se enlaza su página.",
+  },
   meo_beachcam: {
     dueno: "MEO Beachcam (Altice Portugal)",
     tipo_dueno: "privado",
@@ -188,6 +202,22 @@ const LISTA = [
   sky("santander", "Playa del Sardinero", "espana/cantabria/santander/playa-del-sardinero", 728, true),
   yt("santander-bahia", "santander", "Bahía de Santander", "Tend Networks", "YozT82BqQqg", false, "webcamera24.com"),
   yt("loredo-somo", "santander", "Loredo y Somo (SurfCam.io)", "Tend Networks", "bV_ltoX7Jy8", true, "webcamera24.com / skylinewebcams.com"),
+  // Mundaka: la de KOSTASystem (AZTI) está congelada desde el 2026-10-25
+  // (las cinco cámaras, mismo Last-Modified). Surfline emite dos vistas de
+  // la barra con la izquierda rompiendo e Izaro al fondo (fotograma del
+  // 2026-12-17 revisado a mano). Solo enlace (CONDICIONES.surfline).
+  {
+    id: "surfline-mundaka",
+    spot: "mundaka",
+    nombre: "Mundaka, la barra (Surfline)",
+    dueno: "Surfline",
+    condiciones: "surfline",
+    modo: "enlace",
+    url: "https://www.surfline.com/surf-report/mundaka/5842041f4e65fad6a7708c88",
+    rompiente: true,
+    analisis_permitido: false,
+    visto_en: "surf30.net / surf-forecast.com",
+  },
   // Suances ya tiene cámara (cantabria.es), pero lleva días caída: estas
   // dos quedan como alternativa visible.
   sky("suances", "Playa de La Concha", "espana/cantabria/suances/playa-de-la-concha", 804, true),
