@@ -585,6 +585,13 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   assert.equal(new URL(pagina.url()).pathname, "/", "con parámetros no se manda a la tabla");
   await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
   assert.equal((await pagina.textContent("#panelNombre")).trim(), "Bakio");
+  // «ⓒ Fuentes» (2026-12-17): cerrado, con el texto legal dentro; se abre al tocar.
+  assert.equal(await pagina.locator("#panelFuentes").getAttribute("open"), null);
+  assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), false);
+  assert.match(await pagina.textContent("#panelFuentes"), /Copernicus Marine Service Information/);
+  await pagina.locator("#panelFuentes > summary").scrollIntoViewIfNeeded();
+  await pagina.locator("#panelFuentes > summary").click();
+  assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), true, "en España sí van las boyas");
   assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();
 });

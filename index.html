@@ -1764,9 +1764,12 @@
       <div id="panelWindyContenido"></div>
       <p id="panelWindyPremium" class="nota-final" hidden data-i18n="mapa.cam.premium_ejemplo">Esto es una muestra. Con Premium verás además nuestras cámaras propias en directo y la ola medida en su imagen.</p>
     </div>
-    <!-- Atribución obligatoria de las fuentes (CC BY 4.0 de MET Norway y de ECMWF Open Data, licencia de Copernicus Marine); meteo.js la cambia por las que de verdad se pintan. -->
-    <div class="atribucion-boyas" style="margin-top:6px; font-size:10.5px; line-height:1.4; color:var(--tinta-2); text-align:center;" data-i18n-html="mapa.atrib.boyas">Boyas: Puertos del Estado vía <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener" style="color:inherit;">E.U. Copernicus Marine Service</a> (Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener" style="color:inherit;">doi:10.48670/moi-00043</a>)</div>
+    <!-- Atribución obligatoria de las fuentes (CC BY 4.0 de MET Norway y de ECMWF Open Data, licencia de Copernicus Marine); meteo.js la cambia por las que de verdad se pintan.
+         Plegada en «ⓒ Fuentes» (2026-12-17, Mikel: «hay mucha letra»): el texto sigue en el DOM. La línea de boyas se esconde en NZ (allí no hay boyas de Puertos del Estado). -->
+    <details class="fuentes" id="panelFuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes</summary>
+    <div class="atribucion-boyas" id="panelAtribBoyas" data-i18n-html="mapa.atrib.boyas">Boyas: Puertos del Estado vía <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener" style="color:inherit;">E.U. Copernicus Marine Service</a> (Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener" style="color:inherit;">doi:10.48670/moi-00043</a>)</div>
     <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
+    </details>
     <!-- «💬 Ideas y mejoras» (assets/js/buzon.js), al pie de la ficha del spot. -->
     <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
   </div>
@@ -5845,6 +5848,8 @@ function abrirPanel(s) {
   // °S/°E en Nueva Zelanda (antes "°N, °W" fijo).
   document.getElementById("panelCoords").textContent = formatoCoordenadas(s.lat, s.lon);
   pintarRegionPanel(s);
+  // Boyas de Puertos del Estado: no aplica en Nueva Zelanda.
+  document.getElementById("panelAtribBoyas").hidden = enCajaRegion("nz", s.lat, s.lon);
   aplicarPlanPanel(s);
   pintarReservasPanel(s);
   pintarFondoPanel(s);
@@ -7719,6 +7724,8 @@ else window.addEventListener("supabase-listo", arrancar, { once: true });
     <div class="hp-tabla-env"><table class="hp-tabla" id="hpTabla"></table></div>
     <p class="hp-leyenda"><span class="hp-n1" data-i18n="hoja.tono.1">Bueno</span><span class="hp-n2" data-i18n="hoja.tono.2">Normal</span><span class="hp-n3" data-i18n="hoja.tono.3">Malo</span><span class="hp-n4" data-i18n="hoja.tono.4">Muy malo</span></p>
     <p class="hp-pie" id="hpPie" data-i18n="hoja.pie">Desliza a la derecha para ver todas las horas (en 7 días, desde pasado mañana, una columna cada 3 horas). La ola es la que llega a la orilla (aprendida de las cámaras); la nota, con las mismas reglas que la ventana de actividad. Orientativo: no es una garantía. «Medido»: lo que miden ahora la cámara del spot, la boya y la estación de AEMET más cercanas (de las últimas 3 h), para comparar con la previsión.</p>
+    <!-- Fuentes de los datos de esta hoja (MET Norway, ECMWF, Copernicus Marine), plegadas; meteo.js reescribe .atribucion-meteo. -->
+    <details class="fuentes" id="hpFuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes</summary><div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div></details>
   </div>
 </div>
 </body>
