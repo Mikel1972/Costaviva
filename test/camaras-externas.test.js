@@ -252,7 +252,7 @@ test("NZ: cada cámara tiene dueño, enlace https, verificación y un spot NZ re
 // interruptor, su fila pasa sola a "enlace" (lo calcula el test).
 const MODO_NZ = {
   "nz-tairua-cam-era": "enlace", // 2026-12-17: solo enlace y sin robot (términos de Earth Sciences NZ; imagen parada)
-  "nz-pauanui-norte-cam-era": "imagen_oficial",
+  "nz-pauanui-norte-cam-era": "enlace", // 2026-12-17: solo enlace y sin robot (términos de Earth Sciences NZ)
   "nz-corolive-whitianga": "iframe_oficial",
   "nz-corolive-whangamata": "iframe_oficial",
   "nz-geonet-whakatane": "imagen_oficial",

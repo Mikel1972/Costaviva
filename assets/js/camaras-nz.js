@@ -502,7 +502,10 @@ const LISTA = [
   cam("pauanui-norte-cam-era", "nz-tairua", ["Pauanui norte: barra de Tairua", "Pauanui North: Tairua bar"], "earth_sciences_camera", "https://niwa.co.nz/pauanui-north", true,
     "2026-10-11: fotograma de las 18:00 NZDT, entrada del estuario y Tairua al fondo", {
       km: 2,
-      embed: { imagen: "https://niwa-cam-era.s3.ap-southeast-2.amazonaws.com/PauanuiNorth/latest.jpg", refresco_min: 60 },
+      // 2026-12-17 (Mikel): solo enlace y sin robot, como Tairua: los términos
+      // de Earth Sciences NZ prohíben bots y scraping sin permiso escrito
+      // (pendiente). Se vuelve a embeber cuando respondan.
+      sin_robot: true,
     }),
   cam("corolive-whitianga", "nz-whitianga", ["Whitianga y Mercury Bay", "Whitianga and Mercury Bay"], "corolive", "https://corolive.nz/whitianga", false,
     "2026-10-11: directo HLS activo y archivo del día hasta las 21:08 NZDT; fotograma de mediodía con la bahía", {
