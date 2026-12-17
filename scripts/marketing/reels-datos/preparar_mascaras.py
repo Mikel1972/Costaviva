@@ -21,6 +21,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comun  # noqa: E402
+import geo  # noqa: E402
 
 GEBCO_DAP = ("https://dap.ceda.ac.uk/thredds/dodsC/bodc/gebco/global/gebco_2026/"
              "ice_surface_elevation/netcdf/GEBCO_2026.nc")
@@ -45,16 +46,19 @@ def gebco(lon0, lat0, lon1, lat1):
     return z, lats, lons
 
 
-def mascara(z):
+def mascara(z, aumento=1, datos=None):
+    """aumento > 1: máscara fina (aumento × el tamaño del mapa) para acercar la
+    cámara dentro de la caja (temporal de costa, 2026-12-17)."""
     lon0, lat0, lon1, lat1 = comun.caja(z)
-    e, lats, lons = gebco(lon0, lat0, lon1, lat1)
-    S = 3
-    xs = lon0 + (np.arange(comun.W * S) + 0.5) / (comun.W * S) * (lon1 - lon0)
-    ys = lat1 - (np.arange(comun.MAP_H * S) + 0.5) / (comun.MAP_H * S) * (lat1 - lat0)
+    e, lats, lons = datos or gebco(lon0, lat0, lon1, lat1)
+    S = 3 if aumento == 1 else 2
+    w, h = comun.W * aumento, comun.MAP_H * aumento
+    xs = lon0 + (np.arange(w * S) + 0.5) / (w * S) * (lon1 - lon0)
+    ys = lat1 - (np.arange(h * S) + 0.5) / (h * S) * (lat1 - lat0)
     ix = np.clip(np.round((xs - lons[0]) * N).astype(int), 0, len(lons) - 1)
     iy = np.clip(np.round((ys - lats[0]) * N).astype(int), 0, len(lats) - 1)
     tierra = (e[iy][:, ix] > 0).astype(np.float32)
-    m = tierra.reshape(comun.MAP_H, S, comun.W, S).mean(axis=(1, 3))
+    m = tierra.reshape(h, S, w, S).mean(axis=(1, 3))
     return Image.fromarray(np.round(m * 255).astype(np.uint8), "L")
 
 
@@ -67,10 +71,17 @@ def main():
     for z in todas:
         if z["id"] not in ids:
             continue
-        im = mascara(z)
+        datos = gebco(*comun.caja(z))
+        im = mascara(z, datos=datos)
         ruta = os.path.join(comun.AQUI, "mascaras", f"{z['id']}.png")
         im.save(ruta, optimize=True)
         print(z["id"], comun.caja(z), f"{os.path.getsize(ruta) // 1024} KB", flush=True)
+        # Zonas con acercamiento de cámara (formatos-zonas.json temporal.<id>.zoom): también la fina.
+        aumento = ((geo.config("temporal", z["id"]) or {}).get("mascaraAumento"))
+        if aumento:
+            ruta = os.path.join(comun.AQUI, "mascaras", f"{z['id']}-x{aumento}.png")
+            mascara(z, aumento, datos).save(ruta, optimize=True)
+            print(f"  fina x{aumento}: {os.path.getsize(ruta) // 1024} KB", flush=True)
 
 
 def hoja(salida, todas):

@@ -123,6 +123,10 @@ PALETAS = {
     "sst": PARADAS,
     "olas": [(0.0, "#0b1a3e"), (0.125, "#1b3c78"), (0.25, "#2878ad"), (0.375, "#3fb2aa"), (0.5, "#e6d77c"),
              (0.667, "#f39a3c"), (0.833, "#d9452e"), (1.0, "#9a1f55")],
+    # Temporal de costa (2026-12-17, Mikel: «muy visual, impactante»): de azul
+    # profundo a rojo y morado para las olas de 8-10 m (escala de 0 a 10 m).
+    "temporal": [(0.0, "#050d2a"), (0.15, "#0d2c6e"), (0.3, "#1665b0"), (0.42, "#22a6c9"), (0.52, "#5fe0c0"),
+                 (0.6, "#f2ec6a"), (0.68, "#ffb22e"), (0.76, "#ff6a1f"), (0.84, "#f0262e"), (0.92, "#c4127a"), (1.0, "#7d16b8")],
     "corrientes": [(0.0, "#1d4f7a"), (0.2, "#2f8fb0"), (0.4, "#7fd1c7"), (0.6, "#f2e27a"), (0.8, "#F2AE00"), (1.0, "#ff7a3c")],
     # Formatos nuevos (2026-12-13), sobre fondo oscuro: el dato brilla.
     "noche": [(0.0, "#070d24"), (0.25, "#0f2452"), (0.5, "#1d4a78"), (0.75, "#3d7fa0"), (1.0, "#8fc3cf")],

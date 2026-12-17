@@ -198,6 +198,7 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
     for (const z of zonas) {
       if (z.mercado !== mercado && !forzar.zona) continue;
       if (forzar.zona && z.id !== forzar.zona) continue;
+      if (z.soloAMano && !forzar.zona) continue;  // costa-norte: solo pedida a mano
       if (!f.zonas(z)) continue;
       if (z.id === ultima && !forzar.zona) continue;
       if (!forzar.formato && rechazadoReciente(historial, f.id, z.id, hoy)) continue;

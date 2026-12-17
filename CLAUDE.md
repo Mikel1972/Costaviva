@@ -9000,6 +9000,36 @@ borradores (`soloManual`), nunca publica.
   (artefactos `reel-datos-ensayo-<formato>`). Tests:
   `test/reels-formatos.test.js` y `test/reels_datos_test.py`.
 
+### Temporal de costa: «Así creemos que va a llegar el temporal» (2026-12-17, Mikel: «muy visual, impactante y que enganche»)
+
+Variante del formato `temporal` para la zona `costa-norte` (de Galicia a
+Gipuzkoa; `soloAMano`: ni el elector ni el vigía la cogen solos, se pide con
+`zona=costa-norte formato=temporal`). Lo suyo en `formatos-zonas.json`
+`temporal.costa-norte` (ciudades con su etiqueta, boyas, encuadre del golfo).
+
+- Datos: la ola de IBI de siempre y, además, el nivel del mar con la marea
+  (`zos` de `cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m`, producto
+  `nivel-ibi`) en la franja de las ciudades (`temporal/descargar.py`). Por
+  ciudad, la ola más alta a ≤ 5 km en el mar y el nivel en la celda de mar
+  más cercana (`temporal/analizar.py`, `costa()`).
+- **Hora peligrosa** (`horaPeligrosa` de `formatos/temporal.mjs`): las horas
+  alrededor de una pleamar (máximo local ±3 h) con el nivel a ≤ 0,35 m de
+  ella, si la ola pasa del umbral (4 m). Ventana del vídeo: desde la hora de
+  publicación, 32 h. Sin ninguna ciudad en peligro no hay reel.
+- Vídeo (`temporal/costa.py`, 19,5 s): gancho con «Olas de hasta X m» desde el
+  fotograma 0 → «Olas mar adentro» con la ola más alta a la vista en cada
+  hora (crece con el temporal) y las boyas de aguas profundas de Puertos del
+  Estado como chinchetas «aquí lo mediremos» (solo su sitio: sus datos no se
+  usan) → «HORA PELIGROSA» con las ciudades de Galicia a Cantabria →
+  acercamiento de cámara al golfo de Bizkaia (máscara fina `costa-norte-x4.png`
+  de GEBCO, `preparar_mascaras.py`) → las ciudades vascas → cierre de 2 s «El
+  lunes te enseñamos si acertamos». Escala de 0 a 10 m de azul a rojo y
+  morado (paleta `temporal`). Las ciudades brillan en rojo mientras el reloj
+  (siempre hacia delante) pasa por su hora peligrosa.
+- Sin viento ni corrientes en el vídeo (se descartaron para no tapar las
+  olas). Test: `test/reels-datos.test.js` («temporal de costa»); ensayo en
+  las PR (`temporal-costa`).
+
 ## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
 
 Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`
