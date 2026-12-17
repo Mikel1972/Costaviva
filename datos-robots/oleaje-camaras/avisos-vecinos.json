@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T00:07:35.647Z",
+ "actualizado": "2026-12-17T00:37:40.444Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "clave": "zarautz",
-   "alto": 10,
+   "alto": 11,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -28,15 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T00:00",
-   "antes": 1,
-   "referencia": 0.5,
-   "visto": "2026-12-10T00:37:28.178Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1503,6 +1494,24 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-16T21:37:43.865Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T00:00",
+   "antes": 0.7,
+   "referencia": 0.4,
+   "visto": "2026-12-17T00:37:40.444Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T00:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-17T00:37:40.444Z"
   }
  ]
 }
