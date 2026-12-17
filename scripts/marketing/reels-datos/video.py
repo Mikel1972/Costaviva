@@ -9,6 +9,10 @@ demás, igual en todos para que se reconozcan:
   3-11,5 s  `etiquetaValor` + la cifra del paso, que va cambiando
   11,5-14,5 la respuesta con las cifras (y, si toca, puntos marcados)
   14,5-17   cierre: «Mándaselo a quien pesca contigo» + costaviva.org
+            (`cierreSegundos` del guion lo acorta: faros, 2 s → 16,5 s)
+
+Gancho con título (`subtitulo` en el guion, 17/12, faros): título grande
+arriba y, debajo, un subtítulo corto en lugar de la cifra.
 
 Tierra y costa de la máscara GEBCO de la zona; pueblos, leyenda y créditos en
 la parte que no tapa Instagram. Música propia (musica.py).
@@ -126,6 +130,8 @@ class Video:
         self.capa_fija = self._capa_fija()
         self.cierre = self._cierre()
         self.banda = {}
+        # Cierre más corto si el guion lo pide (lecciones de los reels: 2 s como mucho).
+        self.t_fin = T_RESPUESTA + float(guion["cierreSegundos"]) if guion.get("cierreSegundos") else T_FIN
 
     def etiqueta_escala(self, v):
         """Texto de cada marca de la leyenda (los formatos en escala log lo cambian)."""
@@ -198,6 +204,14 @@ class Video:
         # 2026-12-13 (curva de retención del reel vasco: la mitad se va en los
         # 5 primeros segundos): la cifra más llamativa ya en los 3 primeros,
         # debajo de la pregunta (`cifraGancho` del guion o, si no, la respuesta).
+        if self.g.get("subtitulo"):
+            def f(d):
+                ft, ls = bloque(d, self.g["pregunta"], self.L["titulo"], 92, W - 100, 2)
+                texto_centrado(d, ls, ft, 180 if len(ls) > 1 else 215, comun.CREMA)
+                fs, l2 = bloque(d, self.g["subtitulo"], self.L["negrita"], 48, W - 140, 1)
+                texto_centrado(d, l2, fs, 350, comun.OCRE)
+            return self._banda("pregunta", f)
+
         def f(d):
             cifra = (self.g.get("cifraGancho") or self.g.get("respuesta") or "").replace("\u00a0", " ")
             fu, ls = bloque(d, self.g["pregunta"], self.L["titulo"], 72 if cifra else 80, W - 120, 2 if cifra else 3)
@@ -283,7 +297,7 @@ class Video:
         """Para formatos con partículas: calentar las estelas antes del primer fotograma."""
 
     def montar(self, salida, hoja_ruta, semilla=0, solo_hoja=False):
-        tiempos = [k / FPS for k in range(int(T_FIN * FPS))]
+        tiempos = [k / FPS for k in range(int(round(self.t_fin * FPS)))]
         marcas = [0.4, 2.5, 6.0, 10.5, 13.0, 15.5]
         con_estado = getattr(self, "con_estado", False)
         if solo_hoja and not con_estado:
@@ -314,7 +328,7 @@ class Video:
             ff.stdin.close()
             if ff.wait() != 0:
                 raise SystemExit("ffmpeg falló")
-            musica.guardar(wav, T_FIN, semilla)
+            musica.guardar(wav, self.t_fin, semilla)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mudo, "-i", wav, "-c:v", "copy", "-c:a", "aac",
                             "-b:a", "128k", "-ar", "44100", "-shortest", "-movflags", "+faststart", salida], check=True)
         print(f"ok {salida} {os.path.getsize(salida) / 1e6:.1f} MB, {len(tiempos) / FPS:.1f} s", flush=True)

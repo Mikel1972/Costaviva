@@ -8707,7 +8707,11 @@ borradores (`soloManual`), nunca publica.
   `descargar-rachas-ecmwf.py`) de viernes a domingo: «¿Levante o poniente
   este finde?» (Tarifa), «¿Viene galerna?» (Bermeo, mayo-octubre, solo si el
   modelo ve el giro brusco al NW) y «Northerly or southerly?» (Cook Strait).
-- **`faros`** «¿Sabes leer los faros de la Costa da Morte?»: luces de OSM
+- **`faros`** «Así bailan los faros de la Costa da Morte» (título de Mikel
+  del 17/12, Issue #873; subtítulo «¿Sabrías reconocerlos de noche?»; por zona
+  en `formatos-zonas.json` `faros.<zona>.titulo/subtitulo`, si no «Así bailan
+  los faros de <lugar>»; primera línea del texto = título + 💡; cierre de 2 s
+  con `cierreSegundos` → 16,5 s): luces de OSM
   (`seamark:light:*`, ODbL; copia por zona en `faros/osm/`, Overpass y, si se
   cae, la API de OSM por teselas de costa) destellando a su ritmo real (el
   vídeo va a tiempo real) sobre el relieve GEBCO, con la luna de esa noche

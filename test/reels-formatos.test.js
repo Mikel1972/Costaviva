@@ -239,7 +239,15 @@ test("faros: guion con la luna de esa noche y los faros con nombre", () => {
   assert.equal(g.valoresTexto[0], "Vilán", "primero el de más alcance");
   assert.match(g.respuestaSub, /^Vilán: 2 destellos cada 15 s\. Esta noche, /);
   assert.ok(g.luna.iluminacion >= 0 && g.luna.iluminacion <= 100);
+  // Título elegido por Mikel el 17/12 (Issue #873) y cierre de 2 s (16,5 s).
+  assert.equal(g.pregunta, "Así bailan los faros de la Costa\u00a0da\u00a0Morte");
+  assert.equal(g.subtitulo, "¿Sabrías reconocerlos de noche?");
+  assert.equal(g.cierreSegundos, 2);
+  assert.equal(faros.titulo(zona("algarve")).titulo, "Así bailan los faros del Algarve");
+  assert.equal(faros.titulo(zona("cantabria")).titulo, "Así bailan los faros de Cantabria");
+  assert.equal(faros.titulo({ id: "x", idioma: "en", lugar: "Cook Strait" }).subtitulo, "Could you tell them apart at night?");
   const t = faros.pie(g, z, c, PIE);
+  assert.equal(t.split("\n")[0], "Así bailan los faros de la Costa da Morte 💡");
   assert.match(t, /© OpenStreetMap contributors \(ODbL\)/);
   assert.match(t, /para navegar, la carta náutica/);
   // La luna es la de la noche de publicación, no la del día en que se genera
