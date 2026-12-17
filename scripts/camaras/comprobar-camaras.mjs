@@ -202,6 +202,9 @@ function pedirSinCuerpo(url) {
 }
 
 async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
+  // Dueños cuyos términos prohíben robots sin permiso escrito (p. ej. Tairua,
+  // Earth Sciences NZ, 2026-12-17): no se les hace ninguna petición.
+  if (camara.sin_robot) return { ok: true, motivo: "no_verificable_condiciones" };
   let url = camara.url;
   if (camara.modo === "imagen_oficial") url = camara.imagen;
   // Iframe del dueño (CoroLive, NZ, 2026-10-11): HEAD de la página del iframe.
