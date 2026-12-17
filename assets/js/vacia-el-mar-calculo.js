@@ -10,6 +10,14 @@ export const ZONAS = ["vasco", "hauraki", "asturias", "tenerife", "rias-baixas",
 export const ZONA_INICIAL = "vasco";
 export const zonaDePagina = (z) => (ZONAS.includes(z) ? z : ZONA_INICIAL);
 
+// Color del fondo por profundidad (m, hacia abajo): ocre en lo somero, azul
+// en lo hondo. La usan la página (shader) y el «Vaciar el mar» de la vista 3D
+// de la app (assets/js/vista-3d-vaciar.js).
+export const RAMPA = [
+  [0, "#FFD75E"], [45, "#F2AE00"], [75, "#EFD49A"], [140, "#E9E4D2"], [220, "#C9DCEE"],
+  [500, "#94B8E6"], [1000, "#6890DC"], [2000, "#3A63CC"], [3000, "#2142AE"], [4200, "#0F2A8F"],
+];
+
 // «−1.234 m» con el signo menos de verdad y separador de miles del idioma
 // (punto en español, coma en inglés).
 export const fmtNivel = (m, idioma = "es") => (m < -0.5 ? "−" : "") + Math.abs(Math.round(m)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, idioma === "en" ? "," : ".") + " m";

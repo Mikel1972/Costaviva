@@ -26,14 +26,10 @@
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
 // Sin contador propio ni cookies.
-import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
+import { RAMPA, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
 const VENDOR = "/assets/vendor/three-0.170.0";
-const RAMPA = [
-  [0, "#FFD75E"], [45, "#F2AE00"], [75, "#EFD49A"], [140, "#E9E4D2"], [220, "#C9DCEE"],
-  [500, "#94B8E6"], [1000, "#6890DC"], [2000, "#3A63CC"], [3000, "#2142AE"], [4200, "#0F2A8F"],
-];
 // Paradas del botón con «reducir movimiento» (sin animación): saltos.
 const MAX_TAPAS = 24;
 // Fotos finas (~1,6 m/px, franja de costa) que puede usar a la vez cada malla:

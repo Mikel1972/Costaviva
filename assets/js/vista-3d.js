@@ -15,10 +15,12 @@
 //     arena fuera.
 //   - El agua de OpenFreeMap tapa la foto del IGN en el mar para que se vea
 //     el fondo.
+//   - «🌊 Vaciar el mar» (2026-12-17): assets/js/vista-3d-vaciar.js.
 // Lo puro (estilo y vista inicial) se prueba en test/vista-3d.test.js.
 
 import { URL_PNOA, ATRIBUCION_PNOA, RECTANGULOS_ESPANA } from "./capa-satelite.js";
 import { URL_FG } from "./fuentes-url.js";
+import { montarVaciar } from "./vista-3d-vaciar.js";
 
 export const URL_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 export const URL_TESELAS_OFM = "https://tiles.openfreemap.org/planet";
@@ -68,6 +70,8 @@ export const INCLINACION = 50;
 // en el que ya no se ve.
 export const ZOOM_RELIEVE_COLOR = [10.5, 12];
 export const INCLINACION_MAXIMA = 85;
+// Opacidad normal del color por profundidad: se apaga de cerca.
+export const OPACIDAD_RELIEVE = ["interpolate", ["linear"], ["zoom"], ZOOM_RELIEVE_COLOR[0], 1, ZOOM_RELIEVE_COLOR[1], 0];
 
 // Colores del fondo por profundidad (m); por encima de 0, transparente.
 export const COLORES_PROFUNDIDAD = [
@@ -113,7 +117,9 @@ export function estilo3D(centro = null, conEmodnet = true) {
     // de Santurtzi y otras zonas de la costa): la batimetría llega hasta
     // zoom 10 (~150 m por píxel) y, ampliada, algunos móviles la pintan a
     // cuadros que se salen del agua. De cerca queda el agua lisa del mapa.
-    { id: "profundidad", type: "color-relief", source: "dem", paint: { "color-relief-color": relieve, "color-relief-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_RELIEVE_COLOR[0], 1, ZOOM_RELIEVE_COLOR[1], 0] } },
+    { id: "profundidad", type: "color-relief", source: "dem", paint: { "color-relief-color": relieve, "color-relief-opacity": OPACIDAD_RELIEVE } },
+    // Sombreado del fondo: solo con el mar vaciándose (vista-3d-vaciar.js).
+    { id: "sombra-fondo", type: "hillshade", source: "dem", layout: { visibility: "none" }, paint: { "hillshade-exaggeration": 0.7, "hillshade-shadow-color": "#3a2a10", "hillshade-highlight-color": "#fff6dc" } },
     { id: "sombreado", type: "hillshade", source: "demSombra", paint: { "hillshade-exaggeration": 0.5, "hillshade-shadow-color": "#04101f" } },
   );
   return { version: 8, sources, layers, terrain: { source: "demTerreno", exaggeration: EXAGERACION } };
@@ -153,13 +159,17 @@ export function abrir(mapLeaflet, textos = {}) {
     ? fetch(teselaPrueba(zona), { method: "HEAD" }).then((r) => r.ok).catch(() => false)
     : Promise.resolve(false);
   const control = { mapa: null, cerrar: () => {} };
+  // «🌊 Vaciar el mar» (2026-12-17): botón abajo, en cualquier punto de costa.
+  const vaciar = montarVaciar(capa, () => control.mapa, {
+    agua: COLORES_PROFUNDIDAD, opacidadNormal: OPACIDAD_RELIEVE, exageracion: EXAGERACION, registrar: textos.registrar,
+  });
   comprobar.then((conEmodnet) => {
     if (!capa.isConnected) return;
     const m = crearMapa(gl, cont, estilo3D(c, conEmodnet), v);
     control.mapa = m;
     m.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
   });
-  const fuera = () => { try { control.mapa?.remove(); } catch {} capa.remove(); document.removeEventListener("keydown", esc); };
+  const fuera = () => { vaciar.parar(); try { control.mapa?.remove(); } catch {} capa.remove(); document.removeEventListener("keydown", esc); };
   const esc = (e) => { if (e.key === "Escape") fuera(); };
   cerrar.addEventListener("click", fuera);
   document.addEventListener("keydown", esc);
