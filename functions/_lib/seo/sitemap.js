@@ -8,6 +8,7 @@ import { urlsEn } from "./paginas-en.js";
 import { IB } from "./paginas-ib.js";
 import { NZ } from "./paginas-nz.js";
 import { PAGINAS_VACIA } from "../vacia-el-mar.js";
+import { RUTAS_LEGALES } from "../enlaces-legales.js";
 
 // Fecha de la última revisión de la portada, privacidad y las páginas de
 // mareas (su contenido de datos cambia cada hora, la plantilla no). En
@@ -25,6 +26,8 @@ export const FECHA_EN = "2026-10-11";
 export const FECHA_PT = "2026-10-11";
 // Espejo de idiomas: Nueva Zelanda en español y portugués, privacidad traducida.
 export const FECHA_ESPEJO = "2026-11-20";
+// Última revisión de privacidad, términos y cookies (es, en y pt).
+export const FECHA_LEGALES = "2026-12-17";
 // «Vacía el mar» (página escrita a mano, vacia-el-mar.html).
 export const FECHA_VACIA_EL_MAR = "2026-12-12";
 
@@ -53,10 +56,10 @@ export function urlsSitemap({ spots, especies, tipoFondo, profundidad, formacion
     ...[["/en", formacionEn], ["/pt", formacionPt]].flatMap(([p, fo]) => (fo ? [u(`${p}/aprende`, fo.version, "weekly", "0.7"), ...fo.fichas.map((f) => u(`${p}/aprende/${f.id}`, fo.version, "monthly", "0.5"))] : [])),
     // «Vacía el mar» (2026-12-12): relieve 3D, una página por zona e idioma.
     ...PAGINAS_VACIA.map((p) => u(p.ruta, p.fecha || FECHA_VACIA_EL_MAR, "monthly", "0.6")),
-    u("/privacidad", FECHA_PAGINAS_FIJAS, "yearly", "0.2"),
-    // Privacidad traducida (2026-11-20, espejo de idiomas).
-    u("/en/privacidad", FECHA_ESPEJO, "yearly", "0.2"),
-    u("/pt/privacidad", FECHA_ESPEJO, "yearly", "0.2"),
+    // Privacidad, términos y cookies en los tres idiomas (2026-12-17,
+    // enlaces-legales.js; la privacidad traducida vivía en /en/privacidad y
+    // /pt/privacidad desde el 2026-11-20, hoy con 301).
+    ...["privacidad", "terminos", "cookies"].flatMap((k) => ["es", "en", "pt"].map((i) => u(RUTAS_LEGALES[i][k], FECHA_LEGALES, "yearly", "0.2"))),
     ...urlsEn({ spots, especies, fecha: fechaDatos(especies?.version, FECHA_EN) || FECHA_EN }),
     // España y Portugal en portugués e inglés (2026-11-20, espejo de idiomas).
     ...IB.pt.urls({ spots, especies: especiesDePais(especies.especies, "es"), fecha: fechaDatos(fSpot, FECHA_PT), fechaEspecies: fechaDatos(fEsp, FECHA_PT) }),

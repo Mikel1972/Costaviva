@@ -37,6 +37,7 @@ const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "W
 // unidades, palabras iguales en los dos idiomas).
 const IGUALES_PERMITIDOS = new Set([
   "hoja.nota_premium",
+  "empieza.cookies", // «Cookies» es igual en los tres idiomas (2026-12-17)
   "susc.bf_ph_codigo", "mapa.panel.banda_mas3", "comun.admin", "prec.premium", "prec.premium_region", "mapa.capa.spots", "mapa.caudal.normal", "mapa.rio.humedad",
   "mapa.marea.coef", "mapa.va.natural", "va.ola.rango", "va.region.atlantico_norte", "va.region.portugal",
   "va.region.madeira", "diario.puertos.r.atlantico_norte", "diario.puertos.r.portugal", "diario.puertos.r.madeira", "diario.puertos.r.azores", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",
@@ -354,7 +355,7 @@ test("SEO /en/: hreflang de los idiomas que existen; sin alternos, sin hreflang 
   assert.match(html, /<link rel="canonical" href="https:\/\/costaviva\.org\/spots\/bakio">\n<meta property="og:type"/);
   // En el sitemap, /en/ para NZ y el centro de formación (/en/aprende,
   // 2026-11-20: «todo lo que hagamos debe estar en todos los idiomas»).
-  assert.ok((leer("sitemap.xml").match(/<loc>https:\/\/costaviva\.org\/en\/[^<]*<\/loc>/g) || []).every((l) => /\/en\/(spots|tides|species|aprende|privacidad|drain-the-sea)(\/|<)/.test(l)));
+  assert.ok((leer("sitemap.xml").match(/<loc>https:\/\/costaviva\.org\/en\/[^<]*<\/loc>/g) || []).every((l) => /\/en\/(spots|tides|species|aprende|privacy|terms|cookies|drain-the-sea)(\/|<)/.test(l)));
   // 2026-11-20 (espejo de idiomas): España y Portugal también en inglés y portugués.
   assert.match(leer("sitemap.xml"), /<loc>https:\/\/costaviva\.org\/en\/spots\/bakio<\/loc>/);
   const rutas = await import("../functions/_lib/rutas-publicas.js");

@@ -15,6 +15,7 @@ import { VERSION_HOJA, metadatosAceptacion } from "../assets/js/hoja-condiciones
 import { tablaZona } from "../functions/_lib/precios.js";
 import { usuariosExcluidos } from "../scripts/aprendizaje/casos.mjs";
 import { leerDiccionario } from "./i18n-html.js";
+import { RUTAS_LEGALES } from "../functions/_lib/enlaces-legales.js";
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
 const DIC = Object.fromEntries(["es", "en", "pt"].map((i) => [i, leerDiccionario(new URL(`../assets/i18n/${i}.js`, import.meta.url))]));
@@ -50,11 +51,11 @@ test("login.html: sin hoja a pantalla completa; aviso de una línea bajo el bot�
 });
 
 test("aviso del alta: términos y privacidad enlazados, y el derecho de oposición aparte, en es, en y pt", () => {
-  const priv = { es: "/privacidad", en: "/en/privacidad", pt: "/pt/privacidad" };
+  // Cada idioma enlaza su traducción (2026-12-17, enlaces-legales.js).
   for (const i of ["es", "en", "pt"]) {
     const a = DIC[i]["login.aviso_alta"];
-    assert.match(a, /href="\/terminos" target="_blank" rel="noopener"/, i);
-    assert.ok(a.includes(`href="${priv[i]}" target="_blank" rel="noopener"`), i);
+    assert.ok(a.includes(`href="${RUTAS_LEGALES[i].terminos}" target="_blank" rel="noopener"`), i);
+    assert.ok(a.includes(`href="${RUTAS_LEGALES[i].privacidad}" target="_blank" rel="noopener"`), i);
     // Art. 21.4 RGPD: la oposición a las estadísticas, clara y separada.
     const e = DIC[i]["login.aviso_alta_estadisticas"];
     assert.match(e, /(interés legítimo|legitimate interest|interesse legítimo)/, i);
@@ -144,9 +145,8 @@ test("privacidad.html: interés legítimo y oposición, sin la casilla del alta"
   for (const enc of ["Supabase", "Cloudflare", "Stripe", "Resend", "Anthropic", "GitHub"]) assert.match(p, new RegExp(enc));
 });
 
-test("terminos.html: datos de terceros y disponibilidad en los tres idiomas", () => {
-  const t = leer("terminos.html");
-  assert.match(t, /Datos de terceros y disponibilidad/);
-  assert.match(t, /Third-party data and availability/);
-  assert.match(t, /Dados de terceiros e disponibilidade/);
+test("términos: datos de terceros y disponibilidad en los tres idiomas", () => {
+  assert.match(leer("terminos.html"), /Datos de terceros y disponibilidad/);
+  assert.match(leer("en/terms.html"), /Third-party data and availability/);
+  assert.match(leer("pt/termos.html"), /Dados de terceiros e disponibilidade/);
 });

@@ -80,7 +80,7 @@
 
   <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
   <p class="letra"><span data-i18n="empieza.sin_tarjeta">Sin tarjeta y sin contraseña.</span><br>
-    <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
+    <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/terminos" id="enlaceTerminos" data-i18n="empieza.terminos">Términos</a> · <a href="/cookies" id="enlaceCookies" data-i18n="empieza.cookies">Cookies</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
   <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login?entrar=1" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
 </main>
 <script type="module">
@@ -100,13 +100,12 @@ for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1${ext
 // quien llega desde /empieza, salvo a quien pulsa aquí.
 if (idioma !== "es") document.getElementById("enlaceEntra").href = `/login?entrar=1&lang=${idioma}`;
 // Enlaces a las páginas en su idioma.
-if (idioma === "en") {
-  document.getElementById("enlacePrivacidad").href = "/en/privacidad";
-  document.getElementById("enlaceMareas").href = "/en/tides";
-} else if (idioma === "pt") {
-  document.getElementById("enlacePrivacidad").href = "/pt/privacidad";
-  document.getElementById("enlaceMareas").href = "/pt/mareas/region/portugal";
-}
+// Privacidad, términos y cookies: las rutas de functions/_lib/enlaces-legales.js.
+const LEGALES = {
+  en: { enlacePrivacidad: "/en/privacy", enlaceTerminos: "/en/terms", enlaceCookies: "/en/cookies", enlaceMareas: "/en/tides" },
+  pt: { enlacePrivacidad: "/pt/privacidade", enlaceTerminos: "/pt/termos", enlaceCookies: "/pt/cookies", enlaceMareas: "/pt/mareas/region/portugal" },
+};
+for (const [id, href] of Object.entries(LEGALES[idioma] || {})) document.getElementById(id).href = href;
 // Precios de Nueva Zelanda en NZD (precios-zonas.json, zona nz): a quien
 // está en NZ (zona horaria o ?lang=en de /nz). El cobro real lo decide el
 // país de la conexión en el checkout; esto es solo el texto.

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Política de cookies — Costaviva</title>
+<meta name="description" content="O que a Costaviva guarda no seu dispositivo, para quê e durante quanto tempo: cookies próprios, armazenamento local e serviços de terceiros." />
+<link rel="canonical" href="https://costaviva.org/pt/cookies" />
+<link rel="alternate" hreflang="es" href="https://costaviva.org/cookies">
+<link rel="alternate" hreflang="en" href="https://costaviva.org/en/cookies">
+<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/cookies">
+<link rel="alternate" hreflang="x-default" href="https://costaviva.org/cookies">
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0F2A8F" />
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--tinta);
+    font-family: var(--f-texto); line-height: 1.55;
+    padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 720px; margin: 0 auto; background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 24px 22px; }
+  h1 { font-family: var(--f-titulo); font-size: 26px; margin: 0 0 4px; }
+  h2 { font-family: var(--f-titulo); font-size: 19px; margin: 26px 0 6px; }
+  p, li { font-size: 14px; }
+  .sub { color: var(--tinta-2); font-size: 13px; margin: 0 0 16px; }
+  .idiomas { font-size: 13px; margin: 0 0 12px; }
+  .legal-pie { font-size: 13px; margin-top: 24px; }
+  .nota { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  a { color: var(--acento); }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--linea); text-align: left; padding: 6px 4px; vertical-align: top; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+  @media (prefers-color-scheme: dark) {
+    body { background: var(--mar); color: var(--blanco); }
+    main { background: var(--mar-2); border-color: var(--mar-3); }
+    .sub { color: var(--gris-mar); }
+    th, td { border-color: var(--mar-3); }
+    a { color: var(--sol); }
+    .nota { background: var(--mar); border-color: var(--mar-3); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">← Voltar à Costaviva</a></p>
+  <p class="idiomas" data-idiomas><a href="/cookies" hreflang="es" lang="es">Español</a> · <a href="/en/cookies" hreflang="en" lang="en">English</a> · Português</p>
+  <p class="nota">Esta é uma tradução; a <a href="/cookies">versão em espanhol</a> é a versão de referência e a que faz fé.</p>
+  <h1>Política de cookies</h1>
+  <p class="sub">O que a Costaviva guarda no seu dispositivo, para quê e durante quanto tempo. Última atualização: 17 de dezembro de 2026.</p>
+
+  <h2 id="resumen">Em resumo</h2>
+  <ul>
+    <li><strong>Não usamos cookies de publicidade nem de redes sociais, nem análise de terceiros que o siga.</strong> As visitas às páginas públicas são contadas sem cookies (ver a <a href="/pt/privacidade#como-nos-conociste">política de privacidade</a>).</li>
+    <li>A Costaviva coloca <strong>dois cookies próprios</strong>, ambos técnicos. Quase tudo o resto que se guarda no seu dispositivo não são cookies, mas sim <strong>armazenamento local</strong> do navegador (localStorage, sessionStorage, IndexedDB e a cache do diário sem rede): não viaja para o nosso servidor, exceto a sessão, que o seu navegador usa para comunicar com a base de dados.</li>
+    <li>Tudo isso é necessário para o serviço que pede ou é uma preferência que escolhe (a única medição, <code>costaviva_origen</code>, é nossa, não tem identificador e não sai do seu navegador até criar a conta), pelo que, como permite o artigo 22.2 da Lei espanhola 34/2002 (LSSI) e explica o guia de cookies da Agência Espanhola de Proteção de Dados, não pedimos o seu consentimento nem mostramos um aviso de cookies.</li>
+    <li><strong>Exceção: a webcam de Castlepoint (Nova Zelândia).</strong> É mostrada com o leitor do YouTube que o seu dono publica, e o YouTube coloca os seus próprios cookies assim que é carregado (ver abaixo).</li>
+  </ul>
+
+  <h2 id="propias">Cookies da Costaviva</h2>
+  <div class="tabla"><table>
+    <tr><th>Nome</th><th>Para quê</th><th>Duração</th></tr>
+    <tr><td><code>cv_sesion</code></td><td>Técnico. Indica ao nosso servidor que tem a sessão iniciada, para o levar à aplicação em vez da página de apresentação e para não contar as suas entradas como visitas novas. O único valor é «1»: não diz quem é.</td><td>Até terminar a sessão (no máximo, 1 ano).</td></tr>
+    <tr><td><code>cv_interno</code></td><td>Técnico. Apenas nas contas de administração da Costaviva: para que as nossas próprias visitas não contem nas estatísticas.</td><td>1 ano.</td></tr>
+  </table></div>
+
+  <h2 id="almacenamiento-local">Armazenamento local (não são cookies)</h2>
+  <p>Fica no seu dispositivo. Pode apagá-lo quando quiser nas definições do navegador (dados do site costaviva.org).</p>
+  <h3>Necessário para a aplicação funcionar</h3>
+  <div class="tabla"><table>
+    <tr><th>Nome</th><th>Para quê</th><th>Duração</th></tr>
+    <tr><td><code>sb-imncbmizxkorotpeisic-auth-token</code></td><td>A sua sessão (guardada pela Supabase, o nosso fornecedor de base de dados e acesso). Sem ela teria de entrar em cada página.</td><td>Até terminar a sessão.</td></tr>
+    <tr><td><code>costaviva.hojaGoogle</code>, <code>costaviva.googleDesdeEntrar</code></td><td>A passagem pelo Google ao criar a conta ou entrar com «Continuar com o Google»: que viu e aceitou as condições antes de ir ao Google.</td><td>Apagam-se ao voltar do Google.</td></tr>
+    <tr><td><code>costaviva_invitacion</code></td><td>O código da ligação «Convide um amigo» com que chegou, para lhe dar a respetiva vantagem ao criar a conta.</td><td>Até criar a conta.</td></tr>
+    <tr><td><code>costaviva_origen</code>, <code>costaviva_ref</code></td><td>Por onde chegou da primeira vez (fonte, meio e campanha, de listas fechadas; sem identificador). Ao criar a conta, é guardado com ela para contar, no total, quantos registos traz cada via.</td><td>Até criar a conta; no máximo, 90 dias.</td></tr>
+    <tr><td><code>cv-diario-usuario</code>, IndexedDB <code>costaviva-sin-conexion</code> e a cache <code>costaviva-diario-v1</code> (service worker)</td><td>Abrir o diário e registar capturas sem rede: uma cópia da página do diário e o que regista até ser enviado.</td><td>Até terminar a sessão no diário.</td></tr>
+    <tr><td><code>costaviva.sos.firma</code></td><td>O nome com que assina as mensagens do alarme SOS.</td><td>Até o alterar ou apagar.</td></tr>
+    <tr><td><code>cv_recuerdo_horas_…</code></td><td>A última previsão de cada pesqueiro, para preencher as horas se um dado não chegar.</td><td>3 dias.</td></tr>
+    <tr><td>sessionStorage: <code>cv-inicio-visto</code>, <code>costaviva.fondo.respaldo</code>, <code>cv-tabla:…</code></td><td>Mostrar o ecrã inicial uma vez, a camada de recurso do tipo de fundo e a tabela de locais próximos já carregada.</td><td>Até fechar o separador (a tabela, 30 minutos).</td></tr>
+  </table></div>
+  <h3>Preferências que escolhe</h3>
+  <div class="tabla"><table>
+    <tr><th>Nome</th><th>Para quê</th><th>Duração</th></tr>
+    <tr><td><code>costaviva.idioma</code>, <code>costaviva.idiomaSugerido</code>, <code>costaviva.region</code>, <code>costaviva.preferencias</code>, <code>costaviva.fondo_satelite</code>, <code>costaviva.vistaRegion</code>, <code>costaviva.menuCapas</code>, <code>cv_capas_mar</code>, <code>va_modalidad</code>, <code>va_especie</code>, <code>va_gfw</code>, <code>cv-vista-inicio</code>, <code>cv-tabla-variables</code>, <code>cv-tabla-lista</code>, <code>cv-tabla-centro</code>, <code>cv-tabla-modalidad</code>, <code>cv-tabla-ficha</code>, <code>cv_tarjeta_…</code></td><td>Idioma, região, unidades, camadas e fundo do mapa, modalidade (costa, embarcação, caça submarina), espécie, vista inicial, colunas e ordem da tabela, cartões recolhidos…</td><td>Até as alterar ou apagar os dados do site.</td></tr>
+    <tr><td><code>costaviva.avisoPrueba</code>, <code>costaviva.avisoBf</code>, <code>costaviva_base_no</code>, <code>cv-guia-vista</code>, <code>cv-bienvenida:…</code>, <code>cv-declaradas</code>, <code>cv-buzon-borrador</code></td><td>Avisos que já fechou (fim do teste, ofertas, proposta de base, guia e boas-vindas), capturas que marcou como declaradas e o rascunho de «Ideias e melhorias».</td><td>Até apagar os dados do site (a proposta de base, 30 dias).</td></tr>
+  </table></div>
+
+  <h2 id="terceros">Serviços de terceiros</h2>
+  <div class="tabla"><table>
+        <tr><td>Cloudflare Turnstile (CAPTCHA)</td><td>Apenas ao criar a conta ou entrar: verifica que não é um robô. É uma medida de segurança necessária; segundo a Cloudflare, o Turnstile não usa cookies para o seguir nem para publicidade.</td><td>Enquanto dura a verificação.</td></tr>
+    <tr><td>Cloudflare Web Analytics</td><td>Conta as visitas às páginas públicas e à página de acesso. Não usa cookies nem guarda nada no seu dispositivo.</td><td>—</td></tr>
+    <tr><td>Google («Continuar com o Google»)</td><td>O início de sessão acontece nas páginas do Google, com os seus cookies e nos termos da sua <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener">política de cookies</a>. Nós não colocamos nenhum.</td><td>Os do Google.</td></tr>
+    <tr><td>Stripe (pagamento)</td><td>O pagamento é feito na página da Stripe, que usa os seus cookies para a cobrança e para prevenir a fraude, nos termos da sua <a href="https://stripe.com/legal/cookies-policy" target="_blank" rel="noopener">política de cookies</a>. Em costaviva.org não se carrega nada da Stripe.</td><td>Os da Stripe.</td></tr>
+    <tr><td>YouTube (webcam de Castlepoint, Nova Zelândia)</td><td>Ao abrir a webcam desse pesqueiro, carrega-se o leitor do YouTube que o seu dono publica, e o YouTube (Google) coloca os seus cookies <code>YSC</code>, <code>VISITOR_INFO1_LIVE</code>, <code>VISITOR_PRIVACY_METADATA</code>, <code>__Secure-YNID</code>, <code>__Secure-ROLLOUT_TOKEN</code>, que o Google usa para medir a utilização do YouTube e, nos termos da sua política, também para fins publicitários. Não os controlamos nem recebemos nada deles. Nenhuma outra webcam da aplicação usa o YouTube incorporado.</td><td>Até 6 meses.</td></tr>
+    <tr><td>Outras webcams, mapas e imagens</td><td>As imagens e vídeos das webcams (Windy, CoroLive e o dono de cada câmara), os mosaicos do mapa (OpenFreeMap, EMODnet, IGN, DGT, LINZ, EUMETSAT) e as fotografias das espécies são descarregados pelo seu navegador dos respetivos servidores, que por isso veem o seu IP como qualquer site. Verificámos a 17 de dezembro de 2026: não colocam cookies.</td><td>—</td></tr>
+  </table></div>
+
+  <h2 id="borrar">Como apagá-los</h2>
+  <p>Ao terminar a sessão, apagam-se a sessão, o cookie <code>cv_sesion</code> e o que o diário guardou para usar sem rede. Para apagar todo o resto, use as definições do navegador («Limpar dados de navegação» ou «Dados de sites» de costaviva.org). Se os apagar, a aplicação continua a funcionar: apenas esquece as suas preferências e terá de voltar a entrar.</p>
+
+  <h2 id="cambios">Alterações e contacto</h2>
+  <p>Se acrescentarmos algo que fique guardado no seu dispositivo, indicá-lo-emos aqui primeiro. Quem é o responsável, que dados tratamos e como exercer os seus direitos está na <a href="/pt/privacidade">política de privacidade</a>. Dúvidas: <a href="mailto:datos@costaviva.org">datos@costaviva.org</a>.</p>
+  <p class="legal-pie"><a href="/pt/privacidade">Privacidade</a> · <a href="/pt/termos">Termos</a> · <a href="/pt/cookies">Cookies</a></p>
+</main>
+</body>
+</html>
