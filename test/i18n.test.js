@@ -38,6 +38,8 @@ const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "W
 const IGUALES_PERMITIDOS = new Set([
   "hoja.nota_premium",
   "empieza.cookies", // «Cookies» es igual en los tres idiomas (2026-12-17)
+  // Nombres propios de comunidades y regiones, iguales en español e inglés (2026-12-17).
+  "mapa.norma.j.es_cb", "mapa.norma.j.es_as", "mapa.norma.j.es_ga", "mapa.norma.j.es_mc", "mapa.norma.j.pt", "mapa.norma.j.pt_ac", "mapa.norma.j.pt_ma", "mapa.panel.rahui_titulo",
   "susc.bf_ph_codigo", "mapa.panel.banda_mas3", "comun.admin", "prec.premium", "prec.premium_region", "mapa.capa.spots", "mapa.caudal.normal", "mapa.rio.humedad",
   "mapa.marea.coef", "mapa.va.natural", "va.ola.rango", "va.region.atlantico_norte", "va.region.portugal",
   "va.region.madeira", "diario.puertos.r.atlantico_norte", "diario.puertos.r.portugal", "diario.puertos.r.madeira", "diario.puertos.r.azores", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",

@@ -22,6 +22,20 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   reescribiendo `.atribucion-meteo` dentro. La línea «Boyas: Puertos del
   Estado» (`#panelAtribBoyas`) se esconde en spots de NZ. Tests:
   `test/creditos-mapa.test.js` y `test/navegador/tabla.test.mjs`.
+- **Paso 2, normas y tallas en la ficha del mapa**: la normativa de la
+  modalidad va en `<details id="modNormativaBox">` cerrado con resumen
+  «⚖ Normas · <jurisdicción> (n)» (`mapa.norma.resumen`, nombres en
+  `mapa.norma.j.<es_pv...>`; la más concreta de las normas que salen). En NZ
+  sin normas verificadas, el enlace de MPI del área en vez de «Sin normativa
+  verificada». Chips con ⓘ (`chipInfo()` de index.html, `<details
+  class="chip-info">`, resumen de 44 px): talla «📏 20 cm ⓘ» (dentro ámbito,
+  nota, norma con enlace, fecha, veda del año y «manda la norma publicada»),
+  NZ «📏 Tallas y cupos (MPI) ⓘ» (enlace, app y rāhui), freza «🥚 En freza ·
+  devuélvelo ⓘ». La veda activa sigue en rojo y a la vista. El rāhui de la
+  caja NZ de arriba, en «Rāhui ⓘ». `#vaNotaReglas` ya no va al pie de la
+  ventana: está dentro del ⓘ del índice de pesca y solo se rellena en
+  embarcación y submarina (en costa repetía la explicación). Tests:
+  `test/menos-texto.test.js` (en tests.yml) y `test/navegador/tabla.test.mjs`.
 
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 

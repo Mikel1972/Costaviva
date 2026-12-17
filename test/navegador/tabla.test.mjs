@@ -592,6 +592,18 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   await pagina.locator("#panelFuentes > summary").scrollIntoViewIfNeeded();
   await pagina.locator("#panelFuentes > summary").click();
   assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), true, "en España sí van las boyas");
+  // Normas plegadas (2026-12-17): «⚖ Normas · Euskadi (n)», cerrado, con el texto legal dentro.
+  await pagina.waitForFunction(() => /·/.test(document.getElementById("modNormativaResumen")?.textContent || ""), null, { timeout: 30000 });
+  assert.match(await pagina.textContent("#modNormativaResumen"), /^⚖ Normas · Euskadi \(\d+\)$/);
+  assert.equal(await pagina.locator("#modNormativaBox").getAttribute("open"), null);
+  assert.equal(await pagina.locator("#modNormativa").isVisible(), false);
+  assert.match(await pagina.textContent("#modNormativa"), /revisado/);
+  await pagina.locator("#modNormativaResumen").scrollIntoViewIfNeeded();
+  await pagina.locator("#modNormativaResumen").click();
+  assert.equal(await pagina.locator("#modNormativa").isVisible(), true);
+  // La nota de reglas ya no se repite al pie de la ventana de actividad (en costa).
+  assert.equal(await pagina.locator("#vaNotaReglas").isVisible(), false);
+  await revisarAccesibilidad(pagina, "ficha del mapa con normas y chips plegados");
   assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();
 });

@@ -964,6 +964,27 @@
   .va-freza { margin: 4px 0 6px; padding: 6px 8px; border-radius: 6px; background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto); font-size: 11.5px; line-height: 1.4; }
   .va-nota { margin-top: 6px; font-size: 10.5px; color: var(--tinta-2); line-height: 1.4; }
   .va-nota a { color: var(--acento); }
+  /* Chips con ⓘ (2026-12-17, «hay mucha letra»): <details> nativo cerrado;
+     el resumen dice lo esencial (📏 20 cm, 🥚 en freza) y al tocar se abre
+     el detalle (ámbito, norma con enlace, fecha). */
+  details.chip-info { display: inline-block; vertical-align: top; max-width: 100%; margin: 4px 6px 0 0; }
+  details.chip-info[open] { display: block; }
+  details.chip-info > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 999px; background: var(--superficie-2); border: 1px solid var(--linea); font-size: 13px; font-weight: 700; color: var(--tinta); cursor: pointer; list-style: none; }
+  details.chip-info > summary::-webkit-details-marker { display: none; }
+  details.chip-info > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  details.chip-info .chip-i { color: var(--acento); font-weight: 800; }
+  details.chip-info .chip-cuerpo { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--superficie-2); font-size: 11.5px; font-weight: 400; line-height: 1.45; color: var(--tinta-2); }
+  details.chip-info .chip-cuerpo a { color: var(--acento); }
+  details.chip-info.freza > summary { background: var(--aviso-fondo); border-color: var(--aviso-borde); color: var(--aviso-texto); }
+  .explicacion-indice .nota-reglas { display: block; margin-top: 6px; }
+  .explicacion-indice .nota-reglas[hidden] { display: none; }
+  details.normas-plegadas { margin-top: 10px; border: 1px solid var(--linea); }
+  details.normas-plegadas > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; margin: -12px -14px; padding: 0 14px; }
+  details.normas-plegadas > summary::-webkit-details-marker { display: none; }
+  details.normas-plegadas > summary::after { content: "▾"; margin-left: auto; font-size: 13px; }
+  details.normas-plegadas[open] > summary::after { content: "▴"; }
+  details.normas-plegadas[open] > summary { margin-bottom: 0; }
+  details.normas-plegadas > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 12px; }
 
   /* Modalidades de pesca (2026-10-08). Desde el 2026-10-22 se eligen en la
      píldora 🪨 🚤 🤿 del mapa; la ficha solo dice cuál está puesta. */
@@ -1656,7 +1677,7 @@
     <div class="tarjeta" id="panelNormativaNZ" hidden style="margin-top:10px; font-family:var(--f-texto); font-size:12px; line-height:1.45;">
       <a id="panelNormativaEnlace" href="#" target="_blank" rel="noopener"></a>
       <div id="panelNormativaApp" style="margin-top:4px;"></div>
-      <div id="panelNormativaRahui" style="margin-top:4px; color:var(--tinta-2);"></div>
+      <details class="chip-info" id="panelNormativaRahuiInfo"><summary><span data-i18n="mapa.panel.rahui_titulo">Rāhui</span> <span class="chip-i" aria-hidden="true">ⓘ</span></summary><div class="chip-cuerpo" id="panelNormativaRahui"></div></details>
     </div>
     <div class="indice-box">
       <div class="etq"><span data-i18n="mapa.panel.indice_mar">ÍNDICE DE MAR COMBINADO</span>
@@ -1724,7 +1745,10 @@
       <!-- Motivos del índice: bloque propio a lo ancho de la caja (dentro de
            .etq, que es flex, se apretaban en columna: visto por Mikel). -->
       <div class="indice-porque" id="panelIndicePescaPorque"></div>
-      <div class="explicacion-indice" id="explicacionIndicePesca" data-i18n="mapa.panel.explica_indice_pesca">Es la puntuación de la especie de temporada que mejor está ahora mismo en este punto y con esta modalidad (sin las que están en veda), con las mismas reglas públicas que la ventana de actividad de abajo: luz, marea, temperatura del agua, oleaje, viento, presión, turbidez y las reglas expertas de pesca local. Escala de 0 a 100 en forma de probabilidad (50 = día normal); debajo, lo que más sube (▲) o baja (▼) la nota ahora mismo. Si la ola es peligrosa para esta modalidad sale aparte un aviso ⚠️: la nota no la recorta. Una orientación, no una garantía.</div>
+      <!-- La nota de las reglas de cada modalidad (antes repetida al pie de la
+           ventana de actividad) va aquí, en el ⓘ; en costa no se pinta porque
+           dice lo mismo que esta explicación. -->
+      <div class="explicacion-indice" id="explicacionIndicePesca"><span data-i18n="mapa.panel.explica_indice_pesca">Es la puntuación de la especie de temporada que mejor está ahora mismo en este punto y con esta modalidad (sin las que están en veda), con las mismas reglas públicas que la ventana de actividad de abajo: luz, marea, temperatura del agua, oleaje, viento, presión, turbidez y las reglas expertas de pesca local. Escala de 0 a 100 en forma de probabilidad (50 = día normal); debajo, lo que más sube (▲) o baja (▼) la nota ahora mismo. Si la ola es peligrosa para esta modalidad sale aparte un aviso ⚠️: la nota no la recorta. Una orientación, no una garantía.</span><span class="nota-reglas" id="vaNotaReglas" hidden></span></div>
     </div>
     <div class="tarjeta" id="ventanaActividadBox" style="margin-top:10px; border: 1px solid var(--linea);">
       <div class="etq" data-i18n="mapa.va.titulo">⏱ VENTANA DE ACTIVIDAD POR HORAS</div>
@@ -1742,12 +1766,13 @@
       <div id="vaMejores" class="va-detalle"></div>
       <div id="vaCebos" class="va-detalle"></div>
       <div id="vaTalla" class="va-nota"></div>
-      <div class="va-nota" id="vaNotaReglas" data-i18n="mapa.va.nota_reglas">Puntuación 0-100 con reglas fijas y públicas (marea, luz, temperatura del agua, oleaje, viento, presión, turbidez y reglas expertas de pesca local); toca una hora para ver el porqué. Orientativa: no es una garantía.</div>
     </div>
-    <div class="tarjeta" id="modNormativaBox" style="margin-top:10px; border: 1px solid var(--linea);">
-      <div class="etq" data-i18n="mapa.mod.normativa_titulo">⚖ NORMATIVA DE ESTA MODALIDAD</div>
+    <!-- Normas de la modalidad, plegadas (2026-12-17, Mikel: «hay mucha letra»):
+         «⚖ Normas · <jurisdicción> (n)»; dentro, los textos legales con su enlace. -->
+    <details class="tarjeta normas-plegadas" id="modNormativaBox">
+      <summary class="etq" id="modNormativaResumen" data-i18n="mapa.norma.resumen_corto">⚖ Normas</summary>
       <div id="modNormativa" class="va-detalle" data-i18n="comun.cargando">Cargando…</div>
-    </div>
+    </details>
     </div>
     </div>
     <div id="panelWebcamBox" style="margin-top:14px;">
@@ -5981,7 +6006,9 @@ function pintarModalidad() {
   });
   document.getElementById("modActual").textContent = I18n.t(`mapa.mod.tab_${m}`);
   document.getElementById("modDesc").textContent = MOD_DESC[m];
-  document.getElementById("vaNotaReglas").textContent = MOD_NOTA[m];
+  const notaReglas = document.getElementById("vaNotaReglas");
+  notaReglas.textContent = m === "costa" ? "" : MOD_NOTA[m];
+  notaReglas.hidden = m === "costa";
 }
 
 // El nombre de la modalidad, un momento debajo de la píldora.
@@ -6760,7 +6787,7 @@ function pintarTiraVA(especie, region, fecha, datos) {
   frezaEl.innerHTML = vedaHoy
     ? `<div class="va-freza" style="background:var(--peligro-fondo); border-color:var(--peligro-borde); color:var(--peligro-texto);">${I18n.t("mapa.va.veda_zona_html")} (${escVA(VA.textoMeses(vedaHoy.meses))}): ${escVA(I18n.dato(vedaHoy, "texto"))}</div>`
     : fz?.enFreza
-    ? `<div class="va-freza">${I18n.t("mapa.va.freza_zona_html")} (${vaTextoMeses(fz.meses)}). ${I18n.t("mapa.va.freza_devolver")}${fz.nota ? ` <span style="opacity:.8">${escVA(I18n.dato(fz, "nota"))}</span>` : ""}</div>`
+    ? chipInfo(escVA(I18n.t("mapa.va.freza_chip")), `${I18n.t("mapa.va.freza_zona_html")} (${vaTextoMeses(fz.meses)}). ${I18n.t("mapa.va.freza_devolver")}${fz.nota ? ` ${escVA(I18n.dato(fz, "nota"))}` : ""}`, "freza")
     : "";
   // Ola peligrosa: las horas que quedan con aviso (la peor ola manda el texto).
   const conOla = res.filter((r) => r.avisoOla && (r.hora.slice(0, 13) >= ahora || vaEstado.dia > 0));
@@ -6796,20 +6823,33 @@ function pintarTiraVA(especie, region, fecha, datos) {
   // área, la app oficial y el aviso de rāhui. Ninguna talla ni cupo.
   const enlaceNZ = tallas.find((x) => /^NZ-/.test(x.jurisdiccion) && x.url);
   if (enlaceNZ) {
-    document.getElementById("vaTalla").innerHTML =
-      `📏 <a href="${escVA(enlaceNZ.url)}" target="_blank" rel="noopener">${escVA(I18n.t("mapa.va.normas_nz", { area: enlaceNZ.ambito_corto || "" }))}</a>`
+    // Chip «📏 Tallas MPI ⓘ»; dentro, el enlace del área, la app y el rāhui.
+    document.getElementById("vaTalla").innerHTML = chipInfo(escVA(I18n.t("mapa.va.talla_nz_chip")),
+      `<a href="${escVA(enlaceNZ.url)}" target="_blank" rel="noopener">${escVA(I18n.t("mapa.va.normas_nz", { area: enlaceNZ.ambito_corto || "" }))}</a>`
       + ` · <a href="https://www.mpi.govt.nz/fishing-aquaculture/recreational-fishing/nz-fishing-rules-app/" target="_blank" rel="noopener">${escVA(I18n.t("mapa.va.app_mpi"))}</a>`
-      + `<br><span class="va-nota">${escVA(I18n.t("mapa.va.rahui"))}</span>`;
+      + `<br>${escVA(I18n.t("mapa.va.rahui"))} ${escVA(I18n.t("mapa.va.manda_norma"))}`, "talla");
     return;
   }
   const t = tallas.find((x) => x.valor_cm !== null || x.peso_g !== undefined);
   const veda = vedaHoy ? null : (especie.vedas || [])[0];
   const fuente = t ? datos.fuentes[t.fuente] : null;
-  document.getElementById("vaTalla").innerHTML = (t
-    ? `${I18n.t("mapa.va.talla")} <b>${t.valor_cm !== null ? I18n.centimetros(t.valor_cm, Number.isInteger(Number(t.valor_cm)) ? undefined : 1) : I18n.preferencias().unidades === "imperial" ? I18n.kilos(t.peso_g / 1000) : `${t.peso_g} g`}</b> — ${escVA(I18n.dato(t, "ambito_corto") || I18n.dato(t, "ambito"))}${t.nota ? `. ${escVA(I18n.dato(t, "nota"))}` : ""} (<a href="${escVA(t.url)}" target="_blank" rel="noopener">${escVA(fuente?.editor || I18n.t("mapa.va.norma_oficial"))}</a>, ${I18n.t("mapa.va.revisado")} ${escVA(t.fecha_revision)}).`
+  // Chip «📏 20 cm ⓘ» (2026-12-17, «hay mucha letra»): la cifra a la vista;
+  // ámbito, nota, norma con enlace, fecha de revisión, la veda del año y
+  // «manda la norma publicada», dentro del ⓘ.
+  const cifra = t ? (t.valor_cm !== null ? I18n.centimetros(t.valor_cm, Number.isInteger(Number(t.valor_cm)) ? undefined : 1) : I18n.preferencias().unidades === "imperial" ? I18n.kilos(t.peso_g / 1000) : `${t.peso_g} g`) : "";
+  const detalleTalla = (t
+    ? `${I18n.t("mapa.va.talla")} <b>${cifra}</b> — ${escVA(I18n.dato(t, "ambito_corto") || I18n.dato(t, "ambito"))}${t.nota ? `. ${escVA(I18n.dato(t, "nota"))}` : ""} (<a href="${escVA(t.url)}" target="_blank" rel="noopener">${escVA(fuente?.editor || I18n.t("mapa.va.norma_oficial"))}</a>, ${I18n.t("mapa.va.revisado")} ${escVA(t.fecha_revision)}).`
     : (window.esAdminCostaviva ? "📏 Talla mínima (admin): sin dato verificado para esta zona todavía." : ""))
     + (veda ? `<br>⚠ ${escVA(I18n.dato(veda, "texto"))}` : "")
     + " " + I18n.t("mapa.va.manda_norma");
+  document.getElementById("vaTalla").innerHTML = t
+    ? chipInfo(`📏 ${cifra}<span class="solo-lector"> ${escVA(I18n.t("mapa.va.talla_lector"))}</span>`, detalleTalla, "talla")
+    : (veda || window.esAdminCostaviva ? detalleTalla : "");
+}
+
+// Chip con ⓘ: <details> nativo cerrado. `resumen` y `cuerpo` ya escapados.
+function chipInfo(resumen, cuerpo, clase = "") {
+  return `<details class="chip-info${clase ? ` ${clase}` : ""}"><summary>${resumen} <span class="chip-i" aria-hidden="true">ⓘ</span></summary><div class="chip-cuerpo">${cuerpo}</div></details>`;
 }
 
 // "Normativa de esta modalidad": lo verificado (con enlace y fecha) para la
@@ -6825,8 +6865,19 @@ function pintarNormativaVA(datos, region, especie) {
   };
   const NOMBRE_J = { ES: "España (aguas exteriores)", "ES-PV": "Euskadi", "ES-CB": "Cantabria", "ES-AS": "Asturias", "ES-GA": "Galicia", "ES-AN": "Andalucía", "ES-MC": "Murcia", "ES-VC": "C. Valenciana", "ES-CT": "Cataluña", "ES-IB": "Baleares", "ES-CN": "Canarias", PT: "Portugal", "PT-AC": "Azores", "PT-MA": "Madeira" };
   el.className = "va-detalle mod-normativa";
+  // Plegada en «⚖ Normas · <jurisdicción> (n)» (2026-12-17). En NZ, sin
+  // normas verificadas pero con la página oficial de MPI del área, el enlace
+  // en vez de «Sin normativa verificada».
+  const todas = [...n.especie, ...n.general];
+  const nzT = especie ? VA.tallasParaRegion(especie, region, false).find((x) => /^NZ-/.test(x.jurisdiccion) && x.url) : null;
+  const nz = vaEstado.s?.normativa?.url ? vaEstado.s.normativa : nzT ? { url: nzT.url, area: nzT.ambito_corto || "" } : null;
+  const juris = (todas.find((x) => !["ES", "PT"].includes(x.jurisdiccion)) || todas[0])?.jurisdiccion;
+  const donde = juris ? I18n.t(`mapa.norma.j.${juris.toLowerCase().replace("-", "_")}`) : (VA.NOMBRE_REGION[region] || "");
+  document.getElementById("modNormativaResumen").textContent = (todas.length ? I18n.t("mapa.norma.resumen", { donde, n: todas.length }) : I18n.t("mapa.norma.resumen_sin", { donde }));
   el.innerHTML = (n.especie.length ? `<b>${escVA(I18n.nombre(especie))}:</b><ul>${n.especie.map(item).join("")}</ul>` : "")
-    + (n.general.length ? `<ul>${n.general.map(item).join("")}</ul>` : I18n.t("mapa.norma.sin_verificar"))
+    + (n.general.length ? `<ul>${n.general.map(item).join("")}</ul>`
+      : nz ? `<a href="${escVA(nz.url)}" target="_blank" rel="noopener">${escVA(I18n.t("mapa.panel.normativa_nz", { area: nz.area }))}</a>`
+      : I18n.t("mapa.norma.sin_verificar"))
     + (n.pendiente.length && window.esAdminCostaviva ? `<div class="va-nota">(admin) Pendiente de revisar: ${n.pendiente.map((p) => escVA(NOMBRE_J[p.jurisdiccion] || p.jurisdiccion)).join(", ")} (en aguas interiores manda cada comunidad).</div>` : "")
     + `<div class="va-nota">${escVA(I18n.dato(datos, "aviso_legal") || I18n.t("mapa.va.manda_norma"))}</div>`;
 }
