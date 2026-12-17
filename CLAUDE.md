@@ -1867,6 +1867,23 @@ salen de teselas propias del DTM de EMODnet (~115 m, CC BY 4.0) que prepara
 (Mikel: «cuando lo inclino, pasa a 2D»). Tests:
 `test/vista-3d.test.js`.
 
+**«🌊 Vaciar el mar» en la vista 3D (2026-12-17, aprobado por Mikel el 14/12;
+lo pidió un usuario tras el reel):** botón abajo en el 3D
+(`assets/js/vista-3d-vaciar.js`). Mide el fondo de lo que se ve (48 muestras
+de `queryTerrainElevation`) y baja el mar hasta él en 11 s con el deslizador
+cuadrático, el contador «Nivel del mar», «⏸ Pausa» y «↺ Llenar» de
+/vacia-el-mar (`nivelDeDeslizador`, `fmtNivel` y `RAMPA`, ahora exportada de
+`vacia-el-mar-calculo.js`). Sin malla propia ni peticiones nuevas: solo
+cambia la paleta de la capa `profundidad` (agua por debajo del nivel con los
+colores de siempre, fondo al aire con la rampa pública, isóbatas y filo
+ocre; paradas ≥ 0,5 m porque MapLibre las empaqueta como alturas del DEM),
+como mucho cada 60 ms, y enciende `sombra-fondo`. Nota fija: datos oficiales,
+~100–150 m por punto, ni rocas sueltas ni carta náutica. Evento
+`ver_vaciar_mar` (`detalle.fondo_m`). «Reducir movimiento»: por paradas.
+Tests: `test/vista-3d-vaciar.test.js` y `test/navegador/vista-3d.test.mjs`
+(teselas inventadas; con `CAPTURA_VACIAR=<carpeta>` usa las de verdad y guarda
+`vaciar-app-antes/durante/despues.png`; `VACIAR_SITIO=lat,lon,zoom`).
+
 ## Buscador de cámaras nuevas (2026-10-31)
 
 `buscar-camaras.yml` (lunes 06:47 UTC, sin IA) corre
@@ -8996,9 +9013,13 @@ cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
 pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
 y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
 0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
-orilla). Kaikōura va más alto por dentro (`dEje` 40 → 18): su fondo de GEBCO
-suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
-(x −22).
+orilla). Kaikōura: su eje empieza en el pie de la pared (x −22); su fondo de
+GEBCO suavizado, con la luz de la página, salía azul plano por dentro del
+cañón (también a 40 km). Desde el 17/12 lleva `luzCanon` (luz baja del norte,
+de lado al vuelo) y `realceCanon` (relieve ×4 de la sombra fijo) desde que
+entra hasta que sube al cielo, con `dEje` 20 → 14: paredes y borde de la
+plataforma legibles. Son ganchos solo de la grabación
+(`__vaciaElMar.luz`/`realce` con `?grabar=1`); la página no cambia.
 
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 

@@ -26,14 +26,10 @@
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
 // Sin contador propio ni cookies.
-import { zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
+import { RAMPA, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
 const VENDOR = "/assets/vendor/three-0.170.0";
-const RAMPA = [
-  [0, "#FFD75E"], [45, "#F2AE00"], [75, "#EFD49A"], [140, "#E9E4D2"], [220, "#C9DCEE"],
-  [500, "#94B8E6"], [1000, "#6890DC"], [2000, "#3A63CC"], [3000, "#2142AE"], [4200, "#0F2A8F"],
-];
 // Paradas del botón con «reducir movimiento» (sin animación): saltos.
 const MAX_TAPAS = 24;
 // Fotos finas (~1,6 m/px, franja de costa) que puede usar a la vez cada malla:
@@ -757,11 +753,12 @@ function montar(THREE, MapControls, D, H) {
     if (nuevo || !usuarioMovio) encuadrar();
   }
   let distAntes = 0;
+  let cercaForzada = null;   // solo grabar-reel.mjs (?grabar=1): realce del relieve fijo
   function ajustarPlanos() {
     const d = camera.position.distanceTo(controls.target);
     if (Math.abs(d - distAntes) / Math.max(d, 1e-3) < 0.1) return;
     distAntes = d;
-    U.cerca.value = 1 - THREE.MathUtils.smoothstep(d, 3, 25);
+    U.cerca.value = cercaForzada ?? 1 - THREE.MathUtils.smoothstep(d, 3, 25);
     camera.near = Math.min(Math.max(d * 0.02, 0.01), 2);
     camera.far = d * 30 + 500;
     camera.updateProjectionMatrix();
@@ -798,6 +795,10 @@ function montar(THREE, MapControls, D, H) {
       usuarioMovio = true; controls.update(); revisarLod(); pedir();
     },
     nivel: (m) => { animando = null; ponerNivel(m); },
+    // Reels (Kaikōura, 17/12): luz de lado y realce del relieve fijos mientras
+    // se recorre el cañón; sin argumentos, los de siempre.
+    luz: (x, y, z) => { U.luz.value.set(...(x === undefined ? [-1.0, 1.25, -0.85] : [x, y, z])).normalize(); pedir(); },
+    realce: (k) => { cercaForzada = k ?? null; distAntes = -1; ajustarPlanos(); pedir(); },
     opaco: (k) => { aguaMat.uniforms.opaco.value = k; pedir(); },
     // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
     pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),
