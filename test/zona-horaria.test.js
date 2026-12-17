@@ -234,6 +234,7 @@ test("pedirPorZona: una consulta por zona y la respuesta en el orden de los spot
   const urls = [];
   const fetchImpl = async (url) => {
     urls.push(String(url));
+    if (!String(url).includes("/mar/spots.json")) return new Response("{}", { status: 404 });
     return new Response(JSON.stringify(inst), { status: 200, headers: { "content-type": "application/json" } });
   };
   vaciarMemoriaInstantaneas();
