@@ -75,7 +75,10 @@ export const SINONIMOS = {
 };
 
 // Fichero elegido a mano (tras mirarlo) cuando el P18 no sirve.
-export const ELEGIDAS = {};
+export const ELEGIDAS = {
+  // 2026-12-17 (Mikel): la cabeza asomando de una grieta parecía una serpiente; congrio entero.
+  congrio: "File:Conger conger GB.jpg",
+};
 
 // Ficheros descartados a la vista, con su motivo.
 export const DESCARTADAS = {
