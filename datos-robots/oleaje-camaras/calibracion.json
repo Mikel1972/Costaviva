@@ -1,8 +1,8 @@
 {
- "fecha": "2026-12-17T22:07:36.212Z",
- "lineasHistorial": 18363,
- "etiquetas": 2490,
- "etiquetasClaude": 430,
+ "fecha": "2026-12-17T22:37:48.575Z",
+ "lineasHistorial": 18366,
+ "etiquetas": 2491,
+ "etiquetasClaude": 431,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.3274,
@@ -442,11 +442,11 @@
    "correlacion": 0.493
   },
   "nz-riverton/principal": {
-   "a": 4.6559,
+   "a": 4.6456,
    "p": 0.5,
-   "n": 1778,
+   "n": 1780,
    "nEtiquetas": 0,
-   "nEtiquetasClaude": 115,
+   "nEtiquetasClaude": 116,
    "franjasClaude": [
     "2026-10-11T22",
     "2026-10-15T22",
@@ -519,7 +519,8 @@
     "2026-12-09T22",
     "2026-12-10T22",
     "2026-12-11T22",
-    "2026-12-17T06"
+    "2026-12-17T06",
+    "2026-12-17T22"
    ],
    "dias": 67,
    "hMin": 0.23,
@@ -690,7 +691,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1513
+    "pares": 1514
    }
   }
  },
@@ -738,7 +739,7 @@
    "cerca": -0.122
   },
   "nz-riverton": {
-   "n": 684,
+   "n": 685,
    "suficiente": true,
    "lineas": null,
    "cerca": null
@@ -784,15 +785,15 @@
   "global": {
    "24-48": {
     "factor": 0.848,
-    "n": 1196,
-    "peso": 1194.6,
+    "n": 1197,
+    "peso": 1195.6,
     "mae": 0.21,
     "maeCorregido": 0.19
    },
    "6-24": {
     "factor": 0.819,
-    "n": 1266,
-    "peso": 1265.3,
+    "n": 1267,
+    "peso": 1266.3,
     "mae": 0.23,
     "maeCorregido": 0.2
    },
@@ -805,8 +806,8 @@
    },
    "48-72": {
     "factor": 0.849,
-    "n": 1027,
-    "peso": 1027,
+    "n": 1028,
+    "peso": 1028,
     "mae": 0.23,
     "maeCorregido": 0.21
    }
@@ -1058,23 +1059,23 @@
      "maeCorregido": 0.07
     },
     "6-24": {
-     "factor": 0.847,
-     "n": 29,
-     "peso": 29,
-     "mae": 0.11,
-     "maeCorregido": 0.08
+     "factor": 0.849,
+     "n": 30,
+     "peso": 30,
+     "mae": 0.1,
+     "maeCorregido": 0.07
     },
     "24-48": {
      "factor": 0.849,
-     "n": 47,
-     "peso": 47,
+     "n": 48,
+     "peso": 48,
      "mae": 0.1,
      "maeCorregido": 0.08
     },
     "48-72": {
-     "factor": 0.831,
-     "n": 27,
-     "peso": 27,
+     "factor": 0.834,
+     "n": 28,
+     "peso": 28,
      "mae": 0.11,
      "maeCorregido": 0.08
     }
