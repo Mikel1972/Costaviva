@@ -147,6 +147,29 @@ umbrales y se apaga cuando el temporal ha pasado.
 - Pruebas: `test/aviso-temporal.test.js` (tests.yml) y
   `test/navegador/aviso-temporal.test.mjs`.
 
+## Grabador del temporal (2026-12-17, TEMPORAL: borrar después del 21/12)
+
+Para el reel del lunes 21/12 «previsión frente a realidad». Sin IA, sin APIs
+de pago, sin secretos. `grabador-temporal.yml` (cron cada hora + a mano,
+`concurrency` sin cancelar) corre `scripts/temporal/grabador/bucle.sh`: una
+pasada por franja de 30 min durante ~5 h 20 min por job (los `schedule:`
+de GitHub no son fiables y pg_cron pediría migración); desde el
+2026-12-22 00:00 UTC no hace nada. Cada pasada, en
+`datos-robots/temporal-2026-12/` (commit «Grabador del temporal [skip ci]»):
+`boyas.jsonl` (Copernicus In Situ vía `grabador/boyas.py`, que reutiliza
+`boyas-copernicus.py`: Hs, Hmax `VZMX`, Tp, Tm02, dirección, viento,
+racha, presión, corriente; más Nazaré de /prevision), `estaciones.jsonl`
+(AEMET de /prevision), `prevision-en-boyas.jsonl` (nuestra /meteo en cada
+boya a esa hora), `previsiones/<AAAA-MM-DDTHH>Z.json` (previsión completa
+hasta el 22/12 cada 6 h; la primera es «lo que predijimos»),
+`fotogramas.jsonl` y `pasadas.jsonl`. Fotogramas (640 px) de 6 cámaras
+(`CAMARAS_GRABADOR` en `grabador/lib.mjs`, con dueño y condiciones): SOLO
+en el artefacto privado `fotogramas-temporal-<run>` (14 días), nunca en el
+repo ni en redes sin permiso del dueño. Copernicus guarda ~30 días en
+`latest/` y además `monthly/`: las boyas se pueden volver a bajar.
+Test: `test/grabador-temporal.test.js`. Al terminar: borrar el workflow,
+`scripts/temporal/grabador/`, el test y esta sección (los datos se quedan).
+
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
 - **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):

@@ -1,0 +1,76 @@
+name: Grabador del temporal (TEMPORAL, hasta el 21/12)
+
+# 2026-12-17 (CLAUDE.md «Grabador del temporal»). TEMPORAL: graba datos
+# reales del temporal del 19-20/12 para el reel «previsión frente a
+# realidad» del lunes 21/12; a partir del 2026-12-22 00:00 UTC no hace nada
+# y se borra después. Sin IA ni APIs de pago; nunca Open-Meteo.
+#
+# Cada 30 min (franjas :00 y :30, se graba a los ~5 min de empezar la
+# franja): boyas de Copernicus Marine In Situ (Hs, Hmax, periodos, viento,
+# presión, corriente), Nazaré y estaciones de AEMET (vía /prevision),
+# nuestra previsión en cada boya (costaviva.org/meteo) y un fotograma de 6
+# cámaras. Los números van al repo con [skip ci] (sin despliegue de Pages),
+# en datos-robots/temporal-2026-12/. Los fotogramas, SOLO a un artefacto
+# privado de Actions de 14 días (las imágenes son de sus dueños).
+#
+# Por qué un bucle de ~5 h 20 min dentro del job: GitHub trata los
+# `schedule:` frecuentes como "cuando pueda" (trampa 15 de comun) y pg_cron
+# exigiría una migración. Con el cron cada hora y `concurrency` sin
+# cancelar, siempre hay un job grabando y otro en cola; dos jobs nunca
+# graban la misma franja (pasadas.jsonl).
+
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grabador-temporal
+  cancel-in-progress: false
+
+jobs:
+  grabar:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: ¿Dentro de la ventana? (hasta el 2026-12-21 23:59 UTC)
+        id: ventana
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d 2026-12-22T00:00:00Z +%s)" ]; then
+            echo "dentro=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Grabación terminada: no se hace nada."
+            echo "dentro=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.ventana.outputs.dentro == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ventana.outputs.dentro == 'true'
+        with:
+          node-version: "20"
+
+      - name: ffmpeg y netCDF4 (pip)
+        if: steps.ventana.outputs.dentro == 'true'
+        run: |
+          pip install --quiet imageio-ffmpeg==0.5.1 netCDF4==1.7.2
+          echo "FFMPEG=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" >> "$GITHUB_ENV"
+
+      - name: Grabar cada 30 min (~5 h 20 min)
+        if: steps.ventana.outputs.dentro == 'true'
+        timeout-minutes: 330
+        run: bash scripts/temporal/grabador/bucle.sh
+
+      - name: Fotogramas a un artefacto privado (14 días)
+        if: always() && steps.ventana.outputs.dentro == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotogramas-temporal-${{ github.run_id }}
+          path: /tmp/fotogramas-temporal/
+          retention-days: 14
+          if-no-files-found: ignore
