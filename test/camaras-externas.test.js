@@ -264,7 +264,7 @@ const MODO_NZ = {
   // Repaso de día del 2026-10-12: solo enlace hasta el permiso escrito.
   "nz-hauraki-whangamata-beach": "enlace",
   "nz-raglan-bar": "enlace",
-  "nz-castlepoint-lighthouse": "iframe_oficial", // permiso escrito 2026-11-07
+  "nz-castlepoint-lighthouse": "enlace", // permiso escrito 2026-11-07, pero desde el 2026-12-17 enlace (cookies de YouTube)
   "nz-gw-beacon-hill": "enlace",
   "nz-nelson-harbour": "enlace",
   "nz-southloop-ocean-beach": "enlace",
@@ -309,8 +309,6 @@ test("NZ (repaso de día 2026-10-12): las 15 pendientes, añadidas solo como enl
     assert.equal(c.spot, spot, id);
     // Sails Ashore dio permiso escrito el 2026-11-07: embebida.
     if (id === "nz-sails-ashore") assert.equal(c.modo, "imagen_oficial", id);
-    // Castlepoint Lighthouse dio permiso escrito el 2026-11-07: su reproductor.
-    else if (id === "nz-castlepoint-lighthouse") assert.equal(c.modo, "iframe_oficial", id);
     else {
       assert.equal(c.modo, "enlace", `${id}: sin permiso escrito solo va como enlace`);
       assert.equal(c.imagen ?? c.iframe, undefined, id);
