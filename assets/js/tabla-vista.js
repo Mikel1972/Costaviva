@@ -509,6 +509,12 @@ function botonInfo(id) {
   return window.InfoPop.boton(`tabla.info.${id}`, { titulo: `tabla.var.${id}`, etiqueta: t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }) });
 }
 function cerrarInfo() { window.InfoPop?.cerrar(); }
+// Contenido de una ⓘ con HTML nuestro (ya escapado), p. ej. con enlaces.
+function infoHtml(clave, html) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  window.InfoPop.poner(clave, tpl.content);
+}
 
 function valorCelda(id, c, col, l, d) {
   switch (id) {
@@ -663,7 +669,7 @@ function htmlTabla(l, d, notas) {
   h += `</tr><tr class="hh"><th scope="col">${esc(t("tabla.hora"))}</th>`;
   h += cols.map((c) => `<th scope="col" class="${clasesCol(c)}">${c.ahora ? esc(t("tabla.ahora_corto")) : String(c.h).padStart(2, "0")}</th>`).join("");
   h += `</tr></thead><tbody>${filas.join("")}</tbody></table>`;
-  if (sinDato.length) h += `<p class="sin-dato-aqui">${esc(t("tabla.sin_dato_aqui", { filas: sinDato.join(", ") }))}</p>`;
+  // «Sin dato aquí: …» ya no se pinta (2026-12-17); queda en data-sin-dato.
   return h;
 }
 
@@ -758,7 +764,7 @@ function pintarTablaDetalle(l, d) {
   // Atribuciones plegadas en «ⓒ Fuentes» (2026-12-17); se repinta al elegir
   // especie, así que se respeta si el usuario la había abierto.
   const fuentesAbiertas = !!$("detallePie").querySelector("details.fuentes[open]");
-  $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<details class="fuentes"${fuentesAbiertas ? " open" : ""}><summary>${esc(t("creditos.boton"))}</summary><div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}</details>`;
+  $("detallePie").innerHTML = `<details class="fuentes"${fuentesAbiertas ? " open" : ""}><summary>${esc(t("creditos.boton"))}</summary><div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}</details>`;
   if (habia) { caja.scrollLeft = izquierda; caja.scrollTop = arriba; actualizarDesplazamiento(); return; }
   // Que se vea la columna de «ahora» al abrir.
   const ahora = caja.querySelector("th.ahora");
@@ -922,8 +928,7 @@ function htmlEspecieFicha(x) {
   const veda = x.veda ? `<span class="sello veda">${esc(t(`tabla.ficha.${x.veda.tipo}`))}</span>` : "";
   const talla = textoTalla(x.talla);
   const htmlTalla = talla ? `<span class="talla" title="${esc(t("tabla.ficha.talla", { talla }))}"><span aria-hidden="true">📏 ${esc(talla)}</span><span class="solo-lector">${esc(t("tabla.ficha.talla", { talla }))}</span></span>` : "";
-  const nz = x.talla?.nz ? `<a class="talla-nz" href="${esc(x.talla.url)}" target="_blank" rel="noopener">${esc(t("mapa.va.normas_nz", { area: x.talla.area }))}</a>` : "";
-  return `<li><button type="button" class="esp" data-especie="${esc(e.id)}" aria-pressed="${E.especie === e.id}">${nota}<span class="n">${esc(`${e.emoji || "🐟"} ${I18n.nombre(e)}`)}</span>${veda}${htmlTalla}</button>${nz}</li>`;
+  return `<li><button type="button" class="esp" data-especie="${esc(e.id)}" aria-pressed="${E.especie === e.id}">${nota}<span class="n">${esc(`${e.emoji || "🐟"} ${I18n.nombre(e)}`)}</span>${veda}${htmlTalla}</button></li>`;
 }
 
 const MAX_ESPECIES_FICHA = 6;
@@ -945,7 +950,13 @@ function pintarEspeciesFicha(l, d) {
   $("fichaEspeciesLista").innerHTML = lista.length
     ? ver.map(htmlEspecieFicha).join("") + (ocultas ? `<li><button type="button" class="boton ver-mas" id="fichaVerMas">${esc(t("tabla.ficha.ver_mas", { n: ocultas }))}</button></li>` : "")
     : `<li class="nota-ficha">${esc(t("tabla.ficha.especies_nada"))}</li>`;
-  $("fichaEspeciesNota").textContent = lista.length ? `${t("tabla.ficha.especies_ayuda")} ${t("tabla.ficha.nota_norma")}` : "";
+  // NZ: el enlace de MPI del área UNA vez (antes, debajo de cada especie).
+  // La ayuda («toca una especie…») y «Tallas y vedas oficiales…», en la ⓘ.
+  const nz = lista.find((x) => x.talla?.nz)?.talla;
+  window.InfoPop.poner("tabla.ficha.ayuda", `${t("tabla.ficha.especies_ayuda")} ${t("tabla.ficha.nota_norma")}`);
+  $("fichaEspeciesNota").innerHTML = lista.length
+    ? `${nz ? `<a class="talla-nz" href="${esc(nz.url)}" target="_blank" rel="noopener">${esc(t("mapa.va.normas_nz", { area: nz.area }))}</a> ` : ""}${window.InfoPop.boton("tabla.ficha.ayuda", { etiqueta: t("tabla.ficha.ayuda_etq") })}`
+    : "";
   caja.hidden = false;
 }
 
@@ -1005,12 +1016,15 @@ async function pintarAvisosFicha(l, d) {
   const lic = FL.licenciaDe(region, idioma);
   if (lic) {
     const pie = [lic.oficial ? enlace(lic.oficial, t("tabla.ficha.licencia_dgrm")) : "", `<a href="${esc(lic.pagina)}">${esc(t("tabla.ficha.licencia_donde"))}</a>`].filter(Boolean).join(" · ");
-    items.push({ licencia: true, texto: `${esc(t(`tabla.ficha.licencia_${lic.pais}`))} ${pie}` });
+    // «🪪 Licencia obligatoria ⓘ» a la vista; el texto y los enlaces, dentro.
+    infoHtml("tabla.ficha.licencia_info", `${esc(t(`tabla.ficha.licencia_${lic.pais}`))} ${pie}`);
+    items.push({ licencia: true, texto: `<span class="sello licencia">${esc(t("tabla.ficha.licencia_chip"))}</span> ${window.InfoPop.boton("tabla.ficha.licencia_info", { etiqueta: t("tabla.ficha.licencia_etq") })}` });
   }
   const caja = $("fichaAvisos");
   if (!items.length) { caja.hidden = true; return; }
   const avisos = items.filter((x) => !x.licencia).length;
-  $("fichaAvisosResumen").textContent = avisos ? `· ${avisos}` : "";
+  // La licencia, también en el resumen: se ve aunque el bloque esté plegado.
+  $("fichaAvisosResumen").textContent = `${avisos ? `· ${avisos}` : ""}${lic ? " · 🪪" : ""}`;
   $("fichaAvisosLista").innerHTML = items.map((x) => `<li${x.grave ? ' class="grave"' : ""}>${x.texto}</li>`).join("");
   caja.hidden = false;
 }
@@ -1024,7 +1038,9 @@ function textoInfo(l, d) {
     if (d.radar) partes.push(t("tabla.fuente_radar", { distancia: I18n.distancia(d.radar.km, 1) }));
     return `${t("tabla.info_medido")} ${partes.join(" · ")}`;
   }
-  return l.tipo === "spot" ? t("tabla.info_spot_estimado") : t("tabla.info_estimado");
+  // Spot sin medida cerca: nada (2026-12-17; «Hoy no hay boya, cámara ni
+  // radar…» chocaba con el sello «📷 cámara en vivo»). El hueco se esconde (CSS :empty).
+  return l.tipo === "spot" ? "" : t("tabla.info_estimado");
 }
 
 function cerrarDetalle() {

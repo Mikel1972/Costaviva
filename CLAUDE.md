@@ -60,6 +60,17 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   Cámara caída o que no carga: «📷 No disponible ahora ⓘ»
   (`htmlCamaraNoDisponible`). Helpers en index.html: `infoConTexto`,
   `infoConHtml`, `botonInfoMapa`.
+- **Paso 4, detalle de /tabla**: fuera `tabla.info_spot_estimado` («Hoy no
+  hay boya, cámara ni radar…», chocaba con «📷 cámara en vivo»; la clave se
+  queda en los diccionarios); `.hoja-info:empty` se esconde. NZ: el enlace
+  de MPI del área una vez, al pie de «Qué se pesca» (antes bajo cada
+  especie). La ayuda de las especies y «Tallas y vedas oficiales…», en la ⓘ
+  `tabla.ficha.ayuda`. Licencia: sello «🪪 Licencia obligatoria» a la vista
+  (y 🪪 en el resumen del bloque, para verlo plegado) con el texto y los
+  enlaces (DGRM, «Dónde se saca») en la ⓘ `tabla.ficha.licencia_info`
+  (`infoHtml` de tabla-vista.js). «Sin dato aquí: …» ya no se pinta (sigue en
+  `data-sin-dato` de la tabla). `tabla.pie_pasado` pasa del pie a la ventana
+  «Qué significan los colores»; la leyenda compacta se queda.
 
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
