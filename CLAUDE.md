@@ -71,6 +71,12 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   (`infoHtml` de tabla-vista.js). «Sin dato aquí: …» ya no se pinta (sigue en
   `data-sin-dato` de la tabla). `tabla.pie_pasado` pasa del pie a la ventana
   «Qué significan los colores»; la leyenda compacta se queda.
+- **Paso 5, hoja hora a hora**: `hoja.pie` («Desliza a la derecha…,
+  orientativo, «Medido»…») en la ⓘ `#hpInfoPie` junto a «Hora a hora»;
+  `hoja.corr_boya` en la ⓘ de la insignia «⚓ ajustada con boya»
+  (`hoja.corr_boya_corta`); ⓘ en cada fila con `htmlTabla(..., { botonInfo })`
+  de hoja-prevision.js (`INFO_FILAS`: los textos `tabla.info.<id>` de /tabla;
+  sin `botonInfo`, sin ⓘ, como en los tests de node).
 
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
