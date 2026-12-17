@@ -292,5 +292,20 @@
   "issue": null,
   "creadoEn": "2026-12-17T20:22:24.320Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261226-reel-datos-sst-portugal-norte",
+  "formato": "sst",
+  "zona": "portugal-norte",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "extremos",
+  "fecha": "2026-12-26",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "fichero": "assets/marketing/reels/datos/2026-12-26-sst-portugal-norte.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-17T23:11:02.646Z",
+  "modo": "secuencia"
  }
 ]
