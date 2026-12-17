@@ -9,11 +9,8 @@ name: Previsión precalculada (cada 30 min)
 # Desde el 2026-12-12 también la de Nueva Zelanda (prevision/nz.json, para
 # /prevision?region=nz), en un paso aparte que no tumba el de España.
 #
-# Usa las mismas fuentes que la web: desde el 2026-12-05, MET Norway y
-# Copernicus Marine (instantáneas del bucket); Open-Meteo solo si existe el
-# secret OPEN_METEO_API_KEY (plan comercial), con los interruptores FUENTE_*
-# (variables del repo, como espuma-camaras.yml). Sin key no se llama nunca a
-# Open-Meteo. El paso de MET rehace a la vez atmosfera/todos.json (España y
+# Usa las mismas fuentes que la web: MET Norway y Copernicus Marine
+# (instantáneas del bucket), nunca Open-Meteo (2026-12-14). El paso de MET rehace a la vez atmosfera/todos.json (España y
 # Portugal) y atmosfera/nz.json (NZ).
 # En rojo si más de la mitad de los spots vienen con error (no se sube).
 # Repo público: los minutos de Actions no cuentan.
@@ -24,7 +21,8 @@ name: Previsión precalculada (cada 30 min)
 # que aquí, antes de calcular, se mira la edad de la instantánea de MET
 # Norway (atmosfera/todos.json, HEAD sin bajarla) y, si tiene 2 h 45 min o
 # más, se rehace con el mismo script (~75 s, cada 3 h). Si pasa de 6 h,
-# ::warning:: en el resumen del run (/prevision estaba en Open-Meteo). Si
+# ::warning:: en el resumen del run (/prevision no pudo poner encima el
+# viento de la instantánea). Si
 # MET falla, el cálculo sigue (continue-on-error) y se reintenta a los 30 min.
 # Solo con la variable FUENTES_GRATUITAS=true, como el cron de antes.
 #
@@ -98,18 +96,7 @@ jobs:
       - name: Calcular
         env:
           CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
-          FUENTE_MAR: ${{ vars.FUENTE_MAR }}
-          FUENTE_VIENTO: ${{ vars.FUENTE_VIENTO }}
-          FUENTE_PRESION: ${{ vars.FUENTE_PRESION }}
-          FUENTE_NUBES_LLUVIA: ${{ vars.FUENTE_NUBES_LLUVIA }}
-          FUENTE_TEMPERATURA: ${{ vars.FUENTE_TEMPERATURA }}
-          FUENTE_OLEAJE: ${{ vars.FUENTE_OLEAJE }}
-          FUENTE_TEMP_AGUA: ${{ vars.FUENTE_TEMP_AGUA }}
-          FUENTE_MAREA: ${{ vars.FUENTE_MAREA }}
-          FUENTE_CORRIENTE: ${{ vars.FUENTE_CORRIENTE }}
         run: |
           mkdir -p /tmp/prevision
           node scripts/prevision/precalcular.mjs /tmp/prevision/es.json
@@ -121,18 +108,7 @@ jobs:
         continue-on-error: true
         env:
           CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
-          FUENTE_MAR: ${{ vars.FUENTE_MAR }}
-          FUENTE_VIENTO: ${{ vars.FUENTE_VIENTO }}
-          FUENTE_PRESION: ${{ vars.FUENTE_PRESION }}
-          FUENTE_NUBES_LLUVIA: ${{ vars.FUENTE_NUBES_LLUVIA }}
-          FUENTE_TEMPERATURA: ${{ vars.FUENTE_TEMPERATURA }}
-          FUENTE_OLEAJE: ${{ vars.FUENTE_OLEAJE }}
-          FUENTE_TEMP_AGUA: ${{ vars.FUENTE_TEMP_AGUA }}
-          FUENTE_MAREA: ${{ vars.FUENTE_MAREA }}
-          FUENTE_CORRIENTE: ${{ vars.FUENTE_CORRIENTE }}
         run: node scripts/prevision/precalcular.mjs /tmp/prevision/nz.json nz || { rm -f /tmp/prevision/nz.json; exit 1; }
       - name: Subir a Supabase Storage
         env:

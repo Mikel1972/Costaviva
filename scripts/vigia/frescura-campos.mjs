@@ -235,7 +235,7 @@ export const CAMPOS = [
     max_horas: 3,
     workflow_productor: "prevision-precalculada.yml (paso de MET)",
     ficheros: ["scripts/fuentes/instantanea-met.mjs"],
-    diagnostico: "Con más de 6 h /prevision deja de poner encima el viento de esta instantánea; con más de 36 h, sin OPEN_METEO_API_KEY, la atmósfera de varios puntos (viento-campo, presión) se queda sin datos. Mirar prevision-precalculada.yml.",
+    diagnostico: "Con más de 6 h /prevision deja de poner encima el viento de esta instantánea; con más de 36 h la atmósfera de varios puntos (viento-campo, presión) se queda sin datos. Mirar prevision-precalculada.yml.",
   },
   {
     id: "met_instantanea_nz",
@@ -388,9 +388,9 @@ export const CAMPOS = [
     ruta: "/viento-campo?bbox=43,-3,44,-2",
     extraer: "vientoCampo",
     max_horas: 3,
-    workflow_productor: "ninguno: en vivo (Open-Meteo)",
+    workflow_productor: "ninguno: en vivo (instantánea de MET Norway)",
     ficheros: ["functions/viento-campo.js"],
-    diagnostico: "Desde el 2026-12-05 sale de la instantánea de MET Norway (atmosfera/todos.json o nz.json); Open-Meteo solo con OPEN_METEO_API_KEY.",
+    diagnostico: "Sale de la instantánea de MET Norway (atmosfera/todos.json o nz.json); nunca Open-Meteo.",
   },
   {
     id: "luna",

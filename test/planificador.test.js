@@ -9,10 +9,9 @@ import { fileURLToPath } from "node:url";
 import * as P from "../assets/js/planificador.js";
 import * as C from "../assets/js/planificador-candidatos.js";
 import * as VA from "../assets/js/ventana-actividad.js";
-import { factorOleaje } from "../functions/prevision.js";
 import { coeficienteDesdeParametros } from "../functions/_lib/oleaje-costero.js";
 import { coefOrillaDesdeTabla } from "../functions/_lib/coef-costa.js";
-import { PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
+import { PROXY_PERMITIDO } from "../functions/_lib/proxy-meteo.js";
 import { leerArgs, main } from "../scripts/planificador/planificar.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,8 +31,8 @@ function serie({ dias = 4, ola = 0.6, viento = 8, dirOla = 315, vientoDir = 200,
 }
 const punto = (extra = {}) => ({ id: "x", slug: "getaria", nombre: "Getaria", tipo: "spot", lat: 43.305, lon: -2.2017, horas: serie(), ...extra });
 
-test("copias literales: factor de Gipuzkoa, abrigo y orilla iguales que en functions/", () => {
-  for (const [lat, lon] of [[43.3, -2.2], [43.43, -2.9], [43.25, -1.8], [36.5, -6.3]]) assert.equal(P.factorOleaje(lat, lon), factorOleaje(lat, lon));
+test("copias literales: abrigo y orilla iguales que en functions/; sin factor de Gipuzkoa", () => {
+  assert.equal(P.factorOleaje, undefined);
   const abr = { centro: 330, semiancho: 40, coefAbierto: 0.8, coefAbrigado: 0.3 };
   for (const d of [null, 0, 300, 350, 20, 90, 180, 250]) assert.equal(P.coeficienteAbrigo(abr, d), coeficienteDesdeParametros(abr, d));
   const t = { tabla: { pequeno: { corto: 0.3, largo: 0.4, sin: 0.35 }, medio: { corto: 0.2, largo: 0.25, sin: 0.2 }, grande: { corto: 0.1, largo: 0.1, sin: 0.1 } } };

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as T from "../assets/js/tabla.js";
 import { isoLocal } from "../assets/js/regiones.js";
 import { factorCamara, horasEntreLocales } from "../functions/_lib/oleaje-camaras.js";
-import { PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
+import { PROXY_PERMITIDO } from "../functions/_lib/proxy-meteo.js";
 import * as ESC from "../assets/js/tabla-escalas.js";
 import { PERIODO_LARGO_S } from "../assets/js/mar-de-fondo.js";
 import { CONFIG_PLAN } from "../assets/js/planificador.js";

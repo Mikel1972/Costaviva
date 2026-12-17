@@ -598,13 +598,10 @@ test("NZ: el cron de espuma-camaras cubre toda la luz de NZ del año y pg_cron (
   assert.match(yml, /Boyas de Copernicus Marine In Situ\n\s+if: steps\.luz\.outputs\.hay_es == 'true'/);
 });
 
-test("NZ: mar abierto siempre de Open-Meteo (IBI no cubre NZ) y foto leída de la página del dueño", () => {
-  const env = { FUENTE_MAR: "copernicus", FUENTE_OLEAJE: "copernicus", OPEN_METEO_API_KEY: "x" };
+test("NZ: mar abierto de Copernicus GLOBAL como en España (nunca Open-Meteo) y foto leída de la página del dueño", () => {
+  const env = { OTRA: "x" };
   assert.equal(envMarRegion("es", env), env);
-  const nz = envMarRegion("nz", env);
-  assert.equal(nz.FUENTE_MAR, "openmeteo");
-  assert.equal(nz.FUENTE_OLEAJE, undefined);
-  assert.equal(nz.OPEN_METEO_API_KEY, "x");
+  assert.equal(envMarRegion("nz", env), env);
   const html = '<img src="/assets/Webcams/TaiaroaHead/Camera-2/TaiaroaHead2-20261012-0650-1791741303.jpg">';
   assert.equal(urlDesdePagina(html, CAMARAS["nz-aramoana"].patron, "https://www.portotago.co.nz/otago-harbour/webcams"),
     "https://www.portotago.co.nz/assets/Webcams/TaiaroaHead/Camera-2/TaiaroaHead2-20261012-0650-1791741303.jpg");

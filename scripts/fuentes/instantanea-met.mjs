@@ -8,7 +8,7 @@
 // total y las Pages Functions cortan a los 50 subrequests, así que esas
 // llamadas no pueden ir punto a punto en vivo.
 // Desde el 2026-12-01 /prevision la lee SIEMPRE para el viento de los spots
-// (functions/_lib/viento-metno.js), con Open-Meteo si tiene más de 6 h.
+// (functions/_lib/viento-metno.js), que no la pone encima si tiene más de 6 h.
 //
 // Condiciones de MET (api.met.no/doc/TermsOfService) que se cumplen aquí:
 //   - User-Agent "Costaviva/1.0 <METNO_CONTACTO>" (variable obligatoria).

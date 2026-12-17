@@ -20,7 +20,7 @@ import {
   planCondiciones, ventanasConsulta, indiceHoraSalida, horaRedondeada, lunaDeFecha, tendenciaPresion,
   serieHoraria, resumenIndice, diasEntre, marDisponible, MAX_DIAS_PASADO_MAR,
 } from "../assets/js/condiciones-salida.js";
-import { validarConsultaProxy } from "../functions/_lib/open-meteo.js";
+import { validarConsultaProxy } from "../functions/_lib/proxy-meteo.js";
 
 const DATOS = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
 const especie = (id) => DATOS.especies.find((e) => e.id === id);

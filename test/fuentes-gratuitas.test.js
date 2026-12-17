@@ -42,58 +42,20 @@ function respuestaJSON(obj, extra = {}) {
 
 // --- Interruptores --------------------------------------------------------
 
-test("interruptores: por defecto, fuentes libres (MET Norway y Copernicus), con o sin key", () => {
-  for (const env of [{}, { OPEN_METEO_API_KEY: "k" }]) {
+test("fuentes: siempre las libres (MET Norway, ECMWF y Copernicus), pase lo que pase en el entorno", () => {
+  for (const env of [{}, { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo", FUENTE_PRESION: "OpenMeteo" }]) {
     for (const v of ["windspeed_10m", "pressure_msl", "cloudcover", "precipitation", "temperature_2m"]) {
       assert.equal(fuenteDeVariable("forecast", v, env), "metno");
     }
-    for (const v of ["wave_height", "sea_surface_temperature", "sea_level_height_msl", "ocean_current_velocity", "swell_wave_height", "swell_wave_period", "swell_wave_direction"]) {
+    for (const v of ["wave_height", "sea_surface_temperature", "sea_level_height_msl", "ocean_current_velocity", "swell_wave_height", "swell_wave_period", "swell_wave_direction", "swell_wave_peak_period"]) {
       assert.equal(fuenteDeVariable("marine", v, env), "copernicus");
     }
+    // Las rachas, de ECMWF Open Data (MET no las da fuera de Escandinavia).
+    assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", env), "ecmwf");
+    assert.equal(firmaFuentes("forecast", env), firmaFuentes("forecast", {}));
   }
-  // Lo que MET no da: las rachas, de ECMWF Open Data (2026-12-06); con key,
-  // Open-Meteo. El periodo de pico del mar de fondo: sin key, la libre (null).
-  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", {}), "ecmwf");
-  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { FUENTE_VIENTO: "metno", OPEN_METEO_API_KEY: "k" }), "ecmwf");
-  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
-  assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", {}), "copernicus");
-  assert.equal(fuenteDeVariable("marine", "swell_wave_peak_period", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
+  assert.equal(fuenteDeVariable("archive", "pressure_msl", {}), null);
   assert.notEqual(firmaFuentes("forecast", {}), "");
-  assert.notEqual(firmaFuentes("forecast", {}), firmaFuentes("forecast", { OPEN_METEO_API_KEY: "k" }));
-});
-
-test("interruptores: general, por grupo y valores raros; openmeteo solo con key", () => {
-  const env = { FUENTE_ATMOSFERA: "metno", FUENTE_PRESION: "openmeteo", FUENTE_MAR: "copernicus", FUENTE_MAREA: "OpenMeteo" };
-  const conKey = { ...env, OPEN_METEO_API_KEY: "k" };
-  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", conKey), "metno");
-  assert.equal(fuenteDeVariable("forecast", "pressure_msl", conKey), "openmeteo");
-  assert.equal(fuenteDeVariable("marine", "wave_height", conKey), "copernicus");
-  assert.equal(fuenteDeVariable("marine", "sea_level_height_msl", conKey), "openmeteo");
-  // Sin key, "openmeteo" cuenta como la libre.
-  assert.equal(fuenteDeVariable("forecast", "pressure_msl", env), "metno");
-  assert.equal(fuenteDeVariable("marine", "sea_level_height_msl", env), "copernicus");
-  // Fuente de otra API o inventada -> se ignora (la libre).
-  assert.equal(fuenteDeVariable("forecast", "windspeed_10m", { FUENTE_ATMOSFERA: "copernicus" }), "metno");
-  assert.equal(fuenteDeVariable("marine", "wave_height", { FUENTE_OLEAJE: "ecmwf" }), "copernicus");
-  assert.notEqual(firmaFuentes("forecast", env), "");
-});
-
-test("con key y FUENTE_*=openmeteo, pedirDatosMeteo hace la llamada de siempre al host comercial", async () => {
-  const pedidas = [];
-  const fetchImpl = async (url) => {
-    pedidas.push(String(url));
-    return respuestaJSON([{ hourly: { time: ["2026-10-08T00:00"], wave_height: [1] } }, { hourly: { time: ["2026-10-08T00:00"], wave_height: [2] } }]);
-  };
-  const consulta = "latitude=43.1,43.2&longitude=-2.1,-2.2&timezone=Europe%2FMadrid&forecast_days=2&hourly=wave_height";
-  const d = await pedirDatosMeteo("marine", consulta, { env: { OPEN_METEO_API_KEY: "k", FUENTE_MAR: "openmeteo" }, fetchImpl });
-  assert.equal(pedidas.length, 1);
-  assert.match(pedidas[0], /^https:\/\/customer-marine-api\.open-meteo\.com\/v1\/marine\?.*&apikey=k$/);
-  assert.equal(d.length, 2);
-  assert.deepEqual(d[0].fuentes_datos, ["openmeteo"]);
-  // Sin key, el mismo interruptor no llama a Open-Meteo.
-  pedidas.length = 0;
-  await pedirDatosMeteo("marine", consulta, { env: { FUENTE_MAR: "openmeteo" }, fetchImpl }).catch(() => {});
-  assert.ok(pedidas.every((u) => !/open-meteo\.com/.test(u)), pedidas.join("\n"));
 });
 
 // --- Eje horario ------------------------------------------------------------
@@ -193,26 +155,6 @@ test("MET Norway: interpolación de la rejilla por componentes del viento", () =
   // Falta una esquina: la más cercana disponible, sin inventar.
   const r2 = interpolarSerie([s(5, 90, 1000), null, null, null], [0.1, 0.9, 0, 0]);
   assert.equal(r2.ws[0], 5);
-});
-
-test("mezcla de fuentes: cada variable a su fuente y casadas por hora", async () => {
-  const pedidas = [];
-  const fetchImpl = async (url) => {
-    pedidas.push(String(url));
-    if (String(url).startsWith("https://api.met.no/")) return respuestaJSON(MET, { expires: "Thu, 08 Oct 2026 01:00:00 GMT" });
-    const u = new URL(url);
-    const time = Array.from({ length: 24 }, (_, i) => `2026-10-08T${String(i).padStart(2, "0")}:00`);
-    return respuestaJSON({ latitude: 43.4, longitude: -2.7, utc_offset_seconds: 0, hourly_units: { time: "iso8601", pressure_msl: "hPa" }, hourly: { time, pressure_msl: time.map(() => 1000) }, _vars: u.searchParams.get("hourly") });
-  };
-  const env = { ...CONTACTO, FUENTE_ATMOSFERA: "metno", FUENTE_PRESION: "openmeteo", OPEN_METEO_API_KEY: "k" };
-  const d = await pedirDatosMeteo("forecast", "latitude=43.40&longitude=-2.70&timezone=GMT&forecast_days=1&hourly=windspeed_10m,pressure_msl&windspeed_unit=kmh", { env, fetchImpl, ahora: AHORA_MET });
-  const om = pedidas.find((u) => u.includes("open-meteo.com"));
-  assert.match(om, /hourly=pressure_msl(&|$)/); // a Open-Meteo solo le pide lo suyo
-  assert.ok(pedidas.some((u) => u.startsWith("https://api.met.no/")));
-  assert.deepEqual(d.fuentes_datos, ["openmeteo", "metno"]);
-  assert.equal(d.hourly.pressure_msl[0], 1000);
-  assert.equal(d.hourly.windspeed_10m[0], 40);
-  assert.equal(d.hourly.windspeed_10m.length, 24);
 });
 
 test("MET Norway con muchos puntos: instantánea (spot exacto y rejilla)", async () => {
@@ -347,11 +289,13 @@ test("atribución del navegador = la de functions/_lib/fuentes.js, y se actualiz
   vm.runInNewContext(readFileSync("assets/js/meteo.js", "utf8"), ctx);
   for (const f of Object.keys(ATRIBUCIONES_HTML)) assert.equal(ventana.ATRIBUCIONES_METEO_HTML[f], ATRIBUCIONES_HTML[f], f);
   assert.equal(ventana.ATRIBUCION_METEO_HTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.ecmwf} · ${ATRIBUCIONES_HTML.copernicus}`);
-  ventana.registrarFuentesMeteo(["openmeteo"]);
-  assert.equal(nodos[0].innerHTML, ATRIBUCIONES_HTML.openmeteo);
+  ventana.registrarFuentesMeteo(["era5"]);
+  assert.equal(nodos[0].innerHTML, ATRIBUCIONES_HTML.era5);
   ventana.registrarFuentesMeteo(["metno", "copernicus"]);
-  assert.equal(nodos[0].innerHTML, `${ATRIBUCIONES_HTML.openmeteo} · ${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.copernicus}`);
+  assert.equal(nodos[0].innerHTML, `${ATRIBUCIONES_HTML.metno} · ${ATRIBUCIONES_HTML.era5} · ${ATRIBUCIONES_HTML.copernicus}`);
   assert.equal(eventos.length, 2);
+  // Una etiqueta desconocida (p. ej. "openmeteo") no se cita.
+  assert.equal(ventana.ATRIBUCIONES_METEO_HTML.openmeteo, undefined);
   assert.match(ATRIBUCIONES_HTML.copernicus, /Generated using E\.U\. Copernicus Marine Service Information/);
   assert.match(ATRIBUCIONES_HTML.metno, /MET Norway.*CC BY 4\.0/);
   assert.match(ATRIBUCIONES_HTML.ecmwf, /ECMWF Open Data.*CC BY 4\.0/);
@@ -381,83 +325,18 @@ test("comparativa: solo marca de calidad 1 y mismas horas para todas las fuentes
   const archivos = [{
     desde, horas: 2,
     fuentes: {
-      openmeteo: { 2136: { wh: [1.0, 1.0], ws: [7, 7], p: [1010, 1010] } },
       metno: { 2136: { ws: [10, null], p: [1013, 1013] } },
+      copernicus: { 2136: { wh: [1.0, 1.0] } },
     },
   }];
   const { pares } = cruzar(archivos, { 2136: boya }, 1791334800000);
-  // Viento: MET no tiene la 2ª hora -> solo cuenta la 1ª para las dos.
-  assert.equal(pares.openmeteo.ws.length, 1);
+  // Viento: MET no tiene la 2ª hora -> solo cuenta la 1ª.
   assert.equal(pares.metno.ws.length, 1);
-  assert.equal(pares.openmeteo.wh.length, 2); // ola: solo Open-Meteo la da
+  assert.equal(pares.copernicus.wh.length, 2); // ola: solo Copernicus la da
   assert.equal(pares.metno.p.length, 1);
   const e = estadisticas([[350, 10], [10, 350]], true); // circular: ±20°, no ±340°
   assert.equal(e.mae, 20);
   assert.equal(e.sesgo, 0);
-});
-
-// 2026-10-20: Open-Meteo gratis con 429 dejaba sin datos las ubicaciones
-// personales. Respaldo automático a las fuentes gratuitas, solo con 429/5xx
-// y una coordenada; si el respaldo falla, el error original.
-test("respaldo de Open-Meteo: 429 prueba las gratuitas (una o varias coordenadas); 400, no", async () => {
-  vaciarMemoriaInstantaneas();
-  const { pedirDatosMeteo } = await import("../functions/_lib/fuentes.js");
-  const pedidas = [];
-  const fetchImpl = async (url) => {
-    pedidas.push(String(url));
-    if (String(url).includes("open-meteo.com")) return new Response("{}", { status: Number(new URL(url).searchParams.get("latitude").startsWith("1") ? 400 : 429) });
-    throw new Error("sin red en la prueba");
-  };
-  const q = (lat) => `latitude=${lat}&longitude=-3.02&timezone=Europe%2FMadrid&forecast_days=1&hourly=windspeed_10m`;
-  const env = { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo" };
-  await assert.rejects(pedirDatosMeteo("forecast", q("43.39"), { env, fetchImpl }), (e) => e.status === 429);
-  assert.ok(pedidas.some((u) => !u.includes("open-meteo.com")), "intentó el respaldo");
-  pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("forecast", q("13.39"), { env, fetchImpl }), (e) => e.status === 400);
-  assert.ok(pedidas.every((u) => u.includes("open-meteo.com")), "un 400 no usa respaldo");
-  pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("forecast", q("43.39,43.5").replace("longitude=-3.02", "longitude=-3.02,-3.1"), { env, fetchImpl }), (e) => e.status === 429);
-  assert.ok(pedidas.some((u) => u.endsWith("/atmosfera/todos.json")), "varias coordenadas de atmósfera prueban la instantánea de MET (2026-11-21)");
-  pedidas.length = 0;
-  await assert.rejects(pedirDatosMeteo("marine", "latitude=43.39,43.5&longitude=-3.02,-3.1&timezone=Europe%2FMadrid&forecast_days=1&hourly=sea_level_height_msl", { env, fetchImpl }), (e) => e.status === 429);
-  assert.ok(pedidas.some((u) => !u.includes("open-meteo.com")), "el mar con varias coordenadas sí prueba Copernicus");
-});
-
-// 2026-11-21: /prevision (105 spots en varias coordenadas) con Open-Meteo en
-// 429 sale de la instantánea de MET Norway, con aviso.
-test("respaldo de /prevision: 429 con varias coordenadas → instantánea de MET con aviso", async () => {
-  vaciarMemoriaInstantaneas();
-  const serie = serieDesdeMet(MET);
-  const inst = { generado_en: "2026-10-08T00:10:00Z", rejilla: { paso: 1 }, puntos: [
-    { id: "mundaka", tipo: "spot", lat: 43.4047, lon: -2.6989, serie },
-    { id: "bakio", tipo: "spot", lat: 43.4297, lon: -2.8103, serie },
-  ] };
-  const fetchImpl = async (url) => String(url).includes("open-meteo.com") ? new Response("{}", { status: 429 }) : respuestaJSON(inst);
-  const d = await pedirDatosMeteo("forecast", "latitude=43.4047,43.4297&longitude=-2.6989,-2.8103&timezone=GMT&forecast_days=1&hourly=windspeed_10m&windspeed_unit=ms", {
-    env: { ...CONTACTO, OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo" }, fetchImpl, ahora: AHORA_MET,
-  });
-  assert.equal(d.length, 2);
-  assert.equal(d[0].hourly.windspeed_10m[0], 11.1);
-  assert.equal(d[1].aviso_respaldo, "Open-Meteo 429: fuentes gratuitas");
-  vaciarMemoriaInstantaneas();
-});
-
-// 2026-11-23: Open-Meteo sin respuesta («fetch failed», sin código HTTP)
-// también tira del respaldo (el robot de la previsión dejaba 105 spots en error).
-test("respaldo de /prevision: Open-Meteo sin respuesta → instantánea de MET con aviso", async () => {
-  vaciarMemoriaInstantaneas();
-  const serie = serieDesdeMet(MET);
-  const inst = { generado_en: "2026-10-08T00:10:00Z", rejilla: { paso: 1 }, puntos: [
-    { id: "mundaka", tipo: "spot", lat: 43.4047, lon: -2.6989, serie },
-    { id: "bakio", tipo: "spot", lat: 43.4297, lon: -2.8103, serie },
-  ] };
-  const fetchImpl = async (url) => { if (String(url).includes("open-meteo.com")) throw new TypeError("fetch failed"); return respuestaJSON(inst); };
-  const d = await pedirDatosMeteo("forecast", "latitude=43.4047,43.4297&longitude=-2.6989,-2.8103&timezone=GMT&forecast_days=1&hourly=windspeed_10m&windspeed_unit=ms", {
-    env: { ...CONTACTO, OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo" }, fetchImpl, ahora: AHORA_MET,
-  });
-  assert.equal(d.length, 2);
-  assert.equal(d[1].aviso_respaldo, "Open-Meteo sin respuesta: fuentes gratuitas");
-  vaciarMemoriaInstantaneas();
 });
 
 // 2026-11-04: MET Norway cortó conexiones ("fetch failed") y mandó cuerpos

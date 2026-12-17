@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { onRequestGet, SPOTS, SPOTS_ES, previsionRegionNZ, listaSpotsRegion } from "../functions/prevision.js";
 import { SPOTS_NZ } from "../functions/_lib/nz/spots-nz.js";
+import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
 import { REGIONES_CONOCIDAS, spotsDeRegion } from "../functions/_lib/regiones-activas.js";
 import { autorizarRegion, regionDeUrl } from "../functions/_lib/vista-previa.js";
 import { aniosNecesarios, completarSpotNZ } from "../functions/_lib/nz/prevision-nz.js";
@@ -30,7 +31,7 @@ await import("../assets/js/sos-whatsapp.js");
 const { RegionPais, SosWhatsapp } = globalThis;
 
 // ---------------------------------------------------------------------------
-// Simulación de Cloudflare: caché, fetch (Open-Meteo, Supabase) y ASSETS.
+// Simulación de Cloudflare: caché, fetch (bucket de fuentes libres, Supabase) y ASSETS.
 // ---------------------------------------------------------------------------
 const fetchOriginal = globalThis.fetch;
 const cachesOriginal = globalThis.caches;
@@ -40,34 +41,26 @@ after(() => {
   else globalThis.caches = cachesOriginal;
 });
 
-function horasDesde(zona) {
-  // 48 h locales a partir de la hora local actual (forma de Open-Meteo).
-  const out = [];
+// Instantáneas del bucket (fuentes libres, functions/_lib/fuentes.js) con
+// datos alrededor de "ahora": MET Norway y Copernicus de España y de NZ.
+const HORA = 3600e3;
+function instantaneas() {
   const ahora = Date.now();
-  const f = new Intl.DateTimeFormat("en-CA", { timeZone: zona, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" });
-  for (let i = 0; i < 48; i++) {
-    const p = Object.fromEntries(f.formatToParts(new Date(ahora + i * 3600e3)).map((x) => [x.type, x.value]));
-    out.push(`${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:00`);
-  }
-  return out;
-}
-
-function respuestaOpenMeteo(url) {
-  const u = new URL(url);
-  const lats = u.searchParams.get("latitude").split(",");
-  const lons = u.searchParams.get("longitude").split(",");
-  const zona = u.searchParams.get("timezone");
-  const vars = (u.searchParams.get("hourly") || "").split(",");
-  const time = horasDesde(zona);
-  const uno = (i) => ({
-    latitude: +lats[i], longitude: +lons[i], timezone: zona,
-    hourly: Object.fromEntries([["time", time], ...vars.map((v) => [v, time.map(() => (v.includes("direction") ? 200 : 1.2))])]),
-  });
-  return lats.length === 1 ? uno(0) : lats.map((_, i) => uno(i));
+  const inicioMet = Math.floor(ahora / HORA) * HORA - 2 * HORA;
+  const col = (n, v) => Array.from({ length: n }, () => v);
+  const serie = () => ({ inicio: inicioMet, horas: 96, p: col(96, 1015), t: col(96, 14), c: col(96, 50), ws: col(96, 5), wd: col(96, 270), pr: col(96, 0) });
+  const met = (spots) => ({ generado_en: new Date(ahora - HORA).toISOString(), rejilla: { paso: 1, cajas: [] }, puntos: spots.map((x) => ({ id: x.slug, tipo: "spot", lat: x.lat, lon: x.lon, serie: serie() })) });
+  const inicioMar = Math.floor(ahora / 86400e3) * 86400e3 - 2 * 86400e3;
+  const n = 24 * 8;
+  const mar = (spots) => ({ generado_en: new Date(ahora - 3 * HORA).toISOString(), inicio: new Date(inicioMar).toISOString(), horas: n,
+    puntos: spots.map((x) => ({ id: x.slug, tipo: "spot", lat: x.lat, lon: x.lon, wh: col(n, 1.2), wd: col(n, 200), wp: col(n, 9), sst: col(n, 15), sl: col(n, 0.4), cv: col(n, 0.5), cd: col(n, 90), swh: col(n, 1), swp: col(n, 10), swd: col(n, 200) })) });
+  return { "atmosfera/todos.json": met(SPOTS_ES), "atmosfera/nz.json": met(SPOTS_NZ), "mar/spots.json": mar(SPOTS_ES), "mar/nz/spots.json": mar(SPOTS_NZ) };
 }
 
 function montarEntorno({ admin = false } = {}) {
-  const llamadas = { openMeteo: [], supabase: [], otras: [] };
+  const llamadas = { openMeteo: [], bucket: [], supabase: [], otras: [] };
+  const BUCKET = instantaneas();
+  vaciarMemoriaInstantaneas();
   const guardado = new Map();
   globalThis.caches = {
     default: {
@@ -78,8 +71,13 @@ function montarEntorno({ admin = false } = {}) {
   globalThis.fetch = async (url, opciones = {}) => {
     const u = String(url);
     if (/open-meteo\.com/.test(u)) {
-      llamadas.openMeteo.push(u);
-      return new Response(JSON.stringify(respuestaOpenMeteo(u)), { headers: { "content-type": "application/json" } });
+      llamadas.openMeteo.push(u); // no debería pasar nunca
+      return new Response("{}", { status: 500 });
+    }
+    const m = u.match(/\/fuentes-gratuitas\/([^?]+)/);
+    if (m) {
+      llamadas.bucket.push(m[1]);
+      return BUCKET[m[1]] ? new Response(JSON.stringify(BUCKET[m[1]]), { headers: { "content-type": "application/json" } }) : new Response("{}", { status: 404 });
     }
     if (/supabase\.co\/auth\/v1\/user/.test(u)) {
       llamadas.supabase.push(u);
@@ -108,9 +106,7 @@ function montarEntorno({ admin = false } = {}) {
   return { llamadas, guardado, contexto, esperar: () => Promise.all(pendientes) };
 }
 
-const lats = (u) => new URL(u).searchParams.get("latitude").split(",").map(Number);
-// Estas pruebas miran la forma de las consultas con Open-Meteo comercial
-// (key + interruptores). Sin key, test/sin-open-meteo.test.js.
+// Aunque el entorno traiga una key o interruptores de Open-Meteo, nunca se usa.
 const ENV_OPEN_METEO = { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo" };
 
 // ---------------------------------------------------------------------------
@@ -138,13 +134,10 @@ test("/prevision sin región: solo España, mismas variables de siempre y caché
   const datos = await r.json();
   assert.equal(datos.spots.length, 105);
   assert.ok(!datos.spots.some((s) => String(s.slug).startsWith("nz-")));
-  const marinas = e.llamadas.openMeteo.filter((u) => u.includes("marine"));
-  assert.ok(marinas.length >= 1);
-  for (const u of marinas) {
-    assert.match(u, /sea_level_height_msl/);
-    assert.ok(lats(u).every((la) => la > 0), "ninguna coordenada del hemisferio sur");
-  }
-  assert.equal(marinas.flatMap(lats).length, 105);
+  assert.deepEqual(e.llamadas.openMeteo, []);
+  assert.ok(e.llamadas.bucket.includes("mar/spots.json") && e.llamadas.bucket.includes("atmosfera/todos.json"));
+  assert.ok(!e.llamadas.bucket.some((r) => r.includes("nz")), "nada de las instantáneas de NZ");
+  assert.ok(datos.spots.filter((x) => x.bloques?.length).length > 100);
   await e.esperar();
   assert.ok(e.guardado.has("https://costaviva.org/prevision"));
 });
@@ -167,14 +160,10 @@ test("/prevision?region=nz: solo los spots de NZ, hora de Auckland, marea LINZ, 
   assert.equal(datos.region, "nz");
   assert.equal(datos.spots.length, SPOTS_NZ.length);
   assert.deepEqual(datos.boyas, []);
-  // Open-Meteo: una consulta por API, solo coordenadas de NZ, sin la marea del modelo.
-  assert.equal(e.llamadas.openMeteo.length, 2);
-  for (const u of e.llamadas.openMeteo) {
-    assert.match(u, /timezone=Pacific%2FAuckland/);
-    assert.equal(lats(u).length, SPOTS_NZ.length);
-    assert.ok(lats(u).every((la) => la < -34));
-    assert.doesNotMatch(u, /sea_level_height_msl/);
-  }
+  // Fuentes libres de NZ (Copernicus GLOBAL y MET de NZ), nunca Open-Meteo.
+  assert.deepEqual(e.llamadas.openMeteo, []);
+  assert.ok(e.llamadas.bucket.includes("mar/nz/spots.json") && e.llamadas.bucket.includes("atmosfera/nz.json"));
+  assert.ok(!e.llamadas.bucket.includes("mar/spots.json"));
   const leigh = datos.spots.find((s) => s.slug === "nz-leigh");
   assert.equal(leigh.zona, "Pacific/Auckland");
   assert.equal(leigh.region, "nz_auckland_kermadec");

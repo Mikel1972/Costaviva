@@ -4,26 +4,26 @@
 // Sin IA. Lo lanza .github/workflows/series-spots.yml cada noche:
 //
 //   node scripts/series/actualizar.mjs --al-dia
-//       añade los últimos días (Open-Meteo, todas las coordenadas de una zona
-//       horaria en una petición: cuenta por ubicación), la turbidez de las
-//       cámaras, la capa 〰 Frentes de ayer y la instantánea de caudales.
-//   node scripts/series/actualizar.mjs --relleno [--max-unidades N]
-//       rellena hacia atrás (desde 2022-01) por tramos de 3 meses, primero
-//       los spots con salidas en el diario y sus vecinos, hasta gastar N
-//       unidades de cuota de Open-Meteo (por defecto 3000) en la pasada.
+//       añade los últimos días de cada spot desde las fuentes libres de uso
+//       comercial (functions/_lib/fuentes.js: mar de Copernicus Marine, ~9
+//       días guardados; atmósfera de ERA5 y de lo guardado de MET Norway,
+//       8 días), la turbidez de las cámaras, la capa 〰 Frentes de ayer y la
+//       instantánea de caudales.
 //   node scripts/series/actualizar.mjs --capas-historicas
 //       vuelca en las series la turbidez y los frentes que ya teníamos
 //       guardados (turbidez_historico desde 2026-09; frentes desde 2026-10-09).
 //
-// Necesita OPEN_METEO_API_KEY (plan comercial; sin ella no se pide nada a
-// Open-Meteo: el plan gratuito es solo no comercial) y
-// SUPABASE_SERVICE_ROLE_KEY (subir a Storage; leer cuántas salidas hay por
-// spot, solo para ordenar el relleno: no se escribe ni se imprime). Nunca
+// Sin Open-Meteo (2026-12-14, Mikel: su API gratuita es solo no comercial).
+// El antiguo `--relleno` hacia atrás (desde 2022, solo con Open-Meteo) ya no
+// existe: los meses que ya están en el bucket se quedan como están; rellenar
+// años anteriores con ERA5 + reanálisis de Copernicus está pendiente.
+//
+// Necesita SUPABASE_SERVICE_ROLE_KEY (subir a Storage; leer la turbidez). Nunca
 // imprime nada de usuarios.
 
-import { pedirOpenMeteo } from "../../functions/_lib/open-meteo.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
-import { SPOTS, factorOleaje } from "../../functions/prevision.js";
+import { pedirDatosMeteo } from "../../functions/_lib/fuentes.js";
+import { SPOTS } from "../../functions/prevision.js";
 import { zonaDeSpot, agruparPorZona, fechaLocalISO, ZONA_NEGOCIO } from "../../assets/js/regiones.js";
 import { contextoFrentes } from "../../assets/js/frentes.js";
 import { decodificarHistorico } from "../aprendizaje/frentes-sombra.mjs";
@@ -104,30 +104,36 @@ export async function guardarMeses(spot, meses, indice, { clave, hoy, pedir = fe
 }
 
 // ---------------------------------------------------------------------------
-// Open-Meteo
+// Fuentes libres (functions/_lib/fuentes.js)
 // ---------------------------------------------------------------------------
-// Pasado: marine (MFWAM/SMOC) y, para la atmósfera, historical-forecast (los
-// mismos modelos que usa la app) con archive (ERA5) de respaldo.
-export async function pedirTramo(spots, zona, start_date, end_date, { apiKey, pedir = pedirOpenMeteo, reciente = false }) {
-  const comun = { latitude: spots.map((s) => s.lat).join(","), longitude: spots.map((s) => s.lon).join(","), start_date, end_date, timezone: zona };
-  const mar = await pedir("marine", { ...comun, hourly: S.HOURLY_MAR }, { apiKey });
-  let atm, fuenteAtm = reciente ? "forecast" : "historical-forecast";
-  try {
-    atm = await pedir(fuenteAtm, { ...comun, hourly: S.HOURLY_ATM, wind_speed_unit: "kmh" }, { apiKey });
-  } catch (e) {
-    if (reciente) throw e;
-    fuenteAtm = "archive";
-    atm = await pedir("archive", { ...comun, hourly: S.HOURLY_ATM, wind_speed_unit: "kmh" }, { apiKey });
-  }
-  const lista = (x) => (Array.isArray(x) ? x : [x]);
-  return { mar: lista(mar), atm: lista(atm), fuenteAtm };
+// Pide a las fuentes libres con el formato de siempre (latitude=...,
+// hourly=..., start_date/end_date, timezone). `api`: "marine" o "forecast".
+export function pedirLibre(api, consulta) {
+  return pedirDatosMeteo(api, new URLSearchParams(consulta).toString().replace(/%2C/gi, ","), { env: {} });
 }
 
-export function mesesDeRespuesta(spot, zona, mar, atm, fuenteAtm) {
+// Un tramo de fechas de UNA coordenada por petición (ERA5 lee como mucho 5
+// puntos y 16 ficheros por petición, era5.js). Devuelve las respuestas en el
+// orden de `spots`; la de un spot que falla sale null (no tumba el resto).
+export async function pedirTramo(spots, zona, start_date, end_date, { pedir = pedirLibre } = {}) {
+  const mar = [], atm = [];
+  for (const s of spots) {
+    const comun = { latitude: s.lat, longitude: s.lon, start_date, end_date, timezone: zona };
+    mar.push(await pedir("marine", { ...comun, hourly: S.HOURLY_MAR }).catch(() => null));
+    atm.push(await pedir("forecast", { ...comun, hourly: S.HOURLY_ATM, wind_speed_unit: "kmh" }).catch(() => null));
+  }
+  if (spots.length && mar.every((x) => !x) && atm.every((x) => !x)) throw new Error("fuentes libres: sin respuesta");
+  const fuente = (lista, defecto) => [...new Set(lista.flatMap((x) => x?.fuentes_datos || []))].join("+") || defecto;
+  return { mar, atm, fuenteMar: fuente(mar, "copernicus"), fuenteAtm: fuente(atm, "metno") };
+}
+
+export function mesesDeRespuesta(spot, zona, mar, atm, fuenteAtm, fuenteMar = "copernicus") {
   const meses = new Map();
-  S.volcarRespuesta(meses, spot, zona, mar, "mar", "marine");
+  S.volcarRespuesta(meses, spot, zona, mar, "mar", fuenteMar);
   S.volcarRespuesta(meses, spot, zona, atm, "atm", fuenteAtm);
-  for (const m of meses.values()) m.factor_ola = factorOleaje(spot.lat, spot.lon);
+  // Sin factor de oleaje desde el 2026-12-14 (el ×1,38 de Gipuzkoa era solo
+  // para Open-Meteo): los meses nuevos guardan la ola tal cual.
+  for (const m of meses.values()) m.factor_ola = 1;
   return meses;
 }
 
@@ -166,25 +172,14 @@ export async function leerTurbidez({ desde, clave, pedir = fetchConTiempo }) {
   return out;
 }
 
-// Salidas por spot (SOLO para ordenar el relleno; no sale de aquí).
-export async function actividadPorSpot({ clave, pedir = fetchConTiempo }) {
-  const m = new Map();
-  try {
-    for (let off = 0; off < 100000; off += 1000) {
-      const r = await pedir(`${SUPABASE_URL}/rest/v1/salidas_pesca?select=spot_slug&spot_slug=not.is.null&limit=1000&offset=${off}`, { headers: { apikey: clave, Authorization: `Bearer ${clave}` } }, TIEMPO.lote);
-      if (!r.ok) break;
-      const filas = await r.json();
-      for (const f of filas) m.set(f.spot_slug, (m.get(f.spot_slug) || 0) + 1);
-      if (filas.length < 1000) break;
-    }
-  } catch { /* sin actividad: orden alfabético */ }
-  return m;
-}
-
 // ---------------------------------------------------------------------------
 // Pasadas
 // ---------------------------------------------------------------------------
-async function alDia({ apiKey, clave, hoy, dias = 3 }) {
+// Días hacia atrás que cubren las fuentes libres: mar de Copernicus (9 días
+// en la instantánea, fuentes.js) y atmósfera guardada de MET (8 días).
+export const DIAS_LIBRES = 8;
+
+async function alDia({ clave, hoy, dias = 3 }) {
   const spots = spotsConSerie();
   let indice = await leerIndice();
   const ayer = S.sumarDias(hoy, -1);
@@ -192,21 +187,23 @@ async function alDia({ apiKey, clave, hoy, dias = 3 }) {
   // Frentes de ayer y turbidez de los últimos días, para todos los spots.
   const frentes = await frentesDelDia(ayer, spots).catch(() => null);
   const turbidez = await leerTurbidez({ desde, clave }).catch((e) => { log(`::warning::turbidez: ${e.message}`); return new Map(); });
-  let unidades = 0, bytes = 0, errores = 0;
+  let bytes = 0, errores = 0;
   for (const g of agruparPorZona(spots, (s) => s.zona)) {
-    // Primera noche de un mes sin fichero: se pide desde el día 1.
+    // Primera noche de un mes sin fichero: se pide desde el día 1, pero
+    // nunca más de DIAS_LIBRES atrás (lo que guardan las fuentes libres).
     for (let i = 0; i < g.items.length; i += 50) {
       const lote = g.items.slice(i, i + 50);
       let inicio = desde;
       const primero = S.cobertura(await leerMes(lote[0].slug, ayer.slice(0, 7)).catch(() => null));
-      if (primero < 0.5) inicio = `${ayer.slice(0, 7)}-01` < desde ? `${ayer.slice(0, 7)}-01` : desde;
-      const nDias = Math.round((Date.parse(ayer) - Date.parse(inicio)) / 864e5) + 1;
+      if (primero < 0.5) {
+        const dia1 = `${ayer.slice(0, 7)}-01`, tope = S.sumarDias(hoy, -DIAS_LIBRES);
+        inicio = [dia1, tope].sort()[1] < desde ? [dia1, tope].sort()[1] : desde;
+      }
       let r;
-      try { r = await pedirTramo(lote, g.zona, inicio, ayer, { apiKey, reciente: true }); } catch (e) { log(`::warning::Open-Meteo ${g.zona}: ${e.message}`); errores++; continue; }
-      unidades += S.unidadesTramo(nDias) * lote.length;
+      try { r = await pedirTramo(lote, g.zona, inicio, ayer); } catch (e) { log(`::warning::fuentes libres ${g.zona}: ${e.message}`); errores++; continue; }
       for (let j = 0; j < lote.length; j++) {
         const s = lote[j];
-        const meses = mesesDeRespuesta(s, g.zona, r.mar[j], r.atm[j], r.fuenteAtm);
+        const meses = mesesDeRespuesta(s, g.zona, r.mar[j], r.atm[j], r.fuenteAtm, r.fuenteMar);
         if (frentes?.get(s.slug)) S.ponerDia(meses, s, g.zona, ayer, frentes.get(s.slug));
         for (const [fecha, porSpot] of turbidez) if (porSpot.has(s.slug)) S.ponerDia(meses, s, g.zona, fecha, { turbidez_sat: porSpot.get(s.slug) });
         try { const x = await guardarMeses(s, meses, indice, { clave, hoy }); indice = x.indice; bytes += x.bytes; } catch (e) { log(`::warning::${s.slug}: ${e.message}`); errores++; }
@@ -230,34 +227,7 @@ async function alDia({ apiKey, clave, hoy, dias = 3 }) {
     }
   } catch (e) { log(`::warning::caudales: ${e.message}`); }
   await subir(S.RUTA_INDICE, Buffer.from(JSON.stringify(indice)), "application/json", clave);
-  return { spots: spots.length, unidades: Math.round(unidades), bytes, errores };
-}
-
-async function relleno({ apiKey, clave, hoy, maxUnidades }) {
-  const spots = spotsConSerie();
-  let indice = await leerIndice();
-  const actividad = await actividadPorSpot({ clave });
-  const hasta = S.mesSiguiente(hoy.slice(0, 7), -1);
-  const plan = S.planRelleno({ spots, actividad, hechos: S.hechosDeIndice(indice), hasta, maxUnidades });
-  let bytes = 0, errores = 0, hechas = 0;
-  const porSlug = new Map(spots.map((s) => [s.slug, s]));
-  for (const t of plan.tareas) {
-    const s = porSlug.get(t.slug);
-    try {
-      const r = await pedirTramo([s], s.zona, t.start_date, t.end_date, { apiKey });
-      const meses = mesesDeRespuesta(s, s.zona, r.mar[0], r.atm[0], r.fuenteAtm);
-      const x = await guardarMeses(s, meses, indice, { clave, hoy });
-      indice = x.indice; bytes += x.bytes; hechas++;
-    } catch (e) {
-      errores++;
-      log(`::warning::relleno ${t.slug} ${t.desde}..${t.hasta}: ${e.message}`);
-      if (e.status === 429) break; // cuota del minuto/hora: mañana más
-    }
-    if (hechas % 20 === 0) await subir(S.RUTA_INDICE, Buffer.from(JSON.stringify(indice)), "application/json", clave);
-  }
-  await subir(S.RUTA_INDICE, Buffer.from(JSON.stringify(indice)), "application/json", clave);
-  const falta = S.relleno_pendiente({ spots, hechos: S.hechosDeIndice(indice), hasta });
-  return { tramos: hechas, unidades: plan.unidades, bytes, errores, falta };
+  return { spots: spots.length, bytes, errores };
 }
 
 async function capasHistoricas({ clave, hoy }) {
@@ -287,20 +257,16 @@ async function capasHistoricas({ clave, hoy }) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const apiKey = (process.env.OPEN_METEO_API_KEY || "").trim();
   const clave = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!clave) { log("::error::Falta SUPABASE_SERVICE_ROLE_KEY."); process.exit(1); }
   // "Hoy" del negocio (Madrid); cada spot guarda sus horas en su propia zona.
   const hoy = fechaLocalISO(ZONA_NEGOCIO);
-  const i = args.indexOf("--max-unidades");
-  const maxUnidades = i >= 0 ? Number(args[i + 1]) || 3000 : Number(process.env.SERIES_MAX_UNIDADES) || 3000;
   let r;
   if (args.includes("--capas-historicas")) r = await capasHistoricas({ clave, hoy });
-  else {
-    // Sin key no se pide nada a Open-Meteo (plan gratuito = no comercial).
-    if (!apiKey) { log("::error::Falta OPEN_METEO_API_KEY: las series usan el plan comercial de Open-Meteo."); process.exit(1); }
-    r = args.includes("--relleno") ? await relleno({ apiKey, clave, hoy, maxUnidades }) : await alDia({ apiKey, clave, hoy });
-  }
+  else if (args.includes("--relleno")) {
+    log("::notice::El relleno hacia atrás se quitó con Open-Meteo (2026-12-14): nada que hacer.");
+    return;
+  } else r = await alDia({ clave, hoy });
   const texto = `Series por spot (${hoy}): ${JSON.stringify(r)}`;
   log(texto);
   if (process.env.GITHUB_STEP_SUMMARY) {

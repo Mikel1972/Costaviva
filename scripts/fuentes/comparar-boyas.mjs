@@ -1,7 +1,8 @@
 // scripts/fuentes/comparar-boyas.mjs
 // Comparativa SIN IA de las fuentes de previsión contra las boyas reales de
-// Puertos del Estado (2026-10-08). Para que Mikel decida, variable a
-// variable, si se pasa de Open-Meteo a MET Norway / Copernicus Marine.
+// Puertos del Estado (2026-10-08): MET Norway y Copernicus Marine. Desde el
+// 2026-12-14 sin Open-Meteo (los pronósticos archivados antes aún traen su
+// columna; ya no se compara).
 //
 // Dos pasos (fuentes-gratuitas.yml los corre a diario):
 //   archivar  guarda lo que cada fuente PREVÉ ahora para las próximas 24 h en
@@ -17,14 +18,12 @@
 // su manual de descarga prohíbe pasar los datos a terceros.
 //
 // Uso: node comparar-boyas.mjs archivar|comparar|ambos [--dias 14]
-// Variables: METNO_CONTACTO (User-Agent de MET), OPEN_METEO_API_KEY (opcional),
-// FUENTES_GRATUITAS_URL (opcional).
+// Variables: METNO_CONTACTO (User-Agent de MET), FUENTES_GRATUITAS_URL (opcional).
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BOYAS } from "../../functions/prevision.js";
-import { pedirOpenMeteo, claveOpenMeteo } from "../../functions/_lib/open-meteo.js";
 import { pedirMetNorway, serieDesdeMet } from "../../functions/_lib/met-norway.js";
 import { leerInstantanea } from "../../functions/_lib/instantaneas.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
@@ -46,8 +45,8 @@ export const VARIABLES = {
   p: { boya: "AirPressure", nombre: "Presión (hPa)", dec: 1 },
   t: { boya: "AirTemp", nombre: "Temperatura del aire (°C)", dec: 2 },
 };
-const FUENTES = ["openmeteo", "metno", "copernicus"];
-const NOMBRE_FUENTE = { openmeteo: "Open-Meteo", metno: "MET Norway", copernicus: "Copernicus IBI" };
+const FUENTES = ["metno", "copernicus"];
+const NOMBRE_FUENTE = { metno: "MET Norway", copernicus: "Copernicus IBI" };
 
 const p2 = (n) => String(n).padStart(2, "0");
 const horaUTC = (ms) => Math.floor(ms / HORA) * HORA;
@@ -61,34 +60,6 @@ function serieVacia() {
 }
 
 // --- Pronósticos por fuente --------------------------------------------------
-
-async function pronosticoOpenMeteo(desde, env) {
-  const lats = BOYAS.map((b) => b.lat).join(",");
-  const lons = BOYAS.map((b) => b.lon).join(",");
-  const base = `latitude=${lats}&longitude=${lons}&timezone=GMT&forecast_days=3`;
-  const apiKey = claveOpenMeteo(env);
-  const [atm, mar] = await Promise.all([
-    pedirOpenMeteo("forecast", `${base}&hourly=wind_speed_10m,wind_direction_10m,pressure_msl,temperature_2m&wind_speed_unit=ms`, { apiKey }),
-    pedirOpenMeteo("marine", `${base}&hourly=wave_height,wave_peak_period,sea_surface_temperature`, { apiKey }),
-  ]);
-  const la = Array.isArray(atm) ? atm : [atm];
-  const lm = Array.isArray(mar) ? mar : [mar];
-  const salida = {};
-  BOYAS.forEach((b, i) => {
-    const s = serieVacia();
-    const colocar = (resp, mapa) => {
-      (resp?.hourly?.time || []).forEach((t, j) => {
-        const k = Math.round((Date.parse(t + ":00Z") - desde) / HORA);
-        if (k < 0 || k >= HORAS_ARCHIVO) return;
-        for (const [nuestra, suya] of Object.entries(mapa)) s[nuestra][k] = resp.hourly[suya]?.[j] ?? null;
-      });
-    };
-    colocar(la[i], { ws: "wind_speed_10m", wd: "wind_direction_10m", p: "pressure_msl", t: "temperature_2m" });
-    colocar(lm[i], { wh: "wave_height", wpp: "wave_peak_period", sst: "sea_surface_temperature" });
-    salida[b.codigo] = s;
-  });
-  return salida;
-}
 
 async function pronosticoMetNorway(desde, env) {
   const salida = {};
@@ -137,7 +108,6 @@ export async function archivar({ env = process.env, ahora = Date.now(), horasAtr
   const fuentes = {};
   const errores = {};
   const tareas = {
-    openmeteo: () => pronosticoOpenMeteo(desde, env),
     metno: () => pronosticoMetNorway(desde, env),
     copernicus: async () => {
       const r = await pronosticoCopernicus(desde, env);
@@ -305,7 +275,7 @@ export function informe({ pares, olaPorBoya }, { dias, archivos, ahora = Date.no
     for (const n of notas) l.push(`- ${n}`);
     l.push("");
   }
-  l.push("Fuentes: boyas de Puertos del Estado (uso interno de validación); Open-Meteo.com (CC BY 4.0); MET Norway (CC BY 4.0); Generated using E.U. Copernicus Marine Service Information (10.48670/moi-00025, 10.48670/moi-00027).");
+  l.push("Fuentes: boyas de Puertos del Estado (uso interno de validación); MET Norway (CC BY 4.0); Generated using E.U. Copernicus Marine Service Information (10.48670/moi-00025, 10.48670/moi-00027).");
   return l.join("\n") + "\n";
 }
 
@@ -317,7 +287,7 @@ export async function comparar({ dias = 14, ahora = Date.now() } = {}) {
     .sort()
     .map((n) => JSON.parse(readFileSync(join(DIR_PRON, n), "utf8")));
   const notas = [];
-  for (const a of archivos) for (const [f, e] of Object.entries(a.errores || {})) notas.push(`${a.desde.slice(0, 10)} ${NOMBRE_FUENTE[f]}: ${e}`);
+  for (const a of archivos) for (const [f, e] of Object.entries(a.errores || {})) { if (NOMBRE_FUENTE[f]) notas.push(`${a.desde.slice(0, 10)} ${NOMBRE_FUENTE[f]}: ${e}`); };
   const desde = archivos.length ? Math.min(...archivos.map((a) => Date.parse(a.desde))) : ahora - HORA;
   const obsPorBoya = {};
   for (const b of BOYAS) {
@@ -342,8 +312,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const j = process.argv.indexOf("--atras");
     const r = await archivar({ horasAtras: j > 0 ? Number(process.argv[j + 1]) || 0 : 0 });
     console.log(`Archivado ${r.fichero}`, r.errores);
-    if (r.errores.openmeteo && r.errores.metno) {
-      console.log("::error::Ni Open-Meteo ni MET Norway respondieron");
+    if (r.errores.metno && r.errores.copernicus) {
+      console.log("::error::Ni MET Norway ni Copernicus respondieron");
       process.exit(1);
     }
   }

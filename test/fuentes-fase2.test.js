@@ -4,9 +4,8 @@
 //   - Capas de clorofila / temperatura del agua: lo que escribe
 //     scripts/fuentes/descargar-capas.py (fixture generado con sus propias
 //     funciones) lo lee igual assets/js/capas-mar.js.
-//   - Selector de administrador del proxy /meteo/: `fuente=` solo para
-//     admins comprobados en el servidor; el resto, 403 sin mirar la caché ni
-//     pedir datos a nadie.
+//   - El selector de administrador del proxy /meteo/ (`fuente=`, comparaba
+//     con Open-Meteo) se quitó el 2026-12-14: ahora es 400 sin pedir nada.
 //   - Pasado (ERA5): forma de Open-Meteo, días UTC correctos, lluvia
 //     desplazada bien, null + aviso si el día aún no está.
 // Sin red: fetch se sustituye por dobles. Corre en tests.yml.
@@ -16,9 +15,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pedirCopernicusMar, claveCaja, cajasCercanas, MAX_KM_CELDA } from "../functions/_lib/copernicus-mar.js";
 import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
-import { pedirDatosMeteo, envConFuenteForzada, ATRIBUCIONES_HTML } from "../functions/_lib/fuentes.js";
+import { pedirDatosMeteo, ATRIBUCIONES_HTML } from "../functions/_lib/fuentes.js";
 import { pedirEra5, ventanaPasada, celdaEra5, claveCajaEra5, serieDesdeEra5, MAX_FICHEROS_ERA5 } from "../functions/_lib/era5.js";
-import { requireAdmin } from "../functions/_lib/admin.js";
 import { onRequestGet } from "../functions/meteo/[api].js";
 import { bytesDeBase64, valorByte, valorEnPunto, filaDeDatos, pixelesCapa, colorPaleta } from "../assets/js/capas-mar.js";
 import { fuenteEs } from "./i18n-html.js";
@@ -170,100 +168,32 @@ async function conFetch(doble, fn) {
 }
 const QS = "latitude=43.40&longitude=-2.70&hourly=windspeed_10m&timezone=Europe/Madrid&forecast_days=1&fuente=gratuitas";
 
-const ES_SUPABASE_AUTH = (u) => /\/auth\/v1\/user$|\/rest\/v1\/rpc\/es_admin$/.test(u);
-
-test("admin: sin sesión o con token falso -> 403 sin pedir datos ni mirar la caché", async () => {
-  for (const auth of [null, "Bearer", "Basic abc", "Bearer x"]) {
+test("selector de admin quitado (2026-12-14): `fuente=` -> 400 sin llamar a nadie ni mirar la caché", async () => {
+  for (const f of ["gratuitas", "openmeteo"]) {
     const pedidas = [];
-    // Supabase Auth rechaza el token (401).
-    await conFetch(async (u) => { pedidas.push(String(u)); return json({ msg: "bad jwt" }, 401); }, async (miradas) => {
-      const r = await pedirProxy(QS, { auth });
-      assert.equal(r.status, 403, String(auth));
-      assert.ok(pedidas.every(ES_SUPABASE_AUTH), pedidas.join());
-      assert.ok(!pedidas.some((u) => u.includes("/rpc/es_admin")));
+    await conFetch(async (u) => { pedidas.push(String(u)); return json(true); }, async (miradas) => {
+      const r = await pedirProxy(QS.replace("gratuitas", f), { auth: `Bearer ${TOKEN}` });
+      assert.equal(r.status, 400);
+      assert.deepEqual(pedidas, []);
       assert.deepEqual(miradas, []);
     });
   }
 });
 
-test("admin: usuario normal (es_admin false) o token no válido (401) -> 403", async () => {
-  for (const respuesta of [() => json(false), () => json({ message: "JWT expired" }, 401), () => json(null)]) {
-    const pedidas = [];
-    await conFetch(async (u, init) => {
-      pedidas.push({ u: String(u), init });
-      return String(u).endsWith("/auth/v1/user") ? json({ id: "u1" }) : respuesta();
-    }, async (miradas) => {
-      const r = await pedirProxy(QS, { auth: `Bearer ${TOKEN}` });
-      assert.equal(r.status, 403);
-      assert.equal(pedidas.length, 2);
-      assert.match(pedidas[1].u, /\/rest\/v1\/rpc\/es_admin$/);
-      assert.equal(pedidas[1].init.headers.Authorization, `Bearer ${TOKEN}`);
-      assert.deepEqual(miradas, []);
-    });
-  }
-});
-
-test("admin: fuente desconocida o repetida -> 400", async () => {
-  await conFetch(async () => json(true), async () => {
-    assert.equal((await pedirProxy(QS.replace("gratuitas", "ecmwf"), { auth: `Bearer ${TOKEN}` })).status, 400);
-    assert.equal((await pedirProxy(`${QS}&fuente=openmeteo`, { auth: `Bearer ${TOKEN}` })).status, 400);
-  });
-});
-
-test("admin: con es_admin true se honra la fuente y no se cachea en el navegador", async () => {
-  const MET = JSON.parse(readFileSync("test/fixtures/metno-locationforecast.json", "utf8"));
-  const pedidas = [];
-  await conFetch(async (u) => {
-    pedidas.push(String(u));
-    if (String(u).endsWith("/auth/v1/user")) return json({ id: "admin" });
-    if (String(u).includes("/rpc/es_admin")) return json(true);
-    if (String(u).includes("api.met.no")) return json(MET);
-    if (String(u).includes("open-meteo.com")) return json({ hourly: { time: ["2026-10-08T00:00"], windspeed_10m: [5] } });
-    return new Response("?", { status: 404 });
-  }, async () => {
-    const r = await pedirProxy(QS, { auth: `Bearer ${TOKEN}` });
-    assert.equal(r.status, 200);
-    assert.equal(r.headers.get("cache-control"), "private, no-store");
-    const d = await r.json();
-    assert.deepEqual(d.fuentes_datos, ["metno"]);
-    assert.ok(pedidas.some((u) => u.includes("api.met.no")));
-    assert.ok(!pedidas.some((u) => u.includes("open-meteo.com")));
-    // Forzar Open-Meteo: solo con la key comercial (2026-12-05).
-    pedidas.length = 0;
-    const r2 = await pedirProxy(QS.replace("gratuitas", "openmeteo"), { auth: `Bearer ${TOKEN}`, env: { OPEN_METEO_API_KEY: "k" } });
-    assert.deepEqual((await r2.json()).fuentes_datos, ["openmeteo"]);
-    // Sin key, forzar Open-Meteo da las libres y no llama a Open-Meteo.
-    pedidas.length = 0;
-    const r3 = await pedirProxy(QS.replace("gratuitas", "openmeteo"), { auth: `Bearer ${TOKEN}` });
-    assert.deepEqual((await r3.json()).fuentes_datos, ["metno"]);
-    assert.ok(!pedidas.some((u) => u.includes("open-meteo.com")));
-  });
-  const e = envConFuenteForzada({ FUENTE_VIENTO: "openmeteo", FUENTE_MAREA: "openmeteo", OTRA: "x" }, "gratuitas");
-  assert.deepEqual(e, { OTRA: "x", FUENTE_ATMOSFERA: "metno", FUENTE_MAR: "copernicus" });
-  assert.throws(() => envConFuenteForzada({}, "todo"));
-});
-
-test("admin: sin `fuente` el proxy no llama a Supabase (usuarios normales, como siempre)", async () => {
+test("sin `fuente` el proxy no llama a Supabase y sirve las fuentes libres", async () => {
   const pedidas = [];
   await conFetch(async (u) => { pedidas.push(String(u)); return json({ hourly: { time: [], windspeed_10m: [] } }); }, async () => {
     const r = await pedirProxy(QS.replace("&fuente=gratuitas", ""));
     assert.equal(r.status, 200);
-    assert.ok(!pedidas.some((u) => u.includes("supabase")));
-  });
-  // Red caída al comprobar: nunca es admin (fail-closed).
-  await conFetch(async () => { throw new Error("red"); }, async () => {
-    const r = await requireAdmin(new Request("https://x/", { headers: { Authorization: `Bearer ${TOKEN}` } }));
-    assert.equal(r.ok, false);
-    assert.equal((await pedirProxy(QS, { auth: `Bearer ${TOKEN}` })).status, 403);
+    assert.ok(!pedidas.some((u) => u.includes("supabase.co/auth") || u.includes("/rpc/es_admin")));
   });
 });
 
-test("admin: index.html solo enseña el selector si es_admin() lo dice, y manda el JWT", () => {
+test("index.html y meteo.js ya no llevan el selector de fuentes de admin", () => {
   const html = fuenteEs(readFileSync("index.html", "utf8"));
-  assert.match(html, /<div class="admin-fuentes" id="adminFuentes" hidden>/);
-  assert.match(html, /supabase\.rpc\("es_admin"\)/);
+  assert.doesNotMatch(html, /adminFuentes|adminFuenteSel|pintarComparativaFuentes/);
   const meteo = readFileSync("assets/js/meteo.js", "utf8");
-  assert.match(meteo, /Authorization: "Bearer "/);
+  assert.doesNotMatch(meteo, /fuente=/);
 });
 
 // --- Pasado: ERA5 -------------------------------------------------------------

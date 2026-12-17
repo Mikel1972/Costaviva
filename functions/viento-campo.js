@@ -8,20 +8,15 @@
 // frontend no necesita convertir nada, solo pasarlo tal cual a
 // L.velocityLayer(). Devuelve un array de snapshots horarios (hoy, hasta
 // 24h) para que la barra deslizante de "próximas horas" no necesite pedir
-// nada más a Open-Meteo, solo cambiar de índice sobre lo ya descargado.
+// nada más, solo cambiar de índice sobre lo ya descargado.
 //
-// Cuota de Open-Meteo: verificado que el coste real es por una fórmula
-// ponderada (localizaciones × días/14 × variables/10), no una petición
-// por localización — una rejilla de ~256 puntos con 1 día y 2 variables
-// pesa solo ~3-4 sobre un límite diario de 10.000, seguro incluso sumado
-// al resto de llamadas que ya hace la app (ver ROBOT_REGLAS.md, "Cuota
-// de Open-Meteo cuenta por ubicación" para el contexto de por qué esto
-// se comprobó con cuidado antes de construirlo).
+// Fuente: MET Norway (CC BY 4.0), leído de la instantánea del bucket
+// (functions/_lib/fuentes.js); nunca Open-Meteo (2026-12-14).
 //
 // La rejilla se REDONDEA a la retícula de 1° más cercana antes de pedir
 // nada -- no al bbox exacto del viewport, que cambia en cada pixel de
-// paneo -- así paneos/zooms pequeños reutilizan la misma llamada a
-// Open-Meteo y el mismo hueco de caché de Cloudflare, en vez de generar
+// paneo -- así paneos/zooms pequeños reutilizan la misma lectura y el
+// mismo hueco de caché de Cloudflare, en vez de generar
 // una petición nueva cada vez (mismo motivo que la caché real de
 // /prevision, ver el comentario largo ahí).
 
@@ -91,8 +86,8 @@ export async function onRequestGet(context) {
     for (let j = 0; j < PUNTOS_POR_LADO; j++) {
       const lon = oeste + (j / (PUNTOS_POR_LADO - 1)) * (este - oeste);
       lats.push(lat.toFixed(3));
-      // La rejilla de NZ cruza el antimeridiano (162-186 E): Open-Meteo solo
-      // acepta -180..180, así que 181 se pide como -179. La cabecera de
+      // La rejilla de NZ cruza el antimeridiano (162-186 E): las fuentes solo
+      // aceptan -180..180, así que 181 se pide como -179. La cabecera de
       // leaflet-velocity sigue en 162..186, continua alrededor de NZ.
       lons.push((lon > 180 ? lon - 360 : lon).toFixed(3));
     }
@@ -100,9 +95,8 @@ export async function onRequestGet(context) {
 
   let datos;
   try {
-    // Open-Meteo (gratuito o comercial según OPEN_METEO_API_KEY) o MET Norway
-    // si FUENTE_VIENTO/FUENTE_ATMOSFERA=metno (_lib/fuentes.js): con muchos
-    // puntos, MET se lee de la instantánea y se interpola.
+    // MET Norway (_lib/fuentes.js): con muchos puntos, se lee de la
+    // instantánea (atmosfera/todos.json o nz.json) y se interpola.
     datos = await pedirDatosMeteo(
       "forecast",
       `latitude=${lats.join(",")}&longitude=${lons.join(",")}` +
@@ -120,8 +114,8 @@ export async function onRequestGet(context) {
     });
   }
 
-  // Con varias localizaciones, Open-Meteo devuelve un array (uno por
-  // punto, mismo orden que se pidió) en vez de un único objeto.
+  // Con varias localizaciones la respuesta es un array (uno por punto,
+  // mismo orden que se pidió) en vez de un único objeto.
   const porPunto = Array.isArray(datos) ? datos : [datos];
   const horas = porPunto[0]?.hourly?.time || [];
 
@@ -173,8 +167,7 @@ export async function onRequestGet(context) {
     headers: {
       "content-type": "application/json",
       // 30 min: el viento no cambia tan rápido como para necesitar algo
-      // más fino, y mantiene la cuota de Open-Meteo lejos de cualquier
-      // límite pase lo que pase con el tráfico real.
+      // más fino.
       "cache-control": "public, max-age=1800",
     },
   });

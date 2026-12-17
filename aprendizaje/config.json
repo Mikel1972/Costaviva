@@ -38,7 +38,7 @@
   "percentil_temporal": 0.9,
   "radio_spot_km": 15,
   "max_momentos_noche": 400,
-  "max_llamadas_open_meteo": 120,
+  "max_llamadas": 120,
   "publicar_filas_del_dueno": true,
   "hipotesis": {
    "descripcion": "Mínimos para que una hipótesis de la rutina «Costaviva - Matriz semanal» pase a propuestas.json: los mismos del ajuste del índice (ajuste.min_casos_total, min_positivos, min_negativos, min_usuarios_unidad) y el efecto fuera de muestra (frentes.z_min desviaciones, mismo signo en el 30 % más reciente).",
@@ -56,7 +56,7 @@
   "prob_mejora_min": 0.9
  },
  "series": {
-  "max_llamadas_open_meteo": 120
+  "max_llamadas": 120
  },
  "fuentes_repo": [
   { "nombre": "Oleaje por cámara (espuma)", "ruta": "datos-robots/oleaje-camaras/espuma.jsonl", "cadencia_h": 24 },

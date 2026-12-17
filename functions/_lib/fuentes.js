@@ -1,42 +1,25 @@
 // functions/_lib/fuentes.js
-// Interruptor de fuente POR VARIABLE (2026-10-08) entre Open-Meteo y las
-// fuentes gratuitas válidas para uso comercial: MET Norway (atmósfera) y
-// Copernicus Marine IBI (mar).
+// Fuente de cada variable meteorológica y de mar, SOLO fuentes libres de uso
+// comercial (Costaviva cobra suscripciones):
+//   - atmósfera: MET Norway (CC BY 4.0; un punto en vivo, varios desde la
+//     instantánea atmosfera/todos.json o nz.json), ERA5 para las horas ya
+//     pasadas (era5.js) y lo guardado de MET al vuelo (pasado-met.js);
+//   - rachas: ECMWF Open Data (rachas-ecmwf.js; MET no las da fuera de
+//     Escandinavia);
+//   - mar: Copernicus Marine (IBI en España y Portugal, GLOBAL en NZ).
+// Lo que ninguna da sale null (nunca inventado).
 //
-// POR QUÉ: Costaviva tiene suscripciones de pago, y la API gratuita de
-// Open-Meteo es solo para uso no comercial. Mikel aprobó ("por ahora
-// gratis") montar las fuentes gratuitas EN PARALELO, compararlas contra las
-// boyas de Puertos del Estado (scripts/fuentes/comparar-boyas.mjs) y cambiar
-// variable a variable solo después de ver la comparativa.
+// Nunca Open-Meteo (2026-12-14, Mikel: su API gratuita es solo para uso no
+// comercial y no hay plan de pago). Antes había interruptores FUENTE_* y una
+// pata de Open-Meteo con su clave de pago; ya no existen: no hay a qué
+// cambiar. test/sin-open-meteo.test.js lo vigila en toda la web y los robots.
 //
-// POR DEFECTO, FUENTES LIBRES (2026-12-05, Mikel: no hay plan comercial de
-// Open-Meteo): atmósfera de MET Norway y mar de Copernicus Marine (IBI en
-// España y Portugal, GLOBAL en Nueva Zelanda). Open-Meteo SOLO con
-// OPEN_METEO_API_KEY (host comercial): entonces vale FUENTE_*=openmeteo y,
-// sin interruptores, Open-Meteo da lo que las libres no tienen (rachas y
-// periodo de pico de la mar de fondo). Sin la key, "openmeteo" en un
-// interruptor cuenta como la fuente libre y nunca se llama a Open-Meteo
-// (test/sin-open-meteo.test.js). Lo que ninguna fuente libre da sale null.
-//
-// Rachas (2026-12-06): MET Norway no las da fuera de Escandinavia; salen de
-// ECMWF Open Data (rachas-ecmwf.js, instantánea del bucket cada 12 h) cuando
-// la atmósfera va por la libre. Si esa instantánea falta, null y la
-// petición sigue (nunca tumban el resto).
-//
-// Variables de entorno (Cloudflare Pages, Production y Preview van por
-// separado, y hace falta redeploy; en GitHub Actions, variables del repo):
-//   FUENTE_ATMOSFERA = metno (defecto) | openmeteo (solo con key)
-//   FUENTE_MAR       = copernicus (defecto) | openmeteo (solo con key)
-//   y, por encima de esas, por grupo de variables:
-//   FUENTE_VIENTO, FUENTE_PRESION, FUENTE_NUBES_LLUVIA, FUENTE_TEMPERATURA
-//   FUENTE_OLEAJE, FUENTE_TEMP_AGUA, FUENTE_MAREA, FUENTE_CORRIENTE
-// Un valor que no se entiende se ignora (y se avisa en el log).
-//
-// Cada respuesta lleva `fuentes_datos` (lista de fuentes usadas) para que la
-// página muestre la atribución CC BY / Copernicus de lo que de verdad pinta.
+// Cada respuesta lleva `fuentes_datos` (lista de fuentes usadas) y
+// `fuentes_variables` (de dónde salió cada variable) para que la página
+// muestre la atribución de lo que de verdad pinta. El formato de consulta y
+// de respuesta (latitude=..., hourly.wave_height...) es el que usa toda la
+// app desde el principio.
 
-import { pedirOpenMeteo, claveOpenMeteo, ATRIBUCION_OPEN_METEO } from "./open-meteo.js";
-export { claveOpenMeteo };
 import {
   pedirMetNorway, serieDesdeMet, serieAOpenMeteo, interpolarSerie,
   VARIABLES_MET_NORWAY, ATRIBUCION_MET_NORWAY, ATRIBUCION_MET_NORWAY_HTML,
@@ -62,7 +45,7 @@ export const GRUPOS = {
     oleaje: [
       "wave_height", "wave_direction", "wave_period", "wave_peak_period",
       // Mar de fondo: primer tren de mar de fondo de Copernicus (VHM0_SW1,
-      // VTM01_SW1, VMDR_SW1). Sin periodo de pico propio: null sin key.
+      // VTM01_SW1, VMDR_SW1). Sin periodo de pico propio: null.
       "swell_wave_height", "swell_wave_period", "swell_wave_direction", "swell_wave_peak_period",
     ],
     temp_agua: ["sea_surface_temperature"],
@@ -71,82 +54,39 @@ export const GRUPOS = {
   },
 };
 
-const FUENTES_VALIDAS = { forecast: new Set(["openmeteo", "metno"]), marine: new Set(["openmeteo", "copernicus"]) };
-const VARIABLE_GENERAL = { forecast: "FUENTE_ATMOSFERA", marine: "FUENTE_MAR" };
-// Fuente libre (uso comercial permitido) de cada API: la de por defecto.
+// Fuente libre (uso comercial permitido) de cada API.
 export const FUENTE_LIBRE = { forecast: "metno", marine: "copernicus" };
-// Variables que la fuente libre da de verdad. Las demás, con key, de
-// Open-Meteo; sin key, null.
-const CUBIERTAS_LIBRE = { forecast: VARIABLES_MET_NORWAY, marine: VARIABLES_COPERNICUS };
-
-export function hayClaveOpenMeteo(env) {
-  return Boolean(claveOpenMeteo(env));
-}
+// Variables que la fuente libre da de verdad (las demás salen null).
+export const CUBIERTAS_LIBRE = { forecast: VARIABLES_MET_NORWAY, marine: VARIABLES_COPERNICUS };
 
 export const ATRIBUCIONES = {
-  openmeteo: ATRIBUCION_OPEN_METEO,
   metno: ATRIBUCION_MET_NORWAY,
   ecmwf: ATRIBUCION_ECMWF,
   copernicus: `Datos de mar: ${ATRIBUCION_COPERNICUS}`,
   era5: ATRIBUCION_ERA5,
 };
 export const ATRIBUCIONES_HTML = {
-  openmeteo:
-    'Datos meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> ' +
-    '(<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)',
   metno: ATRIBUCION_MET_NORWAY_HTML,
   ecmwf: ATRIBUCION_ECMWF_HTML,
   copernicus: ATRIBUCION_COPERNICUS_HTML,
   era5: ATRIBUCION_ERA5_HTML,
 };
 
-function leerFuente(env, nombre, api) {
-  const v = env && typeof env[nombre] === "string" ? env[nombre].trim().toLowerCase() : "";
-  if (!v) return null;
-  if (FUENTES_VALIDAS[api].has(v)) return v;
-  console.warn(`${nombre}=${v} no es una fuente válida para ${api}; se ignora`);
-  return null;
-}
-
-// Fuente de cada variable según las variables de entorno (2026-12-05):
-//   1. FUENTE_<GRUPO> y luego FUENTE_ATMOSFERA / FUENTE_MAR;
-//   2. "openmeteo" solo vale con OPEN_METEO_API_KEY; sin ella, la libre;
-//   3. sin interruptor, la libre; con key, lo que la libre no da, Open-Meteo.
-// Con una API que no sea forecast/marine (archive...), Open-Meteo con key;
-// sin key, null (nadie la pide así desde la web).
-// Las rachas, cuando tocaría MET Norway (que no las da), van a "ecmwf".
-export function fuenteDeVariable(api, variable, env = {}) {
-  const f = fuenteDeVariableBase(api, variable, env);
+// Fuente de cada variable: la libre de su API; las rachas, de ECMWF. Una API
+// que no sea forecast/marine no tiene fuente (null). `env` ya no cambia nada
+// (se mantiene en la firma por compatibilidad).
+export function fuenteDeVariable(api, variable, env = {}) { // eslint-disable-line no-unused-vars
+  if (!GRUPOS[api]) return null;
+  const f = FUENTE_LIBRE[api];
   return f === "metno" && VARIABLES_ECMWF.has(variable) ? "ecmwf" : f;
 }
 
-function fuenteDeVariableBase(api, variable, env) {
-  const grupos = GRUPOS[api];
-  const clave = hayClaveOpenMeteo(env);
-  if (!grupos) return clave ? "openmeteo" : null;
-  let elegida = null;
-  for (const [grupo, vars] of Object.entries(grupos)) {
-    if (vars.includes(variable)) {
-      elegida = leerFuente(env, `FUENTE_${grupo.toUpperCase()}`, api);
-      break;
-    }
-  }
-  elegida ||= leerFuente(env, VARIABLE_GENERAL[api], api);
-  const libre = FUENTE_LIBRE[api];
-  if (elegida === "openmeteo") return clave ? "openmeteo" : libre;
-  if (elegida) return elegida;
-  if (clave && !CUBIERTAS_LIBRE[api].has(variable)) return "openmeteo";
-  return libre;
-}
-
 // Firma corta de las fuentes en uso para una API (para la clave de caché del
-// proxy): cambia si cambia la fuente de algún grupo o si aparece la key.
+// proxy): cambia si cambia la fuente de algún grupo.
 export function firmaFuentes(api, env = {}) {
   const grupos = GRUPOS[api];
   if (!grupos) return "";
-  const partes = Object.keys(grupos).map((g) => `${g}:${fuenteDeVariable(api, grupos[g][0], env)}`);
-  if (hayClaveOpenMeteo(env)) partes.push("om");
-  return partes.join(",");
+  return Object.keys(grupos).map((g) => `${g}:${fuenteDeVariable(api, grupos[g][0], env)}`).join(",");
 }
 
 function listaVars(sp, tipo) {
@@ -159,16 +99,6 @@ function coordenadas(sp) {
   const lons = (sp.get("longitude") || "").split(",");
   if (!lats[0] || lats.length !== lons.length) throw new Error("latitude/longitude no cuadran");
   return lats.map((la, i) => ({ lat: Number(la), lon: Number(lons[i]) }));
-}
-
-function consultaCon(sp, hourly, current) {
-  const copia = new URLSearchParams(sp);
-  copia.delete("hourly");
-  copia.delete("current");
-  if (hourly.length) copia.set("hourly", hourly.join(","));
-  if (current.length) copia.set("current", current.join(","));
-  // Las comas de latitude=a,b,c tal cual, como hacía la app.
-  return copia.toString().replace(/%2C/gi, ",");
 }
 
 // --- MET Norway: un punto en vivo, varios desde la instantánea -------------
@@ -255,58 +185,19 @@ function mezclar(base, otra, hourly, current) {
   if (otra.aviso) base.aviso = otra.aviso;
 }
 
-// Sustituto de pedirOpenMeteo(api, consulta, { apiKey }) que respeta los
-// interruptores. Opciones: env (obligatorio para leer interruptores y
-// claves), fetchImpl, ahora, cache + origen (caché de MET en el proxy),
-// pasado (false: no rellenar horas pasadas con lo guardado, pasado-met.js;
-// para quien solo mira de ahora en adelante, como /viento-campo).
-//
-// Respaldo entre fuentes (solo si hay a dónde ir):
-//   - Open-Meteo (con key) responde 429/5xx o no responde -> fuentes libres
-//     (2026-10-20, caso "Sopela"; 2026-11-21 también con varios puntos).
-//   - Una fuente libre falla (instantánea que falta o caducada, MET caído) y
-//     HAY key -> Open-Meteo comercial (2026-12-05).
-//   - Sin key, el error de la fuente libre sube tal cual: nunca Open-Meteo.
-// La respuesta de respaldo lleva `aviso_respaldo`. Si el respaldo también
-// falla, se devuelve el error ORIGINAL.
-// 401/403: key caducada o mal puesta (2026-12-05): mejor las libres que nada.
-export const ESTADOS_RESPALDO = new Set([401, 403, 429, 500, 502, 503, 504]);
-export async function pedirDatosMeteo(api, consulta, opciones = {}) {
-  try {
-    return await pedirDatosMeteoSinRespaldo(api, consulta, opciones);
-  } catch (e) {
-    const env = opciones.env || {};
-    if (!GRUPOS[api]) throw e;
-    let forzada = null;
-    let aviso = "";
-    if (e.fuenteFallida === "openmeteo") {
-      if (!(ESTADOS_RESPALDO.has(e.status) || e.sinRespuesta)) throw e;
-      forzada = "gratuitas";
-      aviso = `Open-Meteo ${e.status || "sin respuesta"}: fuentes gratuitas`;
-    } else if (e.fuenteFallida && hayClaveOpenMeteo(env)) {
-      forzada = "openmeteo";
-      aviso = `${e.fuenteFallida} no disponible: Open-Meteo (plan comercial)`;
-    }
-    if (!forzada) throw e;
-    try {
-      const datos = await pedirDatosMeteoSinRespaldo(api, consulta, { ...opciones, env: envConFuenteForzada(env, forzada) });
-      for (const o of Array.isArray(datos) ? datos : [datos]) {
-        if (o && typeof o === "object") o.aviso_respaldo = aviso;
-      }
-      return datos;
-    } catch {
-      throw e;
-    }
-  }
-}
-
-// Marca de qué fuente salió el error (para decidir el respaldo).
+// Marca de qué fuente salió el error.
 function marcarFallo(e, fuente) {
   if (e && typeof e === "object" && !e.fuenteFallida) e.fuenteFallida = fuente;
   return e;
 }
 
-async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "", pasado = true } = {}) {
+// Pide `consulta` (formato latitude=...&hourly=...) a las fuentes libres y
+// devuelve un objeto (una coordenada) o un array (varias). Opciones: env,
+// fetchImpl, ahora, cache + origen (caché de MET en el proxy), pasado (false:
+// no rellenar horas pasadas con lo guardado, pasado-met.js; para quien solo
+// mira de ahora en adelante, como /viento-campo). Si una fuente falla, el
+// error sube con `fuenteFallida` (no hay otra fuente a la que volver).
+export async function pedirDatosMeteo(api, consulta, { env = {}, fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), ahora = Date.now(), cache = null, origen = "", pasado = true } = {}) {
   const qs = typeof consulta === "string" ? consulta.replace(/^\?/, "") : new URLSearchParams(consulta).toString();
   const sp = new URLSearchParams(qs);
   const hourly = listaVars(sp, "hourly");
@@ -317,7 +208,7 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   for (const [tipo, vars] of [["hourly", hourly], ["current", current]]) {
     for (const v of vars) {
       const f = fuenteDeVariable(api, v, env);
-      if (!f) throw new Error(`${api}: sin fuente para ${v} (sin OPEN_METEO_API_KEY)`);
+      if (!f) throw new Error(`${api}: sin fuente para ${v}`);
       if (!reparto.has(f)) reparto.set(f, { hourly: [], current: [] });
       reparto.get(f)[tipo].push(v);
     }
@@ -336,31 +227,13 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
   const fuentesVariables = {};
   for (const [f, vars] of reparto) for (const v of [...vars.hourly, ...vars.current]) fuentesVariables[v] = f;
 
-  const soloOpenMeteo = !GRUPOS[api] || reparto.size === 0 || (reparto.size === 1 && reparto.has("openmeteo"));
-  if (soloOpenMeteo) {
-    // Solo con key (fuenteDeVariable no elige Open-Meteo sin ella; y
-    // pedirOpenMeteo, sin key, no llama a nadie).
-    let datos;
-    try {
-      datos = await pedirOpenMeteo(api, qs, { apiKey: claveOpenMeteo(env), fetchImpl });
-    } catch (e) {
-      throw marcarFallo(e, "openmeteo");
-    }
-    for (const o of Array.isArray(datos) ? datos : [datos]) {
-      if (o && typeof o === "object") { o.fuentes_datos = ["openmeteo"]; o.fuentes_variables = fuentesVariables; }
-    }
-    return datos;
-  }
+  if (!GRUPOS[api] || reparto.size === 0) throw new Error(`${api}: sin variables que pedir`);
 
   const coords = coordenadas(sp);
   const opciones = { env, fetchImpl, ahora, cache, origen, pasado };
   const partes = await Promise.all(
     [...reparto.entries()].map(async ([fuente, vars]) => {
       try {
-        if (fuente === "openmeteo") {
-          const d = await pedirOpenMeteo(api, consultaCon(sp, vars.hourly, vars.current), { apiKey: claveOpenMeteo(env), fetchImpl });
-          return { fuente, vars, lista: Array.isArray(d) ? d : [d] };
-        }
         const r = await pedirAdaptador(api, fuente, coords, sp, vars.hourly, vars.current, opciones);
         // ECMWF devuelve { lista, conDatos }: sin datos no se cita la fuente.
         if (r && !Array.isArray(r) && Array.isArray(r.lista)) return { fuente, vars, lista: r.lista, sinDatos: !r.conDatos };
@@ -371,9 +244,8 @@ async function pedirDatosMeteoSinRespaldo(api, consulta, { env = {}, fetchImpl =
     })
   );
 
-  // Base: la respuesta de Open-Meteo si la hay (su eje y metadatos), si no la
-  // primera fuente; ECMWF (solo rachas, sin elevación) la última.
-  const orden = (f) => (f === "openmeteo" ? 0 : f === "ecmwf" ? 2 : 1);
+  // Base: la primera fuente; ECMWF (solo rachas, sin elevación) la última.
+  const orden = (f) => (f === "ecmwf" ? 1 : 0);
   partes.sort((a, b) => orden(a.fuente) - orden(b.fuente));
   const [primera, ...resto] = partes;
   const propias = (p) => (p.sinDatos ? [] : [p.fuente]);
@@ -411,32 +283,4 @@ export function fuentesUsadas(datos) {
   const s = new Set();
   for (const o of Array.isArray(datos) ? datos : [datos]) for (const f of o?.fuentes_datos || []) s.add(f);
   return [...s];
-}
-
-// Sin Open-Meteo pase lo que pase (2026-12-13, el diario): el proxy /meteo/
-// con `libre=1` quita la key y cualquier interruptor FUENTE_*=openmeteo, así
-// que fuenteDeVariable solo puede elegir MET Norway, ERA5, ECMWF o
-// Copernicus; lo que solo daría Open-Meteo sale null. Público (no amplía
-// nada: solo quita una fuente). Firma de caché propia (sin "om").
-export function envSinOpenMeteo(env = {}) {
-  const e = { ...env };
-  delete e.OPEN_METEO_API_KEY;
-  for (const k of Object.keys(e)) {
-    if (k.startsWith("FUENTE_") && typeof e[k] === "string" && e[k].trim().toLowerCase() === "openmeteo") delete e[k];
-  }
-  return e;
-}
-
-// Fuente forzada por el selector de administrador del panel de spot
-// (2026-10-08, fase 2): solo la honra el proxy /meteo/ DESPUÉS de comprobar
-// en el servidor que quien llama es admin (functions/_lib/admin.js). Quita
-// los interruptores por grupo y pone los generales.
-export const FUENTES_FORZABLES = new Set(["openmeteo", "gratuitas"]);
-export function envConFuenteForzada(env, forzada) {
-  if (!FUENTES_FORZABLES.has(forzada)) throw new Error(`fuente forzada no válida: ${forzada}`);
-  const e = { ...env };
-  for (const api of Object.keys(GRUPOS)) for (const g of Object.keys(GRUPOS[api])) delete e[`FUENTE_${g.toUpperCase()}`];
-  e.FUENTE_ATMOSFERA = forzada === "gratuitas" ? "metno" : "openmeteo";
-  e.FUENTE_MAR = forzada === "gratuitas" ? "copernicus" : "openmeteo";
-  return e;
 }

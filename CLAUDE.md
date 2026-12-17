@@ -34,6 +34,54 @@ rótulos de «Vacía el mar» (`rotulos()` de guiones.mjs), y
 `test/sin-mar-vasco.test.js` falla si aparece en los generadores, zonas,
 páginas o textos generados. Los Issues ya publicados no se tocan.
 
+## Nunca Open-Meteo, en toda la app y los robots (2026-12-14, regla de Mikel)
+
+Regla: **nunca Open-Meteo** (su API gratuita es solo no comercial y Costaviva
+cobra); solo fuentes gratuitas con licencia comercial. Ya no existe
+`functions/_lib/open-meteo.js` ni `OPEN_METEO_API_KEY` ni los interruptores
+`FUENTE_*`: `fuentes.js` siempre usa MET Norway (atmósfera), ERA5 (pasado),
+lo guardado de MET (8 días), ECMWF Open Data (rachas) y Copernicus Marine
+(mar; IBI en España/Portugal, GLOBAL en NZ). La lista blanca del proxy
+`/meteo/` está en `functions/_lib/proxy-meteo.js` (mismo formato de consulta
+y respuesta de siempre). Sustituciones de esta PR:
+
+- `/prevision`, `/viento-campo`, `/registrar-presion`, turbidez, espuma (NZ
+  ya no fuerza Open-Meteo: Copernicus GLOBAL): sin respaldo a Open-Meteo.
+  `fuenteViento` sale siempre `"metno"` (el vigía sigue igual).
+- **Sin ×1,38 de Gipuzkoa** (calibrado contra el oleaje de Open-Meteo):
+  `factorOleaje` quitado de `prevision.js`, `index.html`, `diario.html`,
+  `planificador.js`, `seo/indice-hoy.js`, espuma y series. Los meses de series
+  antiguos guardan su `factor_ola` y se sigue leyendo.
+- Selector de admin «Previsión: la normal / Open-Meteo / Gratuitas» del panel
+  de spot: **quitado** (y `fuente=` en el proxy, ahora 400). `libre=1` del
+  diario se acepta y no cambia nada.
+- Series por spot (`series-spots.yml`): `--al-dia` desde las fuentes libres
+  (una coordenada por petición, como mucho `DIAS_LIBRES` = 8 días atrás);
+  **el relleno hacia atrás desde 2022 se quitó** (solo existía con
+  Open-Meteo; pendiente: ERA5 ARCO + reanálisis de Copernicus). La
+  `atribucion` de un mes con horas de antes y después cita las dos.
+- Aprendizaje (`datos.mjs`): `seriesDeCasos` y `seriesVigia` con las fuentes
+  libres (solo salidas de los últimos ~8 días); matriz: momentos sin spot
+  cercano, petición propia solo si son recientes (`max_llamadas_punto`).
+- Observaciones: atmósfera de ERA5 (~30 días, `--max-era5`), mar de
+  Copernicus; las condiciones antiguas con `fuente` «open-meteo» se borran
+  de las filas en la siguiente pasada.
+- `comparar-boyas.mjs`: solo MET Norway y Copernicus. `periodo-boyas.mjs`:
+  cociente del periodo medio contra Copernicus (`VTM01_SW1`, 9 días; `pico`
+  sale null: Copernicus no da periodo de pico).
+- Guardia: `test/sin-open-meteo.test.js` lee todo `functions/`, `assets/`,
+  `*.html`, `scripts/` y `.github/` y falla con un host de Open-Meteo,
+  `OPEN_METEO_API_KEY`, `pedirOpenMeteo` y compañía, un import de
+  `open-meteo.js` o `"openmeteo"` como fuente (excepción con motivo:
+  `temp-agua-sonda.js`, que clasifica salidas antiguas etiquetadas así).
+- Pendiente de decisión de Mikel: el reel «Acertamos!!»
+  (`scripts/marketing/aciertos/datos/2026-12-03-lemoiz-*.json`) usa datos de
+  Open-Meteo guardados el 2026-12-04; el secret `OPEN_METEO_API_KEY` de
+  GitHub Actions / Cloudflare (si existe) ya no lo lee nadie y se puede borrar.
+
+Lo de las secciones de más abajo que hable de Open-Meteo con key, de
+`FUENTE_*` o del ×1,38 está superado por esta.
+
 ## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
 
 El vigía salía en rojo cada día desde el 11/12. Causas y arreglos:

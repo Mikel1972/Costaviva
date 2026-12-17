@@ -1,95 +1,23 @@
-// Test del acceso a Open-Meteo (functions/_lib/open-meteo.js y el proxy
-// functions/meteo/[api].js), 2026-10-08.
+// Test del proxy público /meteo/<api> (functions/_lib/proxy-meteo.js y
+// functions/meteo/[api].js), 2026-10-08; sin Open-Meteo desde el 2026-12-14.
 //
 // Lo que se fija aquí:
-//   - Sin OPEN_METEO_API_KEY se usa el host gratuito; con ella, el host
-//     "customer-" y &apikey= (plan comercial).
-//   - La key nunca aparece en un error ni en la respuesta del proxy.
 //   - El proxy no es abierto: APIs, parámetros, variables y valores fuera de
-//     la lista blanca -> 400 sin llamar a Open-Meteo.
+//     la lista blanca -> 400 sin llamar a nadie.
 //   - Coordenadas redondeadas a 0,01° y consulta canónica: usuarios cercanos
 //     comparten la misma clave de caché.
-//   - Ninguna página ni JS del navegador llama a Open-Meteo directamente.
+//   - El selector de administrador `fuente=` ya no existe (400).
 // Sin red: fetch se sustituye por un doble. Corre en tests.yml.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
-  urlOpenMeteo,
-  urlSinClave,
-  claveOpenMeteo,
-  pedirOpenMeteo,
   validarConsultaProxy,
   claveCacheProxy,
   redondearCoordenada,
-} from "../functions/_lib/open-meteo.js";
+} from "../functions/_lib/proxy-meteo.js";
 import { onRequestGet } from "../functions/meteo/[api].js";
-
-const CLAVE = "clave-secreta-123";
-
-test("sin key: host gratuito, sin apikey", () => {
-  assert.equal(
-    urlOpenMeteo("forecast", "latitude=43.4&longitude=-2.7&current=pressure_msl"),
-    "https://api.open-meteo.com/v1/forecast?latitude=43.4&longitude=-2.7&current=pressure_msl"
-  );
-  assert.equal(
-    urlOpenMeteo("marine", "latitude=1,2&longitude=3,4&hourly=wave_height"),
-    "https://marine-api.open-meteo.com/v1/marine?latitude=1,2&longitude=3,4&hourly=wave_height"
-  );
-});
-
-test("con key: host customer- y &apikey=", () => {
-  assert.equal(
-    urlOpenMeteo("forecast", "latitude=43.4&longitude=-2.7", CLAVE),
-    `https://customer-api.open-meteo.com/v1/forecast?latitude=43.4&longitude=-2.7&apikey=${CLAVE}`
-  );
-  assert.match(urlOpenMeteo("marine", "latitude=1&longitude=2", CLAVE), /^https:\/\/customer-marine-api\.open-meteo\.com\/v1\/marine\?/);
-  assert.match(urlOpenMeteo("archive", "latitude=1&longitude=2", CLAVE), /^https:\/\/customer-archive-api\.open-meteo\.com\/v1\/archive\?/);
-});
-
-test("una apikey que venga en la consulta se descarta: solo vale la del secret", () => {
-  const u = urlOpenMeteo("forecast", "latitude=1&apikey=ajena&longitude=2");
-  assert.ok(!u.includes("ajena"));
-  const u2 = urlOpenMeteo("forecast", "latitude=1&APIKEY=ajena&longitude=2", CLAVE);
-  assert.ok(!u2.includes("ajena"));
-  assert.ok(u2.endsWith(`&apikey=${CLAVE}`));
-});
-
-test("API desconocida -> error", () => {
-  assert.throws(() => urlOpenMeteo("ensemble", "latitude=1&longitude=2"));
-  assert.throws(() => urlOpenMeteo("__proto__", "latitude=1&longitude=2"));
-});
-
-test("claveOpenMeteo: vacía o ausente = modo gratuito", () => {
-  assert.equal(claveOpenMeteo(undefined), "");
-  assert.equal(claveOpenMeteo({}), "");
-  assert.equal(claveOpenMeteo({ OPEN_METEO_API_KEY: "   " }), "");
-  assert.equal(claveOpenMeteo({ OPEN_METEO_API_KEY: ` ${CLAVE}\n` }), CLAVE);
-});
-
-test("urlSinClave tapa la key", () => {
-  const u = urlOpenMeteo("forecast", "latitude=1&longitude=2", CLAVE);
-  assert.ok(!urlSinClave(u).includes(CLAVE));
-  assert.ok(urlSinClave(u).includes("apikey=***"));
-});
-
-test("pedirOpenMeteo: el error HTTP no lleva la key", async () => {
-  let pedida = null;
-  const fetchFalso = async (url) => {
-    pedida = url;
-    return new Response("{}", { status: 429 });
-  };
-  await assert.rejects(
-    pedirOpenMeteo("forecast", "latitude=1&longitude=2", { apiKey: CLAVE, fetchImpl: fetchFalso }),
-    (e) => {
-      assert.equal(e.status, 429);
-      assert.ok(!e.message.includes(CLAVE), e.message);
-      return true;
-    }
-  );
-  assert.ok(pedida.includes(`apikey=${CLAVE}`), "a Open-Meteo sí le llega la key");
-});
 
 test("redondeo de coordenadas a 0,01°", () => {
   assert.equal(redondearCoordenada("43.41234"), "43.41");
@@ -203,7 +131,7 @@ function contexto(url, env = {}) {
   };
 }
 
-test("endpoint /meteo: 400 sin llamar a Open-Meteo si la consulta no vale", async () => {
+test("endpoint /meteo: 400 sin llamar a nadie si la consulta no vale", async () => {
   const original = globalThis.fetch;
   let llamadas = 0;
   globalThis.fetch = async () => {
@@ -221,46 +149,16 @@ test("endpoint /meteo: 400 sin llamar a Open-Meteo si la consulta no vale", asyn
   }
 });
 
-test("endpoint /meteo: con key usa el host comercial y la key no llega al navegador", async () => {
+test("endpoint /meteo: `fuente=` (selector de admin con Open-Meteo) ya no existe -> 400 sin llamar a nadie", async () => {
   const original = globalThis.fetch;
-  const pedidas = [];
-  globalThis.fetch = async (url) => {
-    pedidas.push(String(url));
-    return new Response(JSON.stringify({ hourly: { time: ["2026-10-08T10:00"], wave_height: [1.2] } }), {
-      headers: { "content-type": "application/json" },
-    });
-  };
+  let llamadas = 0;
+  globalThis.fetch = async () => { llamadas++; return new Response("{}"); };
   try {
-    const r = await onRequestGet(
-      contexto("https://costaviva.org/meteo/marine?latitude=43.4123&longitude=-2.6849&hourly=wave_height&forecast_days=2", {
-        OPEN_METEO_API_KEY: CLAVE,
-        FUENTE_MAR: "openmeteo",
-      })
-    );
-    assert.equal(r.status, 200);
-    assert.match(r.headers.get("cache-control"), /max-age=3600/);
-    const cuerpo = await r.text();
-    assert.ok(!cuerpo.includes(CLAVE));
-    assert.equal(pedidas.length, 1);
-    assert.match(pedidas[0], /^https:\/\/customer-marine-api\.open-meteo\.com\/v1\/marine\?latitude=43\.41&longitude=-2\.68&/);
-    assert.ok(pedidas[0].endsWith(`&apikey=${CLAVE}`));
-  } finally {
-    globalThis.fetch = original;
-  }
-});
-
-test("endpoint /meteo: error de Open-Meteo -> 502/503 sin key ni URL", async () => {
-  const original = globalThis.fetch;
-  globalThis.fetch = async () => new Response("rate limit", { status: 429 });
-  try {
-    const r = await onRequestGet(
-      contexto("https://costaviva.org/meteo/forecast?latitude=1&longitude=2&current=pressure_msl", { OPEN_METEO_API_KEY: CLAVE })
-    );
-    assert.equal(r.status, 503);
-    assert.equal(r.headers.get("cache-control"), "no-store");
-    const cuerpo = await r.text();
-    assert.ok(!cuerpo.includes(CLAVE));
-    assert.ok(!cuerpo.includes("open-meteo.com/v1"));
+    for (const f of ["openmeteo", "gratuitas"]) {
+      const r = await onRequestGet(contexto(`https://costaviva.org/meteo/marine?latitude=1&longitude=2&hourly=wave_height&fuente=${f}`));
+      assert.equal(r.status, 400);
+    }
+    assert.equal(llamadas, 0);
   } finally {
     globalThis.fetch = original;
   }

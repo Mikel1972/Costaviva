@@ -47,8 +47,8 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
 #
-# Desde el 2026-12-05 la app usa por defecto estas fuentes (MET Norway y
-# Copernicus Marine): Open-Meteo solo con OPEN_METEO_API_KEY (plan comercial).
+# La app usa solo estas fuentes (MET Norway, ERA5, ECMWF y Copernicus
+# Marine); nunca Open-Meteo (2026-12-14).
 # Si estas instantáneas faltan o caducan, la web se queda sin ese dato.
 #
 # Activación: los `schedule` solo hacen algo con la variable de repositorio
@@ -370,7 +370,7 @@ jobs:
   comparativa:
     needs: [mar]
     # Corre aunque `mar` se haya saltado (otra hora de cron) o haya fallado:
-    # la comparativa de Open-Meteo frente a MET Norway no depende de él.
+    # la comparativa de MET Norway contra las boyas no depende de él.
     if: >-
       always() && vars.AUTOMATION_PAUSED != 'true' && (
         (github.event_name == 'schedule' && github.event.schedule == '37 6 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
@@ -387,7 +387,6 @@ jobs:
       - name: Archivar pronósticos y comparar con las boyas
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/comparar-boyas.mjs ambos --dias 14
       # Periodo de la mar de fondo calibrado con las boyas (2026-11-19):
       # functions/_lib/periodo-boyas-datos.js solo cambia si algún cociente
@@ -395,7 +394,6 @@ jobs:
       - name: Aprender el periodo de la mar de fondo con las boyas
         continue-on-error: true
         env:
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/periodo-boyas.mjs
       - name: Guardar la comparativa en el repo
         run: |

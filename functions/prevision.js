@@ -4,16 +4,12 @@
 // restricciones de red que sí tuvimos en el sandbox de desarrollo.
 // Alcanzable en /prevision (sin el prefijo /functions/, por convención).
 //
-// Fuente de datos: Open-Meteo (Marine API + Forecast API), con el host
-// comercial y la API key si existe el secret OPEN_METEO_API_KEY, o el
-// gratuito si no (functions/_lib/open-meteo.js, 2026-10-08). Ya no dependemos de scrapear el HTML de Todosurf — pedimos los
-// datos crudos de oleaje (altura, periodo, dirección) y viento por
-// coordenadas, y calculamos nosotros mismos todo lo demás (etiquetas de
-// hora, rumbos en texto, y el índice de mar combinado que hace el cliente).
-
-// Fuente por variable (Open-Meteo por defecto; MET Norway / Copernicus si se
-// activan FUENTE_* — ver functions/_lib/fuentes.js, 2026-10-08).
-import { pedirDatosMeteo, fuentesUsadas, fuenteDeVariable } from "./_lib/fuentes.js";
+// Fuente de datos: solo fuentes libres de uso comercial (functions/_lib/
+// fuentes.js): Copernicus Marine (oleaje, agua, marea, corriente) y MET
+// Norway (viento, presión, nubes, lluvia). Nunca Open-Meteo (2026-12-14).
+// Pedimos los datos crudos por coordenadas y calculamos nosotros todo lo
+// demás (etiquetas de hora, rumbos en texto, índice de mar).
+import { pedirDatosMeteo, fuentesUsadas } from "./_lib/fuentes.js";
 import { aplicarVientoMet, resumenFuenteViento } from "./_lib/viento-metno.js";
 import { agruparPorZona, horaLocalISO, paramZona, zonaDeSpot, ZONA_POR_DEFECTO } from "../assets/js/regiones.js";
 // Mar abierto frente a "en la playa" para spots abrigados (2026-10-08).
@@ -697,71 +693,17 @@ async function fetchJSON(url) {
   return resp.json();
 }
 
-// Cloudflare Pages Functions (plan gratuito) corta la invocación entera con
-// "Too many subrequests" a partir de 50 fetches por petición. Con ~70 spots,
-// pedir cada uno por separado (2 fetches x spot) lo revienta de largo. Open-
-// Meteo admite varias localizaciones en una sola llamada pasando las listas
-// de lat/lon separadas por comas — así, sea cual sea el número de spots,
-// siempre son solo 2 fetches a Open-Meteo (uno marino, uno de viento) más
-// las boyas y los rayos, muy por debajo del límite.
-// Corrección de oleaje en Gipuzkoa (aplicada 2026-09-25, decisión explícita
-// del usuario tras 22 noches de calibración).
+// Cloudflare Pages Functions corta la invocación con "Too many subrequests"
+// a partir de 50 fetches. Todos los spots van en UNA consulta por zona horaria
+// con las listas de lat/lon separadas por comas: fuentes.js las resuelve con
+// las instantáneas del bucket (MET Norway, Copernicus), pocas lecturas.
 //
-// La boya 1101 Pasaia II lleva 22 puntos de calibración y en los 22 la
-// altura que calcula Open-Meteo queda POR DEBAJO de la medida por la boya —
-// ni una sola excepción de signo. Media −28.2%. Las alturas medidas van de
-// 0.82 a 3.39 m, o sea oleaje real: el porcentaje significa algo, a
-// diferencia de los puntos con olas de 30 cm donde un error absoluto
-// pequeño dispara el porcentaje (ver la nota de Dragonera en
-// CALIBRACION.jsonl).
-//
-// FACTOR: se usa la MEDIANA de los 22 factores medida/calculada (1.381),
-// no la media (1.417). Hay un punto de 1.98 que tira de la media hacia
-// arriba; la mediana aguanta mejor ese tipo de valor suelto. Rango
-// observado: 1.08 a 1.98.
-//
-// POR QUÉ SOLO GIPUZKOA, y no toda la costa: las otras dos boyas del
-// Cantábrico calibradas el mismo número de noches NO muestran sesgo —
-// 2136 Bilbao-Vizcaya está en −1.0% con signo mixto (12/21 negativos) y
-// 1117 Gijón en −4.9%, también alternando. O sea que esto no es "Open-Meteo
-// se queda corto en el Cantábrico", es algo de este tramo concreto.
-// Extenderlo más allá sería inventar.
-//
-// LIMITACIÓN HONESTA: la evidencia viene de UNA boya, la de Pasaia. Aplicar
-// su factor a toda la costa guipuzcoana es una extrapolación razonable
-// (mismo tramo, misma orientación al oleaje del NW) pero extrapolación al
-// fin y al cabo. Mutriku y Hondarribia están a ~50 km de la boya. Si algún
-// día hay una segunda boya en la zona, conviene recalibrar por separado.
-// Se decide por COORDENADAS, no por lista de slugs: así vale igual para los
-// spots fijos y para las ubicaciones personalizadas que alguien cree en esa
-// costa, y permite usar exactamente el mismo criterio en diario.html, que
-// solo recibe lat/lon. Un usuario que marque su punto frente a Orio debe ver
-// la misma altura que el spot de Orio.
-//
-// La caja cubre la costa guipuzcoana, de Mutriku (−2.3833) a Hondarribia
-// (−1.7964). ONDARROA QUEDA FUERA A PROPÓSITO pese a estar a 2 km de
-// Mutriku: es Bizkaia, y hacia ese lado está justamente la boya que NO
-// muestra sesgo (Bilbao-Vizcaya). Ante la duda, no corregir: un dato sin
-// tocar es honesto, uno corregido de más no.
-//
-// QUÉ CORRIGE Y QUÉ NO (2026-10-08, caso Hondarribia): la boya Pasaia II es
-// una boya EXTERIOR, en mar abierto. El ×1,38 corrige el valor de MAR
-// ABIERTO del modelo, y solo eso. No dice nada de lo que llega a una playa
-// abrigada: eso lo aplica después el coeficiente de abrigo
-// (functions/_lib/oleaje-costero.js), sobre este mar abierto ya corregido.
-// Y solo vale para Open-Meteo, que es el modelo con el que se calibró: si
-// algún día FUENTE_OLEAJE pasa a copernicus (otra rejilla, otro sesgo), el
-// factor deja de aplicarse hasta recalibrar contra la boya.
-const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
-const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-export function factorOleaje(lat, lon, fuente = "openmeteo") {
-  if (fuente !== "openmeteo") return 1;
-  const c = CAJA_OLEAJE_GIPUZKOA;
-  const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
-  return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
-}
+// Sin corrección de oleaje en Gipuzkoa (2026-12-14): el ×1,38 de la boya
+// Pasaia II se calibró contra el oleaje de Open-Meteo, que ya no se usa.
+// Copernicus IBI no tiene ese sesgo (MAE en Pasaia II 0,20 m frente a 0,53,
+// datos-robots/fuentes/COMPARATIVA.md), así que la ola del modelo va tal cual.
 
-// Una consulta por zona horaria (Open-Meteo etiqueta TODA la respuesta con
+// Una consulta por zona horaria (la respuesta etiqueta TODAS sus horas con
 // una sola zona): una para la Península, otra para Canarias (Atlantic/Canary)
 // y otra para Portugal (Europe/Lisbon). Devuelve la lista en el orden de `spots`.
 export async function pedirPorZona(spots, api, resto, opciones) {
@@ -773,60 +715,54 @@ export async function pedirPorZona(spots, api, resto, opciones) {
   )));
   const salida = new Array(spots.length);
   grupos.forEach((g, k) => {
-    // Con más de una localización, Open-Meteo devuelve un array (uno por
+    // Con más de una localización la respuesta es un array (uno por
     // coordenada, mismo orden que se pidió) en vez de un único objeto.
     const r = respuestas[k];
     const lista = Array.isArray(r) ? r : g.items.length === 1 ? [r] : null;
-    if (!lista) throw new Error(r?.reason || "Open-Meteo no devolvió una lista");
+    if (!lista) throw new Error(r?.reason || "la fuente no devolvió una lista");
     g.indices.forEach((idx, j) => { salida[idx] = lista[j]; });
   });
   return salida;
 }
 
-// Variables de Open-Meteo Marine. En NZ sin sea_level_height_msl: la marea
+// Variables de mar. En NZ sin sea_level_height_msl: la marea
 // sale de LINZ (functions/_lib/nz/prevision-nz.js).
 const VARIABLES_MARINE = "wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_peak_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction";
 
-async function previsionTodosSpots(spots, env = {}, { mareaOpenMeteo = true } = {}) {
+async function previsionTodosSpots(spots, env = {}, { conMarea = true } = {}) {
   const [marinos, vientos, historicoPresion, coeficientes] = await Promise.all([
-    // Copernicus Marine por defecto; Open-Meteo comercial solo con
-    // OPEN_METEO_API_KEY (functions/_lib/fuentes.js). Los errores salen sin
-    // la key: van al JSON público de cada spot.
+    // Copernicus Marine (functions/_lib/fuentes.js). Los errores van al JSON
+    // público de cada spot.
     pedirPorZona(
       spots,
       "marine",
-      `forecast_days=2&hourly=${VARIABLES_MARINE}${mareaOpenMeteo ? ",sea_level_height_msl" : ""}`,
+      `forecast_days=2&hourly=${VARIABLES_MARINE}${conMarea ? ",sea_level_height_msl" : ""}`,
       { env }
     ),
-    // El viento de esta petición, de Open-Meteo SOLO con OPEN_METEO_API_KEY
-    // (es el respaldo del de MET Norway, que se pone encima hora a hora,
-    // viento-metno.js, 2026-12-01); sin key ya es MET Norway (fuentes.js,
-    // 2026-12-05). FUENTE_VIENTO=openmeteo apaga la capa de MET solo con key.
+    // Atmósfera de MET Norway (fuentes.js); encima, el viento de la
+    // instantánea de MET hora a hora (viento-metno.js, 2026-12-01).
     pedirPorZona(
       spots,
       "forecast",
       "forecast_days=2&hourly=windspeed_10m,winddirection_10m,precipitation,cloudcover,pressure_msl&windspeed_unit=kmh",
-      { env: { ...env, FUENTE_VIENTO: "openmeteo" } }
+      { env }
     ),
     historicoPresionPorSpot(),
-    mareaOpenMeteo ? coeficienteMareaCache() : Promise.resolve({}),
+    conMarea ? coeficienteMareaCache() : Promise.resolve({}),
   ]);
   // Solo España y Portugal: la instantánea de MET no tiene los spots de NZ.
   const { vientos: vientosMet, aviso: avisoViento } = await aplicarVientoMet(spots, vientos, { env, cubiertos: SLUGS_ES });
   const usaMet = vientosMet.some((v) => v?.hourly?.fuente_viento?.includes("metno"));
   const fuentes = [...new Set([...fuentesUsadas(marinos), ...fuentesUsadas(vientos), ...(usaMet ? ["metno"] : [])])];
-  const soloOpenMeteo = fuentes.length === 1 && fuentes[0] === "openmeteo";
-  const fuenteOleaje = fuenteDeVariable("marine", "wave_height", env);
-  const baseViento = vientos.find((v) => v?.fuentes_variables)?.fuentes_variables?.windspeed_10m || "openmeteo";
   return spots.map((spot, i) => {
-    const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes, fuenteOleaje);
-    if (!soloOpenMeteo) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
-    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de ${baseViento === "openmeteo" ? "Open-Meteo" : "la previsión general de MET Norway"}`;
+    const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes);
+    if (fuentes.length) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
+    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de la previsión general de MET Norway`;
     return { ...r, fuentesDatos: fuentes };
   });
 }
 
-export function procesarSpot(spot, marino, viento, historicoPresion, coeficientes, fuenteOleaje = "openmeteo") {
+export function procesarSpot(spot, marino, viento, historicoPresion, coeficientes) {
   // Zona del spot (regiones.js): la misma con la que se pidió la serie.
   const zona = zonaDeSpot(spot);
   const tempAguaPorHoraISO = Object.fromEntries(
@@ -863,7 +799,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
   const vientoPorHoraISO = Object.fromEntries(
     horasViento.map((t, i) => [
       t,
-      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "openmeteo" },
+      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "metno" },
     ])
   );
 
@@ -881,11 +817,8 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     if (!(h in HORAS_BLOQUE)) continue;
 
     // Altura del modelo = MAR ABIERTO (la celda del modelo está a varios km
-    // de la costa), corregida si este spot tiene factor (ver factorOleaje()
-    // arriba). Fuera de esa zona el factor es 1 y no toca nada.
-    const alturaCruda = marino.hourly.wave_height[i];
-    const factor = factorOleaje(spot.lat, spot.lon, fuenteOleaje);
-    const alturaOla = alturaCruda === null || alturaCruda === undefined ? alturaCruda : alturaCruda * factor;
+    // de la costa), tal cual (sin factor desde el 2026-12-14, ver arriba).
+    const alturaOla = marino.hourly.wave_height[i];
     const periodoOla = marino.hourly.wave_period[i];
     const dirOlaGrados = marino.hourly.wave_direction[i];
     if (alturaOla === null || alturaOla === undefined) continue;
@@ -913,12 +846,12 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     const ola = orilla
       ? { altura: rangoAltura(alturaOla * orilla.coef * fPlazo), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
       : olaEstatica;
-    // Mar de fondo en la orilla (mar-de-fondo.js): misma corrección de zona
-    // y mismo coeficiente de orilla (o de abrigo) que la ola del spot.
+    // Mar de fondo en la orilla (mar-de-fondo.js): mismo coeficiente de
+    // orilla (o de abrigo) que la ola del spot.
     // Periodo de PICO calibrado con las boyas (periodo-boyas-datos.js).
     const hsFondo = marino.hourly.swell_wave_height?.[i];
     const fondo = marDeFondo(
-      Number.isFinite(hsFondo) ? hsFondo * factor : null,
+      Number.isFinite(hsFondo) ? hsFondo : null,
       periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], factoresFondo),
       orilla ? orilla.coef : olaEstatica.coefAbrigo
     );
@@ -938,8 +871,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       dirOla: dirOlaGrados === null ? null : `${rumboDesdeGrados(dirOlaGrados)} ${Math.round(dirOlaGrados)}°`,
       viento: v ? Math.round(v.viento) : null,
       dirViento: v ? rumboDesdeGrados(v.dirGrados) : null,
-      // De dónde sale el viento de este bloque: "metno" u "openmeteo"
-      // (respaldo, viento-metno.js).
+      // De dónde sale el viento de este bloque: "metno" (viento-metno.js).
       fuenteViento: v && Number.isFinite(v.viento) ? v.fuente : null,
       tempAgua: tempAgua === null || tempAgua === undefined ? null : +tempAgua.toFixed(1),
       precipitacion: pn?.precipitacion ?? null,
@@ -961,9 +893,8 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     actualizado: new Date().toISOString(),
     marea,
     presion,
-    // Fuente del viento de los bloques: "metno", "openmeteo" o
-    // "metno+openmeteo" (2026-12-01, viento-metno.js).
-    fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "openmeteo"),
+    // Fuente del viento de los bloques: "metno" (viento-metno.js).
+    fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "metno"),
     // Mar abierto / zona abrigada y dónde cae la celda del modelo.
     zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
     bloques,
@@ -1530,7 +1461,7 @@ export function camarasDeNZ(camaras) {
 // aparte de la de 30 min de esta respuesta.
 export async function previsionRegionNZ(spots, env, origen, ahora = Date.now(), cargarCamaras = datosCamarasPorSpot, cargarOleajeCamaras = datosOleajeCamaras, cargarWaikato = () => datosWaikato({ origen, ahora })) {
   const [resultados, linz, reservasDoc, camaras, lecturasOleaje, waikato] = await Promise.all([
-    previsionTodosSpots(spots, env, { mareaOpenMeteo: false }).catch((e) =>
+    previsionTodosSpots(spots, env, { conMarea: false }).catch((e) =>
       spots.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon, error: String(e) }))
     ),
     cargarDatosLinz(env, origen, ahora),
@@ -1705,7 +1636,7 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
   const avisosVecinos = revisados.avisos;
 
   // Fuentes de los datos de los spots, para que la página muestre su
-  // atribución (CC BY de Open-Meteo / MET Norway, Copernicus Marine).
+  // atribución (CC BY de MET Norway, Copernicus Marine).
   const fuentesDatos = [...new Set(resultados.flatMap((r) => r.fuentesDatos || []))];
   return { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios };
 }
