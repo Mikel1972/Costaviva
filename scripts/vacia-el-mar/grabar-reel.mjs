@@ -199,7 +199,7 @@ const t0 = Date.now();
 for (const i of lista) {
   if (process.env.SEGUIR && !soloCuadros && existsSync(join(carpeta, `f${String(i).padStart(4, "0")}.png`))) continue;
   const e = G.guion(i / FPS, v, D);
-  await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo, e.z ?? 0); if (e.luz) { window.__vaciaElMar.luz(...e.luz); window.__vaciaElMar.realce(e.realce > 0.01 ? e.realce : null); } }, e);
+  await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo, e.z ?? 0); if (e.luz) { window.__vaciaElMar.luz(...e.luz); window.__vaciaElMar.realce(e.realce > 0.01 ? e.realce : null); } if (e.color) window.__vaciaElMar.color(e.color); }, e);
   if (farol?.desde !== undefined) await p.evaluate(([texto, ver]) => {
     for (const el of document.querySelectorAll(".et")) if (el.querySelector(".txt")?.firstChild?.textContent === texto) el.style.visibility = ver ? "" : "hidden";
   }, [farol.texto, i / FPS >= farol.desde]);

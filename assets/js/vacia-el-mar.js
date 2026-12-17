@@ -803,6 +803,8 @@ function montar(THREE, MapControls, D, H) {
     // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
     pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),
     cuadro: () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
+    // Escala de la rampa de color (<1 = lo hondo más claro), solo para el reel.
+    color: (k) => { U.escalaColor.value = k; pedir(); },
   });
   function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } }
   function pintar(t) {

@@ -9051,6 +9051,45 @@ entra hasta que sube al cielo, con `dEje` 20 → 14: paredes y borde de la
 plataforma legibles. Son ganchos solo de la grabación
 (`__vaciaElMar.luz`/`realce` con `?grabar=1`); la página no cambia.
 
+### Patrón «costa-cañón»: Cantabria v2 (2026-12-17, Mikel)
+
+Mikel rechazó la v1 de Cantabria (8-14 s de azul oscuro liso, sin vuelo por
+un cañón): «haz como el otro [el vasco]. Vete al cañón a un punto más al
+norte y vuelve por él para salir en Santander. La visual aérea del principio
+debe mostrar la costa y el cañón en su totalidad y pon algunos letreros con
+la profundidad y algún punto». `guionCostaCanon` de `guiones.mjs` (zona con
+`patron: "costa-cañon"`, tiempos en `TIEMPOS_COSTA`). La v3 (más alto, subida
+en vertical) le pareció «igual que el otro». **v4** (mismo día, Mikel: «cuando
+va por el cañón, más lento y que se vean los bordes superiores para tener
+perspectiva, menos recorrido de cañón (similar al de costa vasca) y de ahí
+subir para llegar a Santander, darse la vuelta, y ver el llenado, en
+velocidad normal y completo, de principio a fin»): 0-3,5 s aérea de toda la
+costa y los cañones, norte arriba (`aerea`: [x, y, d, elev]), el mar vacío
+en 3,5 s; 3,5-6 baja al tramo; 6-13 recorre solo 22 km del cañón (el surco
+encajado que serpentea por la llanura de −3.500 m; en el talud no se ve un
+cañón sino un campo de cárcavas) a ~3 km/s, mirando hacia la costa a 11 km
+y 16° con el punto mirado 150 m por encima del fondo (`sobreFondo`): el
+surco delante con sus dos bordes y el talud al fondo; carteles de
+profundidad («−3.520 m»…, «fondo del cañón», a la decena, de los datos) y,
+solo en la grabación, luz rasante (`luzCanon`), relieve realzado
+(`realceCanon`) y rampa más clara (`colorCanon`; `luz()`, `realce()` y
+`color()` de `window.__vaciaElMar` con `?grabar=1`); 13-17,5 sube (`cielo`)
+y vuela a Santander mirando al sur; 17,5-19,5 se da la vuelta (mira al
+norte, al fondo vacío); 19,5-24,5 vuelve el mar entero, de −4.191 m a 0
+(`fondo·(1−k)²`: más tiempo en lo somero), separándose hasta
+`finalLlenado`. 25 s + 2 de cierre.
+
+- **Zona `cantabria` v2** (`version: 2` en `ZONAS` de `preparar.mjs`: los
+  ficheros pasan a `cantabria-v2*`): toda la costa, de San Vicente de la
+  Barquera a Castro Urdiales, y mar adentro hasta 44,22° N, con teselas de
+  100 m también en lo hondo (`corte_detalle: -4300`; con la rejilla de 300 m
+  el cañón era un azul liso). 4,8 MB.
+- **Nombres de los cañones**: gacetero de Marine Regions (nombres de GEBCO/
+  SCUFN): «Santander Canyon» (MRGID 4714, 44,0 N −3,633) y «Torrelavega
+  Canyon» (MRGID 4717, 44,283 N −4,0); el eje sale de EMODnet (camino más
+  hondo). Cifras de las etiquetas (EMODnet): cañón de Santander −3.602 m,
+  cabecera −706 m a 24,9 km de Santander, cañón de Torrelavega −4.124 m.
+
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 
 - **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +

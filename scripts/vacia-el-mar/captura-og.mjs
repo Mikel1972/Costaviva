@@ -10,7 +10,7 @@ import { prepararContexto, ORIGEN, RAIZ } from "../../test/navegador/web.mjs";
 import { PAGINAS_VACIA } from "../../functions/_lib/vacia-el-mar.js";
 
 // Nivel de la foto: a medio vaciar, donde se ve lo que cuenta cada zona.
-const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 1000, "cook-strait": 400, nazare: 1500, setubal: 1500 };
+const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 3700, "cook-strait": 400, nazare: 1500, setubal: 1500 };
 const PIE = {
   kaikoura: "What's under the sea off Kaikōura? · costaviva.org",
   vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org",

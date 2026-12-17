@@ -38,7 +38,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const [carpeta, zona = "vasco", carpetaFinos = null] = process.argv.slice(2);
 if (!carpeta) { console.error("Uso: node scripts/vacia-el-mar/preparar.mjs <carpeta> <zona> [carpeta de fuentes finas]"); process.exit(1); }
-const VERSION = 1;
+const VERSION_BASE = 1;   // por zona: `version` en ZONAS
 const TESELA = 128;        // celdas de la rejilla original por tesela de nivel 1
 const TESELA_FINA = 256;   // muestras por tesela fina
 const CORTE_DETALLE = -1500;
@@ -186,25 +186,43 @@ const ZONAS = {
     ],
   },
   // 2026-12-13 (Mikel a un seguidor: «¡Cantabria va en la siguiente!»).
+  // v2 (2026-12-17, Mikel: «la visual aérea del principio debe mostrar la
+  // costa y el cañón en su totalidad»): toda la costa de Cantabria, de San
+  // Vicente de la Barquera a Castro Urdiales, y mar adentro hasta los cañones
+  // de Santander y Torrelavega (nombres y sitio: gacetero de Marine Regions /
+  // GEBCO, MRGID 4714 y 4717; profundidades: EMODnet).
   cantabria: {
-    idioma: "es", nombre: "costa de Cantabria", exageracion: 4, veril_m: -50, factor: 3, teselas: true,
+    idioma: "es", nombre: "costa de Cantabria", exageracion: 4, veril_m: -50, factor: 3, teselas: true, version: 2,
+    // Teselas de 100 m también en lo hondo: el reel recorre el cañón de
+    // Santander a −3.600 m y con la rejilla de 300 m se veía un azul liso.
+    corte_detalle: -4300,
     paradas: [-10, -50, -1000, -3000],
-    vista: { vertical: [-6, 8], horizontal: [-4, 6], ancho_vertical: 0.75 },
+    vista: { vertical: [0, 0], horizontal: [0, 0], ancho_vertical: 0.9 },
     texto_compartir: "¿Qué hay bajo el mar de Cantabria? Baja el mar con el dedo:",
     fuentes: [
       "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
       "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+      "Nombres de los cañones: Marine Regions (gacetero de GEBCO), CC BY 4.0",
     ],
     aviso: "Relieve exagerado ×4 en vertical. No sirve para navegar.",
-    caja: { oeste: -4.05, este: -3.1, sur: 43.36, norte: 44.05 },
+    caja: { oeste: -4.55, este: -3.1, sur: 43.33, norte: 44.22 },
     finos: [],
+    // Las cifras de los `sub` salen de los datos (test/vacia-el-mar.test.js).
     etiquetas: [
-      { de: "Santander" }, { de: "Santoña" }, { de: "Laredo" }, { de: "Castro Urdiales" },
+      { de: "Santander" }, { de: "Cabo Mayor" }, { de: "Comillas" }, { de: "San Vicente de la Barquera" },
+      { de: "Santoña" }, { de: "Laredo" }, { de: "Castro Urdiales" },
       { de: "Bahía de Santander", sub: "casi toda a menos de 10 m" },
       { de: "Veril de 50 m" },
       { de: "Plataforma continental", sub: "llana, entre −100 y −200 m" },
-      { de: "Talud continental", sub: "más de 3.300 m de profundidad" },
-      { de: "Golfo de Bizkaia", sub: "más de 3.600 m, a más de 60 km de Santander" },
+      { de: "Cabecera del cañón de Santander", sub: "más de 700 m a menos de 25 km de Santander" },
+      { de: "Cañón de Santander", sub: "más de 3.600 m de profundidad" },
+      { de: "Cañón de Torrelavega", sub: "más de 4.100 m de profundidad" },
+      { de: "Golfo de Bizkaia", sub: "más de 3.800 m" },
+      // Profundidades por el eje del cañón (lo más hondo a menos de 0,8 km; reel v3).
+      { de: "−3.520 m", sub: "fondo del cañón" },
+      { de: "−3.430 m", sub: "fondo del cañón" },
+      { de: "−2.850 m", sub: "fondo del cañón" },
+      { de: "−1.440 m", sub: "fondo del cañón" },
     ],
   },
   // 2026-12-13 (embudo de Portugal, Mikel): o canhão da Nazaré, primeira zona
@@ -281,6 +299,7 @@ const ZONAS = {
 };
 
 const Z = ZONAS[zona];
+const VERSION = Z?.version ?? VERSION_BASE;
 if (!Z) throw new Error(`Zona sin configurar en ZONAS: ${zona}`);
 const D = JSON.parse(readFileSync(join(carpeta, "datos.json"), "utf8"));
 const buf = readFileSync(join(carpeta, "alturas.f32"));
@@ -351,7 +370,7 @@ for (let tj = 0; Z.teselas && tj * TESELA < ny - 1; tj++) for (let ti = 0; ti * 
   let util = false;
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
     const v = H[(j0 + j) * nx + i0 + i];
-    T[j * tx + i] = v; if (v > CORTE_DETALLE) util = true;
+    T[j * tx + i] = v; if (v > (Z.corte_detalle ?? CORTE_DETALLE)) util = true;
   }
   if (!util) continue;
   const c = cuantizar(T), archivo = `n1-${ti}-${tj}.bin`;
