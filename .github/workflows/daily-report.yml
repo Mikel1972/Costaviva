@@ -593,12 +593,24 @@ jobs:
               }
             })();
           ')
+          # Resumen semanal de lo que aprende el robot de reels (2026-12-17,
+          # «Que el robot aprenda»): los lunes, mejor y peor franja de
+          # publicación y formato, con números (franjas.mjs, sin IA).
+          APRENDIZAJE_REELS=""
+          if [ "$(date -u +%u)" = "1" ] && [ -f datos-robots/marketing/reels-aprendizaje.json ]; then
+            APRENDIZAJE_REELS=$(node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              import { lineaSemanal } from "./scripts/marketing/reels-datos/franjas.mjs";
+              console.log(lineaSemanal(JSON.parse(readFileSync("datos-robots/marketing/reels-aprendizaje.json", "utf8"))));
+            ' 2>/dev/null || echo "")
+          fi
           {
             echo "resultado<<EOF"
             echo "  - Token de Instagram: $TOKEN_ESTADO"
             echo "$PUBLICACIONES"
             echo "  - Posts publicados (24h): $PUBLICADOS_24H"
             echo "  - Borradores esperando aprobación: $PENDIENTES"
+            [ -n "$APRENDIZAJE_REELS" ] && echo "  - $APRENDIZAJE_REELS"
             if [ -n "$METRICAS_24H" ]; then
               echo "  - Métricas medidas (24h):"
               echo "$METRICAS_24H"

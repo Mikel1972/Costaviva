@@ -1,6 +1,6 @@
 {
- "actualizado": "2026-12-17T11:43:22.071Z",
- "nota": "Métricas reales de Instagram de cada reel (48 h a 7 días tras publicar; null = Meta no la da). Puntuación: aprendizaje.mjs.",
+ "actualizado": "2026-12-17T13:59:13.291Z",
+ "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
    "campana": "20261010-reel-condiciones-bakio",
@@ -23,7 +23,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 1541,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-09",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "16:58",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261023-reel-peces-suances",
@@ -46,7 +60,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 1225,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-22",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "21:18",
+    "banda": "noche"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261031-reel-peces-cullera",
@@ -69,7 +97,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 1020,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-31",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261030-reel-peces-santona",
@@ -92,7 +134,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 1019,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-31",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:58",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261101-reel-peces-valencia",
@@ -115,7 +171,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 992,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-01",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "12:54",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261102-reel-peces-burriana",
@@ -138,7 +208,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 972,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-02",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261103-reel-peces-suances",
@@ -161,7 +245,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 948,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-03",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261104-reel-peces-santander",
@@ -184,7 +282,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 924,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-04",
+    "dia": 3,
+    "diaTexto": "mié",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261105-reel-especie-nz-kingfish",
@@ -207,7 +319,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 914,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-05",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "07:03",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261105-reel-peces-santona",
@@ -230,7 +356,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 900,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-05",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261107-reel-peces-cullera",
@@ -253,7 +393,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 852,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-07",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261110-reel-peces-valencia",
@@ -276,7 +430,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 780,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-10",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261112-reel-peces-suances",
@@ -299,7 +467,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 732,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-12",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261114-reel-condiciones-nz-kaiteriteri",
@@ -322,7 +504,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 698,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-14",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261114-reel-peces-santander",
@@ -345,7 +541,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 684,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-14",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261117-reel-peces-santona",
@@ -368,7 +578,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 612,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-17",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261119-reel-black-friday",
@@ -391,7 +615,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 568,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-19",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "05:04",
+    "banda": "madrugada"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261120-reel-calamar",
@@ -414,7 +652,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 535,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-20",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "14:35",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.725,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261121-reel-condiciones-nz-motunau-beach",
@@ -437,7 +689,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 530,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-21",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261122-reel-galicia",
@@ -460,7 +726,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 487,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-22",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "14:21",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261124-reel-normas-lubina",
@@ -483,7 +763,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 444,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-24",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261126-reel-peces-acoruna",
@@ -506,7 +800,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 396,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-26",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261127-reel-black-friday",
@@ -529,7 +837,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 386,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-26",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "19:20",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.68,
+    "retencion": null
+   }
   },
   {
    "campana": "20261127-reel-finde-cantabrico",
@@ -552,7 +874,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 372,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-27",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261128-reel-black-friday",
@@ -575,7 +911,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 367,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-27",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "14:04",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261128-reel-condiciones-nz-moeraki",
@@ -598,7 +948,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 362,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-28",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261128-reel-peces-aguarda",
@@ -621,7 +985,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 348,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-28",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.662,
+    "retencion": null
+   }
   },
   {
    "campana": "20261130-reel-region-cantabria",
@@ -644,7 +1022,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 296,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-30",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "13:22",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261201-reel-normas-dorada",
@@ -667,7 +1059,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 276,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-01",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.51,
+    "retencion": null
+   }
   },
   {
    "campana": "20261203-reel-region-mediterraneo",
@@ -690,7 +1096,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 228,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-03",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261204-reel-finde-mediterraneo",
@@ -713,7 +1133,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 204,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-04",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
@@ -736,7 +1170,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 194,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261205-reel-acierto-calamar",
@@ -759,7 +1207,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 194,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-04",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "19:25",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261205-reel-acierto-nz-calamar",
@@ -782,7 +1244,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 193,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:49",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261205-reel-visibilidad",
@@ -805,7 +1281,21 @@
    },
    "medidoEn": "2026-12-12T20:13:49.940Z",
    "edadHoras": 180,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261206-reel-acierto-b-calamar",
@@ -828,7 +1318,21 @@
    },
    "medidoEn": "2026-12-13T17:01:00.586Z",
    "edadHoras": 173,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-06",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "13:05",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261207-reel-acierto-nz-b-calamar",
@@ -851,7 +1355,21 @@
    },
    "medidoEn": "2026-12-13T18:16:16.239Z",
    "edadHoras": 168,
-   "final": true
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-07",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261208-reel-normas-abadejo",
@@ -874,7 +1392,21 @@
    },
    "medidoEn": "2026-12-15T15:43:51.328Z",
    "edadHoras": 176,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-08",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261210-reel-fondo-vasco",
@@ -897,7 +1429,21 @@
    },
    "medidoEn": "2026-12-17T11:43:22.071Z",
    "edadHoras": 174,
-   "final": true
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-10",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "06:14",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.424,
+    "tasaGuardados": 0.636,
+    "retencion": null
+   }
   },
   {
    "campana": "20261211-reel-snapper-nz",
@@ -920,7 +1466,21 @@
    },
    "medidoEn": "2026-12-16T16:00:53.736Z",
    "edadHoras": 148,
-   "final": false
+   "final": false,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-11",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "01:29",
+    "banda": "madrugada"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261211-reel-finde-atlantico-norte",
@@ -943,7 +1503,21 @@
    },
    "medidoEn": "2026-12-13T09:18:38.169Z",
    "edadHoras": 49,
-   "final": false
+   "final": false,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-11",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   },
   {
    "campana": "20261212-reel-agua-se-enfria",
@@ -966,7 +1540,21 @@
    },
    "medidoEn": "2026-12-17T01:56:37.967Z",
    "edadHoras": 104,
-   "final": false
+   "final": false,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-12",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "18:31",
+    "banda": "tarde"
+   },
+   "duracionS": 17,
+   "derivadas": {
+    "tasaCompartidos": 0.09,
+    "tasaGuardados": 0.149,
+    "retencion": 0.619
+   }
   },
   {
    "campana": "20261213-reel-vacia-el-mar",
@@ -989,7 +1577,45 @@
    },
    "medidoEn": "2026-12-16T16:00:53.736Z",
    "edadHoras": 77,
-   "final": false
+   "final": false,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-13",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "12:01",
+    "banda": "mediodía"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0.514,
+    "tasaGuardados": 0.442,
+    "retencion": 0.772
+   }
+  },
+  {
+   "campana": "20261225-reel-datos-vacia-cantabria",
+   "postId": "18134022748862364",
+   "issueNumber": "881",
+   "publicadoEn": "2026-12-17T07:40:39.383Z",
+   "borrado": true,
+   "borradoVistoEn": "2026-12-17T08:30:00.000Z",
+   "edadHoras": 1,
+   "nota": "v1 borrado por Mikel a los 30 min (fotograma 0 sin texto: 8 espectadores)",
+   "formato": "vacia",
+   "zona": "cantabria",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-17",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "08:40",
+    "banda": "mañana"
+   },
+   "duracionS": 26
   }
  ],
  "resumen": {
@@ -1186,6 +1812,11 @@
     "campana": "20261218-reel-datos-frentes-asturias",
     "puntuacion": -3,
     "rechazada": true
+   },
+   {
+    "campana": "20261225-reel-datos-vacia-cantabria",
+    "puntuacion": -3,
+    "rechazada": true
    }
   ],
   "formatos": {
@@ -1255,9 +1886,9 @@
     "puntuacion": 3.637
    },
    "vacia": {
-    "n": 1,
-    "media": 10.865,
-    "puntuacion": 5.433
+    "n": 2,
+    "media": 3.933,
+    "puntuacion": 2.622
    },
    "frentes": {
     "n": 1,
@@ -1277,6 +1908,11 @@
     "puntuacion": 5.433
    },
    "frentes|asturias|es": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   },
+   "vacia|cantabria|es": {
     "n": 1,
     "media": -3,
     "puntuacion": -1.5

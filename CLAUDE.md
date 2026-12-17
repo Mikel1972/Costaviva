@@ -8631,10 +8631,11 @@ se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram�
   que tocan el robot hacen un ensayo (Rías Baixas, Hauraki, Estrecho).
 - **Cada pasada**: `metricas.mjs` mide los reels publicados (Graph API, mismo
   token; views, reach, saved, shares, total_interactions,
-  ig_reels_avg_watch_time, follows; de 48 h a 7 días) →
+  ig_reels_avg_watch_time, follows; de 24 h a 7 días, con hitos a 24 y 72 h y
+  la franja de publicación: «Lecciones de los reels») →
   `datos-robots/marketing/reels-metricas.json` → `robot.mjs preparar` elige →
   baja los datos de Copernicus Marine → guion (JS puro) → MP4 1080x1920 de
-  17 s con música propia y hoja de contactos JPEG en
+  16,5 s con música propia y hoja de contactos JPEG en
   `assets/marketing/reels/datos/` (commit del bot a main, como
   `robot-reel-instagram.yml`; quedan los 6 últimos y los de Issues abiertos) →
   Issue `marketing` con el formato de #849 (vídeo, hoja, texto, «por qué esta
@@ -8869,6 +8870,66 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
   `thumb_offset` de Instagram en `publicar-pieza.mjs`; `portadaUrl` →
   `cover_url`). Lo comprueba `test/vacia-el-mar.test.js`. En cualquier reel:
   nunca un primer fotograma vacío ni sin texto, y siempre portada elegida.
+
+### Ahora las aplica y las aprende el robot (2026-12-17, Mikel: «Que el robot aprenda»)
+
+Las lecciones de arriba ya no se aplican a mano: el robot de reels de datos
+las **comprueba** en cada borrador y **aprende** de los resultados reales
+cuándo publicar. Sin IA ni APIs de pago.
+
+- **Métricas comparables** (`metricas.mjs`): se mide desde las 24 h (antes
+  48 h) y se guardan dos medidas a edad fija, `hitos.h24` (24-48 h) y
+  `hitos.h72` (72-120 h). Cada reel de `reels-metricas.json` lleva su franja
+  (`publicacion`: día y hora LOCAL de su mercado y banda madrugada/mañana/
+  mediodía/tarde/noche), `cuenta`, `duracionS` (la del registro, que el robot
+  apunta al montar; si no, ffprobe del MP4 o la típica del formato) y
+  `derivadas` (compartidos y guardados por alcance en %, retención = visionado
+  medio / duración). Clave por `postId`: la misma campaña puede tener dos
+  publicaciones (Cantabria v1 y v5). Un reel que ya no existe en Instagram
+  (error 100 de la Graph API) queda `borrado: true`; solo se marca en reels
+  de la cuenta de España o ya medidos (con el token de España no se ven los
+  de otra cuenta). Cantabria v1 (17/12 08:40, `18134022748862364`) está
+  apuntado a mano como borrado.
+- **Lo aprendido** (`franjas.mjs` → `datos-robots/marketing/reels-aprendizaje.json`,
+  lo escribe `metricas.mjs` en cada pasada del robot): puntuación de cada reel
+  contra la mediana de su mercado con el alcance a 72 h (log2, entre −3 y +3),
+  la retención y ½ de la tasa de compartidos; borrado antes de 72 h = −3.
+  Medias bayesianas con K = 3 reels «fantasma» en la media global, por franja
+  (`mercado|día|banda`), por formato y por formato × finde/entre semana ×
+  banda. Los borradores descartados (Issue «not planned») siguen contando −3
+  en su formato (`aprendizaje.mjs`) pero no en ninguna franja: no llegaron a
+  publicarse.
+- **Día y hora** (`elegirFranja`): desde el primer día posible (antelación,
+  `cadaDias`, Issues abiertos del mercado), la mejor de los 7 días siguientes
+  × mañana 09:00 / mediodía 12:00 / tarde 18:30 (NZ 19:30) / noche 21:00, con
+  valor = a priori + franja aprendida + formato en esa banda − 0,15 por día de
+  espera. A priori: «vacía» el fin de semana a las 12:00 (el vasco, domingo
+  13/12 12:01 —no sábado—, fue el mejor con mucho; Cantabria un jueves por la
+  mañana, el peor); el resto, la tarde. Los disparadores, el primer día libre
+  (antes del pico), a la mejor hora. Secuencia común (`diaComun`): el día lo
+  elige el mercado guía (España) libre en los tres; cada mercado su mejor hora
+  ese día. **Una fecha (y hora) pedida a mano manda** (inputs `fecha`/`hora`
+  del workflow o `--fecha`/`--hora`). Las reglas de siempre no cambian (nunca
+  dos «vacía» seguidas, 7 días entre «vacía» por mercado, una cuenta por
+  país). El Issue lo dice arriba: «🕒 Hora elegida: domingo 12:00 — mejor
+  franja aprendida para vacía el mar (franja n=…)». No cambia nada ya
+  programado.
+- **Revisión** (`revision.mjs`, en cada borrador, con ffmpeg sobre el MP4):
+  (1) gancho visible en el fotograma 0 (letras claras sobre la banda oscura
+  de arriba); (2) el primer fotograma no es un mar de un solo color; (3) cierre
+  ≤ 2 s (cola quieta; `video.py` pasa de 2,5 a 2 s, reels de 16,5 s); (4)
+  portada elegida (los de `video.py`, a 1,5 s); (5) en «vacía», nunca más de
+  3 s seguidos de fotogramas casi de un solo color (≥ 95 % de una familia de
+  color y luminancia lisa): la cámara metida en el cañón por debajo de los
+  bordes, todo azul (Cantabria v5 perdía a la gente ahí; mejor la cámara por
+  encima, viendo costa y cañón). Umbrales comprobados con los MP4 reales del
+  14-29/12. Si falla: no hay Issue, la ejecución queda en rojo con el motivo y
+  la combinación formato|zona entra en `reels-revision-fallida.json`, que la
+  saca del elector 60 días (salvo a mano; se quita la línea al arreglar el
+  guion). En un ensayo, solo avisa (y lo pone en `issue.md`).
+- **Informe diario, los lunes**: una línea con la mejor y la peor franja y el
+  mejor y el peor formato, con números (`lineaSemanal`).
+- Tests: `test/reels-franjas.test.js`.
 
 ## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
 
