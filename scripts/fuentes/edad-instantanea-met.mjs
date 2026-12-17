@@ -13,7 +13,7 @@
 //   edad >= REFRESCAR_HORAS (2 h 45 min) o desconocida -> refrescar=true
 //     (con el reloj de 30 min sale una instantánea cada 3 h)
 //   edad > MAX_EDAD_VIENTO_MET_HORAS (6 h) o desconocida -> aviso
-//     (::warning:: en el resumen del run; /prevision estaba en Open-Meteo)
+//     (::warning:: en el resumen del run; /prevision no pone encima su viento)
 //
 // Uso: node scripts/fuentes/edad-instantanea-met.mjs
 //   Escribe refrescar=true|false y edad_horas=… en $GITHUB_OUTPUT y una línea
@@ -42,7 +42,7 @@ export function decidirRefresco({
   const refrescar = edadHoras >= refrescarHoras;
   const alerta = edadHoras > alertaHoras;
   const motivo = alerta
-    ? `más de ${alertaHoras} h: /prevision no podía usar el viento de esta instantánea (sin OPEN_METEO_API_KEY, NZ y el viento-campo se quedan sin datos a las 36 h)`
+    ? `más de ${alertaHoras} h: /prevision no podía usar el viento de esta instantánea (NZ y el viento-campo se quedan sin datos a las 36 h)`
     : refrescar ? `${refrescarHoras} h o más: toca rehacerla` : "reciente";
   return { edadHoras, refrescar, alerta, motivo };
 }

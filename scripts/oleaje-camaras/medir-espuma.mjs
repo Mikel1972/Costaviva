@@ -3,8 +3,9 @@
 // camaras.mjs), la convierte en metros de ola en el spot con la calibración
 // (calibracion.mjs) y la guarda (2026-10-08, "Si hay cámara, utiliza
 // nuestro cálculo"). Lo corre .github/workflows/espuma-camaras.yml cada 30
-// min con luz. SIN IA y sin API de pago: streams y fotos públicas, Open-Meteo
-// (con OPEN_METEO_API_KEY si existe) y las boyas de Copernicus Marine In Situ
+// min con luz. SIN IA y sin API de pago: streams y fotos públicas, el
+// oleaje de Copernicus Marine (IBI y GLOBAL, functions/_lib/fuentes.js;
+// nunca Open-Meteo) y las boyas de Copernicus Marine In Situ
 // (boyas-copernicus.py, fichero --boyas).
 //
 // Qué deja:
@@ -48,7 +49,7 @@ import { CAMARAS_OLEAJE, BANDAS_OLA, FUENTE_POR_SPOT } from "../../functions/_li
 import { aprenderCoefCosta, coefCostaDe, verificarCoefCosta } from "../../functions/_lib/coef-costa.js";
 import { aprenderRelaciones } from "../../functions/_lib/coherencia-vecinos.js";
 import { verdades, parear, aprenderSesgo } from "./sesgo-plazo.mjs";
-import { SPOTS, factorOleaje } from "../../functions/prevision.js";
+import { SPOTS } from "../../functions/prevision.js";
 import { pedirDatosMeteo, fuenteDeVariable } from "../../functions/_lib/fuentes.js";
 import { coeficienteAbrigo } from "../../functions/_lib/oleaje-costero.js";
 
@@ -289,14 +290,12 @@ export async function medirImagen(id, cam) {
   }
 }
 
-// Entorno para pedir el mar de una región: en NZ siempre Open-Meteo (las
-// fuentes gratuitas de mar son Copernicus IBI, que no cubre NZ) y sin
-// sea_level_height_msl (la marea de NZ es la de LINZ).
-export function envMarRegion(region, env = process.env) {
-  if (region !== "nz") return env;
-  const e = { ...env, FUENTE_MAR: "openmeteo" };
-  delete e.FUENTE_OLEAJE; delete e.FUENTE_TEMP_AGUA; delete e.FUENTE_MAREA; delete e.FUENTE_CORRIENTE;
-  return e;
+// Entorno para pedir el mar de una región: el mismo en España y NZ (Copernicus
+// IBI y GLOBAL, functions/_lib/fuentes.js elige la instantánea por la
+// latitud). En NZ sin sea_level_height_msl (la marea es la de LINZ). Antes del
+// 2026-12-14 NZ forzaba Open-Meteo; ya no.
+export function envMarRegion(region, env = process.env) { // eslint-disable-line no-unused-vars
+  return env;
 }
 
 // Mar abierto del modelo en la hora actual en los spots de las cámaras
@@ -333,7 +332,7 @@ async function marAbiertoRegion(ids, region) {
     if (!h || idx < 0) return;
     const hs = h.wave_height?.[idx] ?? null;
     const dir = h.wave_direction?.[idx] ?? null;
-    const hsCorregida = hs === null ? null : +(hs * factorOleaje(s.lat, s.lon, fuente)).toFixed(2);
+    const hsCorregida = hs === null ? null : +hs.toFixed(2);
     // Coeficiente PREVIO del sitio que ve la cámara: 1 si la zona medida es
     // expuesta (Berria aunque el spot sea la bahía de Santoña); si no, el
     // de oleaje-costero.js (1 si el spot no está en la tabla).
@@ -408,7 +407,6 @@ async function archivarPrevisionDia(ahora = Date.now()) {
     const datos = await pedirDatosMeteo("marine",
       `latitude=${spots.map((x) => x.lat).join(",")}&longitude=${spots.map((x) => x.lon).join(",")}&hourly=wave_height,wave_period,wave_direction&timezone=UTC&forecast_days=3`, { env });
     const lista = Array.isArray(datos) ? datos : [datos];
-    const fuente = fuenteDeVariable("marine", "wave_height", env);
     ids.forEach((id, i) => {
       const h = lista[i]?.hourly, sp = spots[i];
       if (!h?.time) return;
@@ -417,7 +415,7 @@ async function archivarPrevisionDia(ahora = Date.now()) {
         const k = Math.round((Date.parse(`${t}:00Z`) - desde) / 3600e3);
         const hs = h.wave_height?.[j];
         if (k < 0 || k >= 72 || !Number.isFinite(hs)) return;
-        const hsC = hs * factorOleaje(sp.lat, sp.lon, fuente);
+        const hsC = hs;
         const ap = coefCostaDe(COEF_COSTA, id, hsC, h.wave_period?.[j] ?? null);
         const coef = ap ? ap.coef : CAMARAS_OLEAJE[id].expuesta ? 1 : coeficienteAbrigo(sp.slug, h.wave_direction?.[j] ?? null);
         orilla[k] = +(hsC * coef).toFixed(2);

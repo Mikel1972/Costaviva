@@ -21,9 +21,9 @@
 // (astronomía pura). Fechas fuera de alcance: condiciones a null con un
 // estado que lo dice, nunca datos de otro día.
 //
-// Fuentes (2026-12-13, el diario sin Open-Meteo): el proxy /meteo/ con
-// `libre=1` (functions/meteo/[api].js), que NUNCA usa Open-Meteo aunque
-// exista OPEN_METEO_API_KEY. Atmósfera: MET Norway (previsión), lo que MET
+// Fuentes (2026-12-13, el diario sin Open-Meteo; desde el 2026-12-14 toda la
+// app): el proxy /meteo/ (functions/meteo/[api].js), solo fuentes libres.
+// Atmósfera: MET Norway (previsión), lo que MET
 // preveía guardado al vuelo (últimos 8 días, pasado-met.js) y el reanálisis
 // ERA5 (días enteros ya pasados, era5.js; llega con ~6 días de retraso). Mar:
 // Copernicus Marine (IBI), de la instantánea de la app, que guarda solo

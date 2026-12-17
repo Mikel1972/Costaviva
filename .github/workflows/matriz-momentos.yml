@@ -79,12 +79,10 @@ jobs:
         if: steps.ya.outputs.saltar != 'true'
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
           TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
           MAX_MOMENTOS: ${{ inputs.max_momentos || '400' }}
         run: |
-          if [ -z "$OPEN_METEO_API_KEY" ]; then echo "::warning::Sin OPEN_METEO_API_KEY: los momentos lejos de un spot con serie se quedan sin condiciones."; fi
           node scripts/aprendizaje/matriz.mjs --max-momentos "$MAX_MOMENTOS"
 
       # «Lo que va encontrando el robot» (2026-12-04): relaciones por especie,

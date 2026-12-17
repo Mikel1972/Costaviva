@@ -1,8 +1,15 @@
-// Sin OPEN_METEO_API_KEY no se llama NUNCA a Open-Meteo (2026-12-05, Mikel:
-// no hay plan comercial y Costaviva cobra suscripciones; el host gratuito
-// es solo para uso no comercial). La web sale de MET Norway (atmósfera) y
-// Copernicus Marine (mar, IBI en España y GLOBAL en NZ), con la misma forma.
-// Sin red: fetch, caché y ASSETS simulados.
+// Nunca Open-Meteo (2026-12-05 la web; 2026-12-14 toda la app y los robots,
+// Mikel: su API gratuita es solo no comercial y Costaviva cobra
+// suscripciones). Salen de MET Norway (atmósfera), ERA5 (pasado), ECMWF
+// Open Data (rachas) y Copernicus Marine (mar, IBI en España, GLOBAL en NZ).
+// Este test:
+//   - simula la red (fetch, caché y ASSETS) y comprueba que ni el proxy, ni
+//     /prevision, ni /viento-campo piden nada a un host de Open-Meteo, ni con
+//     OPEN_METEO_API_KEY o FUENTE_*=openmeteo puestos en el entorno;
+//   - lee TODO el código servido (functions/, assets/, *.html, _headers,
+//     _redirects) y el de los robots (scripts/, .github/) y falla si aparece
+//     un host de Open-Meteo, OPEN_METEO_API_KEY, pedirOpenMeteo y compañía,
+//     un import de open-meteo.js o "openmeteo" como fuente.
 
 import { test, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -10,8 +17,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pedirOpenMeteo, PROXY_PERMITIDO } from "../functions/_lib/open-meteo.js";
-import { pedirDatosMeteo, fuenteDeVariable, envSinOpenMeteo } from "../functions/_lib/fuentes.js";
+import { PROXY_PERMITIDO } from "../functions/_lib/proxy-meteo.js";
+import { pedirDatosMeteo, fuenteDeVariable } from "../functions/_lib/fuentes.js";
 import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
 import { onRequestGet as proxy } from "../functions/meteo/[api].js";
 import { onRequestGet as prevision, SPOTS_ES } from "../functions/prevision.js";
@@ -92,19 +99,8 @@ const sinOpenMeteo = () => {
 
 // --- Pruebas ----------------------------------------------------------------
 
-test("pedirOpenMeteo sin key: error sin_clave y ninguna petición; con key, host comercial", async () => {
-  const urls = [];
-  const f = async (u) => { urls.push(String(u)); return new Response("{}"); };
-  for (const api of ["forecast", "marine", "archive", "historical-forecast", "air-quality"]) {
-    await assert.rejects(pedirOpenMeteo(api, "latitude=1&longitude=2&hourly=x", { fetchImpl: f }), (e) => e.codigo === "sin_clave");
-  }
-  assert.deepEqual(urls, []);
-  await pedirOpenMeteo("marine", "latitude=1&longitude=2&hourly=x", { apiKey: "k", fetchImpl: f });
-  assert.match(urls[0], /^https:\/\/customer-marine-api\.open-meteo\.com\//);
-});
-
-test("sin key, ninguna variable del proxy sale de Open-Meteo, ni con FUENTE_*=openmeteo", () => {
-  const envs = [{}, { FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo", FUENTE_VIENTO: "openmeteo", FUENTE_OLEAJE: "openmeteo" }];
+test("ninguna variable del proxy sale de Open-Meteo, ni con key ni con FUENTE_*=openmeteo", () => {
+  const envs = [{}, { OPEN_METEO_API_KEY: "k", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo", FUENTE_VIENTO: "openmeteo", FUENTE_OLEAJE: "openmeteo" }];
   for (const env of envs) {
     for (const api of Object.keys(PROXY_PERMITIDO)) {
       for (const tipo of ["hourly", "current"]) {
@@ -202,47 +198,71 @@ test("/viento-campo (España y NZ) sin key: de las instantáneas de MET, sin Ope
   sinOpenMeteo();
 });
 
-test("ningún fichero de la web ni de las Functions escribe un host de Open-Meteo, salvo open-meteo.js", () => {
-  const ficheros = [];
+// --- Guardia: nada de Open-Meteo en lo servido ni en los robots -----------
+// Excepciones, cada una con su porqué (leen registros GUARDADOS antes del
+// 2026-12-14 que llevan la etiqueta "openmeteo"; no piden nada a nadie).
+const EXCEPCIONES_ETIQUETA = new Map([
+  ["assets/js/temp-agua-sonda.js", "clasifica salidas antiguas del diario cuya serie se etiquetó \"openmeteo\""],
+]);
+const PROHIBIDO = [
+  [/([a-z-]+\.)?open-meteo\.com\//i, "host de Open-Meteo"],
+  [/OPEN_METEO_API_KEY/, "variable OPEN_METEO_API_KEY"],
+  [/\b(pedirOpenMeteo|urlOpenMeteo|claveOpenMeteo|hayClaveOpenMeteo|envSinOpenMeteo)\b/, "función de Open-Meteo"],
+  [/_lib\/open-meteo\.js|["']\.\/open-meteo\.js/, "import de open-meteo.js"],
+];
+const ETIQUETA = /["'`=]openmeteo["'`\s,;)]/i;
+function ficherosDeCodigo() {
+  const out = [];
   const recorrer = (dir) => {
-    for (const n of readdirSync(join(RAIZ, dir))) {
+    let nombres = [];
+    try { nombres = readdirSync(join(RAIZ, dir)); } catch { return; }
+    for (const n of nombres) {
+      if (n === "node_modules" || n === ".git") continue;
       const r = join(dir, n);
       if (statSync(join(RAIZ, r)).isDirectory()) recorrer(r);
-      else if (/\.(m?js|html)$/.test(n)) ficheros.push(r);
+      else if (/\.(m?js|cjs|html|py|sh|ya?ml|sql|toml)$/.test(n)) out.push(r);
     }
   };
-  recorrer("functions");
-  recorrer("assets/js");
-  for (const n of readdirSync(RAIZ)) if (n.endsWith(".html")) ficheros.push(n);
-  const malos = ficheros.filter((f) => f !== join("functions", "_lib", "open-meteo.js"))
-    .filter((f) => /\b(customer-)?(api|marine-api|archive-api|historical-forecast-api|air-quality-api)\.open-meteo\.com/.test(readFileSync(join(RAIZ, f), "utf8")));
+  for (const d of ["functions", "assets", "scripts", ".github"]) recorrer(d);
+  for (const n of readdirSync(RAIZ)) if (/\.html$/.test(n) || ["_headers", "_redirects"].includes(n)) out.push(n);
+  return out;
+}
+const existe = (r) => { try { statSync(join(RAIZ, r)); return true; } catch { return false; } };
+
+test("guardia: ni un host, ni la key, ni pedirOpenMeteo, ni \"openmeteo\" como fuente en lo servido y los robots", () => {
+  assert.equal(existe("functions/_lib/open-meteo.js"), false, "open-meteo.js no debe volver");
+  const ficheros = ficherosDeCodigo();
+  assert.ok(ficheros.length > 300, `solo ${ficheros.length} ficheros`);
+  const malos = [];
+  for (const f of ficheros) {
+    const txt = readFileSync(join(RAIZ, f), "utf8");
+    for (const [re, que] of PROHIBIDO) if (re.test(txt)) malos.push(`${f}: ${que}`);
+    if (ETIQUETA.test(txt) && !EXCEPCIONES_ETIQUETA.has(f)) malos.push(`${f}: "openmeteo" como fuente`);
+  }
   assert.deepEqual(malos, []);
 });
 
-// --- El diario, sin Open-Meteo aunque haya key (2026-12-13) ----------------
-
-test("envSinOpenMeteo: quita la key y los interruptores a openmeteo, nada más", () => {
-  const e = envSinOpenMeteo({ OPEN_METEO_API_KEY: "k", FUENTE_MAR: "openmeteo", FUENTE_VIENTO: " OpenMeteo ", FUENTE_ATMOSFERA: "metno", OTRA: "x" });
-  assert.deepEqual(e, { FUENTE_ATMOSFERA: "metno", OTRA: "x" });
-  for (const api of Object.keys(PROXY_PERMITIDO)) {
-    for (const v of PROXY_PERMITIDO[api].hourly) assert.notEqual(fuenteDeVariable(api, v, e), "openmeteo", `${api} ${v}`);
+test("guardia: créditos y atribución sin Open-Meteo como fuente actual", () => {
+  for (const i of ["es", "en", "pt"]) {
+    const d = readFileSync(join(RAIZ, `assets/i18n/${i}.js`), "utf8");
+    assert.doesNotMatch(d, /open-meteo\.com/i, i);
+    assert.doesNotMatch(d, /"meteo\.atrib\.openmeteo"/, i);
   }
+  assert.doesNotMatch(readFileSync(join(RAIZ, "assets/js/meteo.js"), "utf8"), /openmeteo:/);
 });
 
-test("proxy /meteo con libre=1: con OPEN_METEO_API_KEY y FUENTE_*=openmeteo, ni una petición a Open-Meteo", async () => {
+test("proxy /meteo con libre=1 (el diario) sigue valiendo; con OPEN_METEO_API_KEY y FUENTE_*=openmeteo en el entorno, ni una petición a Open-Meteo", async () => {
   const env = { OPEN_METEO_API_KEY: "clave-de-prueba", FUENTE_ATMOSFERA: "openmeteo", FUENTE_MAR: "openmeteo" };
   const s = SPOTS_ES[0];
-  for (const [api, vars] of [["forecast", "windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation"], ["marine", "wave_height,sea_level_height_msl,sea_surface_temperature"]]) {
-    const r = await proxy({ ...contexto(`https://costaviva.org/meteo/${api}?latitude=${s.lat}&longitude=${s.lon}&hourly=${vars}&timezone=Europe%2FMadrid&past_days=1&forecast_days=2&libre=1`, env), params: { api } });
-    assert.equal(r.status, 200, api);
-    const d = await r.json();
-    assert.ok(!d.fuentes_datos.includes("openmeteo"), `${api}: ${d.fuentes_datos}`);
+  for (const libre of ["&libre=1", ""]) {
+    for (const [api, vars] of [["forecast", "windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation"], ["marine", "wave_height,sea_level_height_msl,sea_surface_temperature"]]) {
+      const r = await proxy({ ...contexto(`https://costaviva.org/meteo/${api}?latitude=${s.lat}&longitude=${s.lon}&hourly=${vars}&timezone=Europe%2FMadrid&past_days=1&forecast_days=2${libre}`, env), params: { api } });
+      assert.equal(r.status, 200, api);
+      const d = await r.json();
+      assert.ok(!d.fuentes_datos.includes("openmeteo"), `${api}: ${d.fuentes_datos}`);
+    }
   }
   sinOpenMeteo();
-  // Sin libre=1 y con key, el mismo env sí iría a Open-Meteo: la prueba vale.
-  pedidas.length = 0;
-  await proxy({ ...contexto(`https://costaviva.org/meteo/marine?latitude=${s.lat}&longitude=${s.lon}&hourly=wave_height&timezone=Europe%2FMadrid&forecast_days=1`, env), params: { api: "marine" } });
-  assert.ok(pedidas.some((u) => HOSTS_OPEN_METEO.test(u)), "control: con key y FUENTE_MAR=openmeteo pide a Open-Meteo");
   const mala = await proxy({ ...contexto(`https://costaviva.org/meteo/marine?latitude=${s.lat}&longitude=${s.lon}&hourly=wave_height&forecast_days=1&libre=0`), params: { api: "marine" } });
   assert.equal(mala.status, 400);
 });

@@ -309,7 +309,7 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
   // Avisos del agua (assets/js/avisos-agua.js). extras.agua: { diarios: Map
   // fecha -> °C del día (agua-diaria/ de Copernicus), clima: climatología del
   // spot (climatologia-agua/, reanálisis de Copernicus 2016-2025) }. null =
-  // sin dato de ese día o sin climatología (no se adivina). Nada de Open-Meteo.
+  // sin dato de ese día o sin climatología (no se adivina).
   const ea = extras.agua?.diarios && extras.agua?.clima ? estadoAgua(extras.agua.diarios, m.fecha, extras.agua.clima) : null;
   const avisosAgua = {
     ola_calor_marina: ea?.estado ?? null,
@@ -574,7 +574,7 @@ async function main() {
     if (!r.ok) throw new Error(`guardar matriz_momentos: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
   // Solo recuentos (repo público).
-  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin, ${conCaudal} con caudal del río, ${conRadar} con corriente de radar HF, ${conAgua} con aviso del agua de Copernicus), ${fuera.length} borrados, ${llamadas} llamadas a Open-Meteo. Fuera: ${JSON.stringify(descartes)}.`;
+  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin, ${conCaudal} con caudal del río, ${conRadar} con corriente de radar HF, ${conAgua} con aviso del agua de Copernicus), ${fuera.length} borrados, ${llamadas} llamadas a las fuentes libres. Fuera: ${JSON.stringify(descartes)}.`;
   console.log(resumen);
   if (process.env.GITHUB_STEP_SUMMARY) { const { appendFileSync } = await import("node:fs"); appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${resumen}\n`); }
 }

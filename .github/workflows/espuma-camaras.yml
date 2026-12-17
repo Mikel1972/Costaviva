@@ -12,7 +12,7 @@ name: Oleaje por cámara (espuma de las webcams)
 #     /prevision enseñe "según cámara, HH:MM", y la miniatura en el bucket
 #     oleaje-camaras para etiquetar-olas.html.
 #
-# SIN IA (regla de coste de Mikel): píxeles, Open-Meteo y boyas de
+# SIN IA (regla de coste de Mikel): píxeles, Copernicus Marine (modelo) y boyas de
 # Copernicus (licencia comercial con atribución). Todas las cámaras en UNA
 # ejecución (en paralelo) para gastar pocos minutos de Actions.
 #
@@ -108,10 +108,6 @@ jobs:
       - name: Medir espuma y estimar la ola
         if: steps.luz.outputs.hay == 'true'
         env:
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
-          FUENTE_MAR: ${{ vars.FUENTE_MAR }}
-          FUENTE_OLEAJE: ${{ vars.FUENTE_OLEAJE }}
-          FUENTE_MAREA: ${{ vars.FUENTE_MAREA }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FORZAR_LUZ: ${{ inputs.forzar_luz }}
         run: node scripts/oleaje-camaras/medir-espuma.mjs --boyas /tmp/boyas.json $([ "$FORZAR_LUZ" = "true" ] && echo --forzar-luz)

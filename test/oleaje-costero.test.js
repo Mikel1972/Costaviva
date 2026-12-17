@@ -1,5 +1,5 @@
 // Oleaje en mar abierto frente a "en la playa" (functions/_lib/oleaje-costero.js),
-// factor de Gipuzkoa solo para mar abierto y con Open-Meteo, y la métrica de
+// sin factor de Gipuzkoa (era solo para Open-Meteo, 2026-12-14), y la métrica de
 // espuma de las webcams (scripts/oleaje-camaras/espuma.mjs).
 // Lógica pura: sin red, sin Supabase, sin secretos. Corre en tests.yml.
 
@@ -9,7 +9,8 @@ import { readFileSync } from "node:fs";
 import {
   ABRIGO_SPOTS, coeficienteAbrigo, coeficienteDesdeParametros, oleajeCostero, zonaOleaje, rangoAltura, distanciaKm,
 } from "../functions/_lib/oleaje-costero.js";
-import { factorOleaje, procesarSpot, SPOTS } from "../functions/prevision.js";
+import * as PREV from "../functions/prevision.js";
+const { procesarSpot, SPOTS } = PREV;
 import {
   medirEspuma, huella, similitud, umbralRotura, coeficienteRelativo, ROI_CAMARAS,
 } from "../scripts/oleaje-camaras/espuma.mjs";
@@ -52,18 +53,17 @@ test("la transición es continua y el ángulo da la vuelta por 0°", () => {
 });
 
 test("caso real 2026-10-08: Hondarribia 2,98 m crudo ×1,38 → mar abierto 3,7–4,5 m, en la playa ~0,6 m", () => {
-  const marAbierto = 2.98 * factorOleaje(43.3736, -1.7964);
+  const marAbierto = 2.98 * 1.38; // el ×1,38 de entonces (Open-Meteo)
   const o = oleajeCostero("hondarribia", marAbierto, 323);
   assert.deepEqual(o.alturaMarAbierto, [3.7, 4.5]);
   assert.deepEqual(o.altura, [0.6, 0.7]);
   assert.equal(o.coefAbrigo, 0.15);
 });
 
-test("×1,38 de Gipuzkoa: solo dentro de la caja y solo con Open-Meteo", () => {
-  assert.equal(factorOleaje(43.3736, -1.7964), 1.38);
-  assert.equal(factorOleaje(43.3736, -1.7964, "openmeteo"), 1.38);
-  assert.equal(factorOleaje(43.3736, -1.7964, "copernicus"), 1);
-  assert.equal(factorOleaje(43.3225, -2.42), 1); // Ondarroa, Bizkaia
+test("sin ×1,38 de Gipuzkoa desde el 2026-12-14 (solo valía para Open-Meteo)", () => {
+  assert.equal(PREV.factorOleaje, undefined);
+  const src = readFileSync(new URL("../functions/prevision.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /FACTOR_OLEAJE_GIPUZKOA/);
 });
 
 test("rangoAltura: ±10 % y nunca negativo; null si no hay dato", () => {
@@ -96,8 +96,9 @@ test("procesarSpot: en Hondarribia `altura` es la playa y `alturaMarAbierto` el 
   const viento = { hourly: { time: horas, windspeed_10m: [20, 20], winddirection_10m: [300, 300], precipitation: [0, 0], cloudcover: [20, 20], pressure_msl: [1015, 1015] } };
   const r = procesarSpot(spot, marino, viento, null, null);
   const b = r.bloques[0];
-  assert.deepEqual(b.alturaMarAbierto, [3.7, 4.5]);
-  assert.deepEqual(b.altura, [0.6, 0.7]);
+  // Sin el ×1,38 (2026-12-14): el mar abierto es el del modelo tal cual.
+  assert.deepEqual(b.alturaMarAbierto, [2.7, 3.3]);
+  assert.deepEqual(b.altura, oleajeCostero("hondarribia", 2.98, 323).altura);
   assert.equal(r.zonaOleaje.tipo, "abrigada");
 });
 

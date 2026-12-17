@@ -45,7 +45,7 @@ export async function previsionDeSpot(slug, region = "es") {
   const datos = await json(`${BASE_URL}/prevision${region === "nz" ? "?region=nz" : ""}`);
   const spot = datos.spots.find((s) => s.slug === slug);
   if (!spot || spot.error || !spot.bloques?.length) throw new Error(`/prevision no trae datos de "${slug}"`);
-  return { spot, fuentes: datos.fuentesDatos || ["openmeteo"] };
+  return { spot, fuentes: datos.fuentesDatos || [] };
 }
 
 // Mismo cálculo que la ficha de la app: serie horaria de /meteo + índice.

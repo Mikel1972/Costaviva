@@ -11,7 +11,7 @@
 //
 // Nunca Open-Meteo (2026-12-14, Mikel: su API gratuita es solo para uso no
 // comercial y no hay plan de pago). Antes había interruptores FUENTE_* y una
-// pata de Open-Meteo con OPEN_METEO_API_KEY; ya no existen: no hay a qué
+// pata de Open-Meteo con su clave de pago; ya no existen: no hay a qué
 // cambiar. test/sin-open-meteo.test.js lo vigila en toda la web y los robots.
 //
 // Cada respuesta lleva `fuentes_datos` (lista de fuentes usadas) y

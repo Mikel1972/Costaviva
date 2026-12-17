@@ -987,9 +987,9 @@ function horaActualISO(zona = Regiones.ZONA_POR_DEFECTO) {
   return Regiones.horaLocalISO(zona);
 }
 const consultaZona = (lat, lon) => Regiones.paramZona(Regiones.zonaPorCoordenadas(lat, lon));
-// El diario sin Open-Meteo (2026-12-13, Costaviva es comercial): todas sus
-// peticiones al proxy /meteo/ van con libre=1, que nunca usa Open-Meteo aunque
-// exista OPEN_METEO_API_KEY (functions/meteo/[api].js, envSinOpenMeteo).
+// El diario sin Open-Meteo (2026-12-13, Costaviva es comercial; desde el
+// 2026-12-14 toda la app): sus peticiones al proxy /meteo/ van con libre=1,
+// que el proxy acepta y ya no cambia nada (solo hay fuentes libres).
 // Atmósfera de MET Norway / ERA5, mar de Copernicus Marine, rachas de ECMWF.
 const meteoLibre = (api, consulta) => pedirMeteo(api, consulta, { libre: true });
 

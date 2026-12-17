@@ -18,11 +18,12 @@ import * as VA from "../assets/js/ventana-actividad.js";
 import { lunaDeFecha } from "../assets/js/condiciones-salida.js";
 import { SPOTS, procesarSpot, pedirPorZona } from "../functions/prevision.js";
 import { ejeHorario, ventanaDeConsulta } from "../functions/_lib/eje-horario.js";
-import { validarConsultaProxy } from "../functions/_lib/open-meteo.js";
+import { validarConsultaProxy } from "../functions/_lib/proxy-meteo.js";
 import { isoLocalSpot } from "../functions/_lib/oleaje-camaras.js";
 import { consultasMeteo } from "../functions/_lib/seo/indice-hoy.js";
 import { foto } from "./fixtures/escenarios-zona.mjs";
 import { SPOTS_NZ } from "../functions/_lib/nz/spots-nz.js";
+import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 const DATOS = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
@@ -227,17 +228,19 @@ test("Canarias: /prevision coge el bloque y la marea de la hora de Canarias", ()
 
 test("pedirPorZona: una consulta por zona y la respuesta en el orden de los spots", async () => {
   const lista = [SPOTS.find((s) => s.slug === "mundaka"), LAS_PALMAS, SPOTS.find((s) => s.slug === "cadiz"), SPOTS.find((s) => s.slug === "corralejo"), SPOTS.find((s) => s.slug === "nazare")];
+  const ahora = Date.now();
+  const inicio = new Date(Math.floor(ahora / 86400e3) * 86400e3 - 86400e3).toISOString();
+  const inst = { generado_en: new Date(ahora - 3600e3).toISOString(), inicio, horas: 96, puntos: lista.map((s) => ({ id: s.slug, tipo: "spot", lat: s.lat, lon: s.lon, wh: new Array(96).fill(1) })) };
   const urls = [];
   const fetchImpl = async (url) => {
     urls.push(String(url));
-    const sp = new URL(url).searchParams;
-    const lats = sp.get("latitude").split(",");
-    return new Response(JSON.stringify(lats.map((lat) => ({ latitude: +lat, timezone: sp.get("timezone"), hourly: { time: [] } }))), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify(inst), { status: 200, headers: { "content-type": "application/json" } });
   };
-  const r = await pedirPorZona(lista, "marine", "forecast_days=2&hourly=wave_height", { env: { OPEN_METEO_API_KEY: "k", FUENTE_MAR: "openmeteo" }, fetchImpl });
-  assert.equal(urls.length, 3);
+  vaciarMemoriaInstantaneas();
+  const r = await pedirPorZona(lista, "marine", "forecast_days=2&hourly=wave_height", { env: {}, fetchImpl });
   assert.deepEqual(r.map((x) => x.timezone), ["Europe/Madrid", "Atlantic/Canary", "Europe/Madrid", "Atlantic/Canary", "Europe/Lisbon"]);
-  assert.deepEqual(r.map((x) => x.latitude), lista.map((s) => s.lat));
+  assert.deepEqual(r.map((x) => x.fuentes_datos), lista.map(() => ["copernicus"]));
+  assert.ok(urls.every((u) => !/open-meteo/.test(u)));
 });
 
 // ---------------------------------------------------------------------------
