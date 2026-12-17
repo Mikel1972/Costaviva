@@ -27,7 +27,7 @@ export function mareaNZRespuesta(context, idioma, slug) {
   if (spot) {
     return conCache(context, async () => {
       const d = await datosMareaNZ(context, spot);
-      return { html: conExtraMareasNZ(NZ[idioma].paginaMarea(spot, SPOTS, d).html, spot, d.dias, idioma), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+      return { html: conExtraMareasNZ(NZ[idioma].paginaMarea(spot, SPOTS, d).html, spot, d.dias, idioma, Date.now(), d.semana || []), ttl: d.completa ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
     });
   }
   // Pueblos de NZ sin spot (2026-11-30): igual que /en/tides/<pueblo>, solo
@@ -38,7 +38,7 @@ export function mareaNZRespuesta(context, idioma, slug) {
   return conCache(context, async () => {
     let d = await datosMareaNZ(context, pueblo);
     if (!d.dias.length && pueblo.puerto_linz.tabla) d = await datosMareaNZ(context, { ...pueblo, puerto_linz: { ...pueblo.puerto_linz, tabla: null } });
-    return { html: conExtraMareasNZ(NZ[idioma].paginaMarea(pueblo, SPOTS, { dias: d.dias }).html, pueblo, d.dias, idioma), ttl: d.dias.length ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
+    return { html: conExtraMareasNZ(NZ[idioma].paginaMarea(pueblo, SPOTS, { dias: d.dias }).html, pueblo, d.dias, idioma, Date.now(), d.semana || []), ttl: d.dias.length ? TTL_CON_DATOS_S : TTL_SIN_DATOS_S };
   });
 }
 

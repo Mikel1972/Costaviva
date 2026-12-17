@@ -90,6 +90,13 @@ export function cercanosNZ(todos, spot, n = 6) {
     .map((s) => ({ ...s, km: distanciaKm(spot, s) })).sort((a, b) => a.km - b.km).slice(0, n);
 }
 
+// Mareas cercanas (2026-12-14): spots y pueblos de NZ (los pueblos solo
+// tienen página de mareas), con su distancia. Enlaces entre vecinos.
+export function cercanosMareaNZ(todos, lugar, n = 6) {
+  return [...spotsNZ(todos), ...PUEBLOS_NZ].filter((s) => s.slug !== lugar.slug)
+    .map((s) => ({ ...s, km: distanciaKm(lugar, s) })).sort((a, b) => a.km - b.km).slice(0, n);
+}
+
 // Especies de un spot de NZ por modalidad (área de MPI del spot).
 export function especiesDeSpotNZ(datos, spot, mes) {
   const porModalidad = {};
@@ -108,7 +115,7 @@ export function especiesDeSpotNZ(datos, spot, mes) {
 // ---------------------------------------------------------------------------
 // Piezas comunes
 // ---------------------------------------------------------------------------
-export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes: "€3.99", ano: "€34.99" }) {
+export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes: "€3.99", ano: "€34.99" }, href = "/login?alta=1") {
   return `<section class="cta" aria-label="Try Costaviva">
   <p class="cta-titulo">${esc(titulo)}</p>
   <ul class="cta-lista">
@@ -117,12 +124,19 @@ export function ctaEn(titulo = "Try Costaviva free for 14 days", precios = { mes
     <li>Fishing log with the conditions of every catch</li>
     <li>Private groups to share spots and trips</li>
   </ul>
-  <a class="cta-boton" href="/login?alta=1">Start free →</a>
+  <a class="cta-boton" href="${esc(href)}">Start free →</a>
   <p class="cta-sub">No card needed. Then ${precios.mes}/month or ${precios.ano}/year.</p>
 </section>`;
 }
 // Páginas de NZ: precio en NZD (2026-11-28; antes decía euros).
-const ctaNZ = (titulo) => ctaEn(titulo, { mes: PRECIO_NZ.mesEn, ano: PRECIO_NZ.anoEn });
+// Destino (2026-12-14, medida nz-mareas-clics): /empieza en inglés, la
+// entrada de NZ con los precios en NZD, en vez de /login?alta=1 (que en
+// /en/ no llevaba ni idioma ni de dónde venía la persona). La campaña dice
+// qué tipo de página fue; la fuente y el medio los añade el middleware según
+// de dónde llegó la visita (hrefConOrigen de _lib/visitas.js). Sin fuente
+// (entrada directa) /empieza no guarda origen, como antes.
+export const hrefEmpiezaNZ = (campana = "seo-nz") => `/empieza?lang=en&utm_campaign=${campana}`;
+const ctaNZ = (titulo, campana = "seo-nz") => ctaEn(titulo, { mes: PRECIO_NZ.mesEn, ano: PRECIO_NZ.anoEn }, hrefEmpiezaNZ(campana));
 
 function bloqueNormativa(region) {
   const n = normativaArea(region);
@@ -216,7 +230,7 @@ ${lista.map((e) => `<tr${e.ahora && e.meses.length < 12 ? ' class="ahora"' : ""}
 </tbody></table></div>`;
 }
 
-const kmTexto = (km) => String(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
+export const kmTexto = (km) => String(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
 
 // Título y descripción propios de alguna ficha de spot de NZ, según lo que
 // se busca en Search Console (medida mareas-nz-kawakawa-ctr, 2026-12-12).
@@ -257,7 +271,7 @@ export function paginaSpotNZ(spot, todos, d) {
 <h1>Fishing at ${esc(spot.nombre)}</h1>
 <p class="intro">${esc(intro)}</p>
 ${condicionesHoy(spotPrev, spot)}
-${ctaArriba("en", "spot")}
+${ctaArriba("en", "spot", hrefEmpiezaNZ("seo-nz-spots"))}
 ${bloqueReservas(reservas)}
 <section aria-labelledby="t-especies"><h2 id="t-especies">What you can catch at ${esc(spot.nombre)}</h2>
 <p class="nota">Species of the MPI ${esc(AREAS_MPI[spot.region]?.nombre || "")} area and their season. Highlighted: in season in ${esc(mesLargoEn(mes))}.</p>
@@ -265,7 +279,7 @@ ${tablaEspeciesEn(porModalidad)}</section>
 ${bloqueProfundidadNZ(profundidad, spot.slug, "en")}
 ${bloqueCamarasNZ(spot.slug, "en")}
 ${bloqueNormativa(spot.region)}
-${ctaNZ(`Fish smarter at ${spot.nombre}`)}
+${ctaNZ(`Fish smarter at ${spot.nombre}`, "seo-nz-spots")}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Nearby spots</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="/en/spots/${esc(s.slug)}">${esc(s.nombre)}</a> <span class="nota">${kmTexto(s.km)} km</span> · <a href="/en/tides/${esc(s.slug)}">tides</a></li>`).join("")}</ul>
 ${zona ? `<p><a href="/en/spots/region/${esc(zona.slug)}">All spots in ${esc(zona.nombre)} →</a></p>` : ""}
@@ -353,6 +367,29 @@ export function mareasDiasNZ(eventos, ahora = Date.now()) {
     .map((e) => ({ dia: fecha(e.t) === hoy ? "today" : "tomorrow", fechaISO: fecha(e.t), tipo: e.tipo, hora: hora(e.t), altura: Math.round(e.h * 100) / 100, pasada: e.t < ahora }));
 }
 
+// Los próximos 7 días (hoy incluido, hora de NZ) de un puerto de LINZ, para
+// la tabla «next 7 days» (2026-12-14, medida nz-mareas-clics: «kawhia tides
+// next 7 days», «… tides tomorrow»). [{ fechaISO, pleamares: [{hora,
+// altura}], bajamares: [...] }]. Solo formatea los eventos de esos días
+// (~28): la lista del puerto ya está memorizada (eventosDePuerto).
+export function mareasSemanaNZ(eventos, ahora = Date.now(), n = 7) {
+  const fecha = (t) => FMT_FECHA_NZ.format(new Date(t));
+  const hora = (t) => FMT_HORA_NZ.format(new Date(t));
+  const hoy = fecha(ahora);
+  const porDia = new Map();
+  for (const e of eventos || []) {
+    if (!(e.t > ahora - DIA_MS && e.t < ahora + (n + 1) * DIA_MS)) continue;
+    const f = fecha(e.t);
+    if (f < hoy) continue;
+    if (!porDia.has(f)) {
+      if (porDia.size >= n) continue;
+      porDia.set(f, { fechaISO: f, pleamares: [], bajamares: [] });
+    }
+    porDia.get(f)[e.tipo === "pleamar" ? "pleamares" : "bajamares"].push({ hora: hora(e.t), altura: Math.round(e.h * 10) / 10 });
+  }
+  return [...porDia.values()];
+}
+
 // Título de /en/tides/nz-* (2026-12-12, medida mareas-nz-kawakawa-ctr). El
 // de 2026-11-28 («X tides today and tomorrow: high & low tide times», por
 // «kawakawa bay tides», «… tomorrow», «high tide … today») no dio clics en
@@ -360,10 +397,18 @@ export function mareasDiasNZ(eventos, ahora = Date.now()) {
 // Ahora «&» y el motivo de la visita, la pesca. El más largo que quepa en
 // TITULO_MAX sin la marca; si no cabe ninguno, el último y acortarTitulo()
 // recorta la cola como siempre.
+//
+// 2026-12-14 (medida nz-mareas-clics; la de arriba no llegó a medir nada:
+// Search Console va con 3 días de retraso): las búsquedas son «kawakawa bay
+// tides», «high tide kawakawa bay today», «… tides tomorrow», «… tide times»,
+// «kawhia tides next 7 days»; nadie busca «for fishing». Ahora, si cabe, la
+// tabla de 7 días que la página enseña (mareasSemanaNZ).
 export function tituloMareaNZ(nombre) {
   const opciones = [
-    `${nombre} tides today & tomorrow: high & low tide times for fishing`,
+    `${nombre} tides: today, tomorrow & 7-day high & low tide times`,
     `${nombre} tides today & tomorrow: high & low tide times`,
+    `${nombre} tides today, tomorrow & next 7 days`,
+    `${nombre} tides today & tomorrow`,
   ];
   return `${opciones.find((t) => t.length <= TITULO_MAX) || opciones[opciones.length - 1]} | Costaviva`;
 }
@@ -392,24 +437,24 @@ ${dias.map((e) => `<tr${e.pasada ? ' class="nota"' : ""}><td>${e.dia === "today"
 </tbody></table></div>`
     : `<p class="nota">Tide times are not available for this spot right now.</p>`;
   const filas = (spotPrev?.bloques || []).map((x) => `<tr><td>${esc(x.hora)}</td><td>${x.altura?.[0]}–${x.altura?.[1]} m</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${x.tempAgua} °C` : "–"}</td></tr>`).join("");
-  const cercanos = cercanosNZ(todos, spot, 6);
+  const cercanos = cercanosMareaNZ(todos, spot, 6);
   const cuerpo = `${migasHtml(migas, "en")}
-<h1>${esc(spot.nombre)} tides today and tomorrow</h1>
+<h1>${esc(spot.nombre)} tide times today and tomorrow</h1>
 ${spot.pueblo ? `<p class="intro">High and low tides at ${esc(spot.nombre)} from the official LINZ predictions for ${esc(spot.puerto_linz.nombre)}, the tide port at ${esc(spot.nombre)} itself.</p>` : ""}
 ${m ? `<section class="tarjeta hoy" aria-labelledby="t-ahora"><h2 id="t-ahora">Tide now</h2>
 <div class="datos"><div class="dato"><span class="dato-etq">Now</span><span class="dato-val">${esc(String(m.altura))} m ${m.tendencia === "subiendo" ? "▲ rising" : m.tendencia === "bajando" ? "▼ falling" : ""}</span></div>
 ${pleamar ? `<div class="dato"><span class="dato-etq">Next high tide</span><span class="dato-val">${esc(textoEvento(pleamar))}</span></div>` : ""}
 ${bajamar ? `<div class="dato"><span class="dato-etq">Next low tide</span><span class="dato-val">${esc(textoEvento(bajamar))}</span></div>` : ""}</div></section>` : ""}
-${ctaArriba("en", "marea")}
+${ctaArriba("en", "marea", hrefEmpiezaNZ("seo-nz-tides"))}
 <section aria-labelledby="t-tabla"><h2 id="t-tabla">High and low tides today and tomorrow</h2>
 ${tabla}
 ${notaMareaLinz(m?.puerto || (spot.puerto_linz ? { ...spot.puerto_linz, metodo: spot.puerto_linz.tabla ? "tabla" : "secundario" } : null))}</section>
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">Waves and wind for the next hours</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">Time</th><th scope="col">Waves</th><th scope="col">Wind</th><th scope="col">Water</th></tr></thead><tbody>${filas}</tbody></table></div>
 <p class="nota">Marine weather: MET Norway (CC BY 4.0) and Generated using E.U. Copernicus Marine Service Information. Model forecast, offshore values may differ at the shore.</p></section>` : ""}
-${ctaNZ()}
+${ctaNZ(spot.pueblo ? undefined : `Plan your fishing at ${spot.nombre}: hour-by-hour fishing index`, "seo-nz-tides")}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Tides at nearby spots</h2>
-<ul class="chips">${cercanos.map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)}</a></li>`).join("")}</ul>
+<ul class="chips">${cercanos.map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)} tides</a> <span class="nota">${kmTexto(s.km)} km</span></li>`).join("")}</ul>
 ${zona ? `<p><a href="/en/tides/region/${esc(zona.slug)}">All tides in ${esc(zona.nombre)} →</a></p>` : ""}</section>
 ${spot.pueblo
     ? `<p><a href="/en/spots/${esc(spot.spotCercano.slug)}">Nearest fishing spot: ${esc(spot.spotCercano.nombre)} (${esc(String(spot.spotCercano.km))} km): species, season and rules →</a></p>`
