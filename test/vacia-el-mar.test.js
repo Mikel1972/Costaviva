@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -168,7 +168,7 @@ test("three.js alojado aquí con su licencia MIT", () => {
 test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
   const dir = join(RAIZ, "assets/vacia-el-mar/zonas");
   const peso = (ruta) => { const st = statSync(ruta); if (!st.isDirectory()) return st.size; return execFileSync("du", ["-sb", ruta], { encoding: "utf8" }).split("\t")[0] * 1; };
-  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait", "nazare", "kaikoura"]) {
+  for (const id of ["asturias", "tenerife", "rias-baixas", "cantabria", "cook-strait", "nazare", "kaikoura", "setubal"]) {
     const D = zona(id);
     const total = peso(join(dir, `${id}.json`)) + peso(join(dir, D.alturas)) + peso(join(dir, D.alturas.replace(/\.bin$/, "")));
     assert.ok(total < 8e6, `${id}: ${(total / 1e6).toFixed(1)} MB`);
@@ -223,42 +223,169 @@ test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo enter
   assert.deepEqual(puntoEje([[0, 0], [10, 0]], 0.5), [5, 0]);
 });
 
-// Nazaré (2026-12-13, Mikel): primera zona en portugués, con el patrón
-// «ciudad-cañón» (storyboard de Mikel): sobre la Nazaré con el mar ya
-// bajando, mar adentro por encima del cañón, entra por el final, lo recorre
-// hasta la cabecera, sube al cielo, gira y el mar vuelve.
-test("nazaré: patrón ciudad-cañón, del pueblo al final del cañón y de vuelta por dentro, rótulos en pt", () => {
-  const D = zona("nazare"), c = ZONAS_REEL.nazare, G = GUIONES_ZONAS.nazare;
-  const T = TIEMPOS_CC, v = { x: 0, y: 0, d: 100 };
-  assert.equal(D.idioma, "pt");
+// Altura (m) de la zona en (x, y) km: la tesela más fina que la cubre o la rejilla general.
+function alturaZona(D, x, y) {
+  const bin = (f) => { const b = readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", f)); return new Uint16Array(b.buffer, b.byteOffset, b.byteLength / 2); };
+  D._t ??= [...D.teselas].sort((a, b) => b.nivel - a.nivel);
+  for (const t of D._t) {
+    const i = (x - t.x0) / t.paso_km, j = (t.y0 - y) / t.paso_km;
+    if (i >= 0 && j >= 0 && i <= t.nx - 1 && j <= t.ny - 1) { t._q ??= bin(t.archivo); return t.min_m + t._q[Math.round(j) * t.nx + Math.round(i)] / 65535 * (t.max_m - t.min_m); }
+  }
+  D._q ??= bin(D.alturas);
+  const i = Math.round((x + D.ancho_km / 2) / D.paso_km - 0.5), j = Math.round((D.alto_km / 2 - y) / D.paso_km - 0.5);
+  return D.min_m + D._q[j * D.nx + i] / 65535 * (D.max_m - D.min_m);
+}
+const masHondoCerca = (D, x, y, r = 0.8) => { let m = Infinity; for (let dx = -r; dx <= r + 1e-9; dx += 0.1) for (let dy = -r; dy <= r + 1e-9; dy += 0.1) m = Math.min(m, alturaZona(D, x + dx, y + dy)); return m; };
+
+// Variante «trepar la pared final» (2026-12-14, Mikel tras ver los reels de
+// la Nazaré y Kaikōura): más despacio por el cañón, trepa la pared final con
+// la cámara baja y sale al cielo con la cabecera y la costa en el encuadre.
+function comprobarTrepar(id, D, c, G, { orilla = true } = {}) {
+  const T = G.tiempos, v = { x: 0, y: 0, d: 100 };
   assert.equal(G.patron, "ciudad-cañon");
-  assert.ok(G.duracion >= 20 && G.duracion <= 23);
+  assert.ok(G.duracion >= 20 && G.duracion <= 23, "22,5 s + 2 de cierre: entre 22 y 25 s");
   const e0 = G.guion(0, v, D), e1 = G.guion(1 / 30, v, D);
   assert.ok(Math.abs(e0.nivel) < 1e-9 && e1.nivel < 0, "el mar baja desde el primer fotograma");
-  assert.ok(Math.hypot(e0.x - c.puerto[0], e0.y - c.puerto[1]) < 0.5 && e0.d < 4, "empieza bajo, sobre la Nazaré");
-  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en la Nazaré");
-  const alto = G.guion(T.alto[1], v, D);
-  assert.ok(alto.d > 40 && alto.x < c.eje.at(-1)[0] + 2, "mar adentro, alto, hasta el final del cañón");
-  const a = G.guion(T.recorrer[0] + 0.2, v, D), b = G.guion(T.recorrer[1] - 0.2, v, D);
-  assert.ok(b.x > a.x + 60, "dentro del cañón, del fondo hacia la costa");
-  assert.ok(Math.abs(G.guion((T.recorrer[0] + T.recorrer[1]) / 2, v, D).nivel - D.min_m) < 1, "con el mar vacío");
-  assert.ok(G.guion(T.subir[1], v, D).d > 80, "sube al cielo");
-  const gi = G.guion(T.girar[0], v, D).rumbo, gf = G.guion(T.girar[1], v, D).rumbo;
-  assert.ok(Math.abs(((gf - gi + 540) % 360) - 180) > 60, "gira para mirar el cañón y el mar");
+  assert.ok(e1.d !== e0.d || e1.x !== e0.x, "la cámara se mueve desde el primer fotograma");
+  assert.ok(Math.hypot(e0.x - c.puerto[0], e0.y - c.puerto[1]) < 0.5 && e0.d < 4, "empieza bajo, sobre el pueblo");
+  assert.ok(G.guion(T.vaciar[1], v, D).nivel <= D.min_m + 1, "vacío antes de entrar en el cañón");
+  // Más despacio: velocidad del punto mirado dentro del cañón, en km/s, y relativa a la distancia.
+  let pico = 0, picoRel = 0;
+  for (let t = T.recorrer[0]; t < T.recorrer[1]; t += 0.1) {
+    const a = G.guion(t, v, D), b = G.guion(t + 0.1, v, D), vel = Math.hypot(b.x - a.x, b.y - a.y) / 0.1;
+    pico = Math.max(pico, vel); picoRel = Math.max(picoRel, vel / a.d);
+  }
+  assert.ok(pico < 5.5, `${id}: dentro del cañón a ${pico.toFixed(1)} km/s como mucho (antes, más de 30)`);
+  assert.ok(picoRel < 0.8, `${id}: lo que se ve pasar, ${picoRel.toFixed(2)} distancias/s (antes ~2,8)`);
+  // El punto mirado va por el fondo (z) y zEje sale de los datos.
+  c.zEje.forEach((z, k) => { const hondo = masHondoCerca(D, ...c.eje[k]); assert.ok(Math.abs(z - hondo) < 200, `${id}: zEje[${k}] ${z} m y el fondo ${Math.round(hondo)} m`); });
+  const mitad = G.guion((T.recorrer[0] + T.recorrer[1]) / 2, v, D);
+  assert.ok(mitad.z < -300 && Math.abs(mitad.nivel - D.min_m) < 1, "por el fondo y con el mar vacío");
+  const a = G.guion(T.recorrer[0], v, D), b = G.guion(T.recorrer[1], v, D);
+  const kA = fraccionEje([...c.eje].reverse(), [a.x, a.y]), kB = fraccionEje([...c.eje].reverse(), [b.x, b.y]);
+  assert.ok(kA > 0.3 && kB > 0.99, "recorre solo el último tramo del cañón, hasta la cabecera");
+  // Trepa: el punto mirado sube por la pared, la cámara baja y cerca, mirando pendiente arriba.
+  let zAntes = -Infinity;
+  for (let t = T.trepar[0]; t <= T.trepar[1]; t += 0.25) { const e = G.guion(t, v, D); assert.ok(e.z >= zAntes - 1e-9, `${id} t=${t}: sube la pared`); zAntes = e.z; }
+  const tr = G.guion((T.trepar[0] * 0.3 + T.trepar[1] * 0.7), v, D);
+  assert.ok(tr.d <= c.trepar.d + 0.01 && tr.elev <= 20, `${id}: trepa bajo y cerca (d ${tr.d.toFixed(1)}, elev ${tr.elev.toFixed(0)})`);
+  // Sesimbra: la cabeza está a 10 km de la costa; la pared acaba en la plataforma (−50 m).
+  if (orilla) assert.ok(G.guion(T.trepar[1], v, D).z >= 0, "acaba en la orilla");
+  else assert.ok(G.guion(T.trepar[1], v, D).z > -100, "acaba arriba, en la plataforma");
+  // Sale al cielo con la cabecera y la costa en el encuadre, y el mar vuelve.
+  const fin = G.guion(T.llenar[0], v, D);
+  assert.ok(fin.d >= 3 * c.trepar.d && fin.elev >= 30, "sube al cielo");
+  const cab = D.etiquetas.find((e) => e.tipo === "rasgo" && /head|Cabeça/.test(e.texto));
+  assert.ok(Math.hypot(fin.x - c.farol.x, fin.y - c.farol.y) < fin.d / 2 && Math.hypot(fin.x - cab.x, fin.y - cab.y) < fin.d / 2, "la cabecera y la etiqueta del reel, juntas en el encuadre");
   assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
   for (let t = 0; t <= G.duracion; t += 0.25) {
     const e = G.guion(t, v, D);
-    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && e.d > 0.5 && Number.isFinite(e.rumbo), `t=${t}`);
-    assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `t=${t}: dentro de la caja`);
+    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && e.d > 0.5 && Number.isFinite(e.rumbo) && Number.isFinite(e.z), `${id} t=${t}`);
+    assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `${id} t=${t}: dentro de la caja`);
   }
-  const R = rotulos("nazare", D, "/pt/esvazia-o-mar/nazare");
+  // Rótulos: pregunta y cifra en los 3 primeros segundos, la pared, la etiqueta del reel y el mar que vuelve.
+  const R = rotulos(id, D, "/x");
+  assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3 && /\d/.test(R.rotulos[0].sub));
+  assert.equal(R.rotulos[3].desde, T.trepar[0]);
+  assert.deepEqual([R.rotulos[4].texto, R.rotulos[4].sub], [c.farol.rotulo.texto, c.farol.rotulo.sub]);
+  assert.equal(R.rotulos.at(-1).hasta, G.duracion);
+  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
+  return R;
+}
+
+// Nazaré (2026-12-13, Mikel): primera zona en portugués, con el patrón
+// «ciudad-cañón» (storyboard de Mikel); v3 (14/12) con la pared final y el farol.
+test("nazaré: ciudad-cañón v3, despacio por el cañón, trepa la pared y sale al cielo junto al farol; rótulos en pt", () => {
+  const D = zona("nazare"), c = ZONAS_REEL.nazare, G = GUIONES_ZONAS.nazare;
+  assert.equal(D.idioma, "pt");
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en la Nazaré");
+  const R = comprobarTrepar("nazare", D, c, G);
   assert.match(R.rotulos[0].texto, /O que há debaixo<br>do mar da Nazaré\?/);
-  assert.ok(R.rotulos[0].desde === 0 && R.rotulos[0].hasta <= 3);
   assert.match(R.rotulos[0].sub, /^Um canhão de mais de 4\.100 m/);
   assert.equal(R.rotulos[2].sub, "mais de 4.100 m de profundidade");
+  assert.equal(R.rotulos[3].texto, "…e subimos pela<br>última parede");
   assert.equal(R.rotulos.at(-1).texto, "…e o mar volta");
-  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)));
   assert.equal(R.cierre.comparte, "Envie a quem<br>pesca consigo");
+  // Farol da Nazaré (39,6055 N −9,0857 O) en la proyección de la zona, y la cifra del rótulo, de los datos.
+  const lat = (D.caja.sur + D.caja.norte) / 2, lon = (D.caja.oeste + D.caja.este) / 2;
+  assert.ok(Math.abs((-9.0857 - lon) * 111.32 * Math.cos(lat * Math.PI / 180) - c.farol.x) < 0.1 && Math.abs((39.6055 - lat) * 110.57 - c.farol.y) < 0.1);
+  assert.equal(c.farol.texto, "Farol da Nazaré");
+  let cerca = Infinity;
+  for (let x = c.farol.x - 1.2; x <= c.farol.x + 1.2; x += 0.05) for (let y = c.farol.y - 1.2; y <= c.farol.y + 1.2; y += 0.05) if (alturaZona(D, x, y) < -150) cerca = Math.min(cerca, Math.hypot(x - c.farol.x, y - c.farol.y));
+  assert.ok(cerca < 1, `o canhão passa dos 150 m a ${cerca.toFixed(2)} km do farol`);
+  assert.match(c.farol.rotulo.sub, /150 m a menos de 1 km/);
   assert.equal(masDe(-4172, "pt"), "mais de 4.100 m de profundidade");
   assert.ok(D.etiquetas.find((e) => e.texto === "Cabeça do canhão").alt_m < -200);
+  assert.ok(c.historia.includes("Farol da Nazaré"));
+});
+
+// Kaikōura (14/12, Mikel: lo mismo que en la Nazaré), rótulos en inglés.
+test("kaikōura: ciudad-cañón v3, despacio, trepa la pared final y sale al cielo con el pueblo y la península", () => {
+  const D = zona("kaikoura"), c = ZONAS_REEL.kaikoura, G = GUIONES_ZONAS.kaikoura;
+  assert.equal(D.idioma, "en");
+  const R = comprobarTrepar("kaikoura", D, c, G);
+  assert.match(R.rotulos[0].texto, /What's under<br>the sea off Kaikōura\?/);
+  assert.equal(R.rotulos[3].texto, "…and climb<br>the last wall");
+  assert.equal(R.rotulos.at(-1).texto, "…and the sea comes back");
+  assert.equal(R.cierre.comparte, "Send this to your<br>fishing buddy");
+  // La etiqueta del reel está en tierra y la cifra del rótulo sale de los datos (−1.000 m a menos de 5 km de la orilla).
+  assert.ok(alturaZona(D, c.farol.x, c.farol.y) > 0, "la península, en tierra");
+  let cerca = Infinity;
+  const tierra = [];
+  for (let x = -30; x <= -14; x += 0.2) for (let y = 8; y <= 15; y += 0.2) if (alturaZona(D, x, y) > 0) tierra.push([x, y]);
+  for (let x = -26; x <= -18; x += 0.2) for (let y = 2; y <= 8; y += 0.2) if (alturaZona(D, x, y) < -1000) for (const [tx, ty] of tierra) cerca = Math.min(cerca, Math.hypot(x - tx, y - ty));
+  assert.ok(cerca < 5, `más de 1.000 m a ${cerca.toFixed(1)} km de la orilla`);
+  assert.match(c.farol.rotulo.sub, /past 1,000 m less than 5 km/);
+});
+
+// Sin `trepar`, el patrón de siempre (hoy ninguna zona: Sesimbra pasó a v3 el 14/12).
+test("ciudad-cañón sin trepar: tiempos y cámara de siempre", () => {
+  const { trepar, tiempos, farol, zEje, entrada, altoHasta, dEjeFin, elevEjeFin, ...sin } = ZONAS_REEL.setubal;
+  const G = guionCiudadCanon(sin), D = zona("setubal");
+  assert.deepEqual(G.tiempos, TIEMPOS_CC);
+  assert.equal(G.duracion, 22);
+  assert.equal(G.guion(12, { x: 0, y: 0, d: 100 }, D).z, undefined);
+  assert.deepEqual(fraccionEje([[0, 0], [10, 0]], [5, 3]), 0.5);
+});
+
+// Setúbal (2026-12-14, contenido de Portugal): mismo patrón que la Nazaré,
+// empieza sobre Sesimbra; v3 (14/12, Mikel: lo mismo que en la Nazaré) con la
+// pared final de la cabeza y la Praia do Carvalhal, la tierra más cercana.
+test("setúbal: ciudad-cañón v3 desde Sesimbra, trepa la pared de la cabeza y sale al cielo frente a la Praia do Carvalhal; rótulos en pt", () => {
+  const D = zona("setubal"), c = ZONAS_REEL.setubal, G = GUIONES_ZONAS.setubal;
+  assert.equal(D.idioma, "pt");
+  const ses = D.etiquetas.find((e) => e.texto === "Sesimbra");
+  const e0 = G.guion(0, { x: 0, y: 0, d: 100 }, D);
+  assert.ok(Math.hypot(e0.x - ses.x, e0.y - ses.y) < 1.5, "empieza sobre Sesimbra");
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en Sesimbra");
+  const R = comprobarTrepar("setubal", D, c, G, { orilla: false });
+  // Las cifras salen de los datos: el cañón, a −4.272 m (rótulo «mais de 4.200 m»).
+  const canhao = D.etiquetas.find((e) => e.texto === "Canhão de Setúbal");
+  assert.ok(canhao.alt_m <= -4200 && canhao.alt_m > -4300, `canhão a ${canhao.alt_m} m`);
+  assert.ok(D.etiquetas.find((e) => e.texto === "Cabeça do canhão").alt_m < -300);
+  assert.match(R.rotulos[0].texto, /O que há debaixo<br>do mar de Sesimbra\?/);
+  assert.match(R.rotulos[0].sub, /^Um canhão de mais de 4\.200 m ao largo de Sesimbra$/);
+  assert.equal(R.rotulos[2].sub, "mais de 4.200 m de profundidade");
+  assert.equal(R.rotulos[3].texto, "…e subimos pela<br>última parede");
+  assert.equal(R.rotulos.at(-1).texto, "…e o mar volta");
+  assert.equal(R.cierre.comparte, "Envie a quem<br>pesca consigo");
+  assert.equal(rotulos("setubal", D, "/pt/esvazia-o-mar/sesimbra").cierre.web, "costaviva.org/pt/esvazia-o-mar/sesimbra");
+  // Praia do Carvalhal (38,3056 N −8,7805 O) en la proyección de la zona, en
+  // tierra, y es la tierra más cercana a la cabeza (Sesimbra, a 24 km; el
+  // Cabo Espichel, a 30). La cifra del rótulo, de los datos: el canhão pasa
+  // de −300 m a menos de 10 km de tierra.
+  const lat = (D.caja.sur + D.caja.norte) / 2, lon = (D.caja.oeste + D.caja.este) / 2;
+  assert.ok(Math.abs((-8.7805 - lon) * 111.32 * Math.cos(lat * Math.PI / 180) - c.farol.x) < 0.1 && Math.abs((38.3056 - lat) * 110.57 - c.farol.y) < 0.1);
+  assert.ok(alturaZona(D, c.farol.x, c.farol.y) > 0, "la praia, en tierra");
+  const cab = D.etiquetas.find((e) => e.texto === "Cabeça do canhão");
+  const dCab = (p) => Math.hypot(p.x - cab.x, p.y - cab.y);
+  assert.ok(dCab(c.farol) < 11 && dCab(ses) > 20 && dCab(D.etiquetas.find((e) => e.texto === "Cabo Espichel")) > 25);
+  const tierra = [];
+  for (let x = 46; x <= 56; x += 0.2) for (let y = -4; y <= 10; y += 0.2) if (alturaZona(D, x, y) > 0) tierra.push([x, y]);
+  let cerca = Infinity, junto = null;
+  for (let x = 38; x <= 46; x += 0.2) for (let y = -2; y <= 5; y += 0.2) if (alturaZona(D, x, y) < -300) for (const [tx, ty] of tierra) { const d = Math.hypot(x - tx, y - ty); if (d < cerca) { cerca = d; junto = [tx, ty]; } }
+  assert.ok(cerca < 10, `mais de 300 m a ${cerca.toFixed(1)} km de terra`);
+  assert.ok(Math.hypot(junto[0] - c.farol.x, junto[1] - c.farol.y) < 2, "la tierra más cercana es la Praia do Carvalhal");
+  assert.equal(c.farol.rotulo.sub, "mais de 300 m a menos de 10 km");
+  assert.ok(c.historia.includes("Praia do Carvalhal"));
 });

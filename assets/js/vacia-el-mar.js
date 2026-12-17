@@ -788,10 +788,11 @@ function montar(THREE, MapControls, D, H) {
   };
   // Solo con ?grabar=1 (scripts/vacia-el-mar/grabar-reel.mjs, vídeos fotograma
   // a fotograma; no se enlaza en ningún sitio y no cambia nada de la página):
-  // punto mirado (km, a nivel 0), distancia, elevación y rumbo (0 = norte arriba).
+  // punto mirado (km), distancia, elevación, rumbo (0 = norte arriba) y altura
+  // del punto mirado en metros (0 = nivel 0; el reel de la Nazaré mira al fondo del cañón).
   if (GRABAR) Object.assign(window.__vaciaElMar, {
-    vista: (x, y, d, elevGrados = 55, rumboGrados = 0) => {
-      const o = new THREE.Vector3(x, 0, -y);
+    vista: (x, y, d, elevGrados = 55, rumboGrados = 0, alturaM = 0) => {
+      const o = new THREE.Vector3(x, kmz(alturaM), -y);
       const s = new THREE.Spherical(d, THREE.MathUtils.degToRad(90 - elevGrados), THREE.MathUtils.degToRad(rumboGrados));
       controls.target.copy(o); camera.position.copy(o).add(new THREE.Vector3().setFromSpherical(s));
       usuarioMovio = true; controls.update(); revisarLod(); pedir();

@@ -268,6 +268,31 @@ export const PAGINAS_VACIA = [
     ],
     textos: TEXTOS_PT,
   },
+  // 2026-12-14 (contenido de Portugal): o canhão de Setúbal, ao largo de Sesimbra.
+  {
+    zona: "setubal", idioma: "pt", locale: "pt_PT", fecha: "2026-12-14",
+    ruta: "/pt/esvazia-o-mar/sesimbra", archivo: "pt/esvazia-o-mar/sesimbra.html",
+    titulo: "Esvazie o mar: o canhão de Setúbal em 3D, ao largo de Sesimbra",
+    descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo de Sesimbra e da baía de Setúbal: um canhão submarino que desce a mais de 4.200 m. Relevo real em 3D.",
+    ogTitulo: "Esvazie o mar: o que há debaixo do mar de Sesimbra?",
+    ogDescripcion: "Baixe o nível do mar com o dedo e descubra o canhão de Setúbal, da baía a mais de 4.200 m de profundidade, em 3D.",
+    og: "/assets/og/esvazia-o-mar-sesimbra.jpg", ogAlt: "Relevo 3D do canhão de Setúbal com o mar meio vazio",
+    marca: "Abrir a aplicação",
+    h1: "Esvazie <em>o mar</em>",
+    entrada: "O que há debaixo do mar de Sesimbra? Baixe o nível do mar e veja aparecer o canhão de Setúbal: nasce na baía, a uns 10&nbsp;km da costa de Tróia, passa ao largo de Sesimbra e do Cabo Espichel e desce a mais de 4.200&nbsp;m. É o relevo real, medido.",
+    ariaEscena: "Relevo 3D do canhão de Setúbal",
+    ariaLienzo: "Bloco 3D do relevo da costa de Sesimbra e Setúbal e do canhão de Setúbal, do Cabo Espichel a Tróia e mar adentro, com a água ao nível escolhido",
+    marcas: ["0 m", "−50", "−200", "−1.000"],
+    cta: `Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.`,
+    creditosTitulo: "De onde vêm os dados",
+    creditos: [
+      `Fundo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+      `Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+      `Fotografia da terra: <a href="https://www.dgterritorio.gov.pt/">Direção-Geral do Território (DGT)</a>, Ortofotos 2018, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
+      `Do Cabo Espichel a Tróia e mar adentro até ao fim do canhão: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×3 na vertical. Não serve para navegar.</strong>`,
+    ],
+    textos: TEXTOS_PT,
+  },
 ];
 
 export const paginaDeZona = (zona) => PAGINAS_VACIA.find((p) => p.zona === zona) || null;

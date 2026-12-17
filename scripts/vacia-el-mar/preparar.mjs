@@ -228,6 +228,27 @@ const ZONAS = {
       { de: "Canhão da Nazaré", sub: "mais de 4.100 m de profundidade" },
     ],
   },
+  // 2026-12-14 (contenido de Portugal): o canhão de Setúbal, ao largo de
+  // Sesimbra. A cabeça fica na baía de Setúbal, a uns 10 km da costa de Tróia.
+  setubal: {
+    idioma: "pt", nombre: "Sesimbra e Setúbal", exageracion: 3, veril_m: -50, factor: 3, teselas: true,
+    paradas: [-10, -100, -1000, -4000],
+    vista: { vertical: [15, 0], horizontal: [0, 2], ancho_vertical: 0.55 },
+    texto_compartir: "O que há debaixo do mar de Sesimbra? Esvazie o mar com o dedo:",
+    fuentes: [
+      "Batimetria: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relevo exagerado ×3 na vertical. Não serve para navegar.",
+    caja: { oeste: -10.05, este: -8.72, sur: 37.98, norte: 38.58 },
+    finos: [],
+    etiquetas: [
+      { de: "Sesimbra" }, { de: "Setúbal" }, { de: "Cabo Espichel" },
+      { de: "Cabeça do canhão", sub: "mais de 300 m a 10 km da costa" },
+      { de: "Plataforma continental", sub: "entre −50 e −150 m" },
+      { de: "Canhão de Setúbal", sub: "mais de 4.200 m de profundidade" },
+    ],
+  },
   // 2026-12-14 (Mikel: «exactamente el mismo [que el vasco], en zonas con cañones»).
   kaikoura: {
     idioma: "en", nombre: "Kaikōura", exageracion: 3, exageracion_tierra: 1.5, veril_m: -50, factor: 1, teselas: false, suavizar_mar_km: 0.3,
