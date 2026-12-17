@@ -501,94 +501,14 @@ function cabeceraFila(id) {
 
 // ---------------------------------------------------------------------------
 // ⓘ de cada fila (2026-12-09, Mikel: «explicar qué es cada concepto al
-// posicionar el cursor encima»). Un solo globo (#infoVariable) para todas:
-// se abre al pasar el ratón (ordenador), al tocar (móvil: no hay «hover») o
-// con el teclado (Tab y Enter); se cierra al salir el ratón, al tocar fuera,
-// con Escape o al volver a tocar el botón. Textos: tabla.info.<id>.
+// posicionar el cursor encima»). Desde el 2026-12-17 es el componente común
+// assets/js/info-pop.js (un solo globo #infoPop, eventos delegados): aquí
+// solo se pinta el botón. Textos: tabla.info.<id>, título tabla.var.<id>.
 // ---------------------------------------------------------------------------
-const ICONO_INFO = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 function botonInfo(id) {
-  return `<button type="button" class="info-var" data-info="${esc(id)}" aria-expanded="false" aria-controls="infoVariable" aria-label="${esc(t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }))}">${ICONO_INFO}</button>`;
+  return window.InfoPop.boton(`tabla.info.${id}`, { titulo: `tabla.var.${id}`, etiqueta: t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }) });
 }
-const INFO = { boton: null, modo: null, temporizador: null };
-function colocarInfo() {
-  const pop = $("infoVariable"), b = INFO.boton;
-  if (!pop || !b) return;
-  const r = b.getBoundingClientRect();
-  const ancho = Math.min(300, window.innerWidth - 16);
-  pop.style.width = `${ancho}px`;
-  const izq = Math.max(8, Math.min(r.left + r.width / 2 - 28, window.innerWidth - ancho - 8));
-  pop.style.left = `${Math.round(izq)}px`;
-  // Flecha apuntando al botón.
-  pop.style.setProperty("--flecha-x", `${Math.round(Math.max(12, Math.min(ancho - 12, r.left + r.width / 2 - izq)))}px`);
-  const alto = pop.offsetHeight;
-  const abajo = r.bottom + 10 + alto <= window.innerHeight - 8 || r.top - 10 - alto < 8;
-  pop.style.top = `${Math.round(abajo ? r.bottom + 10 : r.top - 10 - alto)}px`;
-  pop.dataset.lado = abajo ? "abajo" : "arriba";
-}
-function abrirInfo(boton, modo) {
-  clearTimeout(INFO.temporizador);
-  const pop = $("infoVariable");
-  if (!pop) return;
-  if (INFO.boton && INFO.boton !== boton) cerrarInfo();
-  const id = boton.dataset.info;
-  pop.innerHTML = `<strong>${esc(t(`tabla.var.${id}`))}</strong><span>${esc(t(`tabla.info.${id}`))}</span>`;
-  pop.hidden = false;
-  INFO.boton = boton;
-  INFO.modo = modo;
-  boton.setAttribute("aria-expanded", "true");
-  boton.setAttribute("aria-describedby", "infoVariable");
-  colocarInfo();
-}
-function cerrarInfo() {
-  clearTimeout(INFO.temporizador);
-  const pop = $("infoVariable");
-  if (pop) pop.hidden = true;
-  if (INFO.boton) { INFO.boton.setAttribute("aria-expanded", "false"); INFO.boton.removeAttribute("aria-describedby"); }
-  INFO.boton = null;
-  INFO.modo = null;
-}
-function engancharInfo() {
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest?.(".info-var");
-    if (b) {
-      e.preventDefault();
-      // Abierto con el ratón o el teclado: el clic lo deja fijo; fijo: lo cierra.
-      if (INFO.boton === b && INFO.modo === "clic") cerrarInfo(); else abrirInfo(b, "clic");
-      return;
-    }
-    if (INFO.boton && !e.target.closest?.("#infoVariable")) cerrarInfo();
-  });
-  document.addEventListener("pointerover", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const b = e.target.closest?.(".info-var");
-    if (b && INFO.boton !== b) abrirInfo(b, "raton");
-    else if (b || e.target.closest?.("#infoVariable")) clearTimeout(INFO.temporizador);
-  });
-  document.addEventListener("pointerout", (e) => {
-    if (e.pointerType !== "mouse" || INFO.modo !== "raton") return;
-    const de = e.target.closest?.(".info-var, #infoVariable"), a = e.relatedTarget?.closest?.(".info-var, #infoVariable");
-    if (de && !a) INFO.temporizador = setTimeout(cerrarInfo, 200);
-  });
-  document.addEventListener("focusin", (e) => {
-    const b = e.target.closest?.(".info-var");
-    if (b && b.matches(":focus-visible") && INFO.boton !== b) abrirInfo(b, "foco");
-  });
-  document.addEventListener("focusout", (e) => {
-    if (INFO.modo === "foco" && e.target === INFO.boton) cerrarInfo();
-  });
-  // Escape cierra el globo y nada más (sin cerrar la hoja de detalle).
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !INFO.boton) return;
-    const b = INFO.boton;
-    cerrarInfo();
-    b.focus({ preventScroll: true });
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
-  window.addEventListener("resize", () => { if (INFO.boton) colocarInfo(); });
-  document.addEventListener("scroll", () => { if (INFO.boton) colocarInfo(); }, true);
-}
+function cerrarInfo() { window.InfoPop?.cerrar(); }
 
 function valorCelda(id, c, col, l, d) {
   switch (id) {
@@ -1398,7 +1318,6 @@ function pintarColores() {
 }
 
 function enganchar() {
-  engancharInfo();
   $("buscar").addEventListener("input", pintarBusqueda);
   $("btnColores").addEventListener("click", () => { pintarColores(); $("modalColores").classList.add("visible"); });
   $("btnColoresListo").addEventListener("click", () => $("modalColores").classList.remove("visible"));

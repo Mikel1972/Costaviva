@@ -243,7 +243,8 @@ test("normativa NZ: un enlace oficial de MPI por área y ninguna cifra", () => {
 test("ficha del spot en index.html: coordenadas °S/°E, marea LINZ, normativa y rāhui", () => {
   const html = leer("index.html");
   assert.doesNotMatch(html, /°N, \$\{Math\.abs\(s\.lon\)/);
-  assert.match(html, /getElementById\("panelCoords"\)\.textContent = formatoCoordenadas\(s\.lat, s\.lon\)/);
+  // Desde el 2026-12-17 («hay mucha letra») las coordenadas van en la ⓘ junto al nombre.
+  assert.match(html, /window\.InfoPop\.poner\("mapa\.info\.coords", `📍 \$\{formatoCoordenadas\(s\.lat, s\.lon\)\}`\)/);
   for (const id of ["panelMareaFuente", "panelNormativaNZ", "panelNormativaEnlace", "panelUbicacionRevisar", "avisoVistaPrevia"]) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
