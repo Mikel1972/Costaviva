@@ -3625,6 +3625,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://costaviva.org/pt/esvazia-o-mar/sesimbra</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://costaviva.org/privacidad</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>yearly</changefreq>

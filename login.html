@@ -609,8 +609,19 @@ if (codigoInvitacion()) {
   aviso.className = "mensaje ok";
 }
 
+// Idioma de los emails de Supabase Auth (2026-12-14): las plantillas
+// (supabase/templates/) eligen es/en/pt con user_metadata.idioma. El
+// «olvidé mi contraseña» no puede mandarlo (no hay sesión), así que cada
+// entrada sin idioma guardado (cuentas de antes del 2026-12-13) lo apunta
+// con el de esta página: el siguiente email ya sale en su idioma.
+async function guardarIdiomaSiFalta(session) {
+  if (!session || session.user?.user_metadata?.idioma) return;
+  try { await supabase.auth.updateUser({ data: { idioma: I18n.idioma() } }); } catch (e) { /* sin idioma: los emails siguen en español */ }
+}
+
 async function entrarTrasCanje(elMensaje) {
   const { data: { session } } = await supabase.auth.getSession();
+  await guardarIdiomaSiFalta(session);
   const codigo = codigoInvitacion() || normalizarCodigo(session?.user?.user_metadata?.codigo_invitacion);
   if (!session || !codigo) { window.location.href = "/"; return; }
   if (elMensaje === mensajeEl) mostrarPantalla(cajaLogin);

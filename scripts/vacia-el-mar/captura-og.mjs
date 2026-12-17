@@ -10,12 +10,13 @@ import { prepararContexto, ORIGEN, RAIZ } from "../../test/navegador/web.mjs";
 import { PAGINAS_VACIA } from "../../functions/_lib/vacia-el-mar.js";
 
 // Nivel de la foto: a medio vaciar, donde se ve lo que cuenta cada zona.
-const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 1000, "cook-strait": 400, nazare: 1500 };
+const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 1000, "cook-strait": 400, nazare: 1500, setubal: 1500 };
 const PIE = {
   kaikoura: "What's under the sea off Kaikōura? · costaviva.org",
   vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org",
   asturias: "¿Qué hay bajo el mar de Asturias? · costaviva.org", tenerife: "¿Qué hay bajo el mar de Tenerife? · costaviva.org", "rias-baixas": "¿Qué hay bajo las Rías Baixas? · costaviva.org", cantabria: "¿Qué hay bajo el mar de Cantabria? · costaviva.org", "cook-strait": "What's under Cook Strait? · costaviva.org",
   nazare: "O que há debaixo do mar da Nazaré? · costaviva.org",
+  setubal: "O que há debaixo do mar de Sesimbra? · costaviva.org",
 };
 // SOLO=zona,zona: solo esas imágenes (las demás no se tocan).
 const SOLO = process.env.SOLO ? process.env.SOLO.split(",") : null;

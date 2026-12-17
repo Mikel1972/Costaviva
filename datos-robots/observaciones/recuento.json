@@ -1,23 +1,23 @@
 {
- "generado_en": "2026-12-08T17:15:26.646Z",
+ "generado_en": "2026-12-16T01:35:37.528Z",
  "desde": 2025,
  "hasta": 2026,
  "por_especie": {
   "lubina": {
-   "gbif_total": 477,
-   "guardadas": 381
+   "gbif_total": 480,
+   "guardadas": 383
   },
   "sargo": {
-   "gbif_total": 1047,
-   "guardadas": 798
+   "gbif_total": 1049,
+   "guardadas": 799
   },
   "dorada": {
-   "gbif_total": 417,
+   "gbif_total": 418,
    "guardadas": 368
   },
   "salmonete": {
-   "gbif_total": 840,
-   "guardadas": 624
+   "gbif_total": 847,
+   "guardadas": 628
   },
   "jurel": {
    "gbif_total": 19,
@@ -32,16 +32,16 @@
    "guardadas": 43
   },
   "congrio": {
-   "gbif_total": 205,
+   "gbif_total": 207,
    "guardadas": 161
   },
   "pulpo": {
-   "gbif_total": 1718,
-   "guardadas": 1417
+   "gbif_total": 1736,
+   "guardadas": 1424
   },
   "sepia": {
-   "gbif_total": 1143,
-   "guardadas": 812
+   "gbif_total": 1158,
+   "guardadas": 821
   },
   "calamar": {
    "gbif_total": 27,
@@ -56,12 +56,12 @@
    "guardadas": 0
   },
   "lisa": {
-   "gbif_total": 766,
-   "guardadas": 402
+   "gbif_total": 773,
+   "guardadas": 407
   },
   "breca": {
-   "gbif_total": 71,
-   "guardadas": 54
+   "gbif_total": 73,
+   "guardadas": 56
   },
   "lenguado": {
    "gbif_total": 38,
@@ -76,12 +76,12 @@
    "guardadas": 123
   },
   "bocinegro": {
-   "gbif_total": 122,
-   "guardadas": 83
+   "gbif_total": 123,
+   "guardadas": 84
   },
   "vieja": {
-   "gbif_total": 703,
-   "guardadas": 201
+   "gbif_total": 742,
+   "guardadas": 229
   },
   "sama": {
    "gbif_total": 6,
@@ -92,12 +92,12 @@
    "guardadas": 15
   },
   "salema": {
-   "gbif_total": 1469,
-   "guardadas": 1064
+   "gbif_total": 1483,
+   "guardadas": 1071
   },
   "cabrilla": {
-   "gbif_total": 500,
-   "guardadas": 400
+   "gbif_total": 503,
+   "guardadas": 402
   },
   "rodaballo": {
    "gbif_total": 5,
@@ -108,36 +108,36 @@
    "guardadas": 6
   },
   "cabracho": {
-   "gbif_total": 149,
+   "gbif_total": 152,
    "guardadas": 82
   },
   "rascacio": {
-   "gbif_total": 592,
-   "guardadas": 529
+   "gbif_total": 593,
+   "guardadas": 530
   },
   "maragota": {
-   "gbif_total": 114,
+   "gbif_total": 118,
    "guardadas": 91
   },
   "besugo": {
-   "gbif_total": 7,
+   "gbif_total": 8,
    "guardadas": 1
   },
   "aligote": {
-   "gbif_total": 42,
-   "guardadas": 26
+   "gbif_total": 43,
+   "guardadas": 27
   },
   "mero": {
-   "gbif_total": 884,
-   "guardadas": 587
+   "gbif_total": 891,
+   "guardadas": 589
   },
   "gallo": {
    "gbif_total": 1,
    "guardadas": 0
   },
   "raya": {
-   "gbif_total": 314,
-   "guardadas": 264
+   "gbif_total": 320,
+   "guardadas": 269
   },
   "merluza": {
    "gbif_total": 6,
@@ -148,24 +148,24 @@
    "guardadas": 16
   },
   "chopa": {
-   "gbif_total": 215,
+   "gbif_total": 216,
    "guardadas": 181
   },
   "mojarra": {
-   "gbif_total": 1264,
-   "guardadas": 970
+   "gbif_total": 1271,
+   "guardadas": 974
   },
   "herrera": {
-   "gbif_total": 351,
-   "guardadas": 229
+   "gbif_total": 352,
+   "guardadas": 230
   },
   "raspallon": {
    "gbif_total": 185,
    "guardadas": 150
   },
   "oblada": {
-   "gbif_total": 764,
-   "guardadas": 554
+   "gbif_total": 767,
+   "guardadas": 555
   },
   "sargo_picudo": {
    "gbif_total": 321,
@@ -188,16 +188,16 @@
    "guardadas": 2
   },
   "abade": {
-   "gbif_total": 195,
-   "guardadas": 53
+   "gbif_total": 204,
+   "guardadas": 58
   },
   "anjova": {
-   "gbif_total": 27,
-   "guardadas": 14
+   "gbif_total": 28,
+   "guardadas": 15
   },
   "pintarroja": {
-   "gbif_total": 337,
-   "guardadas": 305
+   "gbif_total": 338,
+   "guardadas": 306
   }
  }
 }
