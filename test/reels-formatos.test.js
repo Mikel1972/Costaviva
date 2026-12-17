@@ -242,6 +242,22 @@ test("faros: guion con la luna de esa noche y los faros con nombre", () => {
   const t = faros.pie(g, z, c, PIE);
   assert.match(t, /© OpenStreetMap contributors \(ODbL\)/);
   assert.match(t, /para navegar, la carta náutica/);
+  // La luna es la de la noche de publicación, no la del día en que se genera
+  // (Issue #873: generado para el 17/12 y movido al viernes 18/12 18:30).
+  const pub = faros.guion(c, z, { publicacion: new Date("2026-12-18T17:30:00Z") });
+  assert.equal(pub.fecha, "2026-12-18");
+  assert.equal(pub.datos.luna.iluminacion, faros.lunaDe("2026-12-18", "Europe/Madrid", z.centro[1], z.centro[0]).iluminacion);
+  assert.notEqual(pub.datos.luna.iluminacion, faros.lunaDe("2026-12-17", "Europe/Madrid", z.centro[1], z.centro[0]).iluminacion);
+});
+
+test("faros: portada en los 3 primeros segundos con más faros encendidos", () => {
+  assert.ok(Math.abs(faros.desfase({ id: "abc", periodo: 10 }) - 5.78) < 1e-9, "mismo desfase que zlib.crc32 de render.py");
+  const fl = { fases: [[1, 2], [0, 3]], periodo: 5, mayor: true };
+  // Desfase 0,66 s: encendido de 0 a 1,34 s y apagado de 1,4 a 4,3 s.
+  const d = faros.desfase({ id: "way/1", periodo: 5 });
+  const ms = faros.portadaMs([{ ...fl, id: "way/1" }]);
+  assert.ok(ms >= 200 && ms <= 2900);
+  assert.ok(faros.encendida(fl, ms / 1000, d) && ms <= 1300);
 });
 
 test("aprendizaje: un borrador descartado a mano puntúa muy mal y no se repite pronto", async () => {
