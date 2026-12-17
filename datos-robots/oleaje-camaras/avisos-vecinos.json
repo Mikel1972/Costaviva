@@ -1,18 +1,18 @@
 {
- "actualizado": "2026-12-17T03:07:52.551Z",
+ "actualizado": "2026-12-17T03:37:37.848Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zumaia",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 3,
    "spots": [
     "zumaia"
    ]
   },
   {
    "clave": "zarautz",
-   "alto": 8,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -21,31 +21,13 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 7,
+   "bajo": 6,
    "spots": [
     "castrourdiales"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "bajo",
-   "horaISO": "2026-12-11T03:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-10T03:37:26.852Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-11T03:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-10T03:37:26.852Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -1512,6 +1494,15 @@
    "antes": 0.5,
    "referencia": 0.4,
    "visto": "2026-12-17T00:37:40.444Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "bajo",
+   "horaISO": "2026-12-18T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-17T03:37:37.848Z"
   }
  ]
 }
