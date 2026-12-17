@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-17T12:10:19.339Z",
+ "actualizado": "2026-12-17T12:39:44.999Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zarautz",
-   "alto": 6,
+   "alto": 5,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -13,7 +13,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 4,
    "spots": [
     "castrourdiales"
    ]
@@ -21,48 +21,22 @@
   {
    "clave": "zumaia",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "zumaia"
    ]
   },
   {
    "clave": "deba",
-   "alto": 1,
+   "alto": 2,
    "bajo": 2,
    "spots": [
-    "deba"
+    "deba",
+    "lekeitio"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T12:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-10T12:39:30.590Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-10T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-10T12:39:30.590Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T12:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-10T12:39:30.590Z"
-  },
   {
    "slug": "mutriku",
    "camara": "mutriku",
@@ -1475,6 +1449,42 @@
    "antes": 0.5,
    "referencia": null,
    "visto": "2026-12-17T11:35:39.295Z"
+  },
+  {
+   "slug": "lekeitio",
+   "camara": "deba",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T12:00",
+   "antes": 0.7,
+   "referencia": 0.5,
+   "visto": "2026-12-17T12:39:44.999Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T12:00",
+   "antes": 1.4,
+   "referencia": 1.2,
+   "visto": "2026-12-17T12:39:44.999Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-17T18:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-17T12:39:44.999Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-17T15:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-17T12:39:44.999Z"
   }
  ]
 }
