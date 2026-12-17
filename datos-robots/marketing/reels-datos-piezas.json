@@ -258,5 +258,21 @@
   "issue": 932,
   "creadoEn": "2026-12-17T11:46:19.200Z",
   "modo": "disparador"
+ },
+ {
+  "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
+  "formato": "temporal",
+  "zona": "galicia-rias-baixas",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "pico",
+  "fecha": "2026-12-18",
+  "hora": "13:00",
+  "duracionS": 16.5,
+  "pico": "2026-12-19",
+  "fichero": "assets/marketing/reels/datos/2026-12-18-temporal-galicia-rias-baixas.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-17T19:49:53.034Z",
+  "modo": "a mano"
  }
 ]
