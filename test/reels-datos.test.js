@@ -287,6 +287,59 @@ test("temporal: solo con temporal de verdad, frente a un pueblo y antes del pico
   assert.match(temporal.pie(en, zona("nz-canterbury"), c, { campana: "x" }), /Send this to your fishing buddy/);
 });
 
+// Temporal de costa (2026-12-17): hora peligrosa = ola ≥ umbral en pleamar.
+function cifrasCosta() {
+  const horas = Array.from({ length: 60 }, (_, i) => new Date(Date.UTC(2026, 11, 19, 6 + i)).toISOString().slice(0, 16));
+  // Pleamares a las 23:00 y 11:00 UTC del domingo (cada ~12 h); ola de 7 m el domingo de 08 a 14 UTC.
+  const nivel = horas.map((h, i) => +(1.5 * Math.cos((2 * Math.PI * (i - 29)) / 12.42)).toFixed(2));
+  const ola = horas.map((h, i) => (i >= 26 && i <= 32 ? 7 : 2.5));
+  const ciudad = (nombre, vista) => ({ nombre, lon: -2, lat: 43.3, vista, etiqueta: { fila: 0, ancla: "m" }, ola, nivel });
+  return { ...cifrasTemporal({ horas }), modo: "costa", horas_todas: horas, max_vista: horas.map((_, i) => (i === 28 ? 9.64 : 5)),
+    ciudades: [ciudad("Donostia", "golfo"), { ...ciudad("Gijón", "norte"), ola: horas.map(() => 3) }], boyas: [["Bilbao-Vizcaya", -3.09, 43.64]],
+    zoom: [-4, -1.6, 44.3], margen_pleamar: 0.35, horas_video: 32, nivel_doi: "10.48670/moi-00027", nivel_dataset: "x", escala: [0, 10] };
+}
+
+test("temporal de costa: hora peligrosa con ola grande en pleamar, nunca por disparador", () => {
+  const c = cifrasCosta();
+  const p = temporal.horaPeligrosa(c.ciudades[0], 0, 59);
+  assert.equal(p.pleamar, 29);
+  assert.deepEqual([p.a, p.b, p.ola], [28, 30, 7]);
+  assert.equal(temporal.horaPeligrosa(c.ciudades[1], 0, 59), null, "sin ola de 4 m no hay hora peligrosa");
+  assert.equal(temporal.textoVentana(c.horas_todas, 28, 30, "Europe/Madrid"), "dom 11–13 h");
+  const z = zona("costa-norte");
+  assert.ok(z.soloAMano);
+  const g = temporal.guion(c, z, { publicacion: new Date("2026-12-19T11:00:00Z") });
+  assert.equal(g.modo, "costa");
+  assert.equal(g.ventana.desde, "2026-12-19T11:00");
+  assert.equal(g.ventana.dias, 33);
+  assert.equal(g.cifraGancho, "Olas de hasta 9,6 m");
+  assert.equal(g.ciudades[0].peligro.texto, "dom 11–13 h");
+  assert.equal(g.ciudades[1].peligro, null);
+  for (let i = 1; i < g.reloj.length; i++) assert.ok(g.reloj[i][1] >= g.reloj[i - 1][1], "el reloj solo va hacia delante");
+  assert.equal(g.cierre.grande, "El lunes te enseñamos si acertamos");
+  const total = g.tramos.final + g.cierreSegundos;
+  assert.ok(total >= 15 && total <= 25, `dura ${total} s`);
+  const t = temporal.pie(g, z, c, { campana: "20261219-reel-datos-temporal-costa-norte" });
+  assert.match(t, /· Donostia: dom 11–13 h \(olas de 7,0 m frente a la costa\)/);
+  assert.match(t, /Es una previsión: puede cambiar\. Consulta los avisos oficiales de AEMET\./);
+  assert.match(t, /El lunes te enseñamos si acertamos/);
+  assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
+  assert.match(t, /doi\.org\/10\.48670\/moi-00027/);
+  assert.match(t, /GEBCO/);
+  assert.match(t, /utm_campaign=20261219-reel-datos-temporal-costa-norte/);
+  for (const h of ["#temporal", "#euskadi", "#cantabria", "#galicia", "#asturias", "#costaviva"]) assert.ok(t.includes(h), h);
+  assert.doesNotMatch(t, /undefined|NaN|null|mar vasco/i);
+  // Sin ninguna ciudad en peligro, no hay reel (salvo ensayo).
+  const tranquilo = { ...c, ciudades: [c.ciudades[1]] };
+  assert.equal(temporal.guion(tranquilo, z, { publicacion: new Date("2026-12-19T11:00:00Z") }), null);
+  assert.ok(temporal.guion(tranquilo, z, { publicacion: new Date("2026-12-19T11:00:00Z"), ignorarDisparador: true }));
+  // Solo a mano: ni el elector ni los disparadores la cogen solos.
+  const r = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", aleatorio: () => 0.1 });
+  assert.ok(r.candidatos.every((x) => x.zona !== "costa-norte"));
+  const forz = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", forzar: { zona: "costa-norte", formato: "temporal" }, aleatorio: () => 0.1 });
+  assert.equal(forz.candidatos[0]?.zona, "costa-norte");
+});
+
 test("corrientes: cambio de sentido real y nudos de la lectura", () => {
   const z = zona("estrecho");
   const horas = Array.from({ length: 25 }, (_, i) => new Date(Date.UTC(2026, 11, 14, 23 + i)).toISOString().slice(0, 16));

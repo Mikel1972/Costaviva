@@ -25,5 +25,31 @@
     "costa-da-morte": { "orden": 1 },
     "algarve": { "orden": 2 },
     "cantabria": { "orden": 3 }
+  },
+  "temporal": {
+    "_comentario": "Temporal de costa (2026-12-17, reel «Así creemos que va a llegar el temporal»): la previsión de oleaje IBI por toda la costa norte y la cámara que se acerca al golfo de Bizkaia. `ciudades`: [nombre, lon, lat, vista (norte|golfo), etiqueta {fila 0|1 bajo la costa, ancla l|m|r, dx}]; su ola es la más alta de las celdas de mar a ≤ kmOla y su marea, el nivel del mar (zos) de IBI en la celda de mar más cercana. Hora peligrosa = ola ≥ umbral del formato a la vez que la pleamar (nivel a ≤ margenPleamar m del máximo de esa marea). `boyas`: boyas de aguas profundas de Puertos del Estado (solo su sitio en el mapa: «aquí lo mediremos»; no se usan sus datos). `zoom`: [lon0, lon1, lat1] de la vista del golfo (el alto sale del aspecto).",
+    "costa-norte": {
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 15,
+      "margenPleamar": 0.35,
+      "horasVideo": 32,
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Gijón", -5.664, 43.545, "norte", { "fila": 0, "ancla": "m", "dx": -25 }],
+        ["Santander", -3.785, 43.475, "norte", { "fila": 0, "ancla": "m", "dx": 25 }],
+        ["Bakio", -2.81, 43.43, "golfo", { "fila": 1, "ancla": "r", "dx": 10 }],
+        ["Bermeo", -2.722, 43.42, "golfo", { "fila": 0, "ancla": "m", "dx": -20 }],
+        ["Lekeitio", -2.505, 43.363, "golfo", { "fila": 1, "ancla": "m", "dx": 0 }],
+        ["Zarautz", -2.17, 43.285, "golfo", { "fila": 0, "ancla": "l", "dx": -100 }],
+        ["Donostia", -1.981, 43.318, "golfo", { "fila": 1, "ancla": "l", "dx": -60 }]
+      ],
+      "boyas": [
+        ["Villano-Sisargas", -9.21, 43.5],
+        ["Estaca de Bares", -7.67, 44.12],
+        ["Cabo Peñas", -6.17, 43.73],
+        ["Bilbao-Vizcaya", -3.09, 43.64]
+      ]
+    }
   }
 }

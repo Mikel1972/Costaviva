@@ -168,7 +168,8 @@ async function preparar() {
         continue;
       }
       const hallazgos = [];
-      const zonasF = zonasJson.zonas.filter((z) => z.mercado === mercado && f.zonas(z) && z.id !== ultimaZona
+      // Zonas `soloAMano` (costa-norte, 2026-12-17): nunca por disparador, solo pedidas.
+      const zonasF = zonasJson.zonas.filter((z) => z.mercado === mercado && f.zonas(z) && z.id !== ultimaZona && !z.soloAMano
         && (!f.activo || f.activo(z, hoy)) && permitido(f, z, { historial: registro, hoy, mercado }));
       for (const zona of zonasF) {
         const h = hueco(f, zona);
