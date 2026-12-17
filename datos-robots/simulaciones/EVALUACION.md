@@ -138,69 +138,73 @@ se eligieron los métodos (2026-12-09).
   entrenar (lluvia prevista de MET Norway → caudal) y validar igual.
 
 <!-- evaluacion:es -->
-## España y Portugal — evaluación del 2026-12-16
+## España y Portugal — evaluación del 2026-12-17
 
 ### Temperatura del agua (°C) (ES) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 525 | 5 | 0.0733 | 0.2249 | 0.6539 | 0.674 | 4.83 | no | prospectiva |
-| 1 | 420 | 4 | 0.0951 | 0.3235 | 0.6659 | 0.706 | 5.32 | no | prospectiva |
+| 0 | 630 | 6 | 0.0611 | 0.226 | 0.6676 | 0.73 | 5.71 | no | prospectiva |
+| 1 | 525 | 5 | 0.0846 | 0.3138 | 0.68 | 0.73 | 6.88 | no | prospectiva |
 | 2 | 420 | 4 | 0.0952 | 0.3764 | 0.688 | 0.747 | 16.65 | no | prospectiva |
 | 3 | 420 | 4 | 0.1037 | 0.4295 | 0.704 | 0.758 | 19.09 | no | prospectiva |
-| 4 | 315 | 3 | 0.1469 | 0.4748 | 0.7088 | 0.691 | 30.43 | no | prospectiva |
-| 5 | 210 | 2 | 0.1859 | 0.5268 | 0.7155 | 0.647 | 13.96 | no | prospectiva |
-| 6 | 105 | 1 | 0.2311 | 0.5818 | 0.7215 | 0.603 | — | no | prospectiva |
+| 4 | 420 | 4 | 0.1253 | 0.4593 | 0.7157 | 0.727 | 34.28 | no | prospectiva |
+| 5 | 315 | 3 | 0.1559 | 0.5113 | 0.7224 | 0.695 | 17.59 | no | prospectiva |
+| 6 | 210 | 2 | 0.188 | 0.5587 | 0.7289 | 0.664 | 18.45 | no | prospectiva |
+| 7 | 105 | 1 | 0.2251 | 0.5887 | 0.7363 | 0.618 | — | no | prospectiva |
 
 ### Agua más cálida o más fría de lo normal (°C sobre la media de la fecha) (ES) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 525 | 5 | 0.0734 | 0.2125 | 0.6539 | 0.655 | 4.08 | no | prospectiva |
-| 1 | 420 | 4 | 0.0951 | 0.3023 | 0.6659 | 0.685 | 4.11 | no | prospectiva |
+| 0 | 630 | 6 | 0.0611 | 0.2158 | 0.6676 | 0.717 | 4.85 | no | prospectiva |
+| 1 | 525 | 5 | 0.0846 | 0.2945 | 0.6799 | 0.713 | 5.36 | no | prospectiva |
 | 2 | 420 | 4 | 0.0952 | 0.3404 | 0.6879 | 0.72 | 9.38 | no | prospectiva |
 | 3 | 420 | 4 | 0.1038 | 0.3697 | 0.704 | 0.719 | 11.25 | no | prospectiva |
-| 4 | 315 | 3 | 0.147 | 0.394 | 0.7087 | 0.627 | 8.63 | no | prospectiva |
-| 5 | 210 | 2 | 0.1858 | 0.4088 | 0.7155 | 0.545 | 4.08 | no | prospectiva |
-| 6 | 105 | 1 | 0.2312 | 0.3899 | 0.7214 | 0.407 | — | no | prospectiva |
+| 4 | 420 | 4 | 0.1254 | 0.3823 | 0.7156 | 0.672 | 11.41 | no | prospectiva |
+| 5 | 315 | 3 | 0.1559 | 0.4157 | 0.7224 | 0.625 | 5.36 | no | prospectiva |
+| 6 | 210 | 2 | 0.188 | 0.4275 | 0.7289 | 0.56 | 2.96 | no | prospectiva |
+| 7 | 105 | 1 | 0.2251 | 0.4373 | 0.7363 | 0.485 | — | no | prospectiva |
 
 ### Ola de calor marina / agua más fría de lo normal (Hobday) (ES) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 525 | 5 | 0.0152 | 0.0286 | 0.0648 | 0.467 | 1 | no | prospectiva |
-| 1 | 420 | 4 | 0.0143 | 0.0524 | 0.081 | 0.727 | 2.31 | no | prospectiva |
+| 0 | 630 | 6 | 0.0127 | 0.027 | 0.0667 | 0.529 | 1.31 | no | prospectiva |
+| 1 | 525 | 5 | 0.0133 | 0.0476 | 0.08 | 0.72 | 2.57 | no | prospectiva |
 | 2 | 420 | 4 | 0.0119 | 0.0667 | 0.0952 | 0.821 | 6.73 | no | prospectiva |
 | 3 | 420 | 4 | 0.0048 | 0.0667 | 0.0905 | 0.929 | 7.51 | no | prospectiva |
-| 4 | 315 | 3 | 0.0127 | 0.0762 | 0.0889 | 0.833 | 20 | no | prospectiva |
-| 5 | 210 | 2 | 0.0238 | 0.0762 | 0.081 | 0.688 | 11 | no | prospectiva |
-| 6 | 105 | 1 | 0.0381 | 0.0762 | 0.0762 | 0.5 | — | no | prospectiva |
+| 4 | 420 | 4 | 0.0095 | 0.0667 | 0.0857 | 0.857 | 8.49 | no | prospectiva |
+| 5 | 315 | 3 | 0.0159 | 0.073 | 0.0794 | 0.783 | 10.39 | no | prospectiva |
+| 6 | 210 | 2 | 0.0286 | 0.0714 | 0.0762 | 0.6 | 9 | no | prospectiva |
+| 7 | 105 | 1 | 0.0571 | 0.0762 | 0.0762 | 0.25 | — | no | prospectiva |
 
 ### Clorofila del satélite (mg/m³; error en log10) (ES) — retrospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 1159 | 19 | 0.1803 | 0.1788 | 0.2948 | -0.008 | -0.34 | no | retrospectiva |
-| 1 | 1098 | 18 | 0.2299 | 0.2314 | 0.3115 | 0.006 | 0.2 | no | retrospectiva |
-| 2 | 1037 | 17 | 0.2629 | 0.2628 | 0.3233 | 0 | -0.01 | no | retrospectiva |
-| 3 | 976 | 16 | 0.2868 | 0.2767 | 0.3311 | -0.037 | -0.81 | no | retrospectiva |
-| 4 | 915 | 15 | 0.3096 | 0.2959 | 0.3419 | -0.046 | -1.15 | no | retrospectiva |
-| 5 | 854 | 14 | 0.3344 | 0.3213 | 0.3538 | -0.041 | -0.81 | no | retrospectiva |
-| 6 | 793 | 13 | 0.3526 | 0.3539 | 0.3631 | 0.004 | 0.07 | no | retrospectiva |
-| 7 | 732 | 12 | 0.3651 | 0.3795 | 0.3703 | 0.038 | 0.7 | no | retrospectiva |
+| 0 | 1159 | 19 | 0.1778 | 0.1726 | 0.2931 | -0.03 | -1.02 | no | retrospectiva |
+| 1 | 1098 | 18 | 0.2227 | 0.2221 | 0.3059 | -0.003 | -0.07 | no | retrospectiva |
+| 2 | 1037 | 17 | 0.2576 | 0.2529 | 0.3155 | -0.018 | -0.39 | no | retrospectiva |
+| 3 | 976 | 16 | 0.2852 | 0.2716 | 0.3273 | -0.05 | -0.95 | no | retrospectiva |
+| 4 | 915 | 15 | 0.3115 | 0.2967 | 0.3406 | -0.05 | -1.05 | no | retrospectiva |
+| 5 | 854 | 14 | 0.33 | 0.3113 | 0.3517 | -0.06 | -1.11 | no | retrospectiva |
+| 6 | 793 | 13 | 0.3501 | 0.3446 | 0.3619 | -0.016 | -0.3 | no | retrospectiva |
+| 7 | 732 | 12 | 0.364 | 0.3692 | 0.3709 | 0.014 | 0.25 | no | retrospectiva |
 
 ### Distancia al frente térmico más cercano (km) (ES) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 630 | 6 | 0 | 0 | 6.0714 | — | 0 | no | prospectiva |
-| 1 | 420 | 4 | 1.5819 | 3.5924 | — | 0.56 | 2.98 | no | prospectiva |
-| 2 | 210 | 2 | 2.7038 | 6.3114 | — | 0.572 | 3.67 | no | prospectiva |
+| 0 | 735 | 7 | 0 | 0 | 5.4409 | — | 0 | no | prospectiva |
+| 1 | 525 | 5 | 1.2655 | 3.9223 | 4.9312 | 0.677 | 3.2 | no | prospectiva |
+| 2 | 315 | 3 | 2.3286 | 5.6029 | — | 0.584 | 4.98 | no | prospectiva |
 | 3 | 210 | 2 | 1.9967 | 5.6086 | — | 0.644 | 1.75 | no | prospectiva |
 | 4 | 210 | 2 | 1.591 | 6.6871 | — | 0.762 | 7.66 | no | prospectiva |
-| 5 | 210 | 2 | 1.6419 | 7.4057 | — | 0.778 | 4.95 | no | prospectiva |
-| 6 | 210 | 2 | 3.0871 | 7.0157 | — | 0.56 | 1.45 | no | prospectiva |
-| 7 | 105 | 1 | 3.1705 | 7.5057 | — | 0.578 | — | no | prospectiva |
+| 5 | 315 | 3 | 1.4911 | 7.0743 | — | 0.789 | 8.02 | no | prospectiva |
+| 6 | 315 | 3 | 2.454 | 6.1679 | — | 0.602 | 2.35 | no | prospectiva |
+| 7 | 210 | 2 | 2.3833 | 6.3419 | — | 0.624 | 10.51 | no | prospectiva |
+| 8 | 105 | 1 | 3.881 | 6.8276 | — | 0.432 | — | no | prospectiva |
 
 ### Claridad del agua en la cámara (clases; error en clases) (ES) — retrospectiva
 
@@ -259,27 +263,27 @@ se eligieron los métodos (2026-12-09).
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 1139 | 17 | 0.135 | 0.1529 | 0.1481 | 0.117 | 3.81 | sí | retrospectiva |
-| 1 | 1072 | 16 | 0.146 | 0.1686 | 0.1526 | 0.134 | 4.91 | sí | retrospectiva |
-| 2 | 1005 | 15 | 0.1516 | 0.1725 | 0.1558 | 0.121 | 3.84 | sí | retrospectiva |
-| 3 | 938 | 14 | 0.155 | 0.1737 | 0.1585 | 0.107 | 3.69 | sí | retrospectiva |
-| 4 | 871 | 13 | 0.1581 | 0.1815 | 0.1598 | 0.129 | 5.05 | sí | retrospectiva |
-| 5 | 804 | 12 | 0.1612 | 0.1883 | 0.1621 | 0.144 | 6.27 | sí | retrospectiva |
-| 6 | 737 | 11 | 0.1624 | 0.1941 | 0.1626 | 0.163 | 5.09 | sí | retrospectiva |
-| 7 | 670 | 10 | 0.1629 | 0.1986 | 0.1631 | 0.18 | 5.15 | sí | retrospectiva |
+| 0 | 1273 | 19 | 0.117 | 0.1243 | 0.142 | 0.059 | 2.5 | sí | retrospectiva |
+| 1 | 1206 | 18 | 0.1347 | 0.1551 | 0.1465 | 0.132 | 3.98 | sí | retrospectiva |
+| 2 | 1139 | 17 | 0.1434 | 0.1679 | 0.1509 | 0.146 | 5.2 | sí | retrospectiva |
+| 3 | 1072 | 16 | 0.1493 | 0.1695 | 0.1541 | 0.119 | 3.93 | sí | retrospectiva |
+| 4 | 1005 | 15 | 0.1527 | 0.1693 | 0.1566 | 0.098 | 3.22 | sí | retrospectiva |
+| 5 | 938 | 14 | 0.1559 | 0.1767 | 0.158 | 0.118 | 4.19 | sí | retrospectiva |
+| 6 | 871 | 13 | 0.1592 | 0.185 | 0.1603 | 0.139 | 6.17 | sí | retrospectiva |
+| 7 | 804 | 12 | 0.1606 | 0.1897 | 0.1609 | 0.153 | 4.64 | sí | retrospectiva |
 
 ### Distancia al frente térmico más cercano (km) (NZ) — prospectiva
 
 | días | pares | días de emisión | error | persistencia | lo normal | habilidad | t | ¿se publica? | evaluación |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | 612 | 9 | 0 | 0 | 4.9028 | — | 0 | no | prospectiva |
-| 1 | 544 | 8 | 1.0331 | 4.4612 | 5.288 | 0.768 | 6.65 | no | prospectiva |
-| 2 | 476 | 7 | 1.9036 | 6.395 | 5.5418 | 0.702 | 7.83 | no | prospectiva |
-| 3 | 408 | 6 | 2.637 | 7.1694 | 5.8171 | 0.632 | 6.62 | no | prospectiva |
-| 4 | 340 | 5 | 2.3047 | 7.2856 | — | 0.684 | 6.2 | no | prospectiva |
-| 5 | 272 | 4 | 2.6853 | 5.8246 | — | 0.539 | 2.48 | no | prospectiva |
-| 6 | 204 | 3 | 3.3078 | 5.0466 | — | 0.345 | 5.97 | no | prospectiva |
-| 7 | 136 | 2 | 3.5191 | 6.7147 | — | 0.476 | 0.96 | no | prospectiva |
-| 8 | 68 | 1 | 3.8809 | 8.575 | — | 0.547 | — | no | prospectiva |
+| 0 | 612 | 9 | 0 | 0 | 4.95 | — | 0 | no | prospectiva |
+| 1 | 544 | 8 | 1.1127 | 4.507 | 5.3314 | 0.753 | 6.49 | no | prospectiva |
+| 2 | 476 | 7 | 1.9071 | 6.4632 | 5.5678 | 0.705 | 8.25 | no | prospectiva |
+| 3 | 408 | 6 | 2.6554 | 7.1529 | 5.8991 | 0.629 | 6.73 | no | prospectiva |
+| 4 | 340 | 5 | 2.4079 | 7.2547 | — | 0.668 | 5.43 | no | prospectiva |
+| 5 | 272 | 4 | 2.679 | 5.8287 | — | 0.54 | 2.48 | no | prospectiva |
+| 6 | 204 | 3 | 3.4181 | 4.9206 | — | 0.305 | 2.97 | no | prospectiva |
+| 7 | 136 | 2 | 3.6846 | 6.6831 | — | 0.449 | 0.85 | no | prospectiva |
+| 8 | 68 | 1 | 3.6706 | 8.6324 | — | 0.575 | — | no | prospectiva |
 
 <!-- /evaluacion:nz -->

@@ -501,93 +501,19 @@ function cabeceraFila(id) {
 
 // ---------------------------------------------------------------------------
 // ⓘ de cada fila (2026-12-09, Mikel: «explicar qué es cada concepto al
-// posicionar el cursor encima»). Un solo globo (#infoVariable) para todas:
-// se abre al pasar el ratón (ordenador), al tocar (móvil: no hay «hover») o
-// con el teclado (Tab y Enter); se cierra al salir el ratón, al tocar fuera,
-// con Escape o al volver a tocar el botón. Textos: tabla.info.<id>.
+// posicionar el cursor encima»). Desde el 2026-12-17 es el componente común
+// assets/js/info-pop.js (un solo globo #infoPop, eventos delegados): aquí
+// solo se pinta el botón. Textos: tabla.info.<id>, título tabla.var.<id>.
 // ---------------------------------------------------------------------------
-const ICONO_INFO = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 function botonInfo(id) {
-  return `<button type="button" class="info-var" data-info="${esc(id)}" aria-expanded="false" aria-controls="infoVariable" aria-label="${esc(t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }))}">${ICONO_INFO}</button>`;
+  return window.InfoPop.boton(`tabla.info.${id}`, { titulo: `tabla.var.${id}`, etiqueta: t("tabla.info_que_es", { variable: t(`tabla.var.${id}`) }) });
 }
-const INFO = { boton: null, modo: null, temporizador: null };
-function colocarInfo() {
-  const pop = $("infoVariable"), b = INFO.boton;
-  if (!pop || !b) return;
-  const r = b.getBoundingClientRect();
-  const ancho = Math.min(300, window.innerWidth - 16);
-  pop.style.width = `${ancho}px`;
-  const izq = Math.max(8, Math.min(r.left + r.width / 2 - 28, window.innerWidth - ancho - 8));
-  pop.style.left = `${Math.round(izq)}px`;
-  // Flecha apuntando al botón.
-  pop.style.setProperty("--flecha-x", `${Math.round(Math.max(12, Math.min(ancho - 12, r.left + r.width / 2 - izq)))}px`);
-  const alto = pop.offsetHeight;
-  const abajo = r.bottom + 10 + alto <= window.innerHeight - 8 || r.top - 10 - alto < 8;
-  pop.style.top = `${Math.round(abajo ? r.bottom + 10 : r.top - 10 - alto)}px`;
-  pop.dataset.lado = abajo ? "abajo" : "arriba";
-}
-function abrirInfo(boton, modo) {
-  clearTimeout(INFO.temporizador);
-  const pop = $("infoVariable");
-  if (!pop) return;
-  if (INFO.boton && INFO.boton !== boton) cerrarInfo();
-  const id = boton.dataset.info;
-  pop.innerHTML = `<strong>${esc(t(`tabla.var.${id}`))}</strong><span>${esc(t(`tabla.info.${id}`))}</span>`;
-  pop.hidden = false;
-  INFO.boton = boton;
-  INFO.modo = modo;
-  boton.setAttribute("aria-expanded", "true");
-  boton.setAttribute("aria-describedby", "infoVariable");
-  colocarInfo();
-}
-function cerrarInfo() {
-  clearTimeout(INFO.temporizador);
-  const pop = $("infoVariable");
-  if (pop) pop.hidden = true;
-  if (INFO.boton) { INFO.boton.setAttribute("aria-expanded", "false"); INFO.boton.removeAttribute("aria-describedby"); }
-  INFO.boton = null;
-  INFO.modo = null;
-}
-function engancharInfo() {
-  document.addEventListener("click", (e) => {
-    const b = e.target.closest?.(".info-var");
-    if (b) {
-      e.preventDefault();
-      // Abierto con el ratón o el teclado: el clic lo deja fijo; fijo: lo cierra.
-      if (INFO.boton === b && INFO.modo === "clic") cerrarInfo(); else abrirInfo(b, "clic");
-      return;
-    }
-    if (INFO.boton && !e.target.closest?.("#infoVariable")) cerrarInfo();
-  });
-  document.addEventListener("pointerover", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const b = e.target.closest?.(".info-var");
-    if (b && INFO.boton !== b) abrirInfo(b, "raton");
-    else if (b || e.target.closest?.("#infoVariable")) clearTimeout(INFO.temporizador);
-  });
-  document.addEventListener("pointerout", (e) => {
-    if (e.pointerType !== "mouse" || INFO.modo !== "raton") return;
-    const de = e.target.closest?.(".info-var, #infoVariable"), a = e.relatedTarget?.closest?.(".info-var, #infoVariable");
-    if (de && !a) INFO.temporizador = setTimeout(cerrarInfo, 200);
-  });
-  document.addEventListener("focusin", (e) => {
-    const b = e.target.closest?.(".info-var");
-    if (b && b.matches(":focus-visible") && INFO.boton !== b) abrirInfo(b, "foco");
-  });
-  document.addEventListener("focusout", (e) => {
-    if (INFO.modo === "foco" && e.target === INFO.boton) cerrarInfo();
-  });
-  // Escape cierra el globo y nada más (sin cerrar la hoja de detalle).
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !INFO.boton) return;
-    const b = INFO.boton;
-    cerrarInfo();
-    b.focus({ preventScroll: true });
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
-  window.addEventListener("resize", () => { if (INFO.boton) colocarInfo(); });
-  document.addEventListener("scroll", () => { if (INFO.boton) colocarInfo(); }, true);
+function cerrarInfo() { window.InfoPop?.cerrar(); }
+// Contenido de una ⓘ con HTML nuestro (ya escapado), p. ej. con enlaces.
+function infoHtml(clave, html) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  window.InfoPop.poner(clave, tpl.content);
 }
 
 function valorCelda(id, c, col, l, d) {
@@ -743,7 +669,7 @@ function htmlTabla(l, d, notas) {
   h += `</tr><tr class="hh"><th scope="col">${esc(t("tabla.hora"))}</th>`;
   h += cols.map((c) => `<th scope="col" class="${clasesCol(c)}">${c.ahora ? esc(t("tabla.ahora_corto")) : String(c.h).padStart(2, "0")}</th>`).join("");
   h += `</tr></thead><tbody>${filas.join("")}</tbody></table>`;
-  if (sinDato.length) h += `<p class="sin-dato-aqui">${esc(t("tabla.sin_dato_aqui", { filas: sinDato.join(", ") }))}</p>`;
+  // «Sin dato aquí: …» ya no se pinta (2026-12-17); queda en data-sin-dato.
   return h;
 }
 
@@ -835,7 +761,10 @@ function pintarTablaDetalle(l, d) {
   const caja = $("detalleTabla");
   const izquierda = caja.scrollLeft, arriba = caja.scrollTop, habia = !!caja.querySelector("table");
   caja.innerHTML = htmlTabla(l, d, notas);
-  $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}`;
+  // Atribuciones plegadas en «ⓒ Fuentes» (2026-12-17); se repinta al elegir
+  // especie, así que se respeta si el usuario la había abierto.
+  const fuentesAbiertas = !!$("detallePie").querySelector("details.fuentes[open]");
+  $("detallePie").innerHTML = `<details class="fuentes"${fuentesAbiertas ? " open" : ""}><summary>${esc(t("creditos.boton"))}</summary><div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}</details>`;
   if (habia) { caja.scrollLeft = izquierda; caja.scrollTop = arriba; actualizarDesplazamiento(); return; }
   // Que se vea la columna de «ahora» al abrir.
   const ahora = caja.querySelector("th.ahora");
@@ -999,8 +928,7 @@ function htmlEspecieFicha(x) {
   const veda = x.veda ? `<span class="sello veda">${esc(t(`tabla.ficha.${x.veda.tipo}`))}</span>` : "";
   const talla = textoTalla(x.talla);
   const htmlTalla = talla ? `<span class="talla" title="${esc(t("tabla.ficha.talla", { talla }))}"><span aria-hidden="true">📏 ${esc(talla)}</span><span class="solo-lector">${esc(t("tabla.ficha.talla", { talla }))}</span></span>` : "";
-  const nz = x.talla?.nz ? `<a class="talla-nz" href="${esc(x.talla.url)}" target="_blank" rel="noopener">${esc(t("mapa.va.normas_nz", { area: x.talla.area }))}</a>` : "";
-  return `<li><button type="button" class="esp" data-especie="${esc(e.id)}" aria-pressed="${E.especie === e.id}">${nota}<span class="n">${esc(`${e.emoji || "🐟"} ${I18n.nombre(e)}`)}</span>${veda}${htmlTalla}</button>${nz}</li>`;
+  return `<li><button type="button" class="esp" data-especie="${esc(e.id)}" aria-pressed="${E.especie === e.id}">${nota}<span class="n">${esc(`${e.emoji || "🐟"} ${I18n.nombre(e)}`)}</span>${veda}${htmlTalla}</button></li>`;
 }
 
 const MAX_ESPECIES_FICHA = 6;
@@ -1022,7 +950,13 @@ function pintarEspeciesFicha(l, d) {
   $("fichaEspeciesLista").innerHTML = lista.length
     ? ver.map(htmlEspecieFicha).join("") + (ocultas ? `<li><button type="button" class="boton ver-mas" id="fichaVerMas">${esc(t("tabla.ficha.ver_mas", { n: ocultas }))}</button></li>` : "")
     : `<li class="nota-ficha">${esc(t("tabla.ficha.especies_nada"))}</li>`;
-  $("fichaEspeciesNota").textContent = lista.length ? `${t("tabla.ficha.especies_ayuda")} ${t("tabla.ficha.nota_norma")}` : "";
+  // NZ: el enlace de MPI del área UNA vez (antes, debajo de cada especie).
+  // La ayuda («toca una especie…») y «Tallas y vedas oficiales…», en la ⓘ.
+  const nz = lista.find((x) => x.talla?.nz)?.talla;
+  window.InfoPop.poner("tabla.ficha.ayuda", `${t("tabla.ficha.especies_ayuda")} ${t("tabla.ficha.nota_norma")}`);
+  $("fichaEspeciesNota").innerHTML = lista.length
+    ? `${nz ? `<a class="talla-nz" href="${esc(nz.url)}" target="_blank" rel="noopener">${esc(t("mapa.va.normas_nz", { area: nz.area }))}</a> ` : ""}${window.InfoPop.boton("tabla.ficha.ayuda", { etiqueta: t("tabla.ficha.ayuda_etq") })}`
+    : "";
   caja.hidden = false;
 }
 
@@ -1082,12 +1016,15 @@ async function pintarAvisosFicha(l, d) {
   const lic = FL.licenciaDe(region, idioma);
   if (lic) {
     const pie = [lic.oficial ? enlace(lic.oficial, t("tabla.ficha.licencia_dgrm")) : "", `<a href="${esc(lic.pagina)}">${esc(t("tabla.ficha.licencia_donde"))}</a>`].filter(Boolean).join(" · ");
-    items.push({ licencia: true, texto: `${esc(t(`tabla.ficha.licencia_${lic.pais}`))} ${pie}` });
+    // «🪪 Licencia obligatoria ⓘ» a la vista; el texto y los enlaces, dentro.
+    infoHtml("tabla.ficha.licencia_info", `${esc(t(`tabla.ficha.licencia_${lic.pais}`))} ${pie}`);
+    items.push({ licencia: true, texto: `<span class="sello licencia">${esc(t("tabla.ficha.licencia_chip"))}</span> ${window.InfoPop.boton("tabla.ficha.licencia_info", { etiqueta: t("tabla.ficha.licencia_etq") })}` });
   }
   const caja = $("fichaAvisos");
   if (!items.length) { caja.hidden = true; return; }
   const avisos = items.filter((x) => !x.licencia).length;
-  $("fichaAvisosResumen").textContent = avisos ? `· ${avisos}` : "";
+  // La licencia, también en el resumen: se ve aunque el bloque esté plegado.
+  $("fichaAvisosResumen").textContent = `${avisos ? `· ${avisos}` : ""}${lic ? " · 🪪" : ""}`;
   $("fichaAvisosLista").innerHTML = items.map((x) => `<li${x.grave ? ' class="grave"' : ""}>${x.texto}</li>`).join("");
   caja.hidden = false;
 }
@@ -1101,7 +1038,9 @@ function textoInfo(l, d) {
     if (d.radar) partes.push(t("tabla.fuente_radar", { distancia: I18n.distancia(d.radar.km, 1) }));
     return `${t("tabla.info_medido")} ${partes.join(" · ")}`;
   }
-  return l.tipo === "spot" ? t("tabla.info_spot_estimado") : t("tabla.info_estimado");
+  // Spot sin medida cerca: nada (2026-12-17; «Hoy no hay boya, cámara ni
+  // radar…» chocaba con el sello «📷 cámara en vivo»). El hueco se esconde (CSS :empty).
+  return l.tipo === "spot" ? "" : t("tabla.info_estimado");
 }
 
 function cerrarDetalle() {
@@ -1395,7 +1334,6 @@ function pintarColores() {
 }
 
 function enganchar() {
-  engancharInfo();
   $("buscar").addEventListener("input", pintarBusqueda);
   $("btnColores").addEventListener("click", () => { pintarColores(); $("modalColores").classList.add("visible"); });
   $("btnColoresListo").addEventListener("click", () => $("modalColores").classList.remove("visible"));

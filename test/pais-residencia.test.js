@@ -126,7 +126,7 @@ test("página: selector obligatorio, nota, sin on*= y Bizum solo con España", (
   assert.match(h, /pais_residencia: paisResidencia\(\)/);
   assert.match(h, /motivoBizumResidencia\(paisResidencia\(\)\) === null/);
   assert.doesNotMatch(h, /\son[a-z]+\s*=/i);
-  for (const f of ["privacidad.html", "en/privacidad.html", "pt/privacidad.html"]) {
+  for (const f of ["privacidad.html", "en/privacy.html", "pt/privacidade.html"]) {
     assert.match(leer(f), /país de residencia|country of residence|país de residência/, f);
   }
 });

@@ -100,7 +100,7 @@ test("portal sin cambio de plan; la página lo hace con /cambiar-plan", () => {
 });
 
 test("términos: sin devoluciones salvo compensación al subir, en es, en y pt", () => {
-  const t = leer("terminos.html");
+  const t = ["terminos.html", "en/terms.html", "pt/termos.html"].map(leer).join("\n");
   assert.match(t, /No hay devoluciones sobre lo ya comprado\. Solo se compensa la parte no disfrutada cuando se sube de plan\./);
   assert.match(t, /There are no refunds on what you have already bought\. The unused part is only credited when you upgrade\./);
   assert.match(t, /Não há devoluções sobre o que já foi comprado\. Só se compensa a parte não usufruída quando se sobe de plano\./);

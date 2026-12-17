@@ -50,6 +50,11 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Términos y condiciones de la suscripción (2026-10-11).
   "/terminos.html",
   "/terminos",
+  // Política de cookies (2026-12-17). Las versiones en inglés y portugués
+  // (/en/privacy, /en/terms, /en/cookies, /pt/privacidade, /pt/termos,
+  // /pt/cookies) entran por los prefijos /en/ y /pt/ (enlaces-legales.js).
+  "/cookies.html",
+  "/cookies",
   // Página de entrada de las campañas y de "Invita a un amigo" (2026-10-09).
   "/empieza.html",
   "/empieza",
@@ -136,6 +141,8 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/baja-mar-bueno", // baja en un clic del aviso de mar bueno: solo apaga, con token
   "/avisar-consejos-prueba", // consejos de la prueba, días 3 y 10 (2026-12-02), X-Cron-Secret
   "/baja-consejos-prueba", // baja en un clic de esos consejos: solo apaga, con token
+  "/avisar-temporal", // email del aviso de temporal (2026-12-17), X-Cron-Secret
+  "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",

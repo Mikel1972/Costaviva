@@ -336,6 +336,15 @@
         "^(/pt)?/mareas/nz-[a-z0-9-]+$",
         "^/en/spots/nz-[a-z0-9-]+$"
       ]
+    },
+    {
+      "id": "legales-es-en-pt",
+      "fecha": "2026-12-17",
+      "titulo": "Privacidad, términos y cookies en es/en/pt (nuevas /cookies, /en/privacy, /en/terms, /en/cookies, /pt/privacidade, /pt/termos y /pt/cookies; 301 desde /en/privacidad y /pt/privacidad) y las tres enlazadas en el pie de todas las páginas públicas",
+      "pr": [],
+      "paginas": [
+        "^(/en|/pt)?/(privacidad|privacy|privacidade|terminos|terms|termos|cookies)$"
+      ]
     }
   ]
 }

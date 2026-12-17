@@ -129,7 +129,10 @@ export const NZ_EMBED_AUTORIZADO = {
   // Harvest Electronics: «Sure no problem - just add acknowledgement») a la
   // petición de mostrar su directo: el reproductor de YouTube que inserta su
   // web, con el crédito. No se analiza (YouTube).
-  castlepoint_lighthouse: true,
+  // 2026-12-17 (Mikel): pasa a enlace. El reproductor de YouTube pone cookies
+  // de medición/publicidad (VISITOR_INFO1_LIVE, YSC…) que obligarían al aviso
+  // de cookies; como enlace, la web no pone ninguna que no sea técnica.
+  castlepoint_lighthouse: false,
   greater_wellington: false,
   nelson_cc: false,
   // 2026-11-07: permiso escrito de Sails Ashore («Happy for you to use our
@@ -477,6 +480,7 @@ const cam = (id, spot, [nombre, nombre_en], condiciones, url, rompiente, verific
     visto_en: extra.visto_en || new URL(url).hostname,
     verificada,
     ...(extra.km != null ? { km: extra.km } : {}),
+    ...(extra.sin_robot ? { sin_robot: true } : {}),
   };
 };
 
@@ -490,12 +494,18 @@ const LISTA = [
   cam("tairua-cam-era", "nz-tairua", ["Tairua, playa", "Tairua beach"], "earth_sciences_camera", "https://niwa.co.nz/tairua", true,
     "2026-10-11: fotograma de las 18:00 NZDT, playa de Tairua con olas rompiendo", {
       km: 1.5,
-      embed: { imagen: "https://camerastorageoflalbwn.blob.core.windows.net/$web/TairuaWeb/latest.jpg", refresco_min: 30 },
+      // 2026-12-17 (Mikel): solo enlace y sin robot. Sus términos prohíben
+      // bots y scraping sin permiso escrito (pendiente), y la imagen lleva
+      // parada desde el 2/12. Se vuelve a embeber cuando respondan.
+      sin_robot: true,
     }),
   cam("pauanui-norte-cam-era", "nz-tairua", ["Pauanui norte: barra de Tairua", "Pauanui North: Tairua bar"], "earth_sciences_camera", "https://niwa.co.nz/pauanui-north", true,
     "2026-10-11: fotograma de las 18:00 NZDT, entrada del estuario y Tairua al fondo", {
       km: 2,
-      embed: { imagen: "https://camerastorageoflalbwn.blob.core.windows.net/$web/PauanuiNorth/latest.jpg", refresco_min: 60 },
+      // 2026-12-17 (Mikel): solo enlace y sin robot, como Tairua: los términos
+      // de Earth Sciences NZ prohíben bots y scraping sin permiso escrito
+      // (pendiente). Se vuelve a embeber cuando respondan.
+      sin_robot: true,
     }),
   cam("corolive-whitianga", "nz-whitianga", ["Whitianga y Mercury Bay", "Whitianga and Mercury Bay"], "corolive", "https://corolive.nz/whitianga", false,
     "2026-10-11: directo HLS activo y archivo del día hasta las 21:08 NZDT; fotograma de mediodía con la bahía", {

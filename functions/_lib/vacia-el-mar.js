@@ -6,6 +6,8 @@
 // de aquí. La lógica 3D está en assets/js/vacia-el-mar.js, que lee la zona
 // de <main data-zona>; los datos de cada zona, en assets/vacia-el-mar/zonas/.
 
+import { enlacesLegales } from "./enlaces-legales.js";
+
 const DOMINIO = "https://costaviva.org";
 const BEACON_CF = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>`;
 const EMODNET = `<a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a>`;
@@ -389,6 +391,7 @@ export function htmlVaciaElMar(p, version = "") {
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">${esc(p.creditosTitulo)}</h2>
 ${p.creditos.map((c) => `    <p>${c}</p>`).join("\n")}
+    <p class="legal">${enlacesLegales(p.idioma)}</p>
   </section>
 </main>
 <script type="application/json" id="textos">${JSON.stringify(T).replace(/</g, "\\u003c")}</script>

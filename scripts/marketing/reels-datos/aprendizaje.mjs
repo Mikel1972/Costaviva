@@ -131,6 +131,12 @@ export function preferenciasGancho(resumen, formato) {
   return out;
 }
 
+// Combinaciones formato|zona con una revisión fallida reciente (revision.mjs).
+// fallidas: [{ formato, zona, fecha: "AAAA-MM-DD" }].
+export function bloqueadosPorRevision(fallidas = [], hoy) {
+  return new Set(fallidas.filter((x) => !hoy || !x.fecha || (Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${x.fecha}T12:00:00Z`)) / 86400e3 < DIAS_RECHAZO).map((x) => `${x.formato}|${x.zona}`));
+}
+
 // ¿Descartó Mikel un borrador de este formato y zona hace menos de DIAS_RECHAZO días?
 export function rechazadoReciente(historial, formato, zona, hoy) {
   return historial.some((p) => p.rechazada && p.formato === formato && p.zona === zona
@@ -172,7 +178,10 @@ export function azar(semilla) {
 //   formatos: [{ id, zonas(z) }]  zonas: zonas.json  mercado: es | nz
 //   resumen: resumir()  historial: registro de borradores (más reciente al final)
 //   hoy: "AAAA-MM-DD" del mercado (temporadas y «cada N días» de calendario.mjs)
-export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {}, hoy = null }) {
+// bloqueados: Set de "formato|zona" cuyo último borrador no pasó la revisión
+// (revision.mjs; p. ej. el vídeo se mete en el cañón): no se proponen hasta
+// que se arregle el guion (o pasen DIAS_RECHAZO días), salvo a mano.
+export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [], aleatorio = Math.random, forzar = {}, hoy = null, bloqueados = new Set() }) {
   const vetados = new Set(resumen.vetados || []);
   const ultima = historial.at(-1)?.zona ?? null;
   const usos = (f, z) => historial.filter((p) => p.formato === f && p.zona === z).length;
@@ -192,6 +201,7 @@ export function elegir({ formatos, zonas, mercado, resumen = {}, historial = [],
       if (!f.zonas(z)) continue;
       if (z.id === ultima && !forzar.zona) continue;
       if (!forzar.formato && rechazadoReciente(historial, f.id, z.id, hoy)) continue;
+      if (!forzar.formato && !forzar.zona && bloqueados.has(`${f.id}|${z.id}`)) continue;
       if (!forzar.formato && !permitido(f, z, { historial, hoy, mercado })) continue;
       const combo = resumen.combos?.[`${f.id}|${z.id}|${z.idioma}`];
       // Encogida hacia el prior del formato (0 si no tiene): suma/(n+1) + prior/(n+1).

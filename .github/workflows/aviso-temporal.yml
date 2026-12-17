@@ -1,0 +1,40 @@
+name: Aviso de temporal (robot)
+
+# 2026-12-17 (CLAUDE.md «Aviso de temporal»). Sin IA ni APIs de pago. Cada
+# 3 h mira NUESTRA previsión (costaviva.org/meteo: Copernicus Marine y MET
+# Norway) en un punto de mar abierto y uno de costa por zona de España y
+# Portugal, y publica fuentes-gratuitas/avisos/temporal.json (unos KB). La
+# app lo lee en /fg/avisos/temporal.json y enseña la ventana «🌊 Temporal…»
+# una vez por temporal; sin temporal, el JSON dice activo:false y no sale
+# nada. No envía emails (eso es email-temporal.yml, a mano).
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: aviso-temporal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  calcular:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8).
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Calcular el aviso de temporal
+        run: node scripts/temporal/calcular-aviso.mjs /tmp/aviso-temporal
+      - name: Subir a Supabase Storage (bucket fuentes-gratuitas)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUBIR_CACHE_SEGUNDOS: "300"
+        run: node scripts/fuentes/subir-storage.mjs /tmp/aviso-temporal avisos

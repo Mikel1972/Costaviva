@@ -88,8 +88,11 @@ execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketi
 const filtros = [];
 let previo = "[0:v]";
 R.rotulos.forEach((r, i) => {
-  const a = r.desde, b = Math.min(r.hasta, dur);
-  // El gancho (fijo) entra sin fundido: entero desde el fotograma 0.
+  // El gancho (fijo) entra sin fundido, entero desde el fotograma 0 hasta su
+  // `hasta` (3 s como mínimo), y se funde después, encima de la entrada del
+  // siguiente rótulo (Asturias 18/12: con el fundido dentro, a 2,9 s ya se
+  // veía medio transparente).
+  const a = r.desde, b = Math.min(r.fijo ? r.hasta + FUNDIDO : r.hasta, dur);
   filtros.push(`[${i + 1}:v]format=rgba,${r.fijo ? "" : `fade=t=in:st=${a}:d=${FUNDIDO}:alpha=1,`}fade=t=out:st=${(b - FUNDIDO).toFixed(2)}:d=${FUNDIDO}:alpha=1[o${i}]`);
   filtros.push(`${previo}[o${i}]overlay=0:0:enable='between(t,${a},${b})'[v${i}]`);
   previo = `[v${i}]`;

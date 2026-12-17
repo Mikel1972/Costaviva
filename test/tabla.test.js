@@ -584,9 +584,13 @@ test("ⓘ: cada fila de la tabla tiene su explicación en español, inglés y po
   }
   // Botón accesible (aria-expanded, aria-controls) y sin on*= (CSP).
   const vista = leer("assets/js/tabla-vista.js");
-  assert.match(vista, /class="info-var"[^`]*aria-expanded="false"[^`]*aria-controls="infoVariable"/);
+  // Desde el 2026-12-17, con el componente común assets/js/info-pop.js.
+  assert.match(vista, /window\.InfoPop\.boton\(`tabla\.info\.\$\{id\}`, \{ titulo: `tabla\.var\.\$\{id\}`/);
   assert.doesNotMatch(vista, /\son[a-z]{3,}\s*=\s*["'`]/i);
-  assert.match(leer("tabla.html"), /id="infoVariable"[^>]*role="tooltip"/);
+  assert.match(leer("tabla.html"), /<script src="\/assets\/js\/info-pop\.js"><\/script>/);
+  const pop = leer("assets/js/info-pop.js");
+  assert.match(pop, /' aria-expanded="false" aria-controls="' \+ ID \+ '" aria-label="'/);
+  assert.doesNotMatch(pop, /\son[a-z]{3,}\s*=\s*["'`]/i);
 });
 
 test("color continuo: las anclas caen justo en los cortes, la rampa no retrocede y la banda es la de claseCelda", () => {

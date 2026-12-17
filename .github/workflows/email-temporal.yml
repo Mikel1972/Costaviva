@@ -1,0 +1,91 @@
+name: Email del aviso de temporal
+
+# 2026-12-17 (CLAUDE.md «Aviso de temporal»). Sin IA ni APIs de pago. SOLO A
+# MANO (sin cron): Mikel aprueba cada envío de verdad.
+#
+#   modo "prueba": manda UN email de muestra a la dirección del input
+#     `email` (solo a esa; no lee usuarios ni toca la base de datos; vale con
+#     el interruptor apagado). Para ver cómo queda.
+#   modo "enviar": el envío a los usuarios. Hay que escribir "enviar" en
+#     `confirmacion`. Además el endpoint exige AVISO_TEMPORAL_ACTIVO=true en
+#     Cloudflare Pages, la migración 20261217190000 aplicada y un temporal
+#     fuerte (nivel ≥ AVISO_TEMPORAL_NIVEL_MIN, "rojo" por defecto). Como
+#     mucho un email por temporal y persona; va por lotes de 15 y repite
+#     mientras queden pendientes.
+#
+# Reutiliza el secret PRESION_CRON_SECRET (mismo valor que CRON_SECRET en
+# Cloudflare Pages), como aviso-mar-bueno.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prueba (un email a la dirección de abajo) o enviar (a los usuarios)"
+        required: true
+        default: "prueba"
+        type: choice
+        options: [prueba, enviar]
+      email:
+        description: "Modo prueba: la ÚNICA dirección que recibe el email"
+        required: false
+        default: ""
+      idioma:
+        description: "Modo prueba: idioma del email"
+        required: false
+        default: "es"
+        type: choice
+        options: [es, en, pt]
+      confirmacion:
+        description: 'Modo enviar: escribe "enviar" para escribir a los usuarios'
+        required: false
+        default: ""
+
+concurrency:
+  group: email-temporal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Email de prueba a una sola dirección
+        if: ${{ inputs.modo == 'prueba' }}
+        env:
+          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          EMAIL: ${{ inputs.email }}
+          IDIOMA: ${{ inputs.idioma }}
+        run: |
+          [ -n "$EMAIL" ] || { echo "::error::Falta el input email"; exit 1; }
+          echo "::add-mask::$EMAIL"
+          cuerpo=$(jq -cn --arg e "$EMAIL" --arg i "$IDIOMA" '{prueba:$e, idioma:$i}')
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" -H "content-type: application/json" \
+            --data "$cuerpo" --max-time 60 "https://costaviva.org/avisar-temporal")
+          echo "HTTP $code"; cat /tmp/resp.json; echo
+          [ "$code" = "200" ] && jq -e '.enviado == true' /tmp/resp.json >/dev/null
+
+      - name: Envío a los usuarios (por lotes)
+        if: ${{ inputs.modo == 'enviar' }}
+        env:
+          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+        run: |
+          [ "$CONFIRMACION" = "enviar" ] || { echo "::error::Escribe \"enviar\" en confirmacion"; exit 1; }
+          # Sin reintento: cada email se reserva antes de enviarlo y se libera
+          # si Resend falla. Para en cuanto algo no sea 200.
+          for i in $(seq 1 150); do
+            code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+              -H "X-Cron-Secret: $CRON_SECRET" -H "content-type: application/json" \
+              --data '{}' --max-time 120 "https://costaviva.org/avisar-temporal")
+            echo "Lote $i: HTTP $code $(cat /tmp/resp.json)"
+            [ "$code" = "200" ] || exit 1
+            restantes=$(jq -r '.restantes // 0' /tmp/resp.json)
+            [ "$restantes" -gt 0 ] || exit 0
+            sleep 2
+          done
+          echo "::error::Siguen quedando pendientes tras 150 lotes"; exit 1

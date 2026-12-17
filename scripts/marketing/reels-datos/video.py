@@ -1,4 +1,4 @@
-"""Montaje común de los reels de datos (1080x1920, 30 fps, 17 s).
+"""Montaje común de los reels de datos (1080x1920, 30 fps, 16,5 s).
 
 Cada formato pone su mapa (`capa(fi)`: RGB del mar, del alto del mapa) y su
 guion (formatos/<id>.mjs, con todos los textos ya formateados); esto pone lo
@@ -8,8 +8,9 @@ demás, igual en todos para que se reconozcan:
             respuesta o `cifraGancho`); el mapa ya se mueve desde el primer fotograma
   3-11,5 s  `etiquetaValor` + la cifra del paso, que va cambiando
   11,5-14,5 la respuesta con las cifras (y, si toca, puntos marcados)
-  14,5-17   cierre: «Mándaselo a quien pesca contigo» + costaviva.org
-            (`cierreSegundos` del guion lo acorta: faros, 2 s → 16,5 s)
+  14,5-16,5 cierre de 2 s: «Mándaselo a quien pesca contigo» + costaviva.org
+            (2 s como mucho desde el 17/12: lo comprueba revision.mjs;
+            `cierreSegundos` del guion lo puede cambiar)
 
 Gancho con título (`subtitulo` en el guion, 17/12, faros): título grande
 arriba y, debajo, un subtítulo corto en lugar de la cifra.
@@ -29,7 +30,7 @@ import musica
 
 W, H, FPS = comun.W, comun.H, comun.FPS
 Y0, MH = comun.MAP_Y0, comun.MAP_H
-T_PREGUNTA, T_ANIM, T_RESPUESTA, T_FIN = 3.0, 11.5, 14.5, 17.0
+T_PREGUNTA, T_ANIM, T_RESPUESTA, T_FIN = 3.0, 11.5, 14.5, 16.5
 BANDA = Y0
 
 

@@ -108,6 +108,20 @@ export const CONDICIONES = {
     cita: "Windy (soporte, 2026-11-17): «Yes, you can use our Webcams API Free tier for this purpose, provided that the webcam feature is freely accessible to all users and is not placed behind a paywall or restricted to paid subscribers.» Atribución: «Webcams provided by windy.com - add new webcam», con enlaces a https://www.windy.com y https://www.windy.com/webcams/add.",
     contacto: "webcams@windy.com",
   },
+  // 2026-12-17: Surfline (dos cámaras sobre la barra de Mundaka). Su web
+  // contesta 403 a las peticiones automáticas, también a sus términos, así
+  // que no hay permiso expreso para insertarla en una app de pago: solo
+  // enlace a su página, que abre el usuario en su navegador.
+  surfline: {
+    dueno: "Surfline (Surfline/Wavetrak, Inc., EE. UU.)",
+    tipo_dueno: "privado",
+    modos_permitidos: ["enlace"],
+    analisis_permitido: false,
+    fuentes: ["https://www.surfline.com/terms-of-use"],
+    cita:
+      "Términos no legibles de forma automática (403 a robots, 2026-12-17). Sin permiso expreso para insertar " +
+      "sus cámaras en un servicio de pago ni para descargar o analizar sus fotogramas: solo se enlaza su página.",
+  },
   meo_beachcam: {
     dueno: "MEO Beachcam (Altice Portugal)",
     tipo_dueno: "privado",
@@ -188,6 +202,22 @@ const LISTA = [
   sky("santander", "Playa del Sardinero", "espana/cantabria/santander/playa-del-sardinero", 728, true),
   yt("santander-bahia", "santander", "Bahía de Santander", "Tend Networks", "YozT82BqQqg", false, "webcamera24.com"),
   yt("loredo-somo", "santander", "Loredo y Somo (SurfCam.io)", "Tend Networks", "bV_ltoX7Jy8", true, "webcamera24.com / skylinewebcams.com"),
+  // Mundaka: la de KOSTASystem (AZTI) está congelada desde el 2026-10-25
+  // (las cinco cámaras, mismo Last-Modified). Surfline emite dos vistas de
+  // la barra con la izquierda rompiendo e Izaro al fondo (fotograma del
+  // 2026-12-17 revisado a mano). Solo enlace (CONDICIONES.surfline).
+  {
+    id: "surfline-mundaka",
+    spot: "mundaka",
+    nombre: "Mundaka, la barra (Surfline)",
+    dueno: "Surfline",
+    condiciones: "surfline",
+    modo: "enlace",
+    url: "https://www.surfline.com/surf-report/mundaka/5842041f4e65fad6a7708c88",
+    rompiente: true,
+    analisis_permitido: false,
+    visto_en: "surf30.net / surf-forecast.com",
+  },
   // Suances ya tiene cámara (cantabria.es), pero lleva días caída: estas
   // dos quedan como alternativa visible.
   sky("suances", "Playa de La Concha", "espana/cantabria/suances/playa-de-la-concha", 804, true),
@@ -206,7 +236,8 @@ const LISTA = [
   yt("nerja-balcon", "nerja", "Nerja, Balcón de Europa", "meteo365es", "liW4_fLCE5A", false, "webcamera24.com"),
   // Del buscador de cámaras (Issue #359, aprobadas por Mikel el 2026-10-31).
   yt("malaga-puerto", "malaga", "Puerto de Málaga, Muelle de Levante y faro", "meteo365es", "sxgx5ZqAAxo", false, "youtube.com (buscar-camaras)"),
-  yt("rincon-victoria", "malaga", "Rincón de la Victoria, playa", "Malaga Live Cam", "Ib0xbFBU9Wg", true, "youtube.com (buscar-camaras)"),
+  // yt("rincon-victoria") retirada 2026-12-17 (auditoría de cámaras): el
+  // directo Ib0xbFBU9Wg terminó el 2026-11-26 (youtube_sin_directo).
   // Águilas: hasta el 2026-10-08 se pasaban por nuestro proxy
   // (functions/webcam/[slug].js) y se medía su turbidez; las condiciones de
   // SkylineWebcams no lo permiten (ver SKYLINE_EMBED_AUTORIZADO).
@@ -219,8 +250,9 @@ const LISTA = [
 
   // --- Baleares ---
   // Revisadas a mano el 2026-11-08 (Issue #437): ven el mar.
-  windy("sanxenxo", "Sanxenxo, playa de Silgar", 1276183252, false),
-  windy("sanxenxo", "Portonovo, playa de Baltar", 1302031812, false),
+  // windy Sanxenxo Silgar (1276183252) y Portonovo (1302031812) retiradas
+  // 2026-12-17 (auditoría de cámaras): Windy ya no las tiene desde el
+  // 2026-12-09 (windy_no_existe).
   windy("roses", "Roses, playa de La Perola", 1718287201, false),
   windy("roses", "Puerto de Roses", 1600352745, false),
   windy("cambrils", "Puerto de Cambrils", 1232544942, false),
@@ -233,10 +265,9 @@ const LISTA = [
   // yt("arenal") retirada 2026-11-13: 1qGjkrM0REk sin directo desde el
   // 2026-11-08 (API de YouTube) y su canal no emite nada en /live.
   // Muro: su cámara propia (SOCIB) salió el 2026-10-11 por llevar parada
-  // desde 2024. Esta emite en directo desde el Resort Playa Esperanza
-  // (YouTube "isLive", 8 espectadores, 2026-10-11 09:53 UTC); la miniatura
-  // del canal enseña la playa con la bahía de Alcúdia. Solo enlace.
-  yt("playa-de-muro", "muro", "Playa de Muro (Resort Playa Esperanza)", "WEBCAMS ONLINE", "mxfelXmWtCA", true, "youtube.com"),
+  // desde 2024. yt("playa-de-muro") (Resort Playa Esperanza, mxfelXmWtCA)
+  // retirada 2026-12-17 (auditoría de cámaras): el directo terminó el
+  // 2026-12-14 (youtube_sin_directo). Muro se queda sin cámara.
   sky("formentera", "Playa de Es Pujols", "espana/islas-baleares/formentera/playa-es-pujols", 4727, true),
 
   // --- Canarias ---
@@ -340,10 +371,26 @@ export function esNoVerificable(motivo) {
 // que un bloqueo a los robots es "no verificable", como en un enlace.
 const TIPOS_IMAGEN = ["image/", "application/octet-stream"];
 
-export function resultadoComprobacionExterna(camara, status, contentType = "") {
+// Imagen parada (2026-12-17, auditoría de cámaras): hasta hoy una
+// "imagen_oficial" solo se miraba por el código HTTP, así que una foto que
+// el dueño dejó de renovar seguía en verde y la ficha la enseñaba como si
+// fuera de hoy. Caso real: el latest.jpg de Tairua (Cam-Era) lleva parado
+// desde el 2026-12-02. Si el dueño manda Last-Modified y es de hace más de
+// HORAS_IMAGEN_PARADA (dos noches de margen: Cam-Era no graba de noche),
+// cuenta como fallo "imagen_parada". Sin Last-Modified (Napier) no cambia
+// nada; Skyline lo manda siempre con la hora actual.
+export const HORAS_IMAGEN_PARADA = 48;
+
+export function resultadoComprobacionExterna(camara, status, contentType = "", lastModified = "", ahoraMs = Date.now()) {
   if (!status) return { ok: false, motivo: "sin_respuesta" };
   if (status >= 200 && status < 300) {
     if (camara.modo === "imagen_oficial" && !TIPOS_IMAGEN.some((t) => String(contentType).toLowerCase().startsWith(t))) return { ok: false, motivo: "no_es_imagen" };
+    const modificada = Date.parse(lastModified || "");
+    if (camara.modo === "imagen_oficial" && Number.isFinite(modificada) && ahoraMs - modificada > HORAS_IMAGEN_PARADA * 3600 * 1000) {
+      // desde: el Last-Modified del dueño (2026-12-17): la imagen no cambia
+      // desde ahí, no desde que el robot lo notó 48 h después.
+      return { ok: false, motivo: "imagen_parada", desde: new Date(modificada).toISOString() };
+    }
     return { ok: true };
   }
   if ((camara.modo === "enlace" || camara.modo === "iframe_oficial") && CODIGOS_ANTIBOT.includes(status)) return { ok: null, noVerificable: true, motivo: `no_verificable_${status}` };
@@ -364,6 +411,7 @@ export function lecturaSaludExterna(clave, bruto, previo, ahora, umbral = 2) {
     ...base,
     sinSenal: fallosSeguidos >= umbral,
     motivo: bruto.ok ? "ok" : bruto.motivo,
+    hashDesde: !bruto.ok && bruto.desde ? bruto.desde : null,
     ultimaSenalEn: bruto.ok ? ahora : (previo?.ultimaSenalEn ?? null),
     fallosSeguidos,
   };
@@ -561,7 +609,7 @@ export function htmlCamarasTerceros(lista, idioma, t) {
   const imagenes = propias.filter((c) => c.modo === "imagen_oficial" && !c.atribucion);
   const enlaces = propias.filter((c) => c.modo === "enlace");
   const htmlImagenes = incrustadas.map((c) => htmlCamaraIncrustada(c, idioma, t)).join("") + imagenes.map((c) => `
-    <figure style="margin:8px 0 0;">
+    <figure class="camara-tercero" data-camara="${e(c.id)}" style="margin:8px 0 0;">
       <a href="${e(c.url)}" target="_blank" rel="noopener"><img src="${e(c.imagen)}" alt="${e(nombreCamara(c, idioma))} | ${e(c.dueno)}" loading="lazy" style="width:100%; border-radius:8px; border:1px solid var(--linea); display:block;"></a>
       <figcaption style="font-size:11px; color:var(--tinta-2); margin-top:3px;">${e(nombreCamara(c, idioma))} · ${t("mapa.cam.imagen_de")} <a href="${e(c.url)}" target="_blank" rel="noopener">${e(c.dueno)}</a> ${t("mapa.cam.cada_5")}</figcaption>
     </figure>`).join("");
@@ -571,3 +619,29 @@ export function htmlCamarasTerceros(lista, idioma, t) {
     </div>` : "";
   return htmlImagenes + htmlEnlaces;
 }
+
+// --- Imagen de terceros que no carga: fuera, sin hueco roto (2026-12-17) ---
+//
+// Auditoría de cámaras (Mikel: «ya tenemos un usuario activo»): la app solo
+// esconde una de terceros cuando el robot de salud lleva más de
+// HORAS_CAMARA_OCULTA horas viéndola caída. Mientras tanto (y si el dueño la
+// tira entre dos pasadas), la ficha enseñaba el icono de imagen rota. Caso
+// real: el almacén de Cam-Era (Tairua, Pauanui) dejó de existir el
+// 2026-12-14 y su <img> salía rota. Un listener en fase de captura (los
+// "error" de <img> no suben) esconde la figura entera, pie incluido. Sin
+// on*= en el HTML (CSP con nonce). Vale para el mapa y para /tabla, que
+// pintan con htmlCamarasTerceros/htmlCamaraIncrustada.
+export const SELECTOR_FIGURA_CAMARA = "figure.camara-incrustada, figure.camara-tercero";
+
+export function instalarOcultarCamarasRotas(doc = globalThis.document) {
+  if (!doc?.addEventListener || doc.__costavivaCamarasRotas) return false;
+  doc.__costavivaCamarasRotas = true;
+  doc.addEventListener("error", (ev) => {
+    const img = ev?.target;
+    if (!img || img.tagName !== "IMG" || typeof img.closest !== "function") return;
+    const figura = img.closest(SELECTOR_FIGURA_CAMARA);
+    if (figura) figura.hidden = true;
+  }, true);
+  return true;
+}
+instalarOcultarCamarasRotas();

@@ -35,7 +35,8 @@ on:
 # porque GitHub solo cumplía el schedule unas 7 veces al día. El schedule se
 # queda de respaldo; esto evita que dos ejecuciones se solapen (la segunda
 # espera a que acabe la primera, no se cancela nada).
-# contents: write solo para el volcado diario de datos-robots/camaras-estado.json.
+# contents: write solo para el volcado diario de datos-robots/camaras-estado.json
+# y datos-robots/camaras-reserva.json.
 permissions:
   contents: write
 
@@ -92,26 +93,20 @@ jobs:
           if [ -f "$F" ] && grep -q "\"generado_en\": *\"$HOY" "$F"; then echo "Ya volcado hoy."; exit 0; fi
           KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" assets/js/supabase-publica.js | head -1)
           curl -sSf -G "$SUPABASE_URL/rest/v1/camara_estado" \
-            --data-urlencode "select=spot_slug,sin_senal,motivo,fallos_seguidos,ultima_senal_en,fuente_usada" \
+            --data-urlencode "select=spot_slug,sin_senal,motivo,fallos_seguidos,ultima_senal_en,fuente_usada,hash_desde,comprobado_en" \
             --data-urlencode "order=fallos_seguidos.desc" \
             -H "apikey: $KEY" -o /tmp/camaras.json
-          mkdir -p datos-robots
-          node -e '
-            const fs = require("fs");
-            let camaras = JSON.parse(fs.readFileSync("/tmp/camaras.json", "utf8"));
-            if (!Array.isArray(camaras)) throw new Error("respuesta inesperada");
-            // Solo las cámaras que comprobar-camaras.mjs vigila hoy: las filas de
-            // cámaras retiradas del código se quedan en camara_estado y no deben
-            // seguir saliendo en rojo en el parte (2026-10-11, SOCIB).
-            try {
-              const vigiladas = new Set(JSON.parse(fs.readFileSync("/tmp/camaras-vigiladas.json", "utf8")));
-              if (vigiladas.size) camaras = camaras.filter((c) => vigiladas.has(c.spot_slug));
-            } catch {}
-            fs.writeFileSync(process.argv[1], JSON.stringify({ generado_en: new Date().toISOString(), fuente: "camara_estado", camaras }, null, 1) + "\n");
-          ' "$F"
+          # Sin IA ni red (2026-12-17, Mikel, tras Mundaka): cada cámara lleva su
+          # `diagnostico` (noche / avería / caída, desde cuándo, por la luz del
+          # spot y hash_desde: el volcado es de las 03:00 UTC y la rutina no debe
+          # adivinar «de noche» por la hora) y camaras-reserva.json deja la
+          # reserva, la cola de reemplazo y lo que toca borrar
+          # (scripts/camaras/sin-servicio.mjs). Las filas de cámaras retiradas
+          # del código se quedan fuera (/tmp/camaras-vigiladas.json).
+          node scripts/camaras/volcar-estado.mjs /tmp/camaras.json /tmp/camaras-vigiladas.json
           git config user.name "Costaviva (volcado)"
           git config user.email "noreply@anthropic.com"
-          git add "$F"
+          git add "$F" datos-robots/camaras-reserva.json
           git commit -qm "Estado de las cámaras para la rutina [skip ci]"
           # Dos pasadas a la vez (el cron de GitHub y el de pg_cron) pueden volcar
           # el mismo día: si choca, manda este volcado, que es el más reciente

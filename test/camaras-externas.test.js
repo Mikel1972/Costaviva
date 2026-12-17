@@ -148,7 +148,7 @@ test("index.html filtra las externas con externaCuentaComoCaida y el robot usa l
   assert.match(index, /CE\.camarasExternasVisibles\(slug, CAMARAS\)/);
   assert.match(readFileSync(new URL("../assets/js/camaras-externas.js", import.meta.url), "utf8"), /externaCuentaComoCaida\(c, estado\) && camaraOculta\(estado, ahoraMs\)/);
   const robot = readFileSync(new URL("../scripts/camaras/comprobar-camaras.mjs", import.meta.url), "utf8");
-  assert.match(robot, /resultadoComprobacionExterna\(camara, status, tipo\)/);
+  assert.match(robot, /resultadoComprobacionExterna\(camara, status, tipo, modificada\)/);
   assert.match(robot, /lecturaSaludExterna\(clave,/);
 });
 
@@ -251,8 +251,8 @@ test("NZ: cada cámara tiene dueño, enlace https, verificación y un spot NZ re
 // Modo esperado de cada cámara de NZ (2026-10-11). Si se apaga un
 // interruptor, su fila pasa sola a "enlace" (lo calcula el test).
 const MODO_NZ = {
-  "nz-tairua-cam-era": "imagen_oficial",
-  "nz-pauanui-norte-cam-era": "imagen_oficial",
+  "nz-tairua-cam-era": "enlace", // 2026-12-17: solo enlace y sin robot (términos de Earth Sciences NZ; imagen parada)
+  "nz-pauanui-norte-cam-era": "enlace", // 2026-12-17: solo enlace y sin robot (términos de Earth Sciences NZ)
   "nz-corolive-whitianga": "iframe_oficial",
   "nz-corolive-whangamata": "iframe_oficial",
   "nz-geonet-whakatane": "imagen_oficial",
@@ -264,7 +264,7 @@ const MODO_NZ = {
   // Repaso de día del 2026-10-12: solo enlace hasta el permiso escrito.
   "nz-hauraki-whangamata-beach": "enlace",
   "nz-raglan-bar": "enlace",
-  "nz-castlepoint-lighthouse": "iframe_oficial", // permiso escrito 2026-11-07
+  "nz-castlepoint-lighthouse": "enlace", // permiso escrito 2026-11-07, pero desde el 2026-12-17 enlace (cookies de YouTube)
   "nz-gw-beacon-hill": "enlace",
   "nz-nelson-harbour": "enlace",
   "nz-southloop-ocean-beach": "enlace",
@@ -309,8 +309,6 @@ test("NZ (repaso de día 2026-10-12): las 15 pendientes, añadidas solo como enl
     assert.equal(c.spot, spot, id);
     // Sails Ashore dio permiso escrito el 2026-11-07: embebida.
     if (id === "nz-sails-ashore") assert.equal(c.modo, "imagen_oficial", id);
-    // Castlepoint Lighthouse dio permiso escrito el 2026-11-07: su reproductor.
-    else if (id === "nz-castlepoint-lighthouse") assert.equal(c.modo, "iframe_oficial", id);
     else {
       assert.equal(c.modo, "enlace", `${id}: sin permiso escrito solo va como enlace`);
       assert.equal(c.imagen ?? c.iframe, undefined, id);
@@ -360,7 +358,7 @@ test("NZ: con el interruptor apagado no se carga nada del dueño", () => {
 test("NZ: las embebidas usan la imagen o el iframe que publica su dueño", () => {
   const hosts = {
     geonet: /^https:\/\/images\.geonet\.org\.nz\/volcano\/cameras\/latest\/(m-)?[a-z]+\.jpg$/,
-    earth_sciences_camera: /^https:\/\/camerastorageoflalbwn\.blob\.core\.windows\.net\/\$web\/[A-Za-z]+\/latest\.jpg$/,
+    earth_sciences_camera: /^https:\/\/niwa-cam-era\.s3\.ap-southeast-2\.amazonaws\.com\/[A-Za-z]+\/latest\.jpg$/,
     napier_cc: /^https:\/\/data\.napier\.govt\.nz\/webcam\/thumbnail\.php\?ims=800$/,
     southloop: /^https:\/\/weathercam\.southloop\.net\.nz\/[a-z]+\/[A-Za-z0-9]+\.jpg$/,
     sails_ashore: /^https:\/\/sailsashore\.co\.nz\/image\/cam\/snapshot1\.jpg$/,
@@ -427,4 +425,13 @@ test("NZ: index.html pinta las embebidas con htmlCamaraIncrustada (vía htmlCama
     const textos = readFileSync(new URL(`../assets/i18n/${idioma}.js`, import.meta.url), "utf8");
     for (const k of Object.keys(T[idioma])) assert.ok(textos.includes(`"${k}": "${T[idioma][k]}"`), `${idioma}: ${k}`);
   }
+});
+
+test("Tairua (Earth Sciences NZ): solo enlace y el robot de salud no le pregunta", async () => {
+  const c = CAMARAS_NZ.find((x) => x.id === "nz-tairua-cam-era");
+  assert.equal(c.modo, "enlace");
+  assert.equal(c.sin_robot, true);
+  assert.equal(c.imagen, undefined);
+  const src = (await import("node:fs")).readFileSync("scripts/camaras/comprobar-camaras.mjs", "utf8");
+  assert.match(src, /if \(camara\.sin_robot\) return \{ ok: true, motivo: "no_verificable_condiciones" \};/);
 });

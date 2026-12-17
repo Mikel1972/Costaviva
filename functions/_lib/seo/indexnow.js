@@ -66,9 +66,16 @@ const REGLAS = [
   [(f) => ["assets/datos/tipo-fondo.json", "assets/datos/profundidad-spots.json"].includes(f), empieza("/spots")],
   [(f) => f.startsWith("functions/mareas/"), empieza("/mareas")],
   [(f) => f === "index.html" || f === "login.html", exacta("/")],
+  // Páginas legales (2026-12-17): cada fichero, su ruta.
   [(f) => f === "privacidad.html", exacta("/privacidad")],
-  [(f) => f === "en/privacidad.html", exacta("/en/privacidad")],
-  [(f) => f === "pt/privacidad.html", exacta("/pt/privacidad")],
+  [(f) => f === "en/privacy.html", exacta("/en/privacy")],
+  [(f) => f === "pt/privacidade.html", exacta("/pt/privacidade")],
+  [(f) => f === "terminos.html", exacta("/terminos")],
+  [(f) => f === "en/terms.html", exacta("/en/terms")],
+  [(f) => f === "pt/termos.html", exacta("/pt/termos")],
+  [(f) => f === "cookies.html", exacta("/cookies")],
+  [(f) => f === "en/cookies.html", exacta("/en/cookies")],
+  [(f) => f === "pt/cookies.html", exacta("/pt/cookies")],
   // Nueva Zelanda en español y portugués (2026-11-20, espejo de idiomas).
   [(f) => ["functions/_lib/seo/paginas-nz.js", "functions/_lib/seo/rutas-nz.js"].includes(f), (u) => /\/(spots|mareas|especies)\/(region\/)?(nz-|northland|auckland|coromandel|bay-of|gisborne|waikato|taranaki|wellington|nelson|canterbury|otago|southland|fiordland|west-coast)/.test(u)],
   // Nueva Zelanda en inglés (/en/...): sus rutas, su HTML, sus datos y los

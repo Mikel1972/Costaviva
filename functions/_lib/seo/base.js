@@ -16,6 +16,7 @@ import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
 import { fetchConTiempo } from "../fetch-con-tiempo.js";
 import { conMasBuscado } from "./mas-buscado.js";
+import { enlacesLegales } from "../enlaces-legales.js";
 
 export const DOMINIO = "https://costaviva.org";
 // Rendimiento (2026-10-08, PageSpeed móvil de /spots/bakio: 87, "solicitudes
@@ -211,7 +212,7 @@ function CABECERA_PIE_EN(cuerpo, pie, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · <a href="/en/privacidad">Privacy</a> · <a href="/login">Log in</a></p>
+  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · ${enlacesLegales("en")} · <a href="/login">Log in</a></p>
   ${pie ? `<p class="nota">${pie}</p>` : ""}
 </footer>`;
 }
@@ -228,7 +229,7 @@ function CABECERA_PIE_PT(cuerpo, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · <a href="/pt/privacidad">Privacidade</a> · <a href="/login">Entrar</a></p>
+  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · ${enlacesLegales("pt")} · <a href="/login">Entrar</a></p>
   <p class="nota">Dados do tempo: MET Norway (CC BY 4.0). Dados do mar: Generated using E.U. Copernicus Marine Service Information. Profundidade: EMODnet Bathymetry (CC BY 4.0). Tipo de fundo: EMODnet Seabed Habitats (CC BY 4.0) e © contribuidores do OpenStreetMap (ODbL). Orientativo: não serve para navegar. Tamanhos mínimos e defesos orientativos: prevalece a norma em vigor publicada no Diário da República.</p>
 </footer>`;
 }
@@ -290,7 +291,7 @@ ${cinta}${idioma === "en" ? CABECERA_PIE_EN(cuerpo, pie, selector) : idioma === 
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · <a href="/privacidad">Privacidad</a> · <a href="/login">Entrar</a></p>
+  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · ${enlacesLegales("es")} · <a href="/login">Entrar</a></p>
   <p class="nota">Datos de tiempo: MET Norway (CC BY 4.0). Datos de mar: Generated using E.U. Copernicus Marine Service Information. Profundidad: EMODnet Bathymetry (CC BY 4.0). Tipo de fondo: EMODnet Seabed Habitats (CC BY 4.0) y © colaboradores de OpenStreetMap (ODbL). Orientativo: no sirve para navegar. Tallas y vedas orientativas: manda la norma vigente publicada en el boletín oficial.</p>
 </footer>`}
 ${selector ? SCRIPT_IDIOMA : ""}

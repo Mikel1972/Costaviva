@@ -6,6 +6,181 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Menos letra: lo secundario, plegado (2026-12-17, Mikel: «hay mucha letra», «utilizar muchas ⓘ»)
+
+Regla: lo que no hace falta para decidir si se sale a pescar va plegado
+(`<details>` nativo cerrado o ⓘ), nunca borrado. El texto legal sigue en el
+DOM. **Siempre visibles**: el aviso «not official» de LINZ, los ⛔ de
+reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
+
+- **Paso 1, «ⓒ Fuentes»**: las atribuciones de la ficha del spot
+  (`#panelFuentes`: boyas + `.atribucion-meteo`), la hoja hora a hora
+  (`#hpFuentes`) y /tabla (lista `#listaFuentes`; detalle, dentro de
+  `#detallePie`, que se repinta respetando si estaba abierto) van en
+  `<details class="fuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes`.
+  Estilo común en `costaviva.css` (resumen de 44 px). meteo.js sigue
+  reescribiendo `.atribucion-meteo` dentro. La línea «Boyas: Puertos del
+  Estado» (`#panelAtribBoyas`) se esconde en spots de NZ. Tests:
+  `test/creditos-mapa.test.js` y `test/navegador/tabla.test.mjs`.
+- **Paso 2, normas y tallas en la ficha del mapa**: la normativa de la
+  modalidad va en `<details id="modNormativaBox">` cerrado con resumen
+  «⚖ Normas · <jurisdicción> (n)» (`mapa.norma.resumen`, nombres en
+  `mapa.norma.j.<es_pv...>`; la más concreta de las normas que salen). En NZ
+  sin normas verificadas, el enlace de MPI del área en vez de «Sin normativa
+  verificada». Chips con ⓘ (`chipInfo()` de index.html, `<details
+  class="chip-info">`, resumen de 44 px): talla «📏 20 cm ⓘ» (dentro ámbito,
+  nota, norma con enlace, fecha, veda del año y «manda la norma publicada»),
+  NZ «📏 Tallas y cupos (MPI) ⓘ» (enlace, app y rāhui), freza «🥚 En freza ·
+  devuélvelo ⓘ». La veda activa sigue en rojo y a la vista. El rāhui de la
+  caja NZ de arriba, en «Rāhui ⓘ». `#vaNotaReglas` ya no va al pie de la
+  ventana: está dentro del ⓘ del índice de pesca y solo se rellena en
+  embarcación y submarina (en costa repetía la explicación). Tests:
+  `test/menos-texto.test.js` (en tests.yml) y `test/navegador/tabla.test.mjs`.
+- **Paso 3, ⓘ común** (`assets/js/info-pop.js`, script clásico que cargan
+  index.html y tabla.html justo detrás de i18n.js): `InfoPop.boton(clave,
+  { titulo, etiqueta })` da `<button type="button" class="info"
+  data-info="clave" aria-expanded aria-controls="infoPop" aria-label>`; un
+  solo globo `#infoPop` (se crea al abrir), listeners delegados. Contenido:
+  `<template data-info-para="clave">` (inerte; se clona y se traduce con
+  `I18n.aplicar`, así que dentro vale `data-i18n`; el JS la rellena con
+  `InfoPop.poner(clave, texto|nodos)`) o, si no hay, el texto de la clave de
+  i18n. Cerrado por defecto; tocar abre/cierra, tocar fuera o Escape cierra
+  (Escape no cierra la ficha ni la hoja); ratón y Tab también abren. Icono
+  de 24 px con zona táctil de 44 px (`::after`). No guarda nada. Sustituye
+  al globo de las filas de /tabla (antes `.info-var`/`#infoVariable`) y a
+  los toggles `infoIndiceMarBtn`/`infoIndicePescaBtn` del mapa. Ficha del
+  mapa, ahora en ⓘ: coordenadas (junto al nombre), descripción de la
+  modalidad y «Se cambia con 🪨 🚤 🤿», nota de la ola (orilla / mar
+  abierto / cámara: `#panelOlaNota` sigue en el DOM, oculto), el porqué de
+  la presión (a la vista solo «→ estable»), fuente de los cebos y el porqué
+  de las mejores ventanas (las horas y el ⚠ de ola, a la vista).
+  «actualizado…» del índice de mar solo si caducó (la cabecera ya lo dice).
+  Los motivos de la ventana de actividad no se repiten si son los del
+  índice de pesca (misma hora, especie y spot: `vaEstado.indiceAhora`).
+  Cámara caída o que no carga: «📷 No disponible ahora ⓘ»
+  (`htmlCamaraNoDisponible`). Helpers en index.html: `infoConTexto`,
+  `infoConHtml`, `botonInfoMapa`.
+- **Paso 4, detalle de /tabla**: fuera `tabla.info_spot_estimado` («Hoy no
+  hay boya, cámara ni radar…», chocaba con «📷 cámara en vivo»; la clave se
+  queda en los diccionarios); `.hoja-info:empty` se esconde. NZ: el enlace
+  de MPI del área una vez, al pie de «Qué se pesca» (antes bajo cada
+  especie). La ayuda de las especies y «Tallas y vedas oficiales…», en la ⓘ
+  `tabla.ficha.ayuda`. Licencia: sello «🪪 Licencia obligatoria» a la vista
+  (y 🪪 en el resumen del bloque, para verlo plegado) con el texto y los
+  enlaces (DGRM, «Dónde se saca») en la ⓘ `tabla.ficha.licencia_info`
+  (`infoHtml` de tabla-vista.js). «Sin dato aquí: …» ya no se pinta (sigue en
+  `data-sin-dato` de la tabla). `tabla.pie_pasado` pasa del pie a la ventana
+  «Qué significan los colores»; la leyenda compacta se queda.
+- **Paso 5, hoja hora a hora**: `hoja.pie` («Desliza a la derecha…,
+  orientativo, «Medido»…») en la ⓘ `#hpInfoPie` junto a «Hora a hora»;
+  `hoja.corr_boya` en la ⓘ de la insignia «⚓ ajustada con boya»
+  (`hoja.corr_boya_corta`); ⓘ en cada fila con `htmlTabla(..., { botonInfo })`
+  de hoja-prevision.js (`INFO_FILAS`: los textos `tabla.info.<id>` de /tabla;
+  sin `botonInfo`, sin ⓘ, como en los tests de node).
+- **Paso 6, «¿Salgo?» arriba de la ficha del mapa** (`<section id="panelSalgo">`,
+  `pintarSalgo(s)` al final de `abrirPanel`): fila con el índice de mar
+  (`#panelIndice` + palabra de la leyenda, `data-nivel` colorea; ⓘ
+  `#infoIndiceMarBtn`) y el de pesca (`#salgoPescaNum` + especie, lo rellena
+  `pinta()` de `pintarIndicePesca`; oculto sin Premium); 4 baldosas 🌊 ola
+  (rango · periodo · rumbo, «🏖 orilla» si `olaEnOrillaSpot`), 💨 viento
+  (+ rachas de la hora, `wind_gusts_10m` en `datosHorariosSpot`, solo con
+  dato), 〰 marea (altura ↑/↓ · próxima pleamar/bajamar), 🌡 agua; línea ☁ 🌧
+  ⏲ 🧭 (`datoLineaSalgo`, nombre para lector de pantalla). Debajo, el aviso
+  de LINZ / cita de PdE (`#panelMareaFuente`, a la vista), «📋 Hora a hora»
+  y las webcams. ⛔ reservas, normativa NZ y avisos del agua van justo
+  detrás, a la vista; las tarjetas de antes (ola real, marea medida, coef.,
+  presión…) en `<details id="panelMasDatos">` cerrado. La caja grande del
+  índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
+  `test/navegador/tabla.test.mjs` (390 px sin desbordar).
+
+## Aviso de temporal: ventana al entrar y email (2026-12-17, Mikel: «el sábado hay prevista una borrasca enorme… que saliera un cartel avisando del fuerte temporal»)
+
+Sin IA ni APIs de pago. Se enciende solo cuando nuestra previsión pasa los
+umbrales y se apaga cuando el temporal ha pasado.
+
+- **Robot** `aviso-temporal.yml` (cada 3 h, `41 */3 * * *`):
+  `scripts/temporal/calcular-aviso.mjs` pide a `costaviva.org/meteo/marine`
+  (ola y periodo, punto de mar abierto) y `/meteo/forecast` (rachas, punto de
+  costa) para las 19 zonas de `ZONAS` de `assets/js/aviso-temporal.js`
+  (España atlántica, cantábrica, mediterránea, Baleares, Canarias y
+  Portugal; sin NZ), las próximas 96 h. Temporal = ola ≥ 4 m (≥ 3 m en el
+  Mediterráneo, los umbrales del reel «temporal») o racha ≥ 80 km/h.
+  Colores: naranja ≥ 4 m / 80 km/h, rojo ≥ 6 m / 100 km/h, morado ≥ 8 m.
+  Publica `fuentes-gratuitas/avisos/temporal.json` (unos KB; `activo:false`
+  sin temporal) con `subir-storage.mjs`; la app lo lee en
+  `/fg/avisos/temporal.json`. El `id` (`temporal-AAAA-MM-DD`) se mantiene
+  mientras dura el mismo temporal (24 h de margen si desaparece una
+  pasada). «Lo peor»: horas alrededor del pico con ≥ 85 % del máximo, en
+  las zonas con ≥ 75 % del temporal más fuerte, donde coinciden al menos
+  la mitad. Cada zona lleva sus spots (`SPOTS_ES`, el más cercano) y uno
+  representativo. Rojo y sin publicar si fallan más de la mitad de las zonas.
+- **Ventana** (`assets/js/aviso-temporal-popup.js` + `assets/css/aviso-temporal.css`,
+  en index.html, tabla.html y empieza.html): tarjeta oscura con olas CSS
+  (quietas con `prefers-reduced-motion`), `role=dialog`, foco en
+  «Entendido», Escape cierra. Una vez por temporal (`localStorage`
+  `cv-aviso-temporal`, en la política de cookies). Espera a que se vayan la
+  pantalla de inicio y la bienvenida. Sus favoritos (`spots_favoritos`)
+  primero con ★ y sus cifras. «Ver cómo llega, hora a hora» abre la ficha
+  del spot de su zona (`/?spot=`; sin sesión, `/spots/<slug>`); WhatsApp con
+  `costaviva.org/empieza?utm_…campaign=temporal`. Pie con AEMET / IPMA. JSON
+  de más de 12 h: no sale.
+- **Textos**: la copia en español es de Mikel; es/en/pt en `TEXTOS` de
+  `aviso-temporal.js`, los mismos en la ventana y en el email (no en
+  assets/i18n: el email no puede leerlos).
+- **Email** «🌊 Temporal este fin de semana: mejor en tierra»
+  (`functions/avisar-temporal.js`, `_lib/aviso-temporal-email.js`, HTML en
+  tablas con estilos en línea + texto plano). **Apagado**: interruptor
+  `AVISO_TEMPORAL_ACTIVO=true` (Cloudflare Pages Production + redeploy),
+  migración **sin aplicar** `20261217190000_aviso_temporal.sql` (4 columnas
+  en `perfiles` y 4 funciones solo service_role; sin tablas ni policies).
+  A quién: cuentas con acceso (prueba de 14 días, suscripción activa,
+  acceso permanente, invitación vigente, admin), email confirmado, sin baja.
+  Solo con temporal fuerte (`AVISO_TEMPORAL_NIVEL_MIN`, «rojo» por
+  defecto) y con lo peor aún por llegar. Uno por temporal y persona
+  (reserva antes de enviar, se anula si Resend falla), guarda de volumen
+  (`AVISO_TEMPORAL_LIMITE`, 300), lotes de 15 (subrequests de Pages). Baja
+  en un clic `/baja-temporal?t=` + `List-Unsubscribe`.
+- **Workflow `email-temporal.yml`, solo a mano**: modo `prueba` = UN email
+  a la dirección del input (no toca usuarios ni la base de datos; vale con
+  el interruptor apagado); modo `enviar` = a los usuarios, escribiendo
+  «enviar». Mikel aprueba cada envío; no tiene cron.
+- Pruebas: `test/aviso-temporal.test.js` (tests.yml) y
+  `test/navegador/aviso-temporal.test.mjs`.
+
+## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
+
+- **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):
+  `/privacidad` `/terminos` `/cookies` (español, **versión de referencia**),
+  `/en/privacy` `/en/terms` `/en/cookies`, `/pt/privacidade` `/pt/termos`
+  `/pt/cookies`. Estáticas (cero CPU), con hreflang recíproco (x-default
+  español), en el sitemap y en `indexnow.js`. Las traducidas dicen que el
+  español es la referencia. `/en/privacidad` y `/pt/privacidad` (2026-11-20 →
+  2026-12-17) dan 301 (`functions/en|pt/privacidad.js`). `/terminos` ya no
+  lleva los tres idiomas: con `#en`/`#pt` o la app en inglés/portugués
+  (`costaviva.idioma`) salta a su traducción.
+- **Pies**: `enlacesLegales(idioma)` en `seo/base.js` (todas las páginas
+  generadas, 404 incluida) y en «Vacía el mar» (regenera con
+  `scripts/vacia-el-mar/generar-paginas.mjs`). A mano: `login.html`
+  (`login.legal_pie`, en todas las pantallas; `login.aviso_alta` enlaza los
+  términos y la privacidad de su idioma), `empieza.html` (cambia los href
+  por idioma), `clubes.html` y las propias páginas legales.
+- **Si cambias un texto legal**, cámbialo en los tres idiomas y la fecha de
+  «Última actualización». Titular de la privacidad igual en los tres; el de
+  los términos sigue «pendiente de completar» mientras `alta_fiscal.pendiente`
+  (test/plan.test.js). Precios UE y NZ de los términos = `precios-zonas.json`.
+- **Cookies** (`/cookies`): inventario honesto de lo que se guarda en el
+  dispositivo. Propias solo `cv_sesion` y `cv_interno` (técnicas). El resto
+  es localStorage/sessionStorage/IndexedDB/caché, técnico o de preferencias.
+  Cloudflare Web Analytics sin cookies. **Clave nueva de almacenamiento o
+  cookie nueva → añádela a las tres páginas de cookies**
+  (`test/legales.test.js` lee las claves del código y falla si falta una).
+  Sin aviso de cookies: todo es exento salvo **la webcam de Castlepoint
+  (NZ)**, que incrusta el reproductor de YouTube (pone `VISITOR_INFO1_LIVE`,
+  `YSC`… al cargar). Pendiente de decisión de Mikel (cargar al pulsar, solo
+  enlace o aviso); mientras, la página de cookies lo dice.
+- «Entrar con Google» en la privacidad (`#google`): Google es responsable
+  independiente; recibimos nombre, email, foto e identificador.
+
 ## Cuadro de números arriba del panel de admin (2026-12-17, Mikel: «arriba, lo primero que vea»)
 
 Cuatro números al abrir `admin.html`, antes de Invitaciones: **Clientes que
@@ -1836,6 +2011,19 @@ una externa si `externaCuentaComoCaida` (también ignora filas viejas con
 `fallos_seguidos>=1`) y el informe diario las cuenta aparte. No se intenta
 esquivar su protección. En `imagen_oficial` un 403 sí es fallo.
 
+**Imagen parada e imagen rota (2026-12-17, auditoría de cámaras).** En
+`imagen_oficial` el robot de salud ya no mira solo el código HTTP: con un
+`Last-Modified` de hace más de `HORAS_IMAGEN_PARADA` (48 h) es
+`imagen_parada` (fallo normal, dos pasadas). Caso real: el `latest.jpg` de
+Tairua (Cam-Era) parado desde el 2026-12-02 salía en verde. Y en la ficha
+(mapa y /tabla), una `<img>` de terceros que no carga esconde su figura
+entera (`instalarOcultarCamarasRotas`, listener de `error` en captura, sin
+`on*=`) en vez de dejar el icono roto las 24 h que tarda en ocultarse.
+Cam-Era (Earth Sciences NZ) cambió su almacén el 2026-12-14: el de Azure
+(`camerastorageoflalbwn.blob.core.windows.net`) ya no existe y su propia
+web usa `niwa-cam-era.s3.ap-southeast-2.amazonaws.com/<Cámara>/latest.jpg`.
+Test: `test/camaras-rotas.test.js`.
+
 **Interruptor `SKYLINE_EMBED_AUTORIZADO` (en `camaras-externas.js`, hoy
 `true`).** Mikel pidió a SkylineWebcams autorización escrita para el uso
 comercial (2026-10-08) y decidió usar ya la imagen oficial que su FAQ
@@ -1928,6 +2116,47 @@ como mucho cada 60 ms, y enciende `sombra-fondo`. Nota fija: datos oficiales,
 Tests: `test/vista-3d-vaciar.test.js` y `test/navegador/vista-3d.test.mjs`
 (teselas inventadas; con `CAPTURA_VACIAR=<carpeta>` usa las de verdad y guarda
 `vaciar-app-antes/durante/despues.png`; `VACIAR_SITIO=lat,lon,zoom`).
+
+## Cámaras sin servicio: aviso, reserva, reemplazo y noche/avería (2026-12-17, Mikel, tras Mundaka)
+
+Caso real: la cámara de Mundaka (KOSTASystem) tenía la misma foto desde el
+2026-10-25. El robot de salud la escondió bien, pero el volcado de las 03:00
+UTC no traía `hash_desde` y la rutina de cámaras caídas la leyó como
+«congelada de noche» cada día: ni aviso ni búsqueda de sustituta en casi dos
+meses. Todo sin IA, en `scripts/camaras/sin-servicio.mjs` (test
+`test/camaras-sin-servicio.test.js`):
+
+- **Noche o avería** (`nocheOAveria`): «noche» solo si la imagen cambió
+  durante la última luz del día del spot (sol por encima de -6°, con sus
+  coordenadas; sin ellas, 07-21 en su zona horaria) y se paró al oscurecer.
+  Con más de 2 h de luz con la misma imagen es «averia», desde `hash_desde`
+  (o el Last-Modified del dueño: `imagen_parada` y `windy_congelada` lo
+  guardan ahora en `hash_desde`). El volcado diario de `camaras-salud.yml`
+  (`scripts/camaras/volcar-estado.mjs`) lleva `hash_desde`, `comprobado_en` y
+  un `diagnostico` por cámara; la rutina ya no deduce nada por la hora.
+- **A los 3 días sin servicio** (cualquier estado que no sea OK ni
+  `no_verificable_*`, ni «noche»): sale en el informe diario en
+  «📷 Cámaras sin servicio» (paso `camaras_sin_servicio` de
+  `daily-report.yml`, `scripts/camaras/informe-sin-servicio.mjs`: cámara,
+  spot, motivo, desde cuándo y qué se hace) y pasa a la **reserva**
+  (`datos-robots/camaras-reserva.json`). Oculta en la app (ya lo estaba a las
+  24 h); `comprobar-camaras.mjs` no la pide salvo una vez al mes o, como mucho
+  una vez al día, si la otra cámara del spot también cae
+  (`tocaRevisarReserva`); las `sin_robot` nunca. Si vuelve a funcionar se
+  enseña sola y sale de la reserva.
+- **Reemplazo**: si el spot no tiene otra cámara que funcione (regla de la
+  app, `estadoCamaraSpot`), entra en `buscar_reemplazo`; la rutina buscadora
+  de fuentes (`scripts/saldo/rutina-buscador-fuentes.txt`, miércoles y
+  sábados) trabaja esa cola antes que la zona del día. La caída no se borra:
+  queda de respaldo. `buscar-camaras.mjs` también cuenta como hueco un spot
+  con la cámara caída (o congelada, por `hash_desde`) más de 3 días.
+- **Borrado a los 5 meses en reserva** sin volver: `para_borrar` (y «🗑 para
+  borrar» en el informe); la rutina de cámaras caídas la quita del código.
+  Sustituye a la «retirada a las 3 semanas» de `ROBOT_REGLAS.md`.
+
+Lo que habría salido el 17/12 con los datos reales: «cámara propia (Mundaka):
+la imagen no cambia desde el 25/10/2026 (53 días) — en reserva, el spot tiene
+otra cámara (Surfline); próxima revisión 16/01/2027».
 
 ## Buscador de cámaras nuevas (2026-10-31)
 
@@ -8631,10 +8860,11 @@ se active `PUBLICACION_AUTOMATICA`; se publica con «Publicar post de Instagram�
   que tocan el robot hacen un ensayo (Rías Baixas, Hauraki, Estrecho).
 - **Cada pasada**: `metricas.mjs` mide los reels publicados (Graph API, mismo
   token; views, reach, saved, shares, total_interactions,
-  ig_reels_avg_watch_time, follows; de 48 h a 7 días) →
+  ig_reels_avg_watch_time, follows; de 24 h a 7 días, con hitos a 24 y 72 h y
+  la franja de publicación: «Lecciones de los reels») →
   `datos-robots/marketing/reels-metricas.json` → `robot.mjs preparar` elige →
   baja los datos de Copernicus Marine → guion (JS puro) → MP4 1080x1920 de
-  17 s con música propia y hoja de contactos JPEG en
+  16,5 s con música propia y hoja de contactos JPEG en
   `assets/marketing/reels/datos/` (commit del bot a main, como
   `robot-reel-instagram.yml`; quedan los 6 últimos y los de Issues abiertos) →
   Issue `marketing` con el formato de #849 (vídeo, hoja, texto, «por qué esta
@@ -8869,6 +9099,66 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
   `thumb_offset` de Instagram en `publicar-pieza.mjs`; `portadaUrl` →
   `cover_url`). Lo comprueba `test/vacia-el-mar.test.js`. En cualquier reel:
   nunca un primer fotograma vacío ni sin texto, y siempre portada elegida.
+
+### Ahora las aplica y las aprende el robot (2026-12-17, Mikel: «Que el robot aprenda»)
+
+Las lecciones de arriba ya no se aplican a mano: el robot de reels de datos
+las **comprueba** en cada borrador y **aprende** de los resultados reales
+cuándo publicar. Sin IA ni APIs de pago.
+
+- **Métricas comparables** (`metricas.mjs`): se mide desde las 24 h (antes
+  48 h) y se guardan dos medidas a edad fija, `hitos.h24` (24-48 h) y
+  `hitos.h72` (72-120 h). Cada reel de `reels-metricas.json` lleva su franja
+  (`publicacion`: día y hora LOCAL de su mercado y banda madrugada/mañana/
+  mediodía/tarde/noche), `cuenta`, `duracionS` (la del registro, que el robot
+  apunta al montar; si no, ffprobe del MP4 o la típica del formato) y
+  `derivadas` (compartidos y guardados por alcance en %, retención = visionado
+  medio / duración). Clave por `postId`: la misma campaña puede tener dos
+  publicaciones (Cantabria v1 y v5). Un reel que ya no existe en Instagram
+  (error 100 de la Graph API) queda `borrado: true`; solo se marca en reels
+  de la cuenta de España o ya medidos (con el token de España no se ven los
+  de otra cuenta). Cantabria v1 (17/12 08:40, `18134022748862364`) está
+  apuntado a mano como borrado.
+- **Lo aprendido** (`franjas.mjs` → `datos-robots/marketing/reels-aprendizaje.json`,
+  lo escribe `metricas.mjs` en cada pasada del robot): puntuación de cada reel
+  contra la mediana de su mercado con el alcance a 72 h (log2, entre −3 y +3),
+  la retención y ½ de la tasa de compartidos; borrado antes de 72 h = −3.
+  Medias bayesianas con K = 3 reels «fantasma» en la media global, por franja
+  (`mercado|día|banda`), por formato y por formato × finde/entre semana ×
+  banda. Los borradores descartados (Issue «not planned») siguen contando −3
+  en su formato (`aprendizaje.mjs`) pero no en ninguna franja: no llegaron a
+  publicarse.
+- **Día y hora** (`elegirFranja`): desde el primer día posible (antelación,
+  `cadaDias`, Issues abiertos del mercado), la mejor de los 7 días siguientes
+  × mañana 09:00 / mediodía 12:00 / tarde 18:30 (NZ 19:30) / noche 21:00, con
+  valor = a priori + franja aprendida + formato en esa banda − 0,15 por día de
+  espera. A priori: «vacía» el fin de semana a las 12:00 (el vasco, domingo
+  13/12 12:01 —no sábado—, fue el mejor con mucho; Cantabria un jueves por la
+  mañana, el peor); el resto, la tarde. Los disparadores, el primer día libre
+  (antes del pico), a la mejor hora. Secuencia común (`diaComun`): el día lo
+  elige el mercado guía (España) libre en los tres; cada mercado su mejor hora
+  ese día. **Una fecha (y hora) pedida a mano manda** (inputs `fecha`/`hora`
+  del workflow o `--fecha`/`--hora`). Las reglas de siempre no cambian (nunca
+  dos «vacía» seguidas, 7 días entre «vacía» por mercado, una cuenta por
+  país). El Issue lo dice arriba: «🕒 Hora elegida: domingo 12:00 — mejor
+  franja aprendida para vacía el mar (franja n=…)». No cambia nada ya
+  programado.
+- **Revisión** (`revision.mjs`, en cada borrador, con ffmpeg sobre el MP4):
+  (1) gancho visible en el fotograma 0 (letras claras sobre la banda oscura
+  de arriba); (2) el primer fotograma no es un mar de un solo color; (3) cierre
+  ≤ 2 s (cola quieta; `video.py` pasa de 2,5 a 2 s, reels de 16,5 s); (4)
+  portada elegida (los de `video.py`, a 1,5 s); (5) en «vacía», nunca más de
+  3 s seguidos de fotogramas casi de un solo color (≥ 95 % de una familia de
+  color y luminancia lisa): la cámara metida en el cañón por debajo de los
+  bordes, todo azul (Cantabria v5 perdía a la gente ahí; mejor la cámara por
+  encima, viendo costa y cañón). Umbrales comprobados con los MP4 reales del
+  14-29/12. Si falla: no hay Issue, la ejecución queda en rojo con el motivo y
+  la combinación formato|zona entra en `reels-revision-fallida.json`, que la
+  saca del elector 60 días (salvo a mano; se quita la línea al arreglar el
+  guion). En un ensayo, solo avisa (y lo pone en `issue.md`).
+- **Informe diario, los lunes**: una línea con la mejor y la peor franja y el
+  mejor y el peor formato, con números (`lineaSemanal`).
+- Tests: `test/reels-franjas.test.js`.
 
 ## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
 
