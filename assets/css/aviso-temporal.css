@@ -49,6 +49,7 @@ html.tp-abierta { overflow: hidden; }
 .tp-titulo { position: relative; z-index: 1; margin: 4px 44px 10px 0; font: 700 clamp(24px, 6vw, 30px)/1.15 var(--f-titulo, Georgia, serif); color: var(--tp-tinta); }
 .tp-grande { position: relative; z-index: 1; margin: 0 0 6px; font-size: clamp(20px, 5.2vw, 26px); font-weight: 800; line-height: 1.2; color: var(--tp-ocre); letter-spacing: -0.01em; }
 .tp-peor { position: relative; z-index: 1; margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--tp-tinta); }
+.tp-general { position: relative; z-index: 1; margin: -8px 0 14px; font-size: 14px; color: var(--tp-tinta-2); }
 .tp-texto { position: relative; z-index: 1; margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--tp-tinta-2); }
 .tp-consejos { position: relative; z-index: 1; list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .tp-consejos li { font-size: 15px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--tp-linea); }

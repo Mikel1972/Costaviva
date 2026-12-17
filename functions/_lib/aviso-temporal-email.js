@@ -60,6 +60,7 @@ export function emailTemporal(aviso, { idioma = "es", favoritos = [], token = nu
 <div style="font:700 24px/1.2 Georgia,'Times New Roman',serif;color:#FFFFFF;margin:0 0 8px;">${esc(r.titulo)}</div>
 <div style="font:800 20px/1.25 Arial,Helvetica,sans-serif;color:#FFC94D;margin:0 0 6px;">${esc(r.grande)}</div>
 ${r.peor ? `<div style="font:700 15px/1.4 Arial,Helvetica,sans-serif;color:#FFFFFF;">${esc(r.peor)}</div>` : ""}
+${r.general ? `<div style="font:14px/1.4 Arial,Helvetica,sans-serif;color:#D6E4F5;margin:6px 0 0;">${esc(r.general)}</div>` : ""}
 </td></tr>
 <tr><td style="padding:20px 24px 4px;font:15px/1.5 Arial,Helvetica,sans-serif;color:#0A1745;">
 <p style="margin:0 0 12px;">${esc(T.hola)}</p>
@@ -90,7 +91,7 @@ ${filas}
   const lineas = r.zonas.map((z) => `- ${z.nombre}${z.tuya ? ` (★ ${z.tuyaTexto})` : ""}: ${z.ola}${z.periodo ? ` · ${z.periodo}` : ""} · ${z.racha} · ${z.pico}`);
   const texto = [
     T.hola, "",
-    r.titulo, r.grande, r.peor, "",
+    r.titulo, r.grande, r.peor, r.general || null, "",
     r.casa, "",
     r.rocas, r.barco, "",
     `${r.zonasTitulo}:`, ...lineas, r.masZonas ? r.masZonas : null, "",

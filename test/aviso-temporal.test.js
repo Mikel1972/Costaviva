@@ -209,7 +209,12 @@ test("resumen: la copia de Mikel con las cifras y zonas del temporal; sus zonas 
   const suyo = resumenAviso(a, { idioma: "es", favoritos: ["mundaka"], ahora: AHORA });
   assert.equal(suyo.zonas[0].id, "bizkaia");
   assert.equal(suyo.zonas[0].tuya, true);
-  assert.equal(suyo.grande, "Hasta 6 m de ola · rachas de 100 km/h");
+  // Sus cifras dicen de qué zona son y debajo va la de toda la costa
+  // (no choca con las zonas más fuertes del cuadro).
+  assert.equal(suyo.grande, "En Bizkaia, hasta 6,8 m de ola · rachas de 100 km/h");
+  assert.equal(suyo.general, "En toda la costa: hasta 9 m de ola · rachas de 100 km/h");
+  assert.equal(r.general, "", "sin zonas suyas, una sola línea");
+  assert.match(textoCompartir(suyo), /: hasta 9 m de ola y rachas de 100 km\/h\./, "WhatsApp: cifras de toda la costa");
   assert.equal(suyo.spot, "mundaka");
   const pt = resumenAviso(a, { idioma: "pt", ahora: AHORA });
   assert.equal(pt.titulo, "🌊 Temporal este fim de semana");
@@ -271,7 +276,8 @@ test("email: asunto, cuadro de zonas en tablas con estilos en línea, texto plan
   assert.ok(!/<style|<link|<script|class="/.test(e.html), "sin CSS externo ni clases ni scripts");
   assert.match(e.html, /background:#7B2CBF/);
   assert.match(e.html, /Nazaré y Peniche <span[^>]*>★ tu spot/);
-  assert.ok(e.html.indexOf("Nazaré y Peniche") < e.html.indexOf("Costa da Morte"), "su zona primero");
+  assert.ok(e.html.indexOf("Nazaré y Peniche <span") < e.html.indexOf("Costa da Morte"), "su zona primero");
+  assert.match(e.html, /En Nazaré y Peniche, hasta 8,8 m de ola[\s\S]*En toda la costa: hasta 9 m de ola[\s\S]*Zonas afectadas/);
   assert.match(e.html, /utm_campaign=temporal/);
   assert.match(e.html, /\/\?spot=nazare&amp;utm_source=email/);
   const baja = `https://costaviva.org/baja-temporal?t=${TOKEN}&l=es`;
@@ -279,7 +285,7 @@ test("email: asunto, cuadro de zonas en tablas con estilos en línea, texto plan
   assert.ok(e.texto.includes(baja));
   assert.equal(e.cabeceras["List-Unsubscribe"], `<${baja}>`);
   assert.equal(e.cabeceras["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
-  for (const t of ["Hasta 8 m de ola", "Ni rocas ni espigones", "¿Tienes barco?", "AEMET", "IPMA", "Te llega este aviso porque"]) assert.ok(e.texto.includes(t), t);
+  for (const t of ["En Nazaré y Peniche, hasta 8,8 m de ola", "En toda la costa: hasta 9 m de ola", "Ni rocas ni espigones", "¿Tienes barco?", "AEMET", "IPMA", "Te llega este aviso porque"]) assert.ok(e.texto.includes(t), t);
   assert.equal(emailTemporal(a, { idioma: "en", ahora: AHORA }).asunto, "🌊 Storm this weekend: better stay ashore");
   assert.equal(emailTemporal(a, { idioma: "pt", ahora: AHORA }).asunto, "🌊 Temporal este fim de semana: melhor em terra");
   const prueba = emailTemporal(a, { idioma: "es", ahora: AHORA });

@@ -93,6 +93,7 @@ export function htmlVentana(r, { conSesion = true } = {}) {
     <h2 class="tp-titulo" id="tpTitulo">${esc(r.titulo)}</h2>
     <p class="tp-grande" id="tpGrande">${esc(r.grande)}</p>
     ${r.peor ? `<p class="tp-peor">${esc(r.peor)}</p>` : ""}
+    ${r.general ? `<p class="tp-general">${esc(r.general)}</p>` : ""}
     <p class="tp-texto">${esc(r.casa)}</p>
     <ul class="tp-consejos">
       <li>${esc(r.rocas)}</li>

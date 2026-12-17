@@ -263,6 +263,9 @@ export const TEXTOS = {
     ola: (m) => `Hasta ${m} m de ola`,
     racha: (k) => `rachas de ${k} km/h`,
     rachaSola: (k) => `Rachas de ${k} km/h`,
+    enZona: (n, c) => `En ${n}, ${c}`,
+    tusZonas: "tus zonas",
+    general: (c) => `En toda la costa: ${c}`,
     peor: (x) => `Lo peor: ${x}`,
     casa: (finde) => `${finde ? "No es un buen fin de semana para el mar." : "No son buenos días para el mar."} Buen momento para quedarte en casa con la familia, comer sin prisas o hacer ese deporte que tenías pendiente.`,
     rocas: "🪨 Ni rocas ni espigones: el mar de fondo barre todo lo que está cerca del agua.",
@@ -279,7 +282,7 @@ export const TEXTOS = {
     cerrar: "Cerrar",
     pie: "Previsión Costaviva (Copernicus Marine y MET Norway). Consulta también los avisos oficiales de",
     y: "y",
-    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.grande.charAt(0).toLowerCase()}${r.grande.slice(1).replace(" · ", " y ")}. ${r.peor}. Ni rocas ni espigones, y si tienes barco, revisa las amarras. Hora a hora en Costaviva:`,
+    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.costa.charAt(0).toLowerCase()}${r.costa.slice(1).replace(" · ", " y ")}. ${r.peor}. Ni rocas ni espigones, y si tienes barco, revisa las amarras. Hora a hora en Costaviva:`,
     // Partes del día
     hoy: "hoy",
     partes: ["madrugada", "mañana", "tarde", "noche"],
@@ -298,6 +301,9 @@ export const TEXTOS = {
     ola: (m) => `Waves up to ${m} m`,
     racha: (k) => `gusts of ${k} km/h`,
     rachaSola: (k) => `Gusts of ${k} km/h`,
+    enZona: (n, c) => `In ${n}, ${c}`,
+    tusZonas: "your areas",
+    general: (c) => `Along the whole coast: ${c}`,
     peor: (x) => `At its worst: ${x}`,
     casa: (finde) => `${finde ? "Not a good weekend for the sea." : "Not good days for the sea."} A good time to stay at home with the family, enjoy a long lunch or do that sport you have been putting off.`,
     rocas: "🪨 Stay off rocks and breakwaters: the swell sweeps away everything close to the water.",
@@ -314,7 +320,7 @@ export const TEXTOS = {
     cerrar: "Close",
     pie: "Costaviva forecast (Copernicus Marine and MET Norway). Also check the official warnings from",
     y: "and",
-    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.grande.charAt(0).toLowerCase()}${r.grande.slice(1).replace(" · ", " and ")}. ${r.peor}. Stay off the rocks and, if you have a boat, check the moorings. Hour by hour on Costaviva:`,
+    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.costa.charAt(0).toLowerCase()}${r.costa.slice(1).replace(" · ", " and ")}. ${r.peor}. Stay off the rocks and, if you have a boat, check the moorings. Hour by hour on Costaviva:`,
     hoy: "today",
     partes: ["early hours", "morning", "afternoon", "night"],
     parte: (p, dia, esHoy) => esHoy
@@ -331,6 +337,9 @@ export const TEXTOS = {
     ola: (m) => `Ondulação até ${m} m`,
     racha: (k) => `rajadas de ${k} km/h`,
     rachaSola: (k) => `Rajadas de ${k} km/h`,
+    enZona: (n, c) => `Em ${n}, ${c}`,
+    tusZonas: "as suas zonas",
+    general: (c) => `Em toda a costa: ${c}`,
     peor: (x) => `O pior: ${x}`,
     casa: (finde) => `${finde ? "Não é um bom fim de semana para o mar." : "Não são bons dias para o mar."} Boa altura para ficar em casa com a família, almoçar sem pressas ou fazer aquele desporto que tinha pendente.`,
     rocas: "🪨 Nem rochas nem molhes: o mar de fundo varre tudo o que está perto da água.",
@@ -347,7 +356,7 @@ export const TEXTOS = {
     cerrar: "Fechar",
     pie: "Previsão Costaviva (Copernicus Marine e MET Norway). Consulte também os avisos oficiais do",
     y: "e",
-    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.grande.charAt(0).toLowerCase()}${r.grande.slice(1).replace(" · ", " e ")}. ${r.peor}. Nada de rochas e, se tem barco, verifique as amarras. Hora a hora na Costaviva:`,
+    wa: (r) => `🌊 ${r.titulo.replace(/^🌊 /, "")}: ${r.costa.charAt(0).toLowerCase()}${r.costa.slice(1).replace(" · ", " e ")}. ${r.peor}. Nada de rochas e, se tem barco, verifique as amarras. Hora a hora na Costaviva:`,
     hoy: "hoje",
     partes: ["madrugada", "manhã", "tarde", "noite"],
     parte: (p, dia, esHoy) => esHoy
@@ -454,20 +463,31 @@ export function resumenAviso(aviso, { idioma = "es", favoritos = [], ahora = Dat
   const T = TEXTOS[l];
   const zonas = ordenarZonas(aviso, favoritos);
   const tuyas = zonas.filter((z) => z.tuya);
-  // Las cifras grandes: las de sus zonas si alguna está en temporal.
-  const base = tuyas.length ? tuyas : zonas;
-  const olas = base.map((z) => z.ola).filter(finito);
-  const rachas = base.map((z) => z.racha).filter(finito);
-  const olaMax = olas.length ? Math.max(...olas) : null;
-  const rachaMax = rachas.length ? Math.max(...rachas) : null;
-  const tz = zonas[0]?.tz || MAD;
+  // Cifras grandes (2026-12-17, tras ver el email): si alguna de sus zonas
+  // está en temporal, la línea grande dice cuál («En Bizkaia, hasta 8,7 m…»,
+  // con decimal, como en el cuadro) y debajo va la de toda la costa; así no
+  // choca con las zonas más fuertes del cuadro. Sin zonas suyas, la de
+  // toda la costa (redondeada hacia abajo, como la escribió Mikel).
+  const cifras = (lista, decimal) => {
+    const olas = lista.map((z) => z.ola).filter(finito);
+    const rachas = lista.map((z) => z.racha).filter(finito);
+    const olaMax = olas.length ? Math.max(...olas) : null;
+    const rachaMax = rachas.length ? Math.max(...rachas) : null;
+    const partes = [];
+    const olaTxt = olaMax !== null && olaMax >= UMBRAL.olaMediterraneo ? T.ola(decimal ? num(olaMax, l) : Math.floor(olaMax)) : null;
+    const rachaK = rachaMax !== null && rachaMax >= 60 ? Math.floor(rachaMax / 5) * 5 : null;
+    if (olaTxt) partes.push(olaTxt);
+    if (rachaK) partes.push(olaTxt ? T.racha(rachaK) : T.rachaSola(rachaK));
+    return partes.join(" · ");
+  };
+  const minus = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+  const costa = cifras(zonas, false);
+  const nombreTuyas = tuyas.length === 1 ? (tuyas[0].nombre?.[l] || tuyas[0].nombre?.es || tuyas[0].id) : T.tusZonas;
+  const grande = tuyas.length ? T.enZona(nombreTuyas, minus(cifras(tuyas, true))) : costa;
+  const general = tuyas.length ? T.general(minus(costa)) : "";
+  const tz = (tuyas[0] || zonas[0])?.tz || MAD;
   const peor = (tuyas.length ? peorNucleo(tuyas) : null) || aviso.peor;
   const finde = esFinDeSemana(peor, tz);
-  const partes = [];
-  const olaTxt = olaMax !== null && olaMax >= UMBRAL.olaMediterraneo ? T.ola(Math.floor(olaMax)) : null;
-  const rachaK = rachaMax !== null && rachaMax >= 60 ? Math.floor(rachaMax / 5) * 5 : null;
-  if (olaTxt) partes.push(olaTxt);
-  if (rachaK) partes.push(olaTxt ? T.racha(rachaK) : T.rachaSola(rachaK));
   const peorTxt = textoPeor(peor, { tz, idioma: l, ahora });
   const paises = [...new Set(zonas.map((z) => z.pais))].filter((p) => AVISOS_OFICIALES[p]);
   const orden = l === "pt" ? ["PT", "ES"] : ["ES", "PT"];
@@ -478,7 +498,9 @@ export function resumenAviso(aviso, { idioma = "es", favoritos = [], ahora = Dat
     id: aviso.id,
     finde,
     titulo: T.titulo(finde),
-    grande: partes.join(" · "),
+    grande,
+    general,
+    costa,
     peor: peorTxt ? T.peor(peorTxt) : "",
     casa: T.casa(finde),
     rocas: T.rocas,

@@ -104,7 +104,8 @@ test("ordenador, mapa: sus spots favoritos primero, con sus cifras; «Entendido�
   await pagina.waitForSelector("#avisoTemporal", { timeout: 20000 });
   if (!process.env.CAPTURA_TEMPORAL_JSON) {
     assert.match(await pagina.textContent(".tp-zona:first-child .tp-zona-nombre"), /^Bizkaia ★ tu spot/);
-    assert.equal(await pagina.textContent("#tpGrande"), "Hasta 6 m de ola · rachas de 100 km/h");
+    assert.equal(await pagina.textContent("#tpGrande"), "En Bizkaia, hasta 6,4 m de ola · rachas de 100 km/h");
+    assert.equal(await pagina.textContent(".tp-general"), "En toda la costa: hasta 9 m de ola · rachas de 100 km/h");
     assert.equal(await pagina.getAttribute(".tp-principal", "href"), "/?spot=mundaka");
   }
   await pagina.waitForTimeout(400);
