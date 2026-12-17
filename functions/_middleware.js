@@ -166,8 +166,8 @@ export function construirCsp(nonce) {
     // base vectorial (estilo, teselas, letras y sprites de
     // tiles.openfreemap.org, pedidos desde el worker de MapLibre),
     // RainViewer, EUMETSAT, playlists y segmentos HLS, beacon de Cloudflare.
-    // Open-Meteo YA NO (2026-10-08): el navegador pide a /meteo/<api> ('self'),
-    // que guarda la API key comercial en el servidor (functions/meteo/[api].js).
+    // Datos meteorológicos: el navegador pide a /meteo/<api> ('self',
+    // functions/meteo/[api].js), nunca a las fuentes directamente.
     `connect-src 'self' https: ${SUPABASE_URL.replace("https://", "wss://")}`,
     // hls.js y MapLibre GL (mapa base, 2026-10-08) arrancan su worker desde
     // un blob:.

@@ -151,7 +151,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/en",
   // Portugués: /pt es el enlace de la bio de Instagram de Portugal (functions/pt/index.js, 2026-12-13).
   "/pt",
-  // Proxy de Open-Meteo para el navegador (functions/meteo/[api].js). Rutas
+  // Proxy de datos meteorológicos para el navegador (functions/meteo/[api].js). Rutas
   // exactas, no el prefijo /meteo/: solo existen estas dos APIs.
   "/meteo/forecast",
   "/meteo/marine",

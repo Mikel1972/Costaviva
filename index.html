@@ -807,14 +807,6 @@
   html[lang="pt"] .estaciones-toggle .capa-label, html[lang="pt"] .tempagua-toggle .capa-label { font-size: 8px; letter-spacing: -0.2px; }
   .tarjeta-plegable.plegada .titulo { white-space: nowrap; }
   /* Selector de fuentes, solo administradores (2026-10-08). */
-  .admin-fuentes { margin-top: 14px; padding: 10px 12px; background: var(--superficie-2); border: 1px dashed var(--acento); border-radius: 12px; font: 500 12px/1.4 var(--f-texto); color: var(--tinta); }
-  .admin-fuentes[hidden] { display: none; }
-  .admin-fuentes label { font-weight: 700; }
-  .admin-fuentes select { font: inherit; margin-top: 4px; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); }
-  .admin-fuentes table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
-  .admin-fuentes th { text-align: left; font-family: var(--f-titulo); font-size: 11px; padding: 3px 4px; border-bottom: 1px solid var(--linea); }
-  .admin-fuentes td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--linea); vertical-align: top; font-variant-numeric: tabular-nums; }
-  .admin-fuentes .nota { color: var(--tinta-2); font-size: 10px; margin-top: 6px; }
   .viento-slider-panel input[type="range"] { width: 100%; }
   .viento-fila { display: flex; align-items: center; gap: 8px; }
   .viento-play { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; border: 1px solid var(--mar); background: var(--mar); color: var(--blanco); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
@@ -1272,7 +1264,6 @@
           // de las reglas expertas en el porqué de la ventana de actividad; el
           // resto de usuarios ve una etiqueta neutra. No protege nada.
           window.esAdminCostaviva = true;
-          document.getElementById("adminFuentes").hidden = false;
           // Visitas internas (2026-10-12, Mikel: "que la tabla separe mis
           // propias visitas"): este navegador queda marcado un año y el
           // contador de visitas públicas no lo cuenta (functions/_lib/
@@ -1743,20 +1734,6 @@
       <div class="etq" style="margin-bottom:6px;" data-i18n="mapa.cam.windy_titulo">WEBCAMS CERCANAS</div>
       <div id="panelWindyContenido"></div>
       <p id="panelWindyPremium" class="nota-final" hidden data-i18n="mapa.cam.premium_ejemplo">Esto es una muestra. Con Premium verás además nuestras cámaras propias en directo y la ola medida en su imagen.</p>
-    </div>
-    <!-- Selector de fuentes para comparar (2026-10-08). Oculto salvo para
-         administradores: se enseña solo si la RPC es_admin() de Supabase dice
-         true, y el proxy /meteo/ vuelve a comprobarlo en el servidor. -->
-    <div class="admin-fuentes" id="adminFuentes" hidden>
-      <label><span data-i18n="mapa.admin.prevision">Previsión (admin):</span>
-        <select id="adminFuenteSel">
-          <option value="" data-i18n="mapa.admin.la_normal">— la normal —</option>
-          <option value="openmeteo">Open-Meteo</option>
-          <option value="gratuitas" data-i18n="mapa.admin.gratuitas">Gratuitas (MET Norway + Copernicus)</option>
-          <option value="comparar" data-i18n="mapa.admin.las_dos">Las dos, lado a lado</option>
-        </select>
-      </label>
-      <div id="adminFuentesTabla"></div>
     </div>
     <!-- Atribución obligatoria de las fuentes (CC BY 4.0 de MET Norway y de ECMWF Open Data, licencia de Copernicus Marine); meteo.js la cambia por las que de verdad se pintan. -->
     <div class="atribucion-boyas" style="margin-top:6px; font-size:10.5px; line-height:1.4; color:var(--tinta-2); text-align:center;" data-i18n-html="mapa.atrib.boyas">Boyas: Puertos del Estado vía <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener" style="color:inherit;">E.U. Copernicus Marine Service</a> (Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener" style="color:inherit;">doi:10.48670/moi-00043</a>)</div>
@@ -4489,31 +4466,9 @@ function mareaParaSpotUsuario(horas, alturas, zona = ZONA_POR_DEFECTO) {
   };
 }
 
-// Corrección de oleaje en Gipuzkoa — copia del mismo criterio de
-// functions/prevision.js (el repo duplica helpers a propósito, no hay build
-// step para compartir código). Ver el comentario largo de allí para el
-// porqué: 22 puntos de calibración contra la boya 1101 Pasaia II, los 22 con
-// la altura calculada por debajo de la medida, media −28.2%; factor = la
-// MEDIANA de los 22 (1.381), no la media, por un valor suelto de 1.98.
-// Se decide por coordenadas para que valga igual en spots fijos y en
-// ubicaciones personalizadas. Ondarroa queda fuera a propósito (es Bizkaia,
-// y por ese lado la boya de referencia no muestra sesgo).
-const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
-const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-// Solo con oleaje de Open-Meteo (con el que se calibró contra la boya de
-// Pasaia): con Copernicus IBI (por defecto desde el 2026-12-05) es 1, igual
-// que factorOleaje() de functions/prevision.js. `fuente`: fuenteOla(marino).
-function factorOleaje(lat, lon, fuente = "openmeteo") {
-  if (fuente !== "openmeteo") return 1;
-  const c = CAJA_OLEAJE_GIPUZKOA;
-  const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
-  return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
-}
-
-// De qué fuente salió la altura de ola de una respuesta de /meteo/marine.
-function fuenteOla(marino) {
-  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo";
-}
+// Sin corrección de oleaje en Gipuzkoa (2026-12-14): el ×1,38 se calibró
+// contra el oleaje de Open-Meteo, que ya no se usa; la ola de Copernicus va
+// tal cual (functions/prevision.js).
 
 // Coeficiente de abrigo — copia literal de coeficienteDesdeParametros() de
 // functions/_lib/oleaje-costero.js (allí está el criterio y los tests;
@@ -4568,9 +4523,7 @@ function horasEntreLocales(a, b) {
   return (pb - pa) / 3600e3;
 }
 
-// `opciones` ({ fuente, token }) solo lo usa el selector de administrador
-// del panel (pintarComparativaFuentes); sin él, la llamada de siempre.
-async function datosAmbientalesPunto(lat, lon, opciones) {
+async function datosAmbientalesPunto(lat, lon) {
   const zona = zonaSpot({ lat, lon });
   const params = `latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(zona)}&forecast_days=1`;
   // La marea pide forecast_days=2, no 1 (2026-09-19, pedido explícito del
@@ -4580,10 +4533,9 @@ async function datosAmbientalesPunto(lat, lon, opciones) {
   // (oleaje/viento/etc.) se queda con la ventana de siempre.
   const paramsMarea = `latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(zona)}&forecast_days=2`;
   const [marino, tiempo] = await Promise.all([
-    pedirMeteo("marine", `${paramsMarea}&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction`, opciones),
-    pedirMeteo("forecast", `${params}&hourly=windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation&windspeed_unit=kmh`, opciones),
+    pedirMeteo("marine", `${paramsMarea}&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction`),
+    pedirMeteo("forecast", `${params}&hourly=windspeed_10m,winddirection_10m,pressure_msl,cloudcover,precipitation&windspeed_unit=kmh`),
   ]);
-  if (opciones && (marino?.error || tiempo?.error)) throw new Error(marino?.reason || tiempo?.reason || "sin datos");
   const horas = marino.hourly?.time || [];
   // Open-Meteo (timezone=<zona>) etiqueta las horas en local, no en
   // UTC — comparar con new Date().toISOString() (UTC) desplazaba el
@@ -4593,11 +4545,9 @@ async function datosAmbientalesPunto(lat, lon, opciones) {
   let idx = horas.findIndex((h) => h.startsWith(ahoraISO));
   if (idx === -1) idx = 0;
   const idxFin = Math.min(idx + 12, horas.length - 1);
-  const factorOla = factorOleaje(lat, lon, fuenteOla(marino));
   const alturasVentana = (marino.hourly?.wave_height || [])
     .slice(idx, idxFin + 1)
-    .filter((v) => v != null)
-    .map((v) => v * factorOla);
+    .filter((v) => v != null);
 
   // idxTiempo: índice de la MISMA hora exacta (horas[idx]) pero dentro
   // de tiempo.hourly.time — una respuesta de una API distinta (Forecast,
@@ -5918,53 +5868,8 @@ function abrirPanel(s) {
 
   document.querySelectorAll(".marcador").forEach((m) => m.classList.remove("activo"));
   document.getElementById(`marcador-${s.slug}`).classList.add("activo");
-  if (window.esAdminServidor) pintarComparativaFuentes(s);
 }
 
-// ---------------------------------------------------------------------------
-// Selector de fuentes SOLO para administradores (2026-10-08, fase 2): pide
-// los mismos datos del panel al proxy /meteo/ con &fuente=openmeteo|gratuitas
-// y el JWT de la sesión; el proxy comprueba en el servidor (es_admin()) que
-// es un admin y si no responde 403. No toca los datos normales del panel:
-// pinta una tabla aparte para comparar a ojo.
-// ---------------------------------------------------------------------------
-const ADMIN_FUENTES_FILAS = [
-  ["Ola", (d) => `${d.altura[0].toFixed(1)}–${d.altura[1].toFixed(1)} m`],
-  ["Periodo", (d) => (d.periodo != null ? `${d.periodo} s · ${d.dirOla}` : d.dirOla)],
-  ["Viento", (d) => `${d.viento} km/h ${d.dirViento}`],
-  ["Temp. agua", (d) => (d.tempAgua != null ? `${d.tempAgua} °C` : "—")],
-  ["Marea", (d) => (d.marea && d.marea.altura != null ? `${d.marea.altura} m` : "—")],
-  ["Corriente", (d) => (d.corriente != null ? `${d.corriente} km/h ${d.dirCorriente || ""}` : "—")],
-  ["Presión", (d) => (d.presion ? `${d.presion.valor} hPa ${d.presion.tendencia || ""}` : "—")],
-  ["Nubes", (d) => (d.nubosidad != null ? `${d.nubosidad} %` : "—")],
-  ["Lluvia", (d) => (d.precipitacion != null ? `${d.precipitacion} mm/h` : "—")],
-];
-const ADMIN_FUENTES_NOMBRE = { openmeteo: "Open-Meteo", gratuitas: "Gratuitas" };
-let adminFuentesPeticion = 0;
-async function pintarComparativaFuentes(s) {
-  const caja = document.getElementById("adminFuentesTabla");
-  const modo = document.getElementById("adminFuenteSel").value;
-  if (!modo || !s) { caja.innerHTML = ""; return; }
-  const fuentes = modo === "comparar" ? ["openmeteo", "gratuitas"] : [modo];
-  const yo = ++adminFuentesPeticion;
-  caja.innerHTML = `<div class="nota">${I18n.t("comun.cargando")}</div>`;
-  let token = "";
-  try { token = (await window.supabaseCliente.auth.getSession()).data.session?.access_token || ""; } catch (e) { /* sin sesión */ }
-  const resultados = await Promise.all(fuentes.map((f) =>
-    datosAmbientalesPunto(s.lat, s.lon, { fuente: f, token }).then((d) => ({ f, d }), (e) => ({ f, error: e.message }))));
-  if (yo !== adminFuentesPeticion || spotAbiertoActual !== s) return;
-  const cab = resultados.map((r) => `<th>${escVA(ADMIN_FUENTES_NOMBRE[r.f])}</th>`).join("");
-  const filas = ADMIN_FUENTES_FILAS.map(([etq, fmt]) =>
-    `<tr><td>${escVA(etq)}</td>${resultados.map((r) => `<td>${r.d ? escVA(fmt(r.d)) : "—"}</td>`).join("")}</tr>`).join("");
-  const errores = resultados.filter((r) => r.error).map((r) => `${ADMIN_FUENTES_NOMBRE[r.f]}: ${r.error}`);
-  caja.innerHTML = `<table><tr><th></th>${cab}</tr>${filas}</table>` +
-    (errores.length ? `<div class="nota">${escVA(errores.join(" · "))}</div>` : "") +
-    '<div class="nota">Hora actual, mismo cálculo que el panel. Las gratuitas: MET Norway (CC BY 4.0, adaptados) y ' +
-    "Generated using E.U. Copernicus Marine Service Information (10.48670/moi-00025, 10.48670/moi-00027).</div>";
-}
-document.getElementById("adminFuenteSel").addEventListener("change", () => {
-  if (spotAbiertoActual) pintarComparativaFuentes(spotAbiertoActual);
-});
 // ---------------------------------------------------------------------------
 // Ventana de actividad por especie y hora (2026-10-07, aprobado por Mikel).
 // Las reglas viven en assets/datos/especies.json y el cálculo en
@@ -6321,7 +6226,6 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
         presion: tiempo.hourly.pressure_msl?.[i] ?? null, lluvia: tiempo.hourly.precipitation?.[i] ?? null,
       };
     });
-    const factor = factorOleaje(s.lat, s.lon, fuenteOla(marino));
     const horaAhoraSpot = horaActualISO(zona).slice(0, 13) + ":00";
     // Corrección desde la boya (assets/js/correccion-boya.js): la boya más
     // cercana frente al modelo en la hora de su medida. La cámara manda: si
@@ -6333,7 +6237,7 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
     const modeloAbierto = {};
     (marino.hourly?.time || []).forEach((t, i) => {
       const o = marino.hourly.wave_height?.[i];
-      if (Number.isFinite(o)) modeloAbierto[t] = o * factor;
+      if (Number.isFinite(o)) modeloAbierto[t] = o;
     });
     const corrBoya = cam || !window.CorreccionBoya ? null : window.CorreccionBoya.correccionBoya({
       lat: s.lat, lon: s.lon, boyas: BOYAS, modeloEnHora: (iso) => modeloAbierto[horaLocalDe(iso)] ?? null,
@@ -6345,7 +6249,7 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
       // Igual que /prevision (coefOrillaSpot): con cámara propia, el
       // aprendido; con vecina, el menor entre ese y el abrigo de la bahía.
       const coefAbr = coeficienteAbrigoDesdeParametros(abrigo, marino.hourly.wave_direction?.[i]);
-      const coefOri = ola === null || ola === undefined ? null : coefOrillaDesdeTabla(orilla, ola * factor, marino.hourly.wave_period?.[i]);
+      const coefOri = ola === null || ola === undefined ? null : coefOrillaDesdeTabla(orilla, ola, marino.hourly.wave_period?.[i]);
       const coef = coefOri === null ? coefAbr : orilla.propia || !abrigo ? coefOri : Math.min(coefOri, coefAbr);
       const fCam = cam ? factorCamara(cam.cociente, horasEntreLocales(horaCam, t), cam.peso, cam.decaimientoHoras) : 1;
       // Corrección aprendida de lo previsto frente a lo real, por plazo
@@ -6356,14 +6260,14 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
       const fBoya = corrBoya ? window.CorreccionBoya.factorBoya(corrBoya, horasEntreLocales(horaBoya, t)) : 1;
       mar[t] = {
         nivelMar: marino.hourly.sea_level_height_msl?.[i] ?? null,
-        ola: ola === null || ola === undefined ? null : ola * factor * coef * fCam * fPlazo * fBoya,
+        ola: ola === null || ola === undefined ? null : ola * coef * fCam * fPlazo * fBoya,
         // Para la hoja de previsión: mar abierto, periodo y dirección.
-        olaMarAbierto: ola === null || ola === undefined ? null : ola * factor * fBoya,
+        olaMarAbierto: ola === null || ola === undefined ? null : ola * fBoya,
         periodo: marino.hourly.wave_period?.[i] ?? null,
         dirOla: marino.hourly.wave_direction?.[i] ?? null,
-        // Mar de fondo en mar abierto (con el factor de zona) y el mismo
+        // Mar de fondo en mar abierto y el mismo
         // coeficiente de orilla: la ventana calcula la resaca con ellos.
-        fondoAltura: Number.isFinite(marino.hourly.swell_wave_height?.[i]) ? marino.hourly.swell_wave_height[i] * factor * fBoya : null,
+        fondoAltura: Number.isFinite(marino.hourly.swell_wave_height?.[i]) ? marino.hourly.swell_wave_height[i] * fBoya : null,
         fondoPeriodo: periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], s.zonaOleaje?.periodoFondo),
         fondoCoef: coefOri ?? (abrigo ? coefAbr : null),
         tempAgua: marino.hourly.sea_surface_temperature?.[i] ?? null,

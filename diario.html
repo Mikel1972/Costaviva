@@ -1106,35 +1106,9 @@ function picoDeMareaEnIntervalo(serieAltura, horas, idxInicio, idxFin) {
   return { tipo: giro.tipo, hora: horas[giro.idx].slice(11, 16) };
 }
 
-// Corrección de oleaje en Gipuzkoa — copia del mismo criterio de
-// functions/prevision.js (el repo duplica helpers a propósito, no hay build
-// step para compartir código). Ver el comentario largo de allí para el
-// porqué: 22 puntos de calibración contra la boya 1101 Pasaia II, los 22 con
-// la altura calculada por debajo de la medida, media −28.2%; factor = la
-// MEDIANA de los 22 (1.381), no la media, por un valor suelto de 1.98.
-// Se decide por coordenadas para que valga igual en spots fijos y en
-// ubicaciones personalizadas. Ondarroa queda fuera a propósito (es Bizkaia,
-// y por ese lado la boya de referencia no muestra sesgo).
-const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
-const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-// Solo con oleaje de Open-Meteo (con el que se calibró contra la boya de
-// Pasaia): con Copernicus IBI (por defecto desde el 2026-12-05) es 1, igual
-// que factorOleaje() de functions/prevision.js. `fuente`: fuenteOla(marino).
-// Con libre=1 (2026-12-13) el diario ya no recibe oleaje de Open-Meteo: queda
-// por las salidas guardadas antes, que no se recalculan.
-function factorOleaje(lat, lon, fuente = "copernicus") {
-  if (fuente !== "openmeteo") return 1;
-  const c = CAJA_OLEAJE_GIPUZKOA;
-  const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
-  return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
-}
-
-// De qué fuente salió la altura de ola de una respuesta de /meteo/marine.
-// Sin saberlo, Copernicus (2026-12-13: con libre=1 nunca es Open-Meteo; antes
-// el «no sé» aplicaba el ×1,38 de Open-Meteo en Gipuzkoa).
-function fuenteOla(marino) {
-  return marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "copernicus";
-}
+// Sin corrección de oleaje en Gipuzkoa (2026-12-14): el ×1,38 se calibró
+// contra el oleaje de Open-Meteo, que ya no se usa; la ola de Copernicus va
+// tal cual (functions/prevision.js).
 
 async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaFinSalida) {
   // Condiciones de la FECHA Y HORA de la salida, nunca las de hoy (Fase 0 del
@@ -1208,9 +1182,7 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     else if (idx < 0 && idxViento < 0) resultado.condiciones_estado = "sin_dato_fecha_antigua";
 
     if (idx >= 0) {
-      const alturaCruda = marino.hourly?.wave_height?.[idx];
-      const alturaOla =
-        alturaCruda === undefined || alturaCruda === null ? alturaCruda : alturaCruda * factorOleaje(lat, lon, fuenteOla(marino));
+      const alturaOla = marino.hourly?.wave_height?.[idx];
       if (alturaOla !== undefined && alturaOla !== null) {
         resultado.oleaje_altura_min = +(alturaOla * 0.9).toFixed(1);
         resultado.oleaje_altura_max = +(alturaOla * 1.1).toFixed(1);
@@ -1227,7 +1199,7 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     // Las dos series tal cual, para el «real» de toda la salida al concluirla
     // (assets/js/real-salida.js, 2026-12-13). No enumerable: no va al insert.
     Object.defineProperty(resultado, "series", {
-      value: { marino, tiempo: viento, factorOla: factorOleaje(lat, lon, fuenteOla(marino)) },
+      value: { marino, tiempo: viento },
       enumerable: false, writable: true,
     });
     // sea_level_height_msl es una anomalía respecto al nivel medio del mar
@@ -1333,7 +1305,7 @@ async function contextoAmbiental(lat, lon, horaElegida, tipoSalida, fecha, horaF
     // con cada factor y regla guardados en indice_factores.
     if (datosEspecies) {
       try {
-        let serie = CondSalida.serieHoraria(marino, viento, factorOleaje(lat, lon, fuenteOla(marino)));
+        let serie = CondSalida.serieHoraria(marino, viento);
         const r = CondSalida.indiceHoraSalida(serie.map((h) => h.hora), fechaRef, horaElegida, opcionesHora);
         if (r.i >= 0) {
           serie = CondSalida.aplicarBoyaASerie(serie, r.i, boya);

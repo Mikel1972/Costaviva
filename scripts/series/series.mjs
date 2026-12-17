@@ -5,7 +5,10 @@
 // puede, para que el análisis use la ventana que haga falta»). Sin IA.
 //
 // Qué se guarda, por spot público (functions/prevision.js SPOTS) y por mes:
-//   - hora a hora (modelo de Open-Meteo, CC BY 4.0): ola, periodo y dirección,
+//   - hora a hora (modelos libres de uso comercial: Copernicus Marine para el
+//     mar, MET Norway / ERA5 para la atmósfera, ECMWF Open Data para las
+//     rachas; los meses guardados antes del 2026-12-14 venían de Open-Meteo y
+//     lo dice su `atribucion`): ola, periodo y dirección,
 //     mar de fondo (altura, periodo medio, periodo de pico y dirección; los
 //     dos últimos desde 2026-12-04), temperatura del agua, nivel del mar
 //     (marea), corriente (velocidad y dirección), presión, lluvia,
@@ -24,39 +27,30 @@
 // `series/rios/<AAAA-MM>.json`. Por qué así y cuánto ocupa: CLAUDE.md,
 // «Series históricas por spot».
 //
-// Este módulo es puro (sin red): construir, fusionar, codificar y leer un mes,
-// planificar el relleno y contar la cuota. La red está en actualizar.mjs.
+// Este módulo es puro (sin red): construir, fusionar, codificar y leer un mes.
+// La red está en actualizar.mjs.
 // Test: test/series-spots.test.js.
 
 import { gzipSync, gunzipSync } from "node:zlib";
 
 export const VERSION_SERIE = 1;
-// El histórico de oleaje, corrientes, mareas y temperatura del agua de
-// Open-Meteo (MeteoFrance MFWAM desde 10/2021; SMOC y SST desde 01/2022,
-// open-meteo.com/en/docs/marine-weather-api, consultado el 2026-12-04)
-// empieza en enero de 2022: el relleno no va más atrás, para que todas las
-// variables de una hora vengan del mismo sitio.
-export const PRIMER_MES = "2022-01";
-export const ATRIBUCION = "Datos meteorológicos y marinos: Open-Meteo.com (CC BY 4.0). Turbidez y frentes: cálculo propio de Costaviva.";
+export const ATRIBUCION = "Datos de mar: Generated using E.U. Copernicus Marine Service Information. Datos meteorológicos: MET Norway (CC BY 4.0, adaptados); ERA5, contiene información modificada del Servicio de Cambio Climático de Copernicus (C3S) (CC BY 4.0); rachas: ECMWF Open Data (CC BY 4.0). Turbidez y frentes: cálculo propio de Costaviva.";
 
-// Nombre corto en el fichero -> variable de Open-Meteo y decimales que se
-// guardan (redondear es lo que más ahorra al comprimir).
+// Nombre corto en el fichero -> variable de la consulta (formato de la app) y
+// decimales que se guardan (redondear es lo que más ahorra al comprimir).
 export const VARIABLES_MAR = {
   ola: { om: "wave_height", d: 2 },
   ola_periodo: { om: "wave_period", d: 1 },
   ola_dir: { om: "wave_direction", d: 0 },
   fondo: { om: "swell_wave_height", d: 2 },
   fondo_periodo: { om: "swell_wave_period", d: 1 },
-  // 2026-12-04 (Mikel: flechas del mar de fondo en la línea de tiempo). La
-  // dirección entra gratis (10 variables = 1 unidad, como con 9); el periodo
-  // de pico pasa a 11 (×1,1 en la petición marina, +5 % del tramo) y es el
-  // que clava las boyas (assets/js/mar-de-fondo.js). Cuota: CLAUDE.md,
-  // «Series históricas por spot».
+  // 2026-12-04 (Mikel: flechas del mar de fondo en la línea de tiempo).
+  // Copernicus no da el periodo de pico del mar de fondo: sale null.
   fondo_dir: { om: "swell_wave_direction", d: 0 },
   fondo_pico: { om: "swell_wave_peak_period", d: 1 },
   agua: { om: "sea_surface_temperature", d: 1 },
   nivel: { om: "sea_level_height_msl", d: 2 },
-  corriente: { om: "ocean_current_velocity", d: 2 }, // km/h (Open-Meteo)
+  corriente: { om: "ocean_current_velocity", d: 2 }, // km/h
   corriente_dir: { om: "ocean_current_direction", d: 0 },
 };
 export const VARIABLES_ATM = {
@@ -108,7 +102,7 @@ export function mesVacio(spot, mes, zona) {
   return { v: VERSION_SERIE, spot: spot.slug, lat: spot.lat, lon: spot.lon, zona, mes, n_horas: n, atribucion: ATRIBUCION, fuentes: {}, vars, dias: {} };
 }
 
-// Vuelca la respuesta horaria de Open-Meteo (marine o atmósfera, en hora local
+// Vuelca la respuesta horaria (marine o atmósfera, en hora local
 // del spot) en los meses que toque. Devuelve Map mes -> mes actualizado. Un
 // valor null de la respuesta NO borra uno que ya hubiera.
 export function volcarRespuesta(meses, spot, zona, respuesta, tipo, fuente) {
@@ -150,6 +144,10 @@ export function fusionarMes(previo, nuevo) {
   if (!previo) return nuevo;
   if (!nuevo) return previo;
   const out = { ...previo, ...nuevo, fuentes: { ...previo.fuentes, ...nuevo.fuentes }, vars: {}, dias: { ...previo.dias } };
+  // Un mes con horas de antes y de después de cambiar de fuente cita las dos.
+  if (previo.atribucion && nuevo.atribucion && previo.atribucion !== nuevo.atribucion && !nuevo.atribucion.includes(previo.atribucion)) {
+    out.atribucion = `${previo.atribucion} | ${nuevo.atribucion}`;
+  }
   for (const k of new Set([...Object.keys(previo.vars || {}), ...Object.keys(nuevo.vars || {})])) {
     const a = previo.vars?.[k] || [], b = nuevo.vars?.[k] || [];
     const n = Math.max(a.length, b.length, previo.n_horas || 0);
@@ -190,8 +188,9 @@ export const RUTA_INDICE = "series/indice.json";
 
 // Serie horaria seguida (varios meses) en el formato de calcularVentana /
 // serieDesdeOpenMeteo (assets/js/ventana-actividad.js, scripts/aprendizaje/
-// datos.mjs), con las variables extra con su nombre corto. factorOla: el de
-// functions/prevision.js factorOleaje (se guarda la ola del modelo, sin él).
+// datos.mjs), con las variables extra con su nombre corto. factorOla: el
+// `factor_ola` guardado en el mes (1,38 en Gipuzkoa en los meses antiguos de
+// Open-Meteo; 1 desde el 2026-12-14).
 export function serieDeMeses(meses, factorOla = 1) {
   const out = [];
   for (const m of [...meses].filter(Boolean).sort((a, b) => a.mes.localeCompare(b.mes))) {
@@ -214,92 +213,11 @@ export function serieDeMeses(meses, factorOla = 1) {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// Cuota de Open-Meteo. Cuenta por ubicación; una petición de más de 10
-// variables o de más de 14 días cuenta como varias, en fracciones
-// (open-meteo.com/en/pricing): unidades ≈ max(1, vars/10) × max(1, días/14).
-// ---------------------------------------------------------------------------
-export function unidadesOpenMeteo(nVars, nDias, nUbicaciones = 1) {
-  return +(Math.max(1, nVars / 10) * Math.max(1, nDias / 14) * nUbicaciones).toFixed(2);
-}
-export const N_VARS_MAR = Object.keys(VARIABLES_MAR).length;
-export const N_VARS_ATM = Object.keys(VARIABLES_ATM).length;
-export const unidadesTramo = (nDias) => +(unidadesOpenMeteo(N_VARS_MAR, nDias) + unidadesOpenMeteo(N_VARS_ATM, nDias)).toFixed(2);
-
-// ---------------------------------------------------------------------------
-// Plan de relleno hacia atrás. Tramos de 3 meses (dos peticiones por tramo y
-// spot). Orden: primero los spots con actividad en el diario y sus vecinos
-// (a ≤ radioVecinosKm), del mes más reciente al más antiguo; luego el resto
-// igual. Para cuando se acaba el presupuesto de unidades de la pasada.
-//   spots: [{ slug, lat, lon }]; actividad: Map slug -> nº de salidas (solo
-//   para ordenar: nunca se publica); hechos: { slug: ["AAAA-MM", ...] } con
-//   cobertura suficiente; hasta: último mes cerrado ("AAAA-MM").
-// ---------------------------------------------------------------------------
-export function tramosDe(desde, hasta, meses = 3) {
-  const out = [];
-  let fin = hasta;
-  while (fin >= desde) {
-    let ini = mesSiguiente(fin, -(meses - 1));
-    if (ini < desde) ini = desde;
-    out.push({ desde: ini, hasta: fin });
-    fin = mesSiguiente(ini, -1);
-  }
-  return out;
-}
-
 const RAD = Math.PI / 180;
 export function distanciaKm(a, b) {
   const dLat = (b.lat - a.lat) * RAD, dLon = (b.lon - a.lon) * RAD;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
-}
-
-export function ordenarSpots(spots, actividad = new Map(), radioVecinosKm = 30) {
-  const activos = spots.filter((s) => (actividad.get(s.slug) || 0) > 0);
-  const prioridad = new Map();
-  for (const s of spots) {
-    const propia = actividad.get(s.slug) || 0;
-    const vecina = activos.some((a) => a.slug !== s.slug && distanciaKm(a, s) <= radioVecinosKm);
-    prioridad.set(s.slug, propia > 0 ? 2 + Math.log10(1 + propia) : vecina ? 1 : 0);
-  }
-  return [...spots].sort((a, b) => prioridad.get(b.slug) - prioridad.get(a.slug) || a.slug.localeCompare(b.slug));
-}
-
-export function planRelleno({ spots, actividad = new Map(), hechos = {}, desde = PRIMER_MES, hasta, maxUnidades = 3000, radioVecinosKm = 30 }) {
-  const tareas = [];
-  let unidades = 0;
-  const tramos = tramosDe(desde, hasta);
-  const orden = ordenarSpots(spots, actividad, radioVecinosKm);
-  // Por capas: el tramo más reciente de todos los spots (en su orden), luego
-  // el anterior... Así pronto hay un año entero de los spots con actividad.
-  for (const t of tramos) {
-    for (const s of orden) {
-      const meses = mesesEntre(t.desde, t.hasta);
-      const ya = new Set(hechos[s.slug] || []);
-      if (meses.every((m) => ya.has(m))) continue;
-      const dias = meses.reduce((n, m) => n + diasDelMes(m), 0);
-      const u = unidadesTramo(dias);
-      if (unidades + u > maxUnidades) return { tareas, unidades: +unidades.toFixed(1), completo: false };
-      unidades += u;
-      tareas.push({ slug: s.slug, desde: t.desde, hasta: t.hasta, start_date: `${t.desde}-01`, end_date: `${t.hasta}-${String(diasDelMes(t.hasta)).padStart(2, "0")}`, unidades: u });
-    }
-  }
-  return { tareas, unidades: +unidades.toFixed(1), completo: true };
-}
-
-// Cuánto falta en total (para el informe y el resumen del workflow).
-export function relleno_pendiente({ spots, hechos = {}, desde = PRIMER_MES, hasta }) {
-  let unidades = 0, tramos = 0;
-  for (const t of tramosDe(desde, hasta)) {
-    const meses = mesesEntre(t.desde, t.hasta);
-    const dias = meses.reduce((n, m) => n + diasDelMes(m), 0);
-    for (const s of spots) {
-      const ya = new Set(hechos[s.slug] || []);
-      if (meses.every((m) => ya.has(m))) continue;
-      unidades += unidadesTramo(dias); tramos++;
-    }
-  }
-  return { tramos, unidades: Math.round(unidades) };
 }
 
 // El índice: por spot, los meses guardados y su cobertura (0-1).
@@ -309,12 +227,6 @@ export function actualizarIndice(indice, slug, mes, cob, hoy) {
   out.actualizado = hoy;
   out.spots = { ...(out.spots || {}) };
   out.spots[slug] = { ...(out.spots[slug] || {}), [mes]: cob };
-  return out;
-}
-// Meses "hechos" (cobertura ≥ minimo) por spot, para el plan de relleno.
-export function hechosDeIndice(indice, minimo = 0.9) {
-  const out = {};
-  for (const [slug, meses] of Object.entries(indice?.spots || {})) out[slug] = Object.entries(meses).filter(([, c]) => c >= minimo).map(([m]) => m);
   return out;
 }
 

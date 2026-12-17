@@ -1,125 +1,25 @@
-// functions/_lib/open-meteo.js
-// Único sitio que sabe construir una URL de Open-Meteo (2026-10-08).
-//
-// POR QUÉ EXISTE: Costaviva tiene suscripciones de pago, y la API gratuita de
-// Open-Meteo es solo para uso NO comercial ("Subscriptions or ads make a site
-// or app commercial", open-meteo.com/en/terms). El uso comercial exige un
-// plan de pago (Standard/Professional), que da una API key y un host propio
-// con el prefijo "customer-" (customer-api.open-meteo.com, etc.; la key va en
-// `&apikey=`). El resto de la URL es idéntico.
-//
-// Cómo funciona: si existe OPEN_METEO_API_KEY (secret de Cloudflare Pages o
-// de GitHub Actions), se usa el host comercial con la key. SIN la key no se
-// llama nunca a Open-Meteo (2026-12-05, Mikel: no hay plan comercial): la web
-// usa MET Norway y Copernicus Marine (functions/_lib/fuentes.js) y
-// pedirOpenMeteo lanza un error `sin_clave` sin hacer ninguna petición. Solo
-// los scripts internos del paso 2 (series, aprendizaje, observaciones y la
-// comparativa con las boyas) pueden pedir el host gratuito, y tienen que
-// decirlo con `permitirHostGratuito: true` (test/sin-open-meteo.test.js
-// comprueba que nada de la web lo hace).
-//
-// LA KEY NUNCA SALE AL NAVEGADOR: el navegador habla con /meteo/<api>
-// (functions/meteo/[api].js), nunca con Open-Meteo. Y los mensajes de error
-// que construye este módulo llevan la URL SIN la key (urlSinClave), porque
-// algunos endpoints (p. ej. /prevision) devuelven el texto del error en su
-// JSON público.
+// functions/_lib/proxy-meteo.js
+// Lista blanca y consulta canónica del proxy público /meteo/<api>
+// (functions/meteo/[api].js). Antes vivía en open-meteo.js; desde el
+// 2026-12-14 (Mikel: nunca Open-Meteo, su API gratuita es solo no comercial
+// y Costaviva cobra) ese módulo ya no existe y el proxy sirve solo fuentes
+// libres de uso comercial (MET Norway, ERA5, ECMWF Open Data y Copernicus
+// Marine, functions/_lib/fuentes.js). Los nombres de parámetros y variables
+// (latitude, hourly=wave_height...) se quedan: son el formato de consulta y
+// de respuesta que usa toda la app, no una llamada a nadie.
 //
 // Sin APIs de Cloudflare (solo depende de assets/js/regiones.js): lo importan
-// las Pages Functions y también scripts de Node (scripts/turbidez/medir-turbidez.mjs)
-// y los tests.
+// las Pages Functions, scripts de Node y los tests.
 
 import { ZONAS_HORARIAS } from "../../assets/js/regiones.js";
-import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
-
-export const APIS_OPEN_METEO = {
-  forecast: { libre: "api.open-meteo.com", comercial: "customer-api.open-meteo.com", ruta: "/v1/forecast" },
-  marine: { libre: "marine-api.open-meteo.com", comercial: "customer-marine-api.open-meteo.com", ruta: "/v1/marine" },
-  archive: { libre: "archive-api.open-meteo.com", comercial: "customer-archive-api.open-meteo.com", ruta: "/v1/archive" },
-  "historical-forecast": {
-    libre: "historical-forecast-api.open-meteo.com",
-    comercial: "customer-historical-forecast-api.open-meteo.com",
-    ruta: "/v1/forecast",
-  },
-  "air-quality": {
-    libre: "air-quality-api.open-meteo.com",
-    comercial: "customer-air-quality-api.open-meteo.com",
-    ruta: "/v1/air-quality",
-  },
-};
-
-export const ATRIBUCION_OPEN_METEO = "Datos meteorológicos: Open-Meteo.com (CC BY 4.0)";
-
-const USER_AGENT = "Mozilla/5.0 (compatible; CostaVivaApp/0.1)";
-
-// Key desde `env` de Cloudflare (context.env) o process.env en Node. Vacía o
-// solo espacios cuenta como "no hay key" (modo gratuito).
-export function claveOpenMeteo(env) {
-  const v = env && typeof env.OPEN_METEO_API_KEY === "string" ? env.OPEN_METEO_API_KEY.trim() : "";
-  return v || "";
-}
-
-// `consulta`: query string SIN "?" (p. ej. "latitude=43.4&longitude=-2.7&hourly=...")
-// o un objeto/URLSearchParams. Las comas de latitude=a,b,c se dejan tal cual
-// si llega como string, igual que se hacía antes de este módulo.
-export function urlOpenMeteo(api, consulta, apiKey = "") {
-  const def = Object.prototype.hasOwnProperty.call(APIS_OPEN_METEO, api) ? APIS_OPEN_METEO[api] : null;
-  if (!def) throw new Error(`API de Open-Meteo desconocida: ${api}`);
-  let qs = typeof consulta === "string" ? consulta.replace(/^\?/, "") : new URLSearchParams(consulta).toString();
-  // Nunca dejar pasar una apikey que venga de fuera en la consulta: la única
-  // que vale es la del secret.
-  qs = qs
-    .split("&")
-    .filter((p) => p && !/^apikey=/i.test(p))
-    .join("&");
-  const host = apiKey ? def.comercial : def.libre;
-  const clave = apiKey ? `${qs ? "&" : ""}apikey=${encodeURIComponent(apiKey)}` : "";
-  return `https://${host}${def.ruta}?${qs}${clave}`;
-}
-
-// La misma URL con la key tapada, para logs y mensajes de error.
-export function urlSinClave(url) {
-  return String(url).replace(/([?&]apikey=)[^&]*/gi, "$1***");
-}
-
-// fetch + json con errores que NUNCA contienen la key. Devuelve el JSON tal
-// cual (con varias coordenadas, Open-Meteo devuelve un array).
-// Sin key, error `sin_clave` SIN llamar a nadie, salvo que quien llama
-// diga `permitirHostGratuito: true` (solo scripts internos del paso 2,
-// nunca la web ni lo que se publica en ella).
-export async function pedirOpenMeteo(api, consulta, { apiKey = "", fetchImpl = (url, opts) => fetchConTiempo(url, opts, TIEMPO.datos), init = {}, permitirHostGratuito = false } = {}) {
-  if (!apiKey && !permitirHostGratuito) {
-    const err = new Error(`Open-Meteo (${api}) sin OPEN_METEO_API_KEY: no se llama al host gratuito (uso no comercial)`);
-    err.codigo = "sin_clave";
-    throw err;
-  }
-  const url = urlOpenMeteo(api, consulta, apiKey);
-  let resp;
-  try {
-    resp = await fetchImpl(url, { ...init, headers: { "User-Agent": USER_AGENT, ...(init.headers || {}) } });
-  } catch (e) {
-    const err = new Error(`Open-Meteo (${api}) sin respuesta: ${urlSinClave(String(e?.message || e))}`);
-    // Sin código HTTP (red caída, «fetch failed»): fuentes.js también tira
-    // del respaldo (2026-11-23: 5 de 22 pasadas del robot de la previsión).
-    err.sinRespuesta = true;
-    throw err;
-  }
-  if (!resp.ok) {
-    const err = new Error(`Open-Meteo (${api}) HTTP ${resp.status} (${urlSinClave(url)})`);
-    err.status = resp.status;
-    throw err;
-  }
-  return resp.json();
-}
 
 // ---------------------------------------------------------------------------
 // Proxy público /meteo/<api> (functions/meteo/[api].js): validación estricta.
 //
 // No es un proxy abierto: solo forecast y marine, una sola coordenada (sin
-// listas: una petición con 200 coordenadas gastaría 200 llamadas de la cuota,
-// que Open-Meteo cuenta por ubicación — ROBOT_REGLAS.md, 2026-09-14), solo
-// los parámetros y variables que usa la app, y valores con formato fijo.
-// Cualquier otra cosa -> 400. Si una pantalla nueva necesita otra variable,
-// se añade aquí (y en test/open-meteo.test.js).
+// listas), solo los parámetros y variables que usa la app, y valores con
+// formato fijo. Cualquier otra cosa -> 400. Si una pantalla nueva necesita
+// otra variable, se añade aquí (y en test/proxy-meteo.test.js).
 // ---------------------------------------------------------------------------
 
 export const PROXY_PERMITIDO = {
@@ -157,13 +57,13 @@ const TTL_PASADO_MIN = 24 * 60;
 const UNIDADES_VIENTO = new Set(["kmh", "ms", "kn"]);
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const RE_NUM = /^-?\d{1,3}(\.\d+)?$/;
-// Rango ±: Open-Meteo admite hasta 92 días atrás en past_days; las fechas
-// sueltas se limitan a 31 días de ventana para que nadie pida años de golpe.
+// Rango: past_days hasta 31; las fechas sueltas se limitan a 31 días de
+// ventana para que nadie pida años de golpe.
 const MAX_DIAS_VENTANA = 31;
 
 // Redondeo a 0,01° (~1 km): muchos usuarios cerca del mismo punto comparten
-// la misma entrada de caché y la misma llamada a Open-Meteo. La rejilla de
-// los modelos es de varios km, así que no cambia el dato que se obtiene.
+// la misma entrada de caché. La rejilla de los modelos es de varios km, así
+// que no cambia el dato que se obtiene.
 export function redondearCoordenada(v) {
   return (Math.round(Number(v) * 100) / 100).toFixed(2);
 }

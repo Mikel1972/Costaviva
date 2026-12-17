@@ -10,7 +10,6 @@ import * as VA from "../../../assets/js/ventana-actividad.js";
 import { contextoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { coeficienteDesdeParametros } from "../oleaje-costero.js";
 import { factorCamara, horasEntreLocales } from "../oleaje-camaras.js";
-import { factorOleaje } from "../../prevision.js";
 import { RIOS_SPOT } from "./datos.js";
 import { isoLocal, paramZona, zonaDeSpot } from "../../../assets/js/regiones.js";
 
@@ -24,7 +23,7 @@ export function consultasMeteo(spot) {
   };
 }
 
-// Serie horaria como datosHorariosSpot de index.html: factor de Gipuzkoa,
+// Serie horaria como datosHorariosSpot de index.html: ola del modelo,
 // abrigo del spot (zonaOleaje.parametros de /prevision) y corrección por
 // cámara (oleajeCamara de /prevision).
 export function serieHorariaSpot(spotPrev, marino, tiempo) {
@@ -38,8 +37,6 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
       presion: tiempo.hourly.pressure_msl?.[i] ?? null, lluvia: tiempo.hourly.precipitation?.[i] ?? null,
     };
   });
-  // El ×1,38 de Gipuzkoa solo con oleaje de Open-Meteo (2026-12-05).
-  const factor = factorOleaje(spotPrev.lat, spotPrev.lon, marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo");
   const mar = {};
   (marino?.hourly?.time || []).forEach((t, i) => {
     const ola = marino.hourly.wave_height?.[i];
@@ -47,7 +44,7 @@ export function serieHorariaSpot(spotPrev, marino, tiempo) {
     const fCam = cam ? factorCamara(cam.cociente, horasEntreLocales(horaCam, t), cam.peso) : 1;
     mar[t] = {
       nivelMar: marino.hourly.sea_level_height_msl?.[i] ?? null,
-      ola: ola === null || ola === undefined ? null : ola * factor * coef * fCam,
+      ola: ola === null || ola === undefined ? null : ola * coef * fCam,
       tempAgua: marino.hourly.sea_surface_temperature?.[i] ?? null,
     };
   });
