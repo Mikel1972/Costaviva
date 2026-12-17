@@ -340,10 +340,24 @@ export function esNoVerificable(motivo) {
 // que un bloqueo a los robots es "no verificable", como en un enlace.
 const TIPOS_IMAGEN = ["image/", "application/octet-stream"];
 
-export function resultadoComprobacionExterna(camara, status, contentType = "") {
+// Imagen parada (2026-12-17, auditoría de cámaras): hasta hoy una
+// "imagen_oficial" solo se miraba por el código HTTP, así que una foto que
+// el dueño dejó de renovar seguía en verde y la ficha la enseñaba como si
+// fuera de hoy. Caso real: el latest.jpg de Tairua (Cam-Era) lleva parado
+// desde el 2026-12-02. Si el dueño manda Last-Modified y es de hace más de
+// HORAS_IMAGEN_PARADA (dos noches de margen: Cam-Era no graba de noche),
+// cuenta como fallo "imagen_parada". Sin Last-Modified (Napier) no cambia
+// nada; Skyline lo manda siempre con la hora actual.
+export const HORAS_IMAGEN_PARADA = 48;
+
+export function resultadoComprobacionExterna(camara, status, contentType = "", lastModified = "", ahoraMs = Date.now()) {
   if (!status) return { ok: false, motivo: "sin_respuesta" };
   if (status >= 200 && status < 300) {
     if (camara.modo === "imagen_oficial" && !TIPOS_IMAGEN.some((t) => String(contentType).toLowerCase().startsWith(t))) return { ok: false, motivo: "no_es_imagen" };
+    const modificada = Date.parse(lastModified || "");
+    if (camara.modo === "imagen_oficial" && Number.isFinite(modificada) && ahoraMs - modificada > HORAS_IMAGEN_PARADA * 3600 * 1000) {
+      return { ok: false, motivo: "imagen_parada" };
+    }
     return { ok: true };
   }
   if ((camara.modo === "enlace" || camara.modo === "iframe_oficial") && CODIGOS_ANTIBOT.includes(status)) return { ok: null, noVerificable: true, motivo: `no_verificable_${status}` };
@@ -561,7 +575,7 @@ export function htmlCamarasTerceros(lista, idioma, t) {
   const imagenes = propias.filter((c) => c.modo === "imagen_oficial" && !c.atribucion);
   const enlaces = propias.filter((c) => c.modo === "enlace");
   const htmlImagenes = incrustadas.map((c) => htmlCamaraIncrustada(c, idioma, t)).join("") + imagenes.map((c) => `
-    <figure style="margin:8px 0 0;">
+    <figure class="camara-tercero" data-camara="${e(c.id)}" style="margin:8px 0 0;">
       <a href="${e(c.url)}" target="_blank" rel="noopener"><img src="${e(c.imagen)}" alt="${e(nombreCamara(c, idioma))} | ${e(c.dueno)}" loading="lazy" style="width:100%; border-radius:8px; border:1px solid var(--linea); display:block;"></a>
       <figcaption style="font-size:11px; color:var(--tinta-2); margin-top:3px;">${e(nombreCamara(c, idioma))} · ${t("mapa.cam.imagen_de")} <a href="${e(c.url)}" target="_blank" rel="noopener">${e(c.dueno)}</a> ${t("mapa.cam.cada_5")}</figcaption>
     </figure>`).join("");
@@ -571,3 +585,29 @@ export function htmlCamarasTerceros(lista, idioma, t) {
     </div>` : "";
   return htmlImagenes + htmlEnlaces;
 }
+
+// --- Imagen de terceros que no carga: fuera, sin hueco roto (2026-12-17) ---
+//
+// Auditoría de cámaras (Mikel: «ya tenemos un usuario activo»): la app solo
+// esconde una de terceros cuando el robot de salud lleva más de
+// HORAS_CAMARA_OCULTA horas viéndola caída. Mientras tanto (y si el dueño la
+// tira entre dos pasadas), la ficha enseñaba el icono de imagen rota. Caso
+// real: el almacén de Cam-Era (Tairua, Pauanui) dejó de existir el
+// 2026-12-14 y su <img> salía rota. Un listener en fase de captura (los
+// "error" de <img> no suben) esconde la figura entera, pie incluido. Sin
+// on*= en el HTML (CSP con nonce). Vale para el mapa y para /tabla, que
+// pintan con htmlCamarasTerceros/htmlCamaraIncrustada.
+export const SELECTOR_FIGURA_CAMARA = "figure.camara-incrustada, figure.camara-tercero";
+
+export function instalarOcultarCamarasRotas(doc = globalThis.document) {
+  if (!doc?.addEventListener || doc.__costavivaCamarasRotas) return false;
+  doc.__costavivaCamarasRotas = true;
+  doc.addEventListener("error", (ev) => {
+    const img = ev?.target;
+    if (!img || img.tagName !== "IMG" || typeof img.closest !== "function") return;
+    const figura = img.closest(SELECTOR_FIGURA_CAMARA);
+    if (figura) figura.hidden = true;
+  }, true);
+  return true;
+}
+instalarOcultarCamarasRotas();

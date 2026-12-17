@@ -189,10 +189,13 @@ async function comprobarVideo(url) {
 // "caída" (ver resultadoComprobacionExterna en assets/js/camaras-externas.js).
 function pedirSinCuerpo(url) {
   const pedir = (metodo) => {
-    const args = ["-sS", "-L", "--max-time", "20", "-o", "/dev/null", "-A", "CostaVivaCamarasBot/1.0", "-w", "%{http_code} %{content_type}"];
+    // Tabuladores: el content-type y el Last-Modified llevan espacios.
+    // Last-Modified (de la última respuesta tras -L) para ver si una
+    // "imagen_oficial" lleva días parada (resultadoComprobacionExterna).
+    const args = ["-sS", "-L", "--max-time", "20", "-o", "/dev/null", "-A", "CostaVivaCamarasBot/1.0", "-w", "%{http_code}\t%{content_type}\t%header{last-modified}"];
     if (metodo === "HEAD") args.push("-I");
-    const [codigo, tipo = ""] = execFileSync("curl", [...args, url], { encoding: "utf8", timeout: 25000 }).trim().split(" ");
-    return { status: Number(codigo), tipo };
+    const [codigo, tipo = "", modificada = ""] = execFileSync("curl", [...args, url], { encoding: "utf8", timeout: 25000 }).trim().split("\t");
+    return { status: Number(codigo), tipo: tipo.split(" ")[0], modificada };
   };
   const r = pedir("HEAD");
   return r.status === 405 || r.status === 403 ? pedir("GET") : r;
@@ -205,8 +208,8 @@ async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
   else if (camara.modo === "iframe_oficial") url = camara.iframe;
   else if (camara.youtube_id) url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(camara.url)}`;
   try {
-    const { status, tipo } = pedir(url);
-    return resultadoComprobacionExterna(camara, status, tipo);
+    const { status, tipo, modificada } = pedir(url);
+    return resultadoComprobacionExterna(camara, status, tipo, modificada);
   } catch {
     return { ok: false, motivo: "sin_respuesta" };
   }
