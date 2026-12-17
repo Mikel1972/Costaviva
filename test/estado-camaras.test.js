@@ -64,11 +64,18 @@ test("retirada del código (Son Bou): la fila vieja no cuenta, rojo", () => {
   assert.equal(estadoCamaraSpot("calamillor", false, { calamillor: { sinSenal: true, motivo: "origen_404" }, [clave]: ok }), "verde");
 });
 
-test("retirada con enlace de YouTube comprobado (Muro): verde", () => {
-  const [clave] = ext("muro");
-  assert.ok(clave, "Muro debe tener su enlace de YouTube");
-  const camaras = { muro: { sinSenal: true, motivo: "http_502" }, [clave]: ok };
-  assert.equal(estadoCamaraSpot("muro", false, camaras), "verde");
+test("cámaras muertas retiradas el 2026-12-17: fuera de la lista, rojo", () => {
+  // Muro (YouTube, sin directo desde el 2026-12-14) y Sanxenxo (Windy, no
+  // existen desde el 2026-12-09) se quedan sin cámara.
+  assert.equal(ext("muro").length, 0);
+  assert.equal(ext("sanxenxo").length, 0);
+  assert.equal(estadoCamaraSpot("muro", false, { muro: { sinSenal: true, motivo: "http_502" } }), "rojo");
+  assert.equal(estadoCamaraSpot("sanxenxo", false, {}), "rojo");
+  const ids = camarasExternasDeSpot("malaga").map((c) => c.id);
+  assert.ok(!ids.some((id) => /rincon-victoria/.test(id)), "Rincón de la Victoria retirada");
+  assert.ok(ids.length > 0, "Málaga conserva el puerto");
+  const todas = JSON.stringify(CAMARAS_EXTERNAS);
+  for (const fuera of ["1276183252", "1302031812", "Ib0xbFBU9Wg", "mxfelXmWtCA"]) assert.ok(!todas.includes(fuera), fuera);
 });
 
 test("solo cámara de terceros funcionando (Santander, Skyline): verde", () => {

@@ -236,7 +236,8 @@ const LISTA = [
   yt("nerja-balcon", "nerja", "Nerja, Balcón de Europa", "meteo365es", "liW4_fLCE5A", false, "webcamera24.com"),
   // Del buscador de cámaras (Issue #359, aprobadas por Mikel el 2026-10-31).
   yt("malaga-puerto", "malaga", "Puerto de Málaga, Muelle de Levante y faro", "meteo365es", "sxgx5ZqAAxo", false, "youtube.com (buscar-camaras)"),
-  yt("rincon-victoria", "malaga", "Rincón de la Victoria, playa", "Malaga Live Cam", "Ib0xbFBU9Wg", true, "youtube.com (buscar-camaras)"),
+  // yt("rincon-victoria") retirada 2026-12-17 (auditoría de cámaras): el
+  // directo Ib0xbFBU9Wg terminó el 2026-11-26 (youtube_sin_directo).
   // Águilas: hasta el 2026-10-08 se pasaban por nuestro proxy
   // (functions/webcam/[slug].js) y se medía su turbidez; las condiciones de
   // SkylineWebcams no lo permiten (ver SKYLINE_EMBED_AUTORIZADO).
@@ -249,8 +250,9 @@ const LISTA = [
 
   // --- Baleares ---
   // Revisadas a mano el 2026-11-08 (Issue #437): ven el mar.
-  windy("sanxenxo", "Sanxenxo, playa de Silgar", 1276183252, false),
-  windy("sanxenxo", "Portonovo, playa de Baltar", 1302031812, false),
+  // windy Sanxenxo Silgar (1276183252) y Portonovo (1302031812) retiradas
+  // 2026-12-17 (auditoría de cámaras): Windy ya no las tiene desde el
+  // 2026-12-09 (windy_no_existe).
   windy("roses", "Roses, playa de La Perola", 1718287201, false),
   windy("roses", "Puerto de Roses", 1600352745, false),
   windy("cambrils", "Puerto de Cambrils", 1232544942, false),
@@ -263,10 +265,9 @@ const LISTA = [
   // yt("arenal") retirada 2026-11-13: 1qGjkrM0REk sin directo desde el
   // 2026-11-08 (API de YouTube) y su canal no emite nada en /live.
   // Muro: su cámara propia (SOCIB) salió el 2026-10-11 por llevar parada
-  // desde 2024. Esta emite en directo desde el Resort Playa Esperanza
-  // (YouTube "isLive", 8 espectadores, 2026-10-11 09:53 UTC); la miniatura
-  // del canal enseña la playa con la bahía de Alcúdia. Solo enlace.
-  yt("playa-de-muro", "muro", "Playa de Muro (Resort Playa Esperanza)", "WEBCAMS ONLINE", "mxfelXmWtCA", true, "youtube.com"),
+  // desde 2024. yt("playa-de-muro") (Resort Playa Esperanza, mxfelXmWtCA)
+  // retirada 2026-12-17 (auditoría de cámaras): el directo terminó el
+  // 2026-12-14 (youtube_sin_directo). Muro se queda sin cámara.
   sky("formentera", "Playa de Es Pujols", "espana/islas-baleares/formentera/playa-es-pujols", 4727, true),
 
   // --- Canarias ---
