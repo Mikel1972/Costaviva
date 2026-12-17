@@ -242,3 +242,20 @@ test("NZ: la hora de la pieza es la de Auckland, no la de Madrid (#420)", () => 
   // España sigue en hora de Madrid.
   assert.equal(V.momentoPublicacion({ ...PIEZA, fecha: "2026-11-08", hora: "09:00" }, "2026-11-07T17:00:00Z").toISOString(), "2026-11-08T08:00:00.000Z");
 });
+
+// 2026-12-17 (reel de Cantabria v4): portada del reel elegida en el PIEZA.
+test("publicar-pieza: portada del reel con portadaMs (thumb_offset) o portadaUrl (cover_url)", async () => {
+  const { parametrosPortada, parametrosContenedor } = await import("../scripts/marketing/publicar-pieza.mjs");
+  const base = { esReel: true, publicUrl: "https://costaviva.org/a.mp4", captionInstagram: "x" };
+  assert.deepEqual(parametrosPortada(base), {});
+  assert.deepEqual(parametrosPortada({ ...base, portadaMs: 3400 }), { thumb_offset: "3400" });
+  assert.deepEqual(parametrosPortada({ ...base, portadaMs: 0 }), { thumb_offset: "0" });
+  assert.deepEqual(parametrosPortada({ ...base, portadaMs: -5 }), {});
+  assert.deepEqual(parametrosPortada({ ...base, portadaMs: "nada" }), {});
+  assert.deepEqual(parametrosPortada({ ...base, portadaMs: 3400, portadaUrl: "https://costaviva.org/p.jpg" }), { cover_url: "https://costaviva.org/p.jpg" });
+  assert.deepEqual(parametrosPortada({ ...base, portadaUrl: "http://inseguro/p.jpg" }), {});
+  assert.deepEqual(parametrosPortada({ esReel: false, portadaMs: 10 }), {}, "solo en reels");
+  const p = parametrosContenedor({ ...base, portadaMs: 3400 }, "T");
+  assert.equal(p.media_type, "REELS"); assert.equal(p.thumb_offset, "3400"); assert.equal(p.access_token, "T");
+  assert.equal(parametrosContenedor({ publicUrl: "https://x/i.jpg", captionInstagram: "c" }, "T").thumb_offset, undefined);
+});

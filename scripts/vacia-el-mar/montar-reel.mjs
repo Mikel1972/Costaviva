@@ -10,7 +10,14 @@
 // (scripts/marketing/reels-datos/musica.py). Letras grandes: el público real
 // tiene 45-64 años (CLAUDE.md, «Lecciones de los reels»).
 //
-//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/montar-reel.mjs <zona> <mudo.mp4> <salida.mp4> [--hoja h.jpg] [--semilla n]
+// Desde el 17/12 (reel de Cantabria v4, borrado por Mikel: el fotograma 0 y
+// la portada eran mar azul sin texto): se recorta el principio de la grabación
+// (RECORTE_INICIO o `recorteInicio` de la zona, `--recorte s` a mano) para
+// que el primer fotograma ya enseñe el fondo, el gancho está entero desde el
+// fotograma 0 sin fundido de entrada, y se escribe la portada (`portadaMs`,
+// para el PIEZA) en la consola. Ver guiones.mjs (rotulosMontados, portadaMs).
+//
+//   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/montar-reel.mjs <zona> <mudo.mp4> <salida.mp4> [--hoja h.jpg] [--semilla n] [--recorte s]
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -18,7 +25,7 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
-import { rotulos } from "./guiones.mjs";
+import { rotulos, rotulosMontados, recorteDe, portadaMs } from "./guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const [zona, mudo, salida, ...resto] = process.argv.slice(2);
@@ -26,12 +33,16 @@ if (!zona || !mudo || !salida) { console.error("Uso: node scripts/vacia-el-mar/m
 const opcion = (k) => { const i = resto.indexOf(`--${k}`); return i >= 0 ? resto[i + 1] : null; };
 const hoja = opcion("hoja") || salida.replace(/\.mp4$/, "-hoja.jpg");
 const semilla = Number(opcion("semilla") || 0);
+const recorte = opcion("recorte") != null ? Number(opcion("recorte")) : recorteDe(zona);
 // Cierre de 2 s: en el reel vasco la retención caía en el cierre (13/12).
 const CIERRE = 2, FUNDIDO = 0.25;
 
 const pagina = paginaDeZona(zona);
 const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
-const R = rotulos(zona, D, pagina.ruta);
+const R0 = rotulos(zona, D, pagina.ruta);
+const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mudo], { encoding: "utf8" })) - recorte;
+const R = { ...R0, rotulos: rotulosMontados(R0.rotulos, recorte, dur) };
+const portada = portadaMs(zona) + Math.round((recorteDe(zona) - recorte) * 1000);
 const fuente = (f) => `data:font/woff2;base64,${readFileSync(join(RAIZ, "assets/fonts", f)).toString("base64")}`;
 const css = `
 @font-face{font-family:F;src:url(${fuente("Fraunces-latin.woff2")}) format('woff2');font-weight:100 900}
@@ -69,7 +80,6 @@ for (const [i, h] of [...R.rotulos.map(htmlRotulo), htmlCierre].entries()) {
 }
 await nav.close();
 
-const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mudo], { encoding: "utf8" }));
 const total = dur + CIERRE;
 const wav = join(tmp, "musica.wav");
 execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(Math.ceil(total + 1)), String(semilla)], { stdio: "inherit" });
@@ -79,7 +89,8 @@ const filtros = [];
 let previo = "[0:v]";
 R.rotulos.forEach((r, i) => {
   const a = r.desde, b = Math.min(r.hasta, dur);
-  filtros.push(`[${i + 1}:v]format=rgba,fade=t=in:st=${a}:d=${FUNDIDO}:alpha=1,fade=t=out:st=${(b - FUNDIDO).toFixed(2)}:d=${FUNDIDO}:alpha=1[o${i}]`);
+  // El gancho (fijo) entra sin fundido: entero desde el fotograma 0.
+  filtros.push(`[${i + 1}:v]format=rgba,${r.fijo ? "" : `fade=t=in:st=${a}:d=${FUNDIDO}:alpha=1,`}fade=t=out:st=${(b - FUNDIDO).toFixed(2)}:d=${FUNDIDO}:alpha=1[o${i}]`);
   filtros.push(`${previo}[o${i}]overlay=0:0:enable='between(t,${a},${b})'[v${i}]`);
   previo = `[v${i}]`;
 });
@@ -88,7 +99,7 @@ filtros.push(`${previo}fps=30,format=yuv420p,setsar=1[vid]`);
 filtros.push(`[${nC}:v]fps=30,format=yuv420p,setsar=1,trim=duration=${CIERRE},fade=t=in:st=0:d=0.25[cie]`);
 filtros.push(`[vid][cie]concat=n=2:v=1:a=0[todo]`);
 filtros.push(`[${nC + 1}:a]atrim=0:${total.toFixed(2)},afade=t=out:st=${(total - 2).toFixed(2)}:d=2[aud]`);
-const entradas = ["-i", mudo, ...R.rotulos.flatMap((_, i) => ["-loop", "1", "-t", String(dur), "-i", pngs[i]]), "-loop", "1", "-t", String(CIERRE), "-i", pngs.at(-1), "-i", wav];
+const entradas = [...(recorte > 0 ? ["-ss", String(recorte)] : []), "-i", mudo, ...R.rotulos.flatMap((_, i) => ["-loop", "1", "-t", String(dur), "-i", pngs[i]]), "-loop", "1", "-t", String(CIERRE), "-i", pngs.at(-1), "-i", wav];
 for (const crf of [20, 23, 26, 29]) {
   execFileSync("ffmpeg", ["-v", "error", "-y", ...entradas, "-filter_complex", filtros.join(";"), "-map", "[todo]", "-map", "[aud]",
     "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", String(crf), "-r", "30",
@@ -97,10 +108,13 @@ for (const crf of [20, 23, 26, 29]) {
   console.log(`${salida}: ${mb.toFixed(1)} MB (crf ${crf}), ${total.toFixed(1)} s`);
   if (mb <= 15) break;
 }
-// Hoja de contactos: un fotograma en medio de cada rótulo, más el cierre (y uno más al principio del vaciado).
-const tiempos = [...R.rotulos.map((r) => (r.desde + Math.min(r.hasta, dur)) / 2), 10, 16.5, dur + CIERRE / 2].sort((a, b) => a - b).slice(0, 8);
+// Hoja de contactos: el primer fotograma (con el gancho), la portada, un
+// fotograma en medio de cada rótulo siguiente y el cierre (8 como mucho).
+const medios = R.rotulos.slice(1).map((r) => (r.desde + Math.min(r.hasta, dur)) / 2);
+const tiempos = [0, portada / 1000, ...medios.slice(0, 5), dur + CIERRE / 2].sort((a, b) => a - b);
+console.log(`portadaMs: ${portada} (recorte ${recorte} s)`);
 const marcos = tiempos.map((t, i) => { const f = join(tmp, `h${i}.jpg`); execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", t.toFixed(2), "-i", salida, "-frames:v", "1", "-vf", "scale=270:480", f]); return f; });
 execFileSync("ffmpeg", ["-v", "error", "-y", ...marcos.flatMap((f) => ["-i", f]), "-filter_complex",
-  `${marcos.map((_, k) => `[${k}:v]`).join("")}xstack=inputs=${marcos.length}:layout=0_0|w0_0|w0+w1_0|w0+w1+w2_0|0_h0|w0_h0|w0+w1_h0|w0+w1+w2_h0`, "-q:v", "4", hoja]);
+  `${marcos.map((_, k) => `[${k}:v]`).join("")}xstack=inputs=${marcos.length}:layout=${"0_0|w0_0|w0+w1_0|w0+w1+w2_0|0_h0|w0_h0|w0+w1_h0|w0+w1+w2_h0".split("|").slice(0, marcos.length).join("|")}:fill=black`, "-q:v", "4", hoja]);
 console.log(hoja);
 rmSync(tmp, { recursive: true, force: true });

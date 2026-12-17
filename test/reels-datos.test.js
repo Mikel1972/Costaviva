@@ -378,3 +378,11 @@ test("vacia: zonas con página y guion; las ya publicadas a mano no se repiten; 
   assert.equal(clasificar("20261213-reel-vacia-el-mar").formato, "vacia");
   assert.equal(clasificar("20261214-reel-drain-hauraki-nz").formato, "vacia");
 });
+
+test("construirPieza: portadaMs del formato vacia va al PIEZA (portada del reel, 2026-12-17)", () => {
+  const base = { fecha: "2026-12-19", hora: "12:00", mercado: "es", formato: "vacia", zona: "cantabria", gancho: "vaciar", captionInstagram: "a", captionFacebook: "b", creadoEn: "x" };
+  assert.equal(construirPieza({ ...base, portadaMs: 3400 }).portadaMs, 3400);
+  assert.ok(!("portadaMs" in construirPieza(base)));
+  const z = { id: "cantabria", vacia: "cantabria", idioma: "es" };
+  assert.ok(Number.isInteger(vacia.cifras(z).portadaMs) && vacia.cifras(z).portadaMs > 0);
+});
