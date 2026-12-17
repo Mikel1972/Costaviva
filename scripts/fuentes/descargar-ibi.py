@@ -349,6 +349,24 @@ def datos_prueba(puntos, inicio, horas):
     return ds(VARS_OLA, tiempos_ola), ds(VARS_FIS, tiempos, 0.01)
 
 
+def num_js(x):
+    """Número como lo escribe JavaScript (`${x}`): 44 y no 44.0."""
+    x = float(x)
+    return str(int(x)) if x.is_integer() else repr(x)
+
+
+def escribir_indice_y_puntos(salida, clave, lista, cabecera):
+    """mar/celdas-i/<clave>.json ({v, puntos: [[lat, lon], ...]}) y
+    mar/punto/<lat>_<lon>.json (la cabecera y esa celda sola)."""
+    os.makedirs(os.path.join(salida, "mar", "celdas-i"), exist_ok=True)
+    os.makedirs(os.path.join(salida, "mar", "punto"), exist_ok=True)
+    with open(os.path.join(salida, "mar", "celdas-i", f"{clave}.json"), "w", encoding="utf-8") as fh:
+        json.dump({"v": 1, "puntos": [[p["lat"], p["lon"]] for p in lista]}, fh, separators=(",", ":"))
+    for p in lista:
+        with open(os.path.join(salida, "mar", "punto", f"{num_js(p['lat'])}_{num_js(p['lon'])}.json"), "w", encoding="utf-8") as fh:
+            json.dump({**cabecera, "puntos": [p]}, fh, separators=(",", ":"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--puntos", required=True, help="JSON [{id, tipo, lat, lon}] (spots y boyas)")
@@ -506,6 +524,12 @@ def main():
         tam = os.path.getsize(ruta)
         tam_max = max(tam_max, tam)
         total += tam
+        # Índice de la caja y un fichero por celda (2026-12-14, egress de
+        # Supabase): la Function lee el índice (solo coordenadas, sin fecha:
+        # igual de un día a otro, se revalida con 304) y luego SOLO la celda
+        # elegida (subir-storage.mjs la sube comprimida, mar/punto/*.json.gz),
+        # no la caja entera. Ver celdaCercana en functions/_lib/copernicus-mar.js.
+        escribir_indice_y_puntos(a.salida, clave, lista, cabecera)
 
     sin_ola = sum(1 for s in spots if all(v is None for v in s["wh"]))
     print(f"IBI: {len(spots)} spots/boyas, {len(celdas_costa)} celdas costeras en {len(cajas)} cajas, "

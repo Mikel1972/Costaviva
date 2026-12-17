@@ -1738,9 +1738,9 @@ export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchCon
   const url = `${baseInstantaneas(env)}/${ruta}`;
   try {
     const kv = kvFuentes(env);
-    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S, kv });
+    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S, kv, gz: true });
     if (r.estado === 200 && r.origen === "copia" && edadPrecalculadaMin(r.cuerpo, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
-      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0, kv });
+      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0, kv, gz: true });
     }
     if (r.estado !== 200) return null;
     const texto = r.cuerpo;
