@@ -166,6 +166,8 @@ function valorEje(eje, vals, k) {
 // dentro del cañón la velocidad que se ve es la del pico.
 const lento = (x) => { x = Math.min(Math.max(x, 0), 1); return x * x * (3 - 2 * x); };
 
+// Luz de la página (assets/js/vacia-el-mar.js, `U.luz`), en coordenadas de la escena.
+export const LUZ_PAGINA = [-1.0, 1.25, -0.85];
 const angulo = (a) => ((a + 540) % 360) - 180;
 export function guionCiudadCanon(cfg) {
   const T = tiemposDe(cfg);
@@ -253,6 +255,14 @@ export function guionCiudadCanon(cfg) {
           const k = tramo(t, ...T.llenar);
           x = centro[0]; y = centro[1]; z = zFinal; d = dFinal * (1 + 0.08 * k); elev = elevFinal; rumbo = rFinal;
           nivel = mezcla(fondo, 0, k);
+        }
+        // `luzCanon` (Kaikōura, 17/12): luz baja de lado y relieve realzado por
+        // dentro del cañón (el fondo liso de GEBCO, con la luz de siempre, sale
+        // azul plano); entra con la bajada y se va al subir al cielo.
+        if (cfg.luzCanon) {
+          const k = tramo(t, ...T.entrar) * (1 - tramo(t, ...T.subir));
+          const L = LUZ_PAGINA.map((a, i) => mezcla(a, cfg.luzCanon[i], k));
+          return { nivel, x, y, d, elev, rumbo, z, luz: L, realce: mezcla(0, cfg.realceCanon ?? 1, k) };
         }
         return { nivel, x, y, d, elev, rumbo, z };
       }
@@ -447,7 +457,7 @@ export const ZONAS_REEL = {
     // oeste de la antigua cabecera (−17, 3): ahí el fondo sube de −1.050 m a
     // la orilla en ~6 km.
     eje: [[-22, 4.5], [-19.5, 3.5], [-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
-    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 40, elevEje: 55,
+    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 20, elevEje: 42, luzCanon: [0.3, 0.45, -1], realceCanon: 1,
     // v3 (14/12, Mikel, lo mismo que en la Nazaré): más despacio por el
     // cañón (entra en x −8 y no en el fondo: 19 km en 6 s, antes ~50 km en
     // 6,5 s), bajo, con el punto mirado en el fondo (zEje: lo más hondo a
@@ -457,10 +467,11 @@ export const ZONAS_REEL = {
     tiempos: { gancho: 3, vaciar: [0, 6.5], ciudad: [0, 3.5], alto: [3.5, 6], entrar: [6, 8.5], recorrer: [8.5, 14.5], trepar: [14.5, 17.5], subir: [17.5, 20], girar: [17.5, 20], llenar: [20, 22.5], duracion: 22.5 },
     altoHasta: [-6, -4], entrada: [-8, -6],
     zEje: [-1050, -1130, -1240, -1350, -1320, -1350, -1560, -1750, -2080, -2200],
-    // Más alto que en la Nazaré: el fondo de GEBCO suavizado es liso y, de
-    // cerca, a más de 1.000 m sale azul oscuro sin relieve; así entran las
-    // dos paredes y el borde de la plataforma.
-    dEjeFin: 18, elevEjeFin: 40,
+    // El fondo de GEBCO suavizado es liso y, con la luz de la página, a más
+    // de 1.000 m sale azul plano (17/12, Mikel): por dentro, luz baja del
+    // norte, de lado al vuelo (`luzCanon`), y relieve realzado; algo más alto
+    // que en la Nazaré para que entren las paredes y el borde de la plataforma.
+    dEjeFin: 14, elevEjeFin: 36,
     // Pared final: de −1.020 m (y 4,5) a la orilla (y ~11) hacia el norte.
     trepar: { ruta: [[-22, 4.5, -1000], [-22.1, 5.5, -800], [-22.3, 6.6, -540], [-22.4, 7.6, -350], [-22.7, 8.6, -130], [-23.3, 9.6, -10], [-24.2, 11.2, 20]], d: 5, elev: 15 },
     // Etiqueta solo del reel: la península (tierra en los datos, 62 m).
