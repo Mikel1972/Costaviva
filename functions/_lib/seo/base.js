@@ -162,9 +162,10 @@ const TEXTO_CTA_ARRIBA = {
   en: { spot: "See today's fishing score for this spot · free for 14 days →", marea: "See the best time to fish today with this tide · free for 14 days →" },
   pt: { spot: "Veja o índice de pesca de hoje neste pesqueiro · grátis 14 dias →", marea: "Veja a melhor hora para pescar hoje com esta maré · grátis 14 dias →" },
 };
-export function ctaArriba(idioma = "es", tipo = "spot") {
+// `href`: las páginas de NZ en inglés llevan a /empieza?lang=en (2026-12-14).
+export function ctaArriba(idioma = "es", tipo = "spot", href = "/login?alta=1") {
   const t = (TEXTO_CTA_ARRIBA[idioma] || TEXTO_CTA_ARRIBA.es)[tipo] || TEXTO_CTA_ARRIBA.es.spot;
-  return `<p class="cta-arriba"><a class="cta-boton" href="/login?alta=1">${esc(t)}</a></p>`;
+  return `<p class="cta-arriba"><a class="cta-boton" href="${esc(href)}">${esc(t)}</a></p>`;
 }
 
 // Llamada a la app: siempre a /login?alta=1 (mismo destino que /mareas).

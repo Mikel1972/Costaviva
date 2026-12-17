@@ -20,7 +20,7 @@ export const DESCRIPCION_CONGELADA = [
   // mareas-descripcion-pueblos).
   // mareas-nz-hoy-y-manana (Nueva Zelanda) acabó el 2026-12-12: ya llevan
   // la descripción sin horas, descripcionMareaNZ() (medida
-  // mareas-nz-kawakawa-ctr).
+  // mareas-nz-kawakawa-ctr, sustituida el 2026-12-14 por nz-mareas-clics).
 ];
 
 export function descripcionCongelada(ruta) {
@@ -47,10 +47,12 @@ export function descripcionMarea(nombre, idioma = "es") {
 // de LINZ. Sol y luna salen en las dos (mareas-nz-extra.js). Va por
 // `spot.pueblo` y no por si hoy hay datos: la descripción no cambia con un
 // fallo de un día. Medida mareas-nz-kawakawa-ctr.
+// 2026-12-14 (medida nz-mareas-clics): con la tabla de los próximos 7 días
+// que ahora enseña la página (mareas-nz-extra.js).
 const TEXTOS_NZ = {
-  en: (n, pueblo) => `${n} tide times today & tomorrow: every high and low tide from official LINZ predictions, ${pueblo ? "plus sunrise, sunset and moon" : "plus waves, wind, water temperature, sun and moon"} to plan your fishing. Free, no account.`,
-  es: (n, pueblo) => `Mareas de ${n} hoy y mañana: todas las pleamares y bajamares según las predicciones oficiales de LINZ, ${pueblo ? "con el sol y la luna" : "con olas, viento, agua, sol y luna"} para planear la pesca. Gratis y sin cuenta.`,
-  pt: (n, pueblo) => `Marés de ${n} hoje e amanhã: todas as preia-mares e baixa-mares das previsões oficiais da LINZ, ${pueblo ? "com o sol e a lua" : "com ondas, vento, água, sol e lua"} para planear a pesca. Grátis e sem conta.`,
+  en: (n, pueblo) => `${n} tide times today & tomorrow plus a 7-day tide table: every high and low tide from official LINZ predictions, ${pueblo ? "with sunrise, sunset and moon" : "with waves, wind, water temperature, sun and moon"}. Free, no account.`,
+  es: (n, pueblo) => `Mareas de ${n} hoy y mañana y tabla de los próximos 7 días: todas las pleamares y bajamares según las predicciones oficiales de LINZ, ${pueblo ? "con el sol y la luna" : "con olas, viento, agua, sol y luna"}. Gratis y sin cuenta.`,
+  pt: (n, pueblo) => `Marés de ${n} hoje e amanhã e tabela dos próximos 7 dias: todas as preia-mares e baixa-mares das previsões oficiais da LINZ, ${pueblo ? "com o sol e a lua" : "com ondas, vento, água, sol e lua"}. Grátis e sem conta.`,
 };
 
 export function descripcionMareaNZ(nombre, idioma = "en", { pueblo = false } = {}) {

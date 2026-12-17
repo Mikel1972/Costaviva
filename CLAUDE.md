@@ -3463,6 +3463,20 @@ Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
   MPI, profundidad, olas/viento/agua, LINZ, cercanos). Sin «boat ramp»: el
   punto OSM del spot es un muelle y la página no habla de rampas. Prueba:
   `test/mareas-nz-kawakawa.test.js`.
+- **Mareas de NZ para clics y altas (2026-12-14, medida `nz-mareas-clics`
+  hasta el 28/12; sustituye a `mareas-nz-kawakawa-ctr`, que no llegó a medir
+  nada).** Título inglés `tituloMareaNZ()`: «X tides: today, tomorrow & 7-day
+  high & low tide times» (si no cabe, versiones más cortas; nunca «for
+  fishing», nadie lo busca); h1 «X tide times today and tomorrow»; tabla
+  «next 7 days» (`mareasSemanaNZ` → `datosMareaNZ().semana` →
+  `conExtraMareasNZ(…, semana)`, en/es/pt); fecha de hoy en la frase de
+  debajo del h1; pregunta «Where do the X tide times come from?» (puerto de
+  LINZ y km) en la FAQPage; mareas cercanas con km y pueblos
+  (`cercanosMareaNZ`). Botones de /en/tides/nz-* y /en/spots/nz-* a
+  `/empieza?lang=en&utm_campaign=seo-nz-tides|seo-nz-spots`
+  (`hrefEmpiezaNZ`); `hrefConOrigen` de `_lib/visitas.js` añade fuente y
+  medio también a los enlaces a /empieza y en las páginas /en/ y /pt/ (antes
+  su alta llegaba sin origen). Prueba: `test/nz-mareas-clics.test.js`.
 - **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
   `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
   sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día

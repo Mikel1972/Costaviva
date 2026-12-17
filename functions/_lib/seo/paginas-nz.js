@@ -21,7 +21,7 @@ import { ATRIBUCION_LINZ, AVISO_LINZ } from "../nz/mareas-linz.js";
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
 import { descripcionMareaNZ } from "./descripcion-mareas.js";
-import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, ZONA_NZ } from "./paginas-en.js";
+import { ATRIBUCION_LINZ_HTML, spotsNZ, especiesNZ, cercanosNZ, cercanosMareaNZ, kmTexto, ZONA_NZ } from "./paginas-en.js";
 
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
 const MODALIDADES = ["costa", "embarcacion", "submarina"];
@@ -348,7 +348,7 @@ ${dias.map((e) => `<tr${e.pasada ? ' class="nota"' : ""}><td>${e.dia === "today"
 </tbody></table></div>`
       : `<p class="nota">${M.sinTabla}</p>`;
     const filas = (spotPrev?.bloques || []).map((x) => `<tr><td>${esc(x.hora)}</td><td>${x.altura?.[0]}–${x.altura?.[1]} m</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${x.tempAgua} °C` : "–"}</td></tr>`).join("");
-    const cercanos = cercanosNZ(todos, spot, 6);
+    const cercanos = cercanosMareaNZ(todos, spot, 6);
     const cuerpo = `${migasHtml(migas, idioma)}
 <h1>${esc(M.h1(spot.nombre))}</h1>
 ${m ? `<section class="tarjeta hoy" aria-labelledby="t-ahora"><h2 id="t-ahora">${M.ahora}</h2>
@@ -364,7 +364,7 @@ ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${M.prev}</h2>
 <p class="nota">${M.notaPrev}</p></section>` : ""}
 ${T.cta()}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2>
-<ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(s.nombre)}</a></li>`).join("")}</ul>
+<ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(s.nombre)}</a> <span class="nota">${kmTexto(s.km).replace(".", ",")} km</span></li>`).join("")}</ul>
 ${zona ? `<p><a href="${esc(rZonaMareas(zona.slug))}">${esc(M.todaZona(zona.nombre))}</a></p>` : ""}</section>
 <p><a href="${esc(rSpot(spot.slug))}">${esc(M.pescaEn(spot.nombre))}</a></p>`;
     return { titulo, html: doc({ titulo, descripcion, ruta, cuerpo, ld, imagen: imagenOg("mareas"), imagenAlt: M.imagenAlt(spot.nombre) }) };

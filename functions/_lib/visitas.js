@@ -181,21 +181,30 @@ const MEDIO_DE = {
   instagram: "social", facebook: "social", whatsapp: "social", telegram: "social", x: "social",
   email: "email", referido: "referido", invitacion: "email",
 };
+// 2026-12-14 (medida nz-mareas-clics): también las páginas /en/ y /pt/
+// (antes su botón llegaba a /login sin decir de dónde venía la persona) y
+// los botones a /empieza (las de NZ en inglés llevan ahí, con su
+// utm_campaign): se le añaden la fuente y el medio, y la campaña de la
+// visita solo si el enlace no trae la suya.
+const PAGINAS_CON_ORIGEN = ["mareas", "spots", "especies", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies"];
+const esCta = (href) => href.startsWith("/login?alta=1") || href.startsWith("/empieza?") || href === "/empieza";
 export function hrefConOrigen(href, visita) {
-  if (!visita || !href || !href.startsWith("/login?alta=1")) return href;
-  if (visita.p_fuente === "directo" || !["mareas", "spots", "especies"].includes(visita.p_pagina)) return href;
+  if (!visita || !href || !esCta(href)) return href;
+  if (visita.p_fuente === "directo" || !PAGINAS_CON_ORIGEN.includes(visita.p_pagina)) return href;
   if (/[?&]utm_source=/.test(href)) return href;
   const medio = MEDIO_DE[visita.p_fuente] || "otro";
+  const conCampana = /[?&]utm_campaign=/.test(href);
   const campana = visita.p_campana || `web-${visita.p_pagina}`;
-  return `${href}&utm_source=${visita.p_fuente}&utm_medium=${medio}&utm_campaign=${campana}`;
+  const sep = href.includes("?") ? "&" : "?";
+  return `${href}${sep}utm_source=${visita.p_fuente}&utm_medium=${medio}${conCampana ? "" : `&utm_campaign=${campana}`}`;
 }
 
 export function conOrigenEnCta(respuesta, visita, Rewriter) {
-  if (!visita || visita.p_fuente === "directo" || !["mareas", "spots", "especies"].includes(visita.p_pagina)) return respuesta;
+  if (!visita || visita.p_fuente === "directo" || !PAGINAS_CON_ORIGEN.includes(visita.p_pagina)) return respuesta;
+  const reescribir = { element(el) { el.setAttribute("href", hrefConOrigen(el.getAttribute("href"), visita)); } };
   const reescrita = new Rewriter()
-    .on('a[href^="/login?alta=1"]', {
-      element(el) { el.setAttribute("href", hrefConOrigen(el.getAttribute("href"), visita)); },
-    })
+    .on('a[href^="/login?alta=1"]', reescribir)
+    .on('a[href^="/empieza"]', reescribir)
     .transform(respuesta);
   const headers = new Headers(reescrita.headers);
   const cc = headers.get("cache-control");
