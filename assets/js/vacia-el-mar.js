@@ -753,11 +753,12 @@ function montar(THREE, MapControls, D, H) {
     if (nuevo || !usuarioMovio) encuadrar();
   }
   let distAntes = 0;
+  let cercaForzada = null;   // solo grabar-reel.mjs (?grabar=1): realce del relieve fijo
   function ajustarPlanos() {
     const d = camera.position.distanceTo(controls.target);
     if (Math.abs(d - distAntes) / Math.max(d, 1e-3) < 0.1) return;
     distAntes = d;
-    U.cerca.value = 1 - THREE.MathUtils.smoothstep(d, 3, 25);
+    U.cerca.value = cercaForzada ?? 1 - THREE.MathUtils.smoothstep(d, 3, 25);
     camera.near = Math.min(Math.max(d * 0.02, 0.01), 2);
     camera.far = d * 30 + 500;
     camera.updateProjectionMatrix();
@@ -794,6 +795,10 @@ function montar(THREE, MapControls, D, H) {
       usuarioMovio = true; controls.update(); revisarLod(); pedir();
     },
     nivel: (m) => { animando = null; ponerNivel(m); },
+    // Reels (Kaikōura, 17/12): luz de lado y realce del relieve fijos mientras
+    // se recorre el cañón; sin argumentos, los de siempre.
+    luz: (x, y, z) => { U.luz.value.set(...(x === undefined ? [-1.0, 1.25, -0.85] : [x, y, z])).normalize(); pedir(); },
+    realce: (k) => { cercaForzada = k ?? null; distAntes = -1; ajustarPlanos(); pedir(); },
     opaco: (k) => { aguaMat.uniforms.opaco.value = k; pedir(); },
     // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
     pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),

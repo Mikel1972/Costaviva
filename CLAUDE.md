@@ -8965,9 +8965,13 @@ cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
 pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
 y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
 0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
-orilla). Kaikōura va más alto por dentro (`dEje` 40 → 18): su fondo de GEBCO
-suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
-(x −22).
+orilla). Kaikōura: su eje empieza en el pie de la pared (x −22); su fondo de
+GEBCO suavizado, con la luz de la página, salía azul plano por dentro del
+cañón (también a 40 km). Desde el 17/12 lleva `luzCanon` (luz baja del norte,
+de lado al vuelo) y `realceCanon` (relieve ×4 de la sombra fijo) desde que
+entra hasta que sube al cielo, con `dEje` 20 → 14: paredes y borde de la
+plataforma legibles. Son ganchos solo de la grabación
+(`__vaciaElMar.luz`/`realce` con `?grabar=1`); la página no cambia.
 
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 

@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -336,6 +336,14 @@ test("kaikōura: ciudad-cañón v3, despacio, trepa la pared final y sale al cie
   for (let x = -26; x <= -18; x += 0.2) for (let y = 2; y <= 8; y += 0.2) if (alturaZona(D, x, y) < -1000) for (const [tx, ty] of tierra) cerca = Math.min(cerca, Math.hypot(x - tx, y - ty));
   assert.ok(cerca < 5, `más de 1.000 m a ${cerca.toFixed(1)} km de la orilla`);
   assert.match(c.farol.rotulo.sub, /past 1,000 m less than 5 km/);
+  // 17/12: por dentro del cañón, luz baja de lado y relieve realzado (el fondo
+  // liso de GEBCO, con la luz de la página, salía azul plano); fuera, la de siempre.
+  const T = G.tiempos, v = { x: 0, y: 0, d: 100 }, uno = (a) => { const n = Math.hypot(...a); return a.map((q) => q / n); };
+  for (const t of [0, T.alto[1], T.llenar[0], G.duracion]) assert.deepEqual(G.guion(t, v, D).luz, LUZ_PAGINA, `t=${t}: luz de siempre`);
+  for (let t = T.recorrer[0]; t <= T.trepar[1]; t += 0.5) {
+    const e = G.guion(t, v, D), l = uno(e.luz);
+    assert.ok(e.realce === 1 && l[1] < 0.5, `t=${t}: luz baja (${l[1].toFixed(2)}) y relieve realzado`);
+  }
 });
 
 // Sin `trepar`, el patrón de siempre (hoy ninguna zona: Sesimbra pasó a v3 el 14/12).
