@@ -835,7 +835,10 @@ function pintarTablaDetalle(l, d) {
   const caja = $("detalleTabla");
   const izquierda = caja.scrollLeft, arriba = caja.scrollTop, habia = !!caja.querySelector("table");
   caja.innerHTML = htmlTabla(l, d, notas);
-  $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}`;
+  // Atribuciones plegadas en «ⓒ Fuentes» (2026-12-17); se repinta al elegir
+  // especie, así que se respeta si el usuario la había abierto.
+  const fuentesAbiertas = !!$("detallePie").querySelector("details.fuentes[open]");
+  $("detallePie").innerHTML = `${esc(t("tabla.pie_pasado"))}<details class="fuentes"${fuentesAbiertas ? " open" : ""}><summary>${esc(t("creditos.boton"))}</summary><div class="atribucion-meteo">${window.ATRIBUCION_METEO_HTML || ""}</div>${htmlAtribucionSim(d)}</details>`;
   if (habia) { caja.scrollLeft = izquierda; caja.scrollTop = arriba; actualizarDesplazamiento(); return; }
   // Que se vea la columna de «ahora» al abrir.
   const ahora = caja.querySelector("th.ahora");

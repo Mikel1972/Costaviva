@@ -218,3 +218,14 @@ html table.horas thead th.ahora { background: var(--ocre); color: var(--sobre-oc
 .boton-tabla:hover .boton-tabla__texto, .boton-tabla:focus-visible .boton-tabla__texto { animation: none; opacity: 1; }
 @media (max-width: 720px) { .boton-tabla.cuenta-menu-btn { width: 34px; padding: 0; } .boton-tabla__texto { display: none; } }
 @media (prefers-reduced-motion: reduce) { .boton-tabla.cuenta-menu-btn, .boton-tabla__texto { animation: none; } }
+
+/* «ⓒ Fuentes» plegadas (2026-12-17, Mikel: «hay mucha letra»): las
+   atribuciones obligatorias (MET Norway, ECMWF, Copernicus Marine, boyas,
+   GeoNames/OSM...) siguen en el DOM, dentro de un <details> nativo cerrado.
+   Ficha del mapa, /tabla (lista y detalle) y hoja hora a hora. */
+details.fuentes { margin-top: 10px; font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); text-align: center; }
+details.fuentes > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 700; color: var(--tinta-2); }
+details.fuentes > summary::-webkit-details-marker { display: none; }
+details.fuentes > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
+details.fuentes[open] > summary { color: var(--tinta); }
+details.fuentes a { color: inherit; text-decoration: underline; }

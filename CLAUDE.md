@@ -6,6 +6,23 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Menos letra: lo secundario, plegado (2026-12-17, Mikel: «hay mucha letra», «utilizar muchas ⓘ»)
+
+Regla: lo que no hace falta para decidir si se sale a pescar va plegado
+(`<details>` nativo cerrado o ⓘ), nunca borrado. El texto legal sigue en el
+DOM. **Siempre visibles**: el aviso «not official» de LINZ, los ⛔ de
+reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
+
+- **Paso 1, «ⓒ Fuentes»**: las atribuciones de la ficha del spot
+  (`#panelFuentes`: boyas + `.atribucion-meteo`), la hoja hora a hora
+  (`#hpFuentes`) y /tabla (lista `#listaFuentes`; detalle, dentro de
+  `#detallePie`, que se repinta respetando si estaba abierto) van en
+  `<details class="fuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes`.
+  Estilo común en `costaviva.css` (resumen de 44 px). meteo.js sigue
+  reescribiendo `.atribucion-meteo` dentro. La línea «Boyas: Puertos del
+  Estado» (`#panelAtribBoyas`) se esconde en spots de NZ. Tests:
+  `test/creditos-mapa.test.js` y `test/navegador/tabla.test.mjs`.
+
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
 - **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):
