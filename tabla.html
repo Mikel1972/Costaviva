@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <script src="/assets/js/nivel-indice.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
+<link rel="stylesheet" href="/assets/css/bienvenida.css">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -450,7 +451,7 @@
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
-import { iniciarTabla } from "/assets/js/tabla-vista.js";
+import { iniciarTabla, spotsCargados, centroActual, abrirSitio, anotarFavorito } from "/assets/js/tabla-vista.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: sesionInicial } = await supabase.auth.getSession();
@@ -496,7 +497,16 @@ document.getElementById("btnCuentaMenu").addEventListener("click", (e) => {
 document.addEventListener("click", () => document.getElementById("cuentaMenuDropdown").classList.remove("visible"));
 
 try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo: "abrir_tabla", detalle: null }); } catch (e) { /* nunca rompe */ }
-iniciarTabla({ supabase, usuario });
+const tablaLista = iniciarTabla({ supabase, usuario });
+// Bienvenida de las cuentas nuevas (assets/js/bienvenida.js): ¿dónde pescas?,
+// aviso de mar bueno y la tabla de su spot. Solo una vez; nunca rompe la tabla.
+import("/assets/js/bienvenida.js").then((m) => m.iniciarBienvenida({
+  supabase, usuario, pagina: "tabla",
+  spots: async () => { await tablaLista; return spotsCargados(); },
+  centro: async () => { await tablaLista; return centroActual(); },
+  abrirSpot: async (slug) => { await tablaLista; return abrirSitio(slug); },
+  favoritoGuardado: anotarFavorito,
+})).catch(() => {});
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>

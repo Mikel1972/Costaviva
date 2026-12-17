@@ -1498,4 +1498,22 @@ function enganchar() {
 
 // Para scripts/tabla/rellenos.mjs (recuento de casillas con datos reales,
 // sin DOM): el estado y las piezas que montan la tabla de un sitio.
+// Para la bienvenida de las cuentas nuevas (assets/js/bienvenida.js): los
+// spots ya cargados, el centro, abrir un sitio y pintar la ★ del favorito
+// que acaba de guardar sin volver a pedir nada.
+export const spotsCargados = () => E.spots;
+export const centroActual = () => E.centro;
+export function abrirSitio(id) {
+  if (!todosLosLugares().some((x) => x.id === id) && !E.lugares.some((x) => x.id === id)) return false;
+  abrirDetalle(id);
+  return true;
+}
+export function anotarFavorito(fila) {
+  const id = fila?.spot_slug || fila?.spot_usuario_id;
+  if (!id || E.favoritos.has(id)) return;
+  E.favoritos.add(id);
+  E.favFilas.push(fila);
+  recalcularLista();
+}
+
 export const _paraScripts = { E, cargarPrevision, datosLugar, notasIndice, htmlTabla, cargarRadar };
