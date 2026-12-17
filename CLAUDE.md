@@ -1819,6 +1819,23 @@ salen de teselas propias del DTM de EMODnet (~115 m, CC BY 4.0) que prepara
 (Mikel: «cuando lo inclino, pasa a 2D»). Tests:
 `test/vista-3d.test.js`.
 
+**«🌊 Vaciar el mar» en la vista 3D (2026-12-17, aprobado por Mikel el 14/12;
+lo pidió un usuario tras el reel):** botón abajo en el 3D
+(`assets/js/vista-3d-vaciar.js`). Mide el fondo de lo que se ve (48 muestras
+de `queryTerrainElevation`) y baja el mar hasta él en 11 s con el deslizador
+cuadrático, el contador «Nivel del mar», «⏸ Pausa» y «↺ Llenar» de
+/vacia-el-mar (`nivelDeDeslizador`, `fmtNivel` y `RAMPA`, ahora exportada de
+`vacia-el-mar-calculo.js`). Sin malla propia ni peticiones nuevas: solo
+cambia la paleta de la capa `profundidad` (agua por debajo del nivel con los
+colores de siempre, fondo al aire con la rampa pública, isóbatas y filo
+ocre; paradas ≥ 0,5 m porque MapLibre las empaqueta como alturas del DEM),
+como mucho cada 60 ms, y enciende `sombra-fondo`. Nota fija: datos oficiales,
+~100–150 m por punto, ni rocas sueltas ni carta náutica. Evento
+`ver_vaciar_mar` (`detalle.fondo_m`). «Reducir movimiento»: por paradas.
+Tests: `test/vista-3d-vaciar.test.js` y `test/navegador/vista-3d.test.mjs`
+(teselas inventadas; con `CAPTURA_VACIAR=<carpeta>` usa las de verdad y guarda
+`vaciar-app-antes/durante/despues.png`; `VACIAR_SITIO=lat,lon,zoom`).
+
 ## Buscador de cámaras nuevas (2026-10-31)
 
 `buscar-camaras.yml` (lunes 06:47 UTC, sin IA) corre
