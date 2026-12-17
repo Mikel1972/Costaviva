@@ -95,3 +95,32 @@ test("cámara que no carga: «📷 No disponible ahora» y el porqué en la ⓘ"
   assert.equal((HTML.match(/htmlCamaraNoDisponible\(/g) || []).length, 4);
   assert.match(HTML, /htmlCamaraNoDisponible\(`\$\{I18n\.t\("mapa\.cam\.no_carga_img", \{ nombre \}\)\} \$\{I18n\.t\("mapa\.cam\.proveedor_no_responde"\)\}`\)/);
 });
+
+// ---- Paso 4: detalle de /tabla ----
+const VISTA = leer("assets/js/tabla-vista.js");
+const TABLA = leer("tabla.html");
+test("/tabla: fuera «Hoy no hay boya, cámara ni radar…» (chocaba con «📷 cámara en vivo»)", () => {
+  assert.doesNotMatch(VISTA, /t\("tabla\.info_spot_estimado"\)/);
+  assert.match(VISTA, /return l\.tipo === "spot" \? "" : t\("tabla\.info_estimado"\);/);
+  assert.match(TABLA, /\.hoja-info:empty \{ display: none; \}/);
+});
+test("/tabla NZ: el enlace de MPI una vez por bloque, no bajo cada especie", () => {
+  const f = VISTA.slice(VISTA.indexOf("function htmlEspecieFicha"), VISTA.indexOf("const MAX_ESPECIES_FICHA"));
+  assert.doesNotMatch(f, /talla-nz|normas_nz/);
+  assert.match(VISTA, /const nz = lista\.find\(\(x\) => x\.talla\?\.nz\)\?\.talla;/);
+});
+test("/tabla: ayuda de especies y «Tallas y vedas oficiales» en ⓘ; licencia como sello a la vista con su ⓘ", () => {
+  assert.match(VISTA, /window\.InfoPop\.poner\("tabla\.ficha\.ayuda", `\$\{t\("tabla\.ficha\.especies_ayuda"\)\} \$\{t\("tabla\.ficha\.nota_norma"\)\}`\)/);
+  assert.match(VISTA, /infoHtml\("tabla\.ficha\.licencia_info", `\$\{esc\(t\(`tabla\.ficha\.licencia_\$\{lic\.pais\}`\)\)\} \$\{pie\}`\);/);
+  assert.match(VISTA, /<span class="sello licencia">\$\{esc\(t\("tabla\.ficha\.licencia_chip"\)\)\}<\/span>/);
+  assert.match(VISTA, /\$\{lic \? " · 🪪" : ""\}/, "la licencia también en el resumen del bloque");
+  for (const k of ["tabla.ficha.licencia_chip", "tabla.ficha.licencia_etq", "tabla.ficha.ayuda_etq"]) tiene(k);
+});
+test("/tabla: sin «Sin dato aquí: …» y la leyenda en prosa dentro de «Qué significan los colores»", () => {
+  assert.doesNotMatch(VISTA, /class="sin-dato-aqui"/);
+  assert.match(VISTA, /data-sin-dato="\$\{esc\(sinDato\.join\(", "\)\)\}"/);
+  assert.doesNotMatch(VISTA, /esc\(t\("tabla\.pie_pasado"\)\)/);
+  const modal = TABLA.slice(TABLA.indexOf('id="modalColores"'), TABLA.indexOf('id="modalAnadir"'));
+  assert.match(modal, /<p class="punto-elegido" data-i18n="tabla\.pie_pasado">Horas pasadas:/);
+  assert.match(TABLA, /<div class="leyenda-tabla">\n    <span><span data-i18n="tabla\.ley\.bueno">/, "la leyenda compacta se queda");
+});

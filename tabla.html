@@ -86,6 +86,8 @@
   .hoja-cab h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0; flex: 1; min-width: 0; }
   .hoja-cab .cerrar { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--tinta); padding: 6px; }
   .hoja-info { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; }
+  .hoja-info:empty { display: none; }
+  .sello.licencia { background: var(--aviso-fondo); color: var(--aviso-texto); border: 1px solid var(--aviso-borde); font-size: 12px; padding: 3px 9px; }
   /* Con la ficha encima (2026-12-09) la hoja entera baja con el dedo; la
      tabla de horas guarda su propio desplazamiento (cabeceras fijas) y, al
      llegar a ella, ocupa la pantalla bajo la cabecera. */
@@ -174,7 +176,6 @@
   table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
   /* Pasado sin medida: lo que daba el modelo, en gris y cursiva. */
   table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
-  .sin-dato-aqui { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; margin: 0; }
   table.horas td.s1 { background: var(--escala-1); }
   table.horas td.s2 { background: var(--escala-2); }
   table.horas td.s3 { background: var(--escala-3); }
@@ -394,6 +395,8 @@
   <div class="caja">
     <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
     <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde → ámbar → rojo: de bueno a malo para pescar o para la seguridad, con la modalidad elegida. Azul claro → oscuro: solo cuánto (de poco a mucho). El color cambia poco a poco con el valor (justo en cada corte, el tono intermedio) y se funde con las horas de al lado. El número siempre está en la casilla.</p>
+    <!-- Lo que antes iba en prosa al pie de la tabla (2026-12-17, «hay mucha letra»). -->
+    <p class="punto-elegido" data-i18n="tabla.pie_pasado">Horas pasadas: lo medido (boya, cámara o radar), en negrita; sin medida, se ve lo que daba el modelo, en gris. Desde ahora, todo es predicción.</p>
     <dl class="lista-colores" id="listaColores"></dl>
     <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
   </div>

@@ -150,7 +150,9 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   assert.ok(await pagina.locator("#detalleTabla td.pasada.modelo").count() > 0, "el modelo del pasado, en gris");
   assert.equal(await pagina.locator("#detalleTabla td.menos-fiable").count(), 0);
   // Filas sin ningún dato en este sitio (río): fuera, con la nota debajo.
-  assert.match(await pagina.textContent("#detalleTabla .sin-dato-aqui"), /Río/);
+  // «Sin dato aquí: …» ya no se pinta (2026-12-17); queda en el atributo de la tabla.
+  assert.match(await pagina.getAttribute("#detalleTabla table.horas", "data-sin-dato"), /Río/);
+  assert.equal(await pagina.locator("#detalleTabla .sin-dato-aqui").count(), 0);
   assert.equal(await pagina.locator("#detalleTabla tbody th", { hasText: /^Río/ }).count(), 0);
   if (process.env.CAPTURA_TABLA) {
     await pagina.evaluate(() => { const c = document.getElementById("detalleTabla"); c.scrollLeft = Math.max(0, document.querySelector("#detalleTabla th.ahora").offsetLeft - 200); });
@@ -522,8 +524,20 @@ test("móvil: ficha del sitio encima de la tabla — cámara solo si hay, qué s
   // ⚠️ Avisos y normas: ola de calor (agua de 15 °C frente a 13,5) y licencia.
   await pagina.waitForSelector("#fichaAvisos:not([hidden])");
   assert.match(await pagina.textContent("#fichaAvisosLista"), /Ola de calor marina/);
-  assert.match(await pagina.textContent("#fichaAvisosLista"), /licencia de pesca/);
-  assert.equal(await pagina.getAttribute('#fichaAvisosLista a[href="/spots/fishing-licence"]', "href"), "/spots/fishing-licence");
+  // Licencia (2026-12-17): sello «🪪 Licencia obligatoria» a la vista (y 🪪 en el
+  // resumen del bloque); el texto y el enlace, en su ⓘ.
+  assert.match(await pagina.textContent("#fichaAvisosLista .sello.licencia"), /Licencia obligatoria/);
+  assert.match(await pagina.textContent("#fichaAvisosResumen"), /🪪/);
+  await pagina.locator('#fichaAvisosLista button.info[data-info="tabla.ficha.licencia_info"]').click();
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /licencia de pesca/);
+  assert.equal(await pagina.getAttribute('#infoPop a[href="/spots/fishing-licence"]', "href"), "/spots/fishing-licence");
+  await pagina.keyboard.press("Escape");
+  // La ayuda de las especies y «Tallas y vedas oficiales», en su ⓘ.
+  assert.doesNotMatch(await pagina.locator("#fichaEspecies").innerText(), /Toca una especie|Tallas y vedas oficiales/);
+  assert.equal(await pagina.locator('#fichaEspeciesNota button.info[data-info="tabla.ficha.ayuda"]').count(), 1);
+  // «Hoy no hay boya, cámara ni radar…» ya no sale.
+  assert.doesNotMatch(await pagina.locator("#hojaDetalle").innerText(), /Hoy no hay boya/);
 
   const a11y = await revisarAccesibilidad(pagina);
   assert.deepEqual(a11y.rojo, [], "accesibilidad de la ficha");
