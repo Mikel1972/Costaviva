@@ -149,6 +149,31 @@ export function encendida(r, t, desfase = 0) {
   return false;
 }
 
+// Desfase de cada luz: el mismo que render.py (zlib.crc32 del id).
+function crc32(texto) {
+  let c = ~0;
+  for (const b of new TextEncoder().encode(texto)) {
+    c ^= b;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+export const desfase = (l) => ((crc32(l.id) % 1000) / 1000) * l.periodo;
+
+// Portada del reel (lecciones de los reels, 17/12): el instante de los 3
+// primeros segundos (la pregunta y la cifra ya en pantalla) con más faros
+// encendidos; los grandes cuentan triple. Encendida en todo el fotograma
+// (±0,06 s), no en el borde de un destello.
+export function portadaMs(luces, hasta = 2.9) {
+  let mejor = { ms: 0, nota: -1 };
+  for (let ms = 200; ms <= hasta * 1000; ms += 100) {
+    const t = ms / 1000;
+    const nota = luces.reduce((s, l) => s + ([-0.06, 0, 0.06].every((d) => encendida(l, t + d, desfase(l))) ? (l.mayor ? 3 : 1) : 0), 0);
+    if (nota > mejor.nota) mejor = { ms, nota };
+  }
+  return mejor.ms;
+}
+
 const MAYOR = new Set(["lighthouse", "light_major"]);
 const PASOS = 24; // medio segundo cada uno (la animación dura 11,5 s)
 
@@ -189,6 +214,8 @@ export function guion(cifras, zona, opciones = {}) {
   const corto = (n) => n.replace(/^(Faro (de |da |do |del )?|Farol (de |da |do )?|Cabo )/i, "");
   const nombre = (l) => sinCortes(corto(l.nombre));
   const principal = destacados[0];
+  const lucesGuion = luces.map((l) => ({ id: l.id, lon: l.lon, lat: l.lat, mayor: MAYOR.has(l.tipo), color: l.r.color, fases: l.r.fases, periodo: l.r.periodo,
+    nombre: destacados.includes(l) ? corto(l.nombre) : null }));
   return {
     formato: "faros",
     zona: zona.id,
@@ -209,8 +236,8 @@ export function guion(cifras, zona, opciones = {}) {
       ? `${corto(principal.nombre)}: ${principal.r.texto.es}. Esta noche, ${fase} (${luna.iluminacion} %)`
       : `${corto(principal.nombre)}: ${principal.r.texto.en}. Tonight, ${fase} (${luna.iluminacion}%)`,
     marcadores: [],
-    luces: luces.map((l) => ({ id: l.id, lon: l.lon, lat: l.lat, mayor: MAYOR.has(l.tipo), color: l.r.color, fases: l.r.fases, periodo: l.r.periodo,
-      nombre: destacados.includes(l) ? corto(l.nombre) : null })),
+    luces: lucesGuion,
+    portadaMs: portadaMs(lucesGuion),
     destacados: dest.map((l) => l.id),
     luna,
     preguntaPie: limpio(es ? `¿Sabes leer los faros ${zona.donde}?` : `Can you read the lighthouses ${zona.donde}?`),
