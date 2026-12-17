@@ -1,62 +1,62 @@
 {
  "descripcion": "Páginas a un paso de la primera página de Google (posición media 8-20 con 10+ impresiones, o 20+ impresiones con CTR < 2 % en posición <= 20), de gsc-consultas.json. Las enlaza el bloque «Lo más buscado» de /spots, /especies, /mareas, regiones e índices en/pt. Lo escribe scripts/seo/a-un-paso.mjs (sin IA).",
- "generado": "2026-12-15T23:36:37.284Z",
- "hasta": "2026-12-12",
+ "generado": "2026-12-17T08:15:23.877Z",
+ "hasta": "2026-12-14",
  "paginas": [
   {
    "ruta": "/en/tides/nz-kawakawa-bay",
-   "impresiones": 436,
+   "impresiones": 495,
    "clics": 0,
-   "posicion": 9.8,
+   "posicion": 9.6,
    "ctr": 0,
    "consultas": [
     {
      "q": "kawakawa bay tides",
-     "impresiones": 123,
+     "impresiones": 139,
      "clics": 0,
-     "posicion": 9.1
-    },
-    {
-     "q": "high tide kawakawa bay today",
-     "impresiones": 41,
-     "clics": 0,
-     "posicion": 10.3
+     "posicion": 9
     },
     {
      "q": "kawakawa bay tide",
-     "impresiones": 40,
+     "impresiones": 51,
      "clics": 0,
-     "posicion": 8.1
+     "posicion": 7.9
+    },
+    {
+     "q": "high tide kawakawa bay today",
+     "impresiones": 46,
+     "clics": 0,
+     "posicion": 10.2
     },
     {
      "q": "kawakawa tides today",
-     "impresiones": 37,
+     "impresiones": 45,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 8.9
     },
     {
      "q": "kawakawa bay tides today",
-     "impresiones": 26,
+     "impresiones": 29,
      "clics": 0,
-     "posicion": 9.7
+     "posicion": 9.6
     },
     {
      "q": "kawakawa bay tides tomorrow",
-     "impresiones": 25,
+     "impresiones": 26,
      "clics": 0,
      "posicion": 8.8
     },
     {
      "q": "kawakawa bay tide times",
-     "impresiones": 18,
+     "impresiones": 19,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 9.2
     },
     {
      "q": "high tide kawakawa bay tomorrow",
-     "impresiones": 16,
+     "impresiones": 18,
      "clics": 0,
-     "posicion": 9.8
+     "posicion": 9.7
     }
    ],
    "idioma": "en",
@@ -64,34 +64,46 @@
   },
   {
    "ruta": "/en/tides/nz-waihi-beach",
-   "impresiones": 194,
+   "impresiones": 240,
    "clics": 1,
-   "posicion": 10.6,
-   "ctr": 0.5,
+   "posicion": 10.3,
+   "ctr": 0.4,
    "consultas": [
     {
      "q": "bowentown tides",
-     "impresiones": 87,
+     "impresiones": 104,
      "clics": 0,
-     "posicion": 8.8
+     "posicion": 8.6
     },
     {
      "q": "high tide waihi beach",
-     "impresiones": 36,
+     "impresiones": 46,
      "clics": 0,
-     "posicion": 12.4
+     "posicion": 12
     },
     {
      "q": "high tide bowentown",
-     "impresiones": 10,
+     "impresiones": 16,
      "clics": 0,
-     "posicion": 9.1
+     "posicion": 8.6
     },
     {
      "q": "high tide bowentown today",
-     "impresiones": 7,
+     "impresiones": 10,
      "clics": 0,
-     "posicion": 9.3
+     "posicion": 8.9
+    },
+    {
+     "q": "high tide waihi beach today",
+     "impresiones": 10,
+     "clics": 0,
+     "posicion": 11.6
+    },
+    {
+     "q": "tides waihi beach today",
+     "impresiones": 8,
+     "clics": 1,
+     "posicion": 11.3
     },
     {
      "q": "bowentown tides today",
@@ -104,18 +116,6 @@
      "impresiones": 6,
      "clics": 0,
      "posicion": 9.5
-    },
-    {
-     "q": "high tide waihi beach today",
-     "impresiones": 6,
-     "clics": 0,
-     "posicion": 12.2
-    },
-    {
-     "q": "tides waihi beach today",
-     "impresiones": 6,
-     "clics": 1,
-     "posicion": 11.5
     }
    ],
    "idioma": "en",
@@ -123,46 +123,52 @@
   },
   {
    "ruta": "/en/tides/nz-gulf-harbour",
-   "impresiones": 106,
+   "impresiones": 137,
    "clics": 0,
-   "posicion": 8.6,
+   "posicion": 8.5,
    "ctr": 0,
    "consultas": [
     {
      "q": "gulf harbour tides",
-     "impresiones": 36,
+     "impresiones": 43,
      "clics": 0,
-     "posicion": 8.6
-    },
-    {
-     "q": "low tide whangaparaoa",
-     "impresiones": 18,
-     "clics": 0,
-     "posicion": 7.7
+     "posicion": 8.3
     },
     {
      "q": "high tide whangaparaoa",
-     "impresiones": 15,
+     "impresiones": 30,
      "clics": 0,
-     "posicion": 8.2
+     "posicion": 8
+    },
+    {
+     "q": "low tide whangaparaoa",
+     "impresiones": 22,
+     "clics": 0,
+     "posicion": 7.8
     },
     {
      "q": "high tide whangaparaoa today",
-     "impresiones": 13,
+     "impresiones": 15,
      "clics": 0,
-     "posicion": 9.6
+     "posicion": 9.7
     },
     {
      "q": "gulf harbour tide",
-     "impresiones": 12,
+     "impresiones": 14,
      "clics": 0,
-     "posicion": 8.4
+     "posicion": 8.3
     },
     {
      "q": "high tide gulf harbour",
      "impresiones": 11,
      "clics": 0,
      "posicion": 9.2
+    },
+    {
+     "q": "gulf harbour tide times",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 10
     },
     {
      "q": "hauraki gulf tides",
@@ -257,10 +263,127 @@
    "texto": "Fishing in Portugal"
   },
   {
-   "ruta": "/en/tides/nz-mangawhai-heads",
-   "impresiones": 45,
+   "ruta": "/en/species/calamar",
+   "impresiones": 52,
    "clics": 0,
    "posicion": 16.3,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "european squid",
+     "impresiones": 49,
+     "clics": 0,
+     "posicion": 14.3
+    },
+    {
+     "q": "calamar",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 71
+    },
+    {
+     "q": "calamar wiki",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 65
+    },
+    {
+     "q": "chipiron animal",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    }
+   ],
+   "idioma": "en",
+   "texto": "European squid"
+  },
+  {
+   "ruta": "/en/tides/nz-half-moon-bay",
+   "impresiones": 50,
+   "clics": 0,
+   "posicion": 14.3,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "half moon bay tide",
+     "impresiones": 10,
+     "clics": 0,
+     "posicion": 9.1
+    },
+    {
+     "q": "half moon bay tides",
+     "impresiones": 7,
+     "clics": 0,
+     "posicion": 11.4
+    },
+    {
+     "q": "half moon bay tide times",
+     "impresiones": 5,
+     "clics": 0,
+     "posicion": 9.8
+    },
+    {
+     "q": "halfmoon bay tides",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 8.8
+    },
+    {
+     "q": "low tide half moon bay",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 6.8
+    },
+    {
+     "q": "high tide half moon bay",
+     "impresiones": 3,
+     "clics": 0,
+     "posicion": 8.3
+    },
+    {
+     "q": "half moon bay tides tomorrow",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 5.5
+    },
+    {
+     "q": "haumoana tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 44
+    }
+   ],
+   "idioma": "en",
+   "texto": "Half Moon Bay (Bucklands Beach) tides"
+  },
+  {
+   "ruta": "/en/tides/nz-karitane",
+   "impresiones": 46,
+   "clics": 0,
+   "posicion": 9.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "karitane tides",
+     "impresiones": 45,
+     "clics": 0,
+     "posicion": 9.4
+    },
+    {
+     "q": "karitane tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 8
+    }
+   ],
+   "idioma": "en",
+   "texto": "Karitane tides"
+  },
+  {
+   "ruta": "/en/tides/nz-mangawhai-heads",
+   "impresiones": 46,
+   "clics": 0,
+   "posicion": 16.2,
    "ctr": 0,
    "consultas": [
     {
@@ -294,6 +417,12 @@
      "posicion": 15.3
     },
     {
+     "q": "high tide",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
      "q": "low tide",
      "impresiones": 2,
      "clics": 0,
@@ -304,16 +433,128 @@
      "impresiones": 2,
      "clics": 0,
      "posicion": 21
-    },
-    {
-     "q": "mangawhai tide times",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 19.5
     }
    ],
    "idioma": "en",
    "texto": "Mangawhai Heads tides"
+  },
+  {
+   "ruta": "/en/tides/nz-kaka-point",
+   "impresiones": 42,
+   "clics": 0,
+   "posicion": 14.4,
+   "ctr": 0,
+   "consultas": [
+    {
+     "q": "kaka point tides",
+     "impresiones": 17,
+     "clics": 0,
+     "posicion": 9.2
+    },
+    {
+     "q": "low tide kaka point",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 6
+    },
+    {
+     "q": "kaka point tide times",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 15.8
+    },
+    {
+     "q": "low tide kaka point today",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 6.5
+    },
+    {
+     "q": "catlins tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 16
+    },
+    {
+     "q": "kaka point tide",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 5
+    },
+    {
+     "q": "kakanui tides today",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 50.5
+    },
+    {
+     "q": "cathedral caves tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 5
+    }
+   ],
+   "idioma": "en",
+   "texto": "Kaka Point (Catlins) tides"
+  },
+  {
+   "ruta": "/en/tides/nz-new-plymouth",
+   "impresiones": 40,
+   "clics": 1,
+   "posicion": 19.7,
+   "ctr": 2.5,
+   "consultas": [
+    {
+     "q": "new plymouth tides",
+     "impresiones": 19,
+     "clics": 1,
+     "posicion": 15.7
+    },
+    {
+     "q": "low tide new plymouth",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 14.2
+    },
+    {
+     "q": "back beach tides",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 40.5
+    },
+    {
+     "q": "high tide new plymouth",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 17
+    },
+    {
+     "q": "back beach new plymouth tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 30
+    },
+    {
+     "q": "bite times new plymouth",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 58
+    },
+    {
+     "q": "fishing tides new plymouth",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 23
+    },
+    {
+     "q": "high and low tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 33
+    }
+   ],
+   "idioma": "en",
+   "texto": "New Plymouth (Port Taranaki) tides"
   },
   {
    "ruta": "/en/aprende/anzuelo-circular",
@@ -337,65 +578,6 @@
    ],
    "idioma": "en",
    "texto": "Circle hook"
-  },
-  {
-   "ruta": "/en/tides/nz-half-moon-bay",
-   "impresiones": 39,
-   "clics": 0,
-   "posicion": 16,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "half moon bay tide",
-     "impresiones": 7,
-     "clics": 0,
-     "posicion": 10.1
-    },
-    {
-     "q": "half moon bay tide times",
-     "impresiones": 5,
-     "clics": 0,
-     "posicion": 9.8
-    },
-    {
-     "q": "half moon bay tides",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 13.3
-    },
-    {
-     "q": "low tide half moon bay",
-     "impresiones": 4,
-     "clics": 0,
-     "posicion": 6.8
-    },
-    {
-     "q": "high tide half moon bay",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 8.3
-    },
-    {
-     "q": "half moon bay tides tomorrow",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 5.5
-    },
-    {
-     "q": "halfmoon bay tides",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 9.5
-    },
-    {
-     "q": "haumoana tides",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 44
-    }
-   ],
-   "idioma": "en",
-   "texto": "Half Moon Bay (Bucklands Beach) tides"
   },
   {
    "ruta": "/en/aprende/cana-carrete-mantenimiento",
@@ -439,21 +621,63 @@
    "texto": "Rod and reel maintenance"
   },
   {
-   "ruta": "/en/tides/nz-karitane",
-   "impresiones": 28,
+   "ruta": "/en/tides/nz-lyttelton",
+   "impresiones": 31,
    "clics": 0,
-   "posicion": 10,
+   "posicion": 17.4,
    "ctr": 0,
    "consultas": [
     {
-     "q": "karitane tides",
-     "impresiones": 28,
+     "q": "lyttelton tides today",
+     "impresiones": 9,
      "clics": 0,
-     "posicion": 10
+     "posicion": 13.1
+    },
+    {
+     "q": "high tide lyttelton today",
+     "impresiones": 6,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "lyttelton tide times",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 27.3
+    },
+    {
+     "q": "lyttelton tides",
+     "impresiones": 4,
+     "clics": 0,
+     "posicion": 18.8
+    },
+    {
+     "q": "high tide lyttelton",
+     "impresiones": 2,
+     "clics": 0,
+     "posicion": 19
+    },
+    {
+     "q": "high tide lyttelton tomorrow",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 11
+    },
+    {
+     "q": "lyttelton harbour tides",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 39
+    },
+    {
+     "q": "lyttelton high tide",
+     "impresiones": 1,
+     "clics": 0,
+     "posicion": 18
     }
    ],
    "idioma": "en",
-   "texto": "Karitane tides"
+   "texto": "Lyttelton tides"
   },
   {
    "ruta": "/en/species/chopa",
@@ -483,158 +707,6 @@
    ],
    "idioma": "en",
    "texto": "Black seabream"
-  },
-  {
-   "ruta": "/especies/merluza",
-   "impresiones": 20,
-   "clics": 0,
-   "posicion": 8.7,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "donde se pesca la merluza",
-     "impresiones": 10,
-     "clics": 0,
-     "posicion": 6.4
-    },
-    {
-     "q": "donde se pesca la merluza en españa",
-     "impresiones": 9,
-     "clics": 0,
-     "posicion": 4.1
-    },
-    {
-     "q": "cria de la merluza",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 73
-    }
-   ],
-   "idioma": "es",
-   "texto": "Merluza"
-  },
-  {
-   "ruta": "/especies/breca",
-   "impresiones": 19,
-   "clics": 0,
-   "posicion": 19.5,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "breca",
-     "impresiones": 15,
-     "clics": 0,
-     "posicion": 17.1
-    },
-    {
-     "q": "\"breca\"",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 5
-    },
-    {
-     "q": "breca pescado",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 99
-    }
-   ],
-   "idioma": "es",
-   "texto": "Breca"
-  },
-  {
-   "ruta": "/mareas/bakio",
-   "impresiones": 19,
-   "clics": 0,
-   "posicion": 11.4,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "mareas bakio",
-     "impresiones": 11,
-     "clics": 0,
-     "posicion": 11.8
-    },
-    {
-     "q": "mareas bakio hoy",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 9.3
-    },
-    {
-     "q": "mareas en bakio",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 11.5
-    },
-    {
-     "q": "marea bakio",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 9
-    },
-    {
-     "q": "marea bakio hoy",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 10
-    },
-    {
-     "q": "marea en bakio",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 17
-    }
-   ],
-   "idioma": "es",
-   "texto": "Mareas en Bakio"
-  },
-  {
-   "ruta": "/en/tides/nz-clarks-beach",
-   "impresiones": 14,
-   "clics": 0,
-   "posicion": 15.3,
-   "ctr": 0,
-   "consultas": [
-    {
-     "q": "high tide clarks beach",
-     "impresiones": 5,
-     "clics": 0,
-     "posicion": 13.4
-    },
-    {
-     "q": "clarks beach tide times",
-     "impresiones": 3,
-     "clics": 0,
-     "posicion": 17.7
-    },
-    {
-     "q": "clarks beach tides",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 9.5
-    },
-    {
-     "q": "clarks beach tides today",
-     "impresiones": 2,
-     "clics": 0,
-     "posicion": 14
-    },
-    {
-     "q": "clarks beach high tide",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 26
-    },
-    {
-     "q": "low tide clarks beach",
-     "impresiones": 1,
-     "clics": 0,
-     "posicion": 21
-    }
-   ],
-   "idioma": "en",
-   "texto": "Clarks Beach tides"
   }
  ]
 }

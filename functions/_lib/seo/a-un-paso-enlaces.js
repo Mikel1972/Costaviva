@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-12). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-14). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -28,14 +28,9 @@ export const A_UN_PASO = [
   "texto": "Fishing in Portugal"
  },
  {
-  "ruta": "/en/tides/nz-mangawhai-heads",
+  "ruta": "/en/species/calamar",
   "idioma": "en",
-  "texto": "Mangawhai Heads tides"
- },
- {
-  "ruta": "/en/aprende/anzuelo-circular",
-  "idioma": "en",
-  "texto": "Circle hook"
+  "texto": "European squid"
  },
  {
   "ruta": "/en/tides/nz-half-moon-bay",
@@ -43,38 +38,43 @@ export const A_UN_PASO = [
   "texto": "Half Moon Bay (Bucklands Beach) tides"
  },
  {
-  "ruta": "/en/aprende/cana-carrete-mantenimiento",
-  "idioma": "en",
-  "texto": "Rod and reel maintenance"
- },
- {
   "ruta": "/en/tides/nz-karitane",
   "idioma": "en",
   "texto": "Karitane tides"
  },
  {
+  "ruta": "/en/tides/nz-mangawhai-heads",
+  "idioma": "en",
+  "texto": "Mangawhai Heads tides"
+ },
+ {
+  "ruta": "/en/tides/nz-kaka-point",
+  "idioma": "en",
+  "texto": "Kaka Point (Catlins) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-new-plymouth",
+  "idioma": "en",
+  "texto": "New Plymouth (Port Taranaki) tides"
+ },
+ {
+  "ruta": "/en/aprende/anzuelo-circular",
+  "idioma": "en",
+  "texto": "Circle hook"
+ },
+ {
+  "ruta": "/en/aprende/cana-carrete-mantenimiento",
+  "idioma": "en",
+  "texto": "Rod and reel maintenance"
+ },
+ {
+  "ruta": "/en/tides/nz-lyttelton",
+  "idioma": "en",
+  "texto": "Lyttelton tides"
+ },
+ {
   "ruta": "/en/species/chopa",
   "idioma": "en",
   "texto": "Black seabream"
- },
- {
-  "ruta": "/especies/merluza",
-  "idioma": "es",
-  "texto": "Merluza"
- },
- {
-  "ruta": "/especies/breca",
-  "idioma": "es",
-  "texto": "Breca"
- },
- {
-  "ruta": "/mareas/bakio",
-  "idioma": "es",
-  "texto": "Mareas en Bakio"
- },
- {
-  "ruta": "/en/tides/nz-clarks-beach",
-  "idioma": "en",
-  "texto": "Clarks Beach tides"
  }
 ];
