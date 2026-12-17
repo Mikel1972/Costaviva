@@ -292,7 +292,10 @@
         "^/en/tides/nz-[a-z0-9-]+$",
         "^(/pt)?/mareas/nz-[a-z0-9-]+$",
         "^/en/spots/nz-kawakawa-bay$"
-      ]
+      ],
+      "cerrada": "2026-12-14",
+      "resultado": "Sin datos: las búsquedas por página de Search Console llegan hasta el 11/12 y la medida empezó el 12/12. Solo hay el total por país: NZ 12/12 3 clics y 735 impresiones, 13/12 1 clic y 286 (antes, 7-11/12: 1-2 clics/día).",
+      "conclusion": "Se cierra antes de medir: Mikel pide ir a por las altas de NZ desde Google y la sustituye nz-mareas-clics (mismas páginas y más cambios: título con la tabla de 7 días, que nadie busca «for fishing»; h1 con «tide times»; fecha de hoy en la frase; tabla de 7 días; pregunta del puerto de LINZ; mareas cercanas con km y pueblos; botón a /empieza?lang=en). Su base vale para la nueva."
     },
     {
       "id": "seo-20-paginas",
@@ -319,6 +322,20 @@
       "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
       "pr": [],
       "paginas": ["^/vacia-el-mar/[a-z-]+$", "^/en/drain-the-sea/[a-z-]+$"]
+    },
+    {
+      "id": "nz-mareas-clics",
+      "fecha": "2026-12-14",
+      "hasta": "2026-12-28",
+      "titulo": "Mareas de NZ para que Google traiga clics y altas (en/es/pt, plantillas comunes; Kawakawa Bay en posición ~10 con 374 impresiones y 0 clics en 28 días): título en inglés «<lugar> tides: today, tomorrow & 7-day high & low tide times» (si no cabe en 70, «… tides today & tomorrow: high & low tide times», «… tides today, tomorrow & next 7 days» o «… tides today & tomorrow»); h1 en inglés «<lugar> tide times today and tomorrow» (es/pt sin cambios); descripción con la tabla de 7 días; la frase de debajo del h1 con la fecha de hoy («Tides at Kawakawa Bay today (Monday, 14 December): …»); tabla nueva «<lugar> tide times for the next 7 days» (LINZ) detrás de la de hoy y mañana; pregunta frecuente «Where do the <lugar> tide times come from?» (puerto de LINZ y distancia) en la FAQPage; «Tides at nearby spots» con km y también los pueblos; botones de /en/tides/nz-* y /en/spots/nz-* a /empieza?lang=en con utm_campaign seo-nz-tides / seo-nz-spots (antes /login?alta=1 sin idioma ni origen) y el middleware añade la fuente y el medio también en /en/ y /pt/",
+      "metrica": "CTR, clics/día y posición de /en/tides/nz-* y de /en/tides/nz-kawakawa-bay (búsquedas identificadas de gsc-consultas.json; mirar también la posición para no confundirla con el CTR); paso_cta de en_tides y en_spots; altas con origen google y campaña seo-nz-* (origen_altas)",
+      "base": "28 días hasta el 11/12, búsquedas identificadas: /en/tides/nz-* 1.126 impresiones, 2 clics, posición 17,4; /en/tides/nz-kawakawa-bay 374, 0, 10,1 («kawakawa bay tides» 101, «high tide kawakawa bay today» 39, «kawakawa tides today» 30, «… tides tomorrow» 24); /en/spots/nz-* 331, 0, 29,4. Semana del 30/11: /en/tides/nz-* 534 impresiones, 2 clics, posición 20,6. NZ entero: 11-12 clics/semana (23/11 y 30/11). Una sola alta en inglés desde octubre. Se solapa con seo-20-paginas (posición de las mareas de NZ)",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-[a-z0-9-]+$",
+        "^(/pt)?/mareas/nz-[a-z0-9-]+$",
+        "^/en/spots/nz-[a-z0-9-]+$"
+      ]
     }
   ]
 }

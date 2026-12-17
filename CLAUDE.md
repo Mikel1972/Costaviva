@@ -3511,6 +3511,20 @@ Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
   MPI, profundidad, olas/viento/agua, LINZ, cercanos). Sin «boat ramp»: el
   punto OSM del spot es un muelle y la página no habla de rampas. Prueba:
   `test/mareas-nz-kawakawa.test.js`.
+- **Mareas de NZ para clics y altas (2026-12-14, medida `nz-mareas-clics`
+  hasta el 28/12; sustituye a `mareas-nz-kawakawa-ctr`, que no llegó a medir
+  nada).** Título inglés `tituloMareaNZ()`: «X tides: today, tomorrow & 7-day
+  high & low tide times» (si no cabe, versiones más cortas; nunca «for
+  fishing», nadie lo busca); h1 «X tide times today and tomorrow»; tabla
+  «next 7 days» (`mareasSemanaNZ` → `datosMareaNZ().semana` →
+  `conExtraMareasNZ(…, semana)`, en/es/pt); fecha de hoy en la frase de
+  debajo del h1; pregunta «Where do the X tide times come from?» (puerto de
+  LINZ y km) en la FAQPage; mareas cercanas con km y pueblos
+  (`cercanosMareaNZ`). Botones de /en/tides/nz-* y /en/spots/nz-* a
+  `/empieza?lang=en&utm_campaign=seo-nz-tides|seo-nz-spots`
+  (`hrefEmpiezaNZ`); `hrefConOrigen` de `_lib/visitas.js` añade fuente y
+  medio también a los enlaces a /empieza y en las páginas /en/ y /pt/ (antes
+  su alta llegaba sin origen). Prueba: `test/nz-mareas-clics.test.js`.
 - **lastmod del sitemap**: `sitemap.xml` sigue siendo estático (lo escribe
   `scripts/seo/generar-sitemap.mjs`, `--check` en CI), pero el middleware lo
   sirve con el lastmod de hoy (UTC) en las páginas que cambian cada día
@@ -9068,7 +9082,34 @@ Arreglo (sin coste, sin SQL):
 - `test/egress-supabase.test.js` falla si el navegador vuelve a leer el
   bucket directamente o una Function lo lee sin `leerConCache`.
 
-Pendiente de medir tras el despliegue (mismo `query_logs` por ruta y
-`cf_cache_status`; los 304 salen con `content_length` 0). Sesiones de
-Claude: si ejecutas a mano scripts que leen instantáneas, pon
+Sesiones de Claude: si ejecutas a mano scripts que leen instantáneas, pon
 `CV_CACHE_INSTANTANEAS=/tmp/cv-cache` para no bajar lo mismo cada vez.
+
+**Segundo paso (2026-12-17): celdas por punto y ficheros comprimidos.**
+Medido 24 h tras el despliegue anterior (16-17 dic, sin KV): ~1,2 GB/día,
+ya no por revalidar sino por versiones nuevas en ~55 centros:
+`mar/celdas/*` 554 MB (1.691 pares centro-caja; 0,28 MB por lectura para
+servir UNA celda a /meteo/marine de un punto, sobre todo buscadores en las
+páginas de spots), `prevision/es.json` 231 MB y `prevision/nz.json` 71 MB
+(cambian cada 30 min: el 304 no ayuda), robots de Actions ~160 MB
+(`mar/spots.json`, `mar/nz/spots.json`, `atmosfera/todos.json`, `nz.json`).
+Supabase cuenta el tamaño del objeto (los `content_length` del log son sin
+comprimir aunque el fetch pida br), así que:
+
+- `descargar-ibi.py` escribe además, por caja, `mar/celdas-i/<k>.json`
+  (solo coordenadas, sin fecha: igual cada día, 304) y una celda por fichero
+  `mar/punto/<lat>_<lon>.json` (nombre como lo escribe JS: `44`, no `44.0`,
+  `num_js`). `celdaCercana` lee índice(s) + UNA celda (~6 KB comprimida)
+  en vez de 1-4 cajas; sin índice o sin la celda, la caja como antes.
+- `PREFIJOS_GZ` (`functions/_lib/instantaneas.js`): `subir-storage.mjs`
+  (`subidas-gz.mjs`) sube también `<ruta>.gz` (gzip -9, application/gzip;
+  `mar/punto/` SOLO en .gz) y `leerConCache(url, { gz: true })` lee el .gz,
+  lo descomprime una vez (DecompressionStream, nativo) y guarda el texto en
+  la copia y en KV; si el .gz no existe, el normal. `/fg/` sigue leyendo el
+  normal. prevision/es.json: 564 KB -> 36 KB.
+- Esperado sin KV: celdas ~30 MB/día (pares centro-celda x ~6 KB),
+  previsiones ~25 MB, robots ~20 MB, resto ~60 MB: ~0,15 GB/día
+  (~4,5 GB/mes, bajo los 5 GB). Con `FUENTES_KV`: ~0,05 GB/día.
+- Un fichero grande nuevo que lean las Functions o los robots: añádelo a
+  `PREFIJOS_GZ` (y súbelo con `subir-storage.mjs`). Lo vigila
+  `test/egress-supabase.test.js`.

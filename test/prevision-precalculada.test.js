@@ -2,6 +2,7 @@
 // + scripts/prevision/precalcular.mjs; /prevision la sirve sin parsearla.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import { armarJson, demasiadosErrores } from "../scripts/prevision/precalcular.mjs";
 import {
   edadPrecalculadaMin, conEstacionesAemet, leerPrevisionPrecalculada, MAX_EDAD_PRECALCULADA_MIN, RUTA_PREVISION_PRECALCULADA,
@@ -42,10 +43,17 @@ test("la Function lee la precalculada reciente y descarta la vieja o la que fall
   const llamadas = [];
   const servir = (texto, ok = true) => async (url) => { llamadas.push(url); return { ok, text: async () => texto }; };
   const reciente = armarJson({ spots: [] }, new Date(AHORA - 20 * 60000));
+  // Se lee comprimida (<ruta>.gz, egress de Supabase); sin ella, la normal.
   const r = await leerPrevisionPrecalculada({}, { fetchImpl: servir(reciente), ahora: AHORA });
   assert.equal(r.texto, reciente);
   assert.equal(Math.round(r.edad), 20);
-  assert.ok(llamadas[0].endsWith(`/${RUTA_PREVISION_PRECALCULADA}`));
+  assert.ok(llamadas[0].endsWith(`/${RUTA_PREVISION_PRECALCULADA}.gz`));
+  assert.ok(llamadas[1].endsWith(`/${RUTA_PREVISION_PRECALCULADA}`));
+  llamadas.length = 0;
+  const conGz = async (url) => { llamadas.push(url); return url.endsWith(".gz") ? new Response(gzipSync(reciente), { headers: { "content-type": "application/gzip" } }) : new Response("no", { status: 500 }); };
+  const g = await leerPrevisionPrecalculada({}, { fetchImpl: conGz, ahora: AHORA });
+  assert.equal(g.texto, reciente);
+  assert.equal(llamadas.length, 1);
 
   const vieja = armarJson({ spots: [] }, new Date(AHORA - (MAX_EDAD_PRECALCULADA_MIN + 1) * 60000));
   assert.equal(await leerPrevisionPrecalculada({}, { fetchImpl: servir(vieja), ahora: AHORA }), null);
@@ -62,11 +70,11 @@ test("/prevision?region=nz sirve prevision/nz.json del robot sin calcular", asyn
   const guardados = { fetch: globalThis.fetch, caches: globalThis.caches };
   const puestas = [];
   globalThis.caches = { default: { match: async () => undefined, put: async (k, r) => { puestas.push([k.url, r.headers.get("x-cv-generado")]); } } };
-  globalThis.fetch = async (u) => { pedidas.push(String(u instanceof Request ? u.url : u)); return String(u).endsWith("/prevision/nz.json") ? new Response(texto) : new Response("no", { status: 500 }); };
+  globalThis.fetch = async (u) => { pedidas.push(String(u instanceof Request ? u.url : u)); return String(u).endsWith("/prevision/nz.json.gz") ? new Response(gzipSync(texto)) : new Response("no", { status: 500 }); };
   try {
     const r = await onRequestGet({ request: new Request("https://costaviva.org/prevision?region=nz"), env: {}, waitUntil() {} });
     assert.equal(await r.text(), texto);
-    assert.deepEqual(pedidas.filter((u) => !u.endsWith("/prevision/nz.json")), [], "no pide nada más");
+    assert.deepEqual(pedidas.filter((u) => !u.endsWith("/prevision/nz.json.gz")), [], "no pide nada más");
     const [clave, generado] = puestas.find(([k]) => k.endsWith("/prevision?region=nz"));
     assert.ok(clave);
     assert.ok(Math.abs(Number(generado) - Date.now()) < 5000, "fresca 30 min desde que se lee");

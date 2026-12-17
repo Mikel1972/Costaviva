@@ -174,7 +174,7 @@ test("MET Norway con muchos puntos: instantánea (spot exacto y rejilla)", async
     env: { ...CONTACTO, FUENTE_VIENTO: "metno" }, fetchImpl, ahora: AHORA_MET,
   });
   assert.equal(pedidas.length, 1);
-  assert.match(pedidas[0], /\/fuentes-gratuitas\/atmosfera\/todos\.json$/);
+  assert.match(pedidas[0], /\/fuentes-gratuitas\/atmosfera\/todos\.json\.gz$/); // comprimida (egress de Supabase)
   assert.ok(!pedidas.some((u) => u.includes("api.met.no")));
   assert.equal(d[0].hourly.windspeed_10m[0], 11.1);
   assert.ok(Math.abs(d[1].hourly.windspeed_10m[0] - 11.1) < 0.05); // las 4 esquinas iguales
@@ -217,7 +217,8 @@ test("Copernicus: un punto -> celda de mar más cercana; varios -> spots.json", 
   const [uno] = await pedirCopernicusMar([{ lat: 43.36, lon: -2.52 }], sp, { hourly: ["wave_height"], fetchImpl: fetchCopernicus(pedidas), ahora: AHORA_COP });
   assert.equal(uno.latitude, 43.3616);
   assert.deepEqual(uno.hourly.wave_height.slice(0, 2), COP_CELDAS.puntos[0].wh.slice(0, 2));
-  assert.ok(pedidas.every((u) => u.includes("/mar/celdas/")));
+  // Sin índice (formato anterior al 2026-12-14): la caja entera.
+  assert.ok(pedidas.every((u) => /\/mar\/celdas(-i)?\//.test(u)));
   assert.equal(claveCaja(43.3616, -2.5273), "86_-6");
   // Lejos de cualquier celda: null y aviso, nunca el dato de otro sitio.
   vaciarMemoriaInstantaneas();

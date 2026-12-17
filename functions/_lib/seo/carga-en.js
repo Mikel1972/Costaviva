@@ -12,7 +12,7 @@ import { datosEspeciesDePais } from "../regiones-activas.js";
 import { cargarDatosLinz } from "../nz/prevision-nz.js";
 import { eventosDePuerto } from "../nz/mareas-linz.js";
 import { reservasCercanas } from "../nz/reservas-doc.js";
-import { spotsNZ, mareasDiasNZ, mesNZ } from "./paginas-en.js";
+import { spotsNZ, mareasDiasNZ, mareasSemanaNZ, mesNZ } from "./paginas-en.js";
 
 // Todos los spots (las páginas /en/ solo enseñan los de NZ: spotsNZ).
 export { SPOTS };
@@ -46,11 +46,18 @@ export async function datosSpotNZ(context, spot) {
 export async function datosMareaNZ(context, spot, ahora = Date.now()) {
   const [prev, linz] = await Promise.all([previsionNZ(context), cargarDatosLinz(context.env, context.request.url, ahora)]);
   let dias = [];
+  let semana = [];
   try {
-    if (linz.catalogo) dias = mareasDiasNZ(eventosDePuerto(spot.puerto_linz, linz.catalogo, linz.anios), ahora);
+    if (linz.catalogo) {
+      const eventos = eventosDePuerto(spot.puerto_linz, linz.catalogo, linz.anios);
+      dias = mareasDiasNZ(eventos, ahora);
+      // Tabla de los próximos 7 días (2026-12-14, nz-mareas-clics).
+      semana = mareasSemanaNZ(eventos, ahora);
+    }
   } catch (e) {
     dias = [];
+    semana = [];
   }
   const spotPrev = delSpot(prev, spot);
-  return { spotPrev, dias, completa: Boolean(spotPrev && dias.length) };
+  return { spotPrev, dias, semana, completa: Boolean(spotPrev && dias.length) };
 }

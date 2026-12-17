@@ -146,7 +146,43 @@ async function aKv(kv, url, cuerpo, { etag, tipo, ahora }) {
   }
 }
 
-export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Date.now(), frescoS = 900, binario = false, kv = null } = {}) {
+// --- Ficheros comprimidos en el bucket (2026-12-14) ------------------------
+// Los ficheros grandes que leen las Functions se suben TAMBIÉN comprimidos
+// con gzip (<ruta>.gz, application/gzip; scripts/fuentes/subir-storage.mjs)
+// y se leen así: Supabase cuenta el tamaño del objeto (prevision/es.json:
+// 564 KB -> 36 KB). Se descomprimen una vez al bajarlos (DecompressionStream,
+// nativo: ~1 ms de CPU) y la copia de la Cache API y de KV se guarda ya en
+// texto. Los de PREFIJOS_SOLO_GZ solo existen comprimidos (los lee solo una
+// Function). Si el .gz no existe todavía, se lee el normal.
+// Medido el 16-17 dic (24 h, tras la copia con ETag): prevision/es.json
+// 231 MB, prevision/nz.json 71 MB (cambian cada 30 min: el 304 no ayuda),
+// y los robots de Actions ~160 MB en mar/spots.json, mar/nz/spots.json,
+// atmosfera/todos.json y atmosfera/nz.json (cambian a diario o cada pocas
+// horas). Comprimidos pesan 6-15 veces menos.
+export const PREFIJOS_GZ = ["prevision/", "mar/punto/", "mar/spots.json", "mar/nz/spots.json", "atmosfera/todos.json", "atmosfera/nz.json"];
+export const PREFIJOS_SOLO_GZ = ["mar/punto/"];
+export const conGz = (ruta) => PREFIJOS_GZ.some((p) => String(ruta).startsWith(p));
+
+export async function textoDeGzip(buf) {
+  const b = new Uint8Array(buf);
+  // Ya descomprimido por el camino (content-encoding): tal cual.
+  if (!(b[0] === 0x1f && b[1] === 0x8b)) return new TextDecoder().decode(b);
+  return new Response(new Response(b).body.pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+export async function leerConCache(url, opciones = {}) {
+  if (!opciones.gz) return leerConCacheUna(url, opciones);
+  const sinGz = () => leerConCacheUna(url, { ...opciones, gz: false });
+  let r;
+  try {
+    r = await leerConCacheUna(`${url}.gz`, { ...opciones, binario: false });
+  } catch {
+    return sinGz(); // sin copia del .gz y Supabase falla: quizá la hay del normal
+  }
+  return r.estado === 404 ? sinGz() : r;
+}
+
+async function leerConCacheUna(url, { fetchImpl = fetchConTiempo, ahora = Date.now(), frescoS = 900, binario = false, kv = null, gz = false } = {}) {
   const cache = almacen();
   const copia = cache ? await copiaGuardada(cache, url) : null;
   const cuerpoDe = (r) => (binario ? r.arrayBuffer() : r.text());
@@ -190,8 +226,8 @@ export async function leerConCache(url, { fetchImpl = fetchConTiempo, ahora = Da
     err.status = resp.status;
     return vieja(err);
   }
-  const cuerpo = await cuerpoDe(resp);
-  const tipo = resp.headers?.get?.("content-type") || "";
+  const cuerpo = gz ? await textoDeGzip(await resp.arrayBuffer()) : await cuerpoDe(resp);
+  const tipo = gz ? "application/json" : resp.headers?.get?.("content-type") || "";
   const etag = resp.headers?.get?.("etag") || "";
   await guardarCopia(cache, url, cuerpo, { etag, tipo, ahora });
   await aKv(kv, url, cuerpo, { etag, tipo, ahora });
@@ -222,7 +258,7 @@ export async function leerInstantanea(ruta, opciones = {}) {
 async function bajarInstantanea(url, ruta, { env = {}, fetchImpl = fetchConTiempo, ahora = Date.now(), cacheTtl = 900 } = {}) {
   let r;
   try {
-    r = await leerConCache(url, { fetchImpl, ahora, frescoS: ttlEdge(ruta, cacheTtl, ahora), kv: kvFuentes(env) });
+    r = await leerConCache(url, { fetchImpl, ahora, frescoS: ttlEdge(ruta, cacheTtl, ahora), kv: kvFuentes(env), gz: conGz(ruta) });
   } catch (e) {
     if (e?.status) {
       const err = new Error(`instantánea ${ruta} HTTP ${e.status}`);

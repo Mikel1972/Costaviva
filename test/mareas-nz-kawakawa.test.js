@@ -3,6 +3,9 @@
 // mareas-nz-kawakawa-ctr en datos-robots/seo/medidas.json). Google guarda la
 // descripción días: con «next high tide 09:12 (3.1 m)» enseñaba horas viejas.
 // Las horas siguen en la página. Sin red. Corre en tests.yml.
+// 2026-12-14: medida nz-mareas-clics (título, h1 y descripción con la tabla
+// de 7 días, fecha de hoy, pregunta del puerto, mareas cercanas y botón a
+// /empieza?lang=en): ver también test/nz-mareas-clics.test.js.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -44,7 +47,7 @@ const spotPrev = {
 test("descripcionMareaNZ: sin horas ni valores, con LINZ, en en/es/pt y para spots y pueblos", () => {
   assert.equal(
     descripcionMareaNZ("Kawakawa Bay"),
-    "Kawakawa Bay tide times today & tomorrow: every high and low tide from official LINZ predictions, plus waves, wind, water temperature, sun and moon to plan your fishing. Free, no account.",
+    "Kawakawa Bay tide times today & tomorrow plus a 7-day tide table: every high and low tide from official LINZ predictions, with waves, wind, water temperature, sun and moon. Free, no account.",
   );
   for (const idioma of ["en", "es", "pt"]) {
     for (const pueblo of [false, true]) {
@@ -64,15 +67,15 @@ test("ya no hay descripción congelada en NZ (la medida mareas-nz-hoy-y-manana a
   for (const r of ["/en/tides/nz-kawakawa-bay", "/mareas/nz-kawakawa-bay", "/pt/mareas/nz-kawakawa-bay"]) assert.equal(descripcionCongelada(r), false, r);
 });
 
-test("/en/tides/nz-kawakawa-bay: título nuevo, descripción sin horas (meta, og y twitter), h1 igual y las horas en la página", () => {
+test("/en/tides/nz-kawakawa-bay: título nuevo, descripción sin horas (meta, og y twitter), h1 con «tide times» y las horas en la página", () => {
   const html = conExtraMareasNZ(paginaMareaNZ(KAWAKAWA, SPOTS, { spotPrev, dias }).html, KAWAKAWA, dias, "en", Date.parse("2026-12-12T00:00:00Z"));
-  assert.equal(titulo(html), "Kawakawa Bay tides today & tomorrow: high & low tide times for fishing");
+  assert.equal(titulo(html), "Kawakawa Bay tides: today, tomorrow & 7-day high & low tide times");
   assert.ok(titulo(html).length <= TITULO_MAX);
   assert.equal(desc(html), descripcionMareaNZ("Kawakawa Bay", "en"));
   assert.equal(og(html), desc(html));
   assert.equal(tw(html), desc(html));
   assert.doesNotMatch(desc(html), SIN_HORAS);
-  assert.equal(h1(html), "Kawakawa Bay tides today and tomorrow");
+  assert.equal(h1(html), "Kawakawa Bay tide times today and tomorrow");
   for (const h of ["09:12", "15:20", "10:01"]) assert.match(html, new RegExp(h), `la hora ${h} sigue en la página`);
   // Cada promesa de la descripción está en la página.
   const t = texto(html);
@@ -109,18 +112,22 @@ test("/mareas/nz-* y /pt/mareas/nz-*: descripción sin horas, título y h1 de si
   }
 });
 
-test("tituloMareaNZ: cabe en 70 sin la marca o cae en el de antes; el principio es siempre «<lugar> tides today & tomorrow»", () => {
+test("tituloMareaNZ: cabe en 70 sin la marca; el principio es siempre «<lugar> tides» con today y tomorrow, nunca «for fishing»", () => {
   const nz = [...SPOTS.filter((s) => s.slug.startsWith("nz-")), ...PUEBLOS_NZ];
   for (const s of nz) {
     const t = tituloBuscador(tituloMareaNZ(s.nombre));
     assert.ok(t.length <= TITULO_MAX, `${s.slug}: ${t}`);
-    assert.ok(t.startsWith(`${s.nombre} tides today & tomorrow`) || t.startsWith(s.nombre.replace(/\s*\([^()]*\)/g, "")), `${s.slug}: ${t}`);
+    // Muy largo: acortarTitulo() quita el paréntesis del nombre, como siempre.
+    assert.ok(t.startsWith(`${s.nombre} tides`) || t.startsWith(`${s.nombre.replace(/\s*\([^()]*\)/g, "")} tides`), `${s.slug}: ${t}`);
+    assert.match(t, /today.*tomorrow/, `${s.slug}: ${t}`);
+    assert.doesNotMatch(t, /for fishing/, `${s.slug}: ${t}`);
   }
-  assert.equal(tituloBuscador(tituloMareaNZ("Kawakawa Bay")), "Kawakawa Bay tides today & tomorrow: high & low tide times for fishing");
-  // Nombre más largo: sin «for fishing» antes que perder «high & low tide times».
-  assert.equal(tituloBuscador(tituloMareaNZ("Mount Maunganui")), "Mount Maunganui tides today & tomorrow: high & low tide times");
-  // Muy largo: acortarTitulo() recorta la cola, como siempre.
-  assert.equal(tituloBuscador(tituloMareaNZ("Half Moon Bay (Bucklands Beach)")), "Half Moon Bay (Bucklands Beach) tides today & tomorrow");
+  assert.equal(tituloBuscador(tituloMareaNZ("Kawakawa Bay")), "Kawakawa Bay tides: today, tomorrow & 7-day high & low tide times");
+  // Más largo: sin los 7 días antes que perder «high & low tide times».
+  assert.equal(tituloBuscador(tituloMareaNZ("Waihi Beach / Bowentown")), "Waihi Beach / Bowentown tides today & tomorrow: high & low tide times");
+  // Con paréntesis: los 7 días sin «high & low».
+  assert.equal(tituloBuscador(tituloMareaNZ("Half Moon Bay (Bucklands Beach)")), "Half Moon Bay (Bucklands Beach) tides today, tomorrow & next 7 days");
+  assert.equal(tituloBuscador(tituloMareaNZ("Medlands Beach (Aotea / Great Barrier Island)")), "Medlands Beach (Aotea / Great Barrier Island) tides today & tomorrow");
 });
 
 test("/en/spots/nz-kawakawa-bay: título y descripción propios y cada promesa está en la página (sin rampa)", () => {
@@ -155,6 +162,9 @@ test("medidas.json: mareas-nz-hoy-y-manana cerrada con resultado y la nueva con 
   const m = medidas.find((x) => x.id === "mareas-nz-kawakawa-ctr");
   assert.ok(m);
   assert.equal(m.fecha, "2026-12-12");
+  // Cerrada sin datos el 2026-12-14: la sustituye nz-mareas-clics.
+  assert.equal(m.cerrada, "2026-12-14");
+  assert.ok(m.resultado && /nz-mareas-clics/.test(m.conclusion));
   assert.equal(m.hasta, new Date(Date.parse(m.fecha) + 14 * 86400e3).toISOString().slice(0, 10));
   assert.ok(m.metrica && m.base);
   const res = m.paginas.map((x) => new RegExp(x));
