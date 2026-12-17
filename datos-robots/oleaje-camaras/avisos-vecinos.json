@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T11:09:55.819Z",
+ "actualizado": "2026-12-17T11:35:39.295Z",
  "dias": 7,
  "repetidos": [
   {
@@ -16,6 +16,14 @@
    "bajo": 5,
    "spots": [
     "castrourdiales"
+   ]
+  },
+  {
+   "clave": "zumaia",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "zumaia"
    ]
   },
   {
@@ -1458,6 +1466,15 @@
    "antes": 0.7,
    "referencia": 0.6,
    "visto": "2026-12-17T10:10:01.718Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-17T15:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2026-12-17T11:35:39.295Z"
   }
  ]
 }
