@@ -1216,7 +1216,8 @@
   .hp-candado-mini { opacity: .55; }
   .hp-resumen li a { color: var(--acento); font-weight: 700; }
   .hp-tabla tr.hp-fila-nota th { color: var(--tinta); }
-  .hp-pie { font-size: 12px; color: var(--tinta-2); margin: 0; }
+  .hp-tabla tbody th button.info { float: right; margin: -3px -4px 0 2px; }
+  .hp-insignia { display: inline-block; font-weight: 800; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--superficie-2); border: 1px solid var(--linea); }
   .premium-aviso { margin-top: 10px; font-family: var(--f-texto); font-size: 12px; line-height: 1.45; color: var(--tinta-2); border: 1px dashed var(--linea); }
   .premium-aviso[hidden] { display: none; }
   .premium-aviso a { color: var(--acento); font-weight: 600; }
@@ -6730,10 +6731,11 @@ function pintarHojaPrevision() {
     .map((r) => `<li class="${r.tono || "igual"}">${escVA(HP.textoResumen(r, nombre, { enOrilla: olaEnOrillaSpot(hpEstado.s) }))}</li>`).join("")
     + (bloqueada ? `<li class="igual"><a href="/suscripcion">${escVA(I18n.t("hoja.mejor_premium"))}</a></li>` : "")
     // Corrección desde la boya: se dice siempre que se aplica.
-    + (hpEstado.corrBoya ? `<li class="igual">${escVA(I18n.t("hoja.corr_boya", {
+    // A la vista, «⚓ ajustada con boya»; boya, hora, medida y modelo, en la ⓘ.
+    + (hpEstado.corrBoya ? (infoConTexto("hoja.info.corr_boya", I18n.t("hoja.corr_boya", {
       nombre: hpEstado.corrBoya.nombre, hora: hpEstado.corrBoya.horaLocal,
       medido: I18n.metros(hpEstado.corrBoya.medido, 1), modelo: I18n.metros(hpEstado.corrBoya.modelo, 1),
-    }))}</li>` : "");
+    })), `<li class="igual"><span class="hp-insignia">${escVA(I18n.t("hoja.corr_boya_corta"))}</span> ${botonInfoMapa("hoja.info.corr_boya", I18n.t("hoja.corr_boya_etq"))}</li>`) : "");
   // «Medido, ahora»: cámara propia, boya y estación de AEMET más cercanas.
   const s = hpEstado.s;
   const zona = zonaSpot(s);
@@ -6741,7 +6743,8 @@ function pintarHojaPrevision() {
     lat: s.lat, lon: s.lon, camara: s.oleajeCamara, boyas: BOYAS, estaciones: ESTACIONES_METEO,
     horaTexto: (iso) => new Date(iso).toLocaleTimeString(I18n.locale(), { timeZone: zona, hour: "2-digit", minute: "2-digit" }),
   });
-  document.getElementById("hpTabla").innerHTML = HP.htmlTabla(hpEstado.serie, notas, { todos: hpEstado.todos, nombreEspecie: nombre, bloqueada, medido, enOrilla: olaEnOrillaSpot(s) });
+  document.getElementById("hpTabla").innerHTML = HP.htmlTabla(hpEstado.serie, notas, { todos: hpEstado.todos, nombreEspecie: nombre, bloqueada, medido, enOrilla: olaEnOrillaSpot(s),
+    botonInfo: (clave, titulo) => window.InfoPop.boton(clave, { titulo, etiqueta: I18n.t("tabla.info_que_es", { variable: I18n.t(titulo) }) }) });
   document.getElementById("hpTodos").textContent = I18n.t(hpEstado.todos ? "hoja.solo_esencial" : "hoja.ver_todos");
 }
 // La hoja está al final del <body> (después de este script): sus botones se
@@ -7797,12 +7800,12 @@ else window.addEventListener("supabase-listo", arrancar, { once: true });
       <ul id="hpResumen"></ul>
     </section>
     <div class="hp-cab-tabla">
-      <h3 data-i18n="hoja.hora_a_hora">Hora a hora</h3>
+      <!-- «Desliza a la derecha… orientativo… medido» (hoja.pie), en la ⓘ (2026-12-17). -->
+      <h3><span data-i18n="hoja.hora_a_hora">Hora a hora</span> <button type="button" class="info" id="hpInfoPie" data-info="hoja.pie" aria-expanded="false" aria-controls="infoPop" aria-label="Cómo leer esta tabla" data-i18n-aria-label="hoja.pie_etq"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></h3>
       <button type="button" class="hp-todos" id="hpTodos" data-i18n="hoja.ver_todos">Ver todos los datos</button>
     </div>
     <div class="hp-tabla-env"><table class="hp-tabla" id="hpTabla"></table></div>
     <p class="hp-leyenda"><span class="hp-n1" data-i18n="hoja.tono.1">Bueno</span><span class="hp-n2" data-i18n="hoja.tono.2">Normal</span><span class="hp-n3" data-i18n="hoja.tono.3">Malo</span><span class="hp-n4" data-i18n="hoja.tono.4">Muy malo</span></p>
-    <p class="hp-pie" id="hpPie" data-i18n="hoja.pie">Desliza a la derecha para ver todas las horas (en 7 días, desde pasado mañana, una columna cada 3 horas). La ola es la que llega a la orilla (aprendida de las cámaras); la nota, con las mismas reglas que la ventana de actividad. Orientativo: no es una garantía. «Medido»: lo que miden ahora la cámara del spot, la boya y la estación de AEMET más cercanas (de las últimas 3 h), para comparar con la previsión.</p>
     <!-- Fuentes de los datos de esta hoja (MET Norway, ECMWF, Copernicus Marine), plegadas; meteo.js reescribe .atribucion-meteo. -->
     <details class="fuentes" id="hpFuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes</summary><div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div></details>
   </div>

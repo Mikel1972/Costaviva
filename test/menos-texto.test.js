@@ -124,3 +124,13 @@ test("/tabla: sin «Sin dato aquí: …» y la leyenda en prosa dentro de «Qué
   assert.match(modal, /<p class="punto-elegido" data-i18n="tabla\.pie_pasado">Horas pasadas:/);
   assert.match(TABLA, /<div class="leyenda-tabla">\n    <span><span data-i18n="tabla\.ley\.bueno">/, "la leyenda compacta se queda");
 });
+
+// ---- Paso 5: hoja hora a hora ----
+test("hoja hora a hora: «Desliza a la derecha…» en la ⓘ de «Hora a hora»; boya como insignia con ⓘ", () => {
+  assert.doesNotMatch(HTML, /<p class="hp-pie"/);
+  assert.match(HTML, /<h3><span data-i18n="hoja\.hora_a_hora">Hora a hora<\/span> <button type="button" class="info" id="hpInfoPie" data-info="hoja\.pie"/);
+  assert.match(HTML, /infoConTexto\("hoja\.info\.corr_boya", I18n\.t\("hoja\.corr_boya", \{/);
+  assert.match(HTML, /<span class="hp-insignia">\$\{escVA\(I18n\.t\("hoja\.corr_boya_corta"\)\)\}<\/span> \$\{botonInfoMapa\("hoja\.info\.corr_boya"/);
+  assert.match(HTML, /botonInfo: \(clave, titulo\) => window\.InfoPop\.boton\(clave, \{ titulo,/);
+  for (const k of ["hoja.pie", "hoja.pie_etq", "hoja.corr_boya", "hoja.corr_boya_corta", "hoja.corr_boya_etq"]) tiene(k);
+});

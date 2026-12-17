@@ -638,6 +638,20 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   // Coordenadas y «Se cambia con 🪨 🚤 🤿» ya no se leen en la ficha.
   assert.doesNotMatch(await pagina.locator("#panel").innerText(), /°N|Se cambia con/);
   await revisarAccesibilidad(pagina, "ficha del mapa con normas y chips plegados");
+  // Hoja hora a hora (2026-12-17): «Desliza a la derecha…» en la ⓘ de «Hora a hora» y una ⓘ por fila.
+  await pagina.evaluate(() => { document.getElementById("panel").scrollTop = 0; });
+  await pagina.click("#btnHojaPrevision");
+  await pagina.waitForSelector("#hpTabla tbody th button.info", { timeout: 30000 });
+  assert.doesNotMatch(await pagina.locator("#hojaPrevision").innerText(), /Desliza a la derecha/);
+  await pagina.click("#hpInfoPie");
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /Desliza a la derecha/);
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
+  assert.equal(await pagina.locator("#hojaPrevision").isVisible(), true, "Escape cierra el globo, no la hoja");
+  await pagina.locator("#hpTabla tbody th button.info").first().click();
+  assert.match(await pagina.textContent("#infoPop"), /.{30,}/);
+  await pagina.keyboard.press("Escape");
   assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();
 });

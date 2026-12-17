@@ -268,7 +268,17 @@ export function textoResumen(r, nombreEspecie = (id) => id, { enOrilla = true } 
 
 // bloqueada: sin Premium la fila de la nota sale con candado (Mikel,
 // 2026-11-19: "Candado"); el resto de la hoja es gratis.
-export function htmlTabla(serie, notas, { todos = false, nombreEspecie = (id) => id, bloqueada = false, medido = null, enOrilla = true } = {}) {
+// botonInfo(claveTexto, claveTitulo): HTML de la ⓘ de cada fila (2026-12-17;
+// en la app, InfoPop.boton de assets/js/info-pop.js). Sin ella, sin ⓘ (tests).
+// Los textos son los mismos de las filas de /tabla (tabla.info.<id>).
+export const INFO_FILAS = {
+  "hoja.f.ola": "tabla.info.ola", "hoja.f.ola_abierto": "tabla.info.olaAbierto", "hoja.f.resaca": "tabla.info.fondo",
+  "hoja.f.viento": "tabla.info.viento", "hoja.f.marea": "tabla.info.marea", "hoja.f.mar_abierto": "tabla.info.olaAbierto",
+  "hoja.f.periodo": "tabla.info.periodo", "hoja.f.presion": "tabla.info.presion", "hoja.f.lluvia": "tabla.info.lluvia",
+  "hoja.f.agua": "tabla.info.tempAgua", "hoja.f.luz": "tabla.info.sol", "hoja.f.nota": "tabla.info.indice",
+};
+export function htmlTabla(serie, notas, { todos = false, nombreEspecie = (id) => id, bloqueada = false, medido = null, enOrilla = true, botonInfo = null } = {}) {
+  const tit = (k) => `${esc(t(k))}${botonInfo && INFO_FILAS[k] ? botonInfo(INFO_FILAS[k], k) : ""}`;
   const hitos = hitosMarea(serie);
   const flecha = (a, b, malo = "sube") => {
     if (!fin(a) || !fin(b)) return "";
@@ -298,31 +308,31 @@ export function htmlTabla(serie, notas, { todos = false, nombreEspecie = (id) =>
   const fila = (titulo, celda, extra = false, cls = "", celdaMedida = () => "—") =>
     `<tr class="${extra ? "hp-extra" : ""} ${cls}"${extra && !todos ? " hidden" : ""}><th scope="row">${titulo}</th>${md ? `<td class="hp-medido">${celdaMedida()}</td>` : ""}${serie.map((h, i) => `<td class="${i === 0 ? "hp-ahora" : ""}${h.luz === "noche" ? " hp-noche" : ""}${i > 0 && h.hora.slice(0, 10) !== serie[i - 1].hora.slice(0, 10) ? " hp-nuevo-dia" : ""}">${celda(h, i)}</td>`).join("")}</tr>`;
   const filas = [
-    fila(esc(t(enOrilla ? "hoja.f.ola" : "hoja.f.ola_abierto")), (h, i) => (fin(h.ola) ? `${conTono(enOrilla ? "ola" : "marAbierto", h.ola, m1(h.ola))} ${i ? flecha(serie[i - 1].ola, h.ola) : ""}` : "—"), false, "",
+    fila(tit(enOrilla ? "hoja.f.ola" : "hoja.f.ola_abierto"), (h, i) => (fin(h.ola) ? `${conTono(enOrilla ? "ola" : "marAbierto", h.ola, m1(h.ola))} ${i ? flecha(serie[i - 1].ola, h.ola) : ""}` : "—"), false, "",
       () => (md?.ola ? `${conTono("ola", md.ola.valor, `~${m1(md.ola.valor)}`)}${fuente("📷", md.ola.nombre, md.ola.hora)}` : "—")),
-    fila(esc(t("hoja.f.resaca")), (h) => {
+    fila(tit("hoja.f.resaca"), (h) => {
       const r = resacaHora(h);
       return r ? `<span class="hp-res ${r.nivel}">${esc(t(`hoja.resaca.${r.nivel}`))}</span><small>${m1(r.altura)} · ${r.periodo} s</small>` : "—";
     }),
-    fila(esc(t("hoja.f.viento")), (h, i) => (fin(h.viento) ? `${conTono("viento", h.viento, vel(h.viento))} ${esc(I18n.rumbo(h.vientoDir) || "")} ${i ? flecha(serie[i - 1].viento, h.viento) : ""}` : "—"), false, "",
+    fila(tit("hoja.f.viento"), (h, i) => (fin(h.viento) ? `${conTono("viento", h.viento, vel(h.viento))} ${esc(I18n.rumbo(h.vientoDir) || "")} ${i ? flecha(serie[i - 1].viento, h.viento) : ""}` : "—"), false, "",
       () => deEstacion(fin(md?.estacion?.viento) ? `${conTono("viento", md.estacion.viento, vel(md.estacion.viento))} ${esc(I18n.rumbo(md.estacion.vientoDir) || "")}` : null)),
-    fila(esc(t("hoja.f.marea")), (h, i) => {
+    fila(tit("hoja.f.marea"), (h, i) => {
       if (!fin(h.nivelMar)) return "—";
       if (hitos[i]) return `<b class="hp-hito">${esc(t(`hoja.${hitos[i]}`))}</b><small>${m1(h.nivelMar)}</small>`;
       const prev = serie[i - 1]?.nivelMar;
       return `${m1(h.nivelMar)} ${fin(prev) ? (h.nivelMar > prev ? "↑" : "↓") : ""}`;
     }),
-    fila(esc(t("hoja.f.mar_abierto")), (h) => (fin(h.olaMarAbierto) ? conTono("marAbierto", h.olaMarAbierto, m1(h.olaMarAbierto)) : "—"), true, "", () => deBoya(md?.boya ? conTono("marAbierto", md.boya.hs, m1(md.boya.hs)) : null)),
-    fila(esc(t("hoja.f.periodo")), (h) => (fin(h.periodo) ? `${Math.round(h.periodo)} s ${esc(I18n.rumbo(h.dirOla) || "")}` : "—"), true, "",
+    fila(tit("hoja.f.mar_abierto"), (h) => (fin(h.olaMarAbierto) ? conTono("marAbierto", h.olaMarAbierto, m1(h.olaMarAbierto)) : "—"), true, "", () => deBoya(md?.boya ? conTono("marAbierto", md.boya.hs, m1(md.boya.hs)) : null)),
+    fila(tit("hoja.f.periodo"), (h) => (fin(h.periodo) ? `${Math.round(h.periodo)} s ${esc(I18n.rumbo(h.dirOla) || "")}` : "—"), true, "",
       () => deBoya(fin(md?.boya?.periodo) ? `${Math.round(md.boya.periodo)} s ${esc(md.boya.dir || "")}` : null)),
-    fila(esc(t("hoja.f.presion")), (h) => (fin(h.presion) ? `${Math.round(h.presion)} hPa` : "—"), true, "",
+    fila(tit("hoja.f.presion"), (h) => (fin(h.presion) ? `${Math.round(h.presion)} hPa` : "—"), true, "",
       () => deEstacion(fin(md?.estacion?.presion) ? `${Math.round(md.estacion.presion)} hPa` : null)),
-    fila(esc(t("hoja.f.lluvia")), (h) => (fin(h.lluvia) ? conTono("lluvia", h.lluvia, h.lluvia > 0 ? `${I18n.num(h.lluvia, 1)} mm` : "0") : "—"), true, "",
+    fila(tit("hoja.f.lluvia"), (h) => (fin(h.lluvia) ? conTono("lluvia", h.lluvia, h.lluvia > 0 ? `${I18n.num(h.lluvia, 1)} mm` : "0") : "—"), true, "",
       () => deEstacion(fin(md?.estacion?.lluvia) ? (md.estacion.lluvia > 0 ? `${I18n.num(md.estacion.lluvia, 1)} mm` : "0") : null)),
-    fila(esc(t("hoja.f.agua")), (h) => (fin(h.tempAgua) ? I18n.temp(h.tempAgua) : "—"), true, "",
+    fila(tit("hoja.f.agua"), (h) => (fin(h.tempAgua) ? I18n.temp(h.tempAgua) : "—"), true, "",
       () => deBoya(fin(md?.boya?.agua) ? I18n.temp(md.boya.agua) : null)),
-    fila(esc(t("hoja.f.luz")), (h) => (h.luz ? esc(t(`hoja.luz.${h.luz}`)) : "—"), true),
-    fila(esc(t("hoja.f.nota")), (h, i) => {
+    fila(tit("hoja.f.luz"), (h) => (h.luz ? esc(t(`hoja.luz.${h.luz}`)) : "—"), true),
+    fila(tit("hoja.f.nota"), (h, i) => {
       if (bloqueada) return i === 0 ? `<a class="hp-candado" href="/suscripcion">${esc(t("hoja.nota_premium"))}</a>` : '<span class="hp-candado-mini" aria-hidden="true">🔒</span>';
       const n = notas[i];
       if (!n) return "—";

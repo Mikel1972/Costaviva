@@ -77,6 +77,16 @@ test("tabla: horas en columnas, esenciales visibles, el resto oculto hasta 'Ver 
   assert.ok(!/undefined|NaN/.test(html));
 });
 
+test("ⓘ por fila (2026-12-17): con botonInfo, una por fila con el texto de /tabla; sin ella, ninguna", () => {
+  const s = horas(25, () => ({ ola: 1, viento: 10, nivelMar: 0 }));
+  const pedidas = [];
+  const html = htmlTabla(s, [], { todos: true, botonInfo: (clave, titulo) => { pedidas.push([clave, titulo]); return `<i data-i="${clave}"></i>`; } });
+  assert.equal((html.match(/<i data-i=/g) || []).length, 11);
+  assert.deepEqual(pedidas[0], ["tabla.info.ola", "hoja.f.ola"]);
+  for (const [clave] of pedidas) for (const l of ["es", "en", "pt"]) assert.notEqual(I18n.t(clave, {}, l), clave, `${l} ${clave}`);
+  assert.ok(!/<i data-i=/.test(htmlTabla(s, [], { todos: true })));
+});
+
 test("los textos de la hoja existen en es, en y pt sin «algo»", () => {
   const es = readFileSync(new URL("../assets/i18n/es.js", import.meta.url), "utf8");
   for (const k of ["hoja.res.ola_baja", "hoja.resaca.moderada", "hoja.f.nota", "hoja.boton"]) {
