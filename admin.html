@@ -178,6 +178,15 @@
   .pl-refugio { background: #fff; color: #0F2A8F; border: 1px solid #0F2A8F; }
   .pl-excluido { background: #fff; }
   .pl-ficha { font-size: 12.5px; display: grid; gap: 2px; max-width: 240px; }
+  /* Cuadro de números de arriba (2026-12-17, pedido de Mikel). */
+  .kpis-admin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
+  @media (min-width: 720px) { .kpis-admin { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kpi-admin { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .kpi-admin .titulo { font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
+  .kpi-admin .numero { font-family: var(--f-titulo); font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--tinta); font-variant-numeric: tabular-nums; }
+  .kpi-admin .sub { font-size: 11px; color: var(--tinta-3); line-height: 1.35; }
+  .kpis-admin-nota { font-size: 11px; color: var(--tinta-3); margin: 0 0 18px; line-height: 1.45; }
+  .kpis-admin-nota summary { cursor: pointer; color: var(--tinta-2); }
 </style>
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -217,6 +226,23 @@
 </header>
 
 <div class="contenido" style="display:none;" id="zonaContenido">
+  <!-- Cuadro de números (2026-12-17, Mikel: «arriba, lo primero que vea»).
+       Sale de /admin-resumen (es_admin() en el servidor; solo recuentos). -->
+  <div class="kpis-admin" id="kpisAdmin" aria-live="polite">
+    <div class="kpi-admin"><div class="titulo">Clientes que han pagado</div><div class="numero" id="kpiPagan">…</div><div class="sub" id="kpiPaganSub"></div></div>
+    <div class="kpi-admin"><div class="titulo">Altas (en prueba)</div><div class="numero" id="kpiAltas">…</div><div class="sub" id="kpiAltasSub"></div></div>
+    <div class="kpi-admin"><div class="titulo">No pasan a pago</div><div class="numero" id="kpiNoPasan">…</div><div class="sub" id="kpiNoPasanSub"></div></div>
+    <div class="kpi-admin"><div class="titulo">Bajas</div><div class="numero" id="kpiBajas">…</div><div class="sub" id="kpiBajasSub"></div></div>
+  </div>
+  <details class="kpis-admin-nota">
+    <summary>Qué cuenta cada número</summary>
+    Sin admins, sus cuentas de prueba, accesos permanentes ni invitaciones del 100 %.
+    <b>Clientes que han pagado</b>: hubo un cobro de verdad y la suscripción sigue activa (con Bizum, su año sin acabar); debajo, los que han pagado alguna vez.
+    <b>Altas</b>: cuentas en su prueba de 14 días ahora mismo (sin pagar ni desactivar; les quedan 13 días como mucho).
+    <b>No pasan a pago</b>: acumulado de cuentas cuya prueba terminó sin haber pagado nunca.
+    <b>Bajas</b>: pagaron alguna vez y ya no pagan (cancelada, impagada o año de Bizum vencido); no se cuentan en «No pasan a pago». Las cuentas borradas no dejan rastro y no salen.
+    «Hoy» y «7 días», en hora de Madrid.
+  </details>
   <div class="mensaje" id="mensaje"></div>
 
   <!-- Invitaciones con descuento (2026-10-08, aprobado por Mikel). Todo pasa
@@ -549,6 +575,7 @@ async function cargarUsuarios() {
   }
   document.getElementById("cabecera").style.display = "flex";
   document.getElementById("zonaContenido").style.display = "block";
+  if (!cargarUsuarios.resumenPedido) { cargarUsuarios.resumenPedido = true; cargarResumenAdmin(); }
   document.getElementById("resumen").textContent =
     `${data.length} usuario${data.length === 1 ? "" : "s"} registrado${data.length === 1 ? "" : "s"}.`;
 
@@ -600,6 +627,30 @@ async function cargarUsuarios() {
       await cargarUsuarios();
     });
   });
+}
+
+// Cuadro de números de arriba (2026-12-17). Fallo suave: si /admin-resumen
+// falla, los números salen en «—» y el resto del panel sigue.
+async function cargarResumenAdmin() {
+  const poner = (id, texto) => { document.getElementById(id).textContent = texto; };
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    const resp = await fetch("/admin-resumen", { headers: { Authorization: `Bearer ${session?.access_token || ""}` } });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const r = await resp.json();
+    poner("kpiPagan", r.pagan);
+    poner("kpiPaganSub", `${r.pagaron_alguna_vez} han pagado alguna vez`);
+    poner("kpiAltas", r.altas_vivas);
+    poner("kpiAltasSub", `${r.altas_hoy} hoy · ${r.altas_7d} en 7 días`);
+    poner("kpiNoPasan", r.no_pasan_a_pago);
+    poner("kpiNoPasanSub", `${r.no_pasan_a_pago_7d} en 7 días · acumulado`);
+    poner("kpiBajas", r.bajas);
+    poner("kpiBajasSub", `${r.bajas_7d} en 7 días`);
+  } catch (e) {
+    console.error("admin-resumen:", e);
+    for (const id of ["kpiPagan", "kpiAltas", "kpiNoPasan", "kpiBajas"]) poner(id, "—");
+    poner("kpiPaganSub", "No se han podido contar.");
+  }
 }
 
 await cargarUsuarios();

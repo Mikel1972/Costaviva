@@ -79,6 +79,7 @@ test("los endpoints de functions/ llegan a su propio código", () => {
     "/cuentas-inactivas",
     "/terminos",
     "/admin-invitaciones",
+    "/admin-resumen",
     "/canjear-invitacion",
     "/stripe-webhook",
     "/notificar-altas",
