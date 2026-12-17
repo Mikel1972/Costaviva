@@ -20,7 +20,7 @@ import { readFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { ZONAS_REEL, rotulos, masDe } from "../../../vacia-el-mar/guiones.mjs";
+import { ZONAS_REEL, rotulos, masDe, portadaMs } from "../../../vacia-el-mar/guiones.mjs";
 import { paginaDeZona } from "../../../../functions/_lib/vacia-el-mar.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -36,7 +36,8 @@ export function cifras(zona) {
   if (!pagina || !ZONAS_REEL[id]) throw new Error(`${zona.id}: sin página o sin guion de «Vacía el mar»`);
   const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${id}.json`), "utf8"));
   const R = rotulos(id, D, pagina.ruta);
-  return { zonaVacia: id, ruta: pagina.ruta, idioma: D.idioma, fondo_m: D.min_m, ...R };
+  // portadaMs: fotograma de portada en Instagram (fondo ya vacío, con etiquetas).
+  return { zonaVacia: id, ruta: pagina.ruta, idioma: D.idioma, fondo_m: D.min_m, portadaMs: portadaMs(id), ...R };
 }
 
 export function guion(c, zona) {

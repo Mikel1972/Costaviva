@@ -219,7 +219,7 @@ async function preparar() {
   const nombre = nombreFichero({ fecha, formato: f.id, zona: zona.id });
   const camp = campana({ fecha, formato: f.id, zona: zona.id });
   const pieza = construirPieza({
-    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho, clip: f.clip,
+    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho, clip: f.clip, portadaMs: cifras?.portadaMs ?? null,
     captionInstagram: f.pie(g, zona, cifras, { campana: camp, red: "instagram" }),
     captionFacebook: f.pie(g, zona, cifras, { campana: camp, red: "facebook" }),
   });

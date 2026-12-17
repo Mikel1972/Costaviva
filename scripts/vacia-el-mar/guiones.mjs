@@ -703,3 +703,55 @@ export function rotulos(zona, D, ruta) {
   // Expresiones vetadas (2026-12-14, Mikel, terminos.mjs): golfo de Bizkaia o Cantábrico.
   return corregirTodo({ rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre });
 }
+
+// ── Montaje: gancho desde el fotograma 0, primer fotograma con fondo y portada ──
+// Caso real (17/12, reel de Cantabria v4): el fotograma 0, que Instagram usa
+// también de portada, era mar azul, un poco de costa y «0 m», sin texto (el
+// rótulo entraba con fundido). 8 espectadores y 8 s de media en 30 min:
+// Mikel lo borró. Desde entonces, en todos los reels «Vacía el mar»:
+//   - se recorta el principio de la grabación (`RECORTE_INICIO`, o
+//     `recorteInicio` de la zona): el primer fotograma ya enseña el fondo
+//     saliendo del agua, con el contador bajando;
+//   - el gancho (pregunta + cifra) está entero desde el fotograma 0, sin
+//     fundido de entrada, al menos `GANCHO_MIN` s;
+//   - la portada de Instagram es un fotograma con el fondo ya vacío y las
+//     etiquetas (`portadaMs`, que va al PIEZA y lo usa publicar-pieza.mjs
+//     como `thumb_offset`).
+export const RECORTE_INICIO = 1;
+export const GANCHO_MIN = 3;
+
+export function tiemposZona(zona) {
+  const c = ZONAS_REEL[zona];
+  if (!c) throw new Error(`zona sin reel: ${zona}`);
+  return c.patron === "costa-cañon" ? { ...TIEMPOS_COSTA, ...(c.tiempos || {}) } : c.patron === "ciudad-cañon" ? tiemposDe(c) : TIEMPOS;
+}
+
+export const recorteDe = (zona) => ZONAS_REEL[zona]?.recorteInicio ?? RECORTE_INICIO;
+
+// Rótulos en el tiempo del vídeo montado (la grabación empieza `recorte` s
+// más tarde). El primero (gancho) va de 0 a, como mínimo, GANCHO_MIN y sin
+// fundido de entrada (`fijo`); los siguientes no se pisan con él.
+export function rotulosMontados(lista, recorte = RECORTE_INICIO, dur = Infinity) {
+  const out = [];
+  lista.forEach((r, i) => {
+    let desde = Math.max(r.desde - recorte, 0), hasta = Math.min(r.hasta - recorte, dur);
+    if (i === 0) { desde = 0; hasta = Math.min(Math.max(hasta, GANCHO_MIN), dur); }
+    else if (out.length) desde = Math.max(desde, out.at(-1).hasta);
+    if (hasta - desde < 0.5) return;
+    out.push({ ...r, desde: +desde.toFixed(2), hasta: +hasta.toFixed(2), ...(i === 0 ? { fijo: true } : {}) });
+  });
+  return out;
+}
+
+// Portada (ms del vídeo montado): el fondo ya vacío, aún de lejos, con las
+// etiquetas. Si el mar acaba de vaciarse con el gancho aún en pantalla, ese
+// momento (pregunta + cifra + fondo: la de Cantabria, 2,6 s); si no, 0,9 s
+// después de vaciarse, lejos de los fundidos de los rótulos. `portada` (s de
+// la grabación) en la zona para elegir otro momento.
+export function portadaMs(zona) {
+  const c = ZONAS_REEL[zona], T = tiemposZona(zona), rec = recorteDe(zona);
+  if (c.portada != null) return Math.max(0, Math.round((c.portada - rec) * 1000));
+  const vacio = T.vaciar[1] - rec, finGancho = Math.max(T.gancho - rec, GANCHO_MIN);
+  const s = vacio + 0.1 <= finGancho - 0.3 ? vacio + 0.1 : vacio + 0.9;
+  return Math.max(0, Math.round(s * 1000));
+}

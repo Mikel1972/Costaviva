@@ -63,7 +63,7 @@ export function campana({ fecha, formato, zona }) {
   return `${fecha.replace(/-/g, "")}-reel-datos-${formato}-${zona}`;
 }
 
-export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, captionInstagram, captionFacebook, clip = "copernicus", creadoEn = new Date().toISOString() }) {
+export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, captionInstagram, captionFacebook, clip = "copernicus", creadoEn = new Date().toISOString(), portadaMs = null }) {
   const nombre = nombreFichero({ fecha, formato, zona });
   const c = campana({ fecha, formato, zona });
   return {
@@ -88,6 +88,9 @@ export function construirPieza({ fecha, hora, mercado, formato, zona, gancho, ca
     zona,
     gancho,
     hojaUrl: `${URL_BASE}/${CARPETA}/${nombre}-hoja.jpg`,
+    // Portada del reel en Instagram (thumb_offset, publicar-pieza.mjs); sin
+    // ella, Instagram usa el primer fotograma (2026-12-17, Cantabria v4).
+    ...(Number.isFinite(portadaMs) ? { portadaMs } : {}),
   };
 }
 

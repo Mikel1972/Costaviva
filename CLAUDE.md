@@ -8837,6 +8837,19 @@ omisión). Los reels de stock del robot antiguo se quedaron en 5.
   respuesta debajo de la pregunta en `reels-datos/video.py`; el gancho de
   `guiones.mjs` en «Vacía el mar»). Reels de 22-25 s con el centro apretado
   y cierre de 2 s como mucho.
+- **Gancho entero desde el fotograma 0, primer fotograma con fondo y
+  portada elegida** (17/12, Cantabria v4: el fotograma 0, que Instagram usó
+  de portada, era mar azul, un poco de costa y «0 m», sin texto porque el
+  gancho entraba con fundido; 8 espectadores y 8 s de media en 30 min, Mikel
+  lo borró). En «Vacía el mar» (`montar-reel.mjs` + `rotulosMontados`,
+  `recorteDe` y `portadaMs` de `guiones.mjs`): se recorta 1 s del principio
+  de la grabación (`RECORTE_INICIO`, `recorteInicio` por zona) para que el
+  primer fotograma ya enseñe el fondo con el contador bajando; la pregunta y
+  la cifra salen sin fundido y enteras de 0 a 3 s como mínimo; y la portada
+  es un fotograma con el fondo vacío y las etiquetas (`portadaMs` del PIEZA →
+  `thumb_offset` de Instagram en `publicar-pieza.mjs`; `portadaUrl` →
+  `cover_url`). Lo comprueba `test/vacia-el-mar.test.js`. En cualquier reel:
+  nunca un primer fotograma vacío ni sin texto, y siempre portada elegida.
 
 ## «Vacía el mar» en más zonas y prioridad del robot de reels (2026-12-13, Mikel)
 

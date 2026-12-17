@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA, RECORTE_INICIO, GANCHO_MIN, rotulosMontados, portadaMs, recorteDe, tiemposZona } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -474,4 +474,42 @@ test("cantabria v4: costa-cañón, aérea de toda la costa y los cañones, tramo
     assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && Math.abs(e.rumbo) <= 180 && Number.isFinite(e.z), `t=${t}`);
     assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `t=${t}: dentro de la caja`);
   }
+});
+
+// 2026-12-17: el reel de Cantabria v4 abría con mar azul, «0 m» y SIN texto
+// (el gancho entraba con fundido) y esa era también la portada: 8
+// espectadores en 30 min y Mikel lo borró. En todos los «Vacía el mar»: el
+// primer fotograma ya con fondo (recorte del principio), el gancho entero
+// desde el fotograma 0 y una portada con el fondo vacío.
+test("Vacía el mar: gancho visible desde el fotograma 0, primer fotograma con fondo y portada", () => {
+  assert.ok(RECORTE_INICIO > 0 && RECORTE_INICIO <= 1.5);
+  const montar = readFileSync(join(RAIZ, "scripts/vacia-el-mar/montar-reel.mjs"), "utf8");
+  assert.match(montar, /rotulosMontados\(/, "montar-reel usa los rótulos montados");
+  assert.match(montar, /r\.fijo \? ""/, "el gancho entra sin fundido");
+  assert.match(montar, /"-ss", String\(recorte\)/, "se recorta el principio de la grabación");
+  for (const zona of Object.keys(ZONAS_REEL)) {
+    const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
+    const T = tiemposZona(zona), rec = recorteDe(zona);
+    const R = rotulosMontados(rotulos(zona, D, "/x").rotulos, rec, T.duracion - rec);
+    assert.equal(R[0].desde, 0, `${zona}: gancho desde 0`);
+    assert.ok(R[0].fijo && R[0].hasta >= GANCHO_MIN, `${zona}: gancho entero ${GANCHO_MIN} s`);
+    assert.ok(R[0].sub, `${zona}: la cifra con la pregunta`);
+    assert.ok(R.every((r, i) => r.desde < r.hasta && (i === 0 || (!r.fijo && r.desde >= R[i - 1].hasta - 1e-9))), `${zona}: sin pisarse`);
+    assert.ok(R.at(-1).hasta <= T.duracion - rec + 1e-9);
+    // El primer fotograma: el mar ya ha bajado (no «0 m»).
+    assert.ok(GUIONES_ZONAS[zona].guion(rec, { x: 0, y: 0, d: 100 }, D).nivel < -50, `${zona}: el primer fotograma ya enseña fondo`);
+    // Portada: el fondo ya vacío, después del gancho y antes del llenado.
+    const p = portadaMs(zona);
+    assert.ok(Number.isInteger(p) && p / 1000 + rec >= T.vaciar[1] && p / 1000 + rec < T.llenar[0], `${zona}: portada ${p} ms`);
+    const ps = p / 1000;
+    assert.ok(R.every((r) => !(ps > r.hasta - 0.3 && ps < r.hasta) && !(r.desde > 0 && ps >= r.desde && ps < r.desde + 0.3)), `${zona}: la portada no cae en un fundido`);
+  }
+  // Cantabria: el gancho completo de 0 a 3 s y la portada con el fondo vacío.
+  const D = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas/cantabria.json"), "utf8"));
+  const R = rotulosMontados(rotulos("cantabria", D, "/vacia-el-mar/cantabria").rotulos, recorteDe("cantabria"), 24);
+  assert.deepEqual([R[0].desde, R[0].hasta, R[1].desde], [0, 3, 3]);
+  assert.equal(R[0].texto, "¿Qué hay bajo<br>el mar de Cantabria?");
+  assert.equal(R[0].sub, "Un cañón de más de 3.600 m frente a Santander");
+  // Portada: el mar recién vaciado con la pregunta aún entera (2,6 s).
+  assert.equal(portadaMs("cantabria"), 2600);
 });

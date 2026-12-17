@@ -103,10 +103,25 @@ export async function contenedorListo(creationId, pieza, { estadoDe = esperarPro
   if (estadoNuevo !== "FINISHED" && estadoNuevo !== null) throw new Error(`Instagram no terminó de procesar el borrador nuevo (${estadoNuevo})`);
   return nuevo;
 }
+// Portada del reel (2026-12-17, reel de Cantabria v4: Instagram tomó el
+// fotograma 0, mar azul sin texto). Campos opcionales del PIEZA:
+//   portadaUrl  imagen https (Graph API `cover_url`; manda sobre portadaMs);
+//   portadaMs   milisegundo del vídeo (Graph API `thumb_offset`).
+// Sin ninguno, Instagram usa el primer fotograma.
+export function parametrosPortada(pieza = {}) {
+  if (!pieza.esReel) return {};
+  if (typeof pieza.portadaUrl === "string" && /^https:\/\/\S+$/.test(pieza.portadaUrl)) return { cover_url: pieza.portadaUrl };
+  const ms = Number(pieza.portadaMs);
+  if (pieza.portadaMs != null && Number.isFinite(ms) && ms >= 0) return { thumb_offset: String(Math.round(ms)) };
+  return {};
+}
+export function parametrosContenedor(pieza, token) {
+  return pieza.esReel
+    ? { media_type: "REELS", video_url: pieza.publicUrl, caption: pieza.captionInstagram, share_to_feed: "true", ...parametrosPortada(pieza), access_token: token }
+    : { image_url: pieza.publicUrl, caption: pieza.captionInstagram, access_token: token };
+}
 async function crearContenedor(pieza) {
-  const d = await post(`${API}/${IG_ID}/media`, pieza.esReel
-    ? { media_type: "REELS", video_url: pieza.publicUrl, caption: pieza.captionInstagram, share_to_feed: "true", access_token: TOKEN }
-    : { image_url: pieza.publicUrl, caption: pieza.captionInstagram, access_token: TOKEN });
+  const d = await post(`${API}/${IG_ID}/media`, parametrosContenedor(pieza, TOKEN));
   return d.id;
 }
 
