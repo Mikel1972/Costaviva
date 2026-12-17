@@ -50,7 +50,9 @@ class TemporalCosta(video.Video):
         g = guion
         self.T = g["tramos"]
         self.t_fin = self.T["final"] + float(g.get("cierreSegundos", 2))
-        self.marcas_hoja = [0.4, 1.5, 5.5, 9.0, 13.5, self.T["final"] + 1.0]
+        # Hoja: gancho, olas mar adentro, mitad de cada «hora peligrosa», final y cierre.
+        T = self.T
+        self.marcas_hoja = [0.4, 5.5, (T["boyas"] + T["norte"]) / 2, (T["zoom"] + T["golfo"]) / 2, T["golfo"] + 1.0, T["final"] + 1.0]
         d = np.load(datos, allow_pickle=False)
         horas = [str(h) for h in d["horas"]]
         i0 = horas.index(g["ventana"]["desde"])

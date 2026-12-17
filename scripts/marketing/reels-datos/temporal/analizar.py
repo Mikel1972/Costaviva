@@ -93,7 +93,7 @@ def costa(z, d, cfg):
     ciudades = []
     for nombre, lo, la, vista_c, etiqueta in cfg["ciudades"]:
         dist = np.hypot(np.radians(LO - lo) * np.cos(np.radians(la)), np.radians(LA - la)) * 6371
-        cerca = mar & (dist <= cfg.get("kmOla", 15))
+        cerca = mar & (dist <= cfg.get("kmOla", 5))
         if cerca.sum() < 1:
             raise SystemExit(f"{nombre}: sin celdas de oleaje a {cfg.get('kmOla', 15)} km")
         ola = [round(float(np.nanmax(o[cerca])), 2) for o in olas]
@@ -108,7 +108,7 @@ def costa(z, d, cfg):
                          "ola": ola, "nivel": [None if not np.isfinite(x) else round(float(x), 2) for x in nivel]})
     return {"modo": "costa", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades,
             "boyas": cfg.get("boyas", []), "zoom": cfg.get("zoom"), "margen_pleamar": cfg.get("margenPleamar", 0.35),
-            "horas_video": cfg.get("horasVideo", 32),
+            "horas_video": cfg.get("horasVideo", 32), "km_ola": cfg.get("kmOla", 5),
             "nivel_dataset": str(d["nivel_dataset"]), "nivel_doi": str(d["nivel_doi"]),
             "escala": [0, float(max(10, np.ceil(np.nanmax(max_vista))))]}
 

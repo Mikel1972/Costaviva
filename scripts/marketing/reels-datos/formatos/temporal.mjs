@@ -95,13 +95,14 @@ export function horaPeligrosa({ ola, nivel }, i0, i1, { umbral: u = UMBRAL.atlan
   return mejor;
 }
 
-// Texto de la ventana: «dom 10–13 h» (horas locales de inicio y fin).
+// Texto de la ventana: «dom 10–13 h» (horas locales de inicio y fin; si
+// pasa de medianoche, «sáb 23–1 h», con el día del inicio).
 export function textoVentana(horas, a, b, tz) {
   const ha = horaLocal(horas[a], tz, "es");
   const hb = horaLocal(horas[b], tz, "es");
   const dia = ha.corto.split(" ")[0];
   const h = (x) => String(+x.hora.slice(0, 2));
-  return ha.fecha === hb.fecha && a !== b ? `${dia} ${h(ha)}–${h(hb)} h` : a === b ? `${dia} ${h(ha)} h` : `${dia} ${h(ha)} h–${hb.corto.split(" ")[0]} ${h(hb)} h`;
+  return a === b ? `${dia} ${h(ha)} h` : `${dia} ${h(ha)}–${h(hb)} h`;
 }
 
 // Tramos del vídeo (s): gancho, olas mar adentro y boyas, hora peligrosa en
@@ -130,12 +131,19 @@ export function guionCosta(cifras, zona, opciones = {}) {
   const tope = Math.max(...maxVista);
   if (!(tope >= u) && !opciones.ignorarDisparador) return null;
   const n = hasta - desde + 1;
-  // Reloj (segundo del vídeo → hora de la previsión, fraccionaria), siempre hacia delante.
-  const pa = conPeligro.length ? Math.min(...conPeligro.map((c) => c.peligro.a)) : Math.round(n / 2) - 2;
-  const pb = conPeligro.length ? Math.max(...conPeligro.map((c) => c.peligro.b)) : Math.round(n / 2) + 2;
+  // Reloj (segundo del vídeo → hora de la previsión, fraccionaria), siempre
+  // hacia delante: cada tramo de «hora peligrosa» recorre la de sus ciudades
+  // (costa norte y golfo; la del norte, hasta que empieza la del golfo, que
+  // es el final); entre medias, el reloj corre más deprisa.
   const T = TRAMOS_COSTA;
-  const m = (pa + pb) / 2;
-  const reloj = [[0, 0], [T.gancho, Math.max(1, (pa - 1) * 0.35)], [T.boyas, Math.max(1, pa - 1)], [T.norte, m], [T.zoom, Math.min(m + 0.5, pb)], [T.golfo, pb + 1], [T.final, n - 1]]
+  const grupo = (vista, def) => {
+    const cs = conPeligro.filter((c) => c.vista === vista);
+    return cs.length ? [Math.min(...cs.map((c) => c.peligro.a)), Math.max(...cs.map((c) => c.peligro.b))] : def;
+  };
+  const mitad = Math.round(n / 2);
+  const [aN, bN] = grupo("norte", [mitad - 3, mitad - 1]);
+  const [aG, bG] = grupo("golfo", [mitad, mitad + 2]);
+  const reloj = [[0, 0], [T.gancho, Math.max(1, (aN - 1) * 0.35)], [T.boyas, aN - 1], [T.norte, Math.min(bN + 1, aG - 1)], [T.zoom, aG - 1], [T.golfo, bG + 1], [T.final, n - 1]]
     .map(([s, h]) => [s, Math.min(n - 1, Math.max(0, h))]);
   for (let i = 1; i < reloj.length; i++) reloj[i][1] = Math.max(reloj[i][1], reloj[i - 1][1]);
   const golfo = conPeligro.filter((c) => c.vista === "golfo");
@@ -223,7 +231,7 @@ export function porque(gu, cifras) {
   if (gu.modo === "costa") {
     return [
       `Previsión: ${cifras.dataset} (ola) y ${cifras.nivel_dataset} (nivel del mar, con la marea), de ${gu.ventana.desde} a ${gu.ventana.hasta} UTC. Ola más alta a la vista: ${num(gu.datos.tope, "es")} m.`,
-      `Hora peligrosa (ola ≥ ${num(umbral({ producto: "atl" }), "es")} m a ≤ 15 km de la ciudad con el nivel a ≤ ${num(cifras.margen_pleamar ?? 0.35, "es", 2)} m de la pleamar): ${gu.ciudades.map((c) => `${c.nombre} ${c.peligro ? `${c.peligro.texto}, ${c.peligro.olaTexto}, pleamar ${num(c.peligro.nivel, "es", 2)} m` : "ninguna"}`).join("; ")}.`,
+      `Hora peligrosa (ola ≥ ${num(umbral({ producto: "atl" }), "es")} m a ≤ ${cifras.km_ola ?? 5} km de la ciudad con el nivel a ≤ ${num(cifras.margen_pleamar ?? 0.35, "es", 2)} m de la pleamar): ${gu.ciudades.map((c) => `${c.nombre} ${c.peligro ? `${c.peligro.texto}, ${c.peligro.olaTexto}, pleamar ${num(c.peligro.nivel, "es", 2)} m` : "ninguna"}`).join("; ")}.`,
     ];
   }
   const p = cifras.pico;

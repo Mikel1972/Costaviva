@@ -8987,7 +8987,7 @@ Gipuzkoa; `soloAMano`: ni el elector ni el vigía la cogen solos, se pide con
 - Datos: la ola de IBI de siempre y, además, el nivel del mar con la marea
   (`zos` de `cmems_mod_ibi_phy_anfc_0.027deg-2D_PT1H-m`, producto
   `nivel-ibi`) en la franja de las ciudades (`temporal/descargar.py`). Por
-  ciudad, la ola más alta a ≤ 15 km en el mar y el nivel en la celda de mar
+  ciudad, la ola más alta a ≤ 5 km en el mar y el nivel en la celda de mar
   más cercana (`temporal/analizar.py`, `costa()`).
 - **Hora peligrosa** (`horaPeligrosa` de `formatos/temporal.mjs`): las horas
   alrededor de una pleamar (máximo local ±3 h) con el nivel a ≤ 0,35 m de
