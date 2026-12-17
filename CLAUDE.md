@@ -9235,3 +9235,13 @@ comprimir aunque el fetch pida br), así que:
 - Un fichero grande nuevo que lean las Functions o los robots: añádelo a
   `PREFIJOS_GZ` (y súbelo con `subir-storage.mjs`). Lo vigila
   `test/egress-supabase.test.js`.
+
+## Editar el JSON PIEZA de un Issue desde una sesión de Claude (2026-12-17)
+
+Al guardar el cuerpo de un Issue desde una sesión en la nube (`gh api -X PATCH`),
+si el JSON de `<!-- PIEZA … -->` va **compacto** (`"clave":"valor"`), en el
+Issue aparece un "`` " colado al principio de `publicUrl` y tras la primera
+palabra de `captionInstagram` (pasó en #873, #905 y #889). Con separadores
+con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
+se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
+el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
