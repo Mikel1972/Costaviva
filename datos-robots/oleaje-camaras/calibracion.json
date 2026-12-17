@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-17T07:37:30.041Z",
- "lineasHistorial": 18199,
+ "fecha": "2026-12-17T08:38:37.631Z",
+ "lineasHistorial": 18206,
  "etiquetas": 2485,
  "etiquetasClaude": 425,
  "calibracion": {
@@ -438,9 +438,9 @@
    "correlacion": 0.495
   },
   "nz-riverton/principal": {
-   "a": 4.6757,
+   "a": 4.6733,
    "p": 0.5,
-   "n": 1768,
+   "n": 1769,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 115,
    "franjasClaude": [
@@ -716,10 +716,10 @@
    "cerca": 0.304
   },
   "zarautz": {
-   "n": 41,
+   "n": 42,
    "suficiente": false,
-   "lineas": -0.246,
-   "cerca": -0.352
+   "lineas": -0.215,
+   "cerca": -0.295
   },
   "zumaia": {
    "n": 25,
