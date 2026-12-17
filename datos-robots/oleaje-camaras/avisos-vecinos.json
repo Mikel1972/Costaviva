@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T21:07:38.657Z",
+ "actualizado": "2026-12-17T21:28:25.292Z",
  "dias": 7,
  "repetidos": [
   {
@@ -29,10 +29,18 @@
   },
   {
    "clave": "bakio",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "donostia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "donostia"
    ]
   }
  ],
@@ -1458,6 +1466,24 @@
    "antes": 0.7,
    "referencia": 0.4,
    "visto": "2026-12-17T18:37:35.786Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T21:00",
+   "antes": 1.6,
+   "referencia": 1.4,
+   "visto": "2026-12-17T21:28:25.292Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T21:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-17T21:28:25.292Z"
   }
  ]
 }
