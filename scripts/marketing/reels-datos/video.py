@@ -298,7 +298,7 @@ class Video:
 
     def montar(self, salida, hoja_ruta, semilla=0, solo_hoja=False):
         tiempos = [k / FPS for k in range(int(round(self.t_fin * FPS)))]
-        marcas = getattr(self, "marcas", [0.4, 2.5, 6.0, 10.5, 13.0, 15.5])
+        marcas = [0.4, 2.5, 6.0, 10.5, 13.0, 15.5]
         con_estado = getattr(self, "con_estado", False)
         if solo_hoja and not con_estado:
             tiempos = marcas

@@ -8711,14 +8711,7 @@ borradores (`soloManual`), nunca publica.
   del 17/12, Issue #873; subtítulo «¿Sabrías reconocerlos de noche?»; por zona
   en `formatos-zonas.json` `faros.<zona>.titulo/subtitulo`, si no «Así bailan
   los faros de <lugar>»; primera línea del texto = título + 💡; cierre de 2 s
-  con `cierreSegundos` → 16,5 s; storyboard de Mikel del 17/12: 0-3 s título
-  con todo apagado y la costa a la luz de la luna —tierra gris azulada, línea
-  de costa fina y clara—; 3-11 s un hueco de 2 s por faro destacado, solo él
-  con su grupo de destellos apretado (`grupoCorto`) y, tras el primero, su
-  nombre y su ritmo; 11-14,5 s «el baile», todas a su ritmo real, con «N
-  luces, cada una a su ritmo» y la luna; destacados en
-  `faros.<zona>.destacados` —Costa da Morte: Finisterre, Torinana, Vilán,
-  Sisargas— o los 4 de más alcance; portada a 2,6 s, con el título): luces de OSM
+  con `cierreSegundos` → 16,5 s): luces de OSM
   (`seamark:light:*`, ODbL; copia por zona en `faros/osm/`, Overpass y, si se
   cae, la API de OSM por teselas de costa) destellando a su ritmo real (el
   vídeo va a tiempo real) sobre el relieve GEBCO, con la luna de esa noche
