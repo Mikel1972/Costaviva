@@ -10,7 +10,10 @@ import { readFileSync, readdirSync, statSync, mkdtempSync } from "node:fs";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { leerConCache, leerInstantanea, vaciarMemoriaInstantaneas, RETENER_S } from "../functions/_lib/instantaneas.js";
+import { gzipSync } from "node:zlib";
+import { leerConCache, leerInstantanea, vaciarMemoriaInstantaneas, RETENER_S, PREFIJOS_GZ, PREFIJOS_SOLO_GZ, conGz, textoDeGzip } from "../functions/_lib/instantaneas.js";
+import { resolverPuntosMar, rutaIndiceCaja, rutaPuntoCelda } from "../functions/_lib/copernicus-mar.js";
+import { subidasDe } from "../scripts/fuentes/subidas-gz.mjs";
 import { rutaValida, onRequestGet as fg } from "../functions/fg/[[ruta]].js";
 import { baseFuentes } from "../assets/js/fuentes-url.js";
 import { cacheDisco, podarCacheDisco } from "../scripts/fuentes/cache-disco.mjs";
@@ -208,4 +211,116 @@ test("los pasados de MET de antes de ayer no se revalidan cada 15 min", async ()
   assert.equal(ttlEdge("atmosfera/pasado/es/2026-12-10-spots.json", 900, ahora), RETENER_S);
   assert.equal(ttlEdge("atmosfera/pasado/nz/2026-12-13-rejilla.json", 900, ahora), 900);
   assert.equal(ttlEdge("atmosfera/pasado/es/2026-12-14-spots.json", 900, ahora), 900);
+});
+
+// --- Celdas de mar: índice + una celda comprimida (2026-12-14) -------------
+// mar/celdas/* era lo que más gastaba tras el arreglo anterior (~560 MB/día):
+// los buscadores renderizan /spots/<slug> desde ~55 centros de datos y cada
+// /meteo/marine de un punto leía la caja entera (0,2-0,8 MB) para servir UNA
+// celda. Ahora: índice de la caja (solo coordenadas) + la celda en .gz.
+const CAJA = JSON.parse(readFileSync(join(RAIZ, "test/fixtures/copernicus-celdas-86_-6.json"), "utf8"));
+const BASE_FG = "https://imncbmizxkorotpeisic.supabase.co/storage/v1/object/public/fuentes-gratuitas/";
+
+function bucketCeldas({ conIndice = true, conPuntos = true } = {}) {
+  const objetos = new Map();
+  objetos.set("mar/celdas/86_-6.json", Buffer.from(JSON.stringify(CAJA)));
+  if (conIndice) objetos.set("mar/celdas-i/86_-6.json", Buffer.from(JSON.stringify({ v: 1, puntos: CAJA.puntos.map((p) => [p.lat, p.lon]) })));
+  if (conPuntos) {
+    const { puntos, ...cabecera } = CAJA;
+    for (const p of puntos) {
+      for (const [ruta, cuerpo] of subidasDe(`mar/punto/${p.lat}_${p.lon}.json`, Buffer.from(JSON.stringify({ ...cabecera, puntos: [p] })))) objetos.set(ruta, cuerpo);
+    }
+  }
+  const pedidas = [];
+  let bytes = 0;
+  const fetchImpl = async (url) => {
+    const ruta = String(url).slice(BASE_FG.length);
+    pedidas.push(ruta);
+    const o = objetos.get(ruta);
+    if (!o) return new Response("not found", { status: 400 });
+    bytes += o.length;
+    return new Response(o, { headers: { etag: `"${ruta}"` } });
+  };
+  return { pedidas, fetchImpl, get bytes() { return bytes; }, objetos };
+}
+
+test("celda de mar: lee el índice y UNA celda comprimida, no la caja entera", async () => {
+  vaciarMemoriaInstantaneas();
+  const b = bucketCeldas();
+  const ahora = Date.parse(CAJA.generado_en) + 3600e3;
+  const [c] = await resolverPuntosMar([{ lat: 43.36, lon: -2.52 }], { fetchImpl: b.fetchImpl, ahora });
+  assert.deepEqual(b.pedidas, ["mar/celdas-i/86_-6.json", "mar/punto/43.3616_-2.5273.json.gz"]);
+  assert.deepEqual(c.punto, CAJA.puntos[0]);
+  assert.equal(c.inicio, Date.parse(CAJA.inicio));
+  assert.ok(b.bytes * 2 < b.objetos.get("mar/celdas/86_-6.json").length, `${b.bytes} bytes`);
+  // El mismo resultado que con el formato anterior (sin índice: la caja).
+  vaciarMemoriaInstantaneas();
+  const viejo = bucketCeldas({ conIndice: false, conPuntos: false });
+  const [d] = await resolverPuntosMar([{ lat: 43.36, lon: -2.52 }], { fetchImpl: viejo.fetchImpl, ahora });
+  assert.deepEqual([d.punto, d.inicio, d.d], [c.punto, c.inicio, c.d]);
+  assert.ok(viejo.pedidas.includes("mar/celdas/86_-6.json"));
+  // Índice sin el fichero de la celda (subida a medias): la caja.
+  vaciarMemoriaInstantaneas();
+  const medias = bucketCeldas({ conPuntos: false });
+  const [e] = await resolverPuntosMar([{ lat: 43.36, lon: -2.52 }], { fetchImpl: medias.fetchImpl, ahora });
+  assert.deepEqual(e.punto, CAJA.puntos[0]);
+  // La celda caducada sigue siendo un error, no un dato viejo.
+  vaciarMemoriaInstantaneas();
+  await assert.rejects(resolverPuntosMar([{ lat: 43.36, lon: -2.52 }], { fetchImpl: bucketCeldas().fetchImpl, ahora: Date.parse(CAJA.generado_en) + 40 * 3600e3 }), /caducada/);
+  vaciarMemoriaInstantaneas();
+});
+
+test("subidas: prevision/ normal y .gz; mar/punto/ solo .gz; el resto, tal cual", async () => {
+  const cuerpo = Buffer.from('{"generado_en":"x","spots":[]}');
+  assert.deepEqual(subidasDe("prevision/es.json", cuerpo).map(([r]) => r), ["prevision/es.json", "prevision/es.json.gz"]);
+  assert.deepEqual(subidasDe("mar/punto/43.1_-2.json", cuerpo).map(([r]) => r), ["mar/punto/43.1_-2.json.gz"]);
+  assert.deepEqual(subidasDe("mar/celdas-i/86_-6.json", cuerpo).map(([r]) => r), ["mar/celdas-i/86_-6.json"]);
+  assert.deepEqual(subidasDe("mar/spots.json", cuerpo), [["mar/spots.json", cuerpo]]);
+  const [, gz] = subidasDe("prevision/es.json", cuerpo)[1];
+  assert.equal(await textoDeGzip(gz), String(cuerpo));
+  assert.equal(await textoDeGzip(cuerpo), String(cuerpo), "ya descomprimido por el camino: tal cual");
+  // Lo que se sube comprimido es lo que las Functions leen comprimido.
+  for (const p of PREFIJOS_SOLO_GZ) assert.ok(PREFIJOS_GZ.includes(p));
+  assert.ok(conGz("mar/punto/1_2.json") && conGz("prevision/nz.json") && !conGz("mar/celdas/1_2.json"));
+});
+
+test("leerConCache con gz: guarda el texto, revalida el .gz con 304 y sin .gz lee el normal", async () => {
+  const original = globalThis.caches;
+  globalThis.caches = { default: cacheFalsa() };
+  try {
+    const url = "https://x.supabase.co/storage/v1/object/public/fuentes-gratuitas/prevision/es.json";
+    const texto = '{"generado_en":"2026-12-14T10:00:00Z"}';
+    const pedidas = [];
+    let hayGz = false;
+    const fetchImpl = async (u, opts = {}) => {
+      pedidas.push([u, opts.headers?.["if-none-match"] || ""]);
+      if (u.endsWith(".gz")) {
+        if (!hayGz) return new Response("no", { status: 400 });
+        if (opts.headers?.["if-none-match"] === '"g1"') return new Response(null, { status: 304 });
+        return new Response(gzipSync(texto), { headers: { etag: '"g1"', "content-type": "application/gzip" } });
+      }
+      return new Response(texto, { headers: { etag: '"p1"' } });
+    };
+    const t0 = Date.parse("2026-12-14T10:00:00Z");
+    const a = await leerConCache(url, { fetchImpl, ahora: t0, frescoS: 600, gz: true });
+    assert.deepEqual([a.cuerpo, pedidas.map(([u]) => u.split("/").pop())], [texto, ["es.json.gz", "es.json"]]);
+    hayGz = true;
+    pedidas.length = 0;
+    const b = await leerConCache(url, { fetchImpl, ahora: t0 + 1000, frescoS: 600, gz: true });
+    assert.deepEqual([b.cuerpo, b.origen, pedidas.length], [texto, "red", 1]);
+    const c = await leerConCache(url, { fetchImpl, ahora: t0 + 700e3, frescoS: 600, gz: true });
+    assert.deepEqual([c.cuerpo, c.origen, pedidas[1][1]], [texto, "304", '"g1"']);
+  } finally {
+    if (original === undefined) delete globalThis.caches; else globalThis.caches = original;
+  }
+});
+
+test("descargar-ibi.py escribe el índice y un fichero por celda con el nombre que lee la Function", () => {
+  const py = readFileSync(join(RAIZ, "scripts/fuentes/descargar-ibi.py"), "utf8");
+  assert.match(py, /escribir_indice_y_puntos\(a\.salida, clave, lista, cabecera\)/);
+  assert.match(py, /"mar", "celdas-i", f"\{clave\}\.json"/);
+  assert.match(py, /"mar", "punto", f"\{num_js\(p\['lat'\]\)\}_\{num_js\(p\['lon'\]\)\}\.json"/);
+  assert.equal(rutaIndiceCaja("86_-6"), "mar/celdas-i/86_-6.json");
+  assert.equal(rutaPuntoCelda(44, -2.5), "mar/punto/44_-2.5.json");
+  assert.match(readFileSync(join(RAIZ, "scripts/fuentes/subir-storage.mjs"), "utf8"), /subidasDe\(remota/);
 });
