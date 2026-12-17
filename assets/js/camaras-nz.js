@@ -129,7 +129,10 @@ export const NZ_EMBED_AUTORIZADO = {
   // Harvest Electronics: «Sure no problem - just add acknowledgement») a la
   // petición de mostrar su directo: el reproductor de YouTube que inserta su
   // web, con el crédito. No se analiza (YouTube).
-  castlepoint_lighthouse: true,
+  // 2026-12-17 (Mikel): pasa a enlace. El reproductor de YouTube pone cookies
+  // de medición/publicidad (VISITOR_INFO1_LIVE, YSC…) que obligarían al aviso
+  // de cookies; como enlace, la web no pone ninguna que no sea técnica.
+  castlepoint_lighthouse: false,
   greater_wellington: false,
   nelson_cc: false,
   // 2026-11-07: permiso escrito de Sails Ashore («Happy for you to use our
