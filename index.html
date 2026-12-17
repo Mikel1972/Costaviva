@@ -37,6 +37,7 @@
 <script src="/assets/i18n/en.js"></script>
 <script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<script src="/assets/js/info-pop.js"></script>
 <title data-i18n="mapa.titulo_pagina">Costaviva, pesca en tiempo real | Mareas y previsión marina</title>
 <meta name="description" content="Previsión marina en tiempo real: mareas, oleaje, viento y actividad de los peces para planificar tu salida de pesca en España y Portugal." />
 <link rel="canonical" href="https://costaviva.org/" />
@@ -923,16 +924,15 @@
   #panelIndiceNota, #panelIndicePescaNota { color: var(--blanco) !important; font-size: 12.5px !important; font-weight: 700; letter-spacing: 0; }
   .panel .nota-final { font-size: 11px; color: var(--tinta-3); margin-top: 16px; line-height: 1.5; }
 
-  .info-btn {
-    background: rgba(255,255,255,0.15); border: none; color: var(--blanco); width: 22px; height: 22px;
-    border-radius: 50%; font-size: 12px; line-height: 22px; padding: 0; cursor: pointer; flex-shrink: 0;
-  }
   .indice-box .etq { display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .explicacion-indice {
-    display: none; text-align: left; font-size: 11px; color: var(--tinta-2); line-height: 1.5;
-    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linea);
-  }
-  .explicacion-indice.visible { display: block; }
+  /* ⓘ (info-pop.js) sobre el fondo cobalto de las cajas de índice. */
+  .indice-box .etq[hidden], .panel .etq[hidden], button.info[hidden] { display: none; }
+  .indice-box button.info { color: var(--blanco); background: rgba(255,255,255,0.15); }
+  .info-pop .nota-reglas { display: block; margin-top: 6px; }
+  .info-pop .nota-reglas[hidden] { display: none; }
+  .panel .coords button.info { color: var(--gris-mar); margin: 0; }
+  .panel .tarjeta .etq button.info { margin-left: 4px; }
+  .no-disponible { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--tinta-3); font-size: 13px; font-weight: 700; }
 
   /* Ventana de actividad por horas (2026-10-07, assets/js/ventana-actividad.js) */
   .va-controles { display: flex; gap: 8px; align-items: center; margin: 6px 0 8px; flex-wrap: wrap; }
@@ -950,7 +950,6 @@
   .indice-porque { text-align: left; margin-top: 10px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--blanco); }
   .indice-porque li { padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.14); }
   .indice-box .va-flecha.mas { color: var(--nivel-bueno); } .indice-box .va-flecha.menos { color: var(--nivel-malo); }
-  .indice-box .explicacion-indice { color: var(--blanco); border-top-color: rgba(255,255,255,0.2); }
   .indice-porque:empty { display: none; }
   .va-porque { list-style: none; margin: 4px 0 0; padding: 0; }
   .va-porque li { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; list-style: none; }
@@ -976,8 +975,6 @@
   details.chip-info .chip-cuerpo { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--superficie-2); font-size: 11.5px; font-weight: 400; line-height: 1.45; color: var(--tinta-2); }
   details.chip-info .chip-cuerpo a { color: var(--acento); }
   details.chip-info.freza > summary { background: var(--aviso-fondo); border-color: var(--aviso-borde); color: var(--aviso-texto); }
-  .explicacion-indice .nota-reglas { display: block; margin-top: 6px; }
-  .explicacion-indice .nota-reglas[hidden] { display: none; }
   details.normas-plegadas { margin-top: 10px; border: 1px solid var(--linea); }
   details.normas-plegadas > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; margin: -12px -14px; padding: 0 14px; }
   details.normas-plegadas > summary::-webkit-details-marker { display: none; }
@@ -1607,7 +1604,7 @@
   <div class="panel" id="panel">
     <button class="cerrar" id="cerrarPanel">✕</button>
     <h2 id="panelNombre"></h2>
-    <div class="coords" id="panelCoords"></div>
+    <div class="coords"><button type="button" class="info" data-info="mapa.info.coords" aria-expanded="false" aria-controls="infoPop" aria-label="Coordenadas" data-i18n-aria-label="mapa.info.coords_etq"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div class="fondo-ficha" id="panelFondo" hidden></div>
     <!-- Spots de NZ con el punto aún en el centro del pueblo (revisar_ubicacion). -->
     <div class="fondo-ficha" id="panelUbicacionRevisar" hidden></div>
@@ -1620,10 +1617,11 @@
     <button type="button" class="boton-hoja" id="btnHojaPrevision" data-i18n="hoja.boton">📋 Previsión hora a hora</button>
     <div class="grid2">
       <div class="tarjeta">
-        <div class="etq" id="panelOlaEtq" data-i18n="mapa.panel.oleaje12">OLEAJE (12h)</div>
+        <div class="etq"><span id="panelOlaEtq" data-i18n="mapa.panel.oleaje12">OLEAJE (12h)</span><button type="button" class="info" data-info="mapa.info.ola" aria-expanded="false" aria-controls="infoPop" aria-label="Cómo se calcula esta ola" data-i18n-aria-label="mapa.info.ola_etq"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
         <div class="val" id="panelOla"></div>
         <div class="etq" id="panelOlaDir"></div>
-        <div class="etq" id="panelOlaNota" style="text-transform:none; letter-spacing:0; margin-top:3px;"></div>
+        <!-- La nota de la ola (orilla / mar abierto / cámara) va en la ⓘ de arriba. -->
+        <div class="etq" id="panelOlaNota" hidden></div>
         <!-- Mar de fondo y resaca en la orilla (2026-11-19, assets/js/mar-de-fondo.js). -->
         <div class="etq" id="panelFondo" style="text-transform:none; letter-spacing:0; margin-top:3px;" hidden></div>
         <!-- Referencia de cámara (2026-10-08): la lectura de la cámara propia
@@ -1681,11 +1679,10 @@
     </div>
     <div class="indice-box">
       <div class="etq"><span data-i18n="mapa.panel.indice_mar">ÍNDICE DE MAR COMBINADO</span>
-        <button class="info-btn" id="infoIndiceMarBtn" type="button" aria-label="¿Qué significa este número?" data-i18n-aria-label="mapa.panel.que_significa">ⓘ</button>
+        <button type="button" class="info" id="infoIndiceMarBtn" data-info="mapa.panel.explica_indice_mar" aria-expanded="false" aria-controls="infoPop" aria-label="¿Qué significa este número?" data-i18n-aria-label="mapa.panel.que_significa"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       </div>
       <div class="num" id="panelIndice"></div>
       <div class="etq" id="panelIndiceNota" style="margin-top:4px; font-size:10px; line-height:1.4;"></div>
-      <div class="explicacion-indice" id="explicacionIndiceMar" data-i18n="mapa.panel.explica_indice_mar">Con nuestra propia fórmula (oleaje, viento y el ángulo entre ambos), este número resume en una escala de 0 a 100 cómo de movido está el mar hoy en este punto: cuanto más alto, más agitado y peor para salir (verde, tranquilo; amarillo, moderado; coral, agitado). Al revés que el índice de pesca, donde más alto es mejor.</div>
     </div>
     <div class="tarjeta" style="margin-top:10px; text-align:center;">
       <div class="etq" data-i18n="mapa.panel.temp_agua">TEMPERATURA DEL AGUA</div>
@@ -1716,7 +1713,7 @@
       </div>
     </div>
     <div class="tarjeta" style="margin-top:10px; text-align:center;">
-      <div class="etq" data-i18n="mapa.panel.presion">PRESIÓN ATMOSFÉRICA</div>
+      <div class="etq"><span data-i18n="mapa.panel.presion">PRESIÓN ATMOSFÉRICA</span><button type="button" class="info" data-info="mapa.info.presion" aria-expanded="false" aria-controls="infoPop" aria-label="Qué indica la presión" data-i18n-aria-label="mapa.info.presion_etq"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="val" id="panelPresion" style="font-size:15px;" data-i18n="mapa.sin_datos">sin datos</div>
       <div class="etq" id="panelPresionNota"></div>
     </div>
@@ -1732,23 +1729,23 @@
     <div class="pesca-modalidades" id="pescaModalidades">
     <div class="mod-actual">
       <span class="mod-actual-nombre" id="modActual" data-i18n="mapa.mod.tab_costa">🪨 Desde costa</span>
-      <span class="mod-actual-pista" data-i18n="mapa.mod.cambiar_en_mapa">Se cambia con 🪨 🚤 🤿 arriba en el mapa.</span>
+      <button type="button" class="info" data-info="mapa.info.modalidad" aria-expanded="false" aria-controls="infoPop" aria-label="Qué es esta modalidad" data-i18n-aria-label="mapa.info.modalidad_etq"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <template id="tplModalidad" data-info-para="mapa.info.modalidad"><span class="mod-desc" id="modDesc" data-i18n="mapa.mod.desc_costa">Surfcasting, roca y spinning desde la orilla o el espigón.</span> <span class="mod-actual-pista" data-i18n="mapa.mod.cambiar_en_mapa">Se cambia con 🪨 🚤 🤿 arriba en el mapa.</span></template>
     </div>
     <div id="modPanel">
-    <div class="mod-desc" id="modDesc" data-i18n="mapa.mod.desc_costa">Surfcasting, roca y spinning desde la orilla o el espigón.</div>
     <div class="indice-box">
       <div class="etq"><span data-i18n="mapa.panel.indice_pesca">🎣 ÍNDICE DE PESCA (estimación)</span>
-        <button class="info-btn" id="infoIndicePescaBtn" type="button" aria-label="¿Qué significa este número?" data-i18n-aria-label="mapa.panel.que_significa">ⓘ</button>
+        <button type="button" class="info" id="infoIndicePescaBtn" data-info="mapa.info.indice_pesca" aria-expanded="false" aria-controls="infoPop" aria-label="¿Qué significa este número?" data-i18n-aria-label="mapa.panel.que_significa"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.6" r="1.05" fill="currentColor"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       </div>
       <div class="num" id="panelIndicePesca"></div>
       <div class="etq" id="panelIndicePescaNota" style="margin-top:4px; font-size:10px; line-height:1.4;"></div>
       <!-- Motivos del índice: bloque propio a lo ancho de la caja (dentro de
            .etq, que es flex, se apretaban en columna: visto por Mikel). -->
       <div class="indice-porque" id="panelIndicePescaPorque"></div>
-      <!-- La nota de las reglas de cada modalidad (antes repetida al pie de la
-           ventana de actividad) va aquí, en el ⓘ; en costa no se pinta porque
-           dice lo mismo que esta explicación. -->
-      <div class="explicacion-indice" id="explicacionIndicePesca"><span data-i18n="mapa.panel.explica_indice_pesca">Es la puntuación de la especie de temporada que mejor está ahora mismo en este punto y con esta modalidad (sin las que están en veda), con las mismas reglas públicas que la ventana de actividad de abajo: luz, marea, temperatura del agua, oleaje, viento, presión, turbidez y las reglas expertas de pesca local. Escala de 0 a 100 en forma de probabilidad (50 = día normal); debajo, lo que más sube (▲) o baja (▼) la nota ahora mismo. Si la ola es peligrosa para esta modalidad sale aparte un aviso ⚠️: la nota no la recorta. Una orientación, no una garantía.</span><span class="nota-reglas" id="vaNotaReglas" hidden></span></div>
+      <!-- ⓘ del índice de pesca (info-pop.js): la explicación y, en embarcación
+           y submarina, la nota de sus reglas (antes repetida al pie de la
+           ventana de actividad; en costa decía lo mismo que la explicación). -->
+      <template id="tplIndicePesca" data-info-para="mapa.info.indice_pesca"><span data-i18n="mapa.panel.explica_indice_pesca">Es la puntuación de la especie de temporada que mejor está ahora mismo en este punto y con esta modalidad (sin las que están en veda), con las mismas reglas públicas que la ventana de actividad de abajo: luz, marea, temperatura del agua, oleaje, viento, presión, turbidez y las reglas expertas de pesca local. Escala de 0 a 100 en forma de probabilidad (50 = día normal); debajo, lo que más sube (▲) o baja (▼) la nota ahora mismo. Si la ola es peligrosa para esta modalidad sale aparte un aviso ⚠️: la nota no la recorta. Una orientación, no una garantía.</span><span class="nota-reglas" id="vaNotaReglas" hidden></span></template>
     </div>
     <div class="tarjeta" id="ventanaActividadBox" style="margin-top:10px; border: 1px solid var(--linea);">
       <div class="etq" data-i18n="mapa.va.titulo">⏱ VENTANA DE ACTIVIDAD POR HORAS</div>
@@ -5420,6 +5417,12 @@ function pintarCamarasExternas(slug) {
     <p class="nota-final">${I18n.t("mapa.cam.terceros")}</p>`;
 }
 let spotWebcamActual = null;
+// Cámara caída o que no carga (2026-12-17, «hay mucha letra»): «📷 No
+// disponible ahora» y el porqué en la ⓘ.
+function htmlCamaraNoDisponible(porque) {
+  infoConTexto("mapa.info.camara", porque);
+  return `<div class="tarjeta no-disponible">${escVA(I18n.t("mapa.cam.no_disponible"))} ${botonInfoMapa("mapa.info.camara", I18n.t("mapa.info.camara_etq"))}</div>`;
+}
 
 function pintarWebcam(slug, nombre) {
   pararRefrescoWebcam();
@@ -5436,10 +5439,7 @@ function pintarWebcam(slug, nombre) {
     return;
   }
   if (camaraRetirada(slug)) {
-    cont.innerHTML = `<div class="tarjeta" style="text-align:center; color:var(--tinta-3); font-size:12px;">
-      ${I18n.t("mapa.cam.retirada", { nombre })}<br>
-      ${I18n.t("mapa.cam.volvera")}
-    </div>`;
+    cont.innerHTML = htmlCamaraNoDisponible(`${I18n.t("mapa.cam.retirada", { nombre })} ${I18n.t("mapa.cam.volvera")}`);
     return;
   }
   if (WEBCAMS_HLS[slug]) {
@@ -5463,10 +5463,7 @@ function pintarWebcam(slug, nombre) {
   img.addEventListener("click", () => abrirZoomImagen(img.src, img.alt));
   img.addEventListener("error", () => {
     pararRefrescoWebcam();
-    cont.innerHTML = `<div class="tarjeta" style="text-align:center; color:var(--tinta-3); font-size:12px;">
-      ${I18n.t("mapa.cam.no_carga_img", { nombre })}<br>
-      ${I18n.t("mapa.cam.proveedor_no_responde")}
-    </div>`;
+    cont.innerHTML = htmlCamaraNoDisponible(`${I18n.t("mapa.cam.no_carga_img", { nombre })} ${I18n.t("mapa.cam.proveedor_no_responde")}`);
   });
   intervaloWebcam = setInterval(() => {
     const el = document.getElementById("imgWebcam");
@@ -5499,9 +5496,7 @@ function pintarWebcamHls(slug, nombre) {
   const fallo = () => {
     pararRefrescoWebcam();
     destruirHlsActivo();
-    cont.innerHTML = `<div class="tarjeta" style="text-align:center; color:var(--tinta-3); font-size:12px;">
-      ${I18n.t("mapa.cam.no_carga", { nombre })}
-    </div>`;
+    cont.innerHTML = htmlCamaraNoDisponible(I18n.t("mapa.cam.no_carga", { nombre }));
   };
 
   // hls.js primero SIEMPRE que esté disponible — probado en real 2026-09-14:
@@ -5871,7 +5866,8 @@ function abrirPanel(s) {
   document.getElementById("panel").classList.add("visible");
   document.getElementById("panelNombre").textContent = s.nombre;
   // °S/°E en Nueva Zelanda (antes "°N, °W" fijo).
-  document.getElementById("panelCoords").textContent = formatoCoordenadas(s.lat, s.lon);
+  // Coordenadas en la ⓘ junto al nombre (2026-12-17, «hay mucha letra»).
+  window.InfoPop.poner("mapa.info.coords", `📍 ${formatoCoordenadas(s.lat, s.lon)}`);
   pintarRegionPanel(s);
   // Boyas de Puertos del Estado: no aplica en Nueva Zelanda.
   document.getElementById("panelAtribBoyas").hidden = enCajaRegion("nz", s.lat, s.lon);
@@ -5882,6 +5878,8 @@ function abrirPanel(s) {
   document.getElementById("panelEtiquetaComunidad").style.display = s.esUsuario ? "inline" : "none";
   document.getElementById("panelBtnBorrar").style.display = (s.esUsuario && s.propio) ? "inline" : "none";
   pintarOleajePanel(s);
+  const notaOla = document.getElementById("panelOlaNota");
+  infoConTexto("mapa.info.ola", [notaOla.textContent, notaOla.title].filter(Boolean).join(" "));
   pintarOlaReal(s);
   // Bug real visto en Lemoiz (spot personalizado) 2026-09-19: con
   // periodo null salía literalmente "nulls · NW" -- ahora se esconde el
@@ -5917,7 +5915,9 @@ function abrirPanel(s) {
   indiceEl.textContent = textoIndice(s.indice);
   indiceEl.style.color = colorIndiceMarCss(s.indice);
   indiceEl.dataset.nivel = NivelIndice.nivelMar(s.indice); // el color lo pone el CSS por nivel
+  // «actualizado ahora mismo» ya está en la cabecera: aquí solo si caducó.
   document.getElementById("panelIndiceNota").textContent = textoVigencia(s);
+  document.getElementById("panelIndiceNota").hidden = spotVigente(s);
 
   document.getElementById("panelTempAgua").textContent = (s.tempAgua === null || s.tempAgua === undefined) ? I18n.t("mapa.sin_datos") : I18n.temp(s.tempAgua, null);
   pintarAvisosAgua(s).catch((e) => console.warn("avisos del agua:", e.message));
@@ -5928,10 +5928,14 @@ function abrirPanel(s) {
   if (s.presion && s.presion.valor !== null) {
     document.getElementById("panelPresion").textContent = `${s.presion.valor} hPa`;
     const notas = { bajando: I18n.t("mapa.presion.bajando"), subiendo: I18n.t("mapa.presion.subiendo"), estable: I18n.t("mapa.presion.estable") };
-    document.getElementById("panelPresionNota").textContent = s.presion.tendencia ? notas[s.presion.tendencia] : "";
+    // A la vista solo «→ estable»; el porqué («bien, mejor si...»), en la ⓘ.
+    const notaP = s.presion.tendencia ? notas[s.presion.tendencia] : "";
+    document.getElementById("panelPresionNota").textContent = notaP.split(" — ")[0];
+    infoConTexto("mapa.info.presion", notaP);
   } else {
     document.getElementById("panelPresion").textContent = I18n.t("mapa.sin_datos");
     document.getElementById("panelPresionNota").textContent = "";
+    infoConTexto("mapa.info.presion", "");
   }
 
   prepararModalidad(s);
@@ -6005,10 +6009,11 @@ function pintarModalidad() {
     b.tabIndex = activa ? 0 : -1;
   });
   document.getElementById("modActual").textContent = I18n.t(`mapa.mod.tab_${m}`);
-  document.getElementById("modDesc").textContent = MOD_DESC[m];
-  const notaReglas = document.getElementById("vaNotaReglas");
-  notaReglas.textContent = m === "costa" ? "" : MOD_NOTA[m];
-  notaReglas.hidden = m === "costa";
+  const desc = document.getElementById("tplModalidad")?.content.getElementById("modDesc");
+  if (desc) desc.textContent = MOD_DESC[m];
+  // ⓘ del índice de pesca y de la modalidad (plantillas de info-pop.js).
+  const notaReglas = document.getElementById("tplIndicePesca")?.content.getElementById("vaNotaReglas");
+  if (notaReglas) { notaReglas.textContent = m === "costa" ? "" : MOD_NOTA[m]; notaReglas.hidden = m === "costa"; }
 }
 
 // El nombre de la modalidad, un momento debajo de la píldora.
@@ -6518,6 +6523,9 @@ async function pintarIndicePesca(s) {
     pinta(null, I18n.t("mapa.ip.ninguna_especie", { modalidad: VA.NOMBRE_MODALIDAD[modalidad] }));
     return;
   }
+  // Para no repetir estos motivos en la ventana de actividad (pintarDetalleVA).
+  vaEstado.indiceAhora = { slug: s.slug, especieId: ind.especie.id, hora: horas[i].hora.slice(0, 13) };
+  if (vaEstado.s === s && vaEstado.resultados.length) pintarDetalleVA();
   // Nota + motivos con flechas (sin puntos ni fuentes), como en la ventana.
   pinta(ind.puntuacion, I18n.t("mapa.ip.mejor_ahora", { modalidad: VA.NOMBRE_MODALIDAD[modalidad], especie: ind.especie.nombre })
     + `${ind.freza ? I18n.t("mapa.ip.en_freza") : ""}`
@@ -6778,7 +6786,10 @@ function pintarTiraVA(especie, region, fecha, datos) {
   document.getElementById("vaMejores").innerHTML = vedaHoy
     ? I18n.t("mapa.va.en_veda_html")
     : mejores.length
-    ? I18n.t("mapa.va.mejores_html") + " " + mejores.map((v) => `${v.desde}–${v.hasta} (${v.media})${v.avisoOla ? I18n.t("mapa.va.ola_peligrosa") : ""} — ${escVA(v.porque.join(" · "))}`).join("<br>")
+    // Las horas (y el aviso de ola) a la vista; el porqué de cada una, en la ⓘ.
+    ? (infoConHtml("mapa.info.mejores", mejores.map((v) => `<b>${v.desde}–${v.hasta}</b>: ${escVA(v.porque.join(" · "))}`).join("<br>")),
+      I18n.t("mapa.va.mejores_html") + " " + mejores.map((v) => `${v.desde}–${v.hasta} (${v.media})${v.avisoOla ? I18n.t("mapa.va.ola_peligrosa") : ""}`).join(" · ")
+      + " " + botonInfoMapa("mapa.info.mejores", I18n.t("mapa.info.mejores_etq")))
     : I18n.t(vaEstado.dia === 0 ? "mapa.va.ninguna_hoy" : "mapa.va.ninguna_manana");
 
   const mes = Number(fecha.slice(5, 7));
@@ -6813,7 +6824,9 @@ function pintarTiraVA(especie, region, fecha, datos) {
   const conFuente = cebos.filter((c) => c.fuente);
   if (vaEstado.modalidad !== "submarina") document.getElementById("vaCebos").innerHTML = cebos.length
     ? `${I18n.t("mapa.va.cebos_html")} ${[naturales && `${naturales} ${I18n.t("mapa.va.natural")}`, artificiales && `${artificiales} ${I18n.t("mapa.va.artificial")}`].filter(Boolean).join(" · ")}`
-      + `<span class="va-nota" style="display:block; margin-top:2px;">${conFuente.length ? `${I18n.t("mapa.va.segun")} <a href="${escVA(conFuente[0].url)}" target="_blank" rel="noopener">${escVA((datos.fuentes[conFuente[0].fuente]?.editor || I18n.t("mapa.va.la_referencia")).split(",")[0])}</a>` : I18n.t("mapa.va.practica")}${conFuente.length && conFuente.length < cebos.length ? I18n.t("mapa.va.y_practica") : ""}. ${I18n.t("mapa.va.revisa_cebos")}</span>`
+      // De dónde sale cada cebo y «revisa la normativa de cebos», en la ⓘ.
+      + (infoConHtml("mapa.info.cebos", `${conFuente.length ? `${I18n.t("mapa.va.segun")} <a href="${escVA(conFuente[0].url)}" target="_blank" rel="noopener">${escVA((datos.fuentes[conFuente[0].fuente]?.editor || I18n.t("mapa.va.la_referencia")).split(",")[0])}</a>` : I18n.t("mapa.va.practica")}${conFuente.length && conFuente.length < cebos.length ? I18n.t("mapa.va.y_practica") : ""}. ${I18n.t("mapa.va.revisa_cebos")}`),
+        ` ${botonInfoMapa("mapa.info.cebos", I18n.t("mapa.info.cebos_etq"))}`)
     : "";
   const consejoProf = VA.consejoProfundidad ? VA.consejoProfundidad(especie, vaEstado.modalidad) : null;
   if (consejoProf) document.getElementById("vaCebos").innerHTML += `<span class="va-nota" style="display:block; margin-top:2px;">${I18n.t("mapa.va.profundidad_html")} ${escVA(consejoProf)}</span>`;
@@ -6845,6 +6858,22 @@ function pintarTiraVA(especie, region, fecha, datos) {
   document.getElementById("vaTalla").innerHTML = t
     ? chipInfo(`📏 ${cifra}<span class="solo-lector"> ${escVA(I18n.t("mapa.va.talla_lector"))}</span>`, detalleTalla, "talla")
     : (veda || window.esAdminCostaviva ? detalleTalla : "");
+}
+
+// ⓘ (info-pop.js) con texto plano o HTML nuestro ya escapado; sin texto, el
+// botón se esconde.
+function infoConTexto(clave, texto) {
+  window.InfoPop.poner(clave, texto || "");
+  document.querySelectorAll(`button.info[data-info="${clave}"]`).forEach((b) => { b.hidden = !texto; });
+}
+function infoConHtml(clave, html) {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  window.InfoPop.poner(clave, tpl.content);
+}
+// Botón ⓘ para el HTML que pinta el JS.
+function botonInfoMapa(clave, etiqueta) {
+  return window.InfoPop.boton(clave, { etiqueta });
 }
 
 // Chip con ⓘ: <details> nativo cerrado. `resumen` y `cuerpo` ya escapados.
@@ -6912,7 +6941,12 @@ function pintarDetalleVA() {
   const r = vaEstado.resultados[vaEstado.idxSel];
   const det = document.getElementById("vaDetalle");
   if (!r) { det.textContent = ""; return; }
-  det.innerHTML = `<b>${r.hora.slice(11, 16)} → ${r.puntuacion}/100</b>${htmlAvisoOla(r.avisoOla)}${htmlPorque(r.razones, r.fiabilidad)}`;
+  // Los motivos de la hora de ahora, de la especie del índice de pesca, ya
+  // salen arriba en ese índice: aquí no se repiten (2026-12-17). Al tocar
+  // otra hora u otra especie, sí.
+  const ia = vaEstado.indiceAhora;
+  const repetido = !!ia && vaEstado.dia === 0 && ia.slug === vaEstado.s?.slug && ia.especieId === vaEstado.especieId && ia.hora === r.hora.slice(0, 13);
+  det.innerHTML = `<b>${r.hora.slice(11, 16)} → ${r.puntuacion}/100</b>${htmlAvisoOla(r.avisoOla)}${repetido ? "" : htmlPorque(r.razones, r.fiabilidad)}`;
   document.querySelectorAll("#vaTira .va-hora").forEach((b, i) => b.classList.toggle("sel", i === vaEstado.idxSel));
 }
 
@@ -6948,12 +6982,6 @@ document.getElementById("toggleLeyenda").addEventListener("click", () => {
   if (abierta) document.getElementById("leyendaPanel").scrollIntoView({ block: "nearest" });
   // En el móvil, la leyenda abierta y los créditos abiertos se pisarían.
   if (abierta && creditosMapa) creditosMapa.plegar();
-});
-document.getElementById("infoIndiceMarBtn").addEventListener("click", () => {
-  document.getElementById("explicacionIndiceMar").classList.toggle("visible");
-});
-document.getElementById("infoIndicePescaBtn").addEventListener("click", () => {
-  document.getElementById("explicacionIndicePesca").classList.toggle("visible");
 });
 // Rayos en directo sobre el propio mapa (2026-10-03, pedido del usuario:
 // "apps tipo Lightning, ¿podríamos tirar de ellas?"). Blitzortung /

@@ -357,39 +357,39 @@ test("móvil: días siguientes con la predicción (clorofila…) y ⓘ en cada f
     const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Clorofila/.test(tr.querySelector("th").textContent));
     c.scrollTop = Math.max(0, fila.offsetTop - 160);
   });
-  const info = pagina.locator("#detalleTabla tbody th", { hasText: /^Clorofila/ }).locator(".info-var");
+  const info = pagina.locator("#detalleTabla tbody th", { hasText: /^Clorofila/ }).locator("button.info");
   assert.equal(await info.getAttribute("aria-expanded"), "false");
   await info.click();
-  await pagina.waitForSelector("#infoVariable:not([hidden])");
-  assert.match(await pagina.textContent("#infoVariable"), /fitoplancton/);
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /fitoplancton/);
   assert.equal(await info.getAttribute("aria-expanded"), "true");
-  assert.equal(await info.getAttribute("aria-describedby"), "infoVariable");
-  const caja = await pagina.locator("#infoVariable").boundingBox();
+  assert.equal(await info.getAttribute("aria-describedby"), "infoPop");
+  const caja = await pagina.locator("#infoPop").boundingBox();
   assert.ok(caja.x >= 0 && caja.x + caja.width <= 390, "el globo cabe en la pantalla");
   if (process.env.CAPTURA_TABLA) {
     await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
     await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-info.png") });
   }
   await pagina.keyboard.press("Escape");
-  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
   assert.equal(await info.getAttribute("aria-expanded"), "false");
   assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true, "Escape cierra el globo, no la hoja");
   // Tocar fuera lo cierra.
-  await pagina.locator("#detalleTabla tbody th", { hasText: /^Frente/ }).locator(".info-var").click();
-  assert.match(await pagina.textContent("#infoVariable"), /aguas distintas/);
+  await pagina.locator("#detalleTabla tbody th", { hasText: /^Frente/ }).locator("button.info").click();
+  assert.match(await pagina.textContent("#infoPop"), /aguas distintas/);
   await pagina.click("#detalleInfo");
-  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
   // Teclado: Tab hasta una ⓘ la abre.
-  await pagina.locator("#detalleTabla tbody th .info-var").first().focus();
+  await pagina.locator("#detalleTabla tbody th button.info").first().focus();
   await pagina.keyboard.press("Tab");
-  await pagina.waitForSelector("#infoVariable:not([hidden])");
+  await pagina.waitForSelector("#infoPop:not([hidden])");
   await pagina.keyboard.press("Escape");
 
   // ⚙️ Variables: también con su ⓘ.
   await pagina.click("#btnCerrarDetalle");
   await pagina.click("#btnVariables");
-  await pagina.locator('#listaVariables .info-var[data-info="solunar"]').click();
-  assert.match(await pagina.textContent("#infoVariable"), /solunares/);
+  await pagina.locator('#listaVariables button.info[data-info="tabla.info.solunar"]').click();
+  assert.match(await pagina.textContent("#infoPop"), /solunares/);
   assert.equal(await pagina.locator('[data-var="solunar"]').isChecked(), true, "la ⓘ no toca la casilla");
   await pagina.keyboard.press("Escape");
   assert.equal(await pagina.locator("#modalVariables").isVisible(), true);
@@ -603,6 +603,26 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   assert.equal(await pagina.locator("#modNormativa").isVisible(), true);
   // La nota de reglas ya no se repite al pie de la ventana de actividad (en costa).
   assert.equal(await pagina.locator("#vaNotaReglas").isVisible(), false);
+  // ⓘ comunes (info-pop.js, 2026-12-17): cerradas; tocar abre, Escape cierra el globo y no la ficha.
+  assert.equal(await pagina.locator("#infoPop").count() === 0 || await pagina.locator("#infoPop").isHidden(), true);
+  await pagina.locator("#infoIndicePescaBtn").scrollIntoViewIfNeeded();
+  await pagina.locator("#infoIndicePescaBtn").click();
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /especie de temporada que mejor está/);
+  assert.equal(await pagina.getAttribute("#infoIndicePescaBtn", "aria-expanded"), "true");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
+  assert.equal(await pagina.locator("#panel").isVisible(), true, "Escape cierra el globo, no la ficha");
+  const coords = pagina.locator('button.info[data-info="mapa.info.coords"]');
+  await coords.scrollIntoViewIfNeeded();
+  await coords.click();
+  assert.match(await pagina.textContent("#infoPop"), /°N/);
+  const tam = await coords.evaluate((b) => { const r = getComputedStyle(b, "::after"); return [b.getBoundingClientRect().width + 2 * -parseFloat(r.left), b.getBoundingClientRect().height + 2 * -parseFloat(r.top)]; });
+  assert.ok(tam[0] >= 44 && tam[1] >= 44, `zona táctil ${tam}`);
+  await pagina.click("#panelNombre");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true, "tocar fuera la cierra");
+  // Coordenadas y «Se cambia con 🪨 🚤 🤿» ya no se leen en la ficha.
+  assert.doesNotMatch(await pagina.locator("#panel").innerText(), /°N|Se cambia con/);
   await revisarAccesibilidad(pagina, "ficha del mapa con normas y chips plegados");
   assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();

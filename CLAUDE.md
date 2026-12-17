@@ -36,6 +36,30 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   ventana: está dentro del ⓘ del índice de pesca y solo se rellena en
   embarcación y submarina (en costa repetía la explicación). Tests:
   `test/menos-texto.test.js` (en tests.yml) y `test/navegador/tabla.test.mjs`.
+- **Paso 3, ⓘ común** (`assets/js/info-pop.js`, script clásico que cargan
+  index.html y tabla.html justo detrás de i18n.js): `InfoPop.boton(clave,
+  { titulo, etiqueta })` da `<button type="button" class="info"
+  data-info="clave" aria-expanded aria-controls="infoPop" aria-label>`; un
+  solo globo `#infoPop` (se crea al abrir), listeners delegados. Contenido:
+  `<template data-info-para="clave">` (inerte; se clona y se traduce con
+  `I18n.aplicar`, así que dentro vale `data-i18n`; el JS la rellena con
+  `InfoPop.poner(clave, texto|nodos)`) o, si no hay, el texto de la clave de
+  i18n. Cerrado por defecto; tocar abre/cierra, tocar fuera o Escape cierra
+  (Escape no cierra la ficha ni la hoja); ratón y Tab también abren. Icono
+  de 24 px con zona táctil de 44 px (`::after`). No guarda nada. Sustituye
+  al globo de las filas de /tabla (antes `.info-var`/`#infoVariable`) y a
+  los toggles `infoIndiceMarBtn`/`infoIndicePescaBtn` del mapa. Ficha del
+  mapa, ahora en ⓘ: coordenadas (junto al nombre), descripción de la
+  modalidad y «Se cambia con 🪨 🚤 🤿», nota de la ola (orilla / mar
+  abierto / cámara: `#panelOlaNota` sigue en el DOM, oculto), el porqué de
+  la presión (a la vista solo «→ estable»), fuente de los cebos y el porqué
+  de las mejores ventanas (las horas y el ⚠ de ola, a la vista).
+  «actualizado…» del índice de mar solo si caducó (la cabecera ya lo dice).
+  Los motivos de la ventana de actividad no se repiten si son los del
+  índice de pesca (misma hora, especie y spot: `vaEstado.indiceAhora`).
+  Cámara caída o que no carga: «📷 No disponible ahora ⓘ»
+  (`htmlCamaraNoDisponible`). Helpers en index.html: `infoConTexto`,
+  `infoConHtml`, `botonInfoMapa`.
 
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 

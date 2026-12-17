@@ -231,3 +231,22 @@ details.fuentes[open] > summary { color: var(--tinta); }
 details.fuentes a { color: inherit; text-decoration: underline; }
 /* Solo para lectores de pantalla (también en tabla.html). */
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ⓘ compartida (assets/js/info-pop.js, 2026-12-17): icono de 24 px con zona
+   táctil de 44 px (::after) y un solo globo #infoPop para todas. */
+button.info { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px -2px -4px 2px; padding: 0; border: 0; border-radius: 999px;
+  background: none; color: var(--acento); cursor: pointer; vertical-align: middle; flex-shrink: 0; font: inherit; }
+button.info::after { content: ""; position: absolute; inset: -10px; }
+button.info:hover, button.info[aria-expanded="true"] { background: var(--superficie-3); }
+button.info:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+button.info svg { display: block; }
+.info-pop { position: fixed; z-index: 3000; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; font-family: var(--f-texto); font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none;
+  background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-tarjeta); text-align: left; white-space: normal; }
+.info-pop[hidden] { display: none; }
+.info-pop strong { display: block; font-family: var(--f-titulo); font-size: 13.5px; margin-bottom: 3px; color: var(--acento); }
+.info-pop > span { display: block; }
+.info-pop a { color: var(--acento); text-decoration: underline; }
+.info-pop::before { content: ""; position: absolute; left: calc(var(--flecha-x, 20px) - 6px); width: 10px; height: 10px; background: var(--superficie);
+  border: 1px solid var(--linea-fuerte); transform: rotate(45deg); }
+.info-pop[data-lado="abajo"]::before { top: -6px; border-right: 0; border-bottom: 0; }
+.info-pop[data-lado="arriba"]::before { bottom: -6px; border-left: 0; border-top: 0; }
