@@ -25,10 +25,11 @@ const SPOTS = [
   { slug: "getxo", nombre: "Getxo", lat: 43.3443, lon: -3.0128, zona: ZONA },
 ];
 // Estado de las cámaras (/prevision `camaras`, tabla camara_estado): Bakio y
-// Getxo con señal, comprobadas ahora; Mundaka sin señal.
+// Getxo con señal, comprobadas ahora; Mundaka sin señal (la propia y el
+// enlace a Surfline, caído de verdad: así sigue siendo el sitio sin cámara).
 const camaras = () => {
   const ahora = new Date().toISOString();
-  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
+  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora }, "ext-surfline-mundaka": { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
 };
 const etiqueta = (ms) => new Date(ms).toLocaleString("sv-SE", { timeZone: ZONA }).replace(" ", "T").slice(0, 13) + ":00";
 
