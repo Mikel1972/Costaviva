@@ -78,16 +78,18 @@ function issuesMarketingAbiertos() {
   return JSON.parse(gh(["api", `repos/${REPO}/issues?labels=marketing&state=open&per_page=100`]));
 }
 
-// Deja en el árbol los MP4 (y hojas) de Issues abiertos y los GUARDAR más nuevos.
-function limpiar(issues) {
-  const dir = join(RAIZ, CARPETA);
+// Deja en el árbol los MP4 (y hojas) de Issues abiertos, los GUARDAR más nuevos
+// y el que se acaba de montar (`nuevo`): su Issue aún no existe y, si ya hay
+// borradores con fechas posteriores, por nombre no estaría entre los GUARDAR
+// (2026-12-17: se borró el del temporal del 18/12 antes de comitearlo).
+function limpiar(issues, nuevo = null, dir = join(RAIZ, CARPETA)) {
   if (!existsSync(dir)) return;
   const textos = issues.map((i) => i.body || "").join("\n");
   const mp4 = readdirSync(dir).filter((f) => f.endsWith(".mp4")).sort();
   const quedan = new Set(mp4.slice(-GUARDAR));
   for (const f of mp4) {
     const base = f.replace(/\.mp4$/, "");
-    if (quedan.has(f) || textos.includes(base)) continue;
+    if (quedan.has(f) || f === nuevo || textos.includes(base)) continue;
     for (const x of [f, `${base}-hoja.jpg`]) if (existsSync(join(dir, x))) rmSync(join(dir, x));
     console.log(`Borrado del árbol (sigue en el historial de git): ${f}`);
   }
@@ -289,7 +291,7 @@ async function preparar() {
       ...(cifras.pico?.hora ? { pico: cifras.pico.hora.slice(0, 10) } : {}), ...(elegido.clave != null ? { clave: elegido.clave } : {}), fichero: `${CARPETA}/${nombre}.mp4`, issue: null, creadoEn: pieza.creadoEn, modo: eleccion.modo });
     mkdirSync(dirname(RUTA_REGISTRO), { recursive: true });
     writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
-    limpiar(issues);
+    limpiar(issues, `${nombre}.mp4`);
   }
   console.log(`Pieza: ${tituloIssue(pieza)}\n${pieza.publicUrl}`);
   salida("generada", "true");
