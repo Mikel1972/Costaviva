@@ -6,6 +6,34 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Emails de Supabase Auth en es/en/pt (2026-12-14)
+
+Alta (Confirm signup), enlace para entrar (Magic link), «olvidé mi
+contraseña» (Reset password) y cambio de email (Change email address) en
+español, inglés y portugués europeo: `supabase/templates/<plantilla>.html` y
+los asuntos en `supabase/templates/asuntos.json`. Cuerpo y asunto son
+plantillas de Go que eligen con `user_metadata.idioma` (o, si falta,
+`condiciones_alta_idioma`); sin ninguno, español. `printf "%v"` dentro de
+`with .Data`: un metadato ausente no rompe el envío (probado con
+text/template y html/template de Go). **Viven en el panel de Supabase**
+(Authentication → Emails → Templates): no hay workflow con token de la API
+de gestión, así que un cambio aquí no llega solo; se vuelve a pegar.
+El asunto tiene un máximo de 255 caracteres en Supabase: los de
+`asuntos.json` usan una cabecera corta que solo mira `.Data.idioma`
+(pegados así por Mikel el 2026-12-14); el test lo comprueba.
+El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
+sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
+entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
+
+## Reels: nunca «mar vasco» (2026-12-14, Mikel, tras el comentario de un seguidor)
+
+El mar es el **golfo de Bizkaia**; si se habla de la costa, el
+**Cantábrico** («costa vasca» sí vale). `scripts/marketing/reels-datos/terminos.mjs`
+lo corrige en los pies de la pieza del robot (`construirPieza`) y en los
+rótulos de «Vacía el mar» (`rotulos()` de guiones.mjs), y
+`test/sin-mar-vasco.test.js` falla si aparece en los generadores, zonas,
+páginas o textos generados. Los Issues ya publicados no se tocan.
+
 ## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
 
 El vigía salía en rojo cada día desde el 11/12. Causas y arreglos:
@@ -583,9 +611,8 @@ infinitivo; tratamiento impersonal o "você" con moderación).
   en.js Y a pt.js. admin.html se queda en español a propósito.
 - **Pendiente (inventario, sin tocar)**: emails (`avisar-fin-prueba.js`:
   bienvenida, aviso y fin de prueba, enchufe; `_lib/invitaciones.js`:
-  invitación; `sos-alerta.js`: SOS a contactos; plantillas de Supabase Auth
-  —enlace de alta y "olvidé mi contraseña"— en el panel de Supabase, un solo
-  idioma), Stripe (productos y precios en EUR en el panel de Stripe,
+  invitación; `sos-alerta.js`: SOS a contactos; las plantillas de Supabase
+  Auth ya van en tres idiomas, ver «Emails de Supabase Auth en es/en/pt»), Stripe (productos y precios en EUR en el panel de Stripe,
   Checkout sin `locale` → idioma del navegador; textos del portal), avisos al
   admin (informe diario, altas: se quedan en español), nombres de spots, ríos,
   boyas, especies, normativa, reglas expertas y zona horaria Europe/Madrid
@@ -8890,6 +8917,57 @@ y el mar vuelve a 0 m; cierre de 2 s. El encuadre final se ajusta con
 final es todo azul: en la Nazaré, `rumboFinal: -15` con la costa a la
 derecha). Rótulos propios (`rotulos()`), test en `test/vacia-el-mar.test.js`.
 Para otros cañones junto a un pueblo (Kaikōura, Setúbal…): mismo patrón.
+
+**Variante «trepar la pared final»** (2026-12-14, Mikel tras ver la v2 de la
+Nazaré y Kaikōura: «más lento por el cañón», «subir la pared final como
+quien la escala», «salir al cielo viendo lo cerca que está la cabeza del
+faro»). Solo en las zonas con `trepar` (hoy `nazare`, `kaikoura` y `setubal`): `tiempos` propios (22,5 s + 2 de cierre); alto mirando el cañón
+vacío (`altoHasta`); entra en `entrada` y no por el fondo (menos cañón y más
+despacio: ~4 km/s de pico, antes más de 30); el punto mirado va por el fondo
+(`zEje`, metros por vértice, sacados de los datos: el test lo comprueba; la
+página acepta la altura del punto mirado en `vista` solo con `?grabar=1`),
+`dEjeFin`/`elevEjeFin` acercan la cámara al llegar; `trepar.ruta` ([x, y, z])
+sube del pie de la pared a la orilla con la cámara baja (`d`, `elev`) mirando
+pendiente arriba; sale al cielo retrocediendo hasta `centroFinal` con la
+cabecera y la costa juntas, y el mar vuelve. `farol` = etiqueta solo del reel
+(grabar-reel.mjs la añade al JSON de la zona en la grabación; la página
+pública no cambia) desde `desde` s, más su rótulo (cifra sacada de los datos
+y comprobada en el test): «Farol da Nazaré» (el canhão pasa de −150 m a
+0,93 km) y «Kaikōura Peninsula» (más de 1.000 m a menos de 5 km de la
+orilla). Kaikōura va más alto por dentro (`dEje` 40 → 18): su fondo de GEBCO
+suavizado, de cerca, es azul liso; su eje empieza ahora en el pie de la pared
+(x −22).
+
+### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
+
+- **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +
+  Copernicus DEM + DGT 2018, do Cabo Espichel a Tróia e mar adentro até ao
+  fim do canhão (caja −10,05/−8,72 × 37,98/38,58; ×3 en vertical; 7 MB).
+  Cifras de los datos: «Canhão de Setúbal» a −4.272 m (rótulo «mais de
+  4.200 m»), cabeza del cañón a −349 m a ~10 km de la costa de Tróia; el eje
+  pasa a ~17 km al sur de Sesimbra (−980 m). Región:
+  `regiones/canhao-setubal.json`. Sesimbra y no Cascais: Cascais está sobre
+  el cañón de Lisboa, no el de Setúbal.
+- **Reel** (`setubal` en `ZONAS_REEL`, patrón ciudad-cañón): la cabecera está a
+  25 km de Sesimbra y la plataforma de delante es lisa, así que el guion tiene
+  tres opciones nuevas de `guionCiudadCanon` (sin ellas, igual que antes):
+  `haciaInicio`/`rumboInicio`/`dSalida` (0-4 s mirando al sur, al cañón
+  que aparece delante de la villa, subiendo más deprisa) y `centroFinal` (el
+  punto mirado al final, fuera del eje: la bahía, la Arrábida, Setúbal y
+  Tróia llenándose, `rumboFinal: -10`).
+- **Reel v3** (14/12, Mikel: lo mismo que en la Nazaré): `trepar` también
+  aquí. Entra en el eje a −1.000 m (x 25: 17 km de cañón en 6 s), trepa la
+  pared de la cabeza hacia el este (de −346 m a la plataforma a −50 m en
+  ~5 km; la pared no llega a la orilla: el test lo admite con
+  `orilla: false`) y sale al cielo mirando a tierra desde el mar
+  (`centroFinal [46,5, 2,6]`, `rumboFinal: -78`) con la cabeza y la costa en
+  el encuadre. Etiqueta y rótulo del reel: «Praia do Carvalhal» (Grândola,
+  38,3056 N −8,7805 O), la tierra más cercana a la cabeza según los datos
+  (Sesimbra a 24 km, Cabo Espichel a 30, la punta de Tróia a 21): «Em frente
+  à Praia do Carvalhal · mais de 300 m a menos de 10 km» (−300 m a 9,3 km;
+  el test lo comprueba).
+- Robot: zona `pt-setubal` (mercado `pt`, solo `vacia`, máscara en
+  `mascaras/`). Borrador del 29/12 en Issue aparte (`soloManual`, cuenta `pt`).
 
 ## Egress de Supabase: nada lee el bucket sin copia (2026-12-14, aviso de restricción para el 21 dic)
 

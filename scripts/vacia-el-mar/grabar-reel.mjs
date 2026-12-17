@@ -13,9 +13,10 @@
 //   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros 0,90,300] [--patron ciudad-cañon|tipo]
 // Con --cuadros solo saca esos PNG (para afinar el guion).
 import { chromium } from "playwright";
-import { mkdirSync, rmSync, statSync, existsSync } from "node:fs";
+import { mkdirSync, rmSync, statSync, existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { prepararContexto, ORIGEN } from "../../test/navegador/web.mjs";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
 import { GUIONES_ZONAS, ZONAS_REEL, guionCiudadCanon, guionTipo } from "./guiones.mjs";
@@ -154,6 +155,18 @@ const navegador = await chromium.launch({
 const ctx = await navegador.newContext({ viewport: { width: W, height: ALTO_UTIL }, deviceScaleFactor: DPR, reducedMotion: "reduce", locale: pagina.idioma });
 await prepararContexto(ctx, { conSesion: false });
 const p = await ctx.newPage();
+// Etiqueta solo del reel (`farol` de la zona en guiones.mjs, p. ej. «Farol da
+// Nazaré»): se añade al JSON de la zona SOLO en esta grabación; la página
+// pública no cambia. Con `desde` (s) no sale antes de ese momento.
+const farol = ZONAS_REEL[zona]?.farol;
+if (farol) {
+  const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+  await p.route(`**/assets/vacia-el-mar/zonas/${zona}.json*`, (route) => {
+    const Dz = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
+    Dz.etiquetas.unshift({ texto: farol.texto, sub: null, tipo: "pueblo", x: farol.x, y: farol.y, alt_m: farol.alt_m ?? 0 });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Dz) });
+  });
+}
 const errores = [];
 p.on("pageerror", (e) => errores.push(e.message));
 await p.goto(`${ORIGEN}${pagina.ruta}?grabar=1`, { waitUntil: "load" });
@@ -186,7 +199,10 @@ const t0 = Date.now();
 for (const i of lista) {
   if (process.env.SEGUIR && !soloCuadros && existsSync(join(carpeta, `f${String(i).padStart(4, "0")}.png`))) continue;
   const e = G.guion(i / FPS, v, D);
-  await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo); }, e);
+  await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo, e.z ?? 0); }, e);
+  if (farol?.desde !== undefined) await p.evaluate(([texto, ver]) => {
+    for (const el of document.querySelectorAll(".et")) if (el.querySelector(".txt")?.firstChild?.textContent === texto) el.style.visibility = ver ? "" : "hidden";
+  }, [farol.texto, i / FPS >= farol.desde]);
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
   const limite = Date.now() + 30000;
   await p.waitForTimeout(260);
