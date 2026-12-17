@@ -69,6 +69,14 @@ on:
         description: "Ensayo: solo el vídeo como artefacto, sin comitear ni abrir Issue"
         type: boolean
         default: false
+      fecha:
+        description: "Día de publicación pedido (AAAA-MM-DD); manda sobre lo aprendido. Vacío = el robot elige día y hora con lo aprendido (franjas.mjs)"
+        required: false
+        type: string
+      hora:
+        description: "Hora pedida (HH:MM, hora del mercado), solo con fecha; vacío = la mejor franja aprendida ese día"
+        required: false
+        type: string
       hasta:
         description: "Ensayo: datos hasta este día (AAAA-MM-DD; p. ej. un verano pasado para el bonito); vacío = hoy"
         required: false
@@ -180,7 +188,8 @@ jobs:
           ZONA: ${{ inputs.zona }}
           FORMATO: ${{ matrix.formato || inputs.formato }}
           CANDIDATAS: ${{ matrix.candidatas }}
-          FECHA: ${{ matrix.fecha }}
+          FECHA: ${{ matrix.fecha || inputs.fecha }}
+          HORA: ${{ inputs.hora }}
           GANCHO: ${{ inputs.gancho }}
           ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
           HASTA: ${{ inputs.hasta }}
@@ -188,10 +197,12 @@ jobs:
           for v in "$MERCADO" "$ZONA" "$FORMATO" "$GANCHO" "$HASTA" "$FECHA"; do
             [[ -z "$v" || "$v" =~ ^[a-z0-9-]+$ ]] || { echo "::error::valor no válido: $v"; exit 1; }
           done
+          [[ -z "$HORA" || "$HORA" =~ ^[0-9]{2}:[0-9]{2}$ ]] || { echo "::error::hora no válida: $HORA"; exit 1; }
           [[ -z "$CANDIDATAS" || "$CANDIDATAS" =~ ^[a-z0-9,-]+$ ]] || { echo "::error::candidatas no válidas"; exit 1; }
           A=(preparar --mercado "$MERCADO")
           [ -n "$CANDIDATAS" ] && A+=(--candidatas "$CANDIDATAS")
           [ -n "$FECHA" ] && A+=(--fecha "$FECHA")
+          [ -n "$FECHA" ] && [ -n "$HORA" ] && A+=(--hora "$HORA")
           [ -n "$ZONA" ] && A+=(--zona "$ZONA")
           [ -n "$FORMATO" ] && A+=(--formato "$FORMATO")
           [ -n "$GANCHO" ] && A+=(--gancho "$GANCHO")
@@ -238,6 +249,15 @@ jobs:
             sleep 20
           done
           echo "::warning::El vídeo aún no responde en costaviva.org (despliegue lento); el Issue se abre igual."
+
+      # Revisión con lo aprendido (revision.mjs): si el vídeo no la pasa, no
+      # hay Issue; lo aprendido y la revisión fallida ya están comiteados, y
+      # la ejecución queda en rojo con el motivo (no en silencio).
+      - name: Borrador parado por la revisión
+        if: ${{ steps.preparar.outputs.revision == 'fallida' }}
+        run: |
+          echo "::error::El reel no pasó la revisión (gancho en el fotograma 0, primer fotograma, cierre ≤ 2 s, portada o cañón). Motivos en el resumen de la ejecución y en datos-robots/marketing/reels-revision-fallida.json."
+          exit 1
 
       - name: Abrir el Issue de borrador
         if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}

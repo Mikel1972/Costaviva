@@ -99,13 +99,15 @@ export function tituloIssue(p) {
 }
 
 // porque: líneas de texto (elección del robot y cifras), sin datos personales.
-export function cuerpoIssue(p, porque = []) {
+// motivoHora: por qué ese día y esa hora (franjas.mjs), a la vista.
+export function cuerpoIssue(p, porque = [], { motivoHora = null } = {}) {
   const zona = p.mercado === "nz" ? "hora de Nueva Zelanda" : p.mercado === "pt" ? "hora de Portugal" : "hora de España";
   return [
     `Pieza preparada para **${p.dia} ${ddmm(p.fecha)} a las ${p.hora}** (${zona}). Aún no se ha publicado nada.`,
     "",
     "**Borrador del robot de reels de datos: solo sale a mano, con el sí de Mikel** (la publicación automática lo salta aunque se active).",
     "",
+    ...(motivoHora ? [`🕒 ${motivoHora}`, ""] : []),
     ...(p.mercado === "pt" ? ["⏸ **Pendiente de cuenta de Instagram de Portugal**: no se publica en la cuenta de España. «Publicar post de Instagram» la rechaza mientras no existan `META_IG_BUSINESS_ACCOUNT_ID_PT`, `META_PAGE_ID_PT` y el secret `META_PAGE_ACCESS_TOKEN_PT`.", ""] : []),
     ...(p.mercado === "nz" ? ["⏸ **Solo para la cuenta de Nueva Zelanda (@costaviva.nz)**: no se publica en la de España. «Publicar post de Instagram» la rechaza mientras no existan `META_IG_BUSINESS_ACCOUNT_ID_NZ`, `META_PAGE_ID_NZ` y el secret `META_PAGE_ACCESS_TOKEN_NZ`.", ""] : []),
     `🎬 Vídeo: ${p.publicUrl}`,

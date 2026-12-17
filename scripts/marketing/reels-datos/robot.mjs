@@ -7,6 +7,8 @@
 //   node robot.mjs preparar --mercado es|nz|pt [--candidatas z1,z2] [--fecha AAAA-MM-DD] [--zona id] [--formato id] [--gancho id] [--semilla n] [--ensayo dir] [--datos dir] [--solo-disparadores]
 //       (--solo-disparadores: solo si algún disparador salta —temporal, afloramiento,
 //        pluma de río, viento del finde—; si no, nada)
+//       (--fecha AAAA-MM-DD [--hora HH:MM]: día (y hora) pedidos; mandan sobre lo
+//        aprendido. Sin ellos, franjas.mjs elige día y hora con lo aprendido)
 //       (--hasta AAAA-MM-DD: datos hasta ese día, para ensayos fuera de temporada;
 //        --ignorar-disparador, solo con --ensayo: monta el vídeo con los datos
 //        de hoy aunque el disparador no salte, para ver cómo queda)
@@ -24,21 +26,29 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, appendFile
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { elegir, azar, preferenciasGancho } from "./aprendizaje.mjs";
+import { elegir, azar, preferenciasGancho, bloqueadosPorRevision } from "./aprendizaje.mjs";
+import { elegirFranja } from "./franjas.mjs";
+import { medirVideo, revisar } from "./revision.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
 import { diasEntre } from "./calendario.mjs";
-import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA, HORA } from "./pieza.mjs";
+import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
 import { permitido, repiteFormato } from "./calendario.mjs";
-import { RUTA_METRICAS, RUTA_REGISTRO, leerJson } from "./metricas.mjs";
+import { RUTA_METRICAS, RUTA_REGISTRO, RUTA_APRENDIZAJE, leerJson } from "./metricas.mjs";
 import { extraerPieza } from "../pieza-issue.mjs";
-import { planComun, fechaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
+import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
 const PY = process.env.PYTHON || "python3";
 const REPO = process.env.GITHUB_REPOSITORY || "Mikel1972/costaviva";
 const TMP = process.env.RUNNER_TEMP || tmpdir();
-const GUARDAR = 6; // MP4 que se quedan en el árbol además de los de Issues abiertos
+// Borradores que no pasaron la revisión (revision.mjs): esa combinación
+// formato|zona no se vuelve a proponer en 60 días, salvo a mano.
+const RUTA_REVISION = join(RAIZ, "datos-robots", "marketing", "reels-revision-fallida.json");
+const GUARDAR = 6;
+// Portada de los reels de video.py: a 1,5 s, con la pregunta, la cifra y el
+// mapa ya en movimiento (sin portada, Instagram usa el fotograma 0).
+const PORTADA_VIDEO_MS = 1500; // MP4 que se quedan en el árbol además de los de Issues abiertos
 
 function args() {
   const a = {};
@@ -125,13 +135,21 @@ async function preparar() {
   // --fecha (la secuencia común de los tres países): ese día, a la hora del mercado.
   const fechaFija = typeof a.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.fecha) ? a.fecha : null;
   const candidatas = typeof a.candidatas === "string" ? a.candidatas.split(",").filter((z) => /^[a-z0-9-]+$/.test(z)) : null;
+  const horaFija = fechaFija && typeof a.hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.hora) ? a.hora : null;
+  const aprendido = leerJson(RUTA_APRENDIZAJE, {});
+  // Día y hora con lo aprendido (franjas.mjs, 2026-12-17): desde el primer
+  // día posible (antelación, cadaDias), la mejor franja de los 7 siguientes
+  // libres; los disparadores, el primer día libre (tienen que salir antes del
+  // pico), a la mejor hora. --fecha (y --hora) mandan.
   const hueco = (f, z) => {
-    if (fechaFija) return { fecha: fechaFija, hora: HORA[z.mercado] };
     let desde = f.antelacionDias ?? 2;
+    const hoyZ = fechaLocal(new Date(), ZONA_HORARIA[z.mercado]);
     const previa = f.cadaDias ? registro.filter((p) => p.formato === f.id && (p.mercado || "es") === z.mercado && p.fecha).map((p) => p.fecha).sort().at(-1) : null;
-    if (previa) desde = Math.max(desde, diasEntre(fechaLocal(new Date(), ZONA_HORARIA[z.mercado]), previa) + f.cadaDias);
-    return proponerHueco({ mercado: z.mercado, ocupadas, desde });
+    if (previa) desde = Math.max(desde, diasEntre(hoyZ, previa) + f.cadaDias);
+    const primero = proponerHueco({ mercado: z.mercado, ocupadas, desde }).fecha;
+    return elegirFranja({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercado: z.mercado, desde: primero, dias: f.disparador ? 1 : 7, ocupadas, aprendido, fecha: fechaFija, hora: horaFija });
   };
+  const bloqueados = bloqueadosPorRevision(leerJson(RUTA_REVISION, []).filter((x) => (x.mercado || "es") === mercado), fechaLocal(new Date(), ZONA_HORARIA[mercado]));
   const ultimaZona = registro.at(-1)?.zona ?? null;
   const hoy = typeof a.hasta === "string" ? a.hasta : fechaLocal(new Date(), ZONA_HORARIA[mercado]);
   const ignorarDisparador = Boolean(ensayo && a["ignorar-disparador"]);
@@ -181,7 +199,7 @@ async function preparar() {
 
   // 2. Lo normal: el aprendizaje elige formato y zona.
   if (!elegido) {
-    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy });
+    eleccion = elegir({ formatos: FORMATOS, zonas: zonasJson.zonas, mercado, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), forzar, hoy, bloqueados });
     // Secuencia común: solo las zonas que eligió el plan, en su orden.
     if (candidatas) eleccion = { ...eleccion, modo: "secuencia", candidatos: candidatas.map((z) => eleccion.candidatos.find((c) => c.zona === z)).filter(Boolean) };
     console.log(`Elección (${eleccion.modo}, tirada ${eleccion.tirada ?? "-"}): ${eleccion.candidatos.slice(0, 5).map((c) => `${c.formato}/${c.zona}=${c.valor}`).join(", ")}`);
@@ -215,11 +233,11 @@ async function preparar() {
   }
   if (!elegido) throw new Error("ninguna de las zonas candidatas dio un reel honesto");
   const { c, f, zona, npz, cifras, g } = elegido;
-  const { fecha, hora } = elegido.hueco;
+  const { fecha, hora, motivo: motivoHora } = elegido.hueco;
   const nombre = nombreFichero({ fecha, formato: f.id, zona: zona.id });
   const camp = campana({ fecha, formato: f.id, zona: zona.id });
   const pieza = construirPieza({
-    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho, clip: f.clip, portadaMs: g.portadaMs ?? cifras?.portadaMs ?? null,
+    fecha, hora, mercado: zona.mercado, formato: f.id, zona: zona.id, gancho: g.gancho, clip: f.clip, portadaMs: g.portadaMs ?? cifras?.portadaMs ?? (f.renderizar ? null : PORTADA_VIDEO_MS),
     captionInstagram: f.pie(g, zona, cifras, { campana: camp, red: "instagram" }),
     captionFacebook: f.pie(g, zona, cifras, { campana: camp, red: "facebook" }),
   });
@@ -231,18 +249,43 @@ async function preparar() {
   else py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),
     "--hoja", join(destino, `${nombre}-hoja.jpg`), "--semilla", String(semilla % 16)]);
 
+  // Revisión con lo aprendido (revision.mjs): gancho en el fotograma 0,
+  // primer fotograma con fondo, cierre ≤ 2 s, portada y, en «Vacía el mar»,
+  // nada de más de 3 s metidos en el cañón viendo solo azul.
+  const mp4 = join(destino, `${nombre}.mp4`);
+  const medida = medirVideo(mp4);
+  const problemas = revisar({ pieza, formato: f.id, m: medida });
+  if (problemas.length) {
+    for (const x of problemas) console.log(`${ensayo ? "::warning::" : "::error::"}Revisión: ${x}`);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Revisión del reel ${f.id}/${zona.id}: ${ensayo ? "avisos (ensayo)" : "NO sale"}\n\n${problemas.map((x) => `- ${x}`).join("\n")}\n`);
+    if (!ensayo) {
+      // El vídeo no se comitea ni se abre Issue; la combinación queda fuera 60 días.
+      for (const x of [mp4, join(destino, `${nombre}-hoja.jpg`)]) rmSync(x, { force: true });
+      const fallidas = leerJson(RUTA_REVISION, []);
+      fallidas.push({ formato: f.id, zona: zona.id, mercado: zona.mercado, fecha: fechaLocal(new Date(), ZONA_HORARIA[zona.mercado]), problemas });
+      mkdirSync(dirname(RUTA_REVISION), { recursive: true });
+      writeFileSync(RUTA_REVISION, JSON.stringify(fallidas.slice(-50), null, 1) + "\n");
+      salida("generada", "false");
+      salida("revision", "fallida");
+      return;
+    }
+  } else console.log(`Revisión: OK (gancho en el fotograma 0, cierre ${medida.colaS} s, portada ${pieza.portadaMs ?? pieza.portadaUrl}).`);
+
   const porque = [
+    motivoHora,
     `Elección: **${eleccion.modo}** (${{ explotar: "lo que mejor puntúa", explorar: "probar lo menos probado", disparador: "sus datos lo piden (disparador)", "a mano": "pedida a mano" }[eleccion.modo] || ""}); formato \`${f.id}\`, zona \`${zona.id}\` (valor ${c.valor}, ${c.usos} borradores antes).`,
     `Gancho: \`${g.gancho}\` (umbral superado con datos reales). Otras candidatas: ${eleccion.candidatos.slice(1, 4).map((x) => `${x.zona} (${x.valor})`).join(", ") || "ninguna"}.`,
     ...(f.porque ? f.porque(g, cifras) : []),
     `Formatos vetados por el aprendizaje: ${(metricas.resumen?.vetados || []).join(", ") || "ninguno"}.`,
   ];
   const rutaPieza = join(TMP, "reel-datos-pieza.json");
-  writeFileSync(rutaPieza, JSON.stringify({ pieza, porque }, null, 1));
+  writeFileSync(rutaPieza, JSON.stringify({ pieza, porque, motivoHora }, null, 1));
   if (ensayo) {
-    writeFileSync(join(ensayo, "issue.md"), `# ${tituloIssue(pieza)}\n\n${cuerpoIssue(pieza, porque)}\n`);
+    const avisos = problemas.length ? `\n\n## Revisión (en un borrador de verdad, NO saldría)\n\n${problemas.map((x) => `- ${x}`).join("\n")}\n` : "";
+    writeFileSync(join(ensayo, "issue.md"), `# ${tituloIssue(pieza)}\n\n${cuerpoIssue(pieza, porque, { motivoHora })}\n${avisos}`);
   } else {
     registro.push({ campana: pieza.campana, formato: f.id, zona: zona.id, idioma: zona.idioma, mercado: zona.mercado, gancho: g.gancho, fecha, hora,
+      duracionS: medida.duracionS,
       ...(cifras.pico?.hora ? { pico: cifras.pico.hora.slice(0, 10) } : {}), ...(elegido.clave != null ? { clave: elegido.clave } : {}), fichero: `${CARPETA}/${nombre}.mp4`, issue: null, creadoEn: pieza.creadoEn, modo: eleccion.modo });
     mkdirSync(dirname(RUTA_REGISTRO), { recursive: true });
     writeFileSync(RUTA_REGISTRO, JSON.stringify(registro, null, 1) + "\n");
@@ -256,8 +299,8 @@ async function preparar() {
 
 function abrirIssue() {
   const a = args();
-  const { pieza, porque } = JSON.parse(readFileSync(a.pieza, "utf8"));
-  const cuerpo = JSON.stringify({ title: tituloIssue(pieza), body: cuerpoIssue(pieza, porque), labels: ["marketing"] });
+  const { pieza, porque, motivoHora } = JSON.parse(readFileSync(a.pieza, "utf8"));
+  const cuerpo = JSON.stringify({ title: tituloIssue(pieza), body: cuerpoIssue(pieza, porque, { motivoHora }), labels: ["marketing"] });
   const r = JSON.parse(gh(["api", "-X", "POST", `repos/${REPO}/issues`, "--input", "-"], cuerpo));
   console.log(`Issue #${r.number}: ${r.html_url}`);
   const registro = leerJson(RUTA_REGISTRO, []);
@@ -278,7 +321,9 @@ function plan() {
   const registro = leerJson(RUTA_REGISTRO, []);
   const semilla = Number.isFinite(+a.semilla) && a.semilla !== true ? +a.semilla : Math.floor(Date.now() / 3600000);
   const hoyDe = (m) => fechaLocal(new Date(), ZONA_HORARIA[m]);
-  const p = planComun({ formatos: FORMATOS, zonas: zonasJson.zonas, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), hoyDe, mercados });
+  const aprendido = leerJson(RUTA_APRENDIZAJE, {});
+  const bloqueados = bloqueadosPorRevision(leerJson(RUTA_REVISION, []), hoyDe("es"));
+  const p = planComun({ formatos: FORMATOS, zonas: zonasJson.zonas, resumen: metricas.resumen, historial: registro, aleatorio: azar(semilla), hoyDe, mercados, bloqueados });
   console.log(`Formato del día: ${p.formato ?? "ninguno"} (${p.modo})`);
   for (const s of p.saltados) console.log(`  ${s.mercado}: se salta (${s.motivo})`);
   if (!p.piezas.length) { salida("matriz", JSON.stringify({ include: [] })); salida("hay", "false"); return; }
@@ -290,9 +335,12 @@ function plan() {
     if (previa) desde = Math.max(desde, diasEntre(hoyDe(m), previa) + f.cadaDias);
     return proponerHueco({ mercado: m, ocupadas, desde }).fecha;
   };
-  const fecha = fechaComun({ mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas });
+  // El día común: la mejor franja aprendida para el formato en el mercado guía (franjas.mjs).
+  const dia = diaComun({ formato: f.id, nombreFormato: f.nombre?.es || f.id, mercados: p.piezas.map((x) => x.mercado), desdeDe, ocupadas, aprendido });
+  const fecha = dia.fecha;
+  console.log(`  ${dia.motivo}`);
   const include = p.piezas.map((x) => ({ mercado: x.mercado, formato: p.formato, candidatas: x.candidatas.join(","), fecha }));
-  for (const x of include) console.log(`  ${x.mercado}: ${x.formato} en ${x.candidatas} el ${x.fecha} a las ${HORA[x.mercado]}`);
+  for (const x of include) console.log(`  ${x.mercado}: ${x.formato} en ${x.candidatas} el ${x.fecha} (cada mercado, su mejor hora ese día)`);
   salida("matriz", JSON.stringify({ include }));
   salida("hay", "true");
 }
