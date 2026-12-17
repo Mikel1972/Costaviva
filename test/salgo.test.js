@@ -1,0 +1,87 @@
+// «¿Salgo?» (2026-12-17, paso 6 de «hay mucha letra», Mikel: «ejecuta todo»):
+// arriba de la ficha del mapa, los dos índices con su ⓘ, 4 baldosas (ola,
+// viento, marea, agua), una línea con nubes, lluvia, presión y corriente, el
+// botón «📋 Hora a hora» y la webcam. Las tarjetas de antes, plegadas en
+// «Más datos». Lo que debe verse siempre (LINZ, ⛔ reservas) sigue fuera del
+// plegable. Sin red ni DOM; la parte de navegador está en
+// test/navegador/tabla.test.mjs.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
+const HTML = leer("index.html");
+const DIC = Object.fromEntries(["es", "en", "pt"].map((l) => [l, leer(`assets/i18n/${l}.js`)]));
+const valor = (l, k) => DIC[l].match(new RegExp(`"${k.replace(/\./g, "\\.")}": "([^"]*)"`))?.[1];
+
+const ini = HTML.indexOf('<section class="salgo" id="panelSalgo"');
+const fin = HTML.indexOf("</section>", ini);
+const SALGO = HTML.slice(ini, fin);
+const MAS = HTML.slice(HTML.indexOf('<details class="tarjeta normas-plegadas mas-datos" id="panelMasDatos">'), HTML.indexOf("</details>", HTML.indexOf('id="panelMasDatos"')));
+
+test("la cabecera va arriba de la ficha, antes de todo lo demás", () => {
+  assert.ok(ini > HTML.indexOf('id="panelBtnFavorito"'));
+  for (const id of ["panelReservasNZ", "panelNormativaNZ", "panelAvisosAgua", "panelMasDatos", "pescaModalidades", "panelFuentes"]) {
+    assert.ok(HTML.indexOf(`id="${id}"`) > fin, `${id} va debajo de «¿Salgo?»`);
+  }
+});
+
+test("los dos índices, cada uno con número, palabra y su ⓘ", () => {
+  assert.match(SALGO, /<h3 class="salgo-titulo" id="salgoTitulo" data-i18n="mapa\.salgo\.titulo">¿Salgo\?<\/h3>/);
+  assert.match(SALGO, /id="salgoMar" data-nivel="sd">[\s\S]*id="panelIndice"[\s\S]*id="salgoMarPalabra"[\s\S]*id="infoIndiceMarBtn" data-info="mapa\.panel\.explica_indice_mar"/);
+  assert.match(SALGO, /id="salgoPesca" data-nivel="sd">[\s\S]*id="salgoPescaNum"[\s\S]*id="salgoPescaEspecie"[\s\S]*data-info="mapa\.info\.indice_pesca"/);
+  assert.match(HTML, /mapa\.leyenda\.tranquilo", medio: "mapa\.leyenda\.moderado", malo: "mapa\.leyenda\.agitado"/);
+  assert.match(HTML, /document\.getElementById\("salgoPesca"\)\.dataset\.nivel = NivelIndice\.nivelPesca\(valor\);/);
+  // Una sola caja grande de índice de mar: la de antes desaparece.
+  assert.doesNotMatch(HTML, /data-i18n="mapa\.panel\.indice_mar"/);
+  // El índice de pesca es Premium: sin Premium, tampoco en la cabecera.
+  assert.match(HTML, /#panel\.sin-premium #salgoPesca \{ display: none; \}/);
+});
+
+test("4 baldosas grandes con icono y una línea compacta; nombres para el lector de pantalla", () => {
+  const ids = [...SALGO.matchAll(/<li class="salgo-baldosa" id="(\w+)"><span class="salgo-ico" aria-hidden="true">([^<]+)<\/span><span class="solo-lector" data-i18n="mapa\.salgo\.\w+">/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(ids, [["salgoOla", "🌊"], ["salgoViento", "💨"], ["salgoMarea", "〰"], ["salgoAgua", "🌡"]]);
+  assert.match(SALGO, /id="salgoOlaOrilla" hidden data-i18n="mapa\.salgo\.orilla">🏖 orilla/);
+  assert.match(HTML, /document\.getElementById\("salgoOlaOrilla"\)\.hidden = !olaEnOrillaSpot\(s\);/);
+  assert.match(SALGO, /<p class="salgo-linea" id="salgoLinea"><span id="salgoNubes"><\/span><span id="salgoLluvia"><\/span><span id="salgoPresion"><\/span><span id="salgoCorriente"><\/span><\/p>/);
+  for (const [id, icono] of [["salgoNubes", "☁"], ["salgoLluvia", "🌧"], ["salgoPresion", "⏲"], ["salgoCorriente", "🧭"]]) {
+    assert.match(HTML, new RegExp(`datoLineaSalgo\\("${id}", "${icono}", "mapa\\.salgo\\.`));
+  }
+  assert.match(HTML, /<span aria-hidden="true">\$\{icono\}<\/span><span class="solo-lector">\$\{escVA\(I18n\.t\(clave\)\)\}:<\/span>/);
+  // Rachas: la serie horaria las pide al proxy (como /tabla) y solo se pintan con dato.
+  assert.match(HTML, /hourly=windspeed_10m,winddirection_10m,wind_gusts_10m,pressure_msl,precipitation&windspeed_unit=kmh/);
+  assert.match(HTML, /rachas: tiempo\.hourly\.wind_gusts_10m\?\.\[i\] \?\? null,/);
+  assert.match(HTML, /if \(!Number\.isFinite\(r\)\) return;/);
+  // Móvil primero: 4 columnas que encogen (minmax 0), 2 en pantallas muy estrechas.
+  assert.match(HTML, /\.salgo-baldosas \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(HTML, /@media \(max-width: 340px\) \{ \.salgo-baldosas \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \} \}/);
+});
+
+test("«📋 Hora a hora» y la webcam justo después; Windy sigue fuera del bloque Premium", () => {
+  const b = SALGO.indexOf('id="btnHojaPrevision"');
+  assert.ok(b > SALGO.indexOf('id="salgoLinea"'));
+  assert.ok(SALGO.indexOf('id="panelWebcamBox"') > b && SALGO.indexOf('id="panelWindyBox"') > SALGO.indexOf('id="panelWebcamBox"'));
+  for (const l of ["es", "pt"]) assert.equal(valor(l, "hoja.boton"), "📋 Hora a hora");
+  assert.equal(valor("en", "hoja.boton"), "📋 Hour by hour");
+});
+
+test("LINZ «not official» a la vista en la cabecera; ⛔ reservas fuera del plegable", () => {
+  assert.match(SALGO, /<div class="etq" id="panelMareaFuente" hidden/);
+  assert.doesNotMatch(MAS, /panelMareaFuente|panelReservasNZ|panelAvisosAgua/);
+});
+
+test("el detalle de siempre, plegado y con sus ids", () => {
+  assert.match(MAS, /<summary class="etq" data-i18n="mapa\.salgo\.mas_datos">/);
+  for (const id of ["panelOla", "panelOlaNota", "panelOlaReal", "panelViento", "panelMarea", "panelMareaCoef", "panelMareaMedida", "panelCorriente", "panelTempAgua", "panelNubosidad", "panelPrecipitacion", "panelPresion"]) {
+    assert.match(MAS, new RegExp(`id="${id}"`), id);
+  }
+  assert.match(HTML, /pintarWebcam\(s\.slug, s\.nombre\);\n  pintarVentanaActividad\(s\);\n  pintarSalgo\(s\);/);
+});
+
+test("claves nuevas en es, en y pt (portugués de Portugal)", () => {
+  const claves = ["titulo", "mar", "pesca", "ola", "viento", "marea", "agua", "agua_sub", "orilla", "rachas", "nubes", "lluvia", "presion", "corriente", "mas_datos"].map((k) => `mapa.salgo.${k}`);
+  for (const l of ["es", "en", "pt"]) for (const k of claves) assert.ok(valor(l, k), `${l}: ${k}`);
+  assert.equal(valor("pt", "mapa.salgo.titulo"), "Saio?");
+  assert.equal(valor("pt", "mapa.salgo.rachas"), "rajadas {v}");
+  for (const l of ["es", "en", "pt"]) assert.match(valor(l, "mapa.salgo.rachas"), /\{v\}/);
+});
