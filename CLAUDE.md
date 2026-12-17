@@ -9051,6 +9051,34 @@ entra hasta que sube al cielo, con `dEje` 20 → 14: paredes y borde de la
 plataforma legibles. Son ganchos solo de la grabación
 (`__vaciaElMar.luz`/`realce` con `?grabar=1`); la página no cambia.
 
+### Patrón «costa-cañón»: Cantabria v2 (2026-12-17, Mikel)
+
+Mikel rechazó la v1 de Cantabria (8-14 s de azul oscuro liso, sin vuelo por
+un cañón): «haz como el otro [el vasco]. Vete al cañón a un punto más al
+norte y vuelve por él para salir en Santander. La visual aérea del principio
+debe mostrar la costa y el cañón en su totalidad y pon algunos letreros con
+la profundidad y algún punto». `guionCostaCanon` de `guiones.mjs` (zona con
+`patron: "costa-cañon"`, tiempos en `TIEMPOS_COSTA`): 0-4,5 s aérea de toda
+la costa y los cañones, norte arriba (`aerea`: [x, y, d, elev]), el mar vacío
+en 4,5 s para que los cañones salgan ya en la aérea; 4,5-7 baja al punto del
+cañón mar adentro y gira hacia la costa; 7-16 sube por el `eje` (orden del
+vuelo) con el punto mirado en el fondo (`zEje`, de los datos) y, solo en la
+grabación, luz rasante de lado (`luzCanon`) y la rampa de color más clara
+(`colorCanon`; `luz()` y `color()` de `window.__vaciaElMar` con `?grabar=1`):
+a −3.600 m el azul de la página es casi negro; 16-19 sale por la cabecera al
+puerto con el mar a `nivelPuerto`; 19,5-21,7 vuelve el mar. 22 s + 2 de cierre.
+
+- **Zona `cantabria` v2** (`version: 2` en `ZONAS` de `preparar.mjs`: los
+  ficheros pasan a `cantabria-v2*`): toda la costa, de San Vicente de la
+  Barquera a Castro Urdiales, y mar adentro hasta 44,22° N, con teselas de
+  100 m también en lo hondo (`corte_detalle: -4300`; con la rejilla de 300 m
+  el cañón era un azul liso). 4,8 MB.
+- **Nombres de los cañones**: gacetero de Marine Regions (nombres de GEBCO/
+  SCUFN): «Santander Canyon» (MRGID 4714, 44,0 N −3,633) y «Torrelavega
+  Canyon» (MRGID 4717, 44,283 N −4,0); el eje sale de EMODnet (camino más
+  hondo). Cifras de las etiquetas (EMODnet): cañón de Santander −3.602 m,
+  cabecera −706 m a 24,9 km de Santander, cañón de Torrelavega −4.124 m.
+
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 
 - **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +

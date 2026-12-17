@@ -105,10 +105,11 @@ FINAS = {
         "caja": (-8.745, 42.228, -8.700, 42.250),
         "pueblos": {"Vigo": (-8.7226, 42.2406)},
     },
-    # Santander: la bahía y Puerto Chico (el reel llega ahí con el mar a −10 m).
+    # Santander: la bahía, Puerto Chico, el Sardinero y Cabo Mayor (el reel v2
+    # sube por el cañón de Santander y sale aquí, 2026-12-17).
     "cantabria": {
         "fuente": "pnoa", "lado_km": 1.6, "px": 1024, "franja_km": 1.5,
-        "caja": (-3.830, 43.440, -3.772, 43.478),
+        "caja": (-3.830, 43.440, -3.770, 43.496),
         "pueblos": {"Santander": (-3.8044, 43.4623), "Puerto Chico": (-3.797, 43.4625)},
     },
     # Nazaré (2026-12-13): a vila, a praia e o porto de abrigo, onde acaba o

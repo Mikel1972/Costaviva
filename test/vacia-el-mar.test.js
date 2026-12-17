@@ -12,7 +12,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -179,7 +179,7 @@ test("zonas nuevas: ligeras (menos de 8 MB) y con pocas fotos finas", () => {
 
 test("guiones nuevos: norte arriba, mar a 0 al principio y al final, fondo entero, puerto a su cota", () => {
   for (const [id, G] of Object.entries(GUIONES_ZONAS)) {
-    if (ZONAS_REEL[id].patron === "ciudad-cañon") continue;   // su propio test, abajo
+    if (ZONAS_REEL[id].patron) continue;   // ciudad-cañón y costa-cañón: su propio test, abajo
     const D = zona(id), c = ZONAS_REEL[id];
     const v = { x: 0, y: 0, d: 100 };
     assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, `${id}: foto fina en el puerto del reel`);
@@ -396,4 +396,66 @@ test("setúbal: ciudad-cañón v3 desde Sesimbra, trepa la pared de la cabeza y 
   assert.ok(Math.hypot(junto[0] - c.farol.x, junto[1] - c.farol.y) < 2, "la tierra más cercana es la Praia do Carvalhal");
   assert.equal(c.farol.rotulo.sub, "mais de 300 m a menos de 10 km");
   assert.ok(c.historia.includes("Praia do Carvalhal"));
+});
+
+// Cantabria v2 (2026-12-17, Mikel: «haz como el otro [el vasco]. Vete al
+// cañón a un punto más al norte y vuelve por él para salir en Santander»).
+test("cantabria v2: costa-cañón, aérea de toda la costa y los cañones, sube por el cañón de Santander y sale en Santander", () => {
+  const D = zona("cantabria"), c = ZONAS_REEL.cantabria, G = GUIONES_ZONAS.cantabria, T = G.tiempos, v = { x: 0, y: 0, d: 100 };
+  assert.equal(G.patron, "costa-cañon");
+  assert.deepEqual(T, TIEMPOS_COSTA);
+  assert.ok(G.duracion + 2 >= 22 && G.duracion + 2 <= 25, "22-25 s con el cierre");
+  // Toda la costa de Cantabria en la caja (de San Vicente de la Barquera a Castro Urdiales) y los dos cañones.
+  for (const n of ["San Vicente de la Barquera", "Comillas", "Santander", "Cabo Mayor", "Santoña", "Laredo", "Castro Urdiales"]) {
+    const e = D.etiquetas.find((x) => x.texto === n);
+    assert.ok(e && e.alt_m > 0, `${n}, en tierra`);
+  }
+  // Cifras de las etiquetas, de los datos (hacia abajo a la centena).
+  const et = (n) => D.etiquetas.find((x) => x.texto === n);
+  assert.equal(et("Cañón de Santander").sub, masDe(et("Cañón de Santander").alt_m, "es"));
+  assert.equal(et("Cañón de Torrelavega").sub, masDe(et("Cañón de Torrelavega").alt_m, "es"));
+  const cab = et("Cabecera del cañón de Santander"), stdr = et("Santander");
+  assert.ok(cab.alt_m <= -700 && Math.hypot(cab.x - stdr.x, cab.y - stdr.y) < 25, "la cabecera, a más de 700 m y a menos de 25 km de Santander");
+  assert.match(cab.sub, /^más de 700 m a menos de 25 km de Santander$/);
+  // Primer encuadre: toda la costa y los cañones, norte arriba; el mar ya baja.
+  const a = G.guion(0, v, D), b = G.guion(1 / 30, v, D);
+  assert.ok(Math.abs(a.nivel) < 1e-9 && b.nivel < 0 && b.d !== a.d, "el mar baja y la cámara se mueve desde el primer fotograma");
+  for (let t = 0; t < T.ir[0]; t += 0.25) assert.equal(G.guion(t, v, D).rumbo, 0, `t=${t}: aérea con norte arriba`);
+  const ancho = 2 * a.d * Math.tan((38 / 2) * Math.PI / 180) * 540 / 960;   // campo horizontal de la cámara (38° en vertical, 9:16)
+  for (const n of ["San Vicente de la Barquera", "Castro Urdiales"]) assert.ok(Math.abs(et(n).x - a.x) < ancho / 2, `${n} en el primer encuadre`);
+  assert.ok(G.guion(T.aereo[1] - 0.3, v, D).nivel <= et("Cañón de Santander").alt_m, "los cañones ya al aire en la aérea");
+  // Baja al cañón mar adentro (el punto más al norte del vuelo) y sube por él hacia la costa.
+  const ini = G.guion(T.recorrer[0], v, D), fin = G.guion(T.recorrer[1], v, D);
+  assert.ok(ini.y > 20 && fin.y < -10 && ini.y - stdr.y > 55, "del cañón mar adentro (más de 55 km al norte de Santander) a la cabecera");
+  let pico = 0, picoRel = 0;
+  for (let t = T.recorrer[0]; t < T.recorrer[1]; t += 0.1) {
+    const p = G.guion(t, v, D), q = G.guion(t + 0.1, v, D), vel = Math.hypot(q.x - p.x, q.y - p.y) / 0.1;
+    pico = Math.max(pico, vel); picoRel = Math.max(picoRel, vel / p.d);
+    assert.ok(p.nivel <= D.min_m + 1 && p.d <= 13 && p.elev <= 35, `t=${t.toFixed(1)}: bajo y con el mar vacío`);
+    assert.ok(p.color < 0.5 && p.luz[1] < 0.5, `t=${t.toFixed(1)}: luz rasante y fondo más claro en el cañón`);
+  }
+  assert.ok(pico < 8 && picoRel < 0.9, `no muy deprisa por el cañón: ${pico.toFixed(1)} km/s, ${picoRel.toFixed(2)} distancias/s (el vasco, ~15 km/s)`);
+  // El punto mirado va por el fondo: zEje sale de los datos.
+  c.zEje.forEach((z, k) => { const hondo = masHondoCerca(D, ...c.eje[k]); assert.ok(Math.abs(z - hondo) < 200, `zEje[${k}] ${z} m y el fondo ${Math.round(hondo)} m`); });
+  // Sale en Santander, con foto fina, el mar a su cota con el rótulo y vuelve a 0.
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en Santander");
+  for (let t = T.salir[1]; t <= G.duracion; t += 0.25) { const e = G.guion(t, v, D); assert.ok(e.d <= 5.5 && Math.hypot(e.x - stdr.x, e.y - stdr.y) < 3, `t=${t}: frente a Santander`); }
+  const R = rotulos("cantabria", D, "/vacia-el-mar/cantabria");
+  assert.equal(R.rotulos[0].desde, 0); assert.ok(R.rotulos[0].hasta <= 3);
+  assert.equal(R.rotulos[0].sub, "Un cañón de más de 3.600 m frente a Santander");
+  assert.equal(R.rotulos[2].sub, "más de 3.600 m de profundidad");
+  assert.equal(R.rotulos[3].sub, cab.sub);
+  const rp = R.rotulos[4];
+  assert.match(rp.texto, /con el mar a −10 m/);
+  for (let t = rp.desde; t < rp.hasta; t += 0.1) assert.ok(Math.abs(G.guion(t, v, D).nivel - c.nivelPuerto) < 1, `t=${t.toFixed(1)}: rótulo del puerto con el mar a su cota`);
+  assert.ok(c.historia.includes("−10 m"));
+  assert.ok(Math.abs(G.guion(G.duracion, v, D).nivel) < 0.5, "vuelve el mar");
+  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
+  assert.equal(R.rotulos.at(-1).hasta, G.duracion);
+  assert.equal(R.cierre.comparte, "Mándaselo a quien<br>pesca contigo");
+  for (let t = 0; t <= G.duracion; t += 0.25) {
+    const e = G.guion(t, v, D);
+    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && Math.abs(e.rumbo) <= 180 && Number.isFinite(e.z), `t=${t}`);
+    assert.ok(Math.abs(e.x) <= D.ancho_km / 2 && Math.abs(e.y) <= D.alto_km / 2, `t=${t}: dentro de la caja`);
+  }
 });

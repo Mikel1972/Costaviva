@@ -1,10 +1,10 @@
 {
   "id": "cantabria",
   "caja": {
-    "oeste": -4.05,
+    "oeste": -4.55,
     "este": -3.1,
-    "sur": 43.36,
-    "norte": 44.05
+    "sur": 43.33,
+    "norte": 44.22
   },
   "mar": "emodnet",
   "tierra": "copernicus",
@@ -19,6 +19,24 @@
       "tipo": "pueblo",
       "lon": -3.8044,
       "lat": 43.4623
+    },
+    {
+      "texto": "Cabo Mayor",
+      "tipo": "pueblo",
+      "lon": -3.7905,
+      "lat": 43.49
+    },
+    {
+      "texto": "Comillas",
+      "tipo": "pueblo",
+      "lon": -4.2914,
+      "lat": 43.3858
+    },
+    {
+      "texto": "San Vicente de la Barquera",
+      "tipo": "pueblo",
+      "lon": -4.399,
+      "lat": 43.385
     },
     {
       "texto": "Santoña",
@@ -39,6 +57,12 @@
       "lat": 43.3829
     },
     {
+      "texto": "Bahía de Santander",
+      "tipo": "rasgo",
+      "lon": -3.78,
+      "lat": 43.44
+    },
+    {
       "texto": "Veril de 50 m",
       "tipo": "veril",
       "isobata": -50,
@@ -49,27 +73,35 @@
       "texto": "Plataforma continental",
       "tipo": "rasgo",
       "lon": -3.6,
-      "lat": 43.6
+      "lat": 43.56
+    },
+    {
+      "texto": "Cabecera del cañón de Santander",
+      "tipo": "rasgo",
+      "lon": -3.681,
+      "lat": 43.662,
+      "minimo_radio_km": 0.6
+    },
+    {
+      "texto": "Cañón de Santander",
+      "tipo": "rasgo",
+      "lon": -3.633,
+      "lat": 43.95,
+      "minimo_radio_km": 2
+    },
+    {
+      "texto": "Cañón de Torrelavega",
+      "tipo": "rasgo",
+      "lon": -3.99,
+      "lat": 44.05,
+      "minimo_radio_km": 3
     },
     {
       "texto": "Golfo de Bizkaia",
       "tipo": "rasgo",
       "lon": -3.6,
-      "lat": 43.95,
+      "lat": 44.12,
       "minimo_radio_km": 12
-    },
-    {
-      "texto": "Talud continental",
-      "tipo": "rasgo",
-      "lon": -3.35,
-      "lat": 43.75,
-      "minimo_radio_km": 8
-    },
-    {
-      "texto": "Bahía de Santander",
-      "tipo": "rasgo",
-      "lon": -3.78,
-      "lat": 43.44
     }
   ]
 }
