@@ -493,12 +493,12 @@ const LISTA = [
   cam("tairua-cam-era", "nz-tairua", ["Tairua, playa", "Tairua beach"], "earth_sciences_camera", "https://niwa.co.nz/tairua", true,
     "2026-10-11: fotograma de las 18:00 NZDT, playa de Tairua con olas rompiendo", {
       km: 1.5,
-      embed: { imagen: "https://camerastorageoflalbwn.blob.core.windows.net/$web/TairuaWeb/latest.jpg", refresco_min: 30 },
+      embed: { imagen: "https://niwa-cam-era.s3.ap-southeast-2.amazonaws.com/TairuaWeb/latest.jpg", refresco_min: 30 },
     }),
   cam("pauanui-norte-cam-era", "nz-tairua", ["Pauanui norte: barra de Tairua", "Pauanui North: Tairua bar"], "earth_sciences_camera", "https://niwa.co.nz/pauanui-north", true,
     "2026-10-11: fotograma de las 18:00 NZDT, entrada del estuario y Tairua al fondo", {
       km: 2,
-      embed: { imagen: "https://camerastorageoflalbwn.blob.core.windows.net/$web/PauanuiNorth/latest.jpg", refresco_min: 60 },
+      embed: { imagen: "https://niwa-cam-era.s3.ap-southeast-2.amazonaws.com/PauanuiNorth/latest.jpg", refresco_min: 60 },
     }),
   cam("corolive-whitianga", "nz-whitianga", ["Whitianga y Mercury Bay", "Whitianga and Mercury Bay"], "corolive", "https://corolive.nz/whitianga", false,
     "2026-10-11: directo HLS activo y archivo del día hasta las 21:08 NZDT; fotograma de mediodía con la bahía", {

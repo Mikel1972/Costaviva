@@ -1870,6 +1870,19 @@ una externa si `externaCuentaComoCaida` (también ignora filas viejas con
 `fallos_seguidos>=1`) y el informe diario las cuenta aparte. No se intenta
 esquivar su protección. En `imagen_oficial` un 403 sí es fallo.
 
+**Imagen parada e imagen rota (2026-12-17, auditoría de cámaras).** En
+`imagen_oficial` el robot de salud ya no mira solo el código HTTP: con un
+`Last-Modified` de hace más de `HORAS_IMAGEN_PARADA` (48 h) es
+`imagen_parada` (fallo normal, dos pasadas). Caso real: el `latest.jpg` de
+Tairua (Cam-Era) parado desde el 2026-12-02 salía en verde. Y en la ficha
+(mapa y /tabla), una `<img>` de terceros que no carga esconde su figura
+entera (`instalarOcultarCamarasRotas`, listener de `error` en captura, sin
+`on*=`) en vez de dejar el icono roto las 24 h que tarda en ocultarse.
+Cam-Era (Earth Sciences NZ) cambió su almacén el 2026-12-14: el de Azure
+(`camerastorageoflalbwn.blob.core.windows.net`) ya no existe y su propia
+web usa `niwa-cam-era.s3.ap-southeast-2.amazonaws.com/<Cámara>/latest.jpg`.
+Test: `test/camaras-rotas.test.js`.
+
 **Interruptor `SKYLINE_EMBED_AUTORIZADO` (en `camaras-externas.js`, hoy
 `true`).** Mikel pidió a SkylineWebcams autorización escrita para el uso
 comercial (2026-10-08) y decidió usar ya la imagen oficial que su FAQ

@@ -148,7 +148,7 @@ test("index.html filtra las externas con externaCuentaComoCaida y el robot usa l
   assert.match(index, /CE\.camarasExternasVisibles\(slug, CAMARAS\)/);
   assert.match(readFileSync(new URL("../assets/js/camaras-externas.js", import.meta.url), "utf8"), /externaCuentaComoCaida\(c, estado\) && camaraOculta\(estado, ahoraMs\)/);
   const robot = readFileSync(new URL("../scripts/camaras/comprobar-camaras.mjs", import.meta.url), "utf8");
-  assert.match(robot, /resultadoComprobacionExterna\(camara, status, tipo\)/);
+  assert.match(robot, /resultadoComprobacionExterna\(camara, status, tipo, modificada\)/);
   assert.match(robot, /lecturaSaludExterna\(clave,/);
 });
 
@@ -358,7 +358,7 @@ test("NZ: con el interruptor apagado no se carga nada del dueño", () => {
 test("NZ: las embebidas usan la imagen o el iframe que publica su dueño", () => {
   const hosts = {
     geonet: /^https:\/\/images\.geonet\.org\.nz\/volcano\/cameras\/latest\/(m-)?[a-z]+\.jpg$/,
-    earth_sciences_camera: /^https:\/\/camerastorageoflalbwn\.blob\.core\.windows\.net\/\$web\/[A-Za-z]+\/latest\.jpg$/,
+    earth_sciences_camera: /^https:\/\/niwa-cam-era\.s3\.ap-southeast-2\.amazonaws\.com\/[A-Za-z]+\/latest\.jpg$/,
     napier_cc: /^https:\/\/data\.napier\.govt\.nz\/webcam\/thumbnail\.php\?ims=800$/,
     southloop: /^https:\/\/weathercam\.southloop\.net\.nz\/[a-z]+\/[A-Za-z0-9]+\.jpg$/,
     sails_ashore: /^https:\/\/sailsashore\.co\.nz\/image\/cam\/snapshot1\.jpg$/,
