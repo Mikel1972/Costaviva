@@ -296,36 +296,48 @@ export function guionCiudadCanon(cfg) {
 // Patrón «costa-cañón» (2026-12-17, Mikel con el reel de Cantabria: «haz
 // como el otro [el vasco]. Vete al cañón a un punto más al norte y vuelve
 // por él para salir en Santander. La visual aérea del principio debe mostrar
-// la costa y el cañón en su totalidad»). La fórmula del vasco (vuelo a lo
-// largo del cañón de Capbreton que acaba en Bermeo), al revés: del final del
-// cañón hacia la costa. Zona con `patron: "costa-cañon"`; `eje` en el orden
-// del vuelo (del punto mar adentro a la cabecera), `zEje` el fondo en cada
-// vértice (datos de la zona), `puerto` el sitio donde se sale.
-//   0-4,5 s   aérea de toda la costa y los cañones, norte arriba; el mar ya
-//             baja desde el primer fotograma (vacío en 4,5 s, para que los
-//             cañones salgan en la aérea) y la cifra sale con la pregunta;
-//   4,5-7     baja al punto del cañón mar adentro y gira hacia la costa;
-//   7-16      sube por el cañón, bajo, con el punto mirado en el fondo y luz
-//             rasante de lado (`luzCanon`): las paredes en el encuadre;
-//   16-19     sale por la cabecera, cruza la plataforma y llega al puerto
-//             mientras el mar sube a `nivelPuerto` (a su cota en 17,8 s);
-//   19,5-21,7 el mar vuelve a 0 m; hasta 22 quieto; luego el cierre de 2 s.
-export const TIEMPOS_COSTA = { gancho: 3, vaciar: [0, 4.5], aereo: [0, 4.5], ir: [4.5, 7], recorrer: [7, 16], salir: [16, 19], subir: [16, 17.8], llenar: [19.5, 21.7], duracion: 22 };
+// la costa y el cañón en su totalidad»). v3 (17/12, Mikel tras ver la v2):
+// por el cañón más alto, para que se vean los bordes, y más lento mientras
+// salen los carteles de profundidad; al final, en vez de trepar, subida en
+// vertical hasta ver otra vez el cañón entero y todo el fondo vacío; de ahí,
+// vuelo a Santander, la cámara gira y vuelve el mar. Zona con `patron:
+// "costa-cañon"`; `eje` en el orden del vuelo (del punto mar adentro a la
+// cabecera), `zEje` el fondo en cada vértice (datos de la zona), `puerto` la
+// ciudad.
+//   0-3,8 s   aérea de toda la costa y los cañones, norte arriba (`aerea`);
+//             el mar ya baja desde el primer fotograma y se vacía en 3,8 s
+//             (los cañones salen en la aérea); cifra con la pregunta;
+//   3,8-6     baja al punto del cañón mar adentro y gira hacia la costa;
+//   6-15      sube por el cañón, alto (bordes a los dos lados) y despacio,
+//             con el punto mirado en el fondo; luz rasante de lado
+//             (`luzCanon`), rampa más clara (`colorCanon`) y relieve realzado;
+//   15-17,3   en la cabecera, subida en vertical girando a norte arriba
+//             hasta ver el cañón entero, el fondo vacío y la costa (`cielo`);
+//   17,3-20   vuelo a Santander (norte arriba);
+//   20-21,3   la cámara gira (`rumboPuerto`) mirando la bahía;
+//   21,3-23   vuelve el mar; luego el cierre de 2 s (25 s en total).
+export const TIEMPOS_COSTA = { gancho: 3, vaciar: [0, 3.8], aereo: [0, 3.8], ir: [3.8, 6], recorrer: [6, 15], subir: [15, 17.3], volar: [17.3, 20], girar: [20, 21.3], llenar: [21.3, 23], duracion: 23 };
 export function guionCostaCanon(cfg) {
   const T = { ...TIEMPOS_COSTA, ...(cfg.tiempos || {}) };
-  const { eje, zEje, puerto, nivelPuerto } = cfg;
-  const dEje = cfg.dEje ?? 10, elevEje = cfg.elevEje ?? 26, dEjeFin = cfg.dEjeFin ?? dEje, elevEjeFin = cfg.elevEjeFin ?? elevEje;
-  const dPuerto = cfg.dPuerto ?? 5, elevPuerto = cfg.elevPuerto ?? 34;
+  const { eje, zEje, puerto } = cfg;
+  const dEje = cfg.dEje ?? 18, elevEje = cfg.elevEje ?? 40, dEjeFin = cfg.dEjeFin ?? dEje, elevEjeFin = cfg.elevEjeFin ?? elevEje;
+  const dPuerto = cfg.dPuerto ?? 5, elevPuerto = cfg.elevPuerto ?? 38;
+  // Arriba en la cabecera: [x, y, d, elev] con el cañón entero, el fondo y la costa.
+  const [cx, cy, cd, ce] = cfg.cielo;
+  // Rumbo con una ventana ancha: el eje serpentea y la cámara no debe dar bandazos.
   const rumboEn = (k) => {
-    const a = puntoEje(eje, Math.max(k - 0.1, 0)), b = puntoEje(eje, Math.min(k + 0.1, 1));
+    const a = puntoEje(eje, Math.max(k - 0.18, 0)), b = puntoEje(eje, Math.min(k + 0.18, 1));
     return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI;
   };
-  const r0 = rumboEn(0), rFin = rumboEn(1), rPuerto = cfg.rumboPuerto ?? rFin;
+  const r0 = rumboEn(0), rFin = rumboEn(1), rPuerto = cfg.rumboPuerto ?? 0;
+  // Rampas de entrada y salida del 12 % y velocidad constante en medio.
+  const constante = (x) => { x = Math.min(Math.max(x, 0), 1); const r = 0.12, vmax = 1 / (1 - r);
+    if (x < r) return vmax * x * x / (2 * r); if (x > 1 - r) return 1 - vmax * (1 - x) * (1 - x) / (2 * r); return vmax * (x - r / 2); };
   const zEn = (k) => valorEje(eje, zEje, k);
   const luzCanon = cfg.luzCanon ?? LUZ_PAGINA;
   // Dentro del cañón, la rampa de color más clara (`colorCanon` < 1): a −3.600 m
   // el azul de la página es casi negro y no deja ver las paredes.
-  const colorCanon = cfg.colorCanon ?? 1, colorAerea = cfg.colorAerea ?? 1;
+  const colorCanon = cfg.colorCanon ?? 1, colorAerea = cfg.colorAerea ?? 1, realceCanon = cfg.realceCanon ?? 0;
   const luzMezcla = (k) => LUZ_PAGINA.map((l, i) => mezcla(l, luzCanon[i], k));
   return {
     duracion: T.duracion,
@@ -336,41 +348,48 @@ export function guionCostaCanon(cfg) {
       const fondo = D.min_m;
       const kV = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
       let nivel = fondo * Math.pow(kV, 1.2);
-      // Aérea: toda la costa y los cañones, ya acercándose despacio.
-      // `aerea`: [x, y, d, elev] del primer encuadre (toda la costa y los cañones).
       const [ix, iy, dI, eI] = cfg.aerea;
       const kA = Math.min(t / T.aereo[1], 1);
-      let x = ix, y = iy, d = mezclaLog(dI, dI * 0.9, kA), elev = mezcla(eI, eI - 3, kA), rumbo = 0, z = 0, luz = LUZ_PAGINA;
+      let x = ix, y = iy, d = mezclaLog(dI, dI * 0.9, kA), elev = mezcla(eI, eI - 3, kA), rumbo = 0, z = 0, luz = LUZ_PAGINA, realce = 0;
       // Los cañones, algo más claros ya en la aérea (si no, casi negros).
       let color = mezcla(1, colorAerea, tramo(t, 1, T.aereo[1]));
       if (t > T.ir[0]) {
-        // Baja al punto del cañón mar adentro y gira para mirar a la costa.
         const k = tramo(t, ...T.ir);
         x = mezcla(ix, eje[0][0], k); y = mezcla(iy, eje[0][1], k); z = mezcla(0, zEje[0], k);
         d = mezclaLog(dI * 0.9, dEje, k); elev = mezcla(eI - 3, elevEje, k); rumbo = angulo(r0) * k;
-        luz = luzMezcla(k); color = mezcla(colorAerea, colorCanon, k);
+        luz = luzMezcla(k); color = mezcla(colorAerea, colorCanon, k); realce = realceCanon * k;
       }
       if (t > T.recorrer[0]) {
-        // Ritmo casi constante por dentro del cañón (lento: pico 1,5 veces la media).
-        const k = lento((t - T.recorrer[0]) / (T.recorrer[1] - T.recorrer[0]));
+        // Ritmo constante por dentro del cañón (rampas cortas: pico ~1,1 veces la media).
+        const k = constante((t - T.recorrer[0]) / (T.recorrer[1] - T.recorrer[0]));
         [x, y] = puntoEje(eje, k); z = zEn(k);
-        d = mezclaLog(dEje, dEjeFin, k); elev = mezcla(elevEje, elevEjeFin, k); rumbo = r0 + angulo(rumboEn(k) - r0); luz = luzCanon; color = colorCanon;
+        d = mezclaLog(dEje, dEjeFin, k); elev = mezcla(elevEje, elevEjeFin, k); rumbo = r0 + angulo(rumboEn(k) - r0);
+        luz = luzCanon; color = colorCanon; realce = realceCanon;
       }
-      if (t > T.salir[0]) {
-        // Sale por la cabecera hacia el puerto; el mar sube a su cota.
-        const k = tramo(t, ...T.salir), fin = eje.at(-1);
-        x = mezcla(fin[0], puerto[0], k); y = mezcla(fin[1], puerto[1], k); z = mezcla(zEje.at(-1), 0, Math.min(k * 1.6, 1));
-        d = mezclaLog(dEjeFin, dPuerto, k) * (1 + 0.5 * Math.sin(Math.PI * k)); elev = mezcla(elevEjeFin, elevPuerto, k) + 8 * Math.sin(Math.PI * k);
-        rumbo = rFin + angulo(rPuerto - rFin) * k; luz = luzMezcla(1 - k); color = mezcla(colorCanon, 1, k);
-        nivel = mezcla(fondo, nivelPuerto, tramo(t, ...T.subir));
+      if (t > T.subir[0]) {
+        // Subida en vertical desde la cabecera, girando a norte arriba.
+        const k = tramo(t, ...T.subir), fin = eje.at(-1);
+        x = mezcla(fin[0], cx, k); y = mezcla(fin[1], cy, k); z = mezcla(zEje.at(-1), 0, k);
+        d = mezclaLog(dEjeFin, cd, k); elev = mezcla(elevEjeFin, ce, k); rumbo = rFin + angulo(-rFin) * k;
+        luz = luzMezcla(1 - k); color = mezcla(colorCanon, colorAerea, k); realce = realceCanon * (1 - k);
+      }
+      if (t > T.volar[0]) {
+        // Vuelo a Santander, norte arriba, con el fondo aún vacío.
+        const k = tramo(t, ...T.volar);
+        x = mezcla(cx, puerto[0], k); y = mezcla(cy, puerto[1], k); z = 0;
+        d = mezclaLog(cd, dPuerto, k); elev = mezcla(ce, elevPuerto, k); rumbo = 0; luz = LUZ_PAGINA; color = mezcla(colorAerea, 1, k); realce = 0;
+      }
+      if (t > T.girar[0]) {
+        const k = tramo(t, ...T.girar);
+        x = puerto[0]; y = puerto[1]; d = dPuerto; elev = elevPuerto; rumbo = rPuerto * k; color = 1;
       }
       if (t > T.llenar[0]) {
-        // Quieto frente al puerto (apenas se separa) mientras vuelve el mar.
+        // Quieto (apenas se separa) mientras vuelve el mar.
         const k = tramo(t, ...T.llenar);
-        x = puerto[0]; y = puerto[1]; z = 0; d = dPuerto * (1 + 0.1 * k); elev = elevPuerto; rumbo = rPuerto; luz = LUZ_PAGINA; color = 1;
-        nivel = mezcla(nivelPuerto, 0, k);
+        rumbo = rPuerto; d = dPuerto * (1 + 0.08 * k);
+        nivel = mezcla(fondo, 0, k);
       }
-      return { nivel, x, y, d, elev, rumbo: angulo(rumbo), z, luz, color };
+      return { nivel, x, y, d, elev, rumbo: angulo(rumbo), z, luz, color, realce };
     },
   };
 }
@@ -513,25 +532,29 @@ export const ZONAS_REEL = {
   // adentro (frente a Santander, ~60 km al norte, el sitio del gacetero de
   // Marine Regions/GEBCO) y sube por él hasta la cabecera y Santander.
   cantabria: {
-    revisado: true,   // fotogramas mirados el 17/12 (v2)
+    revisado: true,   // fotogramas mirados el 17/12 (v3)
     patron: "costa-cañon",
     sitio: "el mar de Cantabria",
     gancho: "Un cañón de más de {n} m frente a Santander",
     rasgo: { nombre: "el cañón de Santander", frase: "…y subimos por el<br>cañón de Santander", etiqueta: "Cañón de Santander" },
-    salida: { etiqueta: "Cabecera del cañón de Santander", texto: "…hasta su cabecera" },
+    salida: { etiqueta: "Cabecera del cañón de Santander", texto: "Su cabecera" },
     lugarPuerto: "Santander",
-    historia: "Vaciamos el mar frente a Cantabria y aparecen los cañones de Santander y Torrelavega. Bajamos al cañón de Santander mar adentro, a {rasgo}, y subimos por él hasta su cabecera, que nace a menos de 25 km de la ciudad. Salimos frente a Santander, con el mar a −10 m, y lo volvemos a llenar.",
+    historia: "Vaciamos el mar frente a Cantabria y aparecen los cañones de Santander y Torrelavega. Bajamos al cañón de Santander mar adentro, a {rasgo}, y subimos por él hasta su cabecera, que nace a menos de 25 km de la ciudad. Desde ahí subimos al cielo para verlo entero, volamos a Santander y volvemos a llenar el mar.",
     datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN), Marine Regions",
     // Eje del cañón (lo más hondo de cada franja, EMODnet) en el orden del
-    // vuelo: del punto mar adentro (44,0 N, el del gacetero) a la cabecera.
-    eje: [[22.4, 25.5], [19.8, 22.5], [16.4, 20.4], [14.4, 16.5], [14.4, 12], [15.6, 8], [16.2, 4.5], [18.6, 1.2], [18.2, -1.5], [16, -4], [14.4, -7], [13.1, -10], [11.6, -12.5], [10.9, -14]],
+    // vuelo: del punto mar adentro (~44,0 N, junto al del gacetero) a la cabecera.
+    eje: [[19.8, 22.5], [16.4, 20.4], [14.4, 16.5], [14.4, 12], [15.6, 8], [16.2, 4.5], [18.6, 1.2], [18.2, -1.5], [16, -4], [14.4, -7], [13.1, -10], [11.6, -12.5], [10.9, -14]],
     // Lo más hondo a menos de 0,8 km de cada vértice (datos de la zona).
-    zEje: [-3630, -3610, -3590, -3550, -3510, -3480, -3430, -3420, -3180, -2860, -2270, -1440, -780, -260],
-    puerto: [2.6, -33.2], nivelPuerto: -10,
-    dEje: 12, elevEje: 32, dEjeFin: 7, elevEjeFin: 30, dPuerto: 5, elevPuerto: 34,
+    zEje: [-3610, -3590, -3550, -3510, -3480, -3430, -3420, -3180, -2860, -2270, -1440, -780, -260],
+    // v3: más alto por el cañón (se ven los bordes) y relieve realzado.
+    dEje: 18, elevEje: 40, dEjeFin: 13, elevEjeFin: 42, realceCanon: 0.8,
     // Luz rasante desde el oeste dentro del cañón (mirando al sur, de lado).
     luzCanon: [-1, 0.35, 0.1], colorCanon: 0.22, colorAerea: 0.55,
-    rumboPuerto: 178,
+    // Subida en vertical desde la cabecera: el cañón entero, el fondo vacío y la costa.
+    cielo: [11, -8, 175, 62],
+    // Santander: llega con el norte arriba (la ciudad, el Sardinero y Cabo
+    // Mayor, el mar detrás) y gira para mirar la bahía hacia el sureste.
+    puerto: [2.4, -34.0], dPuerto: 5.2, elevPuerto: 38, rumboPuerto: -135,
     // Primer encuadre: de San Vicente de la Barquera a Castro Urdiales y mar
     // adentro hasta los cañones de Santander y Torrelavega.
     aerea: [1, -8, 330, 62],
@@ -622,9 +645,9 @@ export function rotulos(zona, D, ruta) {
     ? [
         { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
         { desde: TC.gancho, hasta: TC.recorrer[0], texto: L[0] },
-        { desde: TC.recorrer[0], hasta: TC.salir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
-        { desde: TC.salir[0], hasta: TC.subir[1], texto: c.salida.texto, sub: es_.sub },
-        { desde: TC.subir[1], hasta: TC.llenar[0], texto: `Frente a ${c.lugarPuerto},<br>con el mar a ${nivel}` },
+        { desde: TC.recorrer[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
+        { desde: TC.subir[0], hasta: TC.volar[0], texto: c.salida.texto, sub: es_.sub },
+        { desde: TC.volar[0], hasta: TC.llenar[0], texto: `…y volamos<br>a ${c.lugarPuerto}` },
         { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
       ]
     : c.patron === "ciudad-cañon" && c.trepar

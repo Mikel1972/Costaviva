@@ -218,6 +218,11 @@ const ZONAS = {
       { de: "Cañón de Santander", sub: "más de 3.600 m de profundidad" },
       { de: "Cañón de Torrelavega", sub: "más de 4.100 m de profundidad" },
       { de: "Golfo de Bizkaia", sub: "más de 3.800 m" },
+      // Profundidades por el eje del cañón (lo más hondo a menos de 0,8 km; reel v3).
+      { de: "−3.520 m", sub: "fondo del cañón" },
+      { de: "−3.430 m", sub: "fondo del cañón" },
+      { de: "−2.850 m", sub: "fondo del cañón" },
+      { de: "−1.440 m", sub: "fondo del cañón" },
     ],
   },
   // 2026-12-13 (embudo de Portugal, Mikel): o canhão da Nazaré, primeira zona

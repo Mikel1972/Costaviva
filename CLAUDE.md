@@ -9058,15 +9058,26 @@ un cañón): «haz como el otro [el vasco]. Vete al cañón a un punto más al
 norte y vuelve por él para salir en Santander. La visual aérea del principio
 debe mostrar la costa y el cañón en su totalidad y pon algunos letreros con
 la profundidad y algún punto». `guionCostaCanon` de `guiones.mjs` (zona con
-`patron: "costa-cañon"`, tiempos en `TIEMPOS_COSTA`): 0-4,5 s aérea de toda
-la costa y los cañones, norte arriba (`aerea`: [x, y, d, elev]), el mar vacío
-en 4,5 s para que los cañones salgan ya en la aérea; 4,5-7 baja al punto del
-cañón mar adentro y gira hacia la costa; 7-16 sube por el `eje` (orden del
-vuelo) con el punto mirado en el fondo (`zEje`, de los datos) y, solo en la
-grabación, luz rasante de lado (`luzCanon`) y la rampa de color más clara
-(`colorCanon`; `luz()` y `color()` de `window.__vaciaElMar` con `?grabar=1`):
-a −3.600 m el azul de la página es casi negro; 16-19 sale por la cabecera al
-puerto con el mar a `nivelPuerto`; 19,5-21,7 vuelve el mar. 22 s + 2 de cierre.
+`patron: "costa-cañon"`, tiempos en `TIEMPOS_COSTA`). **v3** (mismo día, Mikel
+tras ver la v2: «cuando vayas por el cañón, tienes que ir un poco más alto
+para que se vean los bordes e ir más lento, mientras aparecen los carteles;
+el tramo de subida final, en vez de escalar, una subida en vertical, para que
+se vuelva a ver el cañón entero más todo (vacío), y de ahí un vuelo a la
+ciudad de Santander, se gira, y el agua vuelve»): 0-3,8 s aérea de toda la
+costa y los cañones, norte arriba (`aerea`: [x, y, d, elev]), el mar vacío en
+3,8 s para que los cañones salgan ya en la aérea; 3,8-6 baja al punto del
+cañón mar adentro y gira hacia la costa; 6-15 sube por el `eje` (orden del
+vuelo) a ritmo constante (~4,6 km/s, pico 5,3) a 13-18 km y 40° (se ven los
+bordes), con el punto mirado en el fondo (`zEje`, de los datos), carteles de
+profundidad por el eje (etiquetas «−3.520 m»… «fondo del cañón», cifra de los
+datos a la decena) y, solo en la grabación, luz rasante de lado
+(`luzCanon`), relieve realzado (`realceCanon`) y la rampa de color más clara
+(`colorCanon`; `luz()`, `realce()` y `color()` de `window.__vaciaElMar` con
+`?grabar=1`): a −3.600 m el azul de la página es casi negro; 15-17,3 subida
+en vertical desde la cabecera girando a norte arriba hasta ver el cañón
+entero, el fondo vacío y la costa (`cielo`); 17,3-20 vuelo a Santander;
+20-21,3 gira (`rumboPuerto`, mirando la bahía); 21,3-23 vuelve el mar.
+23 s + 2 de cierre.
 
 - **Zona `cantabria` v2** (`version: 2` en `ZONAS` de `preparar.mjs`: los
   ficheros pasan a `cantabria-v2*`): toda la costa, de San Vicente de la

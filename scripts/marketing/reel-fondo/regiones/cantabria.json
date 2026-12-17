@@ -102,6 +102,34 @@
       "lon": -3.6,
       "lat": 44.12,
       "minimo_radio_km": 12
+    },
+    {
+      "texto": "−3.520 m",
+      "tipo": "rasgo",
+      "lon": -3.6459,
+      "lat": 43.8835,
+      "minimo_radio_km": 0.8
+    },
+    {
+      "texto": "−3.430 m",
+      "tipo": "rasgo",
+      "lon": -3.5936,
+      "lat": 43.7859,
+      "minimo_radio_km": 0.8
+    },
+    {
+      "texto": "−2.850 m",
+      "tipo": "rasgo",
+      "lon": -3.6259,
+      "lat": 43.7388,
+      "minimo_radio_km": 0.8
+    },
+    {
+      "texto": "−1.440 m",
+      "tipo": "rasgo",
+      "lon": -3.662,
+      "lat": 43.6846,
+      "minimo_radio_km": 0.8
     }
   ]
 }
