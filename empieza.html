@@ -113,5 +113,7 @@ const region = window.I18n && I18n.region ? I18n.region() : null;
 const deNz = region === "nueva_zelanda" || new URLSearchParams(location.search).get("utm_campaign") === "bio-nz";
 if (idioma === "en" && deNz) document.getElementById("letraPrecios").textContent = I18n.t("empieza.letra_nz");
 </script>
+<!-- Aviso de temporal al entrar (assets/js/aviso-temporal-popup.js, 2026-12-17): solo si el robot publica uno. -->
+<script type="module" src="/assets/js/aviso-temporal-popup.js"></script>
 </body>
 </html>
