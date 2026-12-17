@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-17T14:37:57.264Z",
- "lineasHistorial": 18322,
+ "fecha": "2026-12-17T15:08:00.972Z",
+ "lineasHistorial": 18332,
  "etiquetas": 2490,
  "etiquetasClaude": 430,
  "calibracion": {
@@ -61,9 +61,9 @@
    "correlacion": 0.179
   },
   "zarautz/dinamico": {
-   "a": 2.6431,
+   "a": 2.6432,
    "p": 0.5,
-   "n": 1574,
+   "n": 1575,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 52,
    "franjasClaude": [
@@ -112,7 +112,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.181
+   "correlacion": 0.182
   },
   "zumaia/c": {
    "a": 1.6676,
@@ -129,9 +129,9 @@
    "correlacion": -0.39
   },
   "zumaia/a": {
-   "a": 2.7941,
+   "a": 2.7836,
    "p": 0.5,
-   "n": 142,
+   "n": 143,
    "nEtiquetas": 35,
    "nEtiquetasClaude": 7,
    "franjasClaude": [
@@ -148,12 +148,12 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.047
+   "correlacion": 0.045
   },
   "deba/rompiente": {
-   "a": 2.2435,
+   "a": 2.2437,
    "p": 0.5,
-   "n": 519,
+   "n": 520,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 16,
    "franjasClaude": [
@@ -593,8 +593,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.554,
-    "pares": 996
+    "ruido": 0.553,
+    "pares": 997
    }
   },
   "getaria": {
@@ -610,15 +610,15 @@
    "motivo": "42 etiquetas",
    "ruido": {
     "ruido": 0.684,
-    "pares": 47
+    "pares": 48
    }
   },
   "deba": {
    "sustituye": true,
    "motivo": "145 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 186
+    "ruido": 0.753,
+    "pares": 187
    }
   },
   "mutriku": {
@@ -696,16 +696,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 134,
+   "n": 135,
    "suficiente": true,
-   "lineas": -0.098,
-   "cerca": 0.161
+   "lineas": -0.093,
+   "cerca": 0.152
   },
   "sopelana": {
-   "n": 108,
+   "n": 109,
    "suficiente": true,
    "lineas": -0.17,
-   "cerca": -0.061
+   "cerca": -0.059
   },
   "castrourdiales": {
    "n": 41,
@@ -720,16 +720,16 @@
    "cerca": 0.258
   },
   "zarautz": {
-   "n": 43,
+   "n": 44,
    "suficiente": false,
-   "lineas": -0.193,
-   "cerca": -0.321
+   "lineas": -0.202,
+   "cerca": -0.301
   },
   "zumaia": {
-   "n": 26,
+   "n": 27,
    "suficiente": false,
-   "lineas": -0.059,
-   "cerca": -0.154
+   "lineas": -0.031,
+   "cerca": -0.193
   },
   "nz-napier": {
    "n": 27,
