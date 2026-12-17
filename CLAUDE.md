@@ -6,6 +6,36 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Bienvenida de tres pasos para las cuentas nuevas (2026-12-17)
+
+Medido el 17/12 (solo lectura): 27 altas desde el 11/12, 22 usaron la app el
+primer día, 11 fijaron base, pero 1 guardó un favorito, 0 activaron el aviso
+de mar bueno y solo 1 volvió otro día. `assets/js/bienvenida.js` (+
+`assets/css/bienvenida.css`), en /tabla (entrada del móvil) y en el mapa:
+
+1. **¿Dónde pescas?** Los 6 spots públicos más cercanos a su base / GPS / último
+   centro de la tabla, o el buscador de la tabla (`T.buscarLugares`, solo
+   spots: el aviso solo mira `spot_slug`) → `spots_favoritos`.
+2. **¿Te avisamos…?** Un toque: RPC `fijar_aviso_mar_bueno(true)` (deja
+   `aviso_mar_bueno_consentido_en`), con el mismo texto que la casilla de
+   «Mi suscripción» (24 h, mar tranquilo, máx. 1/semana, baja cuando quiera).
+3. **Su previsión**: en /tabla, su tabla de horas (`abrirSitio` de
+   tabla-vista.js); en el mapa, su ficha (`window.cvAbrirSpotMapa`); si no
+   está cargado (otra región), `/?spot=<slug>&lat=&lon=`.
+
+Sale a cuentas de ≤ 14 días (`created_at`) **sin ningún favorito y sin el
+aviso**; ante cualquier dato desconocido o error, no sale. Hecha o saltada
+(✕, «Ahora no», Escape) no vuelve: `user_metadata.bienvenida` («hecha» /
+«saltada», `updateUser`) y `localStorage` `cv-bienvenida:<id>`. **Sin SQL.**
+Espera a la pantalla de inicio y al pop-up de la prueba; la guía «Cómo
+funciona» (guia.js) se aparta en esa visita (`window.cvBienvenida.estado`).
+Eventos en `eventos_uso`: `bienvenida_vista` ({pagina}), `bienvenida_spot`
+({slug, origen: cerca|busqueda, km}), `bienvenida_aviso` ({slug}),
+`bienvenida_saltar` ({paso}); y además `marcar_favorito` / `aviso_mar_bueno_si`
+con `origen: "bienvenida"` para que los recuentos de siempre sigan valiendo.
+Textos `bienvenida.*` en es/en/pt. Tests: `test/bienvenida.test.js` y
+`test/navegador/bienvenida.test.mjs` (capturas con CAPTURAS_BIENVENIDA=<carpeta>).
+
 ## Emails de Supabase Auth en es/en/pt (2026-12-14)
 
 Alta (Confirm signup), enlace para entrar (Magic link), «olvidé mi

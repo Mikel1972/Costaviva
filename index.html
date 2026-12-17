@@ -120,6 +120,7 @@
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
+<link rel="stylesheet" href="/assets/css/bienvenida.css">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -1303,6 +1304,7 @@
       // Supabase para las ubicaciones personalizadas (Fase 2).
       window.supabaseCliente = supabase;
       window.usuarioIdActual = data.session.user.id;
+      window.usuarioActual = data.session.user;
       // Popup de bienvenida (2026-09-17): marcado por servidor
       // (perfiles.bienvenida_pendiente), no por localStorage — el
       // enlace de verificación del alta puede abrirse en otro
@@ -4755,6 +4757,21 @@ function abrirDestinoUrl(intentos = 0) {
   abrirPanel(s);
 }
 
+// Bienvenida de las cuentas nuevas (assets/js/bienvenida.js, 2026-12-17):
+// paso 3, la ficha del spot que acaba de elegir, en este mismo mapa y con su
+// ★ ya pintada (se recargan los favoritos). false si el spot no está en el
+// mapa (otra región): la bienvenida usa entonces el enlace /?spot=.
+window.cvAbrirSpotMapa = async function (slug) {
+  const s = todosLosSpots().find((x) => String(x.slug) === slug);
+  if (!s) return false;
+  try { await cargarSpotsPersonalizados(); } catch (e) { /* la ★ saldrá al recargar */ }
+  map.setView([s.lat, lonEnVista(s.lon)], 12, { animate: false });
+  for (let i = 0; i < 10 && !document.getElementById(`marcador-${s.slug}`); i++) await new Promise((ok) => setTimeout(ok, 200));
+  if (!document.getElementById(`marcador-${s.slug}`)) return false;
+  abrirPanel(s);
+  return true;
+};
+
 // ---- Añadir ubicación: un botón, tres formas de marcar el punto ----
 let modoAnadirUbicacion = false;
 let puntoPendiente = null; // { lat, lon }
@@ -7653,6 +7670,20 @@ function comprobarAvisoRayos() {
 </nav>
 
 <script type="module" src="/assets/js/guia.js"></script>
+<!-- Bienvenida de las cuentas nuevas (2026-12-17): ¿dónde pescas?, aviso de
+     mar bueno y la ficha de su spot. Una vez; antes que la guía. -->
+<script type="module">
+import { iniciarBienvenida } from "/assets/js/bienvenida.js";
+window.cvBienvenida = { estado: "decidiendo" };
+const arrancar = () => iniciarBienvenida({
+  supabase: window.supabaseCliente, usuario: window.usuarioActual, pagina: "mapa",
+  spots: async () => (typeof SPOTS !== "undefined" ? SPOTS : []),
+  abrirSpot: (slug) => window.cvAbrirSpotMapa ? window.cvAbrirSpotMapa(slug) : false,
+  registrar: (tipo, detalle) => (typeof window.registrarEvento === "function" ? window.registrarEvento(tipo, detalle) : null),
+});
+if (window.supabaseCliente && window.usuarioActual) arrancar();
+else window.addEventListener("supabase-listo", arrancar, { once: true });
+</script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
 <script type="module" src="/assets/js/guia-botones.js"></script>
