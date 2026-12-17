@@ -1,5 +1,6 @@
-// Formato «faros» (2026-12-13, idea 10): «¿Sabes leer los faros de la Costa
-// da Morte?». Cada luz de costa de OpenStreetMap (etiquetas seamark:light:*,
+// Formato «faros» (2026-12-13, idea 10): «Así bailan los faros de la Costa
+// da Morte» (título elegido por Mikel el 17/12, Issue #873; antes «¿Sabes
+// leer los faros…?»). Cada luz de costa de OpenStreetMap (etiquetas seamark:light:*,
 // ODbL) destella a su ritmo real sobre el relieve oscuro, con la luna real
 // de esa noche (fase e iluminación calculadas, functions/luna.js). Vídeo de
 // una vez por zona (Costa da Morte, luego el Algarve y Cantabria), como
@@ -174,6 +175,23 @@ export function portadaMs(luces, hasta = 2.9) {
   return mejor.ms;
 }
 
+// Título del gancho (17/12, Mikel: «El baile de los faros en la Costa da
+// Morte»): «Así bailan los faros de <zona>» con el subtítulo «¿Sabrías
+// reconocerlos de noche?». Una zona puede traer el suyo en
+// formatos-zonas.json (`faros.<zona>.titulo` / `subtitulo`, { es, en }).
+export function titulo(zona) {
+  const propio = CONFIG.faros?.[zona.id] || {};
+  const es = zona.idioma === "es";
+  const de = `de ${zona.lugar}`.replace(/^de el /, "del ");
+  return {
+    titulo: propio.titulo?.[zona.idioma] || (es ? `Así bailan los faros ${de}` : `Watch the lighthouses of ${zona.lugar} dance`),
+    subtitulo: propio.subtitulo?.[zona.idioma] || (es ? "¿Sabrías reconocerlos de noche?" : "Could you tell them apart at night?"),
+  };
+}
+
+// Cierre de 2 s (17/12, #933: «Recorta la tarjeta a 2 s»): el vídeo dura 16,5 s.
+export const CIERRE_SEGUNDOS = 2;
+
 const MAYOR = new Set(["lighthouse", "light_major"]);
 const PASOS = 24; // medio segundo cada uno (la animación dura 11,5 s)
 
@@ -214,6 +232,7 @@ export function guion(cifras, zona, opciones = {}) {
   const corto = (n) => n.replace(/^(Faro (de |da |do |del )?|Farol (de |da |do )?|Cabo )/i, "");
   const nombre = (l) => sinCortes(corto(l.nombre));
   const principal = destacados[0];
+  const tit = titulo(zona);
   const lucesGuion = luces.map((l) => ({ id: l.id, lon: l.lon, lat: l.lat, mayor: MAYOR.has(l.tipo), color: l.r.color, fases: l.r.fases, periodo: l.r.periodo,
     nombre: destacados.includes(l) ? corto(l.nombre) : null }));
   return {
@@ -230,7 +249,9 @@ export function guion(cifras, zona, opciones = {}) {
     valoresTexto: dest.map(nombre),
     valoresSub: dest.map((l) => l.r.texto[idioma]),
     etiquetaValor: es ? "Cada faro, su ritmo" : "Every lighthouse has its rhythm",
-    pregunta: es ? `¿Sabes leer los faros ${sinCortes(zona.donde)}?` : `Can you read the lighthouses ${sinCortes(zona.donde)}?`,
+    pregunta: sinCortes(tit.titulo),
+    subtitulo: tit.subtitulo,
+    cierreSegundos: CIERRE_SEGUNDOS,
     respuesta: es ? `${luces.length} luces, cada una a su ritmo` : `${luces.length} lights, each with its own rhythm`,
     respuestaSub: es
       ? `${corto(principal.nombre)}: ${principal.r.texto.es}. Esta noche, ${fase} (${luna.iluminacion} %)`
@@ -240,7 +261,7 @@ export function guion(cifras, zona, opciones = {}) {
     portadaMs: portadaMs(lucesGuion),
     destacados: dest.map((l) => l.id),
     luna,
-    preguntaPie: limpio(es ? `¿Sabes leer los faros ${zona.donde}?` : `Can you read the lighthouses ${zona.donde}?`),
+    preguntaPie: limpio(tit.titulo),
     cierre: cierre(idioma, { es: "Esta noche, la costa habla en luces", en: "Tonight the coast speaks in light" }),
     creditos: [es ? `Faros: ${OSM}` : `Lights: ${OSM}`, es ? "Luna: cálculo propio · Relieve: GEBCO" : "Moon: own calculation · Relief: GEBCO"],
     datos: { n: luces.length, destacados: destacados.map((l) => ({ nombre: corto(l.nombre), texto: l.r.texto })), luna, fase, fecha },
@@ -254,14 +275,14 @@ export function pie(gu, zona, cifras, { campana, red = "instagram" }) {
   const salida = d.luna.salida ? (es ? ` Sale a las ${d.luna.salida}.` : ` It rises at ${d.luna.salida}.`) : "";
   const cuerpo = es
     ? [
-        `${gu.preguntaPie} 🌙`,
+        `${gu.preguntaPie} 💡`,
         `Son las ${d.n} luces de costa de OpenStreetMap ${zona.donde}, cada una destellando a su ritmo real, el que publica la carta náutica: ${lista}. Por ese ritmo se sabe qué faro es de noche desde el mar.`,
         `La luna es la de la noche del ${fechaLarga(d.fecha, "es")}: ${d.fase}, iluminada al ${d.luna.iluminacion} %.${salida} Con luna nueva y noche cerrada muchos salen a por el calamar con luz; con luna llena, la lubina se mueve de otra manera. Cada uno tiene su teoría.`,
         "¿Pescas de noche? ¿Con qué luna te va mejor?",
         "Vídeo informativo: para navegar, la carta náutica y los avisos oficiales.",
       ]
     : [
-        `${gu.preguntaPie} 🌙`,
+        `${gu.preguntaPie} 💡`,
         `These are the ${d.n} coastal lights in OpenStreetMap ${zona.donde}, each flashing at its real rhythm from the nautical chart: ${lista}. That rhythm is how you tell one lighthouse from another at night.`,
         `The moon is the real one for the night of ${fechaLarga(d.fecha, "en")}: ${d.fase}, ${d.luna.iluminacion}% lit.${salida}`,
         "Do you fish at night? Which moon works best for you?",
