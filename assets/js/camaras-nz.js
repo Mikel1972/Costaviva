@@ -480,6 +480,7 @@ const cam = (id, spot, [nombre, nombre_en], condiciones, url, rompiente, verific
     visto_en: extra.visto_en || new URL(url).hostname,
     verificada,
     ...(extra.km != null ? { km: extra.km } : {}),
+    ...(extra.sin_robot ? { sin_robot: true } : {}),
   };
 };
 
@@ -493,7 +494,10 @@ const LISTA = [
   cam("tairua-cam-era", "nz-tairua", ["Tairua, playa", "Tairua beach"], "earth_sciences_camera", "https://niwa.co.nz/tairua", true,
     "2026-10-11: fotograma de las 18:00 NZDT, playa de Tairua con olas rompiendo", {
       km: 1.5,
-      embed: { imagen: "https://niwa-cam-era.s3.ap-southeast-2.amazonaws.com/TairuaWeb/latest.jpg", refresco_min: 30 },
+      // 2026-12-17 (Mikel): solo enlace y sin robot. Sus términos prohíben
+      // bots y scraping sin permiso escrito (pendiente), y la imagen lleva
+      // parada desde el 2/12. Se vuelve a embeber cuando respondan.
+      sin_robot: true,
     }),
   cam("pauanui-norte-cam-era", "nz-tairua", ["Pauanui norte: barra de Tairua", "Pauanui North: Tairua bar"], "earth_sciences_camera", "https://niwa.co.nz/pauanui-north", true,
     "2026-10-11: fotograma de las 18:00 NZDT, entrada del estuario y Tairua al fondo", {

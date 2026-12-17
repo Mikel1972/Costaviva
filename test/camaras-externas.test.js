@@ -251,7 +251,7 @@ test("NZ: cada cámara tiene dueño, enlace https, verificación y un spot NZ re
 // Modo esperado de cada cámara de NZ (2026-10-11). Si se apaga un
 // interruptor, su fila pasa sola a "enlace" (lo calcula el test).
 const MODO_NZ = {
-  "nz-tairua-cam-era": "imagen_oficial",
+  "nz-tairua-cam-era": "enlace", // 2026-12-17: solo enlace y sin robot (términos de Earth Sciences NZ; imagen parada)
   "nz-pauanui-norte-cam-era": "imagen_oficial",
   "nz-corolive-whitianga": "iframe_oficial",
   "nz-corolive-whangamata": "iframe_oficial",
@@ -425,4 +425,13 @@ test("NZ: index.html pinta las embebidas con htmlCamaraIncrustada (vía htmlCama
     const textos = readFileSync(new URL(`../assets/i18n/${idioma}.js`, import.meta.url), "utf8");
     for (const k of Object.keys(T[idioma])) assert.ok(textos.includes(`"${k}": "${T[idioma][k]}"`), `${idioma}: ${k}`);
   }
+});
+
+test("Tairua (Earth Sciences NZ): solo enlace y el robot de salud no le pregunta", async () => {
+  const c = CAMARAS_NZ.find((x) => x.id === "nz-tairua-cam-era");
+  assert.equal(c.modo, "enlace");
+  assert.equal(c.sin_robot, true);
+  assert.equal(c.imagen, undefined);
+  const src = (await import("node:fs")).readFileSync("scripts/camaras/comprobar-camaras.mjs", "utf8");
+  assert.match(src, /if \(camara\.sin_robot\) return \{ ok: true, motivo: "no_verificable_condiciones" \};/);
 });
