@@ -22,7 +22,7 @@
     "nz-wellington": { "tipo": "cook", "punto": [174.6, -41.3], "nombre": "Cook Strait" }
   },
   "faros": {
-    "costa-da-morte": { "orden": 1 },
+    "costa-da-morte": { "orden": 1, "destacados": ["Cabo Finisterre", "Cabo Torinana", "Cabo Vilán", "Islas Sisargas"] },
     "algarve": { "orden": 2 },
     "cantabria": { "orden": 3 }
   }
