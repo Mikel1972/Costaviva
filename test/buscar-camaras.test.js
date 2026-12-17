@@ -138,7 +138,7 @@ test("miniatura de cada candidata (no en el Issue)", () => {
   const cuerpo = cuerpoIssue({ fecha: "2026-11-09", totalSpots: 3, listaHuecos: [], candidatas: [{ spot: "x", spot_nombre: "X", titulo: "Cam \"X\"", url: "u", video_id: "windy-5", fuente: "Windy", canal: "-", motivo: "m" }], sinClave: false, sinWindy: false, descartadas: [{}], caidas: ["Orio"] });
   assert.doesNotMatch(cuerpo, /<img /, "las miniaturas no van al Issue");
   assert.match(cuerpo, /Descartadas solas por enlace caído o imagen parada: 1/);
-  assert.match(cuerpo, /cámara caída hace más de 7 días \(se les busca sustituta\): Orio/);
+  assert.match(cuerpo, /cámara caída hace más de 3 días \(se les busca sustituta\): Orio/);
 });
 
 test("enlaces muertos o imágenes paradas", () => {
@@ -151,14 +151,17 @@ test("enlaces muertos o imágenes paradas", () => {
   assert.equal(enlaceMuerto({ status: 403 }, ahora), null, "antibots no es caída");
 });
 
-test("spots con la cámara caída más de 7 días cuentan como hueco", () => {
+test("spots con la cámara caída más de 3 días cuentan como hueco (también congeladas)", () => {
   const ahora = Date.parse("2026-11-08T12:00:00Z");
   const estado = { camaras: [
     { spot_slug: "orio", sin_senal: true, ultima_senal_en: "2026-10-21T18:30:00Z" },
     { spot_slug: "mutriku", sin_senal: true, ultima_senal_en: "2026-11-07T16:30:00Z" },
     { spot_slug: "deba", sin_senal: false, ultima_senal_en: "2026-11-08T11:00:00Z" },
     { spot_slug: "ext-nz-geonet-te-kaha", sin_senal: true, ultima_senal_en: null },
+    // Congelada: lectura «buena» cada 30 min, la imagen es la misma desde el 25/10.
+    { spot_slug: "mundaka", sin_senal: true, motivo: "frame_congelado", ultima_senal_en: "2026-11-08T11:30:00Z", hash_desde: "2026-10-25T10:00:00Z" },
+    { spot_slug: "bakio", sin_senal: true, motivo: "frame_congelado", ultima_senal_en: "2026-11-08T11:30:00Z", hash_desde: "2026-11-01T10:00:00Z", diagnostico: { estado: "noche" } },
   ] };
-  assert.deepEqual([...spotsConCamaraCaida(estado, ahora)], ["orio"]);
+  assert.deepEqual([...spotsConCamaraCaida(estado, ahora)], ["orio", "mundaka"]);
   assert.deepEqual([...spotsConCamaraCaida(null, ahora)], []);
 });

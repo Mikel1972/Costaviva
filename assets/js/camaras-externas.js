@@ -387,7 +387,9 @@ export function resultadoComprobacionExterna(camara, status, contentType = "", l
     if (camara.modo === "imagen_oficial" && !TIPOS_IMAGEN.some((t) => String(contentType).toLowerCase().startsWith(t))) return { ok: false, motivo: "no_es_imagen" };
     const modificada = Date.parse(lastModified || "");
     if (camara.modo === "imagen_oficial" && Number.isFinite(modificada) && ahoraMs - modificada > HORAS_IMAGEN_PARADA * 3600 * 1000) {
-      return { ok: false, motivo: "imagen_parada" };
+      // desde: el Last-Modified del dueño (2026-12-17): la imagen no cambia
+      // desde ahí, no desde que el robot lo notó 48 h después.
+      return { ok: false, motivo: "imagen_parada", desde: new Date(modificada).toISOString() };
     }
     return { ok: true };
   }
@@ -409,6 +411,7 @@ export function lecturaSaludExterna(clave, bruto, previo, ahora, umbral = 2) {
     ...base,
     sinSenal: fallosSeguidos >= umbral,
     motivo: bruto.ok ? "ok" : bruto.motivo,
+    hashDesde: !bruto.ok && bruto.desde ? bruto.desde : null,
     ultimaSenalEn: bruto.ok ? ahora : (previo?.ultimaSenalEn ?? null),
     fallosSeguidos,
   };

@@ -20,7 +20,7 @@ const t = (k) => k;
 test("imagen_oficial con Last-Modified de hace más de 48 h = imagen_parada", () => {
   assert.equal(HORAS_IMAGEN_PARADA, 48);
   // Tairua (Cam-Era): latest.jpg del 2026-12-02.
-  assert.deepEqual(resultadoComprobacionExterna(imagen, 200, "image/jpeg", "Wed, 02 Dec 2026 23:53:47 GMT", AHORA), { ok: false, motivo: "imagen_parada" });
+  assert.deepEqual(resultadoComprobacionExterna(imagen, 200, "image/jpeg", "Wed, 02 Dec 2026 23:53:47 GMT", AHORA), { ok: false, motivo: "imagen_parada", desde: "2026-12-02T23:53:47.000Z" });
   // Una noche sin grabar (Pauanui, 8 h) no es parada.
   assert.deepEqual(resultadoComprobacionExterna(imagen, 200, "image/jpeg", "Thu, 17 Dec 2026 07:30:21 GMT", AHORA), { ok: true });
   // Skyline manda la hora actual con un segundo de una cifra.

@@ -2063,6 +2063,47 @@ Tests: `test/vista-3d-vaciar.test.js` y `test/navegador/vista-3d.test.mjs`
 (teselas inventadas; con `CAPTURA_VACIAR=<carpeta>` usa las de verdad y guarda
 `vaciar-app-antes/durante/despues.png`; `VACIAR_SITIO=lat,lon,zoom`).
 
+## Cámaras sin servicio: aviso, reserva, reemplazo y noche/avería (2026-12-17, Mikel, tras Mundaka)
+
+Caso real: la cámara de Mundaka (KOSTASystem) tenía la misma foto desde el
+2026-10-25. El robot de salud la escondió bien, pero el volcado de las 03:00
+UTC no traía `hash_desde` y la rutina de cámaras caídas la leyó como
+«congelada de noche» cada día: ni aviso ni búsqueda de sustituta en casi dos
+meses. Todo sin IA, en `scripts/camaras/sin-servicio.mjs` (test
+`test/camaras-sin-servicio.test.js`):
+
+- **Noche o avería** (`nocheOAveria`): «noche» solo si la imagen cambió
+  durante la última luz del día del spot (sol por encima de -6°, con sus
+  coordenadas; sin ellas, 07-21 en su zona horaria) y se paró al oscurecer.
+  Con más de 2 h de luz con la misma imagen es «averia», desde `hash_desde`
+  (o el Last-Modified del dueño: `imagen_parada` y `windy_congelada` lo
+  guardan ahora en `hash_desde`). El volcado diario de `camaras-salud.yml`
+  (`scripts/camaras/volcar-estado.mjs`) lleva `hash_desde`, `comprobado_en` y
+  un `diagnostico` por cámara; la rutina ya no deduce nada por la hora.
+- **A los 3 días sin servicio** (cualquier estado que no sea OK ni
+  `no_verificable_*`, ni «noche»): sale en el informe diario en
+  «📷 Cámaras sin servicio» (paso `camaras_sin_servicio` de
+  `daily-report.yml`, `scripts/camaras/informe-sin-servicio.mjs`: cámara,
+  spot, motivo, desde cuándo y qué se hace) y pasa a la **reserva**
+  (`datos-robots/camaras-reserva.json`). Oculta en la app (ya lo estaba a las
+  24 h); `comprobar-camaras.mjs` no la pide salvo una vez al mes o, como mucho
+  una vez al día, si la otra cámara del spot también cae
+  (`tocaRevisarReserva`); las `sin_robot` nunca. Si vuelve a funcionar se
+  enseña sola y sale de la reserva.
+- **Reemplazo**: si el spot no tiene otra cámara que funcione (regla de la
+  app, `estadoCamaraSpot`), entra en `buscar_reemplazo`; la rutina buscadora
+  de fuentes (`scripts/saldo/rutina-buscador-fuentes.txt`, miércoles y
+  sábados) trabaja esa cola antes que la zona del día. La caída no se borra:
+  queda de respaldo. `buscar-camaras.mjs` también cuenta como hueco un spot
+  con la cámara caída (o congelada, por `hash_desde`) más de 3 días.
+- **Borrado a los 5 meses en reserva** sin volver: `para_borrar` (y «🗑 para
+  borrar» en el informe); la rutina de cámaras caídas la quita del código.
+  Sustituye a la «retirada a las 3 semanas» de `ROBOT_REGLAS.md`.
+
+Lo que habría salido el 17/12 con los datos reales: «cámara propia (Mundaka):
+la imagen no cambia desde el 25/10/2026 (53 días) — en reserva, el spot tiene
+otra cámara (Surfline); próxima revisión 16/01/2027».
+
 ## Buscador de cámaras nuevas (2026-10-31)
 
 `buscar-camaras.yml` (lunes 06:47 UTC, sin IA) corre
