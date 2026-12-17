@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-17T09:40:00.667Z",
+ "actualizado": "2026-12-17T10:10:01.718Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zarautz",
-   "alto": 5,
+   "alto": 6,
    "bajo": 0,
    "spots": [
     "zarautz"
@@ -17,36 +17,17 @@
    "spots": [
     "castrourdiales"
    ]
+  },
+  {
+   "clave": "deba",
+   "alto": 1,
+   "bajo": 2,
+   "spots": [
+    "deba"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T09:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-10T09:40:12.375Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T09:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-10T09:40:12.375Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-10T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-10T09:40:12.375Z"
-  },
   {
    "slug": "sopelana",
    "camara": "sopelana",
@@ -1477,6 +1458,33 @@
    "antes": 0.2,
    "referencia": null,
    "visto": "2026-12-17T06:37:34.058Z"
+  },
+  {
+   "slug": "mutriku",
+   "camara": "mutriku",
+   "tipo": "bajo",
+   "horaISO": "2026-12-17T12:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-17T10:10:01.718Z"
+  },
+  {
+   "slug": "deba",
+   "camara": "deba",
+   "tipo": "alto",
+   "horaISO": "2026-12-17T12:00",
+   "antes": 0.7,
+   "referencia": 0.5,
+   "visto": "2026-12-17T10:10:01.718Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T09:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-17T10:10:01.718Z"
   }
  ]
 }
