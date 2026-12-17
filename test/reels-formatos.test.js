@@ -236,8 +236,16 @@ test("faros: guion con la luna de esa noche y los faros con nombre", () => {
   assert.equal(faros.guion({ ...c, luces: luces.slice(0, 3) }, z), null, "pocas luces");
   const g = faros.guion(c, z, { fecha: "2026-12-24" });
   assert.equal(g.luces.length, 4, "la luz sin periodo no entra");
-  assert.equal(g.valoresTexto[0], "Vilán", "primero el de más alcance");
-  assert.match(g.respuestaSub, /^Vilán: 2 destellos cada 15 s\. Esta noche, /);
+  // Storyboard del 17/12 (Issue #873): título 0-3 s, un hueco de 2 s por faro
+  // destacado en el orden de formatos-zonas.json, el baile y el cierre.
+  assert.deepEqual(g.escenas.map((e) => [e.nombre, e.desde, e.hasta]), [["Finisterre", 3, 5], ["Vilán", 5, 7]]);
+  assert.equal(g.escenas[0].texto, "1 destello cada 5 s");
+  assert.ok(g.escenas.every((e) => e.rotuloDesde > e.desde && e.rotuloDesde < e.hasta - 1), "el nombre sale tras el primer destello");
+  assert.deepEqual(g.baile, { desde: 7, hasta: 14.5 }, "con 2 destacados el baile empieza antes");
+  assert.match(g.respuesta, /^4 luces, cada una a su ritmo$/);
+  assert.match(g.respuestaSub, /^Esta noche, /);
+  assert.equal(g.portadaMs, 2600, "portada con el título a la vista");
+  assert.deepEqual(g.datos.destacados.map((d) => d.nombre), ["Vilán", "Finisterre"], "el texto, por alcance (como en el Issue)");
   assert.ok(g.luna.iluminacion >= 0 && g.luna.iluminacion <= 100);
   // Título elegido por Mikel el 17/12 (Issue #873) y cierre de 2 s (16,5 s).
   assert.equal(g.pregunta, "Así bailan los faros de la Costa\u00a0da\u00a0Morte");
@@ -256,6 +264,23 @@ test("faros: guion con la luna de esa noche y los faros con nombre", () => {
   assert.equal(pub.fecha, "2026-12-18");
   assert.equal(pub.datos.luna.iluminacion, faros.lunaDe("2026-12-18", "Europe/Madrid", z.centro[1], z.centro[0]).iluminacion);
   assert.notEqual(pub.datos.luna.iluminacion, faros.lunaDe("2026-12-17", "Europe/Madrid", z.centro[1], z.centro[0]).iluminacion);
+});
+
+test("faros: grupo de destellos apretado en el hueco de 2 s y destacados por zona", () => {
+  // Torinana, Fl(2+1) 15 s: se sigue leyendo 2 y 1 (el descanso es el último 6,1 s).
+  const tor = faros.ritmo({ character: "Fl", group: "2+1", period: "15", sequence: "0.2+(2.2),0.2+(6.1),0.2+(6.1)" });
+  const g = faros.grupoCorto(tor.fases);
+  assert.equal(g.fuera, 0);
+  assert.deepEqual(g.fases.map(([e]) => e), [1, 0, 1, 0, 1]);
+  assert.ok(g.fases[1][1] < g.fases[3][1], "2 juntos y luego 1");
+  const dur = g.fases.reduce((s, [, d]) => s + d, 0);
+  assert.ok(dur <= 1.61 && g.fases.filter(([e]) => e).every(([, d]) => d >= 0.25));
+  assert.deepEqual(faros.grupoCorto([[1, 0.3], [0, 4.7]]).fases, [[1, 0.3]], "Finisterre: un destello tal cual");
+  const oc = faros.grupoCorto(faros.ritmo({ character: "Oc", group: "3", period: "16" }).fases);
+  assert.equal(oc.fuera, 1, "ocultaciones: fuera del grupo, encendida");
+  assert.equal(faros.rotulo("un destello cada 5 s"), "1 destello cada 5 s");
+  const luces = ["A", "B", "C", "D", "E"].map((n, i) => ({ id: `w/${i}`, tipo: "light_major", nombre: `Cabo ${n}`, period: "10", range: String(10 + i), r: { texto: { es: "x" } } }));
+  assert.deepEqual(faros.destacadosDe(luces, "algarve").video.map((l) => l.nombre), ["Cabo E", "Cabo D", "Cabo C", "Cabo B"], "sin lista: los 4 de más alcance");
 });
 
 test("faros: portada en los 3 primeros segundos con más faros encendidos", () => {

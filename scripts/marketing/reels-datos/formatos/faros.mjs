@@ -161,19 +161,66 @@ function crc32(texto) {
 }
 export const desfase = (l) => ((crc32(l.id) % 1000) / 1000) * l.periodo;
 
-// Portada del reel (lecciones de los reels, 17/12): el instante de los 3
-// primeros segundos (la pregunta y la cifra ya en pantalla) con más faros
-// encendidos; los grandes cuentan triple. Encendida en todo el fotograma
-// (±0,06 s), no en el borde de un destello.
-export function portadaMs(luces, hasta = 2.9) {
-  let mejor = { ms: 0, nota: -1 };
-  for (let ms = 200; ms <= hasta * 1000; ms += 100) {
+// Portada del reel (lecciones de los reels, 17/12): un instante de `desde` a
+// `hasta` con más faros encendidos; los grandes cuentan triple. Encendida en
+// todo el fotograma (±0,06 s), no en el borde de un destello.
+export function portadaMs(luces, hasta = 2.9, desde = 0.2) {
+  let mejor = { ms: Math.round(desde * 1000), nota: -1 };
+  for (let ms = Math.round(desde * 1000); ms <= hasta * 1000; ms += 100) {
     const t = ms / 1000;
     const nota = luces.reduce((s, l) => s + ([-0.06, 0, 0.06].every((d) => encendida(l, t + d, desfase(l))) ? (l.mayor ? 3 : 1) : 0), 0);
     if (nota > mejor.nota) mejor = { ms, nota };
   }
   return mejor.ms;
 }
+
+// Storyboard (17/12, Mikel, Issue #873: «dejar los destellos, de uno en
+// uno, y luego poner el nombre y luego unos segundos del baile»):
+//   0-3 s    título y subtítulo sobre la costa a la luz de la luna, todo apagado
+//   3-11 s   un hueco de 2 s por faro destacado: solo él hace su grupo de
+//            destellos y, tras el primero, sale su nombre y su ritmo
+//   11-14,5  «el baile»: todas las luces a la vez a su ritmo real
+//   14,5-16,5 cierre
+// Con menos de 4 destacados el baile empieza antes (el vídeo dura lo mismo).
+export const ESCENA = { inicio: 3, hueco: 2, baile: 14.5 };
+const VENTANA = 1.6;  // s del hueco que ocupa el grupo de destellos
+const ENTRADA = 0.15; // s de oscuridad antes del primer destello
+const MINIMO = 0.25;  // s mínimos de cada destello, para que se vea en el móvil
+
+// El grupo de destellos de una luz, apretado para caber en el hueco: se quita
+// la fase más larga (el descanso hasta el grupo siguiente, que es su estado
+// «fuera»), los destellos duran al menos MINIMO y los huecos entre ellos se
+// reparten el resto en proporción (Torinana 2+1 se sigue leyendo como 2 y 1).
+// El ritmo real va en el rótulo y en el baile.
+export function grupoCorto(fases, ventana = VENTANA) {
+  const largo = fases.reduce((m, f, i) => (f[1] >= fases[m][1] ? i : m), 0); // empate: el último (Torinana 2+1)
+  const fuera = fases[largo][0];
+  const grupo = fases.length > 1 ? [...fases.slice(largo + 1), ...fases.slice(0, largo)] : [[1 - fuera, ventana / 2]];
+  const real = total(grupo);
+  if (real <= ventana) return { fuera, fases: grupo.map(([e, d]) => [e, +Math.max(d, e === fuera ? d : MINIMO).toFixed(2)]) };
+  const k = ventana / real;
+  const ev = grupo.map(([e, d]) => (e === fuera ? null : Math.min(0.5, Math.max(MINIMO, d * k))));
+  const libre = Math.max(0, ventana - ev.reduce((s, x) => s + (x || 0), 0));
+  const huecos = grupo.reduce((s, [e, d]) => s + (e === fuera ? d : 0), 0);
+  return { fuera, fases: grupo.map(([e, d], i) => [e, +(ev[i] ?? Math.max(0.15, (d / huecos) * libre)).toFixed(2)]) };
+}
+
+// Faros destacados: los de formatos-zonas.json (`faros.<zona>.destacados`,
+// nombres de OSM, en el orden en que salen) o, si no, los 4 de más alcance.
+export function destacadosDe(luces, zonaId, n = 4) {
+  const conNombre = luces.filter((l) => MAYOR.has(l.tipo) && l.nombre && l.r.texto && Number.isFinite(parseFloat(l.period)));
+  const porAlcance = [...conNombre].sort((a, b) => (parseFloat(b.range) || 0) - (parseFloat(a.range) || 0));
+  const lista = CONFIG.faros?.[zonaId]?.destacados;
+  if (Array.isArray(lista) && lista.length) {
+    const elegidos = lista.map((x) => luces.find((l) => l.r && l.nombre === x)).filter(Boolean).slice(0, n);
+    if (elegidos.length) return { video: elegidos, texto: porAlcance.filter((l) => elegidos.includes(l)).concat(elegidos.filter((l) => !porAlcance.includes(l))) };
+  }
+  const top = porAlcance.slice(0, n);
+  return { video: top, texto: top };
+}
+
+// Rótulo grande del hueco: cifras en número («1 destello cada 5 s», como «2 destellos»).
+export const rotulo = (texto) => texto.replace(/^un destello/, "1 destello").replace(/^one flash/, "1 flash");
 
 // Título del gancho (17/12, Mikel: «El baile de los faros en la Costa da
 // Morte»): «Así bailan los faros de <zona>» con el subtítulo «¿Sabrías
@@ -193,6 +240,7 @@ export function titulo(zona) {
 export const CIERRE_SEGUNDOS = 2;
 
 const MAYOR = new Set(["lighthouse", "light_major"]);
+const PORTADA_MS = 2600;
 const PASOS = 24; // medio segundo cada uno (la animación dura 11,5 s)
 
 function offsetHoras(tz, fecha) {
@@ -216,10 +264,7 @@ export function guion(cifras, zona, opciones = {}) {
   const idioma = zona.idioma;
   const es = idioma === "es";
   const luces = cifras.luces.map((l) => ({ ...l, r: ritmo(l) })).filter((l) => l.r);
-  const destacados = luces
-    .filter((l) => MAYOR.has(l.tipo) && l.nombre && l.r.texto && Number.isFinite(parseFloat(l.period)))
-    .sort((a, b) => (parseFloat(b.range) || 0) - (parseFloat(a.range) || 0))
-    .slice(0, 4);
+  const { video: destacados, texto: enTexto } = destacadosDe(luces, zona.id);
   if (luces.length < 4 || !destacados.length) return null;
   const tz = cifras.tz;
   const fecha = opciones.publicacion
@@ -229,10 +274,16 @@ export function guion(cifras, zona, opciones = {}) {
   const fase = es ? FASE[luna.fase] || luna.fase : luna.fase.toLowerCase();
   const porDest = Math.ceil(PASOS / destacados.length);
   const dest = Array.from({ length: PASOS }, (_, i) => destacados[Math.min(destacados.length - 1, Math.floor(i / porDest))]);
-  const corto = (n) => n.replace(/^(Faro (de |da |do |del )?|Farol (de |da |do )?|Cabo )/i, "");
+  const corto = (n) => n.replace(/^(Faro (de |da |do |del )?|Farol (de |da |do )?|Cabo )/i, "").replace(/^(Cabo )?(de |da |do |del )/i, "");
   const nombre = (l) => sinCortes(corto(l.nombre));
-  const principal = destacados[0];
   const tit = titulo(zona);
+  const escenas = destacados.map((l, i) => {
+    const desde = ESCENA.inicio + i * ESCENA.hueco;
+    const g = grupoCorto(l.r.fases);
+    return { id: l.id, nombre: nombre(l), texto: rotulo(l.r.texto[idioma]), desde, hasta: desde + ESCENA.hueco, entrada: ENTRADA, fuera: g.fuera, fases: g.fases,
+      rotuloDesde: +(desde + ENTRADA + g.fases[0][1]).toFixed(2) };
+  });
+  const baile = { desde: ESCENA.inicio + escenas.length * ESCENA.hueco, hasta: ESCENA.baile };
   const lucesGuion = luces.map((l) => ({ id: l.id, lon: l.lon, lat: l.lat, mayor: MAYOR.has(l.tipo), color: l.r.color, fases: l.r.fases, periodo: l.r.periodo,
     nombre: destacados.includes(l) ? corto(l.nombre) : null }));
   return {
@@ -253,18 +304,19 @@ export function guion(cifras, zona, opciones = {}) {
     subtitulo: tit.subtitulo,
     cierreSegundos: CIERRE_SEGUNDOS,
     respuesta: es ? `${luces.length} luces, cada una a su ritmo` : `${luces.length} lights, each with its own rhythm`,
-    respuestaSub: es
-      ? `${corto(principal.nombre)}: ${principal.r.texto.es}. Esta noche, ${fase} (${luna.iluminacion} %)`
-      : `${corto(principal.nombre)}: ${principal.r.texto.en}. Tonight, ${fase} (${luna.iluminacion}%)`,
+    respuestaSub: es ? `Esta noche, ${fase} (${luna.iluminacion}\u00a0%)` : `Tonight, ${fase} (${luna.iluminacion}%)`,
+    escenas,
+    baile,
     marcadores: [],
     luces: lucesGuion,
-    portadaMs: portadaMs(lucesGuion),
+    // Portada con el título a la vista (las luces aún apagadas): 2,6 s.
+    portadaMs: PORTADA_MS,
     destacados: dest.map((l) => l.id),
     luna,
     preguntaPie: limpio(tit.titulo),
     cierre: cierre(idioma, { es: "Esta noche, la costa habla en luces", en: "Tonight the coast speaks in light" }),
     creditos: [es ? `Faros: ${OSM}` : `Lights: ${OSM}`, es ? "Luna: cálculo propio · Relieve: GEBCO" : "Moon: own calculation · Relief: GEBCO"],
-    datos: { n: luces.length, destacados: destacados.map((l) => ({ nombre: corto(l.nombre), texto: l.r.texto })), luna, fase, fecha },
+    datos: { n: luces.length, destacados: enTexto.map((l) => ({ nombre: corto(l.nombre), texto: l.r.texto })), luna, fase, fecha },
   };
 }
 
