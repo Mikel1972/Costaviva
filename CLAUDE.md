@@ -9020,7 +9020,34 @@ Arreglo (sin coste, sin SQL):
 - `test/egress-supabase.test.js` falla si el navegador vuelve a leer el
   bucket directamente o una Function lo lee sin `leerConCache`.
 
-Pendiente de medir tras el despliegue (mismo `query_logs` por ruta y
-`cf_cache_status`; los 304 salen con `content_length` 0). Sesiones de
-Claude: si ejecutas a mano scripts que leen instantáneas, pon
+Sesiones de Claude: si ejecutas a mano scripts que leen instantáneas, pon
 `CV_CACHE_INSTANTANEAS=/tmp/cv-cache` para no bajar lo mismo cada vez.
+
+**Segundo paso (2026-12-17): celdas por punto y ficheros comprimidos.**
+Medido 24 h tras el despliegue anterior (16-17 dic, sin KV): ~1,2 GB/día,
+ya no por revalidar sino por versiones nuevas en ~55 centros:
+`mar/celdas/*` 554 MB (1.691 pares centro-caja; 0,28 MB por lectura para
+servir UNA celda a /meteo/marine de un punto, sobre todo buscadores en las
+páginas de spots), `prevision/es.json` 231 MB y `prevision/nz.json` 71 MB
+(cambian cada 30 min: el 304 no ayuda), robots de Actions ~160 MB
+(`mar/spots.json`, `mar/nz/spots.json`, `atmosfera/todos.json`, `nz.json`).
+Supabase cuenta el tamaño del objeto (los `content_length` del log son sin
+comprimir aunque el fetch pida br), así que:
+
+- `descargar-ibi.py` escribe además, por caja, `mar/celdas-i/<k>.json`
+  (solo coordenadas, sin fecha: igual cada día, 304) y una celda por fichero
+  `mar/punto/<lat>_<lon>.json` (nombre como lo escribe JS: `44`, no `44.0`,
+  `num_js`). `celdaCercana` lee índice(s) + UNA celda (~6 KB comprimida)
+  en vez de 1-4 cajas; sin índice o sin la celda, la caja como antes.
+- `PREFIJOS_GZ` (`functions/_lib/instantaneas.js`): `subir-storage.mjs`
+  (`subidas-gz.mjs`) sube también `<ruta>.gz` (gzip -9, application/gzip;
+  `mar/punto/` SOLO en .gz) y `leerConCache(url, { gz: true })` lee el .gz,
+  lo descomprime una vez (DecompressionStream, nativo) y guarda el texto en
+  la copia y en KV; si el .gz no existe, el normal. `/fg/` sigue leyendo el
+  normal. prevision/es.json: 564 KB -> 36 KB.
+- Esperado sin KV: celdas ~30 MB/día (pares centro-celda x ~6 KB),
+  previsiones ~25 MB, robots ~20 MB, resto ~60 MB: ~0,15 GB/día
+  (~4,5 GB/mes, bajo los 5 GB). Con `FUENTES_KV`: ~0,05 GB/día.
+- Un fichero grande nuevo que lean las Functions o los robots: añádelo a
+  `PREFIJOS_GZ` (y súbelo con `subir-storage.mjs`). Lo vigila
+  `test/egress-supabase.test.js`.

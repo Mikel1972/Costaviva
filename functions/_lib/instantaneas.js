@@ -154,7 +154,12 @@ async function aKv(kv, url, cuerpo, { etag, tipo, ahora }) {
 // nativo: ~1 ms de CPU) y la copia de la Cache API y de KV se guarda ya en
 // texto. Los de PREFIJOS_SOLO_GZ solo existen comprimidos (los lee solo una
 // Function). Si el .gz no existe todavía, se lee el normal.
-export const PREFIJOS_GZ = ["prevision/", "mar/punto/"];
+// Medido el 16-17 dic (24 h, tras la copia con ETag): prevision/es.json
+// 231 MB, prevision/nz.json 71 MB (cambian cada 30 min: el 304 no ayuda),
+// y los robots de Actions ~160 MB en mar/spots.json, mar/nz/spots.json,
+// atmosfera/todos.json y atmosfera/nz.json (cambian a diario o cada pocas
+// horas). Comprimidos pesan 6-15 veces menos.
+export const PREFIJOS_GZ = ["prevision/", "mar/punto/", "mar/spots.json", "mar/nz/spots.json", "atmosfera/todos.json", "atmosfera/nz.json"];
 export const PREFIJOS_SOLO_GZ = ["mar/punto/"];
 export const conGz = (ruta) => PREFIJOS_GZ.some((p) => String(ruta).startsWith(p));
 

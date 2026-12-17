@@ -232,7 +232,7 @@ test("MET Norway con muchos puntos: instantánea (spot exacto y rejilla)", async
     env: { ...CONTACTO, FUENTE_VIENTO: "metno" }, fetchImpl, ahora: AHORA_MET,
   });
   assert.equal(pedidas.length, 1);
-  assert.match(pedidas[0], /\/fuentes-gratuitas\/atmosfera\/todos\.json$/);
+  assert.match(pedidas[0], /\/fuentes-gratuitas\/atmosfera\/todos\.json\.gz$/); // comprimida (egress de Supabase)
   assert.ok(!pedidas.some((u) => u.includes("api.met.no")));
   assert.equal(d[0].hourly.windspeed_10m[0], 11.1);
   assert.ok(Math.abs(d[1].hourly.windspeed_10m[0] - 11.1) < 0.05); // las 4 esquinas iguales

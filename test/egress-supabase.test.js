@@ -167,7 +167,7 @@ test("robots: copia en disco que siempre revalida (304) y se poda", async () => 
 
 test("prevision-precalculada.yml guarda la copia en disco entre pasadas", () => {
   const wf = readFileSync(join(RAIZ, ".github/workflows/prevision-precalculada.yml"), "utf8");
-  assert.match(wf, /uses: actions\/cache@v4/);
+  assert.match(wf, /uses: actions\/cache@v\d+/, "con cualquier versión (Dependabot la sube)");
   assert.equal((wf.match(/CV_CACHE_INSTANTANEAS:/g) || []).length, 2);
   assert.match(readFileSync(join(RAIZ, "scripts/prevision/precalcular.mjs"), "utf8"), /import "\.\.\/fuentes\/cache-disco\.mjs";/);
 });
@@ -270,12 +270,13 @@ test("celda de mar: lee el índice y UNA celda comprimida, no la caja entera", a
   vaciarMemoriaInstantaneas();
 });
 
-test("subidas: prevision/ normal y .gz; mar/punto/ solo .gz; el resto, tal cual", async () => {
+test("subidas: prevision/ y los grandes, normal y .gz; mar/punto/ solo .gz; el resto, tal cual", async () => {
   const cuerpo = Buffer.from('{"generado_en":"x","spots":[]}');
   assert.deepEqual(subidasDe("prevision/es.json", cuerpo).map(([r]) => r), ["prevision/es.json", "prevision/es.json.gz"]);
   assert.deepEqual(subidasDe("mar/punto/43.1_-2.json", cuerpo).map(([r]) => r), ["mar/punto/43.1_-2.json.gz"]);
   assert.deepEqual(subidasDe("mar/celdas-i/86_-6.json", cuerpo).map(([r]) => r), ["mar/celdas-i/86_-6.json"]);
-  assert.deepEqual(subidasDe("mar/spots.json", cuerpo), [["mar/spots.json", cuerpo]]);
+  assert.deepEqual(subidasDe("mar/spots.json", cuerpo).map(([r]) => r), ["mar/spots.json", "mar/spots.json.gz"]);
+  assert.deepEqual(subidasDe("capas/sst.json", cuerpo), [["capas/sst.json", cuerpo]]);
   const [, gz] = subidasDe("prevision/es.json", cuerpo)[1];
   assert.equal(await textoDeGzip(gz), String(cuerpo));
   assert.equal(await textoDeGzip(cuerpo), String(cuerpo), "ya descomprimido por el camino: tal cual");
