@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-17T13:38:23.597Z",
- "lineasHistorial": 18304,
+ "fecha": "2026-12-17T14:07:56.899Z",
+ "lineasHistorial": 18314,
  "etiquetas": 2490,
  "etiquetasClaude": 430,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.3275,
    "p": 0.5,
-   "n": 498,
+   "n": 499,
    "nEtiquetas": 131,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -61,9 +61,9 @@
    "correlacion": 0.179
   },
   "zarautz/dinamico": {
-   "a": 2.6428,
+   "a": 2.6429,
    "p": 0.5,
-   "n": 1572,
+   "n": 1573,
    "nEtiquetas": 426,
    "nEtiquetasClaude": 52,
    "franjasClaude": [
@@ -151,9 +151,9 @@
    "correlacion": 0.047
   },
   "deba/rompiente": {
-   "a": 2.241,
+   "a": 2.242,
    "p": 0.5,
-   "n": 517,
+   "n": 518,
    "nEtiquetas": 139,
    "nEtiquetasClaude": 16,
    "franjasClaude": [
@@ -310,9 +310,9 @@
    "correlacion": 0.007
   },
   "berria/dinamico": {
-   "a": 2.2092,
+   "a": 2.2099,
    "p": 0.5,
-   "n": 810,
+   "n": 811,
    "nEtiquetas": 235,
    "nEtiquetasClaude": 28,
    "franjasClaude": [
@@ -569,8 +569,8 @@
    "sustituye": true,
    "motivo": "144 etiquetas",
    "ruido": {
-    "ruido": 0.75,
-    "pares": 189
+    "ruido": 0.747,
+    "pares": 190
    }
   },
   "donostia": {
@@ -593,8 +593,8 @@
    "sustituye": true,
    "motivo": "468 etiquetas",
    "ruido": {
-    "ruido": 0.56,
-    "pares": 994
+    "ruido": 0.555,
+    "pares": 995
    }
   },
   "getaria": {
@@ -617,8 +617,8 @@
    "sustituye": true,
    "motivo": "145 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 184
+    "ruido": 0.753,
+    "pares": 185
    }
   },
   "mutriku": {
@@ -657,8 +657,8 @@
    "sustituye": true,
    "motivo": "235 etiquetas",
    "ruido": {
-    "ruido": 0.893,
-    "pares": 310
+    "ruido": 0.886,
+    "pares": 311
    }
   },
   "castrourdiales": {
@@ -696,16 +696,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 132,
+   "n": 133,
    "suficiente": true,
-   "lineas": -0.087,
-   "cerca": 0.14
+   "lineas": -0.098,
+   "cerca": 0.151
   },
   "sopelana": {
-   "n": 107,
+   "n": 108,
    "suficiente": true,
-   "lineas": -0.174,
-   "cerca": -0.074
+   "lineas": -0.17,
+   "cerca": -0.061
   },
   "castrourdiales": {
    "n": 41,
@@ -714,16 +714,16 @@
    "cerca": 0.332
   },
   "hondarribia": {
-   "n": 82,
+   "n": 83,
    "suficiente": true,
-   "lineas": 0.015,
-   "cerca": 0.253
+   "lineas": 0.016,
+   "cerca": 0.258
   },
   "zarautz": {
-   "n": 42,
+   "n": 43,
    "suficiente": false,
-   "lineas": -0.215,
-   "cerca": -0.295
+   "lineas": -0.193,
+   "cerca": -0.321
   },
   "zumaia": {
    "n": 25,
