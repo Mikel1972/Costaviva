@@ -93,6 +93,60 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
   `test/navegador/tabla.test.mjs` (390 px sin desbordar).
 
+## Aviso de temporal: ventana al entrar y email (2026-12-17, Mikel: «el sábado hay prevista una borrasca enorme… que saliera un cartel avisando del fuerte temporal»)
+
+Sin IA ni APIs de pago. Se enciende solo cuando nuestra previsión pasa los
+umbrales y se apaga cuando el temporal ha pasado.
+
+- **Robot** `aviso-temporal.yml` (cada 3 h, `41 */3 * * *`):
+  `scripts/temporal/calcular-aviso.mjs` pide a `costaviva.org/meteo/marine`
+  (ola y periodo, punto de mar abierto) y `/meteo/forecast` (rachas, punto de
+  costa) para las 19 zonas de `ZONAS` de `assets/js/aviso-temporal.js`
+  (España atlántica, cantábrica, mediterránea, Baleares, Canarias y
+  Portugal; sin NZ), las próximas 96 h. Temporal = ola ≥ 4 m (≥ 3 m en el
+  Mediterráneo, los umbrales del reel «temporal») o racha ≥ 80 km/h.
+  Colores: naranja ≥ 4 m / 80 km/h, rojo ≥ 6 m / 100 km/h, morado ≥ 8 m.
+  Publica `fuentes-gratuitas/avisos/temporal.json` (unos KB; `activo:false`
+  sin temporal) con `subir-storage.mjs`; la app lo lee en
+  `/fg/avisos/temporal.json`. El `id` (`temporal-AAAA-MM-DD`) se mantiene
+  mientras dura el mismo temporal (24 h de margen si desaparece una
+  pasada). «Lo peor»: horas alrededor del pico con ≥ 85 % del máximo, en
+  las zonas con ≥ 75 % del temporal más fuerte, donde coinciden al menos
+  la mitad. Cada zona lleva sus spots (`SPOTS_ES`, el más cercano) y uno
+  representativo. Rojo y sin publicar si fallan más de la mitad de las zonas.
+- **Ventana** (`assets/js/aviso-temporal-popup.js` + `assets/css/aviso-temporal.css`,
+  en index.html, tabla.html y empieza.html): tarjeta oscura con olas CSS
+  (quietas con `prefers-reduced-motion`), `role=dialog`, foco en
+  «Entendido», Escape cierra. Una vez por temporal (`localStorage`
+  `cv-aviso-temporal`, en la política de cookies). Espera a que se vayan la
+  pantalla de inicio y la bienvenida. Sus favoritos (`spots_favoritos`)
+  primero con ★ y sus cifras. «Ver cómo llega, hora a hora» abre la ficha
+  del spot de su zona (`/?spot=`; sin sesión, `/spots/<slug>`); WhatsApp con
+  `costaviva.org/empieza?utm_…campaign=temporal`. Pie con AEMET / IPMA. JSON
+  de más de 12 h: no sale.
+- **Textos**: la copia en español es de Mikel; es/en/pt en `TEXTOS` de
+  `aviso-temporal.js`, los mismos en la ventana y en el email (no en
+  assets/i18n: el email no puede leerlos).
+- **Email** «🌊 Temporal este fin de semana: mejor en tierra»
+  (`functions/avisar-temporal.js`, `_lib/aviso-temporal-email.js`, HTML en
+  tablas con estilos en línea + texto plano). **Apagado**: interruptor
+  `AVISO_TEMPORAL_ACTIVO=true` (Cloudflare Pages Production + redeploy),
+  migración **sin aplicar** `20261217190000_aviso_temporal.sql` (4 columnas
+  en `perfiles` y 4 funciones solo service_role; sin tablas ni policies).
+  A quién: cuentas con acceso (prueba de 14 días, suscripción activa,
+  acceso permanente, invitación vigente, admin), email confirmado, sin baja.
+  Solo con temporal fuerte (`AVISO_TEMPORAL_NIVEL_MIN`, «rojo» por
+  defecto) y con lo peor aún por llegar. Uno por temporal y persona
+  (reserva antes de enviar, se anula si Resend falla), guarda de volumen
+  (`AVISO_TEMPORAL_LIMITE`, 300), lotes de 15 (subrequests de Pages). Baja
+  en un clic `/baja-temporal?t=` + `List-Unsubscribe`.
+- **Workflow `email-temporal.yml`, solo a mano**: modo `prueba` = UN email
+  a la dirección del input (no toca usuarios ni la base de datos; vale con
+  el interruptor apagado); modo `enviar` = a los usuarios, escribiendo
+  «enviar». Mikel aprueba cada envío; no tiene cron.
+- Pruebas: `test/aviso-temporal.test.js` (tests.yml) y
+  `test/navegador/aviso-temporal.test.mjs`.
+
 ## Privacidad, términos y cookies en es/en/pt (2026-12-17, Mikel: «asegúrate que está la política de privacidad y las cookies»)
 
 - **Rutas** (una sola tabla: `functions/_lib/enlaces-legales.js`, `RUTAS_LEGALES`):
