@@ -105,9 +105,9 @@ export function cuerpoIssue({ pieza, previa, cuando, caduca, facebookListo, auto
 // Línea «más datos reales» en todos los textos de reels y posts (2026-12-18,
 // Mikel: «en el de mañana y en los demás pon que para más datos reales, vaya
 // a la página»). Se añade al publicar, para todos los robots y formatos, una
-// sola vez (si el texto ya la trae, no se toca). Va justo antes del enlace de
-// prueba (🔗 / Pruébala / Try it / Experimente); si no lo hay, antes de los
-// datos de la fuente o de los hashtags; si tampoco, al final.
+// sola vez (si el texto ya la trae, no se toca). Va justo DEBAJO DE LA PRIMERA
+// FRASE (2026-12-18, Mikel: «si no, no vienen»): Instagram solo enseña las
+// primeras líneas sin pulsar «más».
 export const LINEA_MAS_DATOS = {
   es: "📊 Para más datos reales de tu zona (boyas, oleaje, viento y mareas, hora a hora), entra en costaviva.org",
   en: "📊 For more real data for your spot (buoys, swell, wind and tides, hour by hour), visit costaviva.org/en",
@@ -115,15 +115,15 @@ export const LINEA_MAS_DATOS = {
 };
 
 export function conMasDatos(texto, idioma = "es") {
-  if (typeof texto !== "string" || !texto.trim() || texto.includes("📊")) return texto;
+  if (typeof texto !== "string" || !texto.trim()) return texto;
+  // Ya la trae (p. ej. añadida a mano más abajo): se quita para ponerla arriba.
+  texto = texto.split("\n\n").filter((p) => !Object.values(LINEA_MAS_DATOS).includes(p.trim())).join("\n\n");
+  if (texto.includes("📊")) return texto;
   const linea = LINEA_MAS_DATOS[idioma] || LINEA_MAS_DATOS.es;
+  // Si el texto ya trae una línea antigua de «más datos» (sin 📊 no puede ser),
+  // se coloca tras el primer párrafo (el gancho).
   const parrafos = texto.split("\n\n");
-  const es = (re) => parrafos.findIndex((p) => re.test(p.trim()));
-  let i = es(/^(🔗|Pruébala|Try it|Experimente)/);
-  if (i < 0) i = es(/^(Datos|Data|Dados)\s*:/);
-  if (i < 0) i = es(/^#/);
-  if (i < 0) i = parrafos.length;
-  parrafos.splice(i, 0, linea);
+  parrafos.splice(Math.min(1, parrafos.length), 0, linea);
   return parrafos.join("\n\n");
 }
 
