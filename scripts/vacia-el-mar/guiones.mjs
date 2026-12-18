@@ -324,6 +324,9 @@ export function guionCostaCanon(cfg) {
   const { eje, zEje, puerto } = cfg;
   const dEje = cfg.dEje ?? 10, elevEje = cfg.elevEje ?? 30, sobreFondo = cfg.sobreFondo ?? 0;
   const dPuerto = cfg.dPuerto ?? 6, elevPuerto = cfg.elevPuerto ?? 36;
+  // `dGiro` (Kaikōura v4): se separa mientras se da la vuelta, para ver el
+  // cañón ya desde el principio del llenado. Sin él, como Cantabria.
+  const dGiro = cfg.dGiro ?? dPuerto;
   const [cx, cy, cd, ce] = cfg.cielo;                  // arriba, al salir de la cabecera
   const [fx, fy, fd, fe] = cfg.finalLlenado;           // encuadre al terminar de llenarse
   const rumboEn = (k) => {
@@ -380,13 +383,13 @@ export function guionCostaCanon(cfg) {
       if (t > T.girar[0]) {
         // Se da la vuelta sobre Santander: de mirar al sur a mirar al norte, al fondo vacío.
         const k = tramo(t, ...T.girar);
-        x = puerto[0]; y = puerto[1]; d = dPuerto; elev = elevPuerto; rumbo = rIda + angulo(rVuelta - rIda) * k; color = 1;
+        x = puerto[0]; y = puerto[1]; d = mezclaLog(dPuerto, dGiro, k); elev = elevPuerto; rumbo = rIda + angulo(rVuelta - rIda) * k; color = 1;
       }
       if (t > T.llenar[0]) {
         // Vuelve el mar entero, de lo más hondo a 0 m; la cámara se separa
         // hacia el norte para ver llenarse la bahía, la plataforma y el cañón.
         const k = Math.min(Math.max((t - T.llenar[0]) / (T.llenar[1] - T.llenar[0]), 0), 1), kc = tramo(t, ...T.llenar);
-        x = mezcla(puerto[0], fx, kc); y = mezcla(puerto[1], fy, kc); d = mezclaLog(dPuerto, fd, kc); elev = mezcla(elevPuerto, fe, kc); rumbo = rVuelta;
+        x = mezcla(puerto[0], fx, kc); y = mezcla(puerto[1], fy, kc); d = mezclaLog(dGiro, fd, kc); elev = mezcla(elevPuerto, fe, kc); rumbo = rVuelta;
         // Más tiempo en lo somero, donde se ve el agua avanzar.
         nivel = fondo * Math.pow(1 - k, 2);
       }
@@ -564,45 +567,55 @@ export const ZONAS_REEL = {
     aerea: [1, -8, 330, 62],
   },
   // 2026-12-14 (Mikel: «exactamente el mismo [que el vasco], en zonas con
-  // cañones»): vuelo por el eje del cañón, del fondo a la cabecera, entre las
-  // paredes, y salida por encima del pueblo.
+  // cañones»). v4 (18/12, Mikel: «Kaikōura, sigue la estética del de costa
+  // vasca que funcionó bien» y «un recorrido corto y lento por el cañón,
+  // viendo bien sus paredes, pero sin cometer el error de Cantabria»): pasa
+  // al patrón «costa-cañón» de Cantabria v4. La v3 (ciudad-cañón, PR #925)
+  // tenía 9,5 s de azul de un solo color dentro del cañón (revisión, #941).
   kaikoura: {
-    revisado: true,   // fotogramas mirados el 14/12 (patrón ciudad-cañón, storyboard de Mikel)
-    patron: "ciudad-cañon",
+    revisado: true,   // fotogramas mirados el 18/12 (v4, costa-cañón)
+    patron: "costa-cañon",
     sitio: "the sea off Kaikōura",
-    gancho: "Past {n} m, under 5 km from shore",
+    gancho: "A canyon over {n} m deep,<br>under 5 km from shore",
     ganchoEtiqueta: "Canyon head",
-    rasgo: { nombre: "the Kaikōura Canyon", frase: "…and into the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
+    rasgo: { nombre: "the Kaikōura Canyon", frase: "…and fly up the<br>Kaikōura Canyon", etiqueta: "Kaikōura Canyon" },
+    // `sub` corto (la etiqueta de la cabecera, más larga, ya sale en la escena).
+    salida: { etiqueta: "Canyon head", texto: "…up the last wall<br>to Kaikōura", sub: "under 5 km from shore" },
     lugarPuerto: "Kaikōura",
-    historia: "We start over Kaikōura and drain the sea. We look out over the empty canyon, {rasgo}, drop in and fly slowly up it to its head, where the seafloor is past 1,000 m less than 5 km off the coast. Then we climb the last wall and rise into the sky to see how close it all is to Kaikōura, before the sea fills it back up.",
+    historia: "We drain the sea off Kaikōura and the whole canyon appears, {rasgo} where it opens out. We fly slowly up its last stretch between the walls, climb the wall at its head, where the seafloor is past 1,000 m less than 5 km off the coast, and fly to Kaikōura. Then we turn round and watch the sea fill it all back up.",
     datos: "GEBCO, Copernicus DEM, LINZ (CC BY 4.0)",
-    // Eje del cañón (lo más hondo de cada franja), de la cabecera, frente a la
-    // península, al fondo; la cámara lo recorre al revés (patrón ciudad-cañón).
-    // v3 (14/12): el eje empieza en el pie de la pared final (x −22), al
-    // oeste de la antigua cabecera (−17, 3): ahí el fondo sube de −1.050 m a
-    // la orilla en ~6 km.
-    eje: [[-22, 4.5], [-19.5, 3.5], [-17, 3], [-14.5, -1.5], [-12, -5], [-8, -6], [-3, -7], [3, -9.5], [12, -9], [20, -4]],
-    puerto: [-17.2, 12.6], dPuerto: 3, elevPuerto: 50, dAlto: 55, elevAlto: 55, dEje: 20, elevEje: 42, luzCanon: [0.3, 0.45, -1], realceCanon: 1,
-    // v3 (14/12, Mikel, lo mismo que en la Nazaré): más despacio por el
-    // cañón (entra en x −8 y no en el fondo: 19 km en 6 s, antes ~50 km en
-    // 6,5 s), bajo, con el punto mirado en el fondo (zEje: lo más hondo a
-    // menos de 0,8 km de cada vértice, datos de la zona); trepa la pared
-    // final mirando pendiente arriba y sale al cielo con la cabecera, la
-    // costa, el pueblo y la península en el mismo encuadre. 22,5 s + 2.
-    tiempos: { gancho: 3, vaciar: [0, 6.5], ciudad: [0, 3.5], alto: [3.5, 6], entrar: [6, 8.5], recorrer: [8.5, 14.5], trepar: [14.5, 17.5], subir: [17.5, 20], girar: [17.5, 20], llenar: [20, 22.5], duracion: 22.5 },
-    altoHasta: [-6, -4], entrada: [-8, -6],
-    zEje: [-1050, -1130, -1240, -1350, -1320, -1350, -1560, -1750, -2080, -2200],
-    // El fondo de GEBCO suavizado es liso y, con la luz de la página, a más
-    // de 1.000 m sale azul plano (17/12, Mikel): por dentro, luz baja del
-    // norte, de lado al vuelo (`luzCanon`), y relieve realzado; algo más alto
-    // que en la Nazaré para que entren las paredes y el borde de la plataforma.
-    dEjeFin: 14, elevEjeFin: 36,
-    // Pared final: de −1.020 m (y 4,5) a la orilla (y ~11) hacia el norte.
-    trepar: { ruta: [[-22, 4.5, -1000], [-22.1, 5.5, -800], [-22.3, 6.6, -540], [-22.4, 7.6, -350], [-22.7, 8.6, -130], [-23.3, 9.6, -10], [-24.2, 11.2, 20]], d: 5, elev: 15 },
+    // Último tramo del cañón (lo más hondo de cada franja, GEBCO de la zona):
+    // de −1.430 m (y −6,5) a la cabecera, al pie de la pared bajo la
+    // península (−1.210 m); 12,6 km mirando hacia la costa.
+    eje: [[-13.6, -6.5], [-14.2, -5], [-13.8, -1.5], [-14.6, 0.8], [-16, 2], [-17.3, 3], [-18.8, 3.6]],
+    // Lo más hondo a menos de 0,8 km de cada vértice (datos de la zona).
+    zEje: [-1440, -1430, -1360, -1320, -1290, -1240, -1210],
+    // Alto, por encima de los bordes (Mikel, el error de Cantabria): cámara a
+    // 22 km y 26°, punto mirado 150 m sobre el fondo: las dos paredes, la
+    // plataforma y la costa siempre en el encuadre.
+    dEje: 22, elevEje: 26, sobreFondo: 150, realceCanon: 1,
+    // Luz rasante del este (el vuelo va hacia el norte): una pared al sol y otra en sombra.
+    luzCanon: [1, 0.35, -0.2], colorCanon: 0.55, colorAerea: 0.7,
+    // Sube la pared de la cabecera (de −1.200 m a la plataforma, ~3 km al norte).
+    cielo: [-18.6, 7.5, 16, 34],
+    // Kaikōura: llega mirando al norte (el pueblo y la península delante) y
+    // se da la vuelta para mirar mar adentro, al cañón vacío; al llenarse, se
+    // separa con el pueblo y la península en primer plano (mirando solo mar
+    // adentro con el mar lleno sale todo azul).
+    puerto: [-17.2, 12.6], dPuerto: 6, dGiro: 16, elevPuerto: 40, rumboIda: 0, rumboPuerto: -150,
+    finalLlenado: [-16, 4, 34, 28],
+    // Primer encuadre: la costa, la península y el cañón entero, de la cabecera a la llanura de −2.200 m.
+    aerea: [0, 0, 150, 60],
+    // v4: 21,5 s + 2 de cierre − 1 de recorte = 22,5 s. Tramo de 4,5 s.
+    tiempos: { gancho: 3, vaciar: [0, 3.5], aereo: [0, 3.5], ir: [3.5, 5.5], recorrer: [5.5, 10], subir: [10, 12.5], volar: [12.5, 14], girar: [14, 16], llenar: [16, 21], duracion: 21.5 },
     // Etiqueta solo del reel: la península (tierra en los datos, 62 m).
-    farol: { texto: "Kaikōura Peninsula", x: -16.5, y: 11.3, alt_m: 62, desde: 14.5, rotulo: { texto: "Right off<br>Kaikōura", sub: "past 1,000 m less than 5 km from shore" } },
-    // Al final, desde el mar mirando a tierra: la cabecera, la costa, el pueblo y la península.
-    centroFinal: [-20.5, 8.5], dFinal: 15, elevFinal: 38, rumboFinal: -25,
+    farol: { texto: "Kaikōura Peninsula", x: -16.5, y: 11.3, alt_m: 62, desde: 10 },
+    // Profundidades del fondo del cañón junto al tramo, solo del reel (a la decena, de los datos).
+    marcas: [
+      { texto: "−1,420 m", sub: "canyon floor", x: -14.2, y: -5, alt_m: -1419, hasta: 12.5 },
+      { texto: "−1,300 m", sub: "canyon floor", x: -14.6, y: 0.8, alt_m: -1302, hasta: 12.5 },
+      { texto: "−1,210 m", sub: "canyon floor", x: -17.3, y: 3, alt_m: -1212, hasta: 12.5 },
+    ],
     nivelPuerto: 0,
   },
 };
@@ -638,7 +651,7 @@ export function rotulos(zona, D, ruta) {
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(eg.alt_m) / 100) * 100, D.idioma));
   const pt = D.idioma === "pt";
   const TC = c.patron === "costa-cañon" ? { ...TIEMPOS_COSTA, ...(c.tiempos || {}) } : tiemposDe(c);
-  const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar", "…y subimos por<br>la última pared"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back", "…and climb<br>the last wall"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta", "…e subimos pela<br>última parede"] }[pt ? "pt" : en ? "en" : "es"];
+  const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar", "…y subimos por<br>la última pared", "Nos damos la vuelta…"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back", "…and climb<br>the last wall", "We turn around…"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta", "…e subimos pela<br>última parede", "Damos a volta…"] }[pt ? "pt" : en ? "en" : "es"];
   const pregunta = pt ? `O que há debaixo<br>d${c.sitio}?` : en ? `What's under<br>${c.sitio}?` : `¿Qué hay bajo<br>${c.sitio}?`;
   const idiomaR = pt ? "pt" : en ? "en" : "es";
   // Costa-cañón (Cantabria v2): la cabecera con su cifra de los datos y el
@@ -650,8 +663,8 @@ export function rotulos(zona, D, ruta) {
         { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
         { desde: TC.gancho, hasta: TC.recorrer[0], texto: L[0] },
         { desde: TC.recorrer[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
-        { desde: TC.subir[0], hasta: TC.girar[0], texto: c.salida.texto, sub: es_.sub },
-        { desde: TC.girar[0], hasta: TC.llenar[0], texto: "Nos damos la vuelta…" },
+        { desde: TC.subir[0], hasta: TC.girar[0], texto: c.salida.texto, sub: c.salida.sub ?? es_.sub },
+        { desde: TC.girar[0], hasta: TC.llenar[0], texto: L[4] },
         { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
       ]
     : c.patron === "ciudad-cañon" && c.trepar

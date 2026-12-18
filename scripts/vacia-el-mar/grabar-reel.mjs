@@ -158,12 +158,15 @@ const p = await ctx.newPage();
 // Etiqueta solo del reel (`farol` de la zona en guiones.mjs, p. ej. «Farol da
 // Nazaré»): se añade al JSON de la zona SOLO en esta grabación; la página
 // pública no cambia. Con `desde` (s) no sale antes de ese momento.
+// `marcas` (Kaikōura v4, 18/12): más etiquetas solo del reel, con `sub`
+// (profundidades del fondo del cañón, de los datos) y `desde`/`hasta`.
 const farol = ZONAS_REEL[zona]?.farol;
-if (farol) {
+const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...(ZONAS_REEL[zona]?.marcas || []).map((m) => ({ tipo: "rasgo", ...m }))];
+if (marcas.length) {
   const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
   await p.route(`**/assets/vacia-el-mar/zonas/${zona}.json*`, (route) => {
     const Dz = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
-    Dz.etiquetas.unshift({ texto: farol.texto, sub: null, tipo: "pueblo", x: farol.x, y: farol.y, alt_m: farol.alt_m ?? 0 });
+    for (const m of marcas) Dz.etiquetas.unshift({ texto: m.texto, sub: m.sub ?? null, tipo: m.tipo, x: m.x, y: m.y, alt_m: m.alt_m ?? 0 });
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Dz) });
   });
 }
@@ -200,9 +203,10 @@ for (const i of lista) {
   if (process.env.SEGUIR && !soloCuadros && existsSync(join(carpeta, `f${String(i).padStart(4, "0")}.png`))) continue;
   const e = G.guion(i / FPS, v, D);
   await p.evaluate((e) => { window.__vaciaElMar.nivel(e.nivel); window.__vaciaElMar.vista(e.x, e.y, e.d, e.elev, e.rumbo, e.z ?? 0); if (e.luz) { window.__vaciaElMar.luz(...e.luz); window.__vaciaElMar.realce(e.realce > 0.01 ? e.realce : null); } if (e.color) window.__vaciaElMar.color(e.color); }, e);
-  if (farol?.desde !== undefined) await p.evaluate(([texto, ver]) => {
-    for (const el of document.querySelectorAll(".et")) if (el.querySelector(".txt")?.firstChild?.textContent === texto) el.style.visibility = ver ? "" : "hidden";
-  }, [farol.texto, i / FPS >= farol.desde]);
+  const ahora = i / FPS, conTiempo = marcas.filter((m) => m.desde !== undefined || m.hasta !== undefined);
+  if (conTiempo.length) await p.evaluate((lista) => {
+    for (const el of document.querySelectorAll(".et")) { const m = lista.find(([texto]) => el.querySelector(".txt")?.firstChild?.textContent === texto); if (m) el.style.visibility = m[1] ? "" : "hidden"; }
+  }, conTiempo.map((m) => [m.texto, ahora >= (m.desde ?? 0) && ahora < (m.hasta ?? Infinity)]));
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
   const limite = Date.now() + 30000;
   await p.waitForTimeout(260);

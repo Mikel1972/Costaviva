@@ -9469,6 +9469,36 @@ norte, al fondo vacío); 19,5-24,5 vuelve el mar entero, de −4.191 m a 0
   hondo). Cifras de las etiquetas (EMODnet): cañón de Santander −3.602 m,
   cabecera −706 m a 24,9 km de Santander, cañón de Torrelavega −4.124 m.
 
+### Kaikōura v4: costa-cañón (2026-12-18, Mikel: «Kaikōura, sigue la estética del de costa vasca que funcionó bien»)
+
+La v3 (ciudad-cañón, PR #925) no pasaba la revisión: 9,5 s seguidos de azul
+de un solo color dentro del cañón (#941). Mikel: «un recorrido corto y lento
+por el cañón, viendo bien sus paredes, pero sin cometer el error de
+Cantabria». La zona `kaikoura` pasa al patrón «costa-cañón» (Cantabria v4)
+con tiempos propios (21,5 s; montado 22,5 s con el cierre):
+
+- 0-3,5 s aérea con norte arriba: costa, península y el cañón entero hasta la
+  llanura de −2.200 m; el mar vacío en 3,5 s.
+- 5,5-10 s: solo los últimos 12,6 km del cañón (−1.440 m a la cabecera,
+  −1.210 m), ALTO (`dEje` 22 km, 26°, punto mirado 150 m sobre el fondo),
+  mirando a la costa: las dos paredes, la plataforma y la costa siempre en el
+  encuadre; luz rasante del este y rampa más clara (`colorCanon` 0,55).
+- 10-12,5 s sube la pared de la cabecera (`cielo` en la plataforma) y vuela
+  a Kaikōura (12,5-14); 14-16 se da la vuelta hacia mar adentro
+  (`rumboPuerto: -150`) separándose a 16 km (`dGiro`, opción nueva de
+  `guionCostaCanon`: sin ella, como Cantabria) para que el cañón se vea desde
+  el principio del llenado; 16-21 vuelve el mar entero con el pueblo, la
+  península y la costa en primer plano (mirando solo mar adentro con el mar
+  lleno sale todo azul).
+- `marcas` (grabar-reel.mjs): etiquetas solo del reel con `sub` y
+  `desde`/`hasta`, como `farol`: «−1,420 m / −1,300 m / −1,210 m · canyon
+  floor», de los datos a la decena (el test lo comprueba).
+- El rótulo «Nos damos la vuelta…» ya sale en el idioma de la zona («We turn
+  around…», «Damos a volta…»).
+- Vídeo `assets/marketing/reels/datos/2026-12-19-vacia-nz-kaikoura.mp4`
+  (borrador aparte, cuenta `nz`, `soloManual`); el de la v3 (#894) sigue en
+  su ruta.
+
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 
 - **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +
