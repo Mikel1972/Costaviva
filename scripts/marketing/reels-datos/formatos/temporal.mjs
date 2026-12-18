@@ -9,7 +9,7 @@
 // Temporal de costa (2026-12-17, «Así creemos que va a llegar el temporal»;
 // zonas con `temporal.<id>` en formatos-zonas.json, hoy `costa-norte`, solo a
 // mano): toda la costa norte de Galicia a Gipuzkoa, la cámara que se acerca
-// al golfo de Bizkaia, las boyas donde se medirá y la «hora peligrosa» de
+// al golfo de Bizkaia, las boyas de mar abierto (con su nombre) y la «hora peligrosa» de
 // cada ciudad: cuando la ola prevista pasa del umbral a la vez que la
 // pleamar (nivel del mar de IBI). `guionCosta`, abajo.
 import { num, horaLocal, metros } from "../formato.mjs";
@@ -17,6 +17,9 @@ import { num, horaLocal, metros } from "../formato.mjs";
 export const UMBRAL = { atlantico: 4.0, mediterraneo: 3.0, kmPueblo: 25, margenHoras: 3 };
 const COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
 const GEBCO = "GEBCO Compilation Group (2026) GEBCO 2026 Grid";
+// Cierre del temporal de costa (Mikel, 2026-12-18: nada de «el lunes te
+// enseñamos si acertamos», que parece un juego): en el vídeo y en el texto.
+export const CIERRE_COSTA = "Este fin de semana, disfruta de la belleza del mar… desde lejos.";
 
 // Madrid a propósito solo si la zona no trae su `tz` (Portugal y Canarias la traen).
 const zonaHoraria = (z) => z.tz || (z.mercado === "nz" ? "Pacific/Auckland" : "Europe/Madrid");
@@ -164,12 +167,12 @@ export function guionCosta(cifras, zona, opciones = {}) {
     tramos: T,
     pregunta: "¿Cuándo pega más fuerte el temporal en tu costa?",
     cifraGancho: `Olas de hasta ${metros(tope, "es")}`,
-    textos: { olasMar: "Olas mar adentro", peligro: "HORA PELIGROSA", peligroSub: "ola grande + marea alta", boyas: "aquí lo mediremos", golfoSub: "Golfo de Bizkaia · ola grande + marea alta" },
+    textos: { olasMar: "Olas mar adentro", peligro: "HORA PELIGROSA", peligroSub: "ola grande + marea alta", golfoSub: "Golfo de Bizkaia · ola grande + marea alta" },
     ciudades,
     boyas: cifras.boyas,
     zoom: cifras.zoom,
     cierreSegundos: T.cierre,
-    cierre: { arriba: "Así creemos que va a llegar", grande: "El lunes te enseñamos si acertamos", web: "costaviva.org", pie: "Mándaselo a quien pesca contigo" },
+    cierre: { arriba: "Así creemos que va a llegar el temporal", grande: CIERRE_COSTA, web: "costaviva.org", pie: "Mándaselo a quien pesca contigo" },
     creditos: [`Previsión: ${COPERNICUS}`, `doi.org/${cifras.doi} · doi.org/${cifras.nivel_doi} · Costa: GEBCO`],
     datos: { tope, desde: horaLocal(todas[desde], tz, "es"), hasta: horaLocal(todas[hasta], tz, "es"), golfo: golfo.map((c) => c.nombre), pico },
   };
@@ -185,8 +188,8 @@ function pieCosta(gu, zona, cifras, { campana, red }) {
     `${gu.pregunta} Es nuestra previsión, hora a hora, con el modelo de oleaje IBI de Copernicus Marine, del ${d.desde.corto} al ${d.hasta.corto}. Mar adentro, olas de hasta ${num(d.tope, "es")} m de altura significativa.`,
     "Lo más peligroso no es solo el tamaño de la ola: es cuando coincide con la marea alta. Hora peligrosa prevista (ola grande + pleamar):",
     lista.join("\n"),
-    "Las boyas de mar abierto lo medirán. El lunes te enseñamos si acertamos.",
     "La altura significativa es la media del tercio de olas más altas: alguna ola suelta será bastante mayor. Es una previsión: puede cambiar. Consulta los avisos oficiales de AEMET.",
+    CIERRE_COSTA,
     "Mándaselo a quien pesca contigo 🎣",
     `🔗 14 días gratis, sin tarjeta: ${enlace}${red === "instagram" ? " (o en el enlace de la bio)" : ""}`,
     `Datos: ${COPERNICUS} (doi.org/${cifras.doi}; nivel del mar, doi.org/${cifras.nivel_doi}). Costa: ${GEBCO}.`,

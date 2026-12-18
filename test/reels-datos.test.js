@@ -316,13 +316,15 @@ test("temporal de costa: hora peligrosa con ola grande en pleamar, nunca por dis
   assert.equal(g.ciudades[0].peligro.texto, "dom 11–13 h");
   assert.equal(g.ciudades[1].peligro, null);
   for (let i = 1; i < g.reloj.length; i++) assert.ok(g.reloj[i][1] >= g.reloj[i - 1][1], "el reloj solo va hacia delante");
-  assert.equal(g.cierre.grande, "El lunes te enseñamos si acertamos");
+  assert.equal(g.cierre.grande, "Este fin de semana, disfruta de la belleza del mar… desde lejos.");
+  assert.equal(g.textos.boyas, undefined, "las boyas llevan su nombre, no «aquí lo mediremos»");
   const total = g.tramos.final + g.cierreSegundos;
   assert.ok(total >= 15 && total <= 25, `dura ${total} s`);
   const t = temporal.pie(g, z, c, { campana: "20261219-reel-datos-temporal-costa-norte" });
   assert.match(t, /· Donostia: dom 11–13 h \(olas de 7,0 m frente a la costa\)/);
   assert.match(t, /Es una previsión: puede cambiar\. Consulta los avisos oficiales de AEMET\./);
-  assert.match(t, /El lunes te enseñamos si acertamos/);
+  assert.match(t, /Este fin de semana, disfruta de la belleza del mar… desde lejos\.\n\nMándaselo a quien pesca contigo 🎣/);
+  assert.doesNotMatch(t, /acertamos|lo medirán/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00027/);
   assert.match(t, /GEBCO/);
