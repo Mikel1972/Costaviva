@@ -3,7 +3,7 @@ temporal en tu costa?».
 
 Toda la costa norte (de Galicia a Gipuzkoa) con la ola prevista hora a hora
 (IBI de Copernicus Marine, color de azul profundo a rojo y morado) y estelas
-hacia donde avanzan las olas; las boyas de mar abierto donde se medirá; la
+hacia donde avanzan las olas; las boyas de mar abierto, con su nombre; la
 «hora peligrosa» de cada ciudad (ola grande + pleamar, calculada en
 formatos/temporal.mjs con el nivel del mar de IBI) como un resplandor rojo
 mientras el reloj pasa por ella; la cámara que se acerca al golfo de Bizkaia;
@@ -265,7 +265,7 @@ class TemporalCosta(video.Video):
 
     def boyas(self, im, d, caja, t, con_texto):
         t0 = self.T["gancho"] + 0.6
-        for k, (_, lon, lat) in enumerate(self.g["boyas"]):
+        for k, (nombre, lon, lat) in enumerate(self.g["boyas"]):
             s = t - (t0 + 0.35 * k)
             if s < 0:
                 continue
@@ -279,8 +279,8 @@ class TemporalCosta(video.Video):
             d.ellipse([x - r, cy - r, x + r, cy + r], fill=(255, 214, 0, 255), outline=(20, 20, 30, 255), width=3)
             d.ellipse([x - r * 0.4, cy - r * 0.4, x + r * 0.4, cy + r * 0.4], fill=(20, 20, 30, 255))
             if con_texto:
-                ft = self.f("negrita", 32)
-                txt = self.g["textos"]["boyas"]
+                ft = self.f("negrita", 30)
+                txt = nombre
                 tw = d.textlength(txt, font=ft)
                 tx = min(max(x, tw / 2 + 16), W - tw / 2 - 16)
                 d.text((tx, cy - r - 26), txt, font=ft, fill=BLANCO, anchor="mm", stroke_width=6, stroke_fill=(10, 14, 30))

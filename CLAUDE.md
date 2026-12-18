@@ -9019,11 +9019,15 @@ Gipuzkoa; `soloAMano`: ni el elector ni el vigía la cogen solos, se pide con
 - Vídeo (`temporal/costa.py`, 19,5 s): gancho con «Olas de hasta X m» desde el
   fotograma 0 → «Olas mar adentro» con la ola más alta a la vista en cada
   hora (crece con el temporal) y las boyas de aguas profundas de Puertos del
-  Estado como chinchetas «aquí lo mediremos» (solo su sitio: sus datos no se
-  usan) → «HORA PELIGROSA» con las ciudades de Galicia a Cantabria →
-  acercamiento de cámara al golfo de Bizkaia (máscara fina `costa-norte-x4.png`
-  de GEBCO, `preparar_mascaras.py`) → las ciudades vascas → cierre de 2 s «El
-  lunes te enseñamos si acertamos». Escala de 0 a 10 m de azul a rojo y
+  Estado como chinchetas con su nombre (Villano-Sisargas, Estaca de Bares,
+  Cabo Peñas, Bilbao-Vizcaya; solo su sitio: sus datos no se usan) → «HORA
+  PELIGROSA» con las ciudades de Galicia a Cantabria → acercamiento de cámara
+  al golfo de Bizkaia (máscara fina `costa-norte-x4.png` de GEBCO,
+  `preparar_mascaras.py`) → las ciudades vascas → cierre de 2 s «Así creemos
+  que va a llegar el temporal» / «Este fin de semana, disfruta de la belleza
+  del mar… desde lejos.» (`CIERRE_COSTA`, también en el texto antes de
+  «Mándaselo a quien pesca contigo»). **Mikel (2026-12-18): nada de «el lunes
+  te enseñamos si acertamos» ni «aquí lo mediremos»: parece un juego.** Escala de 0 a 10 m de azul a rojo y
   morado (paleta `temporal`). Las ciudades brillan en rojo mientras el reloj
   (siempre hacia delante) pasa por su hora peligrosa.
 - Sin viento ni corrientes en el vídeo (se descartaron para no tapar las

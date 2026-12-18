@@ -27,7 +27,7 @@
     "cantabria": { "orden": 3 }
   },
   "temporal": {
-    "_comentario": "Temporal de costa (2026-12-17, reel «Así creemos que va a llegar el temporal»): la previsión de oleaje IBI por toda la costa norte y la cámara que se acerca al golfo de Bizkaia. `ciudades`: [nombre, lon, lat, vista (norte|golfo), etiqueta {fila 0|1 bajo la costa, ancla l|m|r, dx}]; su ola es la más alta de las celdas de mar a ≤ kmOla km (5: las de delante de la ciudad, como la app) y su marea, el nivel del mar (zos) de IBI en la celda de mar más cercana. Hora peligrosa = ola ≥ umbral del formato a la vez que la pleamar (nivel a ≤ margenPleamar m del máximo de esa marea). `boyas`: boyas de aguas profundas de Puertos del Estado (solo su sitio en el mapa: «aquí lo mediremos»; no se usan sus datos). `zoom`: [lon0, lon1, lat1] de la vista del golfo (el alto sale del aspecto).",
+    "_comentario": "Temporal de costa (2026-12-17, reel «Así creemos que va a llegar el temporal»): la previsión de oleaje IBI por toda la costa norte y la cámara que se acerca al golfo de Bizkaia. `ciudades`: [nombre, lon, lat, vista (norte|golfo), etiqueta {fila 0|1 bajo la costa, ancla l|m|r, dx}]; su ola es la más alta de las celdas de mar a ≤ kmOla km (5: las de delante de la ciudad, como la app) y su marea, el nivel del mar (zos) de IBI en la celda de mar más cercana. Hora peligrosa = ola ≥ umbral del formato a la vez que la pleamar (nivel a ≤ margenPleamar m del máximo de esa marea). `boyas`: boyas de aguas profundas de Puertos del Estado (solo su sitio en el mapa, con su nombre; no se usan sus datos). `zoom`: [lon0, lon1, lat1] de la vista del golfo (el alto sale del aspecto).",
     "costa-norte": {
       "mascaraAumento": 4,
       "zoom": [-4.02, -1.57, 44.3],
