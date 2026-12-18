@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-18T12:38:20.002Z",
- "lineasHistorial": 18514,
+ "fecha": "2026-12-18T13:08:36.248Z",
+ "lineasHistorial": 18524,
  "etiquetas": 3296,
  "etiquetasClaude": 431,
  "calibracion": {
@@ -61,9 +61,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4149,
+   "a": 2.4146,
    "p": 0.5,
-   "n": 1760,
+   "n": 1761,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 52,
    "franjasClaude": [
@@ -129,9 +129,9 @@
    "correlacion": -0.39
   },
   "zumaia/a": {
-   "a": 2.7023,
+   "a": 2.7019,
    "p": 0.5,
-   "n": 151,
+   "n": 152,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 7,
    "franjasClaude": [
@@ -143,17 +143,17 @@
     "2026-12-11T12",
     "2026-12-17T12"
    ],
-   "dias": 35,
+   "dias": 36,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.038
+   "correlacion": 0.04
   },
   "deba/rompiente": {
-   "a": 2.4102,
+   "a": 2.411,
    "p": 0.5,
-   "n": 579,
+   "n": 580,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 16,
    "franjasClaude": [
@@ -204,9 +204,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.5631,
+   "a": 1.5653,
    "p": 0.5,
-   "n": 336,
+   "n": 337,
    "nEtiquetas": 111,
    "nEtiquetasClaude": 27,
    "franjasClaude": [
@@ -235,7 +235,7 @@
    "dias": 67,
    "hMin": 0.27,
    "hMax": 4.62,
-   "errorRel": 0.821,
+   "errorRel": 0.823,
    "pocosDatos": false,
    "correlacion": -0.035
   },
@@ -594,8 +594,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.553,
-    "pares": 1006
+    "ruido": 0.552,
+    "pares": 1007
    }
   },
   "getaria": {
@@ -618,8 +618,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 188
+    "ruido": 0.753,
+    "pares": 189
    }
   },
   "mutriku": {
@@ -697,10 +697,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 138,
+   "n": 139,
    "suficiente": true,
-   "lineas": -0.081,
-   "cerca": 0.133
+   "lineas": -0.085,
+   "cerca": 0.142
   },
   "sopelana": {
    "n": 109,
