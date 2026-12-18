@@ -3,17 +3,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { conMasDatos, piezaConMasDatos, LINEA_MAS_DATOS } from "../scripts/marketing/pieza-issue.mjs";
 
-test("va justo antes del enlace de prueba", () => {
+test("va justo debajo de la primera frase (lo que se ve sin pulsar «más»)", () => {
   const t = "Gancho\n\nMándaselo a quien pesca contigo 🎣\n\n🔗 14 días gratis: costaviva.org/empieza\n\nDatos: Copernicus\n\n#pesca";
   const r = conMasDatos(t, "es").split("\n\n");
-  assert.equal(r[2], LINEA_MAS_DATOS.es);
-  assert.match(r[3], /^🔗/);
+  assert.equal(r[0], "Gancho");
+  assert.equal(r[1], LINEA_MAS_DATOS.es);
+  assert.equal(conMasDatos("A", "pt").split("\n\n")[1], LINEA_MAS_DATOS.pt);
 });
 
-test("sin enlace: antes de los datos; luego de los hashtags; si no, al final", () => {
-  assert.equal(conMasDatos("A\n\nData: LINZ\n\n#nz", "en").split("\n\n")[1], LINEA_MAS_DATOS.en);
-  assert.equal(conMasDatos("A\n\n#pesca", "es").split("\n\n")[1], LINEA_MAS_DATOS.es);
-  assert.equal(conMasDatos("A", "pt").split("\n\n")[1], LINEA_MAS_DATOS.pt);
+test("si ya estaba más abajo (añadida a mano), sube arriba y no se duplica", () => {
+  const t = `A\n\nB\n\n${LINEA_MAS_DATOS.es}\n\n🔗 x`;
+  const r = conMasDatos(t, "es");
+  assert.equal(r.split("\n\n")[1], LINEA_MAS_DATOS.es);
+  assert.equal(r.split(LINEA_MAS_DATOS.es).length, 2);
 });
 
 test("una sola vez y nada si no hay texto", () => {
