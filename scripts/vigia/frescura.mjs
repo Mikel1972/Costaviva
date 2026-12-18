@@ -67,7 +67,7 @@ async function medir(c, ctx) {
         const clave = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
         if (c.solo_con_clave && !clave) return { no_comprobable: true, detalle: "tabla no pública: necesita SUPABASE_SERVICE_ROLE_KEY" };
         const k = clave || PUBLICA;
-        const cab = { apikey: k };
+        const cab = { apikey: k, "user-agent": "costaviva-vigia/1.0 (+https://costaviva.org)" };
         if (clave) cab.authorization = `Bearer ${clave}`;
         const url = `${SUPABASE}/rest/v1/${c.tabla}?select=${c.columna}&${c.columna}=not.is.null&order=${c.columna}.desc&limit=1`;
         const { datos } = await getJson(url, cab);
