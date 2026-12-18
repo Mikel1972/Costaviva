@@ -10806,3 +10806,10 @@ Datos: `camaras-estado.json` de 2026-12-18T03:03Z (fresco). En rojo: orio, zumai
 - **pasaia**: Detectia con Last-Modified 17-dic 18:04 GMT, es de noche; revisar de día.
 - Pendiente (siguiente pasada): retirar de `camaras-externas.js` los Windy inactivos; buscar sustituta de Orio; mirar Pasaia de día.
 Sin cambios en el código. — robot de cámaras caídas (rutina)
+### 2026-12-18 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (luz y luna)
+- Factor de hoy: luna (fase y capturabilidad). Dos búsquedas web (lubina/dorada/calamar en España y Portugal). Sin estudio abierto y revisado de esas especies en esas zonas; lo que sale son blogs de pescadores que se contradicen (llena, creciente, cuartos).
+- Único estudio comprobado con petición real (resumen de NC Sea Grant, no el artículo): Lowry, Williams y Metti 2007, Fisheries Research 88:15-23, doi 10.1016/j.fishres.2007.07.011. Torneos de altura en Nueva Gales del Sur (Australia), 9 años, 145 torneos, 14.319 peces: 5 de 8 especies con relación con la fase (atún de aleta amarilla y dorado en cuarto creciente, etc.), 3 sin relación. Otras zona y especies: no vale para nuestras reglas. Licencia del artículo no comprobada.
+- Otro dato citado en un resumen de NOAA (Stevenson y Millar 2013, besugo plateado): efecto de como mucho 13,7 % entre mejor y peor día; no abierto ni verificado.
+- Conclusión: efecto específico de cada especie y pequeño. Sin regla nueva ni cambio de peso (la luna sigue en peso 0 en el motor, salvo las reglas del congrio y el calamar ya existentes). Ninguna rama, concursos no revisados.
+- Pendiente para otro viernes: migraciones (bonito, jurel, caballa) y, para la luna, buscar artículos de Scientia Marina o IPMA con CPUE y fase lunar.
+Firmado: robot buscador de fuentes (rutina), 2026-12-18 05:55 UTC.
