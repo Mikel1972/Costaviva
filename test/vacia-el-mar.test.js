@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { resolucionFoto, distanciaMinimaFoto, finasNecesarias, LOD_FINAS } from "../assets/js/vacia-el-mar-calculo.js";
 import { ZONAS, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, teselasNecesarias, rectTesela, sinSolapes } from "../assets/js/vacia-el-mar-calculo.js";
 import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
-import { PAGINAS_VACIA, destinoVaciaElMar } from "../functions/_lib/vacia-el-mar.js";
+import { PAGINAS_VACIA, destinoVaciaElMar, hrefAlta } from "../functions/_lib/vacia-el-mar.js";
+import { campanaVacia, paginaContada, visitaDeBaliza, conContador } from "../functions/_lib/visitas.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
 import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA, RECORTE_INICIO, GANCHO_MIN, rotulosMontados, portadaMs, recorteDe, tiemposZona } from "../scripts/vacia-el-mar/guiones.mjs";
@@ -305,7 +306,7 @@ test("nazaré: ciudad-cañón v3, despacio por el cañón, trepa la pared y sale
   assert.equal(R.rotulos[2].sub, "mais de 4.100 m de profundidade");
   assert.equal(R.rotulos[3].texto, "…e subimos pela<br>última parede");
   assert.equal(R.rotulos.at(-1).texto, "…e o mar volta");
-  assert.equal(R.cierre.comparte, "Envie a quem<br>pesca consigo");
+  assert.deepEqual(R.cierre, { grande: "Veja quando o mar<br>está bom", ocre: "no seu pesqueiro", prueba: "14 dias grátis", web: "costaviva.org" });
   // Farol da Nazaré (39,6055 N −9,0857 O) en la proyección de la zona, y la cifra del rótulo, de los datos.
   const lat = (D.caja.sur + D.caja.norte) / 2, lon = (D.caja.oeste + D.caja.este) / 2;
   assert.ok(Math.abs((-9.0857 - lon) * 111.32 * Math.cos(lat * Math.PI / 180) - c.farol.x) < 0.1 && Math.abs((39.6055 - lat) * 110.57 - c.farol.y) < 0.1);
@@ -393,7 +394,7 @@ test("kaikōura v4: costa-cañón, aérea de la costa y el cañón, tramo corto 
   assert.match(cab.sub, /past 1,000 m less than 5 km/);
   assert.equal(R.rotulos[4].texto, "We turn around…");
   assert.equal(R.rotulos.at(-1).texto, "…and the sea comes back");
-  assert.equal(R.cierre.comparte, "Send this to your<br>fishing buddy");
+  assert.deepEqual(R.cierre, { grande: "See when the sea<br>is good", ocre: "at your spot", prueba: "14-day free trial", web: "costaviva.org" });
   assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
   for (let t = 0; t <= G.duracion; t += 0.25) {
     const e = G.guion(t, v, D);
@@ -473,7 +474,7 @@ test("cantabria v4: costa-cañón, aérea de toda la costa y los cañones, tramo
   assert.equal(R.rotulos[5].desde, T.llenar[0]);
   assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
   assert.equal(R.rotulos.at(-1).hasta, G.duracion);
-  assert.equal(R.cierre.comparte, "Mándaselo a quien<br>pesca contigo");
+  assert.deepEqual(R.cierre, { grande: "Mira cuándo hay<br>buena mar", ocre: "en tu spot", prueba: "14 días gratis", web: "costaviva.org" });
   for (let t = 0; t <= G.duracion; t += 0.25) {
     const e = G.guion(t, v, D);
     assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && Math.abs(e.rumbo) <= 180 && Number.isFinite(e.z), `t=${t}`);
@@ -517,4 +518,66 @@ test("Vacía el mar: gancho visible desde el fotograma 0, primer fotograma con f
   assert.equal(R[0].sub, "Un cañón de más de 3.600 m frente a Santander");
   // Portada: el mar recién vaciado con la pregunta aún entera (2,6 s).
   assert.equal(portadaMs("cantabria"), 2600);
+});
+
+// Llamada al alta (2026-12-18, embudo de los reels: el de Cantabria hizo 8.190
+// reproducciones, 16 visitas a /empieza y 2 altas): en cada página, fija bajo
+// los mandos y flotante tras vaciar el mar o a los 15 s, a /empieza en su
+// idioma con utm_source=vacia y la campaña de la zona.
+for (const p of PAGINAS_VACIA) {
+  test(`página ${p.ruta}: llamada al alta con su campaña, su idioma y el centro de la zona`, () => {
+    const html = leer(p.archivo);
+    const campana = campanaVacia(p.ruta);
+    assert.match(campana, p.idioma === "en" ? /^vacia-nz-/ : p.idioma === "pt" ? /^vacia-pt-/ : /^vacia-[a-z]/);
+    const href = hrefAlta(p);
+    assert.equal(href, `/empieza?${p.idioma === "es" ? "" : `lang=${p.idioma}&`}utm_source=vacia&utm_campaign=${campana}`);
+    const enlaces = [...html.matchAll(/<a class="boton-alta" href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+    assert.deepEqual(enlaces, [href, href], "la fija y la flotante");
+    assert.match(html, /<section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">/);
+    assert.match(html, /<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>/);
+    assert.match(html, /<button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="[^"]+">/);
+    assert.match(html, { es: /¿Cuándo pescar aquí\?[\s\S]*14 días gratis, sin tarjeta/, en: /When to fish here\?[\s\S]*14-day free trial, no card/, pt: /Quando pescar aqui\?[\s\S]*14 dias grátis, sem cartão/ }[p.idioma]);
+    assert.ok(html.includes('<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>'));
+    assert.ok(html.includes(`data-campana="${campana}"`));
+    const D = zona(p.zona);
+    const [lat, lon] = p.centro;
+    assert.ok(lat > D.caja.sur && lat < D.caja.norte && lon > D.caja.oeste && lon < D.caja.este, "el centro cae en la zona");
+    // El contador se carga en la página (middleware) y el clic en su llamada lleva la zona.
+    assert.equal(paginaContada(p.ruta), "vacia");
+    assert.ok(conContador(new Request(`https://costaviva.org${p.ruta}`), { status: 200, headers: new Headers({ "content-type": "text/html" }) }));
+  });
+}
+
+test("contador de «Vacía el mar»: la visita y el clic llevan la campaña de la zona; con utm, la del enlace", () => {
+  const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 360.0.0";
+  const baliza = (cuerpo) => new Request("https://costaviva.org/contar-visita", { method: "POST", headers: { origin: "https://costaviva.org", "user-agent": UA }, body: JSON.stringify(cuerpo) });
+  const visita = { ruta: "/vacia-el-mar/cantabria", referer: "https://l.instagram.com/" };
+  assert.deepEqual(visitaDeBaliza(visita, baliza(visita)), { p_pagina: "vacia", p_fuente: "instagram", p_campana: "vacia-cantabria" });
+  const conUtm = { ruta: "/en/drain-the-sea/kaikoura?utm_source=facebook&utm_campaign=reel-drain-kaikoura", referer: "" };
+  assert.deepEqual(visitaDeBaliza(conUtm, baliza(conUtm)), { p_pagina: "vacia", p_fuente: "facebook", p_campana: "reel-drain-kaikoura" });
+  const cta = { paso: "cta", ruta: "/pt/esvazia-o-mar/nazare", referer: "" };
+  assert.deepEqual(visitaDeBaliza(cta, baliza(cta)), { p_pagina: "paso_cta", p_fuente: "directo", p_campana: "vacia-pt-nazare" });
+  // Las demás páginas, como siempre.
+  const otra = { paso: "cta", ruta: "/mareas/bakio", referer: "" };
+  assert.equal(visitaDeBaliza(otra, baliza(otra)).p_campana, "mareas");
+  assert.equal(campanaVacia("/vacia-el-mar/Cantabria.html"), "vacia-cantabria");
+  assert.equal(campanaVacia("/vacia-el-mar/"), null);
+  assert.equal(campanaVacia("/vacia-el-mar/a/../b"), null);
+  assert.equal(campanaVacia("/mareas/bakio"), null);
+});
+
+test("tarjeta flotante: tras vaciar o llenar el mar o a los 15 s; nunca al grabar un reel ni en pantalla completa", () => {
+  const js = leer("assets/js/vacia-el-mar-cta.js");
+  assert.match(js, /export const ESPERA_MS = 15000;/);
+  assert.match(js, /addEventListener\("vacia:nivel"/);
+  assert.match(js, /get\("grabar"\) === "1"/);
+  assert.match(js, /if \(flota && !grabando\)/);
+  assert.match(js, /pantalla-completa/);
+  const vacia = leer("assets/js/vacia-el-mar.js");
+  assert.match(vacia, /new CustomEvent\("vacia:nivel"/);
+  assert.equal((vacia.match(/avisar\("vaciado"\)/g) || []).length, 3, "animación, deslizador y paradas");
+  assert.match(vacia, /avisar\("llenado"\)/);
+  assert.match(leer("assets/css/vacia-el-mar.css"), /html\.pantalla-completa \.cta-flota \{ display: none; \}/);
+  // /empieza: las campañas de NZ (vacia-nz-…) enseñan los precios en NZD.
+  assert.match(leer("empieza.html"), /\/\(\^\|-\)nz\(-\|\$\)\/\.test/);
 });

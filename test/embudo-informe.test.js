@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { resumenEmbudo, seccionEmbudo, pasos, pct } from "../functions/_lib/embudo.js";
+import { resumenEmbudo, seccionEmbudo, pasos, pct, conExtra, avisoContador, URL_EXTRA } from "../functions/_lib/embudo.js";
 import { informeAHtml } from "../functions/_lib/informe-html.js";
 
 const leer = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
@@ -30,7 +30,7 @@ test("pct: con base, en castellano; sin base, guion", () => {
 
 test("pasos en el orden del embudo, con la base de cada %", () => {
   const p = pasos(ACTUAL);
-  assert.deepEqual(p.map((x) => x[1]), [101, 2, 6, 3, 2, 2, 1, 1, 0]);
+  assert.deepEqual(p.map((x) => x[1]), [101, 2, 6, 3, 2, 0, 0, 2, 1, 1, 0]);
   assert.equal(p[0][2], null, "las visitas son el principio");
   assert.equal(p[2][2], null, "/empieza es otra entrada, sin %");
   assert.equal(p[3][2], 8, "el alta empezada se mide sobre llamada + empieza");
@@ -62,7 +62,7 @@ test("sin migración, sin clave o con fallo: lo dice y no rompe", async () => {
 
 test("lee la función con la service_role y pasa las dos semanas", async () => {
   let pedida;
-  const r = await resumenEmbudo({ SUPABASE_SERVICE_ROLE_KEY: "clave" }, { fetchImpl: async (url, opts) => { pedida = { url, opts }; return respuesta({ semanas: [ACTUAL, ANTERIOR] }); } });
+  const r = await resumenEmbudo({ SUPABASE_SERVICE_ROLE_KEY: "clave" }, { fetchImpl: async (url, opts) => { pedida ??= { url, opts }; return url.includes("/rpc/") ? respuesta({ semanas: [ACTUAL, ANTERIOR] }) : respuesta([]); } });
   assert.match(pedida.url, /\/rest\/v1\/rpc\/embudo_semanal$/);
   assert.equal(pedida.opts.method, "POST");
   assert.equal(pedida.opts.headers.Authorization, "Bearer clave");
@@ -126,4 +126,55 @@ test("migración del embudo de Portugal: pt_* en la tabla y en la función; emai
   const js = leer("functions/avisar-fin-prueba.js");
   assert.match(js, /Bem-vindo à Costaviva/);
   assert.match(js, /if \(idioma === "pt"\)/);
+});
+
+// Alta completada y «Vacía el mar» (2026-12-18): paso_alta_ok marcó 0 el 16 y
+// el 17/12 con 7 altas (todas con Google). Las altas se miden sobre el alta
+// completada (paso_alta_enlace), leída de visitas_publicas sin SQL nuevo.
+const FILAS = [
+  { dia: "2026-11-26", pagina: "paso_alta_google", campana: "", visitas: 5 },
+  { dia: "2026-11-26", pagina: "paso_alta_enlace", campana: "", visitas: 4 },
+  { dia: "2026-11-27", pagina: "paso_alta_enlace", campana: "vacia-cantabria", visitas: 1 },
+  { dia: "2026-11-27", pagina: "vacia", campana: "vacia-cantabria", visitas: 40 },
+  { dia: "2026-11-27", pagina: "paso_cta", campana: "vacia-cantabria", visitas: 6 },
+  { dia: "2026-11-27", pagina: "empieza", campana: "vacia-cantabria", visitas: 5 },
+  { dia: "2026-11-20", pagina: "paso_alta_enlace", campana: "", visitas: 1 },
+];
+
+test("alta completada: email o Google, y las altas sobre ella; el clic de «Vacía el mar» va aparte", async () => {
+  const urls = [];
+  const r = await resumenEmbudo({ SUPABASE_SERVICE_ROLE_KEY: "clave" }, { fetchImpl: async (url, opts) => {
+    urls.push(url);
+    if (!url.includes("/rpc/")) assert.equal(opts.headers.Authorization, "Bearer clave");
+    return url.includes("/rpc/") ? respuesta({ semanas: [{ ...ACTUAL, paso_cta: 8, altas: 5 }, ANTERIOR] }) : respuesta(FILAS);
+  } });
+  assert.equal(urls[1], URL_EXTRA("2026-11-18", "2026-12-01"));
+  assert.match(urls[1], /visitas_publicas\?select=dia,pagina,campana,visitas&dia=gte\.2026-11-18&dia=lte\.2026-12-01&or=\(pagina\.in\.\(paso_alta_google,paso_alta_enlace,vacia\),campana\.like\.vacia-\*\)/);
+  assert.equal(r.actual.paso_alta_enlace, 5);
+  assert.equal(r.anterior.paso_alta_enlace, 1);
+  assert.deepEqual(r.actual.vacia, { visitas: 40, cta: 6, empieza: 5, altas: 1 });
+  const p = Object.fromEntries(pasos(r.actual).map(([k, v, b]) => [k, [v, b]]));
+  assert.deepEqual(p["Clic en la llamada (paso_cta)"], [2, 101], "sin los 6 clics de las páginas 3D");
+  assert.deepEqual(p["Alta completada, email o Google (paso_alta_enlace)"], [5, 2 + 5]);
+  assert.deepEqual(p["Altas (cuentas nuevas)"], [5, 5]);
+  const texto = seccionEmbudo(r);
+  assert.match(texto, /\| Alta completada, email o Google \(paso_alta_enlace\) \| 5 \| 71 % \| 1 \|/);
+  assert.match(texto, /\| Altas \(cuentas nuevas\) \| 5 \| 100 % \|/);
+  assert.match(texto, /«Vacía el mar»/);
+  assert.match(texto, /\| Visitas a las páginas 3D \(vacia\) \| 40 \| 0 \| \+40 \|/);
+  assert.match(texto, /\| Altas completadas con su campaña \| 1 \| 0 \| \+1 \|/);
+  assert.doesNotMatch(texto, /⚠️/);
+  assert.equal((informeAHtml(texto).match(/<table/g) || []).length, 3);
+});
+
+test("si hay altas y el contador de altas completadas se queda a 0, lo avisa; si no se pudo leer, «?» y sin aviso", () => {
+  const roto = conExtra({ ...ACTUAL, altas: 7 }, [{ dia: "2026-11-26", pagina: "paso_alta_google", campana: "", visitas: 7 }]);
+  assert.match(avisoContador(roto)[0], /⚠️ 7 altas y el contador de altas completadas \(paso_alta_enlace\) a 0/);
+  assert.match(seccionEmbudo({ estado: "ok", actual: roto, anterior: conExtra(ANTERIOR, []) }), /⚠️ 7 altas/);
+  assert.deepEqual(avisoContador(conExtra({ ...ACTUAL, altas: 0 }, [])), []);
+  const sinLeer = conExtra({ ...ACTUAL, altas: 7 }, null);
+  assert.deepEqual(avisoContador(sinLeer), []);
+  const texto = seccionEmbudo({ estado: "ok", actual: sinLeer, anterior: conExtra(ANTERIOR, null) });
+  assert.match(texto, /\| Alta completada, email o Google \(paso_alta_enlace\) \| \? \| – \| \? \| – \| – \|/);
+  assert.doesNotMatch(texto, /«Vacía el mar»/);
 });

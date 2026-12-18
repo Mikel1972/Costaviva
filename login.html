@@ -974,7 +974,7 @@ async function trasEnlaceEmail(esRecuperacion) {
   // entran con un enlace teniendo ya cuenta).
   const u = session?.user;
   if (u && Date.now() - new Date(u.created_at).getTime() < 3 * 86400000 && u.user_metadata?.condiciones_alta_version) {
-    pasoEmbudo("alta_enlace", leerPrimerContacto() || u.user_metadata?.origen || null);
+    contarAltaHecha(u, leerPrimerContacto() || u.user_metadata?.origen || null);
   }
   await entrarTrasCanje(mensajeEl);
 }
@@ -1104,7 +1104,27 @@ function contarVueltaGoogle(user) {
   try { desdeEntrar = localStorage.getItem(CLAVE_GOOGLE_ENTRAR) === "1"; localStorage.removeItem(CLAVE_GOOGLE_ENTRAR); } catch (e) { /* nada */ }
   if (!user || !esCuentaNueva(user) || user.user_metadata?.condiciones_alta_version) return;
   if (desdeEntrar) pasoEmbudo("alta_google");
-  pasoEmbudo("alta_enlace");
+  contarAltaHecha(user, leerPrimerContacto() || user.user_metadata?.origen || null);
+}
+
+// ---------------------------------------------------------------------------
+// Alta completada = paso_alta_enlace (2026-12-18). Es EL contador de altas
+// del embudo, por email o con Google: paso_alta_ok es solo «email del alta
+// enviado» desde el 14/12 (#898), así que con altas solo de Google (16 y
+// 17/12: 5 y 2) marca 0 y parecía roto. Una vez por cuenta y navegador: el
+// 16/12 hubo 7 «enlace» para 5 cuentas (volver a Google tras cancelar el
+// aviso, recargar la vuelta...). Lo comprueban test/embudo-alta.test.js,
+// test/navegador/embudo-alta.test.mjs y el aviso del informe diario
+// (functions/_lib/embudo.js) si hay altas y este contador se queda a 0.
+// ---------------------------------------------------------------------------
+const CLAVE_ALTA_CONTADA = "costaviva.altaContada";
+function contarAltaHecha(user, origen) {
+  if (!user?.id) return;
+  try {
+    if (localStorage.getItem(CLAVE_ALTA_CONTADA) === user.id) return;
+    localStorage.setItem(CLAVE_ALTA_CONTADA, user.id);
+  } catch (e) { /* sin almacenamiento: se cuenta igual */ }
+  pasoEmbudo("alta_enlace", origen);
 }
 document.getElementById("btnAceptarGoogle").addEventListener("click", async () => {
   document.getElementById("btnAceptarGoogle").disabled = true;

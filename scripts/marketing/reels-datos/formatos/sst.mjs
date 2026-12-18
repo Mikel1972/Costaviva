@@ -9,6 +9,7 @@
 // ningún gancho llega a su umbral, no hay reel (null) y el robot prueba otra
 // zona.
 import { num, grados, gradosAbs, delta, fechaCorta, fechaLarga, semanas } from "../formato.mjs";
+import { cierre } from "./textos.mjs";
 
 export const UMBRALES = { cambio: 1.0, anomalia: 0.8, extremos: 1.5, kmPueblo: 25 };
 export const GANCHOS = ["cambio", "anomalia", "extremos"];
@@ -109,9 +110,7 @@ export function guion(cifras, zona, opciones = {}) {
          { lon: g.datos.fria.lon, lat: g.datos.fria.lat, texto: grados(g.datos.fria.valor, idioma), tipo: "fria" }]
       : [],
     preguntaPie: limpio(t.pregunta),
-    cierre: es
-      ? { arriba: "El mar cambia cada día", grande: "Mándaselo a quien pesca contigo", web: "costaviva.org", pie: "Costaviva te dice cuándo ir" }
-      : { arriba: "The sea changes every day", grande: "Send this to your fishing buddy", web: "costaviva.org", pie: "Costaviva tells you when to go" },
+    cierre: cierre(es ? "es" : "en", { es: "El mar cambia cada día", en: "The sea changes every day" }),
     creditos: [es ? `Datos: ${COPERNICUS}` : `Data: ${COPERNICUS}`, `doi.org/${cifras.doi} · ${es ? "Costa" : "Coastline"}: GEBCO`],
     datos: g.datos,
   };

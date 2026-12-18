@@ -13,6 +13,7 @@
 // cada ciudad: cuando la ola prevista pasa del umbral a la vez que la
 // pleamar (nivel del mar de IBI). `guionCosta`, abajo.
 import { num, horaLocal, metros } from "../formato.mjs";
+import { cierre } from "./textos.mjs";
 
 export const UMBRAL = { atlantico: 4.0, mediterraneo: 3.0, kmPueblo: 25, margenHoras: 3 };
 const COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
@@ -63,9 +64,7 @@ export function guion(cifras, zona, opciones = {}) {
     respuesta: es ? `${loc.dia[0].toUpperCase()}${loc.dia.slice(1)}, ${loc.hora}: ${metros(p.valor, idioma)}` : `${loc.dia} ${loc.hora}: ${metros(p.valor, idioma)}`,
     respuestaSub: es ? `frente a ${p.pueblo} · previsión del modelo` : `off ${p.pueblo} · model forecast`,
     marcadores: [{ lon: p.lon, lat: p.lat, tipo: "calida", siempre: true }],
-    cierre: es
-      ? { arriba: "El mar cambia cada hora", grande: "Mándaselo a quien pesca contigo", web: "costaviva.org", pie: "Costaviva te dice cuándo ir… y cuándo no" }
-      : { arriba: "The sea changes every hour", grande: "Send this to your fishing buddy", web: "costaviva.org", pie: "Costaviva tells you when to go… and when not to" },
+    cierre: cierre(es ? "es" : "en", { es: "El mar cambia cada hora", en: "The sea changes every hour" }),
     creditos: [es ? `Previsión: ${COPERNICUS}` : `Forecast: ${COPERNICUS}`, `doi.org/${cifras.doi} · ${es ? "Costa" : "Coastline"}: GEBCO`],
     datos: { ...p, local: loc, max_mar_adentro: cifras.max_mar_adentro, desde: horaLocal(cifras.horas[0], tz, idioma), hasta: horaLocal(cifras.horas.at(-1), tz, idioma) },
   };

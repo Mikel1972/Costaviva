@@ -110,7 +110,8 @@ for (const [id, href] of Object.entries(LEGALES[idioma] || {})) document.getElem
 // está en NZ (zona horaria o ?lang=en de /nz). El cobro real lo decide el
 // país de la conexión en el checkout; esto es solo el texto.
 const region = window.I18n && I18n.region ? I18n.region() : null;
-const deNz = region === "nueva_zelanda" || new URLSearchParams(location.search).get("utm_campaign") === "bio-nz";
+// Campañas de NZ: bio-nz, seo-nz-… y vacia-nz-<zona> («Drain the sea», 2026-12-18).
+const deNz = region === "nueva_zelanda" || /(^|-)nz(-|$)/.test(new URLSearchParams(location.search).get("utm_campaign") || "");
 if (idioma === "en" && deNz) document.getElementById("letraPrecios").textContent = I18n.t("empieza.letra_nz");
 </script>
 <!-- Aviso de temporal al entrar (assets/js/aviso-temporal-popup.js, 2026-12-17): solo si el robot publica uno. -->

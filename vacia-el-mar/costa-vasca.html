@@ -36,7 +36,7 @@
   <a class="ir" href="/">Ir a la app</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="vasco" data-version="63bac3b349a7">
+<main data-zona="vasco" data-version="63bac3b349a7" data-centro="43.303,-2.204" data-campana="vacia-costa-vasca">
   <h1>Vacía <em>el mar</em></h1>
   <p class="entrada">¿Qué hay bajo la costa vasca? Baja el nivel del mar y mira aparecer el veril de 50&nbsp;m, la plataforma llana y el cañón de Capbreton, que se hunde a más de 2.500&nbsp;m a pocos kilómetros de la playa. Es el relieve real, medido.</p>
 
@@ -68,7 +68,12 @@
     <p id="aviso" role="status" aria-live="polite"></p>
   </div>
 
-  <p class="cta">¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.</p>
+  <section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">
+    <h2 id="cta-alta-t"><span aria-hidden="true">🎣 </span>¿Cuándo pescar aquí?</h2>
+    <p class="cta-texto">Mira la previsión de este spot · 14 días gratis, sin tarjeta</p>
+    <a class="boton-alta" href="/empieza?utm_source=vacia&amp;utm_campaign=vacia-costa-vasca">Ver la previsión gratis</a>
+    <p class="cta-detalle">Mar, viento, mareas e índice de pesca de cada spot, hora a hora.</p>
+  </section>
 
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">De dónde salen los datos</h2>
@@ -81,9 +86,15 @@
     <p class="legal"><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/cookies">Cookies</a></p>
   </section>
 </main>
-<script type="application/json" id="textos">{"rotulo":"NIVEL DEL MAR","deslizador":"Nivel del mar","ayuda":"Arrastra para moverte · pellizca para acercar · gira con dos dedos","norte":"Norte arriba","masCerca":"Para ver más detalle, acércate a la costa","verTodo":"Ver todo","completa":"⛶ Pantalla completa","salir":"✕ Salir","cargando":"Cargando el relieve…","vaciar":"▶ Vaciar","pausa":"❚❚ Pausa","llenar":"↺ Llenar","compartir":"Compartir","sinWebgl":"Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:","copiado":"Enlace copiado. Pégalo donde quieras.","copia":"Copia este enlace:","metros":"metros","error":"No se ha podido cargar el relieve. Prueba a recargar la página."}</script>
+<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>
+  <p id="cta-flota-t"><strong><span aria-hidden="true">🎣 </span>¿Cuándo pescar aquí?</strong> <span>14 días gratis, sin tarjeta</span></p>
+  <a class="boton-alta" href="/empieza?utm_source=vacia&amp;utm_campaign=vacia-costa-vasca">Ver la previsión</a>
+  <button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="Cerrar">✕</button>
+</aside>
+<script type="application/json" id="textos">{"rotulo":"NIVEL DEL MAR","deslizador":"Nivel del mar","ayuda":"Arrastra para moverte · pellizca para acercar · gira con dos dedos","norte":"Norte arriba","masCerca":"Para ver más detalle, acércate a la costa","verTodo":"Ver todo","completa":"⛶ Pantalla completa","salir":"✕ Salir","cargando":"Cargando el relieve…","vaciar":"▶ Vaciar","pausa":"❚❚ Pausa","llenar":"↺ Llenar","compartir":"Compartir","sinWebgl":"Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:","copiado":"Enlace copiado. Pégalo donde quieras.","copia":"Copia este enlace:","metros":"metros","error":"No se ha podido cargar el relieve. Prueba a recargar la página.","ctaTitulo":"¿Cuándo pescar aquí?","ctaTexto":"Mira la previsión de este spot · 14 días gratis, sin tarjeta","ctaBoton":"Ver la previsión gratis","ctaBotonCorto":"Ver la previsión","ctaCorto":"14 días gratis, sin tarjeta","ctaDetalle":"Mar, viento, mareas e índice de pesca de cada spot, hora a hora.","cerrar":"Cerrar"}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
 </body>
 </html>

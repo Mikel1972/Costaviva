@@ -25,7 +25,7 @@
 // golfo de Hauraki en inglés): esta lógica no sabe nada de ninguna zona,
 // todo sale de assets/vacia-el-mar/zonas/<id>.json y sus .bin.
 // Sin on*= en el HTML (CSP con nonce): eventos con addEventListener.
-// Sin contador propio ni cookies.
+// Sin cookies. La llamada al alta va aparte (vacia-el-mar-cta.js).
 import { RAMPA, zonaDePagina, fmtNivel, nivelDeDeslizador, deslizadorDeNivel, rectTesela, teselasNecesarias, finasNecesarias, resolucionFoto, distanciaMinimaFoto, sinSolapes } from "./vacia-el-mar-calculo.js";
 
 const DIR_ZONAS = "/assets/vacia-el-mar/zonas";
@@ -854,8 +854,20 @@ function montar(THREE, MapControls, D, H) {
     pedir();
   }
   const vaciar = $("vaciar");
+  // Aviso a la llamada al alta (vacia-el-mar-cta.js, 2026-12-18): el mar ya
+  // se ha vaciado del todo o ha vuelto. Una vez por cada cosa.
+  const avisado = new Set();
+  const avisar = (fase) => {
+    if (avisado.has(fase)) return;
+    avisado.add(fase);
+    try { document.dispatchEvent(new CustomEvent("vacia:nivel", { detail: { fase } })); } catch { /* nada */ }
+  };
   const pararAnimacion = () => { animando = null; vaciar.textContent = T.vaciar; };
-  desl.addEventListener("input", () => { pararAnimacion(); ponerNivel(nivelDeDeslizador(Number(desl.value), D.min_m), { mover: false }); });
+  desl.addEventListener("input", () => {
+    pararAnimacion();
+    ponerNivel(nivelDeDeslizador(Number(desl.value), D.min_m), { mover: false });
+    if (Number(desl.value) >= 995) avisar("vaciado");
+  });
   function vaciarAnimado() {
     const s0 = Number(desl.value) >= 995 ? 0 : Number(desl.value);
     const dur = 11000 * (1 - s0 / 1000);
@@ -866,7 +878,7 @@ function montar(THREE, MapControls, D, H) {
       const s = Math.min(1000, s0 + (t - t0) / dur * (1000 - s0));
       desl.value = String(Math.round(s));
       ponerNivel(nivelDeDeslizador(s, D.min_m), { mover: false });
-      if (s >= 1000) { pararAnimacion(); return false; }
+      if (s >= 1000) { pararAnimacion(); avisar("vaciado"); return false; }
       return true;
     };
     pedir();
@@ -877,12 +889,13 @@ function montar(THREE, MapControls, D, H) {
       const m = U.nivel.value;
       const sig = (D.paradas || []).find((p) => p < m - 1) ?? (m <= D.min_m + 1 ? 0 : D.min_m);
       ponerNivel(sig);
+      if (sig <= D.min_m + 1) avisar("vaciado");
       return;
     }
     if (animando) { pararAnimacion(); return; }
     vaciarAnimado();
   });
-  $("llenar").addEventListener("click", () => { pararAnimacion(); ponerNivel(0); });
+  $("llenar").addEventListener("click", () => { const bajo = U.nivel.value < -1; pararAnimacion(); ponerNivel(0); if (bajo) avisar("llenado"); });
 
   $("compartir").addEventListener("click", async () => {
     const url = new URL(location.pathname, location.origin);

@@ -6,6 +6,52 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Embudo de los reels de «Vacía el mar» y contador de altas (2026-12-18, Mikel: «haz todo»)
+
+Datos: el reel de Cantabria hizo 8.190 reproducciones, 16 visitas a /empieza
+y 2 altas (17/12); el de la costa vasca, 47 y 14. Las páginas 3D no salían en
+`visitas_publicas` y `paso_alta_ok` marcaba 0 el 16 y el 17/12 con 5 y 2
+altas.
+
+- **Llamada al alta en cada página 3D** (`functions/_lib/vacia-el-mar.js`,
+  textos `cta*` de `TEXTOS_ES/EN/PT`; `assets/js/vacia-el-mar-cta.js`): fija
+  bajo los mandos (`#cta-alta`, también sin JS ni WebGL) y una tarjeta
+  compacta abajo (`#cta-flota`) tras vaciar o llenar el mar (evento
+  `vacia:nivel` de vacia-el-mar.js) o a los 15 s a la vista; ✕/Escape la
+  cierran para la pestaña (`cv-vacia-cta-cerrada`), nunca en pantalla
+  completa ni con `?grabar=1`. Enlace `hrefAlta(p)`: `/empieza[?lang=en|pt]
+  &utm_source=vacia&utm_campaign=<campanaVacia>`: `vacia-<zona>`,
+  `vacia-nz-<zona>` (inglés = NZ: /empieza pone NZD con cualquier campaña
+  `…-nz-…`) o `vacia-pt-<zona>`. La página guarda el primer contacto (fuente
+  real o «directo» + la campaña de la zona) y, al pulsar, el pueblo de la
+  zona (`centro` de `PAGINAS_VACIA`) en `cv-tabla-centro` si no había: la
+  bienvenida del alta y la tabla empiezan ahí (no hay forma de preseleccionar
+  un spot a través del alta). Test: `test/vacia-el-mar.test.js` y
+  `test/navegador/vacia-cta.test.mjs` (`CAPTURA_VACIA_CTA=<png>`).
+- **Contador**: `paginaContada` devuelve `vacia` para las tres rutas (el
+  middleware les pone visita.js). El clic en su llamada (`paso_cta`, campaña
+  de la zona) y la visita a /empieza (fuente `otro` por utm_source=vacia,
+  campaña de la zona) ya cuentan sin SQL. La visita a la página 3D (`vacia`,
+  campaña del utm o la de la zona) necesita la migración
+  `20261218120000_visitas_vacia.sql` (PR aparte, pendiente del sí de Mikel);
+  hasta entonces la función la ignora.
+- **Alta completada = `paso_alta_enlace`**, por email o con Google, desde un
+  solo sitio (`contarAltaHecha` de login.html, una vez por cuenta y navegador:
+  `costaviva.altaContada`). `paso_alta_ok` es solo «email del alta enviado»
+  desde #898 (14/12): con altas solo de Google marca 0 y no está roto. El
+  email del informe (`functions/_lib/embudo.js`) lee además de
+  `visitas_publicas` (service_role, sin SQL) google, enlace y todo lo
+  `vacia-…`; mide las altas sobre la completada, avisa con ⚠️ si hay altas y
+  la completada está a 0, y saca la tabla «Vacía el mar».
+- **Cierre de los reels**: «Mira cuándo hay buena mar en tu spot · 14 días
+  gratis · costaviva.org» (es/en/pt) en `rotulos()` de guiones.mjs +
+  montar-reel.mjs, y `cierre()`/`CIERRE_CTA` de reels-datos/formatos/textos.mjs
+  (sst, corrientes, temporal sin aviso y los formatos nuevos). El cierre de
+  aviso de temporal («quédate en casa») no cambia. Lo ya grabado no se toca.
+- Leer el embudo: `select dia, pagina, fuente, campana, visitas from
+  visitas_publicas where pagina = 'vacia' or campana like 'vacia-%' order by
+  dia desc` (visita 3D → paso_cta → empieza → pasos del alta con su campaña).
+
 ## Menos letra: lo secundario, plegado (2026-12-17, Mikel: «hay mucha letra», «utilizar muchas ⓘ»)
 
 Regla: lo que no hace falta para decidir si se sale a pescar va plegado
@@ -9042,8 +9088,8 @@ un deslizador «Nivel del mar» de 0 al fondo (cuadrático), «▶ Vaciar», gir
 zoom con el dedo (zoom hacia el dedo, doble toque para ir a un punto, «Ver
 todo»), etiquetas que salen al quedar al aire (solo pueblos y rasgos del
 fondo, nada de puntos de pesca), compartir (`?m=<metros>`), créditos y aviso
-«no sirve para navegar». Para prensa local y foros. Sin contador propio:
-solo Cloudflare Web Analytics (la baliza de visitas necesitaría migración).
+«no sirve para navegar». Para prensa local y foros. Contador y llamada al
+alta desde el 2026-12-18 (sección «Embudo de los reels de “Vacía el mar”»).
 
 - **Páginas GENERADAS**: `functions/_lib/vacia-el-mar.js` (`PAGINAS_VACIA`:
   textos, créditos, OG; `htmlVaciaElMar`) → `node scripts/vacia-el-mar/generar-paginas.mjs`
