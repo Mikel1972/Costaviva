@@ -1,214 +1,214 @@
 // Generado por scripts/oleaje-camaras/medir-espuma.mjs (sesgo-plazo.mjs). No editar a mano.
 export default {
- "generado": "2026-12-17T13:40:43.132Z",
+ "generado": "2026-12-18T10:10:27.993Z",
  "k": 10,
  "nMin": 20,
  "camaras": {
   "hondarribia": {
    "24-48": {
-    "factor": 0.738,
-    "n": 322,
-    "peso": 322,
-    "mae": 0.15,
-    "maeCorregido": 0.08
+    "factor": 0.828,
+    "n": 549,
+    "peso": 549,
+    "mae": 0.12,
+    "maeCorregido": 0.09
    },
    "6-24": {
-    "factor": 0.684,
-    "n": 338,
-    "peso": 338,
-    "mae": 0.19,
+    "factor": 0.79,
+    "n": 565,
+    "peso": 565,
+    "mae": 0.14,
     "maeCorregido": 0.1
    },
    "48-72": {
-    "factor": 0.702,
-    "n": 274,
-    "peso": 274,
-    "mae": 0.18,
+    "factor": 0.782,
+    "n": 501,
+    "peso": 501,
+    "mae": 0.13,
     "maeCorregido": 0.09
    }
   },
   "donostia": {
    "24-48": {
-    "factor": 0.893,
-    "n": 18,
-    "peso": 18,
-    "mae": 0.18,
-    "maeCorregido": 0.16
+    "factor": 0.998,
+    "n": 45,
+    "peso": 45,
+    "mae": 0.14,
+    "maeCorregido": 0.14
    },
    "6-24": {
-    "factor": 0.894,
-    "n": 17,
-    "peso": 17,
-    "mae": 0.19,
-    "maeCorregido": 0.16
+    "factor": 1.004,
+    "n": 44,
+    "peso": 44,
+    "mae": 0.13,
+    "maeCorregido": 0.13
    },
    "48-72": {
-    "factor": 0.894,
-    "n": 16,
-    "peso": 16,
-    "mae": 0.19,
-    "maeCorregido": 0.17
+    "factor": 0.99,
+    "n": 43,
+    "peso": 43,
+    "mae": 0.14,
+    "maeCorregido": 0.14
    }
   },
   "orio": {
    "24-48": {
-    "factor": 0.938,
-    "n": 9,
-    "peso": 9,
-    "mae": 0.22,
-    "maeCorregido": 0.22
+    "factor": 1.238,
+    "n": 38,
+    "peso": 38,
+    "mae": 0.26,
+    "maeCorregido": 0.25
    },
    "6-24": {
-    "factor": 0.904,
-    "n": 8,
-    "peso": 8,
+    "factor": 1.189,
+    "n": 37,
+    "peso": 37,
     "mae": 0.25,
-    "maeCorregido": 0.23
+    "maeCorregido": 0.24
    },
    "48-72": {
-    "factor": 0.906,
-    "n": 7,
-    "peso": 7,
-    "mae": 0.25,
-    "maeCorregido": 0.22
+    "factor": 1.231,
+    "n": 36,
+    "peso": 36,
+    "mae": 0.27,
+    "maeCorregido": 0.27
    }
   },
   "zarautz": {
    "24-48": {
-    "factor": 1.015,
-    "n": 293,
-    "peso": 293,
-    "mae": 0.2,
-    "maeCorregido": 0.2
-   },
-   "6-24": {
-    "factor": 0.983,
-    "n": 308,
-    "peso": 308,
-    "mae": 0.2,
-    "maeCorregido": 0.2
-   },
-   "48-72": {
-    "factor": 1.034,
-    "n": 247,
-    "peso": 247,
+    "factor": 1.036,
+    "n": 489,
+    "peso": 489,
     "mae": 0.21,
     "maeCorregido": 0.21
+   },
+   "6-24": {
+    "factor": 1.009,
+    "n": 504,
+    "peso": 504,
+    "mae": 0.21,
+    "maeCorregido": 0.21
+   },
+   "48-72": {
+    "factor": 1.035,
+    "n": 443,
+    "peso": 443,
+    "mae": 0.22,
+    "maeCorregido": 0.22
    }
   },
   "zumaia": {
    "6-24": {
-    "factor": 0.823,
-    "n": 37,
-    "peso": 37,
-    "mae": 0.36,
-    "maeCorregido": 0.26
+    "factor": 0.898,
+    "n": 45,
+    "peso": 45,
+    "mae": 0.34,
+    "maeCorregido": 0.3
    },
    "48-72": {
-    "factor": 1.023,
-    "n": 19,
-    "peso": 19,
-    "mae": 0.38,
-    "maeCorregido": 0.38
+    "factor": 1.098,
+    "n": 27,
+    "peso": 27,
+    "mae": 0.33,
+    "maeCorregido": 0.33
    },
    "24-48": {
-    "factor": 0.972,
-    "n": 19,
-    "peso": 19,
-    "mae": 0.43,
-    "maeCorregido": 0.42
+    "factor": 1.059,
+    "n": 27,
+    "peso": 27,
+    "mae": 0.37,
+    "maeCorregido": 0.37
    }
   },
   "deba": {
    "24-48": {
-    "factor": 0.851,
-    "n": 88,
-    "peso": 86.6,
-    "mae": 0.21,
-    "maeCorregido": 0.18
+    "factor": 1.336,
+    "n": 156,
+    "peso": 154.6,
+    "mae": 0.3,
+    "maeCorregido": 0.31
    },
    "6-24": {
-    "factor": 0.872,
-    "n": 111,
-    "peso": 110.3,
-    "mae": 0.19,
-    "maeCorregido": 0.18
+    "factor": 1.291,
+    "n": 179,
+    "peso": 178.3,
+    "mae": 0.28,
+    "maeCorregido": 0.29
    },
    "48-72": {
-    "factor": 0.827,
-    "n": 78,
-    "peso": 78,
-    "mae": 0.19,
-    "maeCorregido": 0.16
+    "factor": 1.33,
+    "n": 146,
+    "peso": 146,
+    "mae": 0.3,
+    "maeCorregido": 0.29
    }
   },
   "bakio": {
    "6-24": {
-    "factor": 1.018,
-    "n": 59,
-    "peso": 59,
-    "mae": 0.3,
-    "maeCorregido": 0.3
+    "factor": 1.033,
+    "n": 118,
+    "peso": 118,
+    "mae": 0.24,
+    "maeCorregido": 0.24
    },
    "24-48": {
-    "factor": 1.004,
-    "n": 60,
-    "peso": 60,
-    "mae": 0.31,
-    "maeCorregido": 0.31
-   },
-   "48-72": {
-    "factor": 1.007,
-    "n": 54,
-    "peso": 54,
-    "mae": 0.34,
-    "maeCorregido": 0.34
-   }
-  },
-  "sopelana": {
-   "24-48": {
-    "factor": 1.051,
-    "n": 82,
-    "peso": 82,
-    "mae": 0.23,
-    "maeCorregido": 0.23
-   },
-   "6-24": {
-    "factor": 1.034,
-    "n": 92,
-    "peso": 92,
+    "factor": 1.036,
+    "n": 119,
+    "peso": 119,
     "mae": 0.26,
     "maeCorregido": 0.26
    },
    "48-72": {
-    "factor": 1.037,
-    "n": 78,
-    "peso": 78,
-    "mae": 0.25,
-    "maeCorregido": 0.24
+    "factor": 1.061,
+    "n": 113,
+    "peso": 113,
+    "mae": 0.29,
+    "maeCorregido": 0.29
+   }
+  },
+  "sopelana": {
+   "24-48": {
+    "factor": 1.127,
+    "n": 136,
+    "peso": 136,
+    "mae": 0.22,
+    "maeCorregido": 0.21
+   },
+   "6-24": {
+    "factor": 1.1,
+    "n": 146,
+    "peso": 146,
+    "mae": 0.23,
+    "maeCorregido": 0.23
+   },
+   "48-72": {
+    "factor": 1.114,
+    "n": 132,
+    "peso": 132,
+    "mae": 0.23,
+    "maeCorregido": 0.22
    }
   },
   "berria": {
    "24-48": {
-    "factor": 0.74,
-    "n": 152,
-    "peso": 152,
-    "mae": 0.33,
-    "maeCorregido": 0.26
+    "factor": 0.814,
+    "n": 252,
+    "peso": 252,
+    "mae": 0.25,
+    "maeCorregido": 0.21
    },
    "6-24": {
-    "factor": 0.73,
-    "n": 170,
-    "peso": 170,
-    "mae": 0.35,
-    "maeCorregido": 0.26
+    "factor": 0.79,
+    "n": 270,
+    "peso": 270,
+    "mae": 0.27,
+    "maeCorregido": 0.21
    },
    "48-72": {
-    "factor": 0.822,
-    "n": 124,
-    "peso": 124,
-    "mae": 0.36,
-    "maeCorregido": 0.32
+    "factor": 0.862,
+    "n": 224,
+    "peso": 224,
+    "mae": 0.26,
+    "maeCorregido": 0.23
    }
   },
   "nz-aramoana": {
@@ -250,94 +250,94 @@ export default {
     "maeCorregido": 0.07
    },
    "6-24": {
-    "factor": 0.847,
-    "n": 29,
-    "peso": 29,
-    "mae": 0.11,
-    "maeCorregido": 0.08
+    "factor": 0.849,
+    "n": 30,
+    "peso": 30,
+    "mae": 0.1,
+    "maeCorregido": 0.07
    },
    "24-48": {
     "factor": 0.849,
-    "n": 47,
-    "peso": 47,
+    "n": 48,
+    "peso": 48,
     "mae": 0.1,
     "maeCorregido": 0.08
    },
    "48-72": {
-    "factor": 0.831,
-    "n": 27,
-    "peso": 27,
+    "factor": 0.834,
+    "n": 28,
+    "peso": 28,
     "mae": 0.11,
     "maeCorregido": 0.08
    }
   },
   "castrourdiales": {
    "48-72": {
-    "factor": 0.763,
-    "n": 75,
-    "peso": 75,
-    "mae": 0.2,
-    "maeCorregido": 0.14
-   },
-   "24-48": {
-    "factor": 0.753,
-    "n": 75,
-    "peso": 75,
-    "mae": 0.2,
-    "maeCorregido": 0.13
-   },
-   "6-24": {
-    "factor": 0.755,
-    "n": 75,
-    "peso": 75,
-    "mae": 0.17,
-    "maeCorregido": 0.12
-   }
-  },
-  "mutriku": {
-   "48-72": {
-    "factor": 0.857,
-    "n": 5,
-    "peso": 5,
-    "mae": 0.18,
-    "maeCorregido": 0.11
-   },
-   "24-48": {
-    "factor": 0.878,
-    "n": 5,
-    "peso": 5,
-    "mae": 0.15,
-    "maeCorregido": 0.09
-   },
-   "6-24": {
-    "factor": 0.887,
-    "n": 5,
-    "peso": 5,
-    "mae": 0.14,
-    "maeCorregido": 0.09
-   }
-  },
-  "getaria": {
-   "48-72": {
-    "factor": 0.887,
-    "n": 6,
-    "peso": 6,
+    "factor": 0.783,
+    "n": 109,
+    "peso": 109,
     "mae": 0.16,
     "maeCorregido": 0.13
    },
    "24-48": {
-    "factor": 0.911,
-    "n": 6,
-    "peso": 6,
-    "mae": 0.13,
-    "maeCorregido": 0.11
+    "factor": 0.757,
+    "n": 109,
+    "peso": 109,
+    "mae": 0.18,
+    "maeCorregido": 0.12
    },
    "6-24": {
-    "factor": 0.917,
-    "n": 6,
-    "peso": 6,
-    "mae": 0.11,
+    "factor": 0.794,
+    "n": 109,
+    "peso": 109,
+    "mae": 0.14,
+    "maeCorregido": 0.11
+   }
+  },
+  "mutriku": {
+   "48-72": {
+    "factor": 0.878,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.17,
+    "maeCorregido": 0.12
+   },
+   "24-48": {
+    "factor": 0.896,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.14,
     "maeCorregido": 0.1
+   },
+   "6-24": {
+    "factor": 0.912,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.13,
+    "maeCorregido": 0.1
+   }
+  },
+  "getaria": {
+   "48-72": {
+    "factor": 0.877,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.15,
+    "maeCorregido": 0.12
+   },
+   "24-48": {
+    "factor": 0.898,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.13,
+    "maeCorregido": 0.1
+   },
+   "6-24": {
+    "factor": 0.908,
+    "n": 7,
+    "peso": 7,
+    "mae": 0.11,
+    "maeCorregido": 0.09
    }
   },
   "nz-napier": {
@@ -366,18 +366,18 @@ export default {
  },
  "global": {
   "24-48": {
-   "factor": 0.848,
-   "n": 1196,
-   "peso": 1194.6,
-   "mae": 0.21,
+   "factor": 0.948,
+   "n": 2002,
+   "peso": 2000.6,
+   "mae": 0.2,
    "maeCorregido": 0.19
   },
   "6-24": {
-   "factor": 0.819,
-   "n": 1266,
-   "peso": 1265.3,
-   "mae": 0.23,
-   "maeCorregido": 0.2
+   "factor": 0.923,
+   "n": 2072,
+   "peso": 2071.3,
+   "mae": 0.2,
+   "maeCorregido": 0.19
   },
   "0-6": {
    "factor": 0.949,
@@ -387,11 +387,11 @@ export default {
    "maeCorregido": 0.08
   },
   "48-72": {
-   "factor": 0.849,
-   "n": 1027,
-   "peso": 1027,
-   "mae": 0.23,
-   "maeCorregido": 0.21
+   "factor": 0.944,
+   "n": 1833,
+   "peso": 1833,
+   "mae": 0.2,
+   "maeCorregido": 0.2
   }
  }
 };
