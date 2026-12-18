@@ -150,18 +150,18 @@ test("cookies: todo lo que la web guarda en el dispositivo está en la lista (es
   for (const i of IDIOMAS) for (const p of ["cv_tarjeta_…", "cv_recuerdo_horas_…", "cv-tabla:…", "cv-bienvenida:…"]) assert.ok(leer(fichero(RUTAS_LEGALES[i].cookies)).includes(`<code>${p}</code>`), `${i}: ${p}`);
 });
 
-test("cookies: las dos propias, sin YouTube incrustado y sin aviso de cookies ni analítica con cookies", () => {
+test("cookies: las tres propias, sin YouTube incrustado y sin aviso de cookies ni analítica con cookies", () => {
   for (const i of IDIOMAS) {
     const html = leer(fichero(RUTAS_LEGALES[i].cookies));
-    for (const c of ["cv_sesion", "cv_interno"]) assert.ok(html.includes(`<code>${c}</code>`), `${i}: ${c}`);
+    for (const c of ["cv_sesion", "cv_conocido", "cv_interno"]) assert.ok(html.includes(`<code>${c}</code>`), `${i}: ${c}`);
     assert.doesNotMatch(html, /VISITOR_INFO1_LIVE/, i);
   }
   // 2026-12-17 (Mikel): ninguna webcam incrusta YouTube (pondría cookies de publicidad).
   assert.match(leer("assets/js/camaras-nz.js"), /castlepoint_lighthouse: false,\s*greater_wellington/);
-  // Las únicas cookies que pone la web son esas dos.
+  // Las únicas cookies que pone la web son esas tres.
   const cookies = new Set();
   for (const f of readdirSync(".").filter((f) => f.endsWith(".html"))) for (const m of leer(f).matchAll(/document\.cookie\s*=\s*(?:\w+\s*\?\s*)?"([a-z_]+)=/g)) cookies.add(m[1]);
-  assert.deepEqual([...cookies].sort(), ["cv_interno", "cv_sesion"]);
+  assert.deepEqual([...cookies].sort(), ["cv_conocido", "cv_interno", "cv_sesion"]);
   // Ni Google Analytics, ni Tag Manager, ni píxeles de redes.
   for (const f of readdirSync(".").filter((f) => f.endsWith(".html"))) assert.doesNotMatch(leer(f), /googletagmanager|google-analytics\.com|connect\.facebook\.net|fbq\(|hotjar|clarity\.ms/, f);
 });

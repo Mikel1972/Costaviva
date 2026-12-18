@@ -13,6 +13,7 @@
       // Marca para el servidor (functions/_lib/portada-sesion.js): con ella la
       // portada se sirve; sin ella, el servidor manda al login sin bajar nada.
       document.cookie = t ? "cv_sesion=1; path=/; max-age=31536000; SameSite=Lax; Secure" : "cv_sesion=; path=/; max-age=0; SameSite=Lax; Secure";
+      if (t) document.cookie = "cv_conocido=1; path=/; max-age=31536000; SameSite=Lax; Secure";
       if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
       if (!t) location.replace("/login");
       // En el móvil, primero la tabla (2026-12-09, Mikel). Misma regla que
