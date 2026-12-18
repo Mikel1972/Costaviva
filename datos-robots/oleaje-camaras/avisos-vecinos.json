@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-18T12:09:51.223Z",
+ "actualizado": "2026-12-18T12:40:30.824Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "deba",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "lekeitio"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 7,
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "donostia",
+   "alto": 6,
+   "bajo": 0,
+   "spots": [
+    "donostia"
    ]
   },
   {
@@ -27,51 +27,15 @@
    ]
   },
   {
-   "clave": "donostia",
-   "alto": 6,
+   "clave": "deba",
+   "alto": 4,
    "bajo": 0,
    "spots": [
-    "donostia"
+    "lekeitio"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-11T12:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-11T12:10:28.034Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-12T12:00",
-   "antes": 1.1,
-   "referencia": 0.5,
-   "visto": "2026-12-11T12:39:32.650Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T15:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-11T12:39:32.650Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-11T12:39:32.650Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1457,6 +1421,42 @@
    "antes": 0.8,
    "referencia": 0.7,
    "visto": "2026-12-18T10:40:30.892Z"
+  },
+  {
+   "slug": "lekeitio",
+   "camara": "deba",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T21:00",
+   "antes": 0.8,
+   "referencia": 0.7,
+   "visto": "2026-12-18T12:40:30.824Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-19T12:00",
+   "antes": 1.7,
+   "referencia": 1.5,
+   "visto": "2026-12-18T12:40:30.824Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-18T15:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-12-18T12:40:30.824Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-18T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-18T12:40:30.824Z"
   }
  ]
 }
