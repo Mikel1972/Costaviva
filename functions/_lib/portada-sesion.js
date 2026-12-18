@@ -16,10 +16,18 @@
 // - Cualquier fallo → sin redirección (como hasta hoy).
 
 export const COOKIE_SESION = "cv_sesion";
+// Quien ya ha tenido sesión en este navegador (2026-12-18, Mikel): no se borra
+// al cerrar sesión. Sin ella, la portada lleva a /empieza (alta para quien
+// llega nuevo, p. ej. tras ver un reel) en vez de al login.
+export const COOKIE_CONOCIDO = "cv_conocido";
 const ROBOT = /bot|crawl|spider|slurp/i;
 
 export function tieneMarcaSesion(cookies) {
   return new RegExp(`(?:^|;\\s*)${COOKIE_SESION}=1(?:;|$)`).test(String(cookies || ""));
+}
+
+export function esConocido(cookies) {
+  return new RegExp(`(?:^|;\\s*)${COOKIE_CONOCIDO}=1(?:;|$)`).test(String(cookies || ""));
 }
 
 // URL de destino (relativa) o null si la portada se sirve tal cual.
@@ -35,6 +43,9 @@ export function redireccionPortada(request) {
       const r = new URL(referer);
       if (r.host === url.host && (r.pathname === "/login" || r.pathname === "/login.html")) return null;
     }
+    // Nuevo en este navegador → la página de alta; ya conocido → el login.
+    // Una invitación siempre al login (su flujo vive allí).
+    if (!esConocido(request.headers.get("cookie")) && !url.searchParams.has("invitacion")) return `/empieza${url.search}`;
     return `/login${url.search}`;
   } catch {
     return null;
