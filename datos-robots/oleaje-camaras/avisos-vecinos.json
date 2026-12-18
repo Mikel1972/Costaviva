@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18T00:07:45.707Z",
+ "actualizado": "2026-12-18T00:37:42.220Z",
  "dias": 7,
  "repetidos": [
   {
@@ -21,7 +21,7 @@
   },
   {
    "clave": "bakio",
-   "alto": 4,
+   "alto": 5,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -29,7 +29,7 @@
   },
   {
    "clave": "donostia",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "donostia"
@@ -37,15 +37,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mundaka",
-   "camara": "mundaka",
-   "tipo": "alto",
-   "horaISO": "2026-12-12T00:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-12-11T00:37:28.354Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1458,6 +1449,24 @@
    "antes": 0.7,
    "referencia": 0.6,
    "visto": "2026-12-17T21:28:25.292Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-19T00:00",
+   "antes": 1.6,
+   "referencia": 1.4,
+   "visto": "2026-12-18T00:37:42.220Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-19T00:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-18T00:37:42.220Z"
   }
  ]
 }
