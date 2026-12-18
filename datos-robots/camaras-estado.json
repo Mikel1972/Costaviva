@@ -1,16 +1,16 @@
 {
- "generado_en": "2026-12-18T03:01:50.617Z",
+ "generado_en": "2026-12-18T03:03:49.306Z",
  "fuente": "camara_estado",
  "camaras": [
   {
    "spot_slug": "orio",
    "sin_senal": true,
    "motivo": "sin_respuesta",
-   "fallos_seguidos": 67,
+   "fallos_seguidos": 68,
    "ultima_senal_en": "2026-12-16T20:30:42.788+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-16T20:30:42.788+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "caida",
     "desde": "2026-12-16T20:30:42.788Z",
@@ -22,11 +22,11 @@
    "spot_slug": "pasaia",
    "sin_senal": true,
    "motivo": "frame_plano",
-   "fallos_seguidos": 19,
+   "fallos_seguidos": 20,
    "ultima_senal_en": "2026-12-17T18:30:46.527+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-17T19:00:50.355+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "noche",
     "desde": "2026-12-17T18:30:46.527Z",
@@ -38,11 +38,11 @@
    "spot_slug": "ext-windy-1232544942",
    "sin_senal": true,
    "motivo": "windy_inactiva",
-   "fallos_seguidos": 9,
+   "fallos_seguidos": 10,
    "ultima_senal_en": "2026-12-17T23:01:06.828+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "caida",
     "desde": "2026-12-17T23:01:06.828Z",
@@ -54,11 +54,11 @@
    "spot_slug": "zumaia",
    "sin_senal": true,
    "motivo": "sin_respuesta",
-   "fallos_seguidos": 3,
+   "fallos_seguidos": 4,
    "ultima_senal_en": "2026-12-18T01:30:55.863+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T01:30:55.863+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "caida",
     "desde": "2026-12-18T01:30:55.863Z",
@@ -67,414 +67,404 @@
    }
   },
   {
-   "spot_slug": "ext-surfline-mundaka",
-   "sin_senal": false,
-   "motivo": "no_verificable_403",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": null,
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
    "spot_slug": "ext-yt-conil-fontanilla",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-yt-malaga-puerto",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-631",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-windy-1718287201",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-windy-1600352745",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-windy-1712748772",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-windy-1643583057",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-windy-1516351151",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-6123",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-4727",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-680",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-1105",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-376",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-6086",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-tairua-cam-era",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-raglan-bar",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "baiona",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "acoruna",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:00:49.8+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "camarinas",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "cangas",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T01:30:55.863+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "corrubedo",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:00:49.8+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ribadeo",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ons",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "portosin",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "cies",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "suances",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "castrourdiales",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "laredo",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "sanvicente",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "comillas",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "calpe",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "denia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "peniscola",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "gandia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "valencia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "altea",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "benidorm",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "guardamardelsegura",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "vilajoiosa",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "pilardelahoradada",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-sagres",
@@ -484,17 +474,17 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "bakio",
    "sin_senal": true,
    "motivo": "frame_congelado",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-17T17:30:47.124+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "noche",
     "desde": "2026-12-17T17:30:47.124+00:00",
@@ -507,180 +497,180 @@
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "alcossebre",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "burriana",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "xilxes",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "vinaros",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "alboraya",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "cullera",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "oliva",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "santona",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "hondarribia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "deba",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "mutriku",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-728",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-yt-santander-bahia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-624",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-627",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-427",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-6103",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-vila-nova-de-milfontes-farol",
@@ -690,7 +680,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-vila-nova-de-milfontes-franquia",
@@ -700,137 +690,137 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-pauanui-norte-cam-era",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-corolive-whitianga",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-corolive-whangamata",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-geonet-whakatane",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-geonet-te-kaha",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-napier-marine-parade",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-primo-port-taranaki",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-port-otago-aramoana",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-southloop-riverton",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-hauraki-whangamata-beach",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-oamaru-sumpter-wharf",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "lekeitio",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-1091",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-vila-praia-de-ancora",
@@ -840,7 +830,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-viana-do-castelo-cabedelo",
@@ -850,7 +840,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-caxinas-macaco-17",
@@ -860,7 +850,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-de-matosinhos",
@@ -870,7 +860,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-leca-da-palmeira",
@@ -880,7 +870,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-da-barra",
@@ -890,7 +880,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-costa-nova",
@@ -900,7 +890,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-figueira-da-foz-cabedelo",
@@ -910,7 +900,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-figueira-da-foz-tamargueira",
@@ -920,7 +910,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-da-nazare",
@@ -930,7 +920,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-do-norte-canhao-nazare",
@@ -940,7 +930,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-nazare-porto-de-abrigo",
@@ -950,7 +940,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-peniche-supertubos",
@@ -960,7 +950,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-peniche-molhe-leste",
@@ -970,7 +960,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-peniche-baleal-panoramica",
@@ -980,7 +970,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-ericeira",
@@ -990,7 +980,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-ericeira-praia-do-sul",
@@ -1000,7 +990,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-ribeira-dilhas",
@@ -1010,7 +1000,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-do-peixe-baia-de-cascais",
@@ -1020,7 +1010,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-do-guincho",
@@ -1030,7 +1020,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-costa-da-caparica",
@@ -1040,7 +1030,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-fonte-da-telha",
@@ -1050,17 +1040,17 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-yt-caparica-panoramica",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-troia",
@@ -1070,7 +1060,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-praia-de-sao-torpes",
@@ -1080,17 +1070,17 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-sky-996",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-meia-praia",
@@ -1100,7 +1090,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-faro",
@@ -1110,7 +1100,7 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-meo-ilha-do-farol-culatra",
@@ -1120,287 +1110,277 @@
    "ultima_senal_en": "2026-12-18T00:01:12.84+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-castlepoint-lighthouse",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-gw-beacon-hill",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-nelson-harbour",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-bowentown-bar",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-windy-muriwai",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-livenzcams-caroline-bay",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-southloop-ocean-beach",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-southloop-oban",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-russell",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-mauao",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-howick",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-waikawa",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-taylors-mistake",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-windy-westport",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-nz-motella-gisborne",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-yt-loredo-somo",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-804",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-757",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-1329",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-1372",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-1735",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-yt-nerja-balcon",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-5963",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-260",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-1448",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
-  },
-  {
-   "spot_slug": "ext-sky-490",
-   "sin_senal": false,
-   "motivo": "ok",
-   "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
-   "fuente_usada": 0,
-   "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "ext-nz-sails-ashore",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": null,
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-russell",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-mauao",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-howick",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-waikawa",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-taylors-mistake",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-windy-westport",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-nz-motella-gisborne",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-yt-loredo-somo",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-804",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-757",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-1329",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-1372",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-1735",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-yt-nerja-balcon",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-5963",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-260",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-sky-1448",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "mundaka",
    "sin_senal": true,
    "motivo": "frame_congelado",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-10-25T11:30:45.464+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00",
    "diagnostico": {
     "estado": "averia",
     "desde": "2026-10-25T11:30:45.464+00:00",
@@ -1409,124 +1389,144 @@
    }
   },
   {
+   "spot_slug": "ext-sky-490",
+   "sin_senal": false,
+   "motivo": "ok",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
    "spot_slug": "getxo",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "santapola",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "benicassim",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "castellon",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "oropesa",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "canetdeberenguer",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "pobladefarnals",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "piles",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
    "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "sopelana",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "donostia",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "zarautz",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   },
   {
    "spot_slug": "getaria",
    "sin_senal": false,
    "motivo": "ok",
    "fallos_seguidos": 0,
-   "ultima_senal_en": "2026-12-18T02:59:56.704+00:00",
+   "ultima_senal_en": "2026-12-18T03:02:38.369+00:00",
    "fuente_usada": 0,
-   "hash_desde": "2026-12-18T02:59:56.704+00:00",
-   "comprobado_en": "2026-12-18T03:01:49.483+00:00"
+   "hash_desde": "2026-12-18T03:02:38.369+00:00",
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
+  },
+  {
+   "spot_slug": "ext-surfline-mundaka",
+   "sin_senal": false,
+   "motivo": "no_verificable_403",
+   "fallos_seguidos": 0,
+   "ultima_senal_en": null,
+   "fuente_usada": 0,
+   "hash_desde": null,
+   "comprobado_en": "2026-12-18T03:03:48.282+00:00"
   }
  ]
 }
