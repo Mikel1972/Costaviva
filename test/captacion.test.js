@@ -13,7 +13,7 @@ import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
 const SQL_ORIGEN = leer("supabase/migrations/20261009100000_captacion_origen_visitas.sql") + leer("supabase/migrations/20261011220000_visitas_en.sql")
-  + leer("supabase/migrations/20261214090000_embudo_portugal.sql");
+  + leer("supabase/migrations/20261214090000_embudo_portugal.sql") + leer("supabase/migrations/20261218120000_visitas_vacia.sql");
 
 test("las listas de fuentes coinciden en el navegador, el servidor y la base de datos", () => {
   assert.deepEqual(O.FUENTES, V.FUENTES);

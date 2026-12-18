@@ -95,7 +95,7 @@ test("migración de los pasos del alta: misma lista en la tabla y en la función
   // Todo paso que manda el servidor cabe en la lista.
   return import("../functions/_lib/visitas.js").then((V) => {
     for (const p of Object.values(V.PASOS)) assert.ok(deCheck.includes(p), p);
-    for (const p of V.PAGINAS_CONTADAS.filter((x) => !x.startsWith("pt_"))) assert.ok(deCheck.includes(p), p);
+    for (const p of V.PAGINAS_CONTADAS.filter((x) => !x.startsWith("pt_") && x !== "vacia")) assert.ok(deCheck.includes(p), p);
   }).then(() => {
     assert.match(sql, /security definer\nset search_path = public, extensions/);
     assert.match(sql, /revoke all on function public\.contar_visita_publica\(text, text, text\) from public, anon, authenticated;/);
@@ -116,7 +116,7 @@ test("migración del embudo de Portugal: pt_* en la tabla y en la función; emai
   const antes = leer("supabase/migrations/20261210120000_visitas_pasos_alta.sql").match(/check \(pagina in \(([\s\S]*?)\)\);/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
   assert.deepEqual(deCheck, [...antes, "pt_spots", "pt_mareas", "pt_especies"]);
   const V = await import("../functions/_lib/visitas.js");
-  for (const p of V.PAGINAS_CONTADAS) assert.ok(deCheck.includes(p), p);
+  for (const p of V.PAGINAS_CONTADAS.filter((x) => x !== "vacia")) assert.ok(deCheck.includes(p), p);
   assert.match(sql, /grant execute on function public\.contar_visita_publica\(text, text, text\) to anon, authenticated, service_role;/);
   assert.doesNotMatch(sql, /\b(begin|commit);/i);
   for (const f of ["usuarios_bienvenida_pendiente_email", "usuarios_fin_prueba_pendiente_recordatorio", "usuarios_fin_prueba_pendiente_desactivar"]) {
@@ -177,4 +177,22 @@ test("si hay altas y el contador de altas completadas se queda a 0, lo avisa; si
   const texto = seccionEmbudo({ estado: "ok", actual: sinLeer, anterior: conExtra(ANTERIOR, null) });
   assert.match(texto, /\| Alta completada, email o Google \(paso_alta_enlace\) \| \? \| – \| \? \| – \| – \|/);
   assert.doesNotMatch(texto, /«Vacía el mar»/);
+});
+
+// «Vacía el mar» (2026-12-18): la migración añade «vacia» a la misma lista
+// cerrada de la tabla y de la función, sin tocar fuentes, tope ni permisos.
+test("migración de las visitas a «Vacía el mar»: vacia en la tabla y en la función, mismos permisos", async () => {
+  const sql = leer("supabase/migrations/20261218120000_visitas_vacia.sql");
+  const lista = (re, t) => t.match(re)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
+  const deCheck = lista(/check \(pagina in \(([\s\S]*?)\)\);/, sql);
+  assert.deepEqual(deCheck, lista(/p_pagina not in \(([\s\S]*?)\) then/, sql));
+  const antes = lista(/check \(pagina in \(([\s\S]*?)\)\);/, leer("supabase/migrations/20261214090000_embudo_portugal.sql"));
+  assert.deepEqual(deCheck, [...antes, "vacia"]);
+  const V = await import("../functions/_lib/visitas.js");
+  for (const p of [...V.PAGINAS_CONTADAS, ...Object.values(V.PASOS)]) assert.ok(deCheck.includes(p), p);
+  assert.match(sql, /security definer\nset search_path = public, extensions/);
+  assert.match(sql, /revoke all on function public\.contar_visita_publica\(text, text, text\) from public, anon, authenticated;/);
+  assert.match(sql, /grant execute on function public\.contar_visita_publica\(text, text, text\) to anon, authenticated, service_role;/);
+  assert.match(sql, /anon-ok/);
+  assert.doesNotMatch(sql, /\b(begin|commit);/i);
 });

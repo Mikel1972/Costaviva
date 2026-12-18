@@ -23,15 +23,12 @@ export const FUENTES = [
 // pt_*: páginas de Portugal en portugués (/pt/spots, /pt/mareas, /pt/especies,
 // 2026-12-13, embudo de Portugal). Necesitan la migración
 // 20261214090000_embudo_portugal.sql; sin ella, la función las ignora.
-export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies"];
 // vacia: páginas 3D de «Vacía el mar» en es/en/pt (2026-12-18, embudo de los
 // reels: 8.190 reproducciones del de Cantabria y solo 16 visitas a /empieza).
-// paginaContada ya la devuelve (para cargar el contador en esas páginas y
-// contar el clic en su llamada, paso_cta, que no necesita SQL), pero la visita
-// en sí necesita la migración 20261218120000_visitas_vacia.sql (PR aparte,
-// pendiente del sí de Mikel): sin ella, contar_visita_publica la ignora sin
-// error. Con la migración, «vacia» entra en PAGINAS_CONTADAS.
+// La campaña dice la zona (campanaVacia). Necesita la migración
+// 20261218120000_visitas_vacia.sql; sin ella, la función la ignora sin error.
 export const PAGINA_VACIA = "vacia";
+export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies", PAGINA_VACIA];
 
 // Prefijos de las páginas de «Vacía el mar» y su marca de mercado en la
 // campaña: /vacia-el-mar/cantabria → vacia-cantabria,
