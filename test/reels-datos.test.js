@@ -432,6 +432,7 @@ test("vacia: zonas con página y guion; las ya publicadas a mano no se repiten; 
   }
   assert.equal(clasificar("20261213-reel-vacia-el-mar").formato, "vacia");
   assert.equal(clasificar("20261214-reel-drain-hauraki-nz").formato, "vacia");
+  assert.deepEqual(clasificar("20261219-reel-drain-kaikoura"), { formato: "vacia", zona: "nz-canterbury", idioma: "en", mercado: "nz", gancho: "vaciar" });
 });
 
 test("construirPieza: portadaMs del formato vacia va al PIEZA (portada del reel, 2026-12-17)", () => {

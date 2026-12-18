@@ -49,6 +49,8 @@ export function clasificar(campana, registro = []) {
   // «Vacía el mar» publicados a mano (13/12 costa vasca, 14/12 Hauraki).
   if (/reel-vacia-el-mar/.test(c)) return { formato: "vacia", zona: "euskadi", idioma, mercado, gancho: "vaciar" };
   if (/reel-drain-hauraki/.test(c)) return { formato: "vacia", zona: "nz-hauraki", idioma: "en", mercado: "nz", gancho: "vaciar" };
+  // Kaikōura v4 (18/12, borrador a mano para @costaviva.nz).
+  if (/reel-drain-kaikoura/.test(c)) return { formato: "vacia", zona: "nz-canterbury", idioma: "en", mercado: "nz", gancho: "vaciar" };
   const m = /reel-([a-z]+)/.exec(c);
   if (!m) return null;
   // Los de peces y condiciones llevaban vídeo de archivo de fondo.
