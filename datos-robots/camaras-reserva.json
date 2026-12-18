@@ -1,0 +1,21 @@
+{
+ "generado_en": "2026-12-18T03:01:50.617Z",
+ "reserva": [
+  {
+   "clave": "mundaka",
+   "spot": "mundaka",
+   "spot_nombre": "Mundaka",
+   "camara": "cámara propia",
+   "motivo": "frame_congelado",
+   "texto": "la imagen no cambia",
+   "desde": "2026-10-25T11:30:45.464+00:00",
+   "dias": 53,
+   "reserva_desde": "2026-10-28T11:30:45.464Z",
+   "proxima_revision": "2027-01-17T03:01:49.483Z",
+   "borrar_desde": "2027-03-28T11:30:45.464Z",
+   "sin_robot": false
+  }
+ ],
+ "buscar_reemplazo": [],
+ "para_borrar": []
+}
