@@ -58,7 +58,7 @@ test("login.html: alta_vista en cada camino, Google y la vuelta de Google cuenta
   const aceptacion = login.match(/async function guardarAceptacionGoogle[\s\S]*?\n\}/)[0];
   assert.doesNotMatch(aceptacion, /alta_ok/);
   const vuelta = login.match(/function contarVueltaGoogle[\s\S]*?\n\}/)[0];
-  assert.match(vuelta, /pasoEmbudo\("alta_enlace"\)/);
+  assert.match(vuelta, /contarAltaHecha\(user,/);
   assert.match(vuelta, /pasoEmbudo\("alta_google"\)/);
   assert.match(login, /getElementById\("btnGoogleLogin"\)\.addEventListener\("click", googleDesdeEntrar\)/);
   // Sin on*= (CSP con nonce).
@@ -74,4 +74,22 @@ test("entrada de los nuevos: traducida y «Entra» de /empieza va al login", () 
   assert.match(login, /id="btnNuevoEmpezar"[^>]*>Empezar gratis 14 días</);
   assert.match(login, /id="btnNuevoEntrar"[^>]*>Ya tengo cuenta · Entrar</);
   assert.match(empieza, /href="\/login\?entrar=1" id="enlaceEntra"/);
+});
+
+// Alta completada (2026-12-18): paso_alta_ok marcó 0 el 16 y el 17/12 con 5 y
+// 2 cuentas nuevas porque desde el 14/12 (#898) solo cuenta el email del alta
+// enviado, y esos días todas las altas fueron con Google. El contador de
+// altas es paso_alta_enlace, por email o con Google, en UN solo sitio y una
+// vez por cuenta y navegador.
+test("alta completada: los dos caminos (email y Google) cuentan alta_enlace por contarAltaHecha, una vez por cuenta", () => {
+  assert.equal((login.match(/pasoEmbudo\("alta_enlace"/g) || []).length, 1, "alta_enlace sale solo de contarAltaHecha");
+  const hecha = login.match(/function contarAltaHecha\(user, origen\) \{[\s\S]*?\n\}/)[0];
+  assert.match(hecha, /pasoEmbudo\("alta_enlace", origen\)/);
+  assert.match(hecha, /CLAVE_ALTA_CONTADA\) === user\.id\) return/, "una vez por cuenta en este navegador");
+  const email = login.match(/async function trasEnlaceEmail[\s\S]*?\n\}/)[0];
+  assert.match(email, /contarAltaHecha\(u, /, "vuelta del enlace del email");
+  const google = login.match(/function contarVueltaGoogle[\s\S]*?\n\}/)[0];
+  assert.match(google, /contarAltaHecha\(user, /, "vuelta de Google con la cuenta nueva");
+  // Y alta_ok sigue siendo solo el email enviado: un único sitio, tras signUp.
+  assert.equal((login.match(/pasoEmbudo\("alta_ok"\)/g) || []).length, 1);
 });

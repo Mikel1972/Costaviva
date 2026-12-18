@@ -33,7 +33,8 @@ test("visitas de NZ: /en/spots, /en/tides y /en/species se cuentan aparte (KPIs 
   assert.equal(V.paginaContada("/pt/spots/region/portugal"), "pt_spots");
   assert.equal(V.paginaContada("/pt/especies"), "pt_especies");
   assert.equal(V.paginaContada("/pt"), null);
-  assert.equal(V.paginaContada("/pt/esvazia-o-mar/nazare"), null);
+  // «Esvazia o mar» (2026-12-18): página 3D, aparte (campaña de la zona).
+  assert.equal(V.paginaContada("/pt/esvazia-o-mar/nazare"), "vacia");
 });
 
 test("origen: UTM, alias, referrer y descarte de datos personales", () => {

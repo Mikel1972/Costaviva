@@ -24,6 +24,31 @@ export const FUENTES = [
 // 2026-12-13, embudo de Portugal). Necesitan la migración
 // 20261214090000_embudo_portugal.sql; sin ella, la función las ignora.
 export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies"];
+// vacia: páginas 3D de «Vacía el mar» en es/en/pt (2026-12-18, embudo de los
+// reels: 8.190 reproducciones del de Cantabria y solo 16 visitas a /empieza).
+// paginaContada ya la devuelve (para cargar el contador en esas páginas y
+// contar el clic en su llamada, paso_cta, que no necesita SQL), pero la visita
+// en sí necesita la migración 20261218120000_visitas_vacia.sql (PR aparte,
+// pendiente del sí de Mikel): sin ella, contar_visita_publica la ignora sin
+// error. Con la migración, «vacia» entra en PAGINAS_CONTADAS.
+export const PAGINA_VACIA = "vacia";
+
+// Prefijos de las páginas de «Vacía el mar» y su marca de mercado en la
+// campaña: /vacia-el-mar/cantabria → vacia-cantabria,
+// /en/drain-the-sea/kaikoura → vacia-nz-kaikoura (las inglesas son de NZ),
+// /pt/esvazia-o-mar/nazare → vacia-pt-nazare. La usan el contador (visita y
+// clic en la llamada) y el enlace al alta de la propia página
+// (functions/_lib/vacia-el-mar.js), así las tres cifras se cruzan por campaña.
+const PREFIJOS_VACIA = [["/vacia-el-mar/", ""], ["/en/drain-the-sea/", "nz-"], ["/pt/esvazia-o-mar/", "pt-"]];
+export function campanaVacia(pathname) {
+  const p = String(pathname || "").replace(/\.html$/, "");
+  for (const [pre, mercado] of PREFIJOS_VACIA) {
+    if (!p.startsWith(pre)) continue;
+    const zona = p.slice(pre.length).toLowerCase();
+    return /^[a-z0-9][a-z0-9-]{0,40}$/.test(zona) ? `vacia-${mercado}${zona}` : null;
+  }
+  return null;
+}
 
 const ALIAS = {
   ig: "instagram", insta: "instagram", "instagram.com": "instagram",
@@ -85,6 +110,7 @@ export function paginaContada(pathname) {
   for (const t of ["mareas", "spots", "especies"]) if (p === `/${t}` || p.startsWith(`/${t}/`)) return t;
   for (const t of ["spots", "tides", "species"]) if (p === `/en/${t}` || p.startsWith(`/en/${t}/`)) return `en_${t}`;
   for (const t of ["spots", "mareas", "especies"]) if (p === `/pt/${t}` || p.startsWith(`/pt/${t}/`)) return `pt_${t}`;
+  if (campanaVacia(p)) return PAGINA_VACIA;
   return null;
 }
 
@@ -151,7 +177,11 @@ export function visitaAContar(request, respuesta) {
     // Navegar dentro de la propia web no es una visita nueva.
     if (fuente === "interna") return null;
   }
-  return { p_pagina: pagina, p_fuente: fuente, p_campana: campanaValida(q.get("utm_campaign")) };
+  // «Vacía el mar»: casi nadie llega con utm (en Instagram el enlace del pie
+  // no se puede pulsar; se teclea el del cierre del reel): sin campaña, la de
+  // la zona, para saber qué página trae la gente.
+  const campana = campanaValida(q.get("utm_campaign")) || (pagina === PAGINA_VACIA ? campanaVacia(url.pathname) : null);
+  return { p_pagina: pagina, p_fuente: fuente, p_campana: campana };
 }
 
 // Manda el recuento a Supabase. Nunca lanza: un contador caído no puede
@@ -322,7 +352,9 @@ function pasoDeBaliza(cuerpo, request, url) {
     fuente = fuenteDeReferer(String(cuerpo?.referer || "").slice(0, 600), url.hostname);
     if (fuente === "interna") fuente = "directo";
   }
-  const campana = cuerpo.paso === "cta" ? paginaContada(r.pathname)
+  // Clic en la llamada: la campaña es el tipo de página; en «Vacía el mar»,
+  // la zona (vacia-cantabria...), para cruzarla con su visita y su /empieza.
+  const campana = cuerpo.paso === "cta" ? (campanaVacia(r.pathname) || paginaContada(r.pathname))
     : fuenteOrigen ? campanaValida(origen.campana) : campanaValida(q.get("utm_campaign"));
   return { p_pagina: pagina, p_fuente: fuente, p_campana: campana || null };
 }

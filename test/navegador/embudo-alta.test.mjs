@@ -204,5 +204,10 @@ test("móvil: volver del enlace del email con la cuenta recién creada cuenta al
   const enlace = await esperarPaso(pasos, "alta_enlace");
   assert.equal(enlace.origen.fuente, "instagram");
   assert.equal(enlace.origen.campana, "bio");
+  // Volver a abrir el enlace (o recargar) no cuenta otra alta (2026-12-18:
+  // 7 «enlace» para 5 cuentas el 16/12).
+  await pagina.goto(`${ORIGEN}/login#access_token=${jwt()}&refresh_token=prueba&expires_in=3600&token_type=bearer&type=signup`);
+  await pagina.waitForTimeout(1500);
+  assert.equal(nombres(pasos).filter((n) => n === "alta_enlace").length, 1, "una sola alta por cuenta");
   await ctx.close();
 });

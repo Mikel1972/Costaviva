@@ -36,7 +36,7 @@
   <a class="ir" href="/">Open the app</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="kaikoura" data-version="0d126bf576db">
+<main data-zona="kaikoura" data-version="0d126bf576db" data-centro="-42.401,173.681" data-campana="vacia-nz-kaikoura">
   <h1>Drain <em>the sea off Kaikōura</em></h1>
   <p class="entrada">What's under the sea off Kaikōura? Lower the sea level and watch the Kaikōura Canyon appear: the seafloor drops past 1,000&nbsp;m less than 5&nbsp;km off the coast, and the canyon runs out to sea past 2,200&nbsp;m. It's the real, measured relief.</p>
 
@@ -68,7 +68,12 @@
     <p id="aviso" role="status" aria-live="polite"></p>
   </div>
 
-  <p class="cta">When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.</p>
+  <section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">
+    <h2 id="cta-alta-t"><span aria-hidden="true">🎣 </span>When to fish here?</h2>
+    <p class="cta-texto">See the forecast for this spot · 14-day free trial, no card</p>
+    <a class="boton-alta" href="/empieza?lang=en&amp;utm_source=vacia&amp;utm_campaign=vacia-nz-kaikoura">See the free forecast</a>
+    <p class="cta-detalle">Sea, wind, tides and a fishing index for every spot, hour by hour.</p>
+  </section>
 
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">Where the data comes from</h2>
@@ -79,9 +84,15 @@
     <p class="legal"><a href="/en/privacy">Privacy</a> · <a href="/en/terms">Terms</a> · <a href="/en/cookies">Cookies</a></p>
   </section>
 </main>
-<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Drag to move · pinch to zoom · twist with two fingers to rotate","norte":"North up","masCerca":"More detail only near the coast","verTodo":"Show all","completa":"⛶ Full screen","salir":"✕ Exit","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page."}</script>
+<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>
+  <p id="cta-flota-t"><strong><span aria-hidden="true">🎣 </span>When to fish here?</strong> <span>14-day free trial, no card</span></p>
+  <a class="boton-alta" href="/empieza?lang=en&amp;utm_source=vacia&amp;utm_campaign=vacia-nz-kaikoura">See the forecast</a>
+  <button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="Close">✕</button>
+</aside>
+<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Drag to move · pinch to zoom · twist with two fingers to rotate","norte":"North up","masCerca":"More detail only near the coast","verTodo":"Show all","completa":"⛶ Full screen","salir":"✕ Exit","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page.","ctaTitulo":"When to fish here?","ctaTexto":"See the forecast for this spot · 14-day free trial, no card","ctaBoton":"See the free forecast","ctaBotonCorto":"See the forecast","ctaCorto":"14-day free trial, no card","ctaDetalle":"Sea, wind, tides and a fishing index for every spot, hour by hour.","cerrar":"Close"}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
 </body>
 </html>

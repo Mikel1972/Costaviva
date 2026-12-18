@@ -5,6 +5,7 @@
 // cambie de sentido al menos una vez y llegue a 0,8 nudos en la lectura.
 // Lógica pura: test/reels-datos.test.js.
 import { num, horaLocal, nudos, fechaLarga } from "../formato.mjs";
+import { cierre } from "./textos.mjs";
 
 export const UMBRAL = { nudos: 0.8, cambios: 1 };
 const COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
@@ -42,9 +43,7 @@ export function guion(cifras, zona) {
       ? `Hasta ${nudos(cifras.max_positivo, "es")} ${L.positivo} y ${num(cifras.max_negativo, "es")} ${L.negativo}`
       : `Up to ${nudos(cifras.max_positivo, "en")} ${L.positivo} and ${num(cifras.max_negativo, "en")} ${L.negativo}`,
     marcadores: [],
-    cierre: es
-      ? { arriba: "El mar cambia cada hora", grande: "Mándaselo a quien pesca contigo", web: "costaviva.org", pie: "Costaviva te dice cuándo ir" }
-      : { arriba: "The sea changes every hour", grande: "Send this to your fishing buddy", web: "costaviva.org", pie: "Costaviva tells you when to go" },
+    cierre: cierre(es ? "es" : "en", { es: "El mar cambia cada hora", en: "The sea changes every hour" }),
     creditos: [es ? `Previsión: ${COPERNICUS}` : `Forecast: ${COPERNICUS}`, `doi.org/${cifras.doi} · ${es ? "Costa" : "Coastline"}: GEBCO`],
     datos: { dia, cambios: cifras.cambios, max_positivo: cifras.max_positivo, max_negativo: cifras.max_negativo, max_vista: cifras.max_vista },
   };

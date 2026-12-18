@@ -5,8 +5,8 @@
 //
 // Rótulos (guiones.mjs → rotulos()): pregunta con el sitio, «Vaciamos el
 // mar…», el rasgo con su profundidad real, el puerto con el nivel del mar del
-// guion y «…y vuelve el mar»; cierre de 2 s «Ahora tú · Vacía el mar en 3D ·
-// costaviva.org/<página>» + «Mándaselo a quien pesca contigo». Música original
+// guion y «…y vuelve el mar»; cierre de 2 s «Mira cuándo hay buena mar en tu
+// spot · 14 días gratis · costaviva.org» (desde el 2026-12-18). Música original
 // (scripts/marketing/reels-datos/musica.py). Letras grandes: el público real
 // tiene 45-64 años (CLAUDE.md, «Lecciones de los reels»).
 //
@@ -59,11 +59,12 @@ const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 // Banda oscura arriba: las etiquetas del 3D no se cruzan con el rótulo.
 const htmlRotulo = (r) => `<div class="banda"></div><div class="c t">${esc(r.texto)}${r.sub ? `<div class="o" style="font-family:A;font-size:50px;margin-top:18px">${esc(r.sub)}</div>` : ""}</div>`;
 const c = R.cierre;
+// Cierre (2026-12-18): «Mira cuándo hay buena mar en tu spot · 14 días gratis
+// · costaviva.org», legible en 2 s (antes «Ahora tú · Vacía el mar en 3D»).
 const htmlCierre = `<div class="cta"></div>
-<div class="c s" style="top:560px;font-size:58px">${esc(c.arriba)}</div>
-<div class="c t" style="top:680px;font-size:104px">${esc(c.grande)}<br><span class="o">${esc(c.ocre)}</span></div>
-<div class="c s" style="top:1060px;font-size:${c.web.length > 36 ? 40 : 46}px">${esc(c.web)}</div>
-<div class="c s" style="top:1330px;font-size:54px;left:110px;right:110px;padding:28px 20px;border:4px solid #F2AE00;border-radius:28px;color:#F2AE00;text-shadow:none">${esc(c.comparte)}</div>`;
+<div class="c t" style="top:520px;font-size:96px">${esc(c.grande)}<br><span class="o">${esc(c.ocre)}</span></div>
+<div class="c s" style="top:1010px;font-size:60px;left:160px;right:160px;padding:26px 20px;border:4px solid #F2AE00;border-radius:28px;color:#F2AE00;text-shadow:none">${esc(c.prueba)}</div>
+<div class="c t" style="top:1240px;font-size:76px">${esc(c.web)}</div>`;
 
 const tmp = join(tmpdir(), `montar-${zona}-${process.pid}`);
 rmSync(tmp, { recursive: true, force: true });

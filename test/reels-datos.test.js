@@ -81,13 +81,15 @@ test("guion del vídeo en español y en inglés", () => {
   assert.equal(g.respuesta, "−2,4 °C en 12 semanas");
   assert.equal(g.ventana.dias, 85);
   assert.equal(g.fechasTexto.length, g.valoresTexto.length);
-  assert.equal(g.cierre.grande, "Mándaselo a quien pesca contigo");
+  // Cierre con llamada útil (2026-12-18): qué da la app y la prueba gratis.
+  assert.deepEqual(g.cierre, { arriba: "El mar cambia cada día", grande: "Mira cuándo hay buena mar en tu spot", web: "costaviva.org", pie: "14 días gratis, sin tarjeta" });
   assert.match(g.creditos[0], /Generated using E\.U\. Copernicus Marine Service Information/);
   assert.match(g.creditos[1], /doi\.org\/10\.48670\/moi-00152/);
   const nz = guion(cifras({ anomalia: { fecha: "2026-12-09", antes: 18.2, ahora: 19.6, delta: 1.4 } }), zona("nz-hauraki"), { forzado: "anomalia" });
   assert.equal(nz.pregunta, "Is the sea in the Hauraki Gulf warmer than a year ago?");
   assert.equal(nz.respuesta, "Yes: 1.4 °C warmer");
-  assert.equal(nz.cierre.grande, "Send this to your fishing buddy");
+  assert.equal(nz.cierre.grande, "See when the sea is good at your spot");
+  assert.equal(nz.cierre.pie, "14-day free trial, no card");
   const ext = guion(cifras(), zona("galicia-rias-baixas"), { forzado: "extremos" });
   assert.equal(ext.marcadores.length, 2);
   assert.equal(ext.respuesta, "Cerca de Muros: 15,4 °C");

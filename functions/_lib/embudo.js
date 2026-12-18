@@ -40,11 +40,47 @@ export async function resumenEmbudo(env, { fetchImpl = (url, opts) => fetchConTi
     }
     const datos = await r.json();
     if (!Array.isArray(datos?.semanas) || datos.semanas.length < 2) return { estado: "fallo" };
-    return { estado: "ok", actual: datos.semanas[0], anterior: datos.semanas[1] };
+    const [actual, anterior] = datos.semanas;
+    const extra = await leerExtra(SVC, anterior.desde, actual.hasta, fetchImpl);
+    return { estado: "ok", actual: conExtra(actual, extra), anterior: conExtra(anterior, extra) };
   } catch (e) {
     console.error("[embudo] no se pudo leer:", e?.message || e);
     return { estado: "fallo" };
   }
+}
+
+// Lo que embudo_semanal() no devuelve (2026-12-18), leído de visitas_publicas
+// con la misma service_role, sin SQL nuevo: el alta completada
+// (paso_alta_enlace, por email o con Google), el clic en «Continuar con
+// Google» (paso_alta_google) y el embudo de «Vacía el mar» (página «vacia»
+// y todo lo que lleva una campaña vacia-…: clic en su llamada, /empieza,
+// pasos del alta). Si falla, esas filas salen con «?» y sin aviso.
+export const URL_EXTRA = (desde, hasta) => `${SUPABASE_URL}/rest/v1/visitas_publicas?select=dia,pagina,campana,visitas`
+  + `&dia=gte.${desde}&dia=lte.${hasta}&or=(pagina.in.(paso_alta_google,paso_alta_enlace,vacia),campana.like.vacia-*)`;
+async function leerExtra(SVC, desde, hasta, fetchImpl) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(desde)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(hasta))) return null;
+  try {
+    const r = await fetchImpl(URL_EXTRA(desde, hasta), { headers: { apikey: SVC, Authorization: `Bearer ${SVC}` } });
+    if (!r.ok) return null;
+    const filas = await r.json();
+    return Array.isArray(filas) ? filas : null;
+  } catch { return null; }
+}
+export function conExtra(semana, filas) {
+  if (!filas) return { ...semana, extra: false };
+  const de = (cond) => filas.filter((f) => f.dia >= semana.desde && f.dia <= semana.hasta && cond(f)).reduce((a, f) => a + Number(f.visitas || 0), 0);
+  const vacia = (f) => String(f.campana || "").startsWith("vacia-");
+  return {
+    ...semana, extra: true,
+    paso_alta_google: de((f) => f.pagina === "paso_alta_google"),
+    paso_alta_enlace: de((f) => f.pagina === "paso_alta_enlace"),
+    vacia: {
+      visitas: de((f) => f.pagina === "vacia"),
+      cta: de((f) => f.pagina === "paso_cta" && vacia(f)),
+      empieza: de((f) => f.pagina === "empieza" && vacia(f)),
+      altas: de((f) => f.pagina === "paso_alta_enlace" && vacia(f)),
+    },
+  };
 }
 
 const n = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
@@ -59,20 +95,30 @@ export function pct(parte, base) {
 }
 
 function cambio(a, b) {
+  if (a === "?" || b === "?") return "–";
   const d = n(a) - n(b);
   return d > 0 ? `+${d}` : String(d);
 }
 
 // Filas del embudo: [nombre, valor, base del %] (base null = sin %).
+// 2026-12-18: «Altas» iba sobre paso_alta_ok, que desde el 14/12 (#898) es
+// solo el email del alta enviado; con altas solo de Google salía 0 y un %
+// sin sentido. Ahora: email enviado y Google pulsado, alta completada (las
+// dos) y altas sobre la completada. El clic en la llamada no suma el de
+// «Vacía el mar» (su base no son estas visitas; va en su propia tabla).
 export function pasos(s) {
   const visitas = total(s.visitas);
+  const x = (v) => (s.extra === false ? "?" : n(v));
+  const cta = n(s.paso_cta) - (s.extra ? n(s.vacia?.cta) : 0);
   return [
     ["Visitas a páginas públicas", visitas, null],
-    ["Clic en la llamada (paso_cta)", n(s.paso_cta), visitas],
+    ["Clic en la llamada (paso_cta)", cta, visitas],
     ["Visitas a /empieza (redes y amigos)", n(s.empieza), null],
-    ["Alta empezada (paso_alta)", n(s.paso_alta), n(s.paso_cta) + n(s.empieza)],
-    ["Alta enviada (paso_alta_ok)", n(s.paso_alta_ok), n(s.paso_alta)],
-    ["Altas (cuentas nuevas)", n(s.altas), n(s.paso_alta_ok)],
+    ["Alta empezada (paso_alta)", n(s.paso_alta), cta + n(s.empieza)],
+    ["Alta enviada por email (paso_alta_ok)", n(s.paso_alta_ok), n(s.paso_alta)],
+    ["Pulsa «Continuar con Google» (paso_alta_google)", x(s.paso_alta_google), null],
+    ["Alta completada, email o Google (paso_alta_enlace)", x(s.paso_alta_enlace), s.extra === false ? null : n(s.paso_alta_ok) + n(s.paso_alta_google)],
+    ["Altas (cuentas nuevas)", n(s.altas), s.extra === false ? null : n(s.paso_alta_enlace)],
     ["… con el email confirmado", n(s.altas_confirmadas), n(s.altas)],
     ["Checkout iniciado (personas)", n(s.checkout), n(s.altas_confirmadas)],
     ["Primer pago", n(s.pagos), n(s.checkout)],
@@ -103,12 +149,32 @@ export function seccionEmbudo(r) {
     const d = detalle(A);
     return [nombre + (claves.length > 1 && d ? ` (${d})` : ""), String(de(A)), String(de(B)), cambio(de(A), de(B))];
   });
+  const avisos = avisoContador(A);
+  const vacia = A.extra && B.extra ? [
+    "  - «Vacía el mar» (páginas 3D; campañas vacia-<zona>): reel → página 3D → su llamada → /empieza → alta completada.",
+    ...tabla(["Paso", "7 días", "7 días antes", "Cambio"], [
+      ["Visitas a las páginas 3D (vacia)", A.vacia.visitas, B.vacia.visitas],
+      ["Clic en su llamada (paso_cta)", A.vacia.cta, B.vacia.cta],
+      ["Visitas a /empieza desde ellas", A.vacia.empieza, B.vacia.empieza],
+      ["Altas completadas con su campaña", A.vacia.altas, B.vacia.altas],
+    ].map(([k, a, b]) => [k, String(a), String(b), cambio(a, b)])),
+  ] : [];
   return [
     `${titulo} ${fechaCorta(A.desde)}–${fechaCorta(A.hasta)} frente a ${fechaCorta(B.desde)}–${fechaCorta(B.hasta)}.`,
+    ...avisos,
     ...tabla(["Paso", `${fechaCorta(A.desde)}–${fechaCorta(A.hasta)}`, "% del paso anterior", `${fechaCorta(B.desde)}–${fechaCorta(B.hasta)}`, "%", "Cambio"], filas),
     "  - Visitas a páginas públicas por fuente (mareas, spots y especies, también /en):",
     ...tabla(["Fuente", "7 días", "7 días antes", "Cambio"], fuentes),
     "  - /empieza es la entrada de redes, campañas y amigos: no sale del clic en la llamada, así que el % del alta empezada es sobre los dos juntos.",
     "  - Altas, checkouts y pagos sin administradores, cuentas de prueba, accesos permanentes ni invitaciones del 100 %. El checkout cuenta personas distintas.",
+    "  - El alta completada es la vuelta con la cuenta recién creada (enlace del email o Google), una vez por cuenta y navegador; «Alta enviada por email» no cuenta las de Google.",
+    ...vacia,
   ].join("\n");
+}
+
+// Que no vuelva a romperse en silencio (2026-12-18): con altas de verdad y el
+// contador de altas completadas a 0, aviso arriba de la tabla.
+export function avisoContador(s) {
+  if (!s?.extra || !(n(s.altas) > 0) || n(s.paso_alta_enlace) > 0) return [];
+  return [`  - ⚠️ ${n(s.altas)} altas y el contador de altas completadas (paso_alta_enlace) a 0: revisa contarAltaHecha de login.html y visita.js.`];
 }

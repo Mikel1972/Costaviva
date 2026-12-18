@@ -707,12 +707,15 @@ export function rotulos(zona, D, ruta) {
         { desde: T.ir[1] - 1, hasta: T.llenar[0], texto: `Frente a ${c.lugarPuerto},<br>con el mar a ${nivel}` },
         { desde: T.llenar[0], hasta: T.duracion, texto: "…y vuelve el mar" },
       ];
-  const web = `costaviva.org${ruta}`;
+  // Cierre con llamada útil (2026-12-18, Mikel: el reel de Cantabria hizo
+  // 8.190 reproducciones y 2 altas): qué te da la app y que es gratis, no
+  // «vacía el mar en 3D». 2 s: dos líneas grandes, la prueba y la web.
+  const web = "costaviva.org";
   const cierre = pt
-    ? { arriba: "Agora é a sua vez", grande: "Esvazie o mar", ocre: "em 3D", web, comparte: "Envie a quem<br>pesca consigo" }
+    ? { grande: "Veja quando o mar<br>está bom", ocre: "no seu pesqueiro", prueba: "14 dias grátis", web }
     : en
-    ? { arriba: "Your turn", grande: "Drain the sea", ocre: "in 3D", web, comparte: "Send this to your<br>fishing buddy" }
-    : { arriba: "Ahora tú", grande: "Vacía el mar", ocre: "en 3D", web, comparte: "Mándaselo a quien<br>pesca contigo" };
+    ? { grande: "See when the sea<br>is good", ocre: "at your spot", prueba: "14-day free trial", web }
+    : { grande: "Mira cuándo hay<br>buena mar", ocre: "en tu spot", prueba: "14 días gratis", web };
   // Expresiones vetadas (2026-12-14, Mikel, terminos.mjs): golfo de Bizkaia o Cantábrico.
   return corregirTodo({ rotulos: lista, cierre, rasgo: { texto: e.texto, alt_m: e.alt_m }, nivelPuerto: c.nivelPuerto, lugarPuerto: c.lugarPuerto, sitio: c.sitio, rasgoNombre: c.rasgo.nombre });
 }

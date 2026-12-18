@@ -36,7 +36,7 @@
   <a class="ir" href="/">Abrir a aplicação</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="nazare" data-version="0bf828733f7e">
+<main data-zona="nazare" data-version="0bf828733f7e" data-centro="39.601,-9.071" data-campana="vacia-pt-nazare">
   <h1>Esvazie <em>o mar</em></h1>
   <p class="entrada">O que há debaixo do mar da Nazaré? Baixe o nível do mar e veja aparecer o canhão da Nazaré: a menos de 2&nbsp;km da costa já tem mais de 200&nbsp;m de fundo e, mar adentro, desce a mais de 4.100&nbsp;m. É o relevo real, medido.</p>
 
@@ -68,7 +68,12 @@
     <p id="aviso" role="status" aria-live="polite"></p>
   </div>
 
-  <p class="cta">Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.</p>
+  <section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">
+    <h2 id="cta-alta-t"><span aria-hidden="true">🎣 </span>Quando pescar aqui?</h2>
+    <p class="cta-texto">Veja a previsão deste pesqueiro · 14 dias grátis, sem cartão</p>
+    <a class="boton-alta" href="/empieza?lang=pt&amp;utm_source=vacia&amp;utm_campaign=vacia-pt-nazare">Ver a previsão grátis</a>
+    <p class="cta-detalle">Mar, vento, marés e índice de pesca de cada pesqueiro, hora a hora.</p>
+  </section>
 
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">De onde vêm os dados</h2>
@@ -79,9 +84,15 @@
     <p class="legal"><a href="/pt/privacidade">Privacidade</a> · <a href="/pt/termos">Termos</a> · <a href="/pt/cookies">Cookies</a></p>
   </section>
 </main>
-<script type="application/json" id="textos">{"rotulo":"NÍVEL DO MAR","deslizador":"Nível do mar","ayuda":"Arraste para se mover · afaste os dedos para aproximar · rode com dois dedos","norte":"Norte para cima","masCerca":"Para ver mais pormenor, aproxime-se da costa","verTodo":"Ver tudo","completa":"⛶ Ecrã inteiro","salir":"✕ Sair","cargando":"A carregar o relevo…","vaciar":"▶ Esvaziar","pausa":"❚❚ Pausa","llenar":"↺ Encher","compartir":"Partilhar","sinWebgl":"O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:","copiado":"Ligação copiada. Cole-a onde quiser.","copia":"Copie esta ligação:","metros":"metros","error":"Não foi possível carregar o relevo. Tente recarregar a página."}</script>
+<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>
+  <p id="cta-flota-t"><strong><span aria-hidden="true">🎣 </span>Quando pescar aqui?</strong> <span>14 dias grátis, sem cartão</span></p>
+  <a class="boton-alta" href="/empieza?lang=pt&amp;utm_source=vacia&amp;utm_campaign=vacia-pt-nazare">Ver a previsão</a>
+  <button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="Fechar">✕</button>
+</aside>
+<script type="application/json" id="textos">{"rotulo":"NÍVEL DO MAR","deslizador":"Nível do mar","ayuda":"Arraste para se mover · afaste os dedos para aproximar · rode com dois dedos","norte":"Norte para cima","masCerca":"Para ver mais pormenor, aproxime-se da costa","verTodo":"Ver tudo","completa":"⛶ Ecrã inteiro","salir":"✕ Sair","cargando":"A carregar o relevo…","vaciar":"▶ Esvaziar","pausa":"❚❚ Pausa","llenar":"↺ Encher","compartir":"Partilhar","sinWebgl":"O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:","copiado":"Ligação copiada. Cole-a onde quiser.","copia":"Copie esta ligação:","metros":"metros","error":"Não foi possível carregar o relevo. Tente recarregar a página.","ctaTitulo":"Quando pescar aqui?","ctaTexto":"Veja a previsão deste pesqueiro · 14 dias grátis, sem cartão","ctaBoton":"Ver a previsão grátis","ctaBotonCorto":"Ver a previsão","ctaCorto":"14 dias grátis, sem cartão","ctaDetalle":"Mar, vento, marés e índice de pesca de cada pesqueiro, hora a hora.","cerrar":"Fechar"}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
 </body>
 </html>

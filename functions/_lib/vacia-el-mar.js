@@ -7,6 +7,7 @@
 // de <main data-zona>; los datos de cada zona, en assets/vacia-el-mar/zonas/.
 
 import { enlacesLegales } from "./enlaces-legales.js";
+import { campanaVacia } from "./visitas.js";
 
 const DOMINIO = "https://costaviva.org";
 const BEACON_CF = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>`;
@@ -18,6 +19,8 @@ const TEXTOS_ES = {
   verTodo: "Ver todo", completa: "⛶ Pantalla completa", salir: "✕ Salir", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
   sinWebgl: "Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:",
   copiado: "Enlace copiado. Pégalo donde quieras.", copia: "Copia este enlace:", metros: "metros", error: "No se ha podido cargar el relieve. Prueba a recargar la página.",
+  ctaTitulo: "¿Cuándo pescar aquí?", ctaTexto: "Mira la previsión de este spot · 14 días gratis, sin tarjeta",
+  ctaBoton: "Ver la previsión gratis", ctaBotonCorto: "Ver la previsión", ctaCorto: "14 días gratis, sin tarjeta", ctaDetalle: "Mar, viento, mareas e índice de pesca de cada spot, hora a hora.", cerrar: "Cerrar",
 };
 const TEXTOS_EN = {
   rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Drag to move · pinch to zoom · twist with two fingers to rotate",
@@ -25,6 +28,8 @@ const TEXTOS_EN = {
   verTodo: "Show all", completa: "⛶ Full screen", salir: "✕ Exit", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
   sinWebgl: "Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:",
   copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
+  ctaTitulo: "When to fish here?", ctaTexto: "See the forecast for this spot · 14-day free trial, no card",
+  ctaBoton: "See the free forecast", ctaBotonCorto: "See the forecast", ctaCorto: "14-day free trial, no card", ctaDetalle: "Sea, wind, tides and a fishing index for every spot, hour by hour.", cerrar: "Close",
 };
 
 // Português europeu (2026-12-13, embudo de Portugal; glossário i18n/glosario-pt.json).
@@ -34,12 +39,15 @@ const TEXTOS_PT = {
   verTodo: "Ver tudo", completa: "⛶ Ecrã inteiro", salir: "✕ Sair", cargando: "A carregar o relevo…", vaciar: "▶ Esvaziar", pausa: "❚❚ Pausa", llenar: "↺ Encher", compartir: "Partilhar",
   sinWebgl: "O seu navegador não consegue desenhar em 3D (o WebGL 2 não está disponível ou está desativado). Assim fica o relevo com o mar meio vazio:",
   copiado: "Ligação copiada. Cole-a onde quiser.", copia: "Copie esta ligação:", metros: "metros", error: "Não foi possível carregar o relevo. Tente recarregar a página.",
+  ctaTitulo: "Quando pescar aqui?", ctaTexto: "Veja a previsão deste pesqueiro · 14 dias grátis, sem cartão",
+  ctaBoton: "Ver a previsão grátis", ctaBotonCorto: "Ver a previsão", ctaCorto: "14 dias grátis, sem cartão", ctaDetalle: "Mar, vento, marés e índice de pesca de cada pesqueiro, hora a hora.", cerrar: "Fechar",
 };
 
 export const PAGINAS_VACIA = [
   {
     zona: "vasco", idioma: "es", locale: "es_ES",
     ruta: "/vacia-el-mar/costa-vasca", archivo: "vacia-el-mar/costa-vasca.html",
+    centro: [43.303, -2.204], // Getaria: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Vacía el mar: el fondo de la costa vasca en 3D",
     descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo la costa vasca: el veril de 50 m, la plataforma y el cañón de Capbreton, a más de 2.500 m. Relieve real en 3D.",
     ogTitulo: "Vacía el mar: ¿qué hay bajo la costa vasca?",
@@ -51,7 +59,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relieve 3D de la costa vasca",
     ariaLienzo: "Bloque 3D del relieve de la costa vasca, de Bermeo a Capbreton, con el agua al nivel elegido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
     creditosTitulo: "De dónde salen los datos",
     creditos: [
       `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -61,17 +68,12 @@ export const PAGINAS_VACIA = [
       `Foto de la tierra: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0; en Francia, IGN BD ORTHO (Licence Ouverte 2.0).`,
       `De Bermeo (Bizkaia) a Capbreton (Landas): rejilla de 300 m de lejos, de 100 m al acercarse y de 25 m de Bermeo a Getaria y en la cabecera del cañón. <strong>Relieve exagerado ×5 en vertical. No sirve para navegar.</strong>`,
     ],
-    textos: {
-      rotulo: "NIVEL DEL MAR", deslizador: "Nivel del mar", ayuda: "Arrastra para moverte · pellizca para acercar · gira con dos dedos",
-      norte: "Norte arriba", masCerca: "Para ver más detalle, acércate a la costa",
-      verTodo: "Ver todo", completa: "⛶ Pantalla completa", salir: "✕ Salir", cargando: "Cargando el relieve…", vaciar: "▶ Vaciar", pausa: "❚❚ Pausa", llenar: "↺ Llenar", compartir: "Compartir",
-      sinWebgl: "Tu navegador no puede dibujar en 3D (WebGL 2 no está disponible o está desactivado). Así se ve el relieve con el mar a medio vaciar:",
-      copiado: "Enlace copiado. Pégalo donde quieras.", copia: "Copia este enlace:", metros: "metros", error: "No se ha podido cargar el relieve. Prueba a recargar la página.",
-    },
+    textos: TEXTOS_ES,
   },
   {
     zona: "hauraki", idioma: "en", locale: "en_NZ",
     ruta: "/en/drain-the-sea/hauraki-gulf", archivo: "en/drain-the-sea/hauraki-gulf.html",
+    centro: [-36.842, 174.766], // Auckland: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Drain the Hauraki Gulf: the seafloor in 3D",
     descripcion: "Lower the sea with your finger and see what lies under the Hauraki Gulf: a shallow, flat basin between Auckland and the Coromandel. Real relief in 3D.",
     ogTitulo: "Drain the Hauraki Gulf: what's under the water?",
@@ -83,7 +85,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "3D relief of the Hauraki Gulf",
     ariaLienzo: "3D block of the Hauraki Gulf relief, from Auckland to the Coromandel, with the water at the chosen level",
     marcas: ["0 m", "−10", "−20", "−40"],
-    cta: `When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution), smoothed; close to Waiheke, <a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a> Waiheke Island Coastal LiDAR (2025-2026), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
@@ -91,19 +92,14 @@ export const PAGINAS_VACIA = [
       `Aerial and satellite imagery: <a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a>, Auckland 0.25m Rural (2024) and 0.075m Urban (2024-2025) Aerial Photos, Waikato 0.3m Rural Aerial Photos (2023-2024) and New Zealand 10m Satellite Imagery (2025-2026), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.`,
       `Grid of 150 m (GEBCO is coarser offshore). <strong>Vertical relief ×12 under the sea, ×3 on land. Not for navigation.</strong>`,
     ],
-    textos: {
-      rotulo: "SEA LEVEL", deslizador: "Sea level", ayuda: "Drag to move · pinch to zoom · twist with two fingers to rotate",
-      norte: "North up", masCerca: "More detail only near the coast",
-      verTodo: "Show all", completa: "⛶ Full screen", salir: "✕ Exit", cargando: "Loading the relief…", vaciar: "▶ Drain", pausa: "❚❚ Pause", llenar: "↺ Refill", compartir: "Share",
-      sinWebgl: "Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:",
-      copiado: "Link copied. Paste it anywhere.", copia: "Copy this link:", metros: "metres", error: "The relief couldn't be loaded. Try reloading the page.",
-    },
+    textos: TEXTOS_EN,
   },
   // 2026-12-13 (Mikel: prioridad del robot de reels): zonas nuevas, más
   // ligeras (sin fuentes finas de batimetría; foto fina solo en un puerto).
   {
     zona: "asturias", idioma: "es", locale: "es_ES", fecha: "2026-12-13",
     ruta: "/vacia-el-mar/asturias", archivo: "vacia-el-mar/asturias.html",
+    centro: [43.563, -6.146], // Cudillero: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Vacía el mar: el fondo de la costa de Asturias en 3D",
     descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo la costa de Asturias: el veril de 50 m, la plataforma y el cañón de Avilés, a más de 3.200 m. Relieve real en 3D.",
     ogTitulo: "Vacía el mar: ¿qué hay bajo el mar de Asturias?",
@@ -115,7 +111,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relieve 3D de la costa de Asturias",
     ariaLienzo: "Bloque 3D del relieve de la costa de Asturias, de Cudillero a Gijón, con el agua al nivel elegido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
     creditosTitulo: "De dónde salen los datos",
     creditos: [
       `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -128,6 +123,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "tenerife", idioma: "es", locale: "es_ES", fecha: "2026-12-13",
     ruta: "/vacia-el-mar/tenerife", archivo: "vacia-el-mar/tenerife.html",
+    centro: [28.05, -16.716], // Los Cristianos: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Vacía el mar: Tenerife y su fondo en 3D",
     descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo Tenerife: la isla es una montaña que nace a más de 3.000 m de profundidad. Relieve real en 3D.",
     ogTitulo: "Vacía el mar: ¿qué hay bajo el mar de Tenerife?",
@@ -139,7 +135,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relieve 3D de Tenerife",
     ariaLienzo: "Bloque 3D del relieve de Tenerife y el fondo que la rodea, con el agua al nivel elegido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
     creditosTitulo: "De dónde salen los datos",
     creditos: [
       `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -152,6 +147,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "rias-baixas", idioma: "es", locale: "es_ES", fecha: "2026-12-13",
     ruta: "/vacia-el-mar/rias-baixas", archivo: "vacia-el-mar/rias-baixas.html",
+    centro: [42.24, -8.726], // Vigo: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Vacía el mar: el fondo de las Rías Baixas en 3D",
     descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo las Rías Baixas: las rías, las Cíes, la plataforma y el talud, a más de 2.200 m. Relieve real en 3D.",
     ogTitulo: "Vacía el mar: ¿qué hay bajo las Rías Baixas?",
@@ -163,7 +159,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relieve 3D de las Rías Baixas",
     ariaLienzo: "Bloque 3D del relieve de las Rías Baixas, de Baiona a Sanxenxo y mar adentro, con el agua al nivel elegido",
     marcas: ["0 m", "−20", "−100", "−1.000"],
-    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
     creditosTitulo: "De dónde salen los datos",
     creditos: [
       `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -176,6 +171,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "cantabria", idioma: "es", locale: "es_ES", fecha: "2026-12-13",
     ruta: "/vacia-el-mar/cantabria", archivo: "vacia-el-mar/cantabria.html",
+    centro: [43.462, -3.79], // Santander: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Vacía el mar: el fondo de la costa de Cantabria en 3D",
     descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo la costa de Cantabria: la bahía de Santander, la plataforma y los cañones de Santander y Torrelavega, a más de 4.100 m. Relieve real en 3D.",
     ogTitulo: "Vacía el mar: ¿qué hay bajo el mar de Cantabria?",
@@ -187,7 +183,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relieve 3D de la costa de Cantabria",
     ariaLienzo: "Bloque 3D del relieve de la costa de Cantabria, de San Vicente de la Barquera a Castro Urdiales, con el agua al nivel elegido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `¿Cuándo merece la pena ir a pescar? <a href="/empieza">Costaviva te lo dice</a>: mar, viento, mareas e índice de pesca de cada spot.`,
     creditosTitulo: "De dónde salen los datos",
     creditos: [
       `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -201,6 +196,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "kaikoura", idioma: "en", locale: "en_NZ", fecha: "2026-12-14",
     ruta: "/en/drain-the-sea/kaikoura", archivo: "en/drain-the-sea/kaikoura.html",
+    centro: [-42.401, 173.681], // Kaikōura: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Drain the sea off Kaikōura: the canyon in 3D",
     descripcion: "Lower the sea with your finger and see the Kaikōura Canyon: past 1,000 m deep less than 5 km off the coast, and over 2,200 m further out. Real relief in 3D.",
     ogTitulo: "Drain the sea off Kaikōura: what's under the water?",
@@ -212,7 +208,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "3D relief of the Kaikōura coast and canyon",
     ariaLienzo: "3D block of the Kaikōura coast and the Kaikōura Canyon, with the water at the chosen level",
     marcas: ["0 m", "−50", "−500", "−1,000"],
-    cta: `When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution), smoothed.`,
@@ -225,6 +220,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "cook-strait", idioma: "en", locale: "en_NZ", fecha: "2026-12-13",
     ruta: "/en/drain-the-sea/cook-strait", archivo: "en/drain-the-sea/cook-strait.html",
+    centro: [-41.286, 174.776], // Wellington: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Drain Cook Strait: the seafloor in 3D",
     descripcion: "Lower the sea with your finger and see what lies under Cook Strait: the narrow channel off Wellington and the Cook Strait Canyon, over 1,600 m deep. Real relief in 3D.",
     ogTitulo: "Drain Cook Strait: what's under the water?",
@@ -236,7 +232,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "3D relief of Cook Strait",
     ariaLienzo: "3D block of the Cook Strait relief, from Picton to Wellington and Cape Palliser, with the water at the chosen level",
     marcas: ["0 m", "−50", "−200", "−1,000"],
-    cta: `When is it worth going fishing? <a href="/empieza?lang=en">Costaviva tells you</a>: sea, wind, tides and a fishing index for every spot.`,
     creditosTitulo: "Where the data comes from",
     creditos: [
       `Seafloor: GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a> (public domain, with attribution).`,
@@ -250,6 +245,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "nazare", idioma: "pt", locale: "pt_PT", fecha: "2026-12-13",
     ruta: "/pt/esvazia-o-mar/nazare", archivo: "pt/esvazia-o-mar/nazare.html",
+    centro: [39.601, -9.071], // Nazaré: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Esvazie o mar: o canhão da Nazaré em 3D",
     descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo da Nazaré: um canhão submarino que começa junto à praia e desce a mais de 4.100 m. Relevo real em 3D.",
     ogTitulo: "Esvazie o mar: o que há debaixo da Nazaré?",
@@ -261,7 +257,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relevo 3D do canhão da Nazaré",
     ariaLienzo: "Bloco 3D do relevo da costa da Nazaré e do seu canhão submarino, de Peniche a São Martinho do Porto e mar adentro, com a água ao nível escolhido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.`,
     creditosTitulo: "De onde vêm os dados",
     creditos: [
       `Fundo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -275,6 +270,7 @@ export const PAGINAS_VACIA = [
   {
     zona: "setubal", idioma: "pt", locale: "pt_PT", fecha: "2026-12-14",
     ruta: "/pt/esvazia-o-mar/sesimbra", archivo: "pt/esvazia-o-mar/sesimbra.html",
+    centro: [38.444, -9.101], // Sesimbra: la tabla y la bienvenida del alta empiezan aquí
     titulo: "Esvazie o mar: o canhão de Setúbal em 3D, ao largo de Sesimbra",
     descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo de Sesimbra e da baía de Setúbal: um canhão submarino que desce a mais de 4.200 m. Relevo real em 3D.",
     ogTitulo: "Esvazie o mar: o que há debaixo do mar de Sesimbra?",
@@ -286,7 +282,6 @@ export const PAGINAS_VACIA = [
     ariaEscena: "Relevo 3D do canhão de Setúbal",
     ariaLienzo: "Bloco 3D do relevo da costa de Sesimbra e Setúbal e do canhão de Setúbal, do Cabo Espichel a Tróia e mar adentro, com a água ao nível escolhido",
     marcas: ["0 m", "−50", "−200", "−1.000"],
-    cta: `Quando vale a pena ir à pesca? <a href="/empieza?lang=pt">A Costaviva diz-lhe</a>: mar, vento, marés e índice de pesca de cada pesqueiro.`,
     creditosTitulo: "De onde vêm os dados",
     creditos: [
       `Fundo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
@@ -299,6 +294,19 @@ export const PAGINAS_VACIA = [
 ];
 
 export const paginaDeZona = (zona) => PAGINAS_VACIA.find((p) => p.zona === zona) || null;
+
+// Llamada al alta de cada página (2026-12-18, embudo de los reels: el de
+// Cantabria hizo 8.190 reproducciones y 16 visitas a /empieza). A /empieza
+// en su idioma (las inglesas son de NZ: precios en NZD por la campaña
+// vacia-nz-…) con utm_source=vacia y la campaña de la zona, la misma que
+// cuenta el contador para la visita y el clic (campanaVacia).
+export function hrefAlta(p) {
+  const q = new URLSearchParams();
+  if (p.idioma !== "es") q.set("lang", p.idioma);
+  q.set("utm_source", "vacia");
+  q.set("utm_campaign", campanaVacia(p.ruta));
+  return `/empieza?${q}`;
+}
 
 // /vacia-el-mar y /vacia-el-mar?zona=<id>&m=<metros> → la página de la zona
 // (301). Una zona que no existe va a la primera; m solo si es un número.
@@ -354,7 +362,7 @@ export function htmlVaciaElMar(p, version = "") {
   <a class="ir" href="/">${esc(p.marca)}</a>
 </header>
 <div class="cenefa" aria-hidden="true"></div>
-<main data-zona="${p.zona}" data-version="${esc(version)}">
+<main data-zona="${p.zona}" data-version="${esc(version)}" data-centro="${p.centro.join(",")}" data-campana="${esc(campanaVacia(p.ruta))}">
   <h1>${p.h1}</h1>
   <p class="entrada">${p.entrada}</p>
 
@@ -386,7 +394,12 @@ export function htmlVaciaElMar(p, version = "") {
     <p id="aviso" role="status" aria-live="polite"></p>
   </div>
 
-  <p class="cta">${p.cta}</p>
+  <section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">
+    <h2 id="cta-alta-t"><span aria-hidden="true">🎣 </span>${esc(T.ctaTitulo)}</h2>
+    <p class="cta-texto">${esc(T.ctaTexto)}</p>
+    <a class="boton-alta" href="${esc(hrefAlta(p))}">${esc(T.ctaBoton)}</a>
+    <p class="cta-detalle">${esc(T.ctaDetalle)}</p>
+  </section>
 
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">${esc(p.creditosTitulo)}</h2>
@@ -394,9 +407,15 @@ ${p.creditos.map((c) => `    <p>${c}</p>`).join("\n")}
     <p class="legal">${enlacesLegales(p.idioma)}</p>
   </section>
 </main>
+<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>
+  <p id="cta-flota-t"><strong><span aria-hidden="true">🎣 </span>${esc(T.ctaTitulo)}</strong> <span>${esc(T.ctaCorto)}</span></p>
+  <a class="boton-alta" href="${esc(hrefAlta(p))}">${esc(T.ctaBotonCorto)}</a>
+  <button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="${esc(T.cerrar)}">✕</button>
+</aside>
 <script type="application/json" id="textos">${JSON.stringify(T).replace(/</g, "\\u003c")}</script>
 <script src="/assets/js/errores-navegador.js"></script>
 <script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>
 ${BEACON_CF}
 </body>
 </html>

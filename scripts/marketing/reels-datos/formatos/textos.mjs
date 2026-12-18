@@ -9,10 +9,18 @@ export const GEBCO = "GEBCO Compilation Group (2026) GEBCO 2026 Grid";
 export const ECMWF = "ECMWF Open Data (CC BY 4.0)";
 export const OSM = "© OpenStreetMap contributors (ODbL)";
 
+// Cierre con llamada útil (2026-12-18, Mikel): los reels entretienen pero no
+// llevan a la app (Cantabria: 8.190 reproducciones, 2 altas). Antes
+// «Mándaselo a quien pesca contigo / Costaviva te dice cuándo ir»; ahora qué
+// da la app y que la prueba es gratis. «Mándaselo…» sigue en el pie del post.
+export const CIERRE_CTA = {
+  es: { grande: "Mira cuándo hay buena mar en tu spot", pie: "14 días gratis, sin tarjeta" },
+  en: { grande: "See when the sea is good at your spot", pie: "14-day free trial, no card" },
+  pt: { grande: "Veja quando o mar está bom no seu pesqueiro", pie: "14 dias grátis, sem cartão" },
+};
 export function cierre(idioma, arriba) {
-  return idioma === "es"
-    ? { arriba: arriba.es, grande: "Mándaselo a quien pesca contigo", web: "costaviva.org", pie: "Costaviva te dice cuándo ir" }
-    : { arriba: arriba.en, grande: "Send this to your fishing buddy", web: "costaviva.org", pie: "Costaviva tells you when to go" };
+  const c = CIERRE_CTA[idioma] || CIERRE_CTA.en;
+  return { arriba: arriba[idioma] ?? arriba.en, grande: c.grande, web: "costaviva.org", pie: c.pie };
 }
 
 export function enlace(campana, red) {
