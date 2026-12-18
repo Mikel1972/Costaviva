@@ -87,3 +87,16 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
+
+## 2026-12-18 06:4x UTC (viernes)
+- SEO_ESTADO.md es de hoy (05:09 UTC). Indexadas 208 de 300 inspeccionadas (69 %; el 01-dic: 115, +93); 59 "Descubierta: sin indexar" y 33 "Google no reconoce esta URL"; sitemap 1.736 URLs. Google, 28 días: 208 clics, 24.323 impresiones, CTR 0,9 %, posición 16,6. Últimos 7 días: 81 clics y 8.811 impresiones (los 7 anteriores: 56 y 6.917). Esta semana frente a la anterior: 44 clics (antes 36), 4.524 impresiones (antes 3.341). Por país: NZ 7 clics/2.367 impr. (pos. 9,1), España 32/1.797 (17,0), Portugal 2/124 (8,6).
+- Nota: no hay entradas mías entre el 01-dic y hoy; el lote del 12-dic (`seo-20-paginas`, PR 835, fusionada) no tiene entrada de seguimiento. Lo dejo dicho.
+- PARTE C/E: ningún cambio de página hoy. Congeladas: `seo-20-paginas` (hasta 02-ene), `nz-mareas-clics` (hasta 28-dic), `legales-es-en-pt` y la mayoría de /spots, /especies y /mareas por cambios globales de diciembre. El lote semanal es solo de los martes. País en foco habitual: España; no hay huecos nuevos trabajables sin pisar medidas en curso.
+- PARTE A y B: ninguna; sin datos que lo justifiquen. PARTE D (KPIs): solo martes. DeepL: día 18, no aplica.
+- Pedir indexación (Mikel), de más a menos valiosa (páginas del lote del 12-dic con más impresiones y aún lejos de la primera página):
+  1. https://costaviva.org/especies/calamar (404 impr., pos. 21,9)
+  2. https://costaviva.org/en/species/nz-rock-lobster (353 impr., pos. 21,1)
+  3. https://costaviva.org/en/species/nz-kahawai (309 impr., pos. 17,4)
+  4. https://costaviva.org/en/spots/nz-kawakawa-bay (214 impr., pos. 15,6)
+  5. https://costaviva.org/en/spots/nz-gulf-harbour (107 impr., pos. 14,9)
+- Esperado próxima pasada: 208 indexadas o más; clics de 7 días por encima de 81; primer veredicto del lote del 12-dic a 2-3 semanas.
