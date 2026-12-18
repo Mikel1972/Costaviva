@@ -1,7 +1,7 @@
-<!-- SINTESIS fecha=2026-12-17 hasta_commit=4f2f805768a1714e7a584d096a97732d841d0864 -->
+<!-- SINTESIS fecha=2026-12-18 hasta_commit=0194b5c373e347bb26c0071ebe33d830b1ac660d -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-La rutina de cámaras caídas (05:45 UTC) vio en rojo Benidorm, Dénia, Peñíscola y Calpe (`origen_404`, 1-2 fallos), pero hoy sus imágenes responden 200 con tamaño normal: caída pasajera, se recuperarán solas. Valencia (Las Arenas) sigue en 404 (retirada por el dueño) y Orio (`GIP_orio_169`) también, sin alternativa verificada. Pasaia (Detectia) tiene la última imagen del 16-dic 18:04 GMT; al ser de noche se revisará de día. Pendiente de la próxima pasada: retirar de `camaras-externas.js` los 3 Windy y YouTube Rincón de la Victoria/Muro. Sin cambios de código. ROBOT.md no menciona calibración nocturna ni pasadas de corrientes, presión o caudal.
+La rutina de cámaras caídas (05:42 UTC) vio en rojo Orio, Zumaia, Pasaia, Bakio/Mundaka (congeladas; Bakio de noche, Mundaka ya en reserva por avería desde el 25/10) y una cámara de Windy inactiva. Zumaia (`sin_respuesta`) responde 200 ahora: caída pasajera. Orio (`GIP_orio_169.stream`) sigue en 404, probado también `GIP_orio.stream`, sin alternativa verificada. Pasaia (Detectia) tiene la última imagen del 17-dic 18:04 GMT; al ser de noche se revisará de día. Pendiente: retirar los Windy inactivos de `camaras-externas.js` y buscar sustituta de Orio. Sin cambios de código. ROBOT.md no menciona calibración nocturna ni pasadas de corrientes, presión o caudal.
 **Cámaras nuevas encontradas:** 0
 **Términos de búsqueda:** el texto no indica términos de webcams probados ni tipos de dueño nuevos.
 
@@ -10,8 +10,8 @@ La rutina de cámaras caídas (05:45 UTC) vio en rojo Benidorm, Dénia, Peñísc
 **Robot de patrones de uso:** no le tocaba pasar esta semana (corre los sábados).
 
 ## 🔎 Trabajo externo (investigación de contenido)
-El texto no recoge hallazgos sobre buenas prácticas de otras apps ni estudios institucionales en esta pasada.
-**Robot de especies:** pasó hoy (jueves, fichas de sustrato). Sin cambios en `especies.json`: miró el fondo del bacalao azul de NZ (`nz-blue-cod`) pero las fuentes de Fisheries NZ describen fondo mixto (bordes de arrecife, grava/arena junto a roca) y no pudo abrir los PDF para citar la URL, así que queda en `pendiente`. Siguiente intento: nz-snapper, nz-tarakihi y nz-hapuku.
+Pasada del viernes sobre estudios de factores (luna). No hay estudio abierto y revisado para lubina, dorada o calamar en España y Portugal; solo blogs que se contradicen. El único estudio comprobado (Lowry et al. 2007, torneos de altura en Nueva Gales del Sur) es de otra zona y especies, y encuentra efecto en 5 de 8 especies; otro dato de NOAA (como mucho 13,7 % entre mejor y peor día) no está verificado. Conclusión: efecto pequeño y específico de cada especie; sin regla nueva ni cambio de peso (la luna sigue en peso 0). Pendiente: migraciones (bonito, jurel, caballa) y buscar CPUE y fase lunar en Scientia Marina o IPMA.
+**Robot de especies:** no le tocaba pasar hoy (corre los jueves); sin entrada suya.
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
 Ninguna fuente nueva desde la última síntesis.
