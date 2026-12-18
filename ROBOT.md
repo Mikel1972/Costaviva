@@ -10798,3 +10798,11 @@ Sin cambios en el código. — robot de cámaras caídas (rutina)
 - Sin cambios en `especies.json` esta pasada. Se miró el fondo del bacalao azul (`nz-blue-cod`, NZ, sin `sustrato`). Las fuentes (revisión de medidas BCO 8 de Fisheries NZ en mpi.govt.nz y el estudio de Southland en fs.fish.govt.nz) hablan de bordes de arrecife, fondos complejos y grava/arena junto a roca: fondo mixto, no un `preferido` limpio, y no pude abrir los PDF para citarlos con la URL comprobada. Si se añadiera, un `preferido: ["roca"]` limitaría mal; queda en `pendiente`, no se escribe.
 - Siguiente intento: nz-snapper, nz-tarakihi y nz-hapuku con fichas de Fisheries NZ (fs.fish.govt.nz), comprobando la URL con una petición real.
 Firmado: robot buscador de fuentes (rutina), 2026-12-17 06:00 UTC.
+
+### 2026-12-18 05:42 UTC — robot de cámaras caídas (rutina; Orio, Zumaia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-18T03:03Z (fresco). En rojo: orio, zumaia (sin_respuesta, 4 fallos), pasaia (frame_plano, noche), bakio/mundaka (congeladas; Bakio de noche, Mundaka ya en reserva por la avería desde el 25/10), Windy ext-1232544942 (inactiva).
+- **zumaia**: `GIP_zumaia2.stream/playlist.m3u8` responde 200 ahora; caída pasajera, se recupera sola.
+- **orio**: `GIP_orio_169.stream` sigue en 404 (probado también `GIP_orio.stream`: 404). Sin alternativa verificada; no se ha buscado otro dueño en esta pasada.
+- **pasaia**: Detectia con Last-Modified 17-dic 18:04 GMT, es de noche; revisar de día.
+- Pendiente (siguiente pasada): retirar de `camaras-externas.js` los Windy inactivos; buscar sustituta de Orio; mirar Pasaia de día.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
