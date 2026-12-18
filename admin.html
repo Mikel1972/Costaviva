@@ -1208,7 +1208,7 @@ async function cargarCaptacion() {
       return;
     }
     const n = data.norte || {};
-    resumenEl.textContent = `⭐ Prueba → pago (8 semanas): ${textoPct(n.pagan || 0, n.pruebas_terminadas || 0)}. Una prueba cuenta como terminada a los 8 días del alta; no cuentan admin, cuentas de prueba, accesos permanentes ni invitaciones del 100 %. La primera fila es la semana en curso.`;
+    resumenEl.textContent = `⭐ Prueba → pago (8 semanas): ${textoPct(n.pagan || 0, n.pruebas_terminadas || 0)}. Una prueba cuenta como terminada a los 8 días del alta o en cuanto paga; no cuentan admin, cuentas de prueba, accesos permanentes ni invitaciones del 100 %. La primera fila es la semana en curso.`;
     document.getElementById("cabeceraCaptacion").replaceChildren(...COLUMNAS.map((c) => Object.assign(document.createElement("th"), { textContent: c })));
     document.getElementById("filasCaptacion").replaceChildren(...filasTabla(data).map((fila) => {
       const tr = document.createElement("tr");
