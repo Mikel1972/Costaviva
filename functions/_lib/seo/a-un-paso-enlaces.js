@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-14). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-15). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -23,14 +23,14 @@ export const A_UN_PASO = [
   "texto": "Kaikoura tides"
  },
  {
+  "ruta": "/en/tides/nz-new-plymouth",
+  "idioma": "en",
+  "texto": "New Plymouth (Port Taranaki) tides"
+ },
+ {
   "ruta": "/en/spots/region/portugal",
   "idioma": "en",
   "texto": "Fishing in Portugal"
- },
- {
-  "ruta": "/en/species/calamar",
-  "idioma": "en",
-  "texto": "European squid"
  },
  {
   "ruta": "/en/tides/nz-half-moon-bay",
@@ -43,6 +43,11 @@ export const A_UN_PASO = [
   "texto": "Karitane tides"
  },
  {
+  "ruta": "/en/species/calamar",
+  "idioma": "en",
+  "texto": "European squid"
+ },
+ {
   "ruta": "/en/tides/nz-mangawhai-heads",
   "idioma": "en",
   "texto": "Mangawhai Heads tides"
@@ -53,9 +58,9 @@ export const A_UN_PASO = [
   "texto": "Kaka Point (Catlins) tides"
  },
  {
-  "ruta": "/en/tides/nz-new-plymouth",
+  "ruta": "/en/tides/nz-clarks-beach",
   "idioma": "en",
-  "texto": "New Plymouth (Port Taranaki) tides"
+  "texto": "Clarks Beach tides"
  },
  {
   "ruta": "/en/aprende/anzuelo-circular",
@@ -68,13 +73,8 @@ export const A_UN_PASO = [
   "texto": "Rod and reel maintenance"
  },
  {
-  "ruta": "/en/tides/nz-lyttelton",
+  "ruta": "/en/tides/nz-kaiteriteri",
   "idioma": "en",
-  "texto": "Lyttelton tides"
- },
- {
-  "ruta": "/en/species/chopa",
-  "idioma": "en",
-  "texto": "Black seabream"
+  "texto": "Kaiteriteri tides"
  }
 ];
