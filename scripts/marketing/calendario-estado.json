@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-10-post-nz": {
-      "tipo": "especies-nz",
-      "campana": "20261110-especies-nz-kingfish",
-      "en": "2026-11-09T05:41:34.805Z"
-    },
     "2026-11-10-reel": {
       "tipo": "reel-peces",
       "campana": "20261110-reel-peces-valencia",
@@ -199,6 +194,11 @@
       "tipo": "reel-finde",
       "campana": "20261218-reel-finde-golfo-cadiz",
       "en": "2026-12-17T17:35:56.151Z"
+    },
+    "2026-12-19-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20261219-reel-condiciones-nz-tairua",
+      "en": "2026-12-18T05:21:56.571Z"
     }
   },
   "ultimaFuncion": "alarma"
