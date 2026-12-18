@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-10-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261110-reel-peces-valencia",
-      "en": "2026-11-09T17:34:04.800Z"
-    },
     "2026-11-12-reel": {
       "tipo": "reel-peces",
       "campana": "20261112-reel-peces-suances",
@@ -194,6 +189,11 @@
       "tipo": "reel-finde",
       "campana": "20261218-reel-finde-golfo-cadiz",
       "en": "2026-12-17T17:35:56.151Z"
+    },
+    "2026-12-19-reel": {
+      "tipo": "reel-peces",
+      "campana": "20261219-reel-peces-alboraya",
+      "en": "2026-12-18T17:14:48.240Z"
     },
     "2026-12-19-reel-nz": {
       "tipo": "reel-condiciones",

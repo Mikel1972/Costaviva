@@ -30,7 +30,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { extraerPieza, redesPedidas, tipoDeError, SALIDA_TOKEN_CADUCADO, SALIDA_SIN_PERMISO } from "./pieza-issue.mjs";
+import { extraerPieza, redesPedidas, tipoDeError, SALIDA_TOKEN_CADUCADO, SALIDA_SIN_PERMISO, piezaConMasDatos } from "./pieza-issue.mjs";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 import { cuentaDePieza, credenciales, cuentaConfigurada, textoFaltaCuenta, SALIDA_SIN_CUENTA, CUENTAS } from "./cuentas.mjs";
 
@@ -193,7 +193,8 @@ async function main() {
   // un texto que alguien haya puesto en otro Issue.
   if (ISSUE && !etiquetas.includes("marketing")) throw new Error(`El Issue #${ISSUE} no tiene la etiqueta "marketing"`);
   if (ISSUE && estado && estado !== "OPEN") throw new Error(`El Issue #${ISSUE} está cerrado: ¿ya se publicó?`);
-  const pieza = piezaIssue || {};
+  // Con la línea «más datos reales» (2026-12-18, Mikel), en el idioma de la cuenta.
+  const pieza = piezaConMasDatos(piezaIssue || {}, cuenta);
   // El borrador guardado en la pieza se hizo con la cuenta de España: en otra
   // cuenta se crea uno nuevo (contenedorListo) con su propio token.
   const creationId = cuenta === "es" ? String(process.env.CREATION_ID || "").trim() || pieza.creationId : null;
