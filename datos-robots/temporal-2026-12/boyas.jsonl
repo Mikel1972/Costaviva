@@ -174,3 +174,4 @@
 {"grabado":"2026-12-18T02:00:00Z","boya":"Bilbao-station","nombre":"Bilbao (estación)","hora":"2026-12-18T01:10:00Z","hs":1.2,"hmax":1.67,"tp":12.5,"tm02":8.1,"viento_ms":7.1,"viento_dir":252,"racha_ms":15,"presion":1001.8,"t_aire":13.7,"viento_kmh":25.6,"racha_kmh":54}
 {"grabado":"2026-12-18T02:00:00Z","boya":"Gijon-coast-buoy","nombre":"Gijón (costera)","hora":"2026-12-18T00:00:00Z","hs":1.59,"hmax":2.21,"tp":11.6,"tm02":7.6,"dir":333,"t_agua":14.3}
 {"grabado":"2026-12-18T02:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-17T22:56:37Z","hs":0.85,"hmax":1.36,"tp":11.8,"tm02":5.1,"t_agua":17.5}
+{"grabado":"2026-12-18T02:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-18T02:00:00Z","hs":3.3,"tp":11.4,"dir":299,"t_agua":16.2}
