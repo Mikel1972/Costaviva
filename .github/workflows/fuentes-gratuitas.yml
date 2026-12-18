@@ -393,7 +393,6 @@ jobs:
       # se mueve más de un 3 %. Si falla, la comparativa se guarda igual.
       - name: Aprender el periodo de la mar de fondo con las boyas
         continue-on-error: true
-        env:
         run: node scripts/fuentes/periodo-boyas.mjs
       - name: Guardar la comparativa en el repo
         run: |
