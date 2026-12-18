@@ -714,3 +714,14 @@
 {"grabado":"2026-12-18T21:00:00Z","boya":"Bilbao-station","nombre":"Bilbao (estación)","hora":"2026-12-18T19:50:00Z","hs":2.46,"hmax":3.7,"tp":12.5,"tm02":8.2,"viento_ms":1.5,"viento_dir":265,"racha_ms":5.3,"presion":1001.6,"t_aire":13.5,"viento_kmh":5.4,"racha_kmh":19.1}
 {"grabado":"2026-12-18T21:00:00Z","boya":"Bilbao-station","nombre":"Bilbao (estación)","hora":"2026-12-18T20:00:00Z","hs":2.39,"hmax":3.74,"tp":14.29,"tm02":7.97,"viento_ms":1.4,"viento_dir":237,"racha_ms":4.3,"presion":1001.3,"t_aire":13.9,"viento_kmh":5,"racha_kmh":15.5}
 {"grabado":"2026-12-18T21:00:00Z","boya":"Bilbao-station","nombre":"Bilbao (estación)","hora":"2026-12-18T20:10:00Z","hs":2.4,"hmax":3.74,"tp":12.5,"tm02":8.02,"viento_ms":3.6,"viento_dir":219,"racha_ms":10.3,"presion":1001.2,"t_aire":14.3,"viento_kmh":13,"racha_kmh":37.1}
+{"grabado":"2026-12-18T21:30:00Z","boya":"6201070","nombre":"Langosteira II (costera)","hora":"2026-12-18T19:00:00Z","hs":4.34,"hmax":7.79,"tp":14.2,"tm02":9.3,"dir":320,"viento_ms":10.1,"viento_dir":224,"t_aire":13.3,"t_agua":13.4,"corriente_ms":0.09,"corriente_dir":83,"viento_kmh":36.4,"corriente_kmh":0.3}
+{"grabado":"2026-12-18T21:30:00Z","boya":"PasaiaII-coast-buoy","nombre":"Pasaia II (costera)","hora":"2026-12-18T19:00:00Z","hs":2.95,"hmax":5.43,"tp":12.8,"tm02":8.1,"dir":311,"t_agua":15}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Bilbao-coast-buoy","nombre":"Bilbao II (costera)","hora":"2026-12-18T19:00:00Z","hs":2.68,"hmax":4.01,"tp":13.7,"tm02":8.8,"dir":326,"t_agua":14.8}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Gijon-coast-buoy","nombre":"Gijón (costera)","hora":"2026-12-18T19:00:00Z","hs":2.95,"hmax":4.74,"tp":13.4,"tm02":8.9,"dir":322,"t_agua":14.4}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Leixoes-coast-buoy","nombre":"Leixões (costera, PT)","hora":"2026-12-18T17:56:41Z","hs":4.14,"hmax":7.1,"tp":12.5,"tm02":8.5,"t_agua":16}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Leixoes-coast-buoy","nombre":"Leixões (costera, PT)","hora":"2026-12-18T18:26:41Z","hs":3.95,"hmax":5.93,"tp":14.3,"tm02":8.5,"t_agua":16}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Sines-coast-buoy","nombre":"Sines (costera, PT)","hora":"2026-12-18T17:56:44Z","hs":2.95,"hmax":4.16,"tp":12.5,"tm02":8.2,"t_agua":17.3}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Sines-coast-buoy","nombre":"Sines (costera, PT)","hora":"2026-12-18T18:26:44Z","hs":2.85,"hmax":5.27,"tp":12.5,"tm02":8,"t_agua":17.3}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-18T17:56:37Z","hs":1.45,"hmax":2.47,"tp":5.9,"tm02":4.6,"t_agua":17.6}
+{"grabado":"2026-12-18T21:30:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-18T18:26:37Z","hs":1.42,"hmax":2.05,"tp":6.3,"tm02":4.7,"t_agua":17.6}
+{"grabado":"2026-12-18T21:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-18T21:00:00Z","hs":3.9,"tp":13.1,"dir":311,"t_agua":16.1}
