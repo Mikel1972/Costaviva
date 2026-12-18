@@ -1,47 +1,49 @@
 {
- "generado": "2026-12-18T13:39:43.405Z",
+ "generado": "2026-12-18T14:10:09.623Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 969,
-  "suspensos": 2
+  "examenes": 975,
+  "suspensos": 4
  },
- "suspensos24h": [],
+ "suspensos24h": [
+  {
+   "fecha": "2026-12-18T12:40:01.000Z",
+   "camara": "bakio",
+   "spot": "bakio",
+   "banda": "2-3",
+   "mostrado": [
+    0.9,
+    1.1
+   ],
+   "fuente": "modelo_corregido_camara",
+   "error": 1,
+   "suspenso": true,
+   "por": "claude"
+  },
+  {
+   "fecha": "2026-12-18T13:10:03.000Z",
+   "camara": "bakio",
+   "spot": "bakio",
+   "banda": "2-3",
+   "mostrado": [
+    0.9,
+    1.1
+   ],
+   "fuente": "modelo",
+   "error": 1,
+   "suspenso": true,
+   "por": "claude"
+  }
+ ],
  "suspendidas": [],
  "camaras": {
   "bakio": {
    "spot": "bakio",
-   "examenes": 26,
-   "suspensos": 2,
-   "errorMedio": 0.11,
+   "examenes": 29,
+   "suspensos": 4,
+   "errorMedio": 0.16,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-09T13:40:01.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0.15
-    },
-    {
-     "fecha": "2026-12-10T12:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0.55
-    },
-    {
-     "fecha": "2026-12-11T12:40:02.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0.35
-    },
     {
      "fecha": "2026-12-18T09:42:39.119596+00:00",
      "banda": "0.5-1",
@@ -59,43 +61,43 @@
       1.2
      ],
      "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T12:40:01.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 1
+    },
+    {
+     "fecha": "2026-12-18T13:10:03.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 1
+    },
+    {
+     "fecha": "2026-12-18T13:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
     }
    ]
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 64,
+   "examenes": 67,
    "suspensos": 0,
    "errorMedio": 0,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-12T13:34:33.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-12T14:07:40.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-14T13:01:15.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-14T13:35:23.000Z",
      "banda": "<0.5",
@@ -113,6 +115,33 @@
       0.3
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-18T13:01:30.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T13:33:37.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T14:01:43.000Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0.1
     }
    ]
   },

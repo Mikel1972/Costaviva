@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18T13:39:42.916Z",
+ "actualizado": "2026-12-18T14:10:06.853Z",
  "dias": 7,
  "repetidos": [
   {
@@ -36,42 +36,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-11T15:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-11T13:39:56.624Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-11T13:39:56.624Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-11T18:00",
-   "antes": 1.1,
-   "referencia": 0.7,
-   "visto": "2026-12-11T14:09:32.358Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-11T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-11T14:09:32.358Z"
-  },
   {
    "slug": "castrourdiales",
    "camara": "castrourdiales",
