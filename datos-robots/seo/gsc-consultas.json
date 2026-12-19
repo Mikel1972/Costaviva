@@ -1,7 +1,7 @@
 {
- "generado": "2026-12-18T10:00:35.500Z",
+ "generado": "2026-12-19T05:09:28.965Z",
  "propiedad": "sc-domain:costaviva.org",
- "hasta": "2026-12-15",
+ "hasta": "2026-12-16",
  "semanas": [
   {
    "semana": "2026-09-14",
@@ -84,11 +84,11 @@
  ],
  "semana_en_curso": {
   "semana": "2026-12-14",
-  "dias": 2,
-  "hasta": "2026-12-15",
-  "clics": 24,
-  "impresiones": 2666,
-  "posicion": 13.6
+  "dias": 3,
+  "hasta": "2026-12-16",
+  "clics": 38,
+  "impresiones": 4007,
+  "posicion": 12.1
  },
  "semanas_por_pais": {
   "esp": [
@@ -4391,15 +4391,22 @@
    "dia": "miércoles",
    "clics": 14,
    "impresiones": 1341,
-   "posicion": 9.1,
-   "provisional": true
+   "posicion": 9.1
   },
   {
    "fecha": "2026-12-17",
    "dia": "jueves",
-   "clics": 6,
-   "impresiones": 1150,
-   "posicion": 12.3,
+   "clics": 9,
+   "impresiones": 1352,
+   "posicion": 12,
+   "provisional": true
+  },
+  {
+   "fecha": "2026-12-18",
+   "dia": "viernes",
+   "clics": 10,
+   "impresiones": 901,
+   "posicion": 12.9,
    "provisional": true
   }
  ],
@@ -4963,15 +4970,22 @@
     "dia": "miércoles",
     "clics": 8,
     "impresiones": 368,
-    "posicion": 10,
-    "provisional": true
+    "posicion": 10
    },
    {
     "fecha": "2026-12-17",
     "dia": "jueves",
-    "clics": 2,
-    "impresiones": 410,
-    "posicion": 17.9,
+    "clics": 3,
+    "impresiones": 436,
+    "posicion": 18,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-18",
+    "dia": "viernes",
+    "clics": 8,
+    "impresiones": 366,
+    "posicion": 17.8,
     "provisional": true
    }
   ],
@@ -5394,15 +5408,22 @@
     "dia": "miércoles",
     "clics": 4,
     "impresiones": 782,
-    "posicion": 8.6,
-    "provisional": true
+    "posicion": 8.6
    },
    {
     "fecha": "2026-12-17",
     "dia": "jueves",
+    "clics": 4,
+    "impresiones": 773,
+    "posicion": 8.8,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-18",
+    "dia": "viernes",
     "clics": 2,
-    "impresiones": 610,
-    "posicion": 8.9,
+    "impresiones": 396,
+    "posicion": 9.1,
     "provisional": true
    }
   ],
@@ -5818,15 +5839,22 @@
     "dia": "miércoles",
     "clics": 1,
     "impresiones": 26,
-    "posicion": 8.2,
-    "provisional": true
+    "posicion": 8.2
    },
    {
     "fecha": "2026-12-17",
     "dia": "jueves",
     "clics": 1,
-    "impresiones": 22,
-    "posicion": 7.5,
+    "impresiones": 27,
+    "posicion": 7.9,
+    "provisional": true
+   },
+   {
+    "fecha": "2026-12-18",
+    "dia": "viernes",
+    "clics": 0,
+    "impresiones": 19,
+    "posicion": 9.8,
     "provisional": true
    }
   ]
@@ -5836,8 +5864,8 @@
    "query": "costaviva",
    "pagina": "/",
    "pais": "esp",
-   "clics": 7,
-   "impresiones": 14,
+   "clics": 8,
+   "impresiones": 15,
    "posicion": 1.1
   },
   {
@@ -5885,8 +5913,8 @@
    "pagina": "/en/tides/nz-new-plymouth",
    "pais": "nzl",
    "clics": 1,
-   "impresiones": 27,
-   "posicion": 13
+   "impresiones": 45,
+   "posicion": 11.1
   },
   {
    "query": "pesca na figueira da foz",
@@ -6047,6 +6075,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 11
+  },
+  {
+   "query": "a que hora es la pleamar hoy",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 7
   },
   {
    "query": "a que hora es la pleamar hoy",
@@ -6385,6 +6421,14 @@
    "posicion": 100
   },
   {
+   "query": "aligote pez",
+   "pagina": "/especies/aligote",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 8
+  },
+  {
    "query": "aligotes",
    "pagina": "/especies/aligote",
    "pais": "esp",
@@ -6495,6 +6539,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 1
+  },
+  {
+   "query": "anzuelo de tres puntas",
+   "pagina": "/aprende/anzuelo-triple",
+   "pais": "col",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 8
   },
   {
    "query": "aotea harbour tides",
@@ -6829,8 +6881,8 @@
    "pagina": "/en/tides/nz-manukau-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 9.9
+   "impresiones": 9,
+   "posicion": 9.7
   },
   {
    "query": "awhitu tides",
@@ -6861,8 +6913,8 @@
    "pagina": "/en/tides/nz-manukau-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 10
+   "impresiones": 4,
+   "posicion": 9.8
   },
   {
    "query": "baby crayfish nz",
@@ -7005,7 +7057,7 @@
    "pagina": "/pt/mareas/peniche",
    "pais": "prt",
    "clics": 0,
-   "impresiones": 10,
+   "impresiones": 11,
    "posicion": 11.4
   },
   {
@@ -7013,7 +7065,7 @@
    "pagina": "/pt/mareas/peniche",
    "pais": "prt",
    "clics": 0,
-   "impresiones": 7,
+   "impresiones": 8,
    "posicion": 9.9
   },
   {
@@ -7289,6 +7341,14 @@
    "posicion": 22
   },
   {
+   "query": "bajamar sa",
+   "pagina": "/mareas/region/pais-vasco",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 26
+  },
+  {
    "query": "bajamar santander",
    "pagina": "/mareas/region/cantabria",
    "pais": "esp",
@@ -7351,6 +7411,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 9
+  },
+  {
+   "query": "barcelona",
+   "pagina": "/especies/rape",
+   "pais": "arg",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 3
   },
   {
    "query": "barrel swivel",
@@ -7447,6 +7515,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 25
+  },
+  {
+   "query": "best fishing in new zealand",
+   "pagina": "/en/spots",
+   "pais": "usa",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 66
   },
   {
    "query": "best fishing spots in nz",
@@ -7661,8 +7737,8 @@
    "pagina": "/especies/bicuda",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 12,
-   "posicion": 24.8
+   "impresiones": 13,
+   "posicion": 26.5
   },
   {
    "query": "bicuda",
@@ -7861,8 +7937,8 @@
    "pagina": "/en/species/nz-paua",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 75
+   "impresiones": 3,
+   "posicion": 33.7
   },
   {
    "query": "blue cod",
@@ -8213,8 +8289,16 @@
    "pagina": "/especies/bonito-norte",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 7,
-   "posicion": 95.7
+   "impresiones": 11,
+   "posicion": 93.6
+  },
+  {
+   "query": "bottom fishing lagos",
+   "pagina": "/en/spots/lagos",
+   "pais": "gbr",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "bowentown fishing tides",
@@ -8229,8 +8313,8 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 18
+   "impresiones": 3,
+   "posicion": 15.7
   },
   {
    "query": "bowentown fishing tides",
@@ -8245,16 +8329,16 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 8.2
+   "impresiones": 6,
+   "posicion": 8.3
   },
   {
    "query": "bowentown tide times",
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 8
+   "impresiones": 2,
+   "posicion": 9
   },
   {
    "query": "bowentown tides",
@@ -8269,8 +8353,8 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 112,
-   "posicion": 8.5
+   "impresiones": 120,
+   "posicion": 8.6
   },
   {
    "query": "bowentown tides",
@@ -8301,8 +8385,8 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 10
+   "impresiones": 7,
+   "posicion": 9.9
   },
   {
    "query": "bowentown tides tomorrow",
@@ -8881,6 +8965,14 @@
    "posicion": 7
   },
   {
+   "query": "carrete de tuberia",
+   "pagina": "/aprende/carrete-partes",
+   "pais": "ven",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 3
+  },
+  {
    "query": "carrete significado",
    "pagina": "/aprende/carrete-partes",
    "pais": "arg",
@@ -9037,8 +9129,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 21.7
+   "impresiones": 4,
+   "posicion": 18
   },
   {
    "query": "caña de pescar partes",
@@ -9173,16 +9265,16 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 19.7
+   "impresiones": 7,
+   "posicion": 18.7
   },
   {
    "query": "chipiron pescado",
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 49,
-   "posicion": 80.2
+   "impresiones": 48,
+   "posicion": 80
   },
   {
    "query": "chipiron que es",
@@ -9253,8 +9345,8 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 19
+   "impresiones": 6,
+   "posicion": 16.5
   },
   {
    "query": "chipirón que es",
@@ -9263,6 +9355,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 60
+  },
+  {
+   "query": "chipirón y calamar es lo mismo",
+   "pagina": "/especies/calamar",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
   },
   {
    "query": "choco o sepia",
@@ -9485,48 +9585,56 @@
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 8
+   "impresiones": 4,
+   "posicion": 8.8
   },
   {
    "query": "clarks beach high tide",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 26
+   "impresiones": 3,
+   "posicion": 13.3
   },
   {
    "query": "clarks beach high tide today",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 8
+   "impresiones": 3,
+   "posicion": 7.7
+  },
+  {
+   "query": "clarks beach tide",
+   "pagina": "/en/tides/nz-clarks-beach",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 12,
+   "posicion": 7.4
   },
   {
    "query": "clarks beach tide times",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 15
+   "impresiones": 6,
+   "posicion": 12.7
   },
   {
    "query": "clarks beach tides",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 17,
-   "posicion": 7.7
+   "impresiones": 36,
+   "posicion": 8
   },
   {
    "query": "clarks beach tides today",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 10.5
+   "impresiones": 5,
+   "posicion": 10
   },
   {
    "query": "clarks beach tides tomorrow",
@@ -9845,8 +9953,8 @@
    "pagina": "/aprende/cana-partes",
    "pais": "cri",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
+   "impresiones": 2,
+   "posicion": 9
   },
   {
    "query": "componentes de una caña de pescar",
@@ -10477,8 +10585,8 @@
    "pagina": "/login?entrar=1",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 1
+   "impresiones": 3,
+   "posicion": 3.7
   },
   {
    "query": "costaviva",
@@ -11101,8 +11209,8 @@
    "pagina": "/especies/calamar",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 16,
-   "posicion": 26.1
+   "impresiones": 17,
+   "posicion": 25.5
   },
   {
    "query": "diferencia entre chipiron y calamar",
@@ -11110,7 +11218,7 @@
    "pais": "esp",
    "clics": 0,
    "impresiones": 20,
-   "posicion": 20.3
+   "posicion": 19.8
   },
   {
    "query": "diferencia entre chipirones y calamares",
@@ -11211,6 +11319,14 @@
   {
    "query": "dobrada peixe",
    "pagina": "/pt/especies/oblada",
+   "pais": "cpv",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 7.5
+  },
+  {
+   "query": "dobrada peixe",
+   "pagina": "/pt/especies/oblada",
    "pais": "prt",
    "clics": 0,
    "impresiones": 6,
@@ -11255,6 +11371,14 @@
    "clics": 0,
    "impresiones": 9,
    "posicion": 6.6
+  },
+  {
+   "query": "donde se pesca el congrio",
+   "pagina": "/especies/congrio",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "donde se pesca el lenguado",
@@ -12261,8 +12385,8 @@
    "pagina": "/en/spots/region/coromandel",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 34,
-   "posicion": 37.1
+   "impresiones": 36,
+   "posicion": 37
   },
   {
    "query": "fishing corralejo",
@@ -12829,8 +12953,8 @@
    "pagina": "/en/tides/nz-new-plymouth",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 23
+   "impresiones": 2,
+   "posicion": 15.5
   },
   {
    "query": "fishing tides new plymouth",
@@ -13141,8 +13265,8 @@
    "pagina": "/spots/region/galicia",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 7,
-   "posicion": 37
+   "impresiones": 6,
+   "posicion": 39.8
   },
   {
    "query": "gallo de mar",
@@ -13229,8 +13353,8 @@
    "pagina": "/en/tides/nz-gisborne",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 27.5
+   "impresiones": 6,
+   "posicion": 26
   },
   {
    "query": "gisborne tides for fishing",
@@ -13301,8 +13425,8 @@
    "pagina": "/spots/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 40.3
+   "impresiones": 4,
+   "posicion": 35
   },
   {
    "query": "golfo de cadiz",
@@ -13399,6 +13523,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 9
+  },
+  {
+   "query": "great barrier island tides",
+   "pagina": "/en/tides/nz-tryphena",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
   },
   {
    "query": "great barrier island tides",
@@ -13565,8 +13697,8 @@
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 43,
-   "posicion": 8.4
+   "impresiones": 45,
+   "posicion": 8.3
   },
   {
    "query": "gulf harbour tides",
@@ -13709,8 +13841,8 @@
    "pagina": "/en/tides/nz-half-moon-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 8,
-   "posicion": 10.8
+   "impresiones": 13,
+   "posicion": 9.4
   },
   {
    "query": "half moon bay tides",
@@ -13719,6 +13851,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 20
+  },
+  {
+   "query": "half moon bay tides for fishing",
+   "pagina": "/en/tides/nz-half-moon-bay",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "half moon bay tides today",
@@ -13757,8 +13897,8 @@
    "pagina": "/en/tides/nz-half-moon-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
+   "impresiones": 2,
+   "posicion": 8
   },
   {
    "query": "halfmoon bay tides",
@@ -14002,6 +14142,14 @@
   },
   {
    "query": "high tide",
+   "pagina": "/en/tides/nz-clarks-beach",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 13
+  },
+  {
+   "query": "high tide",
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
@@ -14069,7 +14217,7 @@
    "pagina": "/en/tides/nz-waihi-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 18,
+   "impresiones": 19,
    "posicion": 8.4
   },
   {
@@ -14141,16 +14289,16 @@
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 11.1
+   "impresiones": 15,
+   "posicion": 10
   },
   {
    "query": "high tide clarks beach today",
    "pagina": "/en/tides/nz-clarks-beach",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 7
+   "impresiones": 6,
+   "posicion": 7.8
   },
   {
    "query": "high tide coromandel",
@@ -14281,6 +14429,14 @@
    "posicion": 9
   },
   {
+   "query": "high tide in raglan today",
+   "pagina": "/en/tides/nz-raglan",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
+  },
+  {
    "query": "high tide kaiapoi",
    "pagina": "/en/tides",
    "pais": "nzl",
@@ -14357,8 +14513,8 @@
    "pagina": "/en/tides/nz-kaiteriteri",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 11
+   "impresiones": 2,
+   "posicion": 10
   },
   {
    "query": "high tide kaiteriteri",
@@ -14373,8 +14529,8 @@
    "pagina": "/en/tides/nz-kaiteriteri",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
+   "impresiones": 4,
+   "posicion": 9.3
   },
   {
    "query": "high tide katikati",
@@ -14405,15 +14561,15 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 18,
-   "posicion": 9.8
+   "impresiones": 19,
+   "posicion": 9.7
   },
   {
    "query": "high tide kawakawa bay today",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 47,
+   "impresiones": 56,
    "posicion": 10.1
   },
   {
@@ -14421,8 +14577,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 18,
-   "posicion": 9.7
+   "impresiones": 19,
+   "posicion": 9.8
   },
   {
    "query": "high tide kawau",
@@ -14493,8 +14649,8 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 14.5
+   "impresiones": 7,
+   "posicion": 13
   },
   {
    "query": "high tide mangawhai heads",
@@ -14661,8 +14817,8 @@
    "pagina": "/en/tides/nz-new-plymouth",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 12.8
+   "impresiones": 8,
+   "posicion": 10.3
   },
   {
    "query": "high tide new plymouth",
@@ -14677,8 +14833,8 @@
    "pagina": "/en/tides/nz-new-plymouth",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 14.5
+   "impresiones": 3,
+   "posicion": 13.3
   },
   {
    "query": "high tide nz",
@@ -14701,8 +14857,8 @@
    "pagina": "/en/tides/nz-opunake",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 9.3
+   "impresiones": 4,
+   "posicion": 9.5
   },
   {
    "query": "high tide or low tide",
@@ -14885,15 +15041,15 @@
    "pagina": "/en/tides/nz-russell",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 8.1
+   "impresiones": 12,
+   "posicion": 8
   },
   {
    "query": "high tide russell today",
    "pagina": "/en/tides/nz-russell",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
+   "impresiones": 7,
    "posicion": 8
   },
   {
@@ -15133,8 +15289,8 @@
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 34,
-   "posicion": 8.3
+   "impresiones": 41,
+   "posicion": 8.4
   },
   {
    "query": "high tide whangaparaoa today",
@@ -15569,6 +15725,14 @@
    "posicion": 12
   },
   {
+   "query": "how high is the tide right now",
+   "pagina": "/en/tides/nz-clarks-beach",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
+  },
+  {
    "query": "how long is a hook",
    "pagina": "/en/aprende/anzuelo-tamanos",
    "pais": "usa",
@@ -15689,6 +15853,14 @@
    "posicion": 69
   },
   {
+   "query": "imagem",
+   "pagina": "/pt/aprende/nudo-albright",
+   "pais": "bra",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 1
+  },
+  {
    "query": "improved clinch",
    "pagina": "/aprende/nudo-clinch-mejorado",
    "pais": "arg",
@@ -15727,6 +15899,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 36
+  },
+  {
+   "query": "in portugal",
+   "pagina": "/en/species/pintarroja",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
   },
   {
    "query": "in raglan",
@@ -15889,6 +16069,14 @@
    "posicion": 7
   },
   {
+   "query": "inchiku jig",
+   "pagina": "/en/aprende/inchiku",
+   "pais": "tur",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "inchiku jigs",
    "pagina": "/en/aprende/inchiku",
    "pais": "gbr",
@@ -15941,8 +16129,8 @@
    "pagina": "/en/aprende/inchiku",
    "pais": "fra",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 67
+   "impresiones": 4,
+   "posicion": 64.3
   },
   {
    "query": "inchikus",
@@ -15951,6 +16139,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 6
+  },
+  {
+   "query": "inkiju",
+   "pagina": "/en/aprende/inchiku",
+   "pais": "usa",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 5
   },
   {
    "query": "ipma marés costa da caparica",
@@ -15989,7 +16185,7 @@
    "pagina": "/en/species/nz-paua",
    "pais": "aus",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 3,
    "posicion": 1
   },
   {
@@ -15997,8 +16193,8 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 10
+   "impresiones": 2,
+   "posicion": 10.5
   },
   {
    "query": "is parrot fish good",
@@ -16007,6 +16203,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 5
+  },
+  {
+   "query": "is paua and abalone the same",
+   "pagina": "/en/species/nz-paua",
+   "pais": "aus",
+   "clics": 0,
+   "impresiones": 2,
+   "posicion": 1
   },
   {
    "query": "is the tide coming in or going out",
@@ -16109,8 +16313,8 @@
    "pagina": "/aprende/jibionera-egi",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 11,
-   "posicion": 35.7
+   "impresiones": 12,
+   "posicion": 36.1
   },
   {
    "query": "jibioneras",
@@ -16749,16 +16953,16 @@
    "pagina": "/en/tides/nz-kaiteriteri",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 14.8
+   "impresiones": 7,
+   "posicion": 12.7
   },
   {
    "query": "kaiteriteri tides",
    "pagina": "/en/tides/nz-kaiteriteri",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 10,
-   "posicion": 19.2
+   "impresiones": 16,
+   "posicion": 15.6
   },
   {
    "query": "kaiteriteri tides",
@@ -16797,16 +17001,16 @@
    "pagina": "/en/tides/nz-kaka-point",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 15.8
+   "impresiones": 6,
+   "posicion": 12.7
   },
   {
    "query": "kaka point tides",
    "pagina": "/en/tides/nz-kaka-point",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 22,
-   "posicion": 8.1
+   "impresiones": 27,
+   "posicion": 7.5
   },
   {
    "query": "kakanui low tide",
@@ -16823,14 +17027,6 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 41
-  },
-  {
-   "query": "kakanui tide times",
-   "pagina": "/en/tides",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 32
   },
   {
    "query": "kakanui tide times",
@@ -16893,8 +17089,8 @@
    "pagina": "/en/tides/nz-karitane",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 49,
-   "posicion": 9.1
+   "impresiones": 62,
+   "posicion": 8.7
   },
   {
    "query": "karitane tides",
@@ -17061,8 +17257,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 13,
-   "posicion": 9.4
+   "impresiones": 15,
+   "posicion": 9.3
   },
   {
    "query": "kawakawa bay low tide",
@@ -17077,16 +17273,16 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 13
+   "impresiones": 5,
+   "posicion": 11
   },
   {
    "query": "kawakawa bay low tide today",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 18,
-   "posicion": 9.6
+   "impresiones": 19,
+   "posicion": 9.4
   },
   {
    "query": "kawakawa bay marine weather",
@@ -17101,7 +17297,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 55,
+   "impresiones": 64,
    "posicion": 7.8
   },
   {
@@ -17117,16 +17313,16 @@
    "pagina": "/en/spots/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 18
+   "impresiones": 5,
+   "posicion": 16.4
   },
   {
    "query": "kawakawa bay tides",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 149,
-   "posicion": 8.9
+   "impresiones": 176,
+   "posicion": 9
   },
   {
    "query": "kawakawa bay tides and wind",
@@ -17149,7 +17345,7 @@
    "pagina": "/en/spots/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 10,
+   "impresiones": 13,
    "posicion": 10.5
   },
   {
@@ -17165,8 +17361,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 6,
-   "posicion": 10.3
+   "impresiones": 7,
+   "posicion": 10.1
   },
   {
    "query": "kawakawa bay tides metservice",
@@ -17197,7 +17393,7 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 31,
+   "impresiones": 33,
    "posicion": 9.5
   },
   {
@@ -17205,8 +17401,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 28,
-   "posicion": 8.8
+   "impresiones": 29,
+   "posicion": 8.9
   },
   {
    "query": "kawakawa beach",
@@ -17261,16 +17457,16 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 45,
-   "posicion": 8.9
+   "impresiones": 48,
+   "posicion": 8.8
   },
   {
    "query": "kawakawabay tides",
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
+   "impresiones": 3,
+   "posicion": 8.3
   },
   {
    "query": "kawau tides",
@@ -17353,6 +17549,14 @@
    "posicion": 39
   },
   {
+   "query": "kawhia low tide",
+   "pagina": "/en/tides/nz-kawhia",
+   "pais": "nzl",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 9
+  },
+  {
    "query": "kawhia swell map",
    "pagina": "/en/tides/nz-kawhia",
    "pais": "nzl",
@@ -17365,8 +17569,8 @@
    "pagina": "/en/tides/nz-kawhia",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
-   "posicion": 18
+   "impresiones": 5,
+   "posicion": 14.8
   },
   {
    "query": "kawhia tides",
@@ -17971,6 +18175,14 @@
   {
    "query": "lisa pescado",
    "pagina": "/especies/lisa",
+   "pais": "dom",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 11
+  },
+  {
+   "query": "lisa pescado",
+   "pagina": "/especies/lisa",
    "pais": "esp",
    "clics": 0,
    "impresiones": 1,
@@ -18285,8 +18497,8 @@
    "pagina": "/en/tides/nz-kaka-point",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 7,
-   "posicion": 5.7
+   "impresiones": 12,
+   "posicion": 4.8
   },
   {
    "query": "low tide kaka point today",
@@ -18341,8 +18553,8 @@
    "pagina": "/en/tides/nz-kawakawa-bay",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 10,
-   "posicion": 22.1
+   "impresiones": 11,
+   "posicion": 20.6
   },
   {
    "query": "low tide kawakawa bay today",
@@ -18557,8 +18769,8 @@
    "pagina": "/en/tides/nz-new-plymouth",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 12.9
+   "impresiones": 11,
+   "posicion": 12.5
   },
   {
    "query": "low tide new plymouth today",
@@ -18589,8 +18801,8 @@
    "pagina": "/en/tides/nz-otaki",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 9.5
+   "impresiones": 4,
+   "posicion": 9.8
   },
   {
    "query": "low tide porangahau",
@@ -18625,14 +18837,6 @@
    "posicion": 34
   },
   {
-   "query": "low tide ruakaka",
-   "pagina": "/en/tides",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 3
-  },
-  {
    "query": "low tide tairua today",
    "pagina": "/en/spots/nz-tairua",
    "pais": "nzl",
@@ -18655,14 +18859,6 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 54
-  },
-  {
-   "query": "low tide te kaha",
-   "pagina": "/en/tides",
-   "pais": "nzl",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 6
   },
   {
    "query": "low tide te kaha today",
@@ -18797,8 +18993,8 @@
    "pagina": "/en/tides/nz-gulf-harbour",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 22,
-   "posicion": 7.8
+   "impresiones": 24,
+   "posicion": 7.7
   },
   {
    "query": "low tide whangarei",
@@ -18861,7 +19057,7 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
+   "impresiones": 2,
    "posicion": 11
   },
   {
@@ -18887,6 +19083,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 56
+  },
+  {
+   "query": "lubina",
+   "pagina": "/especies/lubina",
+   "pais": "and",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 4
   },
   {
    "query": "lubina",
@@ -18997,16 +19201,16 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 40.5
+   "impresiones": 5,
+   "posicion": 35.8
   },
   {
    "query": "lubina pescado",
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 5,
-   "posicion": 69
+   "impresiones": 3,
+   "posicion": 84.3
   },
   {
    "query": "lubina pescado",
@@ -19037,8 +19241,8 @@
    "pagina": "/especies/lubina",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 22,
-   "posicion": 62.5
+   "impresiones": 19,
+   "posicion": 63.2
   },
   {
    "query": "lubinas",
@@ -19077,8 +19281,8 @@
    "pagina": "/spots",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 4,
-   "posicion": 45.5
+   "impresiones": 3,
+   "posicion": 41.3
   },
   {
    "query": "lunas y mareas",
@@ -19365,8 +19569,8 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 9,
-   "posicion": 18.4
+   "impresiones": 11,
+   "posicion": 17.4
   },
   {
    "query": "mangawhai high tide",
@@ -19381,7 +19585,7 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 3,
+   "impresiones": 4,
    "posicion": 11
   },
   {
@@ -19437,8 +19641,8 @@
    "pagina": "/en/tides/nz-mangawhai-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 2,
-   "posicion": 16.5
+   "impresiones": 3,
+   "posicion": 14.7
   },
   {
    "query": "mangawhai tides tomorrow",
@@ -19501,8 +19705,8 @@
    "pagina": "/en/tides/nz-manukau-heads",
    "pais": "nzl",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 22
+   "impresiones": 2,
+   "posicion": 16
   },
   {
    "query": "manukau high tide",
@@ -19679,6 +19883,14 @@
    "clics": 0,
    "impresiones": 1,
    "posicion": 22
+  },
+  {
+   "query": "marasi plentzia",
+   "pagina": "/mareas/plentzia",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
   },
   {
    "query": "mare agora",
@@ -20209,6 +20421,14 @@
    "posicion": 54
   },
   {
+   "query": "marea de cádiz",
+   "pagina": "/mareas/region/golfo-de-cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "marea de hoy",
    "pagina": "/mareas/malaga",
    "pais": "esp",
@@ -20633,6 +20853,14 @@
    "posicion": 26
   },
   {
+   "query": "marea la palma",
+   "pagina": "/mareas/region/canarias",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 10
+  },
+  {
    "query": "marea laredo",
    "pagina": "/spots/laredo",
    "pais": "esp",
@@ -20743,6 +20971,14 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 9.5
+  },
+  {
+   "query": "marea malaga",
+   "pagina": "/spots/malaga",
+   "pais": "prt",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 6
   },
   {
    "query": "marea mañana",
@@ -21473,6 +21709,14 @@
    "posicion": 40
   },
   {
+   "query": "mareas chiclana",
+   "pagina": "/mareas/cadiz",
+   "pais": "esp",
+   "clics": 0,
+   "impresiones": 1,
+   "posicion": 14
+  },
+  {
    "query": "mareas colunga",
    "pagina": "/mareas/region/asturias",
    "pais": "esp",
@@ -21493,8 +21737,8 @@
    "pagina": "/mareas/region/golfo-de-cadiz",
    "pais": "esp",
    "clics": 0,
-   "impresiones": 1,
-   "posicion": 9
+   "impresiones": 2,
+   "posicion": 13
   },
   {
    "query": "mareas conil",
@@ -21615,222 +21859,6 @@
    "clics": 0,
    "impresiones": 2,
    "posicion": 56
-  },
-  {
-   "query": "mareas cádiz hoy",
-   "pagina": "/mareas/cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 56
-  },
-  {
-   "query": "mareas de bilbao",
-   "pagina": "/mareas/getxo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 57
-  },
-  {
-   "query": "mareas de cadiz",
-   "pagina": "/mareas/region/golfo-de-cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 12
-  },
-  {
-   "query": "mareas de cantabria",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 17
-  },
-  {
-   "query": "mareas de conil",
-   "pagina": "/mareas/region/golfo-de-cadiz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 22
-  },
-  {
-   "query": "mareas de galicia",
-   "pagina": "/mareas/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 4,
-   "posicion": 26.3
-  },
-  {
-   "query": "mareas de laredo",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 19
-  },
-  {
-   "query": "mareas de laredo",
-   "pagina": "/spots/laredo",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 31
-  },
-  {
-   "query": "mareas de las palmas",
-   "pagina": "/mareas/laspalmas",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 35
-  },
-  {
-   "query": "mareas de las palmas",
-   "pagina": "/mareas/region/canarias",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 48
-  },
-  {
-   "query": "mareas de málaga",
-   "pagina": "/mareas/malaga",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 60
-  },
-  {
-   "query": "mareas de santander",
-   "pagina": "/mareas/region/cantabria",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 34
-  },
-  {
-   "query": "mareas de tenerife",
-   "pagina": "/mareas/santacruztenerife",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 42
-  },
-  {
-   "query": "mareas de zarautz",
-   "pagina": "/en/spots/zarautz",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 63
-  },
-  {
-   "query": "mareas deba mañana",
-   "pagina": "/en/tides/deba",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 62
-  },
-  {
-   "query": "mareas donosti",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 17.5
-  },
-  {
-   "query": "mareas donosti",
-   "pagina": "/spots/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 51
-  },
-  {
-   "query": "mareas donosti hoy",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 4,
-   "posicion": 29.5
-  },
-  {
-   "query": "mareas donosti hoy",
-   "pagina": "/pt/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 58
-  },
-  {
-   "query": "mareas donostia",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 11,
-   "posicion": 12.5
-  },
-  {
-   "query": "mareas donostia hoy",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 35
-  },
-  {
-   "query": "mareas donostia hoy diario vasco",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 9
-  },
-  {
-   "query": "mareas donostia hoy diario vasco",
-   "pagina": "/mareas/region/pais-vasco",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 25
-  },
-  {
-   "query": "mareas donostia mañana",
-   "pagina": "/mareas/donostia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 21
-  },
-  {
-   "query": "mareas e luas",
-   "pagina": "/mareas/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 3,
-   "posicion": 30.7
-  },
-  {
-   "query": "mareas e luas galicia",
-   "pagina": "/mareas/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 1,
-   "posicion": 22
-  },
-  {
-   "query": "mareas e luas meteogalicia",
-   "pagina": "/mareas/region/galicia",
-   "pais": "esp",
-   "clics": 0,
-   "impresiones": 2,
-   "posicion": 32
   }
  ],
  "consultas_semana": {

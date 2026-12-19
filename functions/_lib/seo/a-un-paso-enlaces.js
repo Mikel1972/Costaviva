@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-15). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-16). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -18,9 +18,9 @@ export const A_UN_PASO = [
   "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
-  "ruta": "/en/tides/nz-kaikoura",
+  "ruta": "/en/tides/nz-clarks-beach",
   "idioma": "en",
-  "texto": "Kaikoura tides"
+  "texto": "Clarks Beach tides"
  },
  {
   "ruta": "/en/tides/nz-new-plymouth",
@@ -28,14 +28,9 @@ export const A_UN_PASO = [
   "texto": "New Plymouth (Port Taranaki) tides"
  },
  {
-  "ruta": "/en/spots/region/portugal",
+  "ruta": "/en/tides/nz-kaikoura",
   "idioma": "en",
-  "texto": "Fishing in Portugal"
- },
- {
-  "ruta": "/en/tides/nz-half-moon-bay",
-  "idioma": "en",
-  "texto": "Half Moon Bay (Bucklands Beach) tides"
+  "texto": "Kaikoura tides"
  },
  {
   "ruta": "/en/tides/nz-karitane",
@@ -43,9 +38,14 @@ export const A_UN_PASO = [
   "texto": "Karitane tides"
  },
  {
-  "ruta": "/en/species/calamar",
+  "ruta": "/en/tides/nz-kaka-point",
   "idioma": "en",
-  "texto": "European squid"
+  "texto": "Kaka Point (Catlins) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-half-moon-bay",
+  "idioma": "en",
+  "texto": "Half Moon Bay (Bucklands Beach) tides"
  },
  {
   "ruta": "/en/tides/nz-mangawhai-heads",
@@ -53,14 +53,19 @@ export const A_UN_PASO = [
   "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/en/tides/nz-kaka-point",
+  "ruta": "/en/spots/region/portugal",
   "idioma": "en",
-  "texto": "Kaka Point (Catlins) tides"
+  "texto": "Fishing in Portugal"
  },
  {
-  "ruta": "/en/tides/nz-clarks-beach",
+  "ruta": "/en/species/calamar",
   "idioma": "en",
-  "texto": "Clarks Beach tides"
+  "texto": "European squid"
+ },
+ {
+  "ruta": "/en/tides/nz-kaiteriteri",
+  "idioma": "en",
+  "texto": "Kaiteriteri tides"
  },
  {
   "ruta": "/en/aprende/anzuelo-circular",
@@ -71,10 +76,5 @@ export const A_UN_PASO = [
   "ruta": "/en/aprende/cana-carrete-mantenimiento",
   "idioma": "en",
   "texto": "Rod and reel maintenance"
- },
- {
-  "ruta": "/en/tides/nz-kaiteriteri",
-  "idioma": "en",
-  "texto": "Kaiteriteri tides"
  }
 ];
