@@ -121,7 +121,6 @@
     poner("[data-abrir-navegador]", "navegador_app.boton", "Abrir en " + navegador);
     poner("[data-pista-navegador]", info.so === "ios" ? "navegador_app.pista_ios" : "navegador_app.pista_android",
       info.so === "ios" ? "Si no se abre: pulsa ··· arriba → «Abrir en el navegador»." : "Si no se abre: pulsa ⋮ arriba → «Abrir en el navegador».");
-    poner("[data-nota-google-app]", "navegador_app.nota_google", "En " + info.app + ", Google te pedirá la contraseña: mejor ábrelo en " + navegador + ".");
     var botones = doc.querySelectorAll("[data-abrir-navegador]");
     for (var i = 0; i < botones.length; i++) botones[i].addEventListener("click", function () { abrir(doc); });
   }

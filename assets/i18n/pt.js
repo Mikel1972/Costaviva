@@ -1064,7 +1064,6 @@
   "navegador_app.boton": "Abrir no {navegador}",
   "navegador_app.pista_ios": "Se não abrir: toque em ··· em cima → «Abrir no navegador».",
   "navegador_app.pista_android": "Se não abrir: toque em ⋮ em cima → «Abrir no navegador».",
-  "navegador_app.nota_google": "No {app}, a Google vai pedir-lhe a palavra-passe: é melhor abrir no {navegador}.",
   "login.aviso_alta": "Ao criar a conta aceita os <a href=\"/pt/termos\" target=\"_blank\" rel=\"noopener\">termos</a> e a <a href=\"/pt/privacidade\" target=\"_blank\" rel=\"noopener\">política de privacidade</a>.",
   "login.legal_pie": "<a href=\"/pt/privacidade\">Privacidade</a> · <a href=\"/pt/termos\">Termos</a> · <a href=\"/pt/cookies\">Cookies</a>",
   "login.aviso_alta_estadisticas": "Usamos as suas capturas do diário, anónimas e agregadas, para melhorar o índice de pesca (interesse legítimo). Pode opor-se quando quiser em 👤 → A minha subscrição → «Os seus dados».",
