@@ -346,6 +346,22 @@ traducidos). Faros y vacia, sin sello (ni previsión ni medida del mar).
 `dibujar_sello` de `video.py` (y `temporal/costa.py`). Formato nuevo: decide
 su sello ahí. Los pies de Instagram/Facebook no cambian.
 
+**Cada tipo en su esquina y por tramos (2026-12-19, Mikel: «si un reel tiene
+datos reales y previsión, debiera cambiar de uno a otro»; «uno en cada
+esquina para que se vea claramente el cambio»).** «PREVISIÓN OFICIAL» (ocre)
+siempre arriba a la derecha del mapa; «DATOS REALES» (verde) arriba a la
+izquierda, bajo la pastilla de la fecha. Un formato que mezcla pone en su
+guion `selloTramos: [{ desde, hasta?, tipo: "medido"|"prevision", fuente:
+"satelite"|"boyas"|"copernicus"|"ecmwf"|"met", panel? }]` (segundos del
+vídeo; sin `hasta`, hasta el cierre); `robot.mjs` lo traduce con `sellos()`
+de `textos.mjs` a `g.sellos` y `video.dibujar_sellos` (lógica en
+`sellos.py`, sin PIL) funde el que sale (0,3 s) y hace latir el que entra en
+su esquina. Solo satélite (L3/L4) y boyas son «datos reales»; un análisis de
+modelo va como previsión (`sellos()` lo rechaza si no). Pantalla partida con
+los dos a la vez: `panel` («arriba», «abajo», «izquierda», «derecha») en la
+segunda línea; dos del mismo tipo se apilan en su esquina. Sin `selloTramos`
+sigue el sello fijo de `SELLO_FORMATO`.
+
 ## Reels: nunca «mar vasco» (2026-12-14, Mikel, tras el comentario de un seguidor)
 
 El mar es el **golfo de Bizkaia**; si se habla de la costa, el

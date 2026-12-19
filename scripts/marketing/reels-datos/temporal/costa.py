@@ -348,7 +348,7 @@ class TemporalCosta(video.Video):
         self.boyas(im, d, caja, t, con_texto=T["gancho"] <= t < T["boyas"])
         im.alpha_composite(self.fijo_leyenda)
         self.pastilla_reloj(d, fi)
-        video.dibujar_sello(d, self.L, self.g.get("sello"))
+        video.dibujar_sellos(im, self.L, self.g, t)
         if t < T["gancho"]:
             banda = self.banda_gancho(t)
         elif t < T["boyas"]:
