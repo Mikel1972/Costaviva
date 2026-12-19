@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-19T00:55:35.102Z",
+ "actualizado": "2026-12-19T10:48:18.340Z",
  "nota": "Aprendizaje de los reels (franjas.mjs, sin IA): medias bayesianas hacia la media global (K=3) del alcance a 72 h, la retención y la tasa de compartidos; los borrados cuentan −3. Lo escribe metricas.mjs.",
  "k": 3,
  "referencias": {
@@ -480,10 +480,10 @@
    "mercado": "es",
    "formato": "sst",
    "franja": "sáb 18:31",
-   "puntuacion": 3.567,
-   "alcance72": 3386,
+   "puntuacion": 3.557,
+   "alcance72": 3450,
    "retencion": 0.619,
-   "tasaCompartidos": 0.089
+   "tasaCompartidos": 0.087
   },
   {
    "campana": "20261213-reel-vacia-el-mar",
@@ -519,7 +519,7 @@
   "es|vie|tarde": {
    "n": 2,
    "media": -0.595,
-   "puntuacion": -0.349,
+   "puntuacion": -0.35,
    "relativa": -0.164,
    "alcance72": 74.5,
    "retencion": null,
@@ -618,8 +618,8 @@
   "es|vie|mañana": {
    "n": 3,
    "media": -0.987,
-   "puntuacion": -0.586,
-   "relativa": -0.401,
+   "puntuacion": -0.587,
+   "relativa": -0.4,
    "alcance72": 122,
    "retencion": null,
    "tasaCompartidos": 0
@@ -635,18 +635,18 @@
   },
   "es|sáb|tarde": {
    "n": 1,
-   "media": 3.567,
-   "puntuacion": 0.752,
-   "relativa": 0.938,
-   "alcance72": 3386,
+   "media": 3.557,
+   "puntuacion": 0.75,
+   "relativa": 0.936,
+   "alcance72": 3450,
    "retencion": 0.619,
-   "tasaCompartidos": 0.089
+   "tasaCompartidos": 0.087
   },
   "es|dom|tarde": {
    "n": 1,
    "media": -3,
-   "puntuacion": -0.889,
-   "relativa": -0.704,
+   "puntuacion": -0.89,
+   "relativa": -0.703,
    "alcance72": null,
    "retencion": null,
    "tasaCompartidos": null
@@ -701,7 +701,7 @@
   "especie": {
    "n": 1,
    "media": -0.7,
-   "puntuacion": -0.247,
+   "puntuacion": -0.248,
    "relativa": -0.151,
    "alcance72": 14,
    "retencion": null,
@@ -799,17 +799,17 @@
   },
   "sst": {
    "n": 1,
-   "media": 3.567,
-   "puntuacion": 0.82,
-   "relativa": 0.916,
-   "alcance72": 3386,
+   "media": 3.557,
+   "puntuacion": 0.817,
+   "relativa": 0.913,
+   "alcance72": 3450,
    "retencion": 0.619,
-   "tasaCompartidos": 0.089
+   "tasaCompartidos": 0.087
   },
   "vacia": {
    "n": 2,
    "media": 0.576,
-   "puntuacion": 0.173,
+   "puntuacion": 0.172,
    "relativa": 0.269,
    "alcance72": 30374,
    "retencion": 0.774,
@@ -829,7 +829,7 @@
   "archivo|laborable|tarde": {
    "n": 1,
    "media": -1.22,
-   "puntuacion": -0.377,
+   "puntuacion": -0.378,
    "relativa": -0.281,
    "alcance72": 40,
    "retencion": null,
@@ -874,7 +874,7 @@
   "especie|laborable|mañana": {
    "n": 1,
    "media": -0.7,
-   "puntuacion": -0.247,
+   "puntuacion": -0.248,
    "relativa": -0.151,
    "alcance72": 14,
    "retencion": null,
@@ -1026,12 +1026,12 @@
   },
   "sst|finde|tarde": {
    "n": 1,
-   "media": 3.567,
-   "puntuacion": 0.82,
-   "relativa": 0.916,
-   "alcance72": 3386,
+   "media": 3.557,
+   "puntuacion": 0.817,
+   "relativa": 0.913,
+   "alcance72": 3450,
    "retencion": 0.619,
-   "tasaCompartidos": 0.089
+   "tasaCompartidos": 0.087
   },
   "vacia|finde|mediodía": {
    "n": 1,
