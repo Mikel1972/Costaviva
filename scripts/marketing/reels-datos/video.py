@@ -88,6 +88,34 @@ def texto_centrado(d, lineas, f, y_centro, color, interlineado=1.12):
         y += alto
 
 
+def dibujar_sello(d, L, sello):
+    """Sello «PREVISIÓN OFICIAL» / «DATOS REALES» (2026-12-19, Mikel): arriba a
+    la derecha del mapa, en dos líneas para no chocar con la pastilla de la
+    fecha (izquierda), el gancho (banda de arriba) ni la escala (abajo).
+    Antena dibujada: el emoji 📡 no está en las fuentes."""
+    if not sello:
+        return
+    f1 = ImageFont.truetype(L["negrita"], 38)
+    f2 = ImageFont.truetype(L["negrita"], 30)
+    a1, a2 = d.textlength(sello["titulo"], font=f1), d.textlength(sello["fuente"], font=f2)
+    ic = 56
+    ancho = ic + max(a1, a2) + 44
+    x1, y0 = W - 36, Y0 + 28
+    x0, y1 = x1 - ancho, y0 + 104
+    color = comun.OCRE if sello["tipo"] == "prevision" else (120, 220, 160)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=22, fill=comun.NAVY + (235,), outline=color + (255,), width=3)
+    # Antena parabólica mirando arriba a la derecha, con su pie y dos ondas.
+    cx, cy = x0 + 36, y0 + 62
+    d.polygon([(cx - 4, cy), (cx - 16, cy + 30), (cx + 10, cy + 30)], fill=color)
+    d.pieslice([cx - 22, cy - 22, cx + 22, cy + 22], 45, 225, fill=color)
+    d.line([cx, cy, cx + 14, cy - 14], fill=color, width=4)
+    for r in (10, 20):
+        d.arc([cx + 12 - r, cy - 16 - r, cx + 12 + r, cy - 16 + r], 270, 360, fill=color, width=4)
+    tx = x0 + 22 + ic
+    d.text((tx, y0 + 34), sello["titulo"], font=f1, fill=color, anchor="lm")
+    d.text((tx, y0 + 76), sello["fuente"], font=f2, fill=comun.CREMA, anchor="lm")
+
+
 class Rejilla:
     """Paso de una rejilla lat/lon (N arriba) al mapa del vídeo."""
 
@@ -269,6 +297,7 @@ class Video:
         ancho = d.textlength(txt, font=fd)
         d.rounded_rectangle([40, Y0 + 30, 40 + ancho + 52, Y0 + 116], radius=24, fill=comun.NAVY + (220,))
         d.text((66, Y0 + 73), txt, font=fd, fill=comun.CREMA, anchor="lm")
+        dibujar_sello(d, self.L, self.g.get("sello"))
         marcas = self.g.get("marcadores") or []
         fijas = [m for m in marcas if m.get("siempre")]
         if fijas or (t >= T_ANIM and marcas):

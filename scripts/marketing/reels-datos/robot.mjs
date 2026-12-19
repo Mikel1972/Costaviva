@@ -30,6 +30,7 @@ import { elegir, azar, preferenciasGancho, bloqueadosPorRevision } from "./apren
 import { elegirFranja } from "./franjas.mjs";
 import { medirVideo, revisar } from "./revision.mjs";
 import { FORMATOS, formato as formatoPorId } from "./formatos/index.mjs";
+import { sello } from "./formatos/textos.mjs";
 import { diasEntre } from "./calendario.mjs";
 import { proponerHueco, construirPieza, cuerpoIssue, tituloIssue, ocupadasDeIssues, nombreFichero, campana, momentoUtc, fechaLocal, CARPETA, ZONA_HORARIA } from "./pieza.mjs";
 import { permitido, repiteFormato } from "./calendario.mjs";
@@ -247,6 +248,7 @@ async function preparar() {
   const destino = ensayo || join(RAIZ, CARPETA);
   mkdirSync(destino, { recursive: true });
   const guionRuta = join(trabajo, `${zona.id}-${f.id}-guion.json`);
+  g.sello ??= sello(f.id, g.idioma);
   writeFileSync(guionRuta, JSON.stringify(g, null, 1));
   if (f.renderizar) f.renderizar({ guion: g, salida: join(destino, `${nombre}.mp4`), hoja: join(destino, `${nombre}-hoja.jpg`), semilla: semilla % 16 });
   else py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),

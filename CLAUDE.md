@@ -332,6 +332,20 @@ El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
 sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
 entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
 
+## Reels de datos: sello «previsión» o «datos reales» (2026-12-19, Mikel)
+
+Todo el reel del robot de reels de datos (menos el cierre) lleva arriba a la
+derecha del mapa un sello de dos líneas con una antena dibujada (el emoji 📡
+no está en las fuentes): «PREVISIÓN OFICIAL · Copernicus (UE)» en temporal
+y corrientes, «PREVISIÓN OFICIAL · ECMWF» en viento, «DATOS REALES · medidos
+por satélite» en sst, frentes, bonito, afloramiento y pluma (EN/PT
+traducidos). Faros y vacia, sin sello (ni previsión ni medida del mar).
+**Nunca «datos reales» junto a «previsión».** Qué sello lleva cada formato:
+`sello()`/`SELLO_FORMATO` de `reels-datos/formatos/textos.mjs` (test en
+`test/reels-formatos.test.js`); lo pone `robot.mjs` en el guion y lo dibuja
+`dibujar_sello` de `video.py` (y `temporal/costa.py`). Formato nuevo: decide
+su sello ahí. Los pies de Instagram/Facebook no cambian.
+
 ## Reels: nunca «mar vasco» (2026-12-14, Mikel, tras el comentario de un seguidor)
 
 El mar es el **golfo de Bizkaia**; si se habla de la costa, el
