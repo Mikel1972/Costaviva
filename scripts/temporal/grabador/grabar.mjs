@@ -91,7 +91,7 @@ async function main() {
   // 1b) Nuestra estimación EN LA ORILLA de cada spot de la costa del temporal
   // (2026-12-19, Mikel: «utilizar este temporal para validar nuestras
   // estimaciones en costa con las reales»). Se compara después con las boyas
-  // costeras y las cámaras. Solo la costa norte y Galicia (lat ≥ 42,0).
+  // costeras y las cámaras. Toda la costa del temporal: Galicia entera (desde A Guarda), Asturias, Cantabria y Euskadi (lat ≥ 41,8).
   if (prevision?.spots) anadir(join(dir, "orilla-spots.jsonl"), filasOrilla(prevision, fr));
 
   // 2) Nuestra previsión en cada boya.

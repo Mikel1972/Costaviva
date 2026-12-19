@@ -210,7 +210,7 @@ export function urlsDeWebcam(entrada) {
 // Una fila por spot de la costa norte con lo que /prevision dice ahora.
 export function filasOrilla(prevision, fr) {
   return (prevision.spots || [])
-    .filter((s) => s.lat >= 42 && s.lon >= -10 && s.lon <= -1.5)
+    .filter((s) => s.lat >= 41.8 && s.lon >= -10 && s.lon <= -1.5)
     .map((s) => {
       const b = (s.bloques || [])[0] || {};
       const o = s.zonaOleaje?.orilla || {};
