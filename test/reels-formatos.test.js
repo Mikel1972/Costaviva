@@ -314,3 +314,57 @@ test("sello: previsión para modelos, datos reales para satélite, nada en faros
     assert.ok(!(/(real|reais)/.test(t) && /(previs|forecast)/.test(t)), t);
   }
 });
+
+// Reel mixto (2026-12-19, Mikel: «si un reel tiene datos reales y previsión,
+// debiera cambiar de uno a otro»): tramos con su tipo, cada tipo en su esquina.
+import { sellos } from "../scripts/marketing/reels-datos/formatos/textos.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+test("sellos por tramos: textos, validación y nunca «real» con «previsión»", () => {
+  const s = sellos([
+    { desde: 0, hasta: 6, tipo: "medido", fuente: "satelite" },
+    { desde: 6, tipo: "prevision", fuente: "copernicus" },
+  ], "es");
+  assert.deepEqual(s, [
+    { desde: 0, hasta: 6, tipo: "medido", titulo: "DATOS REALES", fuente: "medidos por satélite" },
+    { desde: 6, hasta: null, tipo: "prevision", titulo: "PREVISIÓN OFICIAL", fuente: "Copernicus (UE)" },
+  ]);
+  assert.equal(sellos([{ tipo: "medido", fuente: "boyas", panel: "abajo" }], "en")[0].panel, "Bottom");
+  // Un modelo no puede ir como «datos reales» ni una boya como previsión.
+  assert.throws(() => sellos([{ tipo: "medido", fuente: "copernicus" }], "es"));
+  assert.throws(() => sellos([{ tipo: "prevision", fuente: "boyas" }], "es"));
+  assert.throws(() => sellos([{ tipo: "medido", fuente: "satelite", panel: "centro" }], "es"));
+  assert.throws(() => sellos([{ desde: 5, hasta: 5, tipo: "medido", fuente: "satelite" }], "es"));
+  for (const [tipo, fuentes] of [["medido", ["satelite", "boyas"]], ["prevision", ["copernicus", "ecmwf", "met"]]]) {
+    for (const fuente of fuentes) for (const l of ["es", "en", "pt"]) {
+      const x = sellos([{ tipo, fuente, panel: "arriba" }], l)[0];
+      const t = `${x.titulo} ${x.panel}: ${x.fuente}`.toLowerCase();
+      assert.ok(!(/(real|reais)/.test(t) && /(previs|forecast)/.test(t)), t);
+    }
+  }
+});
+
+test("sellos.py: cambia de sello con fundido de 0,3 s y apila paneles", () => {
+  const dir = fileURLToPath(new URL("../scripts/marketing/reels-datos/", import.meta.url));
+  const g = {
+    sellos: [
+      { desde: 0, hasta: 6, tipo: "medido", titulo: "DATOS REALES", fuente: "medidos por satélite" },
+      { desde: 6, hasta: null, tipo: "prevision", titulo: "PREVISIÓN OFICIAL", fuente: "Copernicus (UE)" },
+      { desde: 10, hasta: 12, tipo: "medido", titulo: "DATOS REALES", fuente: "medidos por boyas", panel: "Arriba" },
+      { desde: 10, hasta: 12, tipo: "medido", titulo: "DATOS REALES", fuente: "medidos por satélite", panel: "Abajo" },
+    ],
+  };
+  const py = `import json,sys\nimport sellos\ng=json.loads(sys.argv[1])\nprint(json.dumps({str(t):[[s["tipo"],round(a,3),h] for s,a,e,h in sellos.activos(g,t)] for t in json.loads(sys.argv[2])}))`;
+  const r = spawnSync("python3", ["-I", "-c", `import sys; sys.path.insert(0, ${JSON.stringify(dir)})\n${py}`, JSON.stringify(g), "[0,5.8,6,6.2,11,1.5]"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const v = JSON.parse(r.stdout);
+  assert.deepEqual(v["0"], [["medido", 1, 0]]);
+  assert.deepEqual(v["5.8"], [["medido", 1, 0]]);
+  assert.deepEqual(v["6"], [["medido", 0.5, 0], ["prevision", 0.5, 0]]);
+  assert.deepEqual(v["6.2"], [["prevision", 1, 0]]);
+  // Pantalla partida: previsión en su esquina y dos de datos reales apilados.
+  assert.deepEqual(v["11"], [["prevision", 1, 0], ["medido", 1, 0], ["medido", 1, 1]]);
+  // Un solo sello de formato (sin tramos): siempre el mismo.
+  const r2 = spawnSync("python3", ["-I", "-c", `import sys; sys.path.insert(0, ${JSON.stringify(dir)})\n${py}`, JSON.stringify({ sello: g.sellos[1] }), "[0,15]"], { encoding: "utf8" });
+  assert.deepEqual(JSON.parse(r2.stdout), { "0": [["prevision", 1, 0]], "15": [["prevision", 1, 0]] });
+});

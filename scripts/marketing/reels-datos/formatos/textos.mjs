@@ -81,3 +81,36 @@ export function sello(formatoId, idioma) {
   const l = ["es", "en", "pt"].includes(idioma) ? idioma : "en";
   return { tipo: s.tipo, titulo: SELLO_TEXTOS[s.tipo][l], fuente: s.fuente[l] };
 }
+
+// Reels que mezclan datos medidos y previsión (2026-12-19, Mikel: «si un reel
+// tiene datos reales y previsión, debiera cambiar de uno a otro»): el guion
+// del formato pone `selloTramos`, una lista de tramos en segundos del vídeo
+//   [{ desde: 0, hasta: 6, tipo: "medido", fuente: "satelite" },
+//    { desde: 6, tipo: "prevision", fuente: "copernicus" }]
+// (`hasta` omitido = hasta el cierre; `panel`: "arriba" | "abajo" |
+// "izquierda" | "derecha" si hay pantalla partida y se ven los dos a la vez).
+// robot.mjs lo pasa a `sellos` con los textos y video.py (sellos.py) cambia el
+// sello con un fundido de 0,3 s; cada tipo en su esquina. Solo cuentan como
+// «datos reales» las observaciones de satélite (L3/L4) y las boyas: un
+// análisis de modelo no es una medida, va como previsión.
+const FUENTES = {
+  medido: MEDIDO_POR,
+  prevision: { copernicus: COPERNICUS_UE, ecmwf: SELLO_FORMATO.viento.fuente, met: { es: "MET Noruega", en: "MET Norway", pt: "MET Noruega" } },
+};
+const PANELES = {
+  arriba: { es: "Arriba", en: "Top", pt: "Em cima" },
+  abajo: { es: "Abajo", en: "Bottom", pt: "Em baixo" },
+  izquierda: { es: "Izquierda", en: "Left", pt: "Esquerda" },
+  derecha: { es: "Derecha", en: "Right", pt: "Direita" },
+};
+export function sellos(tramos, idioma) {
+  const l = ["es", "en", "pt"].includes(idioma) ? idioma : "en";
+  return tramos.map((x) => {
+    const fuente = FUENTES[x.tipo]?.[x.fuente];
+    if (!fuente) throw new Error(`sello: tipo/fuente no válidos (${x.tipo}/${x.fuente})`);
+    if (x.panel && !PANELES[x.panel]) throw new Error(`sello: panel no válido (${x.panel})`);
+    const desde = x.desde ?? 0, hasta = x.hasta ?? null;
+    if (hasta !== null && !(hasta > desde)) throw new Error(`sello: tramo vacío (${desde}-${hasta})`);
+    return { desde, hasta, tipo: x.tipo, titulo: SELLO_TEXTOS[x.tipo][l], fuente: fuente[l], ...(x.panel ? { panel: PANELES[x.panel][l] } : {}) };
+  });
+}
