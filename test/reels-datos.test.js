@@ -15,7 +15,7 @@ import * as temporal from "../scripts/marketing/reels-datos/formatos/temporal.mj
 import * as corrientes from "../scripts/marketing/reels-datos/formatos/corrientes.mjs";
 import { horaLocal } from "../scripts/marketing/reels-datos/formato.mjs";
 import { tocaMedir } from "../scripts/marketing/reels-datos/metricas.mjs";
-import { extraerPieza } from "../scripts/marketing/pieza-issue.mjs";
+import { extraerPieza, conMasDatos } from "../scripts/marketing/pieza-issue.mjs";
 import { decidir, piezaSegura, mercadoDePublicada } from "../scripts/marketing/veto.mjs";
 
 const ZONAS = JSON.parse(readFileSync(new URL("../scripts/marketing/reels-datos/zonas.json", import.meta.url), "utf8"));
@@ -126,8 +126,9 @@ test("zonas: todas con máscara, producto y pueblos; NZ en inglés", () => {
     assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/mascaras/${z.id}.png`, import.meta.url)), `falta la máscara de ${z.id}`);
     assert.ok(z.lugares.length >= 3, z.id);
     assert.equal(z.idioma, { nz: "en", pt: "pt" }[z.mercado] || "es");
-    // Mercado de Portugal (2026-12-13): zonas «pt-…» (la campaña lleva -pt-) y solo formatos con textos en portugués.
-    if (z.mercado === "pt") assert.ok(z.id.startsWith("pt-") && z.formatos?.every((f) => f === "vacia"), z.id);
+    // Mercado de Portugal (2026-12-13): zonas «pt-…» (la campaña lleva -pt-) y solo formatos con textos en portugués
+    // (vacia y, desde el 2026-12-19, temporal).
+    if (z.mercado === "pt") assert.ok(z.id.startsWith("pt-") && z.formatos?.every((f) => ["vacia", "temporal"].includes(f)), z.id);
     if (z.mercado === "nz") assert.ok(z.id.startsWith("nz-"), "las zonas de NZ empiezan por nz- (la campaña lleva -nz-)");
   }
   assert.ok(ids.size >= 20);
@@ -287,6 +288,33 @@ test("temporal: solo con temporal de verdad, frente a un pueblo y antes del pico
   const en = temporal.guion({ ...c, modelo: "global" }, zona("nz-canterbury"), {});
   assert.equal(en.pregunta, "When does the big swell hit Canterbury?");
   assert.match(temporal.pie(en, zona("nz-canterbury"), c, { campana: "x" }), /Send this to your fishing buddy/);
+});
+
+test("temporal en portugués europeo (pt-nazare, 2026-12-19)", () => {
+  const z = zona("pt-nazare");
+  assert.ok(z.formatos.includes("temporal"));
+  const c = cifrasTemporal({ pico: { valor: 7.34, hora: "2026-12-20T06:00", lon: -9.2, lat: 39.6, pueblo: "Nazaré", km: 6 } });
+  const g = temporal.guion(c, z, { publicacion: new Date("2026-12-19T17:00:00Z") });
+  assert.equal(g.idioma, "pt");
+  assert.equal(g.pregunta, "Quando chega o temporal à Nazaré?");
+  assert.equal(g.respuesta, "Domingo, 06:00: 7,3 m");
+  assert.equal(g.respuestaSub, "frente à Nazaré · previsão do modelo");
+  assert.equal(g.etiquetaValor, "Ondulação frente à Nazaré");
+  assert.equal(g.fechasTexto[0], "seg 14 · 06:00");
+  assert.equal(g.cierre.pie, "14 dias grátis, sem cartão");
+  assert.match(g.creditos[0], /^Previsão: /);
+  const g2 = temporal.guion({ ...c, pico: { ...c.pico, pueblo: "Peniche" } }, z, {});
+  assert.equal(g2.etiquetaValor, "Ondulação frente a Peniche");
+  const t = temporal.pie(g, z, c, { campana: "20261219-reel-datos-temporal-pt-nazare" });
+  const p = t.split("\n\n");
+  assert.match(p[0], /^Quando chega o temporal à Nazaré\? 🌊 Pico de 7,3 m frente à Nazaré, domingo por volta das 06:00\.$/);
+  assert.match(p[1], /^📊 Para mais dados reais/);
+  assert.match(t, /desfrute da beleza do mar… à distância/);
+  assert.match(t, /costaviva\.org\/empieza\?lang=pt&utm_source=instagram&utm_medium=social&utm_campaign=20261219-reel-datos-temporal-pt-nazare/);
+  assert.match(t, /#nazare #peniche #portugal #ondas #temporal #pesca #costaviva$/);
+  assert.doesNotMatch(t, /undefined|NaN|null|\bspot\b|ecrã|você está/);
+  assert.doesNotMatch(t.replace(p[1], ""), /dados reais/i, "la previsión nunca es «dados reais»");
+  assert.equal(conMasDatos(t, "pt"), t, "la línea 📊 ya va y no se duplica al publicar");
 });
 
 // Temporal de costa (2026-12-17): hora peligrosa = ola ≥ umbral en pleamar.

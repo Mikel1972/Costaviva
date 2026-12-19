@@ -1,18 +1,22 @@
 // scripts/marketing/reels-datos/formato.mjs — números y fechas en español e
 // inglés para los reels de datos (lógica pura, test/reels-datos.test.js).
-// Español: coma decimal y «−» de verdad; inglés: punto decimal.
+// Español y portugués: coma decimal y «−» de verdad; inglés: punto decimal.
 
 const MESES = {
   es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
 };
 const MESES_CORTOS = {
   es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
 };
 const DIAS = {
   es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  // Portugués europeo (2026-12-19, temporal en Portugal).
+  pt: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
 };
 
 const MENOS = "−";
@@ -23,7 +27,7 @@ export function num(x, idioma = "es", decimales = 1) {
   const f = 10 ** decimales;
   const r = Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f;
   const s = Math.abs(r).toFixed(decimales);
-  const t = idioma === "es" ? s.replace(".", ",") : s;
+  const t = idioma === "es" || idioma === "pt" ? s.replace(".", ",") : s;
   return (r < 0 ? MENOS : "") + t;
 }
 
@@ -75,7 +79,7 @@ export function semanas(n, idioma = "es") {
   return n === 1 ? "1 week" : `${n} weeks`;
 }
 
-const DIAS_CORTOS = { es: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] };
+const DIAS_CORTOS = { es: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], pt: ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"] };
 
 // Hora UTC del modelo ("2026-12-15T17:00") en la hora local de la zona:
 // { fecha: "2026-12-15", hora: "18:00", dia: "martes", corto: "mar 15 · 18:00" }

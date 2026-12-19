@@ -184,15 +184,15 @@
       "hashtags": ["#canterbury", "#christchurch", "#kaikoura", "#nzfishing"]
     },
     {
-      "id": "pt-nazare", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "nazare", "formatos": ["vacia"],
+      "id": "pt-nazare", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "nazare", "formatos": ["vacia", "temporal"],
       "lugar": "a Nazaré", "donde": "na Nazaré",
       "centro": [-9.35, 39.55], "alto": 0.9,
-      "lugares": [["Peniche", -9.38, 39.36, "d"], ["São Martinho do Porto", -9.137, 39.512, "d"], ["Nazaré", -9.071, 39.601, "d"]],
+      "lugares": [["Peniche", -9.38, 39.36, "d"], ["São Martinho do Porto", -9.137, 39.512, "i"], ["Nazaré", -9.071, 39.601, "d"]],
       "franja": [],
-      "hashtags": ["#nazare", "#portugal", "#pescaportugal"]
+      "hashtags": ["#nazare", "#peniche", "#portugal", "#pescaportugal"]
     },
     {
-      "id": "pt-setubal", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "setubal", "formatos": ["vacia"],
+      "id": "pt-setubal", "mercado": "pt", "tz": "Europe/Lisbon", "idioma": "pt", "producto": "atl", "vacia": "setubal", "formatos": ["vacia", "temporal"],
       "lugar": "Sesimbra", "donde": "em Sesimbra",
       "centro": [-9.38, 38.28], "alto": 0.65,
       "lugares": [["Sesimbra", -9.102, 38.444, "d"], ["Setúbal", -8.893, 38.524, "d"], ["Cabo Espichel", -9.216, 38.414, "i"]],
