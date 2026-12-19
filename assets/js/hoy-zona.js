@@ -5,27 +5,24 @@
 // ola (orilla y mar abierto), viento, próximas mareas y estado del mar.
 //
 // Sin llamadas nuevas a nadie: la previsión precalculada de /prevision (la
-// misma de las fichas y las mareas públicas, caché en el edge) y, si no hay
-// zona guardada, /ubicacion-aproximada (request.cf de Cloudflare, sin pedir
-// permiso ni guardar nada). Sin IA. Si algo falla, la tarjeta se esconde y
-// la llamada al alta sigue ahí.
+// misma de las fichas y las mareas públicas, caché en el edge). Sin IA. Si
+// algo falla, la tarjeta se esconde y la llamada al alta sigue ahí.
 //
-// Spot (2026-12-19, Mikel en Bilbao veía «Hoy en Donostia»: nunca fingir
-// que el spot por defecto es el suyo): 1) lo guardado en cv-tabla-centro
-// (la zona de la página 3D, o lo que eligió aquí en el desplegable o con
-// «📍 Usar mi ubicación»); 2) el más cercano a la ubicación aproximada, si
-// está a menos de MAX_KM_IP; 3) el de su comunidad (cf.region, SPOT_REGION):
-// «¿Estás cerca de Getxo?»; 4) la ubicación lejos de todo: el más cercano
-// como sugerencia; 5) nada: «Elige tu zona» con los datos del de por defecto
-// rotulados con su nombre. El GPS solo al pulsar el botón. Lógica pura
-// arriba: test/hoy-zona.test.js.
+// Spot (2026-12-19): nada de adivinar por la IP. Mikel, en Bilbao con el
+// Wi-Fi de casa, vio «¿Estás cerca de Alboraia?»: la IP de su operadora sale
+// en Valencia (en España la geolocalización por IP no vale ni con Wi-Fi).
+// 1) lo guardado en cv-tabla-centro (la zona de la página 3D, o lo que
+// eligió aquí en el desplegable o con «📍 Usar mi ubicación»): «Hoy en X»;
+// 2) si no, «¿Dónde pescas?» con el GPS (solo al pulsar) y el desplegable,
+// sin datos de ningún spot hasta que elige. Lógica pura arriba:
+// test/hoy-zona.test.js.
 import { horaLocalISO, fechaLocalISO, zonaDeSpot } from "./regiones.js";
 
 export const CLAVE_CENTRO = "cv-tabla-centro";
-export const MAX_KM_IP = 150;
+// Con el GPS, si el spot más cercano está más lejos, la tarjeta lo dice.
+export const MAX_KM_GPS = 150;
 // Datos más viejos que esto no se enseñan como «hoy».
 export const MAX_EDAD_H = 6;
-export const POR_DEFECTO = { es: "donostia", pt: "cascais", nz: "nz-half-moon-bay" };
 
 const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
@@ -60,61 +57,28 @@ export function leerCentro(texto) {
 }
 
 // Qué /prevision pedir: Nueva Zelanda (?region=nz) o España y Portugal.
-export function regionDe({ centro = null, ip = null, deNz = false } = {}) {
+// El GPS o la zona guardada mandan; si no, la campaña o la zona horaria (deNz).
+export function regionDe({ centro = null, deNz = false } = {}) {
   if (valido(centro)) return centro.lat < 0 ? "nz" : "es";
-  if (deNz) return "nz";
-  if (valido(ip) && ip.lat < -30 && ip.lon > 160) return "nz";
-  return "es";
+  return deNz ? "nz" : "es";
 }
 
-// Spot representativo de la comunidad o distrito que da Cloudflare
-// (request.cf.region, en inglés; también el nombre local por si acaso).
-const SPOT_REGION = {
-  "basque country": "getxo", "pais vasco": "getxo", "euskadi": "getxo",
-  "cantabria": "santander",
-  "asturias": "ribadesella", "principality of asturias": "ribadesella",
-  "galicia": "acoruna",
-  "catalonia": "blanes", "cataluna": "blanes", "catalunya": "blanes",
-  "valencia": "valencia", "valencian community": "valencia", "comunidad valenciana": "valencia",
-  "murcia": "cartagena", "region of murcia": "cartagena",
-  "andalusia": "malaga", "andalucia": "malaga",
-  "balearic islands": "palma", "illes balears": "palma", "islas baleares": "palma",
-  "canary islands": "laspalmas", "canarias": "laspalmas",
-  "lisbon": "cascais", "lisboa": "cascais", "porto": "matosinhos", "faro": "faro", "setubal": "sines",
-};
-const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-export const spotDeRegion = (region) => SPOT_REGION[sinTildes(region)] || null;
+// Cómo titular la tarjeta: «Hoy en X» con un spot elegido; si no, «elige».
+export const modoTitulo = (origen) => (origen === "zona" || origen === "gps" ? "hoy" : "elige");
 
-// Cómo titular la tarjeta según de dónde salió el spot.
-export function modoTitulo(origen) {
-  if (origen === "zona" || origen === "ubicacion" || origen === "gps") return "hoy";
-  if (origen === "region" || origen === "sugerencia") return "cerca";
-  return "elige";
-}
-
-// { slug, origen, km? } o null si no hay spots. origen: "zona" | "ubicacion"
-// | "region" | "sugerencia" | "elige".
-export function elegirSpot(spots, { centro = null, ip = null, idioma = "es", region = "es" } = {}) {
-  const lista = (spots || []).filter((s) => s && !s.error && s.slug);
-  if (!lista.length) return null;
-  const zona = masCercano(lista, centro);
-  if (zona) return { slug: zona.spot.slug, origen: "zona" };
-  const cerca = masCercano(lista, ip);
-  if (cerca && cerca.km <= MAX_KM_IP) return { slug: cerca.spot.slug, origen: "ubicacion" };
-  const porRegion = spotDeRegion(ip?.region);
-  if (porRegion && lista.some((x) => x.slug === porRegion)) return { slug: porRegion, origen: "region" };
-  if (cerca) return { slug: cerca.spot.slug, origen: "sugerencia", km: Math.round(cerca.km) };
-  const defecto = region === "nz" ? POR_DEFECTO.nz : POR_DEFECTO[idioma] || POR_DEFECTO.es;
-  const s = lista.find((x) => x.slug === defecto) || lista[0];
-  return { slug: s.slug, origen: "elige" };
+// { slug, origen: "zona" } con lo guardado en cv-tabla-centro, o null:
+// entonces «¿Dónde pescas?» (nunca un spot adivinado).
+export function elegirSpot(spots, { centro = null } = {}) {
+  const zona = masCercano((spots || []).filter((s) => s && !s.error && s.slug), centro);
+  return zona ? { slug: zona.spot.slug, origen: "zona" } : null;
 }
 
 // El spot más cercano a la posición del GPS, sin límite de distancia;
-// `lejos` si pasa de MAX_KM_IP (la tarjeta lo dice).
+// `lejos` si pasa de MAX_KM_GPS (la tarjeta lo dice).
 export function elegirPorGps(spots, punto) {
   const m = masCercano((spots || []).filter((s) => s && !s.error && s.slug), punto);
   if (!m) return null;
-  return { slug: m.spot.slug, origen: "gps", km: Math.round(m.km), lejos: m.km > MAX_KM_IP };
+  return { slug: m.spot.slug, origen: "gps", km: Math.round(m.km), lejos: m.km > MAX_KM_GPS };
 }
 
 // Lo que se guarda en cv-tabla-centro al elegir: el spot, nunca la posición
@@ -235,14 +199,11 @@ function pintar(raiz, spot, I18n, aviso, origen) {
   const $ = (id) => raiz.querySelector(`#${id}`);
   if (!r) return false;
   const t = (k, v) => I18n.t(k, v);
-  const modo = modoTitulo(origen);
   raiz.dataset.origen = origen;
-  raiz.dataset.modo = modo;
-  $("hoyTitulo").textContent = modo === "hoy" ? t("empieza.hoy.titulo_spot", { spot: spot.nombre })
-    : modo === "cerca" ? t("empieza.hoy.cerca", { spot: spot.nombre }) : t("empieza.hoy.elige");
-  // Sin «Hoy en…» en el título, el nombre del spot rotula los datos.
-  const para = r.hora ? t("empieza.hoy.para", { hora: r.hora }) : "";
-  $("hoyPara").textContent = modo === "elige" ? [spot.nombre, para].filter(Boolean).join(" · ") : para;
+  raiz.dataset.modo = "hoy";
+  raiz.querySelector("dl").hidden = false;
+  $("hoyTitulo").textContent = t("empieza.hoy.titulo_spot", { spot: spot.nombre });
+  $("hoyPara").textContent = r.hora ? t("empieza.hoy.para", { hora: r.hora }) : "";
   const ola = [];
   if (r.orilla) ola.push(t("empieza.hoy.orilla", { v: I18n.rangoMetros(r.orilla[0], r.orilla[1]) }));
   if (r.abierto) ola.push(t("empieza.hoy.abierto", { v: I18n.rangoMetros(r.abierto[0], r.abierto[1]) }));
@@ -255,10 +216,23 @@ function pintar(raiz, spot, I18n, aviso, origen) {
   est.textContent = r.estado ? t(`mapa.leyenda.${r.estado.nivel}`) : "—";
   est.dataset.nivel = r.estado?.nivel || "";
   $("hoyFuente").textContent = [t("empieza.hoy.fuente"), aviso].filter(Boolean).join(" ");
-  $("hoyCambiarTxt").textContent = t(modo === "hoy" ? "empieza.hoy.cambiar" : "empieza.hoy.tu_spot");
+  $("hoyCambiarTxt").textContent = t("empieza.hoy.cambiar");
   for (const dd of raiz.querySelectorAll(".esqueleto")) dd.classList.remove("esqueleto");
   raiz.removeAttribute("aria-busy");
   return true;
+}
+
+// Sin spot elegido: «¿Dónde pescas?», el GPS y el desplegable; ningún dato.
+function pintarElige(raiz, I18n) {
+  const $ = (id) => raiz.querySelector(`#${id}`);
+  raiz.dataset.origen = "elige";
+  raiz.dataset.modo = "elige";
+  raiz.querySelector("dl").hidden = true;
+  $("hoyTitulo").textContent = I18n.t("empieza.hoy.donde");
+  $("hoyPara").textContent = I18n.t("empieza.hoy.elige_texto");
+  $("hoyCambiarTxt").textContent = I18n.t("empieza.hoy.tu_spot");
+  $("hoyFuente").textContent = "";
+  $("hoyCambiar").hidden = false;
 }
 
 function posicionGps() {
@@ -274,45 +248,54 @@ function posicionGps() {
 
 export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n = globalThis.I18n, deNz = false } = {}) {
   if (!raiz || !I18n) return;
-  const ocultar = () => { raiz.hidden = true; for (const el of document.querySelectorAll("[data-con-datos]")) el.hidden = true; };
+  const ocultar = () => { raiz.hidden = true; };
   try {
-    const idioma = I18n.idioma();
     const centro = leerCentro(leerLS(CLAVE_CENTRO));
-    // 3 s: en el navegador de Instagram con datos móviles 1,5 s se quedaba corto.
-    const ip = centro ? null : await pedirJson("/ubicacion-aproximada", 3000);
+    const sel = raiz.querySelector("#hoySpot");
+    const nota = raiz.querySelector("#hoyGpsNota");
+    const boton = raiz.querySelector("#hoyGps");
+    // Sin spot elegido, «¿Dónde pescas?» ya, sin esperar a la previsión.
+    if (!centro) { pintarElige(raiz, I18n); sel.disabled = true; boton.disabled = true; }
     const cargar = async (region) => {
       const datos = await pedirJson(region === "nz" ? "/prevision?region=nz" : "/prevision", 8000);
       const spots = (datos?.spots || []).filter((s) => !s.error && resumenHoy(s));
       return { region, spots, porSlug: new Map(spots.map((s) => [s.slug, s])), aviso: region === "nz" ? datos?.atribuciones?.avisoMarea || "" : "" };
     };
-    let D = await cargar(regionDe({ centro, ip, deNz }));
-    const elegido = elegirSpot(D.spots, { centro, ip, idioma, region: D.region });
-    if (!elegido || !pintar(raiz, D.porSlug.get(elegido.slug), I18n, D.aviso, elegido.origen)) return ocultar();
-    const sel = raiz.querySelector("#hoySpot");
-    const nota = raiz.querySelector("#hoyGpsNota");
+    let D = await cargar(regionDe({ centro, deNz }));
+    if (!D.spots.length) return ocultar();
+    const elegido = elegirSpot(D.spots, { centro });
+    if (elegido) { if (!pintar(raiz, D.porSlug.get(elegido.slug), I18n, D.aviso, elegido.origen)) return ocultar(); }
+    else raiz.removeAttribute("aria-busy");
     const rellenar = (actual) => {
       sel.length = 0;
+      if (!actual) sel.add(new Option(I18n.t("empieza.hoy.elige"), "", true, true));
       const orden = [...D.spots].sort((a, b) => a.nombre.localeCompare(b.nombre, I18n.locale()));
       for (const s of orden) sel.add(new Option(s.nombre, s.slug, false, s.slug === actual));
+      if (!actual) sel.options[0].disabled = true;
     };
-    rellenar(elegido.slug);
+    rellenar(elegido?.slug || null);
+    sel.disabled = false;
+    boton.disabled = false;
     sel.addEventListener("change", () => {
       const s = D.porSlug.get(sel.value);
       nota.textContent = "";
-      if (s && pintar(raiz, s, I18n, D.aviso, "zona")) escribirLS(CLAVE_CENTRO, centroDeSpot(s));
+      if (s && pintar(raiz, s, I18n, D.aviso, "zona")) {
+        escribirLS(CLAVE_CENTRO, centroDeSpot(s));
+        if (sel.options[0]?.value === "") sel.remove(0);
+      }
     });
-    const boton = raiz.querySelector("#hoyGps");
     boton.addEventListener("click", async () => {
       boton.disabled = true;
       nota.textContent = I18n.t("empieza.hoy.gps_buscando");
       const p = await posicionGps();
       try {
         if (!p) { nota.textContent = I18n.t("empieza.hoy.gps_error"); return; }
-        const reg = regionDe({ ip: p });
+        const reg = regionDe({ centro: p });
         if (reg !== D.region) { const otro = await cargar(reg); if (otro.spots.length) { D = otro; rellenar(null); } }
         const g = elegirPorGps(D.spots, p);
         const s = g && D.porSlug.get(g.slug);
         if (!s || !pintar(raiz, s, I18n, D.aviso, "gps")) { nota.textContent = I18n.t("empieza.hoy.gps_error"); return; }
+        if (sel.options[0]?.value === "") sel.remove(0);
         sel.value = s.slug;
         escribirLS(CLAVE_CENTRO, centroDeSpot(s));
         nota.textContent = g.lejos ? I18n.t("empieza.hoy.gps_lejos", { spot: s.nombre, d: I18n.distancia(g.km, 0) }) : "";
