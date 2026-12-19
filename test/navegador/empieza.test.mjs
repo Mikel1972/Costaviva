@@ -48,13 +48,16 @@ function prevision() {
   };
 }
 
-async function contexto({ conDatos = true, centro = null } = {}) {
+const BILBAO = { lat: 43.26, lon: -2.93, ciudad: "Bilbao" };
+
+async function contexto({ conDatos = true, centro = null, ip = BILBAO, gps = null } = {}) {
   const ctx = await navegador.newContext({ locale: "es-ES", timezoneId: "Europe/Madrid", ...IPHONE });
   await prepararContexto(ctx, { conSesion: false, vistaInicio: null });
   if (conDatos) {
     await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(prevision()) }));
-    await ctx.route(`${ORIGEN}/ubicacion-aproximada`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ lat: 43.26, lon: -2.93, ciudad: "Bilbao" }) }));
+    await ctx.route(`${ORIGEN}/ubicacion-aproximada`, (r) => r.fulfill({ status: 200, contentType: "application/json", ...(ip ? { body: JSON.stringify(ip) } : { status: 404, body: JSON.stringify({ error: "sin_ubicacion" }) }) }));
   }
+  if (gps) { await ctx.grantPermissions(["geolocation"], { origin: ORIGEN }); await ctx.setGeolocation(gps); }
   if (centro) await ctx.addInitScript((v) => { try { localStorage.setItem("cv-tabla-centro", v); } catch {} }, JSON.stringify(centro));
   return ctx;
 }
@@ -107,6 +110,52 @@ test("móvil: sin datos, la tarjeta se esconde y la llamada lleva al alta", asyn
   const cta = pagina.locator(".arriba a.cta");
   assert.ok(await cta.isVisible());
   await Promise.all([pagina.waitForURL(/\/login\?alta=1$/), cta.click()]);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+// 2026-12-19: Mikel, en Bilbao dentro del navegador de Instagram, veía «Hoy
+// en Donostia»: sin ubicación, la tarjeta no finge que el de por defecto es
+// el suyo.
+test("móvil: sin ubicación, «Elige tu zona», el GPS solo al pulsar y la elección se recuerda", async () => {
+  const ctx = await contexto({ ip: null, gps: { latitude: 43.46, longitude: -3.8 } });
+  const { pagina, errores } = await abrir(ctx, "/empieza");
+  await pagina.waitForFunction(() => !document.getElementById("hoyZona").hasAttribute("aria-busy"), null, { timeout: 8000 });
+  const titulo = pagina.locator("#hoyTitulo");
+  assert.equal(await titulo.innerText(), "Elige tu zona");
+  assert.equal(await pagina.locator("#hoyZona").getAttribute("data-origen"), "elige");
+  assert.match(await pagina.locator("#hoyPara").innerText(), /^Donostia\/San Sebastián/, "los datos de ejemplo, con su nombre");
+  assert.equal(await pagina.locator("#hoyCambiarTxt").innerText(), "Tu spot");
+  const gps = pagina.locator("#hoyGps");
+  assert.ok(await gps.isVisible());
+  // El desplegable y el botón van antes de los datos.
+  const sel = await pagina.locator("#hoyCambiar").boundingBox(), ola = await pagina.locator("#hoyOla").boundingBox();
+  assert.ok(sel.y < ola.y, "el selector arriba");
+  const { rojo } = await revisarAccesibilidad(pagina);
+  assert.deepEqual(rojo, [], "axe sin fallos serios");
+  if (process.env.CAPTURA_EMPIEZA_ELIGE) await pagina.screenshot({ path: process.env.CAPTURA_EMPIEZA_ELIGE });
+  await gps.click();
+  await pagina.waitForFunction(() => document.getElementById("hoyTitulo").textContent === "Hoy en Santander", null, { timeout: 5000 });
+  assert.equal(await pagina.locator("#hoySpot").inputValue(), "santander");
+  const guardado = JSON.parse(await pagina.evaluate(() => localStorage.getItem("cv-tabla-centro")));
+  assert.deepEqual(guardado, { lat: 43.462, lon: -3.79, origen: "empieza" }, "el spot, nunca la posición del GPS");
+  // Al volver, su spot.
+  await pagina.reload();
+  await pagina.waitForFunction(() => !document.getElementById("hoyZona").hasAttribute("aria-busy"), null, { timeout: 8000 });
+  assert.equal(await titulo.innerText(), "Hoy en Santander");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: IP lejos de la costa (Madrid), sugiere el spot más cercano", async () => {
+  const ctx = await contexto({ ip: { lat: 40.42, lon: -3.7, ciudad: "Madrid" } });
+  const { pagina, errores } = await abrir(ctx, "/empieza");
+  await pagina.waitForFunction(() => !document.getElementById("hoyZona").hasAttribute("aria-busy"), null, { timeout: 8000 });
+  assert.equal(await pagina.locator("#hoyTitulo").innerText(), "¿Estás cerca de Santander?");
+  // Elegir en el desplegable lo titula como suyo y lo guarda.
+  await pagina.selectOption("#hoySpot", "getaria");
+  assert.equal(await pagina.locator("#hoyTitulo").innerText(), "Hoy en Getaria");
+  assert.equal(JSON.parse(await pagina.evaluate(() => localStorage.getItem("cv-tabla-centro"))).lat, 43.305);
   assert.deepEqual(errores, []);
   await ctx.close();
 });

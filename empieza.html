@@ -75,6 +75,16 @@
   #hoyEstado[data-nivel="agitado"]::before { background: var(--nota-malo); }
   .hoy-cambiar { margin: 12px 0 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .hoy-cambiar[hidden] { display: none; }
+  /* Sin spot propio (2026-12-19): «Elige tu zona» / «¿Estás cerca de…?» con
+     el desplegable y el GPS arriba, antes de los datos del spot de ejemplo. */
+  .hoy { display: flex; flex-direction: column; }
+  .hoy[hidden] { display: none; }
+  .hoy h2 { order: -2; }
+  .hoy[data-modo="elige"] .hoy-cambiar, .hoy[data-modo="cerca"] .hoy-cambiar { order: -1; margin: 10px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.08); font-weight: 700; }
+  .hoy-gps { min-height: 44px; font: inherit; font-weight: 700; border-radius: 10px; padding: 0 14px; border: 0; background: var(--mar-3); box-shadow: inset 0 0 0 2px var(--foco); color: var(--blanco); cursor: pointer; }
+  .hoy-gps:disabled { opacity: .6; }
+  .hoy-gps-nota { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 400; }
+  .hoy-gps-nota:empty { display: none; }
   .hoy-cambiar select { min-height: 44px; font: inherit; border-radius: 10px; padding: 0 10px; max-width: 100%; }
   .hoy-fuente { margin: 10px 0 0; color: var(--gris-mar); font-size: 12px; line-height: 1.4; }
   .puente { margin: 0 0 10px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.35; }
@@ -105,7 +115,11 @@
       <div><dt data-i18n="empieza.hoy.marea">Próximas mareas</dt><dd id="hoyMarea" class="esqueleto"></dd></div>
       <div><dt data-i18n="empieza.hoy.estado">Estado del mar</dt><dd id="hoyEstado" class="esqueleto"></dd></div>
     </dl>
-    <p class="hoy-cambiar" id="hoyCambiar" hidden><label for="hoySpot" data-i18n="empieza.hoy.cambiar">Otro spot</label> <select id="hoySpot"></select></p>
+    <div class="hoy-cambiar" id="hoyCambiar" hidden>
+      <label for="hoySpot" id="hoyCambiarTxt" data-i18n="empieza.hoy.cambiar">Otro spot</label> <select id="hoySpot"></select>
+      <button type="button" class="hoy-gps" id="hoyGps" data-i18n="empieza.hoy.gps">📍 Usar mi ubicación</button>
+      <p class="hoy-gps-nota" id="hoyGpsNota" aria-live="polite"></p>
+    </div>
     <p class="hoy-fuente" id="hoyFuente"></p>
   </section>
 

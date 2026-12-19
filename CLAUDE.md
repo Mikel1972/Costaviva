@@ -43,14 +43,25 @@ Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
 mar abierto, viento, dos próximas mareas y estado del mar (fórmula de
 `indiceMar()` de index.html). Datos: `/prevision` precalculada (o
 `?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
-de 6 h. Spot: `cv-tabla-centro` (la zona de la página 3D) > el más cercano a
-`/ubicacion-aproximada` a ≤150 km > donostia / cascais (pt) /
-nz-half-moon-bay; desplegable «Otro spot» (no se guarda). Debajo, la llamada
+de 6 h. Spot (rehecho el 19/12: Mikel, en Bilbao dentro del navegador de
+Instagram, veía «Hoy en Donostia»; **nunca fingir que el de por defecto es el
+suyo**): `cv-tabla-centro` (zona de la página 3D o lo elegido aquí) > el más
+cercano a `/ubicacion-aproximada` a ≤150 km («Hoy en X») > el spot de su
+comunidad por `cf.region` (`SPOT_REGION`: Euskadi → getxo, Cantabria →
+santander, Galicia → acoruna…) o, con la IP lejos (Madrid), el más cercano:
+«¿Estás cerca de X?» > «Elige tu zona» con los datos de donostia / cascais
+(pt) / nz-half-moon-bay rotulados con su nombre. En esos dos últimos casos el
+desplegable y «📍 Usar mi ubicación» van arriba. El GPS solo al pulsar (sin
+límite de km; si el spot está a >150 km lo dice). Lo elegido (desplegable o
+GPS) se guarda en `cv-tabla-centro` con las coordenadas del SPOT (nunca las
+del GPS), `origen: "empieza"`: la app abre la tabla ahí tras el alta.
+`/ubicacion-aproximada` espera 3 s (1,5 s se quedaba corto con datos
+móviles en navegadores de apps). Debajo, la llamada
 de siempre con «¿Quieres verlo hora a hora, con boyas en directo y avisos?»
 (`[data-con-datos]`, se esconde con la tarjeta si no hay datos). Contar la
 tarjeta como paso del embudo necesitaría SQL (lista de `pagina`): no se
 hace. Tests: `test/hoy-zona.test.js`, `test/navegador/empieza.test.mjs`
-(`CAPTURA_EMPIEZA=<png>`).
+(`CAPTURA_EMPIEZA=<png>`, `CAPTURA_EMPIEZA_ELIGE=<png>`).
 
 ## Embudo de los reels de «Vacía el mar» y contador de altas (2026-12-18, Mikel: «haz todo»)
 
