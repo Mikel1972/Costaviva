@@ -10820,3 +10820,10 @@ Datos: `camaras-estado.json` de 2026-12-19T03:01Z (fresco). En rojo: orio (sin_r
 - **windy Cambrils (1232544942)**: Windy la da por inactiva; no se ha buscado sustituta en esta pasada.
 - Pendiente próxima pasada: retirar de camaras-externas.js los Windy inactivos; mirar Pasaia de día; sustituta de Orio.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-19 05:55 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona Asturias
+- Sin cámaras integradas ni spots creados; no se cambió código. Spots fijos de Asturias: solo `llanes` y `ribadesella`, sin cámara.
+- Ribadesella: la página del Ayuntamiento (ayto-ribadesella.es/en/webcams, 200) solo trae miniaturas estáticas del 2011-2013 y enlaces a webcamsdeasturias.com (id 32, backend rtsp.me, ya descartado como no integrable sin proxy con token) y a ribacam.es (sin respuesta desde esta red, de nuevo). Webcamsdeasturias anuncia cámara nueva en la barra del Sella (sep 2025) y puerto de Llanes con la Cofradía (mejorada oct 2025): mismo proveedor, mismo bloqueo; hispacams.com tiene Puerto de Llanes, sin dueño ni permiso verificados. No se pudo sacar fotograma con mar a la vista, así que no se integra.
+- Dueños propios: puertodeportivogijon.es responde 301 (sin comprobar imagen "Insertar"); rcnsalinas.com sin respuesta desde esta red.
+- Pendiente: pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella y puerto de Llanes cubrirían los dos spots); reintentar ribacam.es y Puerto Deportivo de Gijón.
+Firmado: robot buscador de fuentes (rutina), 2026-12-19 05:55 UTC.
