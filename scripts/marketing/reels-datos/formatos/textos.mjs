@@ -43,3 +43,41 @@ export function kmTexto(km) {
   if (km < 100) return String(Math.round(km));
   return String(Math.round(km / 10) * 10);
 }
+
+// Sello visible en todo el reel menos el cierre (2026-12-19, Mikel): qué son
+// los datos del mapa. Nunca «datos reales» junto a «previsión»: una
+// previsión es una previsión. Según el producto de cada formato:
+//   previsión de modelo: temporal y corrientes (IBI/GLO analysis-forecast
+//     de Copernicus Marine) y viento (ECMWF IFS);
+//   medido por satélite: sst, frentes y bonito (SST L4 NRT de observaciones),
+//     afloramiento (SST L4, viento L4 de escaterómetro y clorofila L4) y
+//     pluma (turbidez L3).
+// Sin sello: faros (luces de OpenStreetMap y luna calculada) y vacia
+// (relieve GEBCO, otro montaje): no son ni previsión ni medida del mar.
+const SELLO_TEXTOS = {
+  prevision: { es: "PREVISIÓN OFICIAL", en: "OFFICIAL FORECAST", pt: "PREVISÃO OFICIAL" },
+  medido: { es: "DATOS REALES", en: "REAL DATA", pt: "DADOS REAIS" },
+};
+const MEDIDO_POR = {
+  satelite: { es: "medidos por satélite", en: "measured by satellite", pt: "medidos por satélite" },
+  boyas: { es: "medidos por boyas", en: "measured by buoys", pt: "medidos por boias" },
+};
+const COPERNICUS_UE = { es: "Copernicus (UE)", en: "Copernicus (EU)", pt: "Copernicus (UE)" };
+export const SELLO_FORMATO = {
+  temporal: { tipo: "prevision", fuente: COPERNICUS_UE },
+  corrientes: { tipo: "prevision", fuente: COPERNICUS_UE },
+  viento: { tipo: "prevision", fuente: { es: "ECMWF", en: "ECMWF", pt: "ECMWF" } },
+  sst: { tipo: "medido", fuente: MEDIDO_POR.satelite },
+  frentes: { tipo: "medido", fuente: MEDIDO_POR.satelite },
+  bonito: { tipo: "medido", fuente: MEDIDO_POR.satelite },
+  afloramiento: { tipo: "medido", fuente: MEDIDO_POR.satelite },
+  pluma: { tipo: "medido", fuente: MEDIDO_POR.satelite },
+};
+
+// { tipo, titulo, fuente } para video.py, o null si el formato no lleva sello.
+export function sello(formatoId, idioma) {
+  const s = SELLO_FORMATO[formatoId];
+  if (!s) return null;
+  const l = ["es", "en", "pt"].includes(idioma) ? idioma : "en";
+  return { tipo: s.tipo, titulo: SELLO_TEXTOS[s.tipo][l], fuente: s.fuente[l] };
+}

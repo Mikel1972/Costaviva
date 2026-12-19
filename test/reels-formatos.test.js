@@ -292,3 +292,25 @@ test("aprendizaje: un borrador descartado a mano puntúa muy mal y no se repite 
   const tres = ["a", "b", "c"].map((x) => ({ campana: x, formato: "frentes", zona: x, rechazada: true }));
   assert.deepEqual(resumir([], tres).vetados, ["frentes"]);
 });
+
+// Sello del reel (2026-12-19, Mikel): previsión o datos medidos, nunca los dos.
+import { sello, SELLO_FORMATO } from "../scripts/marketing/reels-datos/formatos/textos.mjs";
+test("sello: previsión para modelos, datos reales para satélite, nada en faros y vacia", () => {
+  assert.deepEqual(sello("temporal", "es"), { tipo: "prevision", titulo: "PREVISIÓN OFICIAL", fuente: "Copernicus (UE)" });
+  assert.deepEqual(sello("corrientes", "en"), { tipo: "prevision", titulo: "OFFICIAL FORECAST", fuente: "Copernicus (EU)" });
+  assert.deepEqual(sello("viento", "pt"), { tipo: "prevision", titulo: "PREVISÃO OFICIAL", fuente: "ECMWF" });
+  for (const id of ["sst", "frentes", "bonito", "afloramiento", "pluma"]) {
+    assert.deepEqual(sello(id, "es"), { tipo: "medido", titulo: "DATOS REALES", fuente: "medidos por satélite" });
+  }
+  assert.equal(sello("sst", "en").titulo, "REAL DATA");
+  assert.equal(sello("sst", "pt").titulo, "DADOS REAIS");
+  assert.equal(sello("faros", "es"), null);
+  assert.equal(sello("vacia", "es"), null);
+  // Todo formato del robot está decidido (sello o, a propósito, sin él).
+  for (const f of FORMATOS) assert.ok(f.id in SELLO_FORMATO || ["faros", "vacia"].includes(f.id), f.id);
+  // Nunca «datos reales» con «previsión» en el mismo sello.
+  for (const id of Object.keys(SELLO_FORMATO)) for (const l of ["es", "en", "pt"]) {
+    const t = `${sello(id, l).titulo} ${sello(id, l).fuente}`.toLowerCase();
+    assert.ok(!(/(real|reais)/.test(t) && /(previs|forecast)/.test(t)), t);
+  }
+});
