@@ -1062,7 +1062,6 @@
   "navegador_app.boton": "Open in {navegador}",
   "navegador_app.pista_ios": "If it doesn't open: tap ··· at the top → “Open in browser”.",
   "navegador_app.pista_android": "If it doesn't open: tap ⋮ at the top → “Open in browser”.",
-  "navegador_app.nota_google": "In {app}, Google will ask for your password: better open this in {navegador}.",
   "login.aviso_alta": "By creating the account you accept the <a href=\"/en/terms\" target=\"_blank\" rel=\"noopener\">terms</a> and the <a href=\"/en/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>.",
   "login.legal_pie": "<a href=\"/en/privacy\">Privacy</a> · <a href=\"/en/terms\">Terms</a> · <a href=\"/en/cookies\">Cookies</a>",
   "login.aviso_alta_estadisticas": "We use your log catches, anonymised and aggregated, to improve the fishing score (legitimate interest). You can object at any time in 👤 → My subscription → “Your data”.",

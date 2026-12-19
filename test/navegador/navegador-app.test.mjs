@@ -68,7 +68,7 @@ test("Instagram (iPhone): en el alta, el email primero y Google después con su 
   assert.ok(aviso.y < email.y, "el aviso arriba de la caja");
   assert.ok(email.y < google.y && enviar.y < google.y, "el email antes que Google");
   assert.equal(await pagina.locator(".email-primero").innerText(), "Solo tu email: te llega un enlace y entras");
-  assert.equal(await pagina.locator(".nota-google-app").innerText(), "En Instagram, Google te pedirá la contraseña: mejor ábrelo en Safari.");
+  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google: el aviso de arriba ya lo dice");
   assert.equal(await pagina.locator("#btnNuevoEmpezar").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, []);
@@ -93,7 +93,6 @@ test("Safari: sin aviso, Google primero como siempre; sin animación con movimie
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#avisoApp").isVisible(), false);
   assert.equal(await pagina.locator(".email-primero").isVisible(), false);
-  assert.equal(await pagina.locator(".nota-google-app").isVisible(), false);
   const email = await pagina.locator("#emailRegistro").boundingBox();
   const google = await pagina.locator("#btnGoogleAlta").boundingBox();
   assert.ok(google.y < email.y, "Google antes que el email");

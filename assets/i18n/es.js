@@ -1062,7 +1062,6 @@
   "navegador_app.boton": "Abrir en {navegador}",
   "navegador_app.pista_ios": "Si no se abre: pulsa ··· arriba → «Abrir en el navegador».",
   "navegador_app.pista_android": "Si no se abre: pulsa ⋮ arriba → «Abrir en el navegador».",
-  "navegador_app.nota_google": "En {app}, Google te pedirá la contraseña: mejor ábrelo en {navegador}.",
   "login.aviso_alta": "Al crear la cuenta aceptas los <a href=\"/terminos\" target=\"_blank\" rel=\"noopener\">términos</a> y la <a href=\"/privacidad\" target=\"_blank\" rel=\"noopener\">política de privacidad</a>.",
   "login.legal_pie": "<a href=\"/privacidad\">Privacidad</a> · <a href=\"/terminos\">Términos</a> · <a href=\"/cookies\">Cookies</a>",
   "login.aviso_alta_estadisticas": "Usamos tus capturas del diario, anónimas y agregadas, para mejorar el índice de pesca (interés legítimo). Puedes oponerte cuando quieras en 👤 → Mi suscripción → «Tus datos».",
