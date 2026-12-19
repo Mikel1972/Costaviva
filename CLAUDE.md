@@ -371,6 +371,25 @@ El alta ya manda `idioma`; el «olvidé mi contraseña» no puede (no hay
 sesión), así que `guardarIdiomaSiFalta()` de login.html lo apunta en cada
 entrada de una cuenta sin él. Test: `test/plantillas-auth.test.js`.
 
+## Serie horaria de las métricas de los reels (2026-12-19, Mikel: «pon ya la parte 1»)
+
+Instagram solo da el acumulado de ahora: sin guardarlo cada hora se pierde la
+curva. `reels-serie.yml` (cada hora a :17, sin IA, `[skip ci]`) corre
+`scripts/marketing/reels-datos/serie.mjs`: para cada reel de < 7 días
+(`posts-publicados.jsonl` + la lista de medios de cada cuenta, que manda en la
+cuenta: el de Kaikōura no lleva «-nz»), con el token de SU cuenta
+(`cuentas.mjs`), añade una línea a
+`datos-robots/marketing/reels-serie/AAAA-MM.jsonl` (`t`, `cuenta`, `media_id`,
+`campana`, `issue`, `publicado`, `horas_desde_publicacion` y las métricas de
+`METRICAS_SERIE`; null = Meta no la dio). La métrica que Meta rechace se
+apunta en `reels-serie-estado.json` y no se vuelve a pedir. Con
+`SUPABASE_SERVICE_ROLE_KEY`, una línea por hora en
+`datos-robots/marketing/embudo-horario/AAAA-MM.jsonl`: acumulados del día de
+Madrid de empieza, paso_cta, paso_alta_enlace, paso_alta_google y vacia (total
+y por fuente) y altas del día (`auth.users`). Token caducado o límite de Meta:
+aviso y se salta esa cuenta, nunca rojo por un reel. No toca `metricas.mjs`
+(hitos h24/h72). Test: `test/reels-serie.test.js`. Los gráficos, después.
+
 ## Reels de datos: sello «previsión» o «datos reales» (2026-12-19, Mikel)
 
 Todo el reel del robot de reels de datos (menos el cierre) lleva arriba a la
