@@ -77,7 +77,7 @@ test("resumen: nunca enseña como de hoy datos viejos o lejanos", () => {
 
 test("/empieza: tarjeta antes de la llamada, que sigue a /login?alta=1; rutas públicas", () => {
   const html = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
-  const i = html.indexOf('id="hoyZona"'), j = html.indexOf('class="boton-principal cta" href="/login?alta=1"');
+  const i = html.indexOf('id="hoyZona"'), j = html.indexOf('class="boton-principal cta cta-destacada" href="/login?alta=1"');
   assert.ok(i > 0 && j > i, "la tarjeta va antes del botón");
   assert.match(html, /import\("\/assets\/js\/hoy-zona\.js"\)/);
   for (const r of ["/prevision", "/ubicacion-aproximada", "/assets/js/hoy-zona.js"]) assert.equal(esRutaPermitida(r), true, r);
