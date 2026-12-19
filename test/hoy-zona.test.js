@@ -82,3 +82,26 @@ test("/empieza: tarjeta antes de la llamada, que sigue a /login?alta=1; rutas p�
   assert.match(html, /import\("\/assets\/js\/hoy-zona\.js"\)/);
   for (const r of ["/prevision", "/ubicacion-aproximada", "/assets/js/hoy-zona.js"]) assert.equal(esRutaPermitida(r), true, r);
 });
+
+test("mareas: nunca una que ya pasó (a las 11:52 salía «Pleamar 11:37»)", () => {
+  const ahora = new Date("2026-12-19T10:52:00Z"); // 11:52 en Madrid
+  const r = H.resumenHoy(spot(), ahora);
+  assert.deepEqual(r.mareas, [{ tipo: "bajamar", hora: "17:53", manana: false }, { tipo: "pleamar", hora: "00:16", manana: true }]);
+  // Con la lista del día entero (hoyManana), también salta las pasadas.
+  const s = spot({ marea: { proximas: [{ tipo: "pleamar", hora: "11:37", manana: false }], hoyManana: [
+    { tipo: "bajamar", hora: "05:20", manana: false }, { tipo: "pleamar", hora: "11:37", manana: false },
+    { tipo: "bajamar", hora: "17:53", manana: false }, { tipo: "pleamar", hora: "00:16", manana: true }] } });
+  assert.deepEqual(H.proximasMareas(s, ahora).map((e) => e.hora), ["17:53", "00:16"]);
+});
+
+test("orilla fuera de calibración: mar abierto y aviso, nunca la orilla pequeña", () => {
+  const s = spot({ bloques: [{ horaISO: "2026-12-19T09:00", altura: [3.3, 3.6], alturaMarAbierto: [3.3, 3.6], orillaFiable: false, viento: 20, dirViento: "W", dirOla: "NW 313°" }] });
+  const r = H.resumenHoy(s, AHORA);
+  assert.equal(r.orilla, null);
+  assert.deepEqual(r.abierto, [3.3, 3.6]);
+  assert.equal(r.orillaNoFiable, true);
+  for (const l of ["es", "en", "pt"]) {
+    const txt = readFileSync(new URL(`../assets/i18n/${l}.js`, import.meta.url), "utf8");
+    assert.ok(txt.includes('"empieza.hoy.orilla_no_fiable"') && txt.includes('"mapa.ola.orilla_no_fiable"'), l);
+  }
+});

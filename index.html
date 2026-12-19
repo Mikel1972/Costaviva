@@ -2511,6 +2511,9 @@ function aplicarSpotBackend(s, sBackend) {
   // oleaje-costero.js): en los spots abrigados `altura` es la estimación
   // en la playa y `alturaMarAbierto` lo que da el modelo mar adentro.
   s.alturaMarAbierto = b.alturaMarAbierto || b.altura;
+  // Guarda de calibración (2026-12-19, coef-costa.js): con este mar la
+  // cámara no tiene datos fiables de la orilla.
+  s.orillaFiable = b.orillaFiable !== false;
   s.coefAbrigo = b.coefAbrigo ?? null;
   s.marDeFondo = b.marDeFondo || null;
   s.zonaOleaje = sBackend.zonaOleaje || null;
@@ -5805,6 +5808,15 @@ function pintarOleajePanel(s) {
     val.textContent = `~${textoRangoOla(s.altura)}`;
     nota.textContent = I18n.t("mapa.ola.segun_camara", { nombre: cam.nombre, hora: cam.horaLocal, abierto: textoRangoOla(s.alturaMarAbierto) });
     nota.title = I18n.t("mapa.ola.segun_camara_title");
+    return;
+  }
+  // Fuera de calibración (2026-12-19): nunca una orilla pequeña que
+  // tranquilice; el mar abierto y el aviso.
+  if (s.orillaFiable === false && s.alturaMarAbierto) {
+    etq.textContent = I18n.t("mapa.panel.mar_abierto12");
+    val.textContent = textoRangoOla(s.alturaMarAbierto);
+    nota.textContent = I18n.t("mapa.ola.orilla_no_fiable");
+    nota.title = "";
     return;
   }
   const ajuste = cam && s.fuenteAltura && s.fuenteAltura.startsWith("modelo_")

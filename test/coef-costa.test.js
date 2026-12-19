@@ -81,7 +81,8 @@ test("tabla para el navegador: mismo resultado que /prevision", () => {
   const t = tablaOrillaSpot(COEF, "lekeitio");
   assert.equal(t.camara, "deba");
   for (const [hs, per] of [[1, 8], [2, 13], [4, 12], [2, null]]) {
-    assert.equal(coefOrillaDesdeTabla(t, hs, per), coefOrillaSpot(COEF, "lekeitio", hs, per, 0).coef, `${hs} ${per}`);
+    const c = coefOrillaSpot(COEF, "lekeitio", hs, per, 0);
+    assert.equal(coefOrillaDesdeTabla(t, hs, per), c.fiable === false ? null : c.coef, `${hs} ${per}`);
   }
   assert.equal(coefOrillaDesdeTabla(null, 2, 8), null);
 });
@@ -186,4 +187,41 @@ test("REGLA sobre lo publicado: coef-costa-datos.js la cumple en todas las cáma
   const { verificarCoefCosta } = await import("../functions/_lib/coef-costa.js");
   const { default: publicado } = await import("../functions/_lib/coef-costa-datos.js");
   assert.deepEqual(verificarCoefCosta(publicado), []);
+});
+
+// Guarda de calibración (2026-12-19, temporal: Donostia «0,5–0,6 m en la
+// orilla» con 3–3,5 m y 13 s fuera, con un coeficiente de mar grande sacado
+// de 5 etiquetas).
+test("guarda de calibración: pocas etiquetas del mar de ahora → no se usa la cámara", () => {
+  const mod = { camaras: { donostia: { coef: 0.284, n: 76, tamanos: {
+    pequeno: { coef: 0.357, n: 47, periodos: { corto: { coef: 0.308, n: 18 }, largo: { coef: 0.396, n: 29 } } },
+    medio: { coef: 0.201, n: 24, periodos: { corto: { coef: 0.225, n: 14 }, largo: { coef: 0.172, n: 10 } } },
+    grande: { coef: 0.179, n: 5, periodos: { largo: { coef: 0.176, n: 5 } } },
+  } } } };
+  const g = coefCostaDe(mod, "donostia", 3.3, 13);
+  assert.equal(g.fiable, false);
+  assert.equal(g.motivo, "fuera_de_calibracion");
+  const m2 = coefCostaDe(mod, "donostia", 2, 13);
+  assert.equal(m2.fiable, undefined, "medio n=24 sí vale");
+  assert.equal(m2.coef, 0.172);
+  // Sub-bin de periodo con pocas etiquetas: el del tamaño, que sí vale.
+  mod.camaras.donostia.tamanos.medio.periodos.largo.n = 4;
+  const m3 = coefCostaDe(mod, "donostia", 2, 13);
+  assert.equal(m3.coef, 0.201);
+  assert.equal(m3.nivel, "camara_tamano");
+  assert.equal(m3.fiable, undefined);
+  // Con hsMax: mar muy por encima de lo etiquetado, fuera.
+  mod.camaras.donostia.tamanos.grande = { coef: 0.18, n: 40, hsMax: 3.5, periodos: {} };
+  assert.equal(coefCostaDe(mod, "donostia", 4, 13).fiable, undefined);
+  assert.equal(coefCostaDe(mod, "donostia", 5, 13).fiable, false);
+  // La tabla del navegador deja null lo no fiable.
+  const t = tablaOrillaSpot({ ...mod, camaras: { ...mod.camaras, donostia: { ...mod.camaras.donostia, tamanos: { ...mod.camaras.donostia.tamanos, grande: { coef: 0.179, n: 5, periodos: {} } } } } }, "donostia");
+  assert.equal(coefOrillaDesdeTabla(t, 3.3, 13), null);
+  assert.equal(coefOrillaDesdeTabla(t, 2, 8), 0.225);
+});
+
+test("aprenderCoefCosta guarda el mayor mar abierto etiquetado por tamaño", () => {
+  const mod = aprenderCoefCosta([m("a", 0.5, 3.2, 12), m("a", 0.6, 4.1, 13), m("a", 0.3, 1)]);
+  assert.equal(mod.camaras.a.tamanos.grande.hsMax, 4.1);
+  assert.equal(mod.camaras.a.tamanos.medio.hsMax, null);
 });

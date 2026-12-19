@@ -123,7 +123,9 @@ export function revisarVecinos(spots, { radioKm = RADIO_KM, margen = MARGEN, min
   const lista = spots || [];
   const conOrilla = lista.filter((s) => daOrilla(s) && Number.isFinite(s.lat) && Number.isFinite(s.lon) && s.bloques?.length);
   // Alturas ORIGINALES (antes de recortar nada): los recortes no se encadenan.
-  const maxPorHora = new Map(conOrilla.map((s) => [s.slug, new Map(s.bloques.map((b) => [b.horaISO, Array.isArray(b.altura) ? Number(b.altura[1]) : NaN]))]));
+  // Los bloques fuera de calibración (coef-costa.js) enseñan mar abierto: ni
+  // se recortan ni sirven de vecino.
+  const maxPorHora = new Map(conOrilla.map((s) => [s.slug, new Map(s.bloques.map((b) => [b.horaISO, Array.isArray(b.altura) && b.orillaFiable !== false ? Number(b.altura[1]) : NaN]))]));
   const avisos = [];
   const resultado = lista.map((s) => {
     if (!maxPorHora.has(s.slug)) return s;
@@ -136,7 +138,7 @@ export function revisarVecinos(spots, { radioKm = RADIO_KM, margen = MARGEN, min
     const miCam = camaraDe(s.slug);
     let tocado = false;
     const bloques = s.bloques.map((b) => {
-      const mio = Array.isArray(b.altura) ? Number(b.altura[1]) : NaN;
+      const mio = Array.isArray(b.altura) && b.orillaFiable !== false ? Number(b.altura[1]) : NaN;
       if (!Number.isFinite(mio) || mio <= 0) return b;
       const hsAbierto = Array.isArray(b.alturaMarAbierto) ? (Number(b.alturaMarAbierto[0]) + Number(b.alturaMarAbierto[1])) / 2 : NaN;
       const tam = tamanoMar(hsAbierto);

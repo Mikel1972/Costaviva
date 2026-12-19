@@ -69,7 +69,9 @@ export function aprenderCoefCosta(muestras, { k = K_ENCOGIMIENTO, ahora = new Da
         const mp = mt.filter((m) => tipoPeriodo(m.periodo) === p);
         if (mp.length) { const np = nivel(mp.map(log), nt.log, k); periodos[p] = { coef: np.coef, n: np.n }; }
       }
-      tamanos[t] = { coef: nt.coef, n: nt.n, periodos };
+      // Mayor mar abierto etiquetado en ese tamaño (guarda de calibración).
+      const hsMax = mt.length ? +Math.max(...mt.map((m) => m.hs)).toFixed(2) : null;
+      tamanos[t] = { coef: nt.coef, n: nt.n, hsMax, periodos };
     }
     ordenarPorTamano(tamanos);
     modelo.camaras[cam] = { coef: c.coef, n: c.n, tamanos };
@@ -176,6 +178,22 @@ export function efectoTamano(muestras, log, iter = 30, k = K_EFECTO) {
 
 const acotar = (c) => +Math.min(COEF_MAX, Math.max(COEF_MIN, c)).toFixed(3);
 
+// GUARDA DE CALIBRACIÓN (2026-12-19, temporal del 19/12: /prevision daba en
+// Donostia «0,5–0,6 m en la orilla» con 3–3,5 m y 13 s fuera; Zurriola es
+// playa expuesta y la cámara estaba en otro encuadre). El coeficiente de mar
+// grande de Zurriola salía de 5 etiquetas: con tan pocas, extrapolar a un
+// temporal subestima el peligro. Regla, igual para todas las cámaras:
+//   - el tamaño de mar de AHORA necesita N_MIN_CALIBRACION etiquetas en esa
+//     cámara; el periodo solo se usa si su sub-bin también las tiene (si no,
+//     el del tamaño);
+//   - si el modelo trae `hsMax` (mayor mar abierto etiquetado en ese tamaño),
+//     el mar de ahora no puede pasar de hsMax × MARGEN_HS_CALIBRACION.
+// Si no se cumple: `fiable: false` y /prevision NO usa el coeficiente de la
+// cámara (se queda lo de los spots sin cámara: mar abierto o abrigo
+// estático) y avisa con motivo "fuera_de_calibracion".
+export const N_MIN_CALIBRACION = 10;
+export const MARGEN_HS_CALIBRACION = 1.2;
+
 // Coeficiente para una cámara y unas condiciones: el nivel más concreto que
 // haya aprendido (ya encogido hacia los de arriba). Sin la cámara: null.
 export function coefCostaDe(modelo, camara, hs, periodo) {
@@ -183,8 +201,12 @@ export function coefCostaDe(modelo, camara, hs, periodo) {
   if (!c) return null;
   const t = c.tamanos?.[tamanoMar(hs)];
   const p = t?.periodos?.[tipoPeriodo(periodo)];
-  const elegido = p || t || c;
-  return { coef: acotar(elegido.coef), n: elegido.n, nivel: p ? "camara_tamano_periodo" : t ? "camara_tamano" : "camara" };
+  const pOk = p && (p.n || 0) >= N_MIN_CALIBRACION;
+  const elegido = pOk ? p : t || c;
+  const r = { coef: acotar(elegido.coef), n: elegido.n, nivel: pOk ? "camara_tamano_periodo" : t ? "camara_tamano" : "camara" };
+  const nOk = !!t && (t.n || 0) >= N_MIN_CALIBRACION;
+  const hsOk = !Number.isFinite(t?.hsMax) || !Number.isFinite(hs) || hs <= t.hsMax * MARGEN_HS_CALIBRACION;
+  return nOk && hsOk ? r : { ...r, fiable: false, motivo: "fuera_de_calibracion" };
 }
 
 // Spots sin cámara propia (vecinas, FUENTE_POR_SPOT): el coeficiente de la
@@ -234,7 +256,12 @@ export function tablaOrillaSpot(modelo, slug) {
   const tabla = {};
   for (const [t, hs] of Object.entries(hsTipo)) {
     tabla[t] = {};
-    for (const [p, per] of [["corto", 8], ["largo", 12], ["sin", null]]) tabla[t][p] = coefParaSpot(modelo, fuente, hs, per).coef;
+    // Fuera de calibración (pocas etiquetas de ese tamaño): null, y el
+    // navegador se queda con el mar abierto o el abrigo, como /prevision.
+    for (const [p, per] of [["corto", 8], ["largo", 12], ["sin", null]]) {
+      const c = coefParaSpot(modelo, fuente, hs, per);
+      tabla[t][p] = c.fiable === false ? null : c.coef;
+    }
   }
   return { camara: fuente.camara, propia: !!fuente.propia, n: modelo.camaras[fuente.camara].n, tabla };
 }
