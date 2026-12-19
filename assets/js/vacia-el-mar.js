@@ -60,7 +60,14 @@ const estado = { fotoGeneral: "sin foto", fotosOk: 0, fotosError: [], teselasOk:
 function webgl2() {
   try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
 }
+// Señal para las pruebas en el navegador (test/navegador/vacia-cta.test.mjs):
+// main[data-escena] pasa a «lista» con el primer cuadro dibujado sin nada por
+// cargar ni moverse, o a «sin-webgl». Con SwiftShader en CI montar y compilar
+// la escena bloquea el hilo varios segundos; las pruebas esperan a esto.
+const marcarEscena = (v) => { const m = document.querySelector("main"); if (m && !m.dataset.escena) m.dataset.escena = v; };
+const sinMarcar = () => !document.querySelector("main")?.dataset.escena;
 function sinWebgl() {
+  marcarEscena("sin-webgl");
   $("cargando").hidden = true;
   $("sin-webgl").hidden = false;
   $("ayuda").hidden = true;
@@ -468,7 +475,7 @@ function montar(THREE, MapControls, D, H) {
         if (f.estado !== "pidiendo") { tex.dispose(); return; }
         f.tex = tex; f.estado = "lista"; estado.finasOk = (estado.finasOk || 0) + 1;
         ponerFinas(); pedir();
-      }).catch((e) => { f.estado = "error"; estado.fotosError.push(`${f.archivo}: ${e?.message || e?.type || e}`); });
+      }).catch((e) => { f.estado = "error"; estado.fotosError.push(`${f.archivo}: ${e?.message || e?.type || e}`); if (sinMarcar()) pedir(); });
     }
     if (cambio) { ponerFinas(); pedir(); }
   }
@@ -510,6 +517,7 @@ function montar(THREE, MapControls, D, H) {
         .sort((a, b) => b.nivel - a.nivel || dist2(a) - dist2(b));
       for (const t of faltan) { if (pidiendo >= 4) break; cargar(t); }
       if (cambio) { ponerTapas(); pedir(); }
+      else if (sinMarcar()) pedir();   // la última carga acabó: un cuadro más da la señal
       revisarFinas(d);
       limitarAcercamiento(d);
     }, 200);
@@ -801,11 +809,12 @@ function montar(THREE, MapControls, D, H) {
     realce: (k) => { cercaForzada = k ?? null; distAntes = -1; ajustarPlanos(); pedir(); },
     opaco: (k) => { aguaMat.uniforms.opaco.value = k; pedir(); },
     // Cuántas cosas faltan por cargar (teselas, fotos, revisión de LOD pendiente).
-    pendientes: () => (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0),
+    pendientes: porCargar,
     cuadro: () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))),
     // Escala de la rampa de color (<1 = lo hondo más claro), solo para el reel.
     color: (k) => { U.escalaColor.value = k; pedir(); },
   });
+  function porCargar() { return (lodPendiente ? 1 : 0) + pidiendo + finas.filter((f) => f.estado === "pidiendo").length + (estado.fotoGeneral === "pidiendo" ? 1 : 0); }
   function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } }
   function pintar(t) {
     pedido = false;
@@ -817,6 +826,7 @@ function montar(THREE, MapControls, D, H) {
     limitarObjetivo();
     ajustarPlanos();
     renderer.render(scene, camera);
+    if (!sigue && !porCargar()) marcarEscena("lista");
     colocarEtiquetas(anchoPx, altoPx);
     flechaNorte.style.transform = `rotate(${controls.getAzimuthalAngle().toFixed(3)}rad)`;
     if (cajaDebug) {

@@ -167,6 +167,15 @@ export function abrir(mapLeaflet, textos = {}) {
     if (!capa.isConnected) return;
     const m = crearMapa(gl, cont, estilo3D(c, conEmodnet), v);
     control.mapa = m;
+    // Señal para las pruebas (test/navegador/vista-3d.test.mjs): estilo y
+    // teselas cargados (lo que mira «Vaciar el mar» antes de buscar el fondo).
+    // Con SwiftShader en CI tarda segundos. Se mira cada 250 ms y no por
+    // eventos: una tesela que falla al final no vuelve a pintar el mapa y
+    // entonces ni «load» ni «idle» llegan.
+    const reloj = setInterval(() => {
+      if (!capa.isConnected) { clearInterval(reloj); return; }
+      try { if (m.loaded() && m.areTilesLoaded()) { capa.dataset.relieve = "listo"; clearInterval(reloj); } } catch { /* nada */ }
+    }, 250);
     m.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
   });
   const fuera = () => { vaciar.parar(); try { control.mapa?.remove(); } catch {} capa.remove(); document.removeEventListener("keydown", esc); };
