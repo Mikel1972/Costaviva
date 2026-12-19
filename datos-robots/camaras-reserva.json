@@ -1,5 +1,5 @@
 {
- "generado_en": "2026-12-18T03:03:49.306Z",
+ "generado_en": "2026-12-19T03:01:58.022Z",
  "reserva": [
   {
    "clave": "mundaka",
@@ -9,7 +9,7 @@
    "motivo": "frame_congelado",
    "texto": "la imagen no cambia",
    "desde": "2026-10-25T11:30:45.464+00:00",
-   "dias": 53,
+   "dias": 54,
    "reserva_desde": "2026-10-28T11:30:45.464Z",
    "proxima_revision": "2027-01-17T03:03:48.282Z",
    "borrar_desde": "2027-03-28T11:30:45.464Z",
