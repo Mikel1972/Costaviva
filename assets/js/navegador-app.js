@@ -10,11 +10,8 @@
 //     pintar (este script va en el <head>, sin esperar a nada); en el alta
 //     el email va primero (el enlace funciona abierto en otro navegador:
 //     flowType implicit, ver login.html);
-//   - /empieza (2026-12-19, Mikel: «son complementarias, no vale»): UNA sola
-//     llamada. Los enlaces a[data-cta-app] («Mira tu spot con un toque»)
-//     abren su destino (/login?alta=1) directamente en el navegador del
-//     sistema, con la línea [data-nota-navegador] «Se abrirá en Safari para
-//     entrar en 1 toque» debajo; sin banner aparte;
+//   - /empieza: UNA sola llamada que va SIEMPRE a /login?alta=1 en la propia
+//     app (Mikel, 19/12, iPhone en Instagram: x-safari-https «no abre»);
 //   - /login: una línea discreta [data-abrir-navegador] que abre la misma URL
 //     (no otro botón que compita con el del alta);
 //   - el destino lleva la query de esta página (utm, ref, lang) y, si faltan,
@@ -138,14 +135,10 @@
       info.so === "ios" ? "Si no se abre: pulsa ··· arriba → «Abrir en el navegador»." : "Si no se abre: pulsa ⋮ arriba → «Abrir en el navegador».");
     var botones = doc.querySelectorAll("[data-abrir-navegador]");
     for (var i = 0; i < botones.length; i++) botones[i].addEventListener("click", function () { abrir(doc, g.location.href, doc); });
-    var ctas = doc.querySelectorAll("a[data-cta-app]");
-    for (var j = 0; j < ctas.length; j++) {
-      ctas[j].addEventListener("click", function (ev) {
-        ev.preventDefault();
-        var a = ev.currentTarget;
-        abrir(doc, a.href, (a.closest && a.closest("[data-cta-bloque]")) || doc);
-      });
-    }
+    // 2026-12-19 (Mikel, iPhone dentro de Instagram: «no abre»): el botón
+    // principal NUNCA se intercepta. Va a /login?alta=1 dentro de la app
+    // (allí el email va primero y funciona): x-safari-https no abre nada en
+    // algunas versiones de Instagram.
   }
 
   g.CvNavegadorApp = { detectar: detectar, urlSistema: urlSistema, conOrigen: conOrigen, conQuery: conQuery, info: info };
