@@ -382,7 +382,7 @@ test("móvil: entrar con un enlace al email, sin contraseña", async () => {
 });
 
 // /empieza (2026-12-10): en un iPhone 13 (390×844) el botón se ve sin
-// desplazar, con «Sin tarjeta…» y la pista del enlace; hay otro al final.
+// desplazar, con «Sin tarjeta…» y la pista del enlace; es el único (Mikel, 19/12).
 test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", async () => {
   const ctx = await contexto({ ...MOVIL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }, { conSesion: false });
   const { pagina, errores } = await abrir(ctx, "/empieza?ref=ABCDEFGH");
@@ -393,8 +393,8 @@ test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", a
   const letra = await pagina.locator(".arriba .letra").boundingBox();
   assert.ok(letra.y < caja.y + caja.height + 120, "«Sin tarjeta…» va junto al botón");
   assert.match(await pagina.locator(".arriba .pista").textContent(), /sin contraseña/);
-  assert.equal(await pagina.locator("a.cta").count(), 2);
-  // El código de amigo pasa a los dos botones.
+  assert.equal(await pagina.locator("a.cta").count(), 1, "un solo botón en la página");
+  // El código de amigo pasa al botón.
   for (const href of await pagina.locator("a.cta").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) assert.equal(href, "/login?alta=1&ref=ABCDEFGH");
   if (process.env.CAPTURA_EMPIEZA) await pagina.screenshot({ path: process.env.CAPTURA_EMPIEZA });
   assert.deepEqual(errores, []);

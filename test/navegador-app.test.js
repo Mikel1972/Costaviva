@@ -92,5 +92,5 @@ test("login.html: el enlace del email vale en otro navegador (flowType implicit)
   // no vale»): sin aviso aparte; las llamadas abren el navegador del sistema.
   const empieza = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
   assert.doesNotMatch(empieza, /data-abrir-navegador|id="avisoApp"/);
-  assert.equal((empieza.match(/<a class="boton-principal cta cta-destacada" href="\/login\?alta=1" data-cta-app>/g) || []).length, 2);
+  assert.equal((empieza.match(/<a class="boton-principal cta cta-destacada" href="\/login\?alta=1" data-cta-app>/g) || []).length, 1);
 });
