@@ -1,11 +1,40 @@
 {
- "generado": "2026-12-19T13:39:59.271Z",
+ "generado": "2026-12-19T14:10:23.109Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 755,
-  "suspensos": 4
+  "examenes": 757,
+  "suspensos": 6
  },
- "suspensos24h": [],
+ "suspensos24h": [
+  {
+   "fecha": "2026-12-19T12:40:02.000Z",
+   "camara": "bakio",
+   "spot": "bakio",
+   "banda": "2-3",
+   "mostrado": [
+    4.6,
+    4.9
+   ],
+   "fuente": "modelo",
+   "error": 1.75,
+   "suspenso": true,
+   "por": "claude"
+  },
+  {
+   "fecha": "2026-12-19T13:10:02.000Z",
+   "camara": "bakio",
+   "spot": "bakio",
+   "banda": "1-2",
+   "mostrado": [
+    4.6,
+    4.9
+   ],
+   "fuente": "modelo",
+   "error": 2.75,
+   "suspenso": true,
+   "por": "claude"
+  }
+ ],
  "suspendidas": [],
  "camaras": {
   "nz-riverton": {
@@ -262,29 +291,11 @@
   },
   "bakio": {
    "spot": "bakio",
-   "examenes": 69,
-   "suspensos": 4,
-   "errorMedio": 0.14,
-   "racha": 0,
+   "examenes": 71,
+   "suspensos": 6,
+   "errorMedio": 0.2,
+   "racha": 2,
    "ultimos": [
-    {
-     "fecha": "2026-12-18T09:43:15.106969+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:43:15.212082+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
     {
      "fecha": "2026-12-18T12:40:01.000Z",
      "banda": "2-3",
@@ -311,6 +322,24 @@
       1.1
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-19T12:40:02.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 1.75
+    },
+    {
+     "fecha": "2026-12-19T13:10:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 2.75
     }
    ]
   },
