@@ -11,7 +11,7 @@ function cargar(ua = "") {
   vm.runInNewContext(codigo, g);
   return g.CvNavegadorApp;
 }
-const { detectar, urlSistema, conOrigen } = cargar();
+const { detectar, urlSistema, conOrigen, conQuery } = cargar();
 
 const UA = {
   instagramIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101 (iPhone15,2; iOS 18_1; es_ES; es; scale=3.00; 1179x2556; 646127346)",
@@ -65,6 +65,12 @@ test("lleva la fuente y la campaña del primer contacto si la URL no las trae", 
   assert.equal(conOrigen("https://costaviva.org/empieza", null), "https://costaviva.org/empieza");
 });
 
+test("el destino del alta lleva la query de /empieza (utm, ref, lang) sin pisar la suya", () => {
+  assert.equal(conQuery("https://costaviva.org/login?alta=1&lang=pt", "?utm_source=instagram&utm_campaign=bio&lang=en"),
+    "https://costaviva.org/login?alta=1&lang=pt&utm_source=instagram&utm_campaign=bio");
+  assert.equal(conQuery("https://costaviva.org/login?alta=1", ""), "https://costaviva.org/login?alta=1");
+});
+
 test("solo marca la página en iPhone/iPad y Android", () => {
   assert.deepEqual({ ...cargar(UA.instagramIos).info }, { app: "Instagram", so: "ios" });
   assert.equal(cargar(UA.safariIos).info, null);
@@ -80,6 +86,11 @@ test("login.html: el enlace del email vale en otro navegador (flowType implicit)
   for (const f of ["login.html", "empieza.html"]) {
     const html = readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
     assert.ok(html.indexOf("/assets/js/navegador-app.js") < html.indexOf("</head>"), `${f}: navegador-app.js en el <head>`);
-    assert.match(html, /data-abrir-navegador/);
   }
+  assert.match(login, /data-abrir-navegador/);
+  // /empieza: una sola llamada por pantalla (Mikel, 19/12: «son complementarias,
+  // no vale»): sin aviso aparte; las llamadas abren el navegador del sistema.
+  const empieza = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
+  assert.doesNotMatch(empieza, /data-abrir-navegador|id="avisoApp"/);
+  assert.equal((empieza.match(/<a class="boton-principal cta cta-destacada" href="\/login\?alta=1" data-cta-app>/g) || []).length, 2);
 });

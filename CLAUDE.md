@@ -15,12 +15,19 @@ contraseña a mano (30 visitas a /empieza, 4 clics, 0 altas el 19/12).
 /login) detecta por el UA Instagram, Facebook (FBAN/FBAV), Messenger,
 TikTok, LinkedIn, Snapchat, Pinterest y X, solo en iPhone/iPad y Android, y
 marca `<html class="navegador-app navegador-app-ios|android">` antes de
-pintar. Entonces: aviso «📲 Para entrar en 1 toque, ábrelo en Safari/Chrome»
-(`.aviso-app`, arriba de /empieza y de la caja del alta) con un botón que
-abre la misma URL (y la fuente/campaña del primer contacto si faltan) con
-`x-safari-https://` (iOS 17+) o un intent de Chrome y, si no, uno genérico
-(Android); a los 1,5 s, si seguimos aquí, «pulsa ··· arriba → Abrir en el
-navegador». En el alta, el email primero («Solo tu email…») y Google
+pintar. **Una sola llamada por pantalla** (19/12, Mikel: el aviso «ábrelo en
+Safari» y «Prueba Premium» competían, «son complementarias, no vale»): en
+/empieza no hay aviso aparte; las dos llamadas (`a[data-cta-app]`, dos
+líneas: «Mira tu spot con un toque» / «Te regalamos 14 días de Premium · sin
+tarjeta») van a /login?alta=1 y, dentro de una app, abren ESE destino en el
+navegador del sistema (con la query de la página —utm, ref, lang— y la
+fuente/campaña del primer contacto si faltan) con `x-safari-https://` (iOS
+17+) o un intent de Chrome y, si no, uno genérico (Android); debajo,
+«📲 Se abrirá en Safari para entrar en 1 toque» (`[data-nota-navegador]`) y
+a los 1,5 s, si seguimos aquí, «pulsa ··· arriba → Abrir en el navegador»
+junto a esa llamada (`[data-cta-bloque]`). En /login, solo una línea
+discreta subrayada (`.aviso-app`, `[data-abrir-navegador]`), no otro botón
+que compita con «Empezar gratis». En el alta, el email primero («Solo tu email…») y Google
 después con «En Instagram, Google te pedirá la contraseña…».
 **El enlace del email vale en otro navegador** (pedido en Instagram,
 abierto desde Mail en Safari) porque login.html usa `flowType: "implicit"`
@@ -29,9 +36,12 @@ en el navegador que lo pidió. Ahora va escrito (antes era el valor por
 defecto de supabase-js@2 sin fijar); no cambiarlo a pkce.
 Contar vistas/aperturas en el embudo necesitaría SQL (lista de `pagina`):
 no se hace. La llamada principal de /empieza y «Empezar gratis 14 días» de
-/login van en blanco con texto cobalto y destello (`.cta-destacada` en
-costaviva.css, tokens `--cta-destacada`/`--sobre-cta-destacada`; sin
-animación con prefers-reduced-motion). Tests: `test/navegador-app.test.js`,
+/login van en blanco con texto cobalto, destello, halo que respira (1,8 s) y
+la línea grande `.cta-linea` que se aviva y se apaga (opacidad 1 → 0,78,
+contraste > 5,5:1) de continuo (Mikel: «que se encienda y se apague»;
+`.cta-destacada` en costaviva.css, tokens `--cta-destacada`/
+`--sobre-cta-destacada`; sin animación con prefers-reduced-motion; nunca más
+de 3 destellos por segundo). Tests: `test/navegador-app.test.js`,
 `test/navegador/navegador-app.test.mjs` (`CAPTURAS_APP=<carpeta>`).
 
 ## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
@@ -43,22 +53,21 @@ Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
 mar abierto, viento, dos próximas mareas y estado del mar (fórmula de
 `indiceMar()` de index.html). Datos: `/prevision` precalculada (o
 `?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
-de 6 h. Spot (rehecho el 19/12: Mikel, en Bilbao dentro del navegador de
-Instagram, veía «Hoy en Donostia»; **nunca fingir que el de por defecto es el
-suyo**): `cv-tabla-centro` (zona de la página 3D o lo elegido aquí) > el más
-cercano a `/ubicacion-aproximada` a ≤150 km («Hoy en X») > el spot de su
-comunidad por `cf.region` (`SPOT_REGION`: Euskadi → getxo, Cantabria →
-santander, Galicia → acoruna…) o, con la IP lejos (Madrid), el más cercano:
-«¿Estás cerca de X?» > «Elige tu zona» con los datos de donostia / cascais
-(pt) / nz-half-moon-bay rotulados con su nombre. En esos dos últimos casos el
-desplegable y «📍 Usar mi ubicación» van arriba. El GPS solo al pulsar (sin
-límite de km; si el spot está a >150 km lo dice). Lo elegido (desplegable o
-GPS) se guarda en `cv-tabla-centro` con las coordenadas del SPOT (nunca las
-del GPS), `origen: "empieza"`: la app abre la tabla ahí tras el alta.
-`/ubicacion-aproximada` espera 3 s (1,5 s se quedaba corto con datos
-móviles en navegadores de apps). Debajo, la llamada
-de siempre con «¿Quieres verlo hora a hora, con boyas en directo y avisos?»
-(`[data-con-datos]`, se esconde con la tarjeta si no hay datos). Contar la
+de 6 h. Spot (rehecho dos veces el 19/12; **nada por IP**: Mikel, en Bilbao
+con el Wi-Fi de casa, vio «¿Estás cerca de Alboraia?» porque la IP de su
+operadora sale en Valencia; en España la geolocalización por IP no vale ni
+con Wi-Fi; **nunca fingir que un spot de por defecto es el suyo**):
+`cv-tabla-centro` (zona de la página 3D o lo elegido aquí) → «Hoy en X»; si
+no, «¿Dónde pescas?» con «Elige tu spot y te enseñamos la ola, el viento y
+la marea de hoy», «📍 Usar mi ubicación» destacado y el desplegable («Elige
+tu spot…»), sin ningún dato hasta que elige. La tarjeta no llama a
+`/ubicacion-aproximada` (Nueva Zelanda: zona guardada o GPS, o campaña /
+zona horaria con `deNz`). El GPS solo al pulsar (sin límite de km; si el
+spot está a >150 km lo dice). Lo elegido (desplegable o GPS) se guarda en
+`cv-tabla-centro` con las coordenadas del SPOT (nunca las del GPS),
+`origen: "empieza"`: la app abre la tabla ahí tras el alta. Debajo, la
+llamada única (ver la sección anterior); sin la frase «¿Quieres verlo hora a
+hora…?», que repetía el botón. Contar la
 tarjeta como paso del embudo necesitaría SQL (lista de `pagina`): no se
 hace. Tests: `test/hoy-zona.test.js`, `test/navegador/empieza.test.mjs`
 (`CAPTURA_EMPIEZA=<png>`, `CAPTURA_EMPIEZA_ELIGE=<png>`).
@@ -877,6 +886,12 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   a producción. Al cambiar algo visible, añade su prueba ahí.
   Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W17) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
   playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
+  Escenas 3D (2026-12-19): en CI no hay GPU (SwiftShader) y corren tres
+  ficheros a la vez, así que montar el relieve bloquea la página varios
+  segundos. Nunca esperas fijas ni eventos lanzados al acabar «load»: se
+  espera a la señal de la página, `main[data-escena]` en «Vacía el mar»
+  (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
+  en la vista 3D (vista-3d.js).
 
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 

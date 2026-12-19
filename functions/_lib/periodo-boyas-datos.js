@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-18T09:37:29.487Z",
+ "generado": "2026-12-19T12:42:18.988Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.25
+  "medio": 1.27
  },
  "boyas": [
   {
@@ -14,7 +14,7 @@ export default {
    "lon": -5.66,
    "n": 197,
    "pico": null,
-   "medio": 1.283
+   "medio": 1.318
   },
   {
    "codigo": 1101,
@@ -23,25 +23,25 @@ export default {
    "lon": -1.89,
    "n": 217,
    "pico": null,
-   "medio": 1.306
+   "medio": 1.324
   },
   {
    "codigo": 1103,
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 214,
+   "n": 215,
    "pico": null,
-   "medio": 1.25
+   "medio": 1.275
   },
   {
    "codigo": 1239,
    "nombre": "Langosteira (A Coruña)",
    "lat": 43.35,
    "lon": -8.56,
-   "n": 216,
+   "n": 212,
    "pico": null,
-   "medio": 1.25
+   "medio": 1.274
   },
   {
    "codigo": 1414,
@@ -50,7 +50,7 @@ export default {
    "lon": -15.39,
    "n": 217,
    "pico": null,
-   "medio": 1.122
+   "medio": 1.14
   },
   {
    "codigo": 1421,
@@ -59,7 +59,7 @@ export default {
    "lon": -16.23,
    "n": 217,
    "pico": null,
-   "medio": 1.3
+   "medio": 1.364
   },
   {
    "codigo": 1500,
@@ -68,7 +68,7 @@ export default {
    "lon": -5.59,
    "n": 216,
    "pico": null,
-   "medio": 0.524
+   "medio": 0.522
   },
   {
    "codigo": 1504,
@@ -77,7 +77,7 @@ export default {
    "lon": -5.42,
    "n": 217,
    "pico": null,
-   "medio": 1.091
+   "medio": 1.013
   },
   {
    "codigo": 1512,
@@ -86,25 +86,25 @@ export default {
    "lon": -5.33,
    "n": 217,
    "pico": null,
-   "medio": 1.25
+   "medio": 1.266
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 206,
+   "n": 208,
    "pico": null,
-   "medio": 1.196
+   "medio": 1.188
   },
   {
    "codigo": 1712,
    "nombre": "Tarragona",
    "lat": 41.07,
    "lon": 1.19,
-   "n": 215,
+   "n": 217,
    "pico": null,
-   "medio": 1.324
+   "medio": 1.295
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 217,
    "pico": null,
-   "medio": 1.444
+   "medio": 1.437
   },
   {
    "codigo": 2136,
@@ -122,16 +122,16 @@ export default {
    "lon": -3.04,
    "n": 217,
    "pico": null,
-   "medio": 1.328
+   "medio": 1.355
   },
   {
    "codigo": 2242,
    "nombre": "Cabo Peñas",
    "lat": 43.72,
    "lon": -6.16,
-   "n": 216,
+   "n": 217,
    "pico": null,
-   "medio": 1.293
+   "medio": 1.296
   },
   {
    "codigo": 2244,
@@ -140,7 +140,7 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.302
+   "medio": 1.301
   },
   {
    "codigo": 2246,
@@ -149,7 +149,7 @@ export default {
    "lon": -9.21,
    "n": 217,
    "pico": null,
-   "medio": 1.276
+   "medio": 1.277
   },
   {
    "codigo": 2248,
@@ -167,7 +167,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.133
+   "medio": 1.118
   },
   {
    "codigo": 2442,
@@ -176,7 +176,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.22
+   "medio": 1.227
   },
   {
    "codigo": 2446,
@@ -185,7 +185,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 0.935
+   "medio": 0.938
   },
   {
    "codigo": 2548,
@@ -194,7 +194,7 @@ export default {
    "lon": -2.19,
    "n": 217,
    "pico": null,
-   "medio": 1.23
+   "medio": 1.186
   },
   {
    "codigo": 2610,
@@ -203,7 +203,7 @@ export default {
    "lon": -0.7,
    "n": 217,
    "pico": null,
-   "medio": 0.909
+   "medio": 1.065
   },
   {
    "codigo": 2720,
@@ -212,7 +212,7 @@ export default {
    "lon": 1.47,
    "n": 217,
    "pico": null,
-   "medio": 1.104
+   "medio": 1.112
   },
   {
    "codigo": 2798,
@@ -221,7 +221,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.315
+   "medio": 1.286
   },
   {
    "codigo": 2820,
@@ -230,7 +230,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.197
+   "medio": 1.167
   },
   {
    "codigo": 2838,
@@ -239,7 +239,7 @@ export default {
    "lon": 4.29,
    "n": 217,
    "pico": null,
-   "medio": 1.271
+   "medio": 1.255
   }
  ]
 };
