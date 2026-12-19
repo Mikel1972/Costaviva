@@ -41,6 +41,16 @@ async function contexto(locale = "es-ES") {
   return { ctx, balizas };
 }
 
+// Montar el relieve y compilar sus sombreadores con SwiftShader (CI sin GPU,
+// varios Chromium a la vez) bloquea el hilo de la página varios segundos
+// justo después de «load»: un evento lanzado entonces dispara su temporizador
+// de 1,2 s con mucho retraso y la espera de 4 s fallaba a veces. Se espera a la
+// señal de vacia-el-mar.js (main[data-escena] = «lista», o «sin-webgl» si no
+// hay WebGL) antes de vaciar el mar.
+const ESCENA_MS = 60000, FLOTA_MS = 8000;
+const escenaLista = (p) => p.waitForSelector("main[data-escena]", { state: "attached", timeout: ESCENA_MS });
+const vaciar = (p) => p.evaluate(() => document.dispatchEvent(new CustomEvent("vacia:nivel", { detail: { fase: "vaciado" } })));
+
 test("móvil: la llamada fija siempre está; la flotante sale al vaciar el mar, sin tapar la escena, y se cierra", async () => {
   const { ctx, balizas } = await contexto();
   const { pagina, errores } = await abrir(ctx, "/vacia-el-mar/cantabria");
@@ -52,9 +62,10 @@ test("móvil: la llamada fija siempre está; la flotante sale al vaciar el mar, 
   while (!balizas.some((b) => b.ruta === "/vacia-el-mar/cantabria") && Date.now() < fin) await pagina.waitForTimeout(50);
   assert.ok(balizas.some((b) => !b.paso && b.ruta === "/vacia-el-mar/cantabria"), "baliza de la visita");
   // El mar se ha vaciado del todo (lo avisa vacia-el-mar.js).
-  await pagina.evaluate(() => document.dispatchEvent(new CustomEvent("vacia:nivel", { detail: { fase: "vaciado" } })));
+  await escenaLista(pagina);
+  await vaciar(pagina);
   const flota = pagina.locator("#cta-flota");
-  await flota.waitFor({ state: "visible", timeout: 4000 });
+  await flota.waitFor({ state: "visible", timeout: FLOTA_MS });
   await pagina.waitForTimeout(500); // fin de la animación de entrada
   assert.match(await flota.innerText(), /¿Cuándo pescar aquí\?[\s\S]*14 días gratis, sin tarjeta/);
   // Abajo y compacta: deja a la vista casi toda la escena.
@@ -90,12 +101,14 @@ test("móvil: en inglés (NZ) también, a /empieza en inglés con la campaña de
   const { ctx } = await contexto("en-NZ");
   const { pagina, errores } = await abrir(ctx, "/en/drain-the-sea/kaikoura");
   assert.equal(await pagina.locator("#cta-alta a.boton-alta").getAttribute("href"), "/empieza?lang=en&utm_source=vacia&utm_campaign=vacia-nz-kaikoura");
-  await pagina.evaluate(() => document.dispatchEvent(new CustomEvent("vacia:nivel", { detail: { fase: "vaciado" } })));
-  await pagina.locator("#cta-flota").waitFor({ state: "visible", timeout: 4000 });
+  await escenaLista(pagina);
+  await vaciar(pagina);
+  await pagina.locator("#cta-flota").waitFor({ state: "visible", timeout: FLOTA_MS });
   assert.match(await pagina.locator("#cta-flota").innerText(), /When to fish here\?[\s\S]*14-day free trial, no card/);
   // Grabando un reel (?grabar=1) no sale nunca.
   const { pagina: grabando } = await abrir(ctx, "/en/drain-the-sea/kaikoura?grabar=1");
-  await grabando.evaluate(() => document.dispatchEvent(new CustomEvent("vacia:nivel", { detail: { fase: "vaciado" } })));
+  await escenaLista(grabando);
+  await vaciar(grabando);
   await grabando.waitForTimeout(1600);
   assert.equal(await grabando.locator("#cta-flota").isVisible(), false);
   assert.deepEqual(errores, []);

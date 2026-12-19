@@ -867,6 +867,12 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   a producción. Al cambiar algo visible, añade su prueba ahí.
   Accesibilidad básica (2026-12-02): axe-core (versión fija, `test/navegador/accesibilidad.mjs`; comun web-y-despliegue.md W17) pone en rojo imágenes sin alt, campos sin etiqueta, botones/enlaces sin nombre y `<html>` sin lang; el contraste solo avisa. Un `<div class="…-label">` no etiqueta su campo: `<label for>` o `aria-label`. En local, además de
   playwright: `npm i --no-save --no-package-lock axe-core@4.10.3`.
+  Escenas 3D (2026-12-19): en CI no hay GPU (SwiftShader) y corren tres
+  ficheros a la vez, así que montar el relieve bloquea la página varios
+  segundos. Nunca esperas fijas ni eventos lanzados al acabar «load»: se
+  espera a la señal de la página, `main[data-escena]` en «Vacía el mar»
+  (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
+  en la vista 3D (vista-3d.js).
 
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 

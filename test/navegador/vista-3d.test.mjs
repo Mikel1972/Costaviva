@@ -121,8 +121,12 @@ test("móvil: en la vista 3D, «🌊 Vaciar el mar» baja el mar frente a Getari
   const boton = pagina.locator("#v3dVaciar");
   await boton.waitFor({ state: "visible" });
   assert.equal((await boton.textContent()).trim(), "🌊 Vaciar el mar");
-  // Que se dibuje el relieve antes de mirar el fondo.
-  await pagina.waitForTimeout(CAPTURAS ? 9000 : 2500);
+  // Que se dibuje el relieve antes de mirar el fondo: el primer «idle» del
+  // mapa (vista-3d.js pone data-relieve). Con SwiftShader en CI tarda segundos,
+  // y una espera fija de 2,5 s hacía que el botón esperase al relieve y el
+  // panel llegase tarde a veces.
+  await pagina.waitForSelector('.vista-3d[data-relieve="listo"]', { state: "attached", timeout: 60000 });
+  if (CAPTURAS) await pagina.waitForTimeout(9000);
   if (CAPTURAS) {
     await pagina.evaluate(() => document.querySelector(".vista-3d-ayuda")?.classList.add("oculta"));
     await pagina.waitForTimeout(700);
