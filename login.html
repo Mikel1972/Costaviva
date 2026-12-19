@@ -357,11 +357,11 @@
      para centrar el mapa de index.html la primera vez que entra. -->
 <div class="caja" id="cajaRegistroDatos" style="display:none;">
   <!-- Navegador de dentro de una app (2026-12-19, iPhone de Mikel desde
-       Instagram): ahí Google pide la contraseña a mano. Aviso para abrirlo en
-       Safari/Chrome y, debajo, el email primero (assets/js/navegador-app.js). -->
+       Instagram): ahí Google pide la contraseña a mano. Una línea discreta
+       (un enlace, no otro botón: la llamada es «Empezar gratis») para abrirlo
+       en Safari/Chrome y, debajo, el email primero (assets/js/navegador-app.js). -->
   <div class="aviso-app" id="avisoApp">
-    <p class="aviso-app-titulo" data-navegador-titulo></p>
-    <button type="button" id="btnAbrirNavegador" data-abrir-navegador></button>
+    <button type="button" id="btnAbrirNavegador" data-abrir-navegador data-navegador-titulo></button>
     <p class="aviso-app-pista" data-pista-navegador hidden aria-live="polite"></p>
   </div>
   <h1 data-i18n="login.crear_cuenta">Crear cuenta</h1>
