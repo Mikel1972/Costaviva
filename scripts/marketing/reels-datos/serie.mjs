@@ -100,8 +100,8 @@ export function lineaSerie(reel, valores, ahora = Date.now(), metricas = METRICA
   return l;
 }
 
-// Día de Madrid (AAAA-MM-DD), el de visitas_publicas (pura). Madrid a
-// propósito: contar_visita_publica guarda el día en Europe/Madrid.
+// Día de Madrid (AAAA-MM-DD), el de visitas_publicas (pura). Es a propósito:
+// contar_visita_publica guarda el día en hora de Madrid.
 export function diaMadrid(fecha = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(fecha));
 }
