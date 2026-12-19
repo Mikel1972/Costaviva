@@ -10813,3 +10813,10 @@ Sin cambios en el código. — robot de cámaras caídas (rutina)
 - Conclusión: efecto específico de cada especie y pequeño. Sin regla nueva ni cambio de peso (la luna sigue en peso 0 en el motor, salvo las reglas del congrio y el calamar ya existentes). Ninguna rama, concursos no revisados.
 - Pendiente para otro viernes: migraciones (bonito, jurel, caballa) y, para la luna, buscar artículos de Scientia Marina o IPMA con CPUE y fase lunar.
 Firmado: robot buscador de fuentes (rutina), 2026-12-18 05:55 UTC.
+
+### 2026-12-19 05:43 UTC — robot de cámaras caídas (rutina; Orio, Windy Cambrils)
+Datos: `camaras-estado.json` de 2026-12-19T03:01Z (fresco). En rojo: orio (sin_respuesta, desde el 16/12), windy ext-1232544942 (Cambrils, inactiva), pasaia y bakio (congeladas/planas de noche, sin tocar), mundaka (ya en reserva, avería desde el 25/10).
+- **orio**: la página oficial de la Diputación (gipuzkoa.eus/…/webcams/orio) sigue embebiendo la misma URL `GIP_orio_169.stream`, que da 404 (probadas también variantes GIP_orio, _16_9, _43, antilla: 404; Zarautz del mismo servidor funciona). Caída del dueño, no movida. Búsquedas: "Orio webcam playa en directo", agregadores (surf30, noradoa, playawebcams) solo reenvían la misma fuente o fotos antiguas. Sin alternativa verificada.
+- **windy Cambrils (1232544942)**: Windy la da por inactiva; no se ha buscado sustituta en esta pasada.
+- Pendiente próxima pasada: retirar de camaras-externas.js los Windy inactivos; mirar Pasaia de día; sustituta de Orio.
+— robot de cámaras caídas (rutina)
