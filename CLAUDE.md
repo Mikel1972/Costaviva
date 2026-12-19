@@ -390,6 +390,16 @@ y por fuente) y altas del día (`auth.users`). Token caducado o límite de Meta:
 aviso y se salta esa cuenta, nunca rojo por un reel. No toca `metricas.mjs`
 (hitos h24/h72). Test: `test/reels-serie.test.js`. Los gráficos, después.
 
+## Reel «temporal» en portugués (2026-12-19, temporal en Portugal, @costaviva.pt)
+
+`pt-nazare` y `pt-setubal` admiten `temporal` además de `vacia`. Textos en
+portugués europeo en `formatos/temporal.mjs` (`piePt`, «à Nazaré»/«frente a
+Peniche» con `ARTIGO_PT`) y días/meses/coma decimal en `formato.mjs`. El pie
+lleva ya la línea 📊 (`LINEA_MAS_DATOS.pt`) de 2.º párrafo porque la cuenta PT
+aún no está conectada y se sube a mano; enlace `/empieza?lang=pt` (no existe
+`/pt/empieza`). Glosario: «pesqueiro», nunca «spot». Test en
+`test/reels-datos.test.js`.
+
 ## Reels de datos: sello «previsión» o «datos reales» (2026-12-19, Mikel)
 
 Todo el reel del robot de reels de datos (menos el cierre) lleva arriba a la

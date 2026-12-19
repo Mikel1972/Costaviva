@@ -14,6 +14,7 @@
 // pleamar (nivel del mar de IBI). `guionCosta`, abajo.
 import { num, horaLocal, metros } from "../formato.mjs";
 import { cierre } from "./textos.mjs";
+import { LINEA_MAS_DATOS } from "../../pieza-issue.mjs";
 
 export const UMBRAL = { atlantico: 4.0, mediterraneo: 3.0, kmPueblo: 25, margenHoras: 3 };
 const COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
@@ -39,15 +40,28 @@ export function hayTemporal(cifras, zona, publicacion = null) {
 
 const a = (lugar) => `a ${lugar}`.replace(/^a el /, "al ");
 
+// Portugués europeo (2026-12-19, temporal en Portugal, cuenta @costaviva.pt):
+// «à Nazaré» (la Nazaré lleva artículo; Peniche y São Martinho, no).
+const ARTIGO_PT = { "Nazaré": "a" };
+const aPt = (lugar) => `a ${lugar}`.replace(/^a a /, "à ").replace(/^a o /, "ao ");
+const frentePt = (pueblo) => (ARTIGO_PT[pueblo] === "a" ? `frente à ${pueblo}` : `frente a ${pueblo}`);
+// Cierre de seguridad, como CIERRE_COSTA (Mikel, 2026-12-18): en el texto; en
+// el vídeo, la versión corta (una línea en el cierre).
+export const CIERRE_PT = "Este fim de semana, desfrute da beleza do mar… à distância.";
+const CIERRE_PT_CORTO = "Desfrute do mar… à distância";
+
 export function guion(cifras, zona, opciones = {}) {
   if (cifras?.modo === "costa") return guionCosta(cifras, zona, opciones);
   if (!hayTemporal(cifras, zona, opciones.publicacion || null)) return null;
   const idioma = zona.idioma;
   const es = idioma === "es";
+  const pt = idioma === "pt";
   const tz = zonaHoraria(zona);
   const p = cifras.pico;
   const loc = horaLocal(p.hora, tz, idioma);
   const n = cifras.horas.length;
+  const Dia = `${loc.dia[0].toUpperCase()}${loc.dia.slice(1)}`;
+  const t = (txEs, txEn, txPt) => (es ? txEs : pt ? txPt : txEn);
   return {
     formato: "temporal",
     zona: zona.id,
@@ -59,13 +73,13 @@ export function guion(cifras, zona, opciones = {}) {
     ventana: { desde: cifras.horas[0], hasta: cifras.horas.at(-1), dias: n },
     fechasTexto: cifras.horas.map((h) => horaLocal(h, tz, idioma).corto),
     valoresTexto: cifras.lectura.map((x) => metros(x, idioma)),
-    etiquetaValor: es ? `Ola frente a ${p.pueblo}` : `Swell off ${p.pueblo}`,
-    pregunta: es ? `¿Cuándo llega el temporal ${a(zona.lugar)}?` : `When does the big swell hit ${zona.lugar}?`,
-    respuesta: es ? `${loc.dia[0].toUpperCase()}${loc.dia.slice(1)}, ${loc.hora}: ${metros(p.valor, idioma)}` : `${loc.dia} ${loc.hora}: ${metros(p.valor, idioma)}`,
-    respuestaSub: es ? `frente a ${p.pueblo} · previsión del modelo` : `off ${p.pueblo} · model forecast`,
+    etiquetaValor: t(`Ola frente a ${p.pueblo}`, `Swell off ${p.pueblo}`, `Ondulação ${frentePt(p.pueblo)}`),
+    pregunta: t(`¿Cuándo llega el temporal ${a(zona.lugar)}?`, `When does the big swell hit ${zona.lugar}?`, `Quando chega o temporal ${aPt(zona.lugar)}?`),
+    respuesta: t(`${Dia}, ${loc.hora}: ${metros(p.valor, idioma)}`, `${loc.dia} ${loc.hora}: ${metros(p.valor, idioma)}`, `${Dia}, ${loc.hora}: ${metros(p.valor, idioma)}`),
+    respuestaSub: t(`frente a ${p.pueblo} · previsión del modelo`, `off ${p.pueblo} · model forecast`, `${frentePt(p.pueblo)} · previsão do modelo`),
     marcadores: [{ lon: p.lon, lat: p.lat, tipo: "calida", siempre: true }],
-    cierre: cierre(es ? "es" : "en", { es: "El mar cambia cada hora", en: "The sea changes every hour" }),
-    creditos: [es ? `Previsión: ${COPERNICUS}` : `Forecast: ${COPERNICUS}`, `doi.org/${cifras.doi} · ${es ? "Costa" : "Coastline"}: GEBCO`],
+    cierre: cierre(es ? "es" : pt ? "pt" : "en", { es: "El mar cambia cada hora", en: "The sea changes every hour", pt: CIERRE_PT_CORTO }),
+    creditos: [t(`Previsión: ${COPERNICUS}`, `Forecast: ${COPERNICUS}`, `Previsão: ${COPERNICUS}`), `doi.org/${cifras.doi} · ${t("Costa", "Coastline", "Costa")}: GEBCO`],
     datos: { ...p, local: loc, max_mar_adentro: cifras.max_mar_adentro, desde: horaLocal(cifras.horas[0], tz, idioma), hasta: horaLocal(cifras.horas.at(-1), tz, idioma) },
   };
 }
@@ -198,6 +212,7 @@ function pieCosta(gu, zona, cifras, { campana, red }) {
 
 export function pie(gu, zona, cifras, { campana, red = "instagram" }) {
   if (gu.modo === "costa") return pieCosta(gu, zona, cifras, { campana, red });
+  if (gu.idioma === "pt") return piePt(gu, zona, cifras, { campana, red });
   const es = gu.idioma === "es";
   const d = gu.datos;
   const enlace = `costaviva.org/empieza?utm_source=${red}&utm_medium=social&utm_campaign=${campana}`;
@@ -229,6 +244,28 @@ export function pie(gu, zona, cifras, { campana, red = "instagram" }) {
   return lineas.join("\n\n");
 }
 
+// Texto en portugués europeo (2026-12-19). Nunca «dados reais» de la
+// previsión: la línea 📊 habla de los datos de la web (boias, marés…).
+// No hay /pt/empieza: el alta en portugués es /empieza?lang=pt. La línea 📊
+// va ya en el 2.º párrafo (se sube a mano; conMasDatos no la duplica).
+function piePt(gu, zona, cifras, { campana, red }) {
+  const d = gu.datos;
+  const enlace = `costaviva.org/empieza?lang=pt&utm_source=${red}&utm_medium=social&utm_campaign=${campana}`;
+  const modelo = cifras.modelo === "IBI" ? "modelo de ondulação IBI" : "modelo global de ondulação";
+  const tags = [...(zona.hashtags || []).filter((h) => h !== "#pescaportugal"), "#ondas", "#temporal", "#pesca", "#costaviva"];
+  return [
+    `${gu.pregunta} 🌊 Pico de ${num(d.valor, "pt")} m ${frentePt(d.pueblo)}, ${d.local.dia} por volta das ${d.local.hora}.`,
+    LINEA_MAS_DATOS.pt,
+    `É a previsão oficial de ondulação, hora a hora, do ${modelo} do Copernicus Marine (UE), de ${d.desde.corto} a ${d.hasta.corto} (hora de Portugal continental). Ao largo, ondas de até ${num(d.max_mar_adentro, "pt")} m de altura significativa.`,
+    "A altura significativa é a média do terço das ondas mais altas: algumas ondas isoladas serão bem maiores. É uma previsão e pode mudar: consulte os avisos oficiais do IPMA antes de sair.",
+    CIERRE_PT,
+    "Envie isto a quem pesca consigo 🎣",
+    `🔗 Veja quando o mar está bom no seu pesqueiro · 14 dias grátis, sem cartão: ${enlace}${red === "instagram" ? " (ou no link da bio)" : ""}`,
+    `Previsão: ${COPERNICUS} (doi.org/${cifras.doi}). Costa: ${GEBCO}.`,
+    [...new Set(tags)].join(" "),
+  ].join("\n\n");
+}
+
 export function porque(gu, cifras) {
   if (gu.modo === "costa") {
     return [
@@ -245,7 +282,7 @@ export function porque(gu, cifras) {
 export default {
   id: "temporal",
   porque,
-  nombre: { es: "temporal", en: "storm swell" },
+  nombre: { es: "temporal", en: "storm swell", pt: "temporal" },
   // `soloAMano` (costa-norte): solo si se pide la zona (robot.mjs y aprendizaje.mjs).
   zonas: (z) => (z.formatos || ["sst", "temporal"]).includes("temporal"),
   // Solo cuando la previsión trae temporal: el robot mira todas las zonas del
