@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-19T00:37:38.226Z",
+ "actualizado": "2026-12-19T01:07:32.328Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -12,7 +12,7 @@
   },
   {
    "clave": "donostia",
-   "alto": 4,
+   "alto": 3,
    "bajo": 0,
    "spots": [
     "donostia"
