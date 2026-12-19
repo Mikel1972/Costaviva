@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-19T09:09:33.566Z",
+ "actualizado": "2026-12-19T09:39:40.801Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 8,
+   "alto": 9,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -12,7 +12,7 @@
   },
   {
    "clave": "hondarribia",
-   "alto": 13,
+   "alto": 14,
    "bajo": 0,
    "spots": [
     "hondarribia"
@@ -20,7 +20,7 @@
   },
   {
    "clave": "deba",
-   "alto": 10,
+   "alto": 11,
    "bajo": 0,
    "spots": [
     "lekeitio"
@@ -29,49 +29,13 @@
   {
    "clave": "orio",
    "alto": 0,
-   "bajo": 6,
+   "bajo": 8,
    "spots": [
     "orio"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T09:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-12T09:09:49.289Z"
-  },
-  {
-   "slug": "mutriku",
-   "camara": "mutriku",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-12T09:09:49.289Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-12T09:09:49.289Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-12T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-12T09:09:49.289Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1565,6 +1529,51 @@
    "antes": 1,
    "referencia": 0.8,
    "visto": "2026-12-19T06:37:36.212Z"
+  },
+  {
+   "slug": "lekeitio",
+   "camara": "deba",
+   "tipo": "alto",
+   "horaISO": "2026-12-20T09:00",
+   "antes": 1.5,
+   "referencia": 1.3,
+   "visto": "2026-12-19T09:39:40.801Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-20T09:00",
+   "antes": 3.2,
+   "referencia": 2.8,
+   "visto": "2026-12-19T09:39:40.801Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-19T15:00",
+   "antes": 1,
+   "referencia": null,
+   "visto": "2026-12-19T09:39:40.801Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-20T09:00",
+   "antes": 1.4,
+   "referencia": null,
+   "visto": "2026-12-19T09:39:40.801Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-20T09:00",
+   "antes": 1,
+   "referencia": 0.8,
+   "visto": "2026-12-19T09:39:40.801Z"
   }
  ]
 }
