@@ -20,7 +20,7 @@ import { fetchConTiempo, TIEMPO } from "../../../functions/_lib/fetch-con-tiempo
 import { ESTACIONES_AEMET } from "../../../functions/prevision.js";
 import {
   PUNTOS, franja, dentroDeVentana, lecturasBoyas, lecturaNazare, lecturasEstaciones, soloNuevas, claveLectura,
-  valoresEnHora, serieEnVentana, unidades, tocaPrevisionCompleta, nombrePrevision, urlMarine, urlForecast,
+  valoresEnHora, serieEnVentana, unidades, tocaPrevisionCompleta, nombrePrevision, urlMarine, urlForecast, filasOrilla,
 } from "./lib.mjs";
 import { grabarFotogramas } from "./fotogramas.mjs";
 
@@ -87,6 +87,12 @@ async function main() {
   if (prevision && !est.length) errores.push("/prevision sin estacionesAemet");
   const nuevasEst = soloNuevas(est, leerJsonl(fE).map(claveLectura)).map((l) => ({ grabado: fr, ...l }));
   anadir(fE, nuevasEst);
+
+  // 1b) Nuestra estimación EN LA ORILLA de cada spot de la costa del temporal
+  // (2026-12-19, Mikel: «utilizar este temporal para validar nuestras
+  // estimaciones en costa con las reales»). Se compara después con las boyas
+  // costeras y las cámaras. Toda la costa del temporal: Galicia entera (desde A Guarda), Asturias, Cantabria y Euskadi (lat ≥ 41,8).
+  if (prevision?.spots) anadir(join(dir, "orilla-spots.jsonl"), filasOrilla(prevision, fr));
 
   // 2) Nuestra previsión en cada boya.
   const enHora = [];

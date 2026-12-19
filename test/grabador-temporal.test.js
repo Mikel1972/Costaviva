@@ -136,3 +136,22 @@ test("workflow: guarda de fecha, [skip ci], fotogramas solo en artefacto de 14 d
   assert.match(yml, /AUTOMATION_PAUSED/);
   assert.match(yml, /cancel-in-progress: false/);
 });
+
+test("orilla: una fila por spot de la costa norte con la estimación de /prevision", async () => {
+  const { filasOrilla } = await import("../scripts/temporal/grabador/lib.mjs");
+  const prevision = {
+    camaras: { donostia: { sinSenal: false } },
+    spots: [
+      { slug: "donostia", lat: 43.32, lon: -1.98, zonaOleaje: { orilla: { camara: "donostia", propia: true, n: 76 } },
+        bloques: [{ horaISO: "2026-12-19T12:00", altura: [0.6, 0.7], alturaMarAbierto: [3.4, 3.7], periodo: 13, coefCosta: 0.176, marDeFondo: { altura: 3, alturaOrilla: 0.6, periodo: 14, subida: 1.2, nivel: "moderada" } }] },
+      { slug: "malaga", lat: 36.7, lon: -4.4, bloques: [{}] },
+    ],
+  };
+  const f = filasOrilla(prevision, "2026-12-19T12:00:00Z");
+  assert.equal(f.length, 1);
+  assert.equal(f[0].spot, "donostia");
+  assert.deepEqual(f[0].orilla, [0.6, 0.7]);
+  assert.equal(f[0].camara, "donostia");
+  assert.equal(f[0].nCalibracion, 76);
+  assert.equal(f[0].camaraEstado, "ok");
+});

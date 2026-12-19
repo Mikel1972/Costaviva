@@ -206,3 +206,23 @@ export function urlsDeWebcam(entrada) {
     .map((x) => (typeof x === "string" ? x : x?.url))
     .filter((u) => typeof u === "string" && /^https:\/\//.test(u));
 }
+
+// Una fila por spot de la costa norte con lo que /prevision dice ahora.
+export function filasOrilla(prevision, fr) {
+  return (prevision.spots || [])
+    .filter((s) => s.lat >= 41.8 && s.lon >= -10 && s.lon <= -1.5)
+    .map((s) => {
+      const b = (s.bloques || [])[0] || {};
+      const o = s.zonaOleaje?.orilla || {};
+      return {
+        franja: fr, spot: s.slug, lat: s.lat, lon: s.lon, hora: b.horaISO,
+        orilla: b.altura ?? null, marAbierto: b.alturaMarAbierto ?? null, periodo: b.periodo ?? null, dirOla: b.dirOla ?? null,
+        coefCosta: b.coefCosta ?? null, coefAbrigo: b.coefAbrigo ?? null, factorPlazo: b.factorPlazo ?? null,
+        marDeFondo: b.marDeFondo ? { altura: b.marDeFondo.altura, alturaOrilla: b.marDeFondo.alturaOrilla, periodo: b.marDeFondo.periodo, subida: b.marDeFondo.subida, nivel: b.marDeFondo.nivel } : null,
+        camara: o.camara ?? null, camaraPropia: o.propia ?? null, nCalibracion: o.n ?? null,
+        orillaFiable: b.orillaFiable ?? o.fiable ?? null,
+        camaraEstado: prevision.camaras?.[o.camara] ? (prevision.camaras[o.camara].sinSenal ? `sin_senal:${prevision.camaras[o.camara].motivo || ""}` : "ok") : null,
+      };
+    });
+}
+
