@@ -162,10 +162,13 @@ const p = await ctx.newPage();
 // (profundidades del fondo del cañón, de los datos) y `desde`/`hasta`.
 const farol = ZONAS_REEL[zona]?.farol;
 const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...(ZONAS_REEL[zona]?.marcas || []).map((m) => ({ tipo: "rasgo", ...m }))];
-if (marcas.length) {
+// `ocultar` (Asturias v2, 20/12): etiquetas de la página que no salen en el reel.
+const ocultar = ZONAS_REEL[zona]?.ocultar || [];
+if (marcas.length || ocultar.length) {
   const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
   await p.route(`**/assets/vacia-el-mar/zonas/${zona}.json*`, (route) => {
     const Dz = JSON.parse(readFileSync(join(RAIZ, "assets/vacia-el-mar/zonas", `${zona}.json`), "utf8"));
+    Dz.etiquetas = Dz.etiquetas.filter((e) => !ocultar.includes(e.texto));
     for (const m of marcas) Dz.etiquetas.unshift({ texto: m.texto, sub: m.sub ?? null, tipo: m.tipo, x: m.x, y: m.y, alt_m: m.alt_m ?? 0 });
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Dz) });
   });

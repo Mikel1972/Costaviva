@@ -319,8 +319,29 @@ export function guionCiudadCanon(cfg) {
 //             ver llenarse la bahía, la plataforma y el cañón; 24,5-25 quieto.
 // Luego el cierre de 2 s (27 s en total).
 export const TIEMPOS_COSTA = { gancho: 3, vaciar: [0, 3.5], aereo: [0, 3.5], ir: [3.5, 6], recorrer: [6, 13], subir: [13, 15], volar: [15, 17.5], girar: [17.5, 19.5], llenar: [19.5, 24.5], duracion: 25 };
-export function guionCostaCanon(cfg) {
+// Variante «dos cañones» (2026-12-20, Mikel con el reel de Asturias:
+// «Cuando se vacía el mar, tiene que ir por un cañón y volver por el otro,
+// siempre desde una altura superior al cañón para que no se vea todo azul»).
+// Con `vuelta` en la zona, `eje` es un solo vuelo en U: baja por un cañón
+// mar adentro hasta donde se junta con el otro (`vuelta.en`, [x, y]) y vuelve
+// por el otro hacia la costa. En la vuelta la cámara sube (`vuelta.d`,
+// `vuelta.elev`) para ver los dos cañones juntos, y sale el rótulo
+// `vuelta.texto`/`vuelta.sub` (en `tiempos.volver`, calculado: el momento en
+// que el vuelo pasa por la junta). Sin `vuelta`, el patrón de siempre.
+// Ritmo constante en el tramo (rampas del 15 %).
+const constante = (x) => { x = Math.min(Math.max(x, 0), 1); const r = 0.15, vmax = 1 / (1 - r);
+  if (x < r) return vmax * x * x / (2 * r); if (x > 1 - r) return 1 - vmax * (1 - x) * (1 - x) / (2 * r); return vmax * (x - r / 2); };
+export function tiemposCostaCanon(cfg) {
   const T = { ...TIEMPOS_COSTA, ...(cfg.tiempos || {}) };
+  if (!cfg.vuelta) return T;
+  // Momento en que el vuelo pasa por la junta (inversa de `constante`).
+  const kJ = fraccionEje(cfg.eje, cfg.vuelta.en);
+  let a = 0, b = 1;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (constante(m) < kJ) a = m; else b = m; }
+  return { ...T, volver: +(T.recorrer[0] + a * (T.recorrer[1] - T.recorrer[0])).toFixed(2) };
+}
+export function guionCostaCanon(cfg) {
+  const T = tiemposCostaCanon(cfg);
   const { eje, zEje, puerto } = cfg;
   const dEje = cfg.dEje ?? 10, elevEje = cfg.elevEje ?? 30, sobreFondo = cfg.sobreFondo ?? 0;
   const dPuerto = cfg.dPuerto ?? 6, elevPuerto = cfg.elevPuerto ?? 36;
@@ -329,20 +350,39 @@ export function guionCostaCanon(cfg) {
   const dGiro = cfg.dGiro ?? dPuerto;
   const [cx, cy, cd, ce] = cfg.cielo;                  // arriba, al salir de la cabecera
   const [fx, fy, fd, fe] = cfg.finalLlenado;           // encuadre al terminar de llenarse
+  // `ventanaRumbo`: fracción del eje a cada lado para el rumbo (en U, menos:
+  // si no, en la vuelta se mira de lado durante medio cañón).
+  const vR = cfg.ventanaRumbo ?? 0.18;
   const rumboEn = (k) => {
-    const a = puntoEje(eje, Math.max(k - 0.18, 0)), b = puntoEje(eje, Math.min(k + 0.18, 1));
+    const a = puntoEje(eje, Math.max(k - vR, 0)), b = puntoEje(eje, Math.min(k + vR, 1));
     return Math.atan2(-(b[0] - a[0]), b[1] - a[1]) * 180 / Math.PI;
   };
-  const r0 = rumboEn(0), rFin = rumboEn(1);
+  // `rumbosEje` ([[k, rumbo], …], Asturias v2): la cámara gira alrededor del
+  // punto mirado mientras recorre el eje, en vez de mirar hacia donde va. Bajando
+  // mar adentro, mirar adelante es todo fondo abisal azul: se gira poco a poco
+  // hasta mirar a la costa (la plataforma y el otro cañón en el encuadre).
+  const RE = cfg.rumbosEje;
+  // Lineal entre claves y suavizado (media en ±0,06): sin tirones en las claves.
+  const rumboLineal = (k) => {
+    k = Math.min(Math.max(k, 0), 1);
+    let n = 1; while (n < RE.length - 1 && RE[n][0] < k) n++;
+    return mezcla(RE[n - 1][1], RE[n][1], (k - RE[n - 1][0]) / (RE[n][0] - RE[n - 1][0]));
+  };
+  const rumboKeys = (k) => { let a = 0; for (let i = -10; i <= 10; i++) a += rumboLineal(k + i * 0.006); return a / 21; };
+  const r0 = RE ? rumboKeys(0) : rumboEn(0), rFin = RE ? rumboKeys(1) : rumboEn(1);
+  // Rumbo continuo a lo largo del eje (en U gira más de 180°: sin desenrollar, saltaría).
+  const muestrasR = Array.from({ length: 201 }, (_, i) => rumboEn(i / 200));
+  for (let i = 1; i < muestrasR.length; i++) muestrasR[i] = muestrasR[i - 1] + angulo(muestrasR[i] - muestrasR[i - 1]);
+  const rumboCont = (k) => { const f = Math.min(Math.max(k, 0), 1) * 200, i = Math.min(Math.floor(f), 199); return mezcla(muestrasR[i], muestrasR[i + 1], f - i); };
+  // Vuelta en la junta: la cámara sube y se separa (campana alrededor de kJ).
+  const V = cfg.vuelta, kJ = V ? fraccionEje(eje, V.en) : 0, anchoV = V?.ancho ?? 0.12;
+  const campana = (k) => (V ? Math.exp(-0.5 * ((k - kJ) / anchoV) ** 2) : 0);
   // Volando a Santander se mira hacia donde se va; al llegar, la vuelta.
   const rIda = cfg.rumboIda ?? 180, rVuelta = cfg.rumboPuerto ?? 0;
   const zEn = (k) => valorEje(eje, zEje, k);
   const luzCanon = cfg.luzCanon ?? LUZ_PAGINA;
   const colorCanon = cfg.colorCanon ?? 1, colorAerea = cfg.colorAerea ?? 1, realceCanon = cfg.realceCanon ?? 0;
   const luzMezcla = (k) => LUZ_PAGINA.map((l, i) => mezcla(l, luzCanon[i], k));
-  // Ritmo constante en el tramo (rampas del 15 %).
-  const constante = (x) => { x = Math.min(Math.max(x, 0), 1); const r = 0.15, vmax = 1 / (1 - r);
-    if (x < r) return vmax * x * x / (2 * r); if (x > 1 - r) return 1 - vmax * (1 - x) * (1 - x) / (2 * r); return vmax * (x - r / 2); };
   return {
     duracion: T.duracion,
     contador: true,
@@ -365,7 +405,8 @@ export function guionCostaCanon(cfg) {
       if (t > T.recorrer[0]) {
         const k = constante((t - T.recorrer[0]) / (T.recorrer[1] - T.recorrer[0]));
         [x, y] = puntoEje(eje, k); z = zEn(k) + sobreFondo;
-        d = dEje; elev = elevEje; rumbo = r0 + angulo(rumboEn(k) - r0);
+        d = dEje; elev = elevEje; rumbo = RE ? rumboKeys(k) : V ? rumboCont(k) : r0 + angulo(rumboEn(k) - r0);
+        if (V) { const b = campana(k); d = mezclaLog(dEje, V.d, b); elev = mezcla(elevEje, V.elev, b); }
         luz = luzCanon; color = colorCanon; realce = realceCanon;
       }
       if (t > T.subir[0]) {
@@ -404,19 +445,72 @@ export function guionCostaCanon(cfg) {
 // puerto, sin primer plano borroso, rótulos legibles): solo esas las usa el
 // robot. Afinar con `grabar-reel.mjs <zona> x.mp4 --cuadros 0,330,540,690,760`.
 export const ZONAS_REEL = {
+  // v2 (2026-12-20, Mikel tras la v1: «Cuando se vacía el mar, tiene que ir
+  // por un cañón y volver por el otro, siempre desde una altura superior al
+  // cañón para que no se vea todo azul»). La v1 (guion tipo, PR #870/#879)
+  // tenía ~6 s de un solo color metida en el cañón, no se veía volver el mar
+  // y el cierre viejo. Patrón «costa-cañón» con `vuelta` (dos cañones en U).
+  // Los dos cañones salen de la rejilla (lo más hondo de cada franja de 1 km,
+  // EMODnet): el de Avilés (el del gacetero de Marine Regions, MRGID 36126,
+  // 43,917 N 6,317 O = x −29,4, y 10,1 km, junto a su eje) baja de −1.100 m
+  // frente a Cudillero hacia el noroeste y luego al norte; el otro, al este,
+  // nace en un collado a −500 m (x −16, y −1) y baja al norte. Se juntan a
+  // −4.550 m (x −23, y 30,3). Según la literatura (Gómez-Ballesteros et al.
+  // 2014) los otros cañones del sistema son El Corbiro y La Gaviera, al este
+  // del de Avilés, pero sin poder ubicarlos aquí con seguridad el segundo va
+  // sin nombre («el cañón de al lado»).
   asturias: {
-    revisado: true,
+    revisado: true,   // fotogramas mirados el 20/12 (v2, dos cañones)
+    patron: "costa-cañon",
     sitio: "el mar de Asturias",
-    gancho: "Un cañón de más de {n} m",
-    rasgo: { nombre: "el cañón de Avilés", frase: "…y bajamos al<br>cañón de Avilés", etiqueta: "Cañón de Avilés" },
+    // Cifra de los datos: la junta de los dos cañones, a −4.552 m en la rejilla.
+    gancho: "Dos cañones que se juntan<br>a más de 4.500 m",
+    rasgo: { nombre: "el cañón de Avilés", frase: "…bajamos por el<br>cañón de Avilés", etiqueta: "Cañón de Avilés" },
+    vuelta: { en: [-23, 30.3], texto: "…y volvemos por<br>el cañón de al lado", sub: "hacia la costa", d: 58, elev: 62, ancho: 0.12 },
+    salida: { texto: "…y volamos<br>a Cudillero", sub: null },
     lugarPuerto: "Cudillero",
     // Texto del pie del reel ({rasgo} = profundidad real, «más de 3.200 m de profundidad»).
-    historia: "Vaciamos el mar y bajamos al cañón de Avilés: un tajo submarino de {rasgo} que nace frente a Cabo Peñas. Luego vamos a Cudillero, con el mar a −40 m, y lo volvemos a llenar.",
-    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN)",
-    // De la cabecera, frente a Cabo Peñas, cañón abajo hacia el norte (de lejos:
-    // de cerca, el fondo de −3.000 a −4.800 m es un azul casi liso).
-    eje: [[1, -3], [-2, 6], [-7, 11], [-11, 17]],
-    ria: [-15.6, -28], puerto: [-15.8, -29.1], nivelPuerto: -40, dPuerto: 1.5, dEje: 34, elevEje: 42, dRia: 4,
+    historia: "Vaciamos el mar frente a Asturias y aparecen los cañones del sistema de Avilés. Bajamos por el cañón de Avilés, de {rasgo}, hasta donde se junta con el cañón de al lado, a más de 4.500 m, y volvemos por este hacia la costa, siempre por encima de sus paredes. Luego volamos a Cudillero, nos damos la vuelta y vemos cómo vuelve el mar, de lo más hondo hasta la orilla.",
+    datos: "EMODnet Bathymetry, Copernicus DEM, PNOA (IGN), Marine Regions",
+    // Un solo vuelo en U: cañón de Avilés abajo (de la cabecera, frente a
+    // Cudillero, a la junta) y el de al lado arriba (de la junta a su
+    // cabecera); 81 km. Lo más hondo de cada franja (datos de la zona).
+    eje: [[-20.2, -8], [-21.4, -5], [-23.5, -2], [-25, 1], [-27.1, 4], [-29.2, 6], [-31.3, 8], [-32.3, 10.5], [-31.3, 13], [-29.6, 15.5], [-28.9, 18], [-28.9, 20], [-27.8, 22], [-26.4, 24], [-25.4, 26], [-24.8, 28],
+      [-23, 30.3],
+      [-20.4, 28.2], [-17.5, 26], [-15.4, 24], [-13.9, 21.5], [-13.8, 19], [-14.6, 17.5], [-15.3, 14.5], [-15.7, 11], [-16.6, 8.8], [-18.1, 6.5], [-17, 4], [-15.8, 1.5], [-16, -1]],
+    // Lo más hondo a menos de 0,8 km de cada vértice (datos de la zona).
+    zEje: [-1110, -1250, -1500, -1670, -1870, -1970, -2060, -2190, -2400, -2700, -3120, -3280, -3750, -4000, -4220, -4490, -4650, -4290, -4070, -3840, -3530, -3240, -2710, -2180, -1570, -1240, -890, -780, -640, -520],
+    // Siempre alto, por encima de los bordes: cámara a 44 km y 58°, punto
+    // mirado 300 m sobre el fondo; en la junta sube (vuelta.d, vuelta.elev).
+    dEje: 44, elevEje: 58, sobreFondo: 300, realceCanon: 1, ventanaRumbo: 0.06,
+    // Siempre con la cámara dentro del bloque y del lado de la costa: baja
+    // mirando adelante (al norte, la plataforma abajo y el cañón delante) y,
+    // en la junta y de vuelta por el otro cañón, mira al norte-noroeste
+    // retrocediendo hacia la costa, con los dos cañones en el encuadre.
+    // (Mirando al sur desde el norte, la cámara queda fuera del bloque.)
+    rumbosEje: [[0, 25], [0.3, 5], [0.55, 20], [0.8, 40], [1, 50]],
+    // Luz rasante del oeste: en los dos cañones (de norte a sur) una pared al sol y otra en sombra.
+    luzCanon: [-1, 0.6, 0.15], colorCanon: 0.22, colorAerea: 0.6,
+    // Al salir de la cabecera del segundo cañón, alto, camino de Cudillero (al sur).
+    cielo: [-16, -12, 40, 42],
+    // Cudillero: llega mirando al sur (el pueblo delante) y se da la vuelta
+    // para mirar al norte, al fondo vacío; al llenarse, se separa.
+    puerto: [-15.8, -29.1], dPuerto: 6, dGiro: 14, elevPuerto: 38, rumboIda: 180, rumboPuerto: 0,
+    finalLlenado: [-16, -16, 44, 40],
+    // Primer encuadre: la costa de Cudillero a Gijón y los dos cañones enteros.
+    aerea: [-12, 2, 170, 62],
+    // 24 s + 2 de cierre − 1 de recorte = 25 s. Dos cañones en 9,8 s.
+    tiempos: { gancho: 3, vaciar: [0, 3.5], aereo: [0, 3.5], ir: [3.5, 4.8], recorrer: [4.8, 14.6], subir: [14.6, 16.4], volar: [16.4, 17.9], girar: [17.9, 19.2], llenar: [19.2, 23.4], duracion: 24 },
+    // La etiqueta de la página «Cañón de Avilés» cae lejos del eje del
+    // gacetero: en el reel se quita y va la del cañón, en su sitio.
+    ocultar: ["Cañón de Avilés"],
+    // Etiquetas solo del reel, con el fondo de los datos (a la decena).
+    marcas: [
+      { texto: "Cañón de Avilés", sub: "fondo a −2.140 m", x: -32.2, y: 10, alt_m: -2142, hasta: 14.6 },
+      { texto: "Se juntan", sub: "a −4.550 m", x: -23, y: 30.3, alt_m: -4552, desde: 7, hasta: 14.6 },
+      { texto: "Cañón de al lado", sub: "fondo a −2.710 m", x: -14.8, y: 18, alt_m: -2705, hasta: 14.6 },
+    ],
+    nivelPuerto: 0,
   },
   "cook-strait": {
     revisado: true,
@@ -650,20 +744,23 @@ export function rotulos(zona, D, ruta) {
   if (!eg) throw new Error(`${zona}: la etiqueta del gancho ${c.ganchoEtiqueta} no está en los datos`);
   const gancho = c.gancho.replace("{n}", miles(Math.floor(Math.abs(eg.alt_m) / 100) * 100, D.idioma));
   const pt = D.idioma === "pt";
-  const TC = c.patron === "costa-cañon" ? { ...TIEMPOS_COSTA, ...(c.tiempos || {}) } : tiemposDe(c);
+  const TC = c.patron === "costa-cañon" ? tiemposCostaCanon(c) : tiemposDe(c);
   const L = { es: ["Vaciamos el mar…", "…y salimos hacia el cielo", "…y vuelve el mar", "…y subimos por<br>la última pared", "Nos damos la vuelta…"], en: ["We drain the sea…", "…and climb into the sky", "…and the sea comes back", "…and climb<br>the last wall", "We turn around…"], pt: ["Esvaziamos o mar…", "…e subimos até ao céu", "…e o mar volta", "…e subimos pela<br>última parede", "Damos a volta…"] }[pt ? "pt" : en ? "en" : "es"];
   const pregunta = pt ? `O que há debaixo<br>d${c.sitio}?` : en ? `What's under<br>${c.sitio}?` : `¿Qué hay bajo<br>${c.sitio}?`;
   const idiomaR = pt ? "pt" : en ? "en" : "es";
   // Costa-cañón (Cantabria v2): la cabecera con su cifra de los datos y el
   // puerto solo con el mar ya a su cota.
+  // Sin `salida.etiqueta`, `salida.sub` (o null: sin cifra) va tal cual (Asturias v2).
   const es_ = D.etiquetas.find((x) => x.texto === c.salida?.etiqueta);
-  if (c.patron === "costa-cañon" && !es_) throw new Error(`${zona}: la etiqueta de salida ${c.salida?.etiqueta} no está en los datos`);
+  if (c.patron === "costa-cañon" && !es_ && c.salida?.sub === undefined) throw new Error(`${zona}: la etiqueta de salida ${c.salida?.etiqueta} no está en los datos`);
   const lista = c.patron === "costa-cañon"
     ? [
         { desde: 0, hasta: TC.gancho, texto: pregunta, sub: gancho },
         { desde: TC.gancho, hasta: TC.recorrer[0], texto: L[0] },
-        { desde: TC.recorrer[0], hasta: TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
-        { desde: TC.subir[0], hasta: TC.girar[0], texto: c.salida.texto, sub: c.salida.sub ?? es_.sub },
+        { desde: TC.recorrer[0], hasta: c.vuelta ? TC.volver : TC.subir[0], texto: c.rasgo.frase, sub: masDe(e.alt_m, idiomaR) },
+        // Dos cañones: la vuelta por el otro, con la cifra de la junta (de los datos).
+        ...(c.vuelta ? [{ desde: TC.volver, hasta: TC.subir[0], texto: c.vuelta.texto, sub: c.vuelta.sub }] : []),
+        { desde: TC.subir[0], hasta: TC.girar[0], texto: c.salida.texto, sub: c.salida.sub !== undefined ? c.salida.sub : es_.sub },
         { desde: TC.girar[0], hasta: TC.llenar[0], texto: L[4] },
         { desde: TC.llenar[0], hasta: TC.duracion, texto: L[2] },
       ]
@@ -739,7 +836,7 @@ export const GANCHO_MIN = 3;
 export function tiemposZona(zona) {
   const c = ZONAS_REEL[zona];
   if (!c) throw new Error(`zona sin reel: ${zona}`);
-  return c.patron === "costa-cañon" ? { ...TIEMPOS_COSTA, ...(c.tiempos || {}) } : c.patron === "ciudad-cañon" ? tiemposDe(c) : TIEMPOS;
+  return c.patron === "costa-cañon" ? tiemposCostaCanon(c) : c.patron === "ciudad-cañon" ? tiemposDe(c) : TIEMPOS;
 }
 
 export const recorteDe = (zona) => ZONAS_REEL[zona]?.recorteInicio ?? RECORTE_INICIO;
