@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-19T10:42:30.639Z",
+ "actualizado": "2026-12-19T11:10:56.454Z",
  "dias": 7,
  "repetidos": [
   {
@@ -32,6 +32,14 @@
    "bajo": 0,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "donostia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "donostia"
    ]
   }
  ],
@@ -1556,6 +1564,24 @@
    "antes": 1,
    "referencia": 0.8,
    "visto": "2026-12-19T09:39:40.801Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-20T06:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-19T11:10:56.454Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2026-12-20T09:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-19T11:10:56.454Z"
   }
  ]
 }
