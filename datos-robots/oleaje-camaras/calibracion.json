@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-19T15:08:17.444Z",
- "lineasHistorial": 18786,
+ "fecha": "2026-12-19T15:35:42.482Z",
+ "lineasHistorial": 18788,
  "etiquetas": 3319,
  "etiquetasClaude": 454,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3819,
+   "a": 1.3839,
    "p": 0.5,
-   "n": 553,
+   "n": 554,
    "nEtiquetas": 178,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -24,7 +24,7 @@
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.092
+   "correlacion": -0.095
   },
   "hondarribia/bocana": {
    "a": 2.7935,
@@ -61,9 +61,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4184,
+   "a": 2.4189,
    "p": 0.5,
-   "n": 1784,
+   "n": 1785,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 57,
    "franjasClaude": [
@@ -132,9 +132,9 @@
    "correlacion": -0.39
   },
   "zumaia/a": {
-   "a": 2.6862,
+   "a": 2.6848,
    "p": 0.5,
-   "n": 157,
+   "n": 158,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 7,
    "franjasClaude": [
@@ -151,12 +151,12 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.039
+   "correlacion": 0.04
   },
   "deba/rompiente": {
-   "a": 2.4036,
+   "a": 2.4037,
    "p": 0.5,
-   "n": 595,
+   "n": 596,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 17,
    "franjasClaude": [
@@ -208,9 +208,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.5894,
+   "a": 1.5926,
    "p": 0.5,
-   "n": 344,
+   "n": 345,
    "nEtiquetas": 111,
    "nEtiquetasClaude": 32,
    "franjasClaude": [
@@ -241,9 +241,9 @@
    "dias": 68,
    "hMin": 0.27,
    "hMax": 4.62,
-   "errorRel": 0.841,
+   "errorRel": 0.845,
    "pocosDatos": false,
-   "correlacion": -0.041
+   "correlacion": -0.046
   },
   "sopelana/principal": {
    "a": 2.2032,
@@ -381,18 +381,18 @@
    "correlacion": 0.34
   },
   "getaria/malkorbe": {
-   "a": 2.4231,
+   "a": 2.4456,
    "p": 0.5,
-   "n": 60,
+   "n": 61,
    "nEtiquetas": 21,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 20,
+   "dias": 21,
    "hMin": 0.27,
    "hMax": 4.23,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.04
+   "correlacion": -0.049
   },
   "donostia/playa": {
    "a": 4.5455,
