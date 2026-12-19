@@ -6,6 +6,24 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
+
+Los reels dicen «para más datos reales de tu zona, entra en costaviva.org» y
+los nuevos van a /empieza (#977): 24-25 visitas al día, 2-3 llegan al alta.
+Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
+`assets/js/hoy-zona.js`, import dinámico tras pintar): ola en la orilla y en
+mar abierto, viento, dos próximas mareas y estado del mar (fórmula de
+`indiceMar()` de index.html). Datos: `/prevision` precalculada (o
+`?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
+de 6 h. Spot: `cv-tabla-centro` (la zona de la página 3D) > el más cercano a
+`/ubicacion-aproximada` a ≤150 km > donostia / cascais (pt) /
+nz-half-moon-bay; desplegable «Otro spot» (no se guarda). Debajo, la llamada
+de siempre con «¿Quieres verlo hora a hora, con boyas en directo y avisos?»
+(`[data-con-datos]`, se esconde con la tarjeta si no hay datos). Contar la
+tarjeta como paso del embudo necesitaría SQL (lista de `pagina`): no se
+hace. Tests: `test/hoy-zona.test.js`, `test/navegador/empieza.test.mjs`
+(`CAPTURA_EMPIEZA=<png>`).
+
 ## Embudo de los reels de «Vacía el mar» y contador de altas (2026-12-18, Mikel: «haz todo»)
 
 Datos: el reel de Cantabria hizo 8.190 reproducciones, 16 visitas a /empieza
