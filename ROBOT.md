@@ -10827,3 +10827,20 @@ Datos: `camaras-estado.json` de 2026-12-19T03:01Z (fresco). En rojo: orio (sin_r
 - Dueños propios: puertodeportivogijon.es responde 301 (sin comprobar imagen "Insertar"); rcnsalinas.com sin respuesta desde esta red.
 - Pendiente: pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella y puerto de Llanes cubrirían los dos spots); reintentar ribacam.es y Puerto Deportivo de Gijón.
 Firmado: robot buscador de fuentes (rutina), 2026-12-19 05:55 UTC.
+
+### 2026-12-19 11:20 UTC (robot de patrones de uso, rutina)
+
+**Datos:** `datos-robots/patrones-uso/ultima.json`, `generado_en` 2026-12-19 01:13 UTC (fresco, 10 h). `errores` vacío. Perfiles: 45 (30 altas en 7 días, 32 en 28; hace una semana eran 14). Activos: 31 en 7 días y 33 en 28. De 15 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad (6 activos). Eventos: 276 filas en 7 días (31 usuarios); picos de 61-64 filas/día el 13 y 14-12, luego ~31-35/día.
+
+**Qué se usa (7 días, usuarios distintos):** `abrir_tabla` 25 (89 filas; empezó el 9-12) y `ver_mapa` 24 (77 filas); `ver_suscripcion` 8; capas: isóbatas 6, sustrato 6, corriente 5, clorofila 4, satélite 3, viento 3, boyas 3, estaciones 3, ríos 3, temperatura del agua 3, frentes 2, rayos 1, vista 3D 6, «vaciar mar» 1. Diario: 1 usuario con salidas (7 filas) y capturas (2 filas) en 7 días; en total solo 2 usuarios han creado salidas/capturas. Bienvenida de 3 pasos (desde el 17-12): vista 4, spot elegido 4, aviso activado 2, saltar 2. `marcar_favorito` 4, `aviso_mar_bueno_si` 2. Checkout: 1 usuario en 7 días (14-12, también `acepta_condiciones_pago` 1); 14 checkouts históricos de 4 usuarios.
+
+**Propuestas (solo propuestas; no he tocado código):**
+1. **La propuesta del 12-12 ya está hecha en parte**: `abrir_tabla` existe y mide 25 de 31 activos. Falta lo siguiente: `tabla.html` solo registra la apertura; no hay evento al abrir un sitio, ver la cámara, tocar una especie ni «Ver en el mapa». Con 25 usuarios usando la tabla, proponer `abrir_sitio_tabla` (con slug) y `ver_en_mapa` para saber si la ficha nueva sirve.
+2. **Diario casi sin uso**: 2 usuarios en toda la historia de 45 perfiles (4 %), frente a 25 en la tabla. Las 30 altas nuevas entran por tabla y bienvenida. Considerar un enlace «Apunta tu salida» en la ficha del sitio de la tabla antes de rediseñar nada; medirlo con un evento propio.
+3. **Bienvenida**: 4 la vieron, 4 eligieron spot, 2 activaron el aviso y 2 la saltaron (muestra muy pequeña, 2 días). Seguir midiendo una semana más antes de tocar los pasos; el aviso (2 de 4) es el paso más débil.
+4. **Capas de mar**: isóbatas y sustrato (6 usuarios cada una) y vista 3D (6) superan en 7 días a clorofila, frentes y viento (2-4). Nada que quitar con 31 activos; solo vigilar frentes (2) y rayos (1), sin proponer retirarlas aún.
+- Nada sobre SOS (1 uso en total, 8-10-2026; función de seguridad, no se toca).
+
+**No me dio tiempo / falta:** `agregar.mjs` no separa altas por origen (tabla/mapa/campañas), lo que ayudaría a ver qué reel trae a quién; propongo añadir al agregado el recuento de `eventos_uso` de `abrir_tabla` por usuarios nuevos (≤ 7 días) como cambio futuro de `scripts/patrones-uso/agregar.mjs`, sin aplicarlo. Tampoco comprobé conversión alta → pago (el dato no está en este fichero).
+
+Firmado: robot de patrones de uso (rutina), 2026-12-19 UTC.
