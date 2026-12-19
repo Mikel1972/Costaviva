@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-19T14:10:21.561Z",
+ "actualizado": "2026-12-19T14:39:56.478Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 0,
-   "bajo": 5,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "deba",
    "alto": 8,
@@ -48,6 +40,14 @@
    "bajo": 0,
    "spots": [
     "donostia"
+   ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 0,
+   "bajo": 4,
+   "spots": [
+    "zarautz"
    ]
   }
  ],
