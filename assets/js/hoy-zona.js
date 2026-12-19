@@ -1,0 +1,200 @@
+// assets/js/hoy-zona.js — «Hoy en tu zona» de /empieza (2026-12-19).
+// Los reels dicen «para más datos reales de tu zona, entra en costaviva.org»
+// y los nuevos aterrizan en /empieza: 24-25 visitas al día, 2-3 llegan al
+// alta. Antes de pedir la cuenta, la página enseña el mar de hoy de un spot:
+// ola (orilla y mar abierto), viento, próximas mareas y estado del mar.
+//
+// Sin llamadas nuevas a nadie: la previsión precalculada de /prevision (la
+// misma de las fichas y las mareas públicas, caché en el edge) y, si no hay
+// zona guardada, /ubicacion-aproximada (request.cf de Cloudflare, sin pedir
+// permiso ni guardar nada). Sin IA. Si algo falla, la tarjeta se esconde y
+// la llamada al alta sigue ahí.
+//
+// Spot: 1) la zona que dejó la página 3D al pulsar su llamada
+// (cv-tabla-centro); 2) el más cercano a la ubicación aproximada, si está a
+// menos de MAX_KM_IP; 3) uno por defecto según el idioma. El desplegable lo
+// cambia (no se guarda). Lógica pura arriba: test/hoy-zona.test.js.
+import { horaLocalISO, zonaDeSpot } from "./regiones.js";
+
+export const CLAVE_CENTRO = "cv-tabla-centro";
+export const MAX_KM_IP = 150;
+// Datos más viejos que esto no se enseñan como «hoy».
+export const MAX_EDAD_H = 6;
+export const POR_DEFECTO = { es: "donostia", pt: "cascais", nz: "nz-half-moon-bay" };
+
+const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+
+export function distanciaKm(a, b) {
+  const r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+const valido = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lon);
+
+export function masCercano(spots, punto) {
+  if (!valido(punto)) return null;
+  let mejor = null;
+  for (const s of spots) {
+    if (!valido(s)) continue;
+    const km = distanciaKm(punto, s);
+    if (!mejor || km < mejor.km) mejor = { spot: s, km };
+  }
+  return mejor;
+}
+
+// {lat, lon} de lo guardado en cv-tabla-centro (JSON), o null.
+export function leerCentro(texto) {
+  try {
+    const g = JSON.parse(texto || "null");
+    return valido(g) ? { lat: g.lat, lon: g.lon } : null;
+  } catch {
+    return null;
+  }
+}
+
+// Qué /prevision pedir: Nueva Zelanda (?region=nz) o España y Portugal.
+export function regionDe({ centro = null, ip = null, deNz = false } = {}) {
+  if (valido(centro)) return centro.lat < 0 ? "nz" : "es";
+  if (deNz) return "nz";
+  if (valido(ip) && ip.lat < -30 && ip.lon > 160) return "nz";
+  return "es";
+}
+
+// { slug, origen: "zona" | "ubicacion" | "defecto" } o null si no hay spots.
+export function elegirSpot(spots, { centro = null, ip = null, idioma = "es", region = "es" } = {}) {
+  const lista = (spots || []).filter((s) => s && !s.error && s.slug);
+  if (!lista.length) return null;
+  const zona = masCercano(lista, centro);
+  if (zona) return { slug: zona.spot.slug, origen: "zona" };
+  const cerca = masCercano(lista, ip);
+  if (cerca && cerca.km <= MAX_KM_IP) return { slug: cerca.spot.slug, origen: "ubicacion" };
+  const defecto = region === "nz" ? POR_DEFECTO.nz : POR_DEFECTO[idioma] || POR_DEFECTO.es;
+  const s = lista.find((x) => x.slug === defecto) || lista[0];
+  return { slug: s.slug, origen: "defecto" };
+}
+
+// El bloque de 3 h más cercano a la hora local del spot (como la app), si
+// está a 3 h o menos.
+export function bloqueAhora(spot, ahora = new Date()) {
+  const zona = zonaDeSpot(spot);
+  const ahoraMs = Date.parse(`${horaLocalISO(zona, ahora)}:00:00Z`);
+  let mejor = null, dif = Infinity;
+  for (const b of spot?.bloques || []) {
+    const ms = Date.parse(`${String(b?.horaISO || "").slice(0, 16)}:00Z`);
+    if (!Number.isFinite(ms)) continue;
+    const d = Math.abs(ms - ahoraMs);
+    if (d < dif) { mejor = b; dif = d; }
+  }
+  return dif <= 3 * 3600e3 ? mejor : null;
+}
+
+function grados(texto) {
+  const t = String(texto || "");
+  const m = t.match(/(\d+(\.\d+)?)°/);
+  if (m) return parseFloat(m[1]);
+  const i = RUMBOS.indexOf(t.trim().split(" ")[0].toUpperCase());
+  return i < 0 ? 0 : i * 22.5;
+}
+
+// Índice de mar: la fórmula de indiceMar() de index.html (ola, viento y
+// ángulo entre ambos; más alto = más movido) y sus niveles (nivel-indice.js).
+export function estadoMar(b) {
+  if (!b || !Array.isArray(b.altura) || b.viento == null) return null;
+  const altura = Math.min((b.altura[0] + b.altura[1]) / 2 / 1.2, 1);
+  const viento = Math.min(b.viento / 30, 1);
+  const dif = (((grados(b.dirOla) - grados(b.dirViento) + 540) % 360) - 180) * (Math.PI / 180);
+  const v = Math.round(Math.min(100, altura * 40 + viento * 35 + ((1 - Math.cos(dif)) / 2) * 25));
+  return { valor: v, nivel: v < 34 ? "tranquilo" : v < 67 ? "moderado" : "agitado" };
+}
+
+// Lo que pinta la tarjeta, o null si el spot no trae datos de hoy.
+export function resumenHoy(spot, ahora = new Date()) {
+  if (!spot || spot.error) return null;
+  const edad = (+ahora - Date.parse(spot.actualizado || "")) / 3600e3;
+  if (!(edad <= MAX_EDAD_H)) return null;
+  const b = bloqueAhora(spot, ahora);
+  const proximas = (spot.marea?.proximas || []).slice(0, 2);
+  if (!b && !proximas.length) return null;
+  const abierto = Array.isArray(b?.alturaMarAbierto) ? b.alturaMarAbierto : null;
+  const orilla = Array.isArray(b?.altura) ? b.altura : null;
+  const distintos = orilla && abierto && (orilla[0] !== abierto[0] || orilla[1] !== abierto[1]);
+  return {
+    hora: b?.horaISO ? b.horaISO.slice(11, 16) : null,
+    orilla: distintos ? orilla : null,
+    abierto: abierto || orilla,
+    viento: b?.viento ?? null,
+    dirViento: b?.dirViento || null,
+    mareas: proximas.map((e) => ({ tipo: e.tipo, hora: e.hora, manana: !!e.manana })),
+    estado: estadoMar(b),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Página (empieza.html)
+// ---------------------------------------------------------------------------
+const leerLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+
+async function pedirJson(url, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+const mayuscula = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+function pintar(raiz, spot, I18n, aviso) {
+  const r = resumenHoy(spot);
+  const $ = (id) => raiz.querySelector(`#${id}`);
+  if (!r) return false;
+  const t = (k, v) => I18n.t(k, v);
+  $("hoyTitulo").textContent = t("empieza.hoy.titulo_spot", { spot: spot.nombre });
+  $("hoyPara").textContent = r.hora ? t("empieza.hoy.para", { hora: r.hora }) : "";
+  const ola = [];
+  if (r.orilla) ola.push(t("empieza.hoy.orilla", { v: I18n.rangoMetros(r.orilla[0], r.orilla[1]) }));
+  if (r.abierto) ola.push(t("empieza.hoy.abierto", { v: I18n.rangoMetros(r.abierto[0], r.abierto[1]) }));
+  $("hoyOla").textContent = ola.join(" · ") || "—";
+  $("hoyViento").textContent = r.viento != null ? I18n.viento(r.viento, r.dirViento) : "—";
+  $("hoyMarea").textContent = r.mareas.map((e) =>
+    `${mayuscula(t(`mapa.marea.${e.tipo}`))} ${e.manana ? t("empieza.hoy.manana") + " " : ""}${e.hora}`).join(" · ") || "—";
+  const est = $("hoyEstado");
+  est.textContent = r.estado ? t(`mapa.leyenda.${r.estado.nivel}`) : "—";
+  est.dataset.nivel = r.estado?.nivel || "";
+  $("hoyFuente").textContent = [t("empieza.hoy.fuente"), aviso].filter(Boolean).join(" ");
+  for (const dd of raiz.querySelectorAll(".esqueleto")) dd.classList.remove("esqueleto");
+  raiz.removeAttribute("aria-busy");
+  return true;
+}
+
+export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n = globalThis.I18n, deNz = false } = {}) {
+  if (!raiz || !I18n) return;
+  const ocultar = () => { raiz.hidden = true; for (const el of document.querySelectorAll("[data-con-datos]")) el.hidden = true; };
+  try {
+    const idioma = I18n.idioma();
+    const centro = leerCentro(leerLS(CLAVE_CENTRO));
+    const ip = centro ? null : await pedirJson("/ubicacion-aproximada", 1500);
+    const region = regionDe({ centro, ip, deNz });
+    const datos = await pedirJson(region === "nz" ? "/prevision?region=nz" : "/prevision", 8000);
+    const spots = (datos?.spots || []).filter((s) => !s.error && resumenHoy(s));
+    const elegido = elegirSpot(spots, { centro, ip, idioma, region });
+    const aviso = region === "nz" ? datos?.atribuciones?.avisoMarea || "" : "";
+    const porSlug = new Map(spots.map((s) => [s.slug, s]));
+    if (!elegido || !pintar(raiz, porSlug.get(elegido.slug), I18n, aviso)) return ocultar();
+    raiz.dataset.origen = elegido.origen;
+    const sel = raiz.querySelector("#hoySpot");
+    const orden = [...spots].sort((a, b) => a.nombre.localeCompare(b.nombre, I18n.locale()));
+    for (const s of orden) sel.add(new Option(s.nombre, s.slug, false, s.slug === elegido.slug));
+    sel.addEventListener("change", () => pintar(raiz, porSlug.get(sel.value), I18n, aviso));
+    raiz.querySelector("#hoyCambiar").hidden = false;
+  } catch {
+    ocultar();
+  }
+}
