@@ -302,6 +302,8 @@ jobs:
           - { nombre: vacia, args: "--mercado es --zona asturias --formato vacia" }
           # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.
           - { nombre: vacia-pt, args: "--mercado pt --zona pt-nazare --formato vacia" }
+          # Temporal en portugués (2026-12-19): la Nazaré y Peniche, textos en portugués europeo.
+          - { nombre: temporal-pt, args: "--mercado pt --zona pt-nazare --formato temporal --fecha 2026-12-19 --hora 17:00" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

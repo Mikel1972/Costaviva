@@ -34,20 +34,20 @@ async function contexto(userAgent, extra = {}) {
 const estilo = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 
 // Mikel (19/12): el aviso «ábrelo en Safari» y «Prueba Premium» competían.
-// Ahora una sola llamada que, dentro de Instagram, abre Safari en el alta.
-test("Instagram (iPhone): /empieza con UNA llamada que abre Safari, sin aviso aparte", async () => {
+// Ahora una sola llamada que, dentro de Instagram, lleva al alta en la app.
+test("Instagram (iPhone): /empieza con UNA llamada que lleva al alta, sin aviso aparte", async () => {
   const ctx = await contexto(UA_INSTAGRAM);
   const { pagina, errores } = await abrir(ctx, "/empieza?utm_source=instagram&utm_campaign=bio");
   await pagina.locator(".arriba a.cta").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#avisoApp, [data-abrir-navegador]").count(), 0, "sin banner «Abrir en Safari»");
   assert.equal(await pagina.getByText("Abrir en Safari").count(), 0);
+  assert.equal(await pagina.locator("[data-nota-navegador], [data-pista-navegador]").count(), 0, "sin notas de Safari en /empieza");
   // Una sola llamada principal a la vista en la primera pantalla.
   const visibles = await pagina.locator("a.cta-destacada, button.cta-destacada").evaluateAll((els) =>
     els.filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; }).length);
   assert.equal(visibles, 1, "una sola llamada en la pantalla");
   const cta = pagina.locator(".arriba a.cta");
   assert.equal((await cta.innerText()).replace(/\s+/g, " ").trim(), "Mira tu spot con un toque Te regalamos 14 días de Premium · sin tarjeta");
-  assert.equal(await pagina.locator(".arriba [data-nota-navegador]").innerText(), "📲 Se abrirá en Safari para entrar en 1 toque");
   assert.equal(await estilo(cta, "backgroundColor"), "rgb(255, 255, 255)");
   assert.equal(await estilo(cta, "color"), "rgb(15, 42, 143)");
   assert.notEqual(await estilo(cta, "animationName"), "none", "halo que respira");
@@ -56,14 +56,10 @@ test("Instagram (iPhone): /empieza con UNA llamada que abre Safari, sin aviso ap
   assert.deepEqual(rojo, []);
   avisarContraste("/empieza (Instagram)", avisos);
   if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, "empieza-instagram-390x844.png") });
-  // Pulsar abre x-safari-https://…/login?alta=1&utm_… (la URL, en
-  // test/navegador-app.test.js): Chromium no conoce el esquema y se queda.
-  await cta.click();
-  assert.match(pagina.url(), /\/empieza/, "no se va al alta dentro de Instagram");
-  // A los 1,5 s, cómo hacerlo a mano, junto a esa llamada.
-  await pagina.locator(".arriba [data-pista-navegador]").waitFor({ state: "visible", timeout: 4000 });
-  assert.match(await pagina.locator(".arriba [data-pista-navegador]").innerText(), /pulsa ··· arriba/);
-  assert.equal(await pagina.locator("[data-pista-navegador]:visible").count(), 1, "solo la pista de la llamada pulsada");
+  // 2026-12-19 (Mikel: «no abre»): el botón principal NUNCA se intercepta:
+  // dentro de Instagram va al alta en la propia app.
+  await Promise.all([pagina.waitForURL(/\/login\?alta=1/), cta.click()]);
+  assert.match(pagina.url(), /\/login\?alta=1/, "el botón lleva al alta también dentro de Instagram");
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -72,19 +68,15 @@ test("Instagram (iPhone): en el alta, el email primero y Google después con su 
   const ctx = await contexto(UA_INSTAGRAM);
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#cajaRegistroDatos #avisoApp").isVisible(), true);
-  // Una línea discreta, no otro botón blanco que compita con «Empezar gratis».
-  assert.equal(await pagina.locator("#btnAbrirNavegador").innerText(), "📲 Para entrar en 1 toque, ábrelo en Safari");
-  assert.equal(await estilo(pagina.locator("#btnAbrirNavegador"), "backgroundColor"), "rgba(0, 0, 0, 0)");
-  assert.equal(await pagina.locator("[data-abrir-navegador]").count(), 1);
-  const aviso = await pagina.locator("#avisoApp").boundingBox();
+  // iPhone (Mikel, 19/12): sin «ábrelo en Safari»: no abre y el menú de
+  // Instagram no lo ofrece. Solo el alta con email.
+  assert.equal(await pagina.locator("#avisoApp").isVisible(), false, "sin aviso de Safari en iPhone");
   const email = await pagina.locator("#emailRegistro").boundingBox();
   const enviar = await pagina.locator("#btnContinuarRegistro").boundingBox();
   const google = await pagina.locator("#btnGoogleAlta").boundingBox();
-  assert.ok(aviso.y < email.y, "el aviso arriba de la caja");
   assert.ok(email.y < google.y && enviar.y < google.y, "el email antes que Google");
   assert.equal(await pagina.locator(".email-primero").innerText(), "Solo tu email: te llega un enlace y entras");
-  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google: el aviso de arriba ya lo dice");
+  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google");
   assert.equal(await pagina.locator("#btnNuevoEmpezar").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, []);

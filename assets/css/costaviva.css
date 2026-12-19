@@ -292,7 +292,9 @@ button.info svg { display: block; }
    enlace, no otro botón que compita con el del alta); en /empieza no hay
    aviso aparte: la llamada principal abre Safari/Chrome. ---------- */
 .aviso-app, .solo-navegador-app { display: none; }
-html.navegador-app .aviso-app { display: block; }
+/* Solo Android (2026-12-19, Mikel en iPhone/Instagram: Safari «no abre» y el
+   menú no ofrece «abrir en el navegador»): en iOS, solo el alta con email. */
+html.navegador-app-android .aviso-app { display: block; }
 html.navegador-app .solo-navegador-app { display: block; }
 html.navegador-app .sin-navegador-app { display: none; }
 .aviso-app { margin: 0 0 10px; text-align: center; font-size: 15px; line-height: 1.4; }
