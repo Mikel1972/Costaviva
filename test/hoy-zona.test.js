@@ -26,11 +26,66 @@ test("spot: sin zona, el más cercano a la ubicación aproximada si está cerca"
   assert.equal(H.elegirSpot(SPOTS, { ip: { lat: 43.4, lon: -3.7 } }).slug, "santander");
 });
 
-test("spot: lejos de la costa o sin ubicación, el de su idioma", () => {
-  assert.deepEqual(H.elegirSpot(SPOTS, { ip: { lat: 40.42, lon: -3.7 } }), { slug: "donostia", origen: "defecto" });
-  assert.deepEqual(H.elegirSpot(SPOTS, { idioma: "pt" }), { slug: "cascais", origen: "defecto" });
+test("spot: sin nada, «elige tu zona» con el de su idioma de ejemplo (nunca «Hoy en Donostia»)", () => {
+  assert.deepEqual(H.elegirSpot(SPOTS, {}), { slug: "donostia", origen: "elige" });
+  assert.deepEqual(H.elegirSpot(SPOTS, { idioma: "pt" }), { slug: "cascais", origen: "elige" });
   assert.equal(H.elegirSpot([{ slug: "otro", lat: 1, lon: 1 }], {}).slug, "otro", "si falta el de por defecto, el primero");
   assert.equal(H.elegirSpot([], {}), null);
+  assert.equal(H.modoTitulo("elige"), "elige");
+  assert.equal(H.modoTitulo("ubicacion"), "hoy");
+  assert.equal(H.modoTitulo("zona"), "hoy");
+  assert.equal(H.modoTitulo("gps"), "hoy");
+});
+
+test("spot: ubicación aproximada lejos (>150 km), el más cercano como sugerencia", () => {
+  // Madrid: la IP de muchas operadoras móviles sale ahí aunque estés en Bilbao.
+  const r = H.elegirSpot(SPOTS, { ip: { lat: 40.42, lon: -3.7 } });
+  assert.equal(r.slug, "santander");
+  assert.equal(r.origen, "sugerencia");
+  assert.ok(r.km > 150);
+  assert.equal(H.modoTitulo(r.origen), "cerca");
+});
+
+test("spot: la comunidad de la IP (cf.region) elige un spot representativo", () => {
+  const lista = [...SPOTS, { slug: "getxo", nombre: "Getxo (Ereaga)", lat: 43.3489, lon: -3.0119 }];
+  // Euskadi con coordenadas de Madrid: Getxo, no Donostia ni Santander.
+  for (const region of ["Basque Country", "País Vasco", "Euskadi", " basque country "]) {
+    assert.deepEqual(H.elegirSpot(lista, { ip: { lat: 40.42, lon: -3.7, region } }), { slug: "getxo", origen: "region" }, region);
+  }
+  assert.equal(H.spotDeRegion("Galicia"), "acoruna");
+  assert.equal(H.spotDeRegion("Andalucía"), "malaga");
+  assert.equal(H.spotDeRegion("Lisbon"), "cascais");
+  assert.equal(H.spotDeRegion("Madrid"), null);
+  assert.equal(H.spotDeRegion(null), null);
+  // La región sin coordenadas no llega aquí (la función da 404), pero si el
+  // spot de la región no trae datos, sigue con la sugerencia.
+  assert.equal(H.elegirSpot(SPOTS, { ip: { lat: 40.42, lon: -3.7, region: "Galicia" } }).origen, "sugerencia");
+  // La ubicación cercana manda sobre la región.
+  assert.equal(H.elegirSpot(lista, { ip: { lat: 43.3, lon: -2.0, region: "Basque Country" } }).slug, "donostia");
+  assert.equal(H.modoTitulo("region"), "cerca");
+});
+
+test("spot: lo elegido aquí (desplegable o GPS) se guarda en cv-tabla-centro y gana la próxima vez", () => {
+  const guardado = H.centroDeSpot(SPOTS[2]);
+  assert.deepEqual(JSON.parse(guardado), { lat: 43.462, lon: -3.79, origen: "empieza" });
+  const centro = H.leerCentro(guardado);
+  assert.deepEqual(H.elegirSpot(SPOTS, { centro, ip: { lat: 43.3, lon: -2.0, region: "Basque Country" } }), { slug: "santander", origen: "zona" });
+});
+
+test("GPS: el spot más cercano sin límite de km; avisa si está lejos", () => {
+  assert.deepEqual(H.elegirPorGps(SPOTS, { lat: 43.26, lon: -2.93 }), { slug: "getaria", origen: "gps", km: 59, lejos: false });
+  const lejos = H.elegirPorGps(SPOTS, { lat: 40.42, lon: -3.7 });
+  assert.equal(lejos.slug, "santander");
+  assert.equal(lejos.lejos, true);
+  assert.equal(H.elegirPorGps(SPOTS, null), null);
+  assert.equal(H.elegirPorGps([], { lat: 1, lon: 1 }), null);
+});
+
+test("textos nuevos de la tarjeta en es, en y pt", () => {
+  for (const l of ["es", "en", "pt"]) {
+    const txt = readFileSync(new URL(`../assets/i18n/${l}.js`, import.meta.url), "utf8");
+    for (const k of ["elige", "cerca", "tu_spot", "gps", "gps_buscando", "gps_error", "gps_lejos"]) assert.ok(txt.includes(`"empieza.hoy.${k}"`), `${l} ${k}`);
+  }
 });
 
 test("región: Nueva Zelanda por la zona guardada, la campaña o la ubicación", () => {
