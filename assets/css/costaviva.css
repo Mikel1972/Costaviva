@@ -250,3 +250,51 @@ button.info svg { display: block; }
   border: 1px solid var(--linea-fuerte); transform: rotate(45deg); }
 .info-pop[data-lado="abajo"]::before { top: -6px; border-right: 0; border-bottom: 0; }
 .info-pop[data-lado="arriba"]::before { bottom: -6px; border-left: 0; border-top: 0; }
+
+/* ---------- Llamada destacada: blanca y con destello (2026-12-19, Mikel:
+   «el prueba premium está en el mismo color y no destaca. Ponlo en blanco y
+   destellando»). Para fondos cobalto (/empieza, la entrada de /login). Sin
+   animación con prefers-reduced-motion. ---------- */
+.cta-destacada {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--cta-destacada); color: var(--sobre-cta-destacada);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--cta-destacada) 60%, transparent), 0 6px 18px rgba(0, 0, 0, 0.3);
+  animation: cta-latido 2.4s ease-out infinite;
+}
+.cta-destacada::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--sobre-cta-destacada) 14%, transparent) 48%, transparent 66%);
+  transform: translateX(-100%);
+  animation: cta-destello 2.4s ease-in-out infinite;
+}
+.cta-destacada:hover, .cta-destacada:focus-visible { background: var(--cta-destacada); color: var(--sobre-cta-destacada); }
+.cta-destacada:focus-visible { outline: 3px solid var(--cta-destacada); outline-offset: 3px; }
+@keyframes cta-destello { 0%, 35% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
+@keyframes cta-latido {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cta-destacada) 60%, transparent), 0 6px 18px rgba(0, 0, 0, 0.3); }
+  70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--cta-destacada) 0%, transparent), 0 6px 18px rgba(0, 0, 0, 0.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-destacada, .cta-destacada::after { animation: none; }
+  .cta-destacada::after { display: none; }
+}
+
+/* ---------- Navegador de dentro de una app (2026-12-19,
+   assets/js/navegador-app.js): Instagram, Facebook, TikTok... abren la web
+   sin la sesión de Google del móvil. Aviso «ábrelo en Safari/Chrome» solo
+   ahí; lo marca <html class="navegador-app"> antes de pintar. ---------- */
+.aviso-app, .solo-navegador-app { display: none; }
+html.navegador-app .aviso-app { display: block; }
+html.navegador-app .solo-navegador-app { display: block; }
+html.navegador-app .sin-navegador-app { display: none; }
+.aviso-app {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; text-align: center;
+  background: var(--cta-destacada); color: var(--sobre-cta-destacada); border: 2px solid var(--sobre-cta-destacada);
+}
+.aviso-app-titulo { margin: 0 0 8px; font-weight: 800; font-size: 16px; line-height: 1.35; }
+.aviso-app button {
+  width: 100%; margin: 0; min-height: 44px; padding: 10px 14px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--sobre-cta-destacada); color: var(--cta-destacada); font-family: var(--f-texto); font-weight: 800; font-size: 16px;
+}
+.aviso-app-pista { margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+.aviso-app-pista[hidden] { display: none; }

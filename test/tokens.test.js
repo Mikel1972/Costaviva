@@ -24,7 +24,7 @@ const todo = vars(css);
 const BASE = ["fondo", "superficie", "superficie-2", "linea", "linea-fuerte", "tinta", "tinta-2", "tinta-3", "cromo", "cromo-2", "cromo-3",
   "sobre-cromo", "sobre-cromo-2", "acento", "sobre-acento", "ocre", "sobre-ocre", "bueno-fondo", "bueno-texto", "medio-fondo", "medio-texto",
   "malo-fondo", "malo-texto", "escala-1", "escala-2", "escala-3", "escala-texto", "nota-bueno", "nota-medio", "nota-malo", "nota-sd",
-  "sobre-nota", "pasada", "ok", "peligro", "ok-solido", "peligro-solido"];
+  "sobre-nota", "pasada", "ok", "peligro", "ok-solido", "peligro-solido", "cta-destacada", "sobre-cta-destacada"];
 const ALIAS = ["mar", "mar-2", "mar-3", "gris-mar", "blanco", "naranja", "magenta", "violeta", "sol", "degradado", "degradado-fuerte",
   "degradado-texto", "acento", "sobre-acento", "nivel-bueno", "nivel-medio", "nivel-malo", "nivel-sd", "ok", "ok-texto", "ok-fondo",
   "ok-borde", "peligro", "peligro-texto", "peligro-fondo", "peligro-borde", "aviso-texto", "aviso-fondo", "aviso-borde",
@@ -55,7 +55,7 @@ test("contraste: texto sobre casillas y notas >= 7:1, y el resto legible, en los
     ["sobre-nota", "nota-bueno"], ["sobre-nota", "nota-medio"], ["sobre-nota", "nota-malo"], ["sobre-nota", "nota-sd"],
     ["tinta", "fondo"], ["tinta", "superficie"], ["tinta", "superficie-2"], ["tinta", "pasada"], ["tinta-2", "pasada"],
     ["tinta-2", "fondo"], ["tinta-2", "superficie"], ["tinta-2", "superficie-2"],
-    ["sobre-cromo", "cromo"], ["sobre-cromo-2", "cromo"], ["sobre-acento", "acento"], ["sobre-ocre", "ocre"]];
+    ["sobre-cromo", "cromo"], ["sobre-cromo-2", "cromo"], ["sobre-cta-destacada", "cta-destacada"], ["sobre-acento", "acento"], ["sobre-ocre", "ocre"]];
   for (const [modo, t] of [["claro", claro], ["oscuro", oscuro]]) {
     for (const [a, b] of PARES) assert.ok(ratio(t[a], t[b]) >= 7, `${modo}: --${a} sobre --${b} = ${ratio(t[a], t[b]).toFixed(2)}`);
     for (const [a, b] of [["acento", "superficie"], ["ok", "superficie"], ["peligro", "superficie"], ["peligro", "fondo"]]) {

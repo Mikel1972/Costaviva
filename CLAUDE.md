@@ -6,6 +6,34 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Navegador de dentro de Instagram y llamada blanca (2026-12-19, iPhone de Mikel)
+
+Quien llega de un reel abre costaviva.org en el navegador de Instagram, sin
+la sesión de Google del móvil: «Continuar con Google» pide email y
+contraseña a mano (30 visitas a /empieza, 4 clics, 0 altas el 19/12).
+`assets/js/navegador-app.js` (script clásico en el `<head>` de /empieza y
+/login) detecta por el UA Instagram, Facebook (FBAN/FBAV), Messenger,
+TikTok, LinkedIn, Snapchat, Pinterest y X, solo en iPhone/iPad y Android, y
+marca `<html class="navegador-app navegador-app-ios|android">` antes de
+pintar. Entonces: aviso «📲 Para entrar en 1 toque, ábrelo en Safari/Chrome»
+(`.aviso-app`, arriba de /empieza y de la caja del alta) con un botón que
+abre la misma URL (y la fuente/campaña del primer contacto si faltan) con
+`x-safari-https://` (iOS 17+) o un intent de Chrome y, si no, uno genérico
+(Android); a los 1,5 s, si seguimos aquí, «pulsa ··· arriba → Abrir en el
+navegador». En el alta, el email primero («Solo tu email…») y Google
+después con «En Instagram, Google te pedirá la contraseña…».
+**El enlace del email vale en otro navegador** (pedido en Instagram,
+abierto desde Mail en Safari) porque login.html usa `flowType: "implicit"`
+(token en el hash). Con PKCE (`?code=`) fallaría: el `code_verifier` se queda
+en el navegador que lo pidió. Ahora va escrito (antes era el valor por
+defecto de supabase-js@2 sin fijar); no cambiarlo a pkce.
+Contar vistas/aperturas en el embudo necesitaría SQL (lista de `pagina`):
+no se hace. La llamada principal de /empieza y «Empezar gratis 14 días» de
+/login van en blanco con texto cobalto y destello (`.cta-destacada` en
+costaviva.css, tokens `--cta-destacada`/`--sobre-cta-destacada`; sin
+animación con prefers-reduced-motion). Tests: `test/navegador-app.test.js`,
+`test/navegador/navegador-app.test.mjs` (`CAPTURAS_APP=<carpeta>`).
+
 ## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
 
 Los reels dicen «para más datos reales de tu zona, entra en costaviva.org» y

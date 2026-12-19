@@ -12,6 +12,9 @@
 <script src="/assets/i18n/en.js"></script>
 <script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<!-- Navegador de dentro de Instagram, Facebook, TikTok... (2026-12-19): marca
+     <html class="navegador-app"> antes de pintar. -->
+<script src="/assets/js/navegador-app.js"></script>
 <title data-i18n="empieza.titulo">Prueba Costaviva Premium 14 días gratis</title>
 <meta name="description" content="Índice de pesca, ola, viento y marea de tu spot hora a hora, diario de pesca y grupos con tu cuadrilla. Prueba Costaviva Premium 14 días gratis." />
 <!-- Página de entrada de las campañas (Instagram, Facebook) y de "Invita a
@@ -83,6 +86,14 @@
   <p class="volver"><a href="/" data-i18n="empieza.volver">← Volver a Costaviva</a></p>
   <h1 data-i18n="empieza.h1">¿Merece la pena ir hoy a pescar?</h1>
 
+  <!-- Navegador de dentro de una app (2026-12-19): sin la sesión de Google
+       del móvil, mejor en Safari/Chrome. Solo se ve allí (navegador-app.js). -->
+  <div class="aviso-app" id="avisoApp">
+    <p class="aviso-app-titulo" data-navegador-titulo></p>
+    <button type="button" id="btnAbrirNavegador" data-abrir-navegador></button>
+    <p class="aviso-app-pista" data-pista-navegador hidden aria-live="polite"></p>
+  </div>
+
   <!-- «Hoy en tu zona» (2026-12-19): primero el dato real y gratis, luego la
        llamada. Lo rellena assets/js/hoy-zona.js; si falla, se esconde. -->
   <section class="hoy" id="hoyZona" aria-labelledby="hoyTitulo" aria-busy="true">
@@ -102,7 +113,7 @@
 
   <div class="arriba">
     <p class="puente" data-con-datos data-i18n="empieza.hoy.puente">¿Quieres verlo hora a hora, con boyas en directo y avisos?</p>
-    <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
+    <a class="boton-principal cta cta-destacada" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
     <p class="pista" data-i18n="empieza.pista">✉️ Te enviamos un enlace al email, sin contraseña.</p>
     <p class="letra" id="letraPrecios" data-i18n="empieza.letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
   </div>
@@ -115,7 +126,7 @@
     <li><strong data-i18n="empieza.f3_t">Tu diario y tu cuadrilla</strong><span data-i18n="empieza.f3">Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
   </ul>
 
-  <a class="boton-principal cta" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
+  <a class="boton-principal cta cta-destacada" href="/login?alta=1" data-i18n="empieza.boton">Prueba Premium 14 días gratis</a>
   <p class="letra"><span data-i18n="empieza.sin_tarjeta">Sin tarjeta y sin contraseña.</span><br>
     <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/terminos" id="enlaceTerminos" data-i18n="empieza.terminos">Términos</a> · <a href="/cookies" id="enlaceCookies" data-i18n="empieza.cookies">Cookies</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
   <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login?entrar=1" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
