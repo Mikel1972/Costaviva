@@ -500,6 +500,8 @@ export const CLAVES_BLOQUE = {
   hora: null, horaISO: null,
   altura: "prevision_precalculada", alturaMarAbierto: "prevision_precalculada",
   coefAbrigo: null, coefCosta: null, factorPlazo: null,
+  // Guarda de calibración (coef-costa.js, 2026-12-19).
+  orillaFiable: null, motivoOrilla: null,
   marDeFondo: "prevision_precalculada", periodo: "prevision_precalculada", dirOla: "prevision_precalculada",
   viento: "viento_met", dirViento: "viento_met", fuenteViento: "viento_met",
   tempAgua: "prevision_precalculada",

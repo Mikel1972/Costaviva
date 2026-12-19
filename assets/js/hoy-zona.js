@@ -14,7 +14,7 @@
 // (cv-tabla-centro); 2) el más cercano a la ubicación aproximada, si está a
 // menos de MAX_KM_IP; 3) uno por defecto según el idioma. El desplegable lo
 // cambia (no se guarda). Lógica pura arriba: test/hoy-zona.test.js.
-import { horaLocalISO, zonaDeSpot } from "./regiones.js";
+import { horaLocalISO, fechaLocalISO, zonaDeSpot } from "./regiones.js";
 
 export const CLAVE_CENTRO = "cv-tabla-centro";
 export const MAX_KM_IP = 150;
@@ -109,26 +109,58 @@ export function estadoMar(b) {
   return { valor: v, nivel: v < 34 ? "tranquilo" : v < 67 ? "moderado" : "agitado" };
 }
 
+// "AAAA-MM-DDTHH:MM" local de `fecha` en `zona`.
+function minutoLocalISO(zona, fecha) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(fecha).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+const masUnDia = (dia) => new Date(Date.parse(`${dia}T12:00:00Z`) + 86400e3).toISOString().slice(0, 10);
+
+// Las dos próximas mareas DESPUÉS de ahora (2026-12-19: a las 11:52 salía
+// «Pleamar 11:37»: la previsión precalculada es de antes y sus `proximas`
+// ya habían pasado). Las horas son locales del spot; `manana` era respecto
+// al día en que se calculó, se recalcula respecto a hoy.
+export function proximasMareas(spot, ahora = new Date()) {
+  const zona = zonaDeSpot(spot);
+  const calc = Date.parse(spot?.actualizado || "");
+  const base = fechaLocalISO(zona, Number.isFinite(calc) ? new Date(calc) : ahora);
+  const hoy = fechaLocalISO(zona, ahora);
+  const ya = minutoLocalISO(zona, ahora);
+  const lista = spot?.marea?.hoyManana?.length ? spot.marea.hoyManana : spot?.marea?.proximas || [];
+  return lista
+    .map((e) => ({ e, dia: e.manana ? masUnDia(base) : base }))
+    .filter(({ e, dia }) => /^\d\d:\d\d$/.test(String(e?.hora || "")) && `${dia}T${e.hora}` > ya)
+    .sort((a, b) => `${a.dia}T${a.e.hora}`.localeCompare(`${b.dia}T${b.e.hora}`))
+    .slice(0, 2)
+    .map(({ e, dia }) => ({ tipo: e.tipo, hora: e.hora, manana: dia !== hoy }));
+}
+
 // Lo que pinta la tarjeta, o null si el spot no trae datos de hoy.
 export function resumenHoy(spot, ahora = new Date()) {
   if (!spot || spot.error) return null;
   const edad = (+ahora - Date.parse(spot.actualizado || "")) / 3600e3;
   if (!(edad <= MAX_EDAD_H)) return null;
   const b = bloqueAhora(spot, ahora);
-  const proximas = (spot.marea?.proximas || []).slice(0, 2);
+  const proximas = proximasMareas(spot, ahora);
   if (!b && !proximas.length) return null;
   const abierto = Array.isArray(b?.alturaMarAbierto) ? b.alturaMarAbierto : null;
   const orilla = Array.isArray(b?.altura) ? b.altura : null;
   const distintos = orilla && abierto && (orilla[0] !== abierto[0] || orilla[1] !== abierto[1]);
-  return {
+  // Fuera de calibración (coef-costa.js, 2026-12-19): sin orilla pequeña que
+  // tranquilice; el mar abierto y el aviso.
+  const noFiable = b?.orillaFiable === false;
+  const r = {
     hora: b?.horaISO ? b.horaISO.slice(11, 16) : null,
-    orilla: distintos ? orilla : null,
+    orilla: distintos && !noFiable ? orilla : null,
     abierto: abierto || orilla,
     viento: b?.viento ?? null,
     dirViento: b?.dirViento || null,
-    mareas: proximas.map((e) => ({ tipo: e.tipo, hora: e.hora, manana: !!e.manana })),
+    mareas: proximas,
     estado: estadoMar(b),
   };
+  if (noFiable) r.orillaNoFiable = true;
+  return r;
 }
 
 // ---------------------------------------------------------------------------
@@ -161,6 +193,7 @@ function pintar(raiz, spot, I18n, aviso) {
   const ola = [];
   if (r.orilla) ola.push(t("empieza.hoy.orilla", { v: I18n.rangoMetros(r.orilla[0], r.orilla[1]) }));
   if (r.abierto) ola.push(t("empieza.hoy.abierto", { v: I18n.rangoMetros(r.abierto[0], r.abierto[1]) }));
+  if (r.orillaNoFiable) ola.push(t("empieza.hoy.orilla_no_fiable"));
   $("hoyOla").textContent = ola.join(" · ") || "—";
   $("hoyViento").textContent = r.viento != null ? I18n.viento(r.viento, r.dirViento) : "—";
   $("hoyMarea").textContent = r.mareas.map((e) =>

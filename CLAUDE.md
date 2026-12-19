@@ -9700,3 +9700,22 @@ palabra de `captionInstagram` (pasó en #873, #905 y #889). Con separadores
 con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
 se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
 el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
+
+## Guarda de calibración de la orilla (2026-12-19, temporal del 19/12)
+
+/prevision daba en Donostia «0,5–0,6 m en la orilla» con 3–3,5 m y 13 s
+fuera: el coeficiente de mar grande de Zurriola salía de 5 etiquetas y la
+cámara estaba en otro encuadre. Regla (`coefCostaDe` en
+`functions/_lib/coef-costa.js`, igual para todas las cámaras y vecinas):
+el tamaño de mar de ahora necesita `N_MIN_CALIBRACION` (10) etiquetas en esa
+cámara; el sub-bin de periodo solo se usa con 10 o más (si no, el del
+tamaño); y si el modelo trae `hsMax` por tamaño (lo guarda
+`aprenderCoefCosta` desde hoy), el mar no puede pasar de hsMax × 1,2. Si no
+se cumple, `fiable: false`: /prevision usa el camino de los spots sin cámara
+(mar abierto o abrigo estático, también para la mar de fondo) y marca el
+bloque `orillaFiable: false, motivoOrilla: "fuera_de_calibracion"`; no se le
+aplica la corrección por cámara ni el recorte por vecinos; la tabla del
+navegador (`tablaOrillaSpot`) deja `null` en esos huecos. El panel y la
+tarjeta de /empieza enseñan el mar abierto y «Con este mar, la orilla puede
+ser mucho mayor: no tenemos datos fiables». Nunca bajar el mínimo para
+«recuperar» una orilla pequeña: se arregla etiquetando fotos de mar grande.

@@ -838,7 +838,12 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // Ola EN LA ORILLA aprendida de las cámaras (2026-11-19, coef-costa.js):
     // spots con cámara propia o vecina de la misma costa. El resto, como
     // antes (mar abierto, o abrigo estático en bahías y puertos).
-    const orilla = coefOrillaSpot(COEF_COSTA, spot.slug, alturaOla, periodoOla, dirOlaGrados);
+    const orillaCam = coefOrillaSpot(COEF_COSTA, spot.slug, alturaOla, periodoOla, dirOlaGrados);
+    // Guarda de calibración (2026-12-19, coef-costa.js): con un mar para el
+    // que la cámara tiene pocas etiquetas, su coeficiente NO se usa (se queda
+    // el camino de los spots sin cámara) y el bloque lo dice (orillaFiable).
+    const fueraCalibracion = orillaCam?.fiable === false;
+    const orilla = fueraCalibracion ? null : orillaCam;
     // Lo que preveíamos frente a lo que pasó (sesgo-plazo.js): corrección
     // aprendida por cámara y plazo; 1 mientras no haya datos suficientes.
     const plazoH = (Date.parse(`${horasOla[i].slice(0, 16)}:00Z`) - Date.parse(`${horaActualISO(zona).slice(0, 13)}:00:00Z`)) / 3600e3;
@@ -865,6 +870,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       alturaMarAbierto: ola.alturaMarAbierto,
       coefAbrigo: ola.coefAbrigo,
       coefCosta: orilla ? orilla.coef : null,
+      ...(fueraCalibracion ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion" } : {}),
       factorPlazo: fPlazo,
       marDeFondo: fondo,
       periodo: periodoOla === null ? null : Math.round(periodoOla),

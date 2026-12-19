@@ -251,7 +251,10 @@ export function aplicarCamarasASpots(spots, lecturas, ahoraMs = Date.now(), susp
       if (d < dMin) { dMin = d; iCerca = i; }
     });
     const bloques = s.bloques.map((b, i) => {
-      if (!b.altura) return b;
+      // Fuera de calibración (coef-costa.js): el cociente se mide contra una
+      // orilla calculada con un coeficiente que no vale para este mar; el
+      // bloque se queda con el mar abierto.
+      if (!b.altura || b.orillaFiable === false) return b;
       if (fuente.propia && i === iCerca && dMin <= 2) {
         const centroModelo = (b.altura[0] + b.altura[1]) / 2;
         // Dudosa por debajo del modelo: se queda el modelo (ver arriba).
