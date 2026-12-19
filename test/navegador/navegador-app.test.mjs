@@ -68,19 +68,15 @@ test("Instagram (iPhone): en el alta, el email primero y Google después con su 
   const ctx = await contexto(UA_INSTAGRAM);
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#cajaRegistroDatos #avisoApp").isVisible(), true);
-  // Una línea discreta, no otro botón blanco que compita con «Empezar gratis».
-  assert.equal(await pagina.locator("#btnAbrirNavegador").innerText(), "📲 Para entrar en 1 toque, ábrelo en Safari");
-  assert.equal(await estilo(pagina.locator("#btnAbrirNavegador"), "backgroundColor"), "rgba(0, 0, 0, 0)");
-  assert.equal(await pagina.locator("[data-abrir-navegador]").count(), 1);
-  const aviso = await pagina.locator("#avisoApp").boundingBox();
+  // iPhone (Mikel, 19/12): sin «ábrelo en Safari»: no abre y el menú de
+  // Instagram no lo ofrece. Solo el alta con email.
+  assert.equal(await pagina.locator("#avisoApp").isVisible(), false, "sin aviso de Safari en iPhone");
   const email = await pagina.locator("#emailRegistro").boundingBox();
   const enviar = await pagina.locator("#btnContinuarRegistro").boundingBox();
   const google = await pagina.locator("#btnGoogleAlta").boundingBox();
-  assert.ok(aviso.y < email.y, "el aviso arriba de la caja");
   assert.ok(email.y < google.y && enviar.y < google.y, "el email antes que Google");
   assert.equal(await pagina.locator(".email-primero").innerText(), "Solo tu email: te llega un enlace y entras");
-  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google: el aviso de arriba ya lo dice");
+  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google");
   assert.equal(await pagina.locator("#btnNuevoEmpezar").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, []);
