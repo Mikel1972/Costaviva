@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-20T22:37:40.801Z",
+ "generado": "2026-12-20T23:07:34.302Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 759,
+  "examenes": 758,
   "suspensos": 9
  },
  "suspensos24h": [
@@ -53,60 +53,6 @@
   "castrourdiales"
  ],
  "camaras": {
-  "nz-riverton": {
-   "spot": "nz-riverton",
-   "examenes": 13,
-   "suspensos": 0,
-   "errorMedio": 0.05,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T21:47:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-18T22:32:12.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-19T22:02:15.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-19T22:32:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    },
-    {
-     "fecha": "2026-12-19T23:02:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0.05
-    }
-   ]
-  },
   "castrourdiales": {
    "spot": "castrourdiales",
    "examenes": 49,
@@ -266,6 +212,60 @@
       7.8
      ],
      "error": 0
+    }
+   ]
+  },
+  "nz-riverton": {
+   "spot": "nz-riverton",
+   "examenes": 12,
+   "suspensos": 0,
+   "errorMedio": 0.05,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T21:47:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-18T22:32:12.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-19T22:02:15.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-19T22:32:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
+    },
+    {
+     "fecha": "2026-12-19T23:02:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.5,
+      0.6
+     ],
+     "error": 0.05
     }
    ]
   },
