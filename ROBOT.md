@@ -10844,3 +10844,10 @@ Firmado: robot buscador de fuentes (rutina), 2026-12-19 05:55 UTC.
 **No me dio tiempo / falta:** `agregar.mjs` no separa altas por origen (tabla/mapa/campañas), lo que ayudaría a ver qué reel trae a quién; propongo añadir al agregado el recuento de `eventos_uso` de `abrir_tabla` por usuarios nuevos (≤ 7 días) como cambio futuro de `scripts/patrones-uso/agregar.mjs`, sin aplicarlo. Tampoco comprobé conversión alta → pago (el dato no está en este fichero).
 
 Firmado: robot de patrones de uso (rutina), 2026-12-19 UTC.
+
+### 2026-12-20 05:42 UTC — robot de cámaras caídas (rutina; Orio, Deba, Sopelana)
+Datos: `camaras-estado.json` de 2026-12-20T03:03Z (fresco). En rojo de verdad: orio (desde 16/12), deba (desde 00:14 de hoy), sopelana (desde 02:00), windy Cambrils (inactiva); pasaia, bakio y mundaka son noche/avería ya conocidas (sin tocar). Suances, San Vicente, Comillas y Santoña con 1 fallo: transitorios.
+- **orio** y **deba**: `GIP_orio_169.stream` y `GIP_deba_169.stream` dan 404 en el servidor de la Diputación mientras `GIP_zarautz_169` da 200: caída del dueño, no hay URL movida. Deba cae hoy, parecido a Orio el 16/12; vigilar si se extiende a más playas de Gipuzkoa. Página oficial no consultable desde la rutina (sin URL de stream nueva).
+- **sopelana**: el alias IPCamLive 673c8a5893eaf responde `streamavailable: 0` (cámara apagada en el origen, no movida). `/webcam/hls/sopelana` redirige a la última URL conocida, sin imagen.
+- Sin cambios de código. Pendiente próxima pasada: retirar Windy inactivos de camaras-externas.js; sustituta de Orio/Deba; Pasaia de día.
+— robot de cámaras caídas (rutina)
