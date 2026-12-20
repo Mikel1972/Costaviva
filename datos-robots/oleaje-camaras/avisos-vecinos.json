@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-20T18:07:38.690Z",
+ "actualizado": "2026-12-20T18:37:46.258Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "hondarribia",
-   "alto": 6,
+   "alto": 5,
    "bajo": 0,
    "spots": [
     "hondarribia"
@@ -12,15 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T18:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-12-13T18:37:33.113Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
