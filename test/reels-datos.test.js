@@ -492,11 +492,21 @@ function cifrasLubina({ olaWed = null, sinTemporal = false, cobertura = 0.9 } = 
     calma: 3, horas_bajando: 6, ola_temporal: 4, km_ola: 5, escala: [0, 12],
     spm: { desde: "2026-12-14", hasta: "2026-12-18", cobertura, cobertura_min: 0.5, umbral: 3, km_rio: 6, mar_adentro_mediana: 0.16,
       dataset: "cmems_obs-oc_atl_bgc-transp_nrt_l3-multi-1km_P1D", doi: "10.48670/moi-00284",
-      rios: [{ nombre: "Nervión", lon: -3.04, lat: 43.355, etiqueta: { ancla: "m" }, spm: 3.7 }, { nombre: "Oria", lon: -2.13, lat: 43.295, etiqueta: { ancla: "m" }, spm: 1.7 }] },
+      rios: [{ nombre: "Nervión", lon: -3.04, lat: 43.355, etiqueta: { ancla: "m" }, spm: 3.7 }, { nombre: "Oria", lon: -2.13, lat: 43.295, etiqueta: { ancla: "m" }, spm: 1.7 }],
+      rio: { nombre: "Nervión", pueblo: "Getxo", lon: -3.04, lat: 43.355, fecha: "2026-12-19", indice: 5, caja: [-3.24, 43.17, -2.84, 43.57], celdas: 20, cobertura: 0.8,
+        tomada: { lon: -3.03, lat: 43.37, spm: 12.4 }, limpia: { lon: -3.02, lat: 43.52, spm: 0.15 }, mar_adentro: 0.2 },
+      costa: { fecha: "2026-12-19", indice: 5, turbias: 1, algo: 1, vistas: 3, rios: [
+        { nombre: "Eo", lon: -7.03, lat: 43.555, spm: 0.5, estado: "limpia" }, { nombre: "Pas", lon: -3.97, lat: 43.455, spm: 2.1, estado: "algo" },
+        { nombre: "Nervión", lon: -3.04, lat: 43.355, spm: 12.4, estado: "turbia" }, { nombre: "Oria", lon: -2.13, lat: 43.295, spm: null, estado: "nubes" }] } },
+    tarjetas: [["Gijón"], ["Santander"], ["Bermeo", "Donostia"]],
+    indice_turbidez: { spot: "getxo", nombre: "Getxo", rio: "Nervión", hora: "2026-12-23T18:00", calculado: "2026-12-20T19:34Z", indices: {
+      lubina: { "no turbia": 80, turbia: 85, "muy turbia": 79 }, sargo: { "no turbia": 68, turbia: 70, "muy turbia": 67 },
+      dorada: { "no turbia": 75, turbia: 75, "muy turbia": 75 }, caballa: { "no turbia": 66, turbia: 64, "muy turbia": 63 } } },
+    clip: { ruta: "temporal/clips/plentzia-2026-12-20.mp4", lugar: "Plentzia", fecha: "2026-12-20", inicio: 0.3, recorte: [250, 0, 415, 576] },
   };
 }
 
-test("lubina: el primer día bueno tras el temporal, sellos por tramos, cierre y texto", async () => {
+test("lubina v4: un mensaje, vídeo propio de 2 s, la costa entera, una boca de río, índice por turbidez, dos pueblos y cierre", async () => {
   const { sellos, CIERRE_CTA } = await import("../scripts/marketing/reels-datos/formatos/textos.mjs");
   const z = zona("costa-norte-lubina");
   assert.ok(z.soloAMano, "solo a mano");
@@ -507,61 +517,112 @@ test("lubina: el primer día bueno tras el temporal, sellos por tramos, cierre y
   assert.ok(Math.abs(s.puesta - Date.parse("2026-12-23T16:39:00Z")) < 5 * 60e3, new Date(s.puesta).toISOString());
   assert.equal(temporal.rangoFechas("2026-12-14", "2026-12-18"), "14–18 dic");
   assert.equal(temporal.rangoFechas("2026-11-30", "2026-12-02"), "30 nov – 2 dic");
+  assert.equal(temporal.rangoFechas("2026-12-19", "2026-12-19"), "19 dic");
 
   const c = cifrasLubina();
   const pub = new Date("2026-12-21T18:00:00Z"); // lunes 21/12, 19:00 en Madrid
   const g = temporal.guion(c, z, { publicacion: pub });
   assert.equal(g.modo, "lubina");
+  assert.equal(g.version, 4);
+  assert.equal(g.musica, "pesca", "música de salir a pescar");
   assert.equal(g.datos.fecha, "2026-12-23", "el martes la mar vuelve a subir: el día bueno es el miércoles");
-  assert.equal(g.pregunta, "Después del temporal, el miércoles es día de lubina");
+  // Un solo mensaje, entero desde el fotograma 0 sobre el vídeo.
+  assert.equal(g.pregunta, "Después de la tormenta, el miércoles es día de lubina");
+  assert.deepEqual(g.textos.porque, ["La mar baja y el agua sale turbia:", "la lubina entra a comer"]);
   assert.equal(g.textos.dia, "MIÉRCOLES 23");
-  assert.equal(g.ventana.desde, "2026-12-21T18:00");
-  assert.equal(g.cifraGancho, "A Coruña: de 4,5 m a 2,4 m", "de la ola más alta tras publicar a la del atardecer bueno");
+  assert.equal(g.textos.diaSub, "¡Es el momento, aprovéchalo!");
+  assert.equal(g.textos.diaPie, "mar adentro, al atardecer", "«mar adentro» a la vista");
+  // Vídeo propio: 2 s, con su lugar y fecha, sin sello.
+  assert.equal(g.tramos.video, 2);
+  assert.equal(g.clip.etiqueta, "Vídeo: Plentzia, 20 dic");
+  assert.ok(g.selloTramos.every((x) => x.desde >= g.tramos.video), "el vídeo no lleva sello");
+  // La costa entera y la boca del río: la MISMA imagen del satélite, con su fecha (antes del pico: se dice).
+  assert.equal(g.costa.fecha, g.rio.fecha);
+  assert.deepEqual(g.costa.rios.map((x) => x.estado), ["limpia", "algo", "turbia", "nubes"]);
+  assert.equal(g.textos.rio, "Río Nervión, en Getxo");
+  assert.equal(g.textos.turbiaFecha, "Satélite · 19 dic, antes del pico del temporal");
+  assert.equal(temporal.guion({ ...c, spm: { ...c.spm, costa: { ...c.spm.costa, fecha: "2026-12-18" } } }, z, { publicacion: pub }), null, "nunca dos días mezclados");
+  // Índice de Costaviva por turbidez: el del spot, de limpia a algo turbia, con su flecha.
+  assert.deepEqual(g.indice.filas.map((x) => `${x.nombre} ${x.limpia}→${x.turbia} ${x.flecha}`),
+    ["Lubina 80→85 sube", "Sargo 68→70 sube", "Dorada 75→75 igual", "Caballa 66→64 baja"]);
+  assert.equal(g.textos.indiceTitulo, "Índice · Getxo, miércoles 18:00");
+  assert.match(g.textos.indicePie, /no es una garantía de captura/);
+  assert.deepEqual(g.textos.especies, ["Ni limpia ni chocolate:", "algo turbia es el agua de la lubina"]);
+  // La dorada no tiene regla de turbidez: no cambia, y el cartel no dice «todas bajan».
+  assert.equal(g.textos.muyTurbia, "Muy turbia: bajan; dorada, igual");
+  assert.equal(temporal.textoMuyTurbia(g.indice.filas.filter((x) => x.id !== "dorada")), "Muy turbia: todas bajan");
+  // Sin índice del día bueno, o si la lubina no sube con el agua algo turbia, no hay reel.
+  assert.equal(temporal.guion({ ...c, indice_turbidez: { ...c.indice_turbidez, hora: "2026-12-22T18:00" } }, z, { publicacion: pub }), null);
+  assert.equal(temporal.guion({ ...c, indice_turbidez: { ...c.indice_turbidez, indices: { ...c.indice_turbidez.indices, lubina: { "no turbia": 80, turbia: 80, "muy turbia": 70 } } } }, z, { publicacion: pub }), null);
+  // Dos pueblos como mucho, en una tarjeta.
+  assert.deepEqual(g.tarjetas.map((x) => x.nombre), ["Gijón", "Bermeo"]);
+  assert.equal(g.tarjetas[0].olaTexto, "2,5 m");
+  // Tiempo para leer (≥ 0,3 s por palabra).
+  const palabras = (x) => x.replace(/[·→]/g, " ").split(/\s+/).filter(Boolean).length;
+  const T = g.tramos;
+  assert.ok(T.gancho >= 0.3 * palabras(g.pregunta));
+  assert.ok(T.porque - T.gancho >= 0.3 * palabras(g.textos.porque.join(" ")));
+  assert.ok(T.rio - T.porque >= 0.3 * palabras(`${g.textos.rio} ${g.textos.rioSub}`));
+  const cartel = [...g.textos.especies, g.textos.indiceTitulo, ...g.textos.indiceColumnas, ...g.indice.filas.map((x) => x.nombre), g.textos.muyTurbia].join(" ");
+  assert.ok(T.especies - T.rio >= 0.3 * palabras(cartel), `cartel: ${palabras(cartel)} palabras en ${T.especies - T.rio} s`);
+  const dia = [g.textos.dia, g.textos.diaSub, ...g.tarjetas.map((x) => `${x.nombre} ${x.olaTexto}`), g.textos.diaPie].join(" ");
+  assert.ok(T.final - T.especies >= 0.3 * palabras(dia), `día: ${palabras(dia)} palabras`);
   for (let i = 1; i < g.reloj.length; i++) assert.ok(g.reloj[i][1] >= g.reloj[i - 1][1], "el reloj solo va hacia delante");
-  const total = g.tramos.final + g.cierreSegundos;
+  const total = T.final + g.cierreSegundos;
   assert.ok(total >= 15 && total <= 25 && g.cierreSegundos <= 2, `dura ${total} s`);
-  assert.equal(g.portadaMs, 1500, "portada elegida");
-  // Cada ciudad se enciende en su atardecer del miércoles (y no en el amanecer: aún hay más de 3 m).
-  for (const ci of g.ciudades) assert.deepEqual(ci.ventanas.map((w) => w.momento), ["atardecer"], ci.nombre);
-  // Sellos: previsión → datos reales (satélite) con la turbidez → previsión.
-  assert.deepEqual(g.selloTramos.map((x) => `${x.tipo}/${x.fuente}`), ["prevision/copernicus", "medido/satelite", "prevision/copernicus"]);
+  assert.equal(g.portadaMs, 1000, "portada elegida: el gancho sobre el vídeo");
+  // Sellos: datos reales (satélite) con la costa y la boca; nada en el cartel del índice; previsión con los pueblos.
+  assert.deepEqual(g.selloTramos.map((x) => `${x.tipo}/${x.fuente}`), ["medido/satelite", "prevision/copernicus"]);
   const ss = sellos(g.selloTramos, "es");
-  assert.equal(ss[1].titulo, "DATOS REALES");
-  assert.equal(ss[0].titulo, "PREVISIÓN OFICIAL");
-  assert.ok(ss[1].desde > g.tramos.golfo && ss[1].hasta <= g.tramos.turbia, "la turbidez se ve en el golfo");
-  assert.equal(g.textos.turbia, "Junto a los ríos, 23 veces más turbia");
-  assert.equal(g.textos.turbiaSub, "que mar adentro (antes del temporal)");
-  assert.equal(g.textos.turbiaFecha, "Satélite · 14–18 dic");
-  assert.deepEqual(g.rios.map((x) => [x.nombre, x.tomada]), [["Nervión", true], ["Oria", false]]);
+  assert.equal(ss[0].titulo, "DATOS REALES");
+  assert.equal(ss[1].titulo, "PREVISIÓN OFICIAL");
+  assert.ok(ss[0].hasta <= T.rio && ss[1].desde >= T.especies, "el cartel del índice, sin sello");
   // Cierre: la llamada nueva y la pregunta del miércoles.
   assert.equal(g.cierre.grande, CIERRE_CTA.es.grande);
   assert.equal(g.cierre.pie, CIERRE_CTA.es.pie);
   assert.equal(g.cierre.web, "costaviva.org");
   assert.equal(g.cierre.arriba, "¿Sales el miércoles? Luego dinos si hemos acertado");
-  // Compartir a los 5-7,5 s (el momento fuerte), no en el cierre.
-  assert.deepEqual(g.compartir, { texto: "Mándaselo a quien pesca contigo", desde: 5, hasta: 7.5 });
-  assert.ok(g.compartir.desde >= g.tramos.gancho && g.compartir.hasta <= g.tramos.zoom, "sin tapar el gancho ni la turbidez");
+  // Compartir hacia los 5-7 s, sin tapar el gancho.
+  assert.equal(g.compartir.texto, "Mándaselo a quien pesca contigo");
+  assert.ok(g.compartir.desde >= T.gancho && g.compartir.hasta <= T.rio);
   assert.doesNotMatch(JSON.stringify(g.cierre), /Mándaselo/);
 
   const t = temporal.pie(g, z, c, { campana: "20261221-reel-datos-temporal-costa-norte-lubina", red: "instagram" });
+  assert.ok(t.startsWith("Después de la tormenta, el miércoles es día de lubina 🎣"));
   assert.ok(t.endsWith("\n\n¿Sales el miércoles? Luego dinos si hemos acertado 🎣"), "acaba con la pregunta exacta");
   assert.match(t, /⚠️ Ojo el jueves 24: vuelve a entrar mar de fondo de periodo largo \(unos 20 s\)/);
-  assert.match(t, /antes del temporal; con nubes el satélite no ve el mar/);
+  assert.match(t, /Agua turbia en toda la costa norte: en una sola imagen del satélite de Copernicus Marine \(19 dic, antes del pico del temporal\)/);
+  assert.match(t, /turbia en Nervión; algo turbia en Pas; limpia en Eo; en Oria las nubes no dejaron ver el mar/);
+  assert.match(t, /Ni limpia ni chocolate: algo turbia es el agua de la lubina\. En el índice de pesca de Costaviva para Getxo el miércoles a las 18:00/);
+  assert.match(t, /⬆ Lubina: de 80 a 85; ⬆ Sargo: de 68 a 70; = Dorada: 75, igual; ⬇ Caballa: de 66 a 64/);
+  assert.match(t, /Con el agua muy turbia bajan lubina, sargo y caballa; la dorada, igual \(la lubina, a 79\)/);
+  assert.match(t, /no una garantía de captura/);
+  assert.match(t, /Es el momento: aprovéchalo\./);
+  assert.match(t, /Vídeo propio: Plentzia, 20 dic\./);
   assert.match(t, /Mira cuándo hay buena mar en tu spot · 14 días gratis/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00284/);
   assert.match(t, /Mándaselo a quien pesca contigo 🎣/);
   assert.match(t, /utm_campaign=20261221-reel-datos-temporal-costa-norte-lubina/);
-  // Nunca «datos reales» en el texto (la previsión no lo es), ni «mar vasco», ni Open-Meteo.
-  assert.doesNotMatch(t, /datos reales|mar vasco|open-meteo|undefined|NaN|null/i);
+  // Nunca «datos reales» en el texto (la previsión no lo es), ni «mar vasco», ni Open-Meteo, ni «tomada».
+  assert.doesNotMatch(t, /datos reales|mar vasco|open-meteo|undefined|NaN|null|tomada/i);
+  const porq = temporal.porque(g, c).join("\n");
+  assert.match(porq, /Índice por turbidez: el de la ficha del spot en la app \(Getxo, spot «getxo», río Nervión\)/);
 
   // «Baja de 3,0 m» nunca enseña 3,0: con 2,97 m no se enciende.
   const g3 = temporal.guion(cifrasLubina({ olaWed: 2.97 }), z, { publicacion: pub });
   assert.deepEqual(g3.ciudades.find((x) => x.nombre === "Donostia").ventanas, []);
-  // Sin temporal antes no es «después del temporal» (salvo ensayo); sin satélite, tampoco.
+  // Sin temporal antes no es «después del temporal» (salvo ensayo); sin satélite, sin boca de río o sin vídeo, tampoco.
   assert.equal(temporal.guion(cifrasLubina({ sinTemporal: true }), z, { publicacion: pub }), null);
   assert.ok(temporal.guion(cifrasLubina({ sinTemporal: true }), z, { publicacion: pub, ignorarDisparador: true }));
   assert.equal(temporal.guion(cifrasLubina({ cobertura: 0.2 }), z, { publicacion: pub }), null);
+  assert.equal(temporal.guion({ ...c, spm: { ...c.spm, rio: null } }, z, { publicacion: pub }), null);
+  assert.equal(temporal.guion({ ...c, clip: null }, z, { publicacion: pub }), null);
+  // La config: el vídeo propio existe, y las tarjetas y las bocas de río están.
+  const cfg = JSON.parse(readFileSync(new URL("../scripts/marketing/reels-datos/formatos-zonas.json", import.meta.url), "utf8")).temporal["costa-norte-lubina"];
+  assert.ok(existsSync(new URL(`../scripts/marketing/reels-datos/${cfg.clip.ruta}`, import.meta.url)));
+  assert.equal(cfg.tarjetas.length, 2);
+  assert.ok(cfg.indiceTurbidez?.indices?.lubina, "índice por turbidez en la config");
   // Solo a mano: ni el elector ni los disparadores la cogen solos.
   const r = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", aleatorio: () => 0.1 });
   assert.ok(r.candidatos.every((x) => x.zona !== "costa-norte-lubina"));
@@ -661,4 +722,17 @@ test("mar de fondo: vídeo propio sin sello, previsión con su sello, periodo la
   assert.ok(r.candidatos.every((x) => x.zona !== "costa-norte-fondo"));
   const wf = readFileSync(new URL("../.github/workflows/reels-datos-robot.yml", import.meta.url), "utf8");
   assert.match(wf, /nombre: temporal-fondo, args: "--mercado es --zona costa-norte-fondo --formato temporal/);
+});
+
+test("lubina v4: el índice por turbidez es la cuenta de la app (calcularVentana) y solo cambia la turbidez", async () => {
+  const { indicesPorTurbidez } = await import("../scripts/marketing/reels-datos/temporal/indice-turbidez.mjs");
+  const datos = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
+  const horas = Array.from({ length: 72 }, (_, i) => {
+    const h = new Date(Date.UTC(2026, 11, 21, i)).toISOString().slice(0, 13) + ":00";
+    return { hora: h, nivelMar: Math.sin(i / 2), ola: 1.2, viento: 10, vientoDir: 200, tempAgua: 14, presion: 1018, lluvia: 0 };
+  });
+  const ctx = { lat: 43.44, lon: -3.46, modalidad: "costa", reglasModalidad: datos.reglas_por_modalidad, reglasExpertas: datos.reglas_expertas, b0: datos.indice?.b0_logodds ?? 0 };
+  const r = indicesPorTurbidez(datos, horas, 66, ctx, ["lubina", "calamar"]);
+  assert.ok(r.lubina.turbia > r.lubina["no turbia"] && r.lubina["muy turbia"] < r.lubina.turbia, JSON.stringify(r.lubina));
+  assert.ok(r.calamar.turbia < r.calamar["no turbia"], JSON.stringify(r.calamar));
 });

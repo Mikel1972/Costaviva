@@ -9232,18 +9232,58 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
   Luego dinos si hemos acertado»). Si la imagen del satélite es de antes del
   pico del temporal, el vídeo y el texto lo dicen. El texto avisa del mar de
   fondo del día siguiente (`retorno()`: periodo de pico típico y ola máxima).
-- Vídeo (`temporal/lubina.py`, 23 s): gancho → olas mar adentro con la ola
-  de cada pueblo → acercamiento al golfo → turbidez («DATOS REALES», arriba
-  a la izquierda; `selloTramos`) → vuelta → día bueno con los pueblos que se
-  encienden en oro → cierre de 2 s con la llamada de `CIERRE_CTA`.
+- **v2 (2026-12-20, Mikel tras ver la v1: «no dice nada», «no da tiempo a ver
+  los datos», «de agua turbia, haría zoom en alguno», «no sé si el mensaje
+  queda claro»)**: UN mensaje y tiempo para leer (≥ 0,3 s por palabra; lo
+  comprueba el test). Vídeo (`temporal/lubina.py`, 22,8 s): 0-2 s vídeo propio
+  de Plentzia (`clip` en la config, `temporal/clips/`, sin sello, «Vídeo:
+  Plentzia, 20 dic») con la frase ENTERA desde el fotograma 0 «Después de la
+  tormenta, el miércoles es día de lubina» (Mikel: «ese mensaje de una, para
+  que enganche»; sigue en la banda hasta los 3 s y no se repite) → 3-7 s «La
+  mar baja y el agua sale turbia: / la lubina entra a comer» mientras la
+  cámara se acerca a UNA boca de río → hasta 13,2 s la boca quieta, «DATOS
+  REALES», con «AGUA TURBIA», «agua limpia», «Río X, en pueblo» y «Ahí busca
+  la lubina» → tarjetas de una en una (2,6 + 2,5 + 2,5 s, letra grande,
+  «PREVISIÓN OFICIAL», mapa quieto en una hora: solo se mueven las estelas):
+  «Gijón / 1,7 m mar adentro / al atardecer · 17:49»; en la banda,
+  «MIÉRCOLES 23 / ¡Es el momento, aprovéchalo!» (Mikel, 2026-12-20) → cierre
+  de 2 s. Portada 1000 ms (gancho sobre el vídeo). «Agua turbia», nunca
+  «agua tomada» (Mikel: «tomada» confunde).
+- **v4 (2026-12-20, lo que le dijo a Mikel un amigo pescador)**: 25 s. Tras
+  el gancho, la costa norte ENTERA (de Galicia a Euskadi) con la turbidez de
+  UNA imagen del satélite (`costa_turbia`: el día con más bocas turbias
+  ≥ `spm.umbral` o algo turbias ≥ `spm.umbralAlgo`; caja `spm.caja` de toda
+  la costa) y cada boca (oro turbia, ámbar algo turbia, blanco limpia, gris
+  nubes; fuera de la imagen, azul oscuro) → la cámara baja a una boca del
+  MISMO día (`zoomRio.preferir`: el río del spot del índice) → cartel «Ni
+  limpia ni chocolate: algo turbia es el agua de la lubina» con el índice de
+  pesca de Costaviva en un spot real, agua limpia → algo turbia, por especie
+  (lubina y sargo ⬆, dorada = —sin regla de turbidez— y caballa ⬇; v5, Mikel: «no pongas calamar y sepia», «pon dorada en vez de jurel»; «Muy turbia: …» dice las que bajan, `textoMuyTurbia`), sin sello
+  y con «no es una garantía de captura» → «MIÉRCOLES 23 / ¡Es el momento,
+  aprovéchalo!» con dos pueblos en una tarjeta → cierre. El índice sale de
+  `temporal/indice-turbidez.mjs` (la misma cuenta que la ficha del spot:
+  /prevision y /meteo de costaviva.org, `serieHorariaSpot`,
+  `contextoIndiceSpot`, `calcularVentana`; solo cambia `contexto.turbidez`)
+  y se apunta a mano en `indiceTurbidez` de la config (con `calculado`); el
+  guion no sale si no es del día bueno o si la lubina no sube. La turbidez de
+  la app (cámaras, por percentil) y la del satélite (g/m³) no son la misma
+  escala: el cartel usa las categorías de la app. Música `musica: "pesca"`
+  (musica.py, `generar_pesca`: 124-128 bpm, mayor, bombo en cada tiempo).
+- Boca del río (`zoom_rio` de `temporal/analizar.py`, config `zoomRio`): la
+  de la pluma más clara en UNA imagen del satélite (más celdas ≥ umbral a
+  ≤ 10 km, con ≥ 60 % del mar del encuadre sin nubes), con su fecha; nunca
+  mezcla días. Si es de antes del pico del temporal, lo dice («Satélite · 19
+  dic, antes del pico del temporal»). Nubes en gris (no parecen tierra).
+  Tarjetas: `tarjetas` de la config (grupos; de cada uno, el primero con
+  ventana buena; como mucho 3). Sin boca de río o sin vídeo, no hay reel.
 - **Rótulo de compartir** (2026-12-20, Mikel: visionado medio ~12 s, casi
   nadie ve el cierre; compartidos 0,3-0,4 %): `compartir: {texto, desde,
   hasta}` en el guion (genérico) → `video.dibujar_compartir` (pastilla pequeña
   con un móvil dibujado, bajo los sellos; `sellos.alfa_compartir`). Aquí,
-  «Mándaselo a quien pesca contigo» de 5 a 7,5 s; el cierre queda solo para
-  la llamada al alta.
+  «Mándaselo a quien pesca contigo» de 3,8 a 6,4 s (v2); el cierre queda solo
+  para la llamada al alta.
 - Test: `test/reels-datos.test.js` («lubina»); ensayo en las PR
-  (`temporal-lubina`). Primer borrador: lunes 21/12 19:00.
+  (`temporal-lubina`). Borrador: lunes 21/12 19:00 (Issue #1005, rehecho en v2).
 
 ### «La ola de la previsión no es la que rompe en tu orilla»: mar de fondo (2026-12-20)
 

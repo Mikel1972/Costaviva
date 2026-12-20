@@ -68,7 +68,7 @@
       ]
     },
     "costa-norte-lubina": {
-      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua tomada junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = tomada, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
+      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua turbia junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = turbia, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
       "modo": "lubina",
       "mascaraAumento": 4,
       "zoom": [-4.02, -1.57, 44.3],
@@ -76,7 +76,11 @@
       "calma": 3.0,
       "horasBajando": 6,
       "olaTemporal": 4.0,
-      "spm": { "caja": [-4.3, 43.1, -1.4, 44.4], "dias": 6, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
+      "spm": { "caja": [-9.6, 42.9, -1.4, 44.6], "umbralAlgo": 1.0, "dias": 7, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
+      "zoomRio": {"_comentario": "Lubina v2 (2026-12-20): acercamiento a UNA boca de río (la de la pluma más clara en una sola imagen del satélite; analizar.py zoom_rio; v4: el mismo día que la costa entera, y `preferir` = el río del spot del índice si ese día cumple). ancho en grados de longitud; boca = a qué altura del mapa queda (0 arriba, 1 abajo); umbral = g/m³ para contar celdas turbias.", "ancho": 0.4, "boca": 0.55, "km": 10, "umbral": 1.5, "preferir": "Asón", "limpiaArriba": 0.3, "limpiaDesdeY": 700, "limpiaX": 0.62, "coberturaMin": 0.6, "celdasMin": 6, "pueblos": {"Mandeo": "Betanzos", "Eo": "Ribadeo", "Navia": "Navia", "Nalón": "San Esteban de Pravia", "Sella": "Ribadesella", "Besaya": "Suances", "Pas": "Liencres", "Asón": "Santoña", "Nervión": "Getxo", "Oka": "Mundaka", "Oria": "Orio", "Bidasoa": "Hondarribia"}},
+      "tarjetas": [["Santander"], ["Bermeo", "Donostia"]],
+      "indiceTurbidez": {"_comentario": "Lubina v4 (2026-12-20): índice de pesca de Costaviva con el agua limpia, algo turbia y muy turbia (temporal/indice-turbidez.mjs: la misma cuenta que la ficha del spot en la app, con /prevision y /meteo del momento de `calculado`). Se rehace a mano: node scripts/marketing/reels-datos/temporal/indice-turbidez.mjs --spot santona --hora AAAA-MM-DDTHH:00 --especies lubina,sargo,dorada,caballa Especies (v5, Mikel: «no pongas calamar y sepia»): lubina y sargo (regla de turbidez positiva) dorada (sin regla de turbidez: no cambia) y caballa; v5b: dorada en vez de jurel.", "spot": "santona", "nombre": "Santoña", "rio": "Asón", "hora": "2026-12-23T18:00", "calculado": "2026-12-20T21:00Z", "indices": {"lubina": {"no turbia": 74, "turbia": 79, "muy turbia": 73}, "sargo": {"no turbia": 60, "turbia": 62, "muy turbia": 58}, "dorada": {"no turbia": 75, "turbia": 75, "muy turbia": 75}, "caballa": {"no turbia": 65, "turbia": 64, "muy turbia": 62}}},
+      "clip": {"_comentario": "v2: vídeo propio de Mikel (Plentzia, 20/12, en pleno temporal; autorizado; sin metadatos ni personas), 2 s de gancho. recorte = [x, y, ancho, alto] del clip, vertical.", "ruta": "temporal/clips/plentzia-2026-12-20.mp4", "lugar": "Plentzia", "fecha": "2026-12-20", "inicio": 0.3, "recorte": [250, 0, 415, 576]},
       "ciudades": [
         ["A Coruña", -8.396, 43.37, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
         ["Ribadeo", -7.04, 43.537, "norte", { "fila": -1, "ancla": "m", "dx": 0 }],
@@ -86,6 +90,12 @@
         ["Donostia", -1.981, 43.318, "norte", { "fila": -2, "ancla": "r", "dx": 50 }]
       ],
       "rios": [
+        ["Mandeo", -8.27, 43.40, {"ancla": "m", "dy": 60}],
+        ["Eo", -7.03, 43.555, {"ancla": "m", "dy": -60}],
+        ["Navia", -6.725, 43.56, {"ancla": "m", "dy": 60}],
+        ["Nalón", -6.085, 43.565, {"ancla": "m", "dy": -60}],
+        ["Sella", -5.06, 43.47, {"ancla": "m", "dy": 60}],
+        ["Besaya", -4.045, 43.445, {"ancla": "m", "dy": -60}],
         ["Pas", -3.97, 43.455, { "ancla": "l", "dy": -60 }],
         ["Asón", -3.45, 43.45, { "ancla": "m", "dy": -70 }],
         ["Nervión", -3.04, 43.355, { "ancla": "m", "dy": 70 }],
