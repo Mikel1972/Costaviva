@@ -114,3 +114,4 @@
 {"franja":"2026-12-20T07:00:00Z","inicio":"2026-12-20T07:05:13.616Z","fin":"2026-12-20T07:05:24.989Z","boyas_nuevas":30,"estaciones_nuevas":10,"puntos_prevision":15,"prevision_completa":null,"camaras_ok":6,"errores":[]}
 {"franja":"2026-12-20T07:30:00Z","inicio":"2026-12-20T07:56:44.889Z","fin":"2026-12-20T07:57:06.853Z","boyas_nuevas":29,"estaciones_nuevas":10,"puntos_prevision":15,"prevision_completa":null,"camaras_ok":6,"errores":[]}
 {"franja":"2026-12-20T08:00:00Z","inicio":"2026-12-20T08:05:15.371Z","fin":"2026-12-20T08:05:23.356Z","boyas_nuevas":0,"estaciones_nuevas":0,"puntos_prevision":15,"prevision_completa":null,"camaras_ok":6,"errores":[]}
+{"franja":"2026-12-20T08:30:00Z","inicio":"2026-12-20T08:35:17.375Z","fin":"2026-12-20T08:35:31.936Z","boyas_nuevas":1,"estaciones_nuevas":10,"puntos_prevision":15,"prevision_completa":null,"camaras_ok":6,"errores":[]}
