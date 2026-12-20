@@ -328,7 +328,7 @@ export function sol(lat, lon, fecha) {
 //   porque-rio    la boca del río: «AGUA TURBIA» / «agua limpia», «Ahí busca
 //                 la lubina».
 //   rio-especies  el índice de pesca de Costaviva en un spot real, agua limpia
-//                 → algo turbia, por especie (lubina, sargo ⬆; calamar, sepia ⬇).
+//                 → algo turbia, por especie (lubina, sargo ⬆; jurel, caballa ⬇).
 //   especies-final el día bueno: dos pueblos en una tarjeta, ola mar adentro.
 //   final         cierre de 2 s.
 export const TRAMOS_LUBINA = { video: 2, gancho: 3, costa: 5.4, zoom: 6.2, porque: 6.9, rio: 9.3, especies: 18.1, final: 23, cierre: 2 };
@@ -413,9 +413,9 @@ export function tarjetasLubina(por, grupos, max = 2) {
   return out;
 }
 
-// Especies del cartel del índice, en este orden; flecha = lo que mueve el
+// Especies del cartel del índice, en este orden (v5, Mikel: sin calamar ni sepia); flecha = lo que mueve el
 // agua algo turbia frente a la limpia en el índice de Costaviva.
-const ESPECIES_INDICE = [["lubina", "Lubina"], ["sargo", "Sargo"], ["calamar", "Calamar"], ["sepia", "Sepia"]];
+const ESPECIES_INDICE = [["lubina", "Lubina"], ["sargo", "Sargo"], ["jurel", "Jurel"], ["caballa", "Caballa"]];
 export function filasIndice(it) {
   return ESPECIES_INDICE.filter(([id]) => it?.indices?.[id]).map(([id, nombre]) => {
     const x = it.indices[id];

@@ -9258,7 +9258,7 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
   MISMO día (`zoomRio.preferir`: el río del spot del índice) → cartel «Ni
   limpia ni chocolate: algo turbia es el agua de la lubina» con el índice de
   pesca de Costaviva en un spot real, agua limpia → algo turbia, por especie
-  (lubina y sargo ⬆, calamar y sepia ⬇; «Muy turbia: todas bajan»), sin sello
+  (lubina y sargo ⬆, jurel y caballa ⬇ —v5, Mikel: «no pongas calamar y sepia»—; «Muy turbia: todas bajan»), sin sello
   y con «no es una garantía de captura» → «MIÉRCOLES 23 / ¡Es el momento,
   aprovéchalo!» con dos pueblos en una tarjeta → cierre. El índice sale de
   `temporal/indice-turbidez.mjs` (la misma cuenta que la ficha del spot:

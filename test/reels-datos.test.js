@@ -501,7 +501,7 @@ function cifrasLubina({ olaWed = null, sinTemporal = false, cobertura = 0.9 } = 
     tarjetas: [["Gijón"], ["Santander"], ["Bermeo", "Donostia"]],
     indice_turbidez: { spot: "getxo", nombre: "Getxo", rio: "Nervión", hora: "2026-12-23T18:00", calculado: "2026-12-20T19:34Z", indices: {
       lubina: { "no turbia": 80, turbia: 85, "muy turbia": 79 }, sargo: { "no turbia": 68, turbia: 70, "muy turbia": 67 },
-      calamar: { "no turbia": 81, turbia: 77, "muy turbia": 74 }, sepia: { "no turbia": 83, turbia: 79, "muy turbia": 77 } } },
+      jurel: { "no turbia": 65, turbia: 64, "muy turbia": 62 }, caballa: { "no turbia": 66, turbia: 64, "muy turbia": 63 } } },
     clip: { ruta: "temporal/clips/plentzia-2026-12-20.mp4", lugar: "Plentzia", fecha: "2026-12-20", inicio: 0.3, recorte: [250, 0, 415, 576] },
   };
 }
@@ -544,7 +544,7 @@ test("lubina v4: un mensaje, vídeo propio de 2 s, la costa entera, una boca de 
   assert.equal(temporal.guion({ ...c, spm: { ...c.spm, costa: { ...c.spm.costa, fecha: "2026-12-18" } } }, z, { publicacion: pub }), null, "nunca dos días mezclados");
   // Índice de Costaviva por turbidez: el del spot, de limpia a algo turbia, con su flecha.
   assert.deepEqual(g.indice.filas.map((x) => `${x.nombre} ${x.limpia}→${x.turbia} ${x.flecha}`),
-    ["Lubina 80→85 sube", "Sargo 68→70 sube", "Calamar 81→77 baja", "Sepia 83→79 baja"]);
+    ["Lubina 80→85 sube", "Sargo 68→70 sube", "Jurel 65→64 baja", "Caballa 66→64 baja"]);
   assert.equal(g.textos.indiceTitulo, "Índice Costaviva · Getxo, miércoles 18:00");
   assert.match(g.textos.indicePie, /no es una garantía de captura/);
   assert.deepEqual(g.textos.especies, ["Ni limpia ni chocolate:", "algo turbia es el agua de la lubina"]);
@@ -593,7 +593,7 @@ test("lubina v4: un mensaje, vídeo propio de 2 s, la costa entera, una boca de 
   assert.match(t, /Agua turbia en toda la costa norte: en una sola imagen del satélite de Copernicus Marine \(19 dic, antes del pico del temporal\)/);
   assert.match(t, /turbia en Nervión; algo turbia en Pas; limpia en Eo; en Oria las nubes no dejaron ver el mar/);
   assert.match(t, /Ni limpia ni chocolate: algo turbia es el agua de la lubina\. En el índice de pesca de Costaviva para Getxo el miércoles a las 18:00/);
-  assert.match(t, /⬆ Lubina: de 80 a 85; ⬆ Sargo: de 68 a 70; ⬇ Calamar: de 81 a 77; ⬇ Sepia: de 83 a 79/);
+  assert.match(t, /⬆ Lubina: de 80 a 85; ⬆ Sargo: de 68 a 70; ⬇ Jurel: de 65 a 64; ⬇ Caballa: de 66 a 64/);
   assert.match(t, /no una garantía de captura/);
   assert.match(t, /Es el momento: aprovéchalo\./);
   assert.match(t, /Vídeo propio: Plentzia, 20 dic\./);
