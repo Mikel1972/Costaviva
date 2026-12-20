@@ -76,8 +76,8 @@
       "calma": 3.0,
       "horasBajando": 6,
       "olaTemporal": 4.0,
-      "spm": { "caja": [-4.3, 43.1, -1.4, 44.4], "dias": 6, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
-      "zoomRio": {"_comentario": "Lubina v2 (2026-12-20): acercamiento a UNA boca de río (la de la pluma más clara en una sola imagen del satélite; analizar.py zoom_rio). ancho en grados de longitud; boca = a qué altura del mapa queda (0 arriba, 1 abajo).", "ancho": 0.4, "boca": 0.55, "km": 10, "coberturaMin": 0.6, "celdasMin": 6, "pueblos": {"Pas": "Liencres", "Asón": "Laredo", "Nervión": "Getxo", "Oka": "Mundaka", "Oria": "Orio", "Bidasoa": "Hondarribia"}},
+      "spm": { "caja": [-9.6, 42.9, -1.4, 44.6], "dias": 7, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
+      "zoomRio": {"_comentario": "Lubina v2 (2026-12-20): acercamiento a UNA boca de río (la de la pluma más clara en una sola imagen del satélite; analizar.py zoom_rio). ancho en grados de longitud; boca = a qué altura del mapa queda (0 arriba, 1 abajo).", "ancho": 0.4, "boca": 0.55, "km": 10, "coberturaMin": 0.6, "celdasMin": 6, "pueblos": {"Mandeo": "Betanzos", "Eo": "Ribadeo", "Navia": "Navia", "Nalón": "San Esteban de Pravia", "Sella": "Ribadesella", "Besaya": "Suances", "Pas": "Liencres", "Asón": "Laredo", "Nervión": "Getxo", "Oka": "Mundaka", "Oria": "Orio", "Bidasoa": "Hondarribia"}},
       "tarjetas": [["Gijón"], ["Santander"], ["Bermeo", "Donostia"]],
       "clip": {"_comentario": "v2: vídeo propio de Mikel (Plentzia, 20/12, en pleno temporal; autorizado; sin metadatos ni personas), 2 s de gancho. recorte = [x, y, ancho, alto] del clip, vertical.", "ruta": "temporal/clips/plentzia-2026-12-20.mp4", "lugar": "Plentzia", "fecha": "2026-12-20", "inicio": 0.3, "recorte": [250, 0, 415, 576]},
       "ciudades": [
@@ -89,6 +89,12 @@
         ["Donostia", -1.981, 43.318, "norte", { "fila": -2, "ancla": "r", "dx": 50 }]
       ],
       "rios": [
+        ["Mandeo", -8.27, 43.40, {"ancla": "m", "dy": 60}],
+        ["Eo", -7.03, 43.555, {"ancla": "m", "dy": -60}],
+        ["Navia", -6.725, 43.56, {"ancla": "m", "dy": 60}],
+        ["Nalón", -6.085, 43.565, {"ancla": "m", "dy": -60}],
+        ["Sella", -5.06, 43.47, {"ancla": "m", "dy": 60}],
+        ["Besaya", -4.045, 43.445, {"ancla": "m", "dy": -60}],
         ["Pas", -3.97, 43.455, { "ancla": "l", "dy": -60 }],
         ["Asón", -3.45, 43.45, { "ancla": "m", "dy": -70 }],
         ["Nervión", -3.04, 43.355, { "ancla": "m", "dy": 70 }],
