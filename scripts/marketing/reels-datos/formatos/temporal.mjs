@@ -314,19 +314,24 @@ export function sol(lat, lon, fecha) {
   return { salida: ms(tr - w / 360), puesta: ms(tr + w / 360) };
 }
 
-// Tramos del vídeo v2 (s) (2026-12-20, Mikel tras ver la v1: «no dice nada»,
-// «no da tiempo a ver los datos», «de agua turbia, haría zoom en alguno», «no
-// sé si el mensaje queda claro»): UN mensaje, con tiempo para leer.
+// Tramos del vídeo (s). v2 (2026-12-20, Mikel tras ver la v1: «no dice nada»,
+// «no da tiempo a ver los datos», «haría zoom en alguno»): UN mensaje, con
+// tiempo para leer (≥ 0,3 s por palabra). v4 (2026-12-20, lo que le dijo un
+// amigo pescador a Mikel): el agua turbia en TODA la costa norte, cuánto sube
+// el índice de la lubina con el agua algo turbia («de X a Y») y a qué otras
+// especies les va bien o mal; música de salir a pescar.
 //   0 - video     el vídeo propio de Plentzia (2 s) con la frase entera desde
-//                 el fotograma 0: «Después de la tormenta, el miércoles es día
-//                 de lubina» (sigue en la banda hasta `gancho`, sin repetirse).
+//                 el fotograma 0 (sigue en la banda hasta `gancho`).
 //   gancho-porque «La mar baja y el agua sale turbia: la lubina entra a comer»
-//                 mientras la cámara se acerca a UNA boca de río.
-//   porque-rio    la boca del río medida por satélite (una sola imagen, con su
-//                 fecha), con «agua turbia» / «agua limpia» y «ahí busca la lubina».
-//   tarjetas      el día bueno: hasta 3 pueblos, uno cada vez, ola mar adentro.
+//                 sobre la costa norte entera (una imagen del satélite) con las
+//                 bocas de río; de `costa` a `zoom`, la cámara baja a UNA boca.
+//   porque-rio    la boca del río: «AGUA TURBIA» / «agua limpia», «Ahí busca
+//                 la lubina».
+//   rio-especies  el índice de pesca de Costaviva en un spot real, agua limpia
+//                 → algo turbia, por especie (lubina, sargo ⬆; calamar, sepia ⬇).
+//   especies-final el día bueno: dos pueblos en una tarjeta, ola mar adentro.
 //   final         cierre de 2 s.
-export const TRAMOS_LUBINA = { video: 2, gancho: 3, porque: 7, rio: 13.2, tarjetas: [13.2, 15.8, 18.3], final: 20.8, cierre: 2 };
+export const TRAMOS_LUBINA = { video: 2, gancho: 3, costa: 5.4, zoom: 6.2, porque: 6.9, rio: 9.3, especies: 18.1, final: 23, cierre: 2 };
 const DIAS_LARGOS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaDe = (f) => new Date(`${f}T12:00:00Z`);
@@ -388,10 +393,10 @@ export function retorno(cifras, fecha, tz) {
     periodo: per.length ? Math.round(per[Math.floor((per.length - 1) / 2)]) : null };
 }
 
-// Las tarjetas del día bueno (v2): hasta 3 pueblos (`tarjetas` de la config:
-// grupos; de cada grupo, el primero con su ventana buena), cada uno con su
-// mejor ventana (la ola más baja; al atardecer si las dos son buenas e iguales).
-export function tarjetasLubina(por, grupos) {
+// Los pueblos del día bueno: hasta 2 (`tarjetas` de la config: grupos; de cada
+// grupo, el primero con su ventana buena), cada uno con su mejor ventana (la
+// ola más baja; al atardecer si las dos son buenas e iguales).
+export function tarjetasLubina(por, grupos, max = 2) {
   const lista = grupos?.length ? grupos : por.map(({ c }) => [c.nombre]);
   const out = [];
   for (const grupo of lista) {
@@ -403,9 +408,20 @@ export function tarjetasLubina(por, grupos) {
       out.push({ c: x.c, w });
       break;
     }
-    if (out.length === 3) break;
+    if (out.length === max) break;
   }
   return out;
+}
+
+// Especies del cartel del índice, en este orden; flecha = lo que mueve el
+// agua algo turbia frente a la limpia en el índice de Costaviva.
+const ESPECIES_INDICE = [["lubina", "Lubina"], ["sargo", "Sargo"], ["calamar", "Calamar"], ["sepia", "Sepia"]];
+export function filasIndice(it) {
+  return ESPECIES_INDICE.filter(([id]) => it?.indices?.[id]).map(([id, nombre]) => {
+    const x = it.indices[id];
+    const limpia = x["no turbia"], turbia = x["turbia"], muy = x["muy turbia"];
+    return { id, nombre, limpia, turbia, muy, flecha: turbia > limpia ? "sube" : turbia < limpia ? "baja" : "igual" };
+  });
 }
 
 export function guionLubina(cifras, zona, opciones = {}) {
@@ -420,39 +436,44 @@ export function guionLubina(cifras, zona, opciones = {}) {
   if (!(inicio >= (cifras.ola_temporal ?? 4)) && !opciones.ignorarDisparador) return null;
   const sp = cifras.spm;
   if (!sp || !(sp.cobertura >= sp.cobertura_min)) return null;
-  // v2: hace falta una boca de río con la pluma clara en una imagen del satélite, y el vídeo propio.
+  // Hace falta: la costa con bocas turbias y una boca clara el MISMO día del satélite, el vídeo propio y el índice.
   const rio = sp.rio;
-  if (!rio || !cifras.clip) return null;
+  const costa = sp.costa;
+  if (!rio || !costa || rio.fecha !== costa.fecha || !cifras.clip) return null;
   const bueno = diaBueno(cifras, desde, tz);
   if (!bueno) return null;
   const { fecha, por } = bueno;
+  const it = cifras.indice_turbidez;
+  const filas = filasIndice(it);
+  // El índice tiene que ser del día bueno y la lubina tiene que subir con el agua algo turbia.
+  if (!it || !it.hora?.startsWith(fecha) || filas[0]?.id !== "lubina" || filas[0].flecha !== "sube") return null;
   const dia = diaLargo(fecha);
   const nDia = +fecha.slice(8, 10);
   const tarjetas = tarjetasLubina(por, cifras.tarjetas);
   if (!tarjetas.length) return null;
-  const T = { ...TRAMOS_LUBINA, tarjetas: TRAMOS_LUBINA.tarjetas.slice(0, tarjetas.length) };
-  if (tarjetas.length < 3) T.final = T.tarjetas.at(-1) + 2.5;
+  const T = { ...TRAMOS_LUBINA };
   const ventanas = por.flatMap(({ c, v }) => v.filter((w) => w.buena).map((w) => ({ c, w })));
   const pm = por.flatMap(({ v }) => v).filter((w) => w.momento === "atardecer").flatMap((w) => w.idx);
   const fin = Math.min(todas.length - 1, Math.max(...pm, ...tarjetas.flatMap((x) => x.w.idx)) + 1);
   const n = fin - desde + 1;
   const r = (i) => i - desde;
   const hora = (ms) => horaLocal(new Date(ms).toISOString().slice(0, 16), tz, "es").hora.replace(/^0/, "");
-  // El mapa de las tarjetas, quieto en una hora (sin números que cambian): la
-  // de la ventana de la primera tarjeta.
+  // El mapa del día bueno, quieto en una hora (sin números que cambian): la de la ventana del primer pueblo.
   const w0 = tarjetas[0].w;
   const hTarjetas = r(w0.idx[Math.floor((w0.idx.length - 1) / 2)]);
   const reloj = [[0, hTarjetas], [T.final, hTarjetas]];
-  const fechaSat = rangoFechas(rio.fecha, rio.fecha);
-  const antesTemporal = Boolean(cifras.pico?.hora) && rio.fecha < cifras.pico.hora.slice(0, 10);
+  const fechaSat = rangoFechas(costa.fecha, costa.fecha);
+  const antesTemporal = Boolean(cifras.pico?.hora) && costa.fecha < cifras.pico.hora.slice(0, 10);
   const ret = retorno(cifras, fecha, tz);
   const pregunta = `Después de la tormenta, el ${dia} es día de lubina`;
   const clip = cifras.clip;
   const [, mc, dc] = clip.fecha.split("-").map(Number);
+  const momentos = [...new Set(tarjetas.map((x) => x.w.momento))];
+  const horaIndice = it.hora.slice(11, 16).replace(/^0/, "");
   return {
     formato: "temporal",
     modo: "lubina",
-    version: 2,
+    version: 4,
     zona: zona.id,
     idioma: "es",
     gancho: "lubina",
@@ -475,29 +496,39 @@ export function guionLubina(cifras, zona, opciones = {}) {
       limpia: "agua limpia",
       turbiaFecha: `Satélite · ${fechaSat}${antesTemporal ? ", antes del pico del temporal" : ""}`,
       leyendaSpm: ["agua limpia", "agua turbia"],
+      especies: ["Ni limpia ni chocolate:", "algo turbia es el agua de la lubina"],
+      indiceTitulo: `Índice Costaviva · ${it.nombre}, ${dia} ${horaIndice}`,
+      indicePie: `Índice de pesca de Costaviva (0-100) con la previsión del ${diaLargo(it.calculado.slice(0, 10))} ${+it.calculado.slice(8, 10)}: no es una garantía de captura.`,
+      indiceColumnas: ["agua limpia", "algo turbia"],
+      muyTurbia: "Muy turbia: todas bajan",
       dia: `${dia.toUpperCase()} ${nDia}`,
       diaSub: "¡Es el momento, aprovéchalo!",
+      diaPie: `mar adentro, al ${momentos.length === 1 ? momentos[0] : "amanecer o atardecer"}`,
     },
+    costa: { fecha: costa.fecha, indice: costa.indice, rios: costa.rios },
     rio: { nombre: rio.nombre, pueblo: rio.pueblo, lon: rio.lon, lat: rio.lat, fecha: rio.fecha, indice: rio.indice, caja: rio.caja, tomada: rio.tomada, limpia: rio.limpia, mar_adentro: rio.mar_adentro },
+    indice: { spot: it.spot, nombre: it.nombre, rio: it.rio, hora: it.hora, calculado: it.calculado, filas },
     tarjetas: tarjetas.map(({ c, w }) => ({ nombre: c.nombre, lon: c.lon, lat: c.lat, momento: w.momento, hora: hora(w.sol), ola: w.ola,
-      olaTexto: `${metros(w.ola, "es")} mar adentro`, cuando: `al ${w.momento} · ${hora(w.sol)}` })),
+      olaTexto: metros(w.ola, "es") })),
     // Para el texto (todas las ventanas buenas).
     ciudades: por.map(({ c, v }) => ({ nombre: c.nombre, ventanas: v.filter((w) => w.buena).map((w) => ({ momento: w.momento, a: r(w.idx[0]), b: r(w.idx.at(-1)), ola: w.ola, olaTexto: metros(w.ola, "es"), hora: hora(w.sol) })) })),
     zoom: cifras.zoom,
-    turbidez: { escala: [-1, 1.3] },
+    // log10 g/m³: de 0,06 (limpia) a 5 (turbia), para que las plumas de 1-5 g/m³ se vean.
+    turbidez: { escala: [-1.2, 0.7] },
     portadaMs: 1000,
     // La turbidez es medida por satélite («DATOS REALES», arriba a la izquierda); las olas, previsión.
-    // El vídeo propio, sin sello.
+    // El vídeo propio y el cartel del índice (una cuenta de Costaviva), sin sello.
     selloTramos: [
       { desde: T.video, hasta: T.rio, tipo: "medido", fuente: "satelite" },
-      { desde: T.rio, tipo: "prevision", fuente: "copernicus" },
+      { desde: T.especies, tipo: "prevision", fuente: "copernicus" },
     ],
-    // Compartir en el momento fuerte, no en el cierre (2026-12-20, Mikel: visionado medio ~12 s, compartidos 0,3-0,4 %).
-    compartir: { texto: "Mándaselo a quien pesca contigo", desde: 3.8, hasta: 6.4 },
+    // Compartir en el momento fuerte, no en el cierre.
+    compartir: { texto: "Mándaselo a quien pesca contigo", desde: 4.5, hasta: 7 },
+    musica: "pesca",
     cierreSegundos: T.cierre,
     cierre: { arriba: `¿Sales el ${dia}? Luego dinos si hemos acertado`, grande: CIERRE_CTA.es.grande, web: "costaviva.org", pie: CIERRE_CTA.es.pie },
     creditos: [`Previsión: ${COPERNICUS}`, `doi.org/${cifras.doi} · Satélite: doi.org/${sp.doi} · Costa: GEBCO`],
-    datos: { fecha, dia, nDia, inicio, fechaSat, antesTemporal, rio, retorno: ret, desde: horaLocal(todas[desde], tz, "es"), clip: { lugar: clip.lugar, fecha: clip.fecha },
+    datos: { fecha, dia, nDia, inicio, fechaSat, antesTemporal, rio, costa, retorno: ret, desde: horaLocal(todas[desde], tz, "es"), clip: { lugar: clip.lugar, fecha: clip.fecha },
       encendidas: ventanas.map(({ c, w }) => `${c.nombre} ${w.momento} ${metros(w.ola, "es")}`) },
   };
 }
@@ -505,7 +536,7 @@ export function guionLubina(cifras, zona, opciones = {}) {
 function pieLubina(gu, zona, cifras, { campana, red }) {
   const d = gu.datos;
   const enlace = `costaviva.org/empieza?utm_source=${red}&utm_medium=social&utm_campaign=${campana}`;
-  const lista = gu.tarjetas.map((x) => `· ${x.nombre}: al ${x.momento} (${x.hora}), ${metros(x.ola, "es")} y bajando`);
+  const lista = gu.tarjetas.map((x) => `· ${x.nombre}: al ${x.momento} (${x.hora}), ${x.olaTexto} y bajando`);
   const otras = gu.ciudades.filter((c) => c.ventanas.length && !gu.tarjetas.some((x) => x.nombre === c.nombre))
     .map((c) => `${c.nombre} (${c.ventanas.map((w) => `${w.momento} ${w.olaTexto}`).join(", ")})`);
   const ret = d.retorno;
@@ -514,11 +545,19 @@ function pieLubina(gu, zona, cifras, { campana, red }) {
     : "Es una previsión y puede cambiar: mira los avisos de AEMET antes de salir.";
   const tags = [...(zona.hashtags || []), "#pesca", "#costaviva"];
   const r = d.rio;
+  const de = (e) => d.costa.rios.filter((x) => x.estado === e).map((x) => x.nombre);
+  const turbias = de("turbia"), algo = de("algo"), limpias = de("limpia"), nubes = de("nubes");
   const [, mc, dc] = d.clip.fecha.split("-").map(Number);
+  const ix = gu.indice;
+  const f = Object.fromEntries(ix.filas.map((x) => [x.id, x]));
+  const flecha = (x) => (x.flecha === "sube" ? "⬆" : x.flecha === "baja" ? "⬇" : "=");
+  const filasTxt = ix.filas.map((x) => `${flecha(x)} ${x.nombre}: de ${x.limpia} a ${x.turbia}`).join("; ");
+  const enumera = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs[0]);
   return [
     `${gu.pregunta} 🎣`,
-    `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua turbia junto a las desembocaduras, la lubina entra a comer. Es lo que suma para la lubina en el índice de pesca de Costaviva.`,
-    `Agua turbia: en la boca del río ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, el satélite de Copernicus Marine midió el agua hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro (imagen del ${rangoFechas(r.fecha, r.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}; con nubes el satélite no ve el mar). Ahí busca la lubina.`,
+    `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua turbia junto a las desembocaduras, la lubina entra a comer.`,
+    `Agua turbia en toda la costa norte: en una sola imagen del satélite de Copernicus Marine (${rangoFechas(d.costa.fecha, d.costa.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}), de Galicia a Euskadi, el agua salía turbia o algo turbia en la boca de ${turbias.length + algo.length} de ${turbias.length + algo.length + limpias.length} ríos: turbia en ${enumera(turbias)}${algo.length ? `; algo turbia en ${enumera(algo)}` : ""}${limpias.length ? `; limpia en ${enumera(limpias)}` : ""}${nubes.length ? `; en ${enumera(nubes)} las nubes no dejaron ver el mar` : ""}. En la boca del ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro. Ahí busca la lubina.`,
+    `Ni limpia ni chocolate: algo turbia es el agua de la lubina. En el índice de pesca de Costaviva para ${ix.nombre} el ${d.dia} a las ${ix.hora.slice(11, 16).replace(/^0/, "")}, con el agua algo turbia en vez de limpia: ${filasTxt}. Con el agua muy turbia bajan todas (la lubina, a ${f.lubina.muy}). Es nuestro índice (de 0 a 100) con la previsión del ${diaLargo(ix.calculado.slice(0, 10))} ${+ix.calculado.slice(8, 10)}, no una garantía de captura.`,
     `El ${d.dia} ${d.nDia}, previsión oficial de oleaje (modelo IBI de Copernicus Marine), altura significativa mar adentro (en la orilla rompe distinto), con la mar aún bajando:`,
     lista.join("\n") + (otras.length ? `\n· Y también: ${otras.join("; ")}` : ""),
     "Es el momento: aprovéchalo.",
@@ -534,10 +573,12 @@ function pieLubina(gu, zona, cifras, { campana, red }) {
 function porqueLubina(gu, cifras) {
   const d = gu.datos;
   const r = d.rio;
+  const ix = gu.indice;
   return [
     `Previsión: ${cifras.dataset} (ola y periodo de pico), de ${gu.ventana.desde} a ${gu.ventana.hasta} UTC. Ola a la vista al publicar: ${num(d.inicio, "es")} m (umbral de temporal ${num(cifras.ola_temporal, "es")} m).`,
     `Día bueno = el primero en que al menos el 60 % de las ciudades tiene el amanecer o el atardecer con la ola (a ≤ ${cifras.km_ola} km) ≤ ${num(cifras.calma, "es")} m y más baja que ${cifras.horas_bajando} h antes: ${d.dia} ${d.fecha}. Encendidas: ${d.encendidas.join("; ")}. En el vídeo: ${gu.tarjetas.map((x) => `${x.nombre} ${x.momento} ${x.olaTexto}`).join("; ")}.`,
-    `Turbidez medida: ${cifras.spm.dataset} (SPM). Boca elegida (la pluma más clara en una sola imagen): ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, imagen del ${r.fecha}, ${r.celdas} celdas ≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua turbia ${num(r.tomada.spm, "es")} g/m³, agua limpia ${num(r.limpia.spm, "es", 2)} g/m³; mar adentro (mediana) ${num(r.mar_adentro ?? r.limpia.spm, "es", 2)} g/m³.`,
+    `Turbidez medida: ${cifras.spm.dataset} (SPM), una sola imagen: ${d.costa.fecha}, el día con más bocas turbias (≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ ${cifras.spm.km_rio} km) o algo turbias (≥ 1 g/m³; mar adentro ~0,1): ${d.costa.rios.map((x) => `${x.nombre} ${x.spm == null ? "nubes" : `${num(x.spm, "es")} g/m³`}`).join(", ")}. Boca del acercamiento: ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, ${r.celdas} celdas turbias a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua turbia ${num(r.tomada.spm, "es")} g/m³, mar adentro (mediana) ${num(r.mar_adentro ?? r.limpia.spm, "es", 2)} g/m³.`,
+    `Índice por turbidez: el de la ficha del spot en la app (${ix.nombre}, spot «${ix.spot}», río ${ix.rio}), ${ix.hora} hora local, desde costa, calculado el ${ix.calculado} con /prevision y /meteo de costaviva.org, fondo y batimetría del spot y la misma cuenta que la app (assets/js/ventana-actividad.js, calcularVentana, especies.json; temporal/indice-turbidez.mjs). Solo cambia contexto.turbidez: ${ix.filas.map((x) => `${x.nombre} ${x.limpia} (no turbia) / ${x.turbia} (turbia) / ${x.muy} (muy turbia)`).join("; ")}. Regla de turbidez de cada especie: heurística experta de especies.json. Es el índice de Costaviva, no una garantía de captura; con la previsión de otro día cambia.`,
     d.retorno ? `Día siguiente (${d.retorno.fecha}): ola hasta ${num(d.retorno.olaMax, "es")} m, periodo de pico típico ${d.retorno.periodo} s, ${d.retorno.sube ? "sube" : "no sube"}.` : "Día siguiente: sin datos.",
   ];
 }

@@ -1,21 +1,26 @@
-"""Vídeo de «Después de la tormenta, el miércoles es día de lubina» (v2, 2026-12-20).
+"""Vídeo de «Después de la tormenta, el miércoles es día de lubina» (v4, 2026-12-20).
 
-Mikel vio la v1 (mucho mapa con números que cambian) y pidió: tiempo para
-leer los datos, zoom en UNA boca de río para que se entienda el agua turbia y
-un solo mensaje claro. Tramos (TRAMOS_LUBINA del guion, formatos/temporal.mjs):
+v2: Mikel vio la v1 (mucho mapa con números que cambian) y pidió tiempo para
+leer, zoom en UNA boca de río y un solo mensaje. v4 (lo que le dijo un amigo
+pescador): el agua turbia en TODA la costa norte, cuánto sube el índice con
+el agua algo turbia y a qué especies les va bien o mal; música de salir a
+pescar (musica.py, estilo «pesca»). Tramos (TRAMOS_LUBINA, formatos/temporal.mjs):
 
-  0 - video      vídeo propio de Plentzia en el temporal (temporal/clips/, sin
-                 metadatos ni personas; sin sello, solo «Vídeo: lugar, fecha»)
-                 con la frase entera desde el fotograma 0, que sigue en la
-                 banda hasta `gancho` (no se repite después).
-  gancho-porque  «La mar baja y el agua sale turbia: la lubina entra a comer»
-                 mientras la cámara se acerca a la boca del río.
-  porque-rio     la boca del río con la turbidez MEDIDA por satélite (una sola
-                 imagen, con su fecha; «DATOS REALES»): «AGUA TURBIA» junto a
-                 la boca, «agua limpia» mar adentro y «Ahí busca la lubina».
-  tarjetas       el día bueno: un pueblo cada vez, letra grande, con la ola
-                 PREVISTA mar adentro (IBI; «PREVISIÓN OFICIAL») y el mapa
-                 quieto en una hora (solo se mueven las estelas).
+  0 - video      vídeo propio de Plentzia (temporal/clips/, sin metadatos ni
+                 personas; sin sello, solo «Vídeo: lugar, fecha») con la frase
+                 entera desde el fotograma 0 (en la banda hasta `gancho`).
+  video-costa    la costa norte entera con la turbidez MEDIDA por satélite de
+                 UN día (nubes en gris, fuera de la imagen en azul oscuro) y
+                 cada boca de río: oro = agua turbia, ámbar = algo turbia,
+                 blanco = limpia, gris = nubes. «DATOS REALES».
+  costa-zoom     la cámara baja a UNA boca (la del acercamiento, mismo día).
+  zoom-rio       «AGUA TURBIA» junto a la boca, «agua limpia» mar adentro; de
+                 `porque` a `rio`, «Río X, en pueblo / Ahí busca la lubina».
+  rio-especies   cartel del índice de pesca de Costaviva en un spot real:
+                 agua limpia → algo turbia por especie, con su flecha (sin sello:
+                 es una cuenta de Costaviva, no una medida ni la previsión).
+  especies-final el día bueno: dos pueblos en una tarjeta, ola PREVISTA mar
+                 adentro (IBI; «PREVISIÓN OFICIAL»), mapa quieto en una hora.
   final          cierre de 2 s con la llamada de CIERRE_CTA.
 """
 import math
@@ -33,6 +38,9 @@ ORO = (255, 206, 84)
 ORO_CLARO = (255, 236, 170)
 SOMBRA = (8, 12, 28)
 NUBES = (96, 102, 116)
+FUERA = (22, 32, 58)       # mar fuera de la imagen del satélite
+AZUL_BAJA = (150, 200, 255)
+AMBAR = (240, 172, 80)
 
 
 class TemporalLubina(TemporalCosta):
@@ -40,29 +48,28 @@ class TemporalLubina(TemporalCosta):
         super().__init__(datos, guion)
         from temporal.fondo import Clip  # (fondo.py importa este módulo)
         T = self.T
-        self.marcas_hoja = [0.4, 4.0, (T["porque"] + T["rio"]) / 2, T["tarjetas"][0] + 1.3, T["tarjetas"][-1] + 1.3, T["final"] + 1.0]
+        self.musica_estilo = guion.get("musica")
+        self.marcas_hoja = [0.4, 4.2, 8.0, (T["rio"] + T["especies"]) / 2 + 1.5, T["especies"] + 2.0, T["final"] + 1.0]
         g = guion
         d = np.load(datos, allow_pickle=False)
         rio = g["rio"]
         fechas = [str(f) for f in d["spm_fechas"]]
-        assert fechas[rio["indice"]] == rio["fecha"], "la imagen del satélite y el guion no casan"
+        assert fechas[rio["indice"]] == rio["fecha"] == g["costa"]["fecha"], "la imagen del satélite y el guion no casan"
         campo = d["spm"][rio["indice"]].astype(np.float32)
         ok = np.isfinite(campo)
         self.spm_log = video.rellenar_tierra(np.where(ok, np.log10(np.clip(campo, 0.05, 50)), np.nan).astype(np.float32), vueltas=60)
-        self.spm_log = np.nan_to_num(self.spm_log, nan=self.spm_log[np.isfinite(self.spm_log)].min())
+        self.spm_log = np.nan_to_num(self.spm_log, nan=float(np.nanmin(self.spm_log)) if np.isfinite(self.spm_log).any() else 0.0)
         self.spm_ok = ok.astype(np.float32)
         self.spm_lats, self.spm_lons = d["spm_lats"], d["spm_lons"]
         self.lut_spm = comun.tabla_colores(paleta="turbia")
         self.esc_spm = g["turbidez"]["escala"]
         self.caja_rio = tuple(float(x) for x in rio["caja"])
-        a = self.caja_rio
-        cx, cy, w, h = (a[0] + a[2]) / 2, (a[1] + a[3]) / 2, a[2] - a[0], a[3] - a[1]
-        self.caja_lejos = (cx - w, cy - h, cx + w, cy + h)  # el doble de ancho: la cámara se acerca
         self.leyenda_spm = self._leyenda_spm()
         self.resplandor_oro = self._resplandor_oro()
         c = g["clip"]
         self.clip = Clip(os.path.join(comun.AQUI, c["ruta"]), c["recorte"], H - Y0, c.get("inicio", 0))
         self.hora_tarjetas = float(g["reloj"][0][1])
+        self._costa_cache = None
 
     # --- cámara ------------------------------------------------------------------
     @staticmethod
@@ -76,12 +83,14 @@ class TemporalLubina(TemporalCosta):
         return (cx - w / 2, cy - hgt / 2, cx + w / 2, cy + hgt / 2)
 
     def caja_spm(self, t):
-        """Acercamiento a la boca del río: del doble de ancho al encuadre, hasta 1,4 s antes de `porque`."""
+        """Toda la costa norte hasta `costa`; de `costa` a `zoom`, la cámara baja a la boca del río."""
         T = self.T
-        u = suave((t - T["video"]) / max(0.1, (T["porque"] - 1.4) - T["video"]))
+        if t < T["costa"]:
+            return self.norte, 0.0
+        u = suave((t - T["costa"]) / (T["zoom"] - T["costa"]))
         if u >= 1.0:
             return self.caja_rio, 1.0
-        return self._entre(self.caja_lejos, self.caja_rio, u), u
+        return self._entre(self.norte, self.caja_rio, u), max(u, 1e-3)
 
     # --- piezas fijas ----------------------------------------------------------
     def _leyenda_spm(self):
@@ -132,7 +141,7 @@ class TemporalLubina(TemporalCosta):
 
     # --- mar -------------------------------------------------------------------
     def capa_spm(self, caja, u):
-        v = self.preparar_vista(caja, 0.5 if 0 < u < 1 else 1.0)
+        v = self.preparar_vista(caja, 0.0 if u == 0 else (0.5 if u < 1 else 1.0))
         rej = video.Rejilla(caja, self.spm_lats, self.spm_lons)
         lg = rej.ampliar(self.spm_log)
         okv = rej.ampliar(self.spm_ok)
@@ -140,6 +149,13 @@ class TemporalLubina(TemporalCosta):
         rgb = self.lut_spm[idx].astype(np.float32)
         ok = np.clip((okv - 0.15) / 0.7, 0, 1)[..., None]
         rgb = rgb * ok + np.array(NUBES, np.float32) * (1 - ok)  # nubes: sin dato (gris, que no parezca tierra)
+        # Fuera de la imagen del satélite: mar oscuro (no son nubes).
+        lon0, lat0, lon1, lat1 = caja
+        lons = lon0 + (np.arange(W) + 0.5) / W * (lon1 - lon0)
+        lats = lat1 - (np.arange(MH) + 0.5) / MH * (lat1 - lat0)
+        sl, so = self.spm_lats, self.spm_lons
+        dentro = ((lats[:, None] <= sl.max()) & (lats[:, None] >= sl.min()) & (lons[None, :] >= so.min()) & (lons[None, :] <= so.max()))[..., None]
+        rgb = np.where(dentro, rgb, np.array(FUERA, np.float32))
         rgb = rgb * (1 - v["tierra"]) + np.array(TIERRA, np.float32) * v["tierra"]
         rgb = rgb * (1 - v["costa"]) + np.array(COSTA_LINEA, np.float32) * v["costa"]
         return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
@@ -152,24 +168,13 @@ class TemporalLubina(TemporalCosta):
         video.texto_centrado(d, ls, fq, Y0 / 2 + 4, comun.CREMA)
         return im
 
-    def banda_porque(self):
+    def banda_dos(self, l1, l2, f1=("negrita", 64), f2=("titulo", 100), c2=ORO):
         im = Image.new("RGB", (W, Y0), comun.NAVY)
         d = ImageDraw.Draw(im)
-        l1, l2 = self.g["textos"]["porque"]
-        f1, s1 = video.bloque(d, l1, self.L["negrita"], 64, W - 70, 1)
-        d.text((W / 2, 130), s1[0], font=f1, fill=comun.CREMA, anchor="mm")
-        f2, s2 = video.bloque(d, l2, self.L["titulo"], 100, W - 70, 1)
-        d.text((W / 2, 280), s2[0], font=f2, fill=ORO, anchor="mm")
-        return im
-
-    def banda_rio(self):
-        im = Image.new("RGB", (W, Y0), comun.NAVY)
-        d = ImageDraw.Draw(im)
-        tx = self.g["textos"]
-        f1, s1 = video.bloque(d, tx["rio"], self.L["titulo"], 100, W - 70, 1)
-        d.text((W / 2, 150), s1[0], font=f1, fill=comun.CREMA, anchor="mm")
-        f2, s2 = video.bloque(d, tx["rioSub"], self.L["titulo"], 84, W - 70, 1)
-        d.text((W / 2, 300), s2[0], font=f2, fill=ORO, anchor="mm")
+        a, s1 = video.bloque(d, l1, self.L[f1[0]], f1[1], W - 70, 1)
+        d.text((W / 2, 130), s1[0], font=a, fill=comun.CREMA, anchor="mm")
+        b, s2 = video.bloque(d, l2, self.L[f2[0]], f2[1], W - 70, 1)
+        d.text((W / 2, 280), s2[0], font=b, fill=c2, anchor="mm")
         return im
 
     def banda_dia(self):
@@ -193,6 +198,38 @@ class TemporalLubina(TemporalCosta):
     def _alfa(t, t0, dur=0.4):
         return suave((t - t0) / dur)
 
+    def bocas_costa(self, im, caja, alfa):
+        """Cada boca de río de la imagen del día: oro = agua turbia, blanco = limpia, gris = nubes."""
+        if alfa <= 0:
+            return
+        capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa, "RGBA")
+        fn = self.f("negrita", 30)
+        a = int(255 * alfa)
+        puestos = []
+        rios = sorted(self.g["costa"]["rios"], key=lambda r: {"turbia": 0, "algo": 1, "limpia": 2, "nubes": 3}[r["estado"]])
+        for k, r in enumerate(rios):
+            x, y = self.a_pixel(caja, r["lon"], r["lat"])
+            if r["estado"] == "turbia":
+                g = self.resplandor_oro.resize((90, 90), Image.BILINEAR)
+                capa.alpha_composite(g, (int(x - 45), int(y - 45)))
+                d.ellipse([x - 11, y - 11, x + 11, y + 11], fill=ORO + (a,), outline=SOMBRA + (a,), width=3)
+            elif r["estado"] == "algo":
+                d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=AMBAR + (a,), outline=SOMBRA + (a,), width=3)
+            elif r["estado"] == "limpia":
+                d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=BLANCO + (a,), outline=SOMBRA + (a,), width=3)
+            else:
+                d.ellipse([x - 8, y - 8, x + 8, y + 8], outline=NUBES + (a,), width=4)
+            # Nombre solo si no pisa a otro ya puesto (Besaya y Pas están a 6 km).
+            arriba = len(puestos) % 2 == 0
+            ty = y - 44 if arriba else y + 44
+            if r["estado"] != "nubes" and all(abs(x - px) > 115 or abs(ty - py) > 40 for px, py in puestos):
+                x = min(max(x, 20 + d.textlength(r["nombre"], font=fn) / 2), W - 20 - d.textlength(r["nombre"], font=fn) / 2)
+                d.text((x, ty), r["nombre"], font=fn, fill={"turbia": ORO, "algo": AMBAR}.get(r["estado"], BLANCO) + (a,), anchor="mm",
+                       stroke_width=5, stroke_fill=SOMBRA + (a,))
+                puestos.append((x, ty))
+        im.alpha_composite(capa)
+
     def rotulos_rio(self, im, caja, t):
         """«AGUA TURBIA» junto a la boca, «agua limpia» mar adentro y el nombre del río en tierra."""
         T = self.T
@@ -200,14 +237,14 @@ class TemporalLubina(TemporalCosta):
         rio = self.g["rio"]
         capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(capa, "RGBA")
-        a1 = self._alfa(t, T["porque"] - 1.4)
+        a1 = self._alfa(t, T["zoom"])
         if a1 > 0:
-            x, y = self.a_pixel(caja, rio["tomada"]["lon"], rio["tomada"]["lat"])
+            x, y = self.punto_turbio(caja, rio)
             late = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 1.1)
             r = 46 + 10 * late
             d.ellipse([x - r, y - r, x + r, y + r], outline=ORO + (int(255 * a1),), width=7)
             ft = self.f("titulo", 76)
-            ty = y - 250
+            ty = y - 190
             d.line([(x, y - r), (x, ty + 52)], fill=ORO + (int(255 * a1),), width=5)
             d.text((min(max(x, 330), W - 330), ty), tx["turbia"], font=ft, fill=ORO + (int(255 * a1),), anchor="mm",
                    stroke_width=8, stroke_fill=SOMBRA + (int(255 * a1),))
@@ -215,7 +252,7 @@ class TemporalLubina(TemporalCosta):
             fr = self.f("negrita", 44)
             d.text((bx, by + 92), f"Río {rio['nombre']}", font=fr, fill=BLANCO + (int(255 * a1),), anchor="mm",
                    stroke_width=6, stroke_fill=SOMBRA + (int(255 * a1),))
-        a2 = self._alfa(t, self.g["compartir"]["hasta"])
+        a2 = self._alfa(t, T["zoom"] + 0.4)
         if a2 > 0:
             x, y = self.a_pixel(caja, rio["limpia"]["lon"], rio["limpia"]["lat"])
             d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=BLANCO + (int(255 * a2),), outline=SOMBRA + (int(255 * a2),), width=4)
@@ -224,35 +261,118 @@ class TemporalLubina(TemporalCosta):
                    stroke_width=8, stroke_fill=SOMBRA + (int(255 * a2),))
         im.alpha_composite(capa)
 
-    def tarjeta(self, im, t):
-        """Un pueblo cada vez: resplandor en su sitio y una tarjeta grande sobre la tierra."""
-        ts = self.T["tarjetas"]
-        k = max([i for i, t0 in enumerate(ts) if t >= t0 - 1e-9] or [0])
-        c = self.g["tarjetas"][k]
-        entra = suave((t - ts[k]) / 0.25)
-        x, y = self.a_pixel(self.norte, c["lon"], c["lat"])
+    def punto_turbio(self, caja, rio):
+        """El rótulo «AGUA TURBIA» va al píxel de mar más turbio cerca de la celda más turbia (la
+        máscara de costa es más gruesa que el satélite: la celda puede caer en «tierra»)."""
+        x, y = self.a_pixel(caja, rio["tomada"]["lon"], rio["tomada"]["lat"])
+        if caja != self.caja_rio:
+            return x, y
+        if getattr(self, "_punto_turbio", None) is None:
+            v = self.preparar_vista(caja, 1.0)
+            lg = video.Rejilla(caja, self.spm_lats, self.spm_lons).ampliar(self.spm_log)
+            okv = video.Rejilla(caja, self.spm_lats, self.spm_lons).ampliar(self.spm_ok)
+            yy, xx = np.mgrid[0:MH, 0:W]
+            cerca = np.hypot(xx - x, yy - (y - Y0)) <= 380
+            mar = (v["tierra"][..., 0] < 0.3) & (okv > 0.7) & cerca & (yy > 120)
+            if mar.any():
+                j = np.argmax(np.where(mar, lg, -np.inf))
+                self._punto_turbio = (float(xx.flat[j]), float(yy.flat[j] + Y0))
+            else:
+                self._punto_turbio = (x, y)
+        return self._punto_turbio
+
+    @staticmethod
+    def flecha(d, x, y, sube, col, tam=26):
+        """Triángulo ⬆/⬇ dibujado (los emojis no están en las fuentes)."""
+        if sube is None:
+            d.rectangle([x - tam * 0.7, y - 5, x + tam * 0.7, y + 5], fill=col)
+            return
+        s = -1 if sube else 1
+        d.polygon([(x - tam, y - s * tam * 0.55), (x + tam, y - s * tam * 0.55), (x, y + s * tam * 0.75)], fill=col)
+
+    def cartel_indice(self, t):
+        """Índice de pesca de Costaviva en el spot: agua limpia → algo turbia, por especie."""
+        T = self.T
+        tx = self.g["textos"]
+        ix = self.g["indice"]
+        im = Image.new("RGBA", (W, H), comun.NAVY + (255,))
+        d = ImageDraw.Draw(im, "RGBA")
+        # Fondo: degradado suave de navy a cobalto.
+        for k in range(Y0, H, 8):
+            u = (k - Y0) / (H - Y0)
+            col = tuple(int(a + (b - a) * u * 0.6) for a, b in zip(comun.NAVY, comun.COBALTO))
+            d.rectangle([0, k, W, k + 8], fill=col + (255,))
+        ft, lt = video.bloque(d, tx["indiceTitulo"], self.L["negrita"], 46, W - 80, 1)
+        d.text((W / 2, Y0 + 80), lt[0], font=ft, fill=comun.CREMA, anchor="mm")
+        xl, xt = 640, 900
+        fh = self.f("negrita", 36)
+        d.text((xl, Y0 + 175), tx["indiceColumnas"][0], font=fh, fill=(205, 212, 230), anchor="mm")
+        d.text((xt, Y0 + 175), tx["indiceColumnas"][1], font=fh, fill=ORO, anchor="mm")
+        y = Y0 + 300
+        for k, fila in enumerate(ix["filas"]):
+            a = self._alfa(t, T["rio"] + 0.25 + 0.45 * k, 0.3)
+            if a <= 0:
+                y += 170
+                continue
+            capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            c = ImageDraw.Draw(capa, "RGBA")
+            es_lubina = fila["id"] == "lubina"
+            if es_lubina:
+                c.rounded_rectangle([40, y - 75, W - 40, y + 75], radius=28, fill=(120, 84, 10, 200), outline=ORO + (255,), width=5)
+            sube = True if fila["flecha"] == "sube" else False if fila["flecha"] == "baja" else None
+            col = ORO if sube else AZUL_BAJA if sube is False else comun.CREMA
+            c.text((80, y), fila["nombre"], font=self.f("titulo", 84 if es_lubina else 72), fill=comun.CREMA, anchor="lm")
+            c.text((xl, y), str(fila["limpia"]), font=self.f("titulo", 80), fill=(215, 222, 238), anchor="mm")
+            xm = (xl + xt) / 2  # flecha dibujada (la «→» no está en las letras)
+            c.line([(xm - 26, y), (xm + 14, y)], fill=(215, 222, 238), width=6)
+            c.polygon([(xm + 26, y), (xm + 8, y - 14), (xm + 8, y + 14)], fill=(215, 222, 238))
+            c.text((xt, y), str(fila["turbia"]), font=self.f("titulo", 100 if es_lubina else 88), fill=col, anchor="mm")
+            self.flecha(c, W - 85, y, sube, col)
+            if a < 1:
+                capa.putalpha(capa.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(capa)
+            y += 170
+        a = self._alfa(t, T["rio"] + 0.25 + 0.45 * len(ix["filas"]) + 0.2, 0.3)
+        if a > 0:
+            capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            c = ImageDraw.Draw(capa, "RGBA")
+            fm = self.f("titulo", 66)
+            txt = tx["muyTurbia"]
+            ancho = c.textlength(txt, font=fm)
+            x0 = (W - ancho - 70) / 2
+            c.text((x0, y + 10), txt, font=fm, fill=AZUL_BAJA, anchor="lm")
+            self.flecha(c, x0 + ancho + 45, y + 10, False, AZUL_BAJA)
+            capa.putalpha(capa.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(capa)
+        fp = self.f("normal", 30)
+        _, lp = video.bloque(d, tx["indicePie"], self.L["normal"], 30, W - 120, 2)
+        for k, l in enumerate(lp):
+            d.text((W / 2, 1745 + k * 40), l, font=fp, fill=(205, 212, 230), anchor="mm")
+        return im
+
+    def tarjeta_dia(self, im, t):
+        """Los pueblos del día bueno, juntos en una tarjeta, con su sitio encendido."""
         late = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 1.4)
         s = 0.9 + 0.4 * late
-        gl = self.resplandor_oro.resize((int(260 * s), int(260 * s)), Image.BILINEAR)
-        im.alpha_composite(gl, (int(x - gl.width / 2), int(y - gl.height / 2)))
         d = ImageDraw.Draw(im, "RGBA")
-        d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=ORO + (255,), outline=SOMBRA + (255,), width=4)
-        capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        dc = ImageDraw.Draw(capa, "RGBA")
-        y0, y1 = 1300, 1640
-        dc.line([(x, y + 16), (x, y0)], fill=ORO + (255,), width=5)
-        dc.rounded_rectangle([48, y0, W - 48, y1], radius=30, fill=(10, 16, 40, 240), outline=ORO + (255,), width=5)
-        fn, _ = video.bloque(dc, c["nombre"], self.L["titulo"], 112, W - 160, 1)
-        dc.text((W / 2, y0 + 82), c["nombre"], font=fn, fill=comun.CREMA, anchor="mm")
-        fo, _ = video.bloque(dc, c["olaTexto"], self.L["titulo"], 104, W - 160, 1)
-        dc.text((W / 2, y0 + 196), c["olaTexto"], font=fo, fill=ORO, anchor="mm")
-        dc.text((W / 2, y0 + 290), c["cuando"], font=self.f("negrita", 54), fill=comun.CREMA, anchor="mm")
-        if entra < 1:
-            capa.putalpha(capa.getchannel("A").point(lambda v: int(v * entra)))
-        im.alpha_composite(capa)
+        tj = self.g["tarjetas"]
+        y0 = 1290
+        alto = 110 * len(tj) + 110
+        for c in tj:
+            x, y = self.a_pixel(self.norte, c["lon"], c["lat"])
+            gl = self.resplandor_oro.resize((int(220 * s), int(220 * s)), Image.BILINEAR)
+            im.alpha_composite(gl, (int(x - gl.width / 2), int(y - gl.height / 2)))
+            d.line([(x, y + 14), (x, y0)], fill=ORO + (255,), width=5)
+            d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=ORO + (255,), outline=SOMBRA + (255,), width=4)
+        d.rounded_rectangle([48, y0, W - 48, y0 + alto], radius=30, fill=(10, 16, 40, 240), outline=ORO + (255,), width=5)
+        for k, c in enumerate(tj):
+            yy = y0 + 70 + 110 * k
+            d.text((100, yy), c["nombre"], font=self.f("titulo", 92), fill=comun.CREMA, anchor="lm")
+            d.text((W - 100, yy), c["olaTexto"], font=self.f("titulo", 96), fill=ORO, anchor="rm")
+        d.text((W / 2, y0 + alto - 52), self.g["textos"]["diaPie"], font=self.f("negrita", 52), fill=comun.CREMA, anchor="mm")
         fc = self.f("normal", 24)
         for i, l in enumerate(self.g["creditos"][:2]):
-            d.text((W / 2, 1700 + i * 32), l, font=fc, fill=(205, 212, 230, 255), anchor="mm")
+            d.text((W / 2, 1760 + i * 32), l, font=fc, fill=(205, 212, 230, 255), anchor="mm")
 
     def pastilla_video(self, d, txt):
         fd = self.f("negrita", 44)
@@ -268,10 +388,18 @@ class TemporalLubina(TemporalCosta):
         return im
 
     def cuadro_spm(self, t):
+        T = self.T
         caja, u = self.caja_spm(t)
+        if u == 0:
+            if self._costa_cache is None:
+                self._costa_cache = self.capa_spm(caja, 0.0)
+            mapa = self._costa_cache
+        else:
+            mapa = self.capa_spm(caja, u)
         im = Image.new("RGBA", (W, H), comun.NAVY + (255,))
-        im.paste(self.capa_spm(caja, u), (0, Y0))
+        im.paste(mapa, (0, Y0))
         im.alpha_composite(self.leyenda_spm)
+        self.bocas_costa(im, caja, 1.0 - suave((t - T["costa"]) / 0.4) if t >= T["costa"] else self._alfa(t, T["video"] + 0.2))
         self.rotulos_rio(im, caja, t)
         self.pastilla(ImageDraw.Draw(im, "RGBA"), self.g["textos"]["turbiaFecha"])
         return im
@@ -279,7 +407,7 @@ class TemporalLubina(TemporalCosta):
     def cuadro_olas(self, t):
         im = Image.new("RGBA", (W, H), comun.NAVY + (255,))
         im.paste(self.capa(self.hora_tarjetas), (0, Y0))
-        self.tarjeta(im, t)
+        self.tarjeta_dia(im, t)
         return im
 
     def fotograma(self, t):
@@ -296,19 +424,27 @@ class TemporalLubina(TemporalCosta):
             im = self.cuadro_spm(t)
         elif t < T["rio"] + f:
             u = suave((t - (T["rio"] - f)) / (2 * f))
-            im = Image.blend(self.cuadro_spm(t), self.cuadro_olas(t), u)
+            im = Image.blend(self.cuadro_spm(t), self.cartel_indice(t), u)
+        elif t < T["especies"] - f:
+            im = self.cartel_indice(t)
+        elif t < T["especies"] + f:
+            u = suave((t - (T["especies"] - f)) / (2 * f))
+            im = Image.blend(self.cartel_indice(t), self.cuadro_olas(t), u)
         else:
             im = self.cuadro_olas(t)
         if t >= T["video"] + f:
             self.clip.cerrar()  # ya no hace falta el vídeo
         video.dibujar_sellos(im, self.L, self.g, t)
         video.dibujar_compartir(im, self.L, self.g, t, y=Y0 + 250)
+        tx = self.g["textos"]
         if t < T["gancho"]:
             banda = self.banda_gancho()
         elif t < T["porque"]:
-            banda = self.banda_porque()
+            banda = self.banda_dos(*tx["porque"])
         elif t < T["rio"]:
-            banda = self.banda_rio()
+            banda = self.banda_dos(tx["rio"], tx["rioSub"], f1=("titulo", 100), f2=("titulo", 84))
+        elif t < T["especies"]:
+            banda = self.banda_dos(*tx["especies"], f1=("titulo", 84), f2=("titulo", 80))
         else:
             banda = self.banda_dia()
         im.paste(banda, (0, 0))

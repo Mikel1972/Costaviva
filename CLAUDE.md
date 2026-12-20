@@ -9249,6 +9249,26 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
   «MIÉRCOLES 23 / ¡Es el momento, aprovéchalo!» (Mikel, 2026-12-20) → cierre
   de 2 s. Portada 1000 ms (gancho sobre el vídeo). «Agua turbia», nunca
   «agua tomada» (Mikel: «tomada» confunde).
+- **v4 (2026-12-20, lo que le dijo a Mikel un amigo pescador)**: 25 s. Tras
+  el gancho, la costa norte ENTERA (de Galicia a Euskadi) con la turbidez de
+  UNA imagen del satélite (`costa_turbia`: el día con más bocas turbias
+  ≥ `spm.umbral` o algo turbias ≥ `spm.umbralAlgo`; caja `spm.caja` de toda
+  la costa) y cada boca (oro turbia, ámbar algo turbia, blanco limpia, gris
+  nubes; fuera de la imagen, azul oscuro) → la cámara baja a una boca del
+  MISMO día (`zoomRio.preferir`: el río del spot del índice) → cartel «Ni
+  limpia ni chocolate: algo turbia es el agua de la lubina» con el índice de
+  pesca de Costaviva en un spot real, agua limpia → algo turbia, por especie
+  (lubina y sargo ⬆, calamar y sepia ⬇; «Muy turbia: todas bajan»), sin sello
+  y con «no es una garantía de captura» → «MIÉRCOLES 23 / ¡Es el momento,
+  aprovéchalo!» con dos pueblos en una tarjeta → cierre. El índice sale de
+  `temporal/indice-turbidez.mjs` (la misma cuenta que la ficha del spot:
+  /prevision y /meteo de costaviva.org, `serieHorariaSpot`,
+  `contextoIndiceSpot`, `calcularVentana`; solo cambia `contexto.turbidez`)
+  y se apunta a mano en `indiceTurbidez` de la config (con `calculado`); el
+  guion no sale si no es del día bueno o si la lubina no sube. La turbidez de
+  la app (cámaras, por percentil) y la del satélite (g/m³) no son la misma
+  escala: el cartel usa las categorías de la app. Música `musica: "pesca"`
+  (musica.py, `generar_pesca`: 124-128 bpm, mayor, bombo en cada tiempo).
 - Boca del río (`zoom_rio` de `temporal/analizar.py`, config `zoomRio`): la
   de la pluma más clara en UNA imagen del satélite (más celdas ≥ umbral a
   ≤ 10 km, con ≥ 60 % del mar del encuadre sin nubes), con su fecha; nunca
