@@ -71,4 +71,10 @@ assert clase("estrecho", -5, 0) == "levante" and clase("estrecho", 5, 0) == "pon
 lect = [{"kn": 8, "dir": 160}, {"kn": 9, "dir": 170}, {"kn": 28, "dir": 300}, {"kn": 25, "dir": 310}]
 assert galerna(lect)["indice"] == 2
 assert galerna([{"kn": 8, "dir": 300}, {"kn": 28, "dir": 300}]) is None, "sin sur antes no es galerna"
+# Rótulo «Mándaselo a quien pesca contigo» (2026-12-20): solo en su ventana, con fundido.
+import sellos  # noqa: E402
+gc = {"compartir": {"texto": "Mándaselo a quien pesca contigo", "desde": 5, "hasta": 7.5}}
+assert sellos.alfa_compartir(gc, 4.0) == 0 and sellos.alfa_compartir(gc, 8.0) == 0
+assert sellos.alfa_compartir(gc, 6.0) == 1.0 and 0 < sellos.alfa_compartir(gc, 5.1) < 1
+assert sellos.alfa_compartir({}, 6.0) == 0, "sin `compartir` no hay rótulo"
 print("reels_datos_test ok")

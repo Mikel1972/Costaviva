@@ -278,6 +278,7 @@ class TemporalLubina(TemporalCosta):
         else:
             self.pastilla_reloj(d, fi)
         video.dibujar_sellos(im, self.L, self.g, t)
+        video.dibujar_compartir(im, self.L, self.g, t)
         if t < T["gancho"]:
             banda = self.banda_gancho(t)
         elif dia:

@@ -9236,6 +9236,12 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
   de cada pueblo → acercamiento al golfo → turbidez («DATOS REALES», arriba
   a la izquierda; `selloTramos`) → vuelta → día bueno con los pueblos que se
   encienden en oro → cierre de 2 s con la llamada de `CIERRE_CTA`.
+- **Rótulo de compartir** (2026-12-20, Mikel: visionado medio ~12 s, casi
+  nadie ve el cierre; compartidos 0,3-0,4 %): `compartir: {texto, desde,
+  hasta}` en el guion (genérico) → `video.dibujar_compartir` (pastilla pequeña
+  con un móvil dibujado, bajo los sellos; `sellos.alfa_compartir`). Aquí,
+  «Mándaselo a quien pesca contigo» de 5 a 7,5 s; el cierre queda solo para
+  la llamada al alta.
 - Test: `test/reels-datos.test.js` («lubina»); ensayo en las PR
   (`temporal-lubina`). Primer borrador: lunes 21/12 19:00.
 

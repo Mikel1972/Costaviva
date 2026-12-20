@@ -469,6 +469,8 @@ export function guionLubina(cifras, zona, opciones = {}) {
       { desde: medio, hasta: T.turbia - 0.3, tipo: "medido", fuente: "satelite" },
       { desde: T.turbia - 0.3, tipo: "prevision", fuente: "copernicus" },
     ],
+    // Compartir en el momento fuerte, no en el cierre (2026-12-20, Mikel: visionado medio ~12 s, compartidos 0,3-0,4 %).
+    compartir: { texto: "Mándaselo a quien pesca contigo", desde: 5, hasta: 7.5 },
     cierreSegundos: T.cierre,
     cierre: { arriba: `¿Sales el ${dia}? Luego dinos si hemos acertado`, grande: CIERRE_CTA.es.grande, web: "costaviva.org", pie: CIERRE_CTA.es.pie },
     creditos: [`Previsión: ${COPERNICUS}`, `doi.org/${cifras.doi} · Satélite: doi.org/${sp.doi} · Costa: GEBCO`],

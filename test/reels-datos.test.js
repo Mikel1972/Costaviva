@@ -537,6 +537,10 @@ test("lubina: el primer día bueno tras el temporal, sellos por tramos, cierre y
   assert.equal(g.cierre.pie, CIERRE_CTA.es.pie);
   assert.equal(g.cierre.web, "costaviva.org");
   assert.equal(g.cierre.arriba, "¿Sales el miércoles? Luego dinos si hemos acertado");
+  // Compartir a los 5-7,5 s (el momento fuerte), no en el cierre.
+  assert.deepEqual(g.compartir, { texto: "Mándaselo a quien pesca contigo", desde: 5, hasta: 7.5 });
+  assert.ok(g.compartir.desde >= g.tramos.gancho && g.compartir.hasta <= g.tramos.zoom, "sin tapar el gancho ni la turbidez");
+  assert.doesNotMatch(JSON.stringify(g.cierre), /Mándaselo/);
 
   const t = temporal.pie(g, z, c, { campana: "20261221-reel-datos-temporal-costa-norte-lubina", red: "instagram" });
   assert.ok(t.endsWith("\n\n¿Sales el miércoles? Luego dinos si hemos acertado 🎣"), "acaba con la pregunta exacta");
