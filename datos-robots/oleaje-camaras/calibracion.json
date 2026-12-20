@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-20T13:09:41.802Z",
- "lineasHistorial": 18965,
+ "fecha": "2026-12-20T13:38:13.038Z",
+ "lineasHistorial": 18972,
  "etiquetas": 3325,
  "etiquetasClaude": 460,
  "calibracion": {
@@ -27,9 +27,9 @@
    "correlacion": -0.092
   },
   "hondarribia/bocana": {
-   "a": 2.8273,
+   "a": 2.835,
    "p": 0.5,
-   "n": 86,
+   "n": 87,
    "nEtiquetas": 24,
    "nEtiquetasClaude": 3,
    "franjasClaude": [
@@ -40,9 +40,9 @@
    "dias": 40,
    "hMin": 0.05,
    "hMax": 1.35,
-   "errorRel": 0.912,
+   "errorRel": 0.911,
    "pocosDatos": false,
-   "correlacion": 0.006
+   "correlacion": 0.028
   },
   "donostia/principal": {
    "a": 2.6253,
@@ -721,10 +721,10 @@
    "cerca": -0.057
   },
   "castrourdiales": {
-   "n": 44,
+   "n": 45,
    "suficiente": false,
    "lineas": -0.283,
-   "cerca": 0.286
+   "cerca": 0.282
   },
   "hondarribia": {
    "n": 93,
