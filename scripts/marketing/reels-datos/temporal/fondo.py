@@ -3,12 +3,13 @@
 Mar de fondo del jueves 24/12 tras el temporal del 19-20/12. Tramos
 (TRAMOS_FONDO del guion, formatos/temporal.mjs):
 
-  0 - video   vídeo propio del temporal (temporal/clips/, sin metadatos ni
-              personas), recortado a la banda del mar y el espigón, con la ola
+  0 - video   vídeos propios del temporal (temporal/clips/, sin metadatos ni
+              personas: Plentzia con el gancho, Armintza con «En Armintza
+              rompían…»), recortados a la banda del mar y el espigón, con la ola
               que daba la previsión mar adentro en ese momento (panel de
               abajo, con su sello «PREVISIÓN OFICIAL»; el vídeo es una
               observación y no lleva sello, solo «Vídeo: lugar, fecha»)
-              → «Aquí rompían unos 2–3 m» (a ojo).
+              → «En Armintza rompían unos 2–3 m» (a ojo).
   video-mapa  fundido al mapa de la costa norte (IBI, como temporal/costa.py).
   mapa-final  el mar de fondo del día: ola y periodo de pico por ciudad; el
               número grande es el periodo; desde `aviso`, la advertencia.
@@ -34,11 +35,11 @@ VIDEO_H = PANEL[0] - Y0 - 12  # alto del vídeo en pantalla
 class Clip:
     """Fotogramas del vídeo propio, recortados y escalados, leídos en orden con ffmpeg."""
 
-    def __init__(self, ruta, recorte, alto):
+    def __init__(self, ruta, recorte, alto, inicio=0.0):
         x, y, w, h = recorte
         self.w, self.h = W, int(alto)
         self.p = subprocess.Popen(
-            ["ffmpeg", "-loglevel", "error", "-i", ruta, "-an", "-vf",
+            ["ffmpeg", "-loglevel", "error", "-ss", f"{float(inicio):.3f}", "-i", ruta, "-an", "-vf",
              f"crop={w}:{h}:{x}:{y},scale={self.w}:{self.h}:flags=lanczos,fps={comun.FPS}",
              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         self.k = -1
@@ -69,8 +70,9 @@ class TemporalFondo(TemporalCosta):
         super().__init__(datos, guion)
         T = self.T
         self.marcas_hoja = [0.4, 4.5, (T["video"] + T["mapa"]) / 2, T["mapa"] + 2.5, T["aviso"] + 1.0, T["final"] + 1.0]
-        cl = guion["clip"]
-        self.clip = Clip(os.path.join(comun.AQUI, cl["ruta"]), cl["recorte"], VIDEO_H)
+        # Un lector por vídeo propio, cada uno en su tramo (t relativo a su `desde`).
+        self.clips = [(c, Clip(os.path.join(comun.AQUI, c["ruta"]), c["recorte"], VIDEO_H, c.get("inicio", 0)))
+                      for c in guion["clips"]]
         self.panel = self._panel()
 
     def caja_en(self, t):
@@ -104,10 +106,10 @@ class TemporalFondo(TemporalCosta):
         im = Image.new("RGB", (W, Y0), comun.NAVY)
         d = ImageDraw.Draw(im)
         tx = self.g["textos"]
-        fp, lp = video.bloque(d, tx["rompia"], self.L["titulo"], 84, W - 70, 1)
-        d.text((W / 2, 150), lp[0], font=fp, fill=comun.CREMA, anchor="mm")
-        fs, ls = video.bloque(d, tx["rompiaSub"], self.L["negrita"], 48, W - 80, 2)
-        video.texto_centrado(d, ls, fs, 315, ORO)
+        fp, lp = video.bloque(d, tx["rompia"], self.L["titulo"], 84, W - 90, 2)
+        video.texto_centrado(d, lp, fp, 150, comun.CREMA)
+        fs, ls = video.bloque(d, tx["rompiaSub"], self.L["negrita"], 46, W - 80, 1)
+        d.text((W / 2, 345), ls[0], font=fs, fill=ORO, anchor="mm")
         return im
 
     def banda_fondo(self, fi):
@@ -173,8 +175,12 @@ class TemporalFondo(TemporalCosta):
             d.text((bx0 + tw / 2, by0 + 26), l1, font=fn, fill=BLANCO, anchor="mm")
             d.text((bx0 + tw / 2, by0 + 64), l2, font=fv, fill=ORO if largo else comun.CREMA, anchor="mm")
 
-    def pastilla_video(self, d):
-        txt = self.g["textos"]["video"]
+    def clip_en(self, t):
+        for c, lector in self.clips:
+            if c["desde"] <= t < c["hasta"] or c is self.clips[-1][0]:
+                return c, lector
+
+    def pastilla_video(self, d, txt):
         fd = self.f("negrita", 44)
         ancho = d.textlength(txt, font=fd)
         d.rounded_rectangle([36, Y0 + 28, 36 + ancho + 48, Y0 + 108], radius=24, fill=comun.NAVY + (220,))
@@ -184,9 +190,10 @@ class TemporalFondo(TemporalCosta):
     def cuadro_video(self, t):
         T = self.T
         im = Image.new("RGBA", (W, H), comun.NAVY + (255,))
-        im.paste(self.clip.en(t), (0, Y0))
+        c, lector = self.clip_en(t)
+        im.paste(lector.en(t - c["desde"]), (0, Y0))
         d = ImageDraw.Draw(im, "RGBA")
-        self.pastilla_video(d)
+        self.pastilla_video(d, c["etiqueta"])
         im.alpha_composite(self.panel)
         video.dibujar_sellos(im, self.L, self.g, t)
         video.dibujar_compartir(im, self.L, self.g, t, y=Y0 + 130)
@@ -214,7 +221,8 @@ class TemporalFondo(TemporalCosta):
             return self.cuadro_video(t)
         mapa = self.cuadro_mapa(t)
         if t >= T["mapa"]:
-            self.clip.cerrar()  # ya no hace falta el vídeo
+            for _, lector in self.clips:
+                lector.cerrar()  # ya no hacen falta los vídeos
         if t < T["mapa"]:
             u = (t - T["video"]) / (T["mapa"] - T["video"])
             return Image.blend(self.cuadro_video(t), mapa, u * u * (3 - 2 * u))

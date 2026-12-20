@@ -88,7 +88,7 @@ if importlib.util.find_spec("PIL"):
     from temporal.analizar import fondo as analizar_fondo  # noqa: E402
 
     _cfg = geo.config("temporal", "costa-norte-fondo")
-    assert _cfg["modo"] == "fondo" and _cfg["observacion"]["clip"].endswith(".mp4")
+    assert _cfg["modo"] == "fondo" and all(c["ruta"].endswith(".mp4") for c in _cfg["observacion"]["clips"])
     _lats = np.arange(44.6, 42.9, -0.05)
     _lons = np.arange(-9.5, -1.5, 0.05)
     _horas = np.array([f"2026-12-20T{h:02d}:00" for h in range(8, 20)])

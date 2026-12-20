@@ -161,7 +161,7 @@ def fondo(z, d, cfg):
     modelo = None
     if ob["hora"] in horas:
         i = horas.index(ob["hora"])
-        cerca = cerca_de(d, ob["punto"][0], ob["punto"][1], cfg.get("kmOla", 5))
+        cerca = cerca_de(d, ob["punto"][0], ob["punto"][1], ob.get("km", cfg.get("kmOla", 5)))
         if cerca.any():
             modelo = {"ola": round(float(np.nanmax(d["olas"][i][cerca])), 2), "periodo": round(float(np.nanmax(d["periodo"][i][cerca])), 1), "fuente": "datos"}
     return {"modo": "fondo", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades, "zoom": cfg["zoom"],

@@ -20,6 +20,7 @@ import { decidir, piezaSegura, mercadoDePublicada } from "../scripts/marketing/v
 
 const ZONAS = JSON.parse(readFileSync(new URL("../scripts/marketing/reels-datos/zonas.json", import.meta.url), "utf8"));
 const zona = (id) => ZONAS.zonas.find((z) => z.id === id);
+const FZ = JSON.parse(readFileSync(new URL("../scripts/marketing/reels-datos/formatos-zonas.json", import.meta.url), "utf8"));
 
 function cifras(extra = {}) {
   const dias = 85;
@@ -582,8 +583,10 @@ function cifrasFondo({ periodoJueves = 21 } = {}) {
     modo: "fondo", zona: "costa-norte-fondo", dataset: "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i", doi: "10.48670/moi-00025",
     horas_todas: horas, max_vista: horas.map((_, i) => ola(i) + 0.5), zoom: [-4.02, -1.57, 44.3], km_ola: 10, periodo_largo: 16, ola_min: 2.5, escala: [0, 8],
     ciudades: [ciudad("A Coruña", -8.396, 43.37), ciudad("Gijón", -5.664, 43.545), ciudad("Santander", -3.785, 43.475), ciudad("Bermeo", -2.722, 43.42)],
-    observacion: { clip: "temporal/clips/armintza-2026-12-20.mp4", lugar: "Armintza (Lemoiz)", fecha: "2026-12-20", hora: "2026-12-20T11:00", frente: "Bakio",
-      punto: [-2.81, 43.43], estimacion: "unos 2–3 m", recorte: [0, 380, 720, 645], modelo: { ola: 7.5, periodo: 15, fuente: "apuntado" } },
+    observacion: { fecha: "2026-12-20", hora: "2026-12-20T11:00", frente: "Plentzia", punto: [-2.95, 43.41], km: 5,
+      estimacion: "unos 2–3 m", estimacionLugar: "Armintza", modelo: { ola: 7.5, periodo: 15, fuente: "apuntado" },
+      clips: [{ ruta: "temporal/clips/plentzia-2026-12-20.mp4", lugar: "Plentzia", inicio: 0, recorte: [60, 0, 643, 576] },
+        { ruta: "temporal/clips/armintza-2026-12-20.mp4", lugar: "Armintza (Lemoiz)", inicio: 2.5, recorte: [0, 380, 720, 645] }] },
   };
 }
 
@@ -592,22 +595,26 @@ test("mar de fondo: vídeo propio sin sello, previsión con su sello, periodo la
   const z = zona("costa-norte-fondo");
   assert.ok(z.soloAMano, "solo a mano");
   const raiz = "../scripts/marketing/reels-datos/";
-  for (const f of ["mascaras/costa-norte-fondo.png", "mascaras/costa-norte-fondo-x4.png", "temporal/clips/armintza-2026-12-20.mp4", "temporal/fondo.py"]) {
+  for (const f of ["mascaras/costa-norte-fondo.png", "mascaras/costa-norte-fondo-x4.png", "temporal/fondo.py"]) {
     assert.ok(existsSync(new URL(raiz + f, import.meta.url)), f);
   }
-  // El clip va sin metadatos (ni GPS ni fecha de creación ni móvil).
-  const clip = readFileSync(new URL(raiz + "temporal/clips/armintza-2026-12-20.mp4", import.meta.url)).toString("latin1");
-  assert.doesNotMatch(clip, /\u00a9xyz|ISO6709|com\.apple|iPhone|location/i);
+  // Los vídeos propios van sin metadatos (ni GPS ni fecha de creación ni móvil).
+  for (const c of FZ.temporal["costa-norte-fondo"].observacion.clips) {
+    const clip = readFileSync(new URL(raiz + c.ruta, import.meta.url)).toString("latin1");
+    assert.doesNotMatch(clip, /\u00a9xyz|ISO6709|com\.apple|iPhone|location/i, c.ruta);
+  }
 
   const c = cifrasFondo();
   const pub = new Date("2026-12-24T08:00:00Z"); // jueves 24/12, 09:00 en Madrid
   const g = temporal.guion(c, z, { publicacion: pub });
   assert.equal(g.modo, "fondo");
   assert.equal(g.pregunta, "Mar adentro: 7,5 m");
-  assert.equal(g.cifraGancho, "En el puerto, esto:");
-  assert.equal(g.textos.video, "Vídeo: Armintza, 20 dic");
+  assert.equal(g.cifraGancho, "En Plentzia, esto:");
+  assert.equal(g.textos.rompia, "En Armintza rompían unos 2–3 m");
+  // Plentzia con el gancho; Armintza hasta el fundido al mapa; cada uno con su rótulo (sin sello).
+  assert.deepEqual(g.clips.map((x) => [x.etiqueta, x.desde, x.hasta]), [["Vídeo: Plentzia, 20 dic", 0, g.tramos.gancho], ["Vídeo: Armintza, 20 dic", g.tramos.gancho, g.tramos.mapa]]);
   assert.equal(g.textos.fondo, "Jueves 24: vuelve el mar de fondo");
-  assert.deepEqual(g.textos.panel, ["Previsión · dom 20, 12:00 · frente a Bakio", "7,5 m · periodo 15 s", "altura significativa, mar adentro"]);
+  assert.deepEqual(g.textos.panel, ["Previsión · dom 20, 12:00 · frente a Plentzia", "7,5 m · periodo 15 s", "altura significativa, mar adentro"]);
   assert.equal(g.datos.fondo.n, 4);
   assert.deepEqual(g.datos.fondo.ciudades.map((x) => [x.nombre, x.ola, x.periodo]), [["A Coruña", 3.2, 21], ["Gijón", 3.2, 21], ["Santander", 3.2, 21], ["Bermeo", 3.2, 21]]);
   assert.equal(g.ventana.desde, "2026-12-23T11:00", "desde el mediodía de la víspera");
@@ -635,6 +642,7 @@ test("mar de fondo: vídeo propio sin sello, previsión con su sello, periodo la
   const t = temporal.pie(g, z, c, { campana: "20261224-reel-datos-temporal-costa-norte-fondo", red: "instagram" });
   assert.ok(t.startsWith("La ola de la previsión no es la que rompe en tu orilla"));
   assert.match(t, /golfo de Bizkaia/);
+  assert.match(t, /Vídeos propios: Plentzia y Armintza \(Lemoiz\), 20 dic/);
   assert.match(t, /No te pongas en rocas ni espigones expuestos/);
   assert.match(t, /mira los avisos de AEMET/);
   assert.match(t, /altura significativa mar adentro/);
