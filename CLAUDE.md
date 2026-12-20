@@ -9676,6 +9676,41 @@ con tiempos propios (21,5 s; montado 22,5 s con el cierre):
   (borrador aparte, cuenta `nz`, `soloManual`); el de la v3 (#894) sigue en
   su ruta.
 
+### Asturias v2: dos cañones (2026-12-20, Mikel: «Cuando se vacía el mar, tiene que ir por un cañón y volver por el otro, siempre desde una altura superior al cañón para que no se vea todo azul»)
+
+La v1 (guion tipo) tenía ~6 s de un solo color con la cámara metida en el
+cañón, no se veía volver el mar y llevaba el cierre viejo. La zona `asturias`
+pasa al patrón «costa-cañón» con dos opciones nuevas de `guionCostaCanon`
+(sin ellas, Cantabria y Kaikōura no cambian):
+
+- `vuelta` (`en`, `texto`, `sub`, `d`, `elev`, `ancho`): `eje` es un solo
+  vuelo en U, cañón abajo hasta la junta y el otro cañón arriba. En la junta
+  la cámara sube y sale el rótulo de la vuelta en `tiempos.volver`, que
+  calcula `tiemposCostaCanon` (el momento en que el vuelo pasa por la junta).
+- `rumbosEje` ([[k, rumbo], …]): la cámara gira alrededor del punto mirado.
+  Mirar adelante bajando mar adentro es todo fondo abisal azul, y mirar a la
+  costa desde el norte saca la cámara del bloque (se ven el borde y el
+  vacío). Por eso va siempre del lado de la costa, mirando al norte-noroeste,
+  alta (`dEje` 44 km, 58°), con la plataforma, las paredes y los dos cañones
+  en el encuadre. El test comprueba que la cámara queda dentro del bloque.
+- Los dos cañones, de la rejilla (lo más hondo de cada franja de 1 km):
+  - el de **Avilés** baja de −1.100 m frente a Cudillero hacia el noroeste y
+    luego al norte. Es el del gacetero de Marine Regions (MRGID 36126),
+    junto a su eje;
+  - el **de al lado**, al este, nace en un collado a −500 m y baja al norte.
+  - Se juntan a −4.552 m (x −23, y 30,3).
+  - La literatura (Gómez-Ballesteros et al. 2014) cita El Corbiro y La
+    Gaviera al este del de Avilés, pero no se pueden ubicar aquí con
+    seguridad: el segundo va sin nombre.
+- `ocultar` (grabar-reel.mjs): etiquetas de la página que no salen en el
+  reel. «Cañón de Avilés» de la página cae lejos del eje del gacetero; en el
+  reel va como marca, en su sitio. `salida.sub: null`: el rótulo de salida
+  sin etiqueta de los datos.
+- 23,6 s de grabación, 24,6 s montados con el cierre nuevo. Al llenarse,
+  la cámara se separa hasta ver los dos cañones: el agua sube por ellos y
+  luego por la plataforma. Vídeo
+  `assets/marketing/reels/datos/2026-12-20-vacia-asturias.mp4` (Issue #877).
+
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
 
 - **Página** `/pt/esvazia-o-mar/sesimbra` (zona `setubal`): EMODnet +

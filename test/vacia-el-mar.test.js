@@ -13,7 +13,7 @@ import { PAGINAS_VACIA, destinoVaciaElMar, hrefAlta } from "../functions/_lib/va
 import { campanaVacia, paginaContada, visitaDeBaliza, conContador } from "../functions/_lib/visitas.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
-import { GUIONES_ZONAS, ZONAS_REEL, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA, RECORTE_INICIO, GANCHO_MIN, rotulosMontados, portadaMs, recorteDe, tiemposZona } from "../scripts/vacia-el-mar/guiones.mjs";
+import { GUIONES_ZONAS, ZONAS_REEL, tiemposCostaCanon, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA, RECORTE_INICIO, GANCHO_MIN, rotulosMontados, portadaMs, recorteDe, tiemposZona } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = (r) => readFileSync(join(RAIZ, r), "utf8");
@@ -403,6 +403,75 @@ test("kaikōura v4: costa-cañón, aérea de la costa y el cañón, tramo corto 
   }
 });
 
+
+// Asturias v2 (2026-12-20, Mikel: «Cuando se vacía el mar, tiene que ir por
+// un cañón y volver por el otro, siempre desde una altura superior al cañón
+// para que no se vea todo azul»).
+test("asturias v2: dos cañones, baja por el de Avilés y vuelve por el de al lado, siempre alto y dentro del bloque, Cudillero, vuelta y llenado entero", () => {
+  const D = zona("asturias"), c = ZONAS_REEL.asturias, G = GUIONES_ZONAS.asturias, T = G.tiempos, v = { x: 0, y: 0, d: 100 };
+  assert.equal(G.patron, "costa-cañon");
+  assert.deepEqual(T, tiemposCostaCanon(c));
+  const montado = G.duracion - recorteDe("asturias") + 2;
+  assert.ok(montado >= 20 && montado <= 25, `20-25 s montado, con el cierre: ${montado}`);
+  // El eje: baja por un cañón hasta la junta y sube por el otro (fondo de los datos).
+  const kJ = fraccionEje(c.eje, c.vuelta.en), iJ = c.eje.findIndex((p) => p[0] === c.vuelta.en[0] && p[1] === c.vuelta.en[1]);
+  assert.ok(iJ > 3 && iJ < c.eje.length - 4 && kJ > 0.4 && kJ < 0.65, "la junta, hacia la mitad del vuelo");
+  c.zEje.forEach((z, k) => { const hondo = masHondoCerca(D, ...c.eje[k]); assert.ok(Math.abs(z - hondo) < 200, `zEje[${k}] ${z} m y el fondo ${Math.round(hondo)} m`); });
+  for (let k = 1; k <= iJ; k++) assert.ok(c.zEje[k] < c.zEje[k - 1] + 50, `ida: baja (vértice ${k})`);
+  assert.equal(Math.min(...c.zEje), c.zEje[iJ], "la junta es lo más hondo del vuelo");
+  assert.ok(c.zEje[0] > -1300 && c.zEje.at(-1) > -800, "empieza y acaba en las cabeceras");
+  assert.ok(Math.hypot(c.eje[0][0] - c.eje.at(-1)[0], c.eje[0][1] - c.eje.at(-1)[1]) > 6, "dos cañones distintos");
+  // El cañón de Avilés del gacetero de Marine Regions (MRGID 36126: 43,916667 N, 6,316667 O), junto a la ida.
+  const lat0 = (D.caja.sur + D.caja.norte) / 2, lon0 = (D.caja.oeste + D.caja.este) / 2;
+  const mr = [(-6.316667 - lon0) * 111.32 * Math.cos(lat0 * Math.PI / 180), (43.916667 - lat0) * 110.57];
+  const ida = c.eje.slice(0, iJ + 1), pIda = puntoEje(ida, fraccionEje(ida, mr));
+  assert.ok(Math.hypot(pIda[0] - mr[0], pIda[1] - mr[1]) < 3.5, "el gacetero, junto al eje de la ida");
+  // La junta: más de 4.500 m (la cifra del gancho).
+  assert.ok(alturaZona(D, ...c.vuelta.en) < -4500 && /4\.500 m/.test(c.gancho));
+  // Siempre alto y con la cámara sobre el bloque (si no, sale el borde y el vacío).
+  for (let t = T.recorrer[0]; t < T.recorrer[1]; t += 0.1) {
+    const p = G.guion(t, v, D), r = p.rumbo * Math.PI / 180, h = p.d * Math.cos(p.elev * Math.PI / 180);
+    const cam = [p.x + h * Math.sin(r), p.y - h * Math.cos(r)];
+    assert.ok(Math.abs(cam[0]) <= D.ancho_km / 2 && Math.abs(cam[1]) <= D.alto_km / 2, `t=${t.toFixed(1)}: cámara dentro del bloque (${cam.map((a) => a.toFixed(1))})`);
+    assert.ok(p.d >= 40 && p.elev >= 50, `t=${t.toFixed(1)}: alto (d ${p.d}, elev ${p.elev})`);
+    assert.ok(p.color < 0.4 && p.realce > 0.5 && p.z > masHondoCerca(D, p.x, p.y, 0.5) + 50 && p.nivel <= D.min_m + 1, `t=${t.toFixed(1)}: rampa clara, relieve realzado, por encima del fondo`);
+    const q = G.guion(t + 0.1, v, D);
+    assert.ok(Math.abs(((q.rumbo - p.rumbo + 540) % 360) - 180) < 4, `t=${t.toFixed(1)}: gira despacio`);
+  }
+  // La junta, en el rótulo de la vuelta.
+  const enJunta = G.guion(T.volver, v, D);
+  assert.ok(Math.hypot(enJunta.x - c.vuelta.en[0], enJunta.y - c.vuelta.en[1]) < 1.5, "el rótulo de la vuelta, en la junta");
+  for (const m of c.marcas) {
+    assert.ok(Math.abs(alturaZona(D, m.x, m.y) - m.alt_m) < 15, `${m.texto}: ${m.alt_m} y los datos ${Math.round(alturaZona(D, m.x, m.y))}`);
+    assert.equal(Number(m.sub.replace(/[^\d]/g, "")), Math.round(Math.abs(m.alt_m) / 10) * 10);
+    assert.ok(m.hasta <= T.subir[0]);
+  }
+  // Cudillero, la vuelta y el llenado entero.
+  assert.ok(resolucionFoto(D, ...c.puerto) < 2.5, "foto fina en Cudillero");
+  const pue = D.etiquetas.find((x) => x.texto === "Cudillero"), llega = G.guion(T.girar[0], v, D), vuelta = G.guion(T.llenar[0], v, D);
+  assert.ok(Math.hypot(llega.x - pue.x, llega.y - pue.y) < 1 && llega.d <= 6.5, "llega a Cudillero");
+  assert.ok(Math.abs(((llega.rumbo - vuelta.rumbo + 540) % 360) - 180) >= 150, "se da la vuelta, hacia mar adentro");
+  for (let t = T.aereo[1]; t < T.llenar[0]; t += 0.25) assert.ok(G.guion(t, v, D).nivel <= D.min_m + 1, `t=${t}: vacío hasta que vuelve el mar`);
+  let antes = -Infinity;
+  for (let t = T.llenar[0]; t <= T.llenar[1]; t += 0.1) { const n = G.guion(t, v, D).nivel; assert.ok(n >= antes - 1e-9, "el mar solo sube"); antes = n; }
+  assert.ok(T.llenar[1] - T.llenar[0] >= 4 && Math.abs(G.guion(T.llenar[1], v, D).nivel) < 0.5, "de lo más hondo a 0 m, entero");
+  // Rótulos.
+  const R = rotulos("asturias", D, "/vacia-el-mar/asturias");
+  assert.equal(R.rotulos[0].texto, "¿Qué hay bajo<br>el mar de Asturias?");
+  assert.equal(R.rotulos[0].sub, "Dos cañones que se juntan<br>a más de 4.500 m");
+  assert.equal(R.rotulos[2].texto, "…bajamos por el<br>cañón de Avilés");
+  assert.equal(R.rotulos[3].desde, T.volver);
+  assert.match(R.rotulos[3].texto, /volvemos por<br>el cañón de al lado/);
+  assert.equal(R.rotulos[4].texto, "…y volamos<br>a Cudillero");
+  assert.equal(R.rotulos.at(-1).texto, "…y vuelve el mar");
+  assert.deepEqual(R.cierre, { grande: "Mira cuándo hay<br>buena mar", ocre: "en tu spot", prueba: "14 días gratis", web: "costaviva.org" });
+  assert.ok(R.rotulos.every((r, i) => r.desde < r.hasta && (i === 0 || r.desde >= R.rotulos[i - 1].hasta - 1e-9)), "rótulos en orden, sin pisarse");
+  assert.ok(!/mar vasco/i.test(c.historia) && c.revisado);
+  for (let t = 0; t <= G.duracion; t += 0.25) {
+    const e = G.guion(t, v, D);
+    assert.ok(e.nivel <= 0 && e.nivel >= D.min_m - 1 && Math.abs(e.rumbo) <= 180 && Number.isFinite(e.z), `t=${t}`);
+  }
+});
 
 // Cantabria (2026-12-17, Mikel: «haz como el otro [el vasco]. Vete al
 // cañón a un punto más al norte y vuelve por él para salir en Santander»; v4:
