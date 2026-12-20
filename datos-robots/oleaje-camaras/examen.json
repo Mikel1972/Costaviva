@@ -1,67 +1,13 @@
 {
- "generado": "2026-12-20T13:40:08.509Z",
+ "generado": "2026-12-20T14:09:36.657Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 758,
+  "examenes": 757,
   "suspensos": 6
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
-  "sopelana": {
-   "spot": "sopelana",
-   "examenes": 60,
-   "suspensos": 0,
-   "errorMedio": 0.1,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T09:47:51.670252+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:47:51.670252+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:47:51.670252+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:47:55.675725+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:47:55.759307+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    }
-   ]
-  },
   "hondarribia": {
    "spot": "hondarribia",
    "examenes": 228,
@@ -329,6 +275,60 @@
       8
      ],
      "error": 0
+    }
+   ]
+  },
+  "sopelana": {
+   "spot": "sopelana",
+   "examenes": 59,
+   "suspensos": 0,
+   "errorMedio": 0.1,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T09:47:51.670252+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T09:47:51.670252+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T09:47:51.670252+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T09:47:55.675725+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T09:47:55.759307+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
     }
    ]
   },
