@@ -2037,3 +2037,4 @@
 {"grabado":"2026-12-20T18:00:00Z","boya":"Sines-coast-buoy","nombre":"Sines (costera, PT)","hora":"2026-12-20T15:26:42Z","hs":5.82,"hmax":8.87,"tp":16.7,"tm02":10.5,"t_agua":16.6}
 {"grabado":"2026-12-20T18:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-20T14:56:36Z","hs":1.47,"hmax":1.85,"tp":15.4,"tm02":5.1,"t_agua":17.3}
 {"grabado":"2026-12-20T18:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-20T15:26:36Z","hs":1.41,"hmax":2.05,"tp":16.7,"tm02":5.1,"t_agua":17.3}
+{"grabado":"2026-12-20T18:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-20T18:00:00Z","hs":6.6,"tp":15.1,"dir":321,"t_agua":16}
