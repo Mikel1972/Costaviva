@@ -138,6 +138,8 @@ def dibujar_sellos(im, L, g, t):
             b = b.copy()
             b.putalpha(b.getchannel("A").point(lambda v: int(v * alfa)))
         y0 = (Y0 + 28 if s["tipo"] == "prevision" else Y0 + 142) + hueco * (h0 + 14)
+        if s.get("y") is not None:  # sitio pedido por el guion (p. ej. el panel de la cifra del modelo)
+            y0 = s["y"]
         # Centro fijo: el latido crece desde el centro del sello.
         cx = (W - 36 - w0 / 2) if s["tipo"] == "prevision" else (36 + w0 / 2)
         cy = y0 + h0 / 2

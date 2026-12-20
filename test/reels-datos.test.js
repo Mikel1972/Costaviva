@@ -568,3 +568,89 @@ test("lubina: el primer día bueno tras el temporal, sellos por tramos, cierre y
   const wf = readFileSync(new URL("../.github/workflows/reels-datos-robot.yml", import.meta.url), "utf8");
   assert.match(wf, /nombre: temporal-lubina, args: "--mercado es --zona costa-norte-lubina --formato temporal/);
 });
+
+// «La ola de la previsión no es la que rompe en tu orilla» (2026-12-20): vídeo
+// propio del temporal + mar de fondo de periodo largo el día de publicación.
+function cifrasFondo({ periodoJueves = 21 } = {}) {
+  const horas = Array.from({ length: 96 }, (_, i) => new Date(Date.UTC(2026, 11, 22, i)).toISOString().slice(0, 16));
+  // Martes 4 m, miércoles baja a 2 m (periodo 12 s), jueves vuelve a 3,2 m con periodo largo.
+  const ola = (i) => (i < 24 ? 4 : i < 48 ? 4 - (i - 24) * (2 / 23) : 2 + Math.min(1.2, (i - 48) * 0.1));
+  const periodo = (i) => (i < 48 ? 12 : periodoJueves);
+  const ciudad = (nombre, lon, lat) => ({ nombre, lon, lat, vista: "norte", etiqueta: { fila: 0, ancla: "m" },
+    ola: horas.map((_, i) => Math.round(ola(i) * 100) / 100), periodo: horas.map((_, i) => periodo(i)) });
+  return {
+    modo: "fondo", zona: "costa-norte-fondo", dataset: "cmems_mod_ibi_wav_anfc_0.027deg_PT1H-i", doi: "10.48670/moi-00025",
+    horas_todas: horas, max_vista: horas.map((_, i) => ola(i) + 0.5), zoom: [-4.02, -1.57, 44.3], km_ola: 10, periodo_largo: 16, ola_min: 2.5, escala: [0, 8],
+    ciudades: [ciudad("A Coruña", -8.396, 43.37), ciudad("Gijón", -5.664, 43.545), ciudad("Santander", -3.785, 43.475), ciudad("Bermeo", -2.722, 43.42)],
+    observacion: { clip: "temporal/clips/armintza-2026-12-20.mp4", lugar: "Armintza (Lemoiz)", fecha: "2026-12-20", hora: "2026-12-20T11:00", frente: "Bakio",
+      punto: [-2.81, 43.43], estimacion: "unos 2–3 m", recorte: [0, 380, 720, 645], modelo: { ola: 7.5, periodo: 15, fuente: "apuntado" } },
+  };
+}
+
+test("mar de fondo: vídeo propio sin sello, previsión con su sello, periodo largo y texto prudente", async () => {
+  const { sellos, CIERRE_CTA } = await import("../scripts/marketing/reels-datos/formatos/textos.mjs");
+  const z = zona("costa-norte-fondo");
+  assert.ok(z.soloAMano, "solo a mano");
+  const raiz = "../scripts/marketing/reels-datos/";
+  for (const f of ["mascaras/costa-norte-fondo.png", "mascaras/costa-norte-fondo-x4.png", "temporal/clips/armintza-2026-12-20.mp4", "temporal/fondo.py"]) {
+    assert.ok(existsSync(new URL(raiz + f, import.meta.url)), f);
+  }
+  // El clip va sin metadatos (ni GPS ni fecha de creación ni móvil).
+  const clip = readFileSync(new URL(raiz + "temporal/clips/armintza-2026-12-20.mp4", import.meta.url)).toString("latin1");
+  assert.doesNotMatch(clip, /\u00a9xyz|ISO6709|com\.apple|iPhone|location/i);
+
+  const c = cifrasFondo();
+  const pub = new Date("2026-12-24T08:00:00Z"); // jueves 24/12, 09:00 en Madrid
+  const g = temporal.guion(c, z, { publicacion: pub });
+  assert.equal(g.modo, "fondo");
+  assert.equal(g.pregunta, "Mar adentro: 7,5 m");
+  assert.equal(g.cifraGancho, "En el puerto, esto:");
+  assert.equal(g.textos.video, "Vídeo: Armintza, 20 dic");
+  assert.equal(g.textos.fondo, "Jueves 24: vuelve el mar de fondo");
+  assert.deepEqual(g.textos.panel, ["Previsión · dom 20, 12:00 · frente a Bakio", "7,5 m · periodo 15 s", "altura significativa, mar adentro"]);
+  assert.equal(g.datos.fondo.n, 4);
+  assert.deepEqual(g.datos.fondo.ciudades.map((x) => [x.nombre, x.ola, x.periodo]), [["A Coruña", 3.2, 21], ["Gijón", 3.2, 21], ["Santander", 3.2, 21], ["Bermeo", 3.2, 21]]);
+  assert.equal(g.ventana.desde, "2026-12-23T11:00", "desde el mediodía de la víspera");
+  assert.equal(g.ventana.hasta, "2026-12-24T20:00", "hasta las 21 h del jueves");
+  assert.equal(g.periodoHora.length, g.ventana.dias);
+  for (let i = 1; i < g.reloj.length; i++) assert.ok(g.reloj[i][1] >= g.reloj[i - 1][1], "el reloj solo va hacia delante");
+  const total = g.tramos.final + g.cierreSegundos;
+  assert.ok(total >= 15 && total <= 25 && g.cierreSegundos <= 2, `dura ${total} s`);
+  assert.ok(Number.isFinite(g.portadaMs) && g.portadaMs < g.tramos.video * 1000, "portada elegida, del vídeo con el gancho");
+  // El vídeo es una observación: ningún «DATOS REALES»; la cifra del modelo lleva PREVISIÓN en su panel (y fija).
+  assert.deepEqual(g.selloTramos.map((x) => `${x.tipo}/${x.fuente}`), ["prevision/copernicus", "prevision/copernicus"]);
+  const ss = sellos(g.selloTramos, "es");
+  assert.ok(ss.every((x) => x.titulo === "PREVISIÓN OFICIAL"));
+  assert.equal(ss[0].y, 1412, "en el panel de la cifra, bajo el vídeo");
+  assert.equal(ss[0].hasta, g.tramos.video);
+  assert.ok(!("y" in ss[1]), "en el mapa, en su esquina de siempre");
+  assert.throws(() => sellos([{ tipo: "prevision", fuente: "copernicus", y: -5 }], "es"));
+  // Compartir hacia los 5-7,5 s; cierre con la llamada y los avisos de AEMET.
+  assert.deepEqual(g.compartir, { texto: "Mándaselo a quien pesca contigo", desde: 5, hasta: 7.5 });
+  assert.equal(g.cierre.grande, CIERRE_CTA.es.grande);
+  assert.equal(g.cierre.pie, CIERRE_CTA.es.pie);
+  assert.equal(g.cierre.web, "costaviva.org");
+  assert.equal(g.cierre.arriba, "Jueves 24: mira los avisos de AEMET");
+
+  const t = temporal.pie(g, z, c, { campana: "20261224-reel-datos-temporal-costa-norte-fondo", red: "instagram" });
+  assert.ok(t.startsWith("La ola de la previsión no es la que rompe en tu orilla"));
+  assert.match(t, /golfo de Bizkaia/);
+  assert.match(t, /No te pongas en rocas ni espigones expuestos/);
+  assert.match(t, /mira los avisos de AEMET/);
+  assert.match(t, /altura significativa mar adentro/);
+  assert.match(t, /· Bermeo: hasta 3,2 m, periodo de pico 21 s/);
+  assert.match(t, /Mándaselo a quien pesca contigo 🎣/);
+  assert.match(t, /Mira cuándo hay buena mar en tu spot · 14 días gratis/);
+  assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
+  assert.match(t, /utm_campaign=20261224-reel-datos-temporal-costa-norte-fondo/);
+  assert.doesNotMatch(t, /datos reales|mar vasco|open-meteo|undefined|NaN|null/i);
+
+  // Sin mar de fondo de periodo largo ese día no hay reel (salvo en un ensayo).
+  assert.equal(temporal.guion(cifrasFondo({ periodoJueves: 12 }), z, { publicacion: pub }), null);
+  assert.ok(temporal.guion(cifrasFondo({ periodoJueves: 12 }), z, { publicacion: pub, ignorarDisparador: true }));
+  // Solo a mano y con ensayo en las PR.
+  const r = elegir({ formatos: FORMATOS, zonas: ZONAS.zonas, mercado: "es", aleatorio: () => 0.1 });
+  assert.ok(r.candidatos.every((x) => x.zona !== "costa-norte-fondo"));
+  const wf = readFileSync(new URL("../.github/workflows/reels-datos-robot.yml", import.meta.url), "utf8");
+  assert.match(wf, /nombre: temporal-fondo, args: "--mercado es --zona costa-norte-fondo --formato temporal/);
+});

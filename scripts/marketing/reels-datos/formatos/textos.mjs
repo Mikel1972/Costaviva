@@ -111,6 +111,9 @@ export function sellos(tramos, idioma) {
     if (x.panel && !PANELES[x.panel]) throw new Error(`sello: panel no válido (${x.panel})`);
     const desde = x.desde ?? 0, hasta = x.hasta ?? null;
     if (hasta !== null && !(hasta > desde)) throw new Error(`sello: tramo vacío (${desde}-${hasta})`);
-    return { desde, hasta, tipo: x.tipo, titulo: SELLO_TEXTOS[x.tipo][l], fuente: fuente[l], ...(x.panel ? { panel: PANELES[x.panel][l] } : {}) };
+    // `y` (px, opcional; 2026-12-20, mar de fondo): el sello en otro sitio, p. ej. en el panel de la cifra del
+    // modelo bajo un vídeo propio, para que el vídeo (una observación) no lleve sello.
+    if (x.y != null && !(Number.isFinite(x.y) && x.y >= 0 && x.y <= 1800)) throw new Error(`sello: y no válida (${x.y})`);
+    return { desde, hasta, tipo: x.tipo, titulo: SELLO_TEXTOS[x.tipo][l], fuente: fuente[l], ...(x.panel ? { panel: PANELES[x.panel][l] } : {}), ...(x.y != null ? { y: x.y } : {}) };
   });
 }

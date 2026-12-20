@@ -78,3 +78,32 @@ assert sellos.alfa_compartir(gc, 4.0) == 0 and sellos.alfa_compartir(gc, 8.0) ==
 assert sellos.alfa_compartir(gc, 6.0) == 1.0 and 0 < sellos.alfa_compartir(gc, 5.1) < 1
 assert sellos.alfa_compartir({}, 6.0) == 0, "sin `compartir` no hay rótulo"
 print("reels_datos_test ok")
+
+# --- Mar de fondo (2026-12-20): ola de la observación y series con periodo --------
+from temporal.analizar import fondo as analizar_fondo  # noqa: E402
+import sellos as sellos_py  # noqa: E402
+
+_cfg = geo.config("temporal", "costa-norte-fondo")
+assert _cfg["modo"] == "fondo" and _cfg["observacion"]["clip"].endswith(".mp4")
+_lats = np.arange(44.6, 42.9, -0.05)
+_lons = np.arange(-9.5, -1.5, 0.05)
+_horas = np.array([f"2026-12-20T{h:02d}:00" for h in range(8, 20)])
+_olas = np.full((len(_horas), len(_lats), len(_lons)), 3.0, np.float32)
+_olas[:, _lats < 43.2, :] = np.nan  # tierra
+_olas[3] = np.where(np.isfinite(_olas[3]), 7.4, np.nan)  # 11:00 UTC: 7,4 m
+_per = np.where(np.isfinite(_olas), 18.0, np.nan).astype(np.float32)
+_d = {"olas": _olas, "lats": _lats, "lons": _lons, "horas": _horas, "periodo": _per}
+_z = comun.zona("costa-norte-fondo")[0]
+_f = analizar_fondo(_z, _d, _cfg)
+assert _f["observacion"]["modelo"] == {"ola": 7.4, "periodo": 18.0, "fuente": "datos"}, _f["observacion"]["modelo"]
+assert [c["nombre"] for c in _f["ciudades"]] == [c[0] for c in _cfg["ciudades"]]
+assert _f["ciudades"][0]["periodo"][0] == 18.0
+# Sin la hora del vídeo en los datos, la cifra apuntada (y dice de dónde sale).
+_d2 = {**_d, "horas": np.array([f"2026-12-21T{h:02d}:00" for h in range(8, 20)])}
+assert analizar_fondo(_z, _d2, _cfg)["observacion"]["modelo"]["fuente"] == "apuntado"
+# Un sello con `y` propia sigue fundiéndose como los demás.
+_g = {"sellos": [{"desde": 0, "hasta": 7.5, "tipo": "prevision", "titulo": "PREVISIÓN OFICIAL", "fuente": "Copernicus (UE)", "y": 1412},
+                 {"desde": 7.5, "hasta": None, "tipo": "prevision", "titulo": "PREVISIÓN OFICIAL", "fuente": "Copernicus (UE)"}]}
+assert [s[0].get("y") for s in sellos_py.activos(_g, 1.0)] == [1412]
+assert [s[0].get("y") for s in sellos_py.activos(_g, 10.0)] == [None]
+print("mar de fondo: ok")
