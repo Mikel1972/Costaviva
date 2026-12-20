@@ -594,8 +594,8 @@ test("lubina v4: un mensaje, vídeo propio de 2 s, la costa entera, una boca de 
   assert.match(t, /Agua turbia en toda la costa norte: en una sola imagen del satélite de Copernicus Marine \(19 dic, antes del pico del temporal\)/);
   assert.match(t, /turbia en Nervión; algo turbia en Pas; limpia en Eo; en Oria las nubes no dejaron ver el mar/);
   assert.match(t, /Ni limpia ni chocolate: algo turbia es el agua de la lubina\. En el índice de pesca de Costaviva para Getxo el miércoles a las 18:00/);
-  assert.match(t, /⬆ Lubina: de 80 a 85; ⬆ Sargo: de 68 a 70; = Dorada: de 75 a 75; ⬇ Caballa: de 66 a 64/);
-  assert.match(t, /Con el agua muy turbia bajan lubina, sargo y caballa \(la lubina, a 79\)/);
+  assert.match(t, /⬆ Lubina: de 80 a 85; ⬆ Sargo: de 68 a 70; = Dorada: 75, igual; ⬇ Caballa: de 66 a 64/);
+  assert.match(t, /Con el agua muy turbia bajan lubina, sargo y caballa; la dorada, igual \(la lubina, a 79\)/);
   assert.match(t, /no una garantía de captura/);
   assert.match(t, /Es el momento: aprovéchalo\./);
   assert.match(t, /Vídeo propio: Plentzia, 20 dic\./);
