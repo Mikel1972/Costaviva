@@ -521,9 +521,9 @@ test("lubina v2: un mensaje, vídeo propio de 2 s, una boca de río, tarjetas de
   assert.equal(g.datos.fecha, "2026-12-23", "el martes la mar vuelve a subir: el día bueno es el miércoles");
   // Un solo mensaje, entero desde el fotograma 0 sobre el vídeo (Mikel: «ese mensaje de una, para que enganche»).
   assert.equal(g.pregunta, "Después de la tormenta, el miércoles es día de lubina");
-  assert.deepEqual(g.textos.porque, ["La mar baja y el agua sale tomada:", "la lubina entra a comer"]);
+  assert.deepEqual(g.textos.porque, ["La mar baja y el agua sale turbia:", "la lubina entra a comer"]);
   assert.equal(g.textos.dia, "MIÉRCOLES 23");
-  assert.match(g.textos.diaSub, /mar adentro/, "«mar adentro» una vez");
+  assert.equal(g.textos.diaSub, "¡Es el momento, aprovéchalo!");
   // Vídeo propio: 2 s, con su lugar y fecha, sin sello.
   assert.equal(g.tramos.video, 2);
   assert.equal(g.clip.etiqueta, "Vídeo: Plentzia, 20 dic");
@@ -534,10 +534,11 @@ test("lubina v2: un mensaje, vídeo propio de 2 s, una boca de río, tarjetas de
   assert.equal(g.textos.turbiaFecha, "Satélite · 19 dic, antes del pico del temporal");
   // Tarjetas: hasta 3, de una en una, cada una ≥ 2 s; del grupo vasco, la primera con ventana buena.
   assert.deepEqual(g.tarjetas.map((x) => x.nombre), ["Gijón", "Bermeo"]);
-  assert.equal(g.tarjetas[0].olaTexto, "2,5 m y bajando");
+  assert.equal(g.tarjetas[0].olaTexto, "2,5 m mar adentro", "«mar adentro» en cada tarjeta");
   assert.match(g.tarjetas[0].cuando, /^al atardecer · \d{1,2}:\d{2}$/);
   const ts = g.tramos.tarjetas;
-  for (let i = 0; i < ts.length; i++) assert.ok((ts[i + 1] ?? g.tramos.final) - ts[i] >= 2, "≥ 2 s por tarjeta");
+  const palabrasT = (x) => [x.nombre, x.olaTexto, x.cuando].join(" ").replace(/·/g, " ").split(/\s+/).filter(Boolean).length;
+  for (let i = 0; i < ts.length; i++) assert.ok((ts[i + 1] ?? g.tramos.final) - ts[i] >= 0.3 * palabrasT(g.tarjetas[i]), `tarjeta ${i}: tiempo para leer`);
   // Tiempo para leer (≥ 0,3 s por palabra): la frase, el porqué y la boca del río.
   const palabras = (x) => x.split(/\s+/).filter(Boolean).length;
   assert.ok(g.tramos.gancho >= 0.3 * palabras(g.pregunta));
@@ -570,6 +571,9 @@ test("lubina v2: un mensaje, vídeo propio de 2 s, una boca de río, tarjetas de
   assert.match(t, /boca del río Nervión, en Getxo, el satélite de Copernicus Marine midió el agua hasta 62 veces más turbia que mar adentro/);
   assert.match(t, /imagen del 19 dic, antes del pico del temporal; con nubes el satélite no ve el mar/);
   assert.match(t, /Vídeo propio: Plentzia, 20 dic\./);
+  assert.match(t, /y bajando\n\n?[^]*Es el momento: aprovéchalo\./);
+  assert.match(t, /Agua turbia: en la boca del río/);
+  assert.doesNotMatch(t, /tomada/);
   assert.match(t, /Mira cuándo hay buena mar en tu spot · 14 días gratis/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00025/);
   assert.match(t, /doi\.org\/10\.48670\/moi-00284/);

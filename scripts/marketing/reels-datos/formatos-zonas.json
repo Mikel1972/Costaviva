@@ -68,7 +68,7 @@
       ]
     },
     "costa-norte-lubina": {
-      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua tomada junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = tomada, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
+      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua turbia junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = turbia, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
       "modo": "lubina",
       "mascaraAumento": 4,
       "zoom": [-4.02, -1.57, 44.3],

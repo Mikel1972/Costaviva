@@ -320,13 +320,13 @@ export function sol(lat, lon, fecha) {
 //   0 - video     el vídeo propio de Plentzia (2 s) con la frase entera desde
 //                 el fotograma 0: «Después de la tormenta, el miércoles es día
 //                 de lubina» (sigue en la banda hasta `gancho`, sin repetirse).
-//   gancho-porque «La mar baja y el agua sale tomada: la lubina entra a comer»
+//   gancho-porque «La mar baja y el agua sale turbia: la lubina entra a comer»
 //                 mientras la cámara se acerca a UNA boca de río.
 //   porque-rio    la boca del río medida por satélite (una sola imagen, con su
-//                 fecha), con «agua tomada» / «agua limpia» y «ahí busca la lubina».
+//                 fecha), con «agua turbia» / «agua limpia» y «ahí busca la lubina».
 //   tarjetas      el día bueno: hasta 3 pueblos, uno cada vez, ola mar adentro.
 //   final         cierre de 2 s.
-export const TRAMOS_LUBINA = { video: 2, gancho: 3, porque: 7, rio: 13.2, tarjetas: [13.2, 15.8, 18], final: 20.2, cierre: 2 };
+export const TRAMOS_LUBINA = { video: 2, gancho: 3, porque: 7, rio: 13.2, tarjetas: [13.2, 15.8, 18.3], final: 20.8, cierre: 2 };
 const DIAS_LARGOS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fechaDe = (f) => new Date(`${f}T12:00:00Z`);
@@ -431,7 +431,7 @@ export function guionLubina(cifras, zona, opciones = {}) {
   const tarjetas = tarjetasLubina(por, cifras.tarjetas);
   if (!tarjetas.length) return null;
   const T = { ...TRAMOS_LUBINA, tarjetas: TRAMOS_LUBINA.tarjetas.slice(0, tarjetas.length) };
-  if (tarjetas.length < 3) T.final = T.tarjetas.at(-1) + 2.2;
+  if (tarjetas.length < 3) T.final = T.tarjetas.at(-1) + 2.5;
   const ventanas = por.flatMap(({ c, v }) => v.filter((w) => w.buena).map((w) => ({ c, w })));
   const pm = por.flatMap(({ v }) => v).filter((w) => w.momento === "atardecer").flatMap((w) => w.idx);
   const fin = Math.min(todas.length - 1, Math.max(...pm, ...tarjetas.flatMap((x) => x.w.idx)) + 1);
@@ -468,19 +468,19 @@ export function guionLubina(cifras, zona, opciones = {}) {
     // El vídeo propio del gancho (observación: sin sello, solo «Vídeo: lugar, fecha»).
     clip: { ruta: clip.ruta, recorte: clip.recorte, inicio: clip.inicio ?? 0, etiqueta: `Vídeo: ${clip.lugar}, ${dc} ${MESES_CORTOS[mc - 1]}` },
     textos: {
-      porque: ["La mar baja y el agua sale tomada:", "la lubina entra a comer"],
+      porque: ["La mar baja y el agua sale turbia:", "la lubina entra a comer"],
       rio: `Río ${rio.nombre}${rio.pueblo ? `, en ${rio.pueblo}` : ""}`,
       rioSub: "Ahí busca la lubina",
-      tomada: "AGUA TOMADA",
+      turbia: "AGUA TURBIA",
       limpia: "agua limpia",
       turbiaFecha: `Satélite · ${fechaSat}${antesTemporal ? ", antes del pico del temporal" : ""}`,
-      leyendaSpm: ["agua limpia", "agua tomada"],
+      leyendaSpm: ["agua limpia", "agua turbia"],
       dia: `${dia.toUpperCase()} ${nDia}`,
-      diaSub: "Olas mar adentro, bajando",
+      diaSub: "¡Es el momento, aprovéchalo!",
     },
     rio: { nombre: rio.nombre, pueblo: rio.pueblo, lon: rio.lon, lat: rio.lat, fecha: rio.fecha, indice: rio.indice, caja: rio.caja, tomada: rio.tomada, limpia: rio.limpia, mar_adentro: rio.mar_adentro },
     tarjetas: tarjetas.map(({ c, w }) => ({ nombre: c.nombre, lon: c.lon, lat: c.lat, momento: w.momento, hora: hora(w.sol), ola: w.ola,
-      olaTexto: `${metros(w.ola, "es")} y bajando`, cuando: `al ${w.momento} · ${hora(w.sol)}` })),
+      olaTexto: `${metros(w.ola, "es")} mar adentro`, cuando: `al ${w.momento} · ${hora(w.sol)}` })),
     // Para el texto (todas las ventanas buenas).
     ciudades: por.map(({ c, v }) => ({ nombre: c.nombre, ventanas: v.filter((w) => w.buena).map((w) => ({ momento: w.momento, a: r(w.idx[0]), b: r(w.idx.at(-1)), ola: w.ola, olaTexto: metros(w.ola, "es"), hora: hora(w.sol) })) })),
     zoom: cifras.zoom,
@@ -505,7 +505,7 @@ export function guionLubina(cifras, zona, opciones = {}) {
 function pieLubina(gu, zona, cifras, { campana, red }) {
   const d = gu.datos;
   const enlace = `costaviva.org/empieza?utm_source=${red}&utm_medium=social&utm_campaign=${campana}`;
-  const lista = gu.tarjetas.map((x) => `· ${x.nombre}: al ${x.momento} (${x.hora}), ${x.olaTexto}`);
+  const lista = gu.tarjetas.map((x) => `· ${x.nombre}: al ${x.momento} (${x.hora}), ${metros(x.ola, "es")} y bajando`);
   const otras = gu.ciudades.filter((c) => c.ventanas.length && !gu.tarjetas.some((x) => x.nombre === c.nombre))
     .map((c) => `${c.nombre} (${c.ventanas.map((w) => `${w.momento} ${w.olaTexto}`).join(", ")})`);
   const ret = d.retorno;
@@ -517,10 +517,11 @@ function pieLubina(gu, zona, cifras, { campana, red }) {
   const [, mc, dc] = d.clip.fecha.split("-").map(Number);
   return [
     `${gu.pregunta} 🎣`,
-    `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua tomada junto a las desembocaduras, la lubina entra a comer. Es lo que suma para la lubina en el índice de pesca de Costaviva.`,
-    `Agua tomada: en la boca del río ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, el satélite de Copernicus Marine midió el agua hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro (imagen del ${rangoFechas(r.fecha, r.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}; con nubes el satélite no ve el mar). Ahí busca la lubina.`,
+    `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua turbia junto a las desembocaduras, la lubina entra a comer. Es lo que suma para la lubina en el índice de pesca de Costaviva.`,
+    `Agua turbia: en la boca del río ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, el satélite de Copernicus Marine midió el agua hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro (imagen del ${rangoFechas(r.fecha, r.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}; con nubes el satélite no ve el mar). Ahí busca la lubina.`,
     `El ${d.dia} ${d.nDia}, previsión oficial de oleaje (modelo IBI de Copernicus Marine), altura significativa mar adentro (en la orilla rompe distinto), con la mar aún bajando:`,
     lista.join("\n") + (otras.length ? `\n· Y también: ${otras.join("; ")}` : ""),
+    "Es el momento: aprovéchalo.",
     aviso,
     "Mándaselo a quien pesca contigo 🎣",
     `🔗 Mira cuándo hay buena mar en tu spot · 14 días gratis, sin tarjeta: ${enlace}${red === "instagram" ? " (o en el enlace de la bio)" : ""}`,
@@ -536,7 +537,7 @@ function porqueLubina(gu, cifras) {
   return [
     `Previsión: ${cifras.dataset} (ola y periodo de pico), de ${gu.ventana.desde} a ${gu.ventana.hasta} UTC. Ola a la vista al publicar: ${num(d.inicio, "es")} m (umbral de temporal ${num(cifras.ola_temporal, "es")} m).`,
     `Día bueno = el primero en que al menos el 60 % de las ciudades tiene el amanecer o el atardecer con la ola (a ≤ ${cifras.km_ola} km) ≤ ${num(cifras.calma, "es")} m y más baja que ${cifras.horas_bajando} h antes: ${d.dia} ${d.fecha}. Encendidas: ${d.encendidas.join("; ")}. En el vídeo: ${gu.tarjetas.map((x) => `${x.nombre} ${x.momento} ${x.olaTexto}`).join("; ")}.`,
-    `Turbidez medida: ${cifras.spm.dataset} (SPM). Boca elegida (la pluma más clara en una sola imagen): ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, imagen del ${r.fecha}, ${r.celdas} celdas ≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua tomada ${num(r.tomada.spm, "es")} g/m³, agua limpia ${num(r.limpia.spm, "es", 2)} g/m³; mar adentro (mediana) ${num(r.mar_adentro ?? r.limpia.spm, "es", 2)} g/m³.`,
+    `Turbidez medida: ${cifras.spm.dataset} (SPM). Boca elegida (la pluma más clara en una sola imagen): ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, imagen del ${r.fecha}, ${r.celdas} celdas ≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua turbia ${num(r.tomada.spm, "es")} g/m³, agua limpia ${num(r.limpia.spm, "es", 2)} g/m³; mar adentro (mediana) ${num(r.mar_adentro ?? r.limpia.spm, "es", 2)} g/m³.`,
     d.retorno ? `Día siguiente (${d.retorno.fecha}): ola hasta ${num(d.retorno.olaMax, "es")} m, periodo de pico típico ${d.retorno.periodo} s, ${d.retorno.sube ? "sube" : "no sube"}.` : "Día siguiente: sin datos.",
   ];
 }

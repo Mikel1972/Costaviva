@@ -8,10 +8,10 @@ un solo mensaje claro. Tramos (TRAMOS_LUBINA del guion, formatos/temporal.mjs):
                  metadatos ni personas; sin sello, solo «Vídeo: lugar, fecha»)
                  con la frase entera desde el fotograma 0, que sigue en la
                  banda hasta `gancho` (no se repite después).
-  gancho-porque  «La mar baja y el agua sale tomada: la lubina entra a comer»
+  gancho-porque  «La mar baja y el agua sale turbia: la lubina entra a comer»
                  mientras la cámara se acerca a la boca del río.
   porque-rio     la boca del río con la turbidez MEDIDA por satélite (una sola
-                 imagen, con su fecha; «DATOS REALES»): «AGUA TOMADA» junto a
+                 imagen, con su fecha; «DATOS REALES»): «AGUA TURBIA» junto a
                  la boca, «agua limpia» mar adentro y «Ahí busca la lubina».
   tarjetas       el día bueno: un pueblo cada vez, letra grande, con la ola
                  PREVISTA mar adentro (IBI; «PREVISIÓN OFICIAL») y el mapa
@@ -178,8 +178,8 @@ class TemporalLubina(TemporalCosta):
         tx = self.g["textos"]
         fp, lp = video.bloque(d, tx["dia"], self.L["titulo"], 140, W - 70, 1)
         d.text((W / 2, 160), lp[0], font=fp, fill=ORO, anchor="mm")
-        fs, ls = video.bloque(d, tx["diaSub"], self.L["negrita"], 60, W - 90, 1)
-        d.text((W / 2, 320), ls[0], font=fs, fill=comun.CREMA, anchor="mm")
+        fs, ls = video.bloque(d, tx["diaSub"], self.L["titulo"], 80, W - 90, 1)
+        d.text((W / 2, 318), ls[0], font=fs, fill=comun.CREMA, anchor="mm")
         return im
 
     # --- encima del mapa ---------------------------------------------------------
@@ -194,7 +194,7 @@ class TemporalLubina(TemporalCosta):
         return suave((t - t0) / dur)
 
     def rotulos_rio(self, im, caja, t):
-        """«AGUA TOMADA» junto a la boca, «agua limpia» mar adentro y el nombre del río en tierra."""
+        """«AGUA TURBIA» junto a la boca, «agua limpia» mar adentro y el nombre del río en tierra."""
         T = self.T
         tx = self.g["textos"]
         rio = self.g["rio"]
@@ -209,7 +209,7 @@ class TemporalLubina(TemporalCosta):
             ft = self.f("titulo", 76)
             ty = y - 250
             d.line([(x, y - r), (x, ty + 52)], fill=ORO + (int(255 * a1),), width=5)
-            d.text((min(max(x, 330), W - 330), ty), tx["tomada"], font=ft, fill=ORO + (int(255 * a1),), anchor="mm",
+            d.text((min(max(x, 330), W - 330), ty), tx["turbia"], font=ft, fill=ORO + (int(255 * a1),), anchor="mm",
                    stroke_width=8, stroke_fill=SOMBRA + (int(255 * a1),))
             bx, by = self.a_pixel(caja, rio["lon"], rio["lat"])
             fr = self.f("negrita", 44)
