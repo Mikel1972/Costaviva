@@ -336,8 +336,8 @@ class TemporalLubina(TemporalCosta):
         if a > 0:
             capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             c = ImageDraw.Draw(capa, "RGBA")
-            fm = self.f("titulo", 66)
             txt = tx["muyTurbia"]
+            fm, _ = video.bloque(c, txt, self.L["titulo"], 66, W - 180, 1)  # cabe con su flecha
             ancho = c.textlength(txt, font=fm)
             x0 = (W - ancho - 70) / 2
             c.text((x0, y + 10), txt, font=fm, fill=AZUL_BAJA, anchor="lm")

@@ -328,7 +328,7 @@ export function sol(lat, lon, fecha) {
 //   porque-rio    la boca del río: «AGUA TURBIA» / «agua limpia», «Ahí busca
 //                 la lubina».
 //   rio-especies  el índice de pesca de Costaviva en un spot real, agua limpia
-//                 → algo turbia, por especie (lubina, sargo ⬆; calamar, sepia ⬇).
+//                 → algo turbia, por especie (lubina, sargo ⬆; dorada =; caballa ⬇).
 //   especies-final el día bueno: dos pueblos en una tarjeta, ola mar adentro.
 //   final         cierre de 2 s.
 export const TRAMOS_LUBINA = { video: 2, gancho: 3, costa: 5.4, zoom: 6.2, porque: 6.9, rio: 9.3, especies: 18.1, final: 23, cierre: 2 };
@@ -413,15 +413,27 @@ export function tarjetasLubina(por, grupos, max = 2) {
   return out;
 }
 
-// Especies del cartel del índice, en este orden; flecha = lo que mueve el
+// Especies del cartel del índice, en este orden (v5, Mikel: sin calamar ni sepia); flecha = lo que mueve el
 // agua algo turbia frente a la limpia en el índice de Costaviva.
-const ESPECIES_INDICE = [["lubina", "Lubina"], ["sargo", "Sargo"], ["calamar", "Calamar"], ["sepia", "Sepia"]];
+const ESPECIES_INDICE = [["lubina", "Lubina"], ["sargo", "Sargo"], ["dorada", "Dorada"], ["caballa", "Caballa"]];
 export function filasIndice(it) {
   return ESPECIES_INDICE.filter(([id]) => it?.indices?.[id]).map(([id, nombre]) => {
     const x = it.indices[id];
     const limpia = x["no turbia"], turbia = x["turbia"], muy = x["muy turbia"];
     return { id, nombre, limpia, turbia, muy, flecha: turbia > limpia ? "sube" : turbia < limpia ? "baja" : "igual" };
   });
+}
+
+// «Muy turbia: todas bajan» solo si bajan todas frente al agua algo turbia;
+// si no, las que bajan (una especie sin regla de turbidez no cambia).
+const enumeraY = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs[0]);
+export function textoMuyTurbia(filas) {
+  const bajan = filas.filter((x) => x.muy < x.turbia).map((x) => x.nombre.toLowerCase());
+  if (bajan.length === filas.length) return "Muy turbia: todas bajan";
+  const iguales = filas.filter((x) => x.muy === x.turbia).map((x) => x.nombre.toLowerCase());
+  // Corto (tiempo de lectura): «Muy turbia: bajan; dorada, igual».
+  if (bajan.length && bajan.length + iguales.length === filas.length) return `Muy turbia: bajan; ${enumeraY(iguales)}, igual`;
+  return bajan.length ? `Muy turbia: bajan ${enumeraY(bajan)}` : "Muy turbia: no cambian";
 }
 
 export function guionLubina(cifras, zona, opciones = {}) {
@@ -497,10 +509,10 @@ export function guionLubina(cifras, zona, opciones = {}) {
       turbiaFecha: `Satélite · ${fechaSat}${antesTemporal ? ", antes del pico del temporal" : ""}`,
       leyendaSpm: ["agua limpia", "agua turbia"],
       especies: ["Ni limpia ni chocolate:", "algo turbia es el agua de la lubina"],
-      indiceTitulo: `Índice Costaviva · ${it.nombre}, ${dia} ${horaIndice}`,
+      indiceTitulo: `Índice · ${it.nombre}, ${dia} ${horaIndice}`,
       indicePie: `Índice de pesca de Costaviva (0-100) con la previsión del ${diaLargo(it.calculado.slice(0, 10))} ${+it.calculado.slice(8, 10)}: no es una garantía de captura.`,
       indiceColumnas: ["agua limpia", "algo turbia"],
-      muyTurbia: "Muy turbia: todas bajan",
+      muyTurbia: textoMuyTurbia(filas),
       dia: `${dia.toUpperCase()} ${nDia}`,
       diaSub: "¡Es el momento, aprovéchalo!",
       diaPie: `mar adentro, al ${momentos.length === 1 ? momentos[0] : "amanecer o atardecer"}`,
@@ -551,13 +563,13 @@ function pieLubina(gu, zona, cifras, { campana, red }) {
   const ix = gu.indice;
   const f = Object.fromEntries(ix.filas.map((x) => [x.id, x]));
   const flecha = (x) => (x.flecha === "sube" ? "⬆" : x.flecha === "baja" ? "⬇" : "=");
-  const filasTxt = ix.filas.map((x) => `${flecha(x)} ${x.nombre}: de ${x.limpia} a ${x.turbia}`).join("; ");
+  const filasTxt = ix.filas.map((x) => (x.flecha === "igual" ? `= ${x.nombre}: ${x.limpia}, igual` : `${flecha(x)} ${x.nombre}: de ${x.limpia} a ${x.turbia}`)).join("; ");
   const enumera = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs[0]);
   return [
     `${gu.pregunta} 🎣`,
     `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua turbia junto a las desembocaduras, la lubina entra a comer.`,
     `Agua turbia en toda la costa norte: en una sola imagen del satélite de Copernicus Marine (${rangoFechas(d.costa.fecha, d.costa.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}), de Galicia a Euskadi, el agua salía turbia o algo turbia en la boca de ${turbias.length + algo.length} de ${turbias.length + algo.length + limpias.length} ríos: turbia en ${enumera(turbias)}${algo.length ? `; algo turbia en ${enumera(algo)}` : ""}${limpias.length ? `; limpia en ${enumera(limpias)}` : ""}${nubes.length ? `; en ${enumera(nubes)} las nubes no dejaron ver el mar` : ""}. En la boca del ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro. Ahí busca la lubina.`,
-    `Ni limpia ni chocolate: algo turbia es el agua de la lubina. En el índice de pesca de Costaviva para ${ix.nombre} el ${d.dia} a las ${ix.hora.slice(11, 16).replace(/^0/, "")}, con el agua algo turbia en vez de limpia: ${filasTxt}. Con el agua muy turbia bajan todas (la lubina, a ${f.lubina.muy}). Es nuestro índice (de 0 a 100) con la previsión del ${diaLargo(ix.calculado.slice(0, 10))} ${+ix.calculado.slice(8, 10)}, no una garantía de captura.`,
+    `Ni limpia ni chocolate: algo turbia es el agua de la lubina. En el índice de pesca de Costaviva para ${ix.nombre} el ${d.dia} a las ${ix.hora.slice(11, 16).replace(/^0/, "")}, con el agua algo turbia en vez de limpia: ${filasTxt}. ${ix.filas.every((x) => x.muy < x.turbia) ? "Con el agua muy turbia bajan todas" : `Con el agua muy turbia bajan ${enumera(ix.filas.filter((x) => x.muy < x.turbia).map((x) => x.nombre.toLowerCase()))}${ix.filas.some((x) => x.muy === x.turbia) ? `; ${enumera(ix.filas.filter((x) => x.muy === x.turbia).map((x) => `la ${x.nombre.toLowerCase()}`))}, igual` : ""}`} (la lubina, a ${f.lubina.muy}). Es nuestro índice (de 0 a 100) con la previsión del ${diaLargo(ix.calculado.slice(0, 10))} ${+ix.calculado.slice(8, 10)}, no una garantía de captura.`,
     `El ${d.dia} ${d.nDia}, previsión oficial de oleaje (modelo IBI de Copernicus Marine), altura significativa mar adentro (en la orilla rompe distinto), con la mar aún bajando:`,
     lista.join("\n") + (otras.length ? `\n· Y también: ${otras.join("; ")}` : ""),
     "Es el momento: aprovéchalo.",

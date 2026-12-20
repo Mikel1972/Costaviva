@@ -7,7 +7,7 @@
 // especies.json; lo único que cambia entre las tres cuentas es
 // contexto.turbidez («no turbia», «turbia», «muy turbia»).
 //
-// Uso: node indice-turbidez.mjs --spot santander --hora 2026-12-23T18:00 [--especies lubina,sargo,calamar,sepia]
+// Uso: node indice-turbidez.mjs --spot santander --hora 2026-12-23T18:00 [--especies lubina,sargo,dorada,caballa]
 // Escribe el JSON en la salida (va a formatos-zonas.json `indiceTurbidez`).
 import { readFileSync } from "node:fs";
 import * as VA from "../../../../assets/js/ventana-actividad.js";
@@ -49,7 +49,7 @@ async function json(url) {
 
 async function main() {
   const a = Object.fromEntries(process.argv.slice(2).map((x, k, v) => (x.startsWith("--") ? [x.slice(2), v[k + 1]] : null)).filter(Boolean));
-  const ids = (a.especies || "lubina,sargo,calamar,sepia").split(",");
+  const ids = (a.especies || "lubina,sargo,dorada,caballa").split(",");
   const especiesDatos = datosEspeciesDePais(JSON.parse(readFileSync(new URL("assets/datos/especies.json", RAIZ), "utf8")), "es");
   const tipoFondo = JSON.parse(readFileSync(new URL("assets/datos/tipo-fondo.json", RAIZ), "utf8"));
   const profundidad = JSON.parse(readFileSync(new URL("assets/datos/profundidad-spots.json", RAIZ), "utf8"));
