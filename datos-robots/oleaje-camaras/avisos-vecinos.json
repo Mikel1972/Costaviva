@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T14:09:36.351Z",
+ "actualizado": "2026-12-20T14:40:01.927Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,15 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-13T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-13T14:10:29.445Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
