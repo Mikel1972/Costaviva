@@ -490,17 +490,19 @@ export const ZONAS_REEL = {
     // (Mirando al sur desde el norte, la cámara queda fuera del bloque.)
     rumbosEje: [[0, 25], [0.3, 5], [0.55, 20], [0.8, 40], [1, 50]],
     // Luz rasante del oeste: en los dos cañones (de norte a sur) una pared al sol y otra en sombra.
-    luzCanon: [-1, 0.6, 0.15], colorCanon: 0.22, colorAerea: 0.6,
+    luzCanon: [-1, 0.6, 0.15], colorCanon: 0.18, colorAerea: 0.6,
     // Al salir de la cabecera del segundo cañón, alto, camino de Cudillero (al sur).
     cielo: [-16, -12, 40, 42],
     // Cudillero: llega mirando al sur (el pueblo delante) y se da la vuelta
     // para mirar al norte, al fondo vacío; al llenarse, se separa.
-    puerto: [-15.8, -29.1], dPuerto: 6, dGiro: 14, elevPuerto: 38, rumboIda: 180, rumboPuerto: 0,
-    finalLlenado: [-16, -16, 44, 40],
+    puerto: [-15.8, -29.1], dPuerto: 6, dGiro: 26, elevPuerto: 40, rumboIda: 180, rumboPuerto: 0,
+    // Al llenarse, se separa hasta ver los dos cañones: el agua sube por ellos y luego por la plataforma.
+    finalLlenado: [-16, -12, 62, 48],
     // Primer encuadre: la costa de Cudillero a Gijón y los dos cañones enteros.
     aerea: [-12, 2, 170, 62],
-    // 24 s + 2 de cierre − 1 de recorte = 25 s. Dos cañones en 9,8 s.
-    tiempos: { gancho: 3, vaciar: [0, 3.5], aereo: [0, 3.5], ir: [3.5, 4.8], recorrer: [4.8, 14.6], subir: [14.6, 16.4], volar: [16.4, 17.9], girar: [17.9, 19.2], llenar: [19.2, 23.4], duracion: 24 },
+    // 23,6 s + 2 de cierre − 1 de recorte = 24,6 s. Dos cañones en 9,8 s; lleno
+    // del todo solo 0,4 s antes del cierre (el mar lleno, visto de lejos, es casi todo azul).
+    tiempos: { gancho: 3, vaciar: [0, 3.5], aereo: [0, 3.5], ir: [3.5, 4.8], recorrer: [4.8, 14.6], subir: [14.6, 16.4], volar: [16.4, 17.9], girar: [17.9, 19.2], llenar: [19.2, 23.2], duracion: 23.6 },
     // La etiqueta de la página «Cañón de Avilés» cae lejos del eje del
     // gacetero: en el reel se quita y va la del cañón, en su sitio.
     ocultar: ["Cañón de Avilés"],

@@ -9706,7 +9706,9 @@ pasa al patrón «costa-cañón» con dos opciones nuevas de `guionCostaCanon`
   reel. «Cañón de Avilés» de la página cae lejos del eje del gacetero; en el
   reel va como marca, en su sitio. `salida.sub: null`: el rótulo de salida
   sin etiqueta de los datos.
-- 24 s de grabación, 25 s montados con el cierre nuevo. Vídeo
+- 23,6 s de grabación, 24,6 s montados con el cierre nuevo. Al llenarse,
+  la cámara se separa hasta ver los dos cañones: el agua sube por ellos y
+  luego por la plataforma. Vídeo
   `assets/marketing/reels/datos/2026-12-20-vacia-asturias.mp4` (Issue #877).
 
 ### «Esvazie o mar» em Sesimbra: o canhão de Setúbal (2026-12-14)
