@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T21:37:34.521Z",
+ "actualizado": "2026-12-20T22:07:49.724Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,15 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T21:00",
-   "antes": 0.8,
-   "referencia": 0.4,
-   "visto": "2026-12-13T21:37:41.180Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
