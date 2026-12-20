@@ -170,6 +170,62 @@ def fondo(z, d, cfg):
             "escala": [0, float(max(8, np.ceil(np.nanmax(max_vista))))]}
 
 
+def caja_rio(lon, lat, ancho, boca=0.55):
+    """Encuadre del vídeo (mismo aspecto que el mapa) con la boca del río a `boca` de alto desde arriba."""
+    alto = ancho * np.cos(np.radians(lat)) * comun.MAP_H / comun.W
+    lat1 = lat + boca * alto
+    return (lon - ancho / 2, lat1 - alto, lon + ancho / 2, lat1)
+
+
+def zoom_rio(d, cfg, mar):
+    """Lubina v2 (2026-12-20, Mikel: «haría zoom en alguno para que se entienda»): la boca de río con la
+    pluma más clara en UNA imagen del satélite (un solo día, sin mezclar fechas): más celdas ≥ umbral a ≤ km
+    de la boca, con al menos `coberturaMin` del mar del encuadre sin nubes. Devuelve el río, el día, el
+    encuadre y dos puntos para los rótulos: «agua tomada» (lo más turbio junto a la boca) y «agua limpia»
+    (mar adentro, arriba del encuadre), o None."""
+    from pluma.analizar import distancias
+    zr = cfg.get("zoomRio") or {}
+    umbral = cfg["spm"].get("umbral", 3.0)
+    km = zr.get("km", 10)
+    slats, slons = d["spm_lats"], d["spm_lons"]
+    fechas = [str(f) for f in d["spm_fechas"]]
+    SA, SO = np.meshgrid(slats, slons, indexing="ij")
+    lats, lons = d["lats"], d["lons"]
+    iy = np.clip(np.searchsorted(-lats, -SA), 0, len(lats) - 1)
+    ix = np.clip(np.searchsorted(lons, SO), 0, len(lons) - 1)
+    mejor = None
+    for nombre, lo, la, _ in cfg["rios"]:
+        caja = caja_rio(lo, la, zr.get("ancho", 0.4), zr.get("boca", 0.55))
+        gx, gy = comun.a_pixel(caja, SO, SA)
+        dentro = (gx >= 0) & (gx < comun.W) & (gy >= comun.VISIBLE_Y[0]) & (gy <= comun.VISIBLE_Y[1])
+        dist = distancias(slats, slons, lo, la)
+        mar_c = dentro & (mar[iy, ix] | (dist <= km))
+        if mar_c.sum() < 20:
+            continue
+        for k, f in enumerate(fechas):
+            campo = d["spm"][k]
+            ok = np.isfinite(campo)
+            cob = float((ok & mar_c).sum() / mar_c.sum())
+            n = int((ok & (campo >= umbral) & (dist <= km)).sum())
+            if cob < zr.get("coberturaMin", 0.6) or n < zr.get("celdasMin", 6):
+                continue
+            if mejor is None or (n, f) > (mejor["celdas"], mejor["fecha"]):
+                cerca = ok & (dist <= km)
+                j = np.nanargmax(np.where(cerca, campo, -1))
+                # Agua limpia: mar adentro (el tercio de arriba del encuadre), lo más limpio cerca del centro.
+                arriba = ok & mar_c & (gy <= comun.VISIBLE_Y[0] + 0.35 * (comun.VISIBLE_Y[1] - comun.VISIBLE_Y[0]))
+                if not arriba.any():
+                    continue
+                p20 = np.percentile(campo[arriba], 20)
+                cand = arriba & (campo <= p20)
+                jl = np.argmin(np.where(cand, np.abs(gx - comun.W * 0.6), np.inf))
+                mejor = {"nombre": nombre, "pueblo": (zr.get("pueblos") or {}).get(nombre), "lon": lo, "lat": la, "fecha": f,
+                         "indice": k, "caja": [round(x, 4) for x in caja], "celdas": n, "cobertura": round(cob, 2),
+                         "tomada": {"lon": round(float(SO.flat[j]), 4), "lat": round(float(SA.flat[j]), 4), "spm": round(float(campo.flat[j]), 1)},
+                         "limpia": {"lon": round(float(SO.flat[jl]), 4), "lat": round(float(SA.flat[jl]), 4), "spm": round(float(campo.flat[jl]), 2)}}
+    return mejor
+
+
 def lubina(z, d, cfg):
     """Series por ciudad (ola y periodo de pico) y turbidez medida en la vista del golfo."""
     from pluma.analizar import compuesto, distancias
@@ -207,11 +263,11 @@ def lubina(z, d, cfg):
     mar_adentro = ultimo[con & (gy <= comun.VISIBLE_Y[0] + 300)]
     return {"modo": "lubina", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades, "zoom": cfg["zoom"],
             "calma": cfg.get("calma", 3.0), "horas_bajando": cfg.get("horasBajando", 6), "ola_temporal": cfg.get("olaTemporal", 4.0),
-            "km_ola": cfg.get("kmOla", 5),
+            "km_ola": cfg.get("kmOla", 5), "tarjetas": cfg.get("tarjetas"), "clip": cfg.get("clip"),
             "spm": {"desde": fechas[int(p5)], "hasta": fechas[int(p95)], "fechas": fechas, "cobertura": round(float(con.sum() / max(1, golfo_mar.sum())), 2),
                     "cobertura_min": s.get("coberturaMin", 0.5), "umbral": s.get("umbral", 4.0), "km_rio": s.get("kmRio", 6), "rios": rios,
                     "mar_adentro_mediana": round(float(np.median(mar_adentro)), 2) if mar_adentro.size else None,
-                    "dataset": str(d["spm_dataset"]), "doi": str(d["spm_doi"])},
+                    "dataset": str(d["spm_dataset"]), "doi": str(d["spm_doi"]), "rio": zoom_rio(d, cfg, mar)},
             "escala": [0, float(max(8, np.ceil(np.nanmax(max_vista))))]}
 
 
