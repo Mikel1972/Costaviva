@@ -10851,3 +10851,7 @@ Datos: `camaras-estado.json` de 2026-12-20T03:03Z (fresco). En rojo de verdad: o
 - **sopelana**: el alias IPCamLive 673c8a5893eaf responde `streamavailable: 0` (cámara apagada en el origen, no movida). `/webcam/hls/sopelana` redirige a la última URL conocida, sin imagen.
 - Sin cambios de código. Pendiente próxima pasada: retirar Windy inactivos de camaras-externas.js; sustituta de Orio/Deba; Pasaia de día.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-20 05:55 UTC — robot buscador de fuentes (rutina): domingo, corrientes marinas
+- Sin novedades; no se tocó código. El catálogo de radares HF se revisó el 2026-11-29 (próxima revisión espaciada: ~marzo 2027), así que hoy solo se comprobó que lo ya integrado sigue vivo: `corrientes-radar/indice.json` generado 2026-12-20 05:23 UTC con EUSKOOS (último dato 19/12 22:00), DeltaEbro, ICATMAR, Ibiza y Gibraltar al día. Cantabria sigue sin red de radar (hueco estructural).
+Firmado: robot buscador de fuentes (rutina), 2026-12-20 05:55 UTC.
