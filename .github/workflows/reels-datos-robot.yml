@@ -298,6 +298,9 @@ jobs:
           # Temporal de costa (2026-12-17): toda la costa norte, boyas, hora peligrosa y acercamiento al golfo
           # (el del sábado 19/12; con la fecha ya pasada, empieza en la primera hora de la previsión).
           - { nombre: temporal-costa, args: "--mercado es --zona costa-norte --formato temporal --fecha 2026-12-19 --hora 12:00" }
+          # «El miércoles es día de lubina» (2026-12-20): ola bajando tras el temporal, turbidez medida por
+          # satélite y pueblos que se encienden (el del lunes 21/12; con la fecha ya pasada, desde la primera hora).
+          - { nombre: temporal-lubina, args: "--mercado es --zona costa-norte-lubina --formato temporal --fecha 2026-12-21 --hora 19:00" }
           # vacia a 6 fotogramas por segundo (VACIA_FPS): graba y monta sin gastar 25 min.
           - { nombre: vacia, args: "--mercado es --zona asturias --formato vacia" }
           # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.

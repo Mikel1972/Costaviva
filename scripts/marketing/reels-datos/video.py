@@ -144,6 +144,33 @@ def dibujar_sellos(im, L, g, t):
         im.paste(b, (int(cx - b.size[0] / 2), int(cy - b.size[1] / 2)), b)
 
 
+def dibujar_compartir(im, L, g, t, y=None):
+    """Rótulo pequeño «Mándaselo a quien pesca contigo» con un móvil dibujado
+    (el emoji 📲 no está en las fuentes), centrado bajo los sellos, solo en la
+    ventana `compartir` del guion (sellos.alfa_compartir)."""
+    alfa = sellos.alfa_compartir(g, t)
+    if alfa <= 0:
+        return
+    f = ImageFont.truetype(L["negrita"], 40)
+    txt = g["compartir"]["texto"]
+    m = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    ic = 44
+    ancho, alto = int(ic + m.textlength(txt, font=f) + 56), 76
+    capa = Image.new("RGBA", (ancho + 2, alto + 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa, "RGBA")
+    d.rounded_rectangle([0, 0, ancho, alto], radius=38, fill=comun.NAVY + (235,), outline=comun.CREMA + (255,), width=3)
+    # Móvil con una flecha saliendo.
+    x0, y0 = 24, 16
+    d.rounded_rectangle([x0, y0, x0 + 24, y0 + 44], radius=5, outline=comun.OCRE, width=4)
+    d.line([x0 + 30, y0 + 22, x0 + 44, y0 + 22], fill=comun.OCRE, width=4)
+    d.polygon([(x0 + 44, y0 + 14), (x0 + 52, y0 + 22), (x0 + 44, y0 + 30)], fill=comun.OCRE)
+    d.text((24 + ic + 18, alto / 2), txt, font=f, fill=comun.CREMA, anchor="lm")
+    if alfa < 1:
+        capa.putalpha(capa.getchannel("A").point(lambda v: int(v * alfa)))
+    yy = (Y0 + 160) if y is None else y
+    im.paste(capa, (int((W - capa.width) / 2), int(yy)), capa)
+
+
 class Rejilla:
     """Paso de una rejilla lat/lon (N arriba) al mapa del vídeo."""
 

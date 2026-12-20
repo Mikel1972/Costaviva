@@ -52,7 +52,9 @@ class TemporalCosta(video.Video):
         self.t_fin = self.T["final"] + float(g.get("cierreSegundos", 2))
         # Hoja: gancho, olas mar adentro, mitad de cada «hora peligrosa», final y cierre.
         T = self.T
-        self.marcas_hoja = [0.4, 5.5, (T["boyas"] + T["norte"]) / 2, (T["zoom"] + T["golfo"]) / 2, T["golfo"] + 1.0, T["final"] + 1.0]
+        # (Las variantes con otros tramos, como temporal/lubina.py, ponen las suyas.)
+        if "boyas" in T:
+            self.marcas_hoja = [0.4, 5.5, (T["boyas"] + T["norte"]) / 2, (T["zoom"] + T["golfo"]) / 2, T["golfo"] + 1.0, T["final"] + 1.0]
         d = np.load(datos, allow_pickle=False)
         horas = [str(h) for h in d["horas"]]
         i0 = horas.index(g["ventana"]["desde"])

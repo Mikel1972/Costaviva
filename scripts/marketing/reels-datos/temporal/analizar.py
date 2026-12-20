@@ -11,6 +11,14 @@ alta a la vista en cada hora (`max_vista`) y, por ciudad, su ola (la más alta
 a ≤ kmOla en el mar) y su nivel del mar (zos de IBI, con la marea) en cada
 hora. La «hora peligrosa» la calcula el guion (formatos/temporal.mjs).
 
+«El miércoles es día de lubina» (`modo: "lubina"`, 2026-12-20): por ciudad,
+la ola (como arriba) y el periodo de pico (VTPK) en cada hora; y la turbidez
+MEDIDA por satélite en la vista del golfo: compuesto con el último dato sin
+nubes de cada celda (`compuesto` de pluma), qué días entran (lo que dice el
+rótulo), qué parte del mar ve y la turbidez junto a cada desembocadura. El
+día bueno y los pueblos que se encienden los decide el guion
+(formatos/temporal.mjs, `guionLubina`).
+
 Uso: python analizar.py --zona id --datos x.npz --salida cifras.json
 """
 import argparse
@@ -113,6 +121,64 @@ def costa(z, d, cfg):
             "escala": [0, float(max(10, np.ceil(np.nanmax(max_vista))))]}
 
 
+def lubina(z, d, cfg):
+    """Series por ciudad (ola y periodo de pico) y turbidez medida en la vista del golfo."""
+    from pluma.analizar import compuesto, distancias
+    olas, lats, lons = d["olas"], d["lats"], d["lons"]
+    horas = [str(h) for h in d["horas"]]
+    mar = np.isfinite(olas).all(axis=0)
+    LA, LO = np.meshgrid(lats, lons, indexing="ij")
+    px, py = comun.a_pixel(comun.caja(z), LO, LA)
+    vista = mar & (px >= 0) & (px < comun.W) & (py >= comun.VISIBLE_Y[0]) & (py <= comun.VISIBLE_Y[1])
+    max_vista = [round(float(np.nanmax(np.where(vista, o, np.nan))), 2) for o in olas]
+    ciudades = []
+    for nombre, lo, la, vista_c, etiqueta in cfg["ciudades"]:
+        dist = np.hypot(np.radians(LO - lo) * np.cos(np.radians(la)), np.radians(LA - la)) * 6371
+        cerca = mar & (dist <= cfg.get("kmOla", 5))
+        if cerca.sum() < 1:
+            raise SystemExit(f"{nombre}: sin celdas de oleaje a {cfg.get('kmOla', 5)} km")
+        ola = [round(float(np.nanmax(o[cerca])), 2) for o in olas]
+        periodo = [round(float(np.nanmax(p[cerca])), 1) for p in d["periodo"]]
+        ciudades.append({"nombre": nombre, "lon": lo, "lat": la, "vista": vista_c, "etiqueta": etiqueta, "ola": ola, "periodo": periodo})
+    # Turbidez: el último dato sin nubes de cada celda en la ventana (SPM, g/m³).
+    s = cfg["spm"]
+    fechas = [str(f) for f in d["spm_fechas"]]
+    campos, edades = compuesto(d["spm"], edad_max=len(fechas))
+    ultimo, edad = campos[-1], edades[-1]
+    slats, slons = d["spm_lats"], d["spm_lons"]
+    SA, SO = np.meshgrid(slats, slons, indexing="ij")
+    zl0, zl1, zlat1 = cfg["zoom"]
+    lon0, lat0, lon1, lat1 = comun.caja(z)
+    zlat0 = zlat1 - (lat1 - lat0) * (zl1 - zl0) / (lon1 - lon0)
+    gx, gy = comun.a_pixel((zl0, zlat0, zl1, zlat1), SO, SA)
+    en_golfo = (gx >= 0) & (gx < comun.W) & (gy >= comun.VISIBLE_Y[0]) & (gy <= comun.VISIBLE_Y[1])
+    # Mar según el modelo de olas (celda de IBI más cercana): el satélite no da dato en tierra.
+    iy = np.clip(np.searchsorted(-lats, -SA), 0, len(lats) - 1)
+    ix = np.clip(np.searchsorted(lons, SO), 0, len(lons) - 1)
+    golfo_mar = en_golfo & mar[iy, ix]
+    con = golfo_mar & np.isfinite(ultimo)
+    if not con.any():
+        raise SystemExit("lubina: el satélite no ve nada del golfo en la ventana")
+    # Días que entran de verdad en el compuesto (el rótulo dice todo el rango).
+    dias = np.array([len(fechas) - 1 - e for e in edad[con]])
+    p5, p95 = dias.min(), dias.max()
+    rios = []
+    for nombre, lo, la, etiqueta in cfg["rios"]:
+        dist = distancias(slats, slons, lo, la)
+        cerca = (dist <= s.get("kmRio", 6)) & np.isfinite(ultimo)
+        rios.append({"nombre": nombre, "lon": lo, "lat": la, "etiqueta": etiqueta,
+                     "spm": round(float(np.nanmax(ultimo[cerca])), 1) if cerca.any() else None})
+    mar_adentro = ultimo[con & (gy <= comun.VISIBLE_Y[0] + 300)]
+    return {"modo": "lubina", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades, "zoom": cfg["zoom"],
+            "calma": cfg.get("calma", 3.0), "horas_bajando": cfg.get("horasBajando", 6), "ola_temporal": cfg.get("olaTemporal", 4.0),
+            "km_ola": cfg.get("kmOla", 5),
+            "spm": {"desde": fechas[int(p5)], "hasta": fechas[int(p95)], "fechas": fechas, "cobertura": round(float(con.sum() / max(1, golfo_mar.sum())), 2),
+                    "cobertura_min": s.get("coberturaMin", 0.5), "umbral": s.get("umbral", 4.0), "km_rio": s.get("kmRio", 6), "rios": rios,
+                    "mar_adentro_mediana": round(float(np.median(mar_adentro)), 2) if mar_adentro.size else None,
+                    "dataset": str(d["spm_dataset"]), "doi": str(d["spm_doi"])},
+            "escala": [0, float(max(8, np.ceil(np.nanmax(max_vista))))]}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--zona", required=True)
@@ -124,7 +190,9 @@ def main():
     datos = {k: d[k] for k in d.files}
     out = analizar(z, datos)
     cfg = geo.config("temporal", z["id"])
-    if cfg:
+    if cfg and cfg.get("modo") == "lubina":
+        out.update(lubina(z, datos, cfg))
+    elif cfg:
         out.update(costa(z, datos, cfg))
     with open(a.salida, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

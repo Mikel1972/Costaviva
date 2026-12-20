@@ -50,6 +50,33 @@
         ["Cabo Peñas", -6.17, 43.73],
         ["Bilbao-Vizcaya", -3.09, 43.64]
       ]
+    },
+    "costa-norte-lubina": {
+      "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua tomada junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = tomada, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
+      "modo": "lubina",
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 5,
+      "calma": 3.0,
+      "horasBajando": 6,
+      "olaTemporal": 4.0,
+      "spm": { "caja": [-4.3, 43.1, -1.4, 44.4], "dias": 6, "umbral": 3.0, "kmRio": 6, "coberturaMin": 0.5 },
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Ribadeo", -7.04, 43.537, "norte", { "fila": -1, "ancla": "m", "dx": 0 }],
+        ["Gijón", -5.664, 43.545, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Santander", -3.785, 43.475, "norte", { "fila": -1, "ancla": "m", "dx": -40 }],
+        ["Bermeo", -2.722, 43.42, "norte", { "fila": 0, "ancla": "m", "dx": 0 }],
+        ["Donostia", -1.981, 43.318, "norte", { "fila": -2, "ancla": "r", "dx": 50 }]
+      ],
+      "rios": [
+        ["Pas", -3.97, 43.455, { "ancla": "l", "dy": -60 }],
+        ["Asón", -3.45, 43.45, { "ancla": "m", "dy": -70 }],
+        ["Nervión", -3.04, 43.355, { "ancla": "m", "dy": 70 }],
+        ["Oka", -2.69, 43.41, { "ancla": "m", "dy": -70 }],
+        ["Oria", -2.13, 43.295, { "ancla": "m", "dy": 70 }],
+        ["Bidasoa", -1.79, 43.38, { "ancla": "r", "dy": -70 }]
+      ]
     }
   }
 }

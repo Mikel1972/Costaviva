@@ -61,6 +61,11 @@ def main():
     a = video.argumentos()
     with open(a.guion, encoding="utf-8") as f:
         g = json.load(f)
+    if g.get("modo") == "lubina":
+        # «El miércoles es día de lubina» (2026-12-20): ola bajando, turbidez medida y pueblos que se encienden.
+        from temporal.lubina import TemporalLubina
+        TemporalLubina(a.datos, g).montar(a.salida, a.hoja, a.semilla, a.solo_hoja)
+        return
     if g.get("modo") == "costa":
         # Temporal de costa (2026-12-17): toda la costa norte, boyas, hora peligrosa y acercamiento al golfo.
         from temporal.costa import TemporalCosta

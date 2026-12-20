@@ -9211,6 +9211,40 @@ Gipuzkoa; `soloAMano`: ni el elector ni el vigía la cogen solos, se pide con
   olas). Test: `test/reels-datos.test.js` («temporal de costa»); ensayo en
   las PR (`temporal-costa`).
 
+### «El miércoles es día de lubina»: después del temporal (2026-12-20)
+
+Variante del formato `temporal` para la zona `costa-norte-lubina` (mismo
+encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
+`zona=costa-norte-lubina formato=temporal`. Config en `formatos-zonas.json`
+`temporal.costa-norte-lubina` (`modo: "lubina"`).
+
+- Datos: ola y periodo de pico (VTPK) de IBI y la turbidez MEDIDA por
+  satélite (SPM del L3 de la pluma, últimos `spm.dias` días, último dato sin
+  nubes de cada celda) en la vista del golfo (`temporal/descargar.py`,
+  `analizar.py` `lubina()`). Sin nivel del mar.
+- Guion (`guionLubina` de `formatos/temporal.mjs`, puro): solo si venía de un
+  temporal (ola a la vista ≥ `olaTemporal` al publicar) y el satélite ve ≥ la
+  mitad del golfo. Día bueno = el primero tras publicar en que ≥ 60 % de las
+  ciudades tienen el amanecer o el atardecer (±1 h de la salida/puesta del
+  sol, `sol()`) con la ola a ≤ 5 km **por debajo de** `calma` (3 m, con el
+  decimal que se enseña) y más baja que 6 h antes. El gancho y el cierre
+  dicen ese día («el miércoles es día de lubina», «¿Sales el miércoles?
+  Luego dinos si hemos acertado»). Si la imagen del satélite es de antes del
+  pico del temporal, el vídeo y el texto lo dicen. El texto avisa del mar de
+  fondo del día siguiente (`retorno()`: periodo de pico típico y ola máxima).
+- Vídeo (`temporal/lubina.py`, 23 s): gancho → olas mar adentro con la ola
+  de cada pueblo → acercamiento al golfo → turbidez («DATOS REALES», arriba
+  a la izquierda; `selloTramos`) → vuelta → día bueno con los pueblos que se
+  encienden en oro → cierre de 2 s con la llamada de `CIERRE_CTA`.
+- **Rótulo de compartir** (2026-12-20, Mikel: visionado medio ~12 s, casi
+  nadie ve el cierre; compartidos 0,3-0,4 %): `compartir: {texto, desde,
+  hasta}` en el guion (genérico) → `video.dibujar_compartir` (pastilla pequeña
+  con un móvil dibujado, bajo los sellos; `sellos.alfa_compartir`). Aquí,
+  «Mándaselo a quien pesca contigo» de 5 a 7,5 s; el cierre queda solo para
+  la llamada al alta.
+- Test: `test/reels-datos.test.js` («lubina»); ensayo en las PR
+  (`temporal-lubina`). Primer borrador: lunes 21/12 19:00.
+
 ## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
 
 Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`

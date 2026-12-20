@@ -132,6 +132,9 @@ PALETAS = {
     "noche": [(0.0, "#070d24"), (0.25, "#0f2452"), (0.5, "#1d4a78"), (0.75, "#3d7fa0"), (1.0, "#8fc3cf")],
     "clorofila": [(0.0, "#06101f"), (0.25, "#0b2d3a"), (0.5, "#13654f"), (0.75, "#3fae5a"), (1.0, "#d7f27a")],
     "turbidez": [(0.0, "#071022"), (0.3, "#16324a"), (0.55, "#6b5a3a"), (0.8, "#c08a3e"), (1.0, "#f6d38a")],
+    # «El miércoles es día de lubina» (2026-12-20): agua limpia en azul claro
+    # (no un mar negro de un solo color) y agua tomada en pardo y oro.
+    "turbia": [(0.0, "#0e3f6e"), (0.35, "#1f80b4"), (0.6, "#7ea681"), (0.8, "#c99a4a"), (1.0, "#f6d38a")],
     "viento": [(0.0, "#16305e"), (0.25, "#2a6fa8"), (0.5, "#5fc4b8"), (0.7, "#f2e27a"), (0.85, "#F2AE00"), (1.0, "#ff5a36")],
 }
 

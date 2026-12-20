@@ -53,3 +53,15 @@ def activos(g, t):
                 paneles.append(p)
             v[3] = paneles.index(p)
     return [tuple(v) for v in vis]
+
+
+def alfa_compartir(g, t, fundido=0.3):
+    """Rótulo opcional «Mándaselo a quien pesca contigo» (2026-12-20, Mikel:
+    el visionado medio es de ~12 s y casi nadie ve el cierre): `compartir`
+    del guion = {texto, desde, hasta} en segundos. Opacidad 0-1 en t, con
+    fundido de entrada y salida."""
+    c = g.get("compartir")
+    if not c:
+        return 0.0
+    a, b = float(c["desde"]), float(c["hasta"])
+    return max(0.0, min(1.0, (t - a) / fundido, (b - t) / fundido))

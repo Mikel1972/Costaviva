@@ -9,6 +9,12 @@ Temporal de costa (zonas con `temporal.<id>` en formatos-zonas.json,
 2026-12-17): además, el nivel del mar (zos, con la marea) de IBI en la franja
 de las ciudades, para la «hora peligrosa» (ola grande + pleamar).
 
+«El miércoles es día de lubina» (2026-12-20, `modo: "lubina"` en
+formatos-zonas.json): sin nivel del mar; además el periodo de pico (VTPK,
+para el aviso del mar de fondo que vuelve) y la turbidez MEDIDA por satélite
+(SPM del OCEANCOLOUR_ATL_BGC_L3_NRT_009_111, la del formato «pluma») de los
+últimos `spm.dias` días en la caja `spm.caja`.
+
 Uso: python descargar.py --zona id --salida x.npz [--horas 132]
 """
 import argparse
@@ -24,6 +30,17 @@ import descarga  # noqa: E402
 import geo  # noqa: E402
 
 
+def spm_lubina(cfg, hoy):
+    """Turbidez medida por satélite (SPM, g/m³) de los últimos días en la caja de la vista del golfo."""
+    from afloramiento.descargar import abrir
+    from pluma.descargar import SPM
+    d = abrir(SPM, tuple(cfg["caja"]), (hoy - dt.timedelta(days=int(cfg["dias"]))).isoformat(), hoy.isoformat())
+    if not len(d["fechas"]):
+        sys.exit("lubina: sin datos de turbidez del satélite")
+    print(f"lubina: SPM {d['fechas'][0]} → {d['fechas'][-1]}, {len(d['fechas'])} días", flush=True)
+    return dict(spm=d["SPM"], spm_lats=d["lats"], spm_lons=d["lons"], spm_fechas=d["fechas"], spm_dataset=SPM["dataset"], spm_doi=SPM["doi"])
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--zona", required=True)
@@ -35,13 +52,19 @@ def main():
     prods = comun.zonas()["productos"]
     prod = prods["olas-glo" if z["mercado"] == "nz" else "olas-ibi"]
     ahora = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+    costa = geo.config("temporal", z["id"])
+    lubina = bool(costa) and costa.get("modo") == "lubina"
+    if lubina:
+        prod = {**prod, "variables": prod["variables"] + ["VTPK"]}
     d = descarga.abrir(prod, comun.caja(z), (ahora - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%S"),
                        (ahora + dt.timedelta(hours=a.horas)).strftime("%Y-%m-%dT%H:%M:%S"))
     if len(d["horas"]) < 12:
         sys.exit(f"{a.zona}: pocas horas de previsión ({len(d['horas'])})")
     extra = {}
-    costa = geo.config("temporal", z["id"])
-    if costa:
+    if lubina:
+        extra = spm_lubina(costa["spm"], ahora.date())
+        extra["periodo"] = d["VTPK"]
+    elif costa:
         # Solo la franja de las ciudades (la marea se lee en la celda de mar más cercana).
         cs = costa["ciudades"]
         caja_n = (min(c[1] for c in cs) - 0.25, min(c[2] for c in cs) - 0.25, max(c[1] for c in cs) + 0.25, max(c[2] for c in cs) + 0.25)
