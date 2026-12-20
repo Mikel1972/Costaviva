@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T20:07:54.919Z",
+ "actualizado": "2026-12-20T20:37:46.529Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,15 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T03:00",
-   "antes": 0.4,
-   "referencia": 0.3,
-   "visto": "2026-12-13T20:37:33.868Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
