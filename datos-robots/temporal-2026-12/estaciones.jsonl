@@ -625,3 +625,4 @@
 {"grabado":"2026-12-20T12:30:00Z","estacion":"1428","nombre":"Santiago de Compostela/Lavacolla","hora":"2026-12-20T12:00:00Z","viento_kmh":22.7,"racha_kmh":38.9,"viento_dir":320,"presion":978.7,"presion_mar":1022.7,"t_aire":9.7,"lluvia_mm":0}
 {"grabado":"2026-12-20T12:30:00Z","estacion":"1495","nombre":"Vigo/Peinador Aeropuerto","hora":"2026-12-20T12:00:00Z","viento_kmh":6.1,"racha_kmh":18.4,"viento_dir":290,"presion":992.6,"presion_mar":1023.7,"t_aire":11.2,"lluvia_mm":0}
 {"grabado":"2026-12-20T12:30:00Z","estacion":"4642E","nombre":"Huelva (Ronda Este)","hora":"2026-12-20T12:00:00Z","viento_kmh":25.6,"racha_kmh":42.5,"viento_dir":308,"presion":1022,"presion_mar":1024.3,"t_aire":15.6,"lluvia_mm":0}
+{"grabado":"2026-12-20T13:00:00Z","estacion":"5960","nombre":"Jerez de la Frontera Aeropuerto","hora":"2026-12-20T12:00:00Z","viento_kmh":32.8,"racha_kmh":51.8,"viento_dir":300,"presion":1020.6,"presion_mar":1024,"t_aire":15.3,"lluvia_mm":0}
