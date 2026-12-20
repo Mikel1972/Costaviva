@@ -131,4 +131,11 @@ _g = {"sellos": [{"desde": 0, "hasta": 7.5, "tipo": "prevision", "titulo": "PREV
                  {"desde": 7.5, "hasta": None, "tipo": "prevision", "titulo": "PREVISIÓN OFICIAL", "fuente": "Copernicus (UE)"}]}
 assert [s[0].get("y") for s in sellos_py.activos(_g, 1.0)] == [1412]
 assert [s[0].get("y") for s in sellos_py.activos(_g, 10.0)] == [None]
+# Música de salir a pescar (lubina v4): sintetizada, sin silencio al principio.
+if importlib.util.find_spec("numpy"):
+    import musica  # noqa: E402
+
+    _st, _sr = musica.generar_pesca(4.0, 0)
+    assert _st.shape == (int(4.0 * _sr), 2) and abs(_st).max() <= 1.0
+    assert np.sqrt((_st[: _sr // 2, 0] ** 2).mean()) > 0.02, "suena desde el primer medio segundo"
 print("mar de fondo: ok")

@@ -177,7 +177,7 @@ def caja_rio(lon, lat, ancho, boca=0.55):
     return (lon - ancho / 2, lat1 - alto, lon + ancho / 2, lat1)
 
 
-def zoom_rio(d, cfg, mar):
+def zoom_rio(d, cfg, mar, solo_dia=None):
     """Lubina v2 (2026-12-20, Mikel: «haría zoom en alguno para que se entienda»): la boca de río con la
     pluma más clara en UNA imagen del satélite (un solo día, sin mezclar fechas): más celdas ≥ umbral a ≤ km
     de la boca, con al menos `coberturaMin` del mar del encuadre sin nubes. Devuelve el río, el día, el
@@ -185,7 +185,7 @@ def zoom_rio(d, cfg, mar):
     (mar adentro, arriba del encuadre), o None."""
     from pluma.analizar import distancias
     zr = cfg.get("zoomRio") or {}
-    umbral = cfg["spm"].get("umbral", 3.0)
+    umbral = zr.get("umbral", cfg["spm"].get("umbral", 3.0))
     km = zr.get("km", 10)
     slats, slons = d["spm_lats"], d["spm_lons"]
     fechas = [str(f) for f in d["spm_fechas"]]
@@ -203,22 +203,25 @@ def zoom_rio(d, cfg, mar):
         if mar_c.sum() < 20:
             continue
         for k, f in enumerate(fechas):
+            if solo_dia is not None and k != solo_dia:
+                continue
             campo = d["spm"][k]
             ok = np.isfinite(campo)
             cob = float((ok & mar_c).sum() / mar_c.sum())
             n = int((ok & (campo >= umbral) & (dist <= km)).sum())
             if cob < zr.get("coberturaMin", 0.6) or n < zr.get("celdasMin", 6):
                 continue
-            if mejor is None or (n, f) > (mejor["celdas"], mejor["fecha"]):
+            pref = nombre == zr.get("preferir")
+            if mejor is None or (pref, n, f) > (mejor["nombre"] == zr.get("preferir"), mejor["celdas"], mejor["fecha"]):
                 cerca = ok & (dist <= km)
                 j = np.nanargmax(np.where(cerca, campo, -1))
                 # Agua limpia: mar adentro (el tercio de arriba del encuadre), lo más limpio cerca del centro.
-                arriba = ok & mar_c & (gy <= comun.VISIBLE_Y[0] + 0.35 * (comun.VISIBLE_Y[1] - comun.VISIBLE_Y[0]))
+                arriba = ok & mar_c & (gy >= zr.get("limpiaDesdeY", 0)) & (gy <= comun.VISIBLE_Y[0] + zr.get("limpiaArriba", 0.35) * (comun.VISIBLE_Y[1] - comun.VISIBLE_Y[0]))
                 if not arriba.any():
                     continue
                 p20 = np.percentile(campo[arriba], 20)
                 cand = arriba & (campo <= p20)
-                jl = np.argmin(np.where(cand, np.abs(gx - comun.W * 0.6), np.inf))
+                jl = np.argmin(np.where(cand, np.abs(gx - comun.W * zr.get("limpiaX", 0.6)), np.inf))
                 mejor = {"nombre": nombre, "pueblo": (zr.get("pueblos") or {}).get(nombre), "lon": lo, "lat": la, "fecha": f,
                          "indice": k, "caja": [round(x, 4) for x in caja], "celdas": n, "cobertura": round(cob, 2),
                          "tomada": {"lon": round(float(SO.flat[j]), 4), "lat": round(float(SA.flat[j]), 4), "spm": round(float(campo.flat[j]), 1)},
@@ -226,6 +229,36 @@ def zoom_rio(d, cfg, mar):
                          # Para «X veces más turbia»: la mediana de mar adentro, no el punto más limpio.
                          "mar_adentro": round(float(np.median(campo[arriba])), 2)}
     return mejor
+
+
+def costa_turbia(d, cfg):
+    """Lubina v4 (2026-12-20, Mikel: «agua turbia en toda la costa, no solo en el Pas»): el día del
+    satélite (UNA imagen, sin mezclar fechas) que ve más bocas de río de toda la costa norte con agua
+    turbia (≥ umbral, «turbia») o algo turbia (≥ umbralAlgo, «algo») a ≤ kmRio km; a igualdad, el que
+    ve más bocas, el de más bocas turbias y el más reciente. Por boca: su
+    turbidez máxima ese día o None (nubes). Devuelve {fecha, indice, rios} o None."""
+    from pluma.analizar import distancias
+    s = cfg["spm"]
+    umbral, km, algo = s.get("umbral", 3.0), s.get("kmRio", 6), s.get("umbralAlgo", 1.0)
+    slats, slons = d["spm_lats"], d["spm_lons"]
+    fechas = [str(f) for f in d["spm_fechas"]]
+    cerca = [distancias(slats, slons, lo, la) <= km for _, lo, la, _ in cfg["rios"]]
+    mejor = None
+    for k, f in enumerate(fechas):
+        campo = d["spm"][k]
+        rios = []
+        for (nombre, lo, la, _), c in zip(cfg["rios"], cerca):
+            v = campo[c & np.isfinite(campo)]
+            spm = round(float(v.max()), 1) if v.size >= 3 else None
+            rios.append({"nombre": nombre, "lon": lo, "lat": la, "spm": spm,
+                         "estado": "nubes" if spm is None else "turbia" if spm >= umbral else "algo" if spm >= algo else "limpia"})
+        turbias = sum(r["estado"] == "turbia" for r in rios)
+        algo_t = sum(r["estado"] in ("turbia", "algo") for r in rios)
+        vistas = sum(r["estado"] != "nubes" for r in rios)
+        clave = (algo_t, vistas, turbias, f)
+        if turbias and (mejor is None or clave > mejor[0]):
+            mejor = (clave, {"fecha": f, "indice": k, "rios": rios, "turbias": turbias, "algo": algo_t - turbias, "vistas": vistas})
+    return mejor[1] if mejor else None
 
 
 def lubina(z, d, cfg):
@@ -263,13 +296,16 @@ def lubina(z, d, cfg):
         rios.append({"nombre": nombre, "lon": lo, "lat": la, "etiqueta": etiqueta,
                      "spm": round(float(np.nanmax(ultimo[cerca])), 1) if cerca.any() else None})
     mar_adentro = ultimo[con & (gy <= comun.VISIBLE_Y[0] + 300)]
+    costa = costa_turbia(d, cfg)
     return {"modo": "lubina", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades, "zoom": cfg["zoom"],
             "calma": cfg.get("calma", 3.0), "horas_bajando": cfg.get("horasBajando", 6), "ola_temporal": cfg.get("olaTemporal", 4.0),
             "km_ola": cfg.get("kmOla", 5), "tarjetas": cfg.get("tarjetas"), "clip": cfg.get("clip"),
+            "indice_turbidez": cfg.get("indiceTurbidez"),
             "spm": {"desde": fechas[int(p5)], "hasta": fechas[int(p95)], "fechas": fechas, "cobertura": round(float(con.sum() / max(1, golfo_mar.sum())), 2),
                     "cobertura_min": s.get("coberturaMin", 0.5), "umbral": s.get("umbral", 4.0), "km_rio": s.get("kmRio", 6), "rios": rios,
                     "mar_adentro_mediana": round(float(np.median(mar_adentro)), 2) if mar_adentro.size else None,
-                    "dataset": str(d["spm_dataset"]), "doi": str(d["spm_doi"]), "rio": zoom_rio(d, cfg, mar)},
+                    "dataset": str(d["spm_dataset"]), "doi": str(d["spm_doi"]), "rio": zoom_rio(d, cfg, mar, solo_dia=(costa or {}).get("indice")) if costa else zoom_rio(d, cfg, mar),
+                    "costa": costa},
             "escala": [0, float(max(8, np.ceil(np.nanmax(max_vista))))]}
 
 

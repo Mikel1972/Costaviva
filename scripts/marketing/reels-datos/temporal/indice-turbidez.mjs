@@ -15,6 +15,7 @@ import { serieHorariaSpot, contextoIndiceSpot } from "../../../../functions/_lib
 import { rioDeSpot } from "../../../../functions/_lib/seo/datos.js";
 import { datosEspeciesDePais } from "../../../../functions/_lib/regiones-activas.js";
 import { paramZona, zonaDeSpot, regionPorCoordenadas } from "../../../../assets/js/regiones.js";
+import { fetchConTiempo, TIEMPO } from "../../../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = new URL("../../../../", import.meta.url);
 const BASE = "https://costaviva.org";
@@ -41,7 +42,7 @@ export function indicesPorTurbidez(especiesDatos, horas, i, contextoBase, ids) {
 }
 
 async function json(url) {
-  const r = await fetch(url, { headers: { "user-agent": "costaviva-reels-datos" } });
+  const r = await fetchConTiempo(url, { headers: { "user-agent": "costaviva-reels-datos" } }, TIEMPO.propia);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r.json();
 }

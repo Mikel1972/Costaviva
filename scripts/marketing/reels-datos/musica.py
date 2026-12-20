@@ -4,7 +4,13 @@ La misma receta que la del reel del agua que se enfría (2026-12-11): pad,
 bajo, arpegio en corcheas y bombo suave. Cambian el tempo y la progresión
 según la `semilla`, para que no suenen todos igual.
 
-Uso: python musica.py salida.wav segundos [semilla]
+Estilo «pesca» (2026-12-20, lubina v4; Mikel: que suene a «salir a
+pescar», no a parte meteorológico): más rápido (124-128 bpm), acordes
+mayores, bombo en cada tiempo desde el primer compás, palmada en 2 y 4,
+charles abierto a contratiempo, bajo en corcheas y arpegio en
+semicorcheas. También sintetizado: sin pistas de terceros ni voces.
+
+Uso: python musica.py salida.wav segundos [semilla] [estilo]
 """
 import sys
 import wave
@@ -76,8 +82,78 @@ def generar(dur, semilla=0, sr=44100):
     return np.stack([out, np.roll(out, int(0.012 * sr))], 1), sr
 
 
-def guardar(ruta, dur, semilla=0):
-    st, sr = generar(dur, semilla)
+PROGRESIONES_PESCA = [
+    [[50, 54, 57], [57, 61, 64], [59, 62, 66], [55, 59, 62]],  # D A Bm G
+    [[55, 59, 62], [50, 54, 57], [52, 55, 59], [48, 52, 55]],  # G D Em C
+]
+
+
+def generar_pesca(dur, semilla=0, sr=44100):
+    """Ritmo de salir a pescar: alegre y con empuje desde el primer segundo."""
+    rng = np.random.default_rng(semilla)
+    bpm = [124, 128][semilla % 2]
+    acordes = PROGRESIONES_PESCA[(semilla // 2) % len(PROGRESIONES_PESCA)]
+    beat = 60 / bpm
+    n = int(sr * dur)
+    out = np.zeros(n)
+
+    def nota(m):
+        return 440 * 2 ** ((m - 69) / 12)
+
+    def add(s, start):
+        i = int(start * sr)
+        j = min(n, i + len(s))
+        if 0 <= i < n:
+            out[i:j] += s[:j - i]
+
+    def pluck(f, L, dec):
+        t = np.arange(L) / sr
+        # Cuerda pulsada: fundamental + armónicos que se apagan antes.
+        return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) * np.exp(-t * 6) + 0.25 * np.sin(6 * np.pi * f * t) * np.exp(-t * 10)) * np.exp(-t * dec)
+
+    compas = 4 * beat
+    for k in range(int(dur / compas) + 1):
+        ac = acordes[k % 4]
+        t0 = k * compas
+        # Acorde a contratiempo («skank») para el empuje.
+        for b in range(4):
+            Lc = int(beat / 2 * sr)
+            add(0.045 * sum(pluck(nota(m + 12), Lc, 9) for m in ac), t0 + b * beat + beat / 2)
+        # Bajo en corcheas (tónica y octava).
+        for c in range(8):
+            Lb = int(beat / 2 * sr)
+            m = ac[0] - 12 + (12 if c % 4 == 3 else 0)
+            add(0.20 * pluck(nota(m), Lb, 8), t0 + c * beat / 2)
+        # Arpegio en semicorcheas.
+        seq = [ac[0] + 24, ac[1] + 12, ac[2] + 12, ac[1] + 24]
+        for s_ in range(16):
+            Ls = int(beat / 4 * sr)
+            add(0.055 * pluck(nota(seq[s_ % 4]), Ls, 14), t0 + s_ * beat / 4)
+        for b in range(4):
+            # Bombo en cada tiempo.
+            Lk = int(0.22 * sr)
+            tk = np.arange(Lk) / sr
+            f = 55 + 95 * np.exp(-tk * 35)
+            add(0.42 * np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-tk * 13), t0 + b * beat)
+            # Charles abierto a contratiempo.
+            Lh = int(0.09 * sr)
+            add(0.05 * rng.standard_normal(Lh) * np.exp(-np.arange(Lh) / sr * 40), t0 + b * beat + beat / 2)
+            # Palmada en 2 y 4.
+            if b % 2 == 1:
+                Lp = int(0.12 * sr)
+                add(0.13 * rng.standard_normal(Lp) * np.exp(-np.arange(Lp) / sr * 30), t0 + b * beat)
+    F = int(0.05 * sr)
+    out[:F] *= np.linspace(0, 1, F)
+    out[-int(1.2 * sr):] *= np.linspace(1, 0, int(1.2 * sr))
+    out /= np.max(np.abs(out)) * 1.12
+    return np.stack([out, np.roll(out, int(0.010 * sr))], 1), sr
+
+
+ESTILOS = {"pesca": generar_pesca}
+
+
+def guardar(ruta, dur, semilla=0, estilo=None):
+    st, sr = (ESTILOS[estilo] if estilo else generar)(dur, semilla)
     w = wave.open(ruta, "wb")
     w.setnchannels(2)
     w.setsampwidth(2)
@@ -87,4 +163,4 @@ def guardar(ruta, dur, semilla=0):
 
 
 if __name__ == "__main__":
-    guardar(sys.argv[1], float(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+    guardar(sys.argv[1], float(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0, sys.argv[4] if len(sys.argv) > 4 else None)
