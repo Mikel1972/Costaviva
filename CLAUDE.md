@@ -9245,6 +9245,38 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
 - Test: `test/reels-datos.test.js` («lubina»); ensayo en las PR
   (`temporal-lubina`). Primer borrador: lunes 21/12 19:00.
 
+### «La ola de la previsión no es la que rompe en tu orilla»: mar de fondo (2026-12-20)
+
+Variante `modo: "fondo"` del formato `temporal`, zona `costa-norte-fondo`
+(`soloAMano`; máscaras copiadas de `costa-norte`): `zona=costa-norte-fondo
+formato=temporal`. Config en `formatos-zonas.json` `temporal.costa-norte-fondo`.
+
+- **Vídeos propios** (`observacion.clips`, en `temporal/clips/`): de Mikel,
+  autorizados el 20/12 (Plentzia para el gancho y Armintza, Lemoiz, para
+  «En Armintza rompían…», en pleno temporal; `inicio` y `recorte` por clip).
+  Se comitean recortados y **sin metadatos** (`ffmpeg -map_metadata -1`, sin audio, sin
+  GPS; el test lo comprueba) y sin personas a la vista. Es una
+  **observación, no una medida**: no lleva sello, solo «Vídeo: lugar,
+  fecha»; lo que rompía va como estimación a ojo (`estimacion`).
+- La cifra del modelo de ese momento (IBI, la ola más alta a ≤ kmOla km de
+  `observacion.punto` (a ≤ `observacion.km` km) a `observacion.hora` UTC; si los datos ya no llegan a
+  esa hora, `observacion.modelo` apuntado de /prevision) va en un panel bajo
+  el vídeo con su «PREVISIÓN OFICIAL»: `selloTramos` admite `y` (px) para
+  poner un sello fuera de su esquina (`sellos()` de `textos.mjs` →
+  `video.dibujar_sellos`).
+- Guion (`guionFondo`, puro): solo si el día de publicación (7-21 h) hay mar
+  de fondo de periodo largo (periodo de pico ≥ `periodoLargo` con ola ≥
+  `olaMin` en al menos la mitad de las ciudades; `marDeFondo`). Vídeo
+  (`temporal/fondo.py`, 21 s): gancho «Mar adentro: X m / En Plentzia,
+  esto:» sobre su vídeo → «En Armintza rompían unos 2–3 m» → fundido al mapa desde
+  el mediodía de la víspera → el periodo de pico grande y la ola y el
+  periodo por ciudad → «Con periodo largo llegan series mucho más grandes /
+  Ni rocas ni espigones expuestos» → cierre de 2 s con `CIERRE_CTA` y
+  «mira los avisos de AEMET». Compartir de 5 a 7,5 s.
+- Test: `test/reels-datos.test.js` («mar de fondo») y
+  `test/reels_datos_test.py`; ensayo en las PR (`temporal-fondo`). Primer
+  borrador: jueves 24/12 09:00.
+
 ## «Vacía el mar»: relieve 3D público y compartible (2026-12-12, PROTOTIPO, PR #836)
 
 Una página por zona e idioma (Mikel, 2026-12-12): `/vacia-el-mar/costa-vasca`

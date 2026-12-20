@@ -66,6 +66,11 @@ def main():
         from temporal.lubina import TemporalLubina
         TemporalLubina(a.datos, g).montar(a.salida, a.hoja, a.semilla, a.solo_hoja)
         return
+    if g.get("modo") == "fondo":
+        # «La ola de la previsión no es la que rompe en tu orilla» (2026-12-20): vídeo propio + mar de fondo.
+        from temporal.fondo import TemporalFondo
+        TemporalFondo(a.datos, g).montar(a.salida, a.hoja, a.semilla, a.solo_hoja)
+        return
     if g.get("modo") == "costa":
         # Temporal de costa (2026-12-17): toda la costa norte, boyas, hora peligrosa y acercamiento al golfo.
         from temporal.costa import TemporalCosta

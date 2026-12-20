@@ -51,6 +51,22 @@
         ["Bilbao-Vizcaya", -3.09, 43.64]
       ]
     },
+    "costa-norte-fondo": {
+      "_comentario": "«La ola de la previsión no es la que rompe en tu orilla» (2026-12-20, mar de fondo del jueves 24/12): vídeos propios de Mikel (`observacion.clips`: Plentzia para el gancho, Armintza para «aquí rompían»; sin metadatos ni personas; autorizados el 20/12; `inicio` = segundo del clip donde empieza, `recorte` = [x, y, ancho, alto] del clip) con la ola PREVISTA por IBI mar adentro en ese momento (la más alta a ≤ `observacion.km` km de `observacion.punto` a `observacion.hora` UTC; si los datos ya no llegan a esa hora, `observacion.modelo`, apuntado de /prevision), y luego la previsión del día de publicación: ola y periodo de pico (VTPK) por ciudad. Sale si ese día hay mar de fondo de periodo largo (periodo de pico ≥ periodoLargo s en ≥ la mitad de las ciudades con ola ≥ olaMin m). `estimacion`: lo que rompía, a ojo (no es una medida: el vídeo no lleva sello).",
+      "modo": "fondo",
+      "mascaraAumento": 4,
+      "zoom": [-4.02, -1.57, 44.3],
+      "kmOla": 10,
+      "periodoLargo": 16,
+      "olaMin": 2.5,
+      "observacion": {"fecha": "2026-12-20", "hora": "2026-12-20T11:00", "frente": "Plentzia", "punto": [-2.95, 43.41], "km": 5, "modelo": {"ola": 7.6, "periodo": 15}, "estimacion": "unos 2–3 m", "estimacionLugar": "Armintza", "clips": [{"ruta": "temporal/clips/plentzia-2026-12-20.mp4", "lugar": "Plentzia", "inicio": 0, "recorte": [60, 0, 643, 576]}, {"ruta": "temporal/clips/armintza-2026-12-20.mp4", "lugar": "Armintza (Lemoiz)", "inicio": 2.5, "recorte": [0, 380, 720, 645]}]},
+      "ciudades": [
+        ["A Coruña", -8.396, 43.37, "norte", {"fila": 0, "ancla": "m", "dx": 0}],
+        ["Gijón", -5.664, 43.545, "norte", {"fila": -1, "ancla": "m", "dx": 0}],
+        ["Santander", -3.785, 43.475, "norte", {"fila": 0, "ancla": "m", "dx": 0}],
+        ["Bermeo", -2.722, 43.42, "norte", {"fila": -1, "ancla": "m", "dx": 0}]
+      ]
+    },
     "costa-norte-lubina": {
       "_comentario": "«El miércoles es día de lubina» (2026-12-20): después de un temporal, la previsión de oleaje IBI bajando en la costa que lo sufrió (de Galicia a Gipuzkoa), la turbidez MEDIDA por satélite en el golfo de Bizkaia (agua tomada junto a las desembocaduras, limpia mar adentro; `spm.umbral` g/m³ = tomada, la última imagen sin nubes de cada punto en `spm.dias` días) y los pueblos que se encienden al amanecer o al atardecer del primer día bueno: ola a ≤ kmOla km de la ciudad ≤ calma m y bajando (menor que `horasBajando` h antes). `ciudades`: como en costa-norte, pero fila 0 bajo la costa y filas negativas en el mar, sobre ella. `rios`: [nombre, lon, lat, etiqueta]: la boca, para su turbidez (máximo a ≤ kmRio km) y su rótulo en la vista del golfo. Mismas máscaras y encuadres que costa-norte.",
       "modo": "lubina",

@@ -236,6 +236,15 @@
       "hashtags": ["#lubina", "#robaliza", "#spinning", "#pescadesdecosta", "#galicia", "#asturias", "#cantabria", "#euskadi", "#cantabrico"]
     },
     {
+      "id": "costa-norte-fondo", "mercado": "es", "idioma": "es", "producto": "atl", "soloAMano": true,
+      "formatos": ["temporal"],
+      "lugar": "la costa norte", "donde": "en la costa norte",
+      "centro": [-5.5, 44.6], "alto": 7.81,
+      "lugares": [["A Coruña", -8.396, 43.37, "d"], ["Gijón", -5.664, 43.545, "d"], ["Santander", -3.785, 43.475, "d"], ["Bermeo", -2.722, 43.42, "d"], ["Donostia", -1.981, 43.318, "i"]],
+      "franja": [],
+      "hashtags": ["#mardefondo", "#pescadesdecosta", "#galicia", "#asturias", "#cantabria", "#euskadi", "#cantabrico"]
+    },
+    {
       "id": "mino", "mercado": "es", "idioma": "es", "producto": "atl",
       "formatos": ["pluma"],
       "lugar": "la desembocadura del Miño", "donde": "en la desembocadura del Miño",

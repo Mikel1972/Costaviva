@@ -15,6 +15,11 @@ para el aviso del mar de fondo que vuelve) y la turbidez MEDIDA por satélite
 (SPM del OCEANCOLOUR_ATL_BGC_L3_NRT_009_111, la del formato «pluma») de los
 últimos `spm.dias` días en la caja `spm.caja`.
 
+«La ola de la previsión no es la que rompe en tu orilla» (2026-12-20,
+`modo: "fondo"`): como la lubina, con el periodo de pico (VTPK), sin
+turbidez ni nivel del mar. Desde 3 h antes de ahora: la hora del vídeo de la
+observación solo entra si es de hoy (si no, el guion usa la cifra apuntada).
+
 Uso: python descargar.py --zona id --salida x.npz [--horas 132]
 """
 import argparse
@@ -54,7 +59,8 @@ def main():
     ahora = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
     costa = geo.config("temporal", z["id"])
     lubina = bool(costa) and costa.get("modo") == "lubina"
-    if lubina:
+    fondo = bool(costa) and costa.get("modo") == "fondo"
+    if lubina or fondo:
         prod = {**prod, "variables": prod["variables"] + ["VTPK"]}
     d = descarga.abrir(prod, comun.caja(z), (ahora - dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%S"),
                        (ahora + dt.timedelta(hours=a.horas)).strftime("%Y-%m-%dT%H:%M:%S"))
@@ -64,6 +70,8 @@ def main():
     if lubina:
         extra = spm_lubina(costa["spm"], ahora.date())
         extra["periodo"] = d["VTPK"]
+    elif fondo:
+        extra = {"periodo": d["VTPK"]}
     elif costa:
         # Solo la franja de las ciudades (la marea se lee en la celda de mar más cercana).
         cs = costa["ciudades"]

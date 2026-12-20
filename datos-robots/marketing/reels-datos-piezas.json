@@ -355,5 +355,21 @@
   "issue": 1005,
   "creadoEn": "2026-12-20T09:29:39.432Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261224-reel-datos-temporal-costa-norte-fondo",
+  "formato": "temporal",
+  "zona": "costa-norte-fondo",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "fondo",
+  "fecha": "2026-12-24",
+  "hora": "09:00",
+  "duracionS": 21,
+  "pico": "2026-12-20",
+  "fichero": "assets/marketing/reels/datos/2026-12-24-temporal-costa-norte-fondo.mp4",
+  "issue": 1009,
+  "creadoEn": "2026-12-20T11:38:17.410Z",
+  "modo": "a mano"
  }
 ]

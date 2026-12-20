@@ -19,6 +19,11 @@ rótulo), qué parte del mar ve y la turbidez junto a cada desembocadura. El
 día bueno y los pueblos que se encienden los decide el guion
 (formatos/temporal.mjs, `guionLubina`).
 
+«La ola de la previsión no es la que rompe en tu orilla» (`modo: "fondo"`,
+2026-12-20): las mismas series por ciudad (ola y periodo de pico) y la ola de
+IBI mar adentro frente al vídeo de la observación (`observacion` de
+formatos-zonas.json). El guion decide si hay mar de fondo (`guionFondo`).
+
 Uso: python analizar.py --zona id --datos x.npz --salida cifras.json
 """
 import argparse
@@ -121,11 +126,16 @@ def costa(z, d, cfg):
             "escala": [0, float(max(10, np.ceil(np.nanmax(max_vista))))]}
 
 
-def lubina(z, d, cfg):
-    """Series por ciudad (ola y periodo de pico) y turbidez medida en la vista del golfo."""
-    from pluma.analizar import compuesto, distancias
+def cerca_de(d, lo, la, km):
+    """Celdas de mar del modelo a ≤ km del punto."""
+    LA, LO = np.meshgrid(d["lats"], d["lons"], indexing="ij")
+    dist = np.hypot(np.radians(LO - lo) * np.cos(np.radians(la)), np.radians(LA - la)) * 6371
+    return np.isfinite(d["olas"]).all(axis=0) & (dist <= km)
+
+
+def series_periodo(z, d, cfg):
+    """Mar del modelo, ola más alta a la vista y, por ciudad, ola y periodo de pico (VTPK) en cada hora."""
     olas, lats, lons = d["olas"], d["lats"], d["lons"]
-    horas = [str(h) for h in d["horas"]]
     mar = np.isfinite(olas).all(axis=0)
     LA, LO = np.meshgrid(lats, lons, indexing="ij")
     px, py = comun.a_pixel(comun.caja(z), LO, LA)
@@ -133,13 +143,39 @@ def lubina(z, d, cfg):
     max_vista = [round(float(np.nanmax(np.where(vista, o, np.nan))), 2) for o in olas]
     ciudades = []
     for nombre, lo, la, vista_c, etiqueta in cfg["ciudades"]:
-        dist = np.hypot(np.radians(LO - lo) * np.cos(np.radians(la)), np.radians(LA - la)) * 6371
-        cerca = mar & (dist <= cfg.get("kmOla", 5))
+        cerca = cerca_de(d, lo, la, cfg.get("kmOla", 5))
         if cerca.sum() < 1:
             raise SystemExit(f"{nombre}: sin celdas de oleaje a {cfg.get('kmOla', 5)} km")
         ola = [round(float(np.nanmax(o[cerca])), 2) for o in olas]
         periodo = [round(float(np.nanmax(p[cerca])), 1) for p in d["periodo"]]
         ciudades.append({"nombre": nombre, "lon": lo, "lat": la, "vista": vista_c, "etiqueta": etiqueta, "ola": ola, "periodo": periodo})
+    return mar, max_vista, ciudades
+
+
+def fondo(z, d, cfg):
+    """«La ola de la previsión no es la que rompe en tu orilla»: series por ciudad (ola y periodo de pico)
+    y la ola que daba IBI mar adentro frente al vídeo de la observación, si los datos llegan a esa hora."""
+    _, max_vista, ciudades = series_periodo(z, d, cfg)
+    horas = [str(h) for h in d["horas"]]
+    ob = cfg["observacion"]
+    modelo = None
+    if ob["hora"] in horas:
+        i = horas.index(ob["hora"])
+        cerca = cerca_de(d, ob["punto"][0], ob["punto"][1], ob.get("km", cfg.get("kmOla", 5)))
+        if cerca.any():
+            modelo = {"ola": round(float(np.nanmax(d["olas"][i][cerca])), 2), "periodo": round(float(np.nanmax(d["periodo"][i][cerca])), 1), "fuente": "datos"}
+    return {"modo": "fondo", "horas_todas": horas, "max_vista": max_vista, "ciudades": ciudades, "zoom": cfg["zoom"],
+            "km_ola": cfg.get("kmOla", 5), "periodo_largo": cfg.get("periodoLargo", 16), "ola_min": cfg.get("olaMin", 2.5),
+            "observacion": {**ob, "modelo": modelo or {**ob["modelo"], "fuente": "apuntado"}},
+            "escala": [0, float(max(8, np.ceil(np.nanmax(max_vista))))]}
+
+
+def lubina(z, d, cfg):
+    """Series por ciudad (ola y periodo de pico) y turbidez medida en la vista del golfo."""
+    from pluma.analizar import compuesto, distancias
+    olas, lats, lons = d["olas"], d["lats"], d["lons"]
+    horas = [str(h) for h in d["horas"]]
+    mar, max_vista, ciudades = series_periodo(z, d, cfg)
     # Turbidez: el último dato sin nubes de cada celda en la ventana (SPM, g/m³).
     s = cfg["spm"]
     fechas = [str(f) for f in d["spm_fechas"]]
@@ -192,6 +228,8 @@ def main():
     cfg = geo.config("temporal", z["id"])
     if cfg and cfg.get("modo") == "lubina":
         out.update(lubina(z, datos, cfg))
+    elif cfg and cfg.get("modo") == "fondo":
+        out.update(fondo(z, datos, cfg))
     elif cfg:
         out.update(costa(z, datos, cfg))
     with open(a.salida, "w", encoding="utf-8") as f:
