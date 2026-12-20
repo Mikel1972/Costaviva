@@ -120,7 +120,7 @@ if importlib.util.find_spec("PIL"):
     _mar = np.ones((len(_lats), len(_lons)), bool)
     _r = zoom_rio(_dl, _cl, _mar)
     assert _r["nombre"] == "Pas" and _r["fecha"] == "2026-12-19" and _r["indice"] == 1 and _r["pueblo"] == "Liencres", _r
-    assert _r["tomada"]["spm"] == 12.0 and _r["limpia"]["spm"] < 1, _r
+    assert _r["tomada"]["spm"] == 12.0 and _r["limpia"]["spm"] < 1 and _r["mar_adentro"] == 0.15, _r
     _c = caja_rio(-3.97, 43.455, 0.4)
     _x, _y = comun.a_pixel(_c, -3.97, 43.455)
     assert abs(_x - comun.W / 2) < 1 and abs((_y - comun.MAP_Y0) / comun.MAP_H - 0.55) < 0.01

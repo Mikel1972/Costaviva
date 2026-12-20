@@ -222,7 +222,9 @@ def zoom_rio(d, cfg, mar):
                 mejor = {"nombre": nombre, "pueblo": (zr.get("pueblos") or {}).get(nombre), "lon": lo, "lat": la, "fecha": f,
                          "indice": k, "caja": [round(x, 4) for x in caja], "celdas": n, "cobertura": round(cob, 2),
                          "tomada": {"lon": round(float(SO.flat[j]), 4), "lat": round(float(SA.flat[j]), 4), "spm": round(float(campo.flat[j]), 1)},
-                         "limpia": {"lon": round(float(SO.flat[jl]), 4), "lat": round(float(SA.flat[jl]), 4), "spm": round(float(campo.flat[jl]), 2)}}
+                         "limpia": {"lon": round(float(SO.flat[jl]), 4), "lat": round(float(SA.flat[jl]), 4), "spm": round(float(campo.flat[jl]), 2)},
+                         # Para «X veces más turbia»: la mediana de mar adentro, no el punto más limpio.
+                         "mar_adentro": round(float(np.median(campo[arriba])), 2)}
     return mejor
 
 

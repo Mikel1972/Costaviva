@@ -494,7 +494,7 @@ function cifrasLubina({ olaWed = null, sinTemporal = false, cobertura = 0.9 } = 
       dataset: "cmems_obs-oc_atl_bgc-transp_nrt_l3-multi-1km_P1D", doi: "10.48670/moi-00284",
       rios: [{ nombre: "Nervión", lon: -3.04, lat: 43.355, etiqueta: { ancla: "m" }, spm: 3.7 }, { nombre: "Oria", lon: -2.13, lat: 43.295, etiqueta: { ancla: "m" }, spm: 1.7 }],
       rio: { nombre: "Nervión", pueblo: "Getxo", lon: -3.04, lat: 43.355, fecha: "2026-12-19", indice: 5, caja: [-3.24, 43.17, -2.84, 43.57], celdas: 20, cobertura: 0.8,
-        tomada: { lon: -3.03, lat: 43.37, spm: 12.4 }, limpia: { lon: -3.02, lat: 43.52, spm: 0.15 } } },
+        tomada: { lon: -3.03, lat: 43.37, spm: 12.4 }, limpia: { lon: -3.02, lat: 43.52, spm: 0.15 }, mar_adentro: 0.2 } },
     tarjetas: [["Gijón"], ["Santander"], ["Bermeo", "Donostia"]],
     clip: { ruta: "temporal/clips/plentzia-2026-12-20.mp4", lugar: "Plentzia", fecha: "2026-12-20", inicio: 0.3, recorte: [250, 0, 415, 576] },
   };
@@ -567,7 +567,7 @@ test("lubina v2: un mensaje, vídeo propio de 2 s, una boca de río, tarjetas de
   assert.ok(t.startsWith("Después de la tormenta, el miércoles es día de lubina 🎣"));
   assert.ok(t.endsWith("\n\n¿Sales el miércoles? Luego dinos si hemos acertado 🎣"), "acaba con la pregunta exacta");
   assert.match(t, /⚠️ Ojo el jueves 24: vuelve a entrar mar de fondo de periodo largo \(unos 20 s\)/);
-  assert.match(t, /boca del río Nervión, en Getxo/);
+  assert.match(t, /boca del río Nervión, en Getxo, el satélite de Copernicus Marine midió el agua hasta 62 veces más turbia que mar adentro/);
   assert.match(t, /imagen del 19 dic, antes del pico del temporal; con nubes el satélite no ve el mar/);
   assert.match(t, /Vídeo propio: Plentzia, 20 dic\./);
   assert.match(t, /Mira cuándo hay buena mar en tu spot · 14 días gratis/);

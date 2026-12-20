@@ -478,7 +478,7 @@ export function guionLubina(cifras, zona, opciones = {}) {
       dia: `${dia.toUpperCase()} ${nDia}`,
       diaSub: "Olas mar adentro, bajando",
     },
-    rio: { nombre: rio.nombre, pueblo: rio.pueblo, lon: rio.lon, lat: rio.lat, fecha: rio.fecha, indice: rio.indice, caja: rio.caja, tomada: rio.tomada, limpia: rio.limpia },
+    rio: { nombre: rio.nombre, pueblo: rio.pueblo, lon: rio.lon, lat: rio.lat, fecha: rio.fecha, indice: rio.indice, caja: rio.caja, tomada: rio.tomada, limpia: rio.limpia, mar_adentro: rio.mar_adentro },
     tarjetas: tarjetas.map(({ c, w }) => ({ nombre: c.nombre, lon: c.lon, lat: c.lat, momento: w.momento, hora: hora(w.sol), ola: w.ola,
       olaTexto: `${metros(w.ola, "es")} y bajando`, cuando: `al ${w.momento} · ${hora(w.sol)}` })),
     // Para el texto (todas las ventanas buenas).
@@ -518,7 +518,7 @@ function pieLubina(gu, zona, cifras, { campana, red }) {
   return [
     `${gu.pregunta} 🎣`,
     `Después del temporal, el ${d.dia} la mar baja. Al amanecer y al atardecer, con algo de espuma y el agua tomada junto a las desembocaduras, la lubina entra a comer. Es lo que suma para la lubina en el índice de pesca de Costaviva.`,
-    `Agua tomada: en la boca del río ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, el satélite de Copernicus Marine midió el agua hasta ${Math.floor(r.tomada.spm / Math.max(r.limpia.spm, 0.01))} veces más turbia que mar adentro (imagen del ${rangoFechas(r.fecha, r.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}; con nubes el satélite no ve el mar). Ahí busca la lubina.`,
+    `Agua tomada: en la boca del río ${r.nombre}${r.pueblo ? `, en ${r.pueblo}` : ""}, el satélite de Copernicus Marine midió el agua hasta ${Math.floor(r.tomada.spm / Math.max(r.mar_adentro ?? r.limpia.spm, 0.01))} veces más turbia que mar adentro (imagen del ${rangoFechas(r.fecha, r.fecha)}${d.antesTemporal ? ", antes del pico del temporal" : ""}; con nubes el satélite no ve el mar). Ahí busca la lubina.`,
     `El ${d.dia} ${d.nDia}, previsión oficial de oleaje (modelo IBI de Copernicus Marine), altura significativa mar adentro (en la orilla rompe distinto), con la mar aún bajando:`,
     lista.join("\n") + (otras.length ? `\n· Y también: ${otras.join("; ")}` : ""),
     aviso,
@@ -536,7 +536,7 @@ function porqueLubina(gu, cifras) {
   return [
     `Previsión: ${cifras.dataset} (ola y periodo de pico), de ${gu.ventana.desde} a ${gu.ventana.hasta} UTC. Ola a la vista al publicar: ${num(d.inicio, "es")} m (umbral de temporal ${num(cifras.ola_temporal, "es")} m).`,
     `Día bueno = el primero en que al menos el 60 % de las ciudades tiene el amanecer o el atardecer con la ola (a ≤ ${cifras.km_ola} km) ≤ ${num(cifras.calma, "es")} m y más baja que ${cifras.horas_bajando} h antes: ${d.dia} ${d.fecha}. Encendidas: ${d.encendidas.join("; ")}. En el vídeo: ${gu.tarjetas.map((x) => `${x.nombre} ${x.momento} ${x.olaTexto}`).join("; ")}.`,
-    `Turbidez medida: ${cifras.spm.dataset} (SPM). Boca elegida (la pluma más clara en una sola imagen): ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, imagen del ${r.fecha}, ${r.celdas} celdas ≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua tomada ${num(r.tomada.spm, "es")} g/m³, agua limpia ${num(r.limpia.spm, "es", 2)} g/m³.`,
+    `Turbidez medida: ${cifras.spm.dataset} (SPM). Boca elegida (la pluma más clara en una sola imagen): ${r.nombre}${r.pueblo ? ` (${r.pueblo})` : ""}, imagen del ${r.fecha}, ${r.celdas} celdas ≥ ${num(cifras.spm.umbral, "es")} g/m³ a ≤ 10 km, mar del encuadre sin nubes ${Math.round(r.cobertura * 100)} %; agua tomada ${num(r.tomada.spm, "es")} g/m³, agua limpia ${num(r.limpia.spm, "es", 2)} g/m³; mar adentro (mediana) ${num(r.mar_adentro ?? r.limpia.spm, "es", 2)} g/m³.`,
     d.retorno ? `Día siguiente (${d.retorno.fecha}): ola hasta ${num(d.retorno.olaMax, "es")} m, periodo de pico típico ${d.retorno.periodo} s, ${d.retorno.sube ? "sube" : "no sube"}.` : "Día siguiente: sin datos.",
   ];
 }
