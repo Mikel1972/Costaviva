@@ -1686,6 +1686,21 @@
         <li class="salgo-baldosa" id="salgoAgua"><span class="salgo-ico" aria-hidden="true">🌡</span><span class="solo-lector" data-i18n="mapa.salgo.agua">Temperatura del agua</span><span class="salgo-val" id="salgoAguaVal"></span><span class="salgo-sub" data-i18n="mapa.salgo.agua_sub">agua</span></li>
       </ul>
       <p class="salgo-linea" id="salgoLinea"><span id="salgoNubes"></span><span id="salgoLluvia"></span><span id="salgoPresion"></span><span id="salgoCorriente"></span></p>
+      <!-- "Ola real que veo" (2026-10-08; a la vista bajo las baldosas desde
+           2026-12-20: plegado en «Más datos» nadie lo encontraba). Solo con sesión. La banda que
+             elige el usuario entra en la calibración de las cámaras
+             (oleaje_etiquetas, migración 20261008180000). -->
+        <div id="panelOlaReal" style="display:none; margin-top:6px;">
+          <button type="button" id="panelBtnOlaReal" style="background:var(--superficie-2); border:1px solid var(--linea); color:var(--tinta); border-radius:14px; padding:3px 9px; font-size:11px; cursor:pointer; font-family:var(--f-texto);" data-i18n="mapa.panel.ola_real">🌊 Ola real que veo</button>
+          <div id="panelOlaRealBandas" style="display:none; flex-wrap:wrap; gap:4px; margin-top:5px;">
+            <button type="button" class="ola-banda" data-banda="<0.5" data-i18n="mapa.panel.banda_menos05">&lt;0,5 m</button>
+            <button type="button" class="ola-banda" data-banda="0.5-1">0,5–1</button>
+            <button type="button" class="ola-banda" data-banda="1-2">1–2</button>
+            <button type="button" class="ola-banda" data-banda="2-3">2–3</button>
+            <button type="button" class="ola-banda" data-banda=">3" data-i18n="mapa.panel.banda_mas3">&gt;3 m</button>
+          </div>
+          <div class="etq" id="panelOlaRealMsg" style="text-transform:none; letter-spacing:0; margin-top:3px;"></div>
+        </div>
       <!-- Marea de LINZ (NZ): puerto, atribución (based on Toitū Te Whenua Land Information New Zealand data, CC BY 4.0 con enlace) y aviso obligatorio. -->
       <div class="etq" id="panelMareaFuente" hidden style="text-transform:none; letter-spacing:0; font-size:9.5px; line-height:1.35; margin-top:3px;"></div>
       <!-- Hoja de previsión del spot (2026-11-19): 24 h gratis. -->
@@ -1747,20 +1762,6 @@
         <!-- Referencia de cámara (2026-10-08): la lectura de la cámara propia
              mientras aún no sustituye al modelo. Dato secundario. -->
         <div class="ola-camara-ref" id="panelOlaCamara" hidden></div>
-        <!-- "Ola real que veo" (2026-10-08): solo con sesión. La banda que
-             elige el usuario entra en la calibración de las cámaras
-             (oleaje_etiquetas, migración 20261008180000). -->
-        <div id="panelOlaReal" style="display:none; margin-top:6px;">
-          <button type="button" id="panelBtnOlaReal" style="background:var(--superficie-2); border:1px solid var(--linea); color:var(--tinta); border-radius:14px; padding:3px 9px; font-size:11px; cursor:pointer; font-family:var(--f-texto);" data-i18n="mapa.panel.ola_real">🌊 Ola real que veo</button>
-          <div id="panelOlaRealBandas" style="display:none; flex-wrap:wrap; gap:4px; margin-top:5px;">
-            <button type="button" class="ola-banda" data-banda="<0.5" data-i18n="mapa.panel.banda_menos05">&lt;0,5 m</button>
-            <button type="button" class="ola-banda" data-banda="0.5-1">0,5–1</button>
-            <button type="button" class="ola-banda" data-banda="1-2">1–2</button>
-            <button type="button" class="ola-banda" data-banda="2-3">2–3</button>
-            <button type="button" class="ola-banda" data-banda=">3" data-i18n="mapa.panel.banda_mas3">&gt;3 m</button>
-          </div>
-          <div class="etq" id="panelOlaRealMsg" style="text-transform:none; letter-spacing:0; margin-top:3px;"></div>
-        </div>
       </div>
       <div class="tarjeta">
         <div class="etq" data-i18n="mapa.panel.viento12">VIENTO (12h)</div>
@@ -5965,7 +5966,13 @@ function pintarSalgo(s) {
   // Ola: rango, periodo y dirección; «🏖 orilla» si es la estimada en la orilla.
   textoSalgo("salgoOlaVal", textoRangoOla(s.altura));
   textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla)].filter(Boolean).join(" · "));
-  document.getElementById("salgoOlaOrilla").hidden = !olaEnOrillaSpot(s);
+  // Fuera de calibración (Mikel en Armintza, 20/12: «6,7–8,0 m · orilla» con
+  // 7 m mar adentro y ~2–3 m rompiendo): la cifra es la del mar abierto
+  // (orillaFiable false), así que la etiqueta lo dice, nunca «orilla».
+  const etqOrilla = document.getElementById("salgoOlaOrilla");
+  const marAbierto = s.orillaFiable === false;
+  etqOrilla.hidden = !marAbierto && !olaEnOrillaSpot(s);
+  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : "mapa.salgo.orilla");
   textoSalgo("salgoVientoVal", Number.isFinite(s.viento) ? I18n.velocidad(s.viento) : I18n.t("comun.sd"));
   textoSalgo("salgoVientoSub", rumboCorto(s.dirViento));
   const rachas = textoSalgo("salgoRachas", "");

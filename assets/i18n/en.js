@@ -594,6 +594,7 @@
   "mapa.salgo.agua": "Water temperature",
   "mapa.salgo.agua_sub": "water",
   "mapa.salgo.orilla": "🏖 shore",
+  "mapa.salgo.mar_abierto": "🌊 open sea",
   "mapa.salgo.rachas": "gusts {v}",
   "mapa.salgo.nubes": "Cloud",
   "mapa.salgo.lluvia": "Rain",

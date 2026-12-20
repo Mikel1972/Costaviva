@@ -42,7 +42,10 @@ test("4 baldosas grandes con icono y una línea compacta; nombres para el lector
   const ids = [...SALGO.matchAll(/<li class="salgo-baldosa" id="(\w+)"><span class="salgo-ico" aria-hidden="true">([^<]+)<\/span><span class="solo-lector" data-i18n="mapa\.salgo\.\w+">/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(ids, [["salgoOla", "🌊"], ["salgoViento", "💨"], ["salgoMarea", "〰"], ["salgoAgua", "🌡"]]);
   assert.match(SALGO, /id="salgoOlaOrilla" hidden data-i18n="mapa\.salgo\.orilla">🏖 orilla/);
-  assert.match(HTML, /document\.getElementById\("salgoOlaOrilla"\)\.hidden = !olaEnOrillaSpot\(s\);/);
+  assert.match(HTML, /etqOrilla\.hidden = !marAbierto && !olaEnOrillaSpot\(s\);/);
+  // Fuera de calibración, «mar abierto» y nunca «orilla» (Armintza, 20/12).
+  assert.match(HTML, /const marAbierto = s\.orillaFiable === false;/);
+  assert.match(HTML, /I18n\.t\(marAbierto \? "mapa\.salgo\.mar_abierto" : "mapa\.salgo\.orilla"\)/);
   assert.match(SALGO, /<p class="salgo-linea" id="salgoLinea"><span id="salgoNubes"><\/span><span id="salgoLluvia"><\/span><span id="salgoPresion"><\/span><span id="salgoCorriente"><\/span><\/p>/);
   for (const [id, icono] of [["salgoNubes", "☁"], ["salgoLluvia", "🌧"], ["salgoPresion", "⏲"], ["salgoCorriente", "🧭"]]) {
     assert.match(HTML, new RegExp(`datoLineaSalgo\\("${id}", "${icono}", "mapa\\.salgo\\.`));
@@ -72,14 +75,20 @@ test("LINZ «not official» a la vista en la cabecera; ⛔ reservas fuera del pl
 
 test("el detalle de siempre, plegado y con sus ids", () => {
   assert.match(MAS, /<summary class="etq" data-i18n="mapa\.salgo\.mas_datos">/);
-  for (const id of ["panelOla", "panelOlaNota", "panelOlaReal", "panelViento", "panelMarea", "panelMareaCoef", "panelMareaMedida", "panelCorriente", "panelTempAgua", "panelNubosidad", "panelPrecipitacion", "panelPresion"]) {
+  for (const id of ["panelOla", "panelOlaNota", "panelViento", "panelMarea", "panelMareaCoef", "panelMareaMedida", "panelCorriente", "panelTempAgua", "panelNubosidad", "panelPrecipitacion", "panelPresion"]) {
     assert.match(MAS, new RegExp(`id="${id}"`), id);
   }
   assert.match(HTML, /pintarWebcam\(s\.slug, s\.nombre\);\n  pintarVentanaActividad\(s\);\n  pintarSalgo\(s\);/);
 });
 
+test("«Ola real que veo» a la vista bajo las baldosas, no plegado (Mikel, 20/12: «no lo veo»)", () => {
+  assert.match(SALGO, /id="panelOlaReal"/);
+  assert.match(SALGO, /id="panelBtnOlaReal"/);
+  assert.doesNotMatch(MAS, /panelOlaReal/);
+});
+
 test("claves nuevas en es, en y pt (portugués de Portugal)", () => {
-  const claves = ["titulo", "mar", "pesca", "ola", "viento", "marea", "agua", "agua_sub", "orilla", "rachas", "nubes", "lluvia", "presion", "corriente", "mas_datos"].map((k) => `mapa.salgo.${k}`);
+  const claves = ["titulo", "mar", "pesca", "ola", "viento", "marea", "agua", "agua_sub", "orilla", "mar_abierto", "rachas", "nubes", "lluvia", "presion", "corriente", "mas_datos"].map((k) => `mapa.salgo.${k}`);
   for (const l of ["es", "en", "pt"]) for (const k of claves) assert.ok(valor(l, k), `${l}: ${k}`);
   assert.equal(valor("pt", "mapa.salgo.titulo"), "Saio?");
   assert.equal(valor("pt", "mapa.salgo.rachas"), "rajadas {v}");
