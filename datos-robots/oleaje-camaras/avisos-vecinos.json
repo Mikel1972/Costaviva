@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T10:09:43.614Z",
+ "actualizado": "2026-12-20T10:40:04.003Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,15 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-13T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-13T10:10:25.827Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
