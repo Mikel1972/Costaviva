@@ -1,25 +1,11 @@
 {
- "generado": "2026-12-20T12:10:09.116Z",
+ "generado": "2026-12-20T12:40:03.138Z",
  "tolerancia": 0.3,
  "resumen": {
   "examenes": 761,
   "suspensos": 6
  },
  "suspensos24h": [
-  {
-   "fecha": "2026-12-19T12:40:02.000Z",
-   "camara": "bakio",
-   "spot": "bakio",
-   "banda": "2-3",
-   "mostrado": [
-    4.6,
-    4.9
-   ],
-   "fuente": "modelo",
-   "error": 1.75,
-   "suspenso": true,
-   "por": "claude"
-  },
   {
    "fecha": "2026-12-19T13:10:02.000Z",
    "camara": "bakio",

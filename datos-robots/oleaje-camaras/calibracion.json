@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-20T12:08:12.505Z",
- "lineasHistorial": 18948,
+ "fecha": "2026-12-20T12:38:07.706Z",
+ "lineasHistorial": 18956,
  "etiquetas": 3325,
  "etiquetasClaude": 460,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3839,
+   "a": 1.3847,
    "p": 0.5,
-   "n": 554,
+   "n": 555,
    "nEtiquetas": 178,
    "nEtiquetasClaude": 9,
    "franjasClaude": [
@@ -19,12 +19,12 @@
     "2026-11-26T08",
     "2026-11-26T14"
    ],
-   "dias": 70,
+   "dias": 71,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.095
+   "correlacion": -0.092
   },
   "hondarribia/bocana": {
    "a": 2.8273,
@@ -316,9 +316,9 @@
    "correlacion": -0.033
   },
   "berria/dinamico": {
-   "a": 2.0317,
+   "a": 2.0324,
    "p": 0.5,
-   "n": 909,
+   "n": 910,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 32,
    "franjasClaude": [
@@ -670,8 +670,8 @@
    "sustituye": true,
    "motivo": "314 etiquetas",
    "ruido": {
-    "ruido": 0.883,
-    "pares": 318
+    "ruido": 0.879,
+    "pares": 319
    }
   },
   "castrourdiales": {
