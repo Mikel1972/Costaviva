@@ -9235,18 +9235,20 @@ encuadre y máscaras que `costa-norte`, copiadas; `soloAMano`): se pide con
 - **v2 (2026-12-20, Mikel tras ver la v1: «no dice nada», «no da tiempo a ver
   los datos», «de agua turbia, haría zoom en alguno», «no sé si el mensaje
   queda claro»)**: UN mensaje y tiempo para leer (≥ 0,3 s por palabra; lo
-  comprueba el test). Vídeo (`temporal/lubina.py`, 22,2 s): 0-2 s vídeo propio
+  comprueba el test). Vídeo (`temporal/lubina.py`, 22,8 s): 0-2 s vídeo propio
   de Plentzia (`clip` en la config, `temporal/clips/`, sin sello, «Vídeo:
   Plentzia, 20 dic») con la frase ENTERA desde el fotograma 0 «Después de la
   tormenta, el miércoles es día de lubina» (Mikel: «ese mensaje de una, para
   que enganche»; sigue en la banda hasta los 3 s y no se repite) → 3-7 s «La
-  mar baja y el agua sale tomada: / la lubina entra a comer» mientras la
+  mar baja y el agua sale turbia: / la lubina entra a comer» mientras la
   cámara se acerca a UNA boca de río → hasta 13,2 s la boca quieta, «DATOS
-  REALES», con «AGUA TOMADA», «agua limpia», «Río X, en pueblo» y «Ahí busca
-  la lubina» → tarjetas de una en una (2,6 + 2,2 + 2,2 s, letra grande,
+  REALES», con «AGUA TURBIA», «agua limpia», «Río X, en pueblo» y «Ahí busca
+  la lubina» → tarjetas de una en una (2,6 + 2,5 + 2,5 s, letra grande,
   «PREVISIÓN OFICIAL», mapa quieto en una hora: solo se mueven las estelas):
-  «Gijón / 1,7 m y bajando / al atardecer · 17:49»; «mar adentro» una vez en
-  la banda → cierre de 2 s. Portada 1000 ms (gancho sobre el vídeo).
+  «Gijón / 1,7 m mar adentro / al atardecer · 17:49»; en la banda,
+  «MIÉRCOLES 23 / ¡Es el momento, aprovéchalo!» (Mikel, 2026-12-20) → cierre
+  de 2 s. Portada 1000 ms (gancho sobre el vídeo). «Agua turbia», nunca
+  «agua tomada» (Mikel: «tomada» confunde).
 - Boca del río (`zoom_rio` de `temporal/analizar.py`, config `zoomRio`): la
   de la pluma más clara en UNA imagen del satélite (más celdas ≥ umbral a
   ≤ 10 km, con ≥ 60 % del mar del encuadre sin nubes), con su fecha; nunca
