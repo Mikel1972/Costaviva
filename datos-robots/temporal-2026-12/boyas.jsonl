@@ -2153,3 +2153,4 @@
 {"grabado":"2026-12-20T22:00:00Z","boya":"Leixoes-coast-buoy","nombre":"Leixões (costera, PT)","hora":"2026-12-20T18:56:41Z","hs":6.54,"hmax":10.89,"tp":14.3,"tm02":10.3,"t_agua":15.4}
 {"grabado":"2026-12-20T22:00:00Z","boya":"Leixoes-coast-buoy","nombre":"Leixões (costera, PT)","hora":"2026-12-20T19:26:41Z","hs":6.93,"hmax":10.57,"tp":16.7,"tm02":10.8,"t_agua":15.4}
 {"grabado":"2026-12-20T22:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-20T22:00:00Z","hs":6.6,"tp":16,"dir":322,"t_agua":16}
+{"grabado":"2026-12-20T23:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-20T23:00:00Z","hs":5.7,"tp":14.8,"dir":321,"t_agua":16}
