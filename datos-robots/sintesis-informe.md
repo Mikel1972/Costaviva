@@ -1,18 +1,18 @@
-<!-- SINTESIS fecha=2026-12-19 hasta_commit=7305cf44a301b570932a5fa5020fb90b978c63cb -->
+<!-- SINTESIS fecha=2026-12-20 hasta_commit=5e9550c57440cc63a8801e6c5e66efe845dd40c8 -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas revisó el estado de las 03:01 UTC. En rojo: Orio (sin respuesta desde el 16/12; la URL oficial de la Diputación da 404 mientras la de Zarautz, del mismo servidor, funciona: caída del dueño, sin alternativa verificada) y la cámara Windy de Cambrils (inactiva, sin sustituta buscada aún). Pasaia y Bakio, congeladas de noche, sin tocar; Mundaka sigue en reserva desde el 25/10. Pendiente: retirar los Windy inactivos de camaras-externas.js y mirar Pasaia de día. No se dejó entrada de calibración nocturna en este periodo.
-**Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** zona Asturias (Llanes y Ribadesella, que no tienen cámara): páginas del Ayuntamiento de Ribadesella, webcamsdeasturias.com, ribacam.es, hispacams.com. Nada funcionó por primera vez; webcamsdeasturias (backend rtsp.me) sigue sin ser integrable sin proxy con token y ribacam.es no responde desde esta red. Para Orio: "Orio webcam playa en directo" y agregadores, que solo reenvían la misma fuente.
+El robot de corrientes (domingo) comprobó que los radares HF siguen vivos: EUSKOOS (último dato 19/12 22:00), DeltaEbro, ICATMAR, Ibiza y Gibraltar al día; Cantabria sigue sin red de radar. El robot de cámaras caídas ve en rojo Orio (desde el 16/12), Deba (desde hoy 00:14) y Sopelana (desde las 02:00), más Windy Cambrils inactiva. Orio y Deba dan 404 en el servidor de la Diputación mientras Zarautz funciona: caída del dueño, no URL movida; conviene vigilar si se extiende a más playas de Gipuzkoa. Sopelana: el alias de IPCamLive responde «sin stream» (apagada en origen). Pasaia, Bakio y Mundaka son noche/avería ya conocida.
+**Cámaras nuevas encontradas:** 0 (el sábado, zona Asturias: ninguna integrada ni spot creado; Ribadesella y Llanes siguen sin cámara usable).
+**Términos de búsqueda:** Asturias: webcams de Ribadesella/Llanes y dueños propios (puerto de Gijón, RCN Salinas); sin resultados nuevos, ningún tipo de dueño nuevo. Para Orio: «Orio webcam playa en directo» solo devolvió agregadores que reenvían la misma fuente.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); sin entrada suya.
-**Robot de patrones de uso:** no le tocaba pasar esta semana (corre los sábados) y no dejó entrada nueva.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy.
+**Robot de patrones de uso** (último informe, sábado 19/12): 45 perfiles (30 altas en 7 días), 31 activos. La tabla (`abrir_tabla`) la usan 25 usuarios frente a 24 del mapa; el diario casi nada (2 usuarios en toda la historia). Bienvenida: 4 la vieron, 4 eligieron spot, 2 activaron el aviso, 2 la saltaron (muestra muy pequeña). Propuestas (sin tocar código): eventos `abrir_sitio_tabla` y `ver_en_mapa`; enlace «Apunta tu salida» en la ficha de la tabla; seguir midiendo la bienvenida otra semana; sin retirar capas. Falta ver conversión alta→pago.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Sin novedades de buenas prácticas de otras apps ni de estudios institucionales en este periodo; la única pasada del día fue la de cámaras en Asturias.
-**Robot de especies:** no le tocaba pasar hoy (corre los jueves).
+El viernes 18/12 la rutina de estudios revisó la luna: sin estudio abierto para lubina/dorada/calamar en España y Portugal; el único comprobado (Lowry et al. 2007, Australia) muestra efectos distintos por especie y no aplica. Sin cambio de pesos: la luna sigue en peso 0. Quedan pendientes migraciones (bonito, jurel, caballa).
+**Robot de especies:** no le tocaba pasar hoy.
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-### Webcamsdeasturias.com (barra del Sella y puerto de Llanes)
-Agregador con cámaras nuevas en la barra del Sella (sep 2025) y en el puerto de Llanes con la Cofradía (mejorada oct 2025); cubriría los dos spots asturianos sin cámara. Usa el mismo backend rtsp.me ya descartado y no se pudo sacar un fotograma con mar a la vista. Opinión: valdría la pena solo si dan código oficial de inserción o permiso; el plan es pedírselo. hispacams.com tiene Puerto de Llanes pero sin dueño ni permiso verificados, así que no lo consideraría.
+### Webcamsdeasturias (barra del Sella y puerto de Llanes)
+Proveedor con cámaras que cubrirían Ribadesella y Llanes, pero usa un backend (rtsp.me) que no se puede integrar sin proxy con token; hay que pedirles código oficial de inserción o permiso. Opinión: útil para cerrar el hueco de Asturias, pero depende de su permiso; sin él no es utilizable.
