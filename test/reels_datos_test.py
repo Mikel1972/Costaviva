@@ -105,6 +105,27 @@ if importlib.util.find_spec("PIL"):
     # Sin la hora del vídeo en los datos, la cifra apuntada (y dice de dónde sale).
     _d2 = {**_d, "horas": np.array([f"2026-12-21T{h:02d}:00" for h in range(8, 20)])}
     assert analizar_fondo(_z, _d2, _cfg)["observacion"]["modelo"]["fuente"] == "apuntado"
+    # Lubina v2 (2026-12-20): la boca de río con la pluma más clara en UNA imagen del satélite.
+    from temporal.analizar import zoom_rio, caja_rio  # noqa: E402
+
+    _cl = geo.config("temporal", "costa-norte-lubina")
+    _sl = np.arange(44.4, 43.1, -0.01)
+    _so = np.arange(-4.3, -1.4, 0.01)
+    _SA, _SO = np.meshgrid(_sl, _so, indexing="ij")
+    _spm = np.full((2, len(_sl), len(_so)), 0.15, np.float32)
+    _spm[:, _sl < 43.44, :] = np.nan  # tierra
+    _dpas = np.hypot((_SO + 3.97) * 81, (_SA - 43.455) * 111)
+    _spm[1][(_dpas < 6) & np.isfinite(_spm[1])] = 12.0  # pluma del Pas el segundo día
+    _dl = {"spm": _spm, "spm_lats": _sl, "spm_lons": _so, "spm_fechas": np.array(["2026-12-18", "2026-12-19"]), "lats": _lats, "lons": _lons}
+    _mar = np.ones((len(_lats), len(_lons)), bool)
+    _r = zoom_rio(_dl, _cl, _mar)
+    assert _r["nombre"] == "Pas" and _r["fecha"] == "2026-12-19" and _r["indice"] == 1 and _r["pueblo"] == "Liencres", _r
+    assert _r["tomada"]["spm"] == 12.0 and _r["limpia"]["spm"] < 1 and _r["mar_adentro"] == 0.15, _r
+    _c = caja_rio(-3.97, 43.455, 0.4)
+    _x, _y = comun.a_pixel(_c, -3.97, 43.455)
+    assert abs(_x - comun.W / 2) < 1 and abs((_y - comun.MAP_Y0) / comun.MAP_H - 0.55) < 0.01
+    # Con nubes en todo el encuadre no hay boca de río.
+    assert zoom_rio({**_dl, "spm": np.full_like(_spm, np.nan)}, _cl, _mar) is None
 # Un sello con `y` propia sigue fundiéndose como los demás.
 _g = {"sellos": [{"desde": 0, "hasta": 7.5, "tipo": "prevision", "titulo": "PREVISIÓN OFICIAL", "fuente": "Copernicus (UE)", "y": 1412},
                  {"desde": 7.5, "hasta": None, "tipo": "prevision", "titulo": "PREVISIÓN OFICIAL", "fuente": "Copernicus (UE)"}]}
