@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-20T09:39:35.235Z",
+ "actualizado": "2026-12-20T10:09:43.614Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 9,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "zarautz",
    "alto": 0,
    "bajo": 4,
    "spots": [
     "zarautz"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 8,
+   "bajo": 0,
+   "spots": [
+    "hondarribia"
    ]
   }
  ],
