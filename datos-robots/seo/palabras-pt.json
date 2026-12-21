@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-14T21:10:49.148Z",
-  "semana": "2026-11-30",
+  "generado": "2026-12-21T11:59:41.485Z",
+  "semana": "2026-12-07",
   "fuente": "Mikel1972/comun seo/palabras",
   "terminos": [
     {
@@ -8,8 +8,8 @@
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 67,
-      "tendencia": "estable",
-      "tendencia_pct": 5,
+      "tendencia": "baja",
+      "tendencia_pct": -13,
       "estacionalidad": null,
       "url": "/pt/spots/vianadocastelo",
       "gsc_posicion": 3
@@ -18,42 +18,42 @@
       "termino": "fishing",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 64,
+      "puntuacion": 63,
       "tendencia": "baja",
-      "tendencia_pct": -10,
+      "tendencia_pct": -11,
       "estacionalidad": null,
       "url": "/en/spots/region/portugal",
       "gsc_posicion": 9.1
     },
     {
-      "termino": "marés Cascais",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 64,
-      "tendencia": "baja",
-      "tendencia_pct": -14,
-      "estacionalidad": null,
-      "url": "/pt/mareas/cascais",
-      "gsc_posicion": 33
-    },
-    {
       "termino": "dourada",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 54,
-      "tendencia": "sube",
-      "tendencia_pct": 11,
+      "puntuacion": 53,
+      "tendencia": "estable",
+      "tendencia_pct": -6,
       "estacionalidad": null,
       "url": "/pt/especies/dorada",
       "gsc_posicion": 43.5
     },
     {
+      "termino": "marés Cascais",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 47,
+      "tendencia": "baja",
+      "tendencia_pct": -23,
+      "estacionalidad": null,
+      "url": "/pt/mareas/cascais",
+      "gsc_posicion": null
+    },
+    {
       "termino": "marés",
       "mercado": "pt",
       "grupo": "marea",
-      "puntuacion": 49,
+      "puntuacion": 40,
       "tendencia": "baja",
-      "tendencia_pct": -48,
+      "tendencia_pct": -84,
       "estacionalidad": {
         "indice_mes_actual": 1.07,
         "picos": [
@@ -70,29 +70,18 @@
       "termino": "spinning",
       "mercado": "pt",
       "grupo": "tecnica",
-      "puntuacion": 41,
-      "tendencia": "sube",
-      "tendencia_pct": 16,
+      "puntuacion": 40,
+      "tendencia": "baja",
+      "tendencia_pct": -10,
       "estacionalidad": null,
       "url": null,
       "gsc_posicion": null
     },
     {
-      "termino": "besugo",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 38,
-      "tendencia": "sube",
-      "tendencia_pct": 14,
-      "estacionalidad": null,
-      "url": "/pt/especies/besugo",
-      "gsc_posicion": 75
-    },
-    {
       "termino": "faneca",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 38,
+      "puntuacion": 37,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -100,10 +89,32 @@
       "gsc_posicion": 73
     },
     {
+      "termino": "cangas",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 33,
+      "tendencia": "sube",
+      "tendencia_pct": 125,
+      "estacionalidad": null,
+      "url": "/pt/spots/cangas",
+      "gsc_posicion": 48
+    },
+    {
+      "termino": "besugo",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 33,
+      "tendencia": "estable",
+      "tendencia_pct": -7,
+      "estacionalidad": null,
+      "url": "/pt/especies/besugo",
+      "gsc_posicion": 75
+    },
+    {
       "termino": "marés Figueira da Foz",
       "mercado": "pt",
       "grupo": "spot",
-      "puntuacion": 34,
+      "puntuacion": 33,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -111,43 +122,32 @@
       "gsc_posicion": null
     },
     {
-      "termino": "cangas",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 33,
-      "tendencia": "sube",
-      "tendencia_pct": 33,
-      "estacionalidad": null,
-      "url": "/pt/spots/cangas",
-      "gsc_posicion": 48
-    },
-    {
-      "termino": "surfcasting",
-      "mercado": "pt",
-      "grupo": "tecnica",
-      "puntuacion": 31,
-      "tendencia": "baja",
-      "tendencia_pct": -12,
-      "estacionalidad": null,
-      "url": null,
-      "gsc_posicion": null
-    },
-    {
       "termino": "pesqueiro",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 29,
+      "puntuacion": 30,
       "tendencia": "baja",
-      "tendencia_pct": -53,
+      "tendencia_pct": -50,
       "estacionalidad": null,
       "url": "/pt/spots/povoadevarzim",
       "gsc_posicion": 3.5
     },
     {
+      "termino": "surfcasting",
+      "mercado": "pt",
+      "grupo": "tecnica",
+      "puntuacion": 30,
+      "tendencia": "estable",
+      "tendencia_pct": 0,
+      "estacionalidad": null,
+      "url": null,
+      "gsc_posicion": null
+    },
+    {
       "termino": "tabela de marés",
       "mercado": "pt",
       "grupo": "marea",
-      "puntuacion": 28,
+      "puntuacion": 27,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -173,17 +173,6 @@
       "gsc_posicion": null
     },
     {
-      "termino": "lubina",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 23,
-      "tendencia": "baja",
-      "tendencia_pct": -40,
-      "estacionalidad": null,
-      "url": "/especies/lubina",
-      "gsc_posicion": 98
-    },
-    {
       "termino": "pesca à dourada",
       "mercado": "pt",
       "grupo": "especie",
@@ -202,6 +191,28 @@
       "gsc_posicion": null
     },
     {
+      "termino": "baixa mar peniche",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/peniche",
+      "gsc_posicion": 11.4
+    },
+    {
+      "termino": "baixa mar peniche hoje",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/peniche",
+      "gsc_posicion": 9.9
+    },
+    {
       "termino": "lubina peixe",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -213,15 +224,26 @@
       "gsc_posicion": 8.4
     },
     {
-      "termino": "baixa mar peniche",
+      "termino": "atum voador",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 20,
+      "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/peniche",
-      "gsc_posicion": 12
+      "url": "/pt/especies/bonito-norte",
+      "gsc_posicion": 10.5
+    },
+    {
+      "termino": "dobrada peixe",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/especies/oblada",
+      "gsc_posicion": 8
     },
     {
       "termino": "mare cascais",
@@ -233,72 +255,6 @@
       "estacionalidad": null,
       "url": "/pt/mareas/cascais",
       "gsc_posicion": 26
-    },
-    {
-      "termino": "lubina em português",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/especies/lubina",
-      "gsc_posicion": 32.4
-    },
-    {
-      "termino": "albright knot",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/aprende/nudo-albright",
-      "gsc_posicion": 7.5
-    },
-    {
-      "termino": "atum voador",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/especies/bonito-norte",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "facaio",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/especies",
-      "gsc_posicion": 38.8
-    },
-    {
-      "termino": "ipma moledo",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/moledo",
-      "gsc_posicion": 39.3
-    },
-    {
-      "termino": "mares em vila nova de milfontes",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/milfontes",
-      "gsc_posicion": 49.3
     },
     {
       "termino": "pesca ao sargo",
@@ -320,81 +276,48 @@
       "gsc_posicion": null
     },
     {
-      "termino": "baixa mar peniche hoje",
+      "termino": "lubina em português",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/peniche",
-      "gsc_posicion": 10.3
+      "url": "/pt/especies/lubina",
+      "gsc_posicion": 32.4
     },
     {
-      "termino": "costaviva",
+      "termino": "albright knot",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/",
-      "gsc_posicion": 1
+      "url": "/pt/aprende/nudo-albright",
+      "gsc_posicion": 7.5
     },
     {
-      "termino": "mares gaia",
+      "termino": "facaio",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/region/portugal",
-      "gsc_posicion": 41
+      "url": "/pt/especies",
+      "gsc_posicion": 38.8
     },
     {
-      "termino": "mares milfontes",
+      "termino": "ipma moledo",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/milfontes",
-      "gsc_posicion": 30
-    },
-    {
-      "termino": "mares na ericeira",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/spots/ericeira",
-      "gsc_posicion": 22.3
-    },
-    {
-      "termino": "marés Peniche",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/peniche",
-      "gsc_posicion": 16
-    },
-    {
-      "termino": "mares vila nova milfontes",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/milfontes",
-      "gsc_posicion": 46.3
+      "url": "/pt/mareas/moledo",
+      "gsc_posicion": 39.3
     },
     {
       "termino": "baixa mar hoje",
@@ -405,7 +328,40 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/pt/mareas/figueiradafoz",
-      "gsc_posicion": 9
+      "gsc_posicion": 8.7
+    },
+    {
+      "termino": "costaviva",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/",
+      "gsc_posicion": 1
+    },
+    {
+      "termino": "maragota",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/especies/maragota",
+      "gsc_posicion": 6.7
+    },
+    {
+      "termino": "maragota peixe",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/especies/maragota",
+      "gsc_posicion": 7.7
     },
     {
       "termino": "choupas",
@@ -474,15 +430,15 @@
       "gsc_posicion": 66
     },
     {
-      "termino": "maragota",
+      "termino": "lubina",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/especies/maragota",
-      "gsc_posicion": 7.5
+      "url": "/pt/especies/lubina",
+      "gsc_posicion": 62.5
     },
     {
       "termino": "mare milfontes",
@@ -507,61 +463,6 @@
       "gsc_posicion": 56
     },
     {
-      "termino": "mare vazia",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/cascais",
-      "gsc_posicion": 76
-    },
-    {
-      "termino": "mares em peniche",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/peniche",
-      "gsc_posicion": 16.5
-    },
-    {
-      "termino": "mares em portugal",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/region/portugal",
-      "gsc_posicion": 45
-    },
-    {
-      "termino": "marés Ericeira",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/spots/ericeira",
-      "gsc_posicion": 20
-    },
-    {
-      "termino": "marés Lagos",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/lagos",
-      "gsc_posicion": 55
-    },
-    {
       "termino": "pesca na figueira da foz",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -576,7 +477,7 @@
       "termino": "congrio",
       "mercado": "pt",
       "grupo": "descubierto",
-      "puntuacion": 16,
+      "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -700,6 +601,17 @@
       "estacionalidad": null,
       "url": "/pt/especies/maragota",
       "gsc_posicion": 76
+    },
+    {
+      "termino": "bodião portugal",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/especies/maragota",
+      "gsc_posicion": 8
     },
     {
       "termino": "boia luminosa",
@@ -845,6 +757,17 @@
       "gsc_posicion": 2
     },
     {
+      "termino": "dobrada peixe cabo verde",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/especies/oblada",
+      "gsc_posicion": 10
+    },
+    {
       "termino": "dorada",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -854,6 +777,17 @@
       "estacionalidad": null,
       "url": "/pt/especies/dorada",
       "gsc_posicion": 69
+    },
+    {
+      "termino": "e em espanha",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/spots/baiona",
+      "gsc_posicion": 26
     },
     {
       "termino": "ebbe flut vila nova de milfontes",
@@ -966,6 +900,17 @@
       "gsc_posicion": 7
     },
     {
+      "termino": "in portugal",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/pintarroja",
+      "gsc_posicion": 9
+    },
+    {
       "termino": "ipma marés costa da caparica",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -975,6 +920,17 @@
       "estacionalidad": null,
       "url": "/pt/mareas/costadacaparica",
       "gsc_posicion": 13
+    },
+    {
+      "termino": "lagos fishing",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/lagos",
+      "gsc_posicion": 11
     },
     {
       "termino": "mar cascais",
@@ -1043,17 +999,6 @@
       "gsc_posicion": 82
     },
     {
-      "termino": "maragota peixe",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/especies/maragota",
-      "gsc_posicion": 6
-    },
-    {
       "termino": "mare agora",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -1074,39 +1019,6 @@
       "estacionalidad": null,
       "url": "/pt/mareas/cascais",
       "gsc_posicion": 43
-    },
-    {
-      "termino": "maré baixa costa da caparica",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/costadacaparica",
-      "gsc_posicion": 22
-    },
-    {
-      "termino": "maré baixa figueira da foz",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/figueiradafoz",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "maré baixa hoje",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 38
     },
     {
       "termino": "mare caparica",
@@ -1153,224 +1065,26 @@
       "gsc_posicion": 34
     },
     {
-      "termino": "maré matosinhos",
+      "termino": "mare vazia",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/matosinhos",
+      "url": "/pt/mareas/cascais",
       "gsc_posicion": 25
     },
     {
-      "termino": "maré vazia hoje",
+      "termino": "marea malaga",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/pt/mareas/cascais",
-      "gsc_posicion": 73
-    },
-    {
-      "termino": "mareas zumaia",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/zumaia",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "marés Aveiro",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 50
-    },
-    {
-      "termino": "mares caminha",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/moledo",
-      "gsc_posicion": 34
-    },
-    {
-      "termino": "mares cascais hoje",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/cascais",
-      "gsc_posicion": 28
-    },
-    {
-      "termino": "mares costa caparica",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/costadacaparica",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "mares costa caparica hoje",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/costadacaparica",
-      "gsc_posicion": 15
-    },
-    {
-      "termino": "mares costa nova",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 65
-    },
-    {
-      "termino": "mares de aveiro",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 40
-    },
-    {
-      "termino": "mares em aveiro",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 31
-    },
-    {
-      "termino": "marés Matosinhos",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/matosinhos",
-      "gsc_posicion": 41
-    },
-    {
-      "termino": "marés Moledo",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/moledo",
-      "gsc_posicion": 15
-    },
-    {
-      "termino": "mares na costa da caparica",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/costadacaparica",
-      "gsc_posicion": 28
-    },
-    {
-      "termino": "marés Nazaré",
-      "mercado": "pt",
-      "grupo": "spot",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/spots/nazare",
-      "gsc_posicion": 16
-    },
-    {
-      "termino": "mares pesca",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas",
-      "gsc_posicion": 30
-    },
-    {
-      "termino": "mares portugal",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/region/portugal",
-      "gsc_posicion": 46
-    },
-    {
-      "termino": "mares povoa de santa iria",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/region/portugal",
-      "gsc_posicion": 38
-    },
-    {
-      "termino": "mares ria de aveiro",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/mareas/aveiro",
-      "gsc_posicion": 28
-    },
-    {
-      "termino": "mares viana",
-      "mercado": "pt",
-      "grupo": "descubierto",
-      "puntuacion": 13,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/pt/spots/vianadocastelo",
-      "gsc_posicion": 34
+      "url": "/spots/malaga",
+      "gsc_posicion": 6
     },
     {
       "termino": "tens imagens ?",
@@ -1424,7 +1138,7 @@
       "termino": "jigging",
       "mercado": "pt",
       "grupo": "tecnica",
-      "puntuacion": 6,
+      "puntuacion": 7,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -1472,6 +1186,17 @@
       "gsc_posicion": null
     },
     {
+      "termino": "fishing huts in aveiro",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/spots/aveiro",
+      "gsc_posicion": null
+    },
+    {
       "termino": "fishing peniche",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -1491,6 +1216,17 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/pt/spots/sines",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "high tide in nazare portugal tomorrow",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/esvazia-o-mar/nazare",
       "gsc_posicion": null
     },
     {
@@ -1571,6 +1307,17 @@
       "gsc_posicion": null
     },
     {
+      "termino": "marés Aveiro",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/aveiro",
+      "gsc_posicion": null
+    },
+    {
       "termino": "marés Costa da Caparica",
       "mercado": "pt",
       "grupo": "spot",
@@ -1579,6 +1326,28 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/pt/mareas/costadacaparica",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés em peniche",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/peniche",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés Ericeira",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/ericeira",
       "gsc_posicion": null
     },
     {
@@ -1604,6 +1373,50 @@
       "gsc_posicion": null
     },
     {
+      "termino": "marés Lagos",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/lagos",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés Matosinhos",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/matosinhos",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés Moledo",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/moledo",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés Nazaré",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/nazare",
+      "gsc_posicion": null
+    },
+    {
       "termino": "mares para sagres",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -1612,6 +1425,17 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/pt/mareas/sagres",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "marés Peniche",
+      "mercado": "pt",
+      "grupo": "spot",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/mareas/peniche",
       "gsc_posicion": null
     },
     {
@@ -1689,6 +1513,28 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/pt/mareas/milfontes",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "matosinhos surf low or high tide",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/spots/matosinhos",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "meagre portugal spearfishing spots argyrosomus regius",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/spots/region/portugal",
       "gsc_posicion": null
     },
     {
@@ -2066,6 +1912,17 @@
       "gsc_posicion": null
     },
     {
+      "termino": "tide table for nazare portugal today",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/esvazia-o-mar/nazare",
+      "gsc_posicion": null
+    },
+    {
       "termino": "tide todayin matosinhos",
       "mercado": "pt",
       "grupo": "descubierto",
@@ -2078,6 +1935,17 @@
     },
     {
       "termino": "tide tomorrow in matosinhos",
+      "mercado": "pt",
+      "grupo": "descubierto",
+      "puntuacion": 0,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/pt/spots/matosinhos",
+      "gsc_posicion": null
+    },
+    {
+      "termino": "tides matosinhos",
       "mercado": "pt",
       "grupo": "descubierto",
       "puntuacion": 0,
