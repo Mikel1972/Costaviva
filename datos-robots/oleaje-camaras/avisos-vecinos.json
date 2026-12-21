@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T22:07:39.114Z",
+ "actualizado": "2026-12-21T22:37:42.408Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,60 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.4,
-   "referencia": 0.3,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
