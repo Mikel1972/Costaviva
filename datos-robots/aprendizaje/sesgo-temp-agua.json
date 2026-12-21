@@ -1,5 +1,5 @@
 {
- "generado_en": "2026-12-21T04:42:21.673Z",
+ "generado_en": "2026-12-21T12:20:41.718Z",
  "semana": "2026-W52",
  "nota": "Sesgo del modelo de temperatura del agua: media de (sonda − modelo) en °C por zona y modelo (serie de la salida —Copernicus; Open-Meteo en las salidas antiguas—, capa IBI de Copernicus, boya). Solo grupos de 5 personas distintas o más; los del dueño solo, en admin. Barreras: aprendizaje/config.json → sesgo_temp_agua. Código: scripts/aprendizaje/sesgo-temp-agua.mjs.",
  "medidas": 7,

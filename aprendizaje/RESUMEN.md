@@ -30,6 +30,7 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 ## Vigilancia de los datos
 
 - el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)
+- el modelo da -26 % frente a la boya Pasaia II (costera) (28 lecturas)
 
 ## Retadores en la sombra
 

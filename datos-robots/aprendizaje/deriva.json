@@ -1,5 +1,5 @@
 {
- "generado_en": "2026-12-21T04:42:21.673Z",
+ "generado_en": "2026-12-21T12:20:41.718Z",
  "semana": "2026-W52",
  "fuentes": [
   {
@@ -17,49 +17,49 @@
   {
    "nombre": "Etiquetas de olas de Claude (rutina diaria)",
    "estado": "ok",
-   "horas": 5,
+   "horas": 13,
    "cadencia_h": 48
   },
   {
    "nombre": "Salud de las cámaras",
    "estado": "ok",
-   "horas": 2,
+   "horas": 9,
    "cadencia_h": 6
   },
   {
    "nombre": "Patrones de uso (viernes)",
    "estado": "ok",
-   "horas": 51,
+   "horas": 59,
    "cadencia_h": 168
   },
   {
    "nombre": "Experiencia de usuario (domingo)",
    "estado": "ok",
-   "horas": 4,
+   "horas": 12,
    "cadencia_h": 168
   },
   {
    "nombre": "Observaciones abiertas GBIF (martes)",
    "estado": "ok",
-   "horas": 123,
+   "horas": 131,
    "cadencia_h": 168
   },
   {
    "nombre": "Síntesis del informe diario",
    "estado": "ok",
-   "horas": 22,
+   "horas": 6,
    "cadencia_h": 24
   },
   {
    "nombre": "Presión real por spot (cada hora)",
    "estado": "ok",
-   "horas": 1,
+   "horas": 0,
    "cadencia_h": 2
   },
   {
    "nombre": "Turbidez de las webcams (diaria)",
    "estado": "ok",
-   "horas": 13,
+   "horas": 20,
    "cadencia_h": 24
   },
   {
@@ -81,10 +81,10 @@
   {
    "boya": "Bilbao-coast-buoy",
    "nombre": "Bilbao II (costera)",
-   "semana": "2026-W51",
-   "n": 174,
-   "modelo_entre_boya": 1.049,
-   "corregido_entre_boya": 1.049
+   "semana": "2026-W52",
+   "n": 14,
+   "modelo_entre_boya": 0.894,
+   "corregido_entre_boya": 0.894
   },
   {
    "boya": "Donostia-buoy",
@@ -97,10 +97,10 @@
   {
    "boya": "PasaiaII-coast-buoy",
    "nombre": "Pasaia II (costera)",
-   "semana": "2026-W51",
-   "n": 367,
-   "modelo_entre_boya": 0.863,
-   "corregido_entre_boya": 0.863
+   "semana": "2026-W52",
+   "n": 28,
+   "modelo_entre_boya": 0.74,
+   "corregido_entre_boya": 0.74
   }
  ],
  "avisos_boyas": [
@@ -111,23 +111,31 @@
    "tipo": "sesgo",
    "valor": 0.702,
    "texto": "el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)"
+  },
+  {
+   "boya": "PasaiaII-coast-buoy",
+   "nombre": "Pasaia II (costera)",
+   "semana": "2026-W52",
+   "tipo": "sesgo",
+   "valor": 0.74,
+   "texto": "el modelo da -26 % frente a la boya Pasaia II (costera) (28 lecturas)"
   }
  ],
  "camaras": [
   {
    "camara": "bakio/principal",
-   "n": 346,
+   "n": 347,
    "etiquetas": 143,
-   "dias": 69,
-   "error": 0.846,
+   "dias": 70,
+   "error": 0.85,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "berria/dinamico",
-   "n": 911,
+   "n": 915,
    "etiquetas": 346,
-   "dias": 73,
+   "dias": 74,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -143,9 +151,9 @@
   },
   {
    "camara": "castrourdiales/principal",
-   "n": 287,
+   "n": 288,
    "etiquetas": 103,
-   "dias": 50,
+   "dias": 51,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -206,9 +214,9 @@
   },
   {
    "camara": "hondarribia/principal",
-   "n": 557,
+   "n": 558,
    "etiquetas": 188,
-   "dias": 71,
+   "dias": 72,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -233,7 +241,7 @@
   },
   {
    "camara": "nz-aramoana/principal",
-   "n": 163,
+   "n": 164,
    "etiquetas": 4,
    "dias": 55,
    "error": 1,
@@ -251,7 +259,7 @@
   },
   {
    "camara": "nz-riverton/principal",
-   "n": 1883,
+   "n": 1889,
    "etiquetas": 124,
    "dias": 71,
    "error": 1,
@@ -269,18 +277,18 @@
   },
   {
    "camara": "sopelana/principal",
-   "n": 425,
+   "n": 427,
    "etiquetas": 161,
-   "dias": 55,
-   "error": 0.992,
+   "dias": 56,
+   "error": 0.991,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zarautz/dinamico",
-   "n": 1798,
+   "n": 1804,
    "etiquetas": 660,
-   "dias": 74,
+   "dias": 75,
    "error": 1,
    "error_antes": 1,
    "empeora": false
@@ -296,19 +304,19 @@
   },
   {
    "camara": "zumaia/a",
-   "n": 158,
+   "n": 160,
    "etiquetas": 49,
-   "dias": 37,
+   "dias": 38,
    "error": 1,
    "error_antes": 1,
    "empeora": false
   },
   {
    "camara": "zumaia/c",
-   "n": 17,
+   "n": 19,
    "etiquetas": 7,
-   "dias": 7,
-   "error": 0.861,
+   "dias": 8,
+   "error": 0.84,
    "error_antes": 0.861,
    "empeora": false
   }
@@ -330,16 +338,16 @@
  },
  "vivo": {
   "n": 432,
-  "media": 68.1,
+  "media": 68.3,
   "hist": [
    0,
    0,
    0,
    0,
    7,
-   92,
-   98,
-   201,
+   83,
+   110,
+   198,
    34,
    0
   ],
@@ -353,6 +361,10 @@
   {
    "tipo": "boya",
    "texto": "el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)"
+  },
+  {
+   "tipo": "boya",
+   "texto": "el modelo da -26 % frente a la boya Pasaia II (costera) (28 lecturas)"
   }
  ]
 }
