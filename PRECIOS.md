@@ -11,12 +11,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 3,99 EUR | 3,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 11,99 NZD | 5,98 EUR | +50 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 9,99 AUD | 6,02 EUR | +51 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 11,99 NZD | 6,00 EUR | +50 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 9,99 AUD | 6,04 EUR | +51 % |
 | Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 4,99 GBP | 5,97 EUR | +50 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 6,99 USD | 6,50 EUR | +63 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 9,99 CAD | 6,44 EUR | +61 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 5,90 CHF | 6,34 EUR | +59 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 6,99 USD | 6,53 EUR | +64 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 9,99 CAD | 6,46 EUR | +62 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 5,90 CHF | 6,35 EUR | +59 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 3,99 EUR | 3,99 EUR | 0 % |
 
 ## Plan regional · Anual
@@ -24,12 +24,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 34,99 EUR | 34,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 97,99 NZD | 48,89 EUR | +40 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 84,99 AUD | 51,25 EUR | +46 % |
-| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 43,99 GBP | 52,66 EUR | +51 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 58,99 USD | 54,85 EUR | +57 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 83,99 CAD | 54,16 EUR | +55 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 48,90 CHF | 52,55 EUR | +50 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 97,99 NZD | 49,02 EUR | +40 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 84,99 AUD | 51,36 EUR | +47 % |
+| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 43,99 GBP | 52,59 EUR | +50 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 58,99 USD | 55,11 EUR | +58 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 83,99 CAD | 54,35 EUR | +55 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 48,90 CHF | 52,62 EUR | +50 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 34,99 EUR | 34,99 EUR | 0 % |
 
 ## Plan regional · Fundador (anual)
@@ -37,12 +37,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 29,99 EUR | 29,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 83,99 NZD | 41,90 EUR | +40 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 72,99 AUD | 44,01 EUR | +47 % |
-| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 36,99 GBP | 44,28 EUR | +48 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 50,99 USD | 47,41 EUR | +58 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 71,99 CAD | 46,42 EUR | +55 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 41,90 CHF | 45,02 EUR | +50 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 83,99 NZD | 42,02 EUR | +40 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 72,99 AUD | 44,11 EUR | +47 % |
+| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 36,99 GBP | 44,22 EUR | +47 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 50,99 USD | 47,64 EUR | +59 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 71,99 CAD | 46,59 EUR | +55 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 41,90 CHF | 45,09 EUR | +50 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 29,99 EUR | 29,99 EUR | 0 % |
 
 ## Plan Mundial · Mensual
@@ -50,12 +50,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 5,99 EUR | 5,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 17,99 NZD | 8,98 EUR | +50 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 14,99 AUD | 9,04 EUR | +51 % |
-| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 7,99 GBP | 9,56 EUR | +60 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 10,99 USD | 10,22 EUR | +71 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 14,99 CAD | 9,67 EUR | +61 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 8,90 CHF | 9,56 EUR | +60 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 17,99 NZD | 9,00 EUR | +50 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 14,99 AUD | 9,06 EUR | +51 % |
+| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 7,99 GBP | 9,55 EUR | +59 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 10,99 USD | 10,27 EUR | +71 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 14,99 CAD | 9,70 EUR | +62 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 8,90 CHF | 9,58 EUR | +60 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 5,99 EUR | 5,99 EUR | 0 % |
 
 ## Plan Mundial · Anual
@@ -63,12 +63,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 52,99 EUR | 52,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 146,99 NZD | 73,34 EUR | +38 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 127,99 AUD | 77,18 EUR | +46 % |
-| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 65,99 GBP | 78,99 EUR | +49 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 88,99 USD | 82,75 EUR | +56 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 125,99 CAD | 81,25 EUR | +53 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 73,90 CHF | 79,41 EUR | +50 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 146,99 NZD | 73,54 EUR | +39 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 127,99 AUD | 77,34 EUR | +46 % |
+| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 65,99 GBP | 78,89 EUR | +49 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 88,99 USD | 83,14 EUR | +57 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 125,99 CAD | 81,53 EUR | +54 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 73,90 CHF | 79,52 EUR | +50 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 52,99 EUR | 52,99 EUR | 0 % |
 
 ## Plan Mundial · Fundador (anual)
@@ -76,12 +76,12 @@ Versión de precios: `2026_10b` · Mundial = regional de la zona × 1,5 · plaza
 | Zona | Países | Estado | Moneda | Multiplicador | De dónde sale | Precio local | Equivalente EUR (BCE hoy) | Frente a España |
 |---|---|---|---|---|---|---|---|---|
 | Unión Europea y EEE | 30 países | activa | EUR | 1 | fijo por ley (geobloqueo UE) | 44,99 EUR | 44,99 EUR | 0 % |
-| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 125,99 NZD | 62,86 EUR | +40 % |
-| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 109,99 AUD | 66,33 EUR | +47 % |
-| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 55,99 GBP | 67,02 EUR | +49 % |
-| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 76,99 USD | 71,59 EUR | +59 % |
-| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 107,99 CAD | 69,64 EUR | +55 % |
-| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 62,90 CHF | 67,59 EUR | +50 % |
+| Nueva Zelanda | NZ | activa | NZD | 1,4 | manual de Mikel (2026-10-11; la renta daría 1,25) | 125,99 NZD | 63,03 EUR | +40 % |
+| Australia | AU | preparada | AUD | 1,5 | RNB Atlas 2025 (64.120 $) / España (37.120 $) | 109,99 AUD | 66,47 EUR | +48 % |
+| Reino Unido | GB | preparada | GBP | 1,45 | RNB Atlas 2025 (54.550 $) / España (37.120 $) | 55,99 GBP | 66,94 EUR | +49 % |
+| Estados Unidos | US | preparada | USD | 1,5 | RNB Atlas 2025 (88.810 $) / España (37.120 $) | 76,99 USD | 71,93 EUR | +60 % |
+| Canadá | CA | preparada | CAD | 1,5 | RNB Atlas 2025 (56.420 $) / España (37.120 $) | 107,99 CAD | 69,88 EUR | +55 % |
+| Suiza | CH | preparada | CHF | 1,5 | RNB Atlas 2025 (110.330 $) / España (37.120 $) | 62,90 CHF | 67,69 EUR | +50 % |
 | Resto del mundo | el resto | activa | EUR | 1 | fijo (resto del mundo) | 44,99 EUR | 44,99 EUR | 0 % |
 
 ## Desvíos del cambio (propuestas, no se aplican solas)
@@ -305,6 +305,6 @@ Solo cuenta para las zonas activas. Acotado entre 0,6 y 1,5 y redondeado a 0,05.
 ## Fuentes
 
 - Cambio con el que se fijaron los precios: Banco Central Europeo, tipos de cambio de referencia del euro (eurofxref-daily) del 2026-10-09.
-- Cambio de hoy (equivalentes en EUR): Banco Central Europeo, tipos de cambio de referencia del euro (eurofxref-daily) del 2026-12-14.
+- Cambio de hoy (equivalentes en EUR): Banco Central Europeo, tipos de cambio de referencia del euro (eurofxref-daily) del 2026-12-18.
 - Renta: RNB per cápita, método Atlas, USD corrientes (Banco Mundial, CC BY 4.0), Banco Mundial, World Development Indicators (CC BY 4.0). España 2025: 37.120 $.
 - Por qué renta nominal y no PPA: con paridad de poder adquisitivo Nueva Zelanda y España quedan casi iguales; lo que importa es cuánto paga la gente en su moneda.
