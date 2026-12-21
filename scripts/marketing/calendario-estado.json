@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-12-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261112-reel-peces-suances",
-      "en": "2026-11-11T17:36:57.520Z"
-    },
     "2026-11-13-post-nz": {
       "tipo": "condiciones-nz",
       "campana": "20261113-condiciones-nz-palliser-bay",
@@ -199,6 +194,11 @@
       "tipo": "reel-condiciones",
       "campana": "20261219-reel-condiciones-nz-tairua",
       "en": "2026-12-18T05:21:56.571Z"
+    },
+    "2026-12-22-reel": {
+      "tipo": "reel-normas",
+      "campana": "20261222-reel-normas-merluza",
+      "en": "2026-12-21T17:36:17.359Z"
     }
   },
   "ultimaFuncion": "alarma"
