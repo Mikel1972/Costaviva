@@ -1,16 +1,18 @@
 // test/reel-acierto.test.js — reel «Acertamos… otra vez!!» (scripts/marketing/reel-acierto.mjs,
 // 2026-12-04), en español, inglés (NZ) y portugués. Comprueba, sin red ni navegador:
 //   - que la nota guardada en <acierto>.resultado.json es la del motor de la
-//     app (se recalcula con los datos de Open-Meteo guardados al lado);
+//     app (se recalcula con los datos guardados al lado: ERA5 y Copernicus
+//     IBI desde el 2026-12-21, nunca Open-Meteo);
 //   - que el vídeo y el post enseñan esa nota y que «acertamos» solo sale con
 //     nivel bueno («otra vez», solo con un acierto anterior comprobable);
 //   - que nada visible (vídeo, texto del post, hashtags) nombra el sitio, da
 //     coordenadas o nombra a personas, ni hace claims indemostrables;
 //   - que el JSON del acierto no lleva coordenadas, emails ni ids;
 //   - que solo se resaltan las especies que el motor pone arriba;
-//   - la plantilla corta (variantes A y B, 2026-12-04): 3 tarjetas como
-//     máximo, sin la lista de especies, pocas palabras por pantalla, y que la
-//     variante llega a la campaña y a posts-publicados.jsonl.
+//   - la plantilla corta (variantes A y B; 17 s desde el 2026-12-21): 3
+//     tarjetas (franja, a favor/en contra y nota), sin la lista de especies,
+//     pocas palabras por pantalla, y que la variante llega a la campaña y a
+//     posts-publicados.jsonl.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -33,8 +35,9 @@ const fechasPub = (fecha) => {
 const sinTildes = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 // Todas las combinaciones de idioma, variante y fecha de publicación.
 const combinaciones = (acierto) => IDIOMAS.flatMap((idioma) => VARIANTES.flatMap((variante) => fechasPub(acierto.fecha).map((fecha) => ({ idioma, variante, fecha }))));
-const ACIERTO_RE = { es: /acert/i, en: /nailed/i, pt: /acert/i };
-const OTRA_VEZ_RE = /otra vez|again|outra vez/i;
+// La afirmación «acertamos» (no «dinos si hemos acertado», que es una pregunta).
+const ACIERTO_RE = { es: /\bacertamos\b/i, en: /nailed/i, pt: /acert[aá]mos/i };
+const OTRA_VEZ_RE = /otra vez|\bagain\b|outra vez/i;
 
 test("hay al menos un acierto con sus datos", () => {
   assert.ok(ficheros.length >= 1);
@@ -90,7 +93,8 @@ for (const f of ficheros) {
       if (!esLista(c.variante)) {
         assert.equal(p.tarjetas.nota.valor, res.nota_referencia, "la nota que se ve es la calculada");
         assert.equal(p.tarjetas.nota.nivel, res.nivel_referencia);
-        assert.equal(p.tarjetas.pico.numero, h.pico.cantidad);
+        assert.deepEqual(p.tarjetas.franja.horas.map((x) => [x.hora, x.nota, x.nivel]), res.franja.map((x) => [x.hora, x.nota, x.nivel]), "la franja que se ve es la del motor");
+        assert.equal(p.tarjetas.franja.pico.numero, h.pico.cantidad);
         assert.equal(p.gancho.resultado.numero, h.cantidad);
         continue;
       }
@@ -127,13 +131,14 @@ for (const f of ficheros) {
     }
     if (res.acertamos) {
       const v1 = (idioma) => visibles({ idioma, variante: "lista", fecha: fechasPub(acierto.fecha)[0] }).p.gancho.lema;
-      assert.equal(v1("es"), otraVez ? "Acertamos… otra vez!!" : "Acertamos!!");
-      assert.equal(v1("en"), otraVez ? "We nailed it… again!!" : "We nailed it!!");
-      assert.equal(v1("pt"), otraVez ? "Acertámos… outra vez!!" : "Acertámos!!");
-      // Plantilla corta: la línea pequeña de arriba, igual.
-      for (const v of ["A", "B"]) assert.equal(visibles({ idioma: "es", variante: v, fecha: fechasPub(acierto.fecha)[0] }).p.arriba, v1("es"));
+      assert.equal(v1("es"), otraVez ? "¡Acertamos… otra vez!" : "¡Acertamos!");
+      assert.equal(v1("en"), otraVez ? "We nailed it… again!" : "We nailed it!");
+      assert.equal(v1("pt"), otraVez ? "Acertámos… outra vez!" : "Acertámos!");
+      // Plantilla corta: A lleva el lema arriba; B, la pregunta.
+      assert.equal(visibles({ idioma: "es", variante: "A", fecha: fechasPub(acierto.fecha)[0] }).p.arriba, v1("es"));
     }
     // Sin nota buena, ni «acertamos» ni «¿cómo sabíamos?» (con un resultado de mentira).
+    // B pregunta «¿Lo marcaba nuestro índice?», que no da nada por hecho.
     const flojo = { ...res, acertamos: false, nivel_referencia: "medio" };
     for (const idioma of IDIOMAS) for (const variante of ["A", "B"]) {
       const p = piezaAcierto(acierto, flojo, especiesDatos, { fechaPublicacion: fechasPub(acierto.fecha)[0], variante, idioma });
@@ -141,7 +146,7 @@ for (const f of ficheros) {
       const todo = textosVisibles(p, cap);
       assert.doesNotMatch(todo, ACIERTO_RE[idioma]);
       assert.doesNotMatch(todo, /sab[ií]amos|did we know/i);
-      assert.equal(p.gancho.tipo, "resultado");
+      assert.equal(p.gancho.tipo, variante === "B" ? "pregunta" : "resultado");
     }
   });
 
@@ -227,8 +232,8 @@ for (const f of ficheros) {
       const p = piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante, idioma });
       assert.equal(p.plantilla, "corta");
       assert.equal(p.clasificacion, undefined, "nada de la lista de especies");
-      assert.equal(Object.keys(p.tarjetas).length, 3, "3 tarjetas");
-      assert.ok(p.tarjetas.factores.length <= 3);
+      assert.deepEqual(Object.keys(p.tarjetas), ["franja", "factores", "nota"], "3 tarjetas");
+      assert.ok(p.tarjetas.factores.favor.items.length <= 3 && p.tarjetas.factores.contra.items.length <= 2);
       const visibles = textosVisibles(p, "");
       // Ningún otro nombre de especie de la clasificación (solo la pescada).
       for (const c of res.clasificacion.filter((c) => c.id !== acierto.especie)) {
@@ -238,10 +243,12 @@ for (const f of ficheros) {
       }
       const fila = res.clasificacion.find((c) => c.id === acierto.especie);
       assert.ok(p.puesto.includes(String(fila.puesto)) && p.puesto.includes(String(res.clasificacion.length)), p.puesto);
-      // Unas 6 palabras por pantalla (la pregunta de B, hasta 9: «¿Cómo sabíamos que esa noche salía el txipirón?»).
+      // Unas 6 palabras por pantalla.
       assert.ok(palabras(p.arriba) <= 6, p.arriba);
       assert.ok(palabras(p.gancho.resultado.texto) <= 6, p.gancho.resultado.texto);
-      if (p.gancho.pregunta) assert.ok(palabras(p.gancho.pregunta) <= 10, p.gancho.pregunta);
+      if (p.gancho.pregunta) assert.ok(palabras(p.gancho.pregunta) <= 6, p.gancho.pregunta);
+      for (const x of [...p.tarjetas.factores.favor.items, ...p.tarjetas.factores.contra.items]) assert.ok(palabras(x.texto) <= 4, x.texto);
+      assert.ok(palabras(p.compartir) <= 6, p.compartir);
       assert.ok(palabras(p.cierre.pregunta) <= 6, p.cierre.pregunta);
       assert.ok(palabras(p.cierre.cta) <= 6, p.cierre.cta);
       assert.equal(p.cierre.web, "costaviva.org");
@@ -251,19 +258,24 @@ for (const f of ficheros) {
     assert.equal(es("A").gancho.resultado.texto, `${acierto.hechos.cantidad} txipirones en ${acierto.frase_lema.horas} h`);
     assert.equal(es("A").gancho.tipo, "resultado");
     assert.equal(es("B").gancho.tipo, "pregunta");
-    assert.equal(es("B").tarjetas.nota.antes, "La app le daba un");
-    assert.equal(es("B").cierre.pregunta.replace(/\*/g, ""), "¿Y en TU spot esta noche?");
-    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante: "A", idioma: "en" }).cierre.pregunta.replace(/\*/g, ""), "What about YOUR spot tonight?");
-    // «Hoy» / «tonight» solo si se publica el mismo día; si no, «esa noche».
-    assert.equal(es("B", acierto.fecha).gancho.pregunta, "¿Cómo sabíamos que hoy salía el txipirón?");
-    assert.equal(es("B").gancho.pregunta, "¿Cómo sabíamos que esa noche salía el txipirón?");
-    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: acierto.fecha, variante: "B", idioma: "en" }).gancho.pregunta, "How did we know the squid would bite tonight?");
-    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante: "B", idioma: "en" }).gancho.pregunta, "How did we know the squid would bite that night?");
-    // Los factores solo si son verdad.
-    const factores = es("A").tarjetas.factores.map((x) => x.texto);
-    assert.equal(factores.includes("Marea subiendo"), res.marea_subiendo_toda_la_franja);
-    assert.equal(factores.includes("Sin luna"), acierto.hechos.luna.sin_luna_en_la_franja);
-    assert.ok(factores.includes(`${String(res.temp_agua[0]).replace(".", ",")} °C`));
+    assert.equal(es("B").gancho.pregunta, "¿Lo marcaba nuestro índice?");
+    assert.equal(es("B").arriba, "¿Lo marcaba nuestro índice?");
+    assert.equal(es("B").tarjetas.nota.antes, `A las ${res.hora_referencia} h, la hora del pico`);
+    assert.equal(es("B").cierre.pregunta.replace(/\*/g, ""), "¿Sales esta noche?");
+    assert.equal(es("B").cierre.cta, "Luego dinos si hemos acertado 🎣");
+    assert.equal(es("B").compartir, "Mándaselo a quien pesca contigo");
+    assert.equal(piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: pub, variante: "A", idioma: "en" }).cierre.pregunta.replace(/\*/g, ""), "Heading out tonight?");
+    // A sin nota buena: solo cuándo y dónde, sin «acertamos».
+    if (!res.acertamos) assert.equal(es("A").arriba, "Esa noche, en la costa vasca");
+    // Los factores solo si son verdad, y los de en contra, los del motor.
+    const favor = es("A").tarjetas.factores.favor.items.map((x) => x.texto);
+    assert.equal(favor.includes("Marea subiendo"), res.marea_subiendo_toda_la_franja);
+    assert.equal(favor.includes("Sin luna"), acierto.hechos.luna.sin_luna_en_la_franja);
+    const tRef = res.franja.find((x) => x.hora === res.hora_referencia).tempAgua;
+    assert.ok(favor.includes(`Agua a ${tRef.toFixed(1).replace(".", ",")} °C`), favor.join(" | "));
+    const contra = es("A").tarjetas.factores.contra.items.map((x) => x.texto);
+    assert.equal(contra.includes("Viento de levante"), res.motivos_referencia.some((m) => m.startsWith("▼") && /levante/.test(m)));
+    assert.equal(contra.some((x) => x.startsWith("Mar de")), res.motivos_referencia.some((m) => m.startsWith("▼") && /mar de/.test(m)));
   });
 }
 
@@ -275,7 +287,7 @@ test("variantes: B por defecto, A para la prueba A/B y la lista de antes", () =>
   assert.equal(normalizarVariante("1"), "lista");
   assert.equal(normalizarVariante("3"), "lista-3");
   assert.throws(() => normalizarVariante("C"));
-  assert.ok(DURACION_ACIERTO >= 8 && DURACION_ACIERTO <= 9);
+  assert.ok(DURACION_ACIERTO >= 15 && DURACION_ACIERTO <= 25, "15-25 s (lecciones de los reels)");
   assert.equal(campanaDeAcierto("2026-12-05", "calamar", "es", "B"), "20261205-reel-acierto-b-calamar");
   assert.equal(campanaDeAcierto("2026-12-05", "calamar", "en", "A"), "20261205-reel-acierto-nz-a-calamar");
 });
@@ -294,4 +306,23 @@ test("el texto del post no repite el resultado bajo la pregunta (2026-12-05)", a
   const src = (await import("node:fs")).readFileSync(new URL("../scripts/marketing/reel-acierto.mjs", import.meta.url), "utf8");
   assert.match(src, /const bajoTitular = t\.frase \? \[t\.frase\]/);
   assert.ok(M.captionAcierto);
+});
+
+test("datos del acierto sin Open-Meteo: ERA5 y Copernicus IBI, con atribución en el post (2026-12-21)", () => {
+  for (const f of ficheros) {
+    const { acierto, marino, tiempo } = cargarAcierto(f);
+    assert.equal(tiempo.fuente?.fuente, "era5", `${f}: tiempo`);
+    assert.equal(marino.fuente?.fuente, "copernicus-ibi", `${f}: marino`);
+    assert.doesNotMatch(acierto.datos.origen, /open-meteo\.com|api\.open-meteo/i);
+    assert.ok(!("anterior" in acierto) || !/open.?meteo/i.test(JSON.stringify(acierto.anterior)));
+    const res = calcularAcierto(acierto, especiesDatos, marino, tiempo, cargarAcierto(f).posicion);
+    for (const idioma of IDIOMAS) {
+      const cap = captionAcierto(acierto, res, { fechaPublicacion: fechasPub(acierto.fecha)[0], variante: "B", idioma, credito: CREDITO });
+      assert.match(cap, /ERA5, Copernicus Climate Change Service \(CC BY 4\.0\)/);
+      assert.match(cap, /Generated using E\.U\. Copernicus Marine Service Information/);
+      assert.doesNotMatch(cap, /open.?meteo/i);
+      // Nunca «datos reales» junto a «previsión».
+      assert.doesNotMatch(cap, /datos reales|previsi[oó]n|forecast|previs[aã]o/i);
+    }
+  }
 });

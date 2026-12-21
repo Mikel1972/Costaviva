@@ -3,7 +3,8 @@
 // algo que transmita que gracias a nuestros datos se pescó lo que decíamos»).
 //
 // Cada acierto es un JSON de scripts/marketing/aciertos/ (hechos reales + los
-// datos de Open-Meteo de ese día guardados al lado). La nota NO se escribe a
+// datos de ese día guardados al lado: ERA5 y Copernicus IBI, nunca Open-Meteo,
+// aciertos/datos-acierto.mjs). La nota NO se escribe a
 // mano: sale del motor de la app (calcularVentana de
 // assets/js/ventana-actividad.js sobre serieHoraria, como pieza-datos.mjs) y
 // se guarda en <id>.resultado.json para poder comprobarla
@@ -63,7 +64,10 @@ const RUTA_CALIBRACION = join(__dirname, "..", "..", "CALIBRACION.jsonl");
 export const PLANTILLA_ACIERTO = pathToFileURL(join(__dirname, "plantillas", "reel-acierto.html")).href;
 export const PLANTILLA_ACIERTO_LISTA = pathToFileURL(join(__dirname, "plantillas", "reel-acierto-lista.html")).href;
 export const CLIP_ACIERTO = "pexels-calamar.mp4";
-export const DURACION_ACIERTO = 9;
+// 17 s desde el 2026-12-21 (lecciones de los reels: 15-25 s, gancho desde el
+// fotograma 0, cierre de 2 s como mucho, portada elegida, música «pesca»).
+export const DURACION_ACIERTO = 17;
+export const PORTADA_ACIERTO_MS = 1500;
 export const DURACION_ACIERTO_LISTA = 15;
 export const IDIOMAS = ["es", "en", "pt"];
 // B (la pregunta) es la de por defecto: la eligió Mikel para probar (2026-12-04).
@@ -84,7 +88,7 @@ export function normalizarVariante(v) {
 const hh = (n) => String(n).padStart(2, "0");
 
 // ---------------------------------------------------------------------------
-// Datos del acierto: el JSON, los dos ficheros de Open-Meteo de su carpeta y
+// Datos del acierto: el JSON, los dos ficheros de datos de su carpeta (ERA5 y Copernicus IBI) y
 // la posición (de la entrada de CALIBRACION.jsonl: no se copia al JSON).
 export function posicionDe(acierto, rutaCalibracion = RUTA_CALIBRACION) {
   const ref = acierto.lugar_interno.calibracion;
@@ -167,6 +171,19 @@ export function calcularAcierto(acierto, especiesDatos, marino, tiempo, { lat, l
   });
 
   const ref = ventana[iRef];
+  const motivos = VA.paraUsuario(ref.razones).motivos;
+  // Lo que bajaba la nota a esa hora, en claves que se traducen (pieza y post).
+  const enContra = motivos.filter((m) => !m.sube).map((m) => (/levante/i.test(m.texto) ? "levante" : /\bmar de\b/i.test(m.texto) ? "mar" : null)).filter(Boolean);
+  // Mar de fondo a la hora de referencia y el mar de los 5 días anteriores,
+  // de los mismos datos (Copernicus IBI: periodo MEDIO, no de pico).
+  const iMar = marino.hourly.time.indexOf(`${acierto.fecha}T${hh(acierto.hora_referencia)}:00`);
+  const marFondo = iMar < 0 ? null : {
+    altura_m: marino.hourly.swell_wave_height?.[iMar] ?? null,
+    dir: rumbo8(marino.hourly.swell_wave_direction?.[iMar]),
+    periodo_medio_s: marino.hourly.swell_wave_period?.[iMar] ?? null,
+  };
+  const desdePrevio = (() => { const d = new Date(`${acierto.fecha}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 5); return d.toISOString().slice(0, 10); })();
+  const olasPrevias = marino.hourly.time.map((x, i) => (x >= desdePrevio && x < acierto.fecha ? marino.hourly.wave_height[i] : null)).filter(Number.isFinite);
   // Fase de la luna ese día (el nombre no cambia en unas horas).
   const luna = VA.faseLunar(Date.parse(`${acierto.fecha}T12:00:00Z`));
   return {
@@ -176,12 +193,22 @@ export function calcularAcierto(acierto, especiesDatos, marino, tiempo, { lat, l
     nota_referencia: Math.round(ref.puntuacion),
     nivel_referencia: nivelPesca(ref.puntuacion),
     acertamos: nivelPesca(ref.puntuacion) === "bueno",
-    motivos_referencia: VA.paraUsuario(ref.razones).motivos.map((m) => `${m.flecha} ${m.texto}`),
+    motivos_referencia: motivos.map((m) => `${m.flecha} ${m.texto}`),
+    en_contra: enContra,
+    ola_referencia: horas[iRef].ola,
+    mar_fondo: marFondo,
+    ola_max_5_dias_antes: olasPrevias.length ? Math.max(...olasPrevias) : null,
     franja, curva, clasificacion, resaltadas,
     luna_motor: luna.nombre,
     marea_subiendo_toda_la_franja: franja.every((f, k) => k === 0 || f.nivelMar > franja[k - 1].nivelMar),
     temp_agua: [...new Set(franja.map((f) => f.tempAgua))],
   };
+}
+
+// 314° -> «NO» (de donde viene).
+export function rumbo8(grados) {
+  if (!Number.isFinite(grados)) return null;
+  return ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round((((grados % 360) + 360) % 360) / 45) % 8];
 }
 
 // ¿Hay un acierto anterior comprobable? `anterior` del JSON: índice guardado
@@ -204,7 +231,11 @@ const DIAS = {
   es: ["el domingo", "el lunes", "el martes", "el miércoles", "el jueves", "el viernes", "el sábado"],
   pt: ["no domingo", "na segunda-feira", "na terça-feira", "na quarta-feira", "na quinta-feira", "na sexta-feira", "no sábado"],
 };
-const RUMBO = { es: { NO: "del NO" }, en: { NO: "NW" }, pt: { NO: "de noroeste" } };
+const RUMBO = {
+  es: { N: "del N", NE: "del NE", E: "del E", SE: "del SE", S: "del S", SO: "del SO", O: "del O", NO: "del NO" },
+  en: { N: "N", NE: "NE", E: "E", SE: "SE", S: "S", SO: "SW", O: "W", NO: "NW" },
+  pt: { N: "de norte", NE: "de nordeste", E: "de leste", SE: "de sudeste", S: "de sul", SO: "de sudoeste", O: "de oeste", NO: "de noroeste" },
+};
 const NIVEL = { es: { bueno: "bueno", medio: "regular", malo: "malo" }, en: { bueno: "good", medio: "fair", malo: "poor" }, pt: { bueno: "bom", medio: "razoável", malo: "fraco" } };
 const decimal = (n, idioma, d = 1) => (idioma === "en" ? Number(n).toFixed(d) : Number(n).toFixed(d).replace(".", ","));
 const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -227,8 +258,8 @@ export function cuandoFue(fechaAcierto, fechaPublicacion, idioma = "es") {
 export const TEXTOS = {
   es: {
     mercado: "es", hora: "13:00",
-    lema: (otraVez) => (otraVez ? "Acertamos… otra vez!!" : "Acertamos!!"),
-    honesto: (n) => ({ lema: "Los datos lo marcaban…", linea: `…y salieron ${n}` }),
+    lema: (otraVez) => (otraVez ? "¡Acertamos… otra vez!" : "¡Acertamos!"),
+    honesto: (n) => ({ lema: "Esto decían los datos…", linea: `…y salieron ${n}` }),
     v2: (n) => ({ lema: "Nuestro índice lo marcaba…", linea: `…y salieron ${n}` }),
     v3: () => ({ lema: "¿Dónde? No te lo decimos", linea: "¿Cuándo? Lo marcaba nuestro índice" }),
     lineaV1: (cuando) => `${cuando} en el spot`,
@@ -248,21 +279,26 @@ export const TEXTOS = {
     cta: "Prueba 14 días gratis",
     // Plantilla corta (variantes A y B). *TU* sale resaltado.
     corto: {
-      honesto: "Los datos lo marcaban…",
+      pregunta: "¿Lo marcaba nuestro índice?",
+      noche: "Esa noche, en la costa vasca",
       resultado: (unidad, horas) => `${unidad} en ${horas} h`,
-      pregunta: (sing, hoy) => `¿Cómo sabíamos que ${hoy ? "hoy" : "esa noche"} salía el ${sing}?`,
-      notaAntes: "La app le daba un", notaDespues: "a esa hora ·",
-      marea: "Marea subiendo", sinLuna: "Sin luna", luna: (p) => `Luna al ${p} %`,
-      pico: (min) => ({ antes: "Pico:", despues: `en ${min} minutos` }),
-      puesto: (p, total) => `${p}.º de ${total} especies esa noche`,
-      cierre: "¿Y en *TU* spot esta noche?", cta: "Míralo en la app",
-      caption: "❓ ¿Y en tu spot esta noche? Míralo en la app, hora a hora.",
+      franjaTitulo: (esp) => `${capital(esp)}: nuestro índice hora a hora`,
+      pico: (n, min) => `Pico: ${n} en ${min} min`,
+      favor: "A favor", contra: "En contra",
+      marea: "Marea subiendo", sinLuna: "Sin luna", luna: (p) => `Luna al ${p} %`, agua: (t) => `Agua a ${t} °C`,
+      levante: "Viento de levante", mar: (h) => `Mar de ${h} m`,
+      notaAntes: (r) => `A las ${r} h, la hora del pico`,
+      puesto: (p, total) => `${p}.º de ${total} especies a esa hora`,
+      compartir: "Mándaselo a quien pesca contigo",
+      cierre: "¿Sales *esta noche*?", cta: "Luego dinos si hemos acertado 🎣",
+      datos: "Datos: ERA5 (Copernicus C3S) y Copernicus Marine",
+      caption: "❓ ¿A qué hora te salen a ti los txipirones? Cuéntanoslo en los comentarios.",
     },
     credito: "Vídeo",
   },
   en: {
     mercado: "nz", hora: "07:00",
-    lema: (otraVez) => (otraVez ? "We nailed it… again!!" : "We nailed it!!"),
+    lema: (otraVez) => (otraVez ? "We nailed it… again!" : "We nailed it!"),
     honesto: (n) => ({ lema: "What the data said…", linea: `…and ${n} came out` }),
     v2: (n) => ({ lema: "Our index called it…", linea: `…and ${n} came out` }),
     v3: () => ({ lema: "Where? We're not telling", linea: "When? Our index had it" }),
@@ -282,22 +318,27 @@ export const TEXTOS = {
     lemaCierre: "Your spot, hour by hour: tides, swell, moon and the fishing index. <em>Before you go.</em>",
     cta: "Try it free for 14 days",
     corto: {
-      honesto: "What the data said…",
+      pregunta: "Did our index call it?",
+      noche: "That night, on Spain's Basque coast",
       resultado: (unidad, horas) => `${unidad} in ${horas} h`,
-      pregunta: (sing, hoy) => `How did we know the ${sing} would bite ${hoy ? "tonight" : "that night"}?`,
-      notaAntes: "The app gave it", notaDespues: "at that hour ·",
-      marea: "Rising tide", sinLuna: "No moon", luna: (p) => `Moon ${p} %`,
-      pico: (min) => ({ antes: "Peak:", despues: `in ${min} minutes` }),
-      puesto: (p, total) => `${p}${[, "st", "nd", "rd"][p % 100 >= 11 && p % 100 <= 13 ? 0 : p % 10] || "th"} of ${total} species that night`,
-      cierre: "What about *YOUR* spot tonight?", cta: "See it in the app",
-      caption: "❓ What about your spot tonight? See what the app says for your bit of New Zealand coast, hour by hour.",
+      franjaTitulo: (esp) => `${capital(esp)}: our index hour by hour`,
+      pico: (n, min) => `Peak: ${n} in ${min} min`,
+      favor: "For", contra: "Against",
+      marea: "Rising tide", sinLuna: "No moon", luna: (p) => `Moon ${p} %`, agua: (t) => `Water ${t} °C`,
+      levante: "Easterly wind", mar: (h) => `${h} m sea`,
+      notaAntes: (r) => `At ${horaEn(Number(r))}, the peak hour`,
+      puesto: (p, total) => `${p}${[, "st", "nd", "rd"][p % 100 >= 11 && p % 100 <= 13 ? 0 : p % 10] || "th"} of ${total} species at that hour`,
+      compartir: "Send this to your fishing buddy",
+      cierre: "Heading out *tonight*?", cta: "Then tell us how it went 🎣",
+      datos: "Data: ERA5 (Copernicus C3S) and Copernicus Marine",
+      caption: "❓ What time do the squid come on at your spot? Tell us in the comments.",
     },
     credito: "Video",
   },
   pt: {
     mercado: null, hora: "13:00",
-    lema: (otraVez) => (otraVez ? "Acertámos… outra vez!!" : "Acertámos!!"),
-    honesto: (n) => ({ lema: "Os dados marcavam…", linea: `…e saíram ${n}` }),
+    lema: (otraVez) => (otraVez ? "Acertámos… outra vez!" : "Acertámos!"),
+    honesto: (n) => ({ lema: "O que diziam os dados…", linea: `…e saíram ${n}` }),
     v2: (n) => ({ lema: "O nosso índice marcava…", linea: `…e saíram ${n}` }),
     v3: () => ({ lema: "Onde? Não dizemos", linea: "Quando? O nosso índice marcava" }),
     lineaV1: (cuando) => `${cuando}, num spot da costa basca`,
@@ -316,15 +357,20 @@ export const TEXTOS = {
     lemaCierre: "O seu spot, hora a hora: marés, ondulação, lua e o índice de pesca. <em>Antes de sair.</em>",
     cta: "Experimente 14 dias grátis",
     corto: {
-      honesto: "Os dados marcavam…",
+      pregunta: "O nosso índice marcava?",
+      noche: "Nessa noite, na costa basca",
       resultado: (unidad, horas) => `${unidad} em ${horas} h`,
-      pregunta: (sing, hoy) => `Como sabíamos que ${hoy ? "hoje" : "nessa noite"} saía a ${sing}?`,
-      notaAntes: "A app dava-lhe", notaDespues: "a essa hora ·",
-      marea: "Maré a encher", sinLuna: "Sem lua", luna: (p) => `Lua a ${p} %`,
-      pico: (min) => ({ antes: "Pico:", despues: `em ${min} minutos` }),
-      puesto: (p, total) => `${p}.ª de ${total} espécies nessa noite`,
-      cierre: "E no *SEU* spot esta noite?", cta: "Veja na app",
-      caption: "❓ E no seu spot esta noite? Veja na app, hora a hora.",
+      franjaTitulo: (esp) => `${capital(esp)}: o nosso índice hora a hora`,
+      pico: (n, min) => `Pico: ${n} em ${min} min`,
+      favor: "A favor", contra: "Contra",
+      marea: "Maré a encher", sinLuna: "Sem lua", luna: (p) => `Lua a ${p} %`, agua: (t) => `Água a ${t} °C`,
+      levante: "Vento de levante", mar: (h) => `Mar de ${h} m`,
+      notaAntes: (r) => `Às ${r}h, a hora do pico`,
+      puesto: (p, total) => `${p}.ª de ${total} espécies a essa hora`,
+      compartir: "Envie a quem pesca consigo",
+      cierre: "Vai sair *esta noite*?", cta: "Depois conte-nos como correu 🎣",
+      datos: "Dados: ERA5 (Copernicus C3S) e Copernicus Marine",
+      caption: "❓ A que horas lhe saem as lulas? Conte-nos nos comentários.",
     },
     credito: "Vídeo",
   },
@@ -354,11 +400,11 @@ export function textosVariante(acierto, res, { idioma = "es", variante = VARIANT
   const v = normalizarVariante(variante);
   if (!esLista(v)) {
     const resultado = T.corto.resultado(cuantos, acierto.frase_lema?.horas ?? (acierto.hechos.franja_local[1] - acierto.hechos.franja_local[0]));
-    // Sin nota buena no hay «acertamos» ni «¿cómo sabíamos?»: el resultado, con la línea honesta.
-    if (!res.acertamos) return { lema: T.corto.honesto, linea: resultado, resultado, pregunta: "", frase: "" };
-    // «Hoy» / «tonight» solo si se publica el mismo día del acierto; si no, «esa noche».
-    const pregunta = v === "B" ? T.corto.pregunta(n.singular, fechaPublicacion === acierto.fecha) : "";
-    return { lema: T.lema(hayAciertoPrevio(acierto)), linea: pregunta || resultado, resultado, pregunta, frase: fraseLema(acierto, idioma) };
+    // B: la pregunta arriba, que no da nada por hecho (la respuesta, en las
+    // tarjetas, sale como la dé el motor). A: «¡Acertamos!» solo con nota
+    // buena; si no, solo cuándo y dónde. Lo enorme, siempre el resultado.
+    const lema = v === "B" ? T.corto.pregunta : res.acertamos ? T.lema(hayAciertoPrevio(acierto)) : T.corto.noche;
+    return { lema, linea: resultado, resultado, pregunta: v === "B" ? T.corto.pregunta : "", frase: fraseLema(acierto, idioma) };
   }
   const k = numeroLista(v);
   if (!res.acertamos) return { ...T.honesto(cuantos), frase: "" };
@@ -367,7 +413,9 @@ export function textosVariante(acierto, res, { idioma = "es", variante = VARIANT
   return { lema: T.lema(hayAciertoPrevio(acierto)), linea: T.lineaV1(cuandoFue(acierto.fecha, fechaPublicacion, idioma)), frase: fraseLema(acierto, idioma) };
 }
 
-const tempTexto = (res, idioma) => (res.temp_agua.length === 1 ? decimal(res.temp_agua[0], idioma) : `${decimal(Math.min(...res.temp_agua), idioma)}-${decimal(Math.max(...res.temp_agua), idioma)}`);
+// Agua a la hora de referencia (la del pico), con un decimal.
+const tempRef = (res) => res.franja.find((f) => f.hora === res.hora_referencia)?.tempAgua ?? res.temp_agua[0];
+const tempTexto = (res, idioma) => decimal(tempRef(res), idioma);
 const aMinutos = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 
 // Plantilla corta (variantes A y B): 3 tarjetas como máximo y nada de la
@@ -380,14 +428,14 @@ export function piezaCorta(acierto, res, { fechaPublicacion, variante = VARIANTE
   const n = nombreDe(acierto, idioma);
   const nombreCantidad = h.cantidad === 1 ? n.singular : n.plural;
   const restoResultado = t.resultado.replace(/^\d+\s*/, "");
-  // Factores: los que el motor y los hechos dan por ciertos esa noche.
-  const factores = [
+  // A favor y en contra: lo que el motor y los hechos dan por cierto a esa hora.
+  const favor = [
     ...(res.marea_subiendo_toda_la_franja ? [{ emoji: "🌊", texto: C.marea }] : []),
     h.luna?.sin_luna_en_la_franja ? { emoji: "🌑", texto: C.sinLuna } : { emoji: "🌙", texto: C.luna(h.luna?.iluminada_pct ?? 0) },
-    { emoji: "🌡", texto: `${tempTexto(res, idioma)} °C` },
+    { emoji: "🌡", texto: C.agua(tempTexto(res, idioma)) },
   ].slice(0, 3);
+  const contra = res.en_contra.map((c) => (c === "levante" ? { emoji: "💨", texto: C.levante } : { emoji: "〰", texto: C.mar(decimal(res.ola_referencia, idioma)) })).slice(0, 2);
   const minutos = h.pico.hasta ? aMinutos(h.pico.hasta) - aMinutos(h.pico.desde) : 10;
-  const pico = C.pico(minutos);
   const fila = res.clasificacion.find((c) => c.id === acierto.especie);
   return {
     idioma, variante: v, plantilla: "corta",
@@ -402,11 +450,18 @@ export function piezaCorta(acierto, res, { fechaPublicacion, variante = VARIANTE
       nombre: nombreCantidad,
     },
     tarjetas: {
-      nota: { valor: res.nota_referencia, nivel: res.nivel_referencia, nivelTexto: NIVEL[idioma][res.nivel_referencia], antes: C.notaAntes, despues: C.notaDespues },
-      factores,
-      pico: { numero: h.pico.cantidad, antes: pico.antes, despues: pico.despues },
+      franja: {
+        titulo: C.franjaTitulo(n.singular),
+        horas: res.franja.map((f) => ({ hora: f.hora, nota: f.nota, nivel: f.nivel })),
+        referencia: res.hora_referencia,
+        pico: { numero: h.pico.cantidad, texto: C.pico(h.pico.cantidad, minutos) },
+      },
+      factores: { favor: { titulo: C.favor, items: favor }, contra: { titulo: C.contra, items: contra } },
+      nota: { valor: res.nota_referencia, nivel: res.nivel_referencia, nivelTexto: NIVEL[idioma][res.nivel_referencia], antes: C.notaAntes(res.hora_referencia) },
     },
     puesto: fila ? C.puesto(fila.puesto, res.clasificacion.length) : "",
+    compartir: C.compartir,
+    datos: C.datos,
     cierre: { pregunta: C.cierre, cta: C.cta, web: "costaviva.org" },
   };
 }
@@ -460,6 +515,9 @@ export function campanaDeAcierto(fecha, especie, idioma, variante) {
   return campanaDePieza(fecha, `reel-acierto${sufijo}-${normalizarVariante(variante).toLowerCase()}-${especie}`);
 }
 
+// Atribución de los datos (obligatoria: ERA5 CC BY 4.0 y Copernicus Marine, cláusula 2.4).
+export const CREDITO_DATOS = "Datos/Data: ERA5, Copernicus Climate Change Service (CC BY 4.0) · Generated using E.U. Copernicus Marine Service Information";
+
 // Crédito del clip en el idioma («Vídeo: pexels.com» / «Video: pexels.com»).
 export const creditoEn = (credito, idioma) => String(credito).replace(/^V[íi]deo:/, `${TEXTOS[idioma].credito}:`);
 
@@ -473,17 +531,22 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
   const n = nombreDe(acierto, idioma);
   const cuantos = cantidadCon(h.cantidad, [n.singular, n.plural]);
   const cuando = cuandoFue(acierto.fecha, fechaPublicacion, idioma);
-  const temp = decimal(res.temp_agua[0], idioma);
+  const temp = tempTexto(res, idioma);
   const r = res.hora_referencia, nota = res.nota_referencia;
+  // Horas de la franja en nivel bueno ANTES de la de referencia («al empezar»).
+  const buenasAntes = res.franja.filter((f) => f.nivel === "bueno" && Number(f.hora) < Number(r));
+  const yLista = (xs, y) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${y} ${xs[xs.length - 1]}`);
   const [d0, d1] = h.franja_local;
   const capturas = textoCapturas(acierto, idioma);
-  const mf = h.mar_de_fondo;
+  const mf = res.mar_fondo;
+  const marFuerte = Number.isFinite(res.ola_max_5_dias_antes) && res.ola_max_5_dias_antes >= 2;
+  const contraTxt = (y) => yLista(res.en_contra.map((c) => (c === "levante" ? { es: "viento de levante", en: "easterly wind", pt: "vento de levante" } : { es: `mar de ${decimal(res.ola_referencia, "es")} m`, en: `${decimal(res.ola_referencia, "en")} m of sea`, pt: `mar de ${decimal(res.ola_referencia, "pt")} m` })[idioma]), y);
   const otraVez = res.acertamos && hayAciertoPrevio(acierto);
   const ant = acierto.anterior;
   const fAnt = ant ? new Date(`${ant.fecha}T12:00:00Z`) : null;
   // Corta: la línea de arriba y el gancho (B: la pregunta, y debajo el resultado).
   const emoji = acierto.emoji || "🎣";
-  const titular = corta ? `${t.lema} ${t.linea}${t.pregunta ? "" : ` ${emoji}`}` : [t.lema, k !== 1 ? t.linea.replace(/^…/, "") : ""].filter(Boolean).join(" ");
+  const titular = corta ? (t.frase ? t.lema : `${t.lema} ${t.linea} ${emoji}`) : [t.lema, k !== 1 ? t.linea.replace(/^…/, "") : ""].filter(Boolean).join(" ");
   // Sin repetir el resultado: si hay frase de Mikel («10 txipirones en 3 horas…
   // no está mal 😉»), ya lo dice; la línea corta solo va sin ella (2026-12-05).
   const bajoTitular = t.frase ? [t.frase] : (corta && t.pregunta ? [`${t.resultado} ${emoji}`] : []);
@@ -493,11 +556,12 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
       intro: `${cuando}, en un spot de la costa vasca, salieron ${cuantos} entre las ${hh(d0)}:00 y las ${hh(d1)}:00. Lo más fuerte, hacia las ${h.pico.desde}: ${h.pico.cantidad} en unos 10 minutos.`,
       cuerpo: res.acertamos
         ? `Con los datos de esa noche, nuestro índice de pesca le daba al ${n.singular} un ${nota} sobre 100 (nivel ${nivelTxt}) a las ${r} h, la hora del pico.`
-        : `Nuestro índice de pesca le daba al ${n.singular} un ${nota} sobre 100 (nivel ${nivelTxt}) a las ${r} h. No era su mejor nota, pero los datos de la noche decían esto:`,
+        : `Con los datos de esa noche, nuestro índice de pesca le daba al ${n.singular} un ${nota} sobre 100 (nivel ${nivelTxt}) a las ${r} h, la hora del pico${buenasAntes.length ? `; antes, a las ${yLista(buenasAntes.map((f) => Number(f.hora)), "y")} h, un ${yLista(buenasAntes.map((f) => f.nota), "y un")} (bueno)` : ""}.${res.en_contra.length ? ` Lo que lo bajaba: ${contraTxt("y")}.` : ""}`,
       capturas: `🎣 Esa noche en el spot: ${capturas}.`,
       luna: h.luna.sin_luna_en_la_franja ? "🌑 Sin luna: salió pasada la medianoche" : `🌑 Luna al ${h.luna.iluminada_pct} %`,
       marea: "🌊 Marea subiendo toda la franja", agua: `🌡 Agua a ${temp} °C`,
-      mar: `〰 Mar de fondo de ${decimal(mf.altura_m, idioma)} m ${RUMBO.es[mf.dir] || mf.dir} (${mf.periodo_s} s), después de varios días de mar fuerte`,
+      mar: mf ? `〰 Mar de fondo de ${decimal(mf.altura_m, idioma)} m ${RUMBO.es[mf.dir] || mf.dir} (periodo medio de ${Math.round(mf.periodo_medio_s)} s)${marFuerte ? `, después de varios días de mar fuerte (hasta ${decimal(res.ola_max_5_dias_antes, idioma)} m)` : ""}` : "",
+      datos: "📊 Datos de esa noche, calculados después: reanálisis ERA5 (Copernicus C3S) y modelo IBI de Copernicus Marine.",
       anterior: ant ? `🔁 Y no es la primera: el ${fAnt.getUTCDate()} de ${MESES.es[fAnt.getUTCMonth()]}, en el mismo spot, salió un pulpo de ${ant.destacada.peso_g} g con el índice de la app en ${ant.indice}/100.` : "",
       cierre: ["❓ ¿Dónde? Eso no te lo decimos 😉 ¿Cuándo en tu spot? Eso te lo dice la app, hora a hora.", "❓ El sitio es nuestro secreto. La hora buena de tu spot, no: está en la app.", "❓ ¿Dónde? En un spot de la costa vasca. ¿Cómo y cuándo en el tuyo? Míralo en la app."][(k - 1) % 3],
       cta: `🔗 Pruébala 14 días gratis: ${MARCA_ENLACE}`,
@@ -507,11 +571,12 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
       intro: `${cuando}, on a spot on the Basque coast of Spain, ${cuantos} came out between ${horaEn(d0)} and ${horaEn(d1)} (Spanish time). The best bit, around ${minutoEn(h.pico.desde)}: ${h.pico.cantidad} in about 10 minutes.`,
       cuerpo: res.acertamos
         ? `With that night's data, our fishing index gave the ${n.singular} ${nota} out of 100 (${nivelTxt}) at ${horaEn(Number(r))}, the peak hour.`
-        : `Our fishing index gave the ${n.singular} ${nota} out of 100 (${nivelTxt}) at ${horaEn(Number(r))}. Not its best score, but this is what the data said that night:`,
+        : `With that night's data, our fishing index gave the ${n.singular} ${nota} out of 100 (${nivelTxt}) at ${horaEn(Number(r))}, the peak hour${buenasAntes.length ? `; earlier, at ${yLista(buenasAntes.map((f) => horaEn(Number(f.hora))), "and")}, ${yLista(buenasAntes.map((f) => f.nota), "and")} (good)` : ""}.${res.en_contra.length ? ` What pulled it down: ${contraTxt("and")}.` : ""}`,
       capturas: `🎣 That night on the spot: ${capturas}.`,
       luna: h.luna.sin_luna_en_la_franja ? "🌑 No moon: it rose after midnight" : `🌑 Moon ${h.luna.iluminada_pct} % lit`,
       marea: "🌊 Rising tide the whole time", agua: `🌡 Water at ${temp} °C`,
-      mar: `〰 ${decimal(mf.altura_m, idioma)} m ${RUMBO.en[mf.dir] || mf.dir} swell (${mf.periodo_s} s), after several days of big seas`,
+      mar: mf ? `〰 ${decimal(mf.altura_m, idioma)} m ${RUMBO.en[mf.dir] || mf.dir} swell (mean period ${Math.round(mf.periodo_medio_s)} s)${marFuerte ? `, after several days of big seas (up to ${decimal(res.ola_max_5_dias_antes, idioma)} m)` : ""}` : "",
+      datos: "📊 That night's data, worked out afterwards: ERA5 reanalysis (Copernicus C3S) and the Copernicus Marine IBI model.",
       anterior: ant ? `🔁 Not the first time: on ${fAnt.getUTCDate()} ${MESES.en[fAnt.getUTCMonth()]}, on the same spot, an ${ant.destacada.peso_g} g octopus came out with the app's index at ${ant.indice}/100.` : "",
       cierre: ["❓ Same app, your spot: see what it says for your bit of New Zealand coast, hour by hour.", "❓ We keep the spot to ourselves. The best hours for yours are in the app.", "❓ Where? Spain's Basque coast. When on your NZ spot? Have a look in the app."][(k - 1) % 3],
       cta: `🔗 Check your spot and try it free for 14 days: ${MARCA_ENLACE}`,
@@ -521,11 +586,12 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
       intro: `${cuando}, num spot da costa basca (Espanha), saíram ${cuantos} entre as ${hh(d0)}h00 e as ${hh(d1)}h00 (hora de Espanha). O melhor, por volta das ${h.pico.desde.replace(":", "h")}: ${h.pico.cantidad} em cerca de 10 minutos.`,
       cuerpo: res.acertamos
         ? `Com os dados dessa noite, o nosso índice de pesca dava à ${n.singular} ${nota} em 100 (${nivelTxt}) às ${r}h, a hora do pico.`
-        : `O nosso índice de pesca dava à ${n.singular} ${nota} em 100 (${nivelTxt}) às ${r}h. Não era a melhor nota, mas os dados dessa noite diziam isto:`,
+        : `Com os dados dessa noite, o nosso índice de pesca dava à ${n.singular} ${nota} em 100 (${nivelTxt}) às ${r}h, a hora do pico${buenasAntes.length ? `; antes, às ${yLista(buenasAntes.map((f) => `${Number(f.hora)}h`), "e")}, ${yLista(buenasAntes.map((f) => f.nota), "e")} (bom)` : ""}.${res.en_contra.length ? ` O que a baixava: ${contraTxt("e")}.` : ""}`,
       capturas: `🎣 Nessa noite no spot: ${capturas}.`,
       luna: h.luna.sin_luna_en_la_franja ? "🌑 Sem lua: só nasceu depois da meia-noite" : `🌑 Lua a ${h.luna.iluminada_pct} %`,
       marea: "🌊 Maré a encher durante todo o período", agua: `🌡 Água a ${temp} °C`,
-      mar: `〰 Ondulação de ${decimal(mf.altura_m, idioma)} m ${RUMBO.pt[mf.dir] || mf.dir} (${mf.periodo_s} s), depois de vários dias de mar forte`,
+      mar: mf ? `〰 Ondulação de ${decimal(mf.altura_m, idioma)} m ${RUMBO.pt[mf.dir] || mf.dir} (período médio de ${Math.round(mf.periodo_medio_s)} s)${marFuerte ? `, depois de vários dias de mar forte (até ${decimal(res.ola_max_5_dias_antes, idioma)} m)` : ""}` : "",
+      datos: "📊 Dados dessa noite, calculados depois: reanálise ERA5 (Copernicus C3S) e modelo IBI do Copernicus Marine.",
       anterior: ant ? `🔁 E não é a primeira vez: a ${fAnt.getUTCDate()} de ${MESES.pt[fAnt.getUTCMonth()]}, no mesmo spot, saiu um polvo de ${ant.destacada.peso_g} g com o índice da app em ${ant.indice}/100.` : "",
       cierre: ["❓ Onde? Isso não dizemos 😉 Quando no seu spot? Isso diz-lhe a app, hora a hora.", "❓ O sítio é segredo nosso. As melhores horas do seu spot estão na app.", "❓ Onde? Num spot da costa basca. Como e quando no seu? Veja na app."][(k - 1) % 3],
       cta: `🔗 Experimente 14 dias grátis: ${MARCA_ENLACE}`,
@@ -544,14 +610,17 @@ export function captionAcierto(acierto, res, { fechaPublicacion, variante = VARI
     b.luna,
     ...(res.marea_subiendo_toda_la_franja ? [b.marea] : []),
     b.agua,
-    b.mar,
+    ...(b.mar ? [b.mar] : []),
+    b.datos,
     ...(otraVez && b.anterior ? ["", b.anterior] : []),
     "",
     ...(idioma === "es" && campanaDe(fechaPublicacion)?.texto ? [campanaDe(fechaPublicacion).texto, ""] : []),
     corta ? TEXTOS[idioma].corto.caption : b.cierre,
+    ...(corta ? [`${TEXTOS[idioma].corto.compartir} 🎣`] : []),
     b.cta,
     "",
     creditoEn(credito, idioma),
+    CREDITO_DATOS,
     "",
     b.hashtags,
   ].join("\n");
@@ -590,10 +659,8 @@ async function main() {
   const fecha = arg("fecha") || process.env.FECHA_PIEZA || (manana >= hoy ? manana : hoy);
   const hora = arg("hora") || T.hora;
   const pedida = normalizarVariante(arg("variante") || process.env.VARIANTE_ACIERTO);
-  // Sin nota buena, B no puede preguntar «¿cómo sabíamos?»: sale el resultado
-  // (como A) y se apunta A para que la comparación de métricas no se ensucie.
-  const variante = !res.acertamos && pedida === "B" ? "A" : pedida;
-  if (variante !== pedida) console.log(`Sin nota buena: la variante ${pedida} sale como ${variante}.`);
+  // B («¿Lo marcaba nuestro índice?») no da nada por hecho: vale con cualquier nota.
+  const variante = pedida;
   const clip = elegirClip(process.env.CLIP_REEL || CLIP_ACIERTO);
   const credito = creditoEn(clip.credito, idioma);
   const pieza = { ...piezaAcierto(acierto, res, especiesDatos, { fechaPublicacion: fecha, variante, idioma }), credito };
@@ -601,7 +668,7 @@ async function main() {
   const sufijoVariante = variante === VARIANTE_POR_DEFECTO ? "" : `-${variante.toLowerCase()}`;
   const rutaRelativa = `assets/marketing/reels/${fecha}-acierto-${acierto.especie}${sufijo}${sufijoVariante}.mp4`;
   const lista = esLista(variante);
-  await montarVideo({ datos: pieza, clip, rutaRelativa, plantilla: lista ? PLANTILLA_ACIERTO_LISTA : PLANTILLA_ACIERTO, duracion: lista ? DURACION_ACIERTO_LISTA : DURACION_ACIERTO });
+  await montarVideo({ datos: pieza, clip, rutaRelativa, plantilla: lista ? PLANTILLA_ACIERTO_LISTA : PLANTILLA_ACIERTO, duracion: lista ? DURACION_ACIERTO_LISTA : DURACION_ACIERTO, musica: lista ? null : "pesca" });
   const caption = captionAcierto(acierto, res, { fechaPublicacion: fecha, variante, idioma, credito: clip.credito });
   // La variante va en la campaña (UTM) y aparte en el reel-pendiente.json.
   const campana = campanaDeAcierto(fecha, acierto.especie, idioma, variante);
@@ -623,6 +690,7 @@ async function main() {
     apuntarReel({
       tipo: `reel-acierto${sufijo}-${acierto.especie}`, caption, rutaRelativa, baseUrl: (await import("./obtener-datos.mjs")).BASE_URL,
       fecha, hora, campana, clip, estado, clave: `${fecha}-reel-acierto${sufijo}`, sinRotacionPeces: true, mercado: T.mercado, idioma, variante,
+      ...(lista ? {} : { portadaMs: PORTADA_ACIERTO_MS }),
     });
   }
   console.log(`Acierto ${basename(ruta)}, ${idioma}, variante ${variante}:\n\n${caption}`);

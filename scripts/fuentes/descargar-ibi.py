@@ -376,6 +376,10 @@ def main():
     ap.add_argument("--prueba", action="store_true")
     ap.add_argument("--sin-costa", action="store_true")
     ap.add_argument("--region", choices=sorted(REGIONES), default="es")
+    # Días UTC fijos (AAAA-MM-DD, los dos incluidos) en vez de "hoy - dias-atras":
+    # para reconstruir un día pasado (aciertos de los reels, acierto-datos.yml).
+    ap.add_argument("--desde")
+    ap.add_argument("--hasta")
     a = ap.parse_args()
     t_inicio = time.time()
     global REGION
@@ -385,6 +389,9 @@ def main():
     hoy = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     inicio = hoy - timedelta(days=a.dias_atras)
     horas = (a.dias_atras + a.dias_adelante + 1) * 24
+    if a.desde and a.hasta:
+        inicio = datetime.strptime(a.desde, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        horas = ((datetime.strptime(a.hasta, "%Y-%m-%d").replace(tzinfo=timezone.utc) - inicio).days + 1) * 24
     fin = inicio + timedelta(hours=horas - 1)
 
     if a.prueba:

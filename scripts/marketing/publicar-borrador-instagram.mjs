@@ -101,9 +101,10 @@ function abortarPorTokenCaducado(datos) {
 // Imagen: un paso. Reel (2026-10-08): media_type=REELS con video_url, y hay
 // que esperar a que Instagram termine de procesar el vídeo (status_code
 // FINISHED) antes de que /media_publish lo acepte.
-async function crearContenedor({ publicUrl, caption, esReel }) {
+// portadaMs (reel del acierto, 2026-12-21): portada del reel (Graph API thumb_offset).
+async function crearContenedor({ publicUrl, caption, esReel, portadaMs }) {
   const params = new URLSearchParams(esReel
-    ? { media_type: "REELS", video_url: publicUrl, caption, share_to_feed: "true", access_token: PAGE_ACCESS_TOKEN }
+    ? { media_type: "REELS", video_url: publicUrl, caption, share_to_feed: "true", ...(Number.isFinite(portadaMs) ? { thumb_offset: String(Math.round(portadaMs)) } : {}), access_token: PAGE_ACCESS_TOKEN }
     : { image_url: publicUrl, caption, access_token: PAGE_ACCESS_TOKEN });
   const resp = await fetchConTiempo(`https://graph.facebook.com/v21.0/${IG_BUSINESS_ACCOUNT_ID}/media`, {
     method: "POST",
@@ -187,6 +188,8 @@ async function main() {
     cuenta,
     // Variante del gancho (A/B, reel del acierto): sigue hasta posts-publicados.jsonl.
     ...(pendiente.variante ? { variante: pendiente.variante } : {}),
+    // Portada elegida (thumb_offset al publicar, publicar-pieza.mjs).
+    ...(Number.isFinite(pendiente.portadaMs) ? { portadaMs: pendiente.portadaMs } : {}),
     // Reels: de qué clip sale el gancho (null = sin clip). Los posts no llevan.
     ...(pendiente.esReel ? { clip: pendiente.clip === undefined ? undefined : pendiente.clip } : {}),
     creationId, captionInstagram, captionFacebook, creadoEn: new Date().toISOString(),
