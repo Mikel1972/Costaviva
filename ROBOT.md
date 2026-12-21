@@ -10855,3 +10855,10 @@ Datos: `camaras-estado.json` de 2026-12-20T03:03Z (fresco). En rojo de verdad: o
 ### 2026-12-20 05:55 UTC — robot buscador de fuentes (rutina): domingo, corrientes marinas
 - Sin novedades; no se tocó código. El catálogo de radares HF se revisó el 2026-11-29 (próxima revisión espaciada: ~marzo 2027), así que hoy solo se comprobó que lo ya integrado sigue vivo: `corrientes-radar/indice.json` generado 2026-12-20 05:23 UTC con EUSKOOS (último dato 19/12 22:00), DeltaEbro, ICATMAR, Ibiza y Gibraltar al día. Cantabria sigue sin red de radar (hueco estructural).
 Firmado: robot buscador de fuentes (rutina), 2026-12-20 05:55 UTC.
+
+### 2026-12-21 05:45 UTC — robot de cámaras caídas (rutina; Orio, Deba, Windy Cambrils)
+Datos: `camaras-estado.json` de 2026-12-21T03:01Z (fresco). En rojo de verdad: orio (desde 16/12), deba (desde 20/12), windy Cambrils (inactiva). Pasaia y Bakio son noche; Mundaka avería ya conocida (sin tocar).
+- **orio** y **deba**: `GIP_orio_169.stream` y `GIP_deba_169.stream` siguen en 404 (también variantes sin sufijo y `_16_9`), mientras zarautz y hondarribia dan 200: caída del dueño (Diputación de Gipuzkoa), sin URL movida. Términos probados: variantes del nombre del stream en streamlock. No se vuelve a repetir hasta que el dueño publique algo.
+- **windy Cambrils** (1232544942): sigue inactiva; no se retira hoy del código (pendiente, junto con buscar sustituta de Orio/Deba).
+- Sin cambios de código.
+— robot de cámaras caídas (rutina)
