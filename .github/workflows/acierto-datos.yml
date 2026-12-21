@@ -1,0 +1,61 @@
+name: Datos de un acierto (ERA5 + Copernicus IBI, sin Open-Meteo)
+
+# 2026-12-21 (regla de Mikel «nunca Open-Meteo»): reconstruye la serie horaria
+# de un acierto de los reels (scripts/marketing/aciertos/<id>.json) con las
+# fuentes gratuitas de licencia comercial de la app: tiempo de ERA5 (bucket
+# público) y mar del análisis horario de Copernicus Marine IBI (cuenta
+# gratuita, secrets COPERNICUSMARINE_*). Deja aciertos/datos/<id>-tiempo.json
+# y -marino.json como artefacto «acierto-datos»: se revisan y se suben a mano
+# en una PR. Sin IA, sin escribir en el repo ni en Supabase, nunca publica.
+# La posición sale de CALIBRACION.jsonl y no se imprime ni se guarda.
+# También corre en la PR que cambie este fichero (para el primer acierto).
+
+on:
+  workflow_dispatch:
+    inputs:
+      acierto:
+        description: "Fichero de scripts/marketing/aciertos/ (p. ej. 2026-12-03-lemoiz-calamar.json)"
+        required: true
+        default: "2026-12-03-lemoiz-calamar.json"
+  pull_request:
+    paths:
+      - ".github/workflows/acierto-datos.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  datos:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ACIERTO: ${{ inputs.acierto || '2026-12-03-lemoiz-calamar.json' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar el toolbox de Copernicus Marine
+        run: pip install --quiet -r scripts/fuentes/requirements.txt
+      - name: Tiempo (ERA5)
+        run: node scripts/marketing/aciertos/datos-acierto.mjs tiempo "$ACIERTO"
+      - name: Mar (Copernicus IBI, análisis horario)
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          node scripts/marketing/aciertos/datos-acierto.mjs puntos "$ACIERTO" /tmp/punto.json
+          # Días UTC: el día antes del primero local hasta el último (Madrid va por delante de UTC).
+          read DESDE HASTA < <(node -e 'const a=require("./scripts/marketing/aciertos/"+process.env.ACIERTO);const d=new Date(a.datos.ventana[0]+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);console.log(d.toISOString().slice(0,10),a.datos.ventana[1])')
+          python -I scripts/fuentes/descargar-ibi.py --sin-costa --puntos /tmp/punto.json --salida /tmp/ibi --desde "$DESDE" --hasta "$HASTA"
+          node scripts/marketing/aciertos/datos-acierto.mjs marino "$ACIERTO" /tmp/ibi/mar/spots.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acierto-datos
+          path: scripts/marketing/aciertos/datos/
+          retention-days: 7

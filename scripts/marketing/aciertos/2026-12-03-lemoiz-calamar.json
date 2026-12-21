@@ -40,7 +40,8 @@
   "datos": {
     "marino": "datos/2026-12-03-lemoiz-marino.json",
     "tiempo": "datos/2026-12-03-lemoiz-tiempo.json",
-    "origen": "Open-Meteo, pedidos el 2026-12-04 con start_date=2026-11-28 y end_date=2026-12-04, timezone=Europe/Madrid, en el punto de la entrada de CALIBRACION.jsonl (se quitaron latitud y longitud de la respuesta). Marino: marine-api.open-meteo.com (wave_height, wave_direction, sea_surface_temperature, sea_level_height_msl). Tiempo: la API de forecast por el proxy /meteo/forecast de costaviva.org (windspeed_10m, winddirection_10m, pressure_msl, precipitation; km/h). Son las variables que pide la app (obtener-datos.mjs, serieHoraria)."
+    "ventana": ["2026-11-28", "2026-12-04"],
+    "origen": "Sin Open-Meteo (regla de Mikel, 2026-12-14; rehecho el 2026-12-21). Tiempo: reanálisis ERA5 (ECMWF / Copernicus Climate Change Service, CC BY 4.0, DOI 10.24381/cds.adbb2d47), celda de 0,25° más cercana, de los ficheros diarios del bucket público de fuentes-gratuitas.yml (el mismo adaptador que el diario, functions/_lib/era5.js). Marino: análisis horario del modelo IBI de Copernicus Marine (oleaje y física, DOIs 10.48670/moi-00025 y 10.48670/moi-00027), celda de mar más cercana, bajado con el workflow acierto-datos.yml. Los dos con aciertos/datos-acierto.mjs, en el punto de la entrada de CALIBRACION.jsonl y sin guardar latitud ni longitud. Son reconstrucciones de modelo hechas después, no la previsión que se vio ese día (de esa no se guardó nada que no saliera de Open-Meteo)."
   },
   "limitaciones": "Sin tipo de fondo, batimetría, río, turbidez ni frentes (la app los pide a la red en el momento y no se pueden reconstruir para un día pasado). Tampoco hay ajuste de boya. Es el índice con mar, marea, agua, viento, presión, lluvia y luz, con el motor y las reglas de especies.json que había el 3/12 (no cambiaron hasta el 4/12).",
   "resaltar": [
