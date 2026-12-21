@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-21T02:07:26.862Z",
+ "fecha": "2026-12-21T02:23:51.394Z",
  "lineasHistorial": 19054,
  "etiquetas": 3340,
  "etiquetasClaude": 475,
@@ -767,7 +767,7 @@
   "nz-aramoana": {
    "n": 18,
    "suficiente": false,
-   "lineas": 0.24,
+   "lineas": 0.242,
    "cerca": -0.18
   },
   "orio": {
