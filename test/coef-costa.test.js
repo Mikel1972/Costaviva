@@ -147,6 +147,11 @@ test("el robot solo reescribe el coeficiente si algo cambia más de un 3 %, y el
   assert.equal(cambioMaterial(a, { camaras: { x: { coef: 0.405, tamanos: { pequeno: { coef: 0.51 } } } } }), false);
   assert.equal(cambioMaterial(a, { camaras: { x: { coef: 0.45, tamanos: { pequeno: { coef: 0.5 } } } } }), true);
   assert.equal(cambioMaterial(a, { camaras: { x: a.camaras.x, y: { coef: 1, tamanos: {} } } }), true);
+  // hsMax nuevo (o que cambia) obliga a reescribir aunque los coeficientes no se muevan.
+  const conHs = { camaras: { x: { coef: 0.4, tamanos: { pequeno: { coef: 0.5, hsMax: 1.4 } } } } };
+  assert.equal(cambioMaterial(a, conHs), true);
+  assert.equal(cambioMaterial(conHs, conHs), false);
+  assert.equal(cambioMaterial(conHs, { camaras: { x: { coef: 0.4, tamanos: { pequeno: { coef: 0.5, hsMax: 1.8 } } } } }), true);
   assert.deepEqual(leerTextoCoefCosta(textoCoefCosta(COEF)), COEF);
   assert.equal(readFileSync(new URL("../functions/_lib/coef-costa-datos.js", import.meta.url), "utf8"), textoCoefCosta(COEF));
 });

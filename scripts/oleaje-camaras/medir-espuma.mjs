@@ -489,6 +489,14 @@ export function cambioMaterial(viejo, nuevo, umbral = 0.03) {
       if ((x == null) !== (y == null)) return true;
       if (x != null && Math.abs(y / x - 1) > umbral) return true;
     }
+    // hsMax (guarda de calibración, 2026-12-19): si el modelo publicado no lo
+    // lleva o el mar máximo etiquetado cambia, hay que reescribir; si no, la
+    // guarda `hsOk` de coef-costa.js nunca se activa (ocurrió el 21/12).
+    for (const t of ["pequeno", "medio", "grande"]) {
+      const x = a.tamanos?.[t]?.hsMax, y = b.tamanos?.[t]?.hsMax;
+      if ((x == null) !== (y == null)) return true;
+      if (x != null && Math.abs(y / x - 1) > umbral) return true;
+    }
   }
   return false;
 }

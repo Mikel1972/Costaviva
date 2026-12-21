@@ -7179,14 +7179,14 @@ Datos: `datos-robots/experiencia/ultima.json`, generado 2026-12-21 00:35 UTC (8 
 
 **Hallazgos**
 1. **Orilla muy baja con temporal, la guarda del 19/12 no se activa en varios spots** (`bloque_actual` de las 03:00): Lekeitio mar abierto 5,4-5,7 m, periodo de fondo 16 s → orilla 0,9-1,1 m (`coefCosta` 0,184, `orillaFiable` null); Deba 3,7-4,0 → 0,6-0,7; Zumaia 4,9-5,2 → 1,1-1,3; Zarautz 4,0-4,3 → 0,8-1,0; Hondarribia 4,5-4,7 → 0,6-0,7; Suances 5,9-6,2 → 1,1-1,4; Laredo 3,2-3,5 → 0,6-0,8; Santoña (abrigada) y Santander (abrigada) también muy bajos. Es el mismo patrón que `coef-costa.js` quiere evitar (Donostia el 19/12). Causa probable: `functions/_lib/coef-costa-datos.js` no contiene ningún `hsMax` (grep = 0), así que la comprobación «hs ≤ hsMax × 1,2» (`coef-costa.js:208`, `hsOk`) no actúa nunca; solo cuenta el mínimo de 10 etiquetas, que estas cámaras superan. Mientras, Mundaka, Bakio, Sopelana, Plentzia, Getxo, Getaria, Orio, Donostia, Mutriku, Ondarroa y Castro sí salen `fuera_de_calibracion` y enseñan el mar abierto (inconsistencia entre vecinos: Lekeitio 1 m, Ondarroa 3,6-3,9 m con el mismo mar). Falta regenerar el modelo (`aprenderCoefCosta`) para que lleve `hsMax`. No lo he tocado.
-2. **Lluvia (`precipitacion`) null en 19 spots** en el bloque de ahora: Canarias (Las Palmas, Santa Cruz, El Médano, Corralejo) y Portugal (Moledo, Póvoa de Varzim, Matosinhos, Aveiro…). Patrón por zona/proveedor; no he leído el código que lo produce, a revisar.
+2. **Lluvia (`precipitacion`) null en 19 spots** en el bloque de ahora (Canarias y Portugal). Aclarado después leyendo `muestra_completa`: solo es el bloque «12am» (primera hora de la serie en esas zonas, que van una hora por detrás de Madrid); el resto de bloques de esos spots tiene lluvia. La causa es que `precipitation` se toma de `next_1_hours` de la hora ANTERIOR (`functions/_lib/met-norway.js`, ~línea 111) y a las 00:00 local no hay hora anterior. Menor y pasajero (solo de 00:00 a 01:00 local); sin arreglar.
 3. Menor: alturas de marea ligeramente negativas en el Mediterráneo (Palma -0,15, Ciutadella -0,08, Sonbou -0,07, Calpe/Altea -0,01) con rangos de centímetros; el usuario puede ver «-0,1 m».
 4. Ya conocido: `/identificar-captura` con GET sin sesión devuelve 404 con página HTML (la función solo exporta POST).
 
 **Pendiente para la próxima pasada**
 - Propuesta a `scripts/experiencia/sondear.mjs` (no aplicada): añadir a `avisos` los spots con `alturaMarAbierto` ≥ 3 m y `altura` < 30 % de ella con `orillaFiable` distinto de false, y los spots con `precipitacion` null por zona.
 - No comprobé turbidez vieja ni caudales esta vez (ver entrada anterior: Júcar y turbidez de Alicante/Torreblanca).
-- Leer el código de lluvia para Canarias/Portugal.
+- Hecho 2026-12-21: causa de la lluvia (ver hallazgo 2). El hallazgo 1 tiene arreglo en la rama `claude/magical-keller-lltbi9`: `cambioMaterial` de `scripts/oleaje-camaras/medir-espuma.mjs` ignoraba `hsMax` y el modelo no se reescribía desde el 18/12; ahora lo detecta (test añadido). Tras fusionar, la próxima pasada con luz regenera `coef-costa-datos.js`; comprobar `grep -c hsMax`.
 
 
 ## Robot de patrones de uso
