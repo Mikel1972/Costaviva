@@ -1,152 +1,17 @@
 {
- "actualizado": "2026-12-21T12:52:05.017Z",
+ "actualizado": "2026-12-21T23:08:03.235Z",
  "dias": 7,
- "repetidos": [],
+ "repetidos": [
+  {
+   "clave": "hondarribia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "hondarribia"
+   ]
+  }
+ ],
  "avisos": [
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-14T15:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T13:40:48.107Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T15:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-12-14T14:10:10.665Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-14T17:38:01.205Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T18:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T17:38:01.205Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T18:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-14T18:37:39.939Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T18:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-14T18:37:39.939Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T18:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-12-14T18:37:39.939Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T18:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T18:37:39.939Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T21:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-12-14T21:37:33.250Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T21:00",
-   "antes": 0.8,
-   "referencia": 0.6,
-   "visto": "2026-12-14T21:37:33.250Z"
-  },
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.4,
-   "referencia": 0.3,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T06:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T15:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-14T22:37:34.729Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
@@ -1316,6 +1181,51 @@
    "antes": 0.6,
    "referencia": 0.5,
    "visto": "2026-12-21T09:40:26.851Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-21T21:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2026-12-21T13:09:44.366Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-21T15:00",
+   "antes": 1.4,
+   "referencia": 1.2,
+   "visto": "2026-12-21T15:09:50.151Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-21T18:00",
+   "antes": 1.2,
+   "referencia": 1.1,
+   "visto": "2026-12-21T15:09:50.151Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-22T06:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2026-12-21T15:09:50.151Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-22T03:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-21T21:38:33.738Z"
   }
  ]
 }
