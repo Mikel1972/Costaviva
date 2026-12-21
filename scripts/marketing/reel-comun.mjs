@@ -36,7 +36,8 @@ export function elegirClip(forzado = "") {
 
 // plantilla/duracion: otra plantilla con el mismo contrato (preparar y
 // fotograma), p. ej. la del reel del acierto (reel-acierto.mjs, 15 s).
-export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION }) {
+// musica: un estilo de reels-datos/musica.py (p. ej. "pesca"); sin él, audio mudo.
+export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION, musica = null }) {
   const DURACION = duracion;
   const salida = join(RAIZ_REPO, rutaRelativa);
   mkdirSync(dirname(salida), { recursive: true });
@@ -64,8 +65,14 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
     } finally {
       await navegador.close();
     }
+    let audio = ["-f", "lavfi", "-t", String(DURACION), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"];
+    if (musica) {
+      const wav = join(dir, "musica.wav");
+      execFileSync("python3", ["-I", join(__dirname, "reels-datos", "musica.py"), wav, String(DURACION), "0", musica]);
+      audio = ["-i", wav];
+    }
     execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "f%04d.png"),
-      "-f", "lavfi", "-t", String(DURACION), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+      ...audio,
       "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-profile:v", "high", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", salida]);
   } finally {
@@ -82,11 +89,11 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
 // va a Nueva Zelanda (reel-acierto.mjs).
 // variante: el gancho usado (A/B del reel del acierto); llega hasta
 // posts-publicados.jsonl y la medida de las 48 h para compararlas.
-export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null }) {
+export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null, portadaMs = null }) {
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
-    campana, mercado, idioma, ...(variante ? { variante } : {}), clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
+    campana, mercado, idioma, ...(variante ? { variante } : {}), ...(Number.isFinite(portadaMs) ? { portadaMs } : {}), clip: { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true },
   }, null, 2));
   if (!sinRotacionPeces) {
     const rot = leerJson(RUTA_ROTACION_PECES);

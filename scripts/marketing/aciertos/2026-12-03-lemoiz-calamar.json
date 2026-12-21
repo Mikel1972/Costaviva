@@ -18,9 +18,7 @@
     "franja_local": [20, 24],
     "pico": { "desde": "22:45", "hasta": "22:55", "cantidad": 6 },
     "luna": { "iluminada_pct": 31, "fase": "menguante", "sin_luna_en_la_franja": true },
-    "cielo": "despejado",
-    "mar_de_fondo": { "altura_m": 1.2, "dir": "NO", "periodo_s": 12 },
-    "venia_de_mar_fuerte": "2,5 m el 28/11, bajando hasta 1,2 m el 3/12"
+    "cielo": "despejado"
   },
   "frase_lema": {
     "horas": 3,
@@ -50,21 +48,5 @@
     { "id": "pulpo", "motivo": "1 pulpo de ~1 kg en el mismo spot, a las 23:30." }
   ],
   "resaltar_puesto_maximo": 10,
-  "indice_app_en_el_momento": {
-    "_nota": "Lo que guardó la app en tiempo real en el diario (solo lectura, 2026-12-04). Solo referencia: el vídeo enseña el cálculo del motor y no mezcla las dos fuentes en la misma pantalla.",
-    "salida": { "indice": 82, "mejor_especie": "lubina" },
-    "capturas": [
-      { "especie": "pulpo", "hora": "23:30", "indice": 73 },
-      { "especie": "pintarroja", "hora": "00:05", "indice": 73 },
-      { "especie": "pintarroja", "hora": "01:00", "indice": 72 }
-    ]
-  },
-  "anterior": {
-    "fecha": "2026-11-08",
-    "indice": 81,
-    "capturas": ["pulpo", "sargo"],
-    "destacada": { "id": "pulpo", "peso_g": 850 },
-    "fuente": "Diario de la app, mismo spot: pulpo de 850 g a las 23:45 con el índice en 81/100 (mejor especie esa noche: calamar) y sargo de 560 g a la 01:28 con el índice en 81. Índice guardado por la app en el momento de cada captura.",
-    "_nota": "Justifica «otra vez» (coordinador, 2026-12-04). Ojo: 81 es el índice del spot (la mejor especie era el calamar), no la nota del pulpo ni la del sargo."
-  }
+  "_sin_open_meteo": "2026-12-21: se quitaron el índice que guardó la app en el momento (82 en la salida; 73 y 72 en las capturas) y el acierto anterior del 8/11 (índice 81): la app los calculó entonces con datos de Open-Meteo y no hay otra previsión guardada de esos días con la que rehacerlos. Sin «anterior», el reel no dice «otra vez». El mar de fondo y el mar de los días anteriores ya no se escriben a mano: los calcula reel-acierto.mjs de los datos de Copernicus IBI (mar_fondo y ola_max_5_dias_antes del resultado)."
 }

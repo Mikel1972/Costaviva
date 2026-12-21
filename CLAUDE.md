@@ -488,13 +488,45 @@ y respuesta de siempre). Sustituciones de esta PR:
   `OPEN_METEO_API_KEY`, `pedirOpenMeteo` y compañía, un import de
   `open-meteo.js` o `"openmeteo"` como fuente (excepción con motivo:
   `temp-agua-sonda.js`, que clasifica salidas antiguas etiquetadas así).
-- Pendiente de decisión de Mikel: el reel «Acertamos!!»
-  (`scripts/marketing/aciertos/datos/2026-12-03-lemoiz-*.json`) usa datos de
-  Open-Meteo guardados el 2026-12-04; el secret `OPEN_METEO_API_KEY` de
-  GitHub Actions / Cloudflare (si existe) ya no lo lee nadie y se puede borrar.
+- Reel del acierto de Lemoiz **rehecho sin Open-Meteo** (2026-12-21, decisión
+  de Mikel; ver «Reel del acierto sin Open-Meteo» más abajo). El secret
+  `OPEN_METEO_API_KEY` de GitHub Actions / Cloudflare (si existe) ya no lo lee
+  nadie y se puede borrar.
 
 Lo de las secciones de más abajo que hable de Open-Meteo con key, de
 `FUENTE_*` o del ×1,38 está superado por esta.
+
+### Reel del acierto sin Open-Meteo (2026-12-21, Mikel: «rehazlo»)
+
+- **Datos**: `aciertos/datos/<id>-tiempo.json` = ERA5 (bucket público, el
+  adaptador de `functions/_lib/era5.js`; se rehace en local con
+  `node scripts/marketing/aciertos/datos-acierto.mjs tiempo <acierto>`);
+  `-marino.json` = análisis horario de Copernicus IBI, bajado por el workflow
+  manual `acierto-datos.yml` (`descargar-ibi.py --sin-costa --desde --hasta`,
+  cuenta de Copernicus; artefacto `acierto-datos`, se sube a mano). Llevan
+  `fuente`; sin coordenadas. Ventana en `datos.ventana` del acierto.
+- **Lo que cambió con esos datos** (3/12, 22 h): el txipirón sale **58
+  (regular)** a la hora del pico (antes 63, bueno), 66 y 67 (bueno) a las 20
+  y 21 h; ola 1,8 m (antes 1,16), agua 15,1 °C (antes 15,5), mar de fondo
+  1,7 m del NO con periodo **medio** de 10 s (Copernicus no da el de pico).
+  Por la regla de siempre (nota buena a la hora del pico), **no hay
+  «¡Acertamos!»**: B pregunta «¿Lo marcaba nuestro índice?» y enseña la
+  franja hora a hora, a favor / en contra y la nota. Se quitaron el índice
+  guardado por la app esa noche y el acierto «anterior» del 8/11 (los calculó
+  la app con Open-Meteo; no hay otra previsión guardada): no hay «otra vez».
+  Mar de fondo y mar previo salen del cálculo (`mar_fondo`,
+  `ola_max_5_dias_antes`), no a mano.
+- **Plantilla corta de 17 s** (`plantillas/reel-acierto.html`): pregunta
+  arriba sobre banda oscura desde el fotograma 0, resultado enorme 0-3 s,
+  franja 3-7 s con «Mándaselo a quien pesca contigo», a favor/en contra 7-11
+  s, nota 11-15 s, cierre de 2 s «¿Sales esta noche? / Luego dinos si hemos
+  acertado 🎣». Música `pesca` (`montarVideo({ musica })`), portada a 1,5 s
+  (`portadaMs`, llega al contenedor como `thumb_offset`). Pasa `revision.mjs`.
+  Créditos de datos en vídeo y texto (ERA5 CC BY 4.0, Copernicus Marine).
+- MP4 rehecho en `assets/marketing/reels/2026-12-06-acierto-calamar.mp4` (la
+  ruta del Issue #771, ya publicado: el vídeo de Instagram no cambia). Los
+  Issues publicados no se tocan. Guardia: `test/sin-open-meteo.test.js` lee
+  también los JSON de `aciertos/`, sin excepción.
 
 ## Vigía de frescura en rojo: radar, caudales y radar HF (2026-12-14)
 
@@ -2127,7 +2159,7 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
 - **Reel «Acertamos… otra vez!!» (2026-12-04, Mikel)**: `scripts/marketing/reel-acierto.mjs`
   + `plantillas/reel-acierto.html` (9 s desde el 2026-12-04; montado con `montarVideo` de `reel-comun.mjs`).
   Cada acierto es un JSON de `scripts/marketing/aciertos/` (hechos reales; los datos
-  de Open-Meteo del día en `aciertos/datos/`, sin latitud ni longitud; la posición se
+  del día —ERA5 y Copernicus IBI desde el 2026-12-21— en `aciertos/datos/`, sin latitud ni longitud; la posición se
   lee de la entrada de `CALIBRACION.jsonl`). La nota NO se escribe a mano: el motor de
   la app (`calcularVentana`/clasificación de la ventana de actividad) la calcula y la
   deja en `<id>.resultado.json`; `test/reel-acierto.test.js` la recalcula. Gancho

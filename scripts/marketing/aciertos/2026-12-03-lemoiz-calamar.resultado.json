@@ -4,91 +4,101 @@
   "modalidad": "costa",
   "especie": "calamar",
   "hora_referencia": "22",
-  "nota_referencia": 63,
-  "nivel_referencia": "bueno",
-  "acertamos": true,
+  "nota_referencia": 58,
+  "nivel_referencia": "medio",
+  "acertamos": false,
   "motivos_referencia": [
-    "▲▲ agua a 15,5 °C, cerca de su óptimo (13-20)",
+    "▲▲ agua a 15,1 °C, cerca de su óptimo (13-20)",
     "▲▲ de noche",
     "▼▼ viento de levante (NE-E-SE): en el Cantábrico se pesca peor",
-    "▲ marea subiendo",
-    "▼ mar de 1-1,5 m",
-    "▲ presión estable"
+    "▼▼ mar de 1,5-2 m",
+    "▲ marea subiendo"
   ],
+  "en_contra": [
+    "levante",
+    "mar"
+  ],
+  "ola_referencia": 1.8,
+  "mar_fondo": {
+    "altura_m": 1.67,
+    "dir": "NO",
+    "periodo_medio_s": 9.5
+  },
+  "ola_max_5_dias_antes": 3.02,
   "franja": [
     {
       "hora": "20",
-      "nota": 63,
+      "nota": 66,
       "nivel": "bueno",
       "luz": "noche",
       "marea": "subiendo",
-      "nivelMar": -1.03,
-      "tempAgua": 15.5,
-      "ola": 1.16
+      "nivelMar": -0.96,
+      "tempAgua": 15.15,
+      "ola": 1.85
     },
     {
       "hora": "21",
-      "nota": 61,
+      "nota": 67,
       "nivel": "bueno",
       "luz": "noche",
       "marea": "subiendo",
-      "nivelMar": -0.54,
-      "tempAgua": 15.5,
-      "ola": 1.16
+      "nivelMar": -0.41,
+      "tempAgua": 15.12,
+      "ola": 1.82
     },
     {
       "hora": "22",
-      "nota": 63,
-      "nivel": "bueno",
-      "luz": "noche",
-      "marea": "subiendo",
-      "nivelMar": -0.04,
-      "tempAgua": 15.5,
-      "ola": 1.16
-    },
-    {
-      "hora": "23",
-      "nota": 57,
+      "nota": 58,
       "nivel": "medio",
       "luz": "noche",
       "marea": "subiendo",
-      "nivelMar": 0.36,
-      "tempAgua": 15.5,
-      "ola": 1.16
+      "nivelMar": 0.118,
+      "tempAgua": 15.09,
+      "ola": 1.8
+    },
+    {
+      "hora": "23",
+      "nota": 52,
+      "nivel": "medio",
+      "luz": "noche",
+      "marea": "subiendo",
+      "nivelMar": 0.509,
+      "tempAgua": 15.09,
+      "ola": 1.78
     }
   ],
   "curva": [
     {
       "h": 18,
-      "nivelMar": -1.59
+      "nivelMar": -1.618
     },
     {
       "h": 19,
-      "nivelMar": -1.42
+      "nivelMar": -1.393
     },
     {
       "h": 20,
-      "nivelMar": -1.03
+      "nivelMar": -0.96
     },
     {
       "h": 21,
-      "nivelMar": -0.54
+      "nivelMar": -0.41
     },
     {
       "h": 22,
-      "nivelMar": -0.04
+      "nivelMar": 0.118
     },
     {
       "h": 23,
-      "nivelMar": 0.36
+      "nivelMar": 0.509
     },
     {
       "h": 24,
-      "nivelMar": 0.58
+      "nivelMar": 0.664
     },
     {
       "h": 25,
-      "nivelMar": 0.54
+      "nivelMar": 0.544
     }
   ],
   "clasificacion": [
@@ -107,149 +117,149 @@
     {
       "puesto": 3,
       "id": "lisa",
-      "nota": 70,
+      "nota": 61,
       "nivel": "bueno"
     },
     {
       "puesto": 4,
       "id": "congrio",
-      "nota": 68,
-      "nivel": "bueno"
+      "nota": 59,
+      "nivel": "medio"
     },
     {
       "puesto": 5,
       "id": "lenguado",
-      "nota": 68,
-      "nivel": "bueno"
+      "nota": 59,
+      "nivel": "medio"
     },
     {
       "puesto": 6,
-      "id": "calamar",
-      "nota": 63,
-      "nivel": "bueno"
-    },
-    {
-      "puesto": 7,
-      "id": "salmonete",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 8,
-      "id": "faneca",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 9,
-      "id": "abadejo",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 10,
-      "id": "breca",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 11,
-      "id": "cabrilla",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 12,
-      "id": "rodaballo",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 13,
-      "id": "remol",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 14,
-      "id": "rascacio",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 15,
-      "id": "maragota",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 16,
-      "id": "raya",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 17,
-      "id": "chopa",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 18,
-      "id": "mojarra",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 19,
-      "id": "herrera",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 20,
-      "id": "pintarroja",
-      "nota": 59,
-      "nivel": "medio"
-    },
-    {
-      "puesto": 21,
       "id": "sargo",
       "nota": 58,
       "nivel": "medio"
     },
     {
+      "puesto": 7,
+      "id": "calamar",
+      "nota": 58,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 8,
+      "id": "salmonete",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 9,
+      "id": "faneca",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 10,
+      "id": "abadejo",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 11,
+      "id": "breca",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 12,
+      "id": "cabrilla",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 13,
+      "id": "rodaballo",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 14,
+      "id": "remol",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 15,
+      "id": "rascacio",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 16,
+      "id": "maragota",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 17,
+      "id": "raya",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 18,
+      "id": "chopa",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 19,
+      "id": "mojarra",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 20,
+      "id": "herrera",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
+      "puesto": 21,
+      "id": "pintarroja",
+      "nota": 50,
+      "nivel": "medio"
+    },
+    {
       "puesto": 22,
-      "id": "jurel",
-      "nota": 54,
+      "id": "pulpo",
+      "nota": 45,
       "nivel": "medio"
     },
     {
       "puesto": 23,
-      "id": "pulpo",
-      "nota": 50,
+      "id": "jurel",
+      "nota": 44,
       "nivel": "medio"
     }
   ],
   "resaltadas": [
     {
       "id": "calamar",
-      "puesto": 6,
-      "nota": 63,
-      "nivel": "bueno",
+      "puesto": 7,
+      "nota": 58,
+      "nivel": "medio",
       "resaltada": true
     },
     {
       "id": "pintarroja",
-      "puesto": 20,
-      "nota": 59,
+      "puesto": 21,
+      "nota": 50,
       "nivel": "medio",
       "resaltada": false
     },
     {
       "id": "pulpo",
-      "puesto": 23,
-      "nota": 50,
+      "puesto": 22,
+      "nota": 45,
       "nivel": "medio",
       "resaltada": false
     }
@@ -257,6 +267,8 @@
   "luna_motor": "menguante",
   "marea_subiendo_toda_la_franja": true,
   "temp_agua": [
-    15.5
+    15.15,
+    15.12,
+    15.09
   ]
 }

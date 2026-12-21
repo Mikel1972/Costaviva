@@ -221,6 +221,8 @@ function ficherosDeCodigo() {
       const r = join(dir, n);
       if (statSync(join(RAIZ, r)).isDirectory()) recorrer(r);
       else if (/\.(m?js|cjs|html|py|sh|ya?ml|sql|toml)$/.test(n)) out.push(r);
+      // Los datos de los aciertos de los reels también (2026-12-21: sin excepción).
+      else if (/\.json$/.test(n) && r.startsWith("scripts/marketing/aciertos/")) out.push(r);
     }
   };
   for (const d of ["functions", "assets", "scripts", ".github"]) recorrer(d);
@@ -240,6 +242,20 @@ test("guardia: ni un host, ni la key, ni pedirOpenMeteo, ni \"openmeteo\" como f
     if (ETIQUETA.test(txt) && !EXCEPCIONES_ETIQUETA.has(f)) malos.push(`${f}: "openmeteo" como fuente`);
   }
   assert.deepEqual(malos, []);
+});
+
+test("guardia: los aciertos de los reels (datos, resultado y scripts) sin Open-Meteo, sin excepción", () => {
+  const dir = "scripts/marketing/aciertos";
+  const ficheros = ficherosDeCodigo().filter((f) => f.startsWith(`${dir}/`));
+  assert.ok(ficheros.some((f) => f.startsWith(`${dir}/datos/`)), "los datos de los aciertos entran en la guardia");
+  assert.ok(ficheros.includes(`${dir}/datos-acierto.mjs`));
+  for (const f of ficheros.filter((x) => x.startsWith(`${dir}/datos/`))) {
+    const d = JSON.parse(readFileSync(join(RAIZ, f), "utf8"));
+    assert.ok(["era5", "copernicus-ibi", "metno"].includes(d.fuente?.fuente), `${f}: fuente ${d.fuente?.fuente}`);
+    assert.doesNotMatch(JSON.stringify(d), /open.?meteo/i, f);
+  }
+  for (const f of ficheros.filter((x) => x.endsWith(".resultado.json"))) assert.doesNotMatch(readFileSync(join(RAIZ, f), "utf8"), /open.?meteo/i, f);
+  for (const x of EXCEPCIONES_ETIQUETA.keys()) assert.ok(!x.startsWith(dir), `sin excepciones en ${dir}`);
 });
 
 test("guardia: créditos y atribución sin Open-Meteo como fuente actual", () => {
