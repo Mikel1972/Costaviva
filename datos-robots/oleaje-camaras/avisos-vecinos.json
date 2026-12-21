@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T14:39:46.757Z",
+ "actualizado": "2026-12-21T15:09:50.151Z",
  "dias": 7,
  "repetidos": [],
  "avisos": [
@@ -1307,6 +1307,33 @@
    "antes": 0.4,
    "referencia": null,
    "visto": "2026-12-21T13:09:44.366Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-21T15:00",
+   "antes": 1.4,
+   "referencia": 1.2,
+   "visto": "2026-12-21T15:09:50.151Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-21T18:00",
+   "antes": 1.2,
+   "referencia": 1.1,
+   "visto": "2026-12-21T15:09:50.151Z"
+  },
+  {
+   "slug": "zumaia",
+   "camara": "zumaia",
+   "tipo": "bajo",
+   "horaISO": "2026-12-22T06:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2026-12-21T15:09:50.151Z"
   }
  ]
 }
