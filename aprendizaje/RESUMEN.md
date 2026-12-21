@@ -1,11 +1,11 @@
-# Aprendizaje de Costaviva — semana 2026-W51
+# Aprendizaje de Costaviva — semana 2026-W52
 
-Generado el 2026-12-14 por el aprendizaje semanal (sin IA, `aprendizaje-semanal.yml`). Contrato de comun: `estandares/aprendizaje.md`. Detalle técnico en `datos-robots/aprendizaje/`; propuestas en `aprendizaje/propuestas.json`; señales en `aprendizaje/senales.json`.
+Generado el 2026-12-21 por el aprendizaje semanal (sin IA, `aprendizaje-semanal.yml`). Contrato de comun: `estandares/aprendizaje.md`. Detalle técnico en `datos-robots/aprendizaje/`; propuestas en `aprendizaje/propuestas.json`; señales en `aprendizaje/senales.json`.
 
 ## Estado del bucle
 
-- Aprendizaje semanal: corrió el 2026-12-14 (ok). Salidas usadas: 16.
-- Banco de pruebas: 0 salidas recalculadas con el tiempo de su día y 16 con lo que guardó el diario. sin OPEN_METEO_API_KEY: no se recalcula con series (solo términos guardados).
+- Aprendizaje semanal: corrió el 2026-12-21 (ok). Salidas usadas: 16.
+- Banco de pruebas: 0 salidas recalculadas con el tiempo de su día y 16 con lo que guardó el diario.
 - Retadores en la sombra: 3. Reglas con peso ajustado por los datos: 0.
 - Propuestas abiertas: 0. Las decides en el Issue semanal de comun.
 
@@ -29,7 +29,6 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 
 ## Vigilancia de los datos
 
-- Salud de las cámaras: último dato hace 19 h (se espera cada 6 h)
 - el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)
 
 ## Retadores en la sombra
@@ -46,7 +45,7 @@ Se mira, para cada modalidad y cada especie, si pescar cerca de un borde de clor
 
 ## Temperatura del agua: sonda frente al modelo
 
-Quien mide el agua con su sonda la apunta en el diario. Se compara con lo que decía el modelo a esa hora y en ese punto (Open-Meteo, la capa IBI de Copernicus y la boya si se usó), por zona. No cambia nada solo.
+Quien mide el agua con su sonda la apunta en el diario. Se compara con lo que decía el modelo a esa hora y en ese punto (la serie de la salida, la capa IBI de Copernicus y la boya si se usó), por zona. No cambia nada solo.
 - Medidas con sonda: 7.
 - Ninguna zona supera todavía las barreras (30 medidas, 5 personas o más, sesgo de 0,3 °C o más, 3 errores típicos y que se mantenga en las medidas recientes).
 
@@ -63,9 +62,9 @@ Se etiquetan en `etiquetar-olas.html` (admin) o con la rutina de etiquetado.
 
 ## Matriz de momentos
 
-Última exportación 2026-12-13: 37 momentos, 31 publicados (anónimos). Hipótesis en aprendizaje/hipotesis-matriz.json (rutina rutinas/matriz-semanal.md).
-- breca: 3 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
-- cabrilla: 5 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
+Última exportación 2026-12-20: 39 momentos, 33 publicados (anónimos). Hipótesis en aprendizaje/hipotesis-matriz.json (rutina rutinas/matriz-semanal.md).
+- breca: 5 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación); ola mediana 0,75 m con captura y 1,54 en todas las horas.
+- cabrilla: 5 con captura, 1 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
 - calamar: 1 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
 - pintarroja: 2 con captura, 0 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
 - pulpo: 2 con captura, 3 buscándola sin captura, 8 sin saber qué se buscaba (fuera de la comparación).
