@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-20T10:52:36.905Z",
+ "actualizado": "2026-12-21T00:44:59.821Z",
  "nota": "Aprendizaje de los reels (franjas.mjs, sin IA): medias bayesianas hacia la media global (K=3) del alcance a 72 h, la retención y la tasa de compartidos; los borrados cuentan −3. Lo escribe metricas.mjs.",
  "k": 3,
  "referencias": {
   "es": {
-   "alcance": 109,
+   "alcance": 107,
    "retencion": 0.618,
    "tasaCompartidos": 0
   },
@@ -20,7 +20,7 @@
   }
  },
  "mediaGlobal": {
-  "es": -0.095,
+  "es": -0.073,
   "nz": 0.317,
   "pt": 0
  },
@@ -31,7 +31,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "vie 16:58",
-   "puntuacion": -1.251,
+   "puntuacion": -1.227,
    "alcance72": 40,
    "retencion": null,
    "tasaCompartidos": 0
@@ -42,7 +42,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "jue 21:18",
-   "puntuacion": 0.036,
+   "puntuacion": 0.06,
    "alcance72": 112,
    "retencion": null,
    "tasaCompartidos": 0
@@ -53,7 +53,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "sáb 09:05",
-   "puntuacion": -0.075,
+   "puntuacion": -0.05,
    "alcance72": 103,
    "retencion": null,
    "tasaCompartidos": 0
@@ -64,7 +64,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "sáb 09:58",
-   "puntuacion": -0.075,
+   "puntuacion": -0.05,
    "alcance72": 103,
    "retencion": null,
    "tasaCompartidos": 0
@@ -75,7 +75,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "dom 12:54",
-   "puntuacion": -0.1,
+   "puntuacion": -0.076,
    "alcance72": 101,
    "retencion": null,
    "tasaCompartidos": 0
@@ -86,7 +86,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "lun 09:05",
-   "puntuacion": -1.371,
+   "puntuacion": -1.347,
    "alcance72": 36,
    "retencion": null,
    "tasaCompartidos": 0
@@ -97,7 +97,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "mar 09:05",
-   "puntuacion": -1.537,
+   "puntuacion": -1.513,
    "alcance72": 31,
    "retencion": null,
    "tasaCompartidos": 0
@@ -108,7 +108,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "mié 09:05",
-   "puntuacion": -0.062,
+   "puntuacion": -0.037,
    "alcance72": 104,
    "retencion": null,
    "tasaCompartidos": 0
@@ -130,7 +130,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "jue 09:05",
-   "puntuacion": -1.766,
+   "puntuacion": -1.741,
    "alcance72": 25,
    "retencion": null,
    "tasaCompartidos": 0
@@ -141,7 +141,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "sáb 09:05",
-   "puntuacion": -0.666,
+   "puntuacion": -0.642,
    "alcance72": 65,
    "retencion": null,
    "tasaCompartidos": 0
@@ -152,7 +152,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "mar 09:05",
-   "puntuacion": -1.435,
+   "puntuacion": -1.411,
    "alcance72": 34,
    "retencion": null,
    "tasaCompartidos": 0
@@ -163,7 +163,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "jue 09:05",
-   "puntuacion": -0.941,
+   "puntuacion": -0.916,
    "alcance72": 52,
    "retencion": null,
    "tasaCompartidos": 0
@@ -185,7 +185,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "sáb 09:05",
-   "puntuacion": 0.059,
+   "puntuacion": 0.084,
    "alcance72": 114,
    "retencion": null,
    "tasaCompartidos": 0
@@ -196,7 +196,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "mar 09:05",
-   "puntuacion": 0.012,
+   "puntuacion": 0.037,
    "alcance72": 110,
    "retencion": null,
    "tasaCompartidos": 0
@@ -207,7 +207,7 @@
    "mercado": "es",
    "formato": "black",
    "franja": "jue 05:04",
-   "puntuacion": -1.34,
+   "puntuacion": -1.316,
    "alcance72": 37,
    "retencion": null,
    "tasaCompartidos": 0
@@ -218,7 +218,7 @@
    "mercado": "es",
    "formato": "calamar",
    "franja": "vie 14:35",
-   "puntuacion": 1.315,
+   "puntuacion": 1.339,
    "alcance72": 138,
    "retencion": null,
    "tasaCompartidos": 0.725
@@ -240,7 +240,7 @@
    "mercado": "es",
    "formato": "galicia",
    "franja": "dom 14:21",
-   "puntuacion": 0.224,
+   "puntuacion": 0.249,
    "alcance72": 129,
    "retencion": null,
    "tasaCompartidos": 0
@@ -251,7 +251,7 @@
    "mercado": "es",
    "formato": "normas",
    "franja": "mar 09:05",
-   "puntuacion": 0.418,
+   "puntuacion": 0.443,
    "alcance72": 149,
    "retencion": null,
    "tasaCompartidos": 0
@@ -262,7 +262,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "jue 09:05",
-   "puntuacion": 0.667,
+   "puntuacion": 0.692,
    "alcance72": 179,
    "retencion": null,
    "tasaCompartidos": 0
@@ -273,7 +273,7 @@
    "mercado": "es",
    "formato": "black",
    "franja": "jue 19:20",
-   "puntuacion": 0.4,
+   "puntuacion": 0.424,
    "alcance72": 147,
    "retencion": null,
    "tasaCompartidos": 0
@@ -284,7 +284,7 @@
    "mercado": "es",
    "formato": "finde",
    "franja": "vie 09:05",
-   "puntuacion": 0.683,
+   "puntuacion": 0.707,
    "alcance72": 181,
    "retencion": null,
    "tasaCompartidos": 0
@@ -295,7 +295,7 @@
    "mercado": "es",
    "formato": "black",
    "franja": "vie 14:04",
-   "puntuacion": -0.194,
+   "puntuacion": -0.17,
    "alcance72": 94,
    "retencion": null,
    "tasaCompartidos": 0
@@ -317,7 +317,7 @@
    "mercado": "es",
    "formato": "archivo",
    "franja": "sáb 09:05",
-   "puntuacion": 0.436,
+   "puntuacion": 0.461,
    "alcance72": 151,
    "retencion": null,
    "tasaCompartidos": 0
@@ -328,7 +328,7 @@
    "mercado": "es",
    "formato": "region",
    "franja": "lun 13:22",
-   "puntuacion": 0.094,
+   "puntuacion": 0.118,
    "alcance72": 117,
    "retencion": null,
    "tasaCompartidos": 0
@@ -339,7 +339,7 @@
    "mercado": "es",
    "formato": "normas",
    "franja": "mar 09:05",
-   "puntuacion": 0.792,
+   "puntuacion": 0.816,
    "alcance72": 196,
    "retencion": null,
    "tasaCompartidos": 0
@@ -350,7 +350,7 @@
    "mercado": "es",
    "formato": "region",
    "franja": "jue 09:05",
-   "puntuacion": -2.14,
+   "puntuacion": -2.115,
    "alcance72": 17,
    "retencion": null,
    "tasaCompartidos": 0
@@ -361,7 +361,7 @@
    "mercado": "es",
    "formato": "finde",
    "franja": "vie 09:05",
-   "puntuacion": -0.705,
+   "puntuacion": -0.681,
    "alcance72": 63,
    "retencion": null,
    "tasaCompartidos": 0
@@ -383,7 +383,7 @@
    "mercado": "es",
    "formato": "acierto",
    "franja": "vie 19:25",
-   "puntuacion": 0,
+   "puntuacion": 0.024,
    "alcance72": 109,
    "retencion": null,
    "tasaCompartidos": 0
@@ -405,7 +405,7 @@
    "mercado": "es",
    "formato": "visibilidad",
    "franja": "sáb 09:05",
-   "puntuacion": -1.28,
+   "puntuacion": -1.256,
    "alcance72": 39,
    "retencion": null,
    "tasaCompartidos": 0
@@ -416,7 +416,7 @@
    "mercado": "es",
    "formato": "acierto",
    "franja": "dom 13:05",
-   "puntuacion": -0.872,
+   "puntuacion": -0.848,
    "alcance72": 55,
    "retencion": null,
    "tasaCompartidos": 0
@@ -438,7 +438,7 @@
    "mercado": "es",
    "formato": "normas",
    "franja": "mar 09:05",
-   "puntuacion": 1.082,
+   "puntuacion": 1.107,
    "alcance72": 242,
    "retencion": null,
    "tasaCompartidos": 0
@@ -449,7 +449,7 @@
    "mercado": "es",
    "formato": "fondo",
    "franja": "jue 06:14",
-   "puntuacion": 3.018,
+   "puntuacion": 3.043,
    "alcance72": 472,
    "retencion": null,
    "tasaCompartidos": 0.424
@@ -524,85 +524,96 @@
    "alcance72": 9944,
    "retencion": 0.588,
    "tasaCompartidos": 0.724
+  },
+  {
+   "campana": "20261217-reel-hauraki-snapper",
+   "postId": "17920374513481892",
+   "mercado": "es",
+   "formato": "hauraki",
+   "franja": "jue 20:02",
+   "puntuacion": -0.025,
+   "alcance72": 105,
+   "retencion": null,
+   "tasaCompartidos": 0
   }
  ],
  "franjas": {
   "es|vie|tarde": {
    "n": 2,
-   "media": -0.625,
-   "puntuacion": -0.307,
-   "relativa": -0.212,
+   "media": -0.601,
+   "puntuacion": -0.284,
+   "relativa": -0.211,
    "alcance72": 74.5,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|jue|noche": {
-   "n": 1,
-   "media": 0.036,
-   "puntuacion": -0.062,
-   "relativa": 0.033,
-   "alcance72": 112,
+   "n": 2,
+   "media": 0.018,
+   "puntuacion": -0.037,
+   "relativa": 0.036,
+   "alcance72": 108.5,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|sáb|mañana": {
    "n": 6,
-   "media": -0.267,
-   "puntuacion": -0.209,
-   "relativa": -0.115,
+   "media": -0.242,
+   "puntuacion": -0.186,
+   "relativa": -0.113,
    "alcance72": 103,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|dom|mediodía": {
    "n": 4,
-   "media": 0.894,
-   "puntuacion": 0.47,
-   "relativa": 0.565,
+   "media": 0.912,
+   "puntuacion": 0.49,
+   "relativa": 0.563,
    "alcance72": 115,
    "retencion": 0.774,
    "tasaCompartidos": 0
   },
   "es|lun|mañana": {
    "n": 1,
-   "media": -1.371,
-   "puntuacion": -0.414,
-   "relativa": -0.319,
+   "media": -1.347,
+   "puntuacion": -0.391,
+   "relativa": -0.318,
    "alcance72": 36,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|mar|mañana": {
    "n": 6,
-   "media": -0.111,
-   "puntuacion": -0.106,
-   "relativa": -0.011,
+   "media": -0.087,
+   "puntuacion": -0.082,
+   "relativa": -0.009,
    "alcance72": 129.5,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|mié|mañana": {
    "n": 1,
-   "media": -0.062,
-   "puntuacion": -0.087,
-   "relativa": 0.008,
+   "media": -0.037,
+   "puntuacion": -0.064,
+   "relativa": 0.009,
    "alcance72": 104,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|jue|mañana": {
    "n": 7,
-   "media": -0.033,
-   "puntuacion": -0.052,
-   "relativa": 0.043,
+   "media": -0.016,
+   "puntuacion": -0.033,
+   "relativa": 0.04,
    "alcance72": 115.5,
    "retencion": 0.588,
    "tasaCompartidos": 0
   },
   "es|jue|madrugada": {
    "n": 1,
-   "media": -1.34,
-   "puntuacion": -0.406,
+   "media": -1.316,
+   "puntuacion": -0.384,
    "relativa": -0.311,
    "alcance72": 37,
    "retencion": null,
@@ -610,17 +621,17 @@
   },
   "es|vie|mediodía": {
    "n": 2,
-   "media": 0.56,
-   "puntuacion": 0.167,
-   "relativa": 0.262,
+   "media": 0.585,
+   "puntuacion": 0.19,
+   "relativa": 0.263,
    "alcance72": 116,
    "retencion": null,
    "tasaCompartidos": 0.362
   },
   "es|jue|tarde": {
    "n": 1,
-   "media": 0.4,
-   "puntuacion": 0.029,
+   "media": 0.424,
+   "puntuacion": 0.051,
    "relativa": 0.124,
    "alcance72": 147,
    "retencion": null,
@@ -628,18 +639,18 @@
   },
   "es|vie|mañana": {
    "n": 3,
-   "media": -1.007,
-   "puntuacion": -0.551,
-   "relativa": -0.456,
+   "media": -0.991,
+   "puntuacion": -0.532,
+   "relativa": -0.459,
    "alcance72": 122,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "es|lun|mediodía": {
    "n": 1,
-   "media": 0.094,
-   "puntuacion": -0.048,
-   "relativa": 0.047,
+   "media": 0.118,
+   "puntuacion": -0.025,
+   "relativa": 0.048,
    "alcance72": 117,
    "retencion": null,
    "tasaCompartidos": 0
@@ -647,8 +658,8 @@
   "es|sáb|tarde": {
    "n": 1,
    "media": 3.722,
-   "puntuacion": 0.859,
-   "relativa": 0.954,
+   "puntuacion": 0.876,
+   "relativa": 0.949,
    "alcance72": 3488,
    "retencion": 0.618,
    "tasaCompartidos": 0.086
@@ -656,8 +667,8 @@
   "es|dom|tarde": {
    "n": 1,
    "media": -3,
-   "puntuacion": -0.821,
-   "relativa": -0.726,
+   "puntuacion": -0.805,
+   "relativa": -0.732,
    "alcance72": null,
    "retencion": null,
    "tasaCompartidos": null
@@ -702,9 +713,9 @@
  "formatos": {
   "archivo": {
    "n": 20,
-   "media": -0.402,
-   "puntuacion": -0.353,
-   "relativa": -0.33,
+   "media": -0.383,
+   "puntuacion": -0.334,
+   "relativa": -0.327,
    "alcance72": 67,
    "retencion": null,
    "tasaCompartidos": 0
@@ -712,52 +723,52 @@
   "especie": {
    "n": 1,
    "media": -0.7,
-   "puntuacion": -0.192,
-   "relativa": -0.169,
+   "puntuacion": -0.18,
+   "relativa": -0.173,
    "alcance72": 14,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "black": {
    "n": 3,
-   "media": -0.378,
-   "puntuacion": -0.201,
-   "relativa": -0.178,
+   "media": -0.354,
+   "puntuacion": -0.18,
+   "relativa": -0.174,
    "alcance72": 94,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "calamar": {
    "n": 1,
-   "media": 1.315,
-   "puntuacion": 0.311,
-   "relativa": 0.334,
+   "media": 1.339,
+   "puntuacion": 0.33,
+   "relativa": 0.336,
    "alcance72": 138,
    "retencion": null,
    "tasaCompartidos": 0.725
   },
   "galicia": {
    "n": 1,
-   "media": 0.224,
-   "puntuacion": 0.039,
-   "relativa": 0.062,
+   "media": 0.249,
+   "puntuacion": 0.057,
+   "relativa": 0.064,
    "alcance72": 129,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "normas": {
    "n": 3,
-   "media": 0.764,
-   "puntuacion": 0.37,
-   "relativa": 0.394,
+   "media": 0.789,
+   "puntuacion": 0.391,
+   "relativa": 0.398,
    "alcance72": 196,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "finde": {
    "n": 3,
-   "media": -1.007,
-   "puntuacion": -0.515,
+   "media": -0.991,
+   "puntuacion": -0.499,
    "relativa": -0.492,
    "alcance72": 122,
    "retencion": null,
@@ -765,36 +776,36 @@
   },
   "region": {
    "n": 2,
-   "media": -1.023,
-   "puntuacion": -0.423,
-   "relativa": -0.4,
+   "media": -0.999,
+   "puntuacion": -0.403,
+   "relativa": -0.397,
    "alcance72": 67,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "acierto": {
    "n": 4,
-   "media": -0.164,
-   "puntuacion": -0.104,
-   "relativa": -0.08,
+   "media": -0.152,
+   "puntuacion": -0.089,
+   "relativa": -0.083,
    "alcance72": 48.5,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "visibilidad": {
    "n": 1,
-   "media": -1.28,
-   "puntuacion": -0.337,
-   "relativa": -0.314,
+   "media": -1.256,
+   "puntuacion": -0.319,
+   "relativa": -0.312,
    "alcance72": 39,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "fondo": {
    "n": 1,
-   "media": 3.018,
-   "puntuacion": 0.737,
-   "relativa": 0.76,
+   "media": 3.043,
+   "puntuacion": 0.756,
+   "relativa": 0.762,
    "alcance72": 472,
    "retencion": null,
    "tasaCompartidos": 0.424
@@ -802,8 +813,8 @@
   "snapper": {
    "n": 1,
    "media": 3,
-   "puntuacion": 0.733,
-   "relativa": 0.756,
+   "puntuacion": 0.745,
+   "relativa": 0.752,
    "alcance72": 303,
    "retencion": null,
    "tasaCompartidos": 0
@@ -811,8 +822,8 @@
   "sst": {
    "n": 1,
    "media": 3.722,
-   "puntuacion": 0.913,
-   "relativa": 0.936,
+   "puntuacion": 0.926,
+   "relativa": 0.932,
    "alcance72": 3488,
    "retencion": 0.618,
    "tasaCompartidos": 0.086
@@ -820,8 +831,8 @@
   "vacia": {
    "n": 3,
    "media": 1.751,
-   "puntuacion": 0.864,
-   "relativa": 0.887,
+   "puntuacion": 0.872,
+   "relativa": 0.879,
    "alcance72": 20159,
    "retencion": 0.681,
    "tasaCompartidos": 0.617
@@ -829,55 +840,64 @@
   "pargo": {
    "n": 1,
    "media": -3,
-   "puntuacion": -0.767,
-   "relativa": -0.744,
+   "puntuacion": -0.755,
+   "relativa": -0.748,
    "alcance72": null,
    "retencion": null,
    "tasaCompartidos": null
+  },
+  "hauraki": {
+   "n": 1,
+   "media": -0.025,
+   "puntuacion": -0.011,
+   "relativa": -0.005,
+   "alcance72": 105,
+   "retencion": null,
+   "tasaCompartidos": 0
   }
  },
  "formatoBanda": {
   "archivo|laborable|tarde": {
    "n": 1,
-   "media": -1.251,
-   "puntuacion": -0.33,
-   "relativa": -0.307,
+   "media": -1.227,
+   "puntuacion": -0.311,
+   "relativa": -0.305,
    "alcance72": 40,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "archivo|laborable|noche": {
    "n": 1,
-   "media": 0.036,
-   "puntuacion": -0.008,
-   "relativa": 0.015,
+   "media": 0.06,
+   "puntuacion": 0.01,
+   "relativa": 0.017,
    "alcance72": 112,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "archivo|finde|mañana": {
    "n": 9,
-   "media": -0.033,
-   "puntuacion": -0.031,
-   "relativa": -0.008,
+   "media": -0.02,
+   "puntuacion": -0.016,
+   "relativa": -0.01,
    "alcance72": 69,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "archivo|finde|mediodía": {
    "n": 1,
-   "media": -0.1,
-   "puntuacion": -0.042,
-   "relativa": -0.019,
+   "media": -0.076,
+   "puntuacion": -0.024,
+   "relativa": -0.017,
    "alcance72": 101,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "archivo|laborable|mañana": {
    "n": 8,
-   "media": -0.804,
-   "puntuacion": -0.591,
-   "relativa": -0.568,
+   "media": -0.78,
+   "puntuacion": -0.569,
+   "relativa": -0.562,
    "alcance72": 44,
    "retencion": null,
    "tasaCompartidos": 0
@@ -885,61 +905,61 @@
   "especie|laborable|mañana": {
    "n": 1,
    "media": -0.7,
-   "puntuacion": -0.192,
-   "relativa": -0.169,
+   "puntuacion": -0.18,
+   "relativa": -0.173,
    "alcance72": 14,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "black|laborable|madrugada": {
    "n": 1,
-   "media": -1.34,
-   "puntuacion": -0.352,
-   "relativa": -0.329,
+   "media": -1.316,
+   "puntuacion": -0.334,
+   "relativa": -0.327,
    "alcance72": 37,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "calamar|laborable|mediodía": {
    "n": 1,
-   "media": 1.315,
-   "puntuacion": 0.311,
-   "relativa": 0.334,
+   "media": 1.339,
+   "puntuacion": 0.33,
+   "relativa": 0.336,
    "alcance72": 138,
    "retencion": null,
    "tasaCompartidos": 0.725
   },
   "galicia|finde|mediodía": {
    "n": 1,
-   "media": 0.224,
-   "puntuacion": 0.039,
-   "relativa": 0.062,
+   "media": 0.249,
+   "puntuacion": 0.057,
+   "relativa": 0.064,
    "alcance72": 129,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "normas|laborable|mañana": {
    "n": 3,
-   "media": 0.764,
-   "puntuacion": 0.37,
-   "relativa": 0.394,
+   "media": 0.789,
+   "puntuacion": 0.391,
+   "relativa": 0.398,
    "alcance72": 196,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "black|laborable|tarde": {
    "n": 1,
-   "media": 0.4,
-   "puntuacion": 0.083,
-   "relativa": 0.106,
+   "media": 0.424,
+   "puntuacion": 0.101,
+   "relativa": 0.108,
    "alcance72": 147,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "finde|laborable|mañana": {
    "n": 3,
-   "media": -1.007,
-   "puntuacion": -0.515,
+   "media": -0.991,
+   "puntuacion": -0.499,
    "relativa": -0.492,
    "alcance72": 122,
    "retencion": null,
@@ -947,36 +967,36 @@
   },
   "black|laborable|mediodía": {
    "n": 1,
-   "media": -0.194,
-   "puntuacion": -0.066,
-   "relativa": -0.043,
+   "media": -0.17,
+   "puntuacion": -0.047,
+   "relativa": -0.041,
    "alcance72": 94,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "region|laborable|mediodía": {
    "n": 1,
-   "media": 0.094,
-   "puntuacion": 0.006,
-   "relativa": 0.029,
+   "media": 0.118,
+   "puntuacion": 0.025,
+   "relativa": 0.031,
    "alcance72": 117,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "region|laborable|mañana": {
    "n": 1,
-   "media": -2.14,
-   "puntuacion": -0.552,
-   "relativa": -0.529,
+   "media": -2.115,
+   "puntuacion": -0.534,
+   "relativa": -0.527,
    "alcance72": 17,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "acierto|laborable|tarde": {
    "n": 1,
-   "media": 0,
-   "puntuacion": -0.017,
-   "relativa": 0.006,
+   "media": 0.024,
+   "puntuacion": 0.001,
+   "relativa": 0.008,
    "alcance72": 109,
    "retencion": null,
    "tasaCompartidos": 0
@@ -984,26 +1004,26 @@
   "acierto|finde|mañana": {
    "n": 1,
    "media": 0.415,
-   "puntuacion": 0.086,
-   "relativa": 0.11,
+   "puntuacion": 0.099,
+   "relativa": 0.105,
    "alcance72": 42,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "visibilidad|finde|mañana": {
    "n": 1,
-   "media": -1.28,
-   "puntuacion": -0.337,
-   "relativa": -0.314,
+   "media": -1.256,
+   "puntuacion": -0.319,
+   "relativa": -0.312,
    "alcance72": 39,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "acierto|finde|mediodía": {
    "n": 1,
-   "media": -0.872,
-   "puntuacion": -0.235,
-   "relativa": -0.212,
+   "media": -0.848,
+   "puntuacion": -0.217,
+   "relativa": -0.21,
    "alcance72": 55,
    "retencion": null,
    "tasaCompartidos": 0
@@ -1011,17 +1031,17 @@
   "acierto|laborable|mañana": {
    "n": 1,
    "media": -0.198,
-   "puntuacion": -0.067,
-   "relativa": -0.044,
+   "puntuacion": -0.054,
+   "relativa": -0.048,
    "alcance72": 24,
    "retencion": null,
    "tasaCompartidos": 0
   },
   "fondo|laborable|mañana": {
    "n": 1,
-   "media": 3.018,
-   "puntuacion": 0.737,
-   "relativa": 0.76,
+   "media": 3.043,
+   "puntuacion": 0.756,
+   "relativa": 0.762,
    "alcance72": 472,
    "retencion": null,
    "tasaCompartidos": 0.424
@@ -1029,8 +1049,8 @@
   "snapper|laborable|madrugada": {
    "n": 1,
    "media": 3,
-   "puntuacion": 0.733,
-   "relativa": 0.756,
+   "puntuacion": 0.745,
+   "relativa": 0.752,
    "alcance72": 303,
    "retencion": null,
    "tasaCompartidos": 0
@@ -1038,8 +1058,8 @@
   "sst|finde|tarde": {
    "n": 1,
    "media": 3.722,
-   "puntuacion": 0.913,
-   "relativa": 0.936,
+   "puntuacion": 0.926,
+   "relativa": 0.932,
    "alcance72": 3488,
    "retencion": 0.618,
    "tasaCompartidos": 0.086
@@ -1047,8 +1067,8 @@
   "vacia|finde|mediodía": {
    "n": 1,
    "media": 4.325,
-   "puntuacion": 1.064,
-   "relativa": 1.087,
+   "puntuacion": 1.076,
+   "relativa": 1.083,
    "alcance72": 30374,
    "retencion": 0.774,
    "tasaCompartidos": 0.51
@@ -1056,8 +1076,8 @@
   "pargo|finde|tarde": {
    "n": 1,
    "media": -3,
-   "puntuacion": -0.767,
-   "relativa": -0.744,
+   "puntuacion": -0.755,
+   "relativa": -0.748,
    "alcance72": null,
    "retencion": null,
    "tasaCompartidos": null
@@ -1065,11 +1085,20 @@
   "vacia|laborable|mañana": {
    "n": 2,
    "media": 0.464,
-   "puntuacion": 0.172,
-   "relativa": 0.195,
+   "puntuacion": 0.182,
+   "relativa": 0.188,
    "alcance72": 9944,
    "retencion": 0.588,
    "tasaCompartidos": 0.724
+  },
+  "hauraki|laborable|noche": {
+   "n": 1,
+   "media": -0.025,
+   "puntuacion": -0.011,
+   "relativa": -0.005,
+   "alcance72": 105,
+   "retencion": null,
+   "tasaCompartidos": 0
   }
  }
 }
