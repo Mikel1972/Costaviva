@@ -1,44 +1,8 @@
 {
- "actualizado": "2026-12-21T10:09:37.306Z",
+ "actualizado": "2026-12-21T10:39:43.543Z",
  "dias": 7,
  "repetidos": [],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T10:09:44.198Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T12:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T10:09:44.198Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T15:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T10:09:44.198Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-14T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-14T10:09:44.198Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",

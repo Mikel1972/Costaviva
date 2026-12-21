@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-21T10:07:54.539Z",
- "lineasHistorial": 19116,
+ "fecha": "2026-12-21T10:37:59.681Z",
+ "lineasHistorial": 19125,
  "etiquetas": 3340,
  "etiquetasClaude": 475,
  "calibracion": {
@@ -62,9 +62,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4265,
+   "a": 2.4269,
    "p": 0.5,
-   "n": 1800,
+   "n": 1801,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 59,
    "franjasClaude": [
@@ -121,23 +121,23 @@
    "correlacion": 0.197
   },
   "zumaia/c": {
-   "a": 1.6676,
+   "a": 1.6775,
    "p": 0.5,
-   "n": 17,
+   "n": 18,
    "nEtiquetas": 7,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 7,
+   "dias": 8,
    "hMin": 0.75,
    "hMax": 3.59,
-   "errorRel": 0.861,
+   "errorRel": 0.851,
    "pocosDatos": false,
-   "correlacion": -0.39
+   "correlacion": -0.392
   },
   "zumaia/a": {
-   "a": 2.6862,
+   "a": 2.6837,
    "p": 0.5,
-   "n": 159,
+   "n": 160,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 7,
    "franjasClaude": [
@@ -154,7 +154,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.041
+   "correlacion": 0.042
   },
   "deba/rompiente": {
    "a": 2.4037,
@@ -211,9 +211,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.5944,
+   "a": 1.5975,
    "p": 0.5,
-   "n": 346,
+   "n": 347,
    "nEtiquetas": 111,
    "nEtiquetasClaude": 32,
    "franjasClaude": [
@@ -241,17 +241,17 @@
     "2026-12-18T12",
     "2026-12-19T12"
    ],
-   "dias": 69,
+   "dias": 70,
    "hMin": 0.27,
    "hMax": 4.62,
-   "errorRel": 0.846,
+   "errorRel": 0.85,
    "pocosDatos": false,
-   "correlacion": -0.047
+   "correlacion": -0.051
   },
   "sopelana/principal": {
-   "a": 2.2097,
+   "a": 2.2091,
    "p": 0.5,
-   "n": 426,
+   "n": 427,
    "nEtiquetas": 141,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -281,7 +281,7 @@
    "hMax": 4.62,
    "errorRel": 0.991,
    "pocosDatos": false,
-   "correlacion": 0.158
+   "correlacion": 0.159
   },
   "berria/principal": {
    "a": 74.2857,
@@ -614,8 +614,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.551,
-    "pares": 1033
+    "ruido": 0.55,
+    "pares": 1034
    }
   },
   "getaria": {
@@ -631,7 +631,7 @@
    "motivo": "49 etiquetas",
    "ruido": {
     "ruido": 0.684,
-    "pares": 50
+    "pares": 51
    }
   },
   "deba": {
@@ -747,10 +747,10 @@
    "cerca": -0.288
   },
   "zumaia": {
-   "n": 37,
+   "n": 38,
    "suficiente": false,
-   "lineas": -0.002,
-   "cerca": -0.086
+   "lineas": -0.003,
+   "cerca": -0.088
   },
   "nz-napier": {
    "n": 29,
