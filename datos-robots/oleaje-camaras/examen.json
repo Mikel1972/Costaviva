@@ -1,25 +1,11 @@
 {
- "generado": "2026-12-21T13:09:45.649Z",
+ "generado": "2026-12-21T13:40:28.251Z",
  "tolerancia": 0.3,
  "resumen": {
   "examenes": 760,
   "suspensos": 9
  },
  "suspensos24h": [
-  {
-   "fecha": "2026-12-20T13:34:17.000Z",
-   "camara": "castrourdiales",
-   "spot": "castrourdiales",
-   "banda": "0.5-1",
-   "mostrado": [
-    6.3,
-    6.6
-   ],
-   "fuente": "modelo",
-   "error": 5.45,
-   "suspenso": true,
-   "por": "claude"
-  },
   {
    "fecha": "2026-12-20T14:07:24.000Z",
    "camara": "castrourdiales",
