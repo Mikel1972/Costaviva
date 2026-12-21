@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T00:07:32.594Z",
+ "actualizado": "2026-12-21T00:37:41.895Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,24 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-15T00:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-14T00:37:33.449Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "alto",
-   "horaISO": "2026-12-14T06:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-14T00:37:33.449Z"
-  },
   {
    "slug": "bakio",
    "camara": "bakio",
