@@ -2404,3 +2404,4 @@
 {"grabado":"2026-12-21T07:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-21T03:26:37Z","hs":1.14,"hmax":1.83,"tp":15.4,"tm02":5.1,"t_agua":17}
 {"grabado":"2026-12-21T07:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-21T03:56:37Z","hs":1.11,"hmax":1.55,"tp":15.4,"tm02":5.3,"t_agua":17}
 {"grabado":"2026-12-21T07:00:00Z","boya":"Faro-coast-buoy","nombre":"Faro (costera, PT)","hora":"2026-12-21T04:26:37Z","hs":1.11,"hmax":2.05,"tp":7.1,"tm02":5.4,"t_agua":17.1}
+{"grabado":"2026-12-21T07:30:00Z","boya":"PT-nazare-costeira","nombre":"Nazaré (costeira, PT)","hora":"2026-12-21T07:00:00Z","hs":5.1,"tp":15.1,"dir":322,"t_agua":15.6}
