@@ -7164,6 +7164,31 @@ Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad
 - Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
 - Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
 
+### 2026-12-21 08:35 UTC — robot de experiencia de usuario (rutina)
+
+Datos: `datos-robots/experiencia/ultima.json`, generado 2026-12-21 00:35 UTC (8 h, fresco). Día de temporal (mar de fondo NW de 16 s, mar abierto 4-6 m en el Cantábrico y Portugal).
+
+**Qué miré**
+- 105 spots de `todos_compactos` (marea, presión, bloque de ahora), rango de marea por zona, huecos por campo, `orillaFiable` y orilla frente a mar abierto, casos límite, /luna y el diario de prueba.
+
+**Todo bien**
+- Diario: lo guardado coincide con lo enviado (`diferencias: []`), B no ve ni puede borrar la salida de A, y se borró (204, ya no existe).
+- Sin errores en spots (`spots_con_error: []`), 0 spots sin marea ni presión, coeficientes entre 20 y 79 (coherente con luna al 90 %, cuarto creciente cerca de llena), agua de 13,5 °C (Cangas) a 21,9 °C (El Médano), coherente con diciembre.
+- Mareas: Cantábrico 3,2-3,3 m de rango, Mediterráneo 0,02-0,2 m. Lekeitio→Bilbao 43 km, referencia coherente.
+- Casos límite con 400/404 claros en JSON. /luna coherente (salida 14:56, culminación 22:54, puesta 05:43).
+
+**Hallazgos**
+1. **Orilla muy baja con temporal, la guarda del 19/12 no se activa en varios spots** (`bloque_actual` de las 03:00): Lekeitio mar abierto 5,4-5,7 m, periodo de fondo 16 s → orilla 0,9-1,1 m (`coefCosta` 0,184, `orillaFiable` null); Deba 3,7-4,0 → 0,6-0,7; Zumaia 4,9-5,2 → 1,1-1,3; Zarautz 4,0-4,3 → 0,8-1,0; Hondarribia 4,5-4,7 → 0,6-0,7; Suances 5,9-6,2 → 1,1-1,4; Laredo 3,2-3,5 → 0,6-0,8; Santoña (abrigada) y Santander (abrigada) también muy bajos. Es el mismo patrón que `coef-costa.js` quiere evitar (Donostia el 19/12). Causa probable: `functions/_lib/coef-costa-datos.js` no contiene ningún `hsMax` (grep = 0), así que la comprobación «hs ≤ hsMax × 1,2» (`coef-costa.js:208`, `hsOk`) no actúa nunca; solo cuenta el mínimo de 10 etiquetas, que estas cámaras superan. Mientras, Mundaka, Bakio, Sopelana, Plentzia, Getxo, Getaria, Orio, Donostia, Mutriku, Ondarroa y Castro sí salen `fuera_de_calibracion` y enseñan el mar abierto (inconsistencia entre vecinos: Lekeitio 1 m, Ondarroa 3,6-3,9 m con el mismo mar). Falta regenerar el modelo (`aprenderCoefCosta`) para que lleve `hsMax`. No lo he tocado.
+2. **Lluvia (`precipitacion`) null en 19 spots** en el bloque de ahora: Canarias (Las Palmas, Santa Cruz, El Médano, Corralejo) y Portugal (Moledo, Póvoa de Varzim, Matosinhos, Aveiro…). Patrón por zona/proveedor; no he leído el código que lo produce, a revisar.
+3. Menor: alturas de marea ligeramente negativas en el Mediterráneo (Palma -0,15, Ciutadella -0,08, Sonbou -0,07, Calpe/Altea -0,01) con rangos de centímetros; el usuario puede ver «-0,1 m».
+4. Ya conocido: `/identificar-captura` con GET sin sesión devuelve 404 con página HTML (la función solo exporta POST).
+
+**Pendiente para la próxima pasada**
+- Propuesta a `scripts/experiencia/sondear.mjs` (no aplicada): añadir a `avisos` los spots con `alturaMarAbierto` ≥ 3 m y `altura` < 30 % de ella con `orillaFiable` distinto de false, y los spots con `precipitacion` null por zona.
+- No comprobé turbidez vieja ni caudales esta vez (ver entrada anterior: Júcar y turbidez de Alicante/Torreblanca).
+- Leer el código de lluvia para Canarias/Portugal.
+
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
