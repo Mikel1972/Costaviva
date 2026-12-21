@@ -15,5 +15,63 @@
   "primera_vez": "AAAA-MM-DD",
   "ultima_revision": "AAAA-MM-DD"
  },
- "hipotesis": []
+ "hipotesis": [
+  {
+   "id": "matriz-breca-embarcacion-dia-luna-creciente",
+   "especie": "breca",
+   "fase": "todo el año (capturas de octubre y diciembre, embarcación, Cantábrico)",
+   "condicion": {
+    "texto": "Desde embarcación, de día y con la luna creciente",
+    "reglas": [
+     {
+      "variable": "c.sol",
+      "op": "==",
+      "valor": "dia"
+     },
+     {
+      "variable": "luna",
+      "op": "creciente",
+      "valor": null
+     }
+    ]
+   },
+   "a_favor": 4,
+   "en_contra": 0,
+   "con_captura_sin_cumplirla": 1,
+   "personas": 1,
+   "linea_base": "9,7 % de todas las horas de esos spots y meses (72 de 744); con captura, 80 % (4 de 5): z = 5,3, q = 0,003 (relaciones_sin_ia, fiabilidad baja)",
+   "falta_para_proponer": "momentos 5 de 80; con captura 5 de 15; sin captura buscando breca 0 de 15; personas 1 de 5; fuera de muestra sin comprobar (sin fechas). Además: las 5 capturas salen de unas 2-3 jornadas (mismo mes y franja), así que no son 5 casos independientes; y «de día» refleja sobre todo cuándo se sale en barco, no a la breca: la línea base debería ser las horas en que se pesca, no todas las horas.",
+   "estado": "abierta",
+   "primera_vez": "2026-12-21",
+   "ultima_revision": "2026-12-21"
+  }
+ ],
+ "revisiones": [
+  {
+   "fecha": "2026-12-14",
+   "exportacion": "2026-12-13",
+   "momentos": 37,
+   "publicados": 31,
+   "resultado": "sin hipótesis nuevas: no hay datos suficientes (traída de la PR #895, sin fusionar)",
+   "motivos": [
+    "Las filas solo traían variables astronómicas; sin serie del spot ni línea base (todas_las_horas)."
+   ]
+  },
+  {
+   "fecha": "2026-12-21",
+   "exportacion": "2026-12-20",
+   "momentos": 39,
+   "publicados": 33,
+   "resultado": "una hipótesis abierta (breca de día con luna creciente), lejos de los mínimos; ninguna propuesta",
+   "motivos": [
+    "Mejora: ya hay línea base (todas_las_horas, 264-744 horas) y 2 filas con la serie completa (ola, viento, presión, marea, «antes»). Las otras 31 siguen solo con coeficiente, luna, sol y horas de luz: la serie del spot sigue sin llegar a casi ningún momento.",
+    "Los índices por especie llegan en 13 filas, pero casi todos valen 50 (neutro): no ayudan a separar nada todavía.",
+    "Capturas por especie: cabrilla 5, breca 5, pintarroja 2, pulpo 2, calamar 1, sargo 1, congrio 1 (oculto, < 3 personas). Ninguna llega a 15 con captura.",
+    "Esfuerzo sin captura buscando la especie: 1 salida declarada sin nada (sin especie concreta) y los deducidos de pintarroja (2) y pulpo (3). Ninguna especie llega a 15 sin captura.",
+    "10 de 33 filas con objetivo desconocido (7 salidas sin nada y 3 picadas): no cuentan en contra de nadie.",
+    "Personas: 1 (las filas de otros, retenidas por k = 5).",
+    "fraccion_prueba: la exportación no lleva fecha; no se puede comprobar el signo en el 30 % más reciente."
+   ]
+  }
+ ]
 }
