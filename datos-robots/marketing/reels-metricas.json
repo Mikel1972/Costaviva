@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T12:44:14.387Z",
+ "actualizado": "2026-12-22T16:58:22.367Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -1691,16 +1691,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 13687,
-    "alcance": 10604,
-    "guardados": 66,
-    "compartidos": 74,
-    "interacciones": 311,
-    "visionado_medio_ms": 15254,
+    "reproducciones": 14125,
+    "alcance": 10973,
+    "guardados": 69,
+    "compartidos": 75,
+    "interacciones": 319,
+    "visionado_medio_ms": 15230,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T13:01:34.103Z",
-   "edadHoras": 100,
+   "medidoEn": "2026-12-22T16:58:22.367Z",
+   "edadHoras": 128,
    "final": false,
    "formato": "vacia",
    "zona": "cantabria",
@@ -1717,9 +1717,9 @@
    },
    "duracionS": 26,
    "derivadas": {
-    "tasaCompartidos": 0.698,
-    "tasaGuardados": 0.622,
-    "retencion": 0.587
+    "tasaCompartidos": 0.683,
+    "tasaGuardados": 0.629,
+    "retencion": 0.586
    }
   },
   {
@@ -1821,16 +1821,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 35917,
-    "alcance": 27201,
+    "reproducciones": 36153,
+    "alcance": 27382,
     "guardados": 34,
     "compartidos": 106,
-    "interacciones": 300,
-    "visionado_medio_ms": 11756,
+    "interacciones": 301,
+    "visionado_medio_ms": 11728,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T13:01:34.103Z",
-   "edadHoras": 73,
+   "medidoEn": "2026-12-22T16:58:22.367Z",
+   "edadHoras": 101,
    "final": false,
    "formato": "temporal",
    "zona": "galicia-rias-baixas",
@@ -1847,9 +1847,9 @@
    },
    "duracionS": 16.5,
    "derivadas": {
-    "tasaCompartidos": 0.39,
-    "tasaGuardados": 0.125,
-    "retencion": 0.712
+    "tasaCompartidos": 0.387,
+    "tasaGuardados": 0.124,
+    "retencion": 0.711
    }
   },
   {
@@ -2104,15 +2104,6 @@
    "postId": "17870845167675628",
    "issueNumber": "877",
    "publicadoEn": "2026-12-20T08:09:50.945Z",
-   "medidas": {
-    "reproducciones": 4298,
-    "alcance": 3624,
-    "guardados": 5,
-    "compartidos": 7,
-    "interacciones": 36,
-    "visionado_medio_ms": 9197,
-    "seguidores": null
-   },
    "hitos": {
     "h24": {
      "reproducciones": 4298,
@@ -2125,11 +2116,20 @@
      "edadHoras": 29,
      "tasaCompartidos": 0.193,
      "tasaGuardados": 0.138,
-     "retencion": 0.4
+     "retencion": 0.383
     }
    },
-   "medidoEn": "2026-12-21T13:01:34.103Z",
-   "edadHoras": 29,
+   "medidas": {
+    "reproducciones": 4854,
+    "alcance": 4075,
+    "guardados": 5,
+    "compartidos": 7,
+    "interacciones": 40,
+    "visionado_medio_ms": 9081,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-22T16:58:22.367Z",
+   "edadHoras": 57,
    "final": false,
    "formato": "vacia",
    "zona": "asturias",
@@ -2144,11 +2144,11 @@
     "hora": "09:09",
     "banda": "mañana"
    },
-   "duracionS": 23,
+   "duracionS": 24,
    "derivadas": {
-    "tasaCompartidos": 0.193,
-    "tasaGuardados": 0.138,
-    "retencion": 0.4
+    "tasaCompartidos": 0.172,
+    "tasaGuardados": 0.123,
+    "retencion": 0.378
    }
   },
   {
@@ -2390,7 +2390,7 @@
    },
    {
     "campana": "20261225-reel-datos-vacia-cantabria",
-    "puntuacion": 9.238
+    "puntuacion": 9.282
    },
    {
     "campana": "20261217-reel-hauraki-snapper",
@@ -2398,7 +2398,7 @@
    },
    {
     "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
-    "puntuacion": 10.441
+    "puntuacion": 10.449
    },
    {
     "campana": "20261217-reel-datos-faros-costa-da-morte",
@@ -2418,7 +2418,7 @@
    },
    {
     "campana": "20261218-reel-datos-vacia-asturias",
-    "puntuacion": 7.204
+    "puntuacion": 7.37
    },
    {
     "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
@@ -2520,8 +2520,8 @@
    },
    "vacia": {
     "n": 5,
-    "media": 5.292,
-    "puntuacion": 4.41
+    "media": 5.334,
+    "puntuacion": 4.445
    },
    "hauraki": {
     "n": 1,
@@ -2530,8 +2530,8 @@
    },
    "temporal": {
     "n": 4,
-    "media": 6.395,
-    "puntuacion": 5.116
+    "media": 6.397,
+    "puntuacion": 5.117
    },
    "faros": {
     "n": 1,
@@ -2562,13 +2562,13 @@
    },
    "vacia|cantabria|es": {
     "n": 2,
-    "media": 3.119,
-    "puntuacion": 2.079
+    "media": 3.141,
+    "puntuacion": 2.094
    },
    "temporal|galicia-rias-baixas|es": {
     "n": 2,
-    "media": 3.721,
-    "puntuacion": 2.48
+    "media": 3.725,
+    "puntuacion": 2.483
    },
    "faros|costa-da-morte|es": {
     "n": 1,
@@ -2592,8 +2592,8 @@
    },
    "vacia|asturias|es": {
     "n": 1,
-    "media": 7.204,
-    "puntuacion": 3.602
+    "media": 7.37,
+    "puntuacion": 3.685
    },
    "temporal|costa-norte-lubina|es": {
     "n": 1,
@@ -2614,13 +2614,13 @@
    },
    "vacia:vaciar": {
     "n": 4,
-    "media": 7.365,
-    "puntuacion": 5.892
+    "media": 7.417,
+    "puntuacion": 5.934
    },
    "temporal:pico": {
     "n": 1,
-    "media": 10.441,
-    "puntuacion": 5.221
+    "media": 10.449,
+    "puntuacion": 5.225
    },
    "faros:faros": {
     "n": 1,
