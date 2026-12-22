@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-22T12:07:54.494Z",
- "lineasHistorial": 19388,
+ "fecha": "2026-12-22T12:32:18.515Z",
+ "lineasHistorial": 19399,
  "etiquetas": 3359,
  "etiquetasClaude": 494,
  "calibracion": {
@@ -62,9 +62,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4356,
+   "a": 2.4367,
    "p": 0.5,
-   "n": 1821,
+   "n": 1822,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 62,
    "franjasClaude": [
@@ -120,7 +120,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.196
+   "correlacion": 0.195
   },
   "zumaia/c": {
    "a": 1.7158,
@@ -137,9 +137,9 @@
    "correlacion": -0.349
   },
   "zumaia/a": {
-   "a": 2.6845,
+   "a": 2.6885,
    "p": 0.5,
-   "n": 165,
+   "n": 166,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -326,9 +326,9 @@
    "correlacion": -0.028
   },
   "berria/dinamico": {
-   "a": 2.0399,
+   "a": 2.0398,
    "p": 0.5,
-   "n": 925,
+   "n": 926,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 33,
    "franjasClaude": [
@@ -359,7 +359,7 @@
    "hMax": 4.73,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.171
+   "correlacion": 0.172
   },
   "mutriku/principal": {
    "a": 1.7261,
@@ -622,8 +622,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.566,
-    "pares": 1050
+    "ruido": 0.567,
+    "pares": 1051
    }
   },
   "getaria": {
@@ -686,8 +686,8 @@
    "sustituye": true,
    "motivo": "314 etiquetas",
    "ruido": {
-    "ruido": 0.879,
-    "pares": 327
+    "ruido": 0.866,
+    "pares": 328
    }
   },
   "castrourdiales": {
@@ -737,16 +737,16 @@
    "cerca": -0.034
   },
   "castrourdiales": {
-   "n": 49,
+   "n": 50,
    "suficiente": false,
-   "lineas": -0.256,
-   "cerca": 0.311
+   "lineas": -0.216,
+   "cerca": 0.324
   },
   "hondarribia": {
-   "n": 99,
+   "n": 100,
    "suficiente": true,
-   "lineas": 0.063,
-   "cerca": 0.272
+   "lineas": 0.073,
+   "cerca": 0.279
   },
   "zarautz": {
    "n": 47,
@@ -785,10 +785,10 @@
    "cerca": -0.188
   },
   "bakio": {
-   "n": 94,
+   "n": 95,
    "suficiente": true,
-   "lineas": -0.056,
-   "cerca": -0.168
+   "lineas": -0.045,
+   "cerca": -0.162
   },
   "donostia": {
    "n": 21,
