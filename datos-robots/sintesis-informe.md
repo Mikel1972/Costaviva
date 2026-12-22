@@ -1,18 +1,17 @@
-<!-- SINTESIS fecha=2026-12-21 hasta_commit=9b6a2d1b1f6154063e9f12935a08fe505e8314c6 -->
+<!-- SINTESIS fecha=2026-12-22 hasta_commit=96217b47312788a1de0bcf9dff9cce9016124a3e -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-El robot de cámaras caídas pasó el 20 y el 21/12. Siguen en rojo **Orio** (desde el 16/12) y **Deba** (desde el 20/12): sus streams de la Diputación de Gipuzkoa dan 404 mientras Zarautz y Hondarribia dan 200, así que es una caída del dueño, sin URL movida; conviene vigilar si se extiende a más playas. **Sopelana** (IPCamLive) estaba apagada en el origen el 20/12 (`streamavailable: 0`) y el 21/12 ya no figura en rojo. La cámara de Windy en Cambrils sigue inactiva. Pasaia y Bakio son noche, y Mundaka es una avería ya conocida. Sin cambios de código. Pendiente: retirar las cámaras Windy inactivas, buscar sustituta para Orio y Deba y revisar Pasaia de día.
-El buscador de fuentes (domingo 20/12, corrientes marinas) no encontró novedades: los radares HF siguen al día (EUSKOOS con último dato del 19/12, DeltaEbro, ICATMAR, Ibiza y Gibraltar) y Cantabria sigue sin red de radar.
+Hubo dos pasadas de robots en ROBOT.md. El robot de cámaras caídas (05:45 UTC) usó `camaras-estado.json` de las 03:03 UTC: Orio vuelve a emitir (la Diputación la restableció; la app la recupera sola), Deba sigue en 404 por caída del dueño, y Getxo (Ereaga) lleva ~19 h de día con la imagen parada por avería en origen. Dos cámaras de Windy (Westport NZ y 1232544942) siguen inactivas y aún no se han retirado del código. Pasaia y Bakio están en noche; Mundaka sigue con su avería conocida. El robot buscador de fuentes (05:55 UTC, martes: caudal y monte) solo hizo comprobaciones HTTP, sin cambios de código.
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** el 21/12 se probaron variantes del nombre del stream de Orio y Deba en streamlock, sin éxito. No hay términos de webcams nuevos ni tipo de dueño nuevo en el texto.
+**Términos de búsqueda:** el texto no menciona términos de webcams probados esta vez.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy.
-**Robot de patrones de uso:** no le tocaba pasar esta semana.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes) y no hay entrada suya.
+**Robot de patrones de uso:** no le tocaba pasar esta semana (corre los sábados).
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Sin entradas nuevas de buenas prácticas de otras apps ni de estudios institucionales en las últimas 24 h.
-**Robot de especies:** no le tocaba pasar hoy.
+El robot buscador de fuentes revisó caudales y estaciones de monte: MeteoGalicia (estaciones 200; la consulta de últimos 10 min sin parámetros da error y la licencia sigue pendiente de Mikel), IPMA y AEMET OpenData responden 200, Euskalmet da 403 sin clave (pendiente de Mikel), SNIRH da 403 desde esta red (no se da por caído), SAIH Júcar sigue bloqueando robots y saihebro.com no respondió. No hay entrada sobre buenas prácticas de otras apps ni estudios en este periodo.
+**Robot de especies:** no le tocaba pasar hoy (corre los jueves).
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis.
+Ninguna fuente nueva desde la última síntesis. Siguen pendientes de Mikel: clave de Euskalmet, licencia de MeteoGalicia, acceso al SAI Cantábrico y contacto con APA/SNIRH.
