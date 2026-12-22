@@ -189,6 +189,17 @@ export function describirFuente(c) {
 const redondear = (h) => (h == null ? null : Math.round(h * 10) / 10);
 
 // medidas: { [id]: { fecha, detalle, problema, no_comprobable, error } }
+// Tabla que puede estar vacía con razón (`vacia_si_workflow`): la fecha es la
+// de la última ejecución buena del robot que la recalcula. Sin ninguna, el
+// problema de siempre. runs: respuesta de /actions/workflows/<f>/runs.
+export function medidaTablaVacia(runs) {
+  const fecha = maxFecha((runs?.workflow_runs || [])
+    .filter((r) => r.conclusion === "success" && r.event === "workflow_dispatch")
+    .map((r) => r.updated_at));
+  if (fecha == null) return { fecha: null, problema: "tabla vacía y ninguna ejecución buena de su robot" };
+  return { fecha, detalle: "tabla vacía con el robot al día: nada que publicar ahora" };
+}
+
 export function evaluar(medidas, { ahora = Date.now(), campos = CAMPOS } = {}) {
   const res = campos.map((c) => {
     const m = medidas[c.id] || { error: "no medido" };

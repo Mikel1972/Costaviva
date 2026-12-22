@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 import { UA_VIGIA } from "./paginas.mjs";
 import { CAMPOS } from "./frescura-campos.mjs";
-import { EXTRACTORES, aMs, evaluar, clavesSinUmbral, tablaMarkdown, textoInforme, resultadoJson } from "./frescura-logica.mjs";
+import { EXTRACTORES, aMs, medidaTablaVacia, evaluar, clavesSinUmbral, tablaMarkdown, textoInforme, resultadoJson } from "./frescura-logica.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ORIGEN = process.env.ORIGEN || "https://costaviva.org";
@@ -39,6 +39,16 @@ async function getJson(url, cabeceras = {}) {
     throw e;
   }
   return { datos: JSON.parse(texto), cabeceras: Object.fromEntries(r.headers) };
+}
+
+async function getGithub(ruta) {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
+  const cab = { accept: "application/vnd.github+json" };
+  if (token) cab.authorization = `Bearer ${token}`;
+  const url = `https://api.github.com/repos/${REPO}/${ruta}`;
+  // El repo es público: con un token que no vale (401), sin token.
+  const { datos } = await getJson(url, cab).catch((e) => (e.status === 401 && token ? getJson(url, { accept: cab.accept }) : Promise.reject(e)));
+  return datos;
 }
 
 const motivo = (e) => String(e?.message || e).slice(0, 160);
@@ -71,16 +81,14 @@ async function medir(c, ctx) {
         if (clave) cab.authorization = `Bearer ${clave}`;
         const url = `${SUPABASE}/rest/v1/${c.tabla}?select=${c.columna}&${c.columna}=not.is.null&order=${c.columna}.desc&limit=1`;
         const { datos } = await getJson(url, cab);
+        if (Array.isArray(datos) && !datos.length && c.vacia_si_workflow) {
+          return medidaTablaVacia(await getGithub(`actions/workflows/${c.vacia_si_workflow}/runs?event=workflow_dispatch&status=success&per_page=5`));
+        }
         if (!Array.isArray(datos) || !datos.length) return { fecha: null, problema: "tabla vacía (o RLS no deja leerla)" };
         return { fecha: aMs(datos[0][c.columna]) };
       }
       case "github": {
-        const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
-        const cab = { accept: "application/vnd.github+json" };
-        if (token) cab.authorization = `Bearer ${token}`;
-        const url = `https://api.github.com/repos/${REPO}/commits?path=${encodeURIComponent(c.ruta)}&per_page=1`;
-        // El repo es público: con un token que no vale (401), sin token.
-        const { datos } = await getJson(url, cab).catch((e) => (e.status === 401 && token ? getJson(url, { accept: cab.accept }) : Promise.reject(e)));
+        const datos = await getGithub(`commits?path=${encodeURIComponent(c.ruta)}&per_page=1`);
         if (!datos.length) return { fecha: null, problema: "ningún commit toca el fichero" };
         return { fecha: aMs(datos[0].commit?.committer?.date) };
       }

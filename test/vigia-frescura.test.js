@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAMPOS, CLAVES_PREVISION, CLAVES_SPOT, CLAVES_BLOQUE, CUENCAS_CAUDAL, CAUDALES_SIN_SERVICIO } from "../scripts/vigia/frescura-campos.mjs";
 import { CUENCAS_CAUDAL as CUENCAS_PREVISION, unirCaudales, parsearCaudalJucar } from "../functions/prevision.js";
-import { EXTRACTORES, aMs, madridAUtc, evaluar, clavesSinUmbral, textoInforme, resultadoJson, formatoEdad } from "../scripts/vigia/frescura-logica.mjs";
+import { EXTRACTORES, aMs, medidaTablaVacia, madridAUtc, evaluar, clavesSinUmbral, textoInforme, resultadoJson, formatoEdad } from "../scripts/vigia/frescura-logica.mjs";
 
 const H = 3600 * 1000;
 const AHORA = Date.parse("2026-12-02T22:00:00Z");
@@ -217,4 +217,19 @@ test("vigía de caudales: cuenca conocida caída = aviso hasta su revisión; rí
 
 test("claves de bloque de la corrección por cámara tienen campo", () => {
   for (const k of ["alturaModelo", "fuenteAltura", "factorCamara"]) assert.ok(k in CLAVES_BLOQUE, k);
+});
+
+test("flota AIS: tabla vacía con el robot al día es ok; con el robot parado, viejo", () => {
+  // 21 y 22/12/2026: tras el temporal ninguna celda llegaba a 3 barcos y el
+  // vigía daba «viejo» con flota-ais.yml escuchando cada 2 h.
+  const campos = CAMPOS.filter((c) => c.id === "flota_ais");
+  assert.equal(campos[0].vacia_si_workflow, "flota-ais.yml");
+  const ahora = Date.parse("2026-12-22T05:17:00Z");
+  const run = (updated_at, extra = {}) => ({ event: "workflow_dispatch", conclusion: "success", updated_at, ...extra });
+  const estado = (runs) => evaluar({ flota_ais: medidaTablaVacia({ workflow_runs: runs }) }, { ahora, campos })[0].estado;
+  assert.equal(estado([run("2026-12-22T04:51:29Z"), run("2026-12-22T02:51:29Z")]), "ok");
+  assert.equal(estado([run("2026-12-21T20:51:29Z")]), "viejo");
+  assert.equal(estado([]), "viejo");
+  // No valen ni una fallida ni la del schedule (puede salir en verde sin escuchar).
+  assert.equal(estado([run("2026-12-22T04:51:29Z", { conclusion: "failure" }), run("2026-12-22T04:51:29Z", { event: "schedule" })]), "viejo");
 });

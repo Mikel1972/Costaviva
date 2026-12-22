@@ -21,6 +21,10 @@
 //                        repo       -> fichero del propio repo (`extraer`, sin red)
 //   extraer            nombre de la función de scripts/vigia/frescura-logica.mjs (EXTRACTORES)
 //   max_horas          edad máxima: cadencia del productor × ~2 + margen
+//   vacia_si_workflow  (solo bd) fichero del workflow productor: la tabla puede
+//                      estar vacía con razón; entonces la edad es la de su
+//                      última ejecución buena lanzada por pg_cron o a mano
+//                      (las de `schedule` pueden salir en verde sin hacer nada)
 //   comparar           { con: id, max_desfase_horas }: la app no puede ir más
 //                      de N horas por detrás de su fuente (la clase de fallo
 //                      de la turbidez)
@@ -198,9 +202,12 @@ export const CAMPOS = [
     tabla: "flota_zonas",
     columna: "calculado",
     max_horas: 6,
+    // Vacía no es vieja: solo se publican celdas con 3 barcos o más, y con
+    // temporal o en fiestas no hay ninguna (21 y 22/12/2026, falsa alarma).
+    vacia_si_workflow: "flota-ais.yml",
     workflow_productor: "flota-ais.yml (pg_cron cada 2 h)",
     ficheros: ["scripts/flota/flota-ais.mjs"],
-    diagnostico: "Mirar flota-ais.yml y la clave de AISStream.",
+    diagnostico: "Mirar flota-ais.yml y la clave de AISStream. Si la tabla está vacía, cuenta la última escucha buena del workflow.",
   },
   {
     id: "gfw_esfuerzo",
