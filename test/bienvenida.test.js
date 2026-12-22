@@ -126,3 +126,90 @@ test("las páginas la cargan con su hoja de estilos", () => {
   // La guía del mapa se aparta en la visita de la bienvenida.
   assert.match(leer("assets/js/guia.js"), /window\.cvBienvenida\?\.estado/);
 });
+
+// --- Paso 1 rehecho (2026-12-22, iPhone de Mikel) ---------------------------
+const SPOTS_P1 = [
+  { slug: "plentzia", nombre: "Plentzia", lat: 43.4053, lon: -2.9436 },
+  { slug: "bakio", nombre: "Bakio", lat: 43.4297, lon: -2.8103 },
+  { slug: "getxo", nombre: "Getxo (Ereaga)", lat: 43.3489, lon: -3.0119 },
+  { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989 },
+  { slug: "lekeitio", nombre: "Lekeitio", lat: 43.3647, lon: -2.5089 },
+  { slug: "cullera", nombre: "Cullera", lat: 39.16, lon: -0.252 },
+];
+const PUEBLOS_P1 = [
+  { id: "p1", tipo: "pueblo", nombre: "Gorliz", lat: 43.423, lon: -2.94 },
+  { id: "p2", tipo: "pueblo", nombre: "Armintza", lat: 43.433, lon: -2.9 },
+  { id: "p3", tipo: "pueblo", nombre: "Santurtzi", lat: 43.329, lon: -3.031 },
+];
+
+test("cercanosA: los más cercanos por distancia, con km, y si el primero queda lejos", () => {
+  const r = B.cercanosA(SPOTS_P1, { lat: 43.433, lon: -2.9 }); // Armintza
+  assert.deepEqual(r.lista.map((s) => s.slug), ["plentzia", "bakio", "getxo", "mundaka", "lekeitio", "cullera"]);
+  for (let i = 1; i < r.lista.length; i++) assert.ok(r.lista[i].km >= r.lista[i - 1].km);
+  assert.ok(r.lista[0].km > 3 && r.lista[0].km < 5, String(r.lista[0].km));
+  assert.equal(r.lejos, false);
+  assert.ok(B.MAX_CERCA >= 5 && B.MAX_CERCA <= 8);
+  // Madrid: el más cercano está a más de 50 km.
+  assert.equal(B.cercanosA(SPOTS_P1, { lat: 40.42, lon: -3.7 }).lejos, true);
+  assert.deepEqual(B.cercanosA(SPOTS_P1, null).lista, []);
+});
+
+test("interpretarBusqueda: spot nuestro, pueblo de costa (sus spots cercanos) o nada", () => {
+  assert.equal(B.interpretarBusqueda("a", SPOTS_P1, PUEBLOS_P1).tipo, "vacio");
+  const spot = B.interpretarBusqueda("bak", SPOTS_P1, PUEBLOS_P1);
+  assert.equal(spot.tipo, "spots");
+  assert.deepEqual(spot.lista.map((s) => s.slug), ["bakio"]);
+  // Nombre alternativo entre paréntesis.
+  assert.deepEqual(B.interpretarBusqueda("ereaga", SPOTS_P1, PUEBLOS_P1).lista.map((s) => s.slug), ["getxo"]);
+  // Sin tildes ni mayúsculas: «GÓRLIZ» es el pueblo Gorliz.
+  const g = B.interpretarBusqueda("GÓRLIZ", SPOTS_P1, PUEBLOS_P1);
+  assert.equal(g.tipo, "lugar");
+  assert.deepEqual(g.lugar, { nombre: "Gorliz", lat: 43.423, lon: -2.94 });
+  assert.equal(B.interpretarBusqueda("Armintza", SPOTS_P1, PUEBLOS_P1).lugar.nombre, "Armintza");
+  // Solo «contiene» no salta a un pueblo; dos letras tampoco.
+  assert.equal(B.interpretarBusqueda("rliz", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
+  assert.equal(B.interpretarBusqueda("ar", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
+  assert.equal(B.interpretarBusqueda("Zarautz", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
+});
+
+test("zonasConSpots: solo zonas con spots a ≤ 50 km; las de NZ, si se piden", () => {
+  const ids = B.zonasConSpots(SPOTS_P1).map((z) => z.id);
+  assert.deepEqual(ids, ["pais-vasco", "valencia"]);
+  assert.ok(B.zonasConSpots(SPOTS_P1, { conNz: true }).some((z) => z.id === "auckland"));
+  for (const z of B.ZONAS) for (const l of ["es", "en", "pt"]) assert.ok(B.nombreZona(z, l), `${z.id}/${l}`);
+  assert.equal(B.nombreZona(B.ZONAS[0], "es"), "País Vasco");
+});
+
+test("pedirGps: motivo del fallo, 20 s y sin alta precisión", async () => {
+  const geo = (fn) => ({ getCurrentPosition: (ok, ko, o) => fn(ok, ko, o) });
+  let opciones = null;
+  assert.deepEqual(await B.pedirGps(geo((ok, ko, o) => { opciones = o; ok({ coords: { latitude: 43.4, longitude: -2.9 } }); })), { lat: 43.4, lon: -2.9 });
+  assert.equal(opciones.enableHighAccuracy, false);
+  assert.ok(opciones.timeout >= 15000 && opciones.maximumAge >= 10 * 60e3);
+  assert.deepEqual(await B.pedirGps(geo((ok, ko) => ko({ code: 1 }))), { error: "denegado" });
+  assert.deepEqual(await B.pedirGps(geo((ok, ko) => ko({ code: 2 }))), { error: "no_disponible" });
+  assert.deepEqual(await B.pedirGps(geo((ok, ko) => ko({ code: 3 }))), { error: "tiempo" });
+  assert.deepEqual(await B.pedirGps(null), { error: "sin_api" });
+  assert.deepEqual(await B.pedirGps(geo(() => { throw new Error("x"); })), { error: "no_disponible" });
+});
+
+test("tipoAyudaGps: iPhone, Android, navegador de Instagram y otros", () => {
+  assert.equal(B.tipoAyudaGps("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1"), "ios");
+  assert.equal(B.tipoAyudaGps("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/22B83 Instagram 357.0.0.25.101"), "app_ios");
+  assert.equal(B.tipoAyudaGps("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36 Instagram 357.0"), "app_android");
+  assert.equal(B.tipoAyudaGps("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36"), "android");
+  assert.equal(B.tipoAyudaGps("Mozilla/5.0 (Windows NT 10.0) Chrome/131.0"), "otro");
+});
+
+test("textos nuevos del paso 1 en es/en/pt", () => {
+  const claves = ["p1_gps_buscando", "p1_cerca_aprox", "p1_gps_aprox", "p1_gps_denegado", "p1_ayuda_ios", "p1_ayuda_app_ios", "p1_ayuda_app_android", "p1_ayuda_android", "p1_ayuda_otro", "p1_ayuda_mientras", "p1_no_spot", "p1_lejos", "p1_geo_boton", "p1_geo_buscando", "p1_geo_nada", "p1_geo_error", "p1_zonas", "p1_de_zona", "p1_propio"];
+  for (const l of ["es", "en", "pt"]) {
+    const txt = leer(`assets/i18n/${l}.js`);
+    for (const c of claves) assert.ok(txt.includes(`"bienvenida.${c}":`), `${l}: ${c}`);
+  }
+  assert.match(leer("assets/i18n/es.js"), /"bienvenida\.p1_no_spot": "No tenemos «\{lugar\}» como spot; estos son los más cercanos:"/);
+});
+
+test("nada bloquea la geolocalización: sin Permissions-Policy geolocation=()", () => {
+  for (const f of ["_headers", "functions/_middleware.js"]) assert.doesNotMatch(leer(f), /geolocation=\(\)/, f);
+});

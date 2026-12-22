@@ -25,8 +25,23 @@
 // aviso_mar_bueno_si, con { origen: "bienvenida" }, para que los recuentos de
 // antes sigan contando todo.
 // Sin on*= (CSP): addEventListener. Textos en assets/i18n (bienvenida.*).
+//
+// Paso 1 rehecho el 2026-12-22 (iPhone de Mikel: «Usar mi ubicación» dio
+// «No hemos podido saber dónde estás» y, si lo escrito no era un spot
+// nuestro, no había forma de elegir):
+//   - GPS: 20 s y posición de hasta 30 min (antes 10 s: en el iPhone el
+//     primer fijado tardaba más y caía en TIMEOUT), «Buscando…» mientras
+//     tanto y el motivo distinguido (denegado / tiempo / no disponible) con
+//     su evento bienvenida_gps. Denegado: cómo permitirlo (iPhone, Android,
+//     navegador de Instagram…). Tiempo o no disponible: la zona aproximada de
+//     Cloudflare (/ubicacion-aproximada) si hay spots a ≤ 50 km.
+//   - Buscar: spots; si no, pueblos de costa (assets/datos/pueblos-costa.json)
+//     y sus spots más cercanos; si tampoco, con un toque, /geocodificar?q=
+//     (Nominatim, solo ES/PT/NZ, con caché) y lo mismo.
+//   - Siempre, la lista de zonas (País Vasco, Cantabria…) y, si la página lo
+//     ofrece, «Crea tu propio punto» (opc.crearPropio).
 
-import { buscarLugares, distanciaKm } from "./tabla.js";
+import { buscarLugares, distanciaKm, normalizar, lugaresDePueblos } from "./tabla.js";
 
 export const CLAVE = "cv-bienvenida";
 export const DIAS_NUEVO = 14;
@@ -89,6 +104,100 @@ export function buscarSpots(texto, spots, centro = null, max = 8) {
   return buscarLugares(texto, normalizarSpots(spots), { centro, max });
 }
 
+// --- Paso 1: ubicación, lugares y zonas (2026-12-22) -----------------------
+export const MAX_KM_CERCA = 50;
+export const OPCIONES_GPS = Object.freeze({ enableHighAccuracy: false, timeout: 20000, maximumAge: 30 * 60e3 });
+
+// Zonas para elegir a mano (centros aproximados en la costa).
+export const ZONAS = [
+  { id: "pais-vasco", lat: 43.38, lon: -2.6, es: "País Vasco", en: "Basque Country", pt: "País Basco" },
+  { id: "cantabria", lat: 43.46, lon: -3.8, es: "Cantabria", en: "Cantabria", pt: "Cantábria" },
+  { id: "asturias", lat: 43.55, lon: -5.9, es: "Asturias", en: "Asturias", pt: "Astúrias" },
+  { id: "galicia", lat: 43.37, lon: -8.4, es: "Galicia", en: "Galicia", pt: "Galiza" },
+  { id: "rias-baixas", lat: 42.3, lon: -8.8, es: "Rías Baixas", en: "Rías Baixas", pt: "Rías Baixas" },
+  { id: "porto", lat: 41.15, lon: -8.68, es: "Portugal norte", en: "Northern Portugal", pt: "Norte de Portugal" },
+  { id: "lisboa", lat: 38.7, lon: -9.3, es: "Lisboa", en: "Lisbon", pt: "Lisboa" },
+  { id: "algarve", lat: 37.05, lon: -8.2, es: "Algarve", en: "Algarve", pt: "Algarve" },
+  { id: "cadiz", lat: 36.5, lon: -6.3, es: "Golfo de Cádiz", en: "Gulf of Cádiz", pt: "Golfo de Cádis" },
+  { id: "malaga", lat: 36.7, lon: -4.4, es: "Málaga", en: "Málaga", pt: "Málaga" },
+  { id: "almeria", lat: 36.8, lon: -2.4, es: "Almería", en: "Almería", pt: "Almería" },
+  { id: "murcia", lat: 38.0, lon: -0.7, es: "Murcia y Alicante", en: "Murcia and Alicante", pt: "Múrcia e Alicante" },
+  { id: "valencia", lat: 39.45, lon: -0.32, es: "Valencia", en: "Valencia", pt: "Valência" },
+  { id: "cataluna", lat: 41.38, lon: 2.19, es: "Cataluña", en: "Catalonia", pt: "Catalunha" },
+  { id: "baleares", lat: 39.57, lon: 2.65, es: "Baleares", en: "Balearic Islands", pt: "Baleares" },
+  { id: "canarias", lat: 28.3, lon: -15.6, es: "Canarias", en: "Canary Islands", pt: "Canárias" },
+  { id: "madeira", lat: 32.65, lon: -16.9, es: "Madeira", en: "Madeira", pt: "Madeira" },
+  { id: "auckland", lat: -36.85, lon: 174.76, es: "Auckland (NZ)", en: "Auckland (NZ)", pt: "Auckland (NZ)", nz: true },
+  { id: "wellington", lat: -41.29, lon: 174.78, es: "Wellington (NZ)", en: "Wellington (NZ)", pt: "Wellington (NZ)", nz: true },
+  { id: "christchurch", lat: -43.53, lon: 172.64, es: "Christchurch (NZ)", en: "Christchurch (NZ)", pt: "Christchurch (NZ)", nz: true },
+];
+export const nombreZona = (z, idioma) => z?.[idioma] || z?.es || "";
+
+// Solo las zonas con algún spot a ≤ maxKm de su centro; las de NZ, también
+// si se pide (sus spots llegan al elegirla, /prevision?region=nz).
+export function zonasConSpots(spots, { conNz = false, maxKm = MAX_KM_CERCA, zonas = ZONAS } = {}) {
+  const lista = normalizarSpots(spots);
+  return zonas.filter((z) => (z.nz && conNz) || lista.some((s) => distanciaKm(z, s) <= maxKm));
+}
+
+// Lo escrito en el buscador:
+//   { tipo: "spots", lista }  algún spot nuestro se llama así;
+//   { tipo: "lugar", lugar }  no, pero es un pueblo de costa (sus spots
+//                             más cercanos los da spotsCercanos);
+//   { tipo: "nada" }          ni lo uno ni lo otro (queda /geocodificar);
+//   { tipo: "vacio" }         menos de 2 letras.
+// Pueblos: solo si el nombre o una de sus palabras EMPIEZA por lo escrito
+// (≥ 3 letras), para no saltar a un pueblo que solo lo contiene.
+export function interpretarBusqueda(texto, spots, pueblos = [], centro = null) {
+  const q = normalizar(texto);
+  if (q.length < 2) return { tipo: "vacio" };
+  const lista = buscarSpots(texto, spots, centro);
+  if (lista.length) return { tipo: "spots", lista };
+  if (q.length >= 3) {
+    const p = buscarLugares(texto, pueblos, { centro, max: 5 }).find((l) => l.rango <= 1);
+    if (p) return { tipo: "lugar", lugar: { nombre: p.nombre, lat: p.lat, lon: p.lon } };
+  }
+  return { tipo: "nada" };
+}
+
+// Los spots más cercanos a un lugar y si el primero queda lejos (> maxKm).
+export function cercanosA(spots, lugar, { n = MAX_CERCA, maxKm = MAX_KM_CERCA } = {}) {
+  const lista = spotsCercanos(spots, lugar, n);
+  return { lista, lejos: lista.length > 0 && lista[0].km > maxKm };
+}
+
+// PositionError → motivo (code 1 = denegado, 3 = tiempo, 2 u otro = no disponible).
+export function motivoErrorGps(err) {
+  if (err?.code === 1) return "denegado";
+  if (err?.code === 3) return "tiempo";
+  return "no_disponible";
+}
+
+// { lat, lon } o { error: "denegado" | "tiempo" | "no_disponible" | "sin_api" }.
+export function pedirGps(geo = globalThis.navigator?.geolocation, opciones = OPCIONES_GPS) {
+  return new Promise((ok) => {
+    if (!geo?.getCurrentPosition) { ok({ error: "sin_api" }); return; }
+    try {
+      geo.getCurrentPosition(
+        (p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }),
+        (e) => ok({ error: motivoErrorGps(e) }),
+        opciones
+      );
+    } catch { ok({ error: "no_disponible" }); }
+  });
+}
+
+// Qué ayuda dar cuando la ubicación está denegada: el navegador de dentro de
+// una app (Instagram, Facebook…), iPhone, Android u otro.
+export function tipoAyudaGps(ua = "") {
+  ua = String(ua || "");
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  if (/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|LinkedInApp|Snapchat|Pinterest/i.test(ua)) return ios ? "app_ios" : "app_android";
+  if (ios) return "ios";
+  if (/Android/.test(ua)) return "android";
+  return "otro";
+}
+
 // Enlace del mapa con la ficha del spot abierta (leerEnlaceMapa de index.html).
 export function enlaceSpotMapa(s) {
   const p = new URLSearchParams({ spot: s.slug });
@@ -127,15 +236,28 @@ async function centroGuardado(supabase, usuario) {
   return null;
 }
 
-function pedirGps() {
-  return new Promise((ok) => {
-    if (!navigator.geolocation) { ok(null); return; }
-    navigator.geolocation.getCurrentPosition(
-      (p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }),
-      () => ok(null),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60e3 }
-    );
-  });
+async function permisoGps() {
+  try { return (await navigator.permissions?.query({ name: "geolocation" }))?.state || null; } catch { return null; }
+}
+// Zona aproximada de Cloudflare (functions/ubicacion-aproximada.js): sin GPS.
+async function ubicacionAproximada() {
+  try {
+    const r = await fetch("/ubicacion-aproximada", { cache: "no-store" });
+    const u = r.ok ? await r.json() : null;
+    return Number.isFinite(u?.lat) && Number.isFinite(u?.lon) ? { lat: u.lat, lon: u.lon, nombre: u.ciudad || null } : null;
+  } catch { return null; }
+}
+async function pedirPueblos() {
+  try { const r = await fetch("/assets/datos/pueblos-costa.json"); return r.ok ? lugaresDePueblos(await r.json()) : []; } catch { return []; }
+}
+// /geocodificar?q= : { lat, lon, nombre } | { error: "no_encontrado" | "sin_servicio" }.
+async function geocodificar(texto) {
+  try {
+    const r = await fetch(`/geocodificar?q=${encodeURIComponent(texto)}`);
+    const d = await r.json().catch(() => null);
+    if (r.ok && Number.isFinite(d?.lat) && Number.isFinite(d?.lon)) return { lat: d.lat, lon: d.lon, nombre: d.nombre || texto };
+    return { error: r.status === 404 ? "no_encontrado" : "sin_servicio" };
+  } catch { return { error: "sin_servicio" }; }
 }
 
 // ¿Toca? Lo barato primero (lo guardado y la fecha de la cuenta), luego dos
@@ -202,7 +324,7 @@ export function abrirBienvenida(opc) {
     try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo, detalle: detalle ?? null }); } catch { /* nunca rompe */ }
   });
   const ev = (tipo, detalle) => { try { Promise.resolve(registrar(tipo, detalle)).catch(() => {}); } catch { /* nunca rompe */ } };
-  const S = { paso: 1, spot: null, aviso: false, spots: [], centro: null, cargando: true };
+  const S = { paso: 1, spot: null, aviso: false, spots: [], pueblos: [], centro: null, vista: null, geo: null, cargando: true, cargandoPueblos: true };
 
   const raiz = document.createElement("div");
   raiz.className = "bv";
@@ -244,30 +366,112 @@ export function abrirBienvenida(opc) {
   }
 
   // --- Paso 1: ¿Dónde pescas? ---------------------------------------------
-  function htmlLista(lista) {
-    return lista.map((s) => `<li><button type="button" class="bv-spot" data-slug="${esc(s.slug)}"><span class="bv-spot-nombre">${esc(s.nombre)}</span><span class="bv-spot-km">${esc(km(s.km))}</span></button></li>`).join("");
+  // S.vista: lo que enseña la lista con el buscador vacío ({ origen: "gps" |
+  // "aprox" | "zona", centro, titulo, nota }); sin ella, «cerca» de S.centro.
+  // S.geo: la última búsqueda en /geocodificar ({ q, buscando | lugar | error }).
+  const idioma = () => globalThis.I18n?.idioma?.() || "es";
+  // En una zona, la distancia al centro de la zona no dice nada: sin km.
+  function htmlLista(lista, conKm = true) {
+    return lista.map((s) => `<li><button type="button" class="bv-spot" data-slug="${esc(s.slug)}"><span class="bv-spot-nombre">${esc(s.nombre)}</span><span class="bv-spot-km">${conKm ? esc(km(s.km)) : ""}</span></button></li>`).join("");
+  }
+  const notaLejos = (r, lugar) => (r.lejos ? t("bienvenida.p1_lejos", { lugar, d: km(r.lista[0].km) }) : "");
+  function pintarZonas() {
+    const ul = raiz.querySelector("#bvZonas");
+    if (!ul) return;
+    const conNz = S.spots.some((s) => s.lat < 0) || globalThis.I18n?.region?.() === "nz";
+    const zonas = S.cargando ? [] : zonasConSpots(S.spots, { conNz });
+    ul.innerHTML = zonas.map((z) => `<li><button type="button" class="bv-zona" data-zona="${esc(z.id)}">${esc(nombreZona(z, idioma()))}</button></li>`).join("");
+    raiz.querySelector("#bvZonasBloque").hidden = !zonas.length;
   }
   function pintarResultados() {
     const q = raiz.querySelector("#bvBuscar")?.value || "";
     const caja = raiz.querySelector("#bvLista");
     const titulo = raiz.querySelector("#bvListaTitulo");
     const nota = raiz.querySelector("#bvNota");
+    const geoBoton = raiz.querySelector("#bvGeo");
     if (!caja) return;
-    let lista;
-    if (q.trim().length >= 2) {
-      lista = buscarSpots(q, S.spots, S.centro);
-      titulo.textContent = t("bienvenida.p1_resultados");
-      nota.textContent = lista.length ? "" : t("bienvenida.p1_nada");
-      caja.dataset.origen = "busqueda";
+    let lista = [], tit = "", txt = "", origen = "cerca", conGeo = false;
+    const r = interpretarBusqueda(q, S.spots, S.pueblos, S.centro);
+    if (r.tipo === "spots") {
+      lista = r.lista; tit = t("bienvenida.p1_resultados"); origen = "busqueda";
+    } else if (r.tipo !== "vacio") {
+      const geo = S.geo?.q === q.trim() ? S.geo : null;
+      const lugar = r.tipo === "lugar" ? r.lugar : geo?.lugar || null;
+      if (lugar) {
+        const c = cercanosA(S.spots, lugar);
+        lista = c.lista; origen = "lugar";
+        tit = t("bienvenida.p1_no_spot", { lugar: r.tipo === "lugar" ? lugar.nombre : q.trim() });
+        txt = notaLejos(c, r.tipo === "lugar" ? lugar.nombre : q.trim());
+      } else if (S.cargando || (!S.pueblos.length && S.cargandoPueblos)) txt = t("bienvenida.p1_cargando");
+      else if (geo?.buscando) txt = t("bienvenida.p1_geo_buscando", { texto: q.trim() });
+      else if (geo?.error) txt = t(geo.error === "no_encontrado" ? "bienvenida.p1_geo_nada" : "bienvenida.p1_geo_error", { texto: q.trim() });
+      else { txt = t("bienvenida.p1_nada"); conGeo = q.trim().length >= 3; }
+    } else if (S.vista) {
+      const c = cercanosA(S.spots, S.vista.centro);
+      lista = c.lista; origen = S.vista.origen; tit = lista.length ? S.vista.titulo : "";
+      txt = S.cargando ? t("bienvenida.p1_cargando") : S.vista.nota || "";
     } else {
       lista = spotsCercanos(S.spots, S.centro);
-      titulo.textContent = lista.length ? t("bienvenida.p1_cerca") : "";
-      nota.textContent = S.cargando ? t("bienvenida.p1_cargando") : lista.length ? "" : t("bienvenida.p1_sin_centro");
-      caja.dataset.origen = "cerca";
+      tit = lista.length ? t("bienvenida.p1_cerca") : "";
+      txt = S.cargando ? t("bienvenida.p1_cargando") : lista.length ? "" : t("bienvenida.p1_sin_centro");
     }
-    titulo.hidden = !titulo.textContent;
-    nota.hidden = !nota.textContent;
-    caja.innerHTML = htmlLista(lista);
+    titulo.textContent = tit;
+    nota.textContent = txt;
+    titulo.hidden = !tit;
+    nota.hidden = !txt;
+    geoBoton.hidden = !conGeo;
+    if (conGeo) geoBoton.textContent = t("bienvenida.p1_geo_boton", { texto: q.trim() });
+    caja.dataset.origen = origen;
+    caja.innerHTML = htmlLista(lista, origen !== "zona");
+    pintarZonas();
+  }
+  async function buscarFuera() {
+    const q = (raiz.querySelector("#bvBuscar")?.value || "").trim();
+    if (q.length < 3 || S.geo?.q === q) return;
+    if (interpretarBusqueda(q, S.spots, S.pueblos, S.centro).tipo !== "nada") return;
+    S.geo = { q, buscando: true };
+    pintarResultados();
+    const g = await geocodificar(q);
+    if (S.geo?.q !== q) return;
+    S.geo = g.error ? { q, error: g.error } : { q, lugar: g };
+    ev("bienvenida_buscar_lugar", { encontrado: !g.error });
+    if (!g.error && g.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, g)]);
+    pintarResultados();
+  }
+  function mostrarAyuda(tipo) {
+    const caja = raiz.querySelector("#bvAyuda");
+    if (!caja) return;
+    caja.hidden = !tipo;
+    caja.innerHTML = tipo ? `<p class="bv-ayuda-titulo">${esc(t("bienvenida.p1_gps_denegado"))}</p><p>${esc(t(`bienvenida.p1_ayuda_${tipo}`))}</p><p>${esc(t("bienvenida.p1_ayuda_mientras"))}</p>` : "";
+  }
+  async function usarGps(boton) {
+    boton.disabled = true;
+    boton.textContent = t("bienvenida.p1_gps_buscando");
+    mostrarError("");
+    mostrarAyuda(null);
+    const t0 = Date.now();
+    const g = (await permisoGps()) === "denied" ? { error: "denegado" } : await pedirGps();
+    ev("bienvenida_gps", { resultado: g.error || "ok", ms: Date.now() - t0 });
+    let vista = null;
+    if (!g.error) {
+      S.centro = { lat: g.lat, lon: g.lon };
+      escribirLS(CLAVE_CENTRO, JSON.stringify({ lat: g.lat, lon: g.lon, origen: "gps" }));
+      if (g.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, g)]);
+      vista = { origen: "gps", centro: S.centro, titulo: t("bienvenida.p1_cerca") };
+    } else if (g.error === "denegado") {
+      mostrarAyuda(tipoAyudaGps(navigator.userAgent));
+    } else {
+      // Sin fijar la posición a tiempo: la zona de la conexión, si cae en la costa.
+      const a = await ubicacionAproximada();
+      if (a && !cercanosA(S.spots, a).lejos && cercanosA(S.spots, a).lista.length) {
+        vista = { origen: "aprox", centro: a, titulo: a.nombre ? t("bienvenida.p1_cerca_aprox", { lugar: a.nombre }) : t("bienvenida.p1_cerca"), nota: t("bienvenida.p1_gps_aprox") };
+      } else mostrarError(t("bienvenida.p1_gps_error"));
+    }
+    boton.disabled = false;
+    boton.textContent = t("bienvenida.p1_gps");
+    if (vista) { S.vista = vista; raiz.querySelector("#bvBuscar").value = ""; }
+    pintarResultados();
+    if (!vista) raiz.querySelector(g.error === "denegado" ? "#bvAyuda" : "#bvError")?.scrollIntoView?.({ block: "nearest" });
   }
   function paso1() {
     S.paso = 1;
@@ -276,31 +480,46 @@ export function abrirBienvenida(opc) {
       <div class="bv-icono" aria-hidden="true">🎣</div>
       <h2 id="bvTitulo">${esc(t("bienvenida.p1_titulo"))}</h2>
       <p class="bv-texto">${esc(t("bienvenida.p1_texto"))}</p>
-      <label class="bv-etiqueta" for="bvBuscar">${esc(t("bienvenida.p1_buscar"))}</label>
-      <input type="search" id="bvBuscar" class="bv-buscar" autocomplete="off" spellcheck="false" placeholder="${esc(t("bienvenida.p1_buscar_ph"))}">
+      <form class="bv-form" id="bvForm" role="search">
+        <label class="bv-etiqueta" for="bvBuscar">${esc(t("bienvenida.p1_buscar"))}</label>
+        <input type="search" id="bvBuscar" class="bv-buscar" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${esc(t("bienvenida.p1_buscar_ph"))}">
+      </form>
       <button type="button" class="bv-boton" id="bvGps">${esc(t("bienvenida.p1_gps"))}</button>
+      <div class="bv-ayuda" id="bvAyuda" role="alert" hidden></div>
+      <p class="bv-error" id="bvError" role="alert" hidden></p>
       <h3 class="bv-lista-titulo" id="bvListaTitulo" hidden></h3>
       <ul class="bv-lista" id="bvLista" aria-live="polite"></ul>
       <p class="bv-nota" id="bvNota" role="status" hidden></p>
-      <p class="bv-error" id="bvError" role="alert" hidden></p>
+      <button type="button" class="bv-boton" id="bvGeo" hidden></button>
+      <div class="bv-zonas-bloque" id="bvZonasBloque" hidden>
+        <h3 class="bv-lista-titulo">${esc(t("bienvenida.p1_zonas"))}</h3>
+        <ul class="bv-zonas" id="bvZonas"></ul>
+      </div>
+      ${opc.crearPropio ? `<button type="button" class="bv-enlace bv-propio" id="bvPropio">${esc(t("bienvenida.p1_propio"))}</button>` : ""}
       <div class="bv-pie"><button type="button" class="bv-enlace" id="bvAhoraNo">${esc(t("bienvenida.ahora_no"))}</button></div>`;
     raiz.querySelector("#bvBuscar").addEventListener("input", pintarResultados);
+    raiz.querySelector("#bvForm").addEventListener("submit", (e) => { e.preventDefault(); buscarFuera(); });
+    raiz.querySelector("#bvGeo").addEventListener("click", buscarFuera);
     raiz.querySelector("#bvAhoraNo").addEventListener("click", saltar);
-    raiz.querySelector("#bvGps").addEventListener("click", async (e) => {
-      const b = e.currentTarget;
-      b.disabled = true;
-      const g = await pedirGps();
-      b.disabled = false;
-      if (!g) { mostrarError(t("bienvenida.p1_gps_error")); return; }
-      S.centro = g;
-      escribirLS(CLAVE_CENTRO, JSON.stringify({ lat: g.lat, lon: g.lon, origen: "gps" }));
-      if (g.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, g)]);
-      raiz.querySelector("#bvBuscar").value = "";
-      pintarResultados();
-    });
+    raiz.querySelector("#bvGps").addEventListener("click", (e) => usarGps(e.currentTarget));
     raiz.querySelector("#bvLista").addEventListener("click", (e) => {
       const b = e.target.closest("[data-slug]");
       if (b) elegirSpot(b.dataset.slug, raiz.querySelector("#bvLista").dataset.origen, b);
+    });
+    raiz.querySelector("#bvZonas").addEventListener("click", async (e) => {
+      const z = ZONAS.find((x) => x.id === e.target.closest("[data-zona]")?.dataset.zona);
+      if (!z) return;
+      if (z.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, z)]);
+      S.vista = { origen: "zona", centro: { lat: z.lat, lon: z.lon }, titulo: t("bienvenida.p1_de_zona", { zona: nombreZona(z, idioma()) }) };
+      raiz.querySelector("#bvBuscar").value = "";
+      mostrarError("");
+      pintarResultados();
+      raiz.querySelector("#bvListaTitulo")?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    });
+    raiz.querySelector("#bvPropio")?.addEventListener("click", () => {
+      ev("bienvenida_saltar", { paso: 1, motivo: "propio" });
+      terminar("saltada");
+      try { opc.crearPropio(); } catch { /* la página sigue */ }
     });
     pintarResultados();
   }
@@ -417,7 +636,19 @@ export function abrirBienvenida(opc) {
     if (!spots?.length) spots = await pedirSpotsPrevision(supabase, S.centro);
     else if (S.centro && S.centro.lat < 0 && !spots.some((s) => s.lat < 0)) spots = [...spots, ...await pedirSpotsPrevision(supabase, S.centro)];
     S.spots = normalizarSpots(spots);
+    // Sin base ni centro: la zona de la conexión, solo si cae en la costa.
+    if (!S.centro && !S.vista) {
+      const a = await ubicacionAproximada();
+      if (a && !cercanosA(S.spots, a).lejos && cercanosA(S.spots, a).lista.length) {
+        S.vista = { origen: "aprox", centro: a, titulo: a.nombre ? t("bienvenida.p1_cerca_aprox", { lugar: a.nombre }) : t("bienvenida.p1_cerca") };
+      }
+    }
     S.cargando = false;
+    if (S.paso === 1) pintarResultados();
+  })();
+  (async () => {
+    S.pueblos = await pedirPueblos();
+    S.cargandoPueblos = false;
     if (S.paso === 1) pintarResultados();
   })();
 }

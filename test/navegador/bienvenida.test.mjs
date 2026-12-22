@@ -9,7 +9,13 @@
 //     bienvenida_spot y bienvenida_aviso; user_metadata.bienvenida = «hecha».
 //   - Ordenador, mapa: «Ahora no» la salta (bienvenida_saltar, «saltada») y al
 //     volver no sale. Una cuenta con un favorito no la ve.
-// Con CAPTURAS_BIENVENIDA=<carpeta> guarda bienvenida-1/2/3.png y bienvenida-3-prevision.png (390×844).
+//   - «¿Dónde pescas?» (2026-12-22, iPhone de Mikel): «Usar mi ubicación» da
+//     los spots más cercanos con sus km; un pueblo que no es spot (Gorliz) o
+//     un lugar buscado en /geocodificar da los spots más cercanos a él; con la
+//     ubicación denegada, la ayuda del iPhone y las zonas; sin posición a
+//     tiempo, la zona aproximada de /ubicacion-aproximada.
+// Con CAPTURAS_BIENVENIDA=<carpeta> guarda bienvenida-1/2/3.png, bienvenida-3-prevision.png
+// y bienvenida-donde-*.png (390×844).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -25,6 +31,11 @@ const SPOTS = [
   { slug: "mundaka", nombre: "Mundaka", lat: 43.4047, lon: -2.6989, zona: ZONA },
   { slug: "getxo", nombre: "Getxo", lat: 43.3443, lon: -3.0128, zona: ZONA },
   { slug: "lekeitio", nombre: "Lekeitio", lat: 43.3647, lon: -2.5089, zona: ZONA },
+  { slug: "plentzia", nombre: "Plentzia", lat: 43.4053, lon: -2.9436, zona: ZONA },
+  { slug: "sopelana", nombre: "Sopelana", lat: 43.3878, lon: -2.9975, zona: ZONA },
+  { slug: "ondarroa", nombre: "Ondarroa", lat: 43.3225, lon: -2.42, zona: ZONA },
+  { slug: "zumaia", nombre: "Zumaia", lat: 43.2967, lon: -2.2617, zona: ZONA },
+  { slug: "cullera", nombre: "Cullera", lat: 39.16, lon: -0.252, zona: ZONA },
 ];
 
 // Serie horaria sencilla de hace 5 días a dentro de 8 (hora local).
@@ -204,6 +215,103 @@ test("ordenador, mapa: «Ahora no» la salta y no vuelve; con un favorito no sal
   const p2 = await abrir(ctx2, "/tabla");
   await p2.pagina.waitForFunction(() => window.cvBienvenida && window.cvBienvenida.estado !== "decidiendo", null, { timeout: 30000 });
   assert.equal(await p2.pagina.evaluate(() => window.cvBienvenida.estado), "no");
+  assert.deepEqual(p2.errores, []);
+  await ctx2.close();
+});
+
+const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+const alVer = (pagina, sel) => pagina.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: "start" }), sel);
+const titulos = (pagina) => pagina.locator(".bv .bv-spot-nombre").allTextContents();
+
+test("¿Dónde pescas?: mi ubicación → los más cercanos; un pueblo o lugar que no es spot → sus spots cercanos", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, userAgent: IPHONE_UA, geolocation: { latitude: 43.418, longitude: -2.952 }, permissions: ["geolocation"] });
+  const vista = await preparar(ctx, { vistaInicio: null });
+  const geocod = [];
+  await ctx.route(`${ORIGEN}/geocodificar?**`, (r) => {
+    geocod.push(new URL(r.request().url()).searchParams.get("q"));
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ lat: 43.37, lon: -2.68, nombre: "Urdaibai" }) });
+  });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector(".bv .bv-spot", { timeout: 30000 });
+
+  // 1. Mi ubicación (Gorliz): Plentzia, Sopelana… ordenados y con sus km.
+  await pagina.click("#bvGps");
+  await pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "gps");
+  const n1 = await titulos(pagina);
+  assert.deepEqual(n1.slice(0, 3), ["Plentzia", "Sopelana", "Getxo"]);
+  assert.ok(n1.length >= 5 && n1.length <= 8, String(n1));
+  const kms = await pagina.locator(".bv .bv-spot-km").allTextContents();
+  assert.ok(kms.every((k) => /km/.test(k)), String(kms));
+  assert.equal(await pagina.textContent("#bvListaTitulo"), "Cerca de ti");
+  assert.equal(await pagina.isHidden("#bvError"), true);
+  // Siempre, las zonas.
+  assert.ok((await pagina.locator(".bv .bv-zona").allTextContents()).includes("País Vasco"));
+  await alVer(pagina, "#bvListaTitulo");
+  await capturar(pagina, "donde-1-ubicacion");
+
+  // 2. Un pueblo de costa que no es spot: sus spots más cercanos.
+  await pagina.fill("#bvBuscar", "Gorliz");
+  await pagina.waitForFunction(() => /No tenemos «Gorliz» como spot/.test(document.querySelector("#bvListaTitulo")?.textContent || ""));
+  assert.equal((await titulos(pagina))[0], "Plentzia");
+  await alVer(pagina, ".bv-form");
+  await capturar(pagina, "donde-2-pueblo");
+  // Un lugar que no está ni en los pueblos: con un toque, /geocodificar.
+  await pagina.fill("#bvBuscar", "Urdaibai");
+  await pagina.waitForSelector("#bvGeo:not([hidden])");
+  assert.deepEqual(geocod, [], "nunca mientras se escribe");
+  await pagina.press("#bvBuscar", "Enter");
+  await pagina.waitForFunction(() => /No tenemos «Urdaibai» como spot/.test(document.querySelector("#bvListaTitulo")?.textContent || ""));
+  assert.deepEqual(geocod, ["Urdaibai"]);
+  assert.equal((await titulos(pagina))[0], "Mundaka");
+  // Y se elige: favorito con origen «lugar».
+  await pagina.click('.bv .bv-spot[data-slug="mundaka"]');
+  await pagina.waitForSelector("#bvAvisoSi");
+  assert.equal(vista.favoritos[0].spot_slug, "mundaka");
+  await pagina.waitForTimeout(300);
+  assert.equal(vista.eventos.find((e) => e.tipo === "bienvenida_spot").detalle.origen, "lugar");
+  assert.deepEqual(vista.eventos.find((e) => e.tipo === "bienvenida_gps").detalle.resultado, "ok");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("¿Dónde pescas?: ubicación denegada → cómo permitirla en el iPhone y las zonas; sin posición a tiempo → zona aproximada", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, userAgent: IPHONE_UA });
+  const vista = await preparar(ctx, { vistaInicio: null });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector(".bv .bv-spot", { timeout: 30000 });
+  await pagina.click("#bvGps");
+  await pagina.waitForSelector("#bvAyuda:not([hidden])");
+  const ayuda = await pagina.textContent("#bvAyuda");
+  assert.match(ayuda, /bloqueada/);
+  assert.match(ayuda, /Ajustes → Privacidad y seguridad → Localización → Sitios web de Safari/);
+  assert.match(ayuda, /elige tu zona/);
+  await alVer(pagina, "#bvGps");
+  await capturar(pagina, "donde-3-denegada");
+  // Una zona: sus spots.
+  await pagina.click('.bv .bv-zona[data-zona="pais-vasco"]');
+  await pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "zona");
+  assert.equal(await pagina.textContent("#bvListaTitulo"), "Spots de País Vasco");
+  assert.ok(!(await titulos(pagina)).includes("Cullera"));
+  await alVer(pagina, "#bvZonasBloque");
+  await capturar(pagina, "donde-3-zonas");
+  await pagina.waitForTimeout(300);
+  assert.equal(vista.eventos.find((e) => e.tipo === "bienvenida_gps")?.detalle.resultado, "denegado");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+
+  // El GPS no responde a tiempo: la zona aproximada de la conexión.
+  const ctx2 = await navegador.newContext({ locale: "es-ES", ...MOVIL, userAgent: IPHONE_UA });
+  await preparar(ctx2, { vistaInicio: null });
+  await ctx2.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition: (ok, ko) => setTimeout(() => ko({ code: 3 }), 50) } });
+  });
+  await ctx2.route(`${ORIGEN}/ubicacion-aproximada`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ lat: 43.263, lon: -2.935, ciudad: "Bilbao" }) }));
+  const p2 = await abrir(ctx2, "/tabla");
+  await p2.pagina.waitForSelector(".bv .bv-spot", { timeout: 30000 });
+  await p2.pagina.click("#bvGps");
+  await p2.pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "aprox");
+  assert.equal(await p2.pagina.textContent("#bvListaTitulo"), "Cerca de Bilbao (aproximado)");
+  assert.equal((await titulos(p2.pagina))[0], "Getxo");
   assert.deepEqual(p2.errores, []);
   await ctx2.close();
 });
