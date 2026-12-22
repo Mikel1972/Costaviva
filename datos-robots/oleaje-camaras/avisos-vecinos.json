@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T12:40:36.701Z",
+ "actualizado": "2026-12-22T14:10:08.833Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "clave": "hondarribia",
-   "alto": 4,
+   "alto": 6,
    "bajo": 0,
    "spots": [
     "hondarribia"
@@ -20,33 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-15T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-15T13:39:36.786Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-16T00:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-15T13:39:36.786Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-16T03:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-15T13:39:36.786Z"
-  },
   {
    "slug": "zumaia",
    "camara": "zumaia",
@@ -1252,6 +1225,33 @@
    "antes": 0.8,
    "referencia": 0.7,
    "visto": "2026-12-22T11:40:12.300Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-22T18:00",
+   "antes": 1,
+   "referencia": null,
+   "visto": "2026-12-22T13:10:59.428Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-22T18:00",
+   "antes": 0.7,
+   "referencia": 0.6,
+   "visto": "2026-12-22T13:10:59.428Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-22T21:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-22T13:40:48.219Z"
   }
  ]
 }
