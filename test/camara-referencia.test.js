@@ -21,6 +21,10 @@ const H = 3600e3;
 // 16:40 en Madrid (14:40 UTC), a plena luz en octubre.
 const AHORA = Date.parse("2026-10-08T14:40:00Z");
 
+// La lista de cámaras suspendidas la cambia cada día el robot del examen de la
+// ola: estas pruebas no pueden depender de ella (22/12/2026, Sopela suspendida).
+const SIN_SUSPENDER = [];
+
 function spot(slug) {
   return {
     slug,
@@ -101,21 +105,21 @@ test("referencia: sin estimación (cámara aún sin calibración) → nada", () 
 test("referencia: si la cámara ya sustituye al modelo, manda ella y no hay referencia", () => {
   const filas = [fila({ sustituye_modelo: true })];
   const { lecturas, medidas } = filasLecturas(filas);
-  const conCamara = aplicarCamarasASpots([spot("sopelana")], lecturas, AHORA);
+  const conCamara = aplicarCamarasASpots([spot("sopelana")], lecturas, AHORA, SIN_SUSPENDER);
   assert.equal(conCamara[0].bloques[0].fuenteAltura, "camara");
   const [s] = aplicarReferenciasCamara(conCamara, medidas, AHORA);
   assert.equal(s.camaraReferencia, undefined);
   // Y aunque la última medida no sustituya, si otra anterior vigente ya
   // sustituye en el spot, tampoco se duplica.
   const mezcla = filasLecturas([fila({ fecha: "2026-10-08T13:30:00Z", sustituye_modelo: true }), fila()]);
-  const [s2] = aplicarReferenciasCamara(aplicarCamarasASpots([spot("sopelana")], mezcla.lecturas, AHORA), mezcla.medidas, AHORA);
+  const [s2] = aplicarReferenciasCamara(aplicarCamarasASpots([spot("sopelana")], mezcla.lecturas, AHORA, SIN_SUSPENDER), mezcla.medidas, AHORA);
   assert.equal(s2.camaraReferencia, undefined);
 });
 
 test("referencia: no sustituye → el modelo sigue siendo la cifra principal y la referencia va aparte", () => {
   const { lecturas, medidas } = filasLecturas([fila()]);
   assert.deepEqual(lecturas, {});
-  const [s] = aplicarReferenciasCamara(aplicarCamarasASpots([spot("sopelana")], lecturas, AHORA), medidas, AHORA);
+  const [s] = aplicarReferenciasCamara(aplicarCamarasASpots([spot("sopelana")], lecturas, AHORA, SIN_SUSPENDER), medidas, AHORA);
   assert.deepEqual(s.bloques[0].altura, [1.8, 2.2]);
   assert.equal(s.bloques[0].fuenteAltura, undefined);
   assert.equal(s.camaraReferencia.altura, 1.2);

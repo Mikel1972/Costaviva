@@ -90,7 +90,7 @@ function spotPrueba(slug) {
 test("aplicarCamarasASpots: cámara propia manda en el bloque de la lectura y corrige los siguientes", () => {
   const ahora = Date.parse("2026-10-08T10:40:00Z"); // 12:40 en Madrid
   const lecturas = { zarautz: { fecha: "2026-10-08T10:30:00Z", estado: "ok", estimacion: 1.5, rangoMin: 1, rangoMax: 2.25, modeloCamara: 3 } };
-  const [s] = aplicarCamarasASpots([spotPrueba("zarautz")], lecturas, ahora);
+  const [s] = aplicarCamarasASpots([spotPrueba("zarautz")], lecturas, ahora, []);
   assert.equal(s.oleajeCamara.propia, true);
   assert.equal(s.oleajeCamara.horaLocal, "12:30");
   assert.equal(s.oleajeCamara.cociente, 0.5);
@@ -110,14 +110,14 @@ test("aplicarCamarasASpots: sin lectura vigente, todo queda como el modelo", () 
   const ahora = Date.parse("2026-10-08T15:00:00Z");
   const lecturas = { zarautz: { fecha: "2026-10-08T10:30:00Z", estado: "ok", estimacion: 1.5, modeloCamara: 3 } };
   const entrada = [spotPrueba("zarautz"), spotPrueba("cadiz")];
-  const salida = aplicarCamarasASpots(entrada, lecturas, ahora);
+  const salida = aplicarCamarasASpots(entrada, lecturas, ahora, []);
   assert.deepEqual(salida, entrada);
 });
 
 test("aplicarCamarasASpots: spot sin cámara usa la vecina con su peso y no sustituye", () => {
   const ahora = Date.parse("2026-10-08T10:40:00Z");
   const lecturas = { mutriku: { fecha: "2026-10-08T10:30:00Z", estado: "ok", estimacion: 4, modeloCamara: 2, encuadre: "principal" } };
-  const [s] = aplicarCamarasASpots([spotPrueba("ondarroa")], lecturas, ahora);
+  const [s] = aplicarCamarasASpots([spotPrueba("ondarroa")], lecturas, ahora, []);
   assert.equal(s.oleajeCamara.propia, false);
   assert.equal(s.oleajeCamara.camara, "mutriku");
   assert.ok(!s.bloques.some((b) => b.fuenteAltura === "camara"));
@@ -320,7 +320,7 @@ test("cámara ruidosa sin calibrar (Bakio) no sustituye al modelo; con 5 etiquet
   const ahora = Date.parse("2026-10-08T10:40:00Z");
   const lect = { bakio: { fecha: "2026-10-08T10:30:00Z", estado: "ok", estimacion: 4.7, modeloCamara: 2, sustituyeModelo: false } };
   const entrada = [spotPrueba("bakio"), spotPrueba("plentzia")];
-  assert.deepEqual(aplicarCamarasASpots(entrada, lect, ahora), entrada);
+  assert.deepEqual(aplicarCamarasASpots(entrada, lect, ahora, []), entrada);
 });
 
 test("boyas del mapa: todas vía Copernicus In Situ (no Puertos del Estado directo), con atribución", () => {
@@ -614,11 +614,11 @@ test("NZ: /prevision?region=nz aplica la cámara con la hora de Auckland, y solo
     { horaISO: "2026-10-12T12:00", altura: [0.9, 1.1] }, { horaISO: "2026-10-12T15:00", altura: [0.9, 1.1] },
   ] };
   const lectura = { fecha: "2026-10-11T23:07:00Z", estado: "ok", estimacion: 1.6, rangoMin: 1.1, rangoMax: 2.3, modeloCamara: 1, errorRel: 0.3, sustituyeModelo: true };
-  const [r] = aplicarCamarasASpots([spot], { "nz-aramoana": lectura }, ahora);
+  const [r] = aplicarCamarasASpots([spot], { "nz-aramoana": lectura }, ahora, []);
   assert.equal(r.oleajeCamara.horaLocal, "12:07");
   assert.equal(r.bloques[0].fuenteAltura, "camara");
   // En calibración (sustituye_modelo = false): nada cambia.
-  const [r2] = aplicarCamarasASpots([spot], { "nz-aramoana": { ...lectura, sustituyeModelo: false } }, ahora);
+  const [r2] = aplicarCamarasASpots([spot], { "nz-aramoana": { ...lectura, sustituyeModelo: false } }, ahora, []);
   assert.equal(r2, spot);
   const fuente = readFileSync(new URL("../functions/prevision.js", import.meta.url), "utf8");
   const nzFn = fuente.slice(fuente.indexOf("export async function previsionRegionNZ"), fuente.indexOf("async function responderRegion"));
@@ -719,7 +719,7 @@ test("lectura poco segura (margen x3 o más): vale la mitad y no enseña su marg
   const { aplicarCamarasASpots, lecturaPocoSegura } = await import("../functions/_lib/oleaje-camaras.js");
   const lec = { fecha: "2026-10-08T10:30:00Z", estado: "ok", estimacion: 1.65, rangoMin: 0.8, rangoMax: 3.3, modeloCamara: 1.09 };
   assert.equal(lecturaPocoSegura(lec), true);
-  const [s] = aplicarCamarasASpots([{ slug: "sopelana", bloques: [{ horaISO: "2026-10-08T12:00", altura: [1, 1.2] }] }], { sopelana: lec }, Date.parse("2026-10-08T11:00:00Z"));
+  const [s] = aplicarCamarasASpots([{ slug: "sopelana", bloques: [{ horaISO: "2026-10-08T12:00", altura: [1, 1.2] }] }], { sopelana: lec }, Date.parse("2026-10-08T11:00:00Z"), []);
   const [a, b] = s.bloques[0].altura;
   assert.ok(b - a <= 0.3 + 1e-9 && a >= 1.1 && b <= 1.5, `${a}-${b}`);
   assert.ok(s.oleajeCamara.cociente < 1.3);
@@ -736,7 +736,7 @@ test("lectura poco segura por debajo del modelo: no baja la ola (seguridad)", as
     { horaISO: "2026-11-25T18:00", altura: [0.8, 1] },
     { horaISO: "2026-11-25T21:00", altura: [0.7, 0.9] },
   ];
-  const [s] = aplicarCamarasASpots([{ slug: "zarautz", bloques }], { zarautz: lec }, Date.parse("2026-11-25T17:00:00Z"));
+  const [s] = aplicarCamarasASpots([{ slug: "zarautz", bloques }], { zarautz: lec }, Date.parse("2026-11-25T17:00:00Z"), []);
   assert.deepEqual(s.bloques[0].altura, [0.8, 1]);
   assert.notEqual(s.bloques[0].fuenteAltura, "camara");
   assert.ok(s.bloques[1].altura[0] >= 0.7 && s.bloques[1].altura[1] >= 0.9, JSON.stringify(s.bloques[1].altura));
@@ -747,7 +747,7 @@ test("lectura poco segura por debajo del modelo: no baja la ola (seguridad)", as
 test("lectura segura por debajo del modelo: la cámara sigue mandando", async () => {
   const { aplicarCamarasASpots } = await import("../functions/_lib/oleaje-camaras.js");
   const lec = { fecha: "2026-11-25T11:00:00Z", estado: "ok", estimacion: 0.6, rangoMin: 0.5, rangoMax: 0.75, modeloCamara: 0.9 };
-  const [s] = aplicarCamarasASpots([{ slug: "zarautz", bloques: [{ horaISO: "2026-11-25T12:00", altura: [0.8, 1] }] }], { zarautz: lec }, Date.parse("2026-11-25T11:30:00Z"));
+  const [s] = aplicarCamarasASpots([{ slug: "zarautz", bloques: [{ horaISO: "2026-11-25T12:00", altura: [0.8, 1] }] }], { zarautz: lec }, Date.parse("2026-11-25T11:30:00Z"), []);
   assert.equal(s.bloques[0].fuenteAltura, "camara");
   assert.ok(s.bloques[0].altura[1] < 0.8);
 });
