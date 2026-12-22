@@ -7,13 +7,15 @@
 //   - se detecta el navegador de dentro de Instagram, Facebook, Messenger,
 //     TikTok, LinkedIn, Snapchat, Pinterest y X por el user agent;
 //   - se marca <html class="navegador-app navegador-app-ios|android"> antes de
-//     pintar (este script va en el <head>, sin esperar a nada); en el alta
-//     el email va primero (el enlace funciona abierto en otro navegador:
-//     flowType implicit, ver login.html);
+//     pintar (este script va en el <head>, sin esperar a nada). Desde el
+//     2026-12-22 el alta es igual que fuera de la app: «Continuar con Google»
+//     primero (85 % de las altas del 12 al 18/12) y el email debajo (su
+//     enlace vale abierto en otro navegador: flowType implicit, login.html);
 //   - /empieza: UNA sola llamada que va SIEMPRE a /login?alta=1 en la propia
 //     app (Mikel, 19/12, iPhone en Instagram: x-safari-https «no abre»);
-//   - /login: una línea discreta [data-abrir-navegador] que abre la misma URL
-//     (no otro botón que compita con el del alta);
+//   - /login: una línea pequeña bajo Google, en iOS y Android,
+//     [data-abrir-navegador] «¿Problemas con Google? Ábrelo en Safari/Chrome»,
+//     que abre la misma URL (nunca se redirige solo);
 //   - el destino lleva la query de esta página (utm, ref, lang) y, si faltan,
 //     la fuente y la campaña del primer contacto. iOS con x-safari-https://
 //     (iOS 17+); Android con un intent de Chrome y, si no, uno genérico. Si a
@@ -129,7 +131,7 @@
       var els = doc.querySelectorAll(sel);
       for (var i = 0; i < els.length; i++) els[i].textContent = t(clave, v, respaldo);
     };
-    poner("[data-navegador-titulo]", "navegador_app.titulo", "📲 Para entrar en 1 toque, ábrelo en " + navegador);
+    poner("[data-navegador-titulo]", "navegador_app.titulo", "¿Problemas con Google? Ábrelo en " + navegador);
     poner("[data-nota-navegador]", "navegador_app.nota", "📲 Se abrirá en " + navegador + " para entrar en 1 toque");
     poner("[data-pista-navegador]", info.so === "ios" ? "navegador_app.pista_ios" : "navegador_app.pista_android",
       info.so === "ios" ? "Si no se abre: pulsa ··· arriba → «Abrir en el navegador»." : "Si no se abre: pulsa ⋮ arriba → «Abrir en el navegador».");

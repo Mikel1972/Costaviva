@@ -291,12 +291,11 @@ button.info svg { display: block; }
    antes de pintar. En /login, una línea discreta «ábrelo en Safari» (un
    enlace, no otro botón que compita con el del alta); en /empieza no hay
    aviso aparte: la llamada principal abre Safari/Chrome. ---------- */
-.aviso-app, .solo-navegador-app { display: none; }
-/* Solo Android (2026-12-19, Mikel en iPhone/Instagram: Safari «no abre» y el
-   menú no ofrece «abrir en el navegador»): en iOS, solo el alta con email. */
-html.navegador-app-android .aviso-app { display: block; }
-html.navegador-app .solo-navegador-app { display: block; }
-html.navegador-app .sin-navegador-app { display: none; }
+.aviso-app { display: none; }
+/* 2026-12-22 (alta con Google primero): en iOS y Android, una línea pequeña
+   bajo «Continuar con Google»: «¿Problemas con Google? Ábrelo en
+   Safari/Chrome». Si no se abre, la pista de a mano (··· / ⋮). */
+html.navegador-app .aviso-app { display: block; }
 .aviso-app { margin: 0 0 10px; text-align: center; font-size: 15px; line-height: 1.4; }
 .aviso-app button {
   width: auto; margin: 0; min-height: 44px; padding: 4px 6px; border: 0; background: transparent; cursor: pointer;

@@ -77,7 +77,10 @@ async function esperarPaso(pasos, nombre, ms = 8000) {
   assert.fail(`no llegó el paso ${nombre} (llegaron: ${nombres(pasos).join(", ") || "ninguno"})`);
 }
 
-test("móvil: desde /ig el alta sale primero, con «Empezar gratis» arriba, y la vista cuenta", async () => {
+// 2026-12-22 (alta con Google primero): un título, «Continuar con Google»
+// arriba como única llamada, el email debajo y «¿Ya tienes cuenta? Entrar»
+// dentro de la caja; sin el botón «Empezar gratis 14 días» encima.
+test("móvil: desde /ig el alta sale primero, con Google arriba, y la vista cuenta", async () => {
   const { ctx, pasos } = await contextoEmbudo(IPHONE);
   const destino = new URL(irDesdeIg({ request: new Request("https://costaviva.org/ig") }).headers.get("location"));
   assert.equal(destino.pathname, "/empieza");
@@ -86,31 +89,31 @@ test("móvil: desde /ig el alta sale primero, con «Empezar gratis» arriba, y l
   await pagina.waitForURL(/\/login\?alta=1/);
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#cajaLogin").isVisible(), false);
-  assert.equal(await pagina.locator("#entradaNuevo").isVisible(), true);
-  // El botón grande, arriba y a la vista; «Ya tengo cuenta · Entrar» debajo, más pequeño.
-  const empezar = await pagina.locator("#btnNuevoEmpezar").boundingBox();
-  const entrar = await pagina.locator("#btnNuevoEntrar").boundingBox();
-  const caja = await pagina.locator("#cajaRegistroDatos").boundingBox();
-  assert.equal(await pagina.locator("#btnNuevoEmpezar").textContent(), "Empezar gratis 14 días");
-  assert.equal(await pagina.locator("#btnNuevoEntrar").textContent(), "Ya tengo cuenta · Entrar");
-  assert.ok(empezar.y < caja.y && entrar.y < caja.y, "los dos, encima del formulario");
-  assert.ok(empezar.height > entrar.height && empezar.width > entrar.width, "«Empezar» más grande");
-  // El email y el botón del alta, sin desplazar.
+  assert.equal(await pagina.locator("#entradaNuevo").count(), 0, "sin el botón duplicado encima");
+  assert.equal(await pagina.locator("#cajaRegistroDatos h1:visible").count(), 1, "un solo título");
+  assert.equal(await pagina.locator("#cajaRegistroDatos h1").innerText(), "Empieza gratis 14 días");
+  const google = await pagina.locator("#btnGoogleAlta").boundingBox();
+  const email = await pagina.locator("#emailRegistro").boundingBox();
   const enviar = await pagina.locator("#btnContinuarRegistro").boundingBox();
-  assert.ok(enviar.y + enviar.height <= 844, `el botón del alta se ve sin desplazar (${Math.round(enviar.y + enviar.height)} px)`);
+  assert.ok(google.y < email.y && google.y < enviar.y, "Google antes que el email");
+  assert.ok(google.height >= 48, "Google grande");
+  assert.ok(google.y + google.height <= 400, `Google arriba, sin desplazar (${Math.round(google.y + google.height)} px)`);
+  // El email y su botón, también sin desplazar.
+  assert.ok(enviar.y + enviar.height <= 844, `el botón del email se ve sin desplazar (${Math.round(enviar.y + enviar.height)} px)`);
   assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sin desplazamiento horizontal");
+  // Móvil: fondo liso, sin vídeo.
+  assert.equal(await pagina.locator("video.video-fondo").count(), 0, "sin vídeo en el móvil");
   // Pasos: clic en /empieza y formulario visto, con el origen de la bio.
   const cta = await esperarPaso(pasos, "cta");
   assert.match(cta.ruta, /^\/empieza\?/);
   const vista = await esperarPaso(pasos, "alta_vista");
   assert.deepEqual(vista.origen, { fuente: "instagram", campana: "bio" });
   if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, "entrada-nuevos-es-390x844.png") });
-  // «Ya tengo cuenta · Entrar» enseña el login; «Empezar» vuelve al alta.
-  await pagina.click("#btnNuevoEntrar");
+  // «Entrar» enseña el login; «Crear cuenta» vuelve al alta.
+  await pagina.click("#btnYaTengoCuenta");
   await pagina.locator("#cajaLogin").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#cajaRegistroDatos").isVisible(), false);
-  assert.equal(await pagina.locator("#btnNuevoEntrar").getAttribute("aria-pressed"), "true");
-  await pagina.click("#btnNuevoEmpezar");
+  await pagina.click("#btnIrARegistro");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   await pagina.waitForTimeout(300);
   assert.equal(nombres(pasos).filter((n) => n === "alta_vista").length, 1, "una vez por página");
@@ -122,8 +125,8 @@ test("móvil: con utm y ?lang=en, la entrada de los nuevos en inglés", async ()
   const { ctx, pasos } = await contextoEmbudo(IPHONE);
   const { pagina, errores } = await abrir(ctx, "/login?lang=en&utm_source=instagram&utm_medium=social&utm_campaign=reel-nz");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#btnNuevoEmpezar").textContent(), "Start free for 14 days");
-  assert.equal(await pagina.locator("#btnNuevoEntrar").textContent(), "I have an account · Sign in");
+  assert.equal(await pagina.locator("#cajaRegistroDatos h1").textContent(), "Start free for 14 days");
+  assert.equal(await pagina.locator("#btnContinuarRegistro").textContent(), "Continue with my email");
   const vista = await esperarPaso(pasos, "alta_vista");
   assert.equal(vista.origen.fuente, "instagram");
   if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, "entrada-nuevos-en-390x844.png") });
@@ -135,13 +138,11 @@ test("ordenador: quien vuelve sin utm ve el login de siempre; «Crear cuenta» c
   const { ctx, pasos } = await contextoEmbudo(PC);
   const { pagina, errores } = await abrir(ctx, "/login");
   await pagina.locator("#cajaLogin").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#entradaNuevo").isVisible(), false);
   assert.equal(await pagina.locator("#cajaRegistroDatos").isVisible(), false);
   await pagina.waitForTimeout(500);
   assert.deepEqual(nombres(pasos), [], "sin pasos al ver el login");
   await pagina.click("#btnIrARegistro");
   await esperarPaso(pasos, "alta_vista");
-  assert.equal(await pagina.locator("#entradaNuevo").isVisible(), false, "sin la entrada de los nuevos");
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -152,7 +153,6 @@ test("ordenador: «Entra» de /empieza lleva al login, no al alta", async () => 
   await pagina.click("#enlaceEntra");
   await pagina.waitForURL(/\/login\?entrar=1/);
   await pagina.locator("#cajaLogin").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#entradaNuevo").isVisible(), false);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -184,7 +184,6 @@ test("móvil: Google desde «Entrar» con cuenta nueva cuenta Google y la vuelta
     if (esperados.length) {
       for (const n of esperados) await esperarPaso(pasos, n);
       await pagina.locator("#cajaAceptarGoogle").waitFor({ state: "visible" });
-      assert.equal(await pagina.locator("#entradaNuevo").isVisible(), false);
     } else {
       await pagina.waitForURL((u) => u.pathname === "/" || u.pathname === "/index.html", { timeout: 8000 }).catch(() => {});
       await new Promise((r) => setTimeout(r, 300));

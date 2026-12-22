@@ -327,14 +327,15 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
     assert.equal(await pagina.locator("#cajaRegistroDatos input[type=checkbox]").count(), 0, "sin casillas");
     // El aviso, debajo del botón y a la vista sin desplazar.
     const aviso = pagina.locator("#cajaRegistroDatos .aviso-alta").first();
-    assert.match(await aviso.textContent(), /Al crear la cuenta aceptas los términos y la política de privacidad\./);
+    assert.match(await aviso.textContent(), /^Al continuar aceptas los términos y la privacidad; puedes oponerte al uso anónimo de tus capturas\.$/);
     assert.equal(await aviso.locator('a[href="/terminos"]').count(), 1);
     assert.equal(await aviso.locator('a[href="/privacidad"]').count(), 1);
+    assert.equal(await aviso.locator('a[href="/privacidad#estadisticas"]').count(), 1, "oponerse, enlazado");
     const cajaBoton = await pagina.locator("#btnContinuarRegistro").boundingBox();
     const cajaAviso = await aviso.boundingBox();
     assert.ok(cajaAviso.y >= cajaBoton.y + cajaBoton.height - 1, "el aviso va debajo del botón");
     assert.ok(cajaAviso.y + cajaAviso.height <= opciones.viewport.height, "el aviso se ve sin desplazar");
-    assert.match(await pagina.locator("#cajaRegistroDatos .aviso-alta.pequeno").textContent(), /Puedes oponerte cuando quieras/);
+    assert.equal(await pagina.locator("#cajaRegistroDatos .aviso-alta").count(), 1, "una sola línea legal");
     // CAPTCHA: invisible salvo que haga falta, y se ejecuta al pulsar, no al cargar.
     const op = await pagina.evaluate(() => ({ appearance: window.__turnstile.opciones?.appearance, execution: window.__turnstile.opciones?.execution, ejecutado: window.__turnstile.ejecutado }));
     assert.deepEqual(op, { appearance: "interaction-only", execution: "execute", ejecutado: 0 });
@@ -392,7 +393,7 @@ test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", a
   assert.ok(caja.y + caja.height <= 844, `el botón cabe en la primera pantalla (${Math.round(caja.y + caja.height)} px)`);
   const letra = await pagina.locator(".arriba .letra").boundingBox();
   assert.ok(letra.y < caja.y + caja.height + 120, "«Sin tarjeta…» va junto al botón");
-  assert.match(await pagina.locator(".arriba .pista").textContent(), /sin contraseña/);
+  assert.match(await pagina.locator(".arriba .pista").textContent(), /Google en un toque, o con tu email/);
   assert.equal(await pagina.locator("a.cta").count(), 1, "un solo botón en la página");
   // El código de amigo pasa al botón.
   for (const href of await pagina.locator("a.cta").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) assert.equal(href, "/login?alta=1&ref=ABCDEFGH");
@@ -465,12 +466,13 @@ test("móvil: con la IP en Madrid no propone Madrid y el menú fija el inicio de
   await ctx.close();
 });
 
-// Alta solo con el email (2026-11-25): las ventajas se ven y no hay código postal.
-test("móvil: el alta enseña las ventajas y pide solo el email", async () => {
+// Alta solo con el email (2026-11-25), sin código postal. Desde el 2026-12-22
+// las ventajas son una línea bajo el título (.sub-alta).
+test("móvil: el alta dice qué gana y pide solo el email", async () => {
   const ctx = await contexto(MOVIL, { conSesion: false });
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  assert.ok(await pagina.locator(".ventajas-alta li").count() >= 3, "las ventajas del alta se ven");
+  assert.match(await pagina.locator(".sub-alta").innerText(), /sin tarjeta/);
   assert.equal(await pagina.locator("#cajaRegistroDatos input:visible").count(), 1, "solo el email");
   assert.equal(await pagina.locator(".conseguir-app").isVisible(), false, "sin QR en el móvil");
   assert.deepEqual(errores, []);
