@@ -10870,3 +10870,8 @@ Datos: `camaras-estado.json` de 2026-12-22T03:03Z (fresco). En rojo de verdad: o
 - **getxo** (Ereaga, Detectia, `webcam-ereaga.webp`): Last-Modified 21/12 10:05 GMT, fotograma 11:04:32 local con mar visible y correcto, sin renovarse desde hace ~19 h de día: avería en origen, no movida. Sin alternativa de otro dueño comprobada en esta pasada.
 - Windy inactivas: no se han retirado aún del código; queda pendiente. Siguiente pasada: Deba, Getxo, retirar Windy inactivas.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-22 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin cambios de código ni spots; solo comprobaciones HTTP. `servizos.meteogalicia.gal/mgafos/estacions/estacions.action` 200; `ultimos10minEstacionsMeteo.action` sin parámetros devuelve página de error de MeteoGalicia (pide parámetros; la licencia sigue pendiente de Mikel). IPMA `observacoes.json` 200, `opendata.aemet.es` 200, `api.euskadi.eus/euskalmet/stations` 403 (sin clave, pendiente de Mikel), `snirh.apambiente.pt` 403 desde esta red (no se da por caído), `saih.chj.es` 200 pero ya documentado como bloqueo a robots, `saihebro.com` sin respuesta.
+- Pendientes de Mikel sin cambios: clave Euskalmet, licencia MeteoGalicia, acceso SAI Cantábrico, contacto APA/SNIRH.
+Firmado: robot buscador de fuentes (rutina), 2026-12-22 05:55 UTC.
