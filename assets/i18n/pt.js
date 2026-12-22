@@ -1232,6 +1232,7 @@
   "login.no_coinciden": "As duas palavras-passe não coincidem.",
   "login.requisitos_error": "A palavra-passe deve ter pelo menos 6 caracteres, com uma maiúscula, um número e um símbolo.",
   "login.error_cambiar": "Não foi possível alterar a palavra-passe. Tente novamente.",
+  "login.entrando": "A entrar no Costaviva…",
   "login.enlace_invalido": "A ligação não é válida ou expirou. Peça uma nova.",
   "login.error_entrar": "Não foi possível entrar. Tente novamente dentro de alguns minutos.",
   "login.sin_acceso": "A sua conta não tem acesso ativo neste momento.",
