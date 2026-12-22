@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T13:01:34.103Z",
+ "actualizado": "2026-12-22T02:53:13.943Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -1764,8 +1764,8 @@
     "visionado_medio_ms": 5632,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T00:44:59.821Z",
-   "edadHoras": 78,
+   "medidoEn": "2026-12-22T02:53:13.943Z",
+   "edadHoras": 104,
    "final": false,
    "formato": "hauraki",
    "zona": null,
@@ -1870,19 +1870,32 @@
      "tasaCompartidos": 0.049,
      "tasaGuardados": 0.296,
      "retencion": 0.448
+    },
+    "h72": {
+     "reproducciones": 2512,
+     "alcance": 2133,
+     "guardados": 6,
+     "compartidos": 1,
+     "interacciones": 31,
+     "visionado_medio_ms": 7314,
+     "seguidores": null,
+     "edadHoras": 81,
+     "tasaCompartidos": 0.047,
+     "tasaGuardados": 0.281,
+     "retencion": 0.443
     }
    },
    "medidas": {
-    "reproducciones": 2436,
-    "alcance": 2071,
+    "reproducciones": 2512,
+    "alcance": 2133,
     "guardados": 6,
     "compartidos": 1,
     "interacciones": 31,
-    "visionado_medio_ms": 7402,
+    "visionado_medio_ms": 7314,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T00:44:59.821Z",
-   "edadHoras": 55,
+   "medidoEn": "2026-12-22T02:53:13.943Z",
+   "edadHoras": 81,
    "final": false,
    "formato": "faros",
    "zona": "costa-da-morte",
@@ -1899,9 +1912,9 @@
    },
    "duracionS": 16.5,
    "derivadas": {
-    "tasaCompartidos": 0.048,
-    "tasaGuardados": 0.29,
-    "retencion": 0.449
+    "tasaCompartidos": 0.047,
+    "tasaGuardados": 0.281,
+    "retencion": 0.443
    }
   },
   {
@@ -1922,6 +1935,19 @@
      "tasaCompartidos": 0,
      "tasaGuardados": 0,
      "retencion": 0.259
+    },
+    "h72": {
+     "reproducciones": 153,
+     "alcance": 144,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 6210,
+     "seguidores": null,
+     "edadHoras": 80,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.259
     }
    },
    "medidas": {
@@ -1933,8 +1959,8 @@
     "visionado_medio_ms": 6210,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T00:44:59.821Z",
-   "edadHoras": 54,
+   "medidoEn": "2026-12-22T02:53:13.943Z",
+   "edadHoras": 80,
    "final": false,
    "formato": "vacia",
    "zona": "nz-canterbury",
@@ -2013,15 +2039,6 @@
    "postId": "18364223413169470",
    "issueNumber": "859",
    "publicadoEn": "2026-12-19T19:03:57.349Z",
-   "medidas": {
-    "reproducciones": 201,
-    "alcance": 178,
-    "guardados": 0,
-    "compartidos": 0,
-    "interacciones": 1,
-    "visionado_medio_ms": 7547,
-    "seguidores": null
-   },
    "hitos": {
     "h24": {
      "reproducciones": 201,
@@ -2037,8 +2054,17 @@
      "retencion": 0.444
     }
    },
-   "medidoEn": "2026-12-21T00:44:59.821Z",
-   "edadHoras": 30,
+   "medidas": {
+    "reproducciones": 201,
+    "alcance": 178,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 7547,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-22T02:53:13.943Z",
+   "edadHoras": 56,
    "final": false,
    "formato": "sst",
    "zona": "nz-hauraki",
@@ -2311,7 +2337,7 @@
    },
    {
     "campana": "20261217-reel-datos-faros-costa-da-morte",
-    "puntuacion": 6.241
+    "puntuacion": 6.276
    },
    {
     "campana": "20261219-reel-drain-kaikoura",
@@ -2440,8 +2466,8 @@
    },
    "faros": {
     "n": 1,
-    "media": 6.241,
-    "puntuacion": 3.12
+    "media": 6.276,
+    "puntuacion": 3.138
    },
    "frentes": {
     "n": 1,
@@ -2477,8 +2503,8 @@
    },
    "faros|costa-da-morte|es": {
     "n": 1,
-    "media": 6.241,
-    "puntuacion": 3.12
+    "media": 6.276,
+    "puntuacion": 3.138
    },
    "vacia|nz-canterbury|en": {
     "n": 1,
@@ -2524,8 +2550,8 @@
    },
    "faros:faros": {
     "n": 1,
-    "media": 6.241,
-    "puntuacion": 3.12
+    "media": 6.276,
+    "puntuacion": 3.138
    },
    "temporal:costa": {
     "n": 1,
