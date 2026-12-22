@@ -349,7 +349,7 @@
   "gancho": "lubina",
   "fecha": "2026-12-21",
   "hora": "19:00",
-  "duracionS": 25.0,
+  "duracionS": 25,
   "pico": "2026-12-20",
   "fichero": "assets/marketing/reels/datos/2026-12-21-temporal-costa-norte-lubina-v5.mp4",
   "issue": 1005,
@@ -373,5 +373,21 @@
   "issue": 1009,
   "creadoEn": "2026-12-20T11:38:17.410Z",
   "modo": "a mano"
+ },
+ {
+  "campana": "20261225-reel-datos-pluma-mino",
+  "formato": "pluma",
+  "zona": "mino",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "riada",
+  "fecha": "2026-12-25",
+  "hora": "12:00",
+  "duracionS": 16.5,
+  "clave": "Miño-2026-W52",
+  "fichero": "assets/marketing/reels/datos/2026-12-25-pluma-mino.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-22T12:44:47.284Z",
+  "modo": "disparador"
  }
 ]

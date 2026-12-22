@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T02:53:13.943Z",
+ "actualizado": "2026-12-22T12:44:14.387Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -2000,19 +2000,32 @@
      "tasaCompartidos": 0.567,
      "tasaGuardados": 0.233,
      "retencion": 0.55
+    },
+    "h72": {
+     "reproducciones": 8016,
+     "alcance": 6276,
+     "guardados": 14,
+     "compartidos": 34,
+     "interacciones": 105,
+     "visionado_medio_ms": 10634,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0.542,
+     "tasaGuardados": 0.223,
+     "retencion": 0.545
     }
    },
    "medidas": {
-    "reproducciones": 7856,
-    "alcance": 6146,
+    "reproducciones": 8016,
+    "alcance": 6276,
     "guardados": 14,
     "compartidos": 34,
-    "interacciones": 104,
-    "visionado_medio_ms": 10674,
+    "interacciones": 105,
+    "visionado_medio_ms": 10634,
     "seguidores": null
    },
-   "medidoEn": "2026-12-21T13:01:34.103Z",
-   "edadHoras": 53,
+   "medidoEn": "2026-12-22T12:44:14.387Z",
+   "edadHoras": 77,
    "final": false,
    "formato": "temporal",
    "zona": "costa-norte",
@@ -2029,9 +2042,9 @@
    },
    "duracionS": 19.5,
    "derivadas": {
-    "tasaCompartidos": 0.553,
-    "tasaGuardados": 0.228,
-    "retencion": 0.547
+    "tasaCompartidos": 0.542,
+    "tasaGuardados": 0.223,
+    "retencion": 0.545
    }
   },
   {
@@ -2137,55 +2150,107 @@
     "tasaGuardados": 0.138,
     "retencion": 0.4
    }
+  },
+  {
+   "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
+   "postId": "18000469703842099",
+   "issueNumber": "1005",
+   "publicadoEn": "2026-12-21T12:34:48.305Z",
+   "medidas": {
+    "reproducciones": 25973,
+    "alcance": 21155,
+    "guardados": 59,
+    "compartidos": 364,
+    "interacciones": 615,
+    "visionado_medio_ms": 11083,
+    "seguidores": null
+   },
+   "hitos": {
+    "h24": {
+     "reproducciones": 25973,
+     "alcance": 21155,
+     "guardados": 59,
+     "compartidos": 364,
+     "interacciones": 615,
+     "visionado_medio_ms": 11083,
+     "seguidores": null,
+     "edadHoras": 24,
+     "tasaCompartidos": 1.721,
+     "tasaGuardados": 0.279,
+     "retencion": 0.443
+    }
+   },
+   "medidoEn": "2026-12-22T12:44:14.387Z",
+   "edadHoras": 24,
+   "final": false,
+   "formato": "temporal",
+   "zona": "costa-norte-lubina",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "lubina",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-21",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "13:34",
+    "banda": "mediodía"
+   },
+   "duracionS": 25,
+   "derivadas": {
+    "tasaCompartidos": 1.721,
+    "tasaGuardados": 0.279,
+    "retencion": 0.443
+   }
   }
  ],
  "resumen": {
   "referencias": {
    "es": {
-    "reproducciones": 120.5,
-    "visionado_medio_ms": 3637.5
+    "reproducciones": 121,
+    "visionado_medio_ms": 3659
    },
    "nz": {
     "reproducciones": 44,
     "visionado_medio_ms": 3085
    },
    "pt": {
-    "reproducciones": 118,
-    "visionado_medio_ms": 3637.5
+    "reproducciones": 120,
+    "visionado_medio_ms": 3659
    }
   },
   "reels": [
    {
     "campana": "20261010-reel-condiciones-bakio",
-    "puntuacion": -1.342
+    "puntuacion": -1.352
    },
    {
     "campana": "20261023-reel-peces-suances",
-    "puntuacion": -0.324
+    "puntuacion": -0.334
    },
    {
     "campana": "20261031-reel-peces-cullera",
-    "puntuacion": -0.168
+    "puntuacion": -0.178
    },
    {
     "campana": "20261030-reel-peces-santona",
-    "puntuacion": -0.282
+    "puntuacion": -0.291
    },
    {
     "campana": "20261101-reel-peces-valencia",
-    "puntuacion": 0.055
+    "puntuacion": 0.045
    },
    {
     "campana": "20261102-reel-peces-burriana",
-    "puntuacion": -1.655
+    "puntuacion": -1.664
    },
    {
     "campana": "20261103-reel-peces-suances",
-    "puntuacion": -1.797
+    "puntuacion": -1.807
    },
    {
     "campana": "20261104-reel-peces-santander",
-    "puntuacion": -0.8
+    "puntuacion": -0.81
    },
    {
     "campana": "20261105-reel-especie-nz-kingfish",
@@ -2193,19 +2258,19 @@
    },
    {
     "campana": "20261105-reel-peces-santona",
-    "puntuacion": -2.223
+    "puntuacion": -2.233
    },
    {
     "campana": "20261107-reel-peces-cullera",
-    "puntuacion": -1.064
+    "puntuacion": -1.074
    },
    {
     "campana": "20261110-reel-peces-valencia",
-    "puntuacion": -1.911
+    "puntuacion": -1.921
    },
    {
     "campana": "20261112-reel-peces-suances",
-    "puntuacion": -1.194
+    "puntuacion": -1.204
    },
    {
     "campana": "20261114-reel-condiciones-nz-kaiteriteri",
@@ -2213,19 +2278,19 @@
    },
    {
     "campana": "20261114-reel-peces-santander",
-    "puntuacion": -0.396
+    "puntuacion": -0.406
    },
    {
     "campana": "20261117-reel-peces-santona",
-    "puntuacion": -0.001
+    "puntuacion": -0.011
    },
    {
     "campana": "20261119-reel-black-friday",
-    "puntuacion": -1.543
+    "puntuacion": -1.552
    },
    {
     "campana": "20261120-reel-calamar",
-    "puntuacion": 0.817
+    "puntuacion": 0.807
    },
    {
     "campana": "20261121-reel-condiciones-nz-motunau-beach",
@@ -2233,27 +2298,27 @@
    },
    {
     "campana": "20261122-reel-galicia",
-    "puntuacion": 0.041
+    "puntuacion": 0.031
    },
    {
     "campana": "20261124-reel-normas-lubina",
-    "puntuacion": 0.702
+    "puntuacion": 0.692
    },
    {
     "campana": "20261126-reel-peces-acoruna",
-    "puntuacion": 0.829
+    "puntuacion": 0.82
    },
    {
     "campana": "20261127-reel-black-friday",
-    "puntuacion": 0.914
+    "puntuacion": 0.904
    },
    {
     "campana": "20261127-reel-finde-cantabrico",
-    "puntuacion": 0.775
+    "puntuacion": 0.765
    },
    {
     "campana": "20261128-reel-black-friday",
-    "puntuacion": -0.6
+    "puntuacion": -0.609
    },
    {
     "campana": "20261128-reel-condiciones-nz-moeraki",
@@ -2261,23 +2326,23 @@
    },
    {
     "campana": "20261128-reel-peces-aguarda",
-    "puntuacion": 0.991
+    "puntuacion": 0.981
    },
    {
     "campana": "20261130-reel-region-cantabria",
-    "puntuacion": 0.008
+    "puntuacion": -0.002
    },
    {
     "campana": "20261201-reel-normas-dorada",
-    "puntuacion": 1.417
+    "puntuacion": 1.408
    },
    {
     "campana": "20261203-reel-region-mediterraneo",
-    "puntuacion": -1.431
+    "puntuacion": -1.44
    },
    {
     "campana": "20261204-reel-finde-mediterraneo",
-    "puntuacion": -1.105
+    "puntuacion": -1.115
    },
    {
     "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
@@ -2285,7 +2350,7 @@
    },
    {
     "campana": "20261205-reel-acierto-calamar",
-    "puntuacion": 0.074
+    "puntuacion": 0.064
    },
    {
     "campana": "20261205-reel-acierto-nz-calamar",
@@ -2293,11 +2358,11 @@
    },
    {
     "campana": "20261205-reel-visibilidad",
-    "puntuacion": -1.317
+    "puntuacion": -1.327
    },
    {
     "campana": "20261206-reel-acierto-b-calamar",
-    "puntuacion": -0.933
+    "puntuacion": -0.943
    },
    {
     "campana": "20261207-reel-acierto-nz-b-calamar",
@@ -2305,11 +2370,11 @@
    },
    {
     "campana": "20261208-reel-normas-abadejo",
-    "puntuacion": 1.528
+    "puntuacion": 1.518
    },
    {
     "campana": "20261210-reel-fondo-vasco",
-    "puntuacion": 4.816
+    "puntuacion": 4.806
    },
    {
     "campana": "20261211-reel-snapper-nz",
@@ -2317,27 +2382,27 @@
    },
    {
     "campana": "20261212-reel-agua-se-enfria",
-    "puntuacion": 7.254
+    "puntuacion": 7.244
    },
    {
     "campana": "20261213-reel-vacia-el-mar",
-    "puntuacion": 10.927
+    "puntuacion": 10.917
    },
    {
     "campana": "20261225-reel-datos-vacia-cantabria",
-    "puntuacion": 9.248
+    "puntuacion": 9.238
    },
    {
     "campana": "20261217-reel-hauraki-snapper",
-    "puntuacion": 0.145
+    "puntuacion": 0.136
    },
    {
     "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
-    "puntuacion": 10.451
+    "puntuacion": 10.441
    },
    {
     "campana": "20261217-reel-datos-faros-costa-da-morte",
-    "puntuacion": 6.276
+    "puntuacion": 6.267
    },
    {
     "campana": "20261219-reel-drain-kaikoura",
@@ -2345,7 +2410,7 @@
    },
    {
     "campana": "20261219-reel-datos-temporal-costa-norte",
-    "puntuacion": 8.19
+    "puntuacion": 8.207
    },
    {
     "campana": "20261215-reel-datos-sst-nz-hauraki",
@@ -2353,7 +2418,11 @@
    },
    {
     "campana": "20261218-reel-datos-vacia-asturias",
-    "puntuacion": 7.214
+    "puntuacion": 7.204
+   },
+   {
+    "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
+    "puntuacion": 9.931
    }
   ],
   "rechazos": [
@@ -2386,8 +2455,8 @@
   "formatos": {
    "archivo": {
     "n": 20,
-    "media": -0.716,
-    "puntuacion": -0.682
+    "media": -0.724,
+    "puntuacion": -0.689
    },
    "especie": {
     "n": 1,
@@ -2396,48 +2465,48 @@
    },
    "black": {
     "n": 3,
-    "media": -0.409,
-    "puntuacion": -0.307
+    "media": -0.419,
+    "puntuacion": -0.314
    },
    "calamar": {
     "n": 1,
-    "media": 0.817,
-    "puntuacion": 0.408
+    "media": 0.807,
+    "puntuacion": 0.403
    },
    "galicia": {
     "n": 1,
-    "media": 0.041,
-    "puntuacion": 0.02
+    "media": 0.031,
+    "puntuacion": 0.015
    },
    "normas": {
     "n": 3,
-    "media": 1.216,
-    "puntuacion": 0.912
+    "media": 1.206,
+    "puntuacion": 0.905
    },
    "finde": {
     "n": 3,
-    "media": -1.11,
-    "puntuacion": -0.833
+    "media": -1.117,
+    "puntuacion": -0.837
    },
    "region": {
     "n": 2,
-    "media": -0.711,
-    "puntuacion": -0.474
+    "media": -0.721,
+    "puntuacion": -0.481
    },
    "acierto": {
     "n": 4,
-    "media": -0.22,
-    "puntuacion": -0.176
+    "media": -0.225,
+    "puntuacion": -0.18
    },
    "visibilidad": {
     "n": 1,
-    "media": -1.317,
-    "puntuacion": -0.659
+    "media": -1.327,
+    "puntuacion": -0.663
    },
    "fondo": {
     "n": 1,
-    "media": 4.816,
-    "puntuacion": 2.408
+    "media": 4.806,
+    "puntuacion": 2.403
    },
    "snapper": {
     "n": 1,
@@ -2446,28 +2515,28 @@
    },
    "sst": {
     "n": 2,
-    "media": 4.933,
-    "puntuacion": 3.289
+    "media": 4.928,
+    "puntuacion": 3.285
    },
    "vacia": {
     "n": 5,
-    "media": 5.297,
-    "puntuacion": 4.415
+    "media": 5.292,
+    "puntuacion": 4.41
    },
    "hauraki": {
     "n": 1,
-    "media": 0.145,
-    "puntuacion": 0.073
+    "media": 0.136,
+    "puntuacion": 0.068
    },
    "temporal": {
-    "n": 3,
-    "media": 5.214,
-    "puntuacion": 3.91
+    "n": 4,
+    "media": 6.395,
+    "puntuacion": 5.116
    },
    "faros": {
     "n": 1,
-    "media": 6.276,
-    "puntuacion": 3.138
+    "media": 6.267,
+    "puntuacion": 3.133
    },
    "frentes": {
     "n": 1,
@@ -2483,28 +2552,28 @@
   "combos": {
    "sst|golfo-bizkaia|es": {
     "n": 1,
-    "media": 7.254,
-    "puntuacion": 3.627
+    "media": 7.244,
+    "puntuacion": 3.622
    },
    "vacia|euskadi|es": {
     "n": 1,
-    "media": 10.927,
-    "puntuacion": 5.464
+    "media": 10.917,
+    "puntuacion": 5.459
    },
    "vacia|cantabria|es": {
     "n": 2,
-    "media": 3.124,
-    "puntuacion": 2.083
+    "media": 3.119,
+    "puntuacion": 2.079
    },
    "temporal|galicia-rias-baixas|es": {
     "n": 2,
-    "media": 3.726,
-    "puntuacion": 2.484
+    "media": 3.721,
+    "puntuacion": 2.48
    },
    "faros|costa-da-morte|es": {
     "n": 1,
-    "media": 6.276,
-    "puntuacion": 3.138
+    "media": 6.267,
+    "puntuacion": 3.133
    },
    "vacia|nz-canterbury|en": {
     "n": 1,
@@ -2513,8 +2582,8 @@
    },
    "temporal|costa-norte|es": {
     "n": 1,
-    "media": 8.19,
-    "puntuacion": 4.095
+    "media": 8.207,
+    "puntuacion": 4.103
    },
    "sst|nz-hauraki|en": {
     "n": 1,
@@ -2523,8 +2592,13 @@
    },
    "vacia|asturias|es": {
     "n": 1,
-    "media": 7.214,
-    "puntuacion": 3.607
+    "media": 7.204,
+    "puntuacion": 3.602
+   },
+   "temporal|costa-norte-lubina|es": {
+    "n": 1,
+    "media": 9.931,
+    "puntuacion": 4.966
    },
    "frentes|asturias|es": {
     "n": 1,
@@ -2535,28 +2609,33 @@
   "ganchos": {
    "sst:cambio": {
     "n": 2,
-    "media": 4.933,
-    "puntuacion": 3.289
+    "media": 4.928,
+    "puntuacion": 3.285
    },
    "vacia:vaciar": {
     "n": 4,
-    "media": 7.372,
-    "puntuacion": 5.897
+    "media": 7.365,
+    "puntuacion": 5.892
    },
    "temporal:pico": {
     "n": 1,
-    "media": 10.451,
-    "puntuacion": 5.226
+    "media": 10.441,
+    "puntuacion": 5.221
    },
    "faros:faros": {
     "n": 1,
-    "media": 6.276,
-    "puntuacion": 3.138
+    "media": 6.267,
+    "puntuacion": 3.133
    },
    "temporal:costa": {
     "n": 1,
-    "media": 8.19,
-    "puntuacion": 4.095
+    "media": 8.207,
+    "puntuacion": 4.103
+   },
+   "temporal:lubina": {
+    "n": 1,
+    "media": 9.931,
+    "puntuacion": 4.966
    }
   },
   "vetados": []
