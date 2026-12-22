@@ -33,6 +33,33 @@ Android Google puede contestar `403 disallowed_useragent` (WebView con
 «; wv»): para eso está la línea de ayuda. Lo de abajo sobre «email primero»
 y el aviso solo en Android queda sustituido.
 
+## Recordatorio a las altas por email sin confirmar (2026-12-22, Mikel: «Si»)
+
+Del 21 al 22/12, 2 de 3 altas fueron por email y ninguna confirmó (nunca
+entraron). `/recordar-confirmacion` (`functions/recordar-confirmacion.js`,
+lógica y textos en `_lib/recordar-confirmacion.js`), llamado por
+`notificar-altas.yml` cada 30 min (pg_cron): a quien se dio de alta **solo
+con email** (ni Google ni otra identidad), sin `email_confirmed_at`, sin
+haber entrado nunca, ni borrado, anónimo o bloqueado, le manda un enlace
+NUEVO (`admin/generate_link` tipo `magiclink`: al abrirlo Supabase confirma
+el email y entra por el flujo implicit de /login) por Resend
+(`avisos@costaviva.org`), en el idioma de la cuenta: «Te falta un paso para
+entrar en Costaviva», con la línea del spam y «si no te registraste tú,
+ignora este email».
+
+- **Cuándo**: el primero a las 2 h del alta; el segundo (dice que es el
+  último) 22 h o más después del primero; nunca pasados 7 días del alta.
+  Como mucho 2.
+- **Dónde se apunta**: `app_metadata.recordatorio_confirmacion` (lista de
+  fechas) con la API de admin, solo tras confirmar Resend (E8). Sin cambio
+  de esquema y nada en el repo público.
+- **Apagado**: `RECORDATORIO_CONFIRMACION_ACTIVO=false` en Cloudflare Pages
+  (y redeploy); encendido por defecto, al revés que los consejos de la
+  prueba, porque Mikel lo pidió en marcha ya. `AUTOMATION_PAUSED=true` para
+  el workflow entero. Más de 15 pendientes de golpe: no envía ninguno y sale
+  en rojo. Respuesta y log: solo recuentos e ids.
+- Test: `test/recordar-confirmacion.test.js`.
+
 ## Navegador de dentro de Instagram y llamada blanca (2026-12-19, iPhone de Mikel)
 
 Quien llega de un reel abre costaviva.org en el navegador de Instagram, sin
