@@ -1056,7 +1056,7 @@
   "navegador_app.pista_ios": "Si no se abre: pulsa ··· arriba → «Abrir en el navegador».",
   "navegador_app.pista_android": "Si no se abre: pulsa ⋮ arriba → «Abrir en el navegador».",
   "login.alta_titulo": "Empieza gratis 14 días",
-  "login.alta_sub": "Premium gratis y sin tarjeta. Al acabar sigues gratis, sin cargos.",
+  "login.alta_sub": "Sin tarjeta. No te cobramos nada: tú decides si te suscribes.",
   "login.continuar_email": "Continuar con mi email",
   "login.ya_cuenta_pregunta": "¿Ya tienes cuenta?",
   "login.aviso_alta": "Al continuar aceptas los <a href=\"/terminos\" target=\"_blank\" rel=\"noopener\">términos</a> y la <a href=\"/privacidad\" target=\"_blank\" rel=\"noopener\">privacidad</a>; puedes <a href=\"/privacidad#estadisticas\" target=\"_blank\" rel=\"noopener\">oponerte</a> al uso anónimo de tus capturas.",

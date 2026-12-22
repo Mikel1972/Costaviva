@@ -1056,7 +1056,7 @@
   "navegador_app.pista_ios": "If it doesn't open: tap ··· at the top → “Open in browser”.",
   "navegador_app.pista_android": "If it doesn't open: tap ⋮ at the top → “Open in browser”.",
   "login.alta_titulo": "Start free for 14 days",
-  "login.alta_sub": "Premium free, no card. When it ends you stay on the free plan, no charges.",
+  "login.alta_sub": "No card. We never charge you: you decide if you subscribe.",
   "login.continuar_email": "Continue with my email",
   "login.ya_cuenta_pregunta": "Already have an account?",
   "login.aviso_alta": "By continuing you accept the <a href=\"/en/terms\" target=\"_blank\" rel=\"noopener\">terms</a> and the <a href=\"/en/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>; you can <a href=\"/en/privacy#estadisticas\" target=\"_blank\" rel=\"noopener\">object</a> to the anonymous use of your catches.",
