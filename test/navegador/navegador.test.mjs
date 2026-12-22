@@ -472,7 +472,7 @@ test("móvil: el alta dice qué gana y pide solo el email", async () => {
   const ctx = await contexto(MOVIL, { conSesion: false });
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  assert.match(await pagina.locator(".sub-alta").innerText(), /sin tarjeta/);
+  assert.match(await pagina.locator(".sub-alta").innerText(), /sin tarjeta/i);
   assert.equal(await pagina.locator("#cajaRegistroDatos input:visible").count(), 1, "solo el email");
   assert.equal(await pagina.locator(".conseguir-app").isVisible(), false, "sin QR en el móvil");
   assert.deepEqual(errores, []);
