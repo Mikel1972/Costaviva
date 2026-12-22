@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-16). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-19). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -13,14 +13,14 @@ export const A_UN_PASO = [
   "texto": "Waihi Beach / Bowentown tides"
  },
  {
-  "ruta": "/en/tides/nz-gulf-harbour",
-  "idioma": "en",
-  "texto": "Gulf Harbour (Whangaparaoa) tides"
- },
- {
   "ruta": "/en/tides/nz-clarks-beach",
   "idioma": "en",
   "texto": "Clarks Beach tides"
+ },
+ {
+  "ruta": "/en/tides/nz-gulf-harbour",
+  "idioma": "en",
+  "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
   "ruta": "/en/tides/nz-new-plymouth",
@@ -28,9 +28,9 @@ export const A_UN_PASO = [
   "texto": "New Plymouth (Port Taranaki) tides"
  },
  {
-  "ruta": "/en/tides/nz-kaikoura",
+  "ruta": "/en/tides/nz-kaka-point",
   "idioma": "en",
-  "texto": "Kaikoura tides"
+  "texto": "Kaka Point (Catlins) tides"
  },
  {
   "ruta": "/en/tides/nz-karitane",
@@ -38,9 +38,9 @@ export const A_UN_PASO = [
   "texto": "Karitane tides"
  },
  {
-  "ruta": "/en/tides/nz-kaka-point",
+  "ruta": "/en/tides/nz-kaikoura",
   "idioma": "en",
-  "texto": "Kaka Point (Catlins) tides"
+  "texto": "Kaikoura tides"
  },
  {
   "ruta": "/en/tides/nz-half-moon-bay",
@@ -48,14 +48,19 @@ export const A_UN_PASO = [
   "texto": "Half Moon Bay (Bucklands Beach) tides"
  },
  {
+  "ruta": "/en/tides/nz-kaiteriteri",
+  "idioma": "en",
+  "texto": "Kaiteriteri tides"
+ },
+ {
   "ruta": "/en/tides/nz-mangawhai-heads",
   "idioma": "en",
   "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/en/spots/region/portugal",
+  "ruta": "/en/tides/nz-manukau-heads",
   "idioma": "en",
-  "texto": "Fishing in Portugal"
+  "texto": "Manukau Heads (Awhitu) tides"
  },
  {
   "ruta": "/en/species/calamar",
@@ -63,18 +68,13 @@ export const A_UN_PASO = [
   "texto": "European squid"
  },
  {
-  "ruta": "/en/tides/nz-kaiteriteri",
+  "ruta": "/en/spots/region/portugal",
   "idioma": "en",
-  "texto": "Kaiteriteri tides"
+  "texto": "Fishing in Portugal"
  },
  {
-  "ruta": "/en/aprende/anzuelo-circular",
+  "ruta": "/en/tides/nz-russell",
   "idioma": "en",
-  "texto": "Circle hook"
- },
- {
-  "ruta": "/en/aprende/cana-carrete-mantenimiento",
-  "idioma": "en",
-  "texto": "Rod and reel maintenance"
+  "texto": "Russell (Bay of Islands) tides"
  }
 ];

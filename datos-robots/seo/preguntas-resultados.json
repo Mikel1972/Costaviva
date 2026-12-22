@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-19T05:09:30.254Z",
- "hasta": "2026-12-16",
+ "generado": "2026-12-22T10:38:57.668Z",
+ "hasta": "2026-12-19",
  "periodo_actual": 1,
  "especies": {
   "lubina": {
@@ -14,11 +14,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 40,
+     "impresiones_pagina": 49,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -30,11 +31,12 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 40,
+     "impresiones_pagina": 49,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -49,7 +51,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -65,7 +68,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -84,7 +88,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -100,7 +105,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -109,9 +115,18 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    2,
+    4
+   ],
+   "en_ganadoras": [
+    2,
+    4
+   ],
+   "pt_ganadoras": [
+    2,
+    4
+   ]
   },
   "sargo": {
    "es": [
@@ -121,7 +136,8 @@
      "pregunta": "¿Cómo se pesca el sargo?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -139,7 +155,8 @@
       "picudo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -156,7 +173,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -174,7 +192,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -193,7 +212,8 @@
       "sharpsnout"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -210,7 +230,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -226,7 +247,8 @@
      "pregunta": "Como se pesca o sargo?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -244,7 +266,8 @@
       "bicudo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -261,7 +284,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -270,9 +294,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "en_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "pt_ganadoras": [
+    0,
+    1,
+    4
+   ]
   },
   "dorada": {
    "es": [
@@ -291,16 +327,34 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "diferencia",
+     "pregunta": "¿Cómo se distingue la dorada del sargo?",
+     "claves": [
+      "distingue",
+      "sargo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "donde",
      "pregunta": "¿Dónde se pesca la dorada?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 19,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -313,11 +367,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 19,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -340,6 +395,24 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "diferencia",
+     "pregunta": "How do you tell gilthead seabream from white seabream?",
+     "claves": [
+      "tell",
+      "from",
+      "white"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "donde",
      "pregunta": "Where do you find gilthead seabream?",
@@ -347,7 +420,8 @@
       "find"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -364,7 +438,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -389,12 +464,30 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "diferencia",
+     "pregunta": "Como se distingue a dourada do sargo?",
+     "claves": [
+      "distingue",
+      "sargo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "donde",
      "pregunta": "Onde se pesca a dourada?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -411,7 +504,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -427,12 +521,31 @@
   "salmonete": {
    "es": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "¿Qué diferencia hay entre el salmonete de roca y el de fango?",
+     "claves": [
+      "diferencia",
+      "entre",
+      "fango"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca el salmonete?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -449,7 +562,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -478,6 +592,23 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "What is the difference between striped and red mullet?",
+     "claves": [
+      "difference",
+      "between"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "How do you catch striped red mullet?",
@@ -485,7 +616,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -502,7 +634,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -529,12 +662,31 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "Qual é a diferença entre o salmonete-legítimo e o salmonete-da-vasa?",
+     "claves": [
+      "diferenca",
+      "entre",
+      "vasa"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se pesca o salmonete?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -551,7 +703,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -590,7 +743,8 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -618,6 +772,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Jurel: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿El jurel se puede comer crudo o marinado?",
@@ -628,7 +799,8 @@
       "marinado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -646,11 +818,12 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -673,6 +846,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Atlantic horse mackerel: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 3,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Can you eat horse mackerel raw or marinated?",
@@ -680,11 +870,12 @@
       "marinated"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -698,7 +889,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -725,6 +917,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Carapau: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "O carapau pode comer-se cru ou marinado?",
@@ -734,7 +943,8 @@
       "marinado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -758,7 +968,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -775,7 +986,8 @@
       "pescas"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -793,7 +1005,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -810,7 +1023,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -828,7 +1042,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -846,7 +1061,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -863,7 +1079,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -880,7 +1097,8 @@
       "pescas"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -889,19 +1107,48 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    3,
+    5
+   ],
+   "en_ganadoras": [
+    0,
+    3,
+    5
+   ],
+   "pt_ganadoras": [
+    0,
+    3,
+    5
+   ]
   },
   "faneca": {
    "es": [
+    {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "¿La faneca es buena para comer?",
+     "claves": [
+      "buena",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
     {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "¿Dónde se pesca la faneca?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -918,7 +1165,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -947,6 +1195,22 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "Is pouting good to eat?",
+     "claves": [
+      "good"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "Where do you catch pouting?",
@@ -954,7 +1218,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -971,7 +1236,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1000,12 +1266,29 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "A faneca é boa para comer?",
+     "claves": [
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "Onde se pesca a faneca?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1022,7 +1305,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1064,11 +1348,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1082,11 +1367,12 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1103,7 +1389,8 @@
       "wall"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1120,7 +1407,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1136,7 +1424,8 @@
       "part"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1154,7 +1443,8 @@
       "porto"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1171,7 +1461,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1189,7 +1480,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1198,9 +1490,20 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    3,
+    5
+   ],
+   "en_ganadoras": [
+    1,
+    3,
+    5
+   ],
+   "pt_ganadoras": [
+    1,
+    3,
+    5
+   ]
   },
   "pulpo": {
    "es": [
@@ -1213,11 +1516,12 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1231,11 +1535,12 @@
       "tierno"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1250,7 +1555,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1267,7 +1573,8 @@
       "tender"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1286,7 +1593,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1304,7 +1612,8 @@
       "tenro"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1313,9 +1622,18 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    1,
+    3
+   ],
+   "en_ganadoras": [
+    1,
+    3
+   ],
+   "pt_ganadoras": [
+    1,
+    3
+   ]
   },
   "sepia": {
    "es": [
@@ -1327,11 +1645,12 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 2,
      "clics": 0,
-     "impresiones_pagina": 36,
+     "impresiones_pagina": 52,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -1341,11 +1660,12 @@
      "pregunta": "¿Cómo se pesca la sepia?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 36,
+     "impresiones_pagina": 52,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1358,11 +1678,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 36,
+     "impresiones_pagina": 52,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1377,11 +1698,12 @@
       "animal"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 34,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1393,11 +1715,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 34,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1410,11 +1733,12 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 34,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1429,7 +1753,8 @@
       "animal"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1443,7 +1768,8 @@
      "pregunta": "Como se pesca o choco?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1460,7 +1786,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1469,9 +1796,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    2,
+    3
+   ],
+   "en_ganadoras": [
+    0,
+    2,
+    3
+   ],
+   "pt_ganadoras": [
+    0,
+    2,
+    3
+   ]
   },
   "calamar": {
    "es": [
@@ -1486,11 +1825,12 @@
       "sepia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
-     "impresiones": 47,
+     "impresiones": 57,
      "clics": 0,
-     "impresiones_pagina": 104,
+     "impresiones_pagina": 128,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -1502,11 +1842,12 @@
       "eging"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 104,
+     "impresiones_pagina": 128,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1519,11 +1860,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 104,
+     "impresiones_pagina": 128,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1538,11 +1880,12 @@
       "eging"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 55,
+     "impresiones_pagina": 57,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1557,11 +1900,12 @@
       "cuttlefish"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 55,
+     "impresiones_pagina": 57,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1574,11 +1918,12 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 55,
+     "impresiones_pagina": 57,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1592,7 +1937,8 @@
       "eging"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1611,7 +1957,8 @@
       "choco"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1628,7 +1975,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1637,9 +1985,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    3,
+    2,
+    4
+   ],
+   "en_ganadoras": [
+    2,
+    3,
+    4
+   ],
+   "pt_ganadoras": [
+    2,
+    3,
+    4
+   ]
   },
   "abadejo": {
    "es": [
@@ -1662,16 +2022,35 @@
      "ctr": 0
     },
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "¿Qué diferencia hay entre el abadejo y el bacalao?",
+     "claves": [
+      "diferencia",
+      "entre",
+      "bacalao"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 1,
+     "clics": 0,
+     "impresiones_pagina": 3,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca el abadejo?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1684,16 +2063,34 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     }
    ],
    "en": [
+    {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "What is the difference between pollack and cod?",
+     "claves": [
+      "difference",
+      "between"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
     {
      "indice": 1,
      "tipo": "como",
@@ -1702,7 +2099,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1719,7 +2117,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1746,12 +2145,31 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "Qual é a diferença entre a juliana e o bacalhau?",
+     "claves": [
+      "diferenca",
+      "entre",
+      "bacalhau"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se pesca a juliana?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1768,7 +2186,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1809,11 +2228,12 @@
       "rojo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 13,
+     "impresiones_pagina": 32,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1823,11 +2243,12 @@
      "pregunta": "¿Cómo se pesca el bonito del norte?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 13,
+     "impresiones_pagina": 32,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1840,11 +2261,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 13,
+     "impresiones_pagina": 32,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1861,7 +2283,8 @@
       "tuna"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1877,7 +2300,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1894,7 +2318,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1914,7 +2339,8 @@
       "rabilho"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1928,7 +2354,8 @@
      "pregunta": "Como se pesca o atum-voador?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1945,7 +2372,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -1954,9 +2382,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "en_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "pt_ganadoras": [
+    0,
+    1,
+    4
+   ]
   },
   "lisa": {
    "es": [
@@ -1980,6 +2420,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca la lisa?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 9,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Lisa: ¿cuál es la talla mínima?",
@@ -1988,11 +2442,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 30,
+     "impresiones_pagina": 39,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2004,11 +2459,12 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 30,
+     "impresiones_pagina": 39,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2032,6 +2488,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch grey mullet?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Grey mullet: what is the minimum size?",
@@ -2040,7 +2512,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2056,7 +2529,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2087,6 +2561,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca a tainha?",
+     "claves": [
+      "tainha"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Tainhas: qual é o tamanho mínimo?",
@@ -2095,7 +2585,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2113,7 +2604,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2134,7 +2626,8 @@
      "pregunta": "¿Cómo se pesca la breca?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2151,7 +2644,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2168,7 +2662,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2190,7 +2685,8 @@
       "blackspot"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2206,7 +2702,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2230,6 +2727,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "Is common pandora good to eat?",
+     "claves": [
+      "good"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -2244,7 +2757,8 @@
       "goraz"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2258,7 +2772,8 @@
      "pregunta": "Como se pesca a bica?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2282,9 +2797,29 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "A bica é boa para comer?",
+     "claves": [
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
-   "es_ganadoras": null,
+   "es_ganadoras": [
+    1,
+    3,
+    5
+   ],
    "en_ganadoras": null,
    "pt_ganadoras": null
   },
@@ -2298,11 +2833,12 @@
       "surfcasting"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2315,11 +2851,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2333,11 +2870,12 @@
       "acedia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2352,7 +2890,8 @@
       "surfcasting"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2369,7 +2908,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2387,7 +2927,8 @@
       "wedge"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2405,7 +2946,8 @@
       "surfcasting"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2422,7 +2964,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2440,7 +2983,8 @@
       "azevia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2449,9 +2993,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    1,
+    3,
+    5
+   ],
+   "en_ganadoras": [
+    1,
+    3,
+    5
+   ],
+   "pt_ganadoras": [
+    1,
+    3,
+    5
+   ]
   },
   "corvina": {
    "es": [
@@ -2463,11 +3019,12 @@
       "espana"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
-     "impresiones": 3,
+     "impresiones": 4,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -2480,11 +3037,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2498,11 +3056,12 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2518,7 +3077,8 @@
       "portugal"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2535,7 +3095,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2552,7 +3113,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2568,7 +3130,8 @@
      "pregunta": "Onde se pesca a corvina?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2585,7 +3148,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2602,7 +3166,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2611,9 +3176,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    3,
+    5
+   ],
+   "en_ganadoras": [
+    0,
+    3,
+    5
+   ],
+   "pt_ganadoras": [
+    0,
+    3,
+    5
+   ]
   },
   "denton": {
    "es": [
@@ -2623,11 +3200,12 @@
      "pregunta": "¿Cómo se pesca el dentón?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2641,11 +3219,12 @@
       "sama"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2658,11 +3237,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2676,7 +3256,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2694,7 +3275,8 @@
       "pink"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2711,7 +3293,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2727,7 +3310,8 @@
      "pregunta": "Como se pesca o capatão?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2745,7 +3329,8 @@
       "mancha"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2762,7 +3347,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2771,12 +3357,38 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    4,
+    5
+   ],
+   "en_ganadoras": [
+    0,
+    4,
+    5
+   ],
+   "pt_ganadoras": [
+    0,
+    4,
+    5
+   ]
   },
   "urta": {
    "es": [
+    {
+     "indice": 0,
+     "tipo": "donde",
+     "pregunta": "¿Dónde se pesca la urta?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
     {
      "indice": 1,
      "tipo": "diferencia",
@@ -2787,7 +3399,8 @@
       "pargo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2803,7 +3416,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2831,6 +3445,22 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "donde",
+     "pregunta": "Where do you catch redbanded seabream?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "diferencia",
      "pregunta": "What is the difference between redbanded seabream and red porgy?",
@@ -2840,7 +3470,8 @@
       "porgy"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2856,7 +3487,8 @@
       "cooked"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2884,6 +3516,23 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "donde",
+     "pregunta": "Onde se pesca o pargo-capatão?",
+     "claves": [
+      "pargo",
+      "capatao"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "diferencia",
      "pregunta": "Qual é a diferença entre o pargo-capatão e o pargo-legítimo?",
@@ -2895,7 +3544,8 @@
       "legitimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2913,7 +3563,8 @@
       "capatao"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2953,7 +3604,8 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -2981,6 +3633,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Pargo (bocinegro en Canarias): ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿El pargo es buen pescado?",
@@ -2989,7 +3658,8 @@
       "pescado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3007,7 +3677,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3034,6 +3705,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Red porgy: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Is red porgy good to eat?",
@@ -3041,7 +3729,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3059,7 +3748,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3084,12 +3774,30 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Pargo-legítimo: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "O pargo é bom peixe?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3123,6 +3831,23 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Vieja: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "diferencia",
      "pregunta": "¿Por qué hay viejas rojas y grises?",
@@ -3132,7 +3857,8 @@
       "grises"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3148,7 +3874,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3184,13 +3911,31 @@
       "canaries"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 3,
      "clics": 0,
      "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": 0
+    },
+    {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Mediterranean parrotfish: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     },
     {
      "indice": 4,
@@ -3202,7 +3947,8 @@
       "grey"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3231,6 +3977,23 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Vieja: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "diferencia",
      "pregunta": "Porque há viejas vermelhas e cinzentas?",
@@ -3241,7 +4004,8 @@
       "cinzentas"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3257,7 +4021,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3282,11 +4047,12 @@
       "pargo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -3308,6 +4074,20 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca la sama?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿La sama es buena para comer?",
@@ -3316,11 +4096,12 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -3336,7 +4117,8 @@
       "porgy"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3362,6 +4144,22 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "como",
+     "pregunta": "How do you catch pink dentex?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Is pink dentex good to eat?",
@@ -3369,7 +4167,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3389,7 +4188,8 @@
       "pargo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3415,6 +4215,20 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "como",
+     "pregunta": "Como se pesca a sama?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "A sama é boa para comer?",
@@ -3422,7 +4236,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3446,7 +4261,8 @@
       "mismo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3465,7 +4281,8 @@
       "ciguatera"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3486,6 +4303,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Medregal: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -3498,7 +4332,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3516,7 +4351,8 @@
       "ciguatera"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3540,6 +4376,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Amberjack: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -3552,7 +4405,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3570,7 +4424,8 @@
       "ciguatera"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3591,6 +4446,23 @@
      "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Medregal: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -3605,11 +4477,12 @@
      "pregunta": "¿La bicuda es una barracuda?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -3628,6 +4501,23 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "¿La bicuda se puede comer?",
+     "claves": [
+      "puede",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 3,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Bicuda: ¿cuál es la talla mínima?",
@@ -3636,11 +4526,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -3652,7 +4543,8 @@
      "pregunta": "Is the bicuda a barracuda?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3677,6 +4569,20 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "Can you eat the bicuda?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Barracuda: what is the minimum size?",
@@ -3685,7 +4591,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3701,7 +4608,8 @@
      "pregunta": "A bicuda é uma barracuda?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3724,6 +4632,23 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "A bicuda pode comer-se?",
+     "claves": [
+      "pode",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Bicuda: qual é o tamanho mínimo?",
@@ -3732,7 +4657,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3757,7 +4683,8 @@
       "jurel"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3774,7 +4701,8 @@
       "chicharros"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3798,6 +4726,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿Cómo se comen los chicharros?",
+     "claves": [
+      "comen",
+      "chicharros"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -3810,7 +4755,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3826,7 +4772,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3850,6 +4797,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "How is chicharro eaten?",
+     "claves": [
+      "eaten"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -3863,7 +4826,8 @@
       "carapau"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3880,7 +4844,8 @@
       "chicharros"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3898,6 +4863,23 @@
      ],
      "periodos": [
       0
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "Como se comem os chicharros?",
+     "claves": [
+      "comem",
+      "chicharros"
+     ],
+     "periodos": [
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3922,7 +4904,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3936,7 +4919,8 @@
      "pregunta": "¿Cómo se pesca la salema?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3953,7 +4937,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3971,7 +4956,8 @@
       "hallucinogenic"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -3987,7 +4973,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4011,6 +4998,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "diferencia",
+     "pregunta": "How do you recognise salema?",
+     "claves": [
+      "recognise"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -4024,7 +5027,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4038,7 +5042,8 @@
      "pregunta": "Como se pesca a salema?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4062,9 +5067,29 @@
      "impresiones_pagina": 1,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "diferencia",
+     "pregunta": "Como se reconhece a salema?",
+     "claves": [
+      "reconhece"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
-   "es_ganadoras": null,
+   "es_ganadoras": [
+    0,
+    1,
+    3
+   ],
    "en_ganadoras": null,
    "pt_ganadoras": null
   },
@@ -4076,7 +5101,8 @@
      "pregunta": "¿Cómo se pesca la cabrilla?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4102,6 +5128,24 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "diferencia",
+     "pregunta": "¿Qué diferencia hay entre la cabrilla y el serrano?",
+     "claves": [
+      "diferencia",
+      "entre",
+      "serrano"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿La cabrilla se come?",
@@ -4109,7 +5153,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4127,11 +5172,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 0,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4153,6 +5199,24 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "diferencia",
+     "pregunta": "What is the difference between comber and painted comber?",
+     "claves": [
+      "difference",
+      "between",
+      "painted"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 4,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Is comber good to eat?",
@@ -4160,11 +5224,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 0,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -4178,7 +5243,8 @@
       "serranus"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4204,6 +5270,25 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "diferencia",
+     "pregunta": "Qual é a diferença entre a garoupa e o serrano-riscado?",
+     "claves": [
+      "diferenca",
+      "entre",
+      "serrano",
+      "riscado"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "A garoupa (Serranus cabrilla) come-se?",
@@ -4212,7 +5297,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4242,6 +5328,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca la palometa?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "¿La palometa es buena para comer?",
@@ -4250,7 +5350,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4267,7 +5368,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4292,6 +5394,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch pompano?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "Is pompano good to eat?",
@@ -4299,7 +5417,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4316,7 +5435,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4341,6 +5461,23 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca a sereia (Trachinotus)?",
+     "claves": [
+      "sereia",
+      "trachinotus"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "A sereia é boa para comer?",
@@ -4349,7 +5486,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4366,7 +5504,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4391,7 +5530,8 @@
       "remol"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4408,7 +5548,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4426,7 +5567,8 @@
       "piscifactoria"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4437,6 +5579,24 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "What is the difference between turbot and brill?",
+     "claves": [
+      "difference",
+      "between",
+      "brill"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "How do you catch turbot from the beach?",
@@ -4446,7 +5606,8 @@
       "beach"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4463,7 +5624,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4493,6 +5655,24 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "Qual é a diferença entre o pregado e o rodovalho?",
+     "claves": [
+      "diferenca",
+      "entre",
+      "rodovalho"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se pesca o pregado na praia?",
@@ -4500,7 +5680,8 @@
       "praia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4517,7 +5698,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4544,7 +5726,11 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
+   "es_ganadoras": [
+    0,
+    3,
+    5
+   ],
    "en_ganadoras": null,
    "pt_ganadoras": null
   },
@@ -4560,7 +5746,8 @@
       "rodaballo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4577,7 +5764,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4598,6 +5786,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿El rémol es tan bueno como el rodaballo?",
+     "claves": [
+      "bueno",
+      "rodaballo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -4611,7 +5816,8 @@
       "turbot"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4628,7 +5834,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4651,6 +5858,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "Is brill as good as turbot?",
+     "claves": [
+      "good",
+      "turbot"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -4664,11 +5888,12 @@
       "pregado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 3,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -4681,11 +5906,12 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4700,6 +5926,22 @@
      "impresiones": 0,
      "clics": 0,
      "impresiones_pagina": 12,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "O rodovalho é tão bom como o pregado?",
+     "claves": [
+      "pregado"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -4719,11 +5961,12 @@
       "pica"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4736,11 +5979,12 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4761,6 +6005,23 @@
      "impresiones_pagina": 10,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Cabracho: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -4772,7 +6033,8 @@
       "stung"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4786,7 +6048,8 @@
      "pregunta": "Can you eat red scorpionfish?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4811,6 +6074,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Red scorpionfish: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -4823,7 +6103,8 @@
       "picar"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4840,7 +6121,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4859,6 +6141,23 @@
      ],
      "periodos": [
       0
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Rascasso-vermelho: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4891,6 +6190,23 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "¿El rascacio es lo mismo que el cabracho?",
+     "claves": [
+      "mismo",
+      "cabracho"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "¿El rascacio se come?",
@@ -4898,7 +6214,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4915,7 +6232,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4942,12 +6260,29 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "Is the black scorpionfish the same as the red one?",
+     "claves": [
+      "same"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "Can you eat black scorpionfish?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -4964,7 +6299,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5003,13 +6339,33 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 3,
      "clics": 0,
      "impresiones_pagina": 3,
      "clics_pagina": 0,
      "ctr": 0
+    },
+    {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "O rascasso-preto é o mesmo que o vermelho?",
+     "claves": [
+      "rascasso",
+      "preto",
+      "mesmo",
+      "vermelho"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     },
     {
      "indice": 5,
@@ -5020,7 +6376,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5044,11 +6401,12 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5067,6 +6425,24 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "¿Es verdad que la maragota cambia de sexo?",
+     "claves": [
+      "verdad",
+      "cambia",
+      "sexo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 7,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Maragota: ¿cuál es la talla mínima?",
@@ -5075,11 +6451,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5093,7 +6470,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5118,6 +6496,24 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "Is it true that ballan wrasse change sex?",
+     "claves": [
+      "true",
+      "that",
+      "change"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Ballan wrasse: what is the minimum size?",
@@ -5126,7 +6522,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5145,7 +6542,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5168,6 +6566,24 @@
      "ctr": null
     },
     {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "É verdade que o bodião muda de sexo?",
+     "claves": [
+      "verdade",
+      "muda",
+      "sexo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "talla_legal",
      "pregunta": "Bodião: qual é o tamanho mínimo?",
@@ -5176,7 +6592,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5206,16 +6623,34 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "¿Cómo se distingue el besugo del aligote?",
+     "claves": [
+      "distingue",
+      "aligote"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 11,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 2,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca el besugo?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 43,
+     "impresiones_pagina": 54,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5228,11 +6663,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 43,
+     "impresiones_pagina": 54,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5255,6 +6691,24 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "How do you tell blackspot seabream from axillary seabream?",
+     "claves": [
+      "tell",
+      "from",
+      "axillary"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 2,
      "tipo": "como",
      "pregunta": "How do you catch blackspot seabream?",
@@ -5262,7 +6716,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5279,7 +6734,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5304,12 +6760,29 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "diferencia",
+     "pregunta": "Como se distingue o goraz do besugo?",
+     "claves": [
+      "distingue"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 2,
      "tipo": "como",
      "pregunta": "Como se pesca o goraz?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5326,7 +6799,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5356,12 +6830,30 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Aligote: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca el aligote?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5378,7 +6870,8 @@
       "pescado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5406,6 +6899,23 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Axillary seabream: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "How do you catch axillary seabream?",
@@ -5413,7 +6923,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5429,7 +6940,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5458,6 +6970,23 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Besugo: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "Como se pesca o besugo (Pagellus acarne)?",
@@ -5466,7 +6995,8 @@
       "acarne"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5483,7 +7013,8 @@
       "acarne"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5506,7 +7037,8 @@
       "puede"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5520,7 +7052,8 @@
      "pregunta": "¿Cómo se pesca el mero?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5544,6 +7077,24 @@
      "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "otro",
+     "pregunta": "¿Es verdad que el mero cambia de sexo?",
+     "claves": [
+      "verdad",
+      "cambia",
+      "sexo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -5553,7 +7104,8 @@
      "pregunta": "Can you fish for dusky grouper?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5569,7 +7121,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5593,6 +7146,25 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "otro",
+     "pregunta": "Is it true that groupers change sex?",
+     "claves": [
+      "true",
+      "that",
+      "groupers",
+      "change"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -5604,7 +7176,8 @@
       "pode"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5618,7 +7191,8 @@
      "pregunta": "Como se pesca o mero?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5642,6 +7216,24 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "otro",
+     "pregunta": "É verdade que o mero muda de sexo?",
+     "claves": [
+      "verdade",
+      "muda",
+      "sexo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -5659,11 +7251,12 @@
       "pescado"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
-     "impresiones": 2,
+     "impresiones": 4,
      "clics": 0,
-     "impresiones_pagina": 16,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -5684,16 +7277,34 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Gallo: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 6,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca el gallo?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 16,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5717,6 +7328,23 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Megrim: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "How do you catch megrim?",
@@ -5724,7 +7352,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5740,7 +7369,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5767,12 +7397,30 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "talla_legal",
+     "pregunta": "Areeiro: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "como",
      "pregunta": "Como se pesca o areeiro?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5786,7 +7434,8 @@
      "pregunta": "O areeiro é bom peixe?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5819,6 +7468,24 @@
      "ctr": 0
     },
     {
+     "indice": 1,
+     "tipo": "otro",
+     "pregunta": "¿Hay rayas que no se pueden quedar?",
+     "claves": [
+      "rayas",
+      "pueden",
+      "quedar"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 1,
+     "clics": 0,
+     "impresiones_pagina": 4,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Raya: ¿cuál es la talla mínima?",
@@ -5827,11 +7494,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 5,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5841,11 +7509,12 @@
      "pregunta": "¿Cómo se pesca la raya?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 5,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5866,6 +7535,25 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "otro",
+     "pregunta": "Are there rays you must release?",
+     "claves": [
+      "there",
+      "rays",
+      "must",
+      "release"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Ray: what is the minimum size?",
@@ -5874,7 +7562,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5890,7 +7579,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5918,6 +7608,24 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "otro",
+     "pregunta": "Há raias que não se podem guardar?",
+     "claves": [
+      "raias",
+      "podem",
+      "guardar"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Raia: qual é o tamanho mínimo?",
@@ -5926,7 +7634,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5940,7 +7649,8 @@
      "pregunta": "Como se pesca a raia?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5956,12 +7666,31 @@
   "merluza": {
    "es": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "¿Qué diferencia hay entre la merluza y la pescadilla?",
+     "claves": [
+      "diferencia",
+      "entre",
+      "pescadilla"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca la merluza?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -5978,7 +7707,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6007,6 +7737,24 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "What is the difference between merluza and pescadilla?",
+     "claves": [
+      "difference",
+      "between",
+      "pescadilla"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "How do you catch hake?",
@@ -6014,7 +7762,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6031,7 +7780,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6060,12 +7810,31 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "diferencia",
+     "pregunta": "Qual é a diferença entre pescada e pescadinha?",
+     "claves": [
+      "diferenca",
+      "entre",
+      "pescadinha"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se pesca a pescada?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6082,7 +7851,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6125,11 +7895,12 @@
       "negro"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 3,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6148,6 +7919,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Rape: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿Qué parte del rape se come?",
@@ -6156,11 +7944,12 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 3,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -6178,7 +7967,8 @@
       "bellied"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6203,6 +7993,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Monkfish: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Which part of monkfish do you eat?",
@@ -6210,7 +8017,8 @@
       "part"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6231,7 +8039,8 @@
       "preto"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6254,6 +8063,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Tamboril: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Que parte do tamboril se come?",
@@ -6262,7 +8088,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6283,11 +8110,12 @@
      "pregunta": "¿Cómo se pesca la chopa?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6300,11 +8128,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6325,6 +8154,23 @@
      "impresiones_pagina": 21,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿La chopa es buena para comer?",
+     "claves": [
+      "buena",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 5,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -6336,7 +8182,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6353,7 +8200,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6377,6 +8225,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "Is black seabream good to eat?",
+     "claves": [
+      "good"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -6386,7 +8250,8 @@
      "pregunta": "Como se pesca a choupa?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6403,7 +8268,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6428,6 +8294,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "A choupa é boa para comer?",
+     "claves": [
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -6444,7 +8326,8 @@
       "distingue"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6467,6 +8350,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Mojarra: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿La mojarra se come?",
@@ -6474,7 +8374,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6494,7 +8395,8 @@
       "white"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6519,6 +8421,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Common two-banded seabream: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Is two-banded seabream good to eat?",
@@ -6526,7 +8445,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6544,7 +8464,8 @@
       "distingue"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6567,6 +8488,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Sargo-safia: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "A safia come-se?",
@@ -6574,7 +8512,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6595,11 +8534,12 @@
      "pregunta": "¿Cómo se pesca la herrera?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6612,11 +8552,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6635,6 +8576,23 @@
      "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿La herrera es buena para comer?",
+     "claves": [
+      "buena",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 9,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -6646,7 +8604,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6663,7 +8622,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6686,6 +8646,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "Is sand steenbras good to eat?",
+     "claves": [
+      "good"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -6695,7 +8671,8 @@
      "pregunta": "Como se pesca a ferreira?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6712,7 +8689,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6735,6 +8713,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "A ferreira é boa para comer?",
+     "claves": [
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -6751,7 +8745,8 @@
       "reconoce"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6774,6 +8769,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Raspallón: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "¿El raspallón se come?",
@@ -6781,7 +8793,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6799,7 +8812,8 @@
       "recognise"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6824,6 +8838,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Annular seabream: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "Is annular seabream good to eat?",
@@ -6831,7 +8862,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6849,7 +8881,8 @@
       "reconhece"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6872,6 +8905,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Sargo-alcorraz: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 5,
      "tipo": "comer",
      "pregunta": "O sargo-alcorraz come-se?",
@@ -6879,7 +8929,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6900,7 +8951,8 @@
      "pregunta": "¿Cómo se pesca la oblada?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6916,7 +8968,8 @@
       "come"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6933,7 +8986,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6951,7 +9005,8 @@
       "recognise"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6967,7 +9022,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -6990,6 +9046,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Saddled seabream: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -7001,11 +9074,12 @@
       "reconhece"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7015,11 +9089,12 @@
      "pregunta": "Como se pesca a dobrada?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7038,9 +9113,30 @@
      "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Dobrada: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 12,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
-   "es_ganadoras": null,
+   "es_ganadoras": [
+    1,
+    4,
+    5
+   ],
    "en_ganadoras": null,
    "pt_ganadoras": null
   },
@@ -7064,6 +9160,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca el sargo picudo?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Sargo picudo: ¿cuál es la talla mínima?",
@@ -7072,7 +9182,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7089,7 +9200,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7118,6 +9230,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch sharpsnout seabream?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Sharpsnout seabream: what is the minimum size?",
@@ -7126,7 +9254,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7142,7 +9271,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7170,6 +9300,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca o sargo-bicudo?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Sargo-bicudo: qual é o tamanho mínimo?",
@@ -7178,7 +9322,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7194,7 +9339,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7215,7 +9361,8 @@
      "pregunta": "¿Cómo se pesca el pez limón?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7232,7 +9379,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7249,7 +9397,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7267,7 +9416,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7284,7 +9434,8 @@
       "same"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7307,6 +9458,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Greater amberjack: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -7318,7 +9486,8 @@
       "charuteiro"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7336,7 +9505,8 @@
       "mesmo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7360,9 +9530,30 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Pez limón: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
-   "es_ganadoras": null,
+   "es_ganadoras": [
+    0,
+    2,
+    5
+   ],
    "en_ganadoras": null,
    "pt_ganadoras": null
   },
@@ -7378,7 +9569,8 @@
       "bonito"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7392,7 +9584,8 @@
      "pregunta": "¿Cómo se pesca la bacoreta?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7416,6 +9609,23 @@
      "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Bacoreta: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -7430,7 +9640,8 @@
       "bonito"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7446,7 +9657,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7469,6 +9681,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Little tunny: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -7482,7 +9711,8 @@
       "bonito"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7496,7 +9726,8 @@
      "pregunta": "Como se pesca a merma?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7513,6 +9744,23 @@
      ],
      "periodos": [
       0
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Merma: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7536,7 +9784,8 @@
       "recreativa"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7554,7 +9803,8 @@
       "blanco"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7572,7 +9822,8 @@
       "suelta"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7590,7 +9841,8 @@
       "recreationally"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7608,7 +9860,8 @@
       "albacore"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7625,7 +9878,8 @@
       "release"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7644,7 +9898,8 @@
       "ludica"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7662,7 +9917,8 @@
       "voador"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7679,7 +9935,8 @@
       "libertacao"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7688,9 +9945,21 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "en_ganadoras": [
+    0,
+    1,
+    4
+   ],
+   "pt_ganadoras": [
+    0,
+    1,
+    4
+   ]
   },
   "llampuga": {
    "es": [
@@ -7700,7 +9969,8 @@
      "pregunta": "¿Cómo se pesca la llampuga?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7717,7 +9987,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7734,7 +10005,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7752,7 +10024,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7768,7 +10041,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7785,7 +10059,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7801,7 +10076,8 @@
      "pregunta": "Como se pesca o doirado?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7817,7 +10093,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7834,7 +10111,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7843,12 +10121,42 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    1,
+    3,
+    4
+   ],
+   "en_ganadoras": [
+    1,
+    3,
+    4
+   ],
+   "pt_ganadoras": [
+    1,
+    3,
+    4
+   ]
   },
   "abade": {
    "es": [
+    {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿El abade es buen pescado?",
+     "claves": [
+      "buen",
+      "pescado"
+     ],
+     "periodos": [
+      0,
+      1
+     ],
+     "impresiones": 1,
+     "clics": 0,
+     "impresiones_pagina": 9,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
     {
      "indice": 0,
      "tipo": "diferencia",
@@ -7868,6 +10176,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca el abade?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 3,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Abade: ¿cuál es la talla mínima?",
@@ -7876,28 +10198,12 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
-     "clics_pagina": 0,
-     "ctr": null
-    },
-    {
-     "indice": 5,
-     "tipo": "comer",
-     "pregunta": "¿El abade es buen pescado?",
-     "claves": [
-      "buen",
-      "pescado"
-     ],
-     "periodos": [
-      0
-     ],
-     "impresiones": 0,
-     "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7922,6 +10228,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch island grouper?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Island grouper: what is the minimum size?",
@@ -7930,7 +10252,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7946,7 +10269,8 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7975,6 +10299,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca o abade?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Abade: qual é o tamanho mínimo?",
@@ -7983,7 +10321,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -7997,7 +10336,8 @@
      "pregunta": "O abade é bom peixe?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8018,7 +10358,8 @@
      "pregunta": "¿Cómo se pesca la anjova?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8034,7 +10375,8 @@
       "muerde"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8058,6 +10400,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Anjova: ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -8069,7 +10428,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8086,7 +10446,8 @@
       "people"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8109,6 +10470,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Bluefish: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -8120,7 +10498,8 @@
       "enchova"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8136,7 +10515,8 @@
       "morde"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8159,6 +10539,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 5,
+     "tipo": "talla_legal",
+     "pregunta": "Anchova: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -8168,12 +10565,30 @@
   "pintarroja": {
    "es": [
     {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "¿La pintarroja se puede comer?",
+     "claves": [
+      "puede",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "¿Cómo se pesca la pintarroja?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8191,7 +10606,8 @@
       "alitan"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8219,6 +10635,20 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "Can you eat small-spotted catshark?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "How do you catch small-spotted catshark?",
@@ -8226,7 +10656,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8244,7 +10675,8 @@
       "nursehound"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8272,12 +10704,30 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "comer",
+     "pregunta": "A pata-roxa pode comer-se?",
+     "claves": [
+      "pode",
+      "comer"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se pesca a pata-roxa?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8295,7 +10745,8 @@
       "gata"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8336,7 +10787,8 @@
       "cebo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8353,7 +10805,8 @@
       "zelanda"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8370,7 +10823,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8389,11 +10843,12 @@
       "zealand"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
-     "impresiones": 4,
+     "impresiones": 6,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -8405,11 +10860,12 @@
       "bait"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8422,11 +10878,12 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8441,7 +10898,8 @@
       "isco"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8455,7 +10913,8 @@
      "pregunta": "Onde se pesca o snapper na Nova Zelândia?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8472,7 +10931,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8481,12 +10941,38 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    1,
+    2,
+    5
+   ],
+   "en_ganadoras": [
+    2,
+    1,
+    5
+   ],
+   "pt_ganadoras": [
+    1,
+    2,
+    5
+   ]
   },
   "nz-kingfish": {
    "es": [
+    {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca la seriola (kingfish)?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
     {
      "indice": 1,
      "tipo": "donde",
@@ -8495,7 +10981,8 @@
       "encuentra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8512,7 +10999,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8540,6 +11028,22 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "How do you catch kingfish?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 8,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "Where do you find kingfish?",
@@ -8547,11 +11051,12 @@
       "find"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 20,
+     "impresiones_pagina": 28,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8564,11 +11069,12 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 20,
+     "impresiones_pagina": 28,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8591,6 +11097,20 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "Como se pesca o kingfish?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "Onde se encontra o kingfish?",
@@ -8598,7 +11118,8 @@
       "encontra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8615,7 +11136,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8664,12 +11186,27 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca el kahawai?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 2,
      "tipo": "donde",
      "pregunta": "¿Dónde se pesca el kahawai?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8686,7 +11223,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8705,11 +11243,45 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 16,
      "clics": 0,
-     "impresiones_pagina": 47,
+     "impresiones_pagina": 54,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
+    {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch kahawai?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 2,
+     "clics": 0,
+     "impresiones_pagina": 7,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
+    {
+     "indice": 2,
+     "tipo": "donde",
+     "pregunta": "Where do you catch kahawai?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      0,
+      1
+     ],
+     "impresiones": 2,
+     "clics": 0,
+     "impresiones_pagina": 54,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -8719,22 +11291,6 @@
      "pregunta": "Is kahawai good to eat?",
      "claves": [
       "good"
-     ],
-     "periodos": [
-      0
-     ],
-     "impresiones": 0,
-     "clics": 0,
-     "impresiones_pagina": 47,
-     "clics_pagina": 0,
-     "ctr": null
-    },
-    {
-     "indice": 2,
-     "tipo": "donde",
-     "pregunta": "Where do you catch kahawai?",
-     "claves": [
-      "catch"
      ],
      "periodos": [
       0
@@ -8764,12 +11320,27 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca o kahawai?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 2,
      "tipo": "donde",
      "pregunta": "Onde se pesca o kahawai?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8786,7 +11357,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8807,7 +11379,8 @@
      "pregunta": "¿Cómo se pesca el trevally?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8833,6 +11406,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Jurel dentón (trevally): ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "donde",
      "pregunta": "¿Dónde se encuentra el trevally?",
@@ -8840,7 +11430,8 @@
       "encuentra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8858,7 +11449,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8883,6 +11475,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Trevally: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "donde",
      "pregunta": "Where do you find trevally?",
@@ -8890,7 +11499,8 @@
       "find"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8906,7 +11516,8 @@
      "pregunta": "Como se pesca o trevally?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8932,6 +11543,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Trevally: qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "donde",
      "pregunta": "Onde se encontra o trevally?",
@@ -8939,7 +11567,8 @@
       "encontra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8955,6 +11584,20 @@
   "nz-tarakihi": {
    "es": [
     {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca el tarakihi?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "¿A qué profundidad está el tarakihi?",
@@ -8963,7 +11606,8 @@
       "esta"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -8980,7 +11624,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9008,6 +11653,22 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "How do you catch tarakihi?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "How deep do you fish for tarakihi?",
@@ -9015,11 +11676,12 @@
       "deep"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9031,11 +11693,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9059,6 +11722,20 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "como",
+     "pregunta": "Como se pesca o tarakihi?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "donde",
      "pregunta": "A que profundidade está o tarakihi?",
@@ -9067,7 +11744,8 @@
       "esta"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9083,7 +11761,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9124,7 +11803,8 @@
       "tiene"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9147,6 +11827,20 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "donde",
+     "pregunta": "¿Dónde se pesca el blue cod?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "¿El blue cod es bueno para comer?",
@@ -9155,7 +11849,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9173,11 +11868,12 @@
       "rules"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9198,6 +11894,22 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "donde",
+     "pregunta": "Where do you catch blue cod?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "Is blue cod good to eat?",
@@ -9205,11 +11917,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -9223,7 +11936,8 @@
       "regras"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9246,6 +11960,20 @@
      "ctr": null
     },
     {
+     "indice": 2,
+     "tipo": "donde",
+     "pregunta": "Onde se pesca o blue cod?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "O blue cod é bom para comer?",
@@ -9253,7 +11981,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9274,7 +12003,8 @@
      "pregunta": "¿Cómo se pesca el gurnard?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9297,6 +12027,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Rubio rojo (red gurnard): ¿cuál es la talla mínima?",
+     "claves": [
+      "talla",
+      "minima"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "otro",
      "pregunta": "¿El gurnard pincha?",
@@ -9304,7 +12051,8 @@
       "pincha"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9322,11 +12070,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9347,6 +12096,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Red gurnard: what is the minimum size?",
+     "claves": [
+      "minimum",
+      "size"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "otro",
      "pregunta": "Does gurnard have sharp spines?",
@@ -9356,11 +12122,12 @@
       "spines"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -9372,7 +12139,8 @@
      "pregunta": "Como se pesca o ruivo (red gurnard)?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9395,6 +12163,23 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "talla_legal",
+     "pregunta": "Ruivo (red gurnard): qual é o tamanho mínimo?",
+     "claves": [
+      "tamanho",
+      "minimo"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "otro",
      "pregunta": "O ruivo pica?",
@@ -9402,7 +12187,8 @@
       "pica"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9423,7 +12209,8 @@
      "pregunta": "¿Cómo se pesca el pez de San Pedro (John dory)?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9440,7 +12227,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9464,6 +12252,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "¿Dónde se encuentra el John dory?",
+     "claves": [
+      "encuentra"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -9475,11 +12279,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 0,
+     "impresiones_pagina": 1,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9491,11 +12296,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 0,
+     "impresiones_pagina": 1,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9515,6 +12321,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Where do you find John dory?",
+     "claves": [
+      "find"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -9524,7 +12346,8 @@
      "pregunta": "Como se pesca o peixe-galo (John dory)?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9540,7 +12363,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9564,6 +12388,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Onde se encontra o peixe-galo?",
+     "claves": [
+      "encontra"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -9580,7 +12420,8 @@
       "profundidad"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9594,7 +12435,8 @@
      "pregunta": "¿Cómo se pesca el hāpuku?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9618,6 +12460,25 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "¿Se puede soltar un hāpuku pescado en profundidad?",
+     "claves": [
+      "puede",
+      "soltar",
+      "pescado",
+      "profundidad"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -9629,7 +12490,8 @@
       "deep"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9645,7 +12507,8 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9669,6 +12532,26 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "Can you release a hāpuku caught from deep water?",
+     "claves": [
+      "release",
+      "caught",
+      "from",
+      "deep",
+      "water"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -9680,7 +12563,8 @@
       "profundidade"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9694,7 +12578,8 @@
      "pregunta": "Como se pesca o hāpuku?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9718,6 +12603,25 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "otro",
+     "pregunta": "Pode soltar-se um hāpuku pescado em profundidade?",
+     "claves": [
+      "pode",
+      "soltar",
+      "pescado",
+      "profundidade"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -9735,7 +12639,8 @@
       "zelanda"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9753,7 +12658,8 @@
       "arena"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9777,6 +12683,23 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "¿La platija se come entera?",
+     "claves": [
+      "come",
+      "entera"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -9789,7 +12712,8 @@
       "zealand"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9807,7 +12731,8 @@
       "sand"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9831,6 +12756,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "How is flounder best eaten?",
+     "claves": [
+      "eaten"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -9843,7 +12784,8 @@
       "zelandia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9861,7 +12803,8 @@
       "areia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9879,6 +12822,22 @@
      ],
      "periodos": [
       0
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "comer",
+     "pregunta": "Como se come a solha?",
+     "claves": [
+      "come"
+     ],
+     "periodos": [
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9910,6 +12869,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "¿Cómo se pesca la platija de arena?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Platija de arena: ¿cuál es la talla mínima?",
@@ -9918,7 +12891,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9935,7 +12909,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -9962,6 +12937,22 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "How do you catch sand flounder?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Sand flounder: what is the minimum size?",
@@ -9970,11 +12961,12 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 4,
+     "impresiones_pagina": 6,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9986,11 +12978,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 4,
+     "impresiones_pagina": 6,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -10013,6 +13006,20 @@
      "ctr": null
     },
     {
+     "indice": 1,
+     "tipo": "como",
+     "pregunta": "Como se pesca a solha-da-areia?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 3,
      "tipo": "talla_legal",
      "pregunta": "Solha-da-areia: qual é o tamanho mínimo?",
@@ -10021,7 +13028,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10037,7 +13045,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10062,7 +13071,8 @@
       "zelanda"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10079,7 +13089,8 @@
       "minima"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10097,7 +13108,8 @@
       "calamar"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10116,7 +13128,8 @@
       "zealand"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10133,7 +13146,8 @@
       "size"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10150,7 +13164,8 @@
       "cook"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10170,7 +13185,8 @@
       "zelandia"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10187,7 +13203,8 @@
       "minimo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10205,7 +13222,8 @@
       "lula"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10214,12 +13232,43 @@
      "ctr": null
     }
    ],
-   "es_ganadoras": null,
-   "en_ganadoras": null,
-   "pt_ganadoras": null
+   "es_ganadoras": [
+    0,
+    3,
+    4
+   ],
+   "en_ganadoras": [
+    0,
+    3,
+    4
+   ],
+   "pt_ganadoras": [
+    0,
+    3,
+    4
+   ]
   },
   "nz-rock-lobster": {
    "es": [
+    {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "¿Qué normas hay para coger langosta (crayfish) en Nueva Zelanda?",
+     "claves": [
+      "normas",
+      "coger",
+      "nueva",
+      "zelanda"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
     {
      "indice": 1,
      "tipo": "como",
@@ -10228,7 +13277,8 @@
       "coge"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10244,7 +13294,8 @@
       "vive"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10279,11 +13330,12 @@
       "live"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
-     "impresiones": 18,
+     "impresiones": 20,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 31,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -10295,13 +13347,31 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 31,
      "clics_pagina": 0,
      "ctr": 0
+    },
+    {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "What are the rules for catching crayfish (rock lobster) in NZ?",
+     "claves": [
+      "rules",
+      "catching"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 5,
+     "clics_pagina": 0,
+     "ctr": null
     },
     {
      "indice": 4,
@@ -10322,6 +13392,25 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "Que regras há para apanhar lagosta (crayfish) na Nova Zelândia?",
+     "claves": [
+      "regras",
+      "apanhar",
+      "nova",
+      "zelandia"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se apanha a lagosta (crayfish)?",
@@ -10329,7 +13418,8 @@
       "apanha"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10345,7 +13435,8 @@
       "vive"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10377,6 +13468,23 @@
   "nz-paua": {
    "es": [
     {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "¿Qué normas hay para coger pāua?",
+     "claves": [
+      "normas",
+      "coger"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "¿Cómo se coge el pāua sin dañarlo?",
@@ -10385,11 +13493,12 @@
       "danarlo"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10401,11 +13510,12 @@
       "encuentra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10428,6 +13538,23 @@
    ],
    "en": [
     {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "What are the rules for gathering pāua?",
+     "claves": [
+      "rules",
+      "gathering"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 31,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "How do you take pāua without harming it?",
@@ -10437,11 +13564,12 @@
       "harming"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 52,
+     "impresiones_pagina": 83,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10453,11 +13581,12 @@
       "find"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 52,
+     "impresiones_pagina": 83,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10480,6 +13609,23 @@
    ],
    "pt": [
     {
+     "indice": 0,
+     "tipo": "talla_legal",
+     "pregunta": "Que regras há para apanhar pāua?",
+     "claves": [
+      "regras",
+      "apanhar"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 1,
      "tipo": "como",
      "pregunta": "Como se apanha o pāua sem o danificar?",
@@ -10488,7 +13634,8 @@
       "danificar"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10504,7 +13651,8 @@
       "encontra"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10541,7 +13689,8 @@
      "pregunta": "¿Cómo se pesca el moki azul?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10567,6 +13716,22 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "donde",
+     "pregunta": "¿Dónde se encuentra el moki azul?",
+     "claves": [
+      "encuentra"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "¿El moki azul es bueno para comer?",
@@ -10575,7 +13740,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10610,11 +13776,28 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 11,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 3,
+     "tipo": "donde",
+     "pregunta": "Where do you find blue moki?",
+     "claves": [
+      "find"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 1,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10626,11 +13809,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -10642,7 +13826,8 @@
      "pregunta": "Como se pesca o moki-azul?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10668,6 +13853,22 @@
      "ctr": null
     },
     {
+     "indice": 3,
+     "tipo": "donde",
+     "pregunta": "Onde se encontra o moki-azul?",
+     "claves": [
+      "encontra"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
      "indice": 4,
      "tipo": "comer",
      "pregunta": "O moki-azul é bom para comer?",
@@ -10675,7 +13876,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10696,7 +13898,8 @@
      "pregunta": "¿Cómo se pesca el butterfish?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10713,7 +13916,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10737,6 +13941,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "¿Dónde vive el butterfish?",
+     "claves": [
+      "vive"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -10748,11 +13968,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 13,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10764,11 +13985,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 13,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10788,6 +14010,22 @@
      "impresiones_pagina": 10,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Where do butterfish live?",
+     "claves": [
+      "live"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 3,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -10797,7 +14035,8 @@
      "pregunta": "Como se pesca o butterfish?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10813,7 +14052,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10837,6 +14077,22 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Onde vive o butterfish?",
+     "claves": [
+      "vive"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "es_ganadoras": null,
@@ -10851,7 +14107,8 @@
      "pregunta": "¿Cómo se pesca el red cod?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10868,7 +14125,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10892,6 +14150,20 @@
      "impresiones_pagina": 0,
      "clics_pagina": 0,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "¿Dónde se pesca el red cod?",
+     "claves": [],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "en": [
@@ -10903,11 +14175,12 @@
       "catch"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 1,
      "ctr": null
     },
@@ -10919,11 +14192,12 @@
       "good"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 1,
      "ctr": null
     },
@@ -10943,6 +14217,22 @@
      "impresiones_pagina": 3,
      "clics_pagina": 1,
      "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Where do you catch red cod?",
+     "claves": [
+      "catch"
+     ],
+     "periodos": [
+      1
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 2,
+     "clics_pagina": 0,
+     "ctr": null
     }
    ],
    "pt": [
@@ -10952,7 +14242,8 @@
      "pregunta": "Como se pesca o red cod?",
      "claves": [],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10968,7 +14259,8 @@
       "comer"
      ],
      "periodos": [
-      0
+      0,
+      1
      ],
      "impresiones": 0,
      "clics": 0,
@@ -10986,6 +14278,20 @@
      ],
      "periodos": [
       0
+     ],
+     "impresiones": 0,
+     "clics": 0,
+     "impresiones_pagina": 0,
+     "clics_pagina": 0,
+     "ctr": null
+    },
+    {
+     "indice": 4,
+     "tipo": "donde",
+     "pregunta": "Onde se pesca o red cod?",
+     "claves": [],
+     "periodos": [
+      1
      ],
      "impresiones": 0,
      "clics": 0,
