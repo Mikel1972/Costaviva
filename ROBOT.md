@@ -10862,3 +10862,11 @@ Datos: `camaras-estado.json` de 2026-12-21T03:01Z (fresco). En rojo de verdad: o
 - **windy Cambrils** (1232544942): sigue inactiva; no se retira hoy del código (pendiente, junto con buscar sustituta de Orio/Deba).
 - Sin cambios de código.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-22 05:45 UTC — robot de cámaras caídas (rutina; Orio, Deba, Getxo)
+Datos: `camaras-estado.json` de 2026-12-22T03:03Z (fresco). En rojo de verdad: orio (marcada desde 16/12), deba (desde 20/12), getxo (imagen parada), dos Windy inactivas (westport NZ y 1232544942). Pasaia y Bakio son noche; Mundaka avería ya conocida (sin tocar).
+- **orio**: `GIP_orio_169.stream` vuelve a dar 200 y el HLS avanza (MEDIA-SEQUENCE 1324 → 1325 en 12 s): la Diputación la ha restablecido. Sin cambios de código; la app la recupera sola en la próxima pasada de camaras-salud.
+- **deba**: sigue en 404 (zarautz y orio dan 200): caída del dueño, sin URL movida. Sin cambios.
+- **getxo** (Ereaga, Detectia, `webcam-ereaga.webp`): Last-Modified 21/12 10:05 GMT, fotograma 11:04:32 local con mar visible y correcto, sin renovarse desde hace ~19 h de día: avería en origen, no movida. Sin alternativa de otro dueño comprobada en esta pasada.
+- Windy inactivas: no se han retirado aún del código; queda pendiente. Siguiente pasada: Deba, Getxo, retirar Windy inactivas.
+— robot de cámaras caídas (rutina)
