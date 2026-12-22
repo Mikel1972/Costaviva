@@ -1,7 +1,7 @@
 // test/navegador/navegador-app.test.mjs — navegador de dentro de Instagram
-// (2026-12-19, assets/js/navegador-app.js) en un Chromium de verdad: aviso
-// «ábrelo en Safari», email primero en el alta y la llamada blanca con
-// destello. Con el user agent de Safari, todo como siempre.
+// (2026-12-19, assets/js/navegador-app.js) en un Chromium de verdad: Google
+// primero en el alta con «¿Problemas con Google? Ábrelo en Safari» debajo
+// (2026-12-22) y la llamada blanca con destello en /empieza. Con el user agent de Safari, todo como siempre.
 // Capturas del móvil con el UA de Instagram: CAPTURAS_APP=<carpeta>.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -64,20 +64,25 @@ test("Instagram (iPhone): /empieza con UNA llamada que lleva al alta, sin aviso 
   await ctx.close();
 });
 
-test("Instagram (iPhone): en el alta, el email primero y Google después con su nota", async () => {
+// 2026-12-22 (alta con Google primero): del 12 al 18/12 el 85 % de las altas
+// fueron con Google; con el email primero dentro de Instagram (#989), casi
+// ninguna. Google primero también aquí, con una línea pequeña debajo
+// «¿Problemas con Google? Ábrelo en Safari/Chrome» (nunca se redirige solo).
+test("Instagram (iPhone): en el alta, Google primero y la línea «¿Problemas con Google?» debajo", async () => {
   const ctx = await contexto(UA_INSTAGRAM);
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
-  // iPhone (Mikel, 19/12): sin «ábrelo en Safari»: no abre y el menú de
-  // Instagram no lo ofrece. Solo el alta con email.
-  assert.equal(await pagina.locator("#avisoApp").isVisible(), false, "sin aviso de Safari en iPhone");
   const email = await pagina.locator("#emailRegistro").boundingBox();
   const enviar = await pagina.locator("#btnContinuarRegistro").boundingBox();
   const google = await pagina.locator("#btnGoogleAlta").boundingBox();
-  assert.ok(email.y < google.y && enviar.y < google.y, "el email antes que Google");
-  assert.equal(await pagina.locator(".email-primero").innerText(), "Solo tu email: te llega un enlace y entras");
-  assert.equal(await pagina.locator(".nota-google-app").count(), 0, "sin la nota de Google");
-  assert.equal(await pagina.locator("#btnNuevoEmpezar").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+  const ayuda = await pagina.locator("#avisoApp").boundingBox();
+  assert.ok(google.y < email.y && google.y < enviar.y, "Google antes que el email");
+  assert.ok(ayuda && ayuda.y > google.y && ayuda.y < email.y, "la ayuda, justo debajo de Google");
+  assert.equal(await pagina.locator("#btnAbrirNavegador").innerText(), "¿Problemas con Google? Ábrelo en Safari");
+  assert.equal(await pagina.locator(".email-primero").count(), 0);
+  assert.equal(await pagina.locator("#entradaNuevo").count(), 0, "sin el botón duplicado encima");
+  // La ayuda es pequeña: no compite con Google.
+  assert.ok(parseFloat(await estilo(pagina.locator("#btnAbrirNavegador"), "fontSize")) < parseFloat(await estilo(pagina.locator("#btnGoogleAlta"), "fontSize")));
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, []);
   avisarContraste("/login?alta=1 (Instagram)", avisos);
@@ -86,11 +91,14 @@ test("Instagram (iPhone): en el alta, el email primero y Google después con su 
   await ctx.close();
 });
 
-test("Instagram (Android): aviso con Chrome", async () => {
+test("Instagram (Android): Google primero y la ayuda con Chrome", async () => {
   const ctx = await contexto(UA_INSTAGRAM_ANDROID, { viewport: { width: 412, height: 915 } });
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#avisoApp").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#btnAbrirNavegador").innerText(), "📲 Para entrar en 1 toque, ábrelo en Chrome");
+  assert.equal(await pagina.locator("#btnAbrirNavegador").innerText(), "¿Problemas con Google? Ábrelo en Chrome");
+  const google = await pagina.locator("#btnGoogleAlta").boundingBox();
+  const email = await pagina.locator("#emailRegistro").boundingBox();
+  assert.ok(google.y < email.y, "Google antes que el email");
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -100,12 +108,10 @@ test("Safari: sin aviso, Google primero como siempre; sin animación con movimie
   const { pagina, errores } = await abrir(ctx, "/login?alta=1");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#avisoApp").isVisible(), false);
-  assert.equal(await pagina.locator(".email-primero").isVisible(), false);
   const email = await pagina.locator("#emailRegistro").boundingBox();
   const google = await pagina.locator("#btnGoogleAlta").boundingBox();
   assert.ok(google.y < email.y, "Google antes que el email");
   assert.equal(await pagina.locator(".separador-o").first().innerText(), "o con tu email");
-  assert.equal(await estilo(pagina.locator("#btnNuevoEmpezar"), "animationName"), "none");
   const { pagina: p2 } = await abrir(ctx, "/empieza");
   assert.equal(await p2.locator("[data-nota-navegador]").first().isVisible(), false);
   assert.equal(await estilo(p2.locator("a.cta").first(), "animationName"), "none");

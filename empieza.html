@@ -130,7 +130,7 @@
        x-safari-https «no abre» y el menú no ofrece «abrir en el navegador»). -->
   <div class="arriba" data-cta-bloque>
     <a class="boton-principal cta cta-destacada" href="/login?alta=1" data-cta-app><span class="cta-linea" data-i18n="empieza.boton">Mira tu spot con un toque</span> <span class="cta-sub" data-i18n="empieza.boton_sub">Te regalamos 14 días de Premium · sin tarjeta</span></a>
-    <p class="pista" data-i18n="empieza.pista">✉️ Te enviamos un enlace al email, sin contraseña.</p>
+    <p class="pista" data-i18n="empieza.pista">Entra con Google en un toque, o con tu email.</p>
     <p class="letra" id="letraPrecios" data-i18n="empieza.letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
   </div>
 
@@ -180,7 +180,14 @@ if (idioma === "en" && deNz) document.getElementById("letraPrecios").textContent
 // «Hoy en tu zona»: después de pintar, sin bloquear nada de lo de arriba.
 import("/assets/js/hoy-zona.js").then((m) => m.iniciar({ deNz })).catch(() => { document.getElementById("hoyZona").hidden = true; });
 </script>
-<!-- Aviso de temporal al entrar (assets/js/aviso-temporal-popup.js, 2026-12-17): solo si el robot publica uno. -->
-<script type="module" src="/assets/js/aviso-temporal-popup.js"></script>
+<script type="module">
+// Aviso de temporal al entrar (assets/js/aviso-temporal-popup.js, 2026-12-17):
+// aquí solo para quien viene por el temporal (utm_campaign con «temporal»:
+// el email del aviso y sus reels). Desde el 2026-12-22 no tapa /empieza a
+// quien llega de la bio o de un reel cualquiera: el 22/12 la ventana a
+// pantalla completa era lo primero que veía, encima de la única llamada. El
+// mar de hoy ya lo enseña «Hoy en tu zona».
+if (/temporal/.test(new URLSearchParams(location.search).get("utm_campaign") || "")) import("/assets/js/aviso-temporal-popup.js");
+</script>
 </body>
 </html>

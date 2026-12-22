@@ -284,15 +284,16 @@ test("botón a la app arriba en las fichas, en el idioma de la página", async (
   for (const f of ["paginas.js", "paginas-pt.js", "paginas-en.js"]) assert.match(leer(`functions/_lib/seo/${f}`), /ctaArriba\("(es|pt|en)"/);
 });
 
-test("alta: cursor en el email, CAPTCHA solo si hace falta y botón claro (2026-11-28)", () => {
+// 2026-12-22 (alta con Google primero): sin cursor en el email (la llamada
+// es Google) y el botón del email de contorno, como alternativa.
+test("alta: CAPTCHA solo si hace falta, sin cursor en el email y el botón del email como alternativa", () => {
   const h = leer("login.html");
   assert.match(h, /appearance: "interaction-only"/);
-  assert.match(h, /emailRegistro"\)\.focus\(/);
-  assert.match(h, /data-i18n="login\.empezar_prueba"/);
-  assert.match(h, /data-i18n="login\.nota_email"/);
+  assert.doesNotMatch(h, /emailRegistro"\)\.focus\(/);
+  assert.match(h, /id="btnContinuarRegistro" data-i18n="login\.continuar_email"/);
   for (const l of ["es", "en", "pt"]) {
     const t = leer(`assets/i18n/${l}.js`);
-    for (const k of ["login.empezar_prueba", "login.nota_email", "login.placeholder_email"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
+    for (const k of ["login.continuar_email", "login.alta_titulo", "login.alta_sub", "login.ya_cuenta_pregunta", "login.placeholder_email"]) assert.ok(t.includes(`"${k}"`), `${l} ${k}`);
   }
 });
 

@@ -129,13 +129,25 @@ test("sin temporal o con el aviso caducado: no sale nada", async () => {
 
 test("portada pública en portugués: textos en pt y la ficha pública del spot", async () => {
   const ctx = await contexto(MOVIL, { conSesion: false, idioma: "pt" });
-  const { pagina, errores } = await abrir(ctx, "/empieza");
+  // /empieza solo la enseña a quien viene por el temporal (2026-12-22).
+  const { pagina, errores } = await abrir(ctx, "/empieza?utm_source=whatsapp&utm_campaign=temporal");
   await pagina.waitForSelector("#avisoTemporal", { timeout: 15000 });
   assert.match(await pagina.textContent("#tpTitulo"), /^🌊 Temporal (este fim de semana|nos próximos dias)$/);
   assert.match(await pagina.textContent(".tp-consejos"), /Nem rochas nem molhes/);
   assert.match(await pagina.textContent(".tp-compartir"), /Avise o seu grupo/);
   assert.match(await pagina.getAttribute(".tp-principal", "href"), /^\/spots\//);
   assert.match(await pagina.textContent(".tp-pie"), /IPMA e AEMET\.$/);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+// 2026-12-22: la ventana a pantalla completa tapaba la única llamada de
+// /empieza a quien llegaba de la bio o de un reel cualquiera.
+test("/empieza desde la bio de Instagram: sin la ventana del temporal", async () => {
+  const ctx = await contexto(MOVIL, { conSesion: false });
+  const { pagina, errores } = await abrir(ctx, "/empieza?utm_source=instagram&utm_medium=social&utm_campaign=bio");
+  await pagina.waitForTimeout(2500);
+  assert.equal(await pagina.locator("#avisoTemporal").count(), 0);
   assert.deepEqual(errores, []);
   await ctx.close();
 });

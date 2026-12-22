@@ -65,14 +65,24 @@ test("login.html: alta_vista en cada camino, Google y la vuelta de Google cuenta
   assert.doesNotMatch(login, /<[^>]+\son[a-z]+=/i);
 });
 
-test("entrada de los nuevos: traducida y «Entra» de /empieza va al login", () => {
+// 2026-12-22 (alta con Google primero): sin el botón «Empezar gratis 14 días»
+// encima de la caja, que repetía el del alta. Un título, Google primero y
+// «¿Ya tienes cuenta? Entrar» dentro de la caja.
+test("entrada de los nuevos: un título, Google primero, sin botón duplicado y «Entra» de /empieza va al login", () => {
   for (const idioma of ["es", "en", "pt"]) {
     const dic = readFileSync(new URL(`../assets/i18n/${idioma}.js`, import.meta.url), "utf8");
-    assert.match(dic, /"login\.nuevo_empezar": "[^"]+"/, idioma);
-    assert.match(dic, /"login\.nuevo_entrar": "[^"]+"/, idioma);
+    assert.match(dic, /"login\.alta_titulo": "[^"]+"/, idioma);
+    assert.doesNotMatch(dic, /"login\.nuevo_empezar"|"login\.email_primero"/, idioma);
   }
-  assert.match(login, /id="btnNuevoEmpezar"[^>]*>Empezar gratis 14 días</);
-  assert.match(login, /id="btnNuevoEntrar"[^>]*>Ya tengo cuenta · Entrar</);
+  assert.doesNotMatch(login, /id="entradaNuevo"|id="btnNuevoEmpezar"|id="btnNuevoEntrar"/);
+  const caja = login.slice(login.indexOf('id="cajaRegistroDatos"'), login.indexOf('id="cajaAceptarGoogle"'));
+  assert.equal((caja.match(/<h1/g) || []).length, 1, "un solo título");
+  assert.match(caja, /<h1 data-i18n="login\.alta_titulo">Empieza gratis 14 días<\/h1>/);
+  const google = caja.indexOf('id="btnGoogleAlta"');
+  assert.ok(google > 0 && google < caja.indexOf('id="emailRegistro"') && google < caja.indexOf('id="btnContinuarRegistro"'), "Google antes que el email");
+  assert.ok(caja.indexOf('id="btnYaTengoCuenta"') > caja.indexOf('id="btnContinuarRegistro"'));
+  // Sin reordenar el alta dentro de Instagram (2026-12-19 → 2026-12-22).
+  assert.doesNotMatch(login, /html\.navegador-app \.metodos-alta|class="email-primero/);
   assert.match(empieza, /href="\/login\?entrar=1" id="enlaceEntra"/);
 });
 

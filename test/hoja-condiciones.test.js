@@ -40,7 +40,8 @@ test("login.html: sin hoja a pantalla completa; aviso de una línea bajo el bot�
   assert.ok(boton > 0 && aviso > boton, "el aviso va debajo del botón del alta");
   // El de Google está encima, en la misma caja: el aviso cubre los dos.
   assert.ok(caja.indexOf('id="btnGoogleAlta"') > 0);
-  assert.match(caja, /data-i18n="login\.aviso_alta_estadisticas"/);
+  // 2026-12-22: una sola línea (la oposición va dentro, con su enlace).
+  assert.doesNotMatch(caja, /login\.aviso_alta_estadisticas/);
   // Sin casillas en el alta: solo el email.
   assert.doesNotMatch(caja, /type="checkbox"/);
   // enviarAlta() manda la aceptación en el metadato del alta.
@@ -50,24 +51,32 @@ test("login.html: sin hoja a pantalla completa; aviso de una línea bajo el bot�
   assert.doesNotMatch(login, /\son[a-z]{3,}\s*=\s*["'`]/i);
 });
 
-test("aviso del alta: términos y privacidad enlazados, y el derecho de oposición aparte, en es, en y pt", () => {
+test("aviso del alta: una línea con términos, privacidad y el derecho de oposición enlazado, en es, en y pt", () => {
   // Cada idioma enlaza su traducción (2026-12-17, enlaces-legales.js).
   for (const i of ["es", "en", "pt"]) {
     const a = DIC[i]["login.aviso_alta"];
     assert.ok(a.includes(`href="${RUTAS_LEGALES[i].terminos}" target="_blank" rel="noopener"`), i);
     assert.ok(a.includes(`href="${RUTAS_LEGALES[i].privacidad}" target="_blank" rel="noopener"`), i);
-    // Art. 21.4 RGPD: la oposición a las estadísticas, clara y separada.
-    const e = DIC[i]["login.aviso_alta_estadisticas"];
-    assert.match(e, /(interés legítimo|legitimate interest|interesse legítimo)/, i);
-    assert.match(e, /👤/, i);
+    // Art. 21.4 RGPD: el derecho de oposición nombrado explícitamente, con
+    // su enlace a la sección de la privacidad que lo explica entero.
+    assert.ok(a.includes(`href="${RUTAS_LEGALES[i].privacidad}#estadisticas" target="_blank" rel="noopener"`), i);
+    assert.match(a, /(oponerte|object|opor-se)<\/a>/, i);
+    assert.equal(DIC[i]["login.aviso_alta_estadisticas"], undefined, i);
   }
-  assert.match(DIC.es["login.aviso_alta"], /^Al crear la cuenta aceptas los <a [^>]+>términos<\/a> y la <a [^>]+>política de privacidad<\/a>\.$/);
-  assert.match(DIC.es["login.aviso_alta_estadisticas"], /Puedes oponerte cuando quieras/);
+  assert.match(DIC.es["login.aviso_alta"], /^Al continuar aceptas los <a [^>]+>términos<\/a> y la <a [^>]+>privacidad<\/a>; puedes <a [^>]+>oponerte<\/a> al uso anónimo de tus capturas\.$/);
+  // La sección de la privacidad existe en los tres idiomas, con la base legal y cómo oponerse.
+  for (const f of ["privacidad.html", "en/privacy.html", "pt/privacidade.html"]) {
+    const h = leer(f);
+    const s = h.slice(h.indexOf('id="estadisticas"'), h.indexOf('id="estadisticas"') + 1500);
+    assert.ok(h.includes('id="estadisticas"'), f);
+    assert.match(s, /6\.1\.f|6\(1\)\(f\)|al\. f/, f);
+    assert.match(s, /👤/, f);
+  }
 });
 
 test("metadato del alta: versión, fecha, idioma, forma (aviso) y estadísticas por interés legítimo", () => {
   assert.match(VERSION_HOJA, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(VERSION_HOJA, "2026-12-10");
+  assert.equal(VERSION_HOJA, "2026-12-22");
   const m = metadatosAceptacion(new Date("2026-12-10T10:00:00Z"), "pt");
   assert.deepEqual(m, {
     condiciones_alta_version: VERSION_HOJA,
@@ -85,7 +94,6 @@ test("Google: sin aceptación guardada, una cuenta nueva ve el aviso antes de en
   assert.match(login, /id="cajaAceptarGoogle"/);
   const caja = login.slice(login.indexOf('id="cajaAceptarGoogle"'), login.indexOf('id="cajaRegistroEsperando"'));
   assert.match(caja, /data-i18n-html="login\.aviso_alta"/);
-  assert.match(caja, /data-i18n="login\.aviso_alta_estadisticas"/);
   assert.match(login, /if \(!esCuentaNueva\(session\.user\)\) \{ await entrarTrasCanje\(mensajeEl\); return; \}\n  mostrarPantalla\(cajaAceptarGoogle\);/);
 });
 

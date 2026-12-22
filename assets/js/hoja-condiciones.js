@@ -10,6 +10,11 @@
 //     aceptas los términos y la política de privacidad» (claves
 //     login.aviso_alta*, es/en/pt), con enlaces a /terminos y /privacidad,
 //     que tienen todo el detalle que tenía la hoja.
+//   - 2026-12-22 (alta con Google primero): todo en UNA línea bajo los
+//     botones (login.aviso_alta): «Al continuar aceptas los términos y la
+//     privacidad; puedes oponerte al uso anónimo de tus capturas», con
+//     «oponerte» enlazado a /privacidad#estadisticas (allí, el detalle entero
+//     y cómo oponerse). Vale para Google y para el email.
 //
 // La aceptación sigue viajando en el metadato del alta (options.data de
 // signInWithOtp, o updateUser al volver de Google): queda en
@@ -22,13 +27,14 @@
 // («Tus datos», RPC fijar_uso_capturas_estadisticas). Por eso el alta manda
 // consiente_uso_datos_capturas = true (el nombre de la columna es antiguo) y
 // el trigger gestionar_alta_perfil() lo copia a perfiles. El art. 21.4 RGPD
-// pide avisar del derecho de oposición de forma clara y separada: lo hace la
-// segunda línea del aviso (login.aviso_alta_estadisticas), junto al botón.
+// pide avisar explícitamente del derecho de oposición, a más tardar en la
+// primera comunicación: lo nombra la línea del aviso, junto a los botones,
+// con su enlace propio a la sección de la privacidad.
 //
 // Si cambia el texto del aviso o lo que se acepta, sube VERSION_HOJA. Módulo
 // ES puro, sin dependencias.
 
-export const VERSION_HOJA = "2026-12-10";
+export const VERSION_HOJA = "2026-12-22";
 export const FORMA_ACEPTACION = "aviso";
 
 export function metadatosAceptacion(fecha = new Date(), idioma = "es") {

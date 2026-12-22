@@ -6,6 +6,33 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Alta con Google primero, también dentro de Instagram (2026-12-22, Mikel: «hazlo hoy»)
+
+Del 12 al 18/12, 33 de 39 altas (85 %) fueron con Google. Tras #989 (email
+primero dentro de Instagram), #992 y #977, 3 altas en 4 días con 40-47
+visitas de Instagram al día. Además, del 14 al 17/12 la mayoría de las altas
+con Google eran «directo» (escribían costaviva.org y caían en el login, con
+Google arriba); desde #977 esas visitas van a /empieza. Ahora
+/login?alta=1 (la entrada de los nuevos) es: un solo título «Empieza
+gratis 14 días», una línea (Premium gratis, sin tarjeta), **«Continuar con
+Google» grande arriba**, debajo «o con tu email» con el botón de contorno
+«Continuar con mi email» (CAPTCHA igual), las condiciones en **una** línea
+(`login.aviso_alta`: términos, privacidad y «puedes oponerte» enlazado a
+`/privacidad#estadisticas`, art. 21.4 RGPD; `VERSION_HOJA` 2026-12-22) y
+«¿Ya tienes cuenta? Entrar». Sin el botón «Empezar gratis 14 días» de encima
+(`#entradaNuevo` ya no existe), sin lista de ventajas y sin cursor en el
+email. Igual dentro y fuera de Instagram: dentro, una línea pequeña bajo
+Google, en iOS y Android, «¿Problemas con Google? Ábrelo en Safari/Chrome»
+(`[data-abrir-navegador]`; nunca se redirige solo). Móvil (≤ 860 px): fondo
+liso, el `<video>` se quita antes de bajar. /empieza: la pista bajo la
+llamada dice «Entra con Google en un toque, o con tu email» y la ventana del
+temporal solo sale con `utm_campaign` que contenga «temporal» (tapaba la
+única llamada a quien llegaba de la bio). Google dentro de Instagram: en
+iOS funciona pero pide email y contraseña (sin la sesión del móvil); en
+Android Google puede contestar `403 disallowed_useragent` (WebView con
+«; wv»): para eso está la línea de ayuda. Lo de abajo sobre «email primero»
+y el aviso solo en Android queda sustituido.
+
 ## Navegador de dentro de Instagram y llamada blanca (2026-12-19, iPhone de Mikel)
 
 Quien llega de un reel abre costaviva.org en el navegador de Instagram, sin
