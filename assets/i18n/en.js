@@ -1230,6 +1230,7 @@
   "login.no_coinciden": "The two passwords do not match.",
   "login.requisitos_error": "The password must have at least 6 characters, with an uppercase letter, a number and a symbol.",
   "login.error_cambiar": "Could not change the password. Please try again.",
+  "login.entrando": "Signing you in to Costaviva…",
   "login.enlace_invalido": "The link is not valid or has expired. Request a new one.",
   "login.error_entrar": "Could not sign in. Try again in a few minutes.",
   "login.sin_acceso": "Your account does not have active access right now.",

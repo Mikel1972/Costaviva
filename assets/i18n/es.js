@@ -1230,6 +1230,7 @@
   "login.no_coinciden": "Las dos contraseñas no coinciden.",
   "login.requisitos_error": "La contraseña debe tener al menos 6 caracteres, con una mayúscula, un número y un símbolo.",
   "login.error_cambiar": "No se ha podido cambiar la contraseña. Inténtalo de nuevo.",
+  "login.entrando": "Entrando en Costaviva…",
   "login.enlace_invalido": "El enlace no es válido o ha caducado. Pide uno nuevo.",
   "login.error_entrar": "No se ha podido entrar. Inténtalo de nuevo en unos minutos.",
   "login.sin_acceso": "Tu cuenta no tiene acceso activo ahora mismo.",

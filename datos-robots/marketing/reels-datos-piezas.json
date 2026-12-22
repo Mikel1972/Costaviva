@@ -389,5 +389,20 @@
   "issue": 1026,
   "creadoEn": "2026-12-22T12:44:47.284Z",
   "modo": "disparador"
+ },
+ {
+  "campana": "20270102-reel-datos-sst-algarve",
+  "formato": "sst",
+  "zona": "algarve",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "cambio",
+  "fecha": "2027-01-02",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "fichero": "assets/marketing/reels/datos/2027-01-02-sst-algarve.mp4",
+  "issue": 1030,
+  "creadoEn": "2026-12-22T16:58:45.284Z",
+  "modo": "secuencia"
  }
 ]
