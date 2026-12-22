@@ -1,13 +1,21 @@
 {
- "actualizado": "2026-12-22T21:07:48.807Z",
+ "actualizado": "2026-12-22T21:37:53.923Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "hondarribia",
-   "alto": 7,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "mundaka",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "mundaka"
    ]
   }
  ],
@@ -1226,6 +1234,24 @@
    "antes": 0.6,
    "referencia": 0.5,
    "visto": "2026-12-22T18:37:43.734Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-23T03:00",
+   "antes": 1.4,
+   "referencia": 1.2,
+   "visto": "2026-12-22T21:37:53.923Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-23T03:00",
+   "antes": 0.6,
+   "referencia": 0.5,
+   "visto": "2026-12-22T21:37:53.923Z"
   }
  ]
 }
