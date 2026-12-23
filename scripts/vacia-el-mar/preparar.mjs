@@ -296,6 +296,31 @@ const ZONAS = {
       { de: "Kaikōura Canyon", sub: "over 2,200 m deep" },
     ],
   },
+  // 2026-12-23 (Mikel: «Vacía el mar» mediterráneo del Cap de Creus, con
+  // pesca): de Llançà a la bahía de Roses y mar adentro por el cañón de Cap
+  // de Creus, cuya cabecera pasa de −300 m a 4 km del faro (EMODnet).
+  "cap-de-creus": {
+    idioma: "es", nombre: "Cap de Creus", exageracion: 4, exageracion_tierra: 2, veril_m: -50, factor: 3, teselas: true,
+    // Todo el fondo pasa de −1.500 m: teselas de 100 m en toda la zona.
+    paradas: [-20, -100, -300, -1000],
+    vista: { vertical: [-6, 0], horizontal: [0, 0], ancho_vertical: 0.7 },
+    texto_compartir: "¿Qué hay bajo el mar del Cap de Creus? Baja el mar con el dedo:",
+    fuentes: [
+      "Batimetría: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0",
+      "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    ],
+    aviso: "Relieve exagerado ×4 en vertical bajo el mar y ×2 en tierra. No sirve para navegar.",
+    caja: { oeste: 3.02, este: 3.78, sur: 42.12, norte: 42.45 },
+    finos: [],
+    // Las cifras de los `sub` salen de los datos (test/vacia-el-mar.test.js).
+    etiquetas: [
+      { de: "Cadaqués" }, { de: "Roses" }, { de: "El Port de la Selva" }, { de: "Llançà" }, { de: "Cap de Creus" },
+      { de: "Veril de 50 m" },
+      { de: "Plataforma continental", sub: "llana, a unos 100 m" },
+      { de: "Cabecera del cañón", sub: "más de 300 m a 4 km del cabo" },
+      { de: "Cañón de Cap de Creus", sub: "más de 1.300 m de profundidad" },
+    ],
+  },
 };
 
 const Z = ZONAS[zona];

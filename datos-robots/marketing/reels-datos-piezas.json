@@ -421,5 +421,20 @@
   "issue": 1036,
   "creadoEn": "2026-12-23T12:23:45.696Z",
   "modo": "disparador"
+ },
+ {
+  "campana": "20261227-reel-vacia-cap-de-creus",
+  "formato": "vacia",
+  "zona": "cap-de-creus",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "vaciar",
+  "fecha": "2026-12-27",
+  "hora": "19:00",
+  "fichero": "assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4",
+  "issue": 1050,
+  "creadoEn": "2026-12-23T23:01:28.000Z",
+  "modo": "a mano",
+  "duracionS": 13.5
  }
 ]

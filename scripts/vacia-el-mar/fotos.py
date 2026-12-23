@@ -54,6 +54,8 @@ FUENTES = {
     "tenerife": ["pnoa"],
     "rias-baixas": ["pnoa"],
     "cantabria": ["pnoa"],
+    # La caja llega a Cerbère por el norte: lo que no cubre el PNOA, IGN de Francia.
+    "cap-de-creus": ["pnoa", "ign-fr"],
     "cook-strait": ["linz-s3"],
     "kaikoura": ["linz-s3"],
     # Solo 2018: la de 2021 acaba justo en la Nazaré y la costura se veía (otra luz y otra estación).
@@ -262,7 +264,13 @@ def foto(fuentes, bbox, w, h, cache, tierra):
     salida, falta = None, None
     for f in fuentes:
         if f == "pnoa":
-            im = wms("https://www.ign.es/wms-inspire/pnoa-ma", "OI.OrthoimageCoverage", bbox, w, h, cache)
+            # Una caja que pasa la frontera de Francia (Cap de Creus, 23/12) da
+            # 500 en el WMS del PNOA: queda en blanco y la rellena la siguiente fuente.
+            try:
+                im = wms("https://www.ign.es/wms-inspire/pnoa-ma", "OI.OrthoimageCoverage", bbox, w, h, cache)
+            except subprocess.CalledProcessError as e:
+                print(f"  pnoa {bbox}: {e.returncode}; se rellena con la siguiente fuente", flush=True)
+                im = np.full((h, w, 3), 255, dtype=np.float32)
         elif f == "linz-s3":
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import linz_nz

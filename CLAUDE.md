@@ -6,6 +6,49 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
+
+Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
+23-64 reproducciones; los «vacía», 14-40k) mezclado con pesca. Regla de Mikel:
+**«el que lo ve debe saber desde el segundo 1 lo que viene; normalmente no
+esperan hasta el final»**: la promesa entera en el fotograma 0 y las etiquetas
+de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
+
+- **Zona y página** `cap-de-creus` (`/vacia-el-mar/cap-de-creus`): región
+  `scripts/marketing/reel-fondo/regiones/cap-de-creus.json` (EMODnet DTM 2024 +
+  Copernicus DEM; PNOA y, lo que pasa de la frontera hacia Cerbère, IGN
+  Francia: el WMS del PNOA da 500 con una caja que cruza la frontera y
+  `fotos.py` ahora la deja en blanco para que la rellene la siguiente
+  fuente). Sin fotos finas (el reel no baja a ningún puerto). Cifras de los
+  datos (test): −300 m a 4 km del faro del cabo, cañón a más de 1.300 m.
+- **Reel con pesca**: `scripts/vacia-el-mar/pesca.mjs` (`REELS_PESCA`: gancho,
+  etiquetas, cámara, tiempos), `grabar-reel.mjs <zona> mudo.mp4 --pesca` y
+  `montar-reel-pesca.mjs <zona> mudo.mp4 reel.mp4 [--semilla n]`. Aparte de
+  `ZONAS_REEL`/`montar-reel.mjs` a propósito: el robot no lo coge. 13,5 s, norte
+  arriba, sin recorte (el fotograma 0 ya tiene el mar a −20 m y la primera
+  etiqueta): gancho «Vaciamos el mar en el Cap de Creus: dónde buscar los
+  peces» (texto exacto; «dónde buscar», no «dónde se esconden») + «según
+  nuestros datos» de 0 a 6,5 s, desde 280 px (dentro del recorte 3:4 de la
+  cuadrícula del perfil); pastilla «Mándaselo a quien pesca contigo» de 2 a
+  5 s; resumen «Lubina, dorada, sepia, cabracho y besugo» de 6,5 a 11,5 s;
+  relieve vacío de 7 a 13,5 s siempre en movimiento (cámara Catmull-Rom, nunca
+  se para); cierre de 2 s «Mira cuándo hay buena mar en tu spot · Enlace en la
+  bio» con velo ENCIMA del relieve que sigue moviéndose. Portada a 6 s.
+- **Etiquetas de pesca, solo de nuestros datos** (`fuente` en cada una; el
+  test comprueba cota, cifra redondeada a la decena, orden y especie):
+  boca del río Muga (`rios.json`) → lubina (hábitat «desembocaduras»);
+  Cadaqués a 20 m, posidonia (EUSeaMap 2025 MB252) → dorada y sepia (regla
+  `posidonia_cerca`); roca a 130 m en la cabecera del cañón (EUSeaMap,
+  MD151) → cabracho (sustrato roca, «Cap de Creus» en su hábitat); pared del
+  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartados: sargo
+  y dentón (la roca somera de la costa no está resuelta en EUSeaMap y
+  Overpass no contestaba; el dentón no tiene hábitat en la ficha). En el
+  texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
+- Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
+  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (13,5 s,
+  portada 6 s, música `musica.py` semilla 11), en el registro del robot como
+  `vacia` (cuenta para los 7 días entre «vacía»).
+
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
 Formato de los Shorts de especie que más funcionan en la competencia (dato
