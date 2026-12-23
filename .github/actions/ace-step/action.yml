@@ -49,7 +49,7 @@ runs:
         python3 -m pip install --quiet --user --break-system-packages uv==0.9.18 && export PATH="$HOME/.local/bin:$PATH" || fallo "uv"
         uv venv -q --python "$(command -v python3)" "$DIR/.venv" || fallo "venv"
         export VIRTUAL_ENV="$DIR/.venv"
-        uv pip install -q "torch==$TORCH_VERSION" --index-url https://download.pytorch.org/whl/cpu || fallo "torch CPU"
+        uv pip install -q "torch==$TORCH_VERSION" "torchaudio==$TORCH_VERSION" "torchvision==0.25.0" --index-url https://download.pytorch.org/whl/cpu || fallo "torch CPU"
         grep -vE '^\s*(torch|torchvision|torchaudio|triton|flash-attn|--extra-index-url)' "$DIR/requirements.txt" > "$RUNNER_TEMP/ace-req.txt"
         uv pip install -q -r "$RUNNER_TEMP/ace-req.txt" "huggingface_hub[cli]" || fallo "dependencias"
         (cd "$DIR" && uv pip install -q --no-deps -e .) || fallo "paquete acestep"

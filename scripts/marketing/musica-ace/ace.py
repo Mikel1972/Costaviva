@@ -148,8 +148,8 @@ def generar(ruta, dur, reel, animo=None, cierre=2.0, registro_ruta=None, timeout
                            capture_output=True, text=True, timeout=timeout)
         wavs = re.findall(r"^ACE_WAV=(.+)$", r.stdout, re.M)
         if r.returncode != 0 or not wavs:
-            cola = (r.stderr or r.stdout)[-600:]
-            raise RuntimeError(f"ACE-Step salió con {r.returncode}: {cola}")
+            lineas = [x for x in (r.stderr or r.stdout).splitlines() if x.strip()]
+            raise RuntimeError(f"ACE-Step salió con {r.returncode}: {' | '.join(lineas[-3:])[-280:]}")
         postproceso(wavs[-1].strip(), ruta, dur, cierre)
     apunte = {**{k: e[k] for k in ("reel", "intento", "semilla", "animo", "caption")},
               "duracion": round(float(dur), 2), "fecha": datetime.date.today().isoformat()}
