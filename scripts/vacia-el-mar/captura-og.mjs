@@ -10,13 +10,14 @@ import { prepararContexto, ORIGEN, RAIZ } from "../../test/navegador/web.mjs";
 import { PAGINAS_VACIA } from "../../functions/_lib/vacia-el-mar.js";
 
 // Nivel de la foto: a medio vaciar, donde se ve lo que cuenta cada zona.
-const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 3700, "cook-strait": 400, nazare: 1500, setubal: 1500 };
+const NIVEL = { kaikoura: 1000, vasco: 850, hauraki: 30, asturias: 1200, tenerife: 1500, "rias-baixas": 600, cantabria: 3700, "cook-strait": 400, nazare: 1500, setubal: 1500, "cap-de-creus": 700 };
 const PIE = {
   kaikoura: "What's under the sea off Kaikōura? · costaviva.org",
   vasco: "¿Qué hay bajo la costa vasca? · costaviva.org", hauraki: "What's under the Hauraki Gulf? · costaviva.org",
   asturias: "¿Qué hay bajo el mar de Asturias? · costaviva.org", tenerife: "¿Qué hay bajo el mar de Tenerife? · costaviva.org", "rias-baixas": "¿Qué hay bajo las Rías Baixas? · costaviva.org", cantabria: "¿Qué hay bajo el mar de Cantabria? · costaviva.org", "cook-strait": "What's under Cook Strait? · costaviva.org",
   nazare: "O que há debaixo do mar da Nazaré? · costaviva.org",
   setubal: "O que há debaixo do mar de Sesimbra? · costaviva.org",
+  "cap-de-creus": "¿Qué hay bajo el mar del Cap de Creus? · costaviva.org",
 };
 // SOLO=zona,zona: solo esas imágenes (las demás no se tocan).
 const SOLO = process.env.SOLO ? process.env.SOLO.split(",") : null;
@@ -33,7 +34,7 @@ for (const p of PAGINAS_VACIA.filter((x) => !SOLO || SOLO.includes(x.zona))) {
   await pg.waitForFunction(() => window.__vaciaElMar, null, { timeout: 60000 });
   await pg.addStyleTag({ content: `
     .escena { position: fixed !important; inset: 0 !important; height: auto !important; border-radius: 0 !important; border: 0 !important; z-index: 5; }
-    #ayuda, #ver-todo { display: none !important; }
+    #ayuda, #ver-todo, #completa, #norte { display: none !important; }
     .og-titulo { position: fixed; right: 36px; top: 26px; z-index: 6; text-align: right; font-family: var(--f-titulo); color: var(--sobre-cromo); text-shadow: 0 2px 18px var(--fondo); }
     .og-titulo b { display: block; font-size: 60px; line-height: 1; font-weight: 800; }
     .og-titulo b em { font-style: normal; color: var(--ocre); }
