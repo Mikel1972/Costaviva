@@ -13,10 +13,13 @@ export const OSM = "© OpenStreetMap contributors (ODbL)";
 // llevan a la app (Cantabria: 8.190 reproducciones, 2 altas). Antes
 // «Mándaselo a quien pesca contigo / Costaviva te dice cuándo ir»; ahora qué
 // da la app y que la prueba es gratis. «Mándaselo…» sigue en el pie del post.
+// 2026-12-23 (Mikel): la llamada grande es «Enlace en la bio» (el enlace del
+// pie no se puede pulsar en Instagram), con la web y la prueba debajo; menos
+// palabras que antes en los 2 s del cierre. Lo ya grabado no se toca.
 export const CIERRE_CTA = {
-  es: { grande: "Mira cuándo hay buena mar en tu spot", pie: "14 días gratis, sin tarjeta" },
-  en: { grande: "See when the sea is good at your spot", pie: "14-day free trial, no card" },
-  pt: { grande: "Veja quando o mar está bom no seu pesqueiro", pie: "14 dias grátis, sem cartão" },
+  es: { grande: "Enlace en la bio", pie: "14 días gratis, sin tarjeta" },
+  en: { grande: "Link in bio", pie: "14-day free trial, no card" },
+  pt: { grande: "Link na bio", pie: "14 dias grátis, sem cartão" },
 };
 export function cierre(idioma, arriba) {
   const c = CIERRE_CTA[idioma] || CIERRE_CTA.en;

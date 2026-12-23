@@ -83,13 +83,13 @@ test("guion del vídeo en español y en inglés", () => {
   assert.equal(g.ventana.dias, 85);
   assert.equal(g.fechasTexto.length, g.valoresTexto.length);
   // Cierre con llamada útil (2026-12-18): qué da la app y la prueba gratis.
-  assert.deepEqual(g.cierre, { arriba: "El mar cambia cada día", grande: "Mira cuándo hay buena mar en tu spot", web: "costaviva.org", pie: "14 días gratis, sin tarjeta" });
+  assert.deepEqual(g.cierre, { arriba: "El mar cambia cada día", grande: "Enlace en la bio", web: "costaviva.org", pie: "14 días gratis, sin tarjeta" });
   assert.match(g.creditos[0], /Generated using E\.U\. Copernicus Marine Service Information/);
   assert.match(g.creditos[1], /doi\.org\/10\.48670\/moi-00152/);
   const nz = guion(cifras({ anomalia: { fecha: "2026-12-09", antes: 18.2, ahora: 19.6, delta: 1.4 } }), zona("nz-hauraki"), { forzado: "anomalia" });
   assert.equal(nz.pregunta, "Is the sea in the Hauraki Gulf warmer than a year ago?");
   assert.equal(nz.respuesta, "Yes: 1.4 °C warmer");
-  assert.equal(nz.cierre.grande, "See when the sea is good at your spot");
+  assert.equal(nz.cierre.grande, "Link in bio");
   assert.equal(nz.cierre.pie, "14-day free trial, no card");
   const ext = guion(cifras(), zona("galicia-rias-baixas"), { forzado: "extremos" });
   assert.equal(ext.marcadores.length, 2);
@@ -735,4 +735,23 @@ test("lubina v4: el índice por turbidez es la cuenta de la app (calcularVentana
   const r = indicesPorTurbidez(datos, horas, 66, ctx, ["lubina", "calamar"]);
   assert.ok(r.lubina.turbia > r.lubina["no turbia"] && r.lubina["muy turbia"] < r.lubina.turbia, JSON.stringify(r.lubina));
   assert.ok(r.calamar.turbia < r.calamar["no turbia"], JSON.stringify(r.calamar));
+});
+
+// Cierre de los reels (2026-12-23, Mikel): «Enlace en la bio» en grande, con la
+// web y «14 días gratis, sin tarjeta» debajo; la llamada se lee en los 2 s.
+test("cierre de los reels: «Enlace en la bio» en es/en/pt, con la web y la prueba", async () => {
+  const { CIERRE_CTA, cierre } = await import("../scripts/marketing/reels-datos/formatos/textos.mjs");
+  assert.deepEqual(Object.fromEntries(Object.entries(CIERRE_CTA).map(([k, v]) => [k, v.grande])), { es: "Enlace en la bio", en: "Link in bio", pt: "Link na bio" });
+  assert.equal(CIERRE_CTA.es.pie, "14 días gratis, sin tarjeta");
+  for (const k of ["es", "en", "pt"]) {
+    const c = cierre(k, { en: "x" });
+    assert.equal(c.web, "costaviva.org");
+    assert.ok(c.grande.split(/\s+/).length * 0.3 <= 2, "la llamada se lee en 2 s");
+  }
+  const leer = (p) => readFileSync(new URL(`../scripts/${p}`, import.meta.url), "utf8");
+  for (const p of ["marketing/plantillas/reel-peces.html", "marketing/plantillas/reel-lista.html"]) {
+    assert.match(leer(p), /Enlace en la bio[\s\S]*costaviva\.org[\s\S]*14 días gratis, sin tarjeta/, p);
+  }
+  assert.match(leer("marketing/reel-acierto.mjs"), /cta: "Enlace en la bio · 14 días gratis"/);
+  assert.match(leer("marketing/reel-especie-nz/kahawai.py"), /Link in bio/);
 });
