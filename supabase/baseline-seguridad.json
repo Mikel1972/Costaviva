@@ -199,6 +199,57 @@
       ]
     },
     {
+      "tablename": "comunidad_consentimientos",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada usuario ve su consentimiento de la comunidad",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
+      "tablename": "comunidad_denuncias",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada usuario ve solo sus denuncias",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
+      "tablename": "comunidad_privado",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "comunidad_publicaciones",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada usuario borra solo lo suyo de la comunidad",
+          "cmd": "d",
+          "roles": [
+            "authenticated"
+          ]
+        },
+        {
+          "name": "con sesion se ve lo aprobado y lo propio",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
       "tablename": "contactos_emergencia",
       "rls_enabled": true,
       "policies": [
