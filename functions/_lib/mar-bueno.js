@@ -5,15 +5,17 @@
 //
 // «Mar bueno» = en las próximas 24 h de /prevision (los 8 bloques de 3 h de
 // la previsión precalculada) hay al menos 2 bloques SEGUIDOS de día (empiezan
-// entre las 6:00 y las 18:00, hora del spot) con el índice de mar por debajo
-// de 34. Es el mismo índice de mar de la app (indiceMar() de index.html: ola
-// en el spot, viento y ángulo entre ambos; más alto = mar más movido) y el
-// mismo corte que pinta el spot en verde, «tranquilo» (nivelMar() de
-// assets/js/nivel-indice.js). 2 bloques = una ventana de al menos 6 h de luz.
+// entre las 6:00 y las 18:00, hora del spot) con el índice de mar de 80 o
+// más. Es el mismo índice de mar de la app (assets/js/indice-mar.js; 0 = no
+// salgas, 100 = perfecta) y el mismo corte que pinta el spot en verde,
+// «perfecta» (nivelMar() de assets/js/nivel-indice.js; Mikel, 23/12: «80 o
+// más»). Hasta el 2026-12-23, índice viejo (al revés) < 34. 2 bloques = una
+// ventana de al menos 6 h de luz.
 
 import { zonaDeSpot } from "../../assets/js/regiones.js";
+import "../../assets/js/indice-mar.js";
 
-export const UMBRAL_INDICE_MAR = 34; // < 34 = «tranquilo» (verde) en la app
+export const UMBRAL_INDICE_MAR = 80; // ≥ 80 = «perfecta» (verde) en la app
 export const MIN_BLOQUES_SEGUIDOS = 2; // 2 bloques de 3 h = 6 h
 export const HORA_LUZ_DESDE = 6; // bloques que empiezan de 6:00...
 export const HORA_LUZ_HASTA = 18; // ...a 18:00 (hora local del spot)
@@ -36,27 +38,11 @@ export function puedeAvisar(ultimoEn, ahora = Date.now()) {
   return !Number.isFinite(t) || ahora - t >= DIAS_ENTRE_AVISOS * DIA_MS;
 }
 
-const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-function gradosDesdeTexto(texto) {
-  const s = String(texto ?? "");
-  const m = s.match(/(\d+(\.\d+)?)°/);
-  if (m) return parseFloat(m[1]);
-  const i = RUMBOS.indexOf(s.trim().split(" ")[0].toUpperCase());
-  return i < 0 ? 0 : i * 22.5;
-}
-
-// Índice de mar de un bloque de /prevision: la MISMA fórmula que
-// indiceMar() de index.html (test que lo compara). null sin ola o viento.
+// Índice de mar de un bloque de /prevision: assets/js/indice-mar.js, la
+// misma fórmula que el mapa (sin copia). null sin ola o viento.
 export function indiceMarBloque(b) {
   if (!b || !Array.isArray(b.altura) || !Number.isFinite(b.altura[0]) || !Number.isFinite(b.altura[1]) || !Number.isFinite(b.viento)) return null;
-  const alturaMedia = (b.altura[0] + b.altura[1]) / 2;
-  const alturaNorm = Math.min(alturaMedia / 1.2, 1);
-  const vientoNorm = Math.min(b.viento / 30, 1);
-  const gradOla = gradosDesdeTexto(b.dirOla);
-  const gradViento = gradosDesdeTexto(b.dirViento);
-  const diffRad = (((gradOla - gradViento + 540) % 360) - 180) * (Math.PI / 180);
-  const factorOposicion = (1 - Math.cos(diffRad)) / 2;
-  return Math.round(Math.min(100, alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25));
+  return globalThis.IndiceMar.desdeBloque(b);
 }
 
 function horaLocal(horaISO) {
@@ -71,7 +57,7 @@ function esBueno(b) {
   const h = horaLocal(b?.horaISO);
   if (h === null || h < HORA_LUZ_DESDE || h > HORA_LUZ_HASTA) return false;
   const i = indiceMarBloque(b);
-  return i !== null && i < UMBRAL_INDICE_MAR;
+  return i !== null && i >= UMBRAL_INDICE_MAR;
 }
 
 // La ventana de mar bueno más larga (la primera si empatan) de un spot de
@@ -102,7 +88,8 @@ export function ventanaMarBueno(spotPrev) {
     bloques: mejor.length,
     olaMax: Math.max(...mejor.map((b) => b.altura[1])),
     vientoMax: Math.max(...mejor.map((b) => b.viento)),
-    indiceMax: Math.max(...mejor.map(indiceMarBloque)),
+    // El peor bloque de la ventana (el índice más bajo).
+    indiceMin: Math.min(...mejor.map(indiceMarBloque)),
   };
 }
 

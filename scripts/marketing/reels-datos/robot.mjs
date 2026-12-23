@@ -37,6 +37,7 @@ import { permitido, repiteFormato } from "./calendario.mjs";
 import { RUTA_METRICAS, RUTA_REGISTRO, RUTA_APRENDIZAJE, leerJson } from "./metricas.mjs";
 import { extraerPieza } from "../pieza-issue.mjs";
 import { planComun, diaComun, MERCADOS_SECUENCIA } from "./secuencia.mjs";
+import { conAvisoMusica, esDeAce, leerInformeMusica } from "../musica-ace/aviso.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -251,9 +252,22 @@ async function preparar() {
   if (g.selloTramos) g.sellos ??= sellos(g.selloTramos, g.idioma);
   g.sello ??= sello(f.id, g.idioma);
   writeFileSync(guionRuta, JSON.stringify(g, null, 1));
+  // Música (2026-12-23): pista propia de ACE-Step por reel; musica.py deja
+  // aquí de dónde salió. Un ensayo apunta sus pistas aparte: no gasta semillas.
+  const informeMusica = join(trabajo, "musica.json");
+  rmSync(informeMusica, { force: true });
+  process.env.MUSICA_INFORME = informeMusica;
+  if (ensayo) process.env.MUSICA_REGISTRO = join(trabajo, "musica-usada-ensayo.json");
   if (f.renderizar) f.renderizar({ guion: g, salida: join(destino, `${nombre}.mp4`), hoja: join(destino, `${nombre}-hoja.jpg`), semilla: semilla % 16 });
   else py(f.scripts.render, ["--datos", npz, "--guion", guionRuta, "--salida", join(destino, `${nombre}.mp4`),
     "--hoja", join(destino, `${nombre}-hoja.jpg`), "--semilla", String(semilla % 16)]);
+  const musica = leerInformeMusica(informeMusica);
+  console.log(`Música: ${esDeAce(musica) ? `ACE-Step (semilla ${musica.semilla}, ánimo ${musica.animo})` : `sintetizada (${musica.motivo || "respaldo"})`}.`);
+  if (esDeAce(musica)) {
+    const idioma = g.idioma || zona.idioma || "es";
+    pieza.captionInstagram = conAvisoMusica(pieza.captionInstagram, idioma);
+    pieza.captionFacebook = conAvisoMusica(pieza.captionFacebook, idioma);
+  }
 
   // Revisión con lo aprendido (revision.mjs): gancho en el fotograma 0,
   // primer fotograma con fondo, cierre ≤ 2 s, portada y, en «Vacía el mar»,

@@ -8,7 +8,9 @@
 // fuentes.js): Copernicus Marine (oleaje, agua, marea, corriente) y MET
 // Norway (viento, presión, nubes, lluvia). Nunca Open-Meteo (2026-12-14).
 // Pedimos los datos crudos por coordenadas y calculamos nosotros todo lo
-// demás (etiquetas de hora, rumbos en texto, índice de mar).
+// demás (etiquetas de hora, rumbos en texto, ola en la orilla). El índice
+// de mar sale de estos bloques con assets/js/indice-mar.js (la app y el
+// aviso de mar bueno), no aquí.
 import { pedirDatosMeteo, fuentesUsadas } from "./_lib/fuentes.js";
 import { aplicarVientoMet, resumenFuenteViento } from "./_lib/viento-metno.js";
 import { agruparPorZona, horaLocalISO, paramZona, zonaDeSpot, ZONA_POR_DEFECTO } from "../assets/js/regiones.js";
@@ -22,7 +24,7 @@ const OPCIONES_VECINOS = {
   relaciones: RELACIONES_VECINOS,
   camaraDe: (slug) => (FUENTE_POR_SPOT[slug]?.propia ? FUENTE_POR_SPOT[slug].camara : null),
 };
-import { coefOrillaSpot, tablaOrillaSpot, lecturasContraOrilla } from "./_lib/coef-costa.js";
+import { coefOrillaSpot, tablaOrillaSpot, techoOrillaSpot, lecturasContraOrilla } from "./_lib/coef-costa.js";
 import { vertice, sumarMinutos } from "./_lib/marea-extremo.js";
 import COEF_COSTA from "./_lib/coef-costa-datos.js";
 import { marDeFondo, factoresPeriodo, periodoFondoPico } from "../assets/js/mar-de-fondo.js";
@@ -844,21 +846,31 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // el camino de los spots sin cámara) y el bloque lo dice (orillaFiable).
     const fueraCalibracion = orillaCam?.fiable === false;
     const orilla = fueraCalibracion ? null : orillaCam;
+    // Techo (2026-12-23, coef-costa.js techoOrillaSpot): fuera de calibración,
+    // la orilla no pasa de mar abierto × el coeficiente de mar MEDIANO de la
+    // cámara (Bakio 20/12: ~2,7 m en vez de los 7,5 m de fuera). Sigue siendo
+    // orillaFiable false: el índice de mar usa el mar abierto, y la regla de
+    // vecinos y la corrección por cámara no lo tocan. Si el abrigo estático
+    // ya da menos, se queda el abrigo. Donostia (y Pasaia), sin techo.
+    const techo = fueraCalibracion ? techoOrillaSpot(COEF_COSTA, spot.slug, dirOlaGrados) : null;
+    const coefTecho = techo !== null && !(Number.isFinite(olaEstatica.coefAbrigo) && olaEstatica.coefAbrigo <= techo) ? techo : null;
     // Lo que preveíamos frente a lo que pasó (sesgo-plazo.js): corrección
     // aprendida por cámara y plazo; 1 mientras no haya datos suficientes.
     const plazoH = (Date.parse(`${horasOla[i].slice(0, 16)}:00Z`) - Date.parse(`${horaActualISO(zona).slice(0, 13)}:00:00Z`)) / 3600e3;
     const fPlazo = orilla ? factorPlazo(SESGO_PLAZO, spot.slug, plazoH) : 1;
     const ola = orilla
       ? { altura: rangoAltura(alturaOla * orilla.coef * fPlazo), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
-      : olaEstatica;
+      : coefTecho !== null
+        ? { altura: rangoAltura(alturaOla * coefTecho), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
+        : olaEstatica;
     // Mar de fondo en la orilla (mar-de-fondo.js): mismo coeficiente de
-    // orilla (o de abrigo) que la ola del spot.
+    // orilla (o techo, o abrigo) que la ola del spot.
     // Periodo de PICO calibrado con las boyas (periodo-boyas-datos.js).
     const hsFondo = marino.hourly.swell_wave_height?.[i];
     const fondo = marDeFondo(
       Number.isFinite(hsFondo) ? hsFondo : null,
       periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], factoresFondo),
-      orilla ? orilla.coef : olaEstatica.coefAbrigo
+      orilla ? orilla.coef : coefTecho ?? olaEstatica.coefAbrigo
     );
 
     bloques.push({
@@ -870,7 +882,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       alturaMarAbierto: ola.alturaMarAbierto,
       coefAbrigo: ola.coefAbrigo,
       coefCosta: orilla ? orilla.coef : null,
-      ...(fueraCalibracion ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion" } : {}),
+      ...(fueraCalibracion ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion", ...(coefTecho !== null ? { orillaTecho: true, coefTecho } : {}) } : {}),
       factorPlazo: fPlazo,
       marDeFondo: fondo,
       periodo: periodoOla === null ? null : Math.round(periodoOla),

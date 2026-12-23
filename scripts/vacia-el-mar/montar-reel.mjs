@@ -21,7 +21,7 @@
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
@@ -84,7 +84,10 @@ await nav.close();
 
 const total = dur + CIERRE;
 const wav = join(tmp, "musica.wav");
-execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(Math.ceil(total + 1)), String(semilla)], { stdio: "inherit" });
+// ACE-Step (2026-12-23): pista propia del reel, más cinematográfica; id = nombre del MP4.
+// Funde bajo el cierre; si ACE-Step no puede, musica.py usa la sintetizada.
+execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(Math.ceil(total + 1)), String(semilla),
+  "--reel", basename(salida).replace(/\.mp4$/, ""), "--animo", "vacia", "--cierre", String(Math.ceil(total + 1) - total + CIERRE)], { stdio: "inherit" });
 
 // Rótulos encima del vídeo, con fundido; luego el cierre y la música.
 const filtros = [];

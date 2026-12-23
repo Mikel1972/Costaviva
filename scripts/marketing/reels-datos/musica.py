@@ -10,8 +10,19 @@ mayores, bombo en cada tiempo desde el primer compás, palmada en 2 y 4,
 charles abierto a contratiempo, bajo en corcheas y arpegio en
 semicorcheas. También sintetizado: sin pistas de terceros ni voces.
 
-Uso: python musica.py salida.wav segundos [semilla] [estilo]
+Con ACE-Step (2026-12-23, Mikel eligió la «pista 1»): si se pasa `reel`
+(--reel), cada reel lleva su propia pista instrumental generada en local con
+ACE-Step 1.5 (scripts/marketing/musica-ace/ace.py). Si ACE-Step no está o
+falla, sale esta sintetizada y se avisa (::warning:: en Actions).
+
+Uso: python musica.py salida.wav segundos [semilla] [estilo] [--reel id] [--animo base|vacia|temporal] [--cierre s]
+Con MUSICA_INFORME=<ruta.json> deja ahí de dónde salió la música
+({"fuente": "ace"|"sintetizada", ...}): la leen los robots para el aviso
+«Música generada con IA (ACE-Step)» del texto del post.
 """
+import argparse
+import json
+import os
 import sys
 import wave
 
@@ -152,7 +163,35 @@ def generar_pesca(dur, semilla=0, sr=44100):
 ESTILOS = {"pesca": generar_pesca}
 
 
-def guardar(ruta, dur, semilla=0, estilo=None):
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "musica-ace"))
+import ace  # noqa: E402
+
+
+def informar(info):
+    ruta = os.environ.get("MUSICA_INFORME")
+    if ruta:
+        with open(ruta, "w") as f:
+            json.dump(info, f, ensure_ascii=False)
+    return info
+
+
+def guardar(ruta, dur, semilla=0, estilo=None, reel=None, animo=None, cierre=2.0):
+    """Música del reel en `ruta` (WAV). Con `reel`, ACE-Step; si no puede, la sintetizada."""
+    motivo = "sin id de reel"
+    if reel:
+        try:
+            return informar(ace.generar(ruta, dur, reel, animo, cierre))
+        except ace.NoDisponible as e:
+            motivo = f"ACE-Step no disponible ({e})"
+        except Exception as e:  # noqa: BLE001 — cualquier fallo de ACE-Step: la sintetizada, nunca un reel sin música
+            motivo = f"ACE-Step falló ({str(e)[-300:]})"
+        aviso = "::warning::" if os.environ.get("GITHUB_ACTIONS") else ""
+        print(f"{aviso}Música: {motivo}; uso la sintetizada de musica.py (reel {reel}).", file=sys.stderr, flush=True)
+    sintetizada(ruta, dur, semilla, estilo)
+    return informar({"fuente": "sintetizada", "reel": reel, "motivo": motivo})
+
+
+def sintetizada(ruta, dur, semilla=0, estilo=None):
     st, sr = (ESTILOS[estilo] if estilo else generar)(dur, semilla)
     w = wave.open(ruta, "wb")
     w.setnchannels(2)
@@ -163,4 +202,13 @@ def guardar(ruta, dur, semilla=0, estilo=None):
 
 
 if __name__ == "__main__":
-    guardar(sys.argv[1], float(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0, sys.argv[4] if len(sys.argv) > 4 else None)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("salida")
+    ap.add_argument("segundos", type=float)
+    ap.add_argument("semilla", type=int, nargs="?", default=0)
+    ap.add_argument("estilo", nargs="?", default=None)
+    ap.add_argument("--reel")
+    ap.add_argument("--animo")
+    ap.add_argument("--cierre", type=float, default=2.0)
+    a = ap.parse_args()
+    guardar(a.salida, a.segundos, a.semilla, a.estilo or None, reel=a.reel, animo=a.animo, cierre=a.cierre)

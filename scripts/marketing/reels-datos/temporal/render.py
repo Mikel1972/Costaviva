@@ -15,6 +15,7 @@ import video  # noqa: E402
 
 
 class Temporal(video.Video):
+    musica_animo = "temporal"  # ACE-Step: más empuje, igual de melódica y en mayor
     paleta = "olas"
     con_estado = True
 

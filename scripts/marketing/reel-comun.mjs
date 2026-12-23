@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { clipsDePeces, siguienteDe } from "./reel-peces.mjs";
+import { leerInformeMusica } from "./musica-ace/aviso.mjs";
 import { apuntarGenerada } from "./calendario.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -37,10 +38,14 @@ export function elegirClip(forzado = "") {
 // plantilla/duracion: otra plantilla con el mismo contrato (preparar y
 // fotograma), p. ej. la del reel del acierto (reel-acierto.mjs, 15 s).
 // musica: un estilo de reels-datos/musica.py (p. ej. "pesca"); sin él, audio mudo.
+// Con música, pista propia de ACE-Step por reel (id = nombre del MP4) y, si
+// no puede, la sintetizada de ese estilo. Devuelve { musica: informe } para
+// el aviso «Música generada con IA (ACE-Step)» (musica-ace/aviso.mjs).
 export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION, musica = null }) {
   const DURACION = duracion;
   const salida = join(RAIZ_REPO, rutaRelativa);
   mkdirSync(dirname(salida), { recursive: true });
+  let infoMusica = null;
   const dir = mkdtempSync(join(tmpdir(), "reel-lista-"));
   try {
     const durClip = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip.ruta]).toString());
@@ -68,7 +73,10 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
     let audio = ["-f", "lavfi", "-t", String(DURACION), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"];
     if (musica) {
       const wav = join(dir, "musica.wav");
-      execFileSync("python3", ["-I", join(__dirname, "reels-datos", "musica.py"), wav, String(DURACION), "0", musica]);
+      const informe = join(dir, "musica.json");
+      execFileSync("python3", ["-I", join(__dirname, "reels-datos", "musica.py"), wav, String(DURACION), "0", musica,
+        "--reel", rutaRelativa.split("/").pop().replace(/\.mp4$/, ""), "--animo", "base"], { stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, MUSICA_INFORME: informe } });
+      infoMusica = leerInformeMusica(informe);
       audio = ["-i", wav];
     }
     execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "f%04d.png"),
@@ -79,6 +87,7 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
     rmSync(dir, { recursive: true, force: true });
   }
   console.log(`✓ ${rutaRelativa} (${(statSync(salida).size / 1e6).toFixed(1)} MB)`);
+  return { musica: infoMusica };
 }
 
 // Deja reel-pendiente.json (lo lee publicar-borrador-instagram.mjs), avanza

@@ -81,13 +81,14 @@ test("resumen: bloque de ahora, orilla y mar abierto, viento, dos mareas y estad
   assert.deepEqual(H.resumenHoy(spot(), AHORA), {
     hora: "09:00", orilla: [0.6, 0.7], abierto: [2.7, 3], viento: 35, dirViento: "WNW",
     mareas: [{ tipo: "pleamar", hora: "11:37", manana: false }, { tipo: "bajamar", hora: "17:53", manana: false }],
-    estado: { valor: 57, nivel: "moderado" },
+    estado: { valor: 35, nivel: "malo", palabra: "mapa.leyenda.mala" },
   });
   // Sin estimación de orilla (mismo valor): solo mar abierto.
   const r = H.resumenHoy(spot({ bloques: [{ horaISO: "2026-12-19T09:00", altura: [0.3, 0.4], alturaMarAbierto: [0.3, 0.4], viento: 5, dirViento: "N", dirOla: "N 0°" }] }), AHORA);
   assert.equal(r.orilla, null);
   assert.deepEqual(r.abierto, [0.3, 0.4]);
-  assert.equal(r.estado.nivel, "tranquilo");
+  assert.equal(r.estado.nivel, "bueno");
+  assert.equal(r.estado.valor, 100);
 });
 
 test("resumen: nunca enseña como de hoy datos viejos o lejanos", () => {
@@ -116,6 +117,30 @@ test("mareas: nunca una que ya pasó (a las 11:52 salía «Pleamar 11:37»)", ()
     { tipo: "bajamar", hora: "05:20", manana: false }, { tipo: "pleamar", hora: "11:37", manana: false },
     { tipo: "bajamar", hora: "17:53", manana: false }, { tipo: "pleamar", hora: "00:16", manana: true }] } });
   assert.deepEqual(H.proximasMareas(s, ahora).map((e) => e.hora), ["17:53", "00:16"]);
+});
+
+test("índice de mar de la tarjeta: el de assets/js/indice-mar.js (sin copia), 0 = no salgas", () => {
+  const codigo = readFileSync(new URL("../assets/js/hoy-zona.js", import.meta.url), "utf8");
+  assert.match(codigo, /import "\.\/indice-mar\.js";/);
+  assert.doesNotMatch(codigo, /1 - Math\.cos/, "sin copia de la fórmula");
+  // Fuera de calibración cuenta el mar abierto (Bakio 20/12: 0, no salgas).
+  const b = { horaISO: "2026-12-20T12:00", altura: [2.4, 2.9], alturaMarAbierto: [6.7, 8.2], orillaFiable: false, orillaTecho: true, periodo: 15, marDeFondo: { altura: 6, periodo: 19 }, viento: 57, dirViento: "WNW", dirOla: "NW 315°" };
+  assert.deepEqual(H.estadoMar(b), { valor: 0, nivel: "nosalgas", palabra: "mapa.leyenda.no_salgas" });
+  const html = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
+  for (const n of ["bueno", "medio", "malo", "nosalgas"]) assert.match(html, new RegExp(`#hoyEstado\\[data-nivel="${n}"\\]::before`), n);
+});
+
+test("orilla fuera de calibración con techo (2026-12-23): la estimación, dicha como estimación", () => {
+  const s = spot({ bloques: [{ horaISO: "2026-12-19T09:00", altura: [2.4, 2.9], alturaMarAbierto: [6.7, 8.2], orillaFiable: false, orillaTecho: true, coefTecho: 0.359, viento: 57, dirViento: "WNW", dirOla: "NW 315°" }] });
+  const r = H.resumenHoy(s, AHORA);
+  assert.equal(r.orilla, null, "nunca como orilla fiable");
+  assert.equal(r.orillaTecho, 2.7);
+  assert.deepEqual(r.abierto, [6.7, 8.2]);
+  assert.equal(r.orillaNoFiable, true);
+  for (const l of ["es", "en", "pt"]) {
+    const txt = readFileSync(new URL(`../assets/i18n/${l}.js`, import.meta.url), "utf8");
+    assert.ok(txt.includes('"empieza.hoy.orilla_techo"'), l);
+  }
 });
 
 test("orilla fuera de calibración: mar abierto y aviso, nunca la orilla pequeña", () => {

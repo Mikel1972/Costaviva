@@ -30,7 +30,12 @@ test("los dos índices, cada uno con número, palabra y su ⓘ", () => {
   assert.match(SALGO, /<h3 class="salgo-titulo" id="salgoTitulo" data-i18n="mapa\.salgo\.titulo">¿Salgo\?<\/h3>/);
   assert.match(SALGO, /id="salgoMar" data-nivel="sd">[\s\S]*id="panelIndice"[\s\S]*id="salgoMarPalabra"[\s\S]*id="infoIndiceMarBtn" data-info="mapa\.panel\.explica_indice_mar"/);
   assert.match(SALGO, /id="salgoPesca" data-nivel="sd">[\s\S]*id="salgoPescaNum"[\s\S]*id="salgoPescaEspecie"[\s\S]*data-info="mapa\.info\.indice_pesca"/);
-  assert.match(HTML, /mapa\.leyenda\.tranquilo", medio: "mapa\.leyenda\.moderado", malo: "mapa\.leyenda\.agitado"/);
+  // Palabra del nivel (2026-12-23): perfecta, con ojo, mala, no salgas.
+  assert.match(HTML, /const PALABRA_MAR = NivelIndice\.PALABRA_MAR;/);
+  assert.match(HTML, /\.salgo-indice\[data-nivel="nosalgas"\] \{ --c-nivel: var\(--nivel-nosalgas\); \}/);
+  assert.match(HTML, /\.indice-box \.num\[data-nivel="nosalgas"\] \{ color: var\(--nivel-nosalgas\) !important; \}/);
+  for (const l of ["es", "en", "pt"]) for (const k of ["perfecta", "con_ojo", "mala", "no_salgas"]) assert.ok(valor(l, `mapa.leyenda.${k}`), `${l} ${k}`);
+  assert.equal(valor("es", "mapa.leyenda.no_salgas"), "no salgas");
   assert.match(HTML, /document\.getElementById\("salgoPesca"\)\.dataset\.nivel = NivelIndice\.nivelPesca\(valor\);/);
   // Una sola caja grande de índice de mar: la de antes desaparece.
   assert.doesNotMatch(HTML, /data-i18n="mapa\.panel\.indice_mar"/);
@@ -43,9 +48,11 @@ test("4 baldosas grandes con icono y una línea compacta; nombres para el lector
   assert.deepEqual(ids, [["salgoOla", "🌊"], ["salgoViento", "💨"], ["salgoMarea", "〰"], ["salgoAgua", "🌡"]]);
   assert.match(SALGO, /id="salgoOlaOrilla" hidden data-i18n="mapa\.salgo\.orilla">🏖 orilla/);
   assert.match(HTML, /etqOrilla\.hidden = !marAbierto && !olaEnOrillaSpot\(s\);/);
-  // Fuera de calibración, «mar abierto» y nunca «orilla» (Armintza, 20/12).
-  assert.match(HTML, /const marAbierto = s\.orillaFiable === false;/);
-  assert.match(HTML, /I18n\.t\(marAbierto \? "mapa\.salgo\.mar_abierto" : "mapa\.salgo\.orilla"\)/);
+  // Fuera de calibración, «mar abierto» y nunca «orilla» (Armintza, 20/12);
+  // con techo (2026-12-23), «orilla estimada» y la cifra con «~».
+  assert.match(HTML, /const marAbierto = s\.orillaFiable === false && !s\.orillaTecho;/);
+  assert.match(HTML, /I18n\.t\(marAbierto \? "mapa\.salgo\.mar_abierto" : conTecho \? "mapa\.salgo\.orilla_estimada" : "mapa\.salgo\.orilla"\)/);
+  assert.match(HTML, /textoSalgo\("salgoOlaVal", conTecho \? `~\$\{alturaOla\(olaTecho\(s\)\)\}` : textoRangoOla\(s\.altura\)\);/);
   assert.match(SALGO, /<p class="salgo-linea" id="salgoLinea"><span id="salgoNubes"><\/span><span id="salgoLluvia"><\/span><span id="salgoPresion"><\/span><span id="salgoCorriente"><\/span><\/p>/);
   for (const [id, icono] of [["salgoNubes", "☁"], ["salgoLluvia", "🌧"], ["salgoPresion", "⏲"], ["salgoCorriente", "🧭"]]) {
     assert.match(HTML, new RegExp(`datoLineaSalgo\\("${id}", "${icono}", "mapa\\.salgo\\.`));
@@ -93,4 +100,27 @@ test("claves nuevas en es, en y pt (portugués de Portugal)", () => {
   assert.equal(valor("pt", "mapa.salgo.titulo"), "Saio?");
   assert.equal(valor("pt", "mapa.salgo.rachas"), "rajadas {v}");
   for (const l of ["es", "en", "pt"]) assert.match(valor(l, "mapa.salgo.rachas"), /\{v\}/);
+});
+
+test("índice de mar 0-100 (2026-12-23): leyenda con 4 filas, ⓘ y orilla con techo en la ficha", () => {
+  const ley = HTML.slice(HTML.indexOf('<div class="leyenda" id="leyendaPanel">'), HTML.indexOf('data-i18n="mapa.leyenda.rios"'));
+  const filas = [...ley.matchAll(/<span class="chip" style="background:var\(--nivel-(\w+)\)"><\/span><span data-i18n="mapa\.leyenda\.(\w+)">([^<]+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(filas, [
+    ["bueno", "fila_perfecta", "80-100 perfecta"], ["medio", "fila_con_ojo", "50-79 con ojo"],
+    ["malo", "fila_mala", "20-49 mala"], ["nosalgas", "fila_no_salgas", "0-19 no salgas"],
+  ]);
+  for (const [, k, txt] of filas) assert.equal(valor("es", `mapa.leyenda.${k}`), txt);
+  assert.equal(valor("es", "mapa.leyenda.titulo"), "ÍNDICE DE MAR (0 = no salgas, 100 = perfecta)");
+  // La ⓘ explica el sentido nuevo (más alto, mejor) y los cuatro niveles.
+  for (const l of ["es", "en", "pt"]) {
+    const t = valor(l, "mapa.panel.explica_indice_mar");
+    assert.match(t, /80-100/, l);
+    assert.match(t, /0-19/, l);
+  }
+  assert.match(valor("es", "mapa.panel.explica_indice_mar"), /cuanto más alto, mejor/);
+  // Ficha: «~2,7 m» y «en la orilla (estimación, fuera de calibración) · mar abierto 7,3–7,6».
+  assert.match(HTML, /if \(s\.orillaFiable === false && s\.orillaTecho && s\.alturaMarAbierto\) \{\n    val\.textContent = `~\$\{alturaOla\(olaTecho\(s\)\)\}`;\n    nota\.textContent = I18n\.t\("mapa\.ola\.orilla_techo", \{ abierto: textoRangoOla\(s\.alturaMarAbierto\) \}\);/);
+  assert.equal(valor("es", "mapa.ola.orilla_techo"), "en la orilla (estimación, fuera de calibración) · mar abierto {abierto}");
+  // El índice usa el mar abierto fuera de calibración, y el número de la ficha se colorea por nivel.
+  assert.match(HTML, /indiceEl\.dataset\.nivel = NivelIndice\.nivelMar\(s\.indice\);/);
 });

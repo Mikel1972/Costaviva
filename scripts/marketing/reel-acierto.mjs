@@ -52,6 +52,7 @@ import { serieHoraria } from "../../assets/js/condiciones-salida.js";
 import "../../assets/js/nivel-indice.js";
 import { campanaDePieza, MARCA_ENLACE, hoyMadrid, hoyEn, MERCADOS, enlaceCampana } from "./calendario.mjs";
 import { campanaDe } from "./campana-temporal.mjs";
+import { conAvisoMusica, esDeAce } from "./musica-ace/aviso.mjs";
 
 const { nivelPesca } = globalThis.NivelIndice;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -668,8 +669,10 @@ async function main() {
   const sufijoVariante = variante === VARIANTE_POR_DEFECTO ? "" : `-${variante.toLowerCase()}`;
   const rutaRelativa = `assets/marketing/reels/${fecha}-acierto-${acierto.especie}${sufijo}${sufijoVariante}.mp4`;
   const lista = esLista(variante);
-  await montarVideo({ datos: pieza, clip, rutaRelativa, plantilla: lista ? PLANTILLA_ACIERTO_LISTA : PLANTILLA_ACIERTO, duracion: lista ? DURACION_ACIERTO_LISTA : DURACION_ACIERTO, musica: lista ? null : "pesca" });
-  const caption = captionAcierto(acierto, res, { fechaPublicacion: fecha, variante, idioma, credito: clip.credito });
+  const montado = await montarVideo({ datos: pieza, clip, rutaRelativa, plantilla: lista ? PLANTILLA_ACIERTO_LISTA : PLANTILLA_ACIERTO, duracion: lista ? DURACION_ACIERTO_LISTA : DURACION_ACIERTO, musica: lista ? null : "pesca" });
+  // Música de ACE-Step: aviso discreto al final del texto (musica-ace/aviso.mjs).
+  const captionBase = captionAcierto(acierto, res, { fechaPublicacion: fecha, variante, idioma, credito: clip.credito });
+  const caption = esDeAce(montado?.musica) ? conAvisoMusica(captionBase, idioma) : captionBase;
   // La variante va en la campaña (UTM) y aparte en el reel-pendiente.json.
   const campana = campanaDeAcierto(fecha, acierto.especie, idioma, variante);
   if (process.argv.includes("--sin-apuntar")) {
