@@ -9,7 +9,9 @@ Mar de fondo del jueves 24/12 tras el temporal del 19-20/12. Tramos
               que daba la previsión mar adentro en ese momento (panel de
               abajo, con su sello «PREVISIÓN OFICIAL»; el vídeo es una
               observación y no lleva sello, solo «Vídeo: lugar, fecha»)
-              → «En Armintza rompían unos 2–3 m» (a ojo).
+              → «En Armintza rompían unos 2–3 m» (a ojo) → con un tercer sitio
+              (`rompia` en los tramos; 2026-12-23: la foto de Bakio, recortada
+              sin personas), «En Bakio, el domingo», sin cifra de ola.
   video-mapa  fundido al mapa de la costa norte (IBI, como temporal/costa.py).
   mapa-final  el mar de fondo del día: ola y periodo de pico por ciudad; el
               número grande es el periodo; desde `aviso`, la advertencia.
@@ -69,7 +71,8 @@ class TemporalFondo(TemporalCosta):
     def __init__(self, datos, guion):
         super().__init__(datos, guion)
         T = self.T
-        self.marcas_hoja = [0.4, 4.5, (T["video"] + T["mapa"]) / 2, T["mapa"] + 2.5, T["aviso"] + 1.0, T["final"] + 1.0]
+        self.marcas_hoja = [0.4, 4.5] + ([T["rompia"] + 1.0] if "rompia" in T else []) + [
+            (T["video"] + T["mapa"]) / 2, T["mapa"] + 2.5, T["aviso"] + 1.0, T["final"] + 1.0]
         # Un lector por vídeo propio, cada uno en su tramo (t relativo a su `desde`).
         self.clips = [(c, Clip(os.path.join(comun.AQUI, c["ruta"]), c["recorte"], VIDEO_H, c.get("inicio", 0)))
                       for c in guion["clips"]]
@@ -110,6 +113,13 @@ class TemporalFondo(TemporalCosta):
         video.texto_centrado(d, lp, fp, 150, comun.CREMA)
         fs, ls = video.bloque(d, tx["rompiaSub"], self.L["negrita"], 46, W - 80, 1)
         d.text((W / 2, 345), ls[0], font=fs, fill=ORO, anchor="mm")
+        return im
+
+    def banda_tercero(self):
+        im = Image.new("RGB", (W, Y0), comun.NAVY)
+        d = ImageDraw.Draw(im)
+        fp, lp = video.bloque(d, self.g["textos"]["tercero"], self.L["titulo"], 96, W - 90, 1)
+        d.text((W / 2, 200), lp[0], font=fp, fill=comun.CREMA, anchor="mm")
         return im
 
     def banda_fondo(self, fi):
@@ -197,7 +207,13 @@ class TemporalFondo(TemporalCosta):
         im.alpha_composite(self.panel)
         video.dibujar_sellos(im, self.L, self.g, t)
         video.dibujar_compartir(im, self.L, self.g, t, y=Y0 + 130)
-        im.paste(self.banda_gancho(t) if t < T["gancho"] else self.banda_rompia(), (0, 0))
+        if t < T["gancho"]:
+            banda = self.banda_gancho(t)
+        elif "rompia" in T and t >= T["rompia"]:
+            banda = self.banda_tercero()
+        else:
+            banda = self.banda_rompia()
+        im.paste(banda, (0, 0))
         return im.convert("RGB")
 
     def cuadro_mapa(self, t):

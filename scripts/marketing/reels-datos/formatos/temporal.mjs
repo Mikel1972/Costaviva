@@ -599,6 +599,9 @@ function porqueLubina(gu, cifras) {
 // momento → «aquí rompían unos 2–3 m» → fundido al mapa → el mar de fondo del
 // día de publicación (ola y periodo por ciudad) → aviso → cierre de 2 s.
 export const TRAMOS_FONDO = { gancho: 3.8, video: 7.5, mapa: 8.3, aviso: 15.5, final: 19, cierre: 2 };
+// Con un tercer sitio (2026-12-23: la foto de Bakio, ~2 s tras Armintza, sin
+// cifra de ola): `rompia` = fin de Armintza; el resto se corre 2 s.
+export const TRAMOS_FONDO_3 = { gancho: 3.8, rompia: 7.5, video: 9.5, mapa: 10.3, aviso: 17.5, final: 21, cierre: 2 };
 // Hasta dónde se mira el día (hora local): de 7 a 21 h.
 const HORAS_DIA = [7, 21];
 
@@ -643,7 +646,10 @@ export function guionFondo(cifras, zona, opciones = {}) {
   const n = fin - desde + 1;
   const iVisp = todas.map((h, i) => (horaLocal(h, tz, "es").fecha === vispera && i >= desde ? i : -1)).filter((i) => i >= 0);
   const calma = iVisp.length ? Math.round(Math.min(...iVisp.map((i) => cifras.max_vista[i])) * 10) / 10 : null;
-  const T = TRAMOS_FONDO;
+  const tercero = ob.clips.length >= 3 ? ob.clips[2] : null;
+  const T = tercero ? TRAMOS_FONDO_3 : TRAMOS_FONDO;
+  // Dónde empieza y acaba cada sitio: el último llega hasta el fundido al mapa.
+  const cortes = tercero ? [0, T.gancho, T.rompia, T.mapa] : ob.clips.length > 1 ? [0, T.gancho, T.mapa] : [0, T.mapa];
   const nDia = +fecha.slice(8, 10);
   const dia = diaLargo(fecha);
   const diaOb = diaLargo(ob.fecha);
@@ -680,11 +686,14 @@ export function guionFondo(cifras, zona, opciones = {}) {
       fondoSub: "periodo de pico",
       aviso: "Con periodo largo llegan series mucho más grandes",
       avisoSub: "Ni rocas ni espigones expuestos",
+      // El tercer sitio, sin cifra de ola (una foto no se mide a ojo con fiabilidad).
+      ...(tercero ? { tercero: `En ${tercero.lugar.split(" (")[0]}, el ${diaOb}` } : {}),
     },
-    // Vídeos propios: el primero con el gancho, el segundo con «En X rompían…» (hasta el fundido al mapa).
-    clips: ob.clips.slice(0, 2).map((c, k) => ({ ruta: c.ruta, recorte: c.recorte, inicio: c.inicio ?? 0,
-      desde: k === 0 ? 0 : T.gancho, hasta: k === 0 && ob.clips.length > 1 ? T.gancho : T.mapa,
-      etiqueta: `Vídeo: ${c.lugar.split(" (")[0]}, ${nOb} ${mesOb}` })),
+    // Vídeos propios: el primero con el gancho, el segundo con «En X rompían…»,
+    // el tercero (si lo hay, p. ej. una foto) con «En X, el <día>»; el último, hasta el fundido al mapa.
+    clips: ob.clips.slice(0, cortes.length - 1).map((c, k) => ({ ruta: c.ruta, recorte: c.recorte, inicio: c.inicio ?? 0,
+      desde: cortes[k], hasta: cortes[k + 1],
+      etiqueta: `${c.foto ? "Foto" : "Vídeo"}: ${c.lugar.split(" (")[0]}, ${nOb} ${mesOb}` })),
     ciudades: cifras.ciudades.map((c) => ({ nombre: c.nombre, lon: c.lon, lat: c.lat, vista: c.vista, etiqueta: c.etiqueta,
       ola: c.ola.slice(desde, fin + 1), periodo: (c.periodo || []).slice(desde, fin + 1) })),
     zoom: cifras.zoom,
@@ -712,24 +721,31 @@ function pieFondo(gu, zona, cifras, { campana, red }) {
   const tags = [...(zona.hashtags || []), "#pesca", "#costaviva"];
   return [
     "La ola de la previsión no es la que rompe en tu orilla ⚠️",
-    `El ${o.dia} ${o.n} a mediodía, en pleno temporal, la previsión oficial de oleaje (modelo IBI de Copernicus Marine) daba ${num(m.ola, "es")} m mar adentro frente a ${o.frente}, con periodo de pico de ${Math.round(m.periodo)} s. En la bahía de ${o.frente}, las series reventaban contra el espigón; en el puerto de ${o.estimacionLugar}, lo que rompía junto al espigón eran ${o.estimacion}, a ojo. La cifra de la previsión es la altura significativa mar adentro; en cada orilla rompe distinto según el fondo, la orientación y el abrigo.`,
+    `El ${o.dia} ${o.n} a mediodía, en pleno temporal, la previsión oficial de oleaje (modelo IBI de Copernicus Marine) daba ${num(m.ola, "es")} m mar adentro frente a ${o.frente}, con periodo de pico de ${Math.round(m.periodo)} s. En la bahía de ${o.frente}, las series reventaban contra el espigón; en el puerto de ${o.estimacionLugar}, lo que rompía junto al espigón eran ${o.estimacion}, a ojo.${o.clips[2]?.pie ? ` ${o.clips[2].pie}` : ""} La cifra de la previsión es la altura significativa mar adentro; en cada orilla rompe distinto según el fondo, la orientación y el abrigo.`,
     `Y ojo con lo contrario. El ${d.dia} ${d.nDia}, después de que la mar baje el ${d.diaVispera}, vuelve a entrar en el golfo de Bizkaia y en toda la costa norte mar de fondo de periodo largo${d.fondo.periodo ? ` (unos ${d.fondo.periodo} s)` : ""}. Previsión de altura significativa mar adentro (no es la ola de la orilla):`,
     lista.join("\n"),
     "Con periodo largo el mar engaña: parece tranquilo y de repente llegan series mucho más grandes de lo que parece, que suben más lejos por las rocas. No te pongas en rocas ni espigones expuestos.",
     "Es una previsión y puede cambiar: mira los avisos de AEMET antes de salir.",
     "Mándaselo a quien pesca contigo 🎣",
     `🔗 Mira cuándo hay buena mar en tu spot · 14 días gratis, sin tarjeta: ${enlace}${red === "instagram" ? " (o en el enlace de la bio)" : ""}`,
-    `Previsión: ${COPERNICUS} (doi.org/${cifras.doi}). Costa: ${GEBCO}. Vídeos propios: ${o.clips.map((c) => c.lugar).join(" y ")}, ${o.n} ${MESES_CORTOS[+o.fecha.slice(5, 7) - 1]}.`,
+    `Previsión: ${COPERNICUS} (doi.org/${cifras.doi}). Costa: ${GEBCO}. ${propios(o.clips)}, ${o.n} ${MESES_CORTOS[+o.fecha.slice(5, 7) - 1]}.`,
     [...new Set(tags)].join(" "),
     "¿Desde dónde pescas tú cuando entra mar de fondo?",
   ].join("\n\n");
+}
+
+// «Vídeos propios: Plentzia y Armintza (Lemoiz)» o, con una foto, «Vídeos y foto propios: Plentzia, Armintza (Lemoiz) y Bakio».
+function propios(clips) {
+  const l = clips.map((c) => c.lugar);
+  const lista = l.length > 1 ? `${l.slice(0, -1).join(", ")} y ${l.at(-1)}` : l[0];
+  return `${clips.some((c) => c.foto) ? "Vídeos y foto propios" : "Vídeos propios"}: ${lista}`;
 }
 
 function porqueFondo(gu, cifras) {
   const d = gu.datos;
   const m = d.ob.modelo;
   return [
-    `Observación: vídeos propios (${d.ob.clips.map((c) => c.lugar).join(" y ")}, ${d.ob.fecha} hacia las ${d.ob.hora}), sin sello: no son una medida. Ola del modelo mar adentro frente a ${d.ob.frente} a esa hora: ${num(m.ola, "es")} m, periodo ${num(m.periodo, "es")} s (${m.fuente === "datos" ? "de los datos descargados" : "apuntada de /prevision ese día"}). Lo que rompía en ${d.ob.estimacionLugar}: ${d.ob.estimacion}, a ojo.`,
+    `Observación: ${propios(d.ob.clips).replace(/^V/, "v").replace(":", " (")}, ${d.ob.fecha} hacia las ${d.ob.hora}), sin sello: no son una medida. Ola del modelo mar adentro frente a ${d.ob.frente} a esa hora: ${num(m.ola, "es")} m, periodo ${num(m.periodo, "es")} s (${m.fuente === "datos" ? "de los datos descargados" : "apuntada de /prevision ese día"}). Lo que rompía en ${d.ob.estimacionLugar}: ${d.ob.estimacion}, a ojo.`,
     `Previsión: ${cifras.dataset} (ola y periodo de pico), de ${gu.ventana.desde} a ${gu.ventana.hasta} UTC. Mar de fondo el ${d.dia} ${d.fecha} (7-21 h): ${d.fondo.ciudades.map((c) => `${c.nombre} ${num(c.ola, "es")} m / ${c.periodo} s`).join(", ")}; periodo largo (≥ ${cifras.periodo_largo} s con ola ≥ ${num(cifras.ola_min, "es")} m) en ${d.fondo.n} de ${d.fondo.ciudades.length}. Calma de la víspera: ${d.calma == null ? "sin datos" : `${num(d.calma, "es")} m como mínimo a la vista`}.`,
   ];
 }

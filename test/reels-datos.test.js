@@ -714,6 +714,29 @@ test("mar de fondo: vídeo propio sin sello, previsión con su sello, periodo la
   assert.match(t, /utm_campaign=20261224-reel-datos-temporal-costa-norte-fondo/);
   assert.doesNotMatch(t, /datos reales|mar vasco|open-meteo|undefined|NaN|null/i);
 
+  // Tercer sitio (2026-12-23): la foto de Bakio, ~2 s tras Armintza, sin cifra de ola.
+  const ob3 = FZ.temporal["costa-norte-fondo"].observacion;
+  assert.equal(ob3.clips.length, 3);
+  assert.ok(ob3.clips[2].foto && ob3.clips[2].lugar === "Bakio");
+  assert.equal(ob3.modelo.ola, 7.9, "la cifra de los datos del 20/12, no la apuntada");
+  const c3 = { ...c, observacion: { ...c.observacion, clips: ob3.clips } };
+  const g3 = temporal.guion(c3, z, { publicacion: pub });
+  assert.deepEqual(g3.clips.map((x) => [x.etiqueta, x.desde, x.hasta]), [
+    ["Vídeo: Plentzia, 20 dic", 0, g3.tramos.gancho], ["Vídeo: Armintza, 20 dic", g3.tramos.gancho, g3.tramos.rompia],
+    ["Foto: Bakio, 20 dic", g3.tramos.rompia, g3.tramos.mapa]]);
+  assert.equal(g3.textos.tercero, "En Bakio, el domingo");
+  assert.doesNotMatch(g3.textos.tercero, /\d/, "sin altura de ola");
+  assert.ok(Math.abs(g3.tramos.video - g3.tramos.rompia - 2) < 0.01, "unos 2 s de Bakio antes del fundido");
+  // 0,3 s por palabra: el rótulo del tercer sitio cabe en su tramo.
+  assert.ok(g3.textos.tercero.split(/\s+/).length * 0.3 <= g3.tramos.video - g3.tramos.rompia);
+  const total3 = g3.tramos.final + g3.cierreSegundos;
+  assert.ok(total3 >= 15 && total3 <= 25, `dura ${total3} s`);
+  assert.equal(g3.selloTramos[0].hasta, g3.tramos.video);
+  const t3 = temporal.pie(g3, z, c3, { campana: "x", red: "instagram" });
+  assert.match(t3, /Vídeos y foto propios: Plentzia, Armintza \(Lemoiz\) y Bakio, 20 dic/);
+  assert.match(t3, /En Bakio, por la tarde, la espuma llegaba hasta la barandilla del paseo \(foto\)\./);
+  assert.doesNotMatch(t3, /Bakio[^.]*\d+(,\d)? m/, "sin cifra de ola en Bakio");
+
   // Sin mar de fondo de periodo largo ese día no hay reel (salvo en un ensayo).
   assert.equal(temporal.guion(cifrasFondo({ periodoJueves: 12 }), z, { publicacion: pub }), null);
   assert.ok(temporal.guion(cifrasFondo({ periodoJueves: 12 }), z, { publicacion: pub, ignorarDisparador: true }));
