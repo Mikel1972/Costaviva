@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T09:09:53.932Z",
+ "actualizado": "2026-12-23T09:40:50.020Z",
  "dias": 7,
  "repetidos": [
   {
@@ -28,33 +28,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T09:00",
-   "antes": 0.4,
-   "referencia": null,
-   "visto": "2026-12-16T09:40:00.525Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-17T09:00",
-   "antes": 0.8,
-   "referencia": 0.6,
-   "visto": "2026-12-16T09:40:00.525Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T09:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-16T09:40:00.525Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",

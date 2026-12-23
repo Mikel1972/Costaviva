@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-23T09:07:54.723Z",
- "lineasHistorial": 19568,
+ "fecha": "2026-12-23T09:38:26.046Z",
+ "lineasHistorial": 19579,
  "etiquetas": 3376,
  "etiquetasClaude": 511,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3942,
+   "a": 1.3956,
    "p": 0.5,
-   "n": 561,
+   "n": 562,
    "nEtiquetas": 178,
    "nEtiquetasClaude": 10,
    "franjasClaude": [
@@ -20,12 +20,12 @@
     "2026-11-26T14",
     "2026-12-20T14"
    ],
-   "dias": 73,
+   "dias": 74,
    "hMin": 0.03,
    "hMax": 1.69,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.102
+   "correlacion": -0.104
   },
   "hondarribia/bocana": {
    "a": 2.7846,
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4389,
+   "a": 2.4393,
    "p": 0.5,
-   "n": 1831,
+   "n": 1832,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 65,
    "franjasClaude": [
@@ -118,7 +118,7 @@
     "2026-12-22T12",
     "2026-12-22T14"
    ],
-   "dias": 76,
+   "dias": 77,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -164,9 +164,9 @@
    "correlacion": 0.044
   },
   "deba/rompiente": {
-   "a": 2.4021,
+   "a": 2.4018,
    "p": 0.5,
-   "n": 598,
+   "n": 599,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 18,
    "franjasClaude": [
@@ -186,7 +186,7 @@
     "2026-12-18T12",
     "2026-12-22T12"
    ],
-   "dias": 70,
+   "dias": 71,
    "hMin": 0.2,
    "hMax": 6.97,
    "errorRel": 1,
@@ -332,9 +332,9 @@
    "correlacion": -0.028
   },
   "berria/dinamico": {
-   "a": 2.046,
+   "a": 2.0466,
    "p": 0.5,
-   "n": 935,
+   "n": 936,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 35,
    "franjasClaude": [
@@ -362,12 +362,12 @@
     "2026-12-22T12",
     "2026-12-22T14"
    ],
-   "dias": 75,
+   "dias": 76,
    "hMin": 0.18,
    "hMax": 4.73,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.172
+   "correlacion": 0.171
   },
   "mutriku/principal": {
    "a": 1.7261,
@@ -632,7 +632,7 @@
    "motivo": "655 etiquetas",
    "ruido": {
     "ruido": 0.568,
-    "pares": 1055
+    "pares": 1056
    }
   },
   "getaria": {
@@ -655,8 +655,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.772,
-    "pares": 199
+    "ruido": 0.775,
+    "pares": 200
    }
   },
   "mutriku": {
