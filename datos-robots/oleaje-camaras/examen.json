@@ -1,13 +1,12 @@
 {
- "generado": "2026-12-23T14:10:28.885Z",
+ "generado": "2026-12-23T14:39:47.918Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 768,
+  "examenes": 771,
   "suspensos": 15
  },
  "suspensos24h": [],
  "suspendidas": [
-  "castrourdiales",
   "sopelana"
  ],
  "camaras": {
@@ -121,38 +120,11 @@
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 50,
+   "examenes": 53,
    "suspensos": 6,
-   "errorMedio": 0.46,
-   "racha": 6,
+   "errorMedio": 0.43,
+   "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-20T13:34:17.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      6.3,
-      6.6
-     ],
-     "error": 5.45
-    },
-    {
-     "fecha": "2026-12-20T14:07:24.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      6.3,
-      6.6
-     ],
-     "error": 5.45
-    },
-    {
-     "fecha": "2026-12-21T13:01:00.000Z",
-     "banda": "0.5-1",
-     "mostrado": [
-      2.9,
-      3.2
-     ],
-     "error": 2.05
-    },
     {
      "fecha": "2026-12-21T13:35:09.000Z",
      "banda": "0.5-1",
@@ -170,6 +142,33 @@
       3.2
      ],
      "error": 2.05
+    },
+    {
+     "fecha": "2026-12-23T13:00:39.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-23T13:32:46.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-23T14:04:53.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
     }
    ]
   },
