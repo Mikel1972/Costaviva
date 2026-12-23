@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-22T14:31:29.543Z",
+ "generado": "2026-12-23T14:15:23.185Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.238
+  "medio": 1.227
  },
  "boyas": [
   {
@@ -12,9 +12,9 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 190,
+   "n": 187,
    "pico": null,
-   "medio": 1.193
+   "medio": 1.145
   },
   {
    "codigo": 1101,
@@ -23,16 +23,16 @@ export default {
    "lon": -1.89,
    "n": 213,
    "pico": null,
-   "medio": 1.262
+   "medio": 1.25
   },
   {
    "codigo": 1103,
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 215,
+   "n": 214,
    "pico": null,
-   "medio": 1.223
+   "medio": 1.214
   },
   {
    "codigo": 1239,
@@ -41,70 +41,70 @@ export default {
    "lon": -8.56,
    "n": 214,
    "pico": null,
-   "medio": 1.264
+   "medio": 1.244
   },
   {
    "codigo": 1414,
    "nombre": "Las Palmas Este",
    "lat": 28.05,
    "lon": -15.39,
-   "n": 215,
+   "n": 214,
    "pico": null,
-   "medio": 1.061
+   "medio": 1.099
   },
   {
    "codigo": 1421,
    "nombre": "Sta. Cruz de Tenerife",
    "lat": 28.46,
    "lon": -16.23,
-   "n": 217,
+   "n": 216,
    "pico": null,
-   "medio": 1.281
+   "medio": 1.311
   },
   {
    "codigo": 1500,
    "nombre": "Tarifa",
    "lat": 36,
    "lon": -5.59,
-   "n": 216,
+   "n": 215,
    "pico": null,
-   "medio": 0.52
+   "medio": 0.564
   },
   {
    "codigo": 1504,
    "nombre": "Algeciras-Pta. Carnero",
    "lat": 36.07,
    "lon": -5.42,
-   "n": 215,
+   "n": 214,
    "pico": null,
-   "medio": 1.069
+   "medio": 1.163
   },
   {
    "codigo": 1512,
    "nombre": "Ceuta",
    "lat": 35.9,
    "lon": -5.33,
-   "n": 217,
+   "n": 215,
    "pico": null,
-   "medio": 1.409
+   "medio": 1.4
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 206,
+   "n": 204,
    "pico": null,
-   "medio": 1.234
+   "medio": 1.266
   },
   {
    "codigo": 1712,
    "nombre": "Tarragona",
    "lat": 41.07,
    "lon": 1.19,
-   "n": 217,
+   "n": 216,
    "pico": null,
-   "medio": 1.233
+   "medio": 1.235
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 216,
    "pico": null,
-   "medio": 1.275
+   "medio": 1.25
   },
   {
    "codigo": 2136,
@@ -122,7 +122,7 @@ export default {
    "lon": -3.04,
    "n": 217,
    "pico": null,
-   "medio": 1.229
+   "medio": 1.219
   },
   {
    "codigo": 2242,
@@ -131,7 +131,7 @@ export default {
    "lon": -6.16,
    "n": 216,
    "pico": null,
-   "medio": 1.232
+   "medio": 1.208
   },
   {
    "codigo": 2244,
@@ -140,16 +140,16 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.241
+   "medio": 1.23
   },
   {
    "codigo": 2246,
    "nombre": "Villano-Sisargas",
    "lat": 43.16,
    "lon": -9.21,
-   "n": 157,
+   "n": 133,
    "pico": null,
-   "medio": 1.289
+   "medio": 1.264
   },
   {
    "codigo": 2248,
@@ -158,7 +158,7 @@ export default {
    "lon": -8.9,
    "n": 217,
    "pico": null,
-   "medio": 1.308
+   "medio": 1.297
   },
   {
    "codigo": 2342,
@@ -167,7 +167,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.107
+   "medio": 1.09
   },
   {
    "codigo": 2442,
@@ -176,7 +176,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.248
+   "medio": 1.254
   },
   {
    "codigo": 2446,
@@ -185,7 +185,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 1.02
+   "medio": 0.993
   },
   {
    "codigo": 2548,
@@ -194,7 +194,7 @@ export default {
    "lon": -2.19,
    "n": 217,
    "pico": null,
-   "medio": 1.247
+   "medio": 1.224
   },
   {
    "codigo": 2610,
@@ -203,7 +203,7 @@ export default {
    "lon": -0.7,
    "n": 217,
    "pico": null,
-   "medio": 1.328
+   "medio": 1.364
   },
   {
    "codigo": 2720,
@@ -221,7 +221,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.302
+   "medio": 1.273
   },
   {
    "codigo": 2820,
@@ -230,7 +230,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.145
+   "medio": 1.13
   },
   {
    "codigo": 2838,
@@ -239,7 +239,7 @@ export default {
    "lon": 4.29,
    "n": 217,
    "pico": null,
-   "medio": 1.25
+   "medio": 1.214
   }
  ]
 };
