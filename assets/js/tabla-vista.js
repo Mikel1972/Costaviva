@@ -644,7 +644,7 @@ function htmlTabla(l, d, notas) {
       // Pasado: en negrita lo medido; en gris lo que daba el modelo.
       const medido = c.pasada && (cel.medidos || []).includes(v.id);
       const estilo = !c.pasada || ASTRO.has(v.id) || !valor ? "" : medido ? "medida" : "modelo";
-      const clases = [clasesCol(c), nivel || "", fondo ? `deg ${fondo.escala === "secuencial" ? "r-sec" : "r-sem"}` : "", estilo, v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
+      const clases = [clasesCol(c), nivel || "", fondo ? `deg ${fondo.escala === "secuencial" ? "r-sec" : fondo.escala === "semaforo4" ? "r-sem4" : "r-sem"}` : "", estilo, v.id === "sol" && valor === "🌙" ? "noche" : ""].filter(Boolean).join(" ");
       const r3 = (x) => String(Math.round(x * 1000) / 1000);
       const estiloFondo = fondo ? ` style="--ti:${r3(fondo.ti)};--t:${r3(fondo.t)};--td:${r3(fondo.td)}"` : "";
       let titulo = "";

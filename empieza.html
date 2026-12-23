@@ -74,9 +74,10 @@
   @media (prefers-reduced-motion: reduce) { .hoy dd.esqueleto { animation: none; } }
   #hoyEstado[data-nivel]::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--nota-sd); }
   #hoyEstado[data-nivel=""]::before { display: none; }
-  #hoyEstado[data-nivel="tranquilo"]::before { background: var(--nota-bueno); }
-  #hoyEstado[data-nivel="moderado"]::before { background: var(--nota-medio); }
-  #hoyEstado[data-nivel="agitado"]::before { background: var(--nota-malo); }
+  #hoyEstado[data-nivel="bueno"]::before { background: var(--nota-bueno); }
+  #hoyEstado[data-nivel="medio"]::before { background: var(--nota-medio); }
+  #hoyEstado[data-nivel="malo"]::before { background: var(--nota-malo); }
+  #hoyEstado[data-nivel="nosalgas"]::before { background: var(--nota-nosalgas); }
   .hoy-cambiar { margin: 12px 0 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .hoy-cambiar[hidden] { display: none; }
   /* Sin spot elegido (2026-12-19, Mikel en Bilbao veía «¿Estás cerca de

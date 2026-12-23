@@ -144,8 +144,8 @@ Los reels dicen «para más datos reales de tu zona, entra en costaviva.org» y
 los nuevos van a /empieza (#977): 24-25 visitas al día, 2-3 llegan al alta.
 Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
 `assets/js/hoy-zona.js`, import dinámico tras pintar): ola en la orilla y en
-mar abierto, viento, dos próximas mareas y estado del mar (fórmula de
-`indiceMar()` de index.html). Datos: `/prevision` precalculada (o
+mar abierto, viento, dos próximas mareas y estado del mar (índice de mar de
+`assets/js/indice-mar.js`). Datos: `/prevision` precalculada (o
 `?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
 de 6 h. Spot (rehecho dos veces el 19/12; **nada por IP**: Mikel, en Bilbao
 con el Wi-Fi de casa, vio «¿Estás cerca de Alboraia?» porque la IP de su
@@ -2056,9 +2056,10 @@ pequeños: tinta oscura sobre claro, contraste AA).
 - `--degradado` (claro) es solo decorativo; si lleva texto encima, usar
   `--degradado-fuerte` (blanco encima ≥ 5,2:1).
 - **Índices por nivel** (`assets/js/nivel-indice.js`, test
-  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo.
-  Los dos índices van AL REVÉS: en el de mar alto = mar movido = malo; en el
-  de pesca alto = bueno. Hasta el 2026-10-08 el de pesca se pintaba con la
+  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo
+  y, solo en el de mar, violeta «no salgas» (`--nota-nosalgas`). Desde el
+  2026-12-23 los dos van en el mismo sentido: más alto = mejor (antes, en el de
+  mar alto = mar movido = malo). Hasta el 2026-10-08 el de pesca se pintaba con la
   escala del de mar y un 77 salía en el color de "malo". El texto ⓘ del
   índice de mar decía "cuanto más alto, mejor pinta", al revés que la
   fórmula y la leyenda: corregido el texto (la fórmula no se tocó).
@@ -5105,13 +5106,11 @@ igual que antes.
 
 ## Fórmulas del índice de mar / índice de pesca (`index.html`)
 
-**`indiceMar(s)`** (línea ~986): `alturaNorm*40 + vientoNorm*35 +
-factorOposicion*25`, con `alturaNorm = altura/1.2m` y `vientoNorm =
-viento/30km/h` (ambos tope 1) y `factorOposicion` según el ángulo entre
-dirección de ola y de viento. **Los umbrales 1.2m/30km/h y los pesos
-40/35/25 no citan ninguna fuente** — son un criterio de diseño inicial,
-no una referencia oficial. Si se ajustan alguna vez, documentar aquí el
-porqué del cambio.
+**Índice de mar nuevo (2026-12-23, ver «Índice de mar 0-100» al final).**
+Hasta ese día `indiceMar(s)` era `alturaNorm*40 + vientoNorm*35 +
+factorOposicion*25` (alturaNorm = altura/1,2 m, vientoNorm = viento/30 km/h,
+más alto = más movido), con 4 copias; sin fuente y saturado en cuanto había
+algo de mar (Bakio con 7,5 m daba 76, casi lo mismo que un día corriente).
 
 **Corregido 2026-09-12 — vigencia máxima de 1h, por spot.** Antes,
 `indiceMar()` no distinguía "dato real de ahora" de "dato ausente": si el
@@ -8833,8 +8832,9 @@ sitios y, al tocar uno, su tabla de horas.
   «suena mal»): la leyenda dice una vez «desde ahora: predicción». Mejor ventana del
   día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
   ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
-  favoritos + puntos propios. Copias literales con test: `indiceMar()` de
-  index.html y `factorCamara()` de `functions/_lib/oleaje-camaras.js`.
+  favoritos + puntos propios. El índice de mar, de `assets/js/indice-mar.js`
+  (sin copia). Copia literal con test: `factorCamara()` de
+  `functions/_lib/oleaje-camaras.js`.
 - **Pintado y red** `assets/js/tabla-vista.js`: `/prevision` (y
   `?region=nz` si el centro está en NZ), `/meteo/marine` + `/meteo/forecast`
   por sitio (≤ 10 variables cada una, con los respaldos de la ficha; caché
@@ -10137,6 +10137,42 @@ navegador (`tablaOrillaSpot`) deja `null` en esos huecos. El panel y la
 tarjeta de /empieza enseñan el mar abierto y «Con este mar, la orilla puede
 ser mucho mayor: no tenemos datos fiables». Nunca bajar el mínimo para
 «recuperar» una orilla pequeña: se arregla etiquetando fotos de mar grande.
+Desde el 2026-12-23, con techo (sección siguiente).
+
+## Índice de mar 0-100 y techo de la orilla (2026-12-23, Mikel: «Si. 80 o más»)
+
+Comparado con el temporal del 20/12 y días normales (Bakio 7,5 m y 57 km/h
+daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR.
+
+- **Fórmula, una sola copia**: `assets/js/indice-mar.js` (script clásico,
+  `window.IndiceMar`; los módulos lo importan por efecto, como
+  nivel-indice.js). La usan `index.html` (mapa y ficha), `assets/js/tabla.js`,
+  `assets/js/hoy-zona.js` y `functions/_lib/mar-bueno.js`. Test:
+  `test/indice-mar.test.js`. `nota = 100 × fOla × fViento`: fOla = 1 hasta
+  0,5 m de ola efectiva y 0 a 4 m (lineal); ola efectiva = ola × √(T/10) con
+  T > 10 s, T = periodo de pico de la mar de fondo si esa mar de fondo es al
+  menos la mitad de la ola (si no, el de la ola). fViento = 1 hasta 10 km/h y
+  0 a 50 km/h; el viento contra la ola cuenta hasta ×1,2 ((1 − cos Δ)/2).
+  Ola de la orilla solo con `orillaFiable`; si no, la de mar abierto.
+- **Niveles** (`nivel-indice.js`, `CORTES_MAR` [20, 50, 80]): 80-100
+  perfecta (verde), 50-79 con ojo (amarillo), 20-49 mala (coral), 0-19 no
+  salgas (violeta, `--nota-nosalgas`, nivel `nosalgas`). Leyenda del mapa
+  con 4 filas; la tabla, escala `semaforo4` (4 colores, `--nosalgas-fondo`).
+- **Aviso de mar bueno**: 2 bloques de día seguidos con índice ≥ 80
+  (`UMBRAL_INDICE_MAR`, elección de Mikel).
+- **Techo de la orilla** (`techoOrillaSpot`/`tablaOrillaSpot().techo` en
+  `coef-costa.js`): fuera de calibración, la orilla no pasa de mar abierto ×
+  el coeficiente de mar MEDIANO de la cámara (sin partir por periodo). El
+  bloque sigue `orillaFiable: false` y lleva `orillaTecho: true, coefTecho`;
+  la ficha dice «~2,7 m en la orilla (estimación, fuera de calibración) · mar
+  abierto 7,3–7,6 m». El índice usa el mar abierto, y la regla de vecinos y
+  la corrección por cámara no lo tocan (se saltan `orillaFiable: false`).
+  **Donostia (y Pasaia, con su cámara) se quedan como estaban**:
+  `CAMARAS_SIN_TECHO`.
+- Casos de regresión (tests): Bakio 20/12 índice 0 y orilla ~2,7 m;
+  Plentzia ~2,5; Castro ~1,1; Donostia sin cambios; Sopelana 0,6 m y 7 km/h
+  → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.
+- Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
 
 ## Música con ACE-Step: una pista propia por reel (2026-12-23, Mikel eligió la «pista 1»)
 

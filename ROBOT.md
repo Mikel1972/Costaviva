@@ -488,6 +488,10 @@ usar el swell en el índice de mar cambia lo que se le enseña al usuario
 como fiable, así que sigue la regla de "producto → proponer, no
 implementar". Si se retoma la idea de mar de fondo, este es el primer
 peldaño más barato antes de nada de batimetría/propagación.
+**Actualización 2026-12-23:** el índice de mar ya usa la mar de fondo (con
+el sí de Mikel): su periodo de pico, cuando es al menos la mitad de la ola,
+alarga la ola efectiva (`assets/js/indice-mar.js`). Los datos salen de
+Copernicus, nunca de Open-Meteo.
 
 **Alternativa más completa, anotada pero NO verificada con HTTP (exige
 alta/credenciales):** Copernicus Marine
