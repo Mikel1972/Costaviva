@@ -10883,3 +10883,10 @@ Datos: `camaras-estado.json` de 2026-12-23T03:02Z (fresco). En rojo: zumaia (des
 - **zumaia** (`GIP_zumaia2.stream`, también `GIP_zumaia`): 404 mientras orio y deba responden; caída del dueño, sin URL movida. Términos probados: variantes del nombre del stream en streamlock. Pasada siguiente: volver a mirarla.
 - Windy inactivas, nerja-balcon (YouTube) y Westport NZ: sin tocar; pendiente retirarlas o buscar sustituta.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-23 05:55 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Asturias
+- Sin cámaras integradas ni spots creados; no se cambió código. Spots fijos de Asturias: solo `llanes` y `ribadesella`, sin cámara.
+- Búsqueda: las cámaras de Gijón, Luanco, Cudillero, Llanes y Ribadesella salen todas de webcamsdeasturias.com / agregadores (camarastrafico, webprincipal), mismo backend `rtsp.me` ya descartado como no integrable sin proxy con token. No se pudo sacar fotograma con mar a la vista, así que no se crea ningún spot.
+- Dueños propios: puertodeportivogijon.es responde 200 pero no trae ninguna cámara ni código "Insertar"; ribacam.es y rcnsalinas.com siguen sin respuesta desde esta red (no se dan por caídos).
+- Pendiente (de Mikel): pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella, puerto de Llanes, Cudillero).
+Firmado: robot buscador de fuentes (rutina), 2026-12-23 05:55 UTC.
