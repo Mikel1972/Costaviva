@@ -41,6 +41,7 @@ def num_es(x, dec=1):
 
 
 class TemporalCosta(video.Video):
+    musica_animo = "temporal"  # ACE-Step: más empuje, igual de melódica y en mayor
     paleta = "temporal"
     con_estado = True
     fondo_tierra = TIERRA
