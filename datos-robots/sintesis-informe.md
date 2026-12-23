@@ -1,17 +1,21 @@
-<!-- SINTESIS fecha=2026-12-22 hasta_commit=96217b47312788a1de0bcf9dff9cce9016124a3e -->
+<!-- SINTESIS fecha=2026-12-23 hasta_commit=044e61a3b1f31231624808088960973f17c6630c -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-Hubo dos pasadas de robots en ROBOT.md. El robot de cámaras caídas (05:45 UTC) usó `camaras-estado.json` de las 03:03 UTC: Orio vuelve a emitir (la Diputación la restableció; la app la recupera sola), Deba sigue en 404 por caída del dueño, y Getxo (Ereaga) lleva ~19 h de día con la imagen parada por avería en origen. Dos cámaras de Windy (Westport NZ y 1232544942) siguen inactivas y aún no se han retirado del código. Pasaia y Bakio están en noche; Mundaka sigue con su avería conocida. El robot buscador de fuentes (05:55 UTC, martes: caudal y monte) solo hizo comprobaciones HTTP, sin cambios de código.
+Desde la última síntesis solo hay dos entradas en ROBOT.md, ambas del 23/12 por la mañana; la calibración nocturna no dejó entrada nueva.
+- **Cámaras caídas:** deba y orio vuelven a dar vídeo (la Diputación las restableció). Las 7 cámaras de la Comunitat Valenciana que fallaron a las 02:30 UTC eran un fallo pasajero y ya responden. **Zumaia sigue caída** (404 desde el 22/12, fallo del dueño, no una URL movida; se volverá a mirar). Sin cambios de código. Pendientes de retirar o sustituir: dos de Windy inactivas, nerja-balcon (YouTube sin directo) y Westport (NZ). Mundaka, avería ya conocida.
+
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** el texto no menciona términos de webcams probados esta vez.
+
+**Términos de búsqueda:** variantes del nombre del stream en streamlock (Zumaia) y webcams de Asturias (Gijón, Luanco, Cudillero, Llanes, Ribadesella). Ninguno funcionó por primera vez ni apareció un tipo de dueño nuevo.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes) y no hay entrada suya.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes).
 **Robot de patrones de uso:** no le tocaba pasar esta semana (corre los sábados).
 
 ## 🔎 Trabajo externo (investigación de contenido)
-El robot buscador de fuentes revisó caudales y estaciones de monte: MeteoGalicia (estaciones 200; la consulta de últimos 10 min sin parámetros da error y la licencia sigue pendiente de Mikel), IPMA y AEMET OpenData responden 200, Euskalmet da 403 sin clave (pendiente de Mikel), SNIRH da 403 desde esta red (no se da por caído), SAIH Júcar sigue bloqueando robots y saihebro.com no respondió. No hay entrada sobre buenas prácticas de otras apps ni estudios en este periodo.
+Sin entradas nuevas sobre buenas prácticas de otras apps ni estudios institucionales.
 **Robot de especies:** no le tocaba pasar hoy (corre los jueves).
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis. Siguen pendientes de Mikel: clave de Euskalmet, licencia de MeteoGalicia, acceso al SAI Cantábrico y contacto con APA/SNIRH.
+### Webcamsdeasturias.com y agregadores (Gijón, Luanco, Cudillero, Llanes, Ribadesella)
+Reúnen las cámaras de la costa asturiana, pero todas usan el mismo servicio (rtsp.me), ya descartado por no poder integrarse sin un proxy con token. No se pudo sacar un fotograma con mar a la vista, así que no se creó ningún spot. Opinión: no es integrable tal cual; solo tendría sentido si Webcamsdeasturias da un código oficial de inserción o permiso. Pendiente de Mikel: pedírselo (barra del Sella, puerto de Llanes, Cudillero). Los dueños propios (puertodeportivogijon.es sin cámaras ni código de inserción; ribacam.es y rcnsalinas.com sin respuesta desde esta red) tampoco ayudan por ahora.
