@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-23T09:38:26.046Z",
- "lineasHistorial": 19579,
+ "fecha": "2026-12-23T10:08:10.338Z",
+ "lineasHistorial": 19590,
  "etiquetas": 3376,
  "etiquetasClaude": 511,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4393,
+   "a": 2.4398,
    "p": 0.5,
-   "n": 1832,
+   "n": 1833,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 65,
    "franjasClaude": [
@@ -164,9 +164,9 @@
    "correlacion": 0.044
   },
   "deba/rompiente": {
-   "a": 2.4018,
+   "a": 2.4038,
    "p": 0.5,
-   "n": 599,
+   "n": 600,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 18,
    "franjasClaude": [
@@ -191,7 +191,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.129
+   "correlacion": 0.128
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -586,20 +586,20 @@
    "correlacion": 0.287
   },
   "deba/principal": {
-   "a": 2.5651,
+   "a": 2.605,
    "p": 0.5,
-   "n": 37,
+   "n": 38,
    "nEtiquetas": 8,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
     "2026-11-03T16"
    ],
-   "dias": 17,
+   "dias": 18,
    "hMin": 0.3,
    "hMax": 4.2,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.013
+   "correlacion": -0.005
   }
  },
  "sustitucion": {
@@ -632,7 +632,7 @@
    "motivo": "655 etiquetas",
    "ruido": {
     "ruido": 0.568,
-    "pares": 1056
+    "pares": 1057
    }
   },
   "getaria": {
@@ -655,8 +655,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.775,
-    "pares": 200
+    "ruido": 0.778,
+    "pares": 201
    }
   },
   "mutriku": {
@@ -734,16 +734,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 156,
+   "n": 157,
    "suficiente": true,
-   "lineas": -0.004,
-   "cerca": 0.134
+   "lineas": -0.013,
+   "cerca": 0.142
   },
   "sopelana": {
-   "n": 119,
+   "n": 120,
    "suficiente": true,
-   "lineas": -0.136,
-   "cerca": -0.027
+   "lineas": -0.14,
+   "cerca": -0.039
   },
   "castrourdiales": {
    "n": 50,
@@ -758,10 +758,10 @@
    "cerca": 0.29
   },
   "zarautz": {
-   "n": 47,
+   "n": 48,
    "suficiente": false,
-   "lineas": -0.081,
-   "cerca": -0.288
+   "lineas": -0.108,
+   "cerca": -0.245
   },
   "zumaia": {
    "n": 46,
