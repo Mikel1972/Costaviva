@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-23T00:07:44.255Z",
+ "actualizado": "2026-12-23T00:37:49.805Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 7,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "mundaka",
    "alto": 3,
    "bajo": 0,
    "spots": [
     "mundaka"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 6,
+   "bajo": 0,
+   "spots": [
+    "hondarribia"
    ]
   }
  ],
@@ -1225,6 +1225,24 @@
    "antes": 0.6,
    "referencia": 0.5,
    "visto": "2026-12-22T21:37:53.923Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "alto",
+   "horaISO": "2026-12-24T00:00",
+   "antes": 0.8,
+   "referencia": 0.6,
+   "visto": "2026-12-23T00:37:49.805Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-24T00:00",
+   "antes": 0.2,
+   "referencia": null,
+   "visto": "2026-12-23T00:37:49.805Z"
   }
  ]
 }
