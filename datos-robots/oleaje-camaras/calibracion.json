@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-23T12:07:22.844Z",
- "lineasHistorial": 19630,
+ "fecha": "2026-12-23T12:10:31.845Z",
+ "lineasHistorial": 19631,
  "etiquetas": 3376,
  "etiquetasClaude": 511,
  "calibracion": {
@@ -631,7 +631,7 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.567,
+    "ruido": 0.564,
     "pares": 1061
    }
   },
@@ -695,7 +695,7 @@
    "sustituye": true,
    "motivo": "314 etiquetas",
    "ruido": {
-    "ruido": 0.893,
+    "ruido": 0.883,
     "pares": 334
    }
   },
@@ -758,10 +758,10 @@
    "cerca": 0.26
   },
   "zarautz": {
-   "n": 48,
+   "n": 49,
    "suficiente": false,
-   "lineas": -0.108,
-   "cerca": -0.245
+   "lineas": -0.133,
+   "cerca": -0.211
   },
   "zumaia": {
    "n": 46,
