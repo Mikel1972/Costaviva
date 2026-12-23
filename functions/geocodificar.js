@@ -16,6 +16,16 @@
 // User-Agent identificando la app en cada petición (política de uso) —
 // los navegadores no dejan fijar ese header desde fetch(), así que tiene
 // que pasar por este proxy en vez de llamarse directo desde el cliente.
+//
+// Añadido 2026-12-22: búsqueda DIRECTA por nombre (/geocodificar?q=Gorliz)
+// para «¿Dónde pescas?» de la bienvenida (assets/js/bienvenida.js), cuando
+// lo escrito no es ninguno de nuestros spots ni de los pueblos de costa de
+// assets/datos/pueblos-costa.json: con su lat/lon la app enseña NUESTROS
+// spots más cercanos. Política de uso de Nominatim: solo se busca cuando el
+// usuario lo pide (botón o Intro, nunca mientras escribe: el autocompletado
+// está prohibido), un resultado, solo ES/PT/NZ, solo se manda el texto
+// escrito (nada de la cuenta ni de la IP), caché de 30 días en Cloudflare y
+// como mucho 1 petición por segundo por instancia.
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; CostaVivaApp/0.1; +https://costaviva.org)";
@@ -34,8 +44,58 @@ export function paisDeCodigoPostal(cp) {
   return null;
 }
 
+// Texto de ?q= limpio (null si no vale): 3-80 caracteres, con alguna letra,
+// sin saltos de línea ni caracteres de control; espacios juntados.
+export function textoBusqueda(q) {
+  const t = String(q ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  if (t.length < 3 || t.length > 80 || !/\p{L}/u.test(t)) return null;
+  return t;
+}
+// Clave de la caché: sin mayúsculas ni tildes, «Górliz» = «gorliz».
+export function claveBusqueda(t) {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+export const PAISES_BUSQUEDA = "es,pt,nz";
+export function urlNominatimBusqueda(t) {
+  const p = new URLSearchParams({ q: t, format: "jsonv2", limit: "1", countrycodes: PAISES_BUSQUEDA, addressdetails: "0" });
+  return `https://nominatim.openstreetmap.org/search?${p}`;
+}
+let ultimaBusqueda = 0;
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const respJson = (cuerpo, status, cache) => new Response(JSON.stringify(cuerpo), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": cache },
+});
+
+async function buscarPorNombre(context, q) {
+  const t = textoBusqueda(q);
+  if (!t) return respJson({ error: "texto inválido" }, 400, "no-store");
+  const clave = new Request(`https://cache.costaviva.invalid/geocodificar?q=${encodeURIComponent(claveBusqueda(t))}`);
+  const cache = globalThis.caches?.default;
+  try { const c = await cache?.match(clave); if (c) return c; } catch { /* sin caché */ }
+  // 1 petición por segundo como mucho desde esta instancia.
+  const espera = ultimaBusqueda + 1000 - Date.now();
+  if (espera > 0) await esperar(Math.min(espera, 1000));
+  ultimaBusqueda = Date.now();
+  let resp;
+  try {
+    const r = await fetchConTiempo(urlNominatimBusqueda(t), { headers: { "User-Agent": USER_AGENT, "Accept-Language": "es,pt,en" } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const primero = (await r.json())?.[0];
+    const lat = parseFloat(primero?.lat), lon = parseFloat(primero?.lon);
+    resp = Number.isFinite(lat) && Number.isFinite(lon)
+      ? respJson({ lat, lon, nombre: String(primero.name || primero.display_name || t).split(",")[0].slice(0, 80) }, 200, "public, max-age=2592000")
+      : respJson({ error: "no_encontrado" }, 404, "public, max-age=2592000");
+  } catch {
+    return respJson({ error: "sin_servicio" }, 502, "no-store");
+  }
+  try { const p = cache?.put(clave, resp.clone()); if (p && context.waitUntil) context.waitUntil(p); else await p; } catch { /* sin caché */ }
+  return resp;
+}
+
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
+  if (url.searchParams.has("q")) return buscarPorNombre(context, url.searchParams.get("q"));
   const codigoPostal = url.searchParams.get("cp");
 
   if (codigoPostal !== null) {

@@ -7922,6 +7922,7 @@ const arrancar = () => iniciarBienvenida({
   supabase: window.supabaseCliente, usuario: window.usuarioActual, pagina: "mapa",
   spots: async () => (typeof SPOTS !== "undefined" ? SPOTS : []),
   abrirSpot: (slug) => window.cvAbrirSpotMapa ? window.cvAbrirSpotMapa(slug) : false,
+  crearPropio: () => document.getElementById("toggleAnadirUbicacion")?.click(),
   registrar: (tipo, detalle) => (typeof window.registrarEvento === "function" ? window.registrarEvento(tipo, detalle) : null),
 });
 if (window.supabaseCliente && window.usuarioActual) arrancar();

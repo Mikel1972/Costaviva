@@ -415,6 +415,51 @@ con `origen: "bienvenida"` para que los recuentos de siempre sigan valiendo.
 Textos `bienvenida.*` en es/en/pt. Tests: `test/bienvenida.test.js` y
 `test/navegador/bienvenida.test.mjs` (capturas con CAPTURAS_BIENVENIDA=<carpeta>).
 
+**Paso 1 rehecho (2026-12-22, iPhone de Mikel: «Usar mi ubicación» dio «No
+hemos podido saber dónde estás», tardaba, y si no conocías un spot nuestro no
+podías elegir).** No era la cabecera: `_headers` y el middleware no ponen
+Permissions-Policy (la geolocalización está permitida; un test lo vigila).
+Era el código: 10 s de `timeout` (el primer fijado del iPhone tarda más →
+TIMEOUT) y los tres fallos (denegado, tiempo, no disponible) con el mismo
+mensaje y sin salida. Ahora:
+- GPS con `OPCIONES_GPS` (sin alta precisión, 20 s, posición de ≤ 30 min),
+  «📍 Buscando dónde estás…» mientras tanto y el evento `bienvenida_gps`
+  ({resultado: ok|denegado|tiempo|no_disponible|sin_api, ms}) para saber qué
+  falla de verdad. Denegado (o `permissions.query` ya «denied»): cómo
+  permitirlo según `tipoAyudaGps` (iPhone: Ajustes → Privacidad y seguridad
+  → Localización → Sitios web de Safari, y «aA» → Ajustes del sitio web;
+  navegador de Instagram/Facebook: abrir en Safari/Chrome; Android; otro).
+  Tiempo o no disponible: la zona de la conexión (`/ubicacion-aproximada`)
+  (también tierra adentro). Sin base ni centro, esa zona sale de entrada.
+- Buscar (`interpretarBusqueda`): nuestros spots (también la parte entre
+  paréntesis, «Ereaga»); si no, un pueblo de `assets/datos/pueblos-costa.json`
+  (nombre o palabra que EMPIEZA por lo escrito, ≥ 3 letras) y sus spots más
+  cercanos: «No tenemos «X» como spot; estos son los más cercanos:».
+  Antes que los pueblos, `CIUDADES_INTERIOR` (Vitoria-Gasteiz, Burgos, Madrid,
+  Braga, Évora, Hamilton, Rotorua…: centro redondeado a 0,01°, comprobable en
+  el Nomenclátor del IGN, la CAOP y el Gazetteer de LINZ), sin red.
+  Si tampoco, botón «🔍 Buscar «X» en el mapa», lo primero bajo la caja (o Intro; NUNCA mientras se
+  escribe: Nominatim prohíbe el autocompletado) → `/geocodificar?q=`
+  (Nominatim, solo `countrycodes=es,pt,nz`, `limit=1`, solo el texto escrito,
+  User-Agent de la app, caché de Cloudflare 30 días por texto sin tildes ni
+  mayúsculas, ≤ 1 petición/s por instancia). Evento `bienvenida_buscar_lugar`
+  ({encontrado}).
+- **Tierra adentro nunca es un callejón** (2026-12-23, Mikel: «si pongo una
+  ubicación que no esté en costa, debe sugerirme la más cercana en costa»):
+  si el spot más cercano al GPS, a la zona aproximada, a la zona o al lugar
+  buscado está a > `KM_INTERIOR` (15 km), la lista se titula «La costa más
+  cercana a <lugar>» / «La costa más cercana a ti», con los km de cada spot y
+  sin avisos de «Ojo».
+- Siempre «O elige tu zona» (`ZONAS`: País Vasco, Cantabria… Madeira y las de
+  NZ): las que tienen algún spot a ≤ `KM_ZONA` (150 km) de su centro; la lista
+  de una zona va sin km (salvo si cae tierra adentro).
+- «➕ ¿No está tu spot? Crea tu propio punto» (`opc.crearPropio`: el ➕ del
+  mapa o «+ Añadir punto» de la tabla); cierra la bienvenida como saltada con
+  `bienvenida_saltar` {paso: 1, motivo: "propio"}.
+- `bienvenida_spot.origen` vale ahora cerca | busqueda | lugar | gps | aprox
+  | zona. Tests: `test/bienvenida.test.js`, `test/geocodificar-busqueda.test.js`
+  y `test/navegador/bienvenida.test.mjs` (capturas `bienvenida-donde-*`).
+
 ## Emails de Supabase Auth en es/en/pt (2026-12-14)
 
 Alta (Confirm signup), enlace para entrar (Magic link), «olvidé mi

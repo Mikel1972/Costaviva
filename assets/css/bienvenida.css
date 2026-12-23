@@ -40,3 +40,17 @@ html.bv-abierta { overflow: hidden; }
 .bv-pie { margin-top: auto; padding-top: 16px; text-align: center; }
 .bv-enlace { border: 0; background: transparent; color: var(--tinta-2); font: inherit; font-size: 15px; text-decoration: underline; padding: 10px; cursor: pointer; min-height: 44px; }
 .bv-resumen { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 15px; font-weight: 700; color: var(--tinta); }
+
+/* Paso 1 (2026-12-22): ayuda si la ubicación está bloqueada, búsqueda fuera
+   de nuestros spots, zonas y «crea tu propio punto». */
+.bv-form { margin: 0; }
+#bvGeo { width: 100%; margin-top: 10px; }
+#bvGeo[hidden], .bv-ayuda[hidden], .bv-zonas-bloque[hidden] { display: none; }
+.bv-ayuda { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--aviso-borde); border-radius: 12px; background: var(--aviso-fondo); font-size: 14px; line-height: 1.45; color: var(--aviso-texto); }
+.bv-ayuda p { margin: 0 0 6px; }
+.bv-ayuda p:last-child { margin: 0; }
+.bv-ayuda-titulo { font-weight: 700; }
+.bv-zonas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.bv-zona { border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; min-height: 40px; }
+.bv-zona:hover { border-color: var(--linea-fuerte); }
+.bv-propio { display: block; width: 100%; margin-top: 12px; text-align: center; }
