@@ -61,9 +61,10 @@ const htmlRotulo = (r) => `<div class="banda"></div><div class="c t">${esc(r.tex
 const c = R.cierre;
 // Cierre (2026-12-18): «Mira cuándo hay buena mar en tu spot · 14 días gratis
 // · costaviva.org», legible en 2 s (antes «Ahora tú · Vacía el mar en 3D»).
+// Desde el 2026-12-23, «Enlace en la bio · 14 días gratis, sin tarjeta · costaviva.org».
 const htmlCierre = `<div class="cta"></div>
-<div class="c t" style="top:520px;font-size:96px">${esc(c.grande)}<br><span class="o">${esc(c.ocre)}</span></div>
-<div class="c s" style="top:1010px;font-size:60px;left:160px;right:160px;padding:26px 20px;border:4px solid #F2AE00;border-radius:28px;color:#F2AE00;text-shadow:none">${esc(c.prueba)}</div>
+<div class="c t" style="top:560px;font-size:120px">${esc(c.grande)}<br><span class="o">${esc(c.ocre)}</span></div>
+<div class="c s" style="top:1010px;font-size:46px;left:160px;right:160px;padding:26px 20px;border:4px solid #F2AE00;border-radius:28px;color:#F2AE00;text-shadow:none">${esc(c.prueba)}</div>
 <div class="c t" style="top:1240px;font-size:76px">${esc(c.web)}</div>`;
 
 const tmp = join(tmpdir(), `montar-${zona}-${process.pid}`);

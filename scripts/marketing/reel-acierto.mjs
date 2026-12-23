@@ -276,7 +276,7 @@ export const TEXTOS = {
     chips: ({ sinLuna, luna, subiendo, temp }) => [sinLuna ? "Sin luna" : `Luna al ${luna} %`, subiendo ? "Marea subiendo" : "Marea", `Agua a ${temp} °C`],
     curiosidad: "¿Dónde? En un spot de la costa vasca. <b>¿Cuándo en el tuyo?</b> Eso te lo dice la app.",
     lemaCierre: "Tu spot, hora a hora: mareas, olas, luna y el índice de pesca. <em>Antes de salir.</em>",
-    cta: "Prueba 14 días gratis",
+    cta: "Enlace en la bio · 14 días gratis",
     // Plantilla corta (variantes A y B). *TU* sale resaltado.
     corto: {
       pregunta: "¿Lo marcaba nuestro índice?",
@@ -316,7 +316,7 @@ export const TEXTOS = {
     chips: ({ sinLuna, luna, subiendo, temp }) => [sinLuna ? "No moon" : `Moon ${luna} %`, subiendo ? "Rising tide" : "Tide", `Water ${temp} °C`],
     curiosidad: "Where? A spot on Spain's Basque coast. <b>And your spot in New Zealand?</b> See what the app says.",
     lemaCierre: "Your spot, hour by hour: tides, swell, moon and the fishing index. <em>Before you go.</em>",
-    cta: "Try it free for 14 days",
+    cta: "Link in bio · 14-day free trial",
     corto: {
       pregunta: "Did our index call it?",
       noche: "That night, on Spain's Basque coast",
@@ -355,7 +355,7 @@ export const TEXTOS = {
     chips: ({ sinLuna, luna, subiendo, temp }) => [sinLuna ? "Sem lua" : `Lua a ${luna} %`, subiendo ? "Maré a encher" : "Maré", `Água a ${temp} °C`],
     curiosidad: "Onde? Num spot da costa basca. <b>E no seu?</b> Isso diz-lhe a app.",
     lemaCierre: "O seu spot, hora a hora: marés, ondulação, lua e o índice de pesca. <em>Antes de sair.</em>",
-    cta: "Experimente 14 dias grátis",
+    cta: "Link na bio · 14 dias grátis",
     corto: {
       pregunta: "O nosso índice marcava?",
       noche: "Nessa noite, na costa basca",

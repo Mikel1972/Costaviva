@@ -39,7 +39,14 @@ function soloEmail(u) {
 }
 
 // Quién recibe recordatorio en esta pasada y cuál (1 o 2). Función pura.
-export function elegirRecordatorios(usuarios, ahora = Date.now()) {
+// diasMaximo: solo para un lanzamiento a mano (workflow_dispatch, entrada
+// dias_maximo) que recupera altas algo más antiguas; entre 1 y 30.
+export function diasMaximoValido(v) {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) && n >= 1 && n <= 30 ? n : DIAS_MAXIMO;
+}
+
+export function elegirRecordatorios(usuarios, ahora = Date.now(), diasMaximo = DIAS_MAXIMO) {
   const fuera = [];
   for (const u of usuarios || []) {
     if (!u?.id || !u.email) continue;
@@ -50,7 +57,7 @@ export function elegirRecordatorios(usuarios, ahora = Date.now()) {
     const creado = Date.parse(u.created_at);
     if (!Number.isFinite(creado)) continue;
     const edad = ahora - creado;
-    if (edad < HORAS_PRIMERO * H || edad > DIAS_MAXIMO * 24 * H) continue;
+    if (edad < HORAS_PRIMERO * H || edad > diasMaximo * 24 * H) continue;
     const previos = (Array.isArray(u.app_metadata?.recordatorio_confirmacion) ? u.app_metadata.recordatorio_confirmacion : [])
       .map((f) => Date.parse(f)).filter(Number.isFinite);
     if (previos.length >= MAX_RECORDATORIOS) continue;

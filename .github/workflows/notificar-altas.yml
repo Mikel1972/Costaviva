@@ -18,7 +18,12 @@ name: Notificar altas
 on:
   schedule:
     - cron: "*/30 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dias_maximo:
+        description: "Solo a mano: recordatorio de confirmación a altas de hasta N días (1-30; vacío = 7)"
+        required: false
+        default: ""
 
 # Desde 2026-09-28 también la lanza pg_cron cada 30 min vía la API de GitHub
 # (supabase/migrations/20260928160000_programador_workflows_github.sql),
@@ -76,5 +81,11 @@ jobs:
           # Recordatorio a las altas por email sin confirmar (2026-12-22): a las
           # 2 h y, si sigue sin confirmar, otro ~24 h después. Apagado con
           # RECORDATORIO_CONFIRMACION_ACTIVO=false en Cloudflare. Solo recuentos.
-          llamar recordar-confirmacion || fallo=1
+          # dias_maximo (solo a mano): recuperar altas sin confirmar algo más
+          # antiguas (2026-12-23, alta del 15/12, anterior al recordatorio).
+          if [ -n "${{ inputs.dias_maximo }}" ]; then
+            llamar "recordar-confirmacion?dias_maximo=${{ inputs.dias_maximo }}" || fallo=1
+          else
+            llamar recordar-confirmacion || fallo=1
+          fi
           exit $fallo

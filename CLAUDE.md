@@ -6,6 +6,46 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
+
+Formato de los Shorts de especie que más funcionan en la competencia (dato
+sorprendente con el nombre en MAYÚSCULAS; los suyos de anuncio de la app se
+quedan en 5-7k). `scripts/marketing/reel-especie-es/sargo.py` (sin IA,
+perenne: sin fechas ni días) → `assets/marketing/reels/2026-12-28-sargo.mp4`
++ hoja. **13,4 s** (Mikel: «reduce seg si no hacen falta», cada tramo al
+mínimo de la regla de lectura, 0,3 s por palabra; luego «3 segundos más el
+mapa»):
+- 0-4,4 s: «SARGO: algunos machos acaban siendo hembras» sobre **vídeo real**
+  de sargos («Diplodus sargus.ogv», EsMynt / Cambrils Club Natació, CC BY-SA
+  4.0, Wikimedia Commons; recorte en `scripts/marketing/clips/especies/` con su
+  `.licencia.json`, fuera de `stock/` para que no entre en la rotación de los
+  robots). Clip de 0,07 a 4,47 s del original a velocidad real, con
+  acercamiento lento encima (Mikel: «que no se pare la imagen del sargo en
+  ningún momento»): el tramo de 4,5 a 7,5 s del original va a cámara lenta y
+  parecía en pausa, no se usa; nunca estirar el clip repitiendo fotogramas.
+  «Es hermafrodita: parte de los machos se transforman en hembras al
+  crecer» (0,4 s) / «Por eso, entre los sargos grandes dominan las hembras»
+  (1,6 s). Pastilla «Mándaselo a quien pesca contigo» de 0,6 a 4,1 s.
+- 4,4-11,6 s: **mapa de España con norte y Mediterráneo a la vez** (denso a
+  propósito, «eso puede generar necesidad de verlo dos veces»), **siempre en
+  movimiento** (Mikel: «parecía que se quedaba en pausa»): acercamiento
+  continuo, mar con estelas, costas que laten (ocre la atlántica, turquesa la
+  mediterránea), chispas de espuma y sargos dibujados nadando (decoración, no
+  spots). Las cajas entran con rebote y sus líneas una a una en ~3 s y todo junto
+  4,2 s más; antes, «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
+  separación por región) y, 0,5 s después, la pastilla «¿Qué cebo os va
+  mejor?» con una flecha hacia los comentarios (Mikel). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
+  Todo sale de las reglas del índice para el sargo; la ÚNICA diferencia por
+  región que tiene es la marea (se ignora con menos del 25 % de 2,5 m de
+  rango): no se afirma otra. «Bocanas y espigones» se descartó (no está en los
+  datos), y los puntos de spots de roca también (17, solo 1 mediterráneo).
+- 11,6-13,4 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
+
+Fuente de los datos científicos: Mouine et al. 2007, Scientia Marina 71(3)
+(CSIC), doi 10.3989/scimar.2007.71n3461 — sargo del **Mediterráneo** (golfo
+de Túnez). Nunca FishBase/FAO ni contenido de apps de la competencia como
+fuente. Solo sale a mano (`soloManual`).
+
 ## Alta con Google primero, también dentro de Instagram (2026-12-22, Mikel: «hazlo hoy»)
 
 Del 12 al 18/12, 33 de 39 altas (85 %) fueron con Google. Tras #989 (email
@@ -168,6 +208,13 @@ altas.
   montar-reel.mjs, y `cierre()`/`CIERRE_CTA` de reels-datos/formatos/textos.mjs
   (sst, corrientes, temporal sin aviso y los formatos nuevos). El cierre de
   aviso de temporal («quédate en casa») no cambia. Lo ya grabado no se toca.
+  **Desde el 2026-12-23 (Mikel) la llamada grande es «Enlace en la bio»**
+  («Link in bio», «Link na bio»), con costaviva.org y «14 días gratis, sin
+  tarjeta» debajo: `CIERRE_CTA` (reels-datos, también lubina y fondo),
+  `cierre` de guiones.mjs (vacía el mar), la pastilla de
+  `plantillas/reel-peces.html` y `reel-lista.html` y la `cta` larga de
+  reel-acierto.mjs. El reel de especies de NZ (`reel-especie-nz/kahawai.py`)
+  ya decía «Link in bio». Test en `test/reels-datos.test.js`.
 - Leer el embudo: `select dia, pagina, fuente, campana, visitas from
   visitas_publicas where pagina = 'vacia' or campana like 'vacia-%' order by
   dia desc` (visita 3D → paso_cta → empieza → pasos del alta con su campaña).
