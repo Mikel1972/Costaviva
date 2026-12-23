@@ -1,0 +1,68 @@
+# ACE-Step 1.5 para la música de los reels (2026-12-23, CLAUDE.md «Música con
+# ACE-Step»). Sin IA de pago: un modelo abierto (MIT; su ficha dice que lo
+# generado se puede usar comercialmente) que corre en la CPU del runner.
+#
+# - Clon de github.com/ACE-Step/ACE-Step-1.5 a un commit FIJO y su entorno con
+#   torch para CPU (sin triton ni flash-attn).
+# - De Hugging Face (ACE-Step/Ace-Step1.5, revisión FIJA) solo el DiT turbo,
+#   el VAE y el codificador de texto (~6 GB). El modelo de lenguaje (5Hz LM,
+#   3,5 GB) NO se baja: no se usa nunca (en CPU se va a 15 GB).
+# - Los modelos van en actions/cache (≈ 6 GB de los 10 GB del repo); si la
+#   caché no está, se bajan (~1-2 min).
+# - NUNCA falla el job: si algo no va, no exporta ACE_STEP_DIR y musica.py
+#   usa la música sintetizada de siempre (y lo avisa).
+name: ACE-Step 1.5 (música de los reels)
+description: Instala ACE-Step 1.5 en CPU; si no puede, los reels usan la música sintetizada.
+inputs:
+  activar:
+    description: "false para saltárselo (los reels usan la sintetizada)"
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Caché de los modelos de ACE-Step
+      if: ${{ inputs.activar == 'true' }}
+      id: cache
+      uses: actions/cache@v4
+      continue-on-error: true
+      with:
+        path: ~/ace-step-checkpoints
+        key: ace-step15-modelos-19671f406d603126926c1b7e2adc169acbcade22-turbo-vae-qwen
+
+    - name: Instalar ACE-Step 1.5 (CPU)
+      if: ${{ inputs.activar == 'true' }}
+      shell: bash
+      env:
+        ACE_COMMIT: 2e59c9d00d62c86ddb3d3b779203a20663f001f7   # 2026-12-14, licencia MIT
+        HF_REVISION: 19671f406d603126926c1b7e2adc169acbcade22
+        TORCH_VERSION: "2.10.0"
+      run: |
+        set +e
+        t0=$(date +%s)
+        fallo() { echo "::warning::ACE-Step no se instala ($1): los reels de esta ejecución llevan la música sintetizada."; exit 0; }
+        libre=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)
+        [ "${libre:-0}" -ge 14 ] || fallo "solo ${libre} GB libres"
+        DIR="$RUNNER_TEMP/ace-step"
+        git init -q "$DIR" && git -C "$DIR" remote add origin https://github.com/ACE-Step/ACE-Step-1.5.git \
+          && git -C "$DIR" fetch -q --depth 1 origin "$ACE_COMMIT" && git -C "$DIR" checkout -q FETCH_HEAD || fallo "clon"
+        grep -q "MIT License" "$DIR/LICENSE" || fallo "la licencia ya no es MIT"
+        python3 -m pip install --quiet --user --break-system-packages uv==0.9.18 && export PATH="$HOME/.local/bin:$PATH" || fallo "uv"
+        uv venv -q --python "$(command -v python3)" "$DIR/.venv" || fallo "venv"
+        export VIRTUAL_ENV="$DIR/.venv"
+        uv pip install -q "torch==$TORCH_VERSION" --index-url https://download.pytorch.org/whl/cpu || fallo "torch CPU"
+        grep -vE '^\s*(torch|torchvision|torchaudio|triton|flash-attn|--extra-index-url)' "$DIR/requirements.txt" > "$RUNNER_TEMP/ace-req.txt"
+        uv pip install -q -r "$RUNNER_TEMP/ace-req.txt" "huggingface_hub[cli]" || fallo "dependencias"
+        (cd "$DIR" && uv pip install -q --no-deps -e .) || fallo "paquete acestep"
+        CK="$HOME/ace-step-checkpoints"
+        if [ ! -s "$CK/acestep-v15-turbo/model.safetensors" ] || [ ! -s "$CK/vae/diffusion_pytorch_model.safetensors" ] || [ ! -s "$CK/Qwen3-Embedding-0.6B/model.safetensors" ]; then
+          "$DIR/.venv/bin/hf" download ACE-Step/Ace-Step1.5 --revision "$HF_REVISION" --local-dir "$CK" \
+            --include "acestep-v15-turbo/*" "vae/*" "Qwen3-Embedding-0.6B/*" "config.json" >/dev/null || fallo "descarga de los modelos"
+        fi
+        rm -rf "$CK/.cache"
+        {
+          echo "ACE_STEP_DIR=$DIR"
+          echo "ACE_STEP_PYTHON=$DIR/.venv/bin/python"
+          echo "ACESTEP_CHECKPOINTS_DIR=$CK"
+          echo "ACESTEP_VAE_DECODE_CHUNK_SIZE=32"
+        } >> "$GITHUB_ENV"
+        echo "ACE-Step listo en $(( $(date +%s) - t0 )) s (caché de modelos: ${{ steps.cache.outputs.cache-hit || 'no' }})."

@@ -13,7 +13,7 @@ Datos, todos de la ficha `nz-kahawai` de assets/datos/especies.json:
   MPI tiene sus reglas; mirarlas en la app NZ Fishing Rules.
 Fondo: GEBCO Compilation Group (2026) GEBCO 2026 Grid (dominio público).
 Foto: Lek Khauv, CC BY 4.0, Wikimedia Commons (datos/especies-fotos.json).
-Música propia (reels-datos/musica.py, estilo «pesca»).
+Música: pista propia de ACE-Step (musica-ace/ace.py) o, si no puede, la sintetizada «pesca».
 
 Uso: python kahawai.py SALIDA_DIR   (descarga GEBCO por OPeNDAP de CEDA)
 Deja SALIDA_DIR/kahawai.mp4 y SALIDA_DIR/kahawai-hoja.jpg (2 fps).
@@ -316,7 +316,8 @@ def main():
             reel.fotograma(t).save(os.path.join(sal, f"f{t:05.2f}.png"))
         return
     wav = os.path.join(sal, "musica.wav")
-    musica.guardar(wav, DUR, 7, "pesca")
+    # ACE-Step: una pista propia (id «reel-especie-nz-kahawai»); si no puede, la sintetizada «pesca».
+    musica.guardar(wav, DUR, 7, "pesca", reel=os.environ.get("REEL_ID", "reel-especie-nz-kahawai"), animo="base", cierre=DUR - T_CIERRE)
     mp4 = os.path.join(sal, "kahawai.mp4")
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p",

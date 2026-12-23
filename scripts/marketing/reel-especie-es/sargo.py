@@ -23,7 +23,7 @@ Datos (verificados, CLAUDE.md «Reel del sargo en invierno»):
 Costa: assets/datos/tierra/es.geojson (© OpenStreetMap contributors, ODbL).
 Vídeo: «Diplodus sargus.ogv», EsMynt (Cambrils Club Natació), CC BY-SA 4.0,
 Wikimedia Commons (clips/especies/commons-sargo-el-cavet.licencia.json).
-Música propia (musica.py, «pesca»).
+Música: pista propia de ACE-Step (musica-ace/ace.py) o, si no puede, la sintetizada «pesca».
 
 Uso: python sargo.py SALIDA_DIR  → SALIDA_DIR/sargo.mp4 y sargo-hoja.jpg (2 fps).
 """
@@ -457,7 +457,8 @@ def main():
             reel.fotograma(t).save(os.path.join(sal, f"f{t:05.2f}.png"))
         return
     wav = os.path.join(sal, "musica.wav")
-    musica.guardar(wav, DUR, 11, "pesca")
+    # ACE-Step: una pista propia (id «reel-especie-es-sargo»); si no puede, la sintetizada «pesca».
+    musica.guardar(wav, DUR, 11, "pesca", reel=os.environ.get("REEL_ID", "reel-especie-es-sargo"), animo="base", cierre=DUR - T_CIERRE)
     mp4 = os.path.join(sal, "sargo.mp4")
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p",

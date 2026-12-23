@@ -88,6 +88,8 @@ on:
       - "scripts/vacia-el-mar/montar-reel.mjs"
       - "scripts/vacia-el-mar/guiones.mjs"
       - ".github/workflows/reels-datos-robot.yml"
+      - "scripts/marketing/musica-ace/**"
+      - ".github/actions/ace-step/**"
 
 permissions:
   contents: write
@@ -169,6 +171,11 @@ jobs:
           # Formato vacia: Playwright con el Chrome del runner (WebGL por SwiftShader).
           npm install --no-save --no-package-lock playwright@1.56.1
           if [ -x /usr/bin/google-chrome ]; then echo "CHROMIUM_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+
+      # Música: una pista propia de ACE-Step por reel (CLAUDE.md «Música con
+      # ACE-Step»); si no se instala, la sintetizada de musica.py.
+      - name: ACE-Step para la música
+        uses: ./.github/actions/ace-step
 
       - name: Medir los reels publicados (aprendizaje)
         env:
@@ -325,6 +332,12 @@ jobs:
           # Formato vacia: Playwright con el Chrome del runner (WebGL por SwiftShader).
           npm install --no-save --no-package-lock playwright@1.56.1
           if [ -x /usr/bin/google-chrome ]; then echo "CHROMIUM_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+      # ACE-Step solo en un ensayo (~5 min más): prueba la instalación y la
+      # pista en Actions sin multiplicar el tiempo por 16. Los demás, la sintetizada.
+      - name: ACE-Step para la música (solo sst-es)
+        uses: ./.github/actions/ace-step
+        with:
+          activar: ${{ matrix.nombre == 'sst-es' && 'true' || 'false' }}
       - name: Ensayo (${{ matrix.nombre }})
         env:
           PYTHONUNBUFFERED: "1"
