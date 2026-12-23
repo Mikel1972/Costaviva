@@ -4,7 +4,7 @@ Curiosidad de especie (el formato que más funciona en los Shorts de pesca:
 dato sorprendente con el nombre en mayúsculas) y, después, cómo lo busca
 nuestro índice en el norte y en el Mediterráneo, LOS DOS A LA VEZ sobre un
 mapa de España (Mikel: denso a propósito, «eso puede generar necesidad de
-verlo dos veces»). 10,4 s (Mikel: «reduce seg si no hacen falta»). Perenne: sin fechas ni días de la semana.
+verlo dos veces»). 13,4 s. Perenne: sin fechas ni días de la semana.
 
 Datos (verificados, CLAUDE.md «Reel del sargo en invierno»):
 - Hermafroditismo: Mouine et al. (2007), «The reproductive biology of
@@ -50,7 +50,7 @@ L = comun.letras()
 # Tiempos (s). Lo mínimo que deja la regla de lectura (0,3 s por palabra):
 # línea 1, 12 palabras, 4 s a la vista; línea 2, 9 palabras, 2,8 s. El mapa
 # va denso a propósito (se vuelve a ver): todo aparece en ~3 s escalonado y
-# queda 1,2 s junto antes del cierre. Siempre hay movimiento (Mikel: «parecía
+# queda 4,2 s junto antes del cierre (Mikel: «3 segundos más el mapa»). Siempre hay movimiento (Mikel: «parecía
 # que se quedaba en pausa»).
 T_LINEA1, T_LINEA2 = 0.4, 1.6   # las dos líneas del hermafroditismo
 COMPARTIR = (0.6, 4.1)          # pastilla «Mándaselo…»
@@ -58,8 +58,8 @@ T_MAPA = 4.4                    # mapa de España con norte y Mediterráneo
 T_NORTE = (4.6, 4.9, 5.2, 5.5)  # caja y sus tres líneas, una a una
 T_MED = (5.8, 6.1, 6.4, 6.7)
 T_CEBO = 7.0
-T_CIERRE = 8.6                  # tarjeta quieta (≤ 1,8 s)
-DUR = 10.4
+T_CIERRE = 11.6                 # tarjeta quieta (≤ 1,8 s); mapa 3 s más (Mikel)
+DUR = 13.4
 
 CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-sargo-el-cavet.mp4")
 CREDITO_FOTO = "Vídeo: EsMynt (Cambrils Club Natació), CC BY-SA 4.0, Wikimedia Commons"
@@ -338,9 +338,15 @@ class Reel:
         centrado(d, y + 18, sub, fuente("negrita", 42), OCRE)
 
     def pez(self, im, t, y0=430, alto=760):
-        # El clip de 4 s estirado a lo que dura el gancho (≈ 0,9×, no se nota).
-        k = min(len(self.clip) - 1, int(t / T_MAPA * len(self.clip)))
-        im.paste(Image.frombytes("RGB", (W, alto), self.clip[k]), (0, y0))
+        # Clip a velocidad real (4,4 s, ningún fotograma repetido) con un
+        # acercamiento y una deriva lentos encima: la imagen nunca se para.
+        k = min(len(self.clip) - 1, int(round(t * 30)))
+        f = Image.frombytes("RGB", (W, alto), self.clip[k])
+        z = 1.0 + 0.07 * t / T_MAPA
+        fw, fh = int(W * z), int(alto * z)
+        f = f.resize((fw, fh), Image.BICUBIC)
+        ox = (fw - W) * (0.3 + 0.4 * t / T_MAPA)
+        im.paste(f.crop((int(ox), int((fh - alto) / 2), int(ox) + W, int((fh - alto) / 2) + alto)), (0, y0))
         d = ImageDraw.Draw(im, "RGBA")
         f24 = fuente("normal", 26)
         w = d.textlength(CREDITO_FOTO, font=f24)
@@ -444,7 +450,7 @@ def main():
             p.stdin.write(reel.fotograma(t).tobytes())
     p.stdin.close()
     p.wait()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=2,scale=216:384,tile=7x3",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=2,scale=216:384,tile=7x4",
                     "-frames:v", "1", "-q:v", "3", os.path.join(sal, "sargo-hoja.jpg")], check=True)
     print(mp4)
 

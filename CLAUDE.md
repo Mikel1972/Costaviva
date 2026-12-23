@@ -12,28 +12,33 @@ Formato de los Shorts de especie que más funcionan en la competencia (dato
 sorprendente con el nombre en MAYÚSCULAS; los suyos de anuncio de la app se
 quedan en 5-7k). `scripts/marketing/reel-especie-es/sargo.py` (sin IA,
 perenne: sin fechas ni días) → `assets/marketing/reels/2026-12-28-sargo.mp4`
-+ hoja. **10,4 s** (Mikel: «reduce seg si no hacen falta»: cada tramo al
-mínimo de la regla de lectura, 0,3 s por palabra):
++ hoja. **13,4 s** (Mikel: «reduce seg si no hacen falta», cada tramo al
+mínimo de la regla de lectura, 0,3 s por palabra; luego «3 segundos más el
+mapa»):
 - 0-4,4 s: «SARGO: algunos machos acaban siendo hembras» sobre **vídeo real**
   de sargos («Diplodus sargus.ogv», EsMynt / Cambrils Club Natació, CC BY-SA
   4.0, Wikimedia Commons; recorte en `scripts/marketing/clips/especies/` con su
   `.licencia.json`, fuera de `stock/` para que no entre en la rotación de los
-  robots). «Es hermafrodita: parte de los machos se transforman en hembras al
+  robots). Clip de 0,07 a 4,47 s del original a velocidad real, con
+  acercamiento lento encima (Mikel: «que no se pare la imagen del sargo en
+  ningún momento»): el tramo de 4,5 a 7,5 s del original va a cámara lenta y
+  parecía en pausa, no se usa; nunca estirar el clip repitiendo fotogramas.
+  «Es hermafrodita: parte de los machos se transforman en hembras al
   crecer» (0,4 s) / «Por eso, entre los sargos grandes dominan las hembras»
   (1,6 s). Pastilla «Mándaselo a quien pesca contigo» de 0,6 a 4,1 s.
-- 4,4-8,6 s: **mapa de España con norte y Mediterráneo a la vez** (denso a
+- 4,4-11,6 s: **mapa de España con norte y Mediterráneo a la vez** (denso a
   propósito, «eso puede generar necesidad de verlo dos veces»), **siempre en
   movimiento** (Mikel: «parecía que se quedaba en pausa»): acercamiento
   continuo, mar con estelas, costas que laten (ocre la atlántica, turquesa la
   mediterránea), chispas de espuma y sargos dibujados nadando (decoración, no
-  spots). Las cajas entran con rebote y sus líneas una a una en ~3 s; luego
-  «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
+  spots). Las cajas entran con rebote y sus líneas una a una en ~3 s y todo junto
+  4,2 s más; antes, «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
   separación por región). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
   Todo sale de las reglas del índice para el sargo; la ÚNICA diferencia por
   región que tiene es la marea (se ignora con menos del 25 % de 2,5 m de
   rango): no se afirma otra. «Bocanas y espigones» se descartó (no está en los
   datos), y los puntos de spots de roca también (17, solo 1 mediterráneo).
-- 8,6-10,4 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
+- 11,6-13,4 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
 
 Fuente de los datos científicos: Mouine et al. 2007, Scientia Marina 71(3)
 (CSIC), doi 10.3989/scimar.2007.71n3461 — sargo del **Mediterráneo** (golfo
