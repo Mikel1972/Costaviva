@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T01:46:08.733Z",
+ "actualizado": "2026-12-23T12:21:36.249Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -1764,8 +1764,8 @@
     "visionado_medio_ms": 5632,
     "seguidores": null
    },
-   "medidoEn": "2026-12-22T02:53:13.943Z",
-   "edadHoras": 104,
+   "medidoEn": "2026-12-23T12:21:36.249Z",
+   "edadHoras": 137,
    "final": false,
    "formato": "hauraki",
    "zona": null,
@@ -1886,16 +1886,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 2512,
-    "alcance": 2133,
+    "reproducciones": 2555,
+    "alcance": 2165,
     "guardados": 6,
     "compartidos": 1,
-    "interacciones": 31,
-    "visionado_medio_ms": 7314,
+    "interacciones": 32,
+    "visionado_medio_ms": 7320,
     "seguidores": null
    },
-   "medidoEn": "2026-12-22T02:53:13.943Z",
-   "edadHoras": 81,
+   "medidoEn": "2026-12-23T12:21:36.249Z",
+   "edadHoras": 115,
    "final": false,
    "formato": "faros",
    "zona": "costa-da-morte",
@@ -1912,9 +1912,9 @@
    },
    "duracionS": 16.5,
    "derivadas": {
-    "tasaCompartidos": 0.047,
-    "tasaGuardados": 0.281,
-    "retencion": 0.443
+    "tasaCompartidos": 0.046,
+    "tasaGuardados": 0.277,
+    "retencion": 0.444
    }
   },
   {
@@ -1959,8 +1959,8 @@
     "visionado_medio_ms": 6210,
     "seguidores": null
    },
-   "medidoEn": "2026-12-22T02:53:13.943Z",
-   "edadHoras": 80,
+   "medidoEn": "2026-12-23T12:21:36.249Z",
+   "edadHoras": 113,
    "final": false,
    "formato": "vacia",
    "zona": "nz-canterbury",
@@ -2130,19 +2130,32 @@
      "tasaCompartidos": 0.193,
      "tasaGuardados": 0.138,
      "retencion": 0.383
+    },
+    "h72": {
+     "reproducciones": 4954,
+     "alcance": 4188,
+     "guardados": 5,
+     "compartidos": 7,
+     "interacciones": 40,
+     "visionado_medio_ms": 9125,
+     "seguidores": null,
+     "edadHoras": 76,
+     "tasaCompartidos": 0.167,
+     "tasaGuardados": 0.119,
+     "retencion": 0.38
     }
    },
    "medidas": {
-    "reproducciones": 4854,
-    "alcance": 4075,
+    "reproducciones": 4954,
+    "alcance": 4188,
     "guardados": 5,
     "compartidos": 7,
     "interacciones": 40,
-    "visionado_medio_ms": 9081,
+    "visionado_medio_ms": 9125,
     "seguidores": null
    },
-   "medidoEn": "2026-12-22T16:58:22.367Z",
-   "edadHoras": 57,
+   "medidoEn": "2026-12-23T12:21:36.249Z",
+   "edadHoras": 76,
    "final": false,
    "formato": "vacia",
    "zona": "asturias",
@@ -2159,9 +2172,9 @@
    },
    "duracionS": 24,
    "derivadas": {
-    "tasaCompartidos": 0.172,
-    "tasaGuardados": 0.123,
-    "retencion": 0.378
+    "tasaCompartidos": 0.167,
+    "tasaGuardados": 0.119,
+    "retencion": 0.38
    }
   },
   {
@@ -2415,7 +2428,7 @@
    },
    {
     "campana": "20261217-reel-datos-faros-costa-da-morte",
-    "puntuacion": 6.267
+    "puntuacion": 6.292
    },
    {
     "campana": "20261219-reel-drain-kaikoura",
@@ -2431,7 +2444,7 @@
    },
    {
     "campana": "20261218-reel-datos-vacia-asturias",
-    "puntuacion": 7.37
+    "puntuacion": 7.403
    },
    {
     "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
@@ -2533,8 +2546,8 @@
    },
    "vacia": {
     "n": 5,
-    "media": 5.334,
-    "puntuacion": 4.445
+    "media": 5.34,
+    "puntuacion": 4.45
    },
    "hauraki": {
     "n": 1,
@@ -2548,8 +2561,8 @@
    },
    "faros": {
     "n": 1,
-    "media": 6.267,
-    "puntuacion": 3.133
+    "media": 6.292,
+    "puntuacion": 3.146
    },
    "frentes": {
     "n": 1,
@@ -2585,8 +2598,8 @@
    },
    "faros|costa-da-morte|es": {
     "n": 1,
-    "media": 6.267,
-    "puntuacion": 3.133
+    "media": 6.292,
+    "puntuacion": 3.146
    },
    "vacia|nz-canterbury|en": {
     "n": 1,
@@ -2605,8 +2618,8 @@
    },
    "vacia|asturias|es": {
     "n": 1,
-    "media": 7.37,
-    "puntuacion": 3.685
+    "media": 7.403,
+    "puntuacion": 3.702
    },
    "temporal|costa-norte-lubina|es": {
     "n": 1,
@@ -2627,8 +2640,8 @@
    },
    "vacia:vaciar": {
     "n": 4,
-    "media": 7.417,
-    "puntuacion": 5.934
+    "media": 7.425,
+    "puntuacion": 5.94
    },
    "temporal:pico": {
     "n": 1,
@@ -2637,8 +2650,8 @@
    },
    "faros:faros": {
     "n": 1,
-    "media": 6.267,
-    "puntuacion": 3.133
+    "media": 6.292,
+    "puntuacion": 3.146
    },
    "temporal:costa": {
     "n": 1,
