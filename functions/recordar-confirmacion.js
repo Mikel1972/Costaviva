@@ -16,7 +16,7 @@
 import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
-import { recordatorioActivo, elegirRecordatorios, emailRecordatorio } from "./_lib/recordar-confirmacion.js";
+import { recordatorioActivo, elegirRecordatorios, emailRecordatorio, diasMaximoValido } from "./_lib/recordar-confirmacion.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const LIMITE_POR_PASADA = 15;
@@ -27,7 +27,7 @@ function json(cuerpo, status = 200) {
   return new Response(JSON.stringify(cuerpo), { status, headers: { "content-type": "application/json" } });
 }
 
-export async function ejecutarRecordatorio({ env, ahora = Date.now(), fetchImpl = fetchConTiempo, enviar = enviarEmail, pausa = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export async function ejecutarRecordatorio({ env, diasMaximo, ahora = Date.now(), fetchImpl = fetchConTiempo, enviar = enviarEmail, pausa = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   if (!recordatorioActivo(env)) return { status: 200, cuerpo: { omitido: "apagado" } };
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.RESEND_API_KEY) return { status: 501, cuerpo: { error: "no configurado todavía" } };
@@ -45,7 +45,7 @@ export async function ejecutarRecordatorio({ env, ahora = Date.now(), fetchImpl 
     if (lote.length < POR_PAGINA) break;
   }
 
-  const pendientes = elegirRecordatorios(usuarios, ahora);
+  const pendientes = elegirRecordatorios(usuarios, ahora, diasMaximo);
   if (pendientes.length > LIMITE_POR_PASADA) {
     console.error(`recordar-confirmacion: ${pendientes.length} pendientes, por encima del límite; no se envía ninguno`);
     return { status: 502, cuerpo: { error: "por encima del límite", pendientes: pendientes.length } };
@@ -85,6 +85,7 @@ export async function onRequestPost(context) {
   if (!secretoValido(request.headers.get("X-Cron-Secret"), env.CRON_SECRET)) {
     return json({ error: "no autorizado" }, 401);
   }
-  const { status, cuerpo } = await ejecutarRecordatorio({ env });
+  const diasMaximo = diasMaximoValido(new URL(request.url).searchParams.get("dias_maximo"));
+  const { status, cuerpo } = await ejecutarRecordatorio({ env, diasMaximo });
   return json(cuerpo, status);
 }

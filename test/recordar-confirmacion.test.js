@@ -116,3 +116,15 @@ test("ruta permitida y llamada desde notificar-altas.yml", () => {
   assert.equal(esRutaPermitida("/recordar-confirmacion"), true);
   assert.match(leer(".github/workflows/notificar-altas.yml"), /llamar recordar-confirmacion \|\| fallo=1/);
 });
+
+test("dias_maximo a mano: entra un alta de 8 días solo si se amplía, y se valida el rango", async () => {
+  const { elegirRecordatorios, diasMaximoValido, DIAS_MAXIMO } = await import("../functions/_lib/recordar-confirmacion.js");
+  const ahora = Date.parse("2026-12-23T17:00:00Z");
+  const u = { id: "viejo", email: "x@example.com", created_at: "2026-12-14T23:02:00Z", app_metadata: { provider: "email", providers: ["email"] }, identities: [{ provider: "email" }] };
+  assert.equal(elegirRecordatorios([u], ahora).length, 0);
+  assert.equal(elegirRecordatorios([u], ahora, 10).length, 1);
+  assert.equal(diasMaximoValido("10"), 10);
+  assert.equal(diasMaximoValido(""), DIAS_MAXIMO);
+  assert.equal(diasMaximoValido("99"), DIAS_MAXIMO);
+  assert.equal(diasMaximoValido("0"), DIAS_MAXIMO);
+});
