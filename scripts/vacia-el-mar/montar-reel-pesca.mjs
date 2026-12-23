@@ -11,15 +11,16 @@
 //   - el cierre (≤ 2 s) va ENCIMA del relieve, que sigue moviéndose debajo:
 //     ningún fotograma quieto (lección del reel del sargo);
 //   - sin recorte del principio: el guion ya empieza con el mar a −20 m.
-// Música: la misma que montar-reel.mjs (scripts/marketing/reels-datos/musica.py,
-// original y sintetizada; `--semilla` para que cada reel suene distinto), o una
-// pista ya hecha con `--musica pista.wav`.
+// Música: como montar-reel.mjs, musica.py con ACE-Step (una pista propia por
+// reel, id = nombre del MP4, ánimo «vacia», fundido bajo el cierre; si ACE-Step
+// no está, la sintetizada con `--semilla`), o una pista ya hecha con
+// `--musica pista.wav`. Dice de dónde salió (para el aviso del texto).
 //
 //   CHROMIUM_PATH=/usr/bin/google-chrome node scripts/vacia-el-mar/montar-reel-pesca.mjs <zona> <mudo.mp4> <salida.mp4> [--hoja h.jpg] [--semilla n] [--musica pista.wav]
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { REELS_PESCA, portadaPescaMs } from "./pesca.mjs";
@@ -74,7 +75,11 @@ await nav.close();
 let wav = opcion("musica");
 if (!wav) {
   wav = join(tmp, "musica.wav");
-  execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(Math.ceil(dur + 1)), String(semilla)], { stdio: "inherit" });
+  const largo = Math.ceil(dur + 1), informe = join(tmp, "musica.json");
+  execFileSync(process.env.PYTHON || "python3", ["-I", join(RAIZ, "scripts/marketing/reels-datos/musica.py"), wav, String(largo), String(semilla),
+    "--reel", basename(salida).replace(/\.mp4$/, ""), "--animo", "vacia", "--cierre", String(largo - T.cierre[0])],
+  { stdio: "inherit", env: { ...process.env, MUSICA_INFORME: informe } });
+  console.log(`música: ${readFileSync(informe, "utf8")}`);
 }
 
 // Capas encima del vídeo. El gancho, sin fundido de entrada (entero en el

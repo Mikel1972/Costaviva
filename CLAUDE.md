@@ -46,7 +46,9 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
 - Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
   `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (13,5 s,
-  portada 6 s, música `musica.py` semilla 11), en el registro del robot como
+  portada 6 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
+  se quedó sin memoria en la sesión (VAE, ~14,5 GB) y salió la sintetizada,
+  semilla 11), en el registro del robot como
   `vacia` (cuenta para los 7 días entre «vacía»).
 
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
