@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-23T18:07:44.673Z",
- "lineasHistorial": 19696,
+ "fecha": "2026-12-23T18:37:46.701Z",
+ "lineasHistorial": 19699,
  "etiquetas": 3383,
  "etiquetasClaude": 518,
  "calibracion": {
@@ -450,9 +450,9 @@
    "correlacion": 0.044
   },
   "nz-napier/principal": {
-   "a": 2.3328,
+   "a": 2.3295,
    "p": 0.5,
-   "n": 153,
+   "n": 154,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 15,
    "franjasClaude": [
@@ -470,14 +470,14 @@
    "dias": 34,
    "hMin": 0.17,
    "hMax": 1.2,
-   "errorRel": 0.818,
+   "errorRel": 0.816,
    "pocosDatos": false,
    "correlacion": 0.498
   },
   "nz-riverton/principal": {
-   "a": 4.3243,
+   "a": 4.3229,
    "p": 0.5,
-   "n": 1952,
+   "n": 1953,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 130,
    "franjasClaude": [
@@ -731,7 +731,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1656
+    "pares": 1657
    }
   }
  },
@@ -779,7 +779,7 @@
    "cerca": -0.092
   },
   "nz-riverton": {
-   "n": 843,
+   "n": 844,
    "suficiente": true,
    "lineas": null,
    "cerca": null
