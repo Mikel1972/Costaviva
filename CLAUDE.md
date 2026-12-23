@@ -12,13 +12,13 @@ Formato copiado de los Shorts de especie que más funcionan en la competencia
 (dato sorprendente con el nombre en MAYÚSCULAS; los suyos de anuncio de la
 app se quedan en 5-7k). `scripts/marketing/reel-especie-es/sargo.py` (sin IA,
 perenne: sin fechas ni días) → `assets/marketing/reels/2026-12-28-sargo.mp4`
-+ hoja. 0-6,6 s «SARGO: algunos machos acaban siendo hembras» sobre la foto
-de la ficha (Diego Delso, CC BY-SA 4.0); 6,6-10,2 s la freza tras el mínimo
-del invierno; 10,2-18,3 s «En invierno, búscalo así: según nuestro índice»
++ hoja. 0-7,2 s «SARGO: algunos machos acaban siendo hembras» sobre la foto
+de la ficha (Diego Delso, CC BY-SA 4.0); 7,2-10,8 s la freza tras el mínimo
+del invierno; 10,8-18,9 s «En invierno, búscalo así: según nuestro índice»
 con las reglas de la ficha `sargo` (roca, ola 0,5-1,5 m, agua algo turbia,
 alba, marea subiendo salvo en el Mediterráneo) sobre rocas y espuma
 dibujadas; cierre de 1,8 s «Guárdalo para tu próxima salida · Enlace en la
-bio». Fuente única de los datos: Mouine et al. 2007, Scientia Marina 71(3)
+bio». Texto (Mikel: «Se han visto…» no suena científico): «Es hermafrodita: parte de los machos se transforman en hembras al crecer» / «Por eso, entre los sargos grandes dominan las hembras». Fuente única de los datos: Mouine et al. 2007, Scientia Marina 71(3)
 (CSIC), doi 10.3989/scimar.2007.71n3461 — es el sargo del **Mediterráneo**
 (golfo de Túnez); en el Atlántico norte el mismo artículo lo explica por
 otra vía, por eso el reel dice «Mediterráneo». Nunca FishBase/FAO ni

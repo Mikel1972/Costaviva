@@ -44,20 +44,20 @@ BLANCO = (252, 249, 242)
 L = comun.letras()
 
 # Tiempos (s)
-T_FREZA = 6.6      # segundo dato: la freza tras el invierno
-T_INDICE = 10.2    # «En invierno, búscalo…» según nuestro índice
-T_CIERRE = 18.3    # tarjeta quieta (≤ 2 s)
-DUR = 20.1
+T_FREZA = 7.2      # segundo dato: la freza tras el invierno
+T_INDICE = 10.8    # «En invierno, búscalo…» según nuestro índice
+T_CIERRE = 18.9    # tarjeta quieta (≤ 2 s)
+DUR = 20.7
 COMPARTIR = (1.4, 5.6)
 
 CREDITO_FOTO = "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons"
 CREDITO_DATO = "Mouine et al. 2007, Scientia Marina (CSIC)"
 FILAS = [  # (cuándo aparece, título, detalle) — reglas de la ficha `sargo`
-    (11.0, "Fondo de roca", "Si el fondo del spot no es roca, el índice lo baja"),
-    (12.3, "Algo de ola: 0,5 – 1,5 m", "Come en la rompiente removida"),
-    (13.6, "Agua algo turbia, con espuma", "Le sube la nota · muy turbia, se la baja"),
-    (14.9, "Al amanecer", "Su mejor franja de luz"),
-    (16.2, "Marea subiendo", "En el Cantábrico y el Atlántico (no en el Mediterráneo)"),
+    (11.6, "Fondo de roca", "Si el fondo del spot no es roca, el índice lo baja"),
+    (12.9, "Algo de ola: 0,5 – 1,5 m", "Come en la rompiente removida"),
+    (14.2, "Agua algo turbia, con espuma", "Le sube la nota · muy turbia, se la baja"),
+    (15.5, "Al amanecer", "Su mejor franja de luz"),
+    (16.8, "Marea subiendo", "En el Cantábrico y el Atlántico (no en el Mediterráneo)"),
 ]
 
 
@@ -190,11 +190,11 @@ class Reel:
                 y = 1250
                 if t > 2.0:
                     a = int(255 * aparece(t, 2.0))
-                    y = centrado(d, y, "Se han visto machos convirtiéndose en hembras.", fuente("titulo", 64),
+                    y = centrado(d, y, "Es hermafrodita: parte de los machos se transforman en hembras al crecer.", fuente("titulo", 64),
                                  BLANCO + (a,), ancho=W - 130)
                 if t > 3.8:
                     a = int(255 * aparece(t, 3.8))
-                    centrado(d, y + 30, "Y entre los sargos grandes hay más hembras.",
+                    centrado(d, y + 30, "Por eso, entre los sargos grandes dominan las hembras.",
                              fuente("negrita", 52), OCRE + (a,), ancho=W - 150)
                 k = min(1.0, max(0.0, (t - COMPARTIR[0]) / 0.3), max(0.0, (COMPARTIR[1] - t) / 0.3))
                 pastilla(im, 452, "Mándaselo a quien pesca contigo", k)
