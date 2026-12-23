@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   comprobarNorma, zonaCercana, nombreDeZona, leerGpsExif, tieneExif, elegirUbicacion, validarPeticion,
-  especieDeNombre, especiesRejilla, tonoEspecie, textoMas, mesDe, VERSION_CONDICIONES,
+  especieDeNombre, especiesRejilla, tonoEspecie, textoMas, mesDe, VERSION_CONDICIONES, chipsZonas,
 } from "../assets/js/comunidad-logica.js";
 import { publicar, moderar, denunciar, emailModeracion, enlacesModeracion, paginaModerar } from "../functions/_lib/comunidad.js";
 import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
@@ -60,6 +60,14 @@ test("zona: la de costa más cercana, y nada lejos de la costa", () => {
   assert.equal(zonaCercana(null, null), null);
   assert.equal(nombreDeZona("pais-vasco", "en"), "Basque Country");
   assert.equal(nombreDeZona("algarve", "pt"), "Algarve");
+});
+
+test("chips de zona: «Todas» + zonas con capturas; por defecto la del usuario si tiene", () => {
+  const c = chipsZonas({ cantabria: 2, "pais-vasco": 2, galicia: 5, inventada: 3, algarve: 0 }, "cantabria");
+  assert.deepEqual(c.chips, [{ id: null, n: 9 }, { id: "galicia", n: 5 }, { id: "pais-vasco", n: 2 }, { id: "cantabria", n: 2 }]);
+  assert.equal(c.elegida, "cantabria");
+  assert.equal(chipsZonas({ galicia: 1 }, "algarve").elegida, null, "sin capturas en su zona: Todas");
+  assert.equal(chipsZonas({}, null).chips.length, 1);
 });
 
 // --- EXIF -------------------------------------------------------------------------------
@@ -272,6 +280,10 @@ test("SQL: ubicación exacta solo para service_role, todo entra pendiente, anon 
   assert.doesNotMatch(sql, /grant [^;]*(insert|update)[^;]*on public\.comunidad_publicaciones to authenticated/i);
   assert.doesNotMatch(sql, /to anon/i);
   assert.match(sql, /'comunidad-fotos', 'comunidad-fotos', false/);
+  // Global, pero las capturas por zonas.
+  assert.match(sql, /and \(p_zona is null or p\.zona = p_zona\)/);
+  assert.match(sql, /create or replace function public\.comunidad_zonas\(p_especie text\)/);
+  assert.doesNotMatch(sql.slice(sql.indexOf("function public.comunidad_contadores"), sql.indexOf("revoke all on function public.comunidad_contadores")), /zona/, "el +N cuenta todas las zonas");
 });
 
 test("páginas: comunidad y condiciones en tres idiomas; la pestaña con su globo en todas las páginas del menú", () => {

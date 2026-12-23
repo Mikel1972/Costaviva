@@ -16,7 +16,8 @@
 // otros, escapado.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-publica.js";
-import { especiesRejilla, tonoEspecie, textoMas, nombreDeZona, PESTANAS, MAX_TEXTO, VERSION_CONDICIONES } from "./comunidad-logica.js";
+import { especiesRejilla, tonoEspecie, textoMas, nombreDeZona, PESTANAS, MAX_TEXTO, VERSION_CONDICIONES, chipsZonas, zonaCercana } from "./comunidad-logica.js";
+import { leerCentro, CLAVE_CENTRO } from "./hoy-zona.js";
 import { contadoresComunidad, pintarGlobo } from "./comunidad-globo.js";
 import { cargarEspecies, elegirCaptura, publicarCaptura, cerrarVentana, mostrarAviso, leerConsentimiento, pedirConsentimiento, RUTA_CONDICIONES } from "./comunidad-publicar.js";
 
@@ -154,9 +155,9 @@ document.querySelector(".pestanas").addEventListener("click", (e) => {
   cargarPanel();
 });
 
-async function listar(tipo, padre = null) {
+async function listar(tipo, padre = null, zona = null) {
   const { data, error } = await supabase.rpc("comunidad_listar", {
-    p_especie: estado.especie?.id || null, p_tipo: tipo, p_padre: padre, p_limite: 30, p_antes: null,
+    p_especie: estado.especie?.id || null, p_tipo: tipo, p_padre: padre, p_limite: 30, p_antes: null, p_zona: zona,
   });
   if (error) throw error;
   return Array.isArray(data) ? data : [];
@@ -207,6 +208,29 @@ function formTexto(tipo, { padre = null } = {}) {
     <div class="fila"><span class="estado" role="status"></span><button type="submit">${esc(t("comunidad.enviar"))}</button></div></form>`;
 }
 
+// La Comunidad es global (rejilla y «+N»), pero las capturas se miran por
+// zonas (Mikel, 2026-12-23): chips «Todas» + zonas con capturas; por defecto
+// la del usuario (la zona guardada en cv-tabla-centro: bienvenida, tabla, GPS)
+// si tiene capturas. Preguntas y cebos, globales.
+function zonaUsuario() {
+  try {
+    const c = leerCentro(localStorage.getItem(CLAVE_CENTRO));
+    return c ? zonaCercana(c.lat, c.lon) : null;
+  } catch { return null; }
+}
+async function prepararZonas() {
+  const { data, error } = await supabase.rpc("comunidad_zonas", { p_especie: estado.especie.id });
+  const { chips, elegida } = chipsZonas(error ? {} : data || {}, zonaUsuario());
+  if (estado.zonaDe !== estado.especie.id) { estado.zonaDe = estado.especie.id; estado.zona = elegida; }
+  if (estado.zona && !chips.some((c) => c.id === estado.zona)) estado.zona = null;
+  return chips;
+}
+function htmlChips(chips) {
+  if (chips.length < 2) return "";
+  return `<div class="chips-zona" role="group" aria-label="${esc(t("comunidad.zonas"))}">${chips.map((c) =>
+    `<button type="button" class="chip-zona" data-zona="${esc(c.id || "")}" aria-pressed="${String((c.id || null) === (estado.zona || null))}">${esc(c.id ? nombreDeZona(c.id, idioma) : t("comunidad.zona_todas"))} <span>${esc(String(c.n))}</span></button>`).join("")}</div>`;
+}
+
 async function cargarPanel() {
   const panel = $("panelEspecie");
   const tab = estado.tab;
@@ -214,13 +238,17 @@ async function cargarPanel() {
   if (!estado.disponible) { panel.innerHTML = `<div class="aviso-cv">${esc(t("comunidad.no_disponible"))}</div>`; return; }
   panel.innerHTML = `<div class="aviso-cv">${esc(t("comun.cargando"))}</div>`;
   try {
-    const filas = await listar(tab);
+    const chips = tab === "captura" ? await prepararZonas() : [];
+    const filas = await listar(tab, null, tab === "captura" ? estado.zona || null : null);
     if (estado.tab !== tab) return;
     const cabeza = tab === "captura"
-      ? `<button type="button" class="btn-principal" data-publicar style="margin-bottom:12px">${esc(t("comunidad.publicar"))}</button>`
+      ? `<button type="button" class="btn-principal" data-publicar style="margin-bottom:12px">${esc(t("comunidad.publicar"))}</button>${htmlChips(chips)}`
       : formTexto(tab);
     if (!filas.length) {
-      panel.innerHTML = `${cabeza}<div class="aviso-cv">${esc(t(`comunidad.vacio.${tab}`, { especie: nombre }))}</div>`;
+      const vacio = tab === "captura" && estado.zona
+        ? t("comunidad.vacio.captura_zona", { especie: nombre, zona: nombreDeZona(estado.zona, idioma) })
+        : t(`comunidad.vacio.${tab}`, { especie: nombre });
+      panel.innerHTML = `${cabeza}<div class="aviso-cv">${esc(vacio)}</div>`;
       return;
     }
     if (tab === "captura") {
@@ -258,6 +286,8 @@ $("btnPublicar").addEventListener("click", publicarDesdeDiario);
 
 $("panelEspecie").addEventListener("click", async (e) => {
   if (e.target.closest("[data-publicar]")) return publicarDesdeDiario();
+  const chip = e.target.closest("[data-zona]");
+  if (chip) { estado.zona = chip.dataset.zona || null; cargarPanel(); return; }
   const den = e.target.closest("[data-denunciar]");
   if (den) {
     if (!den.classList.contains("seguro")) { den.classList.add("seguro"); den.textContent = t("comunidad.denunciar_seguro"); return; }

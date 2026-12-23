@@ -2064,6 +2064,9 @@
   "comunidad.dev.titulo": "Devolva-o à água 🐟",
   "comunidad.dev.talla": "Mede {talla} e o tamanho mínimo aqui é {minima}. Não é publicada.",
   "comunidad.dev.veda": "{especie} está em defeso aqui este mês. Não é publicada.",
-  "comunidad.dev.ok": "Entendido"
+  "comunidad.dev.ok": "Entendido",
+  "comunidad.zonas": "Zonas",
+  "comunidad.zona_todas": "Todas",
+  "comunidad.vacio.captura_zona": "Ainda não há capturas de {especie} em {zona}."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

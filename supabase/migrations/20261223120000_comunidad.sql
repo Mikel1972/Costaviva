@@ -26,8 +26,10 @@
 --   5. Si se edita en el diario la especie o la talla de una captura ya
 --      publicada, vuelve a 'pendiente' (el diario pide otra revisión).
 --   6. comunidad_contadores(): el «+N» de la pestaña y de cada especie
---      (aprobadas en los últimos 30 días). comunidad_listar(): lo que ve la
---      app, sin user_id, sin lat/lon y sin notas del diario.
+--      (aprobadas en los últimos 30 días, de todas las zonas: la Comunidad
+--      es global). comunidad_listar(): lo que ve la app, sin user_id, sin
+--      lat/lon y sin notas del diario; las capturas se pueden filtrar por zona
+--      (p_zona) y comunidad_zonas() da cuántas hay en cada una.
 --   7. Bucket privado comunidad-fotos (JPEG ≤ 2 MB, la app quita el EXIF al
 --      recodificar): cada uno sube y borra en su carpeta; con sesión se leen
 --      las fotos de publicaciones aprobadas y las propias.
@@ -221,7 +223,8 @@ grant execute on function public.comunidad_contadores() to authenticated;
 -- capturas/salidas_pesca (privadas): solo se sacan esos campos, nunca lat/lon
 -- ni las notas del diario, y solo de lo aprobado o propio.
 create or replace function public.comunidad_listar(
-  p_especie text, p_tipo text, p_padre uuid default null, p_limite int default 30, p_antes timestamptz default null)
+  p_especie text, p_tipo text, p_padre uuid default null, p_limite int default 30, p_antes timestamptz default null,
+  p_zona text default null)
 returns jsonb
 language plpgsql
 stable
@@ -255,14 +258,35 @@ begin
         and (p_padre is null or p.padre_id = p_padre)
         and p.tipo = coalesce(p_tipo, p.tipo)
         and (p_antes is null or p.creado_en < p_antes)
+        and (p_zona is null or p.zona = p_zona)
       order by p.creado_en desc
       limit least(greatest(coalesce(p_limite, 30), 1), 60)
     ) q
   ), '[]'::jsonb);
 end;
 $$;
-revoke all on function public.comunidad_listar(text, text, uuid, int, timestamptz) from public, anon;
-grant execute on function public.comunidad_listar(text, text, uuid, int, timestamptz) to authenticated;
+revoke all on function public.comunidad_listar(text, text, uuid, int, timestamptz, text) from public, anon;
+grant execute on function public.comunidad_listar(text, text, uuid, int, timestamptz, text) to authenticated;
+
+-- Capturas aprobadas de una especie por zona (chips de la pestaña Capturas:
+-- la Comunidad es global, las capturas se miran por zonas, Mikel 2026-12-23).
+create or replace function public.comunidad_zonas(p_especie text)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path = public, pg_temp
+as $$
+  select case when auth.uid() is null then null else coalesce(jsonb_object_agg(x.zona, x.n), '{}'::jsonb) end
+  from (
+    select zona, count(*) as n
+    from public.comunidad_publicaciones
+    where estado = 'aprobada' and tipo = 'captura' and especie_id = p_especie and zona is not null
+    group by zona
+  ) x;
+$$;
+revoke all on function public.comunidad_zonas(text) from public, anon;
+grant execute on function public.comunidad_zonas(text) to authenticated;
 
 -- 7. Fotos -------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

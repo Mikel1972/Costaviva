@@ -34,6 +34,7 @@ const PUBS = {
   captura: [
     { id: "a1000000-0000-4000-8000-000000000001", tipo: "captura", especie_id: "lubina", foto_path: "u1/lubina.jpg", zona: "pais-vasco", estado: "aprobada", creado_en: hace(1), fecha: "2026-12-21", mia: false, autor: "Txipi", talla_cm: 52, cebo: "gusana", texto: "Al amanecer, con la marea subiendo y algo de espuma.", respuestas: 0, denunciada: false },
     { id: "a1000000-0000-4000-8000-000000000002", tipo: "captura", especie_id: "lubina", foto_path: "u2/lubina2.jpg", zona: "cantabria", estado: "aprobada", creado_en: hace(4), fecha: "2026-12-18", mia: false, autor: null, talla_cm: 47, cebo: "vinilo", texto: null, respuestas: 0, denunciada: false },
+    { id: "a1000000-0000-4000-8000-000000000004", tipo: "captura", especie_id: "lubina", foto_path: "u3/lubina3.jpg", zona: "pais-vasco", estado: "aprobada", creado_en: hace(2), fecha: "2026-12-20", mia: false, autor: "Maialen", talla_cm: 61, cebo: "chipirón", texto: "Desde la escollera, con mar de fondo.", respuestas: 0, denunciada: false },
     { id: "a1000000-0000-4000-8000-000000000003", tipo: "captura", especie_id: "lubina", foto_path: `${USUARIO.id}/mia.jpg`, zona: "pais-vasco", estado: "pendiente", creado_en: hace(0), fecha: "2026-12-23", mia: true, autor: "Yo", talla_cm: 45, cebo: "quisquilla", texto: "Mi primera de este invierno", respuestas: 0, denunciada: false },
   ],
   pregunta: [
@@ -47,7 +48,7 @@ const PUBS = {
     { id: "d1000000-0000-4000-8000-000000000001", tipo: "respuesta", especie_id: "lubina", estado: "aprobada", creado_en: hace(1), mia: false, autor: "Iker", texto: "Escollera, en la zona de espuma, siempre con cuidado.", respuestas: 0, denunciada: false },
   ],
 };
-const FOTOS = { "u1/lubina.jpg": "lubina.webp", "u2/lubina2.jpg": "dorada.webp", [`${USUARIO.id}/mia.jpg`]: "sargo.webp" };
+const FOTOS = { "u3/lubina3.jpg": "lubina.webp", "u1/lubina.jpg": "lubina.webp", "u2/lubina2.jpg": "dorada.webp", [`${USUARIO.id}/mia.jpg`]: "sargo.webp" };
 const CAPTURAS_DIARIO = [
   { id: "e1000000-0000-4000-8000-000000000001", especie: "Lubina", talla_cm: 48, cebo: "gusana", lat: null, lon: null, creado_en: hace(0), salida: { fecha: "2026-12-22", lat: 43.41, lon: -2.95 }, captura_fotos: [{ foto_path: `${USUARIO.id}/diario1.jpg`, orden: 0 }] },
   { id: "e1000000-0000-4000-8000-000000000002", especie: "Lubina", talla_cm: 33, cebo: "quisquilla", lat: null, lon: null, creado_en: hace(2), salida: { fecha: "2026-12-20", lat: 43.41, lon: -2.95 }, captura_fotos: [{ foto_path: `${USUARIO.id}/diario2.jpg`, orden: 0 }] },
@@ -60,8 +61,9 @@ after(async () => { await navegador?.close(); });
 async function contexto({ consentimiento = null } = {}) {
   const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
   await prepararContexto(ctx);
-  await ctx.addInitScript(() => { try { localStorage.setItem("costaviva.region", "cantabrico"); } catch (e) {} });
-  const registro = { publicar: [], subidas: [], consentimientos: [] };
+  // Zona guardada del usuario (como la deja la bienvenida): Bizkaia.
+  await ctx.addInitScript(() => { try { localStorage.setItem("costaviva.region", "cantabrico"); localStorage.setItem("cv-tabla-centro", JSON.stringify({ lat: 43.41, lon: -2.95, origen: "zona" })); } catch (e) {} });
+  const registro = { publicar: [], subidas: [], consentimientos: [], zonasPedidas: [] };
   const json = (route, body, status = 200) => route.fulfill({ status, headers: CORS, contentType: "application/json", body: JSON.stringify(body) });
   await ctx.route(`${SUPABASE}/**`, async (route) => {
     const req = route.request();
@@ -72,7 +74,13 @@ async function contexto({ consentimiento = null } = {}) {
     if (pathname === "/rest/v1/rpc/comunidad_contadores") return json(route, { total: 7, especies: { lubina: 3, sargo: 2, dorada: 1, pulpo: 1 } });
     if (pathname === "/rest/v1/rpc/comunidad_listar") {
       const b = JSON.parse(req.postData() || "{}");
-      return json(route, PUBS[b.p_padre ? "respuesta" : b.p_tipo] || []);
+      registro.zonasPedidas.push(b.p_zona ?? null);
+      return json(route, (PUBS[b.p_padre ? "respuesta" : b.p_tipo] || []).filter((f) => !b.p_zona || f.zona === b.p_zona));
+    }
+    if (pathname === "/rest/v1/rpc/comunidad_zonas") {
+      const n = {};
+      for (const f of PUBS.captura) if (f.estado === "aprobada" && f.zona) n[f.zona] = (n[f.zona] || 0) + 1;
+      return json(route, n);
     }
     if (pathname === "/rest/v1/rpc/comunidad_guardar_consentimiento") {
       const b = JSON.parse(req.postData() || "{}");
@@ -108,7 +116,7 @@ async function contexto({ consentimiento = null } = {}) {
 }
 
 test("móvil: globo «+7», rejilla de especies y una especie con sus tres pestañas", async () => {
-  const { ctx } = await contexto();
+  const { ctx, registro } = await contexto();
   const { pagina, errores } = await abrir(ctx, "/comunidad");
   await pagina.waitForSelector(".caja-especie");
   await pagina.waitForSelector("[data-globo-comunidad]:not([hidden])");
@@ -124,15 +132,26 @@ test("móvil: globo «+7», rejilla de especies y una especie con sus tres pesta
   const pestanas = await pagina.locator(".pestanas [role=tab]").allTextContents();
   assert.deepEqual(pestanas.map((x) => x.trim()), ["📸 Capturas", "❓ Preguntas", "🪱 Cebos y consejos"]);
   assert.equal(await pagina.getAttribute("#tab-captura", "aria-selected"), "true");
-  assert.equal(await pagina.locator(".tarjeta").count(), 3);
+  // Capturas por zonas: «Todas» + las zonas con capturas, y por defecto la del usuario.
+  const chips = (await pagina.locator(".chip-zona").allTextContents()).map((x) => x.replace(/\s+/g, " ").trim());
+  assert.deepEqual(chips, ["Todas 3", "País Vasco 2", "Cantabria 1"]);
+  assert.equal(await pagina.getAttribute('.chip-zona[data-zona="pais-vasco"]', "aria-pressed"), "true");
+  assert.equal(registro.zonasPedidas.at(-1), "pais-vasco");
+  assert.equal(await pagina.locator(".tarjeta").count(), 3); // 2 aprobadas + la mía pendiente, todas del País Vasco
   assert.match(await pagina.textContent(".tarjeta >> nth=2"), /Pendiente de revisión/);
-  assert.match(await pagina.textContent(".tarjeta >> nth=0"), /País Vasco/);
+  for (const txt of await pagina.locator(".tarjeta .meta").allTextContents()) assert.match(txt, /País Vasco/);
   assert.match(pagina.url(), /\?especie=lubina&tab=captura/);
   await pagina.waitForFunction(() => [...document.querySelectorAll(".tarjeta img.foto")].every((i) => i.complete && i.naturalWidth > 0));
   await captura(pagina, "03-especie-capturas.png");
+  await pagina.click('.chip-zona[data-zona=""]');
+  await pagina.waitForFunction(() => document.querySelector('.chip-zona[data-zona=""]')?.getAttribute("aria-pressed") === "true");
+  assert.equal(registro.zonasPedidas.at(-1), null);
+  assert.equal(await pagina.locator(".tarjeta").count(), 4);
 
   await pagina.click("#tab-pregunta");
   await pagina.waitForSelector(".form-texto textarea");
+  assert.equal(await pagina.locator(".chip-zona").count(), 0, "las preguntas son globales");
+  assert.equal(registro.zonasPedidas.at(-1), null);
   assert.equal(await pagina.locator(".tarjeta.texto-solo").count(), 2);
   await pagina.click("[data-responder]");
   await pagina.waitForSelector(".respuestas .tarjeta");

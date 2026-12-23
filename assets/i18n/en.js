@@ -2062,6 +2062,9 @@
   "comunidad.dev.titulo": "Put it back in the water 🐟",
   "comunidad.dev.talla": "It measures {talla} and the minimum size here is {minima}. It won't be posted.",
   "comunidad.dev.veda": "{especie} is out of season here this month. It won't be posted.",
-  "comunidad.dev.ok": "Got it"
+  "comunidad.dev.ok": "Got it",
+  "comunidad.zonas": "Areas",
+  "comunidad.zona_todas": "All",
+  "comunidad.vacio.captura_zona": "No {especie} catches in {zona} yet."
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

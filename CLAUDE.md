@@ -22,6 +22,12 @@ talla, cebo y fecha se leen de `public.capturas`.
   color por especie de `especies.json` del país de la región (8 tonos fijos,
   `tonoEspecie`), con «+N en el último mes»; dentro, tres pestañas: 📸 Capturas,
   ❓ Preguntas (con respuestas) y 🪱 Cebos y consejos (`?especie=&tab=`).
+  **Global, pero las capturas por zonas** (Mikel, 2026-12-23): la rejilla y
+  los «+N» cuentan todo; en Capturas hay chips «Todas» + las zonas amplias con
+  capturas de esa especie y su número (`comunidad_zonas(p_especie)`,
+  `chipsZonas`, `comunidad_listar(..., p_zona)`), por defecto la zona del
+  usuario (la de `cv-tabla-centro`, `hoy-zona.js`) si tiene capturas; si no,
+  «Todas». Preguntas y cebos, globales. Cada tarjeta lleva su zona.
   Cualquier usuario con sesión (prueba, gratis o pago): sin comprobación de
   suscripción. Sin sesión, al login; anon no ve nada (RLS `to authenticated`).
 - **Publicar** (`assets/js/comunidad-publicar.js`): desde «🌍 Publicar en la
@@ -54,6 +60,9 @@ talla, cebo y fecha se leen de `public.capturas`.
   `/comunidad-condiciones`, `/en/community-terms`, `/pt/condicoes-comunidade`
   (+ sección `#comunidad` y fila de plazos en la privacidad). Al borrar la
   cuenta también se borran sus fotos de `comunidad-fotos`.
+- Decisiones de Mikel (2026-12-23): muro moderado ya (no esperar a 100
+  capturas); crédito en redes con el apodo y baja por email; editar en el
+  diario especie o talla la devuelve a revisión; rechazar sin motivo.
 - SQL: `supabase/migrations/20261223120000_comunidad.sql` (probado con
   ROLLBACK el 2026-12-23: 4 tablas, 7 policies, 1 bucket). Baseline y
   `pruebas-rls/config.sql` en la misma PR. Tests: `test/comunidad.test.js`,
@@ -7915,6 +7924,10 @@ aprendizaje semanal del índice con las salidas reales y momentos de
 actividad. Las funciones `comunidad_capturas_por_zona` y
 `comunidad_capturas_por_condiciones` existen, pero solo para service_role, y
 la app no las usa.
+
+**Sustituida el 2026-12-23** por la «Comunidad» (muro global con revisión
+previa, PR #1052; `aprendizaje/decisiones.json` lo marca). Lo de abajo queda
+como historia del mapa anónimo por zonas.
 
 Decisión de Mikel: **esperar** a tener unas 100 capturas compartidas antes de
 enseñar en la app el mapa por zonas y «qué técnica funciona aquí». Con k = 5,

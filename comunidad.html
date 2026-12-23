@@ -75,6 +75,11 @@
   .pestanas { display: flex; gap: 6px; margin-bottom: 12px; background: var(--superficie-2); padding: 4px; border-radius: 999px; }
   .pestanas button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--tinta-2); font: 700 13px var(--f-texto); cursor: pointer; padding: 0 6px; }
   .pestanas button[aria-selected="true"] { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 4px rgba(10, 23, 69, 0.15); }
+  /* Chips de zona de la pestaña Capturas. */
+  .chips-zona { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 2px; scrollbar-width: none; }
+  .chip-zona { flex-shrink: 0; min-height: 36px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta-2); padding: 0 12px; font: 700 13px var(--f-texto); cursor: pointer; white-space: nowrap; }
+  .chip-zona span { font-weight: 600; opacity: 0.75; margin-left: 2px; }
+  .chip-zona[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
   .lista { display: grid; gap: 12px; }
   .lista.fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tarjeta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }

@@ -112,6 +112,23 @@ export function zonaCercana(lat, lon, { zonas = ZONAS, maxKm = KM_ZONA } = {}) {
 export const nombreDeZona = (id, idioma = "es") => nombreZona(ZONAS.find((z) => z.id === id), idioma);
 export const esZona = (id) => ZONAS.some((z) => z.id === id);
 
+// Chips de zona de la pestaña Capturas (Mikel, 2026-12-23: la Comunidad es
+// global, pero las capturas se miran por zonas). conteos = { zona: n } de
+// comunidad_zonas(). Devuelve { chips: [{ id: null, n: total }, { id, n }…],
+// elegida }: «Todas» y las zonas con capturas, de más a menos (a igualdad, en
+// el orden de ZONAS); por defecto la zona del usuario si tiene capturas, si
+// no «Todas» (null).
+export function chipsZonas(conteos = {}, zonaUsuario = null) {
+  const orden = new Map(ZONAS.map((z, i) => [z.id, i]));
+  const zonas = Object.entries(conteos || {})
+    .filter(([id, n]) => orden.has(id) && Number(n) > 0)
+    .map(([id, n]) => ({ id, n: Number(n) }))
+    .sort((a, b) => b.n - a.n || orden.get(a.id) - orden.get(b.id));
+  const total = zonas.reduce((t, z) => t + z.n, 0);
+  const elegida = zonas.some((z) => z.id === zonaUsuario) ? zonaUsuario : null;
+  return { chips: [{ id: null, n: total }, ...zonas], elegida };
+}
+
 // Prioridad de la ubicación. Cada candidato: { lat, lon } o null.
 export function elegirUbicacion({ exif = null, punto = null, salida = null, gps = null } = {}) {
   for (const [origen, p] of [["foto", exif], ["captura", punto], ["salida", salida], ["movil", gps]]) {
