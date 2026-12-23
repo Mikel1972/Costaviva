@@ -33,7 +33,8 @@ mapa»):
   mediterránea), chispas de espuma y sargos dibujados nadando (decoración, no
   spots). Las cajas entran con rebote y sus líneas una a una en ~3 s y todo junto
   4,2 s más; antes, «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
-  separación por región). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
+  separación por región) y, 0,5 s después, la pastilla «¿Qué cebo os va
+  mejor?» con una flecha hacia los comentarios (Mikel). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
   Todo sale de las reglas del índice para el sargo; la ÚNICA diferencia por
   región que tiene es la marea (se ignora con menos del 25 % de 2,5 m de
   rango): no se afirma otra. «Bocanas y espigones» se descartó (no está en los
