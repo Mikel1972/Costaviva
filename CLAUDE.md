@@ -168,6 +168,13 @@ altas.
   montar-reel.mjs, y `cierre()`/`CIERRE_CTA` de reels-datos/formatos/textos.mjs
   (sst, corrientes, temporal sin aviso y los formatos nuevos). El cierre de
   aviso de temporal («quédate en casa») no cambia. Lo ya grabado no se toca.
+  **Desde el 2026-12-23 (Mikel) la llamada grande es «Enlace en la bio»**
+  («Link in bio», «Link na bio»), con costaviva.org y «14 días gratis, sin
+  tarjeta» debajo: `CIERRE_CTA` (reels-datos, también lubina y fondo),
+  `cierre` de guiones.mjs (vacía el mar), la pastilla de
+  `plantillas/reel-peces.html` y `reel-lista.html` y la `cta` larga de
+  reel-acierto.mjs. El reel de especies de NZ (`reel-especie-nz/kahawai.py`)
+  ya decía «Link in bio». Test en `test/reels-datos.test.js`.
 - Leer el embudo: `select dia, pagina, fuente, campana, visitas from
   visitas_publicas where pagina = 'vacia' or campana like 'vacia-%' order by
   dia desc` (visita 3D → paso_cta → empieza → pasos del alta con su campaña).
