@@ -10173,3 +10173,53 @@ daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR
   Plentzia ~2,5; Castro ~1,1; Donostia sin cambios; Sopelana 0,6 m y 7 km/h
   → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.
 - Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
+
+## Música con ACE-Step: una pista propia por reel (2026-12-23, Mikel eligió la «pista 1»)
+
+Cada reel con música lleva su **propia** pista instrumental, generada en local
+con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la
+ficha del modelo en Hugging Face dice que lo generado se puede usar
+comercialmente; en la UE lo generado por una máquina no tiene autor, así que
+no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
+
+- **Dónde:** `scripts/marketing/musica-ace/` (`ace.py` caption, semilla,
+  registro y posproceso; `ejecutar_ace.py` corre dentro del entorno de
+  ACE-Step; `aviso.mjs` el aviso del texto). Lo llama `musica.guardar(...,
+  reel=, animo=, cierre=)` de `reels-datos/musica.py`: video.py (todos los
+  formatos de datos), `vacia-el-mar/montar-reel.mjs`, `montarVideo` de
+  `reel-comun.mjs` (reel del acierto) y `reel-especie-es/sargo.py` /
+  `reel-especie-nz/kahawai.py`. Los reels ya publicados no se tocan.
+- **Caption:** la pista 1 («melodic instrumental, warm acoustic guitar…
+  100 bpm, major key») + «no vocals», con un retoque suave por ánimo:
+  `base` (especie, curiosidad, NZ), `vacia` (más cinematográfica, «slow
+  build, wide strings», 92 bpm), `temporal` (más empuje, «driving rhythm»,
+  melódica y en mayor, 112 bpm). **Nunca** nombres de artistas, canciones ni
+  «al estilo de» nadie; siempre instrumental (no usamos voces sintéticas).
+- **Una pista distinta por reel:** semilla = hash(id del reel + intento);
+  `datos-robots/marketing/musica-usada.json` (reel, semilla, caption, ánimo,
+  duración, fecha; sin datos personales) impide repetir semilla + caption: un
+  reel que se vuelve a montar saca otra pista. Los ensayos apuntan aparte.
+- **Sonido:** recorte a la duración del reel, −16 LUFS con pico a −1 dBFS
+  (la sintetizada queda entre −15 y −19 LUFS) y fundido bajo la tarjeta de
+  cierre.
+- **El modelo de lenguaje (5Hz LM) siempre apagado** (`thinking` y CoT en
+  false; ni se descarga): en CPU se va a 15 GB y revienta. Solo DiT turbo,
+  VAE y Qwen3-Embedding (~6 GB). `ACESTEP_VAE_DECODE_CHUNK_SIZE=32` (si no,
+  el VAE también revienta). ~70 s por pista de 20 s en 4 CPU.
+- **Respaldo:** sin `ACE_STEP_DIR`, con `MUSICA_ACE=0` o si ACE-Step falla,
+  sale la sintetizada de musica.py de siempre y se avisa (`::warning::`).
+- **Aviso en el texto:** solo si la pista salió de ACE-Step, línea final
+  discreta «Música generada con IA (ACE-Step)» (en: «Music generated with AI
+  (ACE-Step)»; pt: «Música gerada com IA (ACE-Step)»), dejando 240
+  caracteres de margen para lo que se añade al publicar (≤ 2.200 UTF-16).
+- **Actions:** `.github/actions/ace-step` (commit de ACE-Step y revisión de
+  Hugging Face fijos, torch 2.10.0 CPU, modelos en `actions/cache`) en el
+  `borrador` de `reels-datos-robot.yml`, en un solo ensayo de PR (`sst-es`)
+  y en `robot-reel-instagram.yml` solo para el acierto. Nunca falla el job:
+  si no se instala, la sintetizada. ~4-5 min de instalación (1-2 más sin
+  caché) + ~1,5 min por pista.
+- **En local:** clon de ACE-Step con `.venv` (torch CPU, requirements sin
+  torch/triton/flash-attn, `uv pip install --no-deps -e .`) y
+  `ACE_STEP_DIR=<clon> python3 scripts/marketing/reels-datos/musica.py
+  m.wav 20 0 --reel prueba --animo temporal`.
+- Pruebas: `test/musica_ace_test.py` y `test/musica-ace.test.js` (sin modelo).
