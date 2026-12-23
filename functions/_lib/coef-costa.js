@@ -246,9 +246,38 @@ export function coefOrillaSpot(modelo, slug, hs, periodo, dirGrados) {
   return c;
 }
 
+// TECHO DE LA ORILLA FUERA DE CALIBRACIÓN (2026-12-23, Mikel: «Si»). En el
+// temporal del 20/12 Bakio tenía 6,7–8,2 m fuera y la guarda de arriba
+// dejaba en la ficha el MAR ABIERTO como si rompiera eso en la orilla
+// (Mikel en Armintza: «~2–3 m rompiendo»). Con más mar, a la orilla nunca
+// llega una parte mayor (ordenarPorTamano), así que el coeficiente de mar
+// MEDIANO de la cámara (sin partir por periodo, que tiene más etiquetas) es
+// un techo: la orilla no pasa de mar abierto × ese coeficiente. Sigue siendo
+// una estimación: el bloque mantiene orillaFiable false y el aviso «fuera de
+// calibración», el índice de mar usa el mar abierto, y la regla de vecinos y
+// la corrección por cámara no lo usan (ya se saltan orillaFiable false).
+// Sin techo (Mikel, 23/12: Donostia se queda como está): la cámara de
+// Donostia (Zurriola es playa expuesta y el 19/12 su coeficiente dio
+// «0,5–0,6 m en la orilla» con 3–3,5 m fuera, ver la guarda de arriba;
+// Pasaia la toma de vecina) y las cámaras sin mar mediano calibrado.
+export const CAMARAS_SIN_TECHO = new Set(["donostia"]);
+export const HS_TECHO = 2; // mar «medio» (tamanoMar)
+function fuenteConTecho(slug) {
+  const fuente = FUENTE_POR_SPOT[slug];
+  return fuente && !CAMARAS_SIN_TECHO.has(fuente.camara) ? fuente : null;
+}
+// Coeficiente techo de un spot (con el abrigo de la bahía, como
+// coefOrillaSpot), o null.
+export function techoOrillaSpot(modelo, slug, dirGrados) {
+  if (!fuenteConTecho(slug)) return null;
+  const c = coefOrillaSpot(modelo, slug, HS_TECHO, null, dirGrados);
+  return c && c.fiable !== false ? c.coef : null;
+}
+
 // La misma información, en tabla, para el navegador (index.html aplica el
 // coeficiente a la serie horaria de la ventana de actividad con
-// coefOrillaDesdeTabla, copia literal de la de abajo).
+// coefOrillaDesdeTabla, copia literal de la de abajo). `techo`: el
+// coeficiente techo (sin el abrigo; el navegador lo aplica aparte), o null.
 export function tablaOrillaSpot(modelo, slug) {
   const fuente = FUENTE_POR_SPOT[slug];
   if (!fuente || !modelo?.camaras?.[fuente.camara]) return null;
@@ -257,20 +286,28 @@ export function tablaOrillaSpot(modelo, slug) {
   for (const [t, hs] of Object.entries(hsTipo)) {
     tabla[t] = {};
     // Fuera de calibración (pocas etiquetas de ese tamaño): null, y el
-    // navegador se queda con el mar abierto o el abrigo, como /prevision.
+    // navegador usa el techo (abajo) o, sin techo, el mar abierto o el abrigo,
+    // como /prevision.
     for (const [p, per] of [["corto", 8], ["largo", 12], ["sin", null]]) {
       const c = coefParaSpot(modelo, fuente, hs, per);
       tabla[t][p] = c.fiable === false ? null : c.coef;
     }
   }
-  return { camara: fuente.camara, propia: !!fuente.propia, n: modelo.camaras[fuente.camara].n, tabla };
+  const m = fuenteConTecho(slug) ? coefParaSpot(modelo, fuente, HS_TECHO, null) : null;
+  const techo = m && m.fiable !== false ? m.coef : null;
+  return { camara: fuente.camara, propia: !!fuente.propia, n: modelo.camaras[fuente.camara].n, tabla, techo };
 }
 
-export function coefOrillaDesdeTabla(t, hs, periodo) {
+// Coeficiente de la tabla para ese mar, o null fuera de calibración. Con
+// conTecho, fuera de calibración devuelve el techo (t.techo) si lo hay: es
+// una ESTIMACIÓN, quien lo pide sabe que la orilla no es fiable (para eso
+// pregunta antes sin conTecho).
+export function coefOrillaDesdeTabla(t, hs, periodo, conTecho = false) {
   if (!t || !t.tabla || !Number.isFinite(hs)) return null;
   const tam = hs < 1.5 ? "pequeno" : hs < 3 ? "medio" : "grande";
   const per = Number.isFinite(periodo) ? (periodo < 10 ? "corto" : "largo") : "sin";
-  return t.tabla[tam]?.[per] ?? null;
+  const c = t.tabla[tam]?.[per] ?? null;
+  return c === null && conTecho && Number.isFinite(t.techo) ? t.techo : c;
 }
 
 // El cociente cámara/modelo se mide contra la ola EN LA ORILLA, no contra el

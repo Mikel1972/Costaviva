@@ -7,12 +7,21 @@ import { readFileSync } from "node:fs";
 import {
   aprenderCoefCosta, coefCostaDe, coefParaSpot, coefOrillaSpot, tablaOrillaSpot,
   coefOrillaDesdeTabla, lecturasContraOrilla, tamanoMar, tipoPeriodo, COEF_MIN, COEF_MAX,
+  techoOrillaSpot, CAMARAS_SIN_TECHO, HS_TECHO,
 } from "../functions/_lib/coef-costa.js";
 import { muestrasCoefCosta } from "../scripts/oleaje-camaras/calibracion.mjs";
 import { cocienteCamaraModelo } from "../functions/_lib/oleaje-camaras.js";
 import COEF from "../functions/_lib/coef-costa-datos.js";
 
 const m = (camara, orilla, hs, periodo = 8) => ({ camara, orilla, hs, periodo });
+// El modelo de hoy sin calibración de mar grande en ninguna cámara (como el
+// 20/12): el temporal siempre cae fuera de calibración, pase lo que pase con
+// las etiquetas nuevas.
+const sinMarGrande = (mod) => {
+  const c = structuredClone(mod);
+  for (const cam of Object.values(c.camaras)) if (cam.tamanos?.grande) cam.tamanos.grande = { ...cam.tamanos.grande, n: 0 };
+  return c;
+};
 
 test("tamaño del mar y periodo", () => {
   assert.equal(tamanoMar(1), "pequeno");
@@ -89,11 +98,14 @@ test("tabla para el navegador: mismo resultado que /prevision", () => {
 
 test("la copia de coefOrillaDesdeTabla() de index.html no se desvía", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const mm = html.match(/function coefOrillaDesdeTabla\(t, hs, periodo\) \{[\s\S]*?\n\}/);
+  const mm = html.match(/function coefOrillaDesdeTabla\(t, hs, periodo, conTecho = false\) \{[\s\S]*?\n\}/);
   assert.ok(mm, "no está coefOrillaDesdeTabla en index.html");
   const copia = new Function(`${mm[0]}; return coefOrillaDesdeTabla;`)();
-  const t = tablaOrillaSpot(COEF, "sopelana");
-  for (const [hs, per] of [[0.5, 6], [1.6, 11], [3.2, 9], [5, null]]) assert.equal(copia(t, hs, per), coefOrillaDesdeTabla(t, hs, per));
+  for (const t of [tablaOrillaSpot(COEF, "sopelana"), tablaOrillaSpot(sinMarGrande(COEF), "bakio"), tablaOrillaSpot(sinMarGrande(COEF), "donostia")]) {
+    for (const [hs, per] of [[0.5, 6], [1.6, 11], [3.2, 9], [5, null], [7.45, 15]]) for (const conTecho of [false, true]) {
+      assert.equal(copia(t, hs, per, conTecho), coefOrillaDesdeTabla(t, hs, per, conTecho), `${t.camara} ${hs} ${per} ${conTecho}`);
+    }
+  }
 });
 
 test("el cociente de la cámara se mide contra la orilla, no contra el mar abierto", () => {
@@ -224,4 +236,46 @@ test("aprenderCoefCosta guarda el mayor mar abierto etiquetado por tamaño", () 
   const mod = aprenderCoefCosta([m("a", 0.5, 3.2, 12), m("a", 0.6, 4.1, 13), m("a", 0.3, 1)]);
   assert.equal(mod.camaras.a.tamanos.grande.hsMax, 4.1);
   assert.equal(mod.camaras.a.tamanos.medio.hsMax, null);
+});
+
+// Techo de la orilla fuera de calibración (2026-12-23, Mikel: «Si»): en el
+// temporal del 20/12 la ficha de Bakio daba el mar abierto (6,7–8,2 m) como si
+// rompiera en la orilla; Mikel veía ~2–3 m en Armintza.
+test("techo de la orilla: fuera de calibración, el coeficiente de mar mediano como tope", () => {
+  const M = sinMarGrande(COEF);
+  const orilla = (slug, hs) => {
+    assert.equal(coefOrillaSpot(M, slug, hs, 15, 315).fiable, false, `${slug} fuera de calibración`);
+    const t = techoOrillaSpot(M, slug, 315);
+    assert.ok(Number.isFinite(t), `${slug} con techo`);
+    assert.equal(t, coefOrillaSpot(M, slug, HS_TECHO, null, 315).coef, "el de mar mediano, sin partir por periodo");
+    return hs * t;
+  };
+  // Mar abierto (centro) del 20/12 a las 12:00 (orilla-spots.jsonl).
+  const bakio = orilla("bakio", 7.45), plentzia = orilla("plentzia", 7.55), castro = orilla("castrourdiales", 6.15);
+  assert.ok(Math.abs(bakio - 2.7) <= 0.3, `Bakio ~2,7 m: ${bakio.toFixed(2)}`);
+  assert.ok(Math.abs(plentzia - 2.5) <= 0.3, `Plentzia ~2,5 m: ${plentzia.toFixed(2)}`);
+  assert.ok(Math.abs(castro - 1.1) <= 0.25, `Castro ~1,1 m: ${castro.toFixed(2)}`);
+  // Donostia (y Pasaia, que usa su cámara) se quedan como estaban: sin techo.
+  assert.ok(CAMARAS_SIN_TECHO.has("donostia"));
+  assert.equal(techoOrillaSpot(M, "donostia", 315), null);
+  assert.equal(techoOrillaSpot(M, "pasaia", 315), null);
+  // Sin cámara ni vecina, nada.
+  assert.equal(techoOrillaSpot(M, "spot-que-no-existe", 315), null);
+});
+
+test("techo en la tabla del navegador: solo con conTecho y solo fuera de calibración", () => {
+  const M = sinMarGrande(COEF);
+  const t = tablaOrillaSpot(M, "bakio");
+  assert.equal(t.techo, coefParaSpot(M, { camara: "bakio", propia: true }, HS_TECHO, null).coef);
+  assert.equal(coefOrillaDesdeTabla(t, 7.45, 15), null, "sin conTecho, como antes");
+  assert.equal(coefOrillaDesdeTabla(t, 7.45, 15, true), t.techo);
+  assert.equal(coefOrillaDesdeTabla(t, 1, 8, true), coefOrillaDesdeTabla(t, 1, 8), "dentro de calibración no cambia");
+  const d = tablaOrillaSpot(M, "donostia");
+  assert.equal(d.techo, null);
+  assert.equal(coefOrillaDesdeTabla(d, 7, 15, true), null, "Donostia: mar abierto, como antes");
+  // La copia de planificador.js también.
+  return import("../assets/js/planificador.js").then((P) => {
+    assert.equal(P.coefOrilla(t, 7.45, 15, true), t.techo);
+    assert.equal(P.coefOrilla(t, 7.45, 15), null);
+  });
 });

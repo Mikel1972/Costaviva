@@ -1054,7 +1054,7 @@
    "peso_lo": 0.24,
    "max_kmh": 30,
    "tipo": "criterio_de_diseno",
-   "criterio": "Solo penaliza por encima de 30 km/h, el mismo umbral que ya usa el índice de mar de la app (criterio de diseño, sin fuente oficial)."
+   "criterio": "Solo penaliza por encima de 30 km/h (criterio de diseño, sin fuente oficial). Era el umbral del índice de mar antiguo; desde el 2026-12-23 el índice de mar empieza a bajar a 10 km/h y llega a 0 a 50 km/h (assets/js/indice-mar.js), pero este factor del índice de pesca se queda en 30 km/h."
   },
   "presion": {
    "peso_lo": 0.12,
