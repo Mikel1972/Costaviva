@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-23T15:37:57.039Z",
- "lineasHistorial": 19692,
+ "fecha": "2026-12-23T17:37:37.371Z",
+ "lineasHistorial": 19693,
  "etiquetas": 3383,
  "etiquetasClaude": 518,
  "calibracion": {
@@ -773,10 +773,10 @@
    "cerca": -0.008
   },
   "nz-napier": {
-   "n": 30,
+   "n": 31,
    "suficiente": false,
-   "lineas": -0.18,
-   "cerca": -0.089
+   "lineas": -0.202,
+   "cerca": -0.055
   },
   "nz-riverton": {
    "n": 842,
