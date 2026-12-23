@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-23T15:09:39.027Z",
+ "actualizado": "2026-12-23T15:38:03.290Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "castrourdiales",
-   "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "castrourdiales"
-   ]
-  },
   {
    "clave": "hondarribia",
    "alto": 4,
@@ -24,6 +16,14 @@
    "bajo": 1,
    "spots": [
     "zarautz"
+   ]
+  },
+  {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "castrourdiales"
    ]
   }
  ],
