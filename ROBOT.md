@@ -10875,3 +10875,11 @@ Datos: `camaras-estado.json` de 2026-12-22T03:03Z (fresco). En rojo de verdad: o
 - Sin cambios de código ni spots; solo comprobaciones HTTP. `servizos.meteogalicia.gal/mgafos/estacions/estacions.action` 200; `ultimos10minEstacionsMeteo.action` sin parámetros devuelve página de error de MeteoGalicia (pide parámetros; la licencia sigue pendiente de Mikel). IPMA `observacoes.json` 200, `opendata.aemet.es` 200, `api.euskadi.eus/euskalmet/stations` 403 (sin clave, pendiente de Mikel), `snirh.apambiente.pt` 403 desde esta red (no se da por caído), `saih.chj.es` 200 pero ya documentado como bloqueo a robots, `saihebro.com` sin respuesta.
 - Pendientes de Mikel sin cambios: clave Euskalmet, licencia MeteoGalicia, acceso SAI Cantábrico, contacto APA/SNIRH.
 Firmado: robot buscador de fuentes (rutina), 2026-12-22 05:55 UTC.
+
+### 2026-12-23 05:42 UTC — robot de cámaras caídas (rutina; Zumaia, Comunitat Valenciana, Deba)
+Datos: `camaras-estado.json` de 2026-12-23T03:02Z (fresco). En rojo: zumaia (desde 22/12), 7 de la Comunitat Valenciana (origen_404 a las 02:30), Westport NZ y Windy 1232544942 (inactivas), nerja-balcon (YouTube sin directo), mundaka (avería conocida). Pasaia y Bakio son noche.
+- **deba** y **orio**: `GIP_deba_169.stream` y `GIP_orio_169.stream` devuelven playlist HLS válida: restablecidas por la Diputación. Sin cambios de código.
+- **Comunitat Valenciana** (javea, oropesa, burriana, castellon, gandia, benicassim, alcossebre): los 404 de las 02:30 UTC eran transitorios; hoy las 25 URLs de streaming.comunitatvalenciana.com dan 200 (Xabiapuerto con Last-Modified 05:00 GMT de hoy). Sin cambios.
+- **zumaia** (`GIP_zumaia2.stream`, también `GIP_zumaia`): 404 mientras orio y deba responden; caída del dueño, sin URL movida. Términos probados: variantes del nombre del stream en streamlock. Pasada siguiente: volver a mirarla.
+- Windy inactivas, nerja-balcon (YouTube) y Westport NZ: sin tocar; pendiente retirarlas o buscar sustituta.
+— robot de cámaras caídas (rutina)
