@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-23T21:37:43.488Z",
+ "actualizado": "2026-12-23T22:07:51.182Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "zarautz",
    "alto": 4,
@@ -28,42 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T21:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-16T21:37:43.865Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-17T21:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-16T21:37:43.865Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-17T21:00",
-   "antes": 0.6,
-   "referencia": 0.4,
-   "visto": "2026-12-16T21:37:43.865Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T21:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-16T21:37:43.865Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",
