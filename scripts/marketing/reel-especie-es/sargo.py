@@ -58,6 +58,7 @@ T_MAPA = 4.4                    # mapa de España con norte y Mediterráneo
 T_NORTE = (4.6, 4.9, 5.2, 5.5)  # caja y sus tres líneas, una a una
 T_MED = (5.8, 6.1, 6.4, 6.7)
 T_CEBO = 7.0
+T_PREGUNTA = 7.5                # «¿Qué cebo os va mejor?» para los comentarios
 T_CIERRE = 11.6                 # tarjeta quieta (≤ 1,8 s); mapa 3 s más (Mikel)
 DUR = 13.4
 
@@ -409,8 +410,30 @@ class Reel:
             if p < 1:
                 capa.putalpha(capa.getchannel("A").point(lambda v: int(v * min(1.0, p * 2.5))))
             im.paste(capa, (int(W / 2 - capa.width / 2), int(1780 - capa.height / 2)), capa)
-        d.text((W / 2, H - 62), "Mismas reglas en las dos costas, salvo la marea · Costa: © OpenStreetMap",
-               font=fuente("normal", 26), fill=CREMA, anchor="mm")
+        # Pregunta para comentar (Mikel), 0,5 s después de los cebos, hasta el cierre.
+        if t >= T_PREGUNTA:
+            p = (t - T_PREGUNTA) / 0.4
+            esc = 0.6 + 0.4 * rebote(p)
+            f = fuente("titulo", 44)
+            txt = "¿Qué cebo os va mejor?"
+            ancho = int(ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(txt, font=f)) + 110
+            capa = Image.new("RGBA", (ancho, 66), (0, 0, 0, 0))
+            dc = ImageDraw.Draw(capa)
+            dc.rounded_rectangle([0, 0, ancho - 1, 65], radius=33, fill=BLANCO, outline=OCRE, width=4)
+            dc.text((28, 33), txt, font=f, fill=NAVY, anchor="lm")
+            # Flecha hacia abajo dibujada (los comentarios), que bota.
+            fx, fy = ancho - 50, 33 + 4 * math.sin(t * 7)
+            dc.line([(fx, fy - 16), (fx, fy + 10)], fill=NAVY, width=6)
+            dc.polygon([(fx - 13, fy + 2), (fx + 13, fy + 2), (fx, fy + 18)], fill=NAVY)
+            capa = capa.resize((max(1, int(capa.width * esc)), max(1, int(capa.height * esc))), Image.BICUBIC)
+            if p < 1:
+                capa.putalpha(capa.getchannel("A").point(lambda v: int(v * min(1.0, p * 2.5))))
+            im.paste(capa, (int(W / 2 - capa.width / 2), int(1862 - capa.height / 2)), capa)
+        # Créditos dentro del mapa, abajo a la derecha (abajo del todo va la pregunta).
+        d = ImageDraw.Draw(im, "RGBA")
+        d.rectangle([0, MAPA_Y0 + MAPA_H - 40, W, MAPA_Y0 + MAPA_H], fill=NAVY + (200,))
+        d.text((W - 24, MAPA_Y0 + MAPA_H - 20), "Mismas reglas en las dos costas, salvo la marea · Costa: © OpenStreetMap",
+               font=fuente("normal", 24), fill=CREMA, anchor="rm")
         return im
 
     def cierre(self):
