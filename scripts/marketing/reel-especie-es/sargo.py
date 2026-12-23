@@ -4,7 +4,7 @@ Curiosidad de especie (el formato que más funciona en los Shorts de pesca:
 dato sorprendente con el nombre en mayúsculas) y, después, cómo lo busca
 nuestro índice en el norte y en el Mediterráneo, LOS DOS A LA VEZ sobre un
 mapa de España (Mikel: denso a propósito, «eso puede generar necesidad de
-verlo dos veces»). 18 s. Perenne: sin fechas ni días de la semana.
+verlo dos veces»). 10,4 s (Mikel: «reduce seg si no hacen falta»). Perenne: sin fechas ni días de la semana.
 
 Datos (verificados, CLAUDE.md «Reel del sargo en invierno»):
 - Hermafroditismo: Mouine et al. (2007), «The reproductive biology of
@@ -21,7 +21,8 @@ Datos (verificados, CLAUDE.md «Reel del sargo en invierno»):
   por debajo del 25 % (el Mediterráneo): es la única diferencia por región
   que tiene el índice, y el mapa no afirma ninguna otra.
 Costa: assets/datos/tierra/es.geojson (© OpenStreetMap contributors, ODbL).
-Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons (datos/especies-fotos.json).
+Vídeo: «Diplodus sargus.ogv», EsMynt (Cambrils Club Natació), CC BY-SA 4.0,
+Wikimedia Commons (clips/especies/commons-sargo-el-cavet.licencia.json).
 Música propia (musica.py, «pesca»).
 
 Uso: python sargo.py SALIDA_DIR  → SALIDA_DIR/sargo.mp4 y sargo-hoja.jpg (2 fps).
@@ -46,15 +47,22 @@ BLANCO = (252, 249, 242)
 TURQUESA = (64, 200, 214)
 L = comun.letras()
 
-# Tiempos (s)
-T_LINEA1, T_LINEA2 = 0.9, 2.3   # las dos líneas del hermafroditismo
-COMPARTIR = (1.0, 4.8)          # pastilla «Mándaselo…»
-T_MAPA = 5.0                    # mapa de España con norte y Mediterráneo
-T_NORTE, T_MED = 5.4, 5.6       # los dos rótulos, casi a la vez (≤ 0,3 s)
-T_CIERRE = 16.2                 # tarjeta quieta (≤ 2 s)
-DUR = 18.0
+# Tiempos (s). Lo mínimo que deja la regla de lectura (0,3 s por palabra):
+# línea 1, 12 palabras, 4 s a la vista; línea 2, 9 palabras, 2,8 s. El mapa
+# va denso a propósito (se vuelve a ver): todo aparece en ~3 s escalonado y
+# queda 1,2 s junto antes del cierre. Siempre hay movimiento (Mikel: «parecía
+# que se quedaba en pausa»).
+T_LINEA1, T_LINEA2 = 0.4, 1.6   # las dos líneas del hermafroditismo
+COMPARTIR = (0.6, 4.1)          # pastilla «Mándaselo…»
+T_MAPA = 4.4                    # mapa de España con norte y Mediterráneo
+T_NORTE = (4.6, 4.9, 5.2, 5.5)  # caja y sus tres líneas, una a una
+T_MED = (5.8, 6.1, 6.4, 6.7)
+T_CEBO = 7.0
+T_CIERRE = 8.6                  # tarjeta quieta (≤ 1,8 s)
+DUR = 10.4
 
-CREDITO_FOTO = "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons"
+CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-sargo-el-cavet.mp4")
+CREDITO_FOTO = "Vídeo: EsMynt (Cambrils Club Natació), CC BY-SA 4.0, Wikimedia Commons"
 CREDITO_DATO = "Estudio: Mouine et al. 2007, Scientia Marina (CSIC) · golfo de Túnez"
 # Rótulos del mapa: solo reglas del índice (ver la cabecera).
 NORTE = ("NORTE", "Cantábrico y Atlántico",
@@ -125,8 +133,54 @@ def es_norte(lon, lat):
     return lon < -5.6 or lat > 42.9
 
 
+def rebote(p):
+    """0→1 con un poco de rebote al final (back-out)."""
+    p = min(1.0, max(0.0, p))
+    c = 1.9
+    return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+
+
+# Rutas (lon, lat) mar adentro por donde nadan los sargos dibujados: decoración,
+# NO son spots ni datos de presencia.
+RUTA_NORTE = [(-9.5, 43.3), (-8.4, 43.75), (-7.0, 43.85), (-5.6, 43.75), (-4.0, 43.65), (-2.4, 43.6)]
+RUTA_OESTE = [(-9.75, 41.2), (-9.75, 42.2), (-9.7, 43.0)]
+RUTA_MED = [(-4.8, 36.35), (-3.0, 36.6), (-1.6, 36.85), (-0.4, 37.6), (0.25, 38.7), (0.3, 39.6), (1.1, 40.7),
+            (2.5, 41.35), (3.35, 41.95)]
+
+
+def punto_ruta(ruta, u):
+    """Punto y rumbo a la fracción u (0-1) de la ruta."""
+    tramos = [math.dist(a, b) for a, b in zip(ruta, ruta[1:])]
+    total = sum(tramos)
+    x = (u % 1.0) * total
+    for (a, b), l in zip(zip(ruta, ruta[1:]), tramos):
+        if x <= l:
+            k = x / l
+            return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), math.atan2(b[1] - a[1], b[0] - a[0])
+        x -= l
+    return ruta[-1], 0.0
+
+
+def icono_sargo(tam=46):
+    """Silueta de sargo dibujada (cuerpo plateado, rayas, mancha negra en la cola)."""
+    im = Image.new("RGBA", (tam * 2, tam), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy = tam * 0.95, tam / 2
+    d.polygon([(cx - tam * 0.62, cy), (cx - tam * 0.98, cy - tam * 0.34), (cx - tam * 0.98, cy + tam * 0.34)],
+              fill=(205, 214, 224, 255))
+    d.ellipse([cx - tam * 0.7, cy - tam * 0.36, cx + tam * 0.72, cy + tam * 0.36], fill=(222, 230, 238, 255),
+              outline=(60, 70, 85, 255), width=2)
+    for k in (-0.3, -0.05, 0.2, 0.45):
+        x = cx + tam * k
+        d.line([(x, cy - tam * 0.3), (x, cy + tam * 0.3)], fill=(70, 80, 95, 200), width=3)
+    d.ellipse([cx - tam * 0.66, cy - tam * 0.1, cx - tam * 0.46, cy + tam * 0.1], fill=(15, 15, 20, 255))
+    d.ellipse([cx + tam * 0.42, cy - tam * 0.12, cx + tam * 0.56, cy + tam * 0.02], fill=(20, 20, 25, 255))
+    return im
+
+
 class Mapa:
     def __init__(self):
+        import random
         g = json.load(open(os.path.join(RAIZ, "assets", "datos", "tierra", "es.geojson")))
         self.anillos = []
         for f in g["features"]:
@@ -134,71 +188,147 @@ class Mapa:
             polis = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
             for poli in polis:
                 r = poli[0]
-                if any(LON0 < x < LON1 and LAT0 < y < LAT1 for x, y in r):
+                if any(LON0 - 3 < x < LON1 + 3 and LAT0 - 3 < y < LAT1 + 3 for x, y in r):
                     # África (llega muy al sur) se dibuja, pero su costa no se colorea.
                     self.anillos.append((r, min(y for _, y in r) > 35.0))
-
-    def px(self, lon, lat, esc=1.0):
-        # Equirectangular con cos(40°), centrado en el hueco del mapa.
-        k = math.cos(math.radians(40))
-        ancho = (LON1 - LON0) * k
-        alto = LAT1 - LAT0
-        s = min(W / ancho, MAPA_H / alto) * esc
-        cx, cy = (LON0 + LON1) / 2, (LAT0 + LAT1) / 2
-        return W / 2 + (lon - cx) * k * s, MAPA_Y0 + MAPA_H / 2 - (lat - cy) * s
-
-    def render(self, im, t):
-        capa = Image.new("RGB", (W, MAPA_H), im.getpixel((0, MAPA_Y0)))
-        self._dibujar(capa, t)
-        im.paste(capa, (0, MAPA_Y0))
-
-    def _dibujar(self, im, t):
-        d = ImageDraw.Draw(im, "RGBA")
-        esc = 1.0 + 0.03 * suave((t - T_MAPA) / (T_CIERRE - T_MAPA))
-        k = aparece(t, T_MAPA + 0.1, 0.5)
-        for r, _ in self.anillos:
-            pts = [(a, b - MAPA_Y0) for a, b in (self.px(x, y, esc) for x, y in r)]
-            if len(pts) > 2:
-                d.polygon(pts, fill=CREMA)
-        # Costa coloreada: ocre el norte (la marea cuenta), turquesa el Mediterráneo.
+        # Tramos de costa de España/Portugal coloreados (ocre norte, turquesa Mediterráneo).
+        self.tramos = {OCRE: [], TURQUESA: []}
         for r, colorear in self.anillos:
             if not colorear:
                 continue
             for (x0, y0), (x1, y1) in zip(r, r[1:]):
-                if not (LON0 < x0 < LON1 and LAT0 < y0 < LAT1):
-                    continue
-                if not (-9.5 < x0 < 4.5 and 35.9 < y0 < 43.9):
+                if not (-9.6 < x0 < 4.5 and 35.9 < y0 < 43.9):
                     continue
                 if (-1.8 < x0 < 0 and y0 > 43.36) or (x0 > 3.1 and y0 > 42.45):
                     continue  # costa de Francia
-                c = OCRE if es_norte(x0, y0) else TURQUESA
-                (a0, b0), (a1, b1) = self.px(x0, y0, esc), self.px(x1, y1, esc)
-                d.line([(a0, b0 - MAPA_Y0), (a1, b1 - MAPA_Y0)], fill=c + (int(255 * k),), width=7)
-        return esc
+                self.tramos[OCRE if es_norte(x0, y0) else TURQUESA].append(((x0, y0), (x1, y1)))
+        rnd = random.Random(5)
+        todos = self.tramos[OCRE] + self.tramos[TURQUESA]
+        self.chispas = [(rnd.choice(todos)[0], rnd.random() * 6.28) for _ in range(70)]
+        self.olas = [(rnd.random() * (W + 300), rnd.random() * MAPA_H, 40 + rnd.random() * 70, rnd.random() * 6.28,
+                      0.6 + rnd.random() * 0.8) for _ in range(170)]
+        self.pez = icono_sargo()
+        # Peces: (ruta, fase, velocidad en vueltas/s)
+        self.peces = [(RUTA_NORTE, 0.05, 0.10), (RUTA_NORTE, 0.45, 0.10), (RUTA_NORTE, 0.8, 0.09),
+                      (RUTA_OESTE, 0.3, 0.16), (RUTA_MED, 0.1, 0.06), (RUTA_MED, 0.35, 0.065),
+                      (RUTA_MED, 0.62, 0.06), (RUTA_MED, 0.85, 0.055)]
+        mar = Image.new("RGB", (1, MAPA_H))
+        for yy in range(MAPA_H):
+            k = yy / MAPA_H
+            mar.putpixel((0, yy), (int(14 + 10 * k), int(52 + 30 * k), int(104 + 40 * k)))
+        self.mar = mar.resize((W, MAPA_H))
+        tierra = Image.new("RGB", (1, MAPA_H))
+        for yy in range(MAPA_H):
+            k = yy / MAPA_H
+            tierra.putpixel((0, yy), (int(246 - 6 * k), int(228 - 22 * k), int(188 - 34 * k)))
+        self.tierra = tierra.resize((W, MAPA_H))
+        self.cam = (1.0, 0.0, 0.0)
+
+    def camara(self, t):
+        # Acercamiento y deriva lentos y continuos durante todo el mapa (Ken Burns).
+        u = max(0.0, (t - T_MAPA) / (T_CIERRE - T_MAPA))
+        self.cam = (1.0 + 0.08 * u, -26 * u, 34 + 6 * u)
+
+    def px(self, lon, lat):
+        esc, dx, dy = self.cam
+        k = math.cos(math.radians(40))
+        s = min(W / ((LON1 - LON0) * k), MAPA_H / (LAT1 - LAT0)) * esc
+        cx, cy = (LON0 + LON1) / 2, (LAT0 + LAT1) / 2
+        return W / 2 + (lon - cx) * k * s + dx, MAPA_Y0 + MAPA_H / 2 - (lat - cy) * s + dy
+
+    def render(self, im, t):
+        from PIL import ImageChops, ImageFilter
+        self.camara(t)
+        loc = lambda lon, lat: (lambda p: (p[0], p[1] - MAPA_Y0))(self.px(lon, lat))  # noqa: E731
+        capa = self.mar.copy()
+        d = ImageDraw.Draw(capa, "RGBA")
+        # Mar que se mueve: estelas onduladas que avanzan y brillan.
+        for x, y, l, f, v in self.olas:
+            xx = (x - t * 60 * v) % (W + 300) - 150
+            yy = y + 6 * math.sin(t * 1.7 + f)
+            a = int(40 + 45 * (0.5 + 0.5 * math.sin(t * 2.3 + f)))
+            pts = [(xx + i * l / 6, yy + 5 * math.sin(i * 0.9 + t * 3 + f)) for i in range(7)]
+            d.line(pts, fill=(150, 205, 235, a), width=3)
+        # Tierra cálida con relieve suave (sombra hacia la costa).
+        masc = Image.new("L", (W, MAPA_H), 0)
+        dm = ImageDraw.Draw(masc)
+        for r, _ in self.anillos:
+            pts = [loc(x, y) for x, y in r]
+            if len(pts) > 2:
+                dm.polygon(pts, fill=255)
+        borde = masc.filter(ImageFilter.GaussianBlur(14))
+        tierra = ImageChops.multiply(self.tierra, Image.merge("RGB", [borde.point(lambda v: 205 + v * 50 // 255)] * 3))
+        capa.paste(tierra, (0, 0), masc)
+        # Costas que brillan y laten.
+        lineas = Image.new("RGBA", (W, MAPA_H), (0, 0, 0, 0))
+        dl = ImageDraw.Draw(lineas)
+        for c, tramos in self.tramos.items():
+            for a, b in tramos:
+                dl.line([loc(*a), loc(*b)], fill=c + (255,), width=7)
+        pulso = 0.55 + 0.45 * math.sin(t * 4.2)
+        brillo = lineas.filter(ImageFilter.GaussianBlur(11))
+        brillo.putalpha(brillo.getchannel("A").point(lambda v: min(255, int(v * (1.6 + 1.2 * pulso)))))
+        capa.paste(brillo, (0, 0), brillo)
+        capa.paste(lineas, (0, 0), lineas)
+        d = ImageDraw.Draw(capa, "RGBA")
+        # Chispas de espuma a lo largo de la costa.
+        for (lon, lat), f in self.chispas:
+            a = max(0.0, math.sin(t * 3.1 + f)) ** 3
+            if a > 0.05:
+                x, y = loc(lon, lat)
+                r = 3 + 5 * a
+                d.line([(x - r, y), (x + r, y)], fill=(255, 255, 255, int(255 * a)), width=2)
+                d.line([(x, y - r), (x, y + r)], fill=(255, 255, 255, int(255 * a)), width=2)
+        # Sargos dibujados nadando junto a las dos costas.
+        for ruta, fase, vel in self.peces:
+            (lon, lat), rumbo = punto_ruta(ruta, fase + t * vel)
+            x, y = loc(lon, lat)
+            y += 4 * math.sin(t * 6 + fase * 10)
+            ang = math.degrees(rumbo)
+            p = self.pez
+            if abs(ang) > 90:
+                p = p.transpose(Image.FLIP_LEFT_RIGHT)
+                ang = ang - 180 if ang > 0 else ang + 180
+            p = p.rotate(ang, expand=True, resample=Image.BICUBIC)
+            capa.paste(p, (int(x - p.width / 2), int(y - p.height / 2)), p)
+        im.paste(capa, (0, MAPA_Y0))
 
 
-def rotulo(im, caja, titulo, sub, lineas, color, a):
-    if a <= 0:
+def rotulo(im, caja, titulo, sub, lineas, color, t, tiempos):
+    """Caja que entra con un rebote y líneas que aparecen una a una."""
+    t0 = tiempos[0]
+    if t < t0:
         return
-    d = ImageDraw.Draw(im, "RGBA")
     x0, y0, x1, y1 = caja
-    d.rounded_rectangle(caja, radius=26, fill=NAVY + (int(238 * a),), outline=color + (int(255 * a),), width=5)
-    al = int(255 * a)
-    y = y0 + 22
+    capa = Image.new("RGBA", (x1 - x0 + 10, y1 - y0 + 10), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa, "RGBA")
+    d.rounded_rectangle([0, 0, x1 - x0, y1 - y0], radius=26, fill=NAVY + (238,), outline=color + (255,), width=5)
     ft = fuente("titulo", 54)
-    d.text((x0 + 30, y), titulo, font=ft, fill=color + (al,), anchor="lt")
+    d.text((30, 22), titulo, font=ft, fill=color, anchor="lt")
     if sub:
-        d.text((x0 + 48 + d.textlength(titulo, font=ft), y + 18), sub, font=fuente("negrita", 34),
-               fill=CREMA + (al,), anchor="lt")
-    y += 76
-    for ln in lineas:
-        d.text((x0 + 30, y), ln, font=fuente("negrita", 44), fill=BLANCO + (al,), anchor="lt")
+        d.text((48 + d.textlength(titulo, font=ft), 40), sub, font=fuente("negrita", 34), fill=CREMA, anchor="lt")
+    y = 98
+    for ln, tl in zip(lineas, tiempos[1:]):
+        a = aparece(t, tl, 0.25)
+        if a > 0:
+            d.text((30 + 30 * (1 - a), y), ln, font=fuente("negrita", 44), fill=BLANCO + (int(255 * a),), anchor="lt")
         y += 56
+    p = (t - t0) / 0.45
+    esc = 0.6 + 0.4 * rebote(p)
+    if p < 1:
+        capa = capa.resize((max(1, int(capa.width * esc)), max(1, int(capa.height * esc))), Image.BICUBIC)
+        capa.putalpha(capa.getchannel("A").point(lambda v: int(v * min(1.0, p * 2.5))))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    im.paste(capa, (int(cx - capa.width / 2 + 5 * (1 - esc)), int(cy - capa.height / 2)), capa)
 
 
 class Reel:
-    def __init__(self, foto):
-        self.foto = foto
+    def __init__(self):
+        # Fotogramas del clip (1080x760, 30 fps, 4 s), en memoria.
+        crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", CLIP, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                               check=True, capture_output=True).stdout
+        n = W * 760 * 3
+        self.clip = [crudo[k:k + n] for k in range(0, len(crudo) - n + 1, n)]
         self.mapa = Mapa()
 
     def banda(self, im, titulo, sub, alto=430, tam=92):
@@ -208,12 +338,9 @@ class Reel:
         centrado(d, y + 18, sub, fuente("negrita", 42), OCRE)
 
     def pez(self, im, t, y0=430, alto=760):
-        esc = (alto / self.foto.height) * (1.02 + 0.015 * t)
-        fw, fh = int(self.foto.width * esc), int(self.foto.height * esc)
-        f = self.foto.resize((fw, fh), Image.LANCZOS)
-        cx = min(max(fw * (0.52 - 0.004 * t), W / 2), fw - W / 2)
-        cy = fh / 2
-        im.paste(f.crop((int(cx - W / 2), int(cy - alto / 2), int(cx + W / 2), int(cy + alto / 2))), (0, y0))
+        # El clip de 4 s estirado a lo que dura el gancho (≈ 0,9×, no se nota).
+        k = min(len(self.clip) - 1, int(t / T_MAPA * len(self.clip)))
+        im.paste(Image.frombytes("RGB", (W, alto), self.clip[k]), (0, y0))
         d = ImageDraw.Draw(im, "RGBA")
         f24 = fuente("normal", 26)
         w = d.textlength(CREDITO_FOTO, font=f24)
@@ -250,22 +377,32 @@ class Reel:
         d.rectangle([0, 0, W, 300], fill=NAVY)
         y = centrado(d, 46, "En invierno, búscalo así", fuente("titulo", 84), BLANCO, inter=1.04)
         centrado(d, y + 10, "según nuestro índice para el sargo", fuente("negrita", 44), OCRE)
-        # Norte arriba (sobre el Cantábrico), Mediterráneo abajo (bajo la costa sur y este).
-        rotulo(im, (40, 320, W - 40, 600), *NORTE, OCRE, aparece(t, T_NORTE))
-        rotulo(im, (40, 1440, W - 40, 1720), *MED, TURQUESA, aparece(t, T_MED))
-        # Líneas guía de cada rótulo a su costa.
-        a = int(255 * aparece(t, T_MED))
+        # Líneas guía de cada rótulo a su costa (detrás de las cajas).
+        a = int(255 * aparece(t, T_NORTE[0]))
         if a:
             xn, yn = self.mapa.px(-4.5, 43.45)
             d.line([(xn, 600), (xn, yn)], fill=OCRE + (a,), width=5)
             d.ellipse([xn - 12, yn - 12, xn + 12, yn + 12], fill=OCRE + (a,))
+        a = int(255 * aparece(t, T_MED[0]))
+        if a:
             xm, ym = self.mapa.px(-0.35, 39.4)
             d.line([(xm + 30, 1440), (xm + 30, ym), (xm, ym)], fill=TURQUESA + (a,), width=5)
             d.ellipse([xm - 12, ym - 12, xm + 12, ym + 12], fill=TURQUESA + (a,))
-        a = int(255 * aparece(t, T_MED))
-        if a:
-            d.rounded_rectangle([40, 1740, W - 40, 1820], radius=40, fill=OCRE + (a,))
-            d.text((W / 2, 1780), CEBOS, font=fuente("titulo", 46), fill=NAVY + (a,), anchor="mm")
+        # Norte arriba (sobre el Cantábrico), Mediterráneo abajo; las líneas, una a una.
+        rotulo(im, (40, 320, W - 40, 600), *NORTE, OCRE, t, T_NORTE)
+        rotulo(im, (40, 1440, W - 40, 1720), *MED, TURQUESA, t, T_MED)
+        # Cebos: entran con rebote y luego laten un poco.
+        if t >= T_CEBO:
+            p = (t - T_CEBO) / 0.45
+            esc = (0.6 + 0.4 * rebote(p)) * (1 + 0.025 * math.sin((t - T_CEBO) * 5))
+            capa = Image.new("RGBA", (W - 80, 80), (0, 0, 0, 0))
+            dc = ImageDraw.Draw(capa)
+            dc.rounded_rectangle([0, 0, W - 81, 79], radius=40, fill=OCRE)
+            dc.text(((W - 80) / 2, 40), CEBOS, font=fuente("titulo", 46), fill=NAVY, anchor="mm")
+            capa = capa.resize((int(capa.width * esc), int(capa.height * esc)), Image.BICUBIC)
+            if p < 1:
+                capa.putalpha(capa.getchannel("A").point(lambda v: int(v * min(1.0, p * 2.5))))
+            im.paste(capa, (int(W / 2 - capa.width / 2), int(1780 - capa.height / 2)), capa)
         d.text((W / 2, H - 62), "Mismas reglas en las dos costas, salvo la marea · Costa: © OpenStreetMap",
                font=fuente("normal", 26), fill=CREMA, anchor="mm")
         return im
@@ -285,8 +422,7 @@ class Reel:
 def main():
     sal = sys.argv[1]
     os.makedirs(sal, exist_ok=True)
-    foto = Image.open(os.path.join(RAIZ, "assets", "img", "especies", "sargo.webp")).convert("RGB")
-    reel = Reel(foto)
+    reel = Reel()
     if os.environ.get("SOLO"):
         for t in map(float, os.environ["SOLO"].split(",")):
             reel.fotograma(t).save(os.path.join(sal, f"f{t:05.2f}.png"))
@@ -308,7 +444,7 @@ def main():
             p.stdin.write(reel.fotograma(t).tobytes())
     p.stdin.close()
     p.wait()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=2,scale=216:384,tile=8x5",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=2,scale=216:384,tile=7x3",
                     "-frames:v", "1", "-q:v", "3", os.path.join(sal, "sargo-hoja.jpg")], check=True)
     print(mp4)
 

@@ -12,30 +12,33 @@ Formato de los Shorts de especie que más funcionan en la competencia (dato
 sorprendente con el nombre en MAYÚSCULAS; los suyos de anuncio de la app se
 quedan en 5-7k). `scripts/marketing/reel-especie-es/sargo.py` (sin IA,
 perenne: sin fechas ni días) → `assets/marketing/reels/2026-12-28-sargo.mp4`
-+ hoja. **18 s** (Mikel: «a ver si lo puedes bajar a 18 seg»):
-- 0-5 s: «SARGO: algunos machos acaban siendo hembras» sobre la foto de la
-  ficha (Diego Delso, CC BY-SA 4.0); «Es hermafrodita: parte de los machos se
-  transforman en hembras al crecer» / «Por eso, entre los sargos grandes
-  dominan las hembras» (Mikel: «Se han visto…» no sonaba científico).
-  Pastilla «Mándaselo a quien pesca contigo» de 1 a 4,8 s.
-- 5-16,2 s: **mapa de España con norte y Mediterráneo a la vez** (Mikel: denso
-  a propósito, «eso puede generar necesidad de verlo dos veces»). Costa de
-  `assets/datos/tierra/es.geojson` (OSM, ODbL), ocre la atlántica y turquesa
-  la mediterránea; los dos rótulos con 0,2 s de diferencia; debajo, «Cebo:
-  gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha; no los
-  separa por región). Todo sale de las reglas del índice para el sargo, y la
-  ÚNICA diferencia por región que tiene es la marea (se ignora con menos del
-  25 % de 2,5 m de rango): no se afirma ninguna otra. «Bocanas y espigones»
-  se descartó por no estar en los datos; puntos de spots de roca tampoco
-  (`tipo-fondo.json` tiene 17 spots con roca y solo 1 en el Mediterráneo:
-  daría a entender que el sargo es del norte).
-- 16,2-18 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
++ hoja. **10,4 s** (Mikel: «reduce seg si no hacen falta»: cada tramo al
+mínimo de la regla de lectura, 0,3 s por palabra):
+- 0-4,4 s: «SARGO: algunos machos acaban siendo hembras» sobre **vídeo real**
+  de sargos («Diplodus sargus.ogv», EsMynt / Cambrils Club Natació, CC BY-SA
+  4.0, Wikimedia Commons; recorte en `scripts/marketing/clips/especies/` con su
+  `.licencia.json`, fuera de `stock/` para que no entre en la rotación de los
+  robots). «Es hermafrodita: parte de los machos se transforman en hembras al
+  crecer» (0,4 s) / «Por eso, entre los sargos grandes dominan las hembras»
+  (1,6 s). Pastilla «Mándaselo a quien pesca contigo» de 0,6 a 4,1 s.
+- 4,4-8,6 s: **mapa de España con norte y Mediterráneo a la vez** (denso a
+  propósito, «eso puede generar necesidad de verlo dos veces»), **siempre en
+  movimiento** (Mikel: «parecía que se quedaba en pausa»): acercamiento
+  continuo, mar con estelas, costas que laten (ocre la atlántica, turquesa la
+  mediterránea), chispas de espuma y sargos dibujados nadando (decoración, no
+  spots). Las cajas entran con rebote y sus líneas una a una en ~3 s; luego
+  «Cebo: gusana · lapa · mejillón · cangrejo» (campo `cebos` de la ficha, sin
+  separación por región). Costa de `assets/datos/tierra/es.geojson` (OSM, ODbL).
+  Todo sale de las reglas del índice para el sargo; la ÚNICA diferencia por
+  región que tiene es la marea (se ignora con menos del 25 % de 2,5 m de
+  rango): no se afirma otra. «Bocanas y espigones» se descartó (no está en los
+  datos), y los puntos de spots de roca también (17, solo 1 mediterráneo).
+- 8,6-10,4 s: cierre «Guárdalo para tu próxima salida · Enlace en la bio».
 
 Fuente de los datos científicos: Mouine et al. 2007, Scientia Marina 71(3)
 (CSIC), doi 10.3989/scimar.2007.71n3461 — sargo del **Mediterráneo** (golfo
-de Túnez); en el Atlántico norte el mismo artículo lo explica por otra vía.
-Nunca FishBase/FAO ni contenido de apps de la competencia como fuente. Solo
-sale a mano (`soloManual`).
+de Túnez). Nunca FishBase/FAO ni contenido de apps de la competencia como
+fuente. Solo sale a mano (`soloManual`).
 
 ## Alta con Google primero, también dentro de Instagram (2026-12-22, Mikel: «hazlo hoy»)
 
