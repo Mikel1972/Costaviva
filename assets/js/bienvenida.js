@@ -105,7 +105,12 @@ export function buscarSpots(texto, spots, centro = null, max = 8) {
 }
 
 // --- Paso 1: ubicación, lugares y zonas (2026-12-22) -----------------------
-export const MAX_KM_CERCA = 50;
+// Más lejos que esto del spot más cercano = tierra adentro: la lista se titula
+// «La costa más cercana a…» (2026-12-23, Mikel: «si pongo una ubicación que no
+// esté en costa, debe sugerirme la más cercana en costa»).
+export const KM_INTERIOR = 15;
+// Una zona sale en «O elige tu zona» si tiene algún spot a esta distancia.
+export const KM_ZONA = 150;
 export const OPCIONES_GPS = Object.freeze({ enableHighAccuracy: false, timeout: 20000, maximumAge: 30 * 60e3 });
 
 // Zonas para elegir a mano (centros aproximados en la costa).
@@ -133,16 +138,49 @@ export const ZONAS = [
 ];
 export const nombreZona = (z, idioma) => z?.[idioma] || z?.es || "";
 
-// Solo las zonas con algún spot a ≤ maxKm de su centro; las de NZ, también
-// si se pide (sus spots llegan al elegirla, /prevision?region=nz).
-export function zonasConSpots(spots, { conNz = false, maxKm = MAX_KM_CERCA, zonas = ZONAS } = {}) {
+// Las zonas que tienen spots (alguno a ≤ maxKm de su centro); las de NZ,
+// también si se pide (sus spots llegan al elegirla, /prevision?region=nz).
+export function zonasConSpots(spots, { conNz = false, maxKm = KM_ZONA, zonas = ZONAS } = {}) {
   const lista = normalizarSpots(spots);
   return zonas.filter((z) => (z.nz && conNz) || lista.some((s) => distanciaKm(z, s) <= maxKm));
 }
 
+// Ciudades de interior cerca de nuestras costas (2026-12-23): no están en
+// pueblos-costa.json (solo pueblos con mar abierto a ≤ 2 km) y son lo que más
+// se escribirá; así no hace falta /geocodificar. Coordenadas del centro de la
+// ciudad redondeadas a 0,01° (≈ 1 km), comprobables en fuentes oficiales: el
+// Nomenclátor Geográfico de Municipios del IGN (España), la CAOP de la DGT
+// (Portugal) y el NZ Gazetteer de LINZ (Nueva Zelanda). Para elegir la costa
+// más cercana basta esa precisión. [nombre, lat, lon, país]
+export const CIUDADES_INTERIOR = [
+  ["Vitoria-Gasteiz", 42.85, -2.67, "ES"], ["Bilbao", 43.26, -2.93, "ES"], ["Pamplona", 42.82, -1.64, "ES"],
+  ["Burgos", 42.34, -3.70, "ES"], ["Logroño", 42.47, -2.45, "ES"], ["León", 42.60, -5.57, "ES"],
+  ["Oviedo", 43.36, -5.85, "ES"], ["Torrelavega", 43.35, -4.05, "ES"], ["Ponferrada", 42.55, -6.60, "ES"],
+  ["Lugo", 43.01, -7.56, "ES"], ["Ourense", 42.34, -7.86, "ES"], ["Santiago de Compostela", 42.88, -8.54, "ES"],
+  ["Palencia", 42.01, -4.53, "ES"], ["Valladolid", 41.65, -4.72, "ES"], ["Zamora", 41.50, -5.75, "ES"],
+  ["Salamanca", 40.97, -5.66, "ES"], ["Soria", 41.76, -2.46, "ES"], ["Segovia", 40.95, -4.12, "ES"],
+  ["Ávila", 40.66, -4.70, "ES"], ["Madrid", 40.42, -3.70, "ES"], ["Guadalajara", 40.63, -3.17, "ES"],
+  ["Toledo", 39.86, -4.02, "ES"], ["Cuenca", 40.07, -2.14, "ES"], ["Ciudad Real", 38.99, -3.93, "ES"],
+  ["Albacete", 38.99, -1.86, "ES"], ["Zaragoza", 41.65, -0.88, "ES"], ["Huesca", 42.14, -0.41, "ES"],
+  ["Teruel", 40.34, -1.11, "ES"], ["Lleida", 41.62, 0.62, "ES"], ["Girona", 41.98, 2.82, "ES"],
+  ["Cáceres", 39.47, -6.37, "ES"], ["Badajoz", 38.88, -6.97, "ES"], ["Sevilla", 37.39, -5.98, "ES"],
+  ["Córdoba", 37.88, -4.78, "ES"], ["Jaén", 37.77, -3.79, "ES"], ["Granada", 37.18, -3.60, "ES"],
+  ["Jerez de la Frontera", 36.69, -6.14, "ES"], ["Antequera", 37.02, -4.56, "ES"], ["Murcia", 37.98, -1.13, "ES"],
+  ["Lorca", 37.68, -1.70, "ES"], ["Elche", 38.27, -0.70, "ES"],
+  ["Braga", 41.55, -8.42, "PT"], ["Guimarães", 41.44, -8.29, "PT"], ["Vila Real", 41.30, -7.75, "PT"],
+  ["Bragança", 41.81, -6.76, "PT"], ["Viseu", 40.66, -7.91, "PT"], ["Guarda", 40.54, -7.27, "PT"],
+  ["Coimbra", 40.21, -8.43, "PT"], ["Leiria", 39.74, -8.81, "PT"], ["Castelo Branco", 39.82, -7.49, "PT"],
+  ["Santarém", 39.24, -8.69, "PT"], ["Portalegre", 39.29, -7.43, "PT"], ["Évora", 38.57, -7.91, "PT"],
+  ["Beja", 38.02, -7.86, "PT"],
+  ["Hamilton", -37.79, 175.28, "NZ"], ["Rotorua", -38.14, 176.25, "NZ"], ["Taupō", -38.69, 176.07, "NZ"],
+  ["Palmerston North", -40.35, 175.61, "NZ"], ["Queenstown", -45.03, 168.66, "NZ"],
+];
+const LUGARES_INTERIOR = CIUDADES_INTERIOR.map(([nombre, lat, lon, pais]) => ({ id: `ciudad:${pais}:${nombre}`, tipo: "pueblo", nombre, lat, lon, pais }));
+
 // Lo escrito en el buscador:
 //   { tipo: "spots", lista }  algún spot nuestro se llama así;
-//   { tipo: "lugar", lugar }  no, pero es un pueblo de costa (sus spots
+//   { tipo: "lugar", lugar }  no, pero es un pueblo de costa o una ciudad
+//                             de CIUDADES_INTERIOR (sus spots
 //                             más cercanos los da spotsCercanos);
 //   { tipo: "nada" }          ni lo uno ni lo otro (queda /geocodificar);
 //   { tipo: "vacio" }         menos de 2 letras.
@@ -154,14 +192,14 @@ export function interpretarBusqueda(texto, spots, pueblos = [], centro = null) {
   const lista = buscarSpots(texto, spots, centro);
   if (lista.length) return { tipo: "spots", lista };
   if (q.length >= 3) {
-    const p = buscarLugares(texto, pueblos, { centro, max: 5 }).find((l) => l.rango <= 1);
+    const p = buscarLugares(texto, [...LUGARES_INTERIOR, ...pueblos], { centro, max: 5 }).find((l) => l.rango <= 1);
     if (p) return { tipo: "lugar", lugar: { nombre: p.nombre, lat: p.lat, lon: p.lon } };
   }
   return { tipo: "nada" };
 }
 
-// Los spots más cercanos a un lugar y si el primero queda lejos (> maxKm).
-export function cercanosA(spots, lugar, { n = MAX_CERCA, maxKm = MAX_KM_CERCA } = {}) {
+// Los spots más cercanos a un lugar y si está tierra adentro (el primero a > maxKm).
+export function cercanosA(spots, lugar, { n = MAX_CERCA, maxKm = KM_INTERIOR } = {}) {
   const lista = spotsCercanos(spots, lugar, n);
   return { lista, lejos: lista.length > 0 && lista[0].km > maxKm };
 }
@@ -374,7 +412,8 @@ export function abrirBienvenida(opc) {
   function htmlLista(lista, conKm = true) {
     return lista.map((s) => `<li><button type="button" class="bv-spot" data-slug="${esc(s.slug)}"><span class="bv-spot-nombre">${esc(s.nombre)}</span><span class="bv-spot-km">${conKm ? esc(km(s.km)) : ""}</span></button></li>`).join("");
   }
-  const notaLejos = (r, lugar) => (r.lejos ? t("bienvenida.p1_lejos", { lugar, d: km(r.lista[0].km) }) : "");
+  // Tierra adentro: «La costa más cercana a <lugar>» (o «a ti»); si no, el título de siempre.
+  const tituloCosta = (c, lugar, normal) => (c.lejos ? (lugar ? t("bienvenida.p1_costa_de", { lugar }) : t("bienvenida.p1_costa_ti")) : normal);
   function pintarZonas() {
     const ul = raiz.querySelector("#bvZonas");
     if (!ul) return;
@@ -390,7 +429,7 @@ export function abrirBienvenida(opc) {
     const nota = raiz.querySelector("#bvNota");
     const geoBoton = raiz.querySelector("#bvGeo");
     if (!caja) return;
-    let lista = [], tit = "", txt = "", origen = "cerca", conGeo = false;
+    let lista = [], tit = "", txt = "", origen = "cerca", conGeo = false, sinKm = false;
     const r = interpretarBusqueda(q, S.spots, S.pueblos, S.centro);
     if (r.tipo === "spots") {
       lista = r.lista; tit = t("bienvenida.p1_resultados"); origen = "busqueda";
@@ -400,19 +439,21 @@ export function abrirBienvenida(opc) {
       if (lugar) {
         const c = cercanosA(S.spots, lugar);
         lista = c.lista; origen = "lugar";
-        tit = t("bienvenida.p1_no_spot", { lugar: r.tipo === "lugar" ? lugar.nombre : q.trim() });
-        txt = notaLejos(c, r.tipo === "lugar" ? lugar.nombre : q.trim());
+        const nombre = r.tipo === "lugar" ? lugar.nombre : q.trim();
+        tit = tituloCosta(c, nombre, t("bienvenida.p1_no_spot", { lugar: nombre }));
       } else if (S.cargando || (!S.pueblos.length && S.cargandoPueblos)) txt = t("bienvenida.p1_cargando");
       else if (geo?.buscando) txt = t("bienvenida.p1_geo_buscando", { texto: q.trim() });
       else if (geo?.error) txt = t(geo.error === "no_encontrado" ? "bienvenida.p1_geo_nada" : "bienvenida.p1_geo_error", { texto: q.trim() });
       else { txt = t("bienvenida.p1_nada"); conGeo = q.trim().length >= 3; }
     } else if (S.vista) {
       const c = cercanosA(S.spots, S.vista.centro);
-      lista = c.lista; origen = S.vista.origen; tit = lista.length ? S.vista.titulo : "";
+      lista = c.lista; origen = S.vista.origen; tit = lista.length ? tituloCosta(c, S.vista.lugar, S.vista.titulo) : "";
+      sinKm = origen === "zona" && !c.lejos;
       txt = S.cargando ? t("bienvenida.p1_cargando") : S.vista.nota || "";
     } else {
-      lista = spotsCercanos(S.spots, S.centro);
-      tit = lista.length ? t("bienvenida.p1_cerca") : "";
+      const c = cercanosA(S.spots, S.centro);
+      lista = c.lista;
+      tit = lista.length ? tituloCosta(c, null, t("bienvenida.p1_cerca")) : "";
       txt = S.cargando ? t("bienvenida.p1_cargando") : lista.length ? "" : t("bienvenida.p1_sin_centro");
     }
     titulo.textContent = tit;
@@ -422,7 +463,7 @@ export function abrirBienvenida(opc) {
     geoBoton.hidden = !conGeo;
     if (conGeo) geoBoton.textContent = t("bienvenida.p1_geo_boton", { texto: q.trim() });
     caja.dataset.origen = origen;
-    caja.innerHTML = htmlLista(lista, origen !== "zona");
+    caja.innerHTML = htmlLista(lista, !sinKm);
     pintarZonas();
   }
   async function buscarFuera() {
@@ -444,6 +485,8 @@ export function abrirBienvenida(opc) {
     caja.hidden = !tipo;
     caja.innerHTML = tipo ? `<p class="bv-ayuda-titulo">${esc(t("bienvenida.p1_gps_denegado"))}</p><p>${esc(t(`bienvenida.p1_ayuda_${tipo}`))}</p><p>${esc(t("bienvenida.p1_ayuda_mientras"))}</p>` : "";
   }
+  const vistaAprox = (a, nota = "") => ({ origen: "aprox", centro: a, lugar: a.nombre, nota,
+    titulo: a.nombre ? t("bienvenida.p1_cerca_aprox", { lugar: a.nombre }) : t("bienvenida.p1_cerca") });
   async function usarGps(boton) {
     boton.disabled = true;
     boton.textContent = t("bienvenida.p1_gps_buscando");
@@ -457,15 +500,15 @@ export function abrirBienvenida(opc) {
       S.centro = { lat: g.lat, lon: g.lon };
       escribirLS(CLAVE_CENTRO, JSON.stringify({ lat: g.lat, lon: g.lon, origen: "gps" }));
       if (g.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, g)]);
-      vista = { origen: "gps", centro: S.centro, titulo: t("bienvenida.p1_cerca") };
+      vista = { origen: "gps", centro: S.centro, lugar: null, titulo: t("bienvenida.p1_cerca") };
     } else if (g.error === "denegado") {
       mostrarAyuda(tipoAyudaGps(navigator.userAgent));
     } else {
-      // Sin fijar la posición a tiempo: la zona de la conexión, si cae en la costa.
+      // Sin fijar la posición a tiempo: la zona de la conexión (también tierra
+      // adentro: entonces, la costa más cercana a ella).
       const a = await ubicacionAproximada();
-      if (a && !cercanosA(S.spots, a).lejos && cercanosA(S.spots, a).lista.length) {
-        vista = { origen: "aprox", centro: a, titulo: a.nombre ? t("bienvenida.p1_cerca_aprox", { lugar: a.nombre }) : t("bienvenida.p1_cerca"), nota: t("bienvenida.p1_gps_aprox") };
-      } else mostrarError(t("bienvenida.p1_gps_error"));
+      if (a && cercanosA(S.spots, a).lista.length) vista = vistaAprox(a, t("bienvenida.p1_gps_aprox"));
+      else mostrarError(t("bienvenida.p1_gps_error"));
     }
     boton.disabled = false;
     boton.textContent = t("bienvenida.p1_gps");
@@ -484,13 +527,13 @@ export function abrirBienvenida(opc) {
         <label class="bv-etiqueta" for="bvBuscar">${esc(t("bienvenida.p1_buscar"))}</label>
         <input type="search" id="bvBuscar" class="bv-buscar" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${esc(t("bienvenida.p1_buscar_ph"))}">
       </form>
+      <button type="button" class="bv-boton principal" id="bvGeo" hidden></button>
       <button type="button" class="bv-boton" id="bvGps">${esc(t("bienvenida.p1_gps"))}</button>
       <div class="bv-ayuda" id="bvAyuda" role="alert" hidden></div>
       <p class="bv-error" id="bvError" role="alert" hidden></p>
       <h3 class="bv-lista-titulo" id="bvListaTitulo" hidden></h3>
       <ul class="bv-lista" id="bvLista" aria-live="polite"></ul>
       <p class="bv-nota" id="bvNota" role="status" hidden></p>
-      <button type="button" class="bv-boton" id="bvGeo" hidden></button>
       <div class="bv-zonas-bloque" id="bvZonasBloque" hidden>
         <h3 class="bv-lista-titulo">${esc(t("bienvenida.p1_zonas"))}</h3>
         <ul class="bv-zonas" id="bvZonas"></ul>
@@ -510,7 +553,7 @@ export function abrirBienvenida(opc) {
       const z = ZONAS.find((x) => x.id === e.target.closest("[data-zona]")?.dataset.zona);
       if (!z) return;
       if (z.lat < 0 && !S.spots.some((s) => s.lat < 0)) S.spots = normalizarSpots([...S.spots, ...await pedirSpotsPrevision(supabase, z)]);
-      S.vista = { origen: "zona", centro: { lat: z.lat, lon: z.lon }, titulo: t("bienvenida.p1_de_zona", { zona: nombreZona(z, idioma()) }) };
+      S.vista = { origen: "zona", centro: { lat: z.lat, lon: z.lon }, lugar: nombreZona(z, idioma()), titulo: t("bienvenida.p1_de_zona", { zona: nombreZona(z, idioma()) }) };
       raiz.querySelector("#bvBuscar").value = "";
       mostrarError("");
       pintarResultados();
@@ -636,12 +679,10 @@ export function abrirBienvenida(opc) {
     if (!spots?.length) spots = await pedirSpotsPrevision(supabase, S.centro);
     else if (S.centro && S.centro.lat < 0 && !spots.some((s) => s.lat < 0)) spots = [...spots, ...await pedirSpotsPrevision(supabase, S.centro)];
     S.spots = normalizarSpots(spots);
-    // Sin base ni centro: la zona de la conexión, solo si cae en la costa.
+    // Sin base ni centro: la zona de la conexión (en la costa o tierra adentro).
     if (!S.centro && !S.vista) {
       const a = await ubicacionAproximada();
-      if (a && !cercanosA(S.spots, a).lejos && cercanosA(S.spots, a).lista.length) {
-        S.vista = { origen: "aprox", centro: a, titulo: a.nombre ? t("bienvenida.p1_cerca_aprox", { lugar: a.nombre }) : t("bienvenida.p1_cerca") };
-      }
+      if (a && cercanosA(S.spots, a).lista.length) S.vista = vistaAprox(a);
     }
     S.cargando = false;
     if (S.paso === 1) pintarResultados();

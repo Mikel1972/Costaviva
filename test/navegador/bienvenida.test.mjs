@@ -14,6 +14,9 @@
 //     un lugar buscado en /geocodificar da los spots más cercanos a él; con la
 //     ubicación denegada, la ayuda del iPhone y las zonas; sin posición a
 //     tiempo, la zona aproximada de /ubicacion-aproximada.
+//   - Tierra adentro (2026-12-23, Mikel): GPS en Madrid, zona aproximada en
+//     Madrid, «Vitoria» escrito (sin /geocodificar) y un lugar desconocido de
+//     interior (con /geocodificar) → «La costa más cercana a…» con sus km.
 // Con CAPTURAS_BIENVENIDA=<carpeta> guarda bienvenida-1/2/3.png, bienvenida-3-prevision.png
 // y bienvenida-donde-*.png (390×844).
 import { test, before, after } from "node:test";
@@ -22,6 +25,8 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 import { prepararContexto, abrir, ORIGEN, sesionFalsa } from "./web.mjs";
 import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
+// Los spots de España de verdad (solo nombre y coordenadas) para tierra adentro.
+import { SPOTS_ES } from "../../functions/prevision.js";
 
 const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
 const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -107,7 +112,7 @@ async function preparar(ctx, opciones = {}) {
       if (v && !v.user.created_at) { v.user.created_at = s; localStorage.setItem(k, JSON.stringify(v)); }
     } catch (e) {}
   }, hace(2));
-  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, camaras: {}, fuentesDatos: ["metno"] }) }));
+  await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: opciones.spots || SPOTS, camaras: {}, fuentesDatos: ["metno"] }) }));
   await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
   return prepararSupabase(ctx, opciones);
 }
@@ -312,6 +317,68 @@ test("¿Dónde pescas?: ubicación denegada → cómo permitirla en el iPhone y 
   await p2.pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "aprox");
   assert.equal(await p2.pagina.textContent("#bvListaTitulo"), "Cerca de Bilbao (aproximado)");
   assert.equal((await titulos(p2.pagina))[0], "Getxo");
+  assert.deepEqual(p2.errores, []);
+  await ctx2.close();
+});
+
+test("¿Dónde pescas?: tierra adentro, siempre la costa más cercana", async () => {
+  const spots = SPOTS_ES.map((s) => ({ ...s, zona: ZONA }));
+  const MADRID = { latitude: 40.4168, longitude: -3.7038 };
+  // 1. GPS en Madrid.
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, userAgent: IPHONE_UA, geolocation: MADRID, permissions: ["geolocation"] });
+  await preparar(ctx, { vistaInicio: null, spots });
+  const geocod = [];
+  await ctx.route(`${ORIGEN}/geocodificar?**`, (r) => {
+    geocod.push(new URL(r.request().url()).searchParams.get("q"));
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ lat: 42.03, lon: -3.76, nombre: "Lerma" }) });
+  });
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector(".bv .bv-spot", { timeout: 30000 });
+  await pagina.click("#bvGps");
+  await pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "gps");
+  assert.equal(await pagina.textContent("#bvListaTitulo"), "La costa más cercana a ti");
+  const n = await titulos(pagina);
+  assert.ok(n.length >= 5, String(n));
+  assert.ok((await pagina.locator(".bv .bv-spot-km").allTextContents()).every((k) => /\d.*km/.test(k)));
+  assert.equal(await pagina.isHidden("#bvError"), true);
+  await alVer(pagina, "#bvGps");
+  await capturar(pagina, "donde-5-madrid-gps");
+
+  // 2. «Vitoria» escrito: la costa más cercana, sin pedir nada fuera.
+  await pagina.fill("#bvBuscar", "Vitoria");
+  await pagina.waitForFunction(() => /La costa más cercana a Vitoria-Gasteiz/.test(document.querySelector("#bvListaTitulo")?.textContent || ""));
+  const nv = await titulos(pagina);
+  assert.ok(nv.slice(0, 4).some((x) => /Mundaka|Bakio|Lekeitio/.test(x)), String(nv));
+  assert.deepEqual(geocod, []);
+  await alVer(pagina, ".bv-form");
+  await capturar(pagina, "donde-4-vitoria");
+
+  // 3. Un lugar de interior desconocido: el botón, lo primero bajo la caja; con él, /geocodificar.
+  await pagina.fill("#bvBuscar", "Lermilla");
+  await pagina.waitForSelector("#bvGeo:not([hidden])");
+  assert.equal(await pagina.evaluate(() => document.querySelector(".bv-form").nextElementSibling.id), "bvGeo");
+  assert.deepEqual(geocod, []);
+  await pagina.click("#bvGeo");
+  await pagina.waitForFunction(() => /La costa más cercana a Lermilla/.test(document.querySelector("#bvListaTitulo")?.textContent || ""));
+  assert.deepEqual(geocod, ["Lermilla"]);
+  assert.ok((await titulos(pagina)).length >= 5);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+
+  // 4. GPS sin respuesta a tiempo y zona aproximada en Madrid: también la costa más cercana.
+  const ctx2 = await navegador.newContext({ locale: "es-ES", ...MOVIL, userAgent: IPHONE_UA });
+  await preparar(ctx2, { vistaInicio: null, spots });
+  await ctx2.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition: (ok, ko) => setTimeout(() => ko({ code: 3 }), 50) } });
+  });
+  await ctx2.route(`${ORIGEN}/ubicacion-aproximada`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ lat: 40.4168, lon: -3.7038, ciudad: "Madrid" }) }));
+  const p2 = await abrir(ctx2, "/tabla");
+  await p2.pagina.waitForSelector(".bv .bv-spot", { timeout: 30000 });
+  await p2.pagina.click("#bvGps");
+  await p2.pagina.waitForFunction(() => document.querySelector("#bvLista")?.dataset.origen === "aprox");
+  assert.equal(await p2.pagina.textContent("#bvListaTitulo"), "La costa más cercana a Madrid");
+  assert.ok((await titulos(p2.pagina)).length >= 5);
+  assert.equal(await p2.pagina.isHidden("#bvError"), true);
   assert.deepEqual(p2.errores, []);
   await ctx2.close();
 });

@@ -142,15 +142,20 @@ const PUEBLOS_P1 = [
   { id: "p3", tipo: "pueblo", nombre: "Santurtzi", lat: 43.329, lon: -3.031 },
 ];
 
-test("cercanosA: los más cercanos por distancia, con km, y si el primero queda lejos", () => {
+test("cercanosA: los más cercanos por distancia, con km, y si es tierra adentro", () => {
   const r = B.cercanosA(SPOTS_P1, { lat: 43.433, lon: -2.9 }); // Armintza
   assert.deepEqual(r.lista.map((s) => s.slug), ["plentzia", "bakio", "getxo", "mundaka", "lekeitio", "cullera"]);
   for (let i = 1; i < r.lista.length; i++) assert.ok(r.lista[i].km >= r.lista[i - 1].km);
   assert.ok(r.lista[0].km > 3 && r.lista[0].km < 5, String(r.lista[0].km));
   assert.equal(r.lejos, false);
   assert.ok(B.MAX_CERCA >= 5 && B.MAX_CERCA <= 8);
-  // Madrid: el más cercano está a más de 50 km.
-  assert.equal(B.cercanosA(SPOTS_P1, { lat: 40.42, lon: -3.7 }).lejos, true);
+  // Tierra adentro (> 15 km del spot más cercano): Vitoria → Bakio, Mundaka, Lekeitio…
+  const v = B.cercanosA(SPOTS_P1, { lat: 42.85, lon: -2.67 });
+  assert.equal(v.lejos, true);
+  assert.ok(v.lista.length >= 5, "tierra adentro también hay lista");
+  assert.ok(v.lista.slice(0, 3).some((s) => s.slug === "mundaka"), String(v.lista.map((s) => s.slug)));
+  assert.ok(v.lista[0].km > 40 && v.lista[0].km < 70, String(v.lista[0].km));
+  assert.equal(B.KM_INTERIOR, 15);
   assert.deepEqual(B.cercanosA(SPOTS_P1, null).lista, []);
 });
 
@@ -170,11 +175,28 @@ test("interpretarBusqueda: spot nuestro, pueblo de costa (sus spots cercanos) o 
   assert.equal(B.interpretarBusqueda("rliz", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
   assert.equal(B.interpretarBusqueda("ar", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
   assert.equal(B.interpretarBusqueda("Zarautz", SPOTS_P1, PUEBLOS_P1).tipo, "nada");
+  // Ciudades de interior sin red ni pueblos cargados: Vitoria, Madrid, Hamilton.
+  assert.deepEqual(B.interpretarBusqueda("vitoria", SPOTS_P1, []).lugar, { nombre: "Vitoria-Gasteiz", lat: 42.85, lon: -2.67 });
+  assert.deepEqual(B.interpretarBusqueda("Gasteiz", SPOTS_P1, []).lugar.nombre, "Vitoria-Gasteiz");
+  assert.equal(B.interpretarBusqueda("madrid", SPOTS_P1, []).lugar.nombre, "Madrid");
+  assert.equal(B.interpretarBusqueda("Taupo", SPOTS_P1, []).lugar.nombre, "Taupō");
 });
 
-test("zonasConSpots: solo zonas con spots a ≤ 50 km; las de NZ, si se piden", () => {
+test("CIUDADES_INTERIOR: bien formadas, en ES/PT/NZ y de verdad tierra adentro", () => {
+  const vistos = new Set();
+  for (const [nombre, lat, lon, pais] of B.CIUDADES_INTERIOR) {
+    assert.ok(nombre && !vistos.has(nombre), nombre);
+    vistos.add(nombre);
+    assert.ok(["ES", "PT", "NZ"].includes(pais), nombre);
+    assert.ok(pais === "NZ" ? lat < -34 && lat > -47 && lon > 166 && lon < 179 : lat > 35.9 && lat < 43.8 && lon > -9.6 && lon < 3.4, nombre);
+  }
+  for (const c of ["Vitoria-Gasteiz", "Pamplona", "Burgos", "Logroño", "León", "Oviedo", "Lugo", "Ourense", "Santiago de Compostela", "Madrid", "Valladolid", "Salamanca", "Zaragoza", "Sevilla", "Córdoba", "Granada", "Murcia", "Braga", "Coimbra", "Évora", "Hamilton", "Rotorua"]) assert.ok(vistos.has(c), c);
+});
+
+test("zonasConSpots: las zonas con spots (a ≤ 150 km); las de NZ, si se piden", () => {
   const ids = B.zonasConSpots(SPOTS_P1).map((z) => z.id);
-  assert.deepEqual(ids, ["pais-vasco", "valencia"]);
+  for (const id of ["pais-vasco", "cantabria", "valencia"]) assert.ok(ids.includes(id), `${id}: ${ids}`);
+  for (const id of ["canarias", "madeira", "algarve", "auckland"]) assert.ok(!ids.includes(id), `${id}: ${ids}`);
   assert.ok(B.zonasConSpots(SPOTS_P1, { conNz: true }).some((z) => z.id === "auckland"));
   for (const z of B.ZONAS) for (const l of ["es", "en", "pt"]) assert.ok(B.nombreZona(z, l), `${z.id}/${l}`);
   assert.equal(B.nombreZona(B.ZONAS[0], "es"), "País Vasco");
@@ -202,12 +224,14 @@ test("tipoAyudaGps: iPhone, Android, navegador de Instagram y otros", () => {
 });
 
 test("textos nuevos del paso 1 en es/en/pt", () => {
-  const claves = ["p1_gps_buscando", "p1_cerca_aprox", "p1_gps_aprox", "p1_gps_denegado", "p1_ayuda_ios", "p1_ayuda_app_ios", "p1_ayuda_app_android", "p1_ayuda_android", "p1_ayuda_otro", "p1_ayuda_mientras", "p1_no_spot", "p1_lejos", "p1_geo_boton", "p1_geo_buscando", "p1_geo_nada", "p1_geo_error", "p1_zonas", "p1_de_zona", "p1_propio"];
+  const claves = ["p1_gps_buscando", "p1_cerca_aprox", "p1_gps_aprox", "p1_gps_denegado", "p1_ayuda_ios", "p1_ayuda_app_ios", "p1_ayuda_app_android", "p1_ayuda_android", "p1_ayuda_otro", "p1_ayuda_mientras", "p1_no_spot", "p1_costa_de", "p1_costa_ti", "p1_geo_boton", "p1_geo_buscando", "p1_geo_nada", "p1_geo_error", "p1_zonas", "p1_de_zona", "p1_propio"];
   for (const l of ["es", "en", "pt"]) {
     const txt = leer(`assets/i18n/${l}.js`);
     for (const c of claves) assert.ok(txt.includes(`"bienvenida.${c}":`), `${l}: ${c}`);
   }
   assert.match(leer("assets/i18n/es.js"), /"bienvenida\.p1_no_spot": "No tenemos «\{lugar\}» como spot; estos son los más cercanos:"/);
+  assert.match(leer("assets/i18n/es.js"), /"bienvenida\.p1_costa_de": "La costa más cercana a \{lugar\}"/);
+  for (const l of ["es", "en", "pt"]) assert.doesNotMatch(leer(`assets/i18n/${l}.js`), /bienvenida\.p1_lejos/);
 });
 
 test("nada bloquea la geolocalización: sin Permissions-Policy geolocation=()", () => {

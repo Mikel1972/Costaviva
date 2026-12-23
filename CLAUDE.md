@@ -430,21 +430,29 @@ mensaje y sin salida. Ahora:
   → Localización → Sitios web de Safari, y «aA» → Ajustes del sitio web;
   navegador de Instagram/Facebook: abrir en Safari/Chrome; Android; otro).
   Tiempo o no disponible: la zona de la conexión (`/ubicacion-aproximada`)
-  si tiene spots a ≤ 50 km. Sin base ni centro, esa zona sale de entrada.
+  (también tierra adentro). Sin base ni centro, esa zona sale de entrada.
 - Buscar (`interpretarBusqueda`): nuestros spots (también la parte entre
   paréntesis, «Ereaga»); si no, un pueblo de `assets/datos/pueblos-costa.json`
   (nombre o palabra que EMPIEZA por lo escrito, ≥ 3 letras) y sus spots más
-  cercanos: «No tenemos «X» como spot; estos son los más cercanos:», y si el
-  primero está a > 50 km, «Ojo: el spot más cercano a X está a N km».
-  Si tampoco, botón «🔍 Buscar «X» en el mapa» (o Intro; NUNCA mientras se
+  cercanos: «No tenemos «X» como spot; estos son los más cercanos:».
+  Antes que los pueblos, `CIUDADES_INTERIOR` (Vitoria-Gasteiz, Burgos, Madrid,
+  Braga, Évora, Hamilton, Rotorua…: centro redondeado a 0,01°, comprobable en
+  el Nomenclátor del IGN, la CAOP y el Gazetteer de LINZ), sin red.
+  Si tampoco, botón «🔍 Buscar «X» en el mapa», lo primero bajo la caja (o Intro; NUNCA mientras se
   escribe: Nominatim prohíbe el autocompletado) → `/geocodificar?q=`
   (Nominatim, solo `countrycodes=es,pt,nz`, `limit=1`, solo el texto escrito,
   User-Agent de la app, caché de Cloudflare 30 días por texto sin tildes ni
   mayúsculas, ≤ 1 petición/s por instancia). Evento `bienvenida_buscar_lugar`
   ({encontrado}).
+- **Tierra adentro nunca es un callejón** (2026-12-23, Mikel: «si pongo una
+  ubicación que no esté en costa, debe sugerirme la más cercana en costa»):
+  si el spot más cercano al GPS, a la zona aproximada, a la zona o al lugar
+  buscado está a > `KM_INTERIOR` (15 km), la lista se titula «La costa más
+  cercana a <lugar>» / «La costa más cercana a ti», con los km de cada spot y
+  sin avisos de «Ojo».
 - Siempre «O elige tu zona» (`ZONAS`: País Vasco, Cantabria… Madeira y las de
-  NZ), solo las que tienen algún spot a ≤ 50 km de su centro; la lista de una
-  zona va sin km.
+  NZ): las que tienen algún spot a ≤ `KM_ZONA` (150 km) de su centro; la lista
+  de una zona va sin km (salvo si cae tierra adentro).
 - «➕ ¿No está tu spot? Crea tu propio punto» (`opc.crearPropio`: el ➕ del
   mapa o «+ Añadir punto» de la tabla); cierra la bienvenida como saltada con
   `bienvenida_saltar` {paso: 1, motivo: "propio"}.
