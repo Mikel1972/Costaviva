@@ -36,11 +36,12 @@ test("frases del reel de acuerdo con las flechas y reglas comunes", () => {
   for (const id of ["jurel", "caballa", "sepia", "calamar"]) assert.match(datos.especies.find((e) => e.id === id).reglas.turbidez.criterio, /a vista/);
   assert.match(py, /Enlace en la bio/);
   assert.match(py, /Mándaselo a quien pesca contigo/);
-  assert.match(py, /CC BY-SA 3\.0 NL/);
+  assert.match(py, /CC BY-SA 4\.0/);
+  assert.doesNotMatch(py, /VERDE|\(88, 204, 120\)/, "sin el verde (Mikel, 24/12)");
   assert.match(py, /musica\.guardar\([^\n]*reel=/);
   assert.match(py, /grande=1\.6/);
   assert.doesNotMatch(py, /open-meteo|agua tomada|mar vasco/i);
-  const lic = JSON.parse(leer("scripts/marketing/clips/especies/commons-lubina-zeelandbrug-banco.licencia.json"));
-  assert.equal(lic.licencia, "CC BY-SA 3.0 NL");
+  const lic = JSON.parse(leer("scripts/marketing/clips/especies/commons-marea-dingle-orilla.licencia.json"));
+  assert.equal(lic.licencia, "CC BY-SA 4.0");
   assert.equal(lic.persona_identificable, false);
 });

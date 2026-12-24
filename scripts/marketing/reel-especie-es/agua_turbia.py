@@ -11,7 +11,7 @@ turbidez del agua, especie por especie, desde costa. 15 s. Sin fechas ni días.
 Un medidor de turbidez con su marcador se desliza entre los tres estados y las
 fichas de las seis especies cambian de flecha; cada ficha que cambia entra
 grande (1,6x) y se encoge con un rebote suave en 0,4 s (Mikel, 24/12). Detrás,
-todo el rato, un banco de lubinas nadando (algo se mueve en cada fotograma).
+todo el rato, la orilla con la marea entrando (algo se mueve en cada fotograma).
 
 Datos: SOLO `reglas.turbidez.preferencia` de las fichas de assets/datos/
 especies.json (las seis especies de España que la tienen; el resto no puntúa
@@ -22,9 +22,13 @@ costa: en embarcación la turbidez no cuenta (`reglas_por_modalidad`). La
 turbidez la calcula la app con las cámaras de cada spot frente a su propio
 histórico (`reglas_por_defecto.turbidez.criterio`). Lo comprueba
 test/reel-agua-turbia.test.js.
-Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen / Stichting
-Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons (otro plano del mismo vídeo
-que el reel de la lubina; clips/especies/commons-lubina-zeelandbrug-banco.licencia.json).
+Vídeo (v2, Mikel 24/12: «en verde no queda bien», imagen limpia y
+evocadora): «Rocks-1350018, Dingle Peninsula, Co. Kerry, Ireland», Maoileann,
+CC BY-SA 4.0, Wikimedia Commons: la marea entrando contra una roca en la playa
+de Aughacasla, sin personas, a velocidad real y a sus 30 fps
+(clips/especies/commons-marea-dingle-orilla.licencia.json). Paleta de la
+marca (azul marino, ocre, blanco); el agua en tonos naturales (azul claro,
+arena, marrón); flechas ocre (sube) y blancas (baja/igual).
 Música: pista propia de ACE-Step (musica-ace/ace.py) o, si no puede, la sintetizada «pesca».
 
 Uso: python agua_turbia.py SALIDA_DIR → SALIDA_DIR/agua-turbia.mp4 y agua-turbia-hoja.jpg (2 fps).
@@ -35,7 +39,7 @@ import os
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
@@ -43,16 +47,15 @@ sys.path.insert(0, os.path.join(RAIZ, "scripts", "marketing", "reels-datos"))
 import comun  # noqa: E402
 import musica  # noqa: E402
 
-W, H, FPS = 1080, 1920, 25  # 25: la del vídeo original (velocidad real, ningún fotograma repetido)
+W, H, FPS = 1080, 1920, 30  # 30: la del vídeo original (velocidad real, ningún fotograma repetido)
 NAVY, OCRE, CREMA, COBALTO = comun.NAVY, comun.OCRE, comun.CREMA, comun.COBALTO
 BLANCO = (252, 249, 242)
-VERDE = (88, 204, 120)
-GRIS = (170, 178, 196)
-CORAL = (240, 112, 92)
+# Estado del agua en tonos naturales (Mikel, 24/12: «en verde no queda bien»).
+AGUA = [(150, 200, 236), (205, 178, 132), (122, 88, 56)]
 L = comun.letras()
 
-CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-lubina-zeelandbrug-banco.mp4")
-CREDITO_VIDEO = "Vídeo: Peter van Rodijnen / Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons"
+CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-marea-dingle-orilla.mp4")
+CREDITO_VIDEO = "Vídeo: Maoileann, CC BY-SA 4.0, Wikimedia Commons"
 PIE = "Índice de pesca desde costa (heurística) · Turbidez: cámaras de cada spot"
 
 # Estados y tiempos (s).
@@ -144,112 +147,124 @@ def flecha(d, cx, cy, signo, color, tam=34):
         d.rectangle([cx - tam * 0.8, cy + tam * 0.12, cx + tam * 0.8, cy + tam * 0.42], fill=color)
 
 
+def sombra(im, xy, texto, f, color, anchor="mt", r=10, alfa=170):
+    """Texto con una sombra suave detrás (sobre la imagen, sin cajas)."""
+    capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(capa).text(xy, texto, font=f, fill=(4, 12, 34, alfa), anchor=anchor)
+    capa = capa.filter(ImageFilter.GaussianBlur(r))
+    im.paste(capa, (0, 0), capa)
+    ImageDraw.Draw(im).text(xy, texto, font=f, fill=color, anchor=anchor)
+
+
 class Reel:
     def __init__(self):
         crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", CLIP, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                check=True, capture_output=True).stdout
-        n = W * 590 * 3
+        n = W * H * 3
         self.clip = [crudo[k:k + n] for k in range(0, len(crudo) - n + 1, n)]
         if len(self.clip) < int(DUR * FPS):
             raise SystemExit(f"clip corto: {len(self.clip)} fotogramas, hacen falta {int(DUR * FPS)}")
+        # Banda oscura arriba (gancho; revision.mjs) fundida con el cielo, y abajo para el medidor y las fichas.
+        self.velo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(self.velo)
+        for y in range(760):
+            a = 215 if y < 330 else int(215 * (1 - (y - 330) / 430) ** 1.3)
+            d.line([(0, y), (W, y)], fill=NAVY + (a,))
+        for y in range(1020, H):
+            d.line([(0, y), (W, y)], fill=NAVY + (int(215 * min(1.0, (y - 1020) / 200)),))
 
-    def video(self, im, t, y0=470, alto=590):
+    def video(self, t):
+        """La marea en la orilla a velocidad real, con un acercamiento muy lento: nunca se para."""
         k = min(len(self.clip) - 1, int(round(t * FPS)))
-        f = Image.frombytes("RGB", (W, alto), self.clip[k])
-        z = 1.0 + 0.12 * t / DUR
-        fw, fh = int(W * z), int(alto * z)
-        f = f.resize((fw, fh), Image.BICUBIC)
-        im.paste(f.crop((int((fw - W) / 2), int((fh - alto) / 2), int((fw - W) / 2) + W, int((fh - alto) / 2) + alto)), (0, y0))
-        d = ImageDraw.Draw(im, "RGBA")
-        f22 = fuente("normal", 24)
-        w = d.textlength(CREDITO_VIDEO, font=f22)
-        d.rectangle([W - w - 28, y0 + alto - 38, W, y0 + alto], fill=(0, 0, 0, 150))
-        d.text((W - 14, y0 + alto - 19), CREDITO_VIDEO, font=f22, fill=CREMA, anchor="rm")
+        f = Image.frombytes("RGB", (W, H), self.clip[k])
+        z = 1.0 + 0.05 * t / DUR
+        fw, fh = int(W * z), int(H * z)
+        f = f.resize((fw, fh), Image.BICUBIC).crop((int((fw - W) / 2), int((fh - H) / 2), int((fw - W) / 2) + W, int((fh - H) / 2) + H))
+        f.paste(self.velo, (0, 0), self.velo)
+        return f
 
     def banda(self, im):
-        d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, W, 470], fill=NAVY)
-        d.text((W / 2, 150), "Lo que dice nuestro índice de pesca", font=fuente("negrita", 40), fill=OCRE, anchor="mt")
-        centrado(d, 250, "Con agua turbia, ¿qué especies entran?", fuente("titulo", 86), BLANCO, inter=1.02)
+        y = 250
+        for ln in ("Con agua turbia,", "¿qué especies entran?"):
+            sombra(im, (W / 2, y), ln, fuente("titulo", 90), BLANCO)
+            y += 100
 
     def medidor(self, im, t):
         d = ImageDraw.Draw(im, "RGBA")
-        d.rectangle([0, 1060, W, H], fill=NAVY)
-        x0, x1, y = 90, W - 90, 1082
-        # Del azul (clara) al marrón (muy turbia).
+        x0, x1, y = 110, W - 110, 1110
+        # Tonos naturales: azul claro (clara) → arena (algo turbia) → marrón (muy turbia).
         for i in range(x1 - x0):
             u = i / (x1 - x0)
-            c = tuple(int(a + (b - a) * u) for a, b in zip((70, 150, 220), (150, 110, 60)))
-            d.line([(x0 + i, y), (x0 + i, y + 26)], fill=c)
-        fl = fuente("negrita", 28)
-        d.text((x0, y + 36), "clara", font=fl, fill=CREMA, anchor="lt")
-        d.text((W / 2, y + 36), "algo turbia", font=fl, fill=CREMA, anchor="mt")
-        d.text((x1, y + 36), "muy turbia", font=fl, fill=CREMA, anchor="rt")
-        # Marcador: se desliza de un estado al siguiente en 0,5 s y late.
+            a, b = (AGUA[0], AGUA[1]) if u < 0.5 else (AGUA[1], AGUA[2])
+            v = u / 0.5 if u < 0.5 else (u - 0.5) / 0.5
+            c = tuple(int(p + (q - p) * v) for p, q in zip(a, b))
+            d.line([(x0 + i, y), (x0 + i, y + 18)], fill=c)
+        fl = fuente("negrita", 30)
+        d.text((x0, y + 30), "clara", font=fl, fill=CREMA, anchor="lt")
+        d.text((W / 2, y + 30), "algo turbia", font=fl, fill=CREMA, anchor="mt")
+        d.text((x1, y + 30), "muy turbia", font=fl, fill=CREMA, anchor="rt")
         i, e = estado(t)
         pos = e[4]
         if i > 0 and t < e[0] + 0.5:
             pos = ESTADOS[i - 1][4] + (e[4] - ESTADOS[i - 1][4]) * suave((t - e[0]) / 0.5)
         mx = x0 + pos * (x1 - x0)
-        r = 22 + 3 * math.sin(t * 7)
-        d.ellipse([mx - r, y + 13 - r, mx + r, y + 13 + r], fill=BLANCO, outline=NAVY, width=5)
-        # Rótulo del estado (entra a 1,6x) y la frase.
+        r = 20 + 3 * math.sin(t * 7)
+        d.ellipse([mx - r, y + 9 - r, mx + r, y + 9 + r], fill=BLANCO, outline=NAVY, width=5)
         esc = entrada(t, e[0]) if i > 0 else 1.0
-        d.text((W / 2, 1218), e[2], font=fuente("titulo", 70 * esc + 2 * math.sin(t * 3.2)), fill=OCRE, anchor="ms")
-        centrado(d, 1236, e[3], fuente("negrita", 44), BLANCO)
+        sombra(im, (W / 2, 1262), e[2], fuente("titulo", 76 * esc + 2 * math.sin(t * 3.2)), OCRE, anchor="ms", r=8)
+        sombra(im, (W / 2, 1282), e[3], fuente("negrita", 46), BLANCO, r=8)
 
     def fichas(self, im, t):
         i, e = estado(t)
         antes = FLECHAS[ESTADOS[i - 1][1]] if i > 0 else None
-        ancho, alto, gx, gy, y0 = 310, 180, 25, 22, 1316
+        ancho, alto, gx, gy, y0 = 300, 150, 30, 24, 1370
         x0 = (W - 3 * ancho - 2 * gx) / 2
         for k, esp in enumerate(ESPECIES):
             s = FLECHAS[e[1]][esp]
-            col = VERDE if s > 0 else CORAL if s < 0 else GRIS
+            col = OCRE if s > 0 else BLANCO
             palabra = "sube" if s > 0 else "baja" if s < 0 else "igual"
             cambia = antes is not None and antes[esp] != s
             esc = entrada(t, e[0] + 0.07 * k) if cambia else 1.0
             capa = Image.new("RGBA", (ancho, alto), (0, 0, 0, 0))
             dc = ImageDraw.Draw(capa, "RGBA")
-            dc.rounded_rectangle([0, 0, ancho - 1, alto - 1], radius=26, fill=(20, 44, 100, 250), outline=col + (255,), width=5)
-            dc.text((ancho / 2, 26), NOMBRES[esp], font=fuente("titulo", 50), fill=BLANCO, anchor="mt")
-            flecha(dc, 100, 128, s, col)
-            dc.text((150, 128), palabra, font=fuente("titulo", 46), fill=col, anchor="lm")
+            dc.rounded_rectangle([0, 0, ancho - 1, alto - 1], radius=24, fill=NAVY + (225,),
+                                 outline=(OCRE + (255,)) if s > 0 else (BLANCO + (110,)), width=4 if s > 0 else 2)
+            dc.text((ancho / 2, 20), NOMBRES[esp], font=fuente("titulo", 46), fill=BLANCO, anchor="mt")
+            flecha(dc, 96, 104, s, col, tam=26)
+            dc.text((140, 104), palabra, font=fuente("titulo", 42), fill=col if s else CREMA, anchor="lm")
             if esc != 1.0:
                 capa = capa.resize((max(1, int(ancho * esc)), max(1, int(alto * esc))), Image.BICUBIC)
             cx = x0 + (k % 3) * (ancho + gx) + ancho / 2
-            cy = y0 + (k // 3) * (alto + gy) + alto / 2 + 4 * math.sin(t * 3 + k)  # flotan un poco: nunca quietas
+            cy = y0 + (k // 3) * (alto + gy) + alto / 2 + 3 * math.sin(t * 3 + k)  # flotan un poco: nunca quietas
             im.paste(capa, (int(cx - capa.width / 2), int(cy - capa.height / 2)), capa)
-        d = ImageDraw.Draw(im)
-        d.text((W / 2, 1724), PIE, font=fuente("normal", 26), fill=CREMA, anchor="mt")
+        ImageDraw.Draw(im).text((W / 2, 1722), PIE, font=fuente("normal", 26), fill=CREMA, anchor="mt")
 
     def fotograma(self, t):
-        im = Image.new("RGB", (W, H), NAVY)
-        self.video(im, t)
+        im = self.video(t)
         self.banda(im)
         self.medidor(im, t)
         self.fichas(im, t)
         k = min(1.0, max(0.0, (t - COMPARTIR[0]) / 0.3), max(0.0, (COMPARTIR[1] - t) / 0.3))
-        pastilla(im, 1790, "Mándaselo a quien pesca contigo", k)
+        pastilla(im, 1786, "Mándaselo a quien pesca contigo", k)
         if t >= T_PREGUNTA:
-            pastilla(im, 1790, "¿Con qué agua te pica más? Dínoslo abajo", min(1.0, (t - T_PREGUNTA) / 0.35))
+            pastilla(im, 1786, "¿Con qué agua te pica más?", min(1.0, (t - T_PREGUNTA) / 0.35))
+        ImageDraw.Draw(im).text((W / 2, 1902), CREDITO_VIDEO, font=fuente("normal", 22), fill=CREMA, anchor="mb")
         if t >= T_CIERRE:
             self.cierre(im, t)
         return im
 
     def cierre(self, im, t):
-        """Velo encima: las lubinas siguen nadando detrás (ningún fotograma quieto)."""
+        """Velo encima: el mar sigue entrando detrás (ningún fotograma quieto)."""
         a = min(1.0, (t - T_CIERRE) / 0.25)
-        velo = Image.new("RGBA", (W, H), COBALTO + (int(196 * a),))
+        velo = Image.new("RGBA", (W, H), NAVY + (int(170 * a),))
         im.paste(velo, (0, 0), velo)
         d = ImageDraw.Draw(im, "RGBA")
         al = int(255 * a)
         tam = 84 + 3 * math.sin((t - T_CIERRE) * 4)
-        centrado(d, 600, "Guárdalo para cuando", fuente("titulo", tam), BLANCO + (al,))
-        centrado(d, 700, "el agua salga turbia", fuente("titulo", tam), OCRE + (al,))
-        d.rounded_rectangle([200, 900, W - 200, 1012], radius=56, fill=OCRE + (al,))
-        d.text((W / 2, 956), "Enlace en la bio", font=fuente("titulo", 64), fill=NAVY + (al,), anchor="mm")
-        centrado(d, 1060, "costaviva.org", fuente("negrita", 44), CREMA + (al,))
+        centrado(d, 620, "Guárdalo para cuando", fuente("titulo", tam), BLANCO + (al,))
+        centrado(d, 720, "el agua salga turbia", fuente("titulo", tam), OCRE + (al,))
+        d.rounded_rectangle([200, 920, W - 200, 1032], radius=56, fill=OCRE + (al,))
+        d.text((W / 2, 976), "Enlace en la bio", font=fuente("titulo", 64), fill=NAVY + (al,), anchor="mm")
 
 
 def main():
