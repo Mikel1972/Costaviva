@@ -109,8 +109,9 @@ export const REELS_PESCA = {
       [12.5, 15.5, 2.4, 28, 47, -114],
       [14.5, 21, -0.4, 33, 48, -120],
     ],
-    // Etiquetas de la escena más grandes (letras para 45-64 años).
-    css: ".et .txt { font-size: 19px !important; padding: 4px 12px !important; } .et .txt small { font-size: 17px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; }",
+    // Etiquetas de la escena más grandes (letras para 45-64 años), con borde
+    // ocre, y ninguna en el 20 % de abajo (pastilla y contador).
+    css: ".et .txt { font-size: 21px !important; padding: 5px 13px !important; border: 2px solid var(--ocre) !important; } .et .txt small { font-size: 19px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; } #etiquetas { clip-path: inset(0 0 20% 0); }",
   },
 };
 

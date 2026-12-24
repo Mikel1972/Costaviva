@@ -150,6 +150,19 @@ posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 
+- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
+  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
+  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
+  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
+  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
+  contador (top 1530 px, dentro del 3:4).
+  Música de ACE-Step (Mikel, 23/12) generada en Actions con
+  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
+  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
+  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
+  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
+  IA (ACE-Step)» en el texto.
+
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
 Formato de los Shorts de especie que más funcionan en la competencia (dato
