@@ -6,6 +6,28 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
+
+`scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
+fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
+publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
+elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
+sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
+tres puntos que entran de uno en uno, cierre de 1,8 s «Guárdalo para el
+próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
+15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
+- Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
+  Bakio (foto hecha clip de 3,2 s) 3,9-7,1 s, Armintza 7,1-15,5 s; un
+  fotograma del original por fotograma del reel (nunca estirados ni a cámara
+  lenta) con acercamiento lento encima: ningún fotograma igual al anterior.
+- Puntos, SOLO reglas del índice (test en `test/reels-datos.test.js`):
+  desembocaduras con agua turbia → lubina (hábitat y
+  `rio_crecido_lubina_desembocadura`); cuando el mar baja, roca con espuma →
+  sargo, mejor con 1 a 2,5 m (`orilla_roca_espuma`,
+  `mar_movida_depredadores_costa`); con agua algo turbia («turbia» del
+  índice) lubina y sargo suben, caballa baja, dorada igual (sin regla). Sin
+  sello (es una cuenta de Costaviva), sin clorofila ni satélite.
+
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
 Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en

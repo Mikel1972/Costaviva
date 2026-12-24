@@ -757,3 +757,33 @@ test("cierre de los reels: «Enlace en la bio» en es/en/pt, con la web y la pru
   assert.match(leer("marketing/reel-especie-es/sargo.py"), /Enlace en la bio/);
   assert.match(leer("vacia-el-mar/pesca.mjs"), /ocre: "Enlace en la bio"/);
 });
+
+// Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24):
+// cada punto del vídeo sale de las reglas del índice (assets/datos/especies.json).
+test("reel después del temporal: los puntos son reglas del índice y nada prohibido", () => {
+  const py = readFileSync(new URL("../scripts/marketing/reel-temporal-es/despues-temporal.py", import.meta.url), "utf8");
+  const datos = JSON.parse(readFileSync(new URL("../assets/datos/especies.json", import.meta.url), "utf8"));
+  const esp = (id) => datos.especies.find((e) => e.id === id);
+  const regla = (id) => datos.reglas_expertas.reglas.find((r) => r.id === id);
+  const sube = (id) => { const p = esp(id).reglas?.turbidez?.preferencia; return p ? Math.sign(p.turbia - p["no turbia"]) : 0; };
+  // 3. Agua algo turbia: lubina y sargo suben, dorada igual, caballa baja.
+  const fichas = Object.fromEntries([...py.matchAll(/\("(Lubina|Sargo|Dorada|Caballa)", "(sube|baja|igual)"\)/g)].map((m) => [m[1].toLowerCase(), m[2]]));
+  assert.deepEqual(Object.keys(fichas), ["lubina", "sargo", "dorada", "caballa"]);
+  for (const [id, dir] of Object.entries(fichas)) assert.equal(sube(id), { sube: 1, igual: 0, baja: -1 }[dir], id);
+  // 1. Desembocaduras → lubina (hábitat y río crecido).
+  assert.match(py, /"Agua turbia en las desembocaduras", "LUBINA"/);
+  assert.match(esp("lubina").habitat.valor, /desembocaduras/);
+  assert.deepEqual(regla("rio_crecido_lubina_desembocadura").ambito.especies, ["lubina"]);
+  // 2. Mar que baja, roca con espuma → sargo; ola de 1 a 2,5 m.
+  assert.match(py, /"Cuando el mar baja: roca con espuma", "SARGO", "mejor con 1 a 2,5 m de ola"/);
+  assert.ok(regla("orilla_roca_espuma").ambito.especies.includes("sargo"));
+  const movida = regla("mar_movida_depredadores_costa");
+  assert.deepEqual(movida.condiciones[0].valor, [1.0, 2.5]);
+  assert.ok(datos.reglas_expertas.grupos_especies.depredadores_costeros.especies.includes("sargo"));
+  // Perenne y sin lo prohibido (en lo que sale en pantalla: sin la cabecera).
+  const codigo = py.split('"""')[2];
+  assert.doesNotMatch(codigo, /agua tomada|Open-Meteo|datos reales|mar vasco|clorofila/i);
+  assert.doesNotMatch(codigo, /\b(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/i);
+  assert.match(py, /Enlace en la bio/);
+  assert.match(py, /"Mándaselo a quien pesca contigo"/);
+});

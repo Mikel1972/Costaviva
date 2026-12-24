@@ -60,7 +60,7 @@ test("los robots de reels con música ponen el aviso y pasan el id del reel", ()
   assert.match(leer("scripts/marketing/reel-comun.mjs"), /"--reel", rutaRelativa/);
   assert.match(leer("scripts/vacia-el-mar/montar-reel.mjs"), /"--reel", basename\(salida\)[^\n]*"--animo", "vacia"/);
   assert.match(leer("scripts/marketing/reels-datos/video.py"), /reel=os\.path\.splitext\(os\.path\.basename\(salida\)\)\[0\]/);
-  for (const f of ["scripts/marketing/reel-especie-es/sargo.py", "scripts/marketing/reel-especie-nz/kahawai.py"]) assert.match(leer(f), /musica\.guardar\([^\n]*reel=/, f);
+  for (const f of ["scripts/marketing/reel-especie-es/sargo.py", "scripts/marketing/reel-especie-nz/kahawai.py", "scripts/marketing/reel-temporal-es/despues-temporal.py"]) assert.match(leer(f), /musica\.guardar\([^\n]*reel=/, f);
   for (const f of ["scripts/marketing/reels-datos/temporal/costa.py", "scripts/marketing/reels-datos/temporal/render.py"]) assert.match(leer(f), /musica_animo = "temporal"/, f);
 });
 
