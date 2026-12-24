@@ -1,69 +1,15 @@
 {
- "generado": "2026-12-24T12:18:44.151Z",
+ "generado": "2026-12-24T12:40:18.001Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 768,
-  "suspensos": 15
+  "examenes": 767,
+  "suspensos": 14
  },
  "suspensos24h": [],
  "suspendidas": [
   "sopelana"
  ],
  "camaras": {
-  "bakio": {
-   "spot": "bakio",
-   "examenes": 68,
-   "suspensos": 6,
-   "errorMedio": 0.2,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T13:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-19T12:40:02.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 1.75
-    },
-    {
-     "fecha": "2026-12-19T13:10:02.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 2.75
-    },
-    {
-     "fecha": "2026-12-20T11:29:16.609+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.7,
-      8
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-20T16:07:47.108+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.5,
-      7.8
-     ],
-     "error": 0
-    }
-   ]
-  },
   "castrourdiales": {
    "spot": "castrourdiales",
    "examenes": 53,
@@ -223,6 +169,60 @@
       3.6
      ],
      "error": 0.45
+    }
+   ]
+  },
+  "bakio": {
+   "spot": "bakio",
+   "examenes": 67,
+   "suspensos": 5,
+   "errorMedio": 0.19,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T13:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-19T12:40:02.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 1.75
+    },
+    {
+     "fecha": "2026-12-19T13:10:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 2.75
+    },
+    {
+     "fecha": "2026-12-20T11:29:16.609+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.7,
+      8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-20T16:07:47.108+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.5,
+      7.8
+     ],
+     "error": 0
     }
    ]
   },
