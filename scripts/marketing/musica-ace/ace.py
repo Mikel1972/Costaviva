@@ -45,6 +45,11 @@ ANIMOS = {
 }
 SIN_VOCES = "no vocals"
 LUFS, PICO_DB = -18.0, -2.0   # más suave (Mikel, 24/12: «muy estridente»); antes −16 LUFS y pico −1 dBFS
+# Ánimo «suave» (PR #1088: reels de especie y evergreen, y los que suenan con
+# ellos, como Rías Baixas): desde el 24/12 es el mismo caption que el de por
+# defecto y el mismo volumen.
+SUAVE = BASE.format(bpm=90)
+VOLUMEN = {"suave": (LUFS, PICO_DB)}
 MIN_ACE_S = 10                 # ACE-Step no genera menos de 10 s
 
 
@@ -54,6 +59,8 @@ class NoDisponible(RuntimeError):
 
 def normalizar_animo(animo):
     a = (animo or "base").lower()
+    if a == "suave":
+        return "suave"
     if a in ("vacia", "vacía", "vacia-el-mar", "vacía-el-mar"):
         return "vacia"
     if a.startswith("temporal") or a in ("despues-del-temporal", "después-del-temporal", "lubina", "fondo", "costa"):
@@ -67,6 +74,8 @@ def caption(animo=None):
     propio = os.environ.get("ACE_CAPTION", "").strip()
     if propio:
         return propio if SIN_VOCES in propio else f"{propio}, {SIN_VOCES}"
+    if normalizar_animo(animo) == "suave":
+        return f"{SUAVE}, {SIN_VOCES}"
     extra, bpm = ANIMOS[normalizar_animo(animo)]
     texto = BASE.format(bpm=bpm)
     return ", ".join(x for x in (texto, extra, SIN_VOCES) if x)
@@ -75,7 +84,7 @@ def caption(animo=None):
 def bpm(animo=None):
     if os.environ.get("ACE_BPM", "").strip().isdigit():
         return int(os.environ["ACE_BPM"])
-    return ANIMOS[normalizar_animo(animo)][1]
+    return 90 if normalizar_animo(animo) == "suave" else ANIMOS[normalizar_animo(animo)][1]
 
 
 def semilla(reel, intento=0):
@@ -129,14 +138,14 @@ def _ffmpeg(*args, capturar=False):
     return r.stderr if capturar else None
 
 
-def postproceso(entrada, salida, dur, cierre=2.0):
+def postproceso(entrada, salida, dur, cierre=2.0, lufs=LUFS, pico=PICO_DB):
     """Recorta a la duración del reel, iguala el volumen (LUFS) y funde bajo la tarjeta de cierre."""
     cierre = max(0.5, min(float(cierre), dur / 2))
-    medida = _ffmpeg("-i", entrada, "-af", f"atrim=0:{dur:.3f},loudnorm=I={LUFS}:TP={PICO_DB}:LRA=11:print_format=json",
+    medida = _ffmpeg("-i", entrada, "-af", f"atrim=0:{dur:.3f},loudnorm=I={lufs}:TP={pico}:LRA=11:print_format=json",
                      "-f", "null", "-", capturar=True)
     m = json.loads(re.findall(r"\{[^{}]*\}", medida)[-1])
     filtro = (f"atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,"
-              f"loudnorm=I={LUFS}:TP={PICO_DB}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"loudnorm=I={lufs}:TP={pico}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
               f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
               f"aresample=44100,afade=t=in:st=0:d=0.05,afade=t=out:st={dur - cierre:.3f}:d={cierre:.3f}")
     _ffmpeg("-i", entrada, "-af", filtro, "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", salida)
@@ -159,7 +168,7 @@ def generar(ruta, dur, reel, animo=None, cierre=2.0, registro_ruta=None, timeout
         if r.returncode != 0 or not wavs:
             lineas = [x for x in (r.stderr or r.stdout).splitlines() if x.strip()]
             raise RuntimeError(f"ACE-Step salió con {r.returncode}: {' | '.join(lineas[-3:])[-280:]}")
-        postproceso(wavs[-1].strip(), ruta, dur, cierre)
+        postproceso(wavs[-1].strip(), ruta, dur, cierre, *VOLUMEN.get(e["animo"], (LUFS, PICO_DB)))
     apunte = {**{k: e[k] for k in ("reel", "intento", "semilla", "animo", "caption")},
               "duracion": round(float(dur), 2), "fecha": datetime.date.today().isoformat()}
     registro = leer_registro(registro_ruta)  # releído: otro reel pudo apuntar mientras tanto

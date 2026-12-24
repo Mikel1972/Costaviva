@@ -661,9 +661,12 @@ martes 29/12 10:00, `soloManual`, cuenta es. **13,8 s a 25 fps**.
   CC BY-SA 4.0, Commons (`clips/especies/commons-marea-dingle.*`; 50 fps del
   original → 25 tomando uno de cada dos: velocidad real). Pocas letras y
   grandes con sombra suave, banda oscura arriba (para `revision.mjs`) que se
-  funde con el cielo; curva de marea fina abajo con el punto y la fase
-  (SUBIENDO +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2, entrada a 1,6x con
-  rebote); pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
+  funde con el cielo; curva de marea fina abajo con el punto y, encima, la
+  barra «Índice de lubina» de 0 a 100 con la fase y el número grande
+  (SUBIENDO 62 / PLEAMAR 48 / BAJANDO 56 / BAJAMAR 48 /100 = 50 + el efecto
+  de la marea; raya en 50; «Solo el efecto de la marea, según nuestro
+  índice»; Mikel, 24/12: que se entienda qué era «+12»), que crece o baja con
+  rebote y entra a 1,6x; pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
 - Música estilo B de ACE-Step, generada con `musica-reel.yml` (en la rama
   `claude/musica-b`, PR #1071) y montada encima del vídeo con ffmpeg
   (fundido de 0,9 s al final); aviso de música con IA en el texto. Agudos
@@ -1598,6 +1601,39 @@ Cómo se lanza ahora (desde main, con `actions_run_trigger`):
 `workflow_id: aplicar-migraciones.yml`, `ref: main`, inputs
 `{"confirmacion": "aplicar", "migracion": "20261011230000_cobro_prueba_14_dias_plan_gratis.sql"}`.
 Lógica en `.github/scripts/migraciones.mjs`, test en `test/migraciones.test.js`.
+
+## «🐟 ¿Falta tu especie? Envíanosla y la añadimos» (2026-12-24, Mikel: «Si es una especie que no está, botón para enviárnosla y la creamos»)
+
+Sin SQL y sin IA: va por el buzón de «Ideas y mejoras» (abajo).
+
+- **Dónde sale**: en el diario, la última opción del desplegable de especie
+  (`__especie_nueva`: deja «Otra» y abre la ventana) y un botón bajo «Otra →
+  ¿Cuál?» con la nota «Se guarda en tu diario con este nombre y sumará escamas
+  en cuanto la añadamos» (la captura se guarda con el nombre escrito, como
+  siempre; no puntúa en Escamas porque publicar exige especie de
+  especies.json). En la Comunidad, al final de la rejilla y, si «Buscar
+  especie» no encuentra ninguna, con «Añadamos «…» a la lista» y lo buscado.
+  Publicar desde el diario una captura de especie escrita a mano abre la
+  misma ventana.
+- **Ventana** (`assets/js/especie-nueva.js`, módulo en diario y comunidad;
+  `window.abrirEspecieNueva({ nombre, punto, foto })` o `[data-especie-nueva]`):
+  nombre común (obligatorio, prellenado), científico (opcional), zona
+  (la de la salida o `cv-tabla-centro`, `zonaCercana`) y foto opcional: la de
+  la captura si ya la eligió (casilla marcada) o «📷 Añadir una foto». La
+  foto se redibuja en un canvas a ≤ 1000 px (sin EXIF/GPS). Tras enviar:
+  «¡Gracias! La revisamos y te avisamos cuando esté». Textos
+  `especie_nueva.*` en es/en/pt, **siempre en positivo** (el test lo vigila).
+- **Servidor** (`functions/especie-nueva.js` + `_lib/especie-nueva.js`,
+  sesión del usuario): inserta en `public.sugerencias` con el token del
+  usuario (RLS y el mismo límite de 10 en 24 h del buzón) una fila `otra` con
+  el texto «🐟 Especie nueva: <nombre>» + científico y zona: esa es la
+  categoría «especie» (`esEspecieNueva` de `assets/js/especie-nueva-logica.js`).
+  Si entra, email a `ADMIN_EMAIL` con todo, la foto adjunta (`attachments` de
+  `_lib/email.js`) y responder-a el email de quien la pide, para avisarle.
+  Admin («💬 Ideas y mejoras») la marca «🐟 Especie para añadir» y el informe
+  diario la cuenta aparte con los nombres.
+- Pruebas: `test/especie-nueva.test.js` (tests.yml) y
+  `test/navegador/especie-nueva.test.mjs` (`CAPTURAS_ESPECIE_NUEVA=<carpeta>`).
 
 ## «💬 Ideas y mejoras»: buzón de los usuarios (2026-12-06, Mikel: «igual deberíamos crear un textual para que nos sugieran ideas, propongan cosas o comenten fallos»)
 
@@ -10870,6 +10906,16 @@ daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR
 - Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
 
 ## Música con ACE-Step: una pista propia por reel (2026-12-23; estilo B desde el 2026-12-24)
+
+**B suave (2026-12-24, Mikel sobre la B en la lubina y el agua turbia: «muy
+estridente»)**: ánimo `suave` de `ace.py` con caption propio («gentle
+cinematic instrumental, warm soft strings and piano, light acoustic guitar,
+subtle soft percussion… no brass, no cymbals, no synthesizer, 90 bpm») y
+−18 LUFS con pico −2 dBFS (`VOLUMEN`). Con `musica-reel.yml` (ánimo
+`suave`) se sacan 3 pistas por reel (id con sufijo -s1/-s2/-s3, otra semilla)
+y se elige la de menos agudos por encima de 4 kHz y sin saltos de volumen;
+se pone en el MP4 con `-c:v copy` (vídeo igual). Así van #1058 (lubina,
+-s3), #1074 (agua turbia, -s3) y #1070 (Rías Baixas, -s1).
 
 Cada reel con música lleva su **propia** pista instrumental, generada en local
 con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la

@@ -16,13 +16,14 @@ const RESEND_URL = "https://api.resend.com/emails";
 export const REMITENTE_AVISOS = "Costaviva <avisos@costaviva.org>";
 
 // `headers`: cabeceras extra del email (p. ej. List-Unsubscribe del aviso de
-// mar bueno, RFC 8058).
+// mar bueno, RFC 8058). `attachments`: [{ filename, content (base64) }], como
+// la foto de «¿Falta tu especie?» (functions/_lib/especie-nueva.js).
 // `campana` (2026-12-24): tipo de email; con ella, cada enlace a
 // costaviva.org del texto y del HTML sale con utm_source=email&
 // utm_medium=email&utm_campaign=<campana> (functions/_lib/utm.js). Las
 // cabeceras (List-Unsubscribe) no se tocan. Todo email a un usuario la lleva
 // (test/medicion-emails.test.js); los avisos al admin, no.
-export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo, headers, campana } = {}) {
+export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo, headers, attachments, campana } = {}) {
   if (campana) {
     text = etiquetarEnlaces(text, campana);
     html = etiquetarEnlaces(html, campana, { html: true });
@@ -37,6 +38,7 @@ export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, t
   if (html) payload.html = html;
   if (replyTo) payload.reply_to = replyTo;
   if (headers && Object.keys(headers).length) payload.headers = headers;
+  if (Array.isArray(attachments) && attachments.length) payload.attachments = attachments;
 
   try {
     const res = await fetchConTiempo(RESEND_URL, {

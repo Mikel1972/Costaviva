@@ -174,9 +174,21 @@ def ace_de_mentira_recorta_y_apunta():
     limpiar_entorno()
 
 
+@prueba
+def b_suave_para_especie_y_evergreen():
+    # Mikel, 24/12: la B «muy estridente» en lubina y agua turbia → B suave, sin metales ni platillos, a −18 LUFS.
+    c = ace.caption("suave")
+    assert c.startswith("gentle cinematic instrumental") and c.endswith("no vocals")
+    assert "no brass" in c and "no cymbals" in c and "no synthesizer" in c and "90 bpm" in c
+    assert not PROHIBIDO.search(c.replace("no vocals", ""))
+    assert ace.bpm("suave") == 90 and ace.VOLUMEN["suave"] == (-18.0, -2.0)
+    assert ace.normalizar_animo("suave") == "suave"
+
+
 if __name__ == "__main__":
     os.environ.pop("MUSICA_REGISTRO", None)
     if FALLOS:
         print(f"{len(FALLOS)} fallo(s): {', '.join(FALLOS)}")
         sys.exit(1)
     print("musica_ace_test: todo bien")
+

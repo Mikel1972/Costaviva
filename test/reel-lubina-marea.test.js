@@ -20,10 +20,14 @@ test("los puntos de cada fase son los del índice de la lubina desde costa", () 
   assert.equal(conSigno(puntos(m.preferencia.subiendo)), "+12");
   assert.equal(conSigno(puntos(m.preferencia.bajando)), "+6");
   assert.equal(conSigno(puntos(m.preferencia.repunte)), "−2");
-  assert.match(py, /"subiendo": \("SUBIENDO", "\+12"/);
-  assert.match(py, /"bajando": \("BAJANDO", "\+6"/);
-  assert.match(py, /"pleamar": \("PLEAMAR", "−2"/);
-  assert.match(py, /"bajamar": \("BAJAMAR", "−2"/);
+  // La barra sobre 100: 50 + el efecto de la marea.
+  const idx = (pref) => 50 + puntos(pref);
+  assert.ok(py.includes(`"subiendo": ("SUBIENDO", ${idx(m.preferencia.subiendo)},`));
+  assert.ok(py.includes(`"bajando": ("BAJANDO", ${idx(m.preferencia.bajando)},`));
+  assert.ok(py.includes(`"pleamar": ("PLEAMAR", ${idx(m.preferencia.repunte)},`));
+  assert.ok(py.includes(`"bajamar": ("BAJAMAR", ${idx(m.preferencia.repunte)},`));
+  assert.equal(idx(m.preferencia.subiendo), 62);
+  assert.match(py, /Solo el efecto de la marea, según nuestro índice/);
   // Desde costa: la modalidad costa no toca la marea (en embarcación pesa menos).
   assert.equal(datos.reglas_por_modalidad.costa.marea, undefined);
 });
