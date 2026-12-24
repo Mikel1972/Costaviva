@@ -26,7 +26,7 @@ export const IDIOMAS = ["es", "en", "pt"];
 export const ALIAS_ZONA = {
   "costa-vasca": "pais-vasco", euskadi: "pais-vasco", bizkaia: "pais-vasco", gipuzkoa: "pais-vasco",
   "rias-baixas": "galicia", "costa-da-morte": "galicia",
-  "costa-brava": "mediterraneo", levante: "mediterraneo", baleares: "mediterraneo",
+  levante: "mediterraneo", baleares: "mediterraneo",
   cadiz: "golfo-de-cadiz", huelva: "golfo-de-cadiz",
 };
 // Nombre corto para el título de la página («Lubina hoy · Costa vasca»).
@@ -35,10 +35,18 @@ const NOMBRE_ZONA = { "pais-vasco": "Costa vasca", mediterraneo: "Mediterráneo"
 const SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
 const limpio = (t) => String(t ?? "").trim().toLowerCase();
 
+// Zonas más pequeñas que una región, con sus propios spots (2026-12-24, reel
+// del Cap de Creus: «Sargo hoy · Costa Brava» en Roses o Blanes, y no el
+// mejor spot de todo el Mediterráneo, que salía en Valencia).
+export const ZONAS_PROPIAS = {
+  "costa-brava": { nombre: "Costa Brava", spots: ["roses", "blanes"] },
+};
+
 // { slug, nombre, spots: [slug...] } o null.
 export function zonaDeParam(texto) {
   const t = limpio(texto);
   if (!SLUG.test(t)) return null;
+  if (Object.hasOwn(ZONAS_PROPIAS, t)) return { slug: t, nombre: ZONAS_PROPIAS[t].nombre, spots: [...ZONAS_PROPIAS[t].spots] };
   const slug = Object.hasOwn(ALIAS_ZONA, t) ? ALIAS_ZONA[t] : t;
   const r = REGIONES_MAREAS.find((x) => x.slug === slug);
   if (!r) return null;

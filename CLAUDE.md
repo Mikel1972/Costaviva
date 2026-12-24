@@ -611,6 +611,16 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   pueblos, mar casi vacío y gancho). Música B1 (estilo suave por defecto) de
   35 s. Las etiquetas escondidas a mano en la grabación (`visibility`) ya no
   ocupan sitio en el reparto de la página (`vacia-el-mar.js`).
+- **Lanzamiento (24/12, Mikel: «sí… incluye todas las mejoras»)**: v4 con la
+  música B1 en producción; domingo 27/12 a las 10:00 (todos los reels de
+  España a las 10:00). Texto: «Mándaselo…» justo tras el gancho; en
+  Instagram «📊 Mira hoy el índice del sargo en la Costa Brava: enlace en la
+  bio · costaviva.org/ig/sargo/costa-brava»; en Facebook el enlace largo a
+  /empieza con utm_source=facebook. `zona=costa-brava` es ahora una zona
+  propia (`ZONAS_PROPIAS` de functions/_lib/seo/hoy-especie.js: Roses y
+  Blanes, «Sargo hoy · Costa Brava»); antes era alias de todo el
+  Mediterráneo y la página caía en Valencia. Historia con enlace para el
+  domingo: imagen del alto con los pueblos, hueco abajo para la pegatina.
 - **Cartel del cañón (24/12, Mikel: «otro cartel en otro color con el nombre
   del cañón»)**: `carteles` de `pesca.mjs` (etiquetas del reel que no son de
   pesca; `tipo` = clase CSS): «Cañón de Cap de Creus · baja a más de 1.300 m»
