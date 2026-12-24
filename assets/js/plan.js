@@ -31,6 +31,37 @@ export function avisoPremium(estado, region) {
   return estado?.premium && estado.ambito === "regional" ? "mundial" : "premium";
 }
 
+// Spot gratis (2026-12-24, migración 20261224120000): en el plan gratuito, UN
+// spot elegido lleva índice de pesca y ventana de actividad (hoy y mañana).
+// estado.spot_gratis = { slug, ubicacion_id } o null. El spot es el de la app:
+// { slug, esUsuario } (en una ubicación propia, slug es su uuid).
+export function esSpotGratis(estado, spot) {
+  const sg = estado?.spot_gratis;
+  if (!sg || !spot || estado.plan !== "gratis") return false;
+  const clave = String(spot.slug ?? spot.id ?? "");
+  if (!clave) return false;
+  return spot.esUsuario || spot.tipo === "propio" ? clave === String(sg.ubicacion_id || "") : clave === String(sg.slug || "");
+}
+
+// ¿Se ve el índice de pesca de este spot? Premium en su región o su spot gratis.
+export function pescaEn(estado, region, spot) {
+  return premiumEn(estado, region) || esSpotGratis(estado, spot);
+}
+
+// Qué ofrecer en la ficha de un spot sin Premium:
+//   "suyo"     es su spot gratis
+//   "elegir"   aún no ha elegido (y se le ofreció): «Hacer de este mi spot gratis»
+//   "cambiar"  tiene otro y ya puede cambiarlo
+//   "otro"     tiene otro y aún no puede cambiar
+//   null       no hay oferta (no se le ha ofrecido, o no está en gratis)
+export function ofertaSpotGratis(estado, spot, ahora = new Date()) {
+  if (!estado || estado.plan !== "gratis" || !estado.spot_gratis_ofrecido) return null;
+  if (esSpotGratis(estado, spot)) return "suyo";
+  if (!estado.spot_gratis) return "elegir";
+  const desde = estado.spot_gratis_cambio_desde ? Date.parse(estado.spot_gratis_cambio_desde) : 0;
+  return !(desde > ahora.getTime()) ? "cambiar" : "otro";
+}
+
 // Aviso de fin de prueba dentro de la app: 3 días antes y el último día.
 //   { tipo: "tres_dias" | "ultimo_dia", fin: Date } o null
 export function avisoFinPrueba(estado, ahora = new Date()) {

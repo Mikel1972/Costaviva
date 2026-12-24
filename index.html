@@ -1147,10 +1147,16 @@
   .ola-banda { background:var(--superficie); border:1px solid var(--linea); color:var(--tinta); border-radius:12px; padding:4px 8px; font-size:11px; cursor:pointer; font-family:var(--f-texto); }
   .ola-banda:hover { background:var(--superficie-2); }
   /* Plan gratuito y aviso de fin de prueba (2026-10-11, cobro). */
-  #panel.sin-premium #pescaModalidades .indice-box,
-  #panel.sin-premium #ventanaActividadBox,
-  #panel.sin-premium #panelWebcamBox,
-  #panel.sin-premium #salgoPesca { display: none; }
+  /* Spot gratis (2026-12-24): sin-pesca = sin Premium y no es su spot gratis. */
+  #panel.sin-pesca #pescaModalidades .indice-box,
+  #panel.sin-pesca #ventanaActividadBox,
+  #panel.sin-pesca #salgoPesca,
+  #panel.sin-premium #panelWebcamBox { display: none; }
+  .spot-gratis-oferta[hidden] { display: none; }
+  .spot-gratis-oferta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; }
+  .spot-gratis-oferta button { background: var(--degradado-fuerte); color: var(--sobre-acento); border: 0; border-radius: 999px; padding: 8px 14px; font-family: var(--f-texto); font-weight: 800; font-size: 14px; cursor: pointer; }
+  .spot-gratis-aviso { position: fixed; left: 50%; transform: translateX(-50%); top: 64px; z-index: 1300; max-width: min(92vw, 420px); background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); font-size: 14px; }
+  .spot-gratis-aviso button { margin-left: 8px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
   /* «¿Salgo?» (2026-12-17): cabecera de la ficha. Índices en la caja cobalto
      de siempre (cifra del color de su nivel), 4 baldosas y una línea corta. */
   .salgo { margin-top: 8px; }
@@ -1426,6 +1432,10 @@
   <span id="avisoBfTexto"></span>
   <a href="/suscripcion" data-i18n="plan.bf_ver">Ver oferta</a>
   <button type="button" data-accion="cerrarAvisoBf" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
+</div>
+<div id="avisoSpotGratis" class="spot-gratis-aviso" role="status" hidden>
+  <span id="avisoSpotGratisTexto"></span>
+  <button type="button" id="avisoSpotGratisCerrar" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
 </div>
 <div id="avisoPrueba" class="aviso-prueba" role="status" hidden>
   <span id="avisoPruebaTexto"></span>
@@ -1816,6 +1826,10 @@
     <div class="tarjeta premium-aviso" id="panelPremiumAviso" hidden>
       <span id="panelPremiumAvisoTexto"></span>
       <a href="/suscripcion" data-i18n="plan.ver_planes">Ver planes</a>
+      <div class="spot-gratis-oferta" id="panelSpotGratis" hidden>
+        <span id="panelSpotGratisTexto"></span>
+        <button type="button" id="panelSpotGratisBtn" hidden></button>
+      </div>
     </div>
     <div class="pesca-modalidades" id="pescaModalidades">
     <div class="mod-actual">
@@ -4150,10 +4164,92 @@ function textoAvisoPremium(tipo) {
 }
 function aplicarPlanPanel(s) {
   const aviso = avisoPremiumEn(regionContenidoDe(s.lat, s.lon));
-  document.getElementById("panel").classList.toggle("sin-premium", !!aviso);
+  const est = window.estadoPlan || null;
+  // Spot gratis (2026-12-24): en su spot, índice de pesca y ventana de
+  // actividad (hoy y mañana); webcams, capas y 7 días siguen siendo Premium.
+  const suyo = !!aviso && !!window.Plan?.esSpotGratis?.(est, s);
+  const panel = document.getElementById("panel");
+  panel.classList.toggle("sin-premium", !!aviso);
+  panel.classList.toggle("sin-pesca", !!aviso && !suyo);
   const caja = document.getElementById("panelPremiumAviso");
   caja.hidden = !aviso;
-  if (aviso) document.getElementById("panelPremiumAvisoTexto").textContent = textoAvisoPremium(aviso) + " ";
+  if (aviso) document.getElementById("panelPremiumAvisoTexto").textContent = (suyo ? I18n.t("plan.spot_gratis_suyo") : textoAvisoPremium(aviso)) + " ";
+  pintarOfertaSpotGratis(s, aviso);
+}
+// Oferta del spot gratis en la ficha (solo a quien se le ofreció por email).
+function nombreSpotGratis() {
+  const sg = window.estadoPlan?.spot_gratis;
+  if (!sg) return "";
+  const s = todosLosSpots().find((x) => (x.esUsuario ? String(x.slug) === String(sg.ubicacion_id) : String(x.slug) === String(sg.slug)));
+  return s ? s.nombre : (sg.slug || "");
+}
+function pintarOfertaSpotGratis(s, aviso) {
+  const caja = document.getElementById("panelSpotGratis");
+  const btn = document.getElementById("panelSpotGratisBtn");
+  const oferta = aviso === "premium" ? window.Plan?.ofertaSpotGratis?.(window.estadoPlan || null, s) : null;
+  caja.hidden = !oferta || oferta === "suyo";
+  btn.hidden = true;
+  if (caja.hidden) return;
+  const texto = document.getElementById("panelSpotGratisTexto");
+  const nombre = nombreSpotGratis();
+  if (oferta === "elegir") {
+    texto.textContent = I18n.t("plan.spot_gratis_elegir_texto");
+    btn.textContent = I18n.t("plan.spot_gratis_elegir_boton");
+    btn.hidden = false;
+  } else if (oferta === "cambiar") {
+    texto.textContent = I18n.t("plan.spot_gratis_tienes", { nombre });
+    btn.textContent = I18n.t("plan.spot_gratis_cambiar_boton");
+    btn.hidden = false;
+  } else {
+    const desde = window.estadoPlan?.spot_gratis_cambio_desde;
+    const fecha = desde ? new Date(desde).toLocaleDateString(I18n.locale(), { day: "numeric", month: "long" }) : "";
+    texto.textContent = I18n.t("plan.spot_gratis_otro", { nombre, fecha });
+  }
+}
+async function elegirSpotGratisPanel() {
+  const s = spotAbiertoActual;
+  const sb = window.supabaseCliente;
+  if (!s || !sb) return;
+  const btn = document.getElementById("panelSpotGratisBtn");
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("elegir_mi_spot_gratis", s.esUsuario ? { p_ubicacion: s.slug } : { p_slug: s.slug });
+    if (error || !data?.ok) {
+      avisoSpotGratis(I18n.t(data?.motivo === "espera" ? "plan.spot_gratis_espera" : "plan.spot_gratis_error"));
+      return;
+    }
+    const { data: estado } = await sb.rpc("mi_estado_suscripcion");
+    if (estado) window.estadoPlan = estado;
+    registrarEvento("elegir_spot_gratis", { slug: s.esUsuario ? "ubicacion" : s.slug });
+    abrirPanel(s);
+    avisoSpotGratis(I18n.t("plan.spot_gratis_elegido", { nombre: s.nombre }));
+  } catch (e) {
+    avisoSpotGratis(I18n.t("plan.spot_gratis_error"));
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById("panelSpotGratisBtn").addEventListener("click", elegirSpotGratisPanel);
+function avisoSpotGratis(texto) {
+  document.getElementById("avisoSpotGratisTexto").textContent = texto;
+  document.getElementById("avisoSpotGratis").hidden = false;
+}
+document.getElementById("avisoSpotGratisCerrar").addEventListener("click", () => { document.getElementById("avisoSpotGratis").hidden = true; });
+// Vuelta del enlace del email (functions/spot-gratis.js): ?spot_gratis=elegido
+// (con ?spot=, ya elegido) o ?spot_gratis=elegir (que elija en el mapa).
+const SPOT_GRATIS_URL = (() => {
+  try {
+    const v = new URLSearchParams(window.location.search).get("spot_gratis");
+    return v === "elegido" || v === "elegir" || v === "espera" ? v : null;
+  } catch (e) { return null; }
+})();
+let spotGratisUrlAvisado = false;
+function avisoSpotGratisUrl() {
+  if (!SPOT_GRATIS_URL || spotGratisUrlAvisado || !window.estadoPlan) return;
+  spotGratisUrlAvisado = true;
+  if (SPOT_GRATIS_URL === "elegir") avisoSpotGratis(I18n.t("plan.spot_gratis_elige_mapa"));
+  else if (SPOT_GRATIS_URL === "espera") avisoSpotGratis(I18n.t("plan.spot_gratis_espera"));
+  else avisoSpotGratis(I18n.t("plan.spot_gratis_elegido", { nombre: nombreSpotGratis() }));
 }
 // Capas del mar: Premium en la región que se mira.
 function capaMarPermitida() {
@@ -4206,6 +4302,7 @@ document.getElementById("avisoBf").addEventListener("click", (e) => {
 // abierta y las capas encendidas.
 function plan_alLlegar() {
   pintarAvisoPrueba();
+  avisoSpotGratisUrl();
   pintarAvisoBf();
   if (spotAbiertoActual && document.getElementById("panel").classList.contains("visible")) aplicarPlanPanel(spotAbiertoActual);
   if (avisoPremiumEn(regionDeCentro()) && capasMar.activas.length) {
@@ -6908,7 +7005,7 @@ function pintarHojaPrevision() {
   const nombre = (id) => hpEstado.nombres?.[id] || id;
   // Sin Premium (Mikel, 2026-11-19: "Candado"): la nota y el mejor momento
   // van con candado y no se elige pez; el resto de la hoja es gratis.
-  const bloqueada = document.getElementById("panel").classList.contains("sin-premium");
+  const bloqueada = document.getElementById("panel").classList.contains("sin-pesca");
   // El selector de pez se ve, con candado (Mikel, 2026-11-19).
   document.getElementById("hpPez").hidden = bloqueada;
   document.getElementById("hpPezPremium").hidden = !bloqueada;

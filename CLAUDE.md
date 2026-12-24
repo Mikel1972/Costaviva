@@ -6,6 +6,64 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
+
+Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
+**índice de pesca y ventana de actividad (hoy y mañana)**, para siempre. Se
+cambia 1 vez cada 30 días. Webcams, capas del mar, 7 días, diario, grupos,
+alarma y foto siguen siendo Premium. Precios sin cambios.
+
+- **Migración `20261224120000_spot_gratis.sql`** (sin aplicar; basada en
+  `pg_get_functiondef` de producción del 24/12): 7 columnas `spot_gratis_*`
+  en `perfiles` (sin grant de UPDATE: solo las escriben las funciones),
+  `elegir_mi_spot_gratis()` (authenticated), `elegir_spot_gratis_por_token()`
+  y las listas/marcas de los emails (solo service_role),
+  `mi_estado_suscripcion()` = la de producción + `spot_gratis`,
+  `spot_gratis_ofrecido`, `spot_gratis_cambio_desde`. Sin tablas ni policies.
+- **Cliente** (`assets/js/plan.js`: `esSpotGratis`, `pescaEn`,
+  `ofertaSpotGratis`): en la ficha, `#panel.sin-premium` (webcams) y
+  `#panel.sin-pesca` (índice, ventana, «¿Salgo?», nota de la hoja). La oferta
+  «Hacer de este mi spot gratis» sale solo a quien se le ofreció por email.
+  **`/tabla` ya no redirige en gratis**: índice de mar en todos, pesca solo en
+  su spot (🔒 en el resto), cámaras de la ficha solo con Premium.
+- **Emails** (`functions/_lib/spot-gratis.js`, es/en/pt, Resend con
+  `avisos@costaviva.org`, sin IA): el del día 14 de `avisar-fin-prueba.js`
+  lleva la oferta y marca `spot_gratis_email_en`; **envío único** a las ya
+  caducadas por `spot-gratis-envio-unico.yml` (solo a mano: `contar` y luego
+  `enviar` escribiendo «enviar»); **recordatorio a los 30 días** de elegirlo,
+  uno solo, con baja en un clic (`/baja-spot-gratis`, List-Unsubscribe).
+  Enlace de un clic `/spot-gratis?t=<spot_gratis_token>&s=<slug>` (GET, a
+  propósito: elegir no tiene consecuencias; el slug se valida contra
+  `SPOTS`).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `SPOT_GRATIS_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1); (3) lanzar el envío único (contar → enviar). Pruebas:
+  `test/spot-gratis.test.js` y `test/navegador/spot-gratis.test.mjs`.
+
+## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
+
+`scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
+fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
+publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
+elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
+sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
+tres puntos que entran de uno en uno (cada carta y cada ficha entra a 1,6x y
+se encoge con rebote suave en 0,4 s; la pastilla, bajo el gancho en la banda,
+sin tapar el vídeo ni los carteles; Mikel, 2026-12-24), cierre de 1,8 s «Guárdalo para el
+próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
+15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
+- Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
+  Bakio (foto hecha clip de 3,2 s) 3,9-7,1 s, Armintza 7,1-15,5 s; un
+  fotograma del original por fotograma del reel (nunca estirados ni a cámara
+  lenta) con acercamiento lento encima: ningún fotograma igual al anterior.
+- Puntos, SOLO reglas del índice (test en `test/reels-datos.test.js`):
+  desembocaduras con agua turbia → lubina (hábitat y
+  `rio_crecido_lubina_desembocadura`); cuando el mar baja, roca con espuma →
+  sargo, mejor con 1 a 2,5 m (`orilla_roca_espuma`,
+  `mar_movida_depredadores_costa`); con agua algo turbia («turbia» del
+  índice) lubina y sargo suben, caballa baja, dorada igual (sin regla). Sin
+  sello (es una cuenta de Costaviva), sin clorofila ni satélite.
+
 ## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR #1052, migración SIN aplicar)
 
 No es lo de «Lo de Fishbrain» (mapa de capturas anónimas por zona, en
@@ -122,6 +180,18 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
   contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
   EMODnet (−16 m) a 300 m del acantilado.
+- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
+  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
+  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
+  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
+  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
+  contador (top 1530 px, dentro del 3:4).
+  Música de ACE-Step (Mikel, 23/12) generada en Actions con
+  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
+  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
+  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
+  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
+  IA (ACE-Step)» en el texto.
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
@@ -147,21 +217,47 @@ posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
   como la ficha.
 - 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
   todos los fotogramas).
+- **Carteles con «pop»** (24/12, Mikel: «los carteles deben hacer algo para
+  que se vean»): cada cartel o texto que aparece entra a 1,6x y se encoge con
+  un rebote suave en 0,4 s (`pop`/`texto_pop`, también en `kahawai.py`); el
+  título y el dato del fotograma 0 (portada) van quietos y legibles. La
+  pastilla «Send this to your fishing mate» va abajo (y=1545, encima de los
+  créditos), sin tapar costa ni peces. Puente y cierre llevan dos líneas de
+  olas que avanzan: ningún fotograma igual al anterior (kingfish y kahawai,
+  comprobado con diferencias entre fotogramas > 0).
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 
-- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
-  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
-  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
-  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
-  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
-  contador (top 1530 px, dentro del 3:4).
-  Música de ACE-Step (Mikel, 23/12) generada en Actions con
-  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
-  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
-  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
-  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
-  IA (ACE-Step)» en el texto.
+## Reel «¿Pleamar o bajamar para la lubina?» (2026-12-24, semana del 28/12)
+
+Respuesta de NUESTRO índice, sin adornos: «Ninguna: mejor con la marea
+SUBIENDO». `scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA,
+perenne) → `assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja.
+Issue #1058, martes 29/12 10:00 (Mikel, 24/12: todos los reels de España
+a las 10:00 de Madrid), `soloManual`, cuenta es. **14,6 s a 25 fps**
+(los del vídeo original: velocidad real sin repetir fotogramas).
+- Lección del sargo (#1042, 4,8 s de visionado medio): pregunta Y respuesta
+  desde el fotograma 0, sobre lubinas nadando y con la curva ya moviéndose.
+  Otro formato: las lubinas no se van nunca (también detrás del cierre, con
+  velo encima) y el dato es un ciclo de marea que recorre un punto: SUBIENDO
+  +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2 puntos; nota del Mediterráneo
+  desde 8 s; «Mándaselo…» 2-5 s; «¿Tú a qué marea la pescas?» 10,4-12,6 s;
+  cierre de 2 s. Portada 3,2 s.
+- Preferencias de Mikel (24/12, para todos los reels): cada cartel entra
+  grande (1,6x) y se encoge con un rebote suave en 0,4 s (`entrada()`); las
+  pastillas («Mándaselo…», la pregunta) van abajo, en la banda navy, sin
+  tapar el vídeo, la curva ni los carteles, y solo con texto (sin el móvil
+  con flecha, que parecía un glifo roto).
+- Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
+  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; escala con 2,5 m y
+  nada por debajo de 0,6 m. `test/reel-lubina-marea.test.js` falla si la ficha
+  cambia. La curva es un coseno de 12 h 25 min (fases, no la marea de ningún
+  puerto).
+- Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen /
+  Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons (puente de
+  Zelanda, sin personas); recorte en `scripts/marketing/clips/especies/` con
+  su `.licencia.json`. Commons da 429 a menudo desde la nube: reintentar
+  cada par de minutos, la versión 480p sale antes.
 
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 

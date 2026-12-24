@@ -465,17 +465,16 @@ if (!sesionInicial.session) {
 import("/assets/js/dispositivos.js").then((m) => m.vigilarDispositivos(supabase)).catch(() => {});
 const usuario = sesionInicial.session.user;
 
-// Solo Premium, como el diario: mi_estado_suscripcion() resuelve el bypass
-// del admin en el servidor. Si la RPC falla, se deja pasar.
+// Plan (2026-12-24, Mikel: «sí»): la tabla es también del plan gratuito, con
+// el índice de mar de todos los sitios y el de pesca solo en su spot gratis
+// (assets/js/plan.js, pescaEn). Las cámaras siguen siendo Premium. Si la RPC
+// falla, se deja ver todo, como en el mapa.
+let estadoPlan = null;
 try {
   const { data: estado, error } = await supabase.rpc("mi_estado_suscripcion");
-  if (!error && estado && estado.con_acceso === false) {
-    window.location.href = "/suscripcion.html";
-    throw new Error("sin suscripción activa");
-  }
+  if (!error && estado) estadoPlan = estado;
 } catch (e) {
-  if (e.message === "sin suscripción activa") throw e;
-  console.error("mi_estado_suscripcion falló, se deja pasar:", e);
+  console.error("mi_estado_suscripcion falló, se deja ver todo:", e);
 }
 
 window.quitarPantallaInicio();
@@ -500,7 +499,7 @@ document.getElementById("btnCuentaMenu").addEventListener("click", (e) => {
 document.addEventListener("click", () => document.getElementById("cuentaMenuDropdown").classList.remove("visible"));
 
 try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo: "abrir_tabla", detalle: null }); } catch (e) { /* nunca rompe */ }
-const tablaLista = iniciarTabla({ supabase, usuario });
+const tablaLista = iniciarTabla({ supabase, usuario, estadoPlan });
 // Bienvenida de las cuentas nuevas (assets/js/bienvenida.js): ¿dónde pescas?,
 // aviso de mar bueno y la tabla de su spot. Solo una vez; nunca rompe la tabla.
 import("/assets/js/bienvenida.js").then((m) => m.iniciarBienvenida({
