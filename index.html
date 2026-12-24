@@ -2923,6 +2923,19 @@ const map = L.map("map", {
   touchZoom: true,
   attributionControl: true,
 });
+// Vista oculta de EE. UU. (2026-12-24): fuera los créditos de fuentes que solo
+// cubren España y Europa (relieve de EMODnet, ortofoto PNOA del IGN, AEMET,
+// Puertos del Estado, Euskalmet, MeteoGalicia, radar OPERA...), que allí no
+// pintan nada. Se quedan los que sí aplican: NOAA, FWC, Copernicus, MET
+// Norway, OpenStreetMap/OpenFreeMap. Una lista cerrada en un solo sitio
+// (CREDITOS_SOLO_EUROPA), probada en test/us-creditos.test.js.
+const CREDITOS_SOLO_EUROPA = /EMODnet|PNOA|Instituto Geogr[aá]fico|AEMET|Puertos del Estado|PORTUS|Euskalmet|MeteoGalicia|EUMETNET|IDEIB|Govern de les Illes|Waikato|LINZ|Toitū|Department of Conservation/i;
+window.CREDITOS_SOLO_EUROPA = CREDITOS_SOLO_EUROPA;
+if (REGION_URL && REGION_URL.region === "us" && map.attributionControl) {
+  const anadir = map.attributionControl.addAttribution.bind(map.attributionControl);
+  map.attributionControl.addAttribution = (texto) => (CREDITOS_SOLO_EUROPA.test(String(texto || "")) ? map.attributionControl : anadir(texto));
+}
+
 // Quita solo el prefijo "Leaflet" (pedido explícito del usuario: "quita
 // la leyenda del mapa, la de leaflet") -- los créditos reales de datos
 // (OpenFreeMap/OpenStreetMap/EMODnet, ver attribution de cada capa) se
@@ -6192,7 +6205,7 @@ function pintarSalgo(s) {
   }
   textoSalgo("salgoAguaVal", s.tempAgua === null || s.tempAgua === undefined ? I18n.t("comun.sd") : I18n.temp(s.tempAgua, null));
   datoLineaSalgo("salgoNubes", "☁", "mapa.salgo.nubes", s.nubosidad === null || s.nubosidad === undefined ? "" : `${s.nubosidad}%`);
-  datoLineaSalgo("salgoLluvia", "🌧", "mapa.salgo.lluvia", s.precipitacion === null || s.precipitacion === undefined ? "" : `${I18n.num(s.precipitacion)} mm/h`);
+  datoLineaSalgo("salgoLluvia", "🌧", "mapa.salgo.lluvia", s.precipitacion === null || s.precipitacion === undefined ? "" : I18n.lluviaHora(s.precipitacion));
   const tendencia = s.presion?.valor != null && s.presion.tendencia ? I18n.t(`mapa.presion.${s.presion.tendencia}`).split(" — ")[0] : "";
   datoLineaSalgo("salgoPresion", "⏲", "mapa.salgo.presion", tendencia);
   datoLineaSalgo("salgoCorriente", "🧭", "mapa.salgo.corriente", s.corriente === null || s.corriente === undefined ? ""
@@ -6289,7 +6302,7 @@ function abrirPanel(s) {
   pintarAvisosAgua(s).catch((e) => console.warn("avisos del agua:", e.message));
   document.getElementById("panelNubosidad").textContent = s.nubosidad === null ? I18n.t("mapa.sin_datos") : `${s.nubosidad}%`;
   pintarCieloObservado(s);
-  document.getElementById("panelPrecipitacion").textContent = s.precipitacion === null ? I18n.t("mapa.sin_datos") : `${s.precipitacion} mm/h`;
+  document.getElementById("panelPrecipitacion").textContent = s.precipitacion === null ? I18n.t("mapa.sin_datos") : I18n.lluviaHora(s.precipitacion);
 
   if (s.presion && s.presion.valor !== null) {
     document.getElementById("panelPresion").textContent = `${s.presion.valor} hPa`;

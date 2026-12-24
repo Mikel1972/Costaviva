@@ -94,6 +94,29 @@ test("EE. UU.: el mapa pinta los spots de Florida con la marea de NOAA, las norm
   await ctx.close();
 });
 
+test("EE. UU. (fase 2): créditos sin fuentes de España, lluvia en pulgadas y buscador solo con Florida", async () => {
+  const ctx = await contexto(MOVIL, { conSesion: true, admin: true });
+  const { pagina, errores } = await abrir(ctx, "/?region=us&spot=us-fl-jupiter-inlet&lat=26.94487&lon=-80.07234");
+  await pagina.waitForFunction(() => document.querySelectorAll(".icono-spot").length >= 20, null, { timeout: 15000 });
+  await pagina.waitForTimeout(1500);
+  const creditos = await pagina.evaluate(() => document.querySelector(".leaflet-control-attribution")?.textContent || "");
+  assert.match(creditos, /NOAA/);
+  assert.doesNotMatch(creditos, /EMODnet|PNOA|Instituto Geogr/);
+  assert.doesNotMatch(await pagina.evaluate(() => document.getElementById("panelPrecipitacion")?.textContent || ""), /mm/);
+  await pagina.close();
+  const t = await abrir(ctx, "/tabla?region=us");
+  await t.pagina.waitForTimeout(2500);
+  assert.match(await t.pagina.getAttribute("#buscar", "placeholder"), /Jupiter/);
+  await t.pagina.fill("#buscar", "Santoña");
+  await t.pagina.waitForTimeout(400);
+  assert.doesNotMatch(await t.pagina.locator("#resultadosBusqueda").innerText(), /Santoña/);
+  await t.pagina.fill("#buscar", "Jupiter");
+  await t.pagina.waitForTimeout(400);
+  assert.match(await t.pagina.locator("#resultadosBusqueda").innerText(), /Jupiter Inlet/);
+  assert.deepEqual([...errores, ...t.errores], []);
+  await ctx.close();
+});
+
 test("EE. UU.: un usuario que no es admin no ve nada y vuelve a la portada", async () => {
   const ctx = await contexto(MOVIL, { conSesion: true, admin: false });
   for (const ruta of ["/?region=us", "/tabla?region=us", "/us/species?id=us-snook"]) {

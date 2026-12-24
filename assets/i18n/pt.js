@@ -2257,6 +2257,7 @@
   "escamas.rec.motivo.sin_verificar": "a foto não é «Verificada ✓» (tirada há ≤72 h e perto do mar)",
   "escamas.rec.motivo.peso_declarado": "falta o peso",
   "escamas.rec.motivo.bascula": "a balança não marca esse peso (±0,05 kg)",
-  "escamas.rec.motivo.formula": "o peso não bate certo com o comprimento para essa espécie"
+  "escamas.rec.motivo.formula": "o peso não bate certo com o comprimento para essa espécie",
+  "tabla.buscar_ph_us": "Ex.: Jupiter, Pensacola…"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);

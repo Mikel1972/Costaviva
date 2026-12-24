@@ -319,6 +319,9 @@ function esperarHueco(maxMs = 120000) {
  *   registrar(tipo, detalle): el registrarEvento de la página
  */
 export async function iniciarBienvenida(opc = {}) {
+  // Vista oculta de EE. UU. (2026-12-24): la bienvenida busca pueblos de
+  // España; allí no sale.
+  if (typeof window !== "undefined" && window.I18n?.pais?.() === "us") return;
   const estado = { estado: "decidiendo" };
   window.cvBienvenida = estado;
   try {
