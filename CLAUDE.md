@@ -245,7 +245,12 @@ landing es **/empieza** (la de la bio, `/ig`, sin cambiar de enlace) y se
 parametriza por reel: `/empieza?especie=lubina&zona=costa-vasca` o el enlace
 corto **`/ig/<especie>[/<zona>]`** (`functions/ig/`, `_lib/enlace-reel.js`:
 302 a /empieza con `utm_source=instagram&utm_medium=social&utm_campaign=reel-<especie>[-<zona>]`;
-lo que no sea un slug va a la de la bio). Se queda en /empieza a propósito:
+lo que no sea un slug va a la de la bio). **`/ig/<zona>`** (24/12, Mikel: «por
+qué índice del sargo si hablamos de varios peces en Creus»): si el tramo es
+una zona de `/hoy-especie` (región, alias de `ALIAS_ZONA` o `ZONAS_PROPIAS`
+como costa-brava), va a `/empieza?zona=<z>&…&utm_campaign=reel-<z>`, sin
+especie: «Índice de pesca hoy» con la mejor especie de la zona; para los
+reels con varias especies. Se queda en /empieza a propósito:
 la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
 
 - **Arriba, el dato sin cuenta** (`#hoyZona`, `assets/js/hoy-zona.js`): con
