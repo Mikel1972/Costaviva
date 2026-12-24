@@ -205,6 +205,14 @@ posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
   como la ficha.
 - 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
   todos los fotogramas).
+- **Carteles con «pop»** (24/12, Mikel: «los carteles deben hacer algo para
+  que se vean»): cada cartel o texto que aparece entra a 1,6x y se encoge con
+  un rebote suave en 0,4 s (`pop`/`texto_pop`, también en `kahawai.py`); el
+  título y el dato del fotograma 0 (portada) van quietos y legibles. La
+  pastilla «Send this to your fishing mate» va abajo (y=1545, encima de los
+  créditos), sin tapar costa ni peces. Puente y cierre llevan dos líneas de
+  olas que avanzan: ningún fotograma igual al anterior (kingfish y kahawai,
+  comprobado con diferencias entre fotogramas > 0).
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 
