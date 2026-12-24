@@ -72,6 +72,7 @@ DUR = 15.5
 # Panel del vídeo (dentro del recorte 3:4 de la cuadrícula: y 240-1680).
 PANEL_Y, PANEL_H = 590, 560
 CARTAS_Y = 1168
+PASTILLA_Y = 494  # bajo el gancho, dentro de la banda: no tapa el vídeo ni los carteles (zona 3:4: y 240-1680)
 CLIPS_DIR = os.path.join(RAIZ, "scripts", "marketing", "reels-datos", "temporal", "clips")
 # (desde, hasta, fichero, lugar, inicio en el original, centro vertical del recorte 0-1)
 CLIPS = [
@@ -94,6 +95,27 @@ def suave(t):
 def rebote(p):
     p = min(1.0, max(0.0, p))
     return 1 - math.cos(p * math.pi * 2.2) * math.exp(-4.5 * p) if p < 1 else 1.0
+
+
+ENTRADA = 0.4  # s: cada carta y cada ficha entra grande (1,6x) y se encoge con rebote suave
+
+
+def escala_entrada(t, t0):
+    """1,6 → 1 en ENTRADA s con un rebote suave (baja un poco de 1 y vuelve)."""
+    p = (t - t0) / ENTRADA
+    if p >= 1:
+        return 1.0
+    p = max(0.0, p)
+    return 1 + 0.6 * math.cos(p * math.pi * 1.5) * math.exp(-5 * p)
+
+
+def pegar_escalado(dest, capa, cx, cy, esc, alfa=1.0):
+    """Pega `capa` centrada en (cx, cy) a escala `esc` (Image RGBA de destino o de fondo)."""
+    if esc != 1.0:
+        capa = capa.resize((max(1, int(capa.width * esc)), max(1, int(capa.height * esc))), Image.BICUBIC)
+    if alfa < 1:
+        capa.putalpha(capa.getchannel("A").point(lambda v: int(v * alfa)))
+    dest.paste(capa, (int(cx - capa.width / 2), int(cy - capa.height / 2)), capa)
 
 
 def centrado(d, y, texto, f, color):
@@ -209,18 +231,15 @@ class Reel:
         centrado(d, y + 4, GANCHO[1], fuente("titulo", 78), OCRE)
 
     def carta(self, im, t, y, alto, num, t0):
-        """Carta que entra desde la derecha con rebote y luego flota un poco."""
-        p = (t - t0) / 0.5
-        dx = (1 - rebote(p)) * (W * 0.9)
+        """Carta que entra grande y se encoge con rebote a su tamaño; luego flota un poco."""
         dy = 3 * math.sin((t - t0) * 2.4)
         capa = Image.new("RGBA", (W - 60, alto), (0, 0, 0, 0))
         d = ImageDraw.Draw(capa, "RGBA")
         d.rounded_rectangle([0, 0, W - 61, alto - 1], radius=26, fill=NAVY + (232,), outline=OCRE + (255,), width=3)
         d.ellipse([22, 22, 82, 82], fill=OCRE)
         d.text((52, 52), num, font=fuente("titulo", 40), fill=NAVY, anchor="mm")
-        if p < 1:
-            capa.putalpha(capa.getchannel("A").point(lambda v: int(v * min(1.0, p * 2.0))))
-        return capa, (int(30 + dx), int(y + dy))
+        alfa = min(1.0, max(0.0, (t - t0) / 0.15))
+        return capa, (W / 2, y + dy + alto / 2, escala_entrada(t, t0), alfa)
 
     def punto(self, im, t, y, datos):
         t0, num, cond, especie, detalle = datos
@@ -232,7 +251,7 @@ class Reel:
         d.text((158, 96), especie, font=fl, fill=OCRE, anchor="lm")
         x = 158 + d.textlength(especie, font=fl) + 20
         d.text((x, 98), detalle, font=fuente("normal", 32), fill=CREMA, anchor="lm")
-        im.paste(capa, pos, capa)
+        pegar_escalado(im, capa, *pos)
 
     def indice(self, im, t, y):
         capa, pos = self.carta(im, t, y, 196, "3", T_INDICE)
@@ -241,19 +260,25 @@ class Reel:
         # Fichas de una en una (0,3 s), cada una con su flecha dibujada.
         x = 30
         fn = fuente("titulo", 38)
+        tarde = []
         for j, (nombre, dir_) in enumerate(FICHAS):
             tj = T_INDICE + 0.5 + 0.3 * j
-            a = suave((t - tj) / 0.25)
             col = {"sube": VERDE, "baja": CORAL, "igual": GRIS}[dir_]
             ancho = int(d.textlength(nombre, font=fn)) + 84
-            if a > 0:
-                lift = (1 - a) * 18
-                d.rounded_rectangle([x, 104 + lift, x + ancho, 168 + lift], radius=32, fill=col + (int(60 * a),),
-                                    outline=col + (int(255 * a),), width=3)
-                d.text((x + 20, 136 + lift), nombre, font=fn, fill=BLANCO + (int(255 * a),), anchor="lm")
-                flecha(d, x + ancho - 52, 136 + lift, 34, dir_, col + (int(255 * a),))
+            if t >= tj:
+                ficha = Image.new("RGBA", (ancho + 2, 66), (0, 0, 0, 0))
+                df = ImageDraw.Draw(ficha, "RGBA")
+                df.rounded_rectangle([0, 0, ancho, 64], radius=32, fill=col + (60,), outline=col + (255,), width=3)
+                df.text((20, 32), nombre, font=fn, fill=BLANCO, anchor="lm")
+                flecha(df, ancho - 52, 32, 34, dir_, col)
+                # Sobre la carta (que no recorta): cada ficha entra a 1,6x y se encoge con rebote.
+                tarde.append((ficha, x + ancho / 2, 136, escala_entrada(t, tj), min(1.0, (t - tj) / 0.15)))
             x += ancho + 14
-        im.paste(capa, pos, capa)
+        cx, cy, esc, alfa = pos
+        pegar_escalado(im, capa, *pos)
+        x0, y0 = cx - capa.width / 2, cy - capa.height / 2
+        for ficha, fx, fy, e, a in tarde:
+            pegar_escalado(im, ficha, x0 + fx, y0 + fy, e * esc, a * alfa)
         a = int(255 * suave((t - T_INDICE - 1.2) / 0.4))
         if a:
             dd = ImageDraw.Draw(im, "RGBA")
@@ -279,7 +304,7 @@ class Reel:
         self.fondo(im, t)
         self.gancho(im)
         k = min(1.0, max(0.0, (t - COMPARTIR[0]) / 0.3), max(0.0, (COMPARTIR[1] - t) / 0.3))
-        pastilla(im, PANEL_Y + 20, "Mándaselo a quien pesca contigo", k)
+        pastilla(im, PASTILLA_Y, "Mándaselo a quien pesca contigo", k)
         for j, pt in enumerate(PUNTOS):
             if t >= pt[0]:
                 self.punto(im, t, CARTAS_Y + j * 148, pt)
