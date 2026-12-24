@@ -1,0 +1,7 @@
+{
+  "descripcion": "Relación peso-longitud W = a·L^b de cada especie para los récords de Escamas (assets/js/escamas-logica.js, paramsEspecie). W en gramos, L = longitud total en cm. Una especie SIN entrada (o sin a, b y fuente) compite solo por largo.",
+  "reglas": "Solo parámetros de fuentes científicas citadas y comprobadas a mano en el artículo original (IEO, CSIC/Scientia Marina, artículos revisados por pares). NUNCA FishBase, FAO ni webs o apps de la competencia. Cada entrada lleva su cita completa en 'fuente' (autores, año, título, revista, volumen y páginas) y la zona del estudio. No se copian valores de memoria.",
+  "formato_entrada": { "a": 0.0, "b": 3.0, "unidades": "g, cm LT", "zona": "zona del estudio", "fuente": "cita completa", "comprobado_por": "quién lo comprobó en el artículo", "fecha": "AAAA-MM-DD" },
+  "pendiente": "2026-12-24: vacío a propósito. Hasta que alguien rellene una especie con la cita comprobada en el artículo, en esa especie el récord se compite por largo (cm), sin báscula.",
+  "especies": {}
+}

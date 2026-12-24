@@ -38,6 +38,7 @@ const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "W
 const IGUALES_PERMITIDOS = new Set([
   "hoja.nota_premium",
   "empieza.cookies", // «Cookies» es igual en los tres idiomas (2026-12-17)
+  "escamas.pais.pt", // «Portugal» es igual en español e inglés (Escamas, 2026-12-24)
   // Nombres propios de comunidades y regiones, iguales en español e inglés (2026-12-17).
   "mapa.norma.j.es_cb", "mapa.norma.j.es_as", "mapa.norma.j.es_ga", "mapa.norma.j.es_mc", "mapa.norma.j.pt", "mapa.norma.j.pt_ac", "mapa.norma.j.pt_ma", "mapa.panel.rahui_titulo",
   "susc.bf_ph_codigo", "mapa.panel.banda_mas3", "comun.admin", "prec.premium", "prec.premium_region", "mapa.capa.spots", "mapa.caudal.normal", "mapa.rio.humedad",

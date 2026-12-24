@@ -48,6 +48,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/comunidad",
   "/comunidad-condiciones.html",
   "/comunidad-condiciones",
+  // Bases legales de Escamas (2026-12-24), es/en/pt.
+  "/escamas-bases.html",
+  "/escamas-bases",
   "/suscripcion.html",
   "/suscripcion",
   // Privacidad de las capturas y de "Comparte tu captura" (2026-10-08).
@@ -163,6 +166,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario
   "/comunidad-denunciar", // botón «Denunciar»: sesión del usuario
   "/comunidad-moderar", // Publicar/Rechazar del email de moderación: token de un solo dueño
+  "/escamas", // Escamas (2026-12-24): solo dice si está encendido
+  "/escamas-calcular", // cálculo programado de Escamas, X-Cron-Secret
+  "/escamas-conceder", // «Conceder»/«Rechazar» del email de premios a Mikel: token de un solo premio
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",

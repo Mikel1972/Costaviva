@@ -142,7 +142,7 @@ export function elegirUbicacion({ exif = null, punto = null, salida = null, gps 
 // --- EXIF ----------------------------------------------------------------
 // Segmento APP1 «Exif» de un JPEG: { vista, inicio } (inicio = cabecera
 // TIFF) o null.
-function app1Exif(buffer) {
+export function app1Exif(buffer) {
   const v = new DataView(buffer instanceof ArrayBuffer ? buffer : buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
   if (v.byteLength < 4 || v.getUint16(0) !== 0xffd8) return null;
   let i = 2;
