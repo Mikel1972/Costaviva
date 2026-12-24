@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-24T06:07:48.571Z",
+ "actualizado": "2026-12-24T06:37:43.082Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,40 +13,13 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 3,
+   "bajo": 4,
    "spots": [
     "castrourdiales"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-18T06:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-17T06:37:34.058Z"
-  },
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T12:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-17T06:37:34.058Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-18T06:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-17T06:37:34.058Z"
-  },
   {
    "slug": "mutriku",
    "camara": "mutriku",
@@ -1090,6 +1063,15 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-24T03:37:45.222Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-25T06:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-24T06:37:43.082Z"
   }
  ]
 }
