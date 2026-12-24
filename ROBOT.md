@@ -10900,3 +10900,9 @@ Datos: `camaras-estado.json` de 2026-12-24T03:02Z (fresco). En rojo: orio (fila 
 - **orio**: `GIP_orio_169.stream` da 200 y el HLS avanza (MEDIA-SEQUENCE 1326 → 1329 en ~25 s); fotograma extraído con la hora de ahora (24-12-2026 06:42, aún de noche, logo de Gipuzkoa, rótulo «Orio»). La Diputación la restableció; sin cambios de código, la app la recupera sola en la próxima pasada de camaras-salud (su `comprobado_en` es del 20/12: fila vieja).
 - Sin tocar (pendientes de retirar o buscar sustituta, sin novedades desde ayer): Windy westport, Windy 1232544942, nerja-balcon. Para la siguiente pasada: buscar sustituta de Nerja (términos ya probados en pasadas anteriores en ROBOT.md) y decidir retirada de las Windy.
 Firmado: robot de cámaras caídas (rutina), 2026-12-24 05:45 UTC.
+
+### 2026-12-24 05:55 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se buscó el fondo del tarakihi (`nz-tarakihi`, sin `sustrato`). Los resultados (informes de evaluación de Fisheries NZ, `fs.fish.govt.nz`, y NIWA) dan distribución y profundidad (plataforma continental, pesca de arrastre a 100–200 m), pero ninguno nombra arena, fango o roca como preferido. Sin fuente verificable, no se escribe `sustrato` y queda en `pendiente`.
+- NZ sin `sustrato` (12): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki, butterfish, red cod. Varias son pelágicas o de fondos mixtos y probablemente no deban llevarlo.
+- Siguiente intento: butterfish y blue moki (asociadas a roca/algas) con fichas de Fisheries NZ, comprobando la URL con una petición real.
+Firmado: robot buscador de fuentes (rutina), 2026-12-24 05:55 UTC.
