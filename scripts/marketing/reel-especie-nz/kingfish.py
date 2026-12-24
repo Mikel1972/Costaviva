@@ -43,15 +43,32 @@ W, H, FPS = base.W, base.H, base.FPS
 MAP_Y0, MAP_H = 560, H - 560
 base.MAP_Y0, base.MAP_H = MAP_Y0, MAP_H
 NAVY, OCRE, CREMA, COBALTO, BLANCO = base.NAVY, base.OCRE, base.CREMA, base.COBALTO, base.BLANCO
-fuente, centrado, pastilla, suave = base.fuente, base.centrado, base.pastilla, base.suave
+fuente, centrado, suave = base.fuente, base.centrado, base.suave
+
+
+def pastilla(im, y, texto, alfa=1.0):
+    """«Send this to your fishing mate» solo con texto (sin el móvil dibujado de
+    kahawai.py, que en pequeño parecía un carácter roto «▯→»)."""
+    if alfa <= 0:
+        return
+    f = fuente("negrita", 42)
+    m = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    ancho, alto = int(m.textlength(texto, font=f) + 64), 80
+    capa = Image.new("RGBA", (ancho + 2, alto + 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa, "RGBA")
+    d.rounded_rectangle([0, 0, ancho, alto], radius=40, fill=NAVY + (240,), outline=CREMA + (255,), width=3)
+    d.text((ancho / 2, alto / 2), texto, font=f, fill=CREMA, anchor="mm")
+    if alfa < 1:
+        capa.putalpha(capa.getchannel("A").point(lambda v: int(v * alfa)))
+    im.paste(capa, (int((W - capa.width) / 2), int(y)), capa)
 
 T_LLENA = 4.6        # la franja 0-200 m se rellena de 0 a 4,6 s
 T_BANCO = 5.2        # «They hunt in schools»
 T_ZOOM = (5.2, 7.4)  # vuelo al Hauraki Gulf
 T_PREGUNTA = 6.6     # «Bay or open coast?» hacia los comentarios
 T_FOTO = 9.4         # el pez y las reglas
-T_CIERRE = 14.2      # cierre (1,8 s), con el botón latiendo
-DUR = 16.0
+T_CIERRE = 13.4      # cierre (1,8 s), con el botón latiendo
+DUR = 15.2
 SEGURA = (240, 1680)  # zona segura 3:4 en 1080x1920
 
 
@@ -175,13 +192,16 @@ class Reel:
     def foto_frame(self, t):
         im = Image.new("RGB", (W, H), NAVY)
         k = (t - T_FOTO) / (T_CIERRE - T_FOTO)
-        esc = 1.55 + 0.10 * k
+        # Ken Burns marcado: acercamiento de 1,5x a 2,1x y paneo de la cola a la
+        # cabeza (Mikel: nada quieto; antes 1,55-1,65x casi no se movía).
+        esc = 1.5 + 0.6 * k
         fw, fh = int(self.foto.width * esc), int(self.foto.height * esc)
         f = self.foto.resize((fw, fh), Image.LANCZOS)
-        cx = fw / 2 + (fw - W) / 2 * (0.6 - 1.0 * k)
+        cx = W / 2 + (fw - W) * (0.15 + 0.7 * k)
         cx = min(max(cx, W / 2), fw - W / 2)
         alto = min(fh, 430)
-        cy = fh / 2
+        cy = fh * (0.5 - 0.06 * k)
+        cy = min(max(cy, alto / 2), fh - alto / 2)
         im.paste(f.crop((int(cx - W / 2), int(cy - alto / 2), int(cx + W / 2), int(cy + alto / 2))), (0, 560))
         d = ImageDraw.Draw(im, "RGBA")
         y = centrado(d, 260, "Kingfish size & bag limits?", fuente("titulo", 84), BLANCO, inter=1.05)
@@ -190,7 +210,7 @@ class Reel:
                font=fuente("normal", 24), fill=CREMA, anchor="rt")
         y = 1080
         y = centrado(d, y, "Set per MPI fishing area, and they change.", fuente("negrita", 60), BLANCO, ancho=W - 140)
-        if t > T_FOTO + 1.7:
+        if t > T_FOTO + 1.4:
             centrado(d, y + 30, "Check the NZ Fishing Rules app before you go.", fuente("normal", 52), CREMA,
                      ancho=W - 160)
         return im
