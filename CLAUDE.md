@@ -114,6 +114,31 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   semilla 11), en el registro del robot como
   `vacia` (cuenta para los 7 días entre «vacía»).
 
+## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
+
+`scripts/marketing/reel-especie-nz/kingfish.py` (sin IA; importa el mapa
+GEBCO, las letras y la pastilla de `kahawai.py`) →
+`assets/marketing/reels/2027-01-02-kingfish-nz.mp4` + hoja. Formato del
+snapper (10/12). Kingfish porque /en/species/nz-kingfish ya sale en Google en
+posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
+(palabras-nz.json). 16 s:
+- 0-5,2 s: «Where do kingfish hunt?» / «Haku · shallow bays to 200 m deep»
+  desde el fotograma 0 **dentro de la zona segura 3:4** (texto desde y=250;
+  banda del gancho hasta y=560) y la franja 0-200 m de GEBCO rellenándose con
+  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s.
+- 5,2-9,4 s: vuelo al Hauraki Gulf, «They hunt in schools» / «Open coast and
+  shallow bays» con un banco de kingfish **dibujado** (decoración, no son
+  posiciones) y, desde 6,6 s, la pregunta «Bay or open coast? Tell us in the
+  comments» con una flecha que bota.
+- 9,4-14,2 s: foto de la ficha (Nholtzha, CC BY-SA 3.0, recortada sin el
+  logotipo de la chaqueta; sin caras): «Size & bag limits? Set per MPI
+  fishing area, and they change. Check the NZ Fishing Rules app». Sin cifras,
+  como la ficha.
+- 14,2-16 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
+  todos los fotogramas).
+Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
+~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
+
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
 Formato de los Shorts de especie que más funcionan en la competencia (dato
