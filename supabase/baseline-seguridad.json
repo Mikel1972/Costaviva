@@ -653,6 +653,26 @@
       ]
     },
     {
+      "tablename": "push_suscripciones",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada usuario borra solo sus dispositivos push",
+          "cmd": "d",
+          "roles": [
+            "authenticated"
+          ]
+        },
+        {
+          "name": "cada usuario ve solo sus dispositivos push",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
       "tablename": "rayos_xweather_cache",
       "rls_enabled": true,
       "policies": []

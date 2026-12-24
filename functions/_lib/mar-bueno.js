@@ -23,6 +23,8 @@ export const DIAS_ENTRE_AVISOS = 7; // como mucho 1 email por semana
 export const MAX_SPOTS_EMAIL = 3;
 export const ENLACE_APP = "https://costaviva.org/";
 export const ENLACE_CUENTA = "https://costaviva.org/suscripcion#mar-bueno";
+// «El mar de tu finde» (2026-12-24): el email del aviso lo ofrece.
+export const ENLACE_FINDE = "https://costaviva.org/suscripcion#finde";
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // Interruptor global (Cloudflare Pages): solo el texto "true" lo enciende.
@@ -146,6 +148,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "Te llega este email porque activaste «Avísame por email cuando el mar esté bueno en mi spot favorito» en tu cuenta de Costaviva. Como mucho te enviamos uno por semana. Es una previsión: confirma siempre las condiciones antes de salir.",
       baja: "Para no recibir más estos avisos (un clic):",
       gracias: "¡Buena pesca!",
+      finde: "¿Quieres además «El mar de tu finde» cada jueves, por email o en el móvil? Actívalo en tu cuenta:",
     },
     en: {
       asunto: (n) => `🌊 Good sea at ${n}`,
@@ -156,6 +159,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "You are getting this email because you turned on \"Email me when the sea is good at my favourite spot\" in your Costaviva account. We send at most one a week. It is a forecast: always check the conditions before you go out.",
       baja: "To stop these alerts (one click):",
       gracias: "Tight lines!",
+      finde: "Want \"Your weekend sea\" every Thursday too, by email or on your phone? Turn it on in your account:",
     },
     pt: {
       asunto: (n) => `🌊 Mar bom em ${n}`,
@@ -166,6 +170,7 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
       por: "Recebe este email porque ativou «Avise-me por email quando o mar estiver bom no meu pesqueiro favorito» na sua conta Costaviva. Enviamos no máximo um por semana. É uma previsão: confirme sempre as condições antes de sair.",
       baja: "Para deixar de receber estes avisos (um clique):",
       gracias: "Boa pesca!",
+      finde: "Quer também «O mar do seu fim de semana» todas as quintas-feiras, por email ou no telemóvel? Ative-o na sua conta:",
     },
   }[l];
   const lineas = spots.map((s) => T.linea(
@@ -175,9 +180,27 @@ export function emailMarBueno(spots, { idioma = "es", token, ahora = Date.now() 
   const baja = enlaceBaja(token, l);
   return {
     asunto: T.asunto(spots[0].nombre),
-    cuerpo: [T.hola, "", T.intro, ...lineas, "", T.ver, ENLACE_APP, "", T.gracias, "", "—", T.por, "", T.baja, baja, ""].join("\n"),
+    cuerpo: [T.hola, "", T.intro, ...lineas, "", T.ver, ENLACE_APP, "", T.gracias, "", T.finde, ENLACE_FINDE, "", "—", T.por, "", T.baja, baja, ""].join("\n"),
     // RFC 8058: baja en un clic desde el propio cliente de correo.
     cabeceras: { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
+// Notificación push del aviso (2026-12-24, la pinta sw.js): el primer spot.
+export function pushMarBueno(spots, { idioma = "es", ahora = Date.now() } = {}) {
+  const l = idiomaAviso(idioma);
+  const s = spots[0];
+  const T = {
+    es: { t: (n) => `🌊 Mar bueno en ${n}`, c: (d, a, b) => `${d}, de ${a} a ${b}. Mira la previsión hora a hora.` },
+    en: { t: (n) => `🌊 Good sea at ${n}`, c: (d, a, b) => `${d}, ${a} to ${b}. See the hour-by-hour forecast.` },
+    pt: { t: (n) => `🌊 Mar bom em ${n}`, c: (d, a, b) => `${d}, das ${a} às ${b}. Veja a previsão hora a hora.` },
+  }[l];
+  const d = diaTexto(s.ventana.desde, s.zona, l, ahora);
+  return {
+    titulo: T.t(s.nombre),
+    cuerpo: T.c(d.charAt(0).toUpperCase() + d.slice(1), hhmm(s.ventana.desde), hhmm(s.ventana.hasta)),
+    url: `/?spot=${encodeURIComponent(s.slug)}&utm_source=push&utm_medium=push&utm_campaign=mar_bueno`,
+    etiqueta: `mar-bueno-${s.slug}`,
   };
 }
 

@@ -24,6 +24,8 @@ import { enviarEmail } from "./_lib/email.js";
 import { leerPrevisionPrecalculada } from "./prevision.js";
 import { avisoMarBuenoActivo, spotsConMarBueno, emailMarBueno, TOKEN_RE } from "./_lib/mar-bueno.js";
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
+import { pushListo, enviarPushAUsuario } from "./_lib/web-push.js";
+import { pushMarBueno } from "./_lib/mar-bueno.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 export const LIMITE_POR_PASADA = 100;
@@ -38,7 +40,13 @@ async function leerPrevisionPorDefecto(env) {
 }
 
 // Lógica del endpoint con la red inyectable (test/mar-bueno.test.js).
-export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl = fetchConTiempo, leerPrevision = leerPrevisionPorDefecto, enviar = enviarEmail }) {
+// Canales (2026-12-24, migración 20261224180000): por_email / por_push de
+// usuarios_aviso_mar_bueno_pendientes(). Sin esa migración la fila no los
+// trae y es solo email, como antes.
+const porEmail = (c) => (c.por_email === undefined ? true : c.por_email === true) && !!c.email && TOKEN_RE.test(String(c.token || ""));
+const porPush = (c, env) => c.por_push === true && pushListo(env);
+
+export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl = fetchConTiempo, leerPrevision = leerPrevisionPorDefecto, enviar = enviarEmail, enviarPush = enviarPushAUsuario }) {
   if (!avisoMarBuenoActivo(env)) return { status: 200, cuerpo: { omitido: "apagado" } };
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !env.RESEND_API_KEY) return { status: 501, cuerpo: { error: "no configurado todavía" } };
@@ -62,7 +70,7 @@ export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl
   }
 
   const pendientes = candidatos
-    .filter((c) => c.email && TOKEN_RE.test(String(c.token || "")))
+    .filter((c) => porEmail(c) || porPush(c, env))
     .map((c) => ({ c, spots: spotsConMarBueno(c.spots, prevision) }))
     .filter((x) => x.spots.length);
   if (pendientes.length > LIMITE_POR_PASADA) {
@@ -77,13 +85,22 @@ export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl
       if (!rr.ok) throw new Error(`reservar HTTP ${rr.status}`);
       const reserva = await rr.json();
       if (!reserva) { resultado.ya_avisados++; continue; }
-      const { asunto, cuerpo, cabeceras } = emailMarBueno(spots, { idioma: c.idioma, token: c.token, ahora });
-      const envio = await enviar(env, { to: c.email, subject: asunto, text: cuerpo, headers: cabeceras });
-      if (!envio.ok) {
+      let salio = false;
+      let error = null;
+      if (porEmail(c)) {
+        const { asunto, cuerpo, cabeceras } = emailMarBueno(spots, { idioma: c.idioma, token: c.token, ahora });
+        const envio = await enviar(env, { to: c.email, subject: asunto, text: cuerpo, headers: cabeceras });
+        if (envio.ok) salio = true; else error = envio.error || "envío fallido";
+      }
+      if (porPush(c, env)) {
+        const n = await enviarPush(env, rpc, c.id, pushMarBueno(spots, { idioma: c.idioma, ahora }));
+        if (n.ok > 0) { salio = true; resultado.notificaciones = (resultado.notificaciones || 0) + n.ok; } else error = error || "notificación fallida";
+      }
+      if (!salio) {
         // El detalle de Resend se queda en el log de email.js (puede llevar el email).
         const a = await rpc("anular_reserva_aviso_mar_bueno", { p_user_id: c.id, p_reserva: reserva });
         if (!a.ok) console.error(`avisar-mar-bueno: ${c.id}: no se pudo anular la reserva (HTTP ${a.status})`);
-        throw new Error(envio.error || "envío fallido");
+        throw new Error(error || "envío fallido");
       }
       resultado.enviados++;
     } catch (e) {

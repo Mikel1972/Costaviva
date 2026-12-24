@@ -1,0 +1,66 @@
+name: Email de prueba del finde
+
+# 2026-12-24 (CLAUDE.md «El mar de tu finde y notificaciones push»). Sin IA
+# ni APIs de pago. SOLO A MANO (sin cron): manda UN email de muestra de «El
+# mar de tu finde» a la dirección del input, con el spot del input y el
+# próximo sábado y domingo. No lee usuarios ni toca la base de datos; vale
+# con FINDE_ACTIVO apagado. Para ver cómo queda antes de encenderlo.
+# El envío de verdad lo hace /avisar-finde desde notificar-altas.yml (jueves
+# por la tarde, con FINDE_ACTIVO=true).
+#
+# Reutiliza el secret PRESION_CRON_SECRET (mismo valor que CRON_SECRET en
+# Cloudflare Pages), como email-temporal.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "La ÚNICA dirección que recibe el email"
+        required: true
+        default: ""
+      spot:
+        description: "Slug del spot (p. ej. sopelana, bakio, nazare)"
+        required: true
+        default: "sopelana"
+      idioma:
+        description: "Idioma del email"
+        required: false
+        default: "es"
+        type: choice
+        options: [es, en, pt]
+      premium:
+        description: "Como cuenta Premium (sin la línea de Premium)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+concurrency:
+  group: email-finde-prueba
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Email de prueba a una sola dirección
+        env:
+          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          EMAIL: ${{ inputs.email }}
+          SPOT: ${{ inputs.spot }}
+          IDIOMA: ${{ inputs.idioma }}
+          PREMIUM: ${{ inputs.premium }}
+        run: |
+          [ -n "$EMAIL" ] || { echo "::error::Falta el input email"; exit 1; }
+          echo "::add-mask::$EMAIL"
+          cuerpo=$(jq -cn --arg e "$EMAIL" --arg s "$SPOT" --arg i "$IDIOMA" --arg p "$PREMIUM" '{prueba:{email:$e, spot:$s, idioma:$i, premium:($p == "true")}}')
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" -H "content-type: application/json" \
+            --data "$cuerpo" --max-time 60 "https://costaviva.org/avisar-finde")
+          echo "HTTP $code"; cat /tmp/resp.json; echo
+          [ "$code" = "200" ]

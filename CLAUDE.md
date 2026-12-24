@@ -91,6 +91,78 @@ solo un administrador y solo con el interruptor encendido.
   comunidad, Escamas, reels y cuenta de Instagram de EE. UU. (no creada),
   boyas NDBC como observación, revisión del inglés, precio en USD.
 
+## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
+
+Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).
+
+- **Email «El mar de tu finde»** (`functions/_lib/finde.js`, lógica pura y
+  textos es/en/pt; `functions/avisar-finde.js`): los **jueves de 17:00 a
+  20:59, hora local del spot** (cada país a su hora), a quien lo activó:
+  su primer favorito o, sin favorito, el spot más cercano a su base (≤ 150
+  km); en el **plan gratis**, su spot gratis (con pesca) o, si no tiene, el
+  favorito/base solo con el índice de mar (🔒 en la pesca). Sábado y domingo
+  por bloques de 3 h de luz (6-21 h) con el índice de mar
+  (`IndiceMar.calcular`, la misma fórmula) y el de pesca desde costa
+  (`puntuacionesPorHora` de seo/mejor-hora.js = `VA.indiceSpotHoras`),
+  el **mejor momento** (el de más pesca con el mar ≥ 50; sin pesca, el mejor
+  mar; ninguno ≥ 50 → «mar complicado todo el finde»), las **mareas** al
+  minuto (`vertice`; con < 0,3 m de rango no se cuentan) y, a quien no es
+  Premium, «Con Premium ves los 7 días y todos tus spots». HTML en tablas con
+  estilos en línea + texto plano, Resend con `avisos@costaviva.org`, baja en
+  un clic `/baja-finde?t=` + `List-Unsubscribe` (RFC 8058). Datos: `/meteo/*`
+  con `forecast_days=4` (MET Norway + Copernicus, nunca Open-Meteo) y
+  `/prevision` (abrigo, turbidez, caudales).
+- **Reloj: el robot que ya manda los avisos.** `notificar-altas.yml` (pg_cron
+  cada 30 min) llama a `/avisar-finde` en bucle mientras queden
+  (`restantes`, lotes de `LOTE` = 6 por los 50 subrequests de Pages, máx. 40
+  lotes). Fuera del jueves por la tarde responde `fuera_de_hora` sin leer
+  nada. Uno por finde y persona (`reservar_finde` ANTES de enviar con el
+  sábado como id; si no sale ni email ni notificación, `anular_reserva_finde`).
+  Más de `LIMITE` (500) pendientes: no envía ninguno y sale en rojo.
+- **Prueba**: `email-finde-prueba.yml` (solo a mano): UN email a la dirección
+  del input con el spot del input y el próximo finde; no toca usuarios ni la
+  base de datos; vale con el interruptor apagado.
+- **Notificaciones push** (`functions/_lib/web-push.js`): Web Push con VAPID
+  (RFC 8292) y cifrado aes128gcm (RFC 8291) con WebCrypto, sin librerías
+  (comprobado contra `http_ece`; test con descifrado propio en node:crypto).
+  Solo a servicios conocidos (FCM, Mozilla, Apple, Windows); 404/410 borra
+  el dispositivo, 5 fallos seguidos también. Las usan el aviso de mar bueno
+  (`pushMarBueno`, canal `aviso_mar_bueno_push`) y el finde (`pushFinde`).
+  `sw.js` (el service worker de la PWA) pinta la notificación y al tocarla
+  abre la ruta propia que trae (nunca otra web).
+- **Cliente** (`assets/js/avisos-movil.js`, en `/suscripcion`): bloque
+  «📅 El mar de tu finde» (`#finde`, casillas email / notificación) y, en el
+  del aviso de mar bueno, «Avísame también con una notificación en el móvil»
+  y el enlace al finde. El permiso del navegador se pide **solo al pulsar
+  «🔔 Avisarme en el móvil»** (o al marcar la casilla de notificación), nunca
+  al cargar. **iPhone/iPad en Safari sin instalar** (`estadoPush` →
+  `ios_instalar`): en vez del botón, el aviso «En iPhone, las notificaciones
+  solo llegan si instalas Costaviva en la pantalla de inicio» con los 3
+  pasos (Compartir → Añadir a pantalla de inicio → abrir desde el icono).
+  Sin `PUSH_ACTIVO` o sin claves (`/push-clave` → `{activo:false}`) no se ve
+  nada de notificaciones. El email del aviso de mar bueno ofrece el finde.
+- **Migración `20261224180000_finde_y_push.sql`** (sin aplicar; solo
+  `probar`): columnas `finde_*` y `aviso_mar_bueno_push` en `perfiles` (sin
+  UPDATE del usuario: RPC `fijar_finde`, `fijar_aviso_mar_bueno_push`),
+  tabla `push_suscripciones` con **RLS estricta** (cada uno ve y borra lo
+  suyo; se escribe solo con `guardar_push_suscripcion`, máx. 10 por
+  persona), funciones del robot solo service_role, y
+  `usuarios_aviso_mar_bueno_pendientes()` rehecha con `por_email` /
+  `por_push` (sin la migración, el aviso de mar bueno sigue solo por email).
+  El spot gratis se lee con `to_jsonb(p)->>'spot_gratis_slug'` (funciona
+  aunque su migración no esté aplicada). En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` (estricta).
+- **Encenderlo** (Mikel): (1) sí + `sql-aprobado` + aplicar la migración;
+  (2) el email: `FINDE_ACTIVO=true` en Cloudflare Pages Production y
+  redeploy (trampa 1); (3) las notificaciones: generar las claves EN LOCAL
+  con `node scripts/push/generar-claves-vapid.mjs` y crear los secrets
+  `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (nunca en el repo ni en el chat;
+  generarlas UNA vez: si cambian, los dispositivos tienen que volver a
+  pulsar el botón) + `PUSH_ACTIVO=true` y redeploy. `/privacidad` (es/en/pt)
+  lo cuenta.
+- Pruebas: `test/finde.test.js` (tests.yml) y
+  `test/navegador/finde-push.test.mjs` (capturas con CAPTURAS_FINDE=<carpeta>).
+
 ## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
 
 Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
@@ -263,6 +335,33 @@ talla, cebo y fecha se leen de `public.capturas`.
   `pruebas-rls/config.sql` en la misma PR. Tests: `test/comunidad.test.js`,
   `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
   las capturas de pantalla).
+
+## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
+
+Segundo con pesca y primero de Galicia, con el motor del Cap de Creus
+(`REELS_PESCA["rias-baixas"]` en `scripts/vacia-el-mar/pesca.mjs`; misma
+grabación `--pesca` y `montar-reel-pesca.mjs`). Issue #1070, domingo 3/1
+10:00 (≥ 7 días tras el Cap de Creus del 27/12; 10:00, la hora de Mikel para
+España), `soloManual`, cuenta es,
+`assets/marketing/reels/datos/2027-01-03-vacia-rias-baixas.mp4` (14,5 s,
+portada 5,3 s).
+- La cámara recorre la ría de Vigo (de Vigo a la boca, junto a las Cíes)
+  mientras se vacía y sigue por fuera hasta Ons y la ría de Pontevedra;
+  norte arriba siempre (con giros se perdía la orientación). Carteles al pasar
+  (`desde`): Vigo, boca del río Lagares → lubina (rios.json); frente a las
+  Cíes, a 100 m, veril → besugo (rejilla EMODnet); Illa de Ons, orilla de
+  roca → maragota y sargo (orilla del spot `ons` en tipo-fondo.json + regla
+  `orilla_roca_espuma`); Sanxenxo, fondo de arena → rodaballo (77 %/71 % de
+  arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
+  no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
+  está en el puerto de Vigo: corregir si se rehace).
+- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
+  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
+  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+  `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
+  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
+  ya montado, no las lleva.
+- Aviso del Parque Nacional de las Islas Atlánticas en el texto.
 
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
