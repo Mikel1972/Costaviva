@@ -222,6 +222,8 @@ for (const i of lista) {
   if (conTiempo.length) await p.evaluate((lista) => {
     for (const el of document.querySelectorAll(".et")) { const m = lista.find(([texto]) => el.querySelector(".txt")?.firstChild?.textContent === texto); if (m) el.style.visibility = m[1] ? "" : "hidden"; }
   }, conTiempo.map((m) => [m.texto, ahora >= (m.desde ?? 0) && ahora < (m.hasta ?? Infinity)]));
+  // Reel de pesca: sin ninguna etiqueta durante el cierre (no se cruzan con sus letras).
+  if (pesca) await p.evaluate((fuera) => { document.getElementById("etiquetas").style.visibility = fuera ? "hidden" : ""; }, ahora >= pesca.tiempos.cierre[0]);
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.
   const limite = Date.now() + 30000;
   await p.waitForTimeout(260);
