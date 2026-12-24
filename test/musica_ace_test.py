@@ -85,6 +85,8 @@ def caption_sin_artistas_e_instrumental():
     assert "steady soft pulse" in ace.caption("temporal") and "100 bpm" in ace.caption("temporal")
     assert all("no brass" in ace.caption(a) and "no cymbals" in ace.caption(a) for a in ("base", "vacia", "temporal"))
     assert (ace.LUFS, ace.PICO_DB) == (-18.0, -2.0), "más suave: −18 LUFS, pico −2 dBFS"
+    # El ánimo «suave» (PR #1088) es el mismo caption que el de por defecto.
+    assert ace.caption("suave") == ace.caption("base") == "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals"
     assert ace.caption("nz") == ace.caption(None) == ace.caption("especie")
     assert ace.normalizar_animo("cualquiera") == "base"
     os.environ["ACE_CAPTION"], os.environ["ACE_BPM"] = "warm cinematic instrumental, 105 bpm, major key", "105"
