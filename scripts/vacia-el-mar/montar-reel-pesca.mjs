@@ -7,7 +7,8 @@
 //   - el gancho entero en el fotograma 0, sin fundido, y DENTRO de la zona
 //     central (recorte 3:4 de la cuadrícula del perfil: filas 240-1680 de
 //     1920): arriba desde 280 px, no desde 120;
-//   - la pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s;
+//   - la pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s, abajo, justo
+//     encima del contador (Mikel: en medio «no deja ver»), dentro del 3:4;
 //   - el cierre (≤ 2 s) va ENCIMA del relieve, que sigue moviéndose debajo:
 //     ningún fotograma quieto (lección del reel del sargo);
 //   - sin recorte del principio: el guion ya empieza con el mar a −20 m.
@@ -47,7 +48,7 @@ body{margin:0;width:1080px;height:1920px;background:transparent;position:relativ
 .t{font-family:F;font-weight:800;font-size:72px;line-height:1.08;top:280px}
 .o{color:#F2AE00;font-family:A;font-size:48px;margin-top:20px}
 .banda{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(#060C26 0%,rgba(6,12,38,.92) 62%,rgba(6,12,38,0) 100%)}
-.pastilla{position:absolute;left:50%;top:1390px;transform:translateX(-50%);white-space:nowrap;background:#F2AE00;color:#060C26;font-size:46px;padding:22px 40px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.pastilla{position:absolute;left:50%;top:1530px;transform:translateX(-50%);white-space:nowrap;background:#F2AE00;color:#060C26;font-size:46px;padding:22px 40px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .velo{position:absolute;inset:0;background:rgba(6,12,38,.7)}`;
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/&lt;br&gt;/g, "<br>");
 // El gancho, partido a mano en tres líneas (la frase exacta de Mikel).

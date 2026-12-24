@@ -222,6 +222,24 @@ for (const i of lista) {
   if (conTiempo.length) await p.evaluate((lista) => {
     for (const el of document.querySelectorAll(".et")) { const m = lista.find(([texto]) => el.querySelector(".txt")?.firstChild?.textContent === texto); if (m) el.style.visibility = m[1] ? "" : "hidden"; }
   }, conTiempo.map((m) => [m.texto, ahora >= (m.desde ?? 0) && ahora < (m.hasta ?? Infinity)]));
+  // Reel de pesca (23/12, Mikel: «los carteles deben hacer algo para que se
+  // vean»): cada cartel entra grande (×1,6) y se encoge con un rebote suave a
+  // su tamaño en ~0,45 s; el punto de anclaje late a la vez.
+  if (pesca) await p.evaluate(([lista, ahora]) => {
+    window.__vaciaElMar.cuadro();   // coloca los carteles de este fotograma antes de mirar sus bordes
+    for (const el of document.querySelectorAll(".et")) {
+      const m = lista.find(([texto]) => el.querySelector(".txt")?.firstChild?.textContent === texto);
+      if (!m) continue;
+      const k = (ahora - m[1]) / 0.45, txt = el.querySelector(".txt"), punto = el.querySelector(".punto");
+      const dentro = k >= 0 && k < 1;
+      // Crece desde el borde que no se sale (la página corre el texto con margin-left junto a los bordes).
+      const corre = parseFloat(txt.style.marginLeft) || 0;
+      txt.style.transformOrigin = corre > 0.5 ? "0% 100%" : corre < -0.5 ? "100% 100%" : "50% 100%";
+      // El del fotograma 0 (con el gancho) ya sale a su tamaño: solo late el punto.
+      txt.style.scale = dentro && m[1] > 0 ? String(1 + 0.6 * Math.exp(-5 * k) * Math.cos(7 * k)) : "";
+      punto.style.scale = dentro ? String(1 + 1.6 * Math.sin(Math.PI * k)) : "";
+    }
+  }, [marcas.filter((m) => m.desde !== undefined).map((m) => [m.texto, m.desde]), ahora]);
   // Reel de pesca: sin ninguna etiqueta durante el cierre (no se cruzan con sus letras).
   if (pesca) await p.evaluate((fuera) => { document.getElementById("etiquetas").style.visibility = fuera ? "hidden" : ""; }, ahora >= pesca.tiempos.cierre[0]);
   // Que cargue lo que haga falta (teselas y fotos) antes de capturar.

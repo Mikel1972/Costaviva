@@ -310,6 +310,18 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
   contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
   EMODnet (−16 m) a 300 m del acantilado.
+- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
+  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
+  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
+  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
+  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
+  contador (top 1530 px, dentro del 3:4).
+  Música de ACE-Step (Mikel, 23/12) generada en Actions con
+  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
+  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
+  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
+  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
+  IA (ACE-Step)» en el texto.
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
@@ -4523,6 +4535,20 @@ Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
 - Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (mide su CTR
   `mareas-nz-kawakawa-ctr`). «high tide kaiapoi» queda fuera: sin puerto de
   LINZ cerca, no hay respuesta honesta.
+
+### Títulos según lo buscado en 28 páginas de España y Portugal (2026-12-24, aprobado por Mikel)
+
+Páginas es/en/pt con impresiones en posición <= 15 y 0 clics (tres semanas
+completas de `gsc-consultas.json` + el bloque de 28 días; nunca sumar el
+bloque de 28 días como total: se trunca a 2.000 filas). Título de **60 o
+menos** (Google no lo corta) que empieza por lo buscado y descripción de 155
+o menos sin horas ni valores: `functions/_lib/seo/titulos-gsc-dic.js` (se
+enciende el DESDE, 24/12; va en `documento()` de base.js detrás de
+`titulos-a-un-paso.js`, y a mano en `functions/mareas/[slug].js`). H1 sin
+cambios. Fuera las de `seo-20-paginas` y `titulos-a-un-paso-9dic` y todo lo
+de NZ y EE. UU. Medida `titulos-gsc-dic` (hasta el 2027-01-14). Test
+`test/titulos-gsc-dic.test.js` (longitud, unicidad, búsqueda delante,
+plantillas reales). Una página nueva aquí = su línea en la medida.
 
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
