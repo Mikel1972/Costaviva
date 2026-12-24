@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-24T00:08:05.208Z",
+ "actualizado": "2026-12-24T00:37:55.878Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zarautz",
-   "alto": 4,
+   "alto": 3,
    "bajo": 1,
    "spots": [
     "zarautz"
@@ -20,24 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-18T00:00",
-   "antes": 0.7,
-   "referencia": 0.4,
-   "visto": "2026-12-17T00:37:40.444Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "alto",
-   "horaISO": "2026-12-18T00:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-17T00:37:40.444Z"
-  },
   {
    "slug": "deba",
    "camara": "deba",
@@ -1081,6 +1063,24 @@
    "antes": 1,
    "referencia": 0.6,
    "visto": "2026-12-23T14:10:23.735Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "alto",
+   "horaISO": "2026-12-25T00:00",
+   "antes": 1.4,
+   "referencia": 1.1,
+   "visto": "2026-12-24T00:37:55.878Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-25T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-24T00:37:55.878Z"
   }
  ]
 }
