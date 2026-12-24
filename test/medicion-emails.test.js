@@ -84,7 +84,9 @@ test("utm: todas las llamadas que envían a usuarios pasan `campana`", () => {
     const src = readFileSync(abs, "utf8");
     for (const m of src.matchAll(/\b(?:enviarEmail|enviar)\(env, \{/g)) {
       vistas++;
-      assert.match(llamada(src, m.index + m[0].indexOf("(")), /\bcampana\b/, `${rel}: envío sin campana`);
+      const c = llamada(src, m.index + m[0].indexOf("("));
+      if (/to: env\.ADMIN_EMAIL\b/.test(c)) continue; // aviso al admin
+      assert.match(c, /\bcampana\b/, `${rel}: envío sin campana`);
     }
   }
   assert.ok(vistas >= 15, `solo ${vistas} envíos: ¿ha cambiado el código?`);
