@@ -25,6 +25,8 @@ import {
   VERSION_CONDICIONES, especieDeNombre, comprobarNorma, zonaCercana, nombreDeZona,
   elegirUbicacion, leerGpsExif,
 } from "./comunidad-logica.js";
+// Escamas (2026-12-24): indicadores de la foto original y récord.
+import { estadoEscamas, miEscamas, indicadoresFoto, dhashFoto } from "./escamas.js";
 
 const t = (k, v) => window.I18n.t(k, v);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -82,6 +84,14 @@ function css() {
     .cvc-lista button { display: flex; gap: 10px; align-items: center; text-align: left; border: 2px solid var(--linea, #d7dde8); border-radius: 12px; padding: 8px; background: var(--superficie); color: inherit; cursor: pointer; font: 600 14px/1.3 var(--f-texto, system-ui); }
     .cvc-lista img, .cvc-lista .mini { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--superficie-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; }
     .cvc-lista small { display: block; font-weight: 400; color: var(--tinta-3); }
+    .cvc-record { border: 2px solid var(--linea, #d7dde8); border-radius: 12px; padding: 8px 12px; margin: 4px 0 10px; }
+    .cvc-record summary { font-weight: 700; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+    .cvc-record .fila { display: flex; gap: 10px; }
+    .cvc-record .fila > label { flex: 1; font-size: 13px; font-weight: 700; }
+    .cvc-record input[type=number] { width: 100%; box-sizing: border-box; min-height: 42px; border: 2px solid var(--linea, #d7dde8); border-radius: 10px; padding: 6px 10px; font: 16px var(--f-texto, system-ui); color: inherit; background: var(--fondo, #fff); margin-top: 4px; }
+    .cvc-record .bascula { display: block; margin: 8px 0 4px; font-size: 13px; font-weight: 700; }
+    .cvc-record small { display: block; font-size: 12px; color: var(--tinta-3); line-height: 1.35; }
+    .esc-select { width: 100%; min-height: 44px; border: 2px solid var(--linea, #d7dde8); border-radius: 10px; padding: 6px 10px; font: 16px var(--f-texto, system-ui); color: inherit; background: var(--fondo, #fff); margin-bottom: 8px; }
     .cvc-nueva { display: block; text-align: center; font-weight: 700; color: var(--acento); padding: 12px; }
   `;
   document.head.appendChild(s);
@@ -93,7 +103,7 @@ export function cerrarVentana() {
   abierta = null;
   document.documentElement.style.overflow = "";
 }
-function ventana(html, etiqueta) {
+export function ventana(html, etiqueta) {
   css();
   cerrarVentana();
   const fondo = document.createElement("div");
@@ -191,7 +201,7 @@ async function tokenSesion(supabase) {
 // --- Elegir una captura del diario (desde /comunidad) ------------------------------
 export async function elegirCaptura(supabase) {
   const { data } = await supabase.from("capturas")
-    .select("id,especie,talla_cm,cebo,lat,lon,creado_en,salida:salidas_pesca(fecha,lat,lon),captura_fotos(foto_path,orden)")
+    .select("id,especie,talla_cm,peso_g,devuelta,cebo,lat,lon,creado_en,salida:salidas_pesca(fecha,lat,lon),captura_fotos(foto_path,orden)")
     .order("creado_en", { ascending: false }).limit(30);
   const capturas = data || [];
   const rutas = capturas.map((c) => (c.captura_fotos || []).sort((a, b) => a.orden - b.orden)[0]?.foto_path).filter(Boolean);
@@ -247,6 +257,11 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
   }
   let fotoNueva = null; // File elegido aquí
   let urlNueva = null;
+  // Escamas: competir por el récord (solo si está encendido y participa).
+  const escamasOn = (await estadoEscamas()).activo;
+  const mi = escamasOn ? await miEscamas(supabase) : null;
+  const competir = escamasOn && mi?.participa === true;
+  const devuelta = captura.devuelta === true;
 
   const caja = ventana(`<h2 id="cvcPubTitulo">${esc(t("comunidad.pub.titulo"))}</h2>
     <div class="cvc-foto"></div>
@@ -255,6 +270,12 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
     <p style="font-size:12.5px">${esc(t("comunidad.pub.datos"))}</p>
     <label class="cvc-et" for="cvcComentario">${esc(t("comunidad.pub.comentario"))}</label>
     <textarea id="cvcComentario" maxlength="1000" placeholder="${esc(t("comunidad.pub.comentario_ph"))}"></textarea>
+    ${competir ? `<details class="cvc-record"><summary>${esc(t("escamas.rec.competir"))}</summary>
+      <small>${esc(t(devuelta ? "escamas.rec.ayuda_devuelta" : "escamas.rec.ayuda"))}</small>
+      <div class="fila"><label>${esc(t("escamas.rec.largo"))}<input type="number" id="cvcLargo" inputmode="decimal" min="1" max="399" step="0.5" value="${captura.talla_cm ? esc(captura.talla_cm) : ""}"></label>
+        ${devuelta ? "" : `<label>${esc(t("escamas.rec.peso"))}<input type="number" id="cvcPeso" inputmode="decimal" min="0.01" max="999" step="0.01" value="${captura.peso_g ? esc(Number(captura.peso_g) / 1000) : ""}"></label>`}</div>
+      ${devuelta ? "" : `<label class="bascula" for="cvcBascula">${esc(t("escamas.rec.bascula"))}</label><input type="file" id="cvcBascula" accept="image/*">`}
+      <small>${esc(t("escamas.rec.privada"))}</small></details>` : ""}
     <p class="cvc-ubic"></p>
     <p class="cvc-estado" role="status"></p>
     <div class="cvc-botones"><button type="button" class="cvc-cancelar">${esc(t("comun.cancelar"))}</button>
@@ -307,7 +328,11 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
       try {
         if (!ubic) ubic = elegirUbicacion({ gps: await gpsDelMovil() });
         const origen = fotoNueva || await (await fetch(urlDiario)).blob();
+        // Escamas: fecha y GPS de la foto ORIGINAL (antes de quitarle el EXIF);
+        // al servidor solo van fecha_ok y el punto. El dHash, de la recodificada.
+        const indicadores = escamasOn ? await indicadoresFoto(origen) : null;
         const limpia = await recodificarSinExif(origen);
+        const dhash = escamasOn ? await dhashFoto(limpia) : null;
         const ruta = `${usuario.id}/${captura.id}-${Date.now()}.jpg`;
         const { error: errSubida } = await supabase.storage.from(BUCKET).upload(ruta, limpia, { contentType: "image/jpeg", upsert: false });
         if (errSubida) throw errSubida;
@@ -319,6 +344,7 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
             tipo: "captura", especie_id: especie.id, captura_id: captura.id, foto_path: ruta,
             texto: caja.querySelector("#cvcComentario").value.trim() || null,
             lat: ubic?.lat ?? null, lon: ubic?.lon ?? null, guardar_ubicacion: cons.guardar_ubicacion === true,
+            ...(indicadores ? { escamas: { ...indicadores, dhash } } : {}),
           }),
         });
         const j = await r.json().catch(() => ({}));
@@ -331,7 +357,8 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
           await supabase.storage.from(BUCKET).remove([ruta]);
           throw new Error(j.error || `HTTP ${r.status}`);
         }
-        mostrarAviso(t("comunidad.enviado"), "✅");
+        const rec = competir && caja.querySelector(".cvc-record")?.open ? await competirRecord({ supabase, usuario, caja, captura, publicacionId: j.id, estado }) : null;
+        mostrarAviso(rec ? `${t("comunidad.enviado")} ${rec}` : t("comunidad.enviado"), "✅");
         alTerminar(j);
         resolve({ ok: true, id: j.id });
       } catch (e) {
@@ -341,6 +368,37 @@ export async function publicarCaptura({ supabase, usuario, captura, alTerminar =
       }
     });
   });
+}
+
+// Escamas: récord por especie. Sube la foto de la báscula (recodificada, sin
+// EXIF; nunca se muestra) y pide la verificación a /identificar-captura
+// (modo «record»). Devuelve el texto del resultado o null.
+async function competirRecord({ supabase, usuario, caja, captura, publicacionId, estado }) {
+  const largo = Number(caja.querySelector("#cvcLargo")?.value);
+  if (!(largo > 0)) return null;
+  estado.textContent = t("escamas.rec.verificando");
+  try {
+    let fotoBascula = null;
+    const f = caja.querySelector("#cvcBascula")?.files?.[0];
+    if (f) {
+      fotoBascula = `${usuario.id}/bascula-${captura.id}-${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from(BUCKET).upload(fotoBascula, await recodificarSinExif(f), { contentType: "image/jpeg", upsert: false });
+      if (error) throw error;
+    }
+    const peso = Number(caja.querySelector("#cvcPeso")?.value);
+    const r = await fetch("/identificar-captura", {
+      method: "POST",
+      headers: { "content-type": "application/json", Authorization: `Bearer ${await tokenSesion(supabase)}` },
+      body: JSON.stringify({ modo: "record", publicacion_id: publicacionId, largo_cm: largo, peso_kg: peso > 0 ? peso : null, foto_bascula: fotoBascula }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return t("escamas.rec.no_disponible");
+    if (j.ok) return t("escamas.rec.ok");
+    return t("escamas.rec.no_ok", { motivos: (j.motivos || []).map((m) => t(`escamas.rec.motivo.${m}`)).join(" · ") });
+  } catch (e) {
+    console.error("escamas: récord", e);
+    return t("escamas.rec.no_disponible");
+  }
 }
 
 export function mostrarAviso(texto, icono = "🎣") {

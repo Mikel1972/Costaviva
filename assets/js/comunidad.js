@@ -19,7 +19,10 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-publica.js";
 import { especiesRejilla, tonoEspecie, textoMas, nombreDeZona, PESTANAS, MAX_TEXTO, VERSION_CONDICIONES, chipsZonas, zonaCercana } from "./comunidad-logica.js";
 import { leerCentro, CLAVE_CENTRO } from "./hoy-zona.js";
 import { contadoresComunidad, pintarGlobo } from "./comunidad-globo.js";
-import { cargarEspecies, elegirCaptura, publicarCaptura, cerrarVentana, mostrarAviso, leerConsentimiento, pedirConsentimiento, RUTA_CONDICIONES } from "./comunidad-publicar.js";
+import { cargarEspecies, elegirCaptura, publicarCaptura, cerrarVentana, mostrarAviso, leerConsentimiento, pedirConsentimiento, RUTA_CONDICIONES, ventana } from "./comunidad-publicar.js";
+// Escamas (2026-12-24, CLAUDE.md «Escamas»): contador, ranking, récords y sellos.
+import { estadoEscamas, miEscamas, htmlContador, pedirBases, htmlSellos, RUTA_BASES } from "./escamas.js";
+import { paisDeZona } from "./escamas-logica.js";
 
 const I18n = window.I18n;
 const t = (k, v) => I18n.t(k, v);
@@ -187,13 +190,14 @@ function acciones(f) {
   return `${estadoPub}<div class="acciones">${f.tipo === "pregunta" && f.estado === "aprobada" ? `<button type="button" data-responder="${esc(f.id)}">${esc(t("comunidad.responder"))}${f.respuestas ? ` (${f.respuestas})` : ""}</button>` : ""}${botones}</div>`;
 }
 
+const slotEscamas = (f) => (escamas.activo && f.estado === "aprobada" || escamas.activo && f.mia ? `<div class="esc-slot" data-esc="${esc(f.id)}" data-mia="${f.mia ? 1 : 0}" data-tipo="${esc(f.tipo)}"></div>` : "");
 function tarjetaCaptura(f, urls) {
   const datos = [f.talla_cm ? `<span>📏 ${esc(I18n.centimetros(Number(f.talla_cm)))}</span>` : "", f.cebo ? `<span>🪱 ${esc(f.cebo)}</span>` : ""].join("");
   return `<article class="tarjeta" data-id="${esc(f.id)}">
     ${urls[f.foto_path] ? `<img class="foto" src="${esc(urls[f.foto_path])}" alt="${esc(t("comunidad.foto_alt", { especie: I18n.nombre(estado.especie) }))}" loading="lazy">` : `<div class="foto" aria-hidden="true"></div>`}
     <div class="cuerpo">${datos ? `<div class="datos">${datos}</div>` : ""}
       ${f.texto ? `<p class="texto">${esc(f.texto)}</p>` : ""}
-      <div class="meta">${meta(f)}</div>${acciones(f)}</div></article>`;
+      <div class="meta">${meta(f)}</div>${slotEscamas(f)}${acciones(f)}</div></article>`;
 }
 function tarjetaTexto(f) {
   return `<article class="tarjeta texto-solo" data-id="${esc(f.id)}"><div class="cuerpo">
@@ -254,6 +258,7 @@ async function cargarPanel() {
     if (tab === "captura") {
       const urls = await urlsFotos(filas);
       panel.innerHTML = `${cabeza}<div class="lista fotos">${filas.map((f) => tarjetaCaptura(f, urls)).join("")}</div>`;
+      pintarSellos(panel);
     } else {
       panel.innerHTML = `${cabeza}<div class="lista">${filas.map(tarjetaTexto).join("")}</div>`;
     }
@@ -307,6 +312,10 @@ $("panelEspecie").addEventListener("click", async (e) => {
     cargarPanel();
     return;
   }
+  const buena = e.target.closest("[data-buena]");
+  if (buena) return darEscamas(buena, "escamas_dar_buena", "buenas", "escamas.buena");
+  const util = e.target.closest("[data-util]");
+  if (util) return darEscamas(util, "escamas_marcar_util", "util", "escamas.util");
   const resp = e.target.closest("[data-responder]");
   if (resp) {
     const caja = $(`resp-${resp.dataset.responder}`);
@@ -315,8 +324,9 @@ $("panelEspecie").addEventListener("click", async (e) => {
     caja.innerHTML = `<div class="meta">${esc(t("comun.cargando"))}</div>`;
     try {
       const filas = await listar("respuesta", resp.dataset.responder);
-      caja.innerHTML = filas.map((f) => `<div class="tarjeta"><div class="cuerpo"><p class="texto" style="margin:0">${esc(f.texto)}</p><div class="meta">${meta(f)}</div>${acciones(f)}</div></div>`).join("")
+      caja.innerHTML = filas.map((f) => `<div class="tarjeta"><div class="cuerpo"><p class="texto" style="margin:0">${esc(f.texto)}</p><div class="meta">${meta(f)}</div>${slotEscamas(f)}${acciones(f)}</div></div>`).join("")
         + formTexto("respuesta", { padre: resp.dataset.responder });
+      pintarSellos(caja);
     } catch { caja.innerHTML = `<div class="meta">${esc(t("comunidad.error"))}</div>`; }
   }
 });
@@ -349,5 +359,138 @@ $("panelEspecie").addEventListener("submit", async (e) => {
   } finally { btn.disabled = false; }
 });
 
+// --- Escamas ------------------------------------------------------------------------------
+// Todo oculto si /escamas dice que está apagado. Los puntos los calcula el
+// servidor; aquí solo se enseñan.
+const escamas = { activo: false, mi: null, vista: null, pais: "es", periodo: "mes" };
+const periodoActual = (p) => { const d = new Date(); return p === "anio" ? String(d.getFullYear()) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+function paisInicial() {
+  const z = zonaUsuario();
+  return paisDeZona(z) || (paisRejilla() === "nz" ? "nz" : idioma === "pt" ? "pt" : "es");
+}
+async function pintarEscamas() {
+  const caja = $("escamasCaja");
+  if (!escamas.activo) { caja.hidden = true; return; }
+  escamas.mi = await miEscamas(supabase);
+  if (!escamas.mi) { caja.hidden = true; return; }
+  caja.hidden = false;
+  const enlaceBases = `<a href="${esc(RUTA_BASES[idioma] || RUTA_BASES.es)}">${esc(t("escamas.ver_bases"))}</a>`;
+  if (!escamas.mi.participa) {
+    caja.innerHTML = `<p class="esc-titulo">${esc(t("escamas.invitar_titulo"))}</p><p class="esc-sig">${esc(t("escamas.invitar_texto"))}</p>
+      <div class="esc-botones"><button type="button" class="esc-btn esc-btn-fuerte" data-esc-accion="participar">${esc(t("escamas.participar"))}</button>${enlaceBases}</div>`;
+    return;
+  }
+  caja.innerHTML = `${htmlContador(escamas.mi)}
+    <div class="esc-botones"><button type="button" class="esc-btn" data-esc-accion="ranking">${esc(t("escamas.ranking"))}</button>
+      <button type="button" class="esc-btn" data-esc-accion="records">${esc(t("escamas.records"))}</button>${enlaceBases}</div>`;
+}
+$("escamasCaja").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-esc-accion]");
+  if (!b) return;
+  if (b.dataset.escAccion === "participar") {
+    const r = await pedirBases(supabase, { ventana, cerrar: cerrarVentana, paisInicial: paisInicial() });
+    if (r) { registrarEvento("escamas_participar"); pintarEscamas(); }
+    return;
+  }
+  abrirVistaEscamas(b.dataset.escAccion, true);
+});
+function abrirVistaEscamas(vista, historial = true) {
+  escamas.vista = vista;
+  escamas.pais = escamas.mi?.pais || paisInicial();
+  escamas.periodo = "mes";
+  if (historial) history.pushState({ vista }, "", `?vista=${vista}`);
+  $("vistaRejilla").hidden = true;
+  $("vistaEspecie").hidden = true;
+  $("vistaEscamas").hidden = false;
+  $("tituloEscamas").textContent = t(vista === "ranking" ? "escamas.ranking" : "escamas.records");
+  pintarVistaEscamas();
+}
+$("btnVolverEscamas").addEventListener("click", () => { history.pushState({}, "", location.pathname); cerrarVistaEscamas(); });
+function cerrarVistaEscamas() {
+  escamas.vista = null;
+  $("vistaEscamas").hidden = true;
+  $("vistaRejilla").hidden = false;
+}
+function chipsEscamas() {
+  const chip = (attr, v, txt, on) => `<button type="button" class="chip-zona" ${attr}="${v}" aria-pressed="${on}">${esc(txt)}</button>`;
+  return `<div class="chips-zona" role="group" aria-label="${esc(t("escamas.bases.pais"))}">${["es", "pt", "nz"].map((p) => chip("data-esc-pais", p, t(`escamas.pais.${p}`), p === escamas.pais)).join("")}</div>
+    <div class="chips-zona" role="group" aria-label="${esc(t("escamas.periodo"))}">${chip("data-esc-periodo", "mes", t("escamas.este_mes"), escamas.periodo === "mes")}${chip("data-esc-periodo", "anio", t("escamas.este_anio"), escamas.periodo === "anio")}</div>`;
+}
+async function pintarVistaEscamas() {
+  const panel = $("panelEscamas");
+  panel.innerHTML = `${chipsEscamas()}<div class="aviso-cv">${esc(t("comun.cargando"))}</div>`;
+  const periodo = periodoActual(escamas.periodo);
+  try {
+    if (escamas.vista === "ranking") {
+      const { data, error } = await supabase.rpc("escamas_ranking", { p_pais: escamas.pais, p_periodo: periodo });
+      if (error) throw error;
+      const filas = Array.isArray(data) ? data : [];
+      panel.innerHTML = `${chipsEscamas()}<p class="esc-nota">${esc(t(escamas.periodo === "mes" ? "escamas.ranking_nota_mes" : "escamas.ranking_nota_anio"))}</p>${filas.length
+        ? `<ol class="esc-ranking">${filas.map((f) => `<li class="${f.yo ? "yo" : ""}"><span class="puesto">${f.puesto <= 3 ? ["🥇", "🥈", "🥉"][f.puesto - 1] : esc(f.puesto)}</span>
+            <span class="quien">${esc(f.apodo || t("comunidad.anonimo"))}${f.yo ? ` <small>${esc(t("escamas.tu"))}</small>` : ""}<small>${esc(t(`escamas.nivel.${f.nivel}`))}</small></span>
+            <span class="cuantas">🐟 ${esc(f.escamas)}</span></li>`).join("")}</ol>`
+        : `<div class="aviso-cv">${esc(t("escamas.ranking_vacio"))}</div>`}`;
+    } else {
+      const { data, error } = await supabase.rpc("escamas_records_tabla", { p_pais: escamas.pais, p_periodo: periodo });
+      if (error) throw error;
+      const filas = (Array.isArray(data) ? data : []).map((r) => ({ ...r, especie: estado.especies.find((e) => e.id === r.especie_id) }));
+      panel.innerHTML = `${chipsEscamas()}<p class="esc-nota">${esc(t("escamas.records_nota"))}</p>${filas.length
+        ? `<ul class="esc-records">${filas.map((r) => `<li><span class="emoji" aria-hidden="true">${esc(r.especie?.emoji || "🐟")}</span>
+            <span class="quien"><b>${esc(r.especie ? I18n.nombre(r.especie) : r.especie_id)}</b><small>${esc(r.apodo || t("comunidad.anonimo"))} · ${esc(fecha(r.fecha))}</small></span>
+            <span class="cuantas">${r.por === "peso" ? `${esc(I18n.kilos(Number(r.peso_kg), 2))}${r.peso_calculado ? `<small>${esc(t("escamas.peso_calculado"))}</small>` : ""}<small>${esc(I18n.centimetros(Number(r.largo_cm)))}</small>` : esc(I18n.centimetros(Number(r.largo_cm)))}${r.devuelta ? `<small>${esc(t("escamas.sello.devuelta"))}</small>` : ""}</span></li>`).join("")}</ul>`
+        : `<div class="aviso-cv">${esc(t("escamas.records_vacio"))}</div>`}`;
+    }
+  } catch (err) {
+    console.error("escamas: vista", err);
+    panel.innerHTML = `${chipsEscamas()}<div class="aviso-cv">${esc(t("comunidad.error"))}</div>`;
+  }
+}
+$("panelEscamas").addEventListener("click", (e) => {
+  const p = e.target.closest("[data-esc-pais]");
+  if (p) { escamas.pais = p.dataset.escPais; pintarVistaEscamas(); return; }
+  const q = e.target.closest("[data-esc-periodo]");
+  if (q) { escamas.periodo = q.dataset.escPeriodo; pintarVistaEscamas(); }
+});
+window.addEventListener("popstate", () => {
+  const v = new URLSearchParams(location.search).get("vista");
+  if (v === "ranking" || v === "records") abrirVistaEscamas(v, false);
+  else if (escamas.vista) cerrarVistaEscamas();
+});
+
+// Sellos y botones de cada tarjeta (una llamada para todas).
+async function pintarSellos(contenedor) {
+  if (!escamas.activo) return;
+  const slots = [...contenedor.querySelectorAll(".esc-slot[data-esc]")];
+  if (!slots.length) return;
+  const { data, error } = await supabase.rpc("escamas_sellos", { p_ids: slots.map((s) => s.dataset.esc) });
+  if (error || !data) return;
+  for (const slot of slots) {
+    const s = data[slot.dataset.esc];
+    if (!s) continue;
+    const mia = slot.dataset.mia === "1";
+    let boton = "";
+    if (slot.dataset.tipo === "captura") {
+      boton = `<button type="button" class="esc-mini" ${mia || s.mi_buena ? "disabled" : `data-buena="${esc(slot.dataset.esc)}"`} aria-pressed="${s.mi_buena ? "true" : "false"}">${esc(t("escamas.buena", { n: s.buenas }))}</button>`;
+    } else if (slot.dataset.tipo === "respuesta") {
+      boton = `<button type="button" class="esc-mini" ${mia || s.mi_util ? "disabled" : `data-util="${esc(slot.dataset.esc)}"`} aria-pressed="${s.mi_util ? "true" : "false"}">${esc(t("escamas.util", { n: s.util }))}</button>`;
+    }
+    slot.innerHTML = `${htmlSellos(s)}${boton}`;
+  }
+}
+async function darEscamas(boton, rpc, campo, clave) {
+  boton.disabled = true;
+  const { data, error } = await supabase.rpc(rpc, { p_id: boton.dataset.buena || boton.dataset.util });
+  if (error) { boton.disabled = false; mostrarAviso(t("comunidad.error")); return; }
+  boton.textContent = t(clave, { n: data?.[campo] ?? 1 });
+  boton.setAttribute("aria-pressed", "true");
+  boton.removeAttribute("data-buena");
+  boton.removeAttribute("data-util");
+}
+
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarVentana(); });
+escamas.activo = (await estadoEscamas()).activo;
 await cargar();
+pintarEscamas().then(() => {
+  const v = new URLSearchParams(location.search).get("vista");
+  if (escamas.activo && escamas.mi?.participa && (v === "ranking" || v === "records")) abrirVistaEscamas(v, false);
+}).catch((e) => console.error("escamas", e));
