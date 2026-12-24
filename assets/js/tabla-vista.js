@@ -38,6 +38,8 @@ import { montarDesplazamientoHorizontal } from "./desplazamiento-horizontal.js";
 import { camarasExternasVisibles, htmlCamarasTerceros, htmlCamarasWindy, esCamaraWindy } from "./camaras-externas.js";
 import { REGIONES_ZONAS, regionZonasDe, zonasCercaDe } from "./zonas-sin-pesca.js";
 import { URL_FG } from "./fuentes-url.js";
+import { pescaEn, premiumEn } from "./plan.js";
+import { paisDeRegion, regionPorCoordenadas } from "./regiones.js";
 
 const I18n = globalThis.I18n;
 const t = (k, v) => I18n.t(k, v);
@@ -327,10 +329,23 @@ function contextoIndice(lugar, d) {
   };
 }
 
+// Plan (2026-12-24): sin Premium, el índice de pesca solo en su spot gratis;
+// en los demás, candado en cada hora. Sin estado (RPC caída) se ve todo.
+const regionDeLugar = (l) => paisDeRegion(regionPorCoordenadas(l.lat, l.lon));
+export function pescaPermitida(l) {
+  return pescaEn(E.estadoPlan, regionDeLugar(l), { slug: l.tipo === "propio" ? l.id : l.slug, tipo: l.tipo });
+}
+const premiumAqui = (l) => premiumEn(E.estadoPlan, regionDeLugar(l));
+
 function notasIndice(lugar, d, horasPedidas) {
   if (!E.datos) return {};
   const idx = horasPedidas.map((h) => d.horas.findIndex((x) => x.hora === h)).filter((i) => i >= 0);
   if (!idx.length) return {};
+  if (!pescaPermitida(lugar)) {
+    lugar.pescaBloqueada = true;
+    return Object.fromEntries(idx.map((i) => [d.horas[i].hora, { nota: null, especie: "🔒" }]));
+  }
+  lugar.pescaBloqueada = false;
   const ctx = contextoIndice(lugar, d);
   const region = ctx.region;
   // 〰 Frentes en el índice (embarcación y submarina), como el mapa: solo
@@ -418,8 +433,9 @@ function htmlFila(l) {
     const r = l.resumen;
     const nota = Number.isFinite(r.notaAhora) ? r.notaAhora : null;
     l2 = "";
-    if (E.lista.indice) l2 += `<span>${esc(t("tabla.ahora"))} <span class="nota" data-nivel="${nivelDe(nota)}">${nota ?? esc(t("comun.sd"))}</span></span>`;
-    if (E.lista.ventana && r.ventana) {
+    if (E.lista.indice && l.pescaBloqueada) l2 += `<span class="candado">🔒 ${esc(t("tabla.pesca_premium"))}</span>`;
+    else if (E.lista.indice) l2 += `<span>${esc(t("tabla.ahora"))} <span class="nota" data-nivel="${nivelDe(nota)}">${nota ?? esc(t("comun.sd"))}</span></span>`;
+    if (E.lista.ventana && r.ventana && !l.pescaBloqueada) {
       l2 += `<span>${esc(t("tabla.mejor_hoy", { desde: r.ventana.desde, hasta: r.ventana.hasta }))} ${punto(r.ventana.nota)} <strong>${r.ventana.nota}</strong></span>`;
     }
     l3 = camposFila(r.c).map((x) => `<span>${x}</span>`).join("");
@@ -804,7 +820,7 @@ function pararCamara() {
 // terceros que el mapa enseña, con su dueño y su enlace.
 function pintarCamaraFicha(l) {
   pararCamara();
-  if (l.tipo !== "spot" || !l.camaraVivo) return;
+  if (l.tipo !== "spot" || !l.camaraVivo || !premiumAqui(l)) return;
   E.camaraDe = l.id;
   const idioma = I18n.idioma();
   const propia = T.camaraPropiaViva(l.slug, E.camaras) ? FL.camaraPropia(l.slug) : null;
@@ -1269,6 +1285,7 @@ function pintarEspecies() {
 export async function iniciarTabla(opc = {}) {
   supabase = opc.supabase || null;
   usuario = opc.usuario || null;
+  E.estadoPlan = opc.estadoPlan || null;
   E.vars = T.variablesActivas(leerLS(CLAVE_VARS));
   E.lista = T.camposLista(leerLS(CLAVE_LISTA));
   E.ficha = FL.bloquesAbiertos(leerLS(FL.CLAVE_BLOQUES));

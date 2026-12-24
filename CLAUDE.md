@@ -6,6 +6,40 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
+
+Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
+**índice de pesca y ventana de actividad (hoy y mañana)**, para siempre. Se
+cambia 1 vez cada 30 días. Webcams, capas del mar, 7 días, diario, grupos,
+alarma y foto siguen siendo Premium. Precios sin cambios.
+
+- **Migración `20261224120000_spot_gratis.sql`** (sin aplicar; basada en
+  `pg_get_functiondef` de producción del 24/12): 7 columnas `spot_gratis_*`
+  en `perfiles` (sin grant de UPDATE: solo las escriben las funciones),
+  `elegir_mi_spot_gratis()` (authenticated), `elegir_spot_gratis_por_token()`
+  y las listas/marcas de los emails (solo service_role),
+  `mi_estado_suscripcion()` = la de producción + `spot_gratis`,
+  `spot_gratis_ofrecido`, `spot_gratis_cambio_desde`. Sin tablas ni policies.
+- **Cliente** (`assets/js/plan.js`: `esSpotGratis`, `pescaEn`,
+  `ofertaSpotGratis`): en la ficha, `#panel.sin-premium` (webcams) y
+  `#panel.sin-pesca` (índice, ventana, «¿Salgo?», nota de la hoja). La oferta
+  «Hacer de este mi spot gratis» sale solo a quien se le ofreció por email.
+  **`/tabla` ya no redirige en gratis**: índice de mar en todos, pesca solo en
+  su spot (🔒 en el resto), cámaras de la ficha solo con Premium.
+- **Emails** (`functions/_lib/spot-gratis.js`, es/en/pt, Resend con
+  `avisos@costaviva.org`, sin IA): el del día 14 de `avisar-fin-prueba.js`
+  lleva la oferta y marca `spot_gratis_email_en`; **envío único** a las ya
+  caducadas por `spot-gratis-envio-unico.yml` (solo a mano: `contar` y luego
+  `enviar` escribiendo «enviar»); **recordatorio a los 30 días** de elegirlo,
+  uno solo, con baja en un clic (`/baja-spot-gratis`, List-Unsubscribe).
+  Enlace de un clic `/spot-gratis?t=<spot_gratis_token>&s=<slug>` (GET, a
+  propósito: elegir no tiene consecuencias; el slug se valida contra
+  `SPOTS`).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `SPOT_GRATIS_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1); (3) lanzar el envío único (contar → enviar). Pruebas:
+  `test/spot-gratis.test.js` y `test/navegador/spot-gratis.test.mjs`.
+
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
 `scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
