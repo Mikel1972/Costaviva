@@ -99,7 +99,9 @@ fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
 publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
 elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
 sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
-tres puntos que entran de uno en uno, cierre de 1,8 s «Guárdalo para el
+tres puntos que entran de uno en uno (cada carta y cada ficha entra a 1,6x y
+se encoge con rebote suave en 0,4 s; la pastilla, bajo el gancho en la banda,
+sin tapar el vídeo ni los carteles; Mikel, 2026-12-24), cierre de 1,8 s «Guárdalo para el
 próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
 15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
 - Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
@@ -255,8 +257,47 @@ posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
   como la ficha.
 - 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
   todos los fotogramas).
+- **Carteles con «pop»** (24/12, Mikel: «los carteles deben hacer algo para
+  que se vean»): cada cartel o texto que aparece entra a 1,6x y se encoge con
+  un rebote suave en 0,4 s (`pop`/`texto_pop`, también en `kahawai.py`); el
+  título y el dato del fotograma 0 (portada) van quietos y legibles. La
+  pastilla «Send this to your fishing mate» va abajo (y=1545, encima de los
+  créditos), sin tapar costa ni peces. Puente y cierre llevan dos líneas de
+  olas que avanzan: ningún fotograma igual al anterior (kingfish y kahawai,
+  comprobado con diferencias entre fotogramas > 0).
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
+
+## Reel «¿Pleamar o bajamar para la lubina?» (2026-12-24, semana del 28/12)
+
+Respuesta de NUESTRO índice, sin adornos: «Ninguna: mejor con la marea
+SUBIENDO». `scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA,
+perenne) → `assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja.
+Issue #1058, martes 29/12 10:00 (Mikel, 24/12: todos los reels de España
+a las 10:00 de Madrid), `soloManual`, cuenta es. **14,6 s a 25 fps**
+(los del vídeo original: velocidad real sin repetir fotogramas).
+- Lección del sargo (#1042, 4,8 s de visionado medio): pregunta Y respuesta
+  desde el fotograma 0, sobre lubinas nadando y con la curva ya moviéndose.
+  Otro formato: las lubinas no se van nunca (también detrás del cierre, con
+  velo encima) y el dato es un ciclo de marea que recorre un punto: SUBIENDO
+  +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2 puntos; nota del Mediterráneo
+  desde 8 s; «Mándaselo…» 2-5 s; «¿Tú a qué marea la pescas?» 10,4-12,6 s;
+  cierre de 2 s. Portada 3,2 s.
+- Preferencias de Mikel (24/12, para todos los reels): cada cartel entra
+  grande (1,6x) y se encoge con un rebote suave en 0,4 s (`entrada()`); las
+  pastillas («Mándaselo…», la pregunta) van abajo, en la banda navy, sin
+  tapar el vídeo, la curva ni los carteles, y solo con texto (sin el móvil
+  con flecha, que parecía un glifo roto).
+- Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
+  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; escala con 2,5 m y
+  nada por debajo de 0,6 m. `test/reel-lubina-marea.test.js` falla si la ficha
+  cambia. La curva es un coseno de 12 h 25 min (fases, no la marea de ningún
+  puerto).
+- Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen /
+  Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons (puente de
+  Zelanda, sin personas); recorte en `scripts/marketing/clips/especies/` con
+  su `.licencia.json`. Commons da 429 a menudo desde la nube: reintentar
+  cada par de minutos, la versión 480p sale antes.
 
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
