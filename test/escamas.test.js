@@ -401,7 +401,9 @@ test("bases: las tres versiones dicen lo esencial (sin sorteo, 18, devuelta sin 
   const es = readFileSync("escamas-bases.html", "utf8"), en = readFileSync("en/scales-rules.html", "utf8"), pt = readFileSync("pt/regras-escamas.html", "utf8");
   assert.match(es, /sin sorteo/); assert.match(en, /no draw/); assert.match(pt, /sem sorteio/);
   assert.match(es, /mayores de 18/); assert.match(en, /over 18/); assert.match(pt, /maiores de 18/);
-  assert.match(es, /Devolver un pez al agua no da escamas/); assert.match(en, /Releasing a fish earns no scales/); assert.match(pt, /Devolver um peixe à água não dá escamas/);
+  assert.match(es, /insignia «🌊 Devuelta»/); assert.match(en, /«🌊 Released» badge/); assert.match(pt, /insígnia «🌊 Devolvida»/);
+  // Mikel (24/12): nunca frases en negativo en las bases.
+  for (const h of [es, en, pt]) assert.doesNotMatch(h, /no da escamas|earns no scales|não dá escamas|revisamos a mano|review it by hand|revemo-la à mão/);
   for (const h of [es, en, pt]) {
     assert.match(h, /id="datos"/);
     assert.match(h, /6\.1\.b|6\.º, n\.º 1, alínea b/);
