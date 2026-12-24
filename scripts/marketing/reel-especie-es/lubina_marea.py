@@ -16,8 +16,9 @@ Datos (todo del motor del índice, nada de memoria):
   y preferencia subiendo 1, bajando 0,5, repunte −0,2 («Entra con la marea a
   comer en rompientes y desembocaduras», heurística de pesca recreativa).
 - Puntos: P = 100·σ(Σ peso_lo·f) (assets/js/ventana-actividad.js, b0 = 0) con
-  solo la marea: subiendo 100·σ(0,48) − 50 = +11,8 → «+12»; bajando
-  100·σ(0,24) − 50 = +6,0 → «+6»; repunte 100·σ(−0,096) − 50 = −2,4 → «−2».
+  solo la marea: subiendo 100·σ(0,48) = 61,8 → «62/100»; bajando
+  100·σ(0,24) = 56,0 → «56/100»; repunte 100·σ(−0,096) = 47,6 → «48/100»
+  (50 sin marea: la raya de la mitad de la barra).
   Con el resto de factores el reparto cambia algo: por eso «solo por la
   marea». Lo comprueba test/reel-lubina-marea.test.js contra el JSON.
 - Repunte: la hora de la pleamar o la bajamar y la de antes y la de después
@@ -75,12 +76,14 @@ CREDITO_VIDEO = "Vídeo: Maoileann, CC BY-SA 4.0, Wikimedia Commons"
 # Marea semidiurna de 12 h 25 min (solo para dibujar las fases).
 PERIODO_H = 12.42
 H0, H1 = 1.2, 1.2 + PERIODO_H   # de justo después de la bajamar a lo mismo un ciclo después
-# Fases del índice (ficha lubina, reglas.marea) y sus puntos (ver cabecera).
+# Fases del índice (ficha lubina, reglas.marea) y el índice de 0 a 100 SOLO con
+# la marea: 50 + su efecto (ver cabecera; Mikel, 24/12: que se entienda qué
+# es «+12»: una barra sobre 100).
 FASES = {
-    "subiendo": ("SUBIENDO", "+12", OCRE),
-    "pleamar": ("PLEAMAR", "−2", BLANCO),
-    "bajando": ("BAJANDO", "+6", AMARILLO),
-    "bajamar": ("BAJAMAR", "−2", BLANCO),
+    "subiendo": ("SUBIENDO", 62, OCRE),
+    "pleamar": ("PLEAMAR", 48, BLANCO),
+    "bajando": ("BAJANDO", 56, AMARILLO),
+    "bajamar": ("BAJAMAR", 48, BLANCO),
 }
 
 
@@ -214,7 +217,7 @@ class Reel:
 
     def curva(self, im, t):
         """Ciclo de marea, una línea fina con el punto recorriéndolo, y la fase del índice encima."""
-        x0, x1, ya, yb = 110, W - 110, 1600, 1700
+        x0, x1, ya, yb = 110, W - 110, 1590, 1690
         capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(capa, "RGBA")
         px = lambda h: x0 + (h - H0) / (H1 - H0) * (x1 - x0)
@@ -238,13 +241,32 @@ class Reel:
             k -= 0.004
         t_ini = T_RECORRE[0] + max(k, 0) * (T_RECORRE[1] - T_RECORRE[0])
         esc = entrada(t, t_ini) if t > T_RECORRE[0] + 0.05 else 1.0
-        ft, fp = fuente("titulo", int(50 * esc)), fuente("titulo", int(72 * esc))
+        # Barra «Índice de lubina» de 0 a 100: crece o baja hasta el valor de la
+        # fase en 0,4 s (con un poco de rebote), con el número grande al lado.
+        previo = FASES[fase(H0 + max(k, 0) * (H1 - H0))][1] if k > 0 else puntos
+        p = min(1.0, max(0.0, (t - t_ini) / 0.4)) if t > T_RECORRE[0] + 0.05 else 1.0
+        c1 = 1.7
+        rb = 1 + (c1 + 1) * (p - 1) ** 3 + c1 * (p - 1) ** 2
+        valor = previo + (puntos - previo) * rb
+        bx0, bx1, by = 110, W - 110, 1452
+        sombra(im, (bx0, 1352), "Índice de lubina", fuente("negrita", 38), BLANCO, anchor="ls", r=8)
+        sombra(im, (bx0, 1428), nombre, fuente("titulo", int(54 * esc)), col, anchor="ls", r=8)
+        fnum, fden = fuente("titulo", int(92 * esc)), fuente("titulo", 44)
         dd = ImageDraw.Draw(im)
-        txt_p = f"{puntos}"
-        ancho = dd.textlength(nombre, font=ft) + 28 + dd.textlength(txt_p, font=fp)
-        xi = (W - ancho) / 2
-        sombra(im, (xi, 1545), nombre, ft, col, anchor="ls", r=8)
-        sombra(im, (xi + ancho, 1545), txt_p, fp, col, anchor="rs", r=8)
+        wden = dd.textlength("/100", font=fden)
+        sombra(im, (bx1, 1428), "/100", fden, BLANCO, anchor="rs", r=8)
+        # El número cuenta sin pasarse (nunca enseña un valor que el índice no da).
+        cifra = round(previo + (puntos - previo) * (1 - (1 - p) ** 3))
+        sombra(im, (bx1 - wden - 4, 1428), f"{cifra}", fnum, col, anchor="rs", r=8)
+        capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dc = ImageDraw.Draw(capa, "RGBA")
+        dc.rounded_rectangle([bx0, by, bx1, by + 30], radius=15, fill=BLANCO + (70,))
+        xf = bx0 + (bx1 - bx0) * max(0.0, min(1.0, valor / 100))
+        dc.rounded_rectangle([bx0, by, xf, by + 30], radius=15, fill=col + (255,))
+        xm = bx0 + (bx1 - bx0) * 0.5   # la mitad: 50, sin marea
+        dc.line([(xm, by - 8), (xm, by + 38)], fill=BLANCO + (230,), width=4)
+        im.paste(capa, (0, 0), capa)
+        sombra(im, (W / 2, 1500), "Solo el efecto de la marea, según nuestro índice", fuente("negrita", 32), CREMA, r=8)
 
     def fotograma(self, t):
         im = self.video(t)

@@ -661,9 +661,12 @@ martes 29/12 10:00, `soloManual`, cuenta es. **13,8 s a 25 fps**.
   CC BY-SA 4.0, Commons (`clips/especies/commons-marea-dingle.*`; 50 fps del
   original → 25 tomando uno de cada dos: velocidad real). Pocas letras y
   grandes con sombra suave, banda oscura arriba (para `revision.mjs`) que se
-  funde con el cielo; curva de marea fina abajo con el punto y la fase
-  (SUBIENDO +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2, entrada a 1,6x con
-  rebote); pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
+  funde con el cielo; curva de marea fina abajo con el punto y, encima, la
+  barra «Índice de lubina» de 0 a 100 con la fase y el número grande
+  (SUBIENDO 62 / PLEAMAR 48 / BAJANDO 56 / BAJAMAR 48 /100 = 50 + el efecto
+  de la marea; raya en 50; «Solo el efecto de la marea, según nuestro
+  índice»; Mikel, 24/12: que se entienda qué era «+12»), que crece o baja con
+  rebote y entra a 1,6x; pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
 - Música estilo B de ACE-Step, generada con `musica-reel.yml` (en la rama
   `claude/musica-b`, PR #1071) y montada encima del vídeo con ffmpeg
   (fundido de 0,9 s al final); aviso de música con IA en el texto. Agudos
