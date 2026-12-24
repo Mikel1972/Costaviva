@@ -10,6 +10,12 @@
 // Nunca toca la API, Supabase, el tiempo ni nada que no esté en la lista:
 // esas peticiones pasan tal cual. Los datos del diario se guardan aparte
 // (IndexedDB, assets/js/cola-sin-conexion.js), no aquí.
+//
+// 3. (2026-12-24) Notificaciones push: el aviso de mar bueno y «El mar de tu
+//    finde» (CLAUDE.md «El mar de tu finde y notificaciones push»). Pinta la
+//    notificación que manda functions/_lib/web-push.js ({ titulo, cuerpo,
+//    url, etiqueta }) y al tocarla abre esa página de Costaviva (solo rutas
+//    propias). Lo registra también la cuenta (assets/js/avisos-movil.js).
 
 const CACHE = "costaviva-diario-v1";
 const ESPERA_MS = 8000;
@@ -91,5 +97,42 @@ self.addEventListener("message", (e) => {
         if (r.ok) await cache.put(clave(new Request(url)), r);
       } catch { /* sin red: ya se guardará la próxima vez */ }
     }
+  })());
+});
+
+// Notificaciones push (2026-12-24).
+const ICONO = "/assets/iconos/icono-192.png";
+function urlPropia(url) {
+  try {
+    const u = new URL(url || "/", self.location.origin);
+    return u.origin === self.location.origin ? u.pathname + u.search : "/";
+  } catch {
+    return "/";
+  }
+}
+self.addEventListener("push", (e) => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch { m = {}; }
+  const titulo = String(m.titulo || "Costaviva").slice(0, 120);
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: String(m.cuerpo || "").slice(0, 300),
+    icon: ICONO,
+    badge: ICONO,
+    tag: m.etiqueta ? String(m.etiqueta).slice(0, 64) : undefined,
+    data: { url: urlPropia(m.url) },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const destino = urlPropia(e.notification.data?.url);
+  e.waitUntil((async () => {
+    const abiertas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of abiertas) {
+      if (new URL(c.url).origin === self.location.origin && "navigate" in c) {
+        await c.focus();
+        return c.navigate(destino);
+      }
+    }
+    return self.clients.openWindow(destino);
   })());
 });

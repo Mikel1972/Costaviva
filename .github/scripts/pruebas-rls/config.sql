@@ -123,3 +123,13 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.escamas_records', 'foto_bascula_path', $$null$$),
   ('public.escamas_verificacion', 'dhash', $$null$$),
   ('public.escamas_verificacion', 'repetida_de', $$null$$);
+-- Notificaciones push (2026-12-24, 20261224180000_finde_y_push.sql): el
+-- dispositivo de cada uno, sin excepciones. Cada uno ve y borra lo suyo;
+-- nadie inserta ni cambia desde la app (lo hace guardar_push_suscripcion()).
+insert into rls_prueba.estricta (tabla, motivo) values
+  ('public.push_suscripciones', 'la dirección de notificaciones del móvil de cada uno: privada, solo su dueño la ve y la borra');
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.push_suscripciones', 'endpoint', $$'https://fcm.googleapis.com/fcm/send/prueba-{lado}'$$),
+  ('public.push_suscripciones', 'p256dh', $$repeat('{lado}', 65)$$),
+  ('public.push_suscripciones', 'auth', $$repeat('{lado}', 22)$$),
+  ('public.push_suscripciones', 'plataforma', $$'otro'$$);
