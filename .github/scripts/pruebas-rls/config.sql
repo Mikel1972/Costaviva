@@ -75,3 +75,25 @@ insert into rls_prueba.estricta (tabla, motivo) values
   ('public.avistamientos_pesca', 'lo que ve cada pescador en su salida: privado, como las picadas');
 insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.avistamientos_pesca', 'tipo', $$'medusas'$$);
+-- Comunidad (2026-12-23, 20261223120000_comunidad.sql). Lo aprobado lo ve
+-- cualquiera con sesión a propósito (es la comunidad); lo pendiente o
+-- rechazado, solo su dueño. Nadie inserta ni cambia desde la app (lo hace
+-- functions/comunidad-publicar.js con service_role) y cada uno borra lo suyo.
+-- comunidad_privado (ubicación exacta y token de moderación) no tiene dueño
+-- ni policies: ni anon ni authenticated la leen. Consentimientos y denuncias,
+-- de cada uno.
+insert into rls_prueba.compartida (tabla, operacion, actor, motivo) values
+  ('public.comunidad_publicaciones', 'select', 'otro',
+   'las publicaciones APROBADAS de la Comunidad las ve cualquiera con sesión (las pendientes y rechazadas, solo su dueño)');
+insert into rls_prueba.estricta (tabla, motivo) values
+  ('public.comunidad_consentimientos', 'aceptación de las condiciones y permiso de ubicación: de cada uno'),
+  ('public.comunidad_denuncias', 'quién denuncia qué: privado de cada uno');
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.comunidad_publicaciones', 'tipo', $$'pregunta'$$),
+  ('public.comunidad_publicaciones', 'especie_id', $$'lubina'$$),
+  ('public.comunidad_publicaciones', 'texto', $$'pregunta de prueba {lado}'$$),
+  ('public.comunidad_publicaciones', 'estado', $$'aprobada'$$),
+  ('public.comunidad_publicaciones', 'captura_id', $$null$$),
+  ('public.comunidad_publicaciones', 'padre_id', $$null$$),
+  ('public.comunidad_publicaciones', 'foto_path', $$null$$),
+  ('public.comunidad_consentimientos', 'version', $$'2026-12-23'$$);
