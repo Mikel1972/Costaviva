@@ -244,6 +244,10 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
   `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
   IA (ACE-Step)» en el texto.
+  Desde el 24/12 con la pista del estilo B (Mikel la eligió): intento 0
+  (semilla 921266522), más grave y menos brillante que el intento 1
+  (centroide 570 Hz frente a 1.740, planitud 2-8 kHz 0,36 frente a 0,62:
+  menos «metálica»).
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
