@@ -257,6 +257,33 @@ se guarda la verificación y `/escamas-calcular` responde «apagado».
   Tests: `test/escamas.test.js`, `test/golden-records.test.js`,
   `test/navegador/escamas.test.mjs` (`CAPTURAS_ESCAMAS=<carpeta>`).
 
+## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
+
+Segundo con pesca y primero de Galicia, con el motor del Cap de Creus
+(`REELS_PESCA["rias-baixas"]` en `scripts/vacia-el-mar/pesca.mjs`; misma
+grabación `--pesca` y `montar-reel-pesca.mjs`). Issue #1070, domingo 3/1
+10:00 (≥ 7 días tras el Cap de Creus del 27/12; 10:00, la hora de Mikel para
+España), `soloManual`, cuenta es,
+`assets/marketing/reels/datos/2027-01-03-vacia-rias-baixas.mp4` (14,5 s,
+portada 5,3 s).
+- La cámara recorre la ría de Vigo (de Vigo a la boca, junto a las Cíes)
+  mientras se vacía y sigue por fuera hasta Ons y la ría de Pontevedra;
+  norte arriba siempre (con giros se perdía la orientación). Carteles al pasar
+  (`desde`): Vigo, boca del río Lagares → lubina (rios.json); frente a las
+  Cíes, a 100 m, veril → besugo (rejilla EMODnet); Illa de Ons, orilla de
+  roca → maragota y sargo (orilla del spot `ons` en tipo-fondo.json + regla
+  `orilla_roca_espuma`); Sanxenxo, fondo de arena → rodaballo (77 %/71 % de
+  arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
+  no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
+  está en el puerto de Vigo: corregir si se rehace).
+- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
+  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
+  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+  `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
+  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
+  ya montado, no las lleva.
+- Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
 Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
