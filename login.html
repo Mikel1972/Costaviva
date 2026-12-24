@@ -542,7 +542,7 @@ html.entrando .aviso-entrando { display: flex; flex-direction: column; align-ite
 // ---------------------------------------------------------------------------
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { normalizarCodigo, formatearCodigo, guardarCodigo, leerCodigoGuardado, olvidarCodigo, mensajeCanje, mensajeExito, esDefinitivo, canjear } from "/assets/js/invitacion.js";
-import { capturarOrigen, leerPrimerContacto, leerRef } from "/assets/js/origen.js";
+import { capturarOrigen, leerPrimerContacto, leerRef, guardarOrigenAntesDeOAuth, recuperarOrigenTrasOAuth } from "/assets/js/origen.js";
 import { metadatosAceptacion } from "/assets/js/hoja-condiciones.js";
 
 // Captación (2026-10-09): de dónde llega quien se da de alta (primer
@@ -1081,6 +1081,9 @@ async function irAGoogle(aceptadaEn = null) {
   if (aceptadaEn) {
     try { localStorage.setItem(CLAVE_HOJA_GOOGLE, new Date(aceptadaEn).toISOString()); } catch (e) { /* sin almacenamiento: se le pedirá al volver */ }
   }
+  // Medición (2026-12-24): de dónde vino, guardado antes de salir a Google;
+  // al volver se escribe en la cuenta nueva (guardarAceptacionGoogle).
+  guardarOrigenAntesDeOAuth();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${window.location.origin}/login?google=1` },
@@ -1093,15 +1096,31 @@ async function guardarAceptacionGoogle(fecha) {
   if (!session) return;
   // Cuenta nueva sin idioma: el de esta página (emails en su idioma, 2026-12-13).
   const idiomaNuevo = esCuentaNueva(session.user) && !session.user.user_metadata?.idioma ? { idioma: I18n.idioma() } : {};
-  await supabase.auth.updateUser({ data: { ...metadatosAceptacion(fecha, I18n.idioma()), ...idiomaNuevo } });
+  // Cuenta nueva con Google: el origen (fuente/medio/campaña de listas
+  // cerradas) y el código de amigo, como en el alta por email (2026-12-24).
+  const md = session.user.user_metadata || {};
+  const origenNuevo = esCuentaNueva(session.user) && !md.origen ? (origenVueltaGoogle?.origen || leerPrimerContacto()) : null;
+  const refNuevo = esCuentaNueva(session.user) && !md.ref ? (origenVueltaGoogle?.ref || leerRef()) : null;
+  await supabase.auth.updateUser({ data: { ...metadatosAceptacion(fecha, I18n.idioma()), ...idiomaNuevo, ...(origenNuevo ? { origen: origenNuevo } : {}), ...(refNuevo ? { ref: refNuevo } : {}) } });
   // Cuenta nueva: estadísticas anónimas por interés legítimo, como el alta
   // por email (el trigger las deja en false si el metadato no venía).
   if (esCuentaNueva(session.user)) {
     await supabase.rpc("fijar_uso_capturas_estadisticas", { p_usar: true });
   }
+  // Y que origen_altas no se quede en «desconocido»: /origen-alta copia el
+  // origen recién guardado a su fila (solo la suya, solo si es nueva). Nunca
+  // frena la entrada.
+  if (origenNuevo || refNuevo) {
+    try {
+      const { data: { session: s2 } } = await supabase.auth.getSession();
+      await fetch("/origen-alta", { method: "POST", headers: { Authorization: `Bearer ${(s2 || session).access_token}` } });
+    } catch (e) { /* solo medición */ }
+  }
   try { localStorage.removeItem(CLAVE_HOJA_GOOGLE); } catch (e) { /* nada */ }
 }
+let origenVueltaGoogle = null;
 async function terminarGoogle() {
+  origenVueltaGoogle = recuperarOrigenTrasOAuth();
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) { mostrarMensaje(I18n.t("login.google_error"), "error"); return; }
   contarVueltaGoogle(session.user);

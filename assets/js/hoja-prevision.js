@@ -333,7 +333,7 @@ export function htmlTabla(serie, notas, { todos = false, nombreEspecie = (id) =>
       () => deBoya(fin(md?.boya?.agua) ? I18n.temp(md.boya.agua) : null)),
     fila(tit("hoja.f.luz"), (h) => (h.luz ? esc(t(`hoja.luz.${h.luz}`)) : "—"), true),
     fila(tit("hoja.f.nota"), (h, i) => {
-      if (bloqueada) return i === 0 ? `<a class="hp-candado" href="/suscripcion">${esc(t("hoja.nota_premium"))}</a>` : '<span class="hp-candado-mini" aria-hidden="true">🔒</span>';
+      if (bloqueada) return i === 0 ? `<a class="hp-candado" href="/suscripcion?desde=hoja-candado">${esc(t("hoja.nota_premium"))}</a>` : '<span class="hp-candado-mini" aria-hidden="true">🔒</span>';
       const n = notas[i];
       if (!n) return "—";
       if (n.prohibida) return `<span class="hp-nota"><b class="malo">0</b><small>${esc(t("hoja.de_noche_no"))}</small></span>`;

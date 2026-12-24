@@ -55,7 +55,7 @@ export async function ejecutarEnvioUnico({ env, modo, fetchImpl = fetchConTiempo
     if (!u.email) continue;
     try {
       const e = emailOfertaSpotGratis({ tipo: "unico", idioma: u.idioma, token: u.token, spot: sugerirSpot(u) });
-      const envio = await enviar(env, { to: u.email, subject: e.asunto, text: e.cuerpo });
+      const envio = await enviar(env, { to: u.email, subject: e.asunto, text: e.cuerpo, html: e.html, headers: e.cabeceras, campana: "spot-gratis-unico" });
       if (!envio.ok) throw new Error(envio.error);
       const m = await rpc("marcar_spot_gratis_email", { p_user_id: u.user_id });
       if (!m.ok) throw new Error(`marcar HTTP ${m.status}`);

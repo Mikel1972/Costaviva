@@ -1402,7 +1402,7 @@
   }
 
   document.getElementById("btnMiSuscripcion").addEventListener("click", () => {
-    window.location.href = "/suscripcion.html";
+    window.location.href = "/suscripcion.html?desde=menu";
   });
 
   document.getElementById("btnCerrarSesion").addEventListener("click", async (e) => {
@@ -1423,7 +1423,7 @@
   // "Invita a un amigo" (2026-10-09): el enlace personal (con el que se gana
   // 1 mes gratis por amigo que pague) está en suscripcion.html.
   document.getElementById("btnInvitarAmigo").addEventListener("click", () => {
-    window.location.href = "/suscripcion.html#amigo";
+    window.location.href = "/suscripcion.html?desde=amigo#amigo";
   });
 </script>
 
@@ -1431,7 +1431,7 @@
 <!-- Black Friday 2x1 (2026-11-26): solo a quien no paga, del 27 al 30/11 (Plan.mostrarCintaBf). -->
 <div id="avisoBf" class="aviso-prueba aviso-bf" role="status" hidden>
   <span id="avisoBfTexto"></span>
-  <a href="/suscripcion" data-i18n="plan.bf_ver">Ver oferta</a>
+  <a href="/suscripcion?desde=cinta-bf" data-i18n="plan.bf_ver">Ver oferta</a>
   <button type="button" data-accion="cerrarAvisoBf" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
 </div>
 <div id="avisoSpotGratis" class="spot-gratis-aviso" role="status" hidden>
@@ -1440,7 +1440,7 @@
 </div>
 <div id="avisoPrueba" class="aviso-prueba" role="status" hidden>
   <span id="avisoPruebaTexto"></span>
-  <a href="/suscripcion" data-i18n="plan.ver_planes">Ver planes</a>
+  <a href="/suscripcion?desde=aviso-prueba" data-i18n="plan.ver_planes">Ver planes</a>
   <button type="button" data-accion="cerrarAvisoPrueba" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
 </div>
 <header>
@@ -1834,7 +1834,7 @@
          la ficha); aquí solo se dice cuál está puesta. -->
     <div class="tarjeta premium-aviso" id="panelPremiumAviso" hidden>
       <span id="panelPremiumAvisoTexto"></span>
-      <a href="/suscripcion" data-i18n="plan.ver_planes">Ver planes</a>
+      <a href="/suscripcion?desde=ficha" data-i18n="plan.ver_planes">Ver planes</a>
       <div class="spot-gratis-oferta" id="panelSpotGratis" hidden>
         <span id="panelSpotGratisTexto"></span>
         <button type="button" id="panelSpotGratisBtn" hidden></button>
@@ -6211,7 +6211,20 @@ async function pintarRachasSalgo(s) {
   el.hidden = false;
 }
 
+// Medición (2026-12-24): evento abrir_ficha, una vez por spot y minuto
+// (abrirPanel también repinta la ficha abierta al refrescar los datos).
+// Solo el slug de los spots públicos; de una ubicación propia, solo el tipo.
+let fichaContada = { clave: null, t: 0 };
+function contarAbrirFicha(s) {
+  const clave = s.esUsuario ? `u:${s.id ?? s.slug}` : `s:${s.slug}`;
+  const ahora = Date.now();
+  if (fichaContada.clave === clave && ahora - fichaContada.t < 60000) return;
+  fichaContada = { clave, t: ahora };
+  registrarEvento("abrir_ficha", s.esUsuario ? { tipo: "propio" } : { tipo: "spot", slug: s.slug });
+}
+
 function abrirPanel(s) {
+  if (spotAbiertoActual !== s || !document.getElementById("panel").classList.contains("visible")) contarAbrirFicha(s);
   spotAbiertoActual = s;
   // Idioma por región (2026-10-09): la próxima vez que se abra la app sin
   // idioma elegido, sale en el de la región del último spot abierto.
@@ -7091,7 +7104,7 @@ function pintarHojaPrevision() {
   const n24 = HP.HORAS_HOJA + 1;
   document.getElementById("hpResumen").innerHTML = HP.resumenTendencia(hpEstado.serie.slice(0, n24), notas.slice(0, n24))
     .map((r) => `<li class="${r.tono || "igual"}">${escVA(HP.textoResumen(r, nombre, { enOrilla: olaEnOrillaSpot(hpEstado.s) }))}</li>`).join("")
-    + (bloqueada ? `<li class="igual"><a href="/suscripcion">${escVA(I18n.t("hoja.mejor_premium"))}</a></li>` : "")
+    + (bloqueada ? `<li class="igual"><a href="/suscripcion?desde=hoja">${escVA(I18n.t("hoja.mejor_premium"))}</a></li>` : "")
     // Corrección desde la boya: se dice siempre que se aplica.
     // A la vista, «⚓ ajustada con boya»; boya, hora, medida y modelo, en la ⓘ.
     + (hpEstado.corrBoya ? (infoConTexto("hoja.info.corr_boya", I18n.t("hoja.corr_boya", {
@@ -7674,7 +7687,7 @@ document.getElementById("btnCerrarBienvenida").addEventListener("click", () => {
   document.getElementById("modalBienvenida").classList.remove("visible");
 });
 document.getElementById("btnVerPlanesBienvenida").addEventListener("click", () => {
-  window.location.href = "/suscripcion.html";
+  window.location.href = "/suscripcion.html?desde=popup-bienvenida";
 });
 
 document.getElementById("cerrarModalZoomWebcam").addEventListener("click", cerrarZoomWebcam);
@@ -8156,9 +8169,9 @@ else window.addEventListener("supabase-listo", arrancar, { once: true });
     <div class="hp-chips hp-vista" role="group" aria-label="Días" data-i18n-aria-label="hoja.vista">
       <button type="button" class="hp-vista-b" data-hp-dias="1" data-i18n="hoja.vista_24">Próximas 24 h</button>
       <button type="button" class="hp-vista-b" data-hp-dias="7" id="hpSemana" data-i18n="hoja.vista_7">📅 7 días</button>
-      <a class="hp-vista-premium" id="hpSemanaPremium" href="/suscripcion" hidden data-i18n="hoja.vista_7_premium">🔒 7 días · Premium</a>
+      <a class="hp-vista-premium" id="hpSemanaPremium" href="/suscripcion?desde=hoja-7dias" hidden data-i18n="hoja.vista_7_premium">🔒 7 días · Premium</a>
     </div>
-    <label class="hp-pez" for="hpPez"><span data-i18n="hoja.pez">🐟 Pez</span> <select id="hpPez"></select><a class="hp-pez-premium" id="hpPezPremium" href="/suscripcion" hidden data-i18n="hoja.pez_premium">🔒 Elegir el pez · Premium</a></label>
+    <label class="hp-pez" for="hpPez"><span data-i18n="hoja.pez">🐟 Pez</span> <select id="hpPez"></select><a class="hp-pez-premium" id="hpPezPremium" href="/suscripcion?desde=hoja-pez" hidden data-i18n="hoja.pez_premium">🔒 Elegir el pez · Premium</a></label>
   </div>
   <div class="hp-cuerpo">
     <section class="hp-resumen" aria-labelledby="hpResTit">

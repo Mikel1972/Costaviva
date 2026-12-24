@@ -96,7 +96,7 @@ export async function ejecutarPasada({ env, modo = "contar", ahora = Date.now(),
     for (const paso of ["aviso1", "aviso2"]) {
       for (const c of porPaso[paso].slice(0, TOPE_AVISOS)) {
         try {
-          const envio = await enviar(env, { to: c.email, ...emailAviso(paso, { idioma: c.idioma, ultimaActividad: c.ultima_actividad, ahora }) });
+          const envio = await enviar(env, { to: c.email, ...emailAviso(paso, { idioma: c.idioma, ultimaActividad: c.ultima_actividad, ahora }), campana: "cuenta-inactiva" });
           if (!envio?.ok) throw new Error(envio?.error || "envío fallido");
           // Se apunta DESPUÉS del 2xx de Resend (E8 de comun): lo que queda
           // marcado es lo que salió. El primer aviso borra el segundo viejo.
