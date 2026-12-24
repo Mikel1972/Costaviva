@@ -678,30 +678,33 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
   assert.equal(c.gancho, "Vaciamos el mar en el Cap de Creus: dónde buscar los peces");
   assert.doesNotMatch(JSON.stringify(c), /esconden|golfo de Bizkaia|mar vasco/i);
   assert.match(c.ganchoSub, /según nuestros datos/);
-  // Tiempos: gancho desde 0, pastilla entre 2 y 5 s, ≥ 4 s de relieve vacío, cierre ≤ 2 s, ≤ 25 s.
+  // Tiempos: gancho desde 0, pastilla entre 2 y 5 s, ≥ 4 s de relieve vacío, cierre ≤ 2 s.
+  // v4 (24/12, Mikel: «puede durar algo más para que dé tiempo a ir con calma»): hasta 35 s.
   assert.equal(T.gancho[0], 0);
   assert.ok(T.pastilla[0] >= 2 && T.pastilla[1] <= 5);
   assert.ok(T.vacio[1] - T.vacio[0] >= 4 && T.vacio[0] >= T.vaciar[1]);
-  assert.ok(T.cierre[1] - T.cierre[0] <= 2 && T.cierre[1] === T.duracion && T.duracion <= 25);
+  assert.ok(T.cierre[1] - T.cierre[0] <= 2 && T.cierre[1] === T.duracion && T.duracion <= 35);
   assert.equal(G.duracion, T.duracion);
   // El mar ya ha bajado en el fotograma 0 y baja en cada fotograma hasta vaciarse; la cámara nunca se para y siempre norte arriba.
   const e0 = G.guion(0, v, D);
-  assert.ok(e0.nivel <= -15 && e0.nivel > -30, "fotograma 0: mar ya bajando");
+  assert.ok(e0.nivel < 0 && G.guion(1 / 30, v, D).nivel < e0.nivel, "fotograma 0: mar ya bajando");
   assert.ok(Math.abs(G.guion(T.vaciar[1], v, D).nivel - D.min_m) < 1, "vacío del todo");
   let previo = e0;
   for (let i = 1; i <= Math.round(T.duracion * 30); i++) {
     const t = i / 30, e = G.guion(t, v, D);
     if (t <= T.vaciar[1]) assert.ok(e.nivel < previo.nivel, `t=${t.toFixed(2)}: el mar baja`);
+    // «…y vuelve el mar» (como el vasco): sube en cada fotograma hasta 0 m.
+    if (t > T.llenar[0] + 1 / 30 && t <= T.llenar[1]) assert.ok(e.nivel > previo.nivel, `t=${t.toFixed(2)}: el mar vuelve`);
     const mov = Math.hypot(e.x - previo.x, e.y - previo.y) + Math.abs(e.d - previo.d);
     assert.ok(mov > 0.005, `t=${t.toFixed(2)}: la cámara se mueve (${mov.toFixed(4)} km)`);
-    // Norte arriba mientras se vacía junto a la costa; por el cañón, mirando hacia donde va (al este).
-    if (t <= 1.6) assert.ok(Math.abs(e.rumbo) < 5, `t=${t.toFixed(2)}: norte arriba`);
-    else assert.ok(e.rumbo <= 0 && e.rumbo >= -130, `t=${t.toFixed(2)}: rumbo ${e.rumbo}`);
+    // Norte arriba en lo alto, al vaciarse y al volver el mar; por el cañón, mirando hacia donde va (al este).
+    if (t <= T.vaciar[1] || t >= T.llenar[0]) assert.ok(Math.abs(e.rumbo) < 5, `t=${t.toFixed(2)}: norte arriba`);
+    else assert.ok(e.rumbo <= 5 && e.rumbo >= -130, `t=${t.toFixed(2)}: rumbo ${e.rumbo}`);
     assert.ok(Math.abs(e.x) < D.ancho_km / 2 && Math.abs(e.y) < D.alto_km / 2);
     previo = e;
   }
   // Etiquetas de pesca: cota de la rejilla de la zona, cifra del texto redondeada a la decena,
-  // la primera en el fotograma 0 y cada una al pasar la cámara (2 s de lectura antes del cierre).
+  // ya con el mar vacío y cada una al pasar la cámara (2 s de lectura antes de salir del cañón).
   let antes = -1;
   for (const m of c.marcas) {
     const z = alturaZona(D, m.x, m.y);
@@ -710,16 +713,33 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
     const n = /a (\d+) m/.exec(m.texto);
     if (n) assert.equal(Number(n[1]), Math.round(Math.abs(m.alt_m) / 10) * 10, m.texto);
     const t = momentoEtiqueta("cap-de-creus", m, D.min_m);
-    assert.ok(t >= antes && t < T.cierre[0] - 2, `${m.texto}: sale a ${t.toFixed(2)} s`);
+    assert.ok(t >= antes && t >= T.vaciar[1] && t < m.hasta - 2, `${m.texto}: sale a ${t.toFixed(2)} s`);
     antes = t;
     // Cuando sale, la cámara la tiene cerca (dentro de media distancia).
     const e = G.guion(t, v, D);
     assert.ok(Math.hypot(e.x - m.x, e.y - m.y) < e.d / 3, `${m.texto}: a la vista al salir`);
     assert.ok(m.fuente && m.especies.length);
-    assert.equal(m.hasta, T.cierre[0], `${m.texto}: se quita al empezar el cierre`);
+    assert.equal(m.hasta, T.resumen[1], `${m.texto}: se quita al salir del cañón`);
     for (const id of m.especies) assert.ok(ficha(id)?.presencia?.mediterraneo, `${id}: en el Mediterráneo`);
   }
-  assert.equal(momentoEtiqueta("cap-de-creus", c.marcas[0], D.min_m), 0, "la primera etiqueta, en el fotograma 0");
+  // v4 (storyboard de Mikel): primero, en lo alto, los pueblos (GeoNames / OSM, pueblos-costa.json), uno a uno.
+  const pueblosCosta = JSON.parse(leer("assets/datos/pueblos-costa.json")).pueblos;
+  const pueblos = c.carteles.filter((k) => k.tipo === "pueblo");
+  for (const k of pueblos) {
+    const pc = pueblosCosta.find((p) => p[0].toLowerCase() === k.texto.trim().toLowerCase());
+    assert.ok(pc, `${k.texto}: en pueblos-costa.json`);
+    assert.ok(Math.abs((pc[2] - 3.40) * 111.32 * Math.cos(42.285 * Math.PI / 180) - k.x) < 0.1 && Math.abs((pc[1] - 42.285) * 110.57 - k.y) < 0.1, `${k.texto}: en su sitio`);
+  }
+  const primeros = pueblos.filter((k) => k.desde < T.vaciar[1]);
+  assert.ok(primeros.length >= 5 && primeros.every((k) => k.hasta <= c.marcas[0].desde), "los pueblos, antes que los peces");
+  assert.ok(primeros.some((k) => /Girona/.test(k.sub || "")), "se sabe en qué parte de España está");
+  // Y al final, de vuelta sobre Cadaqués, mientras vuelve el mar.
+  const vuelta = pueblos.find((k) => k.desde >= T.resumen[1]);
+  assert.ok(/Cadaqués/.test(vuelta.texto) && vuelta.desde <= T.llenar[0] && vuelta.hasta >= T.llenar[1] - 0.5);
+  const sobre = G.guion((T.llenar[0] + T.llenar[1]) / 2, v, D);
+  assert.ok(Math.hypot(sobre.x - vuelta.x, sobre.y - vuelta.y) < 1.5 && sobre.elev >= 55, "vuelve el mar visto desde arriba, sobre Cadaqués");
+  assert.equal(c.vuelve, "…y vuelve el mar");
+  assert.ok(Math.abs(G.guion(T.llenar[1], v, D).nivel) < 0.5, "el mar vuelve entero");
   // Cada especie, con su apoyo en especies.json.
   assert.match(ficha("lubina").habitat.valor, /desembocaduras/);
   const pos = E.reglas_expertas.reglas.find((r) => r.id === "posidonia_cerca");
@@ -731,16 +751,26 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
   // v2 (Mikel: «Iría por el cañón y, entonces, aparecerían los carteles»): tras
   // vaciarse, la cámara recorre el cañón mar adentro (hacia el este) y los
   // carteles de lo hondo salen al pasar por su sitio, ya con el mar vacío.
-  const xs = [T.vacio[0], (T.vacio[0] + T.vacio[1]) / 2, T.vacio[1]].map((t) => G.guion(t, v, D).x);
-  assert.ok(xs[0] < xs[1] && xs[1] < xs[2] && xs[2] - xs[0] > 15, `recorre el cañón mar adentro (${xs.map((x) => x.toFixed(1))})`);
+  const cab = c.marcas.find((m) => /130 m/.test(m.texto)).desde;
+  const xs = [cab, (cab + T.resumen[1]) / 2, T.resumen[1]].map((t) => G.guion(t, v, D).x);
+  assert.ok(xs[0] < xs[1] && xs[1] < xs[2] && xs[2] - xs[0] > 10, `recorre el cañón mar adentro (${xs.map((x) => x.toFixed(1))})`);
   for (const m of c.marcas.filter((m) => m.alt_m < -100)) assert.ok(momentoEtiqueta("cap-de-creus", m, D.min_m) >= T.vaciar[1], `${m.texto}: sale ya en el cañón`);
   // Sargo (Mikel): en la orilla de acantilado del cabo, con su regla.
   const roca = E.reglas_expertas.reglas.find((r) => r.id === "orilla_roca_espuma");
   assert.ok(roca.ambito.especies.includes("sargo") && roca.condiciones[0].valor.includes("acantilado"));
   assert.ok(ficha("sargo").sustrato.preferido.includes("roca"));
-  // Portada: el mar ya vacío, en el cañón, con el gancho aún entero.
+  // Portada: en lo alto, con los pueblos ya fuera, el mar casi vacío y el gancho aún entero.
   const p = portadaPescaMs("cap-de-creus") / 1000;
-  assert.ok(p > momentoEtiqueta("cap-de-creus", c.marcas[3], D.min_m) && p >= T.vaciar[1] && p < T.gancho[1] - 0.3);
+  assert.ok(p > Math.max(...primeros.map((k) => k.desde)) + 0.5 && G.guion(p, v, D).nivel < D.min_m * 0.6 && p < T.gancho[1] - 0.3);
+  // Nombre del cañón (24/12, Mikel: «otro cartel en otro color con el nombre del cañón»):
+  // en arena/ámbar, sobre su eje, antes de los carteles de lo hondo, con la cifra de la página.
+  const canon = c.carteles.find((k) => k.tipo === "canon");
+  assert.ok(canon && /Cañón de Cap de Creus/.test(canon.texto));
+  assert.ok(Math.abs(alturaZona(D, canon.x, canon.y) - canon.alt_m) < 5, `cañón: ${canon.alt_m} m`);
+  assert.ok(canon.desde >= T.vaciar[0] && canon.desde < Math.min(...c.marcas.filter((m) => m.alt_m < -100).map((m) => m.desde)));
+  const fondoCanon = D.etiquetas.find((e) => e.texto === "Cañón de Cap de Creus").alt_m;
+  assert.ok(fondoCanon < -1300 && /más de 1\.300 m/.test(canon.sub));
+  assert.match(c.css, /\.et\.canon \.txt \{ background: #F2C46D/);
   // Las etiquetas de la página que se ocultan existen.
   for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
 });

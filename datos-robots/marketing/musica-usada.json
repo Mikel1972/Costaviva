@@ -223,5 +223,32 @@
   "caption": "gentle uplifting instrumental, warm strings and soft piano with light acoustic guitar strumming, soft brushed percussion, warm and flowing, mellow, no brass, no cymbals, no synthesizer, 95 bpm, major key, no vocals",
   "duracion": 16.0,
   "fecha": "2026-12-24"
+ },
+ {
+  "reel": "2026-12-27-vacia-cap-de-creus",
+  "intento": 3,
+  "semilla": 1006625945,
+  "animo": "vacia",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, slowly evolving, sense of wonder, no vocals",
+  "duracion": 35.0,
+  "fecha": "2026-12-24"
+ },
+ {
+  "reel": "2026-12-27-vacia-cap-de-creus",
+  "intento": 4,
+  "semilla": 489513963,
+  "animo": "vacia",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, slowly evolving, sense of wonder, no vocals",
+  "duracion": 35.0,
+  "fecha": "2026-12-24"
+ },
+ {
+  "reel": "2026-12-27-vacia-cap-de-creus",
+  "intento": 5,
+  "semilla": 985620366,
+  "animo": "vacia",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, slowly evolving, sense of wonder, no vocals",
+  "duracion": 35.0,
+  "fecha": "2026-12-24"
  }
 ]

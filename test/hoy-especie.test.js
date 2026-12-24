@@ -55,6 +55,11 @@ test("zona: slugs de /mareas/region y alias («costa vasca», nunca «mar vasco�
   assert.equal(H.zonaDeParam("mediterraneo").nombre, "Mediterráneo");
   for (const malo of ["", "mar-vasco", "../etc", "x".repeat(60), null]) assert.equal(H.zonaDeParam(malo), null, String(malo));
   for (const [alias, slug] of Object.entries(H.ALIAS_ZONA)) assert.equal(H.zonaDeParam(alias)?.slug, slug, alias);
+  // Costa Brava (reel del Cap de Creus, 24/12): sus spots, no todo el Mediterráneo.
+  const cb = H.zonaDeParam("costa-brava");
+  assert.deepEqual([cb.slug, cb.nombre, cb.spots], ["costa-brava", "Costa Brava", ["roses", "blanes"]]);
+  const mediterraneo = H.zonaDeParam("mediterraneo").spots;
+  for (const z of Object.values(H.ZONAS_PROPIAS)) assert.ok(z.spots.every((s) => mediterraneo.includes(s)), "spots de verdad");
 });
 
 test("especie: slug con guion, solo España y Portugal", () => {

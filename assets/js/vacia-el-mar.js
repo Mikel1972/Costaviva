@@ -723,7 +723,8 @@ function montar(THREE, MapControls, D, H) {
     const nivel = U.nivel.value;
     const cajas = etiquetas.map((e) => {
       // Pueblos siempre; lo del fondo cuando el agua ya ha bajado de su cota.
-      const ver = e.et.alt_m >= 0 || nivel < e.et.alt_m - 15;
+      // Las que la grabación del reel esconde a mano (visibility) tampoco ocupan sitio.
+      const ver = (e.et.alt_m >= 0 || nivel < e.et.alt_m - 15) && e.el.style.visibility !== "hidden";
       tmp.copy(e.p).project(camera);
       if (!ver || tmp.z > 1 || Math.abs(tmp.x) > 1.05 || Math.abs(tmp.y) > 1.05) return null;
       const sx = (tmp.x + 1) / 2 * w, sy = (1 - tmp.y) / 2 * h;
