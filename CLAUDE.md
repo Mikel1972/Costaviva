@@ -6,6 +6,91 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## EE. UU., fase 1: Florida OCULTA (2026-12-24, Mikel: «Monta lo de usa sin abrirlo al público»)
+
+A imagen de NZ, reutilizando sus piezas, y **todo oculto**: nada público,
+solo un administrador y solo con el interruptor encendido.
+
+- **Ocultación** (test `test/us-oculto.test.js`, falla si algo se escapa):
+  - `us` NO está en `REGIONES_ACTIVAS`; está en `REGIONES_SOLO_ADMIN`
+    (`functions/_lib/regiones-activas.js`) con su variable **`USA_ACTIVO`**
+    de Cloudflare Pages (apagada salvo el texto `true`).
+  - `autorizarRegion` (`vista-previa.js`): para `us`, sin `USA_ACTIVO` 404
+    también al admin; con ella, solo admin (JWT + `es_admin()`), **sin** la
+    vía de `VISTA_PREVIA_CLAVE`. Respuestas `private, no-store`, nunca en la
+    caché pública.
+  - Middleware (`functions/_lib/us/oculto-us.js`): rutas de EE. UU. = `/us/…`
+    y cualquier `?region=us`. Siempre `X-Robots-Tag: noindex, nofollow`; sin
+    `USA_ACTIVO`, `/us/…` da 404 y `/?region=us` y `/tabla?region=us` 302 a
+    `/`. `_headers` repite la cabecera en `/us/*`; `us/species.html` lleva la
+    meta. Fuera del sitemap y de robots, sin hreflang, sin enlaces desde
+    páginas, menús, selector de región ni etiquetas de región del mapa.
+  - En la app, la caja de datos `us` solo existe con `/?region=us`
+    (`REGIONES_DATOS.us` condicional en index.html): un usuario que mira
+    Florida no pide nada. Si `/prevision?region=us` no responde 200, la página
+    manda a la portada (index, tabla y `/us/species`).
+  - Robots: `fuentes-gratuitas.yml` (mar GLOBAL) e `instantanea-met.mjs`
+    (MET Norway) solo piden Florida con la **variable de repositorio**
+    `USA_ACTIVO = true`. Sin redes sociales ni marketing de EE. UU.
+- **Vistas** (para el admin con el interruptor): `/?region=us` (mapa y ficha),
+  `/tabla?region=us`, `/us/species` y `/us/species?id=us-snook` (datos por
+  `functions/us/datos.js`). Aviso amarillo «Private admin preview».
+- **Spots** (`functions/_lib/us/spots-us.js`, 30, `us-fl-…`): muelles,
+  espigones de bocana, puentes de pesca, playa y pasos del Atlántico (13),
+  Cayos (4) y Golfo (13). Coordenadas de OSM comprobadas el 2026-12-24 con la
+  API de OSM (`osm`, `costa` = vía `natural=coastline` y metros, < 500).
+  `region` = área de gestión de la FWC (las 9 de robalo/corvina/corvinata +
+  `us_fl_keys`, que va con Southwest para esas tres y con el Atlántico para
+  meros y pargos); `areaPescaUS()` de `assets/js/regiones.js` da la misma.
+  `tz`: America/New_York; America/Chicago en el Panhandle oeste
+  (`FLORIDA_CENTRO`). Región `florida` en `REGIONES` (no en
+  `IDIOMA_POR_REGION`: el idioma de EE. UU. lo decide la vista, nunca la
+  región recordada; test en i18n.test.js).
+- **Mareas NOAA CO-OPS** (dominio público, 17 U.S.C. § 105; se cita igual):
+  `scripts/fuentes/noaa-mareas.mjs` (workflow manual `noaa-mareas.yml`, PR
+  `robot/us-datos-*`) deja en `datos/us/` (no público) `noaa-estaciones.json`
+  y `noaa-mareas-AAAA.json` (hilo, MLLW, UTC, formato compacto de LINZ bajo
+  `puertos`). `functions/_lib/us/mareas-noaa.js` reutiliza `mareas-linz.js`
+  y devuelve la forma de siempre (+ `datum: "MLLW"`, estación, cita y aviso
+  «Not for navigation»). Coeficiente propio: rango / rango medio de vivas de
+  la estación (media del 10 % mayor del año). Test con un fixture real de la
+  API (`test/fixtures/noaa/`). Host: api.tidesandcurrents.noaa.gov (llega
+  desde las sesiones y desde Actions).
+- **Olas, viento y agua**: las fuentes de siempre, Copernicus GLOBAL
+  (`descargar-ibi.py --region us`, `mar/us/spots.json`) y MET Norway
+  (`atmosfera/us.json`); `regionInstantanea()` de `instantaneas.js` elige el
+  fichero por coordenadas. Hasta que el robot corra con `USA_ACTIVO`, los
+  spots salen sin índice (S/D) pero con marea y normas
+  (`completarSpotUS`, `errorDatos`). Sin boyas NDBC en la fase 1.
+- **Índices**: los mismos (`indice-mar.js`, `ventana-actividad.js`); en
+  Florida solo puntúan las especies `pais: "us"`.
+- **Unidades e idioma** (`assets/js/i18n.js`, único sitio): en las vistas de
+  EE. UU. (`I18n.pais() === "us"`), por defecto imperial, mph y mes/día/año,
+  locale en-US / es-US y ortografía de EE. UU. (`aEnUS`: color, center,
+  harbor, gray…). **Bilingüe (Mikel, 2026-12-24)**: inglés de EE. UU. por
+  defecto y castellano a elegir en el selector (solo esas dos); la elección
+  se guarda aparte (`costaviva.idioma.us`) y no va al perfil, para no cambiar
+  la app de España.
+- **Especies y normas FWC**: `scripts/us/especies-us.py` → `datos/us/
+  especies-us.json` (NO en el `especies.json` público; llegan a la app por
+  `/prevision?region=us` → `especies`). 10 especies (snook, red drum,
+  spotted seatrout, tarpon, gray snapper, sheepshead, Florida pompano,
+  cobia, Spanish mackerel, gag) con `normas_fwc` copiadas a mano de
+  myfwc.com el 2026-12-24 (temporadas, slot, mínimos TL/FL, cupos por persona
+  y barco, captura y suelta, gag del Golfo cerrado hasta el 1/9/2027) y
+  `url` de cada página. Hábitat, meses y rango de agua: heurística de
+  Costaviva (`verificado: false`). Nunca FishBase/FAO/competidores. Lógica en
+  `assets/js/normas-fwc.js` (estado del día, textos, tallas con
+  `I18n.centimetros`). **Revisar las normas antes de abrir Florida** (cambian
+  cada año: seatrout 2026, gag Atlántico 2026).
+- **Para verlo (Mikel)**: Cloudflare Pages → Settings → Variables →
+  `USA_ACTIVO = true` (Production o solo Preview) y redeploy; entrar como
+  admin en `/?region=us`. Para datos de olas/viento, además la variable de
+  repositorio `USA_ACTIVO = true` en GitHub (robots).
+- **Fase 2 (pendiente)**: más estados (Texas, Carolinas, California…),
+  comunidad, Escamas, reels y cuenta de Instagram de EE. UU. (no creada),
+  boyas NDBC como observación, revisión del inglés, precio en USD.
+
 ## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
 
 Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a

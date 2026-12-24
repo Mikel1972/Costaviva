@@ -218,9 +218,16 @@ test("región para el idioma: la última conocida > zona horaria del dispositivo
   assert.equal(I18n.idiomaDeRegion(I18n.regionInicial({ zona: "Atlantic/Madeira" })), "pt");
   assert.equal(I18n.regionInicial({ guardada: "marte", zona: "America/New_York" }), null);
   const { REGIONES, regionPorCoordenadas } = await import("../assets/js/regiones.js");
-  // Cada región de regiones.js con su idioma, y nada más.
-  assert.deepEqual(Object.keys(I18n.IDIOMA_POR_REGION).sort(), Object.keys(REGIONES).sort());
-  for (const [id, r] of Object.entries(REGIONES)) {
+  // Cada región de regiones.js con su idioma, y nada más. Salvo Florida
+  // (EE. UU., 2026-12-24, oculta): su idioma lo decide la vista (/?region=us,
+  // inglés de EE. UU. o castellano elegido), nunca la región recordada ni la
+  // zona horaria del dispositivo, para que nada de EE. UU. cambie la app de
+  // quien está en España ni se vea fuera de esas vistas.
+  const visibles = Object.fromEntries(Object.entries(REGIONES).filter(([id]) => id !== "florida"));
+  assert.equal(I18n.IDIOMA_POR_REGION.florida, undefined);
+  assert.equal(I18n.REGION_POR_ZONA["America/New_York"], undefined);
+  assert.deepEqual(Object.keys(I18n.IDIOMA_POR_REGION).sort(), Object.keys(visibles).sort());
+  for (const [id, r] of Object.entries(visibles)) {
     assert.equal(I18n.IDIOMA_POR_REGION[id], r.idioma, id);
     for (const z of [r.zona, r.zonaOficial]) assert.equal(I18n.idiomaDeRegion(I18n.REGION_POR_ZONA[z]), r.idioma, `${id}: zona ${z}`);
   }

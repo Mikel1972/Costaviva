@@ -59,6 +59,51 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   });
 }
 
+// Florida (EE. UU., fase 1, 2026-12-24; OCULTA): solo un administrador (y en
+// producción solo con USA_ACTIVO = "true"). web.mjs contesta sus datos solo
+// con admin: true; a los demás, 404, y la página manda a la portada.
+const CON_LOGIN_ADMIN_US = ["/?region=us", "/tabla?region=us", "/us/species", "/us/species?id=us-snook"];
+
+for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
+  test(`${nombre}: las vistas ocultas de EE. UU. cargan sin errores para un administrador`, async () => {
+    const ctx = await contexto(opciones, { conSesion: true, admin: true });
+    for (const ruta of CON_LOGIN_ADMIN_US) {
+      const { pagina, errores } = await abrir(ctx, ruta);
+      await pagina.waitForTimeout(2000);
+      assert.deepEqual(errores, [], `${ruta} (${nombre})`);
+      const u = new URL(pagina.url());
+      assert.equal(u.pathname.replace(/\.html$/, "") + u.search, ruta, `${ruta}: el admin se queda`);
+      await pagina.close();
+    }
+    await ctx.close();
+  });
+}
+
+test("EE. UU.: el mapa pinta los spots de Florida con la marea de NOAA, las normas de la FWC y en inglés de EE. UU.", async () => {
+  const ctx = await contexto(MOVIL, { conSesion: true, admin: true });
+  const { pagina, errores } = await abrir(ctx, "/?region=us");
+  await pagina.waitForSelector("#map.leaflet-container", { timeout: 15000 });
+  await pagina.waitForFunction(() => document.querySelectorAll(".icono-spot").length >= 20, null, { timeout: 15000 });
+  assert.equal(await pagina.evaluate(() => document.documentElement.lang), "en");
+  assert.equal(await pagina.evaluate(() => window.I18n.locale()), "en-US");
+  assert.equal(await pagina.evaluate(() => window.I18n.preferencias().unidades), "imperial");
+  assert.match(await pagina.locator("#avisoVistaPrevia").innerText(), /Private admin preview/);
+  // Ni Florida en el selector de región ni etiqueta de región.
+  assert.equal(await pagina.evaluate(() => [...document.querySelectorAll(".chip-region")].some((b) => /Florida/i.test(b.textContent))), false);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("EE. UU.: un usuario que no es admin no ve nada y vuelve a la portada", async () => {
+  const ctx = await contexto(MOVIL, { conSesion: true, admin: false });
+  for (const ruta of ["/?region=us", "/tabla?region=us", "/us/species?id=us-snook"]) {
+    const { pagina } = await abrir(ctx, ruta);
+    await pagina.waitForURL((u) => u.pathname === "/" && !u.search.includes("region=us"), { timeout: 15000 });
+    await pagina.close();
+  }
+  await ctx.close();
+});
+
 test("mapa: Leaflet arranca y en el móvil el ☰ pliega y despliega las capas", async () => {
   const ctx = await contexto(MOVIL);
   const { pagina, errores } = await abrir(ctx, "/");
