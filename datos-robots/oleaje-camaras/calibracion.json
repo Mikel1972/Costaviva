@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-24T10:08:02.746Z",
- "lineasHistorial": 19811,
+ "fecha": "2026-12-24T10:38:04.601Z",
+ "lineasHistorial": 19821,
  "etiquetas": 3384,
  "etiquetasClaude": 519,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4415,
+   "a": 2.4416,
    "p": 0.5,
-   "n": 1846,
+   "n": 1847,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 67,
    "franjasClaude": [
@@ -141,9 +141,9 @@
    "correlacion": -0.349
   },
   "zumaia/a": {
-   "a": 2.6981,
+   "a": 2.7002,
    "p": 0.5,
-   "n": 170,
+   "n": 171,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 10,
    "franjasClaude": [
@@ -157,17 +157,17 @@
     "2026-12-21T12",
     "2026-12-22T12"
    ],
-   "dias": 39,
+   "dias": 40,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.044
+   "correlacion": 0.045
   },
   "deba/rompiente": {
-   "a": 2.4058,
+   "a": 2.4074,
    "p": 0.5,
-   "n": 605,
+   "n": 606,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 19,
    "franjasClaude": [
@@ -193,7 +193,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.128
+   "correlacion": 0.127
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -635,8 +635,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.564,
-    "pares": 1067
+    "ruido": 0.566,
+    "pares": 1068
    }
   },
   "getaria": {
@@ -659,8 +659,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.781,
-    "pares": 204
+    "ruido": 0.785,
+    "pares": 205
    }
   },
   "mutriku": {
@@ -738,10 +738,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 161,
+   "n": 162,
    "suficiente": true,
-   "lineas": 0.03,
-   "cerca": 0.144
+   "lineas": 0.028,
+   "cerca": 0.128
   },
   "sopelana": {
    "n": 121,
@@ -792,10 +792,10 @@
    "cerca": -0.152
   },
   "orio": {
-   "n": 26,
+   "n": 27,
    "suficiente": false,
-   "lineas": 0.642,
-   "cerca": -0.188
+   "lineas": 0.601,
+   "cerca": -0.121
   },
   "bakio": {
    "n": 97,
