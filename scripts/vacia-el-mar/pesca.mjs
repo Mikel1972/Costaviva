@@ -47,30 +47,60 @@ export const REELS_PESCA = {
     resumenSub: "cada una en su fondo",
     pastilla: "Mándaselo a quien pesca contigo",
     cierre: { texto: "Mira cuándo hay buena mar en tu spot", ocre: "Enlace en la bio" },
-    // v2 (2026-12-23, Mikel: «Iría por el cañón y, entonces, aparecerían los
-    // carteles de especies»). Tiempos (s del vídeo, sin recorte: el fotograma
-    // 0 ya tiene el mar a −20 m y la primera etiqueta): vaciado 0-4 s, de
-    // Roses a Cadaqués; 4-12,5 s se recorre el cañón de la cabecera, junto al
-    // cabo, mar adentro, mirando hacia donde va, y cada cartel sale al pasar
-    // por su sitio (`desde`); cierre 12,5-14,5 s encima del relieve.
-    tiempos: { gancho: [0, 6], pastilla: [2, 5], resumen: [6, 12.5], vaciar: [0, 4], vacio: [4, 12.5], cierre: [12.5, 14.5], duracion: 14.5 },
-    nivelInicial: -20,
-    // Portada: en la cabecera del cañón, con el gancho entero.
-    portada: 5.3,
-    // Etiquetas de la página que no salen en el reel (se tapaban con las de pesca).
-    ocultar: ["Llançà", "El Port de la Selva", "Cadaqués", "Roses", "Cap de Creus", "Veril de 50 m", "Plataforma continental", "Cabecera del cañón"],
+    // v4 (2026-12-24, storyboard de Mikel: «una imagen más elevada, mostrando
+    // nombres de pueblos/ciudades para ver de qué zona de España estamos
+    // hablando, se vacía el mar con una visión más aérea, después recorremos
+    // el cañón con los nombres de los peces, salimos, volvemos a un pueblo y,
+    // desde arriba, "vuelve el mar" al estilo del de Euskadi»; y «puede durar
+    // algo más para que dé tiempo a ir con calma»). 33 s:
+    //   0-8 s     alto, norte arriba: los pueblos entran uno a uno y el mar se
+    //             vacía desde el primer fotograma (gancho 0-7 s, pastilla 2-5 s);
+    //   8-22,4    baja a Roses y la Muga y sigue por Cadaqués y el cabo hasta
+    //             la cabecera; recorre el cañón mar adentro mirando hacia donde
+    //             va; cada cartel sale al pasar por su sitio;
+    //   22,4-26,6 sale del cañón, sube y vuelve a Cadaqués, norte arriba;
+    //   26,6-31   desde arriba, «…y vuelve el mar» (como el vasco), de lo más
+    //             hondo a 0 m;
+    //   31-33     cierre encima del mar, que sigue moviéndose.
+    tiempos: { gancho: [0, 7], pastilla: [2, 5], resumen: [7.2, 22.4], vaciar: [0, 8], vacio: [8, 26.6], vuelve: [26.6, 31], llenar: [26.6, 31], cierre: [31, 33], duracion: 33 },
+    nivelInicial: -5, exponente: 1.6,
+    // Rótulo de arriba mientras vuelve el mar: el del reel vasco (guiones.mjs, L[2]).
+    vuelve: "…y vuelve el mar",
+    vuelveSub: "sobre Cadaqués",
+    // Portada: alto, con los pueblos, el mar casi vacío y el gancho entero.
+    portada: 6.6,
+    // Etiquetas de la página que no salen en el reel (los pueblos van como
+    // `carteles`, con su momento; las demás se tapaban con las de pesca).
+    ocultar: ["Llançà", "El Port de la Selva", "Cadaqués", "Roses", "Cap de Creus", "Veril de 50 m", "Plataforma continental", "Cabecera del cañón", "Cañón de Cap de Creus"],
+    // Carteles que no son de pesca (`tipo` = clase CSS). Pueblos: GeoNames
+    // (CC BY 4.0) con la costa de OpenStreetMap (assets/datos/pueblos-costa.json),
+    // entran uno a uno al principio y Cadaqués vuelve al final. El nombre del
+    // cañón (24/12, Mikel: «otro cartel en otro color con el nombre del
+    // cañón»), en arena/ámbar, al entrar el vuelo en el cañón y antes de los
+    // carteles de lo hondo; sobre su eje (lo más hondo de la franja, −636 m);
+    // la cifra, la del fondo de la zona (−1.353 m, etiqueta «Cañón de Cap de
+    // Creus» de la página, que en el reel se oculta).
+    carteles: [
+      { texto: "Roses", sub: "Costa Brava · Girona", tipo: "pueblo", x: -18.37, y: -2.54, alt_m: 0, desde: 0.2, hasta: 10.6 },
+      { texto: "Cadaqués", tipo: "pueblo", x: -10.13, y: 0.44, alt_m: 0, desde: 0.6, hasta: 10.6 },
+      { texto: "El Port de la Selva", tipo: "pueblo", x: -16.06, y: 5.75, alt_m: 0, desde: 1, hasta: 10.6 },
+      { texto: "Llançà", tipo: "pueblo", x: -20.43, y: 8.51, alt_m: 0, desde: 1.4, hasta: 10.6 },
+      { texto: "Empuriabrava", tipo: "pueblo", x: -22.98, y: -4.2, alt_m: 0, desde: 1.8, hasta: 10.6 },
+      { texto: "Cañón de Cap de Creus", sub: "baja a más de 1.300 m", tipo: "canon", x: 0.4, y: 7, alt_m: -636, desde: 15.8, hasta: 22.4 },
+      { texto: "Cadaqués\u00a0", tipo: "pueblo", x: -10.13, y: 0.44, alt_m: 0, desde: 25.4, hasta: 31 },
+    ],
     // Etiquetas de pesca, de lo somero a lo hondo. x, y en km de la zona;
     // alt_m de la rejilla de la zona (alturas de preparar_datos.py, 100 m).
     // `hasta`: se quitan al empezar el cierre (no se cruzan con sus letras).
     marcas: [
       {
         texto: "Roses: boca del río Muga", sub: "→ lubina",
-        x: -22.81, y: -5.2, alt_m: 0, lat: 42.238, lon: 3.123, especies: ["lubina"], desde: 0, hasta: 12.5,
+        x: -22.81, y: -5.2, alt_m: 0, lat: 42.238, lon: 3.123, especies: ["lubina"], desde: 11, hasta: 22.4,
         fuente: "Río Muga, desembocadura en el golfo de Roses (assets/datos/rios.json); lubina: hábitat «desembocaduras» de su ficha (especies.json, app_index)",
       },
       {
         texto: "Cadaqués, a 20 m: posidonia", sub: "→ dorada y sepia",
-        x: -9.64, y: -0.44, alt_m: -22.9, lat: 42.281, lon: 3.283, especies: ["dorada", "sepia"], desde: 1.2, hasta: 12.5,
+        x: -9.64, y: -0.44, alt_m: -22.9, lat: 42.281, lon: 3.283, especies: ["dorada", "sepia"], desde: 12.6, hasta: 22.4,
         fuente: "Pradera de Posidonia oceanica (EUSeaMap 2025, MB252; 77-86 % del fondo a 500 m en Port Lligat y Cala Nans con tipo-fondo.mjs); regla experta posidonia_cerca (sepia, dorada, salema) de especies.json; profundidad EMODnet",
       },
       {
@@ -79,39 +109,47 @@ export const REELS_PESCA = {
         // (natural=cliff, vías 189139154 y 589514854, junto al faro; consulta
         // Overpass del 23/12), el tipo «acantilado» de tipo-fondo.mjs.
         texto: "Cap de Creus, a 20 m: roca", sub: "→ sargo",
-        x: -6.3, y: 3.6, alt_m: -16, lat: 42.3176, lon: 3.3235, especies: ["sargo"], desde: 2.8, hasta: 12.5,
+        x: -6.3, y: 3.6, alt_m: -16, lat: 42.3176, lon: 3.3235, especies: ["sargo"], desde: 14.2, hasta: 22.4,
         fuente: "Orilla de acantilado del Cap de Creus (OpenStreetMap natural=cliff, vías 189139154 y 589514854, junto al faro; ODbL), tipo «acantilado» de tipo-fondo.mjs; regla experta orilla_roca_espuma (sargo, cabracho…) y sustrato roca del sargo (especies.json); cota EMODnet a 300 m del acantilado",
       },
       {
         texto: "Aquí, a 130 m: roca", sub: "→ cabracho",
-        x: -6.1, y: 8.52, alt_m: -127.6, lat: 42.3621, lon: 3.3259, especies: ["cabracho"], desde: 4, hasta: 12.5,
+        x: -6.1, y: 8.52, alt_m: -127.6, lat: 42.3621, lon: 3.3259, especies: ["cabracho"], desde: 16.6, hasta: 22.4,
         fuente: "Roca (EUSeaMap 2025, «Rock or other hard substrata», circalitoral profundo, MD151) en la cabecera del cañón; cabracho: sustrato roca y hábitat «Costa Brava y el Cap de Creus» (especies.json, guía de la Generalitat 2021)",
       },
       {
         texto: "Aquí, a 480 m: pared del cañón", sub: "→ besugo",
-        x: 5, y: 3.5, alt_m: -476.5, lat: 42.3167, lon: 3.4607, especies: ["besugo"], desde: 7.4, hasta: 12.5,
+        x: 5, y: 3.5, alt_m: -476.5, lat: 42.3167, lon: 3.4607, especies: ["besugo"], desde: 19.8, hasta: 22.4,
         fuente: "Pared sur del cañón de Cap de Creus (EMODnet DTM 2024); besugo: hábitat «veriles y cañones submarinos» (especies.json, guía de la Generalitat 2021)",
       },
     ],
-    // Cámara: [t, x, y, d, elev, rumbo]. De Roses y la Muga a Cadaqués
-    // mientras se vacía; baja a la cabecera del cañón y lo recorre mar adentro
-    // por su eje (lo más hondo de cada franja, datos de la zona), mirando
-    // hacia donde va (rumbo −90 = al este) y alto, por encima de las paredes:
-    // la plataforma a los lados, no todo azul (lección de Cantabria).
+    // Cámara: [t, x, y, d, elev, rumbo]. Alto sobre la zona (de Empuriabrava
+    // a Llançà) mientras se vacía; baja a Roses y sigue por Cadaqués y el cabo
+    // hasta la cabecera; recorre el cañón mar adentro por su eje mirando hacia
+    // donde va (rumbo −90 = al este), alto, por encima de las paredes; sale,
+    // sube y vuelve a Cadaqués; se separa despacio mientras vuelve el mar.
     camara: [
-      [0, -16.5, 0, 46, 55, 0],
-      [1.6, -11.5, 3, 40, 52, 0],
-      [3.2, -7.5, 6.5, 28, 46, -35],
-      [4.6, -5.6, 8.6, 22, 46, -75],
-      [6.5, -1.6, 7.8, 22, 45, -90],
-      [8.5, 3.5, 6.2, 23, 45, -98],
-      [10.5, 9.5, 4.8, 25, 46, -108],
-      [12.5, 15.5, 2.4, 28, 47, -114],
-      [14.5, 21, -0.4, 33, 48, -120],
+      [0, -15, 5, 50, 70, 0],
+      [4, -15, 4.7, 46, 68, 0],
+      [8, -15.5, 4.2, 42, 64, 0],
+      [10.2, -17, -2, 40, 56, 0],
+      [11.6, -19, -3, 30, 52, 0],
+      [13.2, -11, 2.5, 26, 48, -20],
+      [14.8, -7.5, 6.5, 24, 46, -45],
+      [16.2, -5.6, 8.6, 22, 46, -75],
+      [18.4, -1.6, 7.8, 22, 45, -90],
+      [20.6, 3.5, 6.2, 23, 45, -98],
+      [22.4, 8, 5, 26, 48, -105],
+      [24.6, 1, 3.5, 40, 58, -50],
+      [26.6, -9.6, 0.8, 18, 60, 0],
+      [28.8, -9.8, 0.6, 20, 62, 0],
+      [31, -10, 0.4, 23, 64, 0],
+      [33, -10.2, 0.3, 26, 66, 0],
     ],
     // Etiquetas de la escena más grandes (letras para 45-64 años), con borde
-    // ocre, y ninguna en el 20 % de abajo (pastilla y contador).
-    css: ".et .txt { font-size: 21px !important; padding: 5px 13px !important; border: 2px solid var(--ocre) !important; } .et .txt small { font-size: 19px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; } #etiquetas { clip-path: inset(0 0 20% 0); }",
+    // ocre, y ninguna en el 20 % de abajo (pastilla y contador) ni en el 31 %
+    // de arriba (gancho y rótulos).
+    css: ".et .txt { font-size: 21px !important; padding: 5px 13px !important; border: 2px solid var(--ocre) !important; } .et .txt small { font-size: 19px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 19px !important; } #etiquetas { clip-path: inset(31% 0 20% 0); } .et.canon .txt { background: #F2C46D !important; color: #1A1204 !important; border-color: #7A4E00 !important; font-size: 23px !important; } .et.canon .txt small { color: #4A3000 !important; } .et.canon .punto { background: #F2C46D !important; } .et.canon .palo { background: #F2C46D !important; height: 10px !important; } .et.canon .txt { bottom: 10px !important; }",
   },
   // Rías Baixas (2026-12-24, semana del 28/12): el segundo con pesca y el
   // primero de Galicia. El accidente principal es la ría de Vigo: la cámara
@@ -194,7 +232,13 @@ export function guionPesca(zona) {
       // Desde el primer fotograma: el mar baja de `nivelInicial` al fondo;
       // más tiempo en lo somero (exponente 2,2), donde están las primeras etiquetas.
       const k = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
-      const nivel = n0 + (fondo - n0) * Math.pow(k, 2.2);
+      let nivel = n0 + (fondo - n0) * Math.pow(k, c.exponente ?? 2.2);
+      // `llenar` (Cap de Creus v4, «vuelve el mar» como el reel vasco): el mar
+      // vuelve de lo más hondo a 0 m, más tiempo en lo somero.
+      if (T.llenar && t > T.llenar[0]) {
+        const kl = Math.min((t - T.llenar[0]) / (T.llenar[1] - T.llenar[0]), 1);
+        nivel = fondo * Math.pow(1 - kl, 2);
+      }
       const [x, y, d, elev, rumbo] = cam(t);
       return { nivel, x, y, d, elev, rumbo };
     },
@@ -209,7 +253,7 @@ export function momentoEtiqueta(zona, marca, fondo) {
   if (marca.alt_m >= 0) return desde;
   const objetivo = marca.alt_m - 15;
   if (objetivo >= n0) return desde;
-  const k = Math.pow((objetivo - n0) / (fondo - n0), 1 / 2.2);
+  const k = Math.pow((objetivo - n0) / (fondo - n0), 1 / (c.exponente ?? 2.2));
   return Math.max(desde, T.vaciar[0] + k * (T.vaciar[1] - T.vaciar[0]));
 }
 

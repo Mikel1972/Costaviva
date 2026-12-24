@@ -168,7 +168,8 @@ const p = await ctx.newPage();
 // (profundidades del fondo del cañón, de los datos) y `desde`/`hasta`.
 const Zr = pesca || ZONAS_REEL[zona];
 const farol = Zr?.farol;
-const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...(Zr?.marcas || []).map((m) => ({ tipo: "rasgo", ...m }))];
+const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...[...(Zr?.marcas || []), ...(Zr?.carteles || [])].map((m) => ({ tipo: "rasgo", ...m }))];
+// `carteles` (Cap de Creus, 24/12): etiquetas del reel que no son de pesca (el nombre del cañón, en otro color: `tipo` = clase CSS).
 // `ocultar` (Asturias v2, 20/12): etiquetas de la página que no salen en el reel.
 const ocultar = Zr?.ocultar || [];
 if (marcas.length || ocultar.length) {
@@ -232,9 +233,12 @@ for (const i of lista) {
       if (!m) continue;
       const k = (ahora - m[1]) / 0.45, txt = el.querySelector(".txt"), punto = el.querySelector(".punto");
       const dentro = k >= 0 && k < 1;
-      // Crece desde el borde que no se sale (la página corre el texto con margin-left junto a los bordes).
-      const corre = parseFloat(txt.style.marginLeft) || 0;
-      txt.style.transformOrigin = corre > 0.5 ? "0% 100%" : corre < -0.5 ? "100% 100%" : "50% 100%";
+      // Crece desde el borde que no se sale de la pantalla (medido a su tamaño).
+      txt.style.scale = "";
+      const r = txt.getBoundingClientRect(), W = window.innerWidth;
+      // El del nombre del cañón (`canon`) crece hacia abajo: arriba está el gancho.
+      const v = el.classList.contains("canon") ? "0%" : "100%";
+      txt.style.transformOrigin = r.left < 0.3 * r.width ? `0% ${v}` : W - r.right < 0.3 * r.width ? `100% ${v}` : `50% ${v}`;
       // El del fotograma 0 (con el gancho) ya sale a su tamaño: solo late el punto.
       txt.style.scale = dentro && m[1] > 0 ? String(1 + 0.6 * Math.exp(-5 * k) * Math.cos(7 * k)) : "";
       punto.style.scale = dentro ? String(1 + 1.6 * Math.sin(Math.PI * k)) : "";

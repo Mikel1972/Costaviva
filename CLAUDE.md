@@ -597,6 +597,27 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
   contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
   EMODnet (−16 m) a 300 m del acantilado.
+- **v4 (24/12, storyboard de Mikel: «una imagen más elevada, mostrando
+  nombres de pueblos… se vacía el mar con una visión más aérea, después
+  recorremos el cañón con los nombres de los peces, salimos, volvemos a un
+  pueblo y, desde arriba, "vuelve el mar" al estilo del de Euskadi», y «puede
+  durar algo más»)**: 33 s. 0-8 s alto (de Empuriabrava a Llançà), norte arriba,
+  los pueblos entran uno a uno (`carteles` tipo `pueblo`, de
+  `pueblos-costa.json`, GeoNames CC BY 4.0 + © OpenStreetMap; Roses con
+  «Costa Brava · Girona») y el mar se vacía; 8-22,4 s baja a Roses y recorre
+  costa y cañón con los carteles de peces y el del cañón; 22,4-26,6 s sube y
+  vuelve a Cadaqués; 26,6-31 s desde arriba «…y vuelve el mar» (`llenar`,
+  `vuelve`; el texto del reel vasco); cierre 31-33 s. Portada 6,6 s (alto,
+  pueblos, mar casi vacío y gancho). Música B1 (estilo suave por defecto) de
+  35 s. Las etiquetas escondidas a mano en la grabación (`visibility`) ya no
+  ocupan sitio en el reparto de la página (`vacia-el-mar.js`).
+- **Cartel del cañón (24/12, Mikel: «otro cartel en otro color con el nombre
+  del cañón»)**: `carteles` de `pesca.mjs` (etiquetas del reel que no son de
+  pesca; `tipo` = clase CSS): «Cañón de Cap de Creus · baja a más de 1.300 m»
+  en arena/ámbar (#F2C46D, letras oscuras) sobre el eje (−636 m), desde 3,4 s,
+  antes de los carteles de lo hondo; entra igual (×1,6 y rebote) pero crece
+  hacia abajo (arriba está el gancho). La etiqueta de la página con el mismo
+  nombre se oculta en el reel.
 - **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
   pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
   a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
