@@ -130,20 +130,22 @@ GEBCO, las letras y la pastilla de `kahawai.py`) →
 `assets/marketing/reels/2027-01-02-kingfish-nz.mp4` + hoja. Formato del
 snapper (10/12). Kingfish porque /en/species/nz-kingfish ya sale en Google en
 posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
-(palabras-nz.json). 16 s:
+(palabras-nz.json). 15,2 s:
 - 0-5,2 s: «Where do kingfish hunt?» / «Haku · shallow bays to 200 m deep»
   desde el fotograma 0 **dentro de la zona segura 3:4** (texto desde y=250;
   banda del gancho hasta y=560) y la franja 0-200 m de GEBCO rellenándose con
-  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s.
+  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s, solo
+  texto (el móvil dibujado de kahawai.py parecía un carácter roto «▯→»).
 - 5,2-9,4 s: vuelo al Hauraki Gulf, «They hunt in schools» / «Open coast and
   shallow bays» con un banco de kingfish **dibujado** (decoración, no son
   posiciones) y, desde 6,6 s, la pregunta «Bay or open coast? Tell us in the
   comments» con una flecha que bota.
-- 9,4-14,2 s: foto de la ficha (Nholtzha, CC BY-SA 3.0, recortada sin el
+- 9,4-13,4 s: foto de la ficha, con Ken Burns marcado (1,5x→2,1x y paneo de
+  la cola a la cabeza; la primera versión casi no se movía) (Nholtzha, CC BY-SA 3.0, recortada sin el
   logotipo de la chaqueta; sin caras): «Size & bag limits? Set per MPI
   fishing area, and they change. Check the NZ Fishing Rules app». Sin cifras,
   como la ficha.
-- 14,2-16 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
+- 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
   todos los fotogramas).
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
