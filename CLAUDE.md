@@ -805,6 +805,15 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
   `test/navegador/tabla.test.mjs` (390 px sin desbordar).
 
+## Aviso de temporal QUITADO (2026-12-24, Mikel: «Tienes que quitar el aviso de temporal!!!!!»)
+
+La ventana al entrar ya no se carga en el mapa, /tabla ni /empieza (se quitó el
+`<script>` y el `import()`; `test/navegador/aviso-temporal.test.mjs` falla si
+vuelve). El robot `aviso-temporal.yml` está desactivado en Actions. El código
+(`aviso-temporal.js`, `aviso-temporal-popup.js`, email) se queda por si algún
+día se recupera, pero no volver a ponerlo sin que Mikel lo pida. Encaja con su
+regla: la gente quiere pesca, no avisos.
+
 ## Aviso de temporal: ventana al entrar y email (2026-12-17, Mikel: «el sábado hay prevista una borrasca enorme… que saliera un cartel avisando del fuerte temporal»)
 
 Sin IA ni APIs de pago. Se enciende solo cuando nuestra previsión pasa los
