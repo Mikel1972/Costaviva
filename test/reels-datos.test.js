@@ -754,6 +754,7 @@ test("cierre de los reels: «Enlace en la bio» en es/en/pt, con la web y la pru
   }
   assert.match(leer("marketing/reel-acierto.mjs"), /cta: "Enlace en la bio · 14 días gratis"/);
   assert.match(leer("marketing/reel-especie-nz/kahawai.py"), /Link in bio/);
+  assert.match(leer("marketing/reel-especie-nz/kingfish.py"), /Link in bio/);
   assert.match(leer("marketing/reel-especie-es/sargo.py"), /Enlace en la bio/);
   assert.match(leer("vacia-el-mar/pesca.mjs"), /ocre: "Enlace en la bio"/);
 });

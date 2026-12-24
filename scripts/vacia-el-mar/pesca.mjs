@@ -20,7 +20,8 @@
 // tipo de fondo de EUSeaMap 2025 (como scripts/fondo/tipo-fondo.mjs) y la
 // especie de assets/datos/especies.json (hábitat, sustrato o regla experta).
 //
-// Norte arriba siempre (rumbo 0), como el resto de «Vacía el mar».
+// Norte arriba mientras se vacía; por el cañón, mirando hacia donde va
+// (como el vuelo de Capbreton del reel vasco).
 
 // Recorrido por claves [t, x, y, d, elev] con Catmull-Rom: la cámara nunca
 // se para (velocidad > 0 en cada fotograma, también en las claves).
@@ -32,7 +33,7 @@ function recorrido(claves) {
     const a = claves[Math.max(i - 1, 0)], b = claves[i], c = claves[i + 1], d = claves[Math.min(i + 2, n - 1)];
     const u = Math.min(Math.max((t - b[0]) / (c[0] - b[0]), 0), 1);
     const cr = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
-    return [1, 2, 3, 4].map((k) => cr(a[k], b[k], c[k], d[k]));
+    return [1, 2, 3, 4, 5].map((k) => cr(a[k] ?? 0, b[k] ?? 0, c[k] ?? 0, d[k] ?? 0));
   };
 }
 
@@ -42,55 +43,71 @@ export const REELS_PESCA = {
     gancho: "Vaciamos el mar en el Cap de Creus: dónde buscar los peces",
     ganchoSub: "según nuestros datos",
     // Resumen cuando ya se ve todo (lo mismo que las etiquetas, nada nuevo).
-    resumen: "Lubina, dorada, sepia, cabracho y besugo",
+    resumen: "Lubina, dorada, sepia, sargo, cabracho y besugo",
     resumenSub: "cada una en su fondo",
     pastilla: "Mándaselo a quien pesca contigo",
     cierre: { texto: "Mira cuándo hay buena mar en tu spot", ocre: "Enlace en la bio" },
-    // Tiempos (s del vídeo, sin recorte: el fotograma 0 ya tiene el mar a
-    // −20 m y la primera etiqueta). Vaciado 0-7 s; relieve vacío 7-11,5 s
-    // (4,5 s en movimiento); cierre 11,5-13,5 s encima del relieve.
-    tiempos: { gancho: [0, 6.5], pastilla: [2, 5], resumen: [6.5, 11.5], vaciar: [0, 7], vacio: [7, 11.5], cierre: [11.5, 13.5], duracion: 13.5 },
+    // v2 (2026-12-23, Mikel: «Iría por el cañón y, entonces, aparecerían los
+    // carteles de especies»). Tiempos (s del vídeo, sin recorte: el fotograma
+    // 0 ya tiene el mar a −20 m y la primera etiqueta): vaciado 0-4 s, de
+    // Roses a Cadaqués; 4-12,5 s se recorre el cañón de la cabecera, junto al
+    // cabo, mar adentro, mirando hacia donde va, y cada cartel sale al pasar
+    // por su sitio (`desde`); cierre 12,5-14,5 s encima del relieve.
+    tiempos: { gancho: [0, 6], pastilla: [2, 5], resumen: [6, 12.5], vaciar: [0, 4], vacio: [4, 12.5], cierre: [12.5, 14.5], duracion: 14.5 },
     nivelInicial: -20,
-    // Portada: el relieve vacío con las tres etiquetas del cabo y el gancho entero.
-    portada: 6,
+    // Portada: en la cabecera del cañón, con el gancho entero.
+    portada: 5.3,
     // Etiquetas de la página que no salen en el reel (se tapaban con las de pesca).
-    ocultar: ["Llançà", "El Port de la Selva", "Cadaqués", "Roses", "Veril de 50 m", "Plataforma continental", "Cabecera del cañón"],
+    ocultar: ["Llançà", "El Port de la Selva", "Cadaqués", "Roses", "Cap de Creus", "Veril de 50 m", "Plataforma continental", "Cabecera del cañón"],
     // Etiquetas de pesca, de lo somero a lo hondo. x, y en km de la zona;
     // alt_m de la rejilla de la zona (alturas de preparar_datos.py, 100 m).
     // `hasta`: se quitan al empezar el cierre (no se cruzan con sus letras).
     marcas: [
       {
         texto: "Roses: boca del río Muga", sub: "→ lubina",
-        x: -22.81, y: -5.2, alt_m: 0, lat: 42.238, lon: 3.123, especies: ["lubina"], hasta: 11.5,
+        x: -22.81, y: -5.2, alt_m: 0, lat: 42.238, lon: 3.123, especies: ["lubina"], desde: 0, hasta: 12.5,
         fuente: "Río Muga, desembocadura en el golfo de Roses (assets/datos/rios.json); lubina: hábitat «desembocaduras» de su ficha (especies.json, app_index)",
       },
       {
         texto: "Cadaqués, a 20 m: posidonia", sub: "→ dorada y sepia",
-        x: -9.64, y: -0.44, alt_m: -22.9, lat: 42.281, lon: 3.283, especies: ["dorada", "sepia"], hasta: 11.5,
+        x: -9.64, y: -0.44, alt_m: -22.9, lat: 42.281, lon: 3.283, especies: ["dorada", "sepia"], desde: 1.2, hasta: 12.5,
         fuente: "Pradera de Posidonia oceanica (EUSeaMap 2025, MB252; 77-86 % del fondo a 500 m en Port Lligat y Cala Nans con tipo-fondo.mjs); regla experta posidonia_cerca (sepia, dorada, salema) de especies.json; profundidad EMODnet",
       },
       {
+        // 2026-12-23, Mikel: «sargo». EUSeaMap no resuelve la roca somera de la
+        // costa: la roca es la orilla de acantilado del cabo en OpenStreetMap
+        // (natural=cliff, vías 189139154 y 589514854, junto al faro; consulta
+        // Overpass del 23/12), el tipo «acantilado» de tipo-fondo.mjs.
+        texto: "Cap de Creus, a 20 m: roca", sub: "→ sargo",
+        x: -6.3, y: 3.6, alt_m: -16, lat: 42.3176, lon: 3.3235, especies: ["sargo"], desde: 2.8, hasta: 12.5,
+        fuente: "Orilla de acantilado del Cap de Creus (OpenStreetMap natural=cliff, vías 189139154 y 589514854, junto al faro; ODbL), tipo «acantilado» de tipo-fondo.mjs; regla experta orilla_roca_espuma (sargo, cabracho…) y sustrato roca del sargo (especies.json); cota EMODnet a 300 m del acantilado",
+      },
+      {
         texto: "Aquí, a 130 m: roca", sub: "→ cabracho",
-        x: -6.1, y: 8.52, alt_m: -127.6, lat: 42.3621, lon: 3.3259, especies: ["cabracho"], hasta: 11.5,
+        x: -6.1, y: 8.52, alt_m: -127.6, lat: 42.3621, lon: 3.3259, especies: ["cabracho"], desde: 4, hasta: 12.5,
         fuente: "Roca (EUSeaMap 2025, «Rock or other hard substrata», circalitoral profundo, MD151) en la cabecera del cañón; cabracho: sustrato roca y hábitat «Costa Brava y el Cap de Creus» (especies.json, guía de la Generalitat 2021)",
       },
       {
         texto: "Aquí, a 480 m: pared del cañón", sub: "→ besugo",
-        x: 5, y: 3.5, alt_m: -476.5, lat: 42.3167, lon: 3.4607, especies: ["besugo"], hasta: 11.5,
+        x: 5, y: 3.5, alt_m: -476.5, lat: 42.3167, lon: 3.4607, especies: ["besugo"], desde: 7.4, hasta: 12.5,
         fuente: "Pared sur del cañón de Cap de Creus (EMODnet DTM 2024); besugo: hábitat «veriles y cañones submarinos» (especies.json, guía de la Generalitat 2021)",
       },
     ],
-    // Cámara: [t, x, y, d, elev]. De Roses y la Muga al cabo y al cañón,
-    // siguiendo a las etiquetas según salen; luego, con todo vacío, mar adentro
-    // por encima del cañón y separándose para verlo entero.
+    // Cámara: [t, x, y, d, elev, rumbo]. De Roses y la Muga a Cadaqués
+    // mientras se vacía; baja a la cabecera del cañón y lo recorre mar adentro
+    // por su eje (lo más hondo de cada franja, datos de la zona), mirando
+    // hacia donde va (rumbo −90 = al este) y alto, por encima de las paredes:
+    // la plataforma a los lados, no todo azul (lección de Cantabria).
     camara: [
-      [0, -16.5, 0, 46, 55],
-      [2.4, -11, 4.2, 42, 53],
-      [4.6, -5, 7, 44, 51],
-      [6.2, -2.3, 7.4, 48, 50],
-      [8, 0, 7.6, 49, 49],
-      [11.5, 4.5, 7.2, 52, 47],
-      [13.5, 10, 6.6, 62, 45],
+      [0, -16.5, 0, 46, 55, 0],
+      [1.6, -11.5, 3, 40, 52, 0],
+      [3.2, -7.5, 6.5, 28, 46, -35],
+      [4.6, -5.6, 8.6, 22, 46, -75],
+      [6.5, -1.6, 7.8, 22, 45, -90],
+      [8.5, 3.5, 6.2, 23, 45, -98],
+      [10.5, 9.5, 4.8, 25, 46, -108],
+      [12.5, 15.5, 2.4, 28, 47, -114],
+      [14.5, 21, -0.4, 33, 48, -120],
     ],
     // Etiquetas de la escena más grandes (letras para 45-64 años).
     css: ".et .txt { font-size: 19px !important; padding: 4px 12px !important; } .et .txt small { font-size: 17px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; }",
@@ -111,21 +128,22 @@ export function guionPesca(zona) {
       // más tiempo en lo somero (exponente 2,2), donde están las primeras etiquetas.
       const k = Math.min(Math.max((t - T.vaciar[0]) / (T.vaciar[1] - T.vaciar[0]), 0), 1);
       const nivel = n0 + (fondo - n0) * Math.pow(k, 2.2);
-      const [x, y, d, elev] = cam(t);
-      return { nivel, x, y, d, elev, rumbo: 0 };
+      const [x, y, d, elev, rumbo] = cam(t);
+      return { nivel, x, y, d, elev, rumbo };
     },
   };
 }
 
 // Cuándo queda al aire cada etiqueta (la página la enseña con el agua 15 m
 // por debajo de su cota; las de tierra, siempre).
+// Con `desde`, no antes (el cartel sale cuando la cámara pasa por su sitio).
 export function momentoEtiqueta(zona, marca, fondo) {
-  const c = REELS_PESCA[zona], T = c.tiempos, n0 = c.nivelInicial;
-  if (marca.alt_m >= 0) return 0;
+  const c = REELS_PESCA[zona], T = c.tiempos, n0 = c.nivelInicial, desde = marca.desde ?? 0;
+  if (marca.alt_m >= 0) return desde;
   const objetivo = marca.alt_m - 15;
-  if (objetivo >= n0) return 0;
+  if (objetivo >= n0) return desde;
   const k = Math.pow((objetivo - n0) / (fondo - n0), 1 / 2.2);
-  return T.vaciar[0] + k * (T.vaciar[1] - T.vaciar[0]);
+  return Math.max(desde, T.vaciar[0] + k * (T.vaciar[1] - T.vaciar[0]));
 }
 
 export const portadaPescaMs = (zona) => Math.round(REELS_PESCA[zona].portada * 1000);
