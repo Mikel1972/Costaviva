@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
+<script src="/assets/js/errores-navegador.js"></script>
+<script src="/assets/i18n/es.js"></script>
+<script src="/assets/i18n/en.js"></script>
+<script src="/assets/i18n/pt.js"></script>
+<script src="/assets/js/i18n.js"></script>
+<title data-i18n="comunidad.titulo_pagina">Comunidad — Costaviva</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/iconos/apple-touch-icon.png" />
+<meta name="theme-color" content="#0F2A8F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Costaviva" />
+<!-- Foto de la pantalla de inicio (2026-10-09): precargada para que salga
+     al instante; la de la orientación que toque. -->
+<link rel="preload" as="image" href="/assets/inicio/orilla-movil.webp" type="image/webp" media="(orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/inicio/orilla-ancha.webp" type="image/webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--f-texto); background: var(--fondo); color: var(--tinta);
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+  header { padding: max(10px, env(safe-area-inset-top)) 20px 10px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; }
+  header .titulos { flex: 1; min-width: 0; }
+  header h1 { font-size: 20px; margin: 0; }
+  @media (max-width: 420px) { header h1 { font-size: 17px; } }
+  header p { margin: 2px 0 0; font-size: 11px; }
+  .contenido { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 20px; max-width: 720px; margin: 0 auto; width: 100%; }
+  .btn-principal {
+    width: 100%; padding: 13px; border-radius: 12px; border: none; min-height: 48px;
+    background: var(--degradado-fuerte); color: var(--sobre-acento); font-weight: 800; font-size: 15px; cursor: pointer; font-family: var(--f-texto);
+  }
+  .buscador { width: 100%; margin: 12px 0 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: 16px var(--f-texto); }
+  .aviso-cv { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; font-size: 14px; color: var(--tinta-2); text-align: center; }
+  /* Rejilla de especies: un recuadro de color por especie. */
+  .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 560px) { .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .caja-especie {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px;
+    min-height: 104px; padding: 12px; border-radius: 16px; border: 0; cursor: pointer; text-align: left;
+    color: var(--c-tinta); background: var(--c-fondo); font-family: var(--f-texto); box-shadow: 0 2px 0 rgba(10, 23, 69, 0.08);
+  }
+  .caja-especie:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .caja-especie .emoji { font-size: 30px; line-height: 1; }
+  .caja-especie .nombre { font: 700 16px/1.15 var(--f-titulo); }
+  .caja-especie .mes { font-size: 12px; font-weight: 700; opacity: 0.9; }
+  .caja-especie .mas { position: absolute; top: 10px; right: 10px; background: var(--c-tinta); color: var(--c-fondo); border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
+  .tono-0 { --c-fondo: #DCE8FF; --c-tinta: #0F2A8F; }
+  .tono-1 { --c-fondo: #D7F2EA; --c-tinta: #0E5A46; }
+  .tono-2 { --c-fondo: #FFE4D2; --c-tinta: #8A3A0C; }
+  .tono-3 { --c-fondo: #FCE1EC; --c-tinta: #8A1F4C; }
+  .tono-4 { --c-fondo: #FFF1C7; --c-tinta: #6E5200; }
+  .tono-5 { --c-fondo: #E7E1FF; --c-tinta: #4325A3; }
+  .tono-6 { --c-fondo: #D6F0F7; --c-tinta: #0B5368; }
+  .tono-7 { --c-fondo: #E4EFD9; --c-tinta: #35571A; }
+  @media (prefers-color-scheme: dark) {
+    .tono-0, .tono-1, .tono-2, .tono-3, .tono-4, .tono-5, .tono-6, .tono-7 { --c-fondo: color-mix(in srgb, var(--c-tinta) 55%, #0A1430); --c-tinta: #F4F7FF; }
+  }
+  /* Una especie: cabecera y tres pestañas. */
+  .volver { background: none; border: 0; color: var(--acento); font: 700 14px var(--f-texto); padding: 8px 0; cursor: pointer; min-height: 44px; }
+  .cabecera-especie { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: var(--c-fondo); color: var(--c-tinta); margin-bottom: 12px; }
+  .cabecera-especie .emoji { font-size: 38px; line-height: 1; }
+  .cabecera-especie h2 { font: 700 21px/1.1 var(--f-titulo); margin: 0; }
+  .cabecera-especie p { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; }
+  .pestanas { display: flex; gap: 6px; margin-bottom: 12px; background: var(--superficie-2); padding: 4px; border-radius: 999px; }
+  .pestanas button { flex: 1; min-height: 42px; border: 0; border-radius: 999px; background: transparent; color: var(--tinta-2); font: 700 13px var(--f-texto); cursor: pointer; padding: 0 6px; }
+  .pestanas button[aria-selected="true"] { background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 4px rgba(10, 23, 69, 0.15); }
+  /* Chips de zona de la pestaña Capturas. */
+  .chips-zona { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 2px; scrollbar-width: none; }
+  .chip-zona { flex-shrink: 0; min-height: 36px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta-2); padding: 0 12px; font: 700 13px var(--f-texto); cursor: pointer; white-space: nowrap; }
+  .chip-zona span { font-weight: 600; opacity: 0.75; margin-left: 2px; }
+  .chip-zona[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+  .lista { display: grid; gap: 12px; }
+  .lista.fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }
+  .tarjeta .foto { aspect-ratio: 1; background: var(--superficie-2); display: block; width: 100%; object-fit: cover; }
+  .tarjeta .cuerpo { padding: 9px 10px 10px; font-size: 13px; }
+  .tarjeta .datos { display: flex; flex-wrap: wrap; gap: 4px 8px; font-weight: 700; font-size: 12.5px; }
+  .tarjeta .texto { margin: 6px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
+  .tarjeta .meta { margin-top: 6px; color: var(--tinta-3); font-size: 11.5px; }
+  .tarjeta .acciones { display: flex; gap: 10px; margin-top: 6px; }
+  .tarjeta .acciones button { background: none; border: 0; padding: 6px 0; min-height: 32px; font: 600 12px var(--f-texto); color: var(--tinta-3); cursor: pointer; text-decoration: underline; }
+  .tarjeta .acciones .seguro { color: var(--peligro); }
+  .estado-pub { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 8px; background: var(--aviso-fondo); color: var(--tinta); }
+  .estado-pub.rechazada { background: var(--peligro-fondo); color: var(--peligro-texto); }
+  .tarjeta.texto-solo .cuerpo { padding: 12px 14px; font-size: 14px; }
+  .respuestas { border-top: 1px solid var(--linea); padding: 8px 14px 12px; background: var(--superficie-2); }
+  .respuestas .tarjeta { border: 0; background: transparent; }
+  .respuestas .tarjeta .cuerpo { padding: 6px 0; }
+  .form-texto { background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 10px; margin-bottom: 12px; }
+  .form-texto textarea { width: 100%; min-height: 70px; border: 1px solid var(--linea); border-radius: 10px; padding: 9px 10px; font: 16px/1.4 var(--f-texto); color: var(--tinta); background: var(--fondo); resize: vertical; }
+  .form-texto .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+  .form-texto .estado { font-size: 12.5px; color: var(--tinta-2); }
+  .form-texto button { min-height: 40px; border-radius: 999px; border: 0; padding: 0 18px; background: var(--acento); color: var(--sobre-acento); font: 700 14px var(--f-texto); cursor: pointer; }
+  .pie-condiciones { text-align: center; font-size: 12px; margin: 18px 0 4px; }
+  .pie-condiciones a { color: var(--tinta-2); }
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+
+<!-- pantalla-inicio: foto + marca mientras se comprueba la sesión (assets/css/pantalla-inicio.css) -->
+<script src="/assets/js/pantalla-inicio.js"></script>
+<div id="comprobandoAcceso" class="pantalla-inicio">
+  <picture>
+    <source media="(orientation: landscape)" srcset="/assets/inicio/orilla-ancha.webp" type="image/webp">
+    <source media="(orientation: landscape)" srcset="/assets/inicio/orilla-ancha.jpg">
+    <source srcset="/assets/inicio/orilla-movil.webp" type="image/webp">
+    <img class="pantalla-inicio__foto" src="/assets/inicio/orilla-movil.jpg" width="720" height="1280" fetchpriority="high" alt="Pescador con su caña en la orilla de una playa, con el mar en calma" data-i18n-alt="comun.inicio.alt_foto">
+  </picture>
+  <div class="pantalla-inicio__marca">
+    <svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg>
+    <p class="pantalla-inicio__nombre logotipo">Costaviva</p>
+    <p class="pantalla-inicio__frase" data-i18n="comun.inicio.frase">El mar de hoy, antes de salir a pescar</p>
+    <p class="pantalla-inicio__estado" role="status"><span class="pantalla-inicio__girando" aria-hidden="true"></span><span data-i18n="comun.inicio.comprobando">Comprobando acceso…</span></p>
+  </div>
+</div>
+<!-- /pantalla-inicio -->
+<script>I18n.aplicarInicio();</script>
+
+<header>
+  <a href="/" class="enlace-marca" aria-label="Costaviva, ir al mapa" data-i18n-aria-label="comun.ir_al_mapa"><svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg></a>
+  <div class="titulos">
+    <h1 data-i18n="comunidad.titulo">🎣 Comunidad</h1>
+    <p data-i18n="comunidad.subtitulo">Capturas, preguntas y cebos de otros pescadores, por especie.</p>
+  </div>
+  <a id="enlaceAdmin" class="cuenta-menu-btn" href="/admin.html" title="Admin" aria-label="Administración" style="display:none;" data-i18n-aria-label="comun.administracion" data-i18n-title="comun.admin">⚙️</a>
+  <div class="cuenta-menu-wrap">
+    <button class="cuenta-menu-btn" id="btnCuentaMenu" type="button" aria-label="Cuenta" data-i18n-aria-label="comun.cuenta">👤</button>
+    <div class="cuenta-menu-dropdown" id="cuentaMenuDropdown">
+      <button type="button" id="btnInvitarAmigo" data-i18n="comun.menu.invitar_amigo">📤 Invitar a un amigo</button>
+      <button type="button" id="btnGuia" data-i18n="comun.menu.guia">📖 Cómo funciona</button>
+      <button type="button" id="btnBuzon" data-i18n="buzon.menu">💬 Ideas y mejoras</button>
+      <a class="menu-enlace" href="/tabla" data-i18n="comun.menu.tabla">📋 Tabla de sitios y horas</a>
+      <button type="button" id="btnMiSuscripcion" data-i18n="comun.menu.suscripcion">💳 Mi suscripción</button>
+      <button type="button" id="btnCerrarSesion" data-i18n="comun.menu.cerrar_sesion">🚪 Cerrar sesión</button>
+      <div data-i18n-selector></div>
+        <div data-preferencias-selector></div>
+    </div>
+  </div>
+</header>
+
+<div class="contenido">
+  <!-- Rejilla de especies (assets/js/comunidad.js). -->
+  <section id="vistaRejilla" aria-label="Especies" data-i18n-aria-label="comunidad.especies">
+    <button type="button" class="btn-principal" id="btnPublicar" data-i18n="comunidad.publicar">📸 Publicar una captura</button>
+    <input type="search" class="buscador" id="buscarEspecie" placeholder="Buscar especie" aria-label="Buscar especie" data-i18n-placeholder="comunidad.buscar" data-i18n-aria-label="comunidad.buscar" autocomplete="off" />
+    <div id="avisoComunidad" class="aviso-cv" role="status" hidden></div>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+  <!-- Una especie: Capturas, Preguntas, Cebos y consejos. -->
+  <section id="vistaEspecie" hidden>
+    <button type="button" class="volver" id="btnVolver" data-i18n="comunidad.volver">← Todas las especies</button>
+    <div class="cabecera-especie" id="cabeceraEspecie"></div>
+    <div class="pestanas" role="tablist" aria-label="Secciones de la especie" data-i18n-aria-label="comunidad.secciones">
+      <button type="button" role="tab" id="tab-captura" data-tab="captura" aria-controls="panelEspecie" data-i18n="comunidad.tab.captura">📸 Capturas</button>
+      <button type="button" role="tab" id="tab-pregunta" data-tab="pregunta" aria-controls="panelEspecie" data-i18n="comunidad.tab.pregunta">❓ Preguntas</button>
+      <button type="button" role="tab" id="tab-consejo" data-tab="consejo" aria-controls="panelEspecie" data-i18n="comunidad.tab.consejo">🪱 Cebos y consejos</button>
+    </div>
+    <div id="panelEspecie" role="tabpanel" aria-labelledby="tab-captura"></div>
+  </section>
+  <p class="pie-condiciones"><a href="/comunidad-condiciones" id="enlaceCondiciones" data-i18n="comunidad.ver_condiciones">Condiciones de la comunidad</a></p>
+  <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
+</div>
+<nav class="tabs-nav">
+  <a href="/tabla" class="solo-movil" data-vista-inicio="tabla"><span class="icono"><svg class="ico-tabla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><span data-i18n="comun.tab.tabla">Tabla</span></a>
+  <a href="/" class="solo-pc"><span class="icono"><svg class="ico-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span data-i18n="comun.tab.mapa">Mapa</span></a>
+  <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
+  <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
+  <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg><span class="punto-novedades-grupos" id="puntoNovedadesGrupos" hidden></span></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+  <a href="/comunidad" class="activa" aria-current="page"><span class="icono"><svg class="ico-comunidad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8 12.2c1.6-2 4.6-2 6.5 0-1.9 2-4.9 2-6.5 0z"/><path d="M14.5 12.2l2-1.4v2.8z"/></svg><span class="globo-comunidad" data-globo-comunidad hidden></span></span><span data-i18n="comun.tab.comunidad">Comunidad</span></a>
+</nav>
+<script src="/assets/js/errores.js"></script>
+<script type="module" src="/assets/js/comunidad.js"></script>
+<script type="module" src="/assets/js/comunidad-globo.js"></script>
+<script type="module" src="/assets/js/guia.js"></script>
+<script src="/assets/js/vista-inicio.js"></script>
+<script type="module" src="/assets/js/buzon.js"></script>
+</body>
+</html>
