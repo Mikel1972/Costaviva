@@ -62,7 +62,7 @@ test("textos: «Seguimos evolucionando…», índice de mar 0-100 con «no salga
   assert.match(t, /👉 Abrir la Comunidad: https:\/\/costaviva\.org\/comunidad/);
   assert.match(t, /Publica tus capturas desde el diario.*por especie y por zona.*se revisa/);
   assert.match(t, /Podrás quedarte un spot gratis para siempre/);
-  assert.match(t, /No quiero recibir más novedades: https:\/\/costaviva\.org\/baja-novedades\?u=/);
+  assert.match(t, /Darme de baja de las novedades: https:\/\/costaviva\.org\/baja-novedades\?u=/);
   assert.doesNotMatch(t, /^# /m, "el texto plano sin almohadillas");
   assert.equal(es.cabeceras["List-Unsubscribe"], `<${baja}>`);
   assert.equal(es.cabeceras["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
@@ -102,7 +102,7 @@ test("HTML: títulos, botones y la baja en el pie, sin almohadillas ni URLs larg
   const html = htmlDesdeLineas(e.lineas, { idioma: "es", titulo: e.asunto });
   assert.match(html, /<p style="margin:18px 0 4px;[^"]*">🌊 Índice de mar de 0 a 100<\/p>/);
   assert.match(html, /<a href="https:\/\/costaviva\.org\/comunidad"[^>]*>Abrir la Comunidad<\/a>/);
-  assert.match(html, /<a href="https:\/\/costaviva\.org\/baja-novedades\?u=[^"]+"[^>]*>No quiero recibir más novedades<\/a>/);
+  assert.match(html, /<a href="https:\/\/costaviva\.org\/baja-novedades\?u=[^"]+"[^>]*>Darme de baja de las novedades<\/a>/);
   assert.doesNotMatch(html, /># /);
 });
 
@@ -119,7 +119,7 @@ test("baja firmada: solo vale la firma de esa cuenta; apaga en app_metadata", as
   assert.match(llamadas[0].url, new RegExp(`/auth/v1/admin/users/${uid(1)}$`));
   assert.deepEqual(JSON.parse(llamadas[0].opc.body), { app_metadata: { baja_novedades: "2026-12-24T12:00:00.000Z" } });
   assert.equal(await darDeBajaNovedades({ CRON_SECRET: SECRETO, SUPABASE_SERVICE_ROLE_KEY: "k" }, uid(2), f, fetchImpl), false);
-  assert.match(paginaBajaNovedades(true, "pt"), /não lhe enviaremos mais emails de novidades/);
+  assert.match(paginaBajaNovedades(true, "pt"), /cancelámos a receção das novidades/);
   for (const r of ["/novedades-envio-unico", "/baja-novedades"]) assert.equal(esRutaPermitida(r), true, r);
 });
 
@@ -190,4 +190,29 @@ test("workflow: solo a mano, contar → enviar escribiendo «enviar»; ningún c
   assert.match(wf, /default: "contar"/);
   const notificar = readFileSync(new URL("../.github/workflows/notificar-altas.yml", import.meta.url), "utf8");
   assert.doesNotMatch(notificar, /novedades-envio-unico/);
+});
+
+// Regla de Mikel (2026-12-24): nunca frases en negativo en estos emails ni
+// en sus páginas (bienvenida, novedades, «¿No quieres seguir gratis…?» —la
+// pregunta de su asunto es suya— y /mar-bueno-si).
+import { emailBienvenida } from "../functions/avisar-fin-prueba.js";
+import { emailOfertaSpotGratis, paginaBajaSpotGratis, paginaEnlaceNoValido } from "../functions/_lib/spot-gratis.js";
+import { paginaPregunta, paginaHecho, paginaSinSpot, paginaYaActivo, paginaNoValido } from "../functions/_lib/mar-bueno-si.js";
+test("sin frases en negativo: ni «No quiero», ni «no se cobra/borra», ni «Ahora no» (es/en/pt)", () => {
+  const NEGATIVO = /No quiero|I don't|Não quero|no se cobra|no se borra|nothing is (charged|deleted)|não se (cobra|apaga)|Ahora no|Not now|Agora não|no te enviaremos|won't send|will not send|não lhe enviaremos|no es válido|not valid|não é válido|no tienes que|don't need to|não precisa/i;
+  const TOKEN_X = "3f2b8c1e-9a7d-4e21-b0c4-5d6e7f8a9b0c";
+  const baja = enlaceBajaNovedades(uid(1), "a".repeat(32), "es");
+  const spot = { slug: "mundaka", nombre: "Mundaka" };
+  for (const l of ["es", "en", "pt"]) {
+    const textos = [
+      emailBienvenida("2027-01-07T10:00:00Z", l, "https://costaviva.org/mar-bueno-si?t=x").cuerpo,
+      textoDesdeLineas(emailNovedades({ idioma: l, tipo: "prueba", conSpotGratis: true, conEscamas: true, baja }).lineas),
+      emailOfertaSpotGratis({ tipo: "unico", idioma: l, token: TOKEN_X, spot }).cuerpo,
+      emailOfertaSpotGratis({ tipo: "fin", idioma: l, token: TOKEN_X, spot }).cuerpo,
+      paginaPregunta({ idioma: l, token: TOKEN_X, spot, nuevoFavorito: true }), paginaHecho({ idioma: l, spot }),
+      paginaSinSpot({ idioma: l }), paginaYaActivo({ idioma: l, spot }), paginaNoValido(l),
+      paginaBajaNovedades(true, l), paginaBajaNovedades(false, l), paginaBajaSpotGratis(true, l), paginaBajaSpotGratis(false, l), paginaEnlaceNoValido(l),
+    ];
+    for (const t of textos) assert.doesNotMatch(t, NEGATIVO, `${l}: ${(t.match(NEGATIVO) || [])[0]}`);
+  }
 });
