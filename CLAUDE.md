@@ -336,6 +336,84 @@ talla, cebo y fecha se leen de `public.capturas`.
   `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
   las capturas de pantalla).
 
+## Escamas: concurso por méritos de la Comunidad (2026-12-24, Mikel: «Si»; PR sin fusionar, migración SIN aplicar, APAGADO)
+
+Nombre: «Escamas» (en «Scales», pt «Escamas»). Concurso **por méritos, sin
+sorteo**, para mayores de 18 con el email confirmado. Interruptor
+`ESCAMAS_ACTIVO` (Cloudflare Pages, solo el texto `true`; apagado por
+defecto): apagado, la app no enseña nada (`/escamas` → `{activo:false}`), no
+se guarda la verificación y `/escamas-calcular` responde «apagado».
+
+- **Puntos, SOLO en el servidor** (`functions/escamas-calcular.js`, llamado
+  por `notificar-altas.yml` cada 30 min con `X-Cron-Secret`; reglas puras en
+  `assets/js/escamas-logica.js`, las mismas del cliente y los tests). Captura
+  aprobada +10; «Verificada ✓» +10; primera de esa especie en su zona ese mes
+  +10; respuesta marcada «Útil» por otro +3; cada «¡Buena!» recibido +1 (máx.
+  10 por captura, solo de otros concursantes); amigo de «Invita a un amigo»
+  (tabla `referidos`) que confirma el email +20; denuncia confirmada (captura
+  denunciada y rechazada) −50 y ese mes no puntúa. **Devolver al agua NO da
+  escamas** (Mikel, 24/12: no se puede verificar): solo la insignia
+  «🌊 Devuelta» (`capturas.devuelta`). Solo puntúa lo aprobado por Mikel y lo
+  publicado tras aceptar las bases. Se consolida a los 7 días de aprobada sin
+  denuncias pendientes («Mantener» vuelve a fijar `moderado_en`).
+- **Verificación sin IA**: el cliente lee el EXIF de la foto ORIGINAL antes
+  de recodificarla (`indicadoresFoto` en `assets/js/escamas.js`) y manda a
+  `/comunidad-publicar` solo `escamas: {fecha_ok, lat, lon, dhash}`; el
+  servidor calcula la distancia a la costa con la tierra de OSM
+  (`assets/datos/tierra/*.geojson`, `distanciaCostaKm`) y guarda solo la
+  distancia, nunca el punto. dHash de 64 bits de la foto recodificada;
+  Hamming ≤ 6 con otra (`escamas_foto_parecida`, `bit_count`) = repetida: no
+  puntúa y sale «⚠️ Foto repetida» en el email de moderación.
+- **Premios**: Marinero 100 (1 mes) y Patrón 300 (3) se conceden solos;
+  Capitán 1.000 (1 año), ranking mensual (3 primeros por país es/pt/nz, 1
+  mes, desde el día 8 del mes siguiente), anual (el primero, 1 año, desde el
+  8 de enero) y récord anual por especie y país (1 año) mandan un email a
+  `ADMIN_EMAIL` con «Revisar y conceder» → `/escamas-conceder?id&t&a` (token
+  de `escamas_premios`; GET enseña sus capturas, POST concede). Guarda: >30
+  premios nuevos de golpe = ninguno; ≤10 concesiones/emails por pasada
+  (subpeticiones).
+- **Premium regalado = invitación del 100 %** (`escamas_conceder()` crea una
+  fila en `public.invitaciones` con `acceso_hasta` = max(ahora, fin de prueba,
+  invitación en vigor) + meses): `mi_estado_suscripcion()` NO cambia (por eso
+  no choca con la PR del spot gratis). Admin, acceso permanente o invitación
+  para siempre → `no_aplica`. **Si paga (Stripe o Bizum en vigor) → `credito`**:
+  no se toca Stripe ni se cobra; el cálculo lo reintenta y se concede cuando
+  deje de pagar. Las invitaciones que acaban antes quedan con
+  `aviso_fin_enviado_en` para que no avisen «tu acceso termina». Email al
+  ganador en es/en/pt (`emailPremioUsuario`). Salen en la lista de
+  invitaciones de admin con la nota «Escamas: …».
+- **Récord por especie (kg), por país** (ampliación de Mikel): «🏆 Competir
+  por el récord» al publicar: foto publicada con cinta/regla/tabla de medir +
+  foto de la báscula (se sube a `comunidad-fotos/<uid>/bascula-…`, nunca se
+  muestra) + largo y peso. `/identificar-captura` con `modo: "record"`
+  (mismo Haiku 5.5 esfuerzo low, mismos topes y `uso_claude`; sin exigir
+  suscripción: es del concurso) descarga las fotos del bucket con
+  service_role y la IA solo LEE (especie, cinta, báscula, cara); el veredicto
+  es `veredictoRecord()` sin IA: especie, largo ±2 cm, báscula ±0,05 kg, peso
+  vs W=a·L^b ±25 %, foto «Verificada ✓», sin cara. Captura y suelta: sin
+  báscula, peso calculado. `assets/datos/peso-longitud.json` está **VACÍO a
+  propósito**: solo parámetros comprobados en el artículo (IEO, CSIC/Scientia
+  Marina, papers; nunca FishBase/FAO/competidores, lo vigila el test); sin
+  ellos esa especie compite solo por largo. Récord del mes = sello sin premio.
+  Conjunto dorado: `test/golden-records.test.js` (añade un caso por cada error real).
+- **Pantallas** (`assets/js/comunidad.js` + `escamas.js`): contador
+  «🐟 120 escamas · Marinero» con barra; «Participar» con la casilla «Acepto
+  las bases de Escamas y soy mayor de 18» (`escamas_aceptar_bases`, exige email
+  confirmado); vistas Ranking y Récords (país y mes/año, `?vista=`); en cada
+  tarjeta sellos y «👏 ¡Buena!»/«👍 Útil» (`escamas_sellos`, una llamada).
+  Bases: `/escamas-bases`, `/en/scales-rules`, `/pt/regras-escamas`
+  (`VERSION_BASES`).
+- **SQL** `supabase/migrations/20261224150000_escamas.sql` (requiere la de
+  la Comunidad): 7 tablas `escamas_*` con RLS y SIN policies (baseline y
+  `pruebas-rls/config.sql` en la misma PR); la app solo por funciones definer
+  que exponen apodo, país, escamas y nivel. Probada en local (Postgres 16 con
+  stubs) y con `probar` (rollback).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar ANTES la de la
+  Comunidad y luego esta (`aplicar-migraciones.yml`, input `migracion` con las
+  dos); (2) `ESCAMAS_ACTIVO=true` en Production y redeploy (trampa 1).
+  Tests: `test/escamas.test.js`, `test/golden-records.test.js`,
+  `test/navegador/escamas.test.mjs` (`CAPTURAS_ESCAMAS=<carpeta>`).
+
 ## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
 
 Segundo con pesca y primero de Galicia, con el motor del Cap de Creus

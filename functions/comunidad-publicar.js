@@ -18,7 +18,9 @@ export async function onRequestPost({ request, env }) {
   try { cuerpo = await request.json(); } catch { return new Response(JSON.stringify({ error: "json" }), { status: 400, headers: cab }); }
   try {
     const especiesDatos = await leerAssetJson(env, new URL("/assets/datos/especies.json", request.url).toString());
-    const r = await publicar({ env, user: sesion.user, cuerpo, db: clienteServicio(env), especiesDatos, origen: new URL(request.url).origin });
+    // Tierra de OSM para la distancia a la costa de «Verificada ✓» (Escamas).
+    const cargarTierra = (region) => leerAssetJson(env, new URL(`/assets/datos/tierra/${region === "nz" ? "nz" : "es"}.geojson`, request.url).toString());
+    const r = await publicar({ env, user: sesion.user, cuerpo, db: clienteServicio(env), especiesDatos, origen: new URL(request.url).origin, cargarTierra });
     return new Response(JSON.stringify(r.body), { status: r.status, headers: cab });
   } catch (e) {
     console.error("comunidad-publicar:", String(e.message || e));

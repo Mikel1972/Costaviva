@@ -53,7 +53,7 @@ jobs:
       # se podría mandar algún email dos veces. Un reintento tras un 1101/1102
       # no añade riesgo: cada email se marca solo tras confirmarlo Resend, y
       # lo que quedara a medias lo recogería igual la pasada siguiente.
-      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /recordar-confirmacion y /avisar-finde
+      - name: Llamar a /notificar-altas, /avisar-fin-prueba, /avisar-consejos-prueba, /escamas-calcular, /recordar-confirmacion y /avisar-finde
         run: |
           llamar() {
             for intento in 1 2; do
@@ -78,6 +78,9 @@ jobs:
           # avisar-fin-prueba. Apagado (200 "apagado") mientras
           # CONSEJOS_PRUEBA_ACTIVO no sea "true" en Cloudflare.
           llamar avisar-consejos-prueba || fallo=1
+          # Escamas (2026-12-24): puntos, niveles y premios. Apagado
+          # (ESCAMAS_ACTIVO) responde 200 «apagado» sin leer nada.
+          llamar escamas-calcular || fallo=1
           # Recordatorio a las altas por email sin confirmar (2026-12-22): a las
           # 2 h y, si sigue sin confirmar, otro ~24 h después. Apagado con
           # RECORDATORIO_CONFIRMACION_ACTIVO=false en Cloudflare. Solo recuentos.
