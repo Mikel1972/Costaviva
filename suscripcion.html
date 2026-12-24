@@ -412,6 +412,7 @@
 
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { desdeSuscripcion } from "/assets/js/desde-suscripcion.js";
 import { enlaceAmigo, enlaceWhatsapp, mensajeParaCompartir, textoResumen, REGLAS } from "/assets/js/invitar-amigo.js";
 import { VERSION as VERSION_ACEPTACION, textoAceptacion, textoSiCerramos, idiomaAceptacion } from "/assets/js/consentimiento.js";
 import { opcionesPaises, paisResidenciaValido, motivoBizumResidencia } from "/assets/js/pais-residencia.js";
@@ -793,7 +794,8 @@ async function iniciar() {
   }
   window.quitarPantallaInicio();
   cajaEl.style.display = "block";
-  registrarEvento("ver_suscripcion");
+  // Desde qué muro o pantalla llega (medición, 2026-12-24).
+  registrarEvento("ver_suscripcion", { desde: desdeSuscripcion({ search: location.search, referrer: document.referrer, host: location.hostname }) });
 
   const query = new URLSearchParams(window.location.search);
   if (query.get("exito") === "1") {

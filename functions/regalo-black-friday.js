@@ -91,7 +91,7 @@ export async function onRequestPost({ request, env }) {
     const e = emailInvitacion(inv, { quienInvita: QUIEN });
     const minus = (t) => t.replace(/porque Un compañero/g, "porque un compañero");
     const [asunto, texto, html] = [e.asunto, minus(e.texto), minus(e.html)];
-    const envio = await enviarEmail(env, { to: email, subject: `🎁 ${asunto.replace(/\(gratis\)$/, "(1 año gratis)")}`, text: texto, html });
+    const envio = await enviarEmail(env, { to: email, subject: `🎁 ${asunto.replace(/\(gratis\)$/, "(1 año gratis)")}`, text: texto, html, campana: "regalo-black-friday" });
     // Solo se marca enviado tras el 2xx de Resend (comun emails.md E8).
     if (envio.ok) await c.db(`invitaciones?id=eq.${inv.id}`, { method: "PATCH", body: { email_enviado_en: new Date().toISOString() } });
     return json({ ok: true, email, email_enviado: envio.ok }, 201);

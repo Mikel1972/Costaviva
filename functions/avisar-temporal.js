@@ -88,7 +88,7 @@ export async function ejecutarAvisoTemporal({
   // Muestra a una sola dirección: ni usuarios ni base de datos.
   if (prueba !== null) {
     const { asunto, html, texto } = emailTemporal(aviso, { idioma: cuerpo.idioma, ahora });
-    const envio = await enviar(env, { to: prueba, subject: `[PRUEBA] ${asunto}`, html, text: texto });
+    const envio = await enviar(env, { to: prueba, subject: `[PRUEBA] ${asunto}`, html, text: texto, campana: "temporal" });
     if (!envio.ok) return { status: 502, cuerpo: { prueba: true, enviado: false, id: aviso.id } };
     return { status: 200, cuerpo: { prueba: true, enviado: true, id: aviso.id } };
   }
@@ -125,7 +125,7 @@ export async function ejecutarAvisoTemporal({
       const reserva = await rr.json();
       if (!reserva) { resultado.ya_avisados++; continue; }
       const { asunto, html, texto, cabeceras } = emailTemporal(aviso, { idioma: c.idioma, favoritos: c.spots || [], token: c.token, ahora });
-      const envio = await enviar(env, { to: c.email, subject: asunto, html, text: texto, headers: cabeceras });
+      const envio = await enviar(env, { to: c.email, subject: asunto, html, text: texto, headers: cabeceras, campana: "temporal" });
       if (!envio.ok) {
         // El detalle de Resend se queda en el log de email.js (puede llevar el email).
         const a = await rpc("anular_reserva_aviso_temporal", { p_user_id: c.id, p_temporal: aviso.id, p_reserva: reserva });

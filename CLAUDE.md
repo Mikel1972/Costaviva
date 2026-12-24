@@ -6,6 +6,73 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Medición de los emails, bienvenida con «¿Te avisamos…?» y envíos únicos de novedades (2026-12-24, Mikel: «Lanza todo»)
+
+Sin SQL nuevo (todo con service_role por REST o la API de admin de Auth).
+
+- **utm en todos los emails a usuarios**: `enviarEmail(env, { …, campana })`
+  (`functions/_lib/utm.js`) añade `utm_source=email&utm_medium=email&
+  utm_campaign=<campana>` a cada enlace a costaviva.org del texto y del HTML;
+  no toca `/baja-*`, enlaces ya etiquetados, otros dominios ni las cabeceras
+  (List-Unsubscribe). Campañas: bienvenida, recordatorio-prueba, fin-prueba,
+  spot-gratis-fin/-unico/-recordatorio, consejos-dia3/-dia10, mar-bueno,
+  temporal, recordar-confirmacion, invitacion, pago, renovacion,
+  renovacion-bizum, cambio-zona, cuenta-inactiva, cuenta-borrada,
+  acceso-permanente, fin-invitacion, novedades-2026-12. **Envío nuevo a un
+  usuario = con `campana`** (`test/medicion-emails.test.js` lo exige; los
+  avisos al admin y el SOS, no). `/spot-gratis` y `/mar-bueno-si` pasan los
+  utm a la app.
+- **HTML de los emails de texto**: `functions/_lib/email-html.js`
+  (`htmlDesdeLineas`: «👉 Etiqueta: URL» = botón, «Etiqueta: URL» = enlace,
+  «# Título», «—» = pie; `textoDesdeLineas` quita las almohadillas). Lo usan
+  la bienvenida, el spot gratis (día 14 y único) y las novedades.
+- **Alta con Google conserva la fuente**: antes 28 de 29 altas con Google del
+  último mes quedaban `desconocido` en `origen_altas` (la cuenta se crea en la
+  vuelta de OAuth sin metadatos). `login.html` guarda el origen antes de ir a
+  Google (`guardarOrigenAntesDeOAuth`, localStorage `costaviva.origenOAuth`,
+  1 h, en la política de cookies), al volver lo escribe en `user_metadata`
+  (origen y ref) y llama a `/origen-alta` (sesión; solo su fila, solo si sigue
+  `desconocido` y la cuenta tiene < 1 h; valores de las listas de origen.js).
+  Los referidos con Google siguen sin la fila de `referidos` (trigger al
+  insertar el perfil): pendiente si hace falta.
+- **Eventos**: `ver_suscripcion` lleva `{desde}` (`assets/js/desde-suscripcion.js`:
+  `?desde=` de una lista cerrada que ponen todos los enlaces y muros de la app
+  —menu, aviso-prueba, ficha, hoja, hoja-candado, hoja-7dias, hoja-pez,
+  popup-bienvenida, muro-diario/alarma/grupos, amigo, cinta-bf—, si no
+  `email:<campaña>`, `pagina:<x>` por el referrer o `directo`). `abrir_ficha`
+  ({tipo: spot, slug} o {tipo: propio}) una vez por spot y minuto en
+  `abrirPanel`; está en `EVENTOS_PASIVOS` (no cambia la activación).
+- **Experimento 1, bienvenida con «¿Te avisamos cuando haya buena mar en tu
+  spot?»** (con `AVISO_MAR_BUENO_ACTIVO=true` y si aún no lo tiene): botón a
+  `/mar-bueno-si?t=<aviso_mar_bueno_token>` (`functions/mar-bueno-si.js`).
+  El GET solo enseña la pregunta y el spot (primer favorito o el más cercano
+  a su base ≤ 40 km); **se activa únicamente con el POST de «Sí, avisadme»**
+  (consentimiento explícito; los antivirus que abren enlaces no activan nada):
+  guarda el favorito si no tenía, `aviso_mar_bueno=true` con
+  `aviso_mar_bueno_consentido_en`. Eventos `email_mar_bueno_vista` y
+  `aviso_mar_bueno_si` / `marcar_favorito` con `origen: "email_bienvenida"`.
+  Medir: % de bienvenidas (`bienvenida_email_en` desde el 24/12) con
+  `aviso_mar_bueno_si` de ese origen, y % de ellas con algún evento entre el
+  día 1 y el 7 tras el alta. Tests: `test/mar-bueno-si.test.js`.
+- **Novedades, envío único y a mano** (`novedades-envio-unico.yml`: contar →
+  enviar escribiendo «enviar»; nunca cron). «Seguimos evolucionando para que
+  Costaviva te sea aún más útil» (es/en/pt): índice de mar 0-100 con «no
+  salgas», la Comunidad, **las Escamas solo con `ESCAMAS_ACTIVO=true`** y, a
+  quien está en la prueba con `SPOT_GRATIS_ACTIVO=true`, el spot gratis al
+  acabarla. A quién (`elegirNovedades`): email confirmado, en la prueba (14
+  días desde `perfiles.creado_en`) o con suscripción trialing/active (Bizum
+  en vigor); nunca borradas, bloqueadas, pausadas, el admin y sus alias, ni
+  quien tenga cualquier `*_baja_en` o `app_metadata.baja_novedades`. Apunta
+  `app_metadata.novedades.<ID>` tras Resend (E8); guarda de 80. Baja en un
+  clic firmada (HMAC con `CRON_SECRET`, `/baja-novedades`, List-Unsubscribe).
+  Para otro envío, otro `ID_NOVEDADES` y textos nuevos. Test:
+  `test/novedades.test.js`.
+- **«¿No quieres seguir gratis, con funciones limitadas, para siempre?»**: el
+  envío único del spot gratis (`spot-gratis-envio-unico.yml`) cambió asunto y
+  primera línea (estilo de Mikel) y ahora lleva HTML y baja en un clic (la
+  del recordatorio, `/baja-spot-gratis`).
+- Navegador: `test/navegador/emails-novedades.test.mjs`
+  (`CAPTURAS_EMAILS=<carpeta>`).
 ## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
 
 Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).

@@ -38,7 +38,7 @@ window.quitarPantallaInicio?.();
 
 // --- Cabecera (como en grupos.html) ---------------------------------------------
 supabase.rpc("es_admin").then(({ data, error }) => { if (!error && data === true) $("enlaceAdmin").style.display = "flex"; }).catch(() => {});
-$("btnMiSuscripcion").addEventListener("click", () => { window.location.href = "/suscripcion.html"; });
+$("btnMiSuscripcion").addEventListener("click", () => { window.location.href = "/suscripcion.html?desde=menu"; });
 $("btnCerrarSesion").addEventListener("click", async (e) => { e.preventDefault(); await supabase.auth.signOut(); window.location.href = "/login.html"; });
 $("btnCuentaMenu").addEventListener("click", (e) => { e.stopPropagation(); $("cuentaMenuDropdown").classList.toggle("visible"); });
 document.addEventListener("click", () => $("cuentaMenuDropdown").classList.remove("visible"));
