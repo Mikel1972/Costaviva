@@ -113,6 +113,72 @@ export const REELS_PESCA = {
     // ocre, y ninguna en el 20 % de abajo (pastilla y contador).
     css: ".et .txt { font-size: 21px !important; padding: 5px 13px !important; border: 2px solid var(--ocre) !important; } .et .txt small { font-size: 19px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; } #etiquetas { clip-path: inset(0 0 20% 0); }",
   },
+  // Rías Baixas (2026-12-24, semana del 28/12): el segundo con pesca y el
+  // primero de Galicia. El accidente principal es la ría de Vigo: la cámara
+  // sale de Vigo por la ría hasta la boca, junto a las Cíes, y sube por fuera
+  // hasta Ons y la ría de Pontevedra; cada cartel sale al pasar por su sitio.
+  // Sin datos nuevos de la red (EMODnet Seabed Habitats y Overpass no
+  // contestaban): el fondo y la orilla salen de assets/datos/tipo-fondo.json
+  // (EUSeaMap 2025 y OSM, ya calculados por tipo-fondo.mjs para los spots).
+  "rias-baixas": {
+    gancho: "Vaciamos el mar en las Rías Baixas: dónde buscar los peces",
+    ganchoBr: "Vaciamos el mar<br>en las Rías Baixas: dónde<br>buscar los peces",
+    ganchoSub: "según nuestros datos",
+    resumen: "Lubina, besugo, maragota, sargo y rodaballo",
+    resumenBr: "Lubina, besugo, maragota,<br>sargo y rodaballo",
+    resumenSub: "cada una en su fondo",
+    pastilla: "Mándaselo a quien pesca contigo",
+    // Preferencia de Mikel (24/12): la pastilla, dentro de la banda del gancho
+    // (no tapa el mapa ni los carteles). La entrada de los carteles a 1,6x con
+    // rebote la hace grabar-reel.mjs para todos los reels de pesca.
+    pastillaTop: 600,
+    cierre: { texto: "Mira cuándo hay buena mar en tu spot", ocre: "Enlace en la bio" },
+    // Vaciado 0-4 s por la ría de Vigo; 4-12,5 s, la boca, el veril frente a
+    // las Cíes, Ons y Sanxenxo; cierre 12,5-14,5 s encima del relieve.
+    tiempos: { gancho: [0, 6], pastilla: [2, 5], resumen: [6, 12.5], vaciar: [0, 4], vacio: [4, 12.5], cierre: [12.5, 14.5], duracion: 14.5 },
+    nivelInicial: -20,
+    // Portada: el veril frente a las Cíes ya al aire, con el gancho entero.
+    portada: 5.3,
+    ocultar: ["Vigo", "Cangas", "Sanxenxo", "Veril de 100 m"], // Cangas: la tapaba la pastilla
+    marcas: [
+      {
+        texto: "Vigo: boca del río Lagares", sub: "→ lubina",
+        x: 37.46, y: -6.86, alt_m: 0, lat: 42.238, lon: -8.72, especies: ["lubina"], desde: 0, hasta: 12.5,
+        fuente: "Río Lagares, «Desembocadura (Ría de Vigo)» (assets/datos/rios.json, el punto del fichero); lubina: hábitat «desembocaduras» de su ficha (especies.json, app_index)",
+      },
+      {
+        texto: "Frente a las Cíes, a 100 m: veril", sub: "→ besugo",
+        x: 16.47, y: -8.85, alt_m: -102, lat: 42.22, lon: -8.975, especies: ["besugo"], desde: 4.6, hasta: 6.7, // se quita antes de pasar por encima del contador
+        fuente: "Primer punto de más de 100 m al oeste de las Cíes en la rejilla de la zona (EMODnet DTM 2024, −102 m); besugo: hábitat «veriles y cañones submarinos» (especies.json, guía de la Generalitat 2021) y presente en atlantico_norte",
+      },
+      {
+        texto: "Illa de Ons: orilla de roca", sub: "→ maragota y sargo",
+        x: 20.24, y: 9.16, alt_m: 0, lat: 42.38288, lon: -8.92923, especies: ["maragota", "sargo"], desde: 7.6, hasta: 12.5,
+        fuente: "Orilla de roca en el spot ons (assets/datos/tipo-fondo.json: orilla «roca», OpenStreetMap, ODbL); regla experta orilla_roca_espuma (sargo, maragota…) y sustrato roca de las dos fichas (especies.json; maragota: IEO, Labrus en Galicia)",
+      },
+      {
+        texto: "Sanxenxo: fondo de arena", sub: "→ rodaballo",
+        x: 30.23, y: 11.07, alt_m: 0, lat: 42.40015, lon: -8.80785, especies: ["rodaballo"], desde: 9.8, hasta: 12.5,
+        fuente: "77 % de arena a 500 m de la orilla y 71 % a 1 km en el spot sanxenxo (assets/datos/tipo-fondo.json, EUSeaMap 2025, EMODnet Seabed Habitats, CC BY 4.0); rodaballo: sustrato arena («Fondos de arena, también playas», especies.json)",
+      },
+    ],
+    // [t, x, y, d, elev, rumbo]: norte arriba siempre (girando se perdía la
+    // orientación entre las dos rías). De Vigo por la ría hacia la boca, el
+    // veril frente a las Cíes, por fuera hacia el norte hasta Ons y la ría de
+    // Pontevedra, y se separa para ver las dos rías juntas.
+    camara: [
+      [0, 33, -6, 40, 55, 0],
+      [1.6, 29, -6.5, 36, 53, 0],
+      [3.2, 24, -7.2, 32, 50, 0],
+      [4.6, 19, -6.5, 30, 48, 0],
+      [6.3, 18, -2.5, 30, 47, 0],
+      [8, 20, 9.5, 30, 47, 0],
+      [10, 26, 13, 30, 47, 0],
+      [12.5, 27, 8, 42, 49, 0],
+      [14.5, 27, 5, 52, 50, 0],
+    ],
+    css: ".et .txt { font-size: 19px !important; padding: 4px 12px !important; } .et .txt small { font-size: 17px !important; font-weight: 700 !important; color: var(--ocre) !important; } .et.pueblo .txt { font-size: 15px !important; }",
+  },
 };
 
 // Guion para grabar-reel.mjs: t (s) → { nivel, x, y, d, elev, rumbo }.

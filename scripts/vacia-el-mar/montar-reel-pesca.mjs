@@ -52,11 +52,11 @@ body{margin:0;width:1080px;height:1920px;background:transparent;position:relativ
 .velo{position:absolute;inset:0;background:rgba(6,12,38,.7)}`;
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/&lt;br&gt;/g, "<br>");
 // El gancho, partido a mano en tres líneas (la frase exacta de Mikel).
-const gancho = c.gancho.replace(/^(Vaciamos el mar en el) (Cap de Creus:) (dónde) (buscar los peces)$/, "$1<br>$2 $3<br>$4");
+const gancho = c.ganchoBr || c.gancho.replace(/^(Vaciamos el mar en el) (Cap de Creus:) (dónde) (buscar los peces)$/, "$1<br>$2 $3<br>$4");
 const capas = [
   { nombre: "gancho", desde: T.gancho[0], hasta: T.gancho[1], fijo: true, html: `<div class="banda"></div><div class="c t">${esc(gancho)}<div class="o">${esc(c.ganchoSub)}</div></div>` },
-  { nombre: "pastilla", desde: T.pastilla[0], hasta: T.pastilla[1], html: `<div class="pastilla">${esc(c.pastilla)}</div>` },
-  { nombre: "resumen", desde: T.resumen[0], hasta: T.resumen[1], html: `<div class="banda"></div><div class="c t">${esc(c.resumen.replace(", sepia,", ", sepia,<br>"))}<div class="o">${esc(c.resumenSub)}</div></div>` },
+  { nombre: "pastilla", desde: T.pastilla[0], hasta: T.pastilla[1], html: `<div class="pastilla"${c.pastillaTop ? ` style="top:${c.pastillaTop}px"` : ""}>${esc(c.pastilla)}</div>` },
+  { nombre: "resumen", desde: T.resumen[0], hasta: T.resumen[1], html: `<div class="banda"></div><div class="c t">${esc(c.resumenBr || c.resumen.replace(", sepia,", ", sepia,<br>"))}<div class="o">${esc(c.resumenSub)}</div></div>` },
   { nombre: "cierre", desde: T.cierre[0], hasta: T.cierre[1], html: `<div class="velo"></div><div class="c t" style="top:560px;font-size:100px">${esc(c.cierre.texto.replace(/^(Mira cuándo hay) (buena mar) (en tu spot)$/, "$1<br>$2<br>$3"))}</div><div class="c t" style="top:1080px;font-size:104px;color:#F2AE00">${esc(c.cierre.ocre)}</div>` },
 ];
 

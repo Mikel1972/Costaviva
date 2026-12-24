@@ -744,3 +744,72 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
   // Las etiquetas de la página que se ocultan existen.
   for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
 });
+
+// Rías Baixas (2026-12-24): el segundo «Vacía el mar» con pesca, el primero de
+// Galicia, con el mismo motor que el Cap de Creus: la cámara recorre la ría de
+// Vigo hasta la boca y sube por fuera hasta Ons y la ría de Pontevedra; cada
+// cartel sale al pasar por su sitio y lo respaldan nuestros datos.
+test("Rías Baixas: reel de pesca con la cámara por la ría y carteles de nuestros datos", () => {
+  const D = zona("rias-baixas"), c = REELS_PESCA["rias-baixas"], G = guionPesca("rias-baixas"), T = c.tiempos, v = { x: 0, y: 0, d: 100 };
+  const E = JSON.parse(leer("assets/datos/especies.json"));
+  const F = JSON.parse(leer("assets/datos/tipo-fondo.json")).spots;
+  const R = JSON.parse(leer("assets/datos/rios.json")).rios;
+  const ficha = (id) => E.especies.find((e) => e.id === id);
+  assert.equal(c.gancho, "Vaciamos el mar en las Rías Baixas: dónde buscar los peces");
+  assert.equal(c.ganchoBr.replace(/<br>/g, " "), c.gancho);
+  assert.equal(c.resumenBr.replace(/<br>/g, " "), c.resumen);
+  // Preferencias de Mikel (24/12): carteles que entran a 1,6x con rebote en 0,4 s
+  // y la pastilla dentro de la banda del gancho (no tapa el mapa ni los carteles).
+  assert.ok(c.pastillaTop >= 560 && c.pastillaTop <= 620);
+  assert.match(leer("scripts/vacia-el-mar/grabar-reel.mjs"), /1 \+ 0\.6 \* Math\.exp/);
+  assert.match(leer("scripts/vacia-el-mar/montar-reel-pesca.mjs"), /c\.pastillaTop/);
+  assert.doesNotMatch(JSON.stringify(c), /esconden|golfo de Vizcaya|mar vasco|agua tomada/i);
+  assert.equal(T.gancho[0], 0);
+  assert.ok(T.pastilla[0] >= 2 && T.pastilla[1] <= 5);
+  assert.ok(T.cierre[1] - T.cierre[0] <= 2 && T.cierre[1] === T.duracion && T.duracion <= 25);
+  const e0 = G.guion(0, v, D);
+  assert.ok(e0.nivel <= -15 && e0.nivel > -30, "fotograma 0: mar ya bajando");
+  let previo = e0;
+  for (let i = 1; i <= Math.round(T.duracion * 30); i++) {
+    const t = i / 30, e = G.guion(t, v, D);
+    if (t <= T.vaciar[1]) assert.ok(e.nivel < previo.nivel, `t=${t.toFixed(2)}: el mar baja`);
+    const mov = Math.hypot(e.x - previo.x, e.y - previo.y) + Math.abs(e.d - previo.d);
+    assert.ok(mov > 0.005, `t=${t.toFixed(2)}: la cámara se mueve (${mov.toFixed(4)} km)`);
+    assert.ok(Math.abs(e.rumbo) < 1, `t=${t.toFixed(2)}: norte arriba`);
+    assert.ok(Math.abs(e.x) < D.ancho_km / 2 && Math.abs(e.y) < D.alto_km / 2);
+    previo = e;
+  }
+  // La ría de Vigo: de Vigo hacia la boca (al oeste) en el vaciado.
+  assert.ok(G.guion(0, v, D).x - G.guion(T.vaciar[1], v, D).x > 10, "recorre la ría hacia la boca");
+  let antes = -1;
+  for (const m of c.marcas) {
+    const z = alturaZona(D, m.x, m.y);
+    if (m.alt_m >= 0) assert.ok(z > -2, `${m.texto}: en la orilla (${z.toFixed(1)} m)`);
+    else assert.ok(Math.abs(z - m.alt_m) < 5, `${m.texto}: ${m.alt_m} m y la zona da ${z.toFixed(1)} m`);
+    const n = /a (\d+) m/.exec(m.texto);
+    if (n) assert.equal(Number(n[1]), Math.round(Math.abs(m.alt_m) / 10) * 10, m.texto);
+    const t = momentoEtiqueta("rias-baixas", m, D.min_m);
+    assert.ok(t >= antes && t < T.cierre[0] - 2, `${m.texto}: sale a ${t.toFixed(2)} s`);
+    antes = t;
+    const e = G.guion(t, v, D);
+    assert.ok(Math.hypot(e.x - m.x, e.y - m.y) < e.d / 3, `${m.texto}: a la vista al salir`);
+    assert.ok(m.fuente && m.especies.length && m.hasta <= T.cierre[0] && m.hasta - t >= 1.8, m.texto);
+    for (const id of m.especies) assert.ok(ficha(id)?.presencia?.atlantico_norte, `${id}: en Galicia (atlantico_norte)`);
+  }
+  assert.equal(momentoEtiqueta("rias-baixas", c.marcas[0], D.min_m), 0, "la primera etiqueta, en el fotograma 0");
+  // Cada cartel, con su dato.
+  const lagares = R.find((r) => r.rio === "Lagares").puntos.at(-1);
+  assert.ok(lagares.lat === c.marcas[0].lat && lagares.lon === c.marcas[0].lon && /Ría de Vigo/.test(lagares.tramo));
+  assert.match(ficha("lubina").habitat.valor, /desembocaduras/);
+  assert.match(ficha("besugo").habitat.valor, /veriles/);
+  assert.equal(F.ons.orilla.tipo, "roca");
+  const roca = E.reglas_expertas.reglas.find((r) => r.id === "orilla_roca_espuma");
+  assert.ok(["maragota", "sargo"].every((id) => roca.ambito.especies.includes(id) && ficha(id).sustrato.preferido.includes("roca")));
+  assert.ok(F.sanxenxo.fondo_500.arena >= 0.7 && F.sanxenxo.fondo_1000.arena >= 0.7);
+  assert.ok(ficha("rodaballo").sustrato.preferido.includes("arena"));
+  const especies = c.marcas.flatMap((m) => m.especies).map((id) => ficha(id).nombres.es.split(" ")[0].toLowerCase());
+  assert.equal(c.resumen.toLowerCase(), `${especies.slice(0, -1).join(", ")} y ${especies.at(-1)}`);
+  const p = portadaPescaMs("rias-baixas") / 1000;
+  assert.ok(p > momentoEtiqueta("rias-baixas", c.marcas[1], D.min_m) && p < T.gancho[1] - 0.3);
+  for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
+});

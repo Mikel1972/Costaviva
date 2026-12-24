@@ -179,6 +179,33 @@ talla, cebo y fecha se leen de `public.capturas`.
   `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
   las capturas de pantalla).
 
+## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
+
+Segundo con pesca y primero de Galicia, con el motor del Cap de Creus
+(`REELS_PESCA["rias-baixas"]` en `scripts/vacia-el-mar/pesca.mjs`; misma
+grabación `--pesca` y `montar-reel-pesca.mjs`). Issue #1070, domingo 3/1
+10:00 (≥ 7 días tras el Cap de Creus del 27/12; 10:00, la hora de Mikel para
+España), `soloManual`, cuenta es,
+`assets/marketing/reels/datos/2027-01-03-vacia-rias-baixas.mp4` (14,5 s,
+portada 5,3 s).
+- La cámara recorre la ría de Vigo (de Vigo a la boca, junto a las Cíes)
+  mientras se vacía y sigue por fuera hasta Ons y la ría de Pontevedra;
+  norte arriba siempre (con giros se perdía la orientación). Carteles al pasar
+  (`desde`): Vigo, boca del río Lagares → lubina (rios.json); frente a las
+  Cíes, a 100 m, veril → besugo (rejilla EMODnet); Illa de Ons, orilla de
+  roca → maragota y sargo (orilla del spot `ons` en tipo-fondo.json + regla
+  `orilla_roca_espuma`); Sanxenxo, fondo de arena → rodaballo (77 %/71 % de
+  arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
+  no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
+  está en el puerto de Vigo: corregir si se rehace).
+- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
+  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
+  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+  `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
+  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
+  ya montado, no las lleva.
+- Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
 Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
@@ -4461,6 +4488,20 @@ Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
 - Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (mide su CTR
   `mareas-nz-kawakawa-ctr`). «high tide kaiapoi» queda fuera: sin puerto de
   LINZ cerca, no hay respuesta honesta.
+
+### Títulos según lo buscado en 28 páginas de España y Portugal (2026-12-24, aprobado por Mikel)
+
+Páginas es/en/pt con impresiones en posición <= 15 y 0 clics (tres semanas
+completas de `gsc-consultas.json` + el bloque de 28 días; nunca sumar el
+bloque de 28 días como total: se trunca a 2.000 filas). Título de **60 o
+menos** (Google no lo corta) que empieza por lo buscado y descripción de 155
+o menos sin horas ni valores: `functions/_lib/seo/titulos-gsc-dic.js` (se
+enciende el DESDE, 24/12; va en `documento()` de base.js detrás de
+`titulos-a-un-paso.js`, y a mano en `functions/mareas/[slug].js`). H1 sin
+cambios. Fuera las de `seo-20-paginas` y `titulos-a-un-paso-9dic` y todo lo
+de NZ y EE. UU. Medida `titulos-gsc-dic` (hasta el 2027-01-14). Test
+`test/titulos-gsc-dic.test.js` (longitud, unicidad, búsqueda delante,
+plantillas reales). Una página nueva aquí = su línea en la medida.
 
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 

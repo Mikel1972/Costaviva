@@ -345,6 +345,28 @@
       "paginas": [
         "^(/en|/pt)?/(privacidad|privacy|privacidade|terminos|terms|termos|cookies)$"
       ]
+    },
+    {
+      "id": "titulos-gsc-dic",
+      "fecha": "2026-12-24",
+      "hasta": "2027-01-14",
+      "titulo": "Título (60 caracteres o menos, con lo que se busca delante: «Mareas Plentzia hoy: tabla de pleamar y bajamar», «Lenguado: dónde se pesca, temporada, cebos y talla mínima», «Uni knot: how to tie it…») y descripción (155 o menos, que responde a la búsqueda, sin horas ni valores) en 28 páginas de España y Portugal (es/en/pt) con impresiones en posición <= 15 y 0 clics: 7 mareas en español, 2 marés en portugués, 4 spots o regiones, 7 fichas de especie y 8 de Aprende. H1 y contenido sin cambios. Se enciende sola el 24/12 (functions/_lib/seo/titulos-gsc-dic.js). Fuera: las de seo-20-paginas (hasta el 2/1) y titulos-a-un-paso-9dic, y todo lo de NZ y EE. UU.",
+      "metrica": "CTR y clics de las 28 páginas, sumadas y una a una, con semanas completas (consultas_semana, que no se trunca) frente a la base; posición al lado para no confundir un cambio de posición con uno de CTR. Primera lectura con la semana del 28/12 (gsc-consultas.json del martes 5/1 o viernes 8/1); lectura buena con las semanas del 28/12 y del 4/1 (el 12-15/1). Objetivo: pasar de 0 clics en 3 semanas a varios por semana entre las 28. Ojo: Navidad baja las búsquedas; comparar CTR, no clics a secas",
+      "base": "Tres semanas completas (23/11, 30/11 y 7/12; consultas_semana de gsc-consultas.json, sin truncar), solo búsquedas identificadas: 311 impresiones, 0 clics, posición media 13,8 entre las 28. Criterio de entrada: posición <= 15 en el bloque de 28 días hasta el 19/12 o en las dos últimas semanas completas, impresiones y 0 clics. /mareas/sanvicente 15 imp, 0 clics, pos 12,9 («bajamar de hoy») · /mareas/guardamardelsegura 10 imp, 0 clics, pos 11,4 («marea guardamar») · /mareas/cangas 9 imp, 0 clics, pos 8,6 («tabla de mareas») · /mareas/santona 21 imp, 0 clics, pos 19,2 («mareas santoña») · /mareas/denia 6 imp, 0 clics, pos 10,8 («pleamar») · /mareas/zarautz 12 imp, 0 clics, pos 27,2 («mareas zarautz») · /mareas/plentzia 5 imp, 0 clics, pos 22,4 («mareas en plentzia hoy») · /pt/mareas/lagos 7 imp, 0 clics, pos 6,1 («tabua de mares lagos») · /pt/mareas/figueiradafoz 19 imp, 0 clics, pos 17,9 («baixa mar hoje») · /pt/spots/peniche 33 imp, 0 clics, pos 9,0 («marés peniche pesca») · /en/spots/lagos 11 imp, 0 clics, pos 12,1 («lagos fish») · /spots/corralejo 6 imp, 0 clics, pos 10,5 («marea corralejo») · /en/spots/region/canarias 10 imp, 0 clics, pos 20,5 («canary islands fishing») · /especies/lenguado 11 imp, 0 clics, pos 13,9 («linguado fish») · /en/species/herrera 16 imp, 0 clics, pos 14,7 («sand steenbras») · /en/species/bocinegro 6 imp, 0 clics, pos 12,3 («bocinegro fish») · /en/species/raspallon 4 imp, 0 clics, pos 2,5 («diplodus annularis») · /pt/especies/vieja 14 imp, 0 clics, pos 5,7 («sparisoma cretense») · /pt/especies/bonito-norte 6 imp, 0 clics, pos 10,5 («atum voador») · /pt/especies/oblada 5 imp, 0 clics, pos 8,4 («dobrada peixe») · /aprende/quitavueltas-guia 14 imp, 0 clics, pos 11,7 («quitavueltas») · /aprende/nudo-palomar 8 imp, 0 clics, pos 13,6 («nudo palomar pesca») · /aprende/sedal-fluorocarbono 6 imp, 0 clics, pos 14,5 («fluorocarbono que es») · /en/aprende/senuelo-minnow 9 imp, 0 clics, pos 8,4 («what is minnow») · /en/aprende/plomo-grapa 8 imp, 0 clics, pos 10,8 («grip lead») · /en/aprende/sedal-lead-core 6 imp, 0 clics, pos 9,0 («lead core fishing line») · /en/aprende/nudo-uni 30 imp, 0 clics, pos 21,0 («uni knot») · /en/aprende/pesca-deriva 4 imp, 0 clics, pos 13,5 («deep drift fishing»). Toda la web: 74 clics/semana (semana del 7/12) y 80 en los 6 días hasta el 19/12.",
+      "pr": [],
+      "paginas": [
+        "^/mareas/(sanvicente|guardamardelsegura|cangas|santona|denia|zarautz|plentzia)$",
+        "^/pt/mareas/(lagos|figueiradafoz)$",
+        "^/pt/spots/peniche$",
+        "^/en/spots/lagos$",
+        "^/spots/corralejo$",
+        "^/en/spots/region/canarias$",
+        "^/especies/lenguado$",
+        "^/en/species/(herrera|bocinegro|raspallon)$",
+        "^/pt/especies/(vieja|bonito-norte|oblada)$",
+        "^/aprende/(quitavueltas-guia|nudo-palomar|sedal-fluorocarbono)$",
+        "^/en/aprende/(senuelo-minnow|plomo-grapa|sedal-lead-core|nudo-uni|pesca-deriva)$"
+      ]
     }
   ]
 }
