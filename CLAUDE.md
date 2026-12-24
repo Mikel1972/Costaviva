@@ -458,10 +458,16 @@ se guarda la verificación y `/escamas-calcular` responde «apagado».
   service_role y la IA solo LEE (especie, cinta, báscula, cara); el veredicto
   es `veredictoRecord()` sin IA: especie, largo ±2 cm, báscula ±0,05 kg, peso
   vs W=a·L^b ±25 %, foto «Verificada ✓», sin cara. Captura y suelta: sin
-  báscula, peso calculado. `assets/datos/peso-longitud.json` está **VACÍO a
-  propósito**: solo parámetros comprobados en el artículo (IEO, CSIC/Scientia
-  Marina, papers; nunca FishBase/FAO/competidores, lo vigila el test); sin
-  ellos esa especie compite solo por largo. Récord del mes = sello sin premio.
+  báscula, peso calculado. `assets/datos/peso-longitud.json` (rellenado el
+  24/12): solo parámetros leídos en el original, con cita, url, tabla y
+  página (Dorel 1986 IFREMER para el golfo de Vizcaya; Soldo 2020 Acta
+  Adriatica para espáridos y otros; Plenary de Fisheries New Zealand); nunca
+  FishBase/FAO/competidores/IA, lo vigila el test, que también exige b entre
+  2,5 y 3,5 y un factor de condición razonable. `longitud` "LT" o "LF": la app
+  mide LT, así que las de NZ a la horquilla (snapper, kahawai, kingfish,
+  gurnard, tarakihi, trevally) están guardadas pero `paramsEspecie` las
+  ignora. Sin parámetros LT esa especie compite solo por largo (lo que falta,
+  en `pendiente` del JSON). Récord del mes = sello sin premio.
   Conjunto dorado: `test/golden-records.test.js` (añade un caso por cada error real).
 - **Pantallas** (`assets/js/comunidad.js` + `escamas.js`): contador
   «🐟 120 escamas · Marinero» con barra; «Participar» con la casilla «Acepto
