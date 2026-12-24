@@ -511,6 +511,10 @@ portada 5,3 s).
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
   carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+- Música (24/12, Mikel aprobó el vídeo tal cual): estilo B de ACE-Step
+  generada con `musica-reel.yml` (rama de la PR #1071, ánimo `vacia`) y
+  puesta en el MP4 con ffmpeg sin tocar el vídeo (`-c:v copy`, mismo flujo
+  de vídeo byte a byte; fundido de 0,9 s al final); aviso de IA en el texto.
 
 ## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
 
