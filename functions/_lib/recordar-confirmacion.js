@@ -73,44 +73,51 @@ const TEXTOS = {
   es: {
     asunto: "Te falta un paso para entrar en Costaviva",
     hola: "Hola:",
-    falta: "Te registraste en Costaviva, pero aún no has confirmado tu email. Te falta un paso para entrar: pulsa aquí.",
+    falta: "Te registraste en Costaviva y te falta un paso para entrar: pulsa aquí.",
     boton: "Entrar en Costaviva",
     ultimo: "Es el último recordatorio que te enviamos.",
-    spam: "Si nuestros emails no te llegan, mira en la carpeta de spam o de promociones y marca este como «No es spam».",
-    caduca: "Si el enlace ha caducado, pide otro en https://costaviva.org/login con tu email.",
-    nofuiste: "Si no te registraste tú, ignora este email.",
+    spam: "Consejo: mira también en Spam o en Promociones y marca nuestros emails como «No es spam». Así te llegarán los siguientes.",
+    google: "¿Prefieres entrar en un clic? Hazlo con tu cuenta de Google:",
+    caduca: "¿Enlace caducado? Pide otro en https://costaviva.org/login con tu email.",
+    nofuiste: "¿Te ha llegado por error? Puedes ignorar este email.",
   },
   en: {
     asunto: "One step left to get into Costaviva",
     hola: "Hi,",
-    falta: "You signed up for Costaviva but haven't confirmed your email yet. One step left to get in: tap here.",
+    falta: "You signed up for Costaviva and you're one step away from getting in: tap here.",
     boton: "Open Costaviva",
     ultimo: "This is the last reminder we'll send you.",
-    spam: "If our emails don't reach you, check your spam or promotions folder and mark this one as \"Not spam\".",
-    caduca: "If the link has expired, request a new one at https://costaviva.org/login with your email.",
-    nofuiste: "If you didn't sign up, just ignore this email.",
+    spam: "Tip: check your Spam or Promotions folder too and mark our emails as \"Not spam\", so the next ones reach your inbox.",
+    google: "Prefer one tap? Sign in with your Google account:",
+    caduca: "Link expired? Request a new one at https://costaviva.org/login with your email.",
+    nofuiste: "Got this by mistake? You can simply ignore it.",
   },
   pt: {
     asunto: "Falta um passo para entrar na Costaviva",
     hola: "Olá,",
-    falta: "Registou-se na Costaviva, mas ainda não confirmou o seu email. Falta um passo para entrar: carregue aqui.",
+    falta: "Registou-se na Costaviva e falta um passo para entrar: carregue aqui.",
     boton: "Entrar na Costaviva",
     ultimo: "Este é o último lembrete que lhe enviamos.",
-    spam: "Se os nossos emails não lhe chegam, veja a pasta de spam ou de promoções e marque este como «Não é spam».",
-    caduca: "Se a ligação tiver expirado, peça outra em https://costaviva.org/login com o seu email.",
-    nofuiste: "Se não foi você que se registou, ignore este email.",
+    spam: "Dica: veja também a pasta de Spam ou de Promoções e marque os nossos emails como «Não é spam». Assim recebe os próximos.",
+    google: "Prefere entrar num clique? Use a sua conta Google:",
+    caduca: "Ligação expirada? Peça outra em https://costaviva.org/login com o seu email.",
+    nofuiste: "Recebeu isto por engano? Pode ignorar este email.",
   },
 };
 
 export function emailRecordatorio({ idioma, enlace, paso = 1 }) {
   const T = TEXTOS[idiomaDe(idioma)];
   const ultimo = paso >= MAX_RECORDATORIOS;
-  const texto = [T.hola, "", T.falta, "", enlace, "", ...(ultimo ? [T.ultimo, ""] : []), T.spam, "", T.caduca, "", T.nofuiste, "", "Costaviva · https://costaviva.org", ""].join("\n");
+  const lang = idiomaDe(idioma);
+  const google = `https://costaviva.org/login?alta=1&continuar=google${lang === "es" ? "" : `&lang=${lang}`}`;
+  const texto = [T.hola, "", T.falta, "", enlace, "", T.spam, "", T.google, google, "", ...(ultimo ? [T.ultimo, ""] : []), T.caduca, "", T.nofuiste, "", "Costaviva · https://costaviva.org", ""].join("\n");
   const p = (s) => `<p style="margin:0 0 14px">${esc(s)}</p>`;
   const html = `<!doctype html><html lang="${idiomaDe(idioma)}"><body style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b2a33;max-width:520px;margin:0 auto;padding:16px">`
     + p(T.hola) + p(T.falta)
     + `<p style="margin:20px 0"><a href="${esc(enlace)}" style="background:#0b5c7a;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;display:inline-block;font-weight:bold">${esc(T.boton)}</a></p>`
-    + (ultimo ? p(T.ultimo) : "") + p(T.spam) + p(T.caduca) + p(T.nofuiste)
+    + p(T.spam)
+    + `<p style="margin:0 0 14px">${esc(T.google)} <a href="${esc(google)}" style="color:#0b5c7a;font-weight:bold">${lang === "es" ? "Entrar con Google" : lang === "pt" ? "Entrar com Google" : "Sign in with Google"}</a></p>`
+    + (ultimo ? p(T.ultimo) : "") + p(T.caduca) + p(T.nofuiste)
     + `<p style="margin:24px 0 0;color:#5b6b75;font-size:13px">Costaviva · costaviva.org</p></body></html>`;
   return { asunto: T.asunto, texto, html };
 }

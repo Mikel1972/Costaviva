@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-23T14:15:23.185Z",
+ "generado": "2026-12-24T14:17:53.145Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.227
+  "medio": 1.236
  },
  "boyas": [
   {
@@ -12,9 +12,9 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 187,
+   "n": 188,
    "pico": null,
-   "medio": 1.145
+   "medio": 1.137
   },
   {
    "codigo": 1101,
@@ -30,9 +30,9 @@ export default {
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 214,
+   "n": 213,
    "pico": null,
-   "medio": 1.214
+   "medio": 1.216
   },
   {
    "codigo": 1239,
@@ -41,7 +41,7 @@ export default {
    "lon": -8.56,
    "n": 214,
    "pico": null,
-   "medio": 1.244
+   "medio": 1.252
   },
   {
    "codigo": 1414,
@@ -50,7 +50,7 @@ export default {
    "lon": -15.39,
    "n": 214,
    "pico": null,
-   "medio": 1.099
+   "medio": 1.144
   },
   {
    "codigo": 1421,
@@ -59,7 +59,7 @@ export default {
    "lon": -16.23,
    "n": 216,
    "pico": null,
-   "medio": 1.311
+   "medio": 1.319
   },
   {
    "codigo": 1500,
@@ -68,7 +68,7 @@ export default {
    "lon": -5.59,
    "n": 215,
    "pico": null,
-   "medio": 0.564
+   "medio": 0.667
   },
   {
    "codigo": 1504,
@@ -77,7 +77,7 @@ export default {
    "lon": -5.42,
    "n": 214,
    "pico": null,
-   "medio": 1.163
+   "medio": 1.148
   },
   {
    "codigo": 1512,
@@ -86,16 +86,16 @@ export default {
    "lon": -5.33,
    "n": 215,
    "pico": null,
-   "medio": 1.4
+   "medio": 1.36
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 204,
+   "n": 203,
    "pico": null,
-   "medio": 1.266
+   "medio": 1.282
   },
   {
    "codigo": 1712,
@@ -104,7 +104,7 @@ export default {
    "lon": 1.19,
    "n": 216,
    "pico": null,
-   "medio": 1.235
+   "medio": 1.236
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 216,
    "pico": null,
-   "medio": 1.25
+   "medio": 1.252
   },
   {
    "codigo": 2136,
@@ -129,7 +129,7 @@ export default {
    "nombre": "Cabo Peñas",
    "lat": 43.72,
    "lon": -6.16,
-   "n": 216,
+   "n": 215,
    "pico": null,
    "medio": 1.208
   },
@@ -140,16 +140,16 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.23
+   "medio": 1.237
   },
   {
    "codigo": 2246,
    "nombre": "Villano-Sisargas",
    "lat": 43.16,
    "lon": -9.21,
-   "n": 133,
+   "n": 109,
    "pico": null,
-   "medio": 1.264
+   "medio": 1.257
   },
   {
    "codigo": 2248,
@@ -158,7 +158,7 @@ export default {
    "lon": -8.9,
    "n": 217,
    "pico": null,
-   "medio": 1.297
+   "medio": 1.289
   },
   {
    "codigo": 2342,
@@ -167,7 +167,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.09
+   "medio": 1.004
   },
   {
    "codigo": 2442,
@@ -176,7 +176,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.254
+   "medio": 1.263
   },
   {
    "codigo": 2446,
@@ -185,7 +185,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 0.993
+   "medio": 1.051
   },
   {
    "codigo": 2548,
@@ -194,7 +194,7 @@ export default {
    "lon": -2.19,
    "n": 217,
    "pico": null,
-   "medio": 1.224
+   "medio": 1.241
   },
   {
    "codigo": 2610,
@@ -203,7 +203,7 @@ export default {
    "lon": -0.7,
    "n": 217,
    "pico": null,
-   "medio": 1.364
+   "medio": 1.367
   },
   {
    "codigo": 2720,
@@ -212,7 +212,7 @@ export default {
    "lon": 1.47,
    "n": 217,
    "pico": null,
-   "medio": 1.063
+   "medio": 1.089
   },
   {
    "codigo": 2798,
@@ -221,7 +221,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.273
+   "medio": 1.261
   },
   {
    "codigo": 2820,
@@ -230,7 +230,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.13
+   "medio": 1.113
   },
   {
    "codigo": 2838,
@@ -239,7 +239,7 @@ export default {
    "lon": 4.29,
    "n": 217,
    "pico": null,
-   "medio": 1.214
+   "medio": 1.166
   }
  ]
 };
