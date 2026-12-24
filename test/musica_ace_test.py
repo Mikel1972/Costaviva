@@ -85,6 +85,10 @@ def caption_sin_artistas_e_instrumental():
     assert "driving percussion" in ace.caption("temporal") and "120 bpm" in ace.caption("temporal")
     assert ace.caption("nz") == ace.caption(None) == ace.caption("especie")
     assert ace.normalizar_animo("cualquiera") == "base"
+    os.environ["ACE_CAPTION"], os.environ["ACE_BPM"] = "warm cinematic instrumental, 105 bpm, major key", "105"
+    assert ace.caption("vacia") == "warm cinematic instrumental, 105 bpm, major key, no vocals" and ace.bpm("vacia") == 105
+    os.environ.pop("ACE_CAPTION"); os.environ.pop("ACE_BPM")
+    assert ace.bpm("vacia") == 110
 
 
 @prueba

@@ -24,6 +24,15 @@ on:
       semilla:
         description: "Semilla de la sintetizada si ACE-Step no puede"
         default: "0"
+      caption:
+        description: "Caption propio (opcional; para probar variantes). Siempre instrumental"
+        default: ""
+      bpm:
+        description: "bpm del caption propio (opcional)"
+        default: ""
+      intentos:
+        description: "Cuántas pistas (semillas) distintas sacar, de 1 a 4"
+        default: "1"
 
 permissions:
   contents: read
@@ -50,15 +59,22 @@ jobs:
           ANIMO: ${{ inputs.animo }}
           CIERRE: ${{ inputs.cierre }}
           SEMILLA: ${{ inputs.semilla }}
+          ACE_CAPTION: ${{ inputs.caption }}
+          ACE_BPM: ${{ inputs.bpm }}
+          INTENTOS: ${{ inputs.intentos }}
         run: |
           mkdir -p salida
           [[ "$REEL" =~ ^[a-z0-9-]+$ ]] || { echo "::error::reel no válido"; exit 1; }
-          MUSICA_INFORME=salida/informe.json python3 -I scripts/marketing/reels-datos/musica.py \
-            "salida/$REEL.wav" "$SEGUNDOS" "$SEMILLA" --reel "$REEL" --animo "$ANIMO" --cierre "$CIERRE"
-          cp datos-robots/marketing/musica-usada.json salida/ 2>/dev/null || true
-          cat salida/informe.json
+          [[ "$INTENTOS" =~ ^[1-4]$ ]] || INTENTOS=1
           echo "### Música de $REEL" >> "$GITHUB_STEP_SUMMARY"
-          echo "fuente: $(python3 -c 'import json;print(json.load(open("salida/informe.json"))["fuente"])')" >> "$GITHUB_STEP_SUMMARY"
+          for i in $(seq 1 "$INTENTOS"); do
+            # Cada vuelta apunta en musica-usada.json: la siguiente sale con otra semilla.
+            MUSICA_INFORME="salida/informe-$i.json" python3 -I scripts/marketing/reels-datos/musica.py \
+              "salida/$REEL-$i.wav" "$SEGUNDOS" "$SEMILLA" --reel "$REEL" --animo "$ANIMO" --cierre "$CIERRE"
+            cat "salida/informe-$i.json"; echo
+            echo "- $i: $(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["fuente"], d.get("semilla",""))' "salida/informe-$i.json")" >> "$GITHUB_STEP_SUMMARY"
+          done
+          cp datos-robots/marketing/musica-usada.json salida/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: musica-${{ inputs.reel }}

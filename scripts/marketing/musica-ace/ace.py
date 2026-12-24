@@ -63,12 +63,19 @@ def normalizar_animo(animo):
 
 
 def caption(animo=None):
+    # ACE_CAPTION (solo a mano, workflow musica-reel.yml): probar variantes para
+    # que Mikel elija; siempre instrumental.
+    propio = os.environ.get("ACE_CAPTION", "").strip()
+    if propio:
+        return propio if SIN_VOCES in propio else f"{propio}, {SIN_VOCES}"
     extra, bpm = ANIMOS[normalizar_animo(animo)]
     texto = BASE.format(bpm=bpm)
     return ", ".join(x for x in (texto, extra, SIN_VOCES) if x)
 
 
 def bpm(animo=None):
+    if os.environ.get("ACE_BPM", "").strip().isdigit():
+        return int(os.environ["ACE_BPM"])
     return ANIMOS[normalizar_animo(animo)][1]
 
 
