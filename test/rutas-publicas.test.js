@@ -75,6 +75,7 @@ test("los endpoints de functions/ llegan a su propio código", () => {
     "/sos-alerta",
     "/comunidad-publicar",
     "/comunidad-denunciar",
+    "/especie-nueva",
     "/comunidad-moderar",
     "/identificar-captura",
     "/viento-campo",

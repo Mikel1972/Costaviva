@@ -177,6 +177,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
   "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario
   "/comunidad-denunciar", // botón «Denunciar»: sesión del usuario
+  "/especie-nueva", // «¿Falta tu especie? Envíanosla»: sesión del usuario (2026-12-24)
   "/comunidad-moderar", // Publicar/Rechazar del email de moderación: token de un solo dueño
   "/escamas", // Escamas (2026-12-24): solo dice si está encendido
   "/escamas-calcular", // cálculo programado de Escamas, X-Cron-Secret

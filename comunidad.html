@@ -43,6 +43,8 @@
   .buscador { width: 100%; margin: 12px 0 10px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: 16px var(--f-texto); }
   .aviso-cv { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; font-size: 14px; color: var(--tinta-2); text-align: center; }
   /* Rejilla de especies: un recuadro de color por especie. */
+  .falta-especie { grid-column: 1 / -1; }
+  .falta-especie p { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--tinta); }
   .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (min-width: 560px) { .rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .caja-especie {
@@ -230,5 +232,6 @@
 <script type="module" src="/assets/js/guia.js"></script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
+<script type="module" src="/assets/js/especie-nueva.js"></script>
 </body>
 </html>

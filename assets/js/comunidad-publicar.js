@@ -231,7 +231,13 @@ export async function elegirCaptura(supabase) {
 export async function publicarCaptura({ supabase, usuario, captura, alTerminar = () => {} }) {
   const especies = await cargarEspecies();
   const especie = especieDeNombre(especies, captura.especie);
-  if (!especie) { mostrarAviso(t("comunidad.pub.especie_otra")); return { ok: false, motivo: "especie" }; }
+  // Especie escrita a mano: la ventana «¿Falta tu especie?» (especie-nueva.js)
+  // para que la añadamos; sumará escamas en cuanto esté.
+  if (!especie) {
+    if (window.abrirEspecieNueva) window.abrirEspecieNueva({ nombre: captura.especie || "", punto: captura.salida || null });
+    else mostrarAviso(t("comunidad.pub.especie_otra"));
+    return { ok: false, motivo: "especie" };
+  }
 
   let { disponible, cons } = await leerConsentimiento(supabase, usuario.id);
   if (!disponible) { mostrarAviso(t("comunidad.no_disponible")); return { ok: false, motivo: "no_disponible" }; }
