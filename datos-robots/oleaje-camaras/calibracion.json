@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-24T09:08:22.149Z",
- "lineasHistorial": 19790,
+ "fecha": "2026-12-24T09:38:22.631Z",
+ "lineasHistorial": 19800,
  "etiquetas": 3384,
  "etiquetasClaude": 519,
  "calibracion": {
@@ -65,7 +65,7 @@
   "zarautz/dinamico": {
    "a": 2.4416,
    "p": 0.5,
-   "n": 1844,
+   "n": 1845,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 67,
    "franjasClaude": [
@@ -119,7 +119,7 @@
     "2026-12-22T14",
     "2026-12-23T12"
    ],
-   "dias": 77,
+   "dias": 78,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
@@ -221,9 +221,9 @@
    "correlacion": 0.481
   },
   "bakio/principal": {
-   "a": 1.5991,
+   "a": 1.5993,
    "p": 0.5,
-   "n": 349,
+   "n": 350,
    "nEtiquetas": 111,
    "nEtiquetasClaude": 32,
    "franjasClaude": [
@@ -251,10 +251,10 @@
     "2026-12-18T12",
     "2026-12-19T12"
    ],
-   "dias": 72,
+   "dias": 73,
    "hMin": 0.27,
    "hMax": 4.62,
-   "errorRel": 0.85,
+   "errorRel": 0.849,
    "pocosDatos": false,
    "correlacion": -0.052
   },
@@ -312,9 +312,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0533,
+   "a": 2.0539,
    "p": 0.5,
-   "n": 292,
+   "n": 293,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -327,7 +327,7 @@
     "2026-11-25T14",
     "2026-12-20T12"
    ],
-   "dias": 52,
+   "dias": 53,
    "hMin": 0.28,
    "hMax": 4.51,
    "errorRel": 1,
@@ -635,8 +635,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.564,
-    "pares": 1065
+    "ruido": 0.56,
+    "pares": 1066
    }
   },
   "getaria": {
@@ -707,8 +707,8 @@
    "sustituye": true,
    "motivo": "95 etiquetas",
    "ruido": {
-    "ruido": 0.587,
-    "pares": 98
+    "ruido": 0.588,
+    "pares": 99
    }
   },
   "nz-napier": {
@@ -738,10 +738,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 159,
+   "n": 160,
    "suficiente": true,
-   "lineas": -0.003,
-   "cerca": 0.151
+   "lineas": 0.014,
+   "cerca": 0.153
   },
   "sopelana": {
    "n": 121,
@@ -750,10 +750,10 @@
    "cerca": -0.039
   },
   "castrourdiales": {
-   "n": 51,
+   "n": 52,
    "suficiente": false,
-   "lineas": -0.152,
-   "cerca": 0.266
+   "lineas": -0.122,
+   "cerca": 0.278
   },
   "hondarribia": {
    "n": 105,
