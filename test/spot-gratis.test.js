@@ -56,7 +56,7 @@ test("email del día 14: oferta con enlace de un clic, el otro para elegir y los
   const spot = { slug: "mundaka", nombre: "Mundaka" };
   const es = emailOfertaSpotGratis({ tipo: "fin", idioma: "es", token: TOKEN, spot });
   assert.equal(es.asunto, "Tu prueba ha terminado: quédate un spot gratis para siempre");
-  assert.match(es.cuerpo, /No se cobra nada\./);
+  assert.match(es.cuerpo, /siguen ahí, gratis\./);
   assert.match(es.cuerpo, new RegExp(`👉 Quedarme Mundaka: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&s=mundaka&l=es`));
   assert.match(es.cuerpo, new RegExp(`Prefiero elegir otro: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&l=es`));
   assert.match(es.cuerpo, /3,99 €\/mes o 34,99 €\/año/);
@@ -137,7 +137,7 @@ test("baja del recordatorio: solo con token válido", async () => {
   const { fetchImpl } = rpcFalso({ baja_spot_gratis_recordatorio: true });
   assert.equal(await darDeBajaSpotGratis(ENV, TOKEN, fetchImpl), true);
   assert.equal(await darDeBajaSpotGratis(ENV, "nope", fetchImpl), false);
-  assert.match(paginaBajaSpotGratis(true, "pt"), /não lhe enviaremos mais lembretes/);
+  assert.match(paginaBajaSpotGratis(true, "pt"), /cancelámos a receção dos lembretes/);
 });
 
 test("envío único: contar no envía; enviar marca tras Resend; guarda de volumen; apagado", async () => {

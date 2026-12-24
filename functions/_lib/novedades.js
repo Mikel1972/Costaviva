@@ -132,7 +132,7 @@ const T = {
     ],
     adios: "¡Buena pesca!",
     por: { prueba: "Recibes este email porque tienes una cuenta de Costaviva en la prueba gratis y te contamos las novedades de tu propio servicio. Es un envío puntual.", premium: "Recibes este email porque tienes una cuenta de Costaviva con Premium y te contamos las novedades de tu propio servicio. Es un envío puntual." },
-    baja: "No quiero recibir más novedades",
+    baja: "Darme de baja de las novedades",
   },
   en: {
     asunto: "We keep improving Costaviva to make it even more useful for you",
@@ -159,7 +159,7 @@ const T = {
     ],
     adios: "Tight lines!",
     por: { prueba: "You're getting this email because you have a Costaviva account on the free trial and we're telling you what's new in your own service. It's a one-off email.", premium: "You're getting this email because you have a Costaviva Premium account and we're telling you what's new in your own service. It's a one-off email." },
-    baja: "I don't want more news",
+    baja: "Unsubscribe from news emails",
   },
   pt: {
     asunto: "Continuamos a evoluir para que a Costaviva lhe seja ainda mais útil",
@@ -186,7 +186,7 @@ const T = {
     ],
     adios: "Boas pescarias!",
     por: { prueba: "Recebe este email porque tem uma conta Costaviva na experiência grátis e contamos-lhe as novidades do seu próprio serviço. É um envio pontual.", premium: "Recebe este email porque tem uma conta Costaviva com Premium e contamos-lhe as novidades do seu próprio serviço. É um envio pontual." },
-    baja: "Não quero receber mais novidades",
+    baja: "Cancelar a receção das novidades",
   },
 };
 
@@ -220,9 +220,9 @@ export function emailNovedades({ idioma = "es", tipo = "prueba", conSpotGratis =
 }
 
 const PAGINA = {
-  es: { t: "Novedades de Costaviva", ok: "Hecho: no te enviaremos más emails de novedades. Los avisos que tengas activados siguen igual.", mal: "Este enlace de baja no es válido.", ir: "Ir a Costaviva" },
-  en: { t: "Costaviva news", ok: "Done: we won't send you more news emails. Any alerts you have turned on stay as they are.", mal: "This unsubscribe link is not valid.", ir: "Go to Costaviva" },
-  pt: { t: "Novidades da Costaviva", ok: "Feito: não lhe enviaremos mais emails de novidades. Os avisos que tiver ativados continuam iguais.", mal: "Este link de cancelamento não é válido.", ir: "Ir para a Costaviva" },
+  es: { t: "Novedades de Costaviva", ok: "Hecho: te hemos dado de baja de las novedades. Los avisos que tengas activados siguen igual.", mal: "Este enlace de baja ha caducado o está incompleto.", ir: "Ir a Costaviva" },
+  en: { t: "Costaviva news", ok: "Done: you are unsubscribed from news emails. Any alerts you have turned on stay as they are.", mal: "This unsubscribe link has expired or is incomplete.", ir: "Go to Costaviva" },
+  pt: { t: "Novidades da Costaviva", ok: "Feito: cancelámos a receção das novidades. Os avisos que tiver ativados continuam iguais.", mal: "Este link de cancelamento expirou ou está incompleto.", ir: "Ir para a Costaviva" },
 };
 export function paginaBajaNovedades(ok, idioma = "es") {
   const l = idiomaNovedades(idioma);

@@ -511,19 +511,28 @@ portada 5,3 s).
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
   carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+- Música (24/12, Mikel aprobó el vídeo tal cual): estilo B de ACE-Step
+  generada con `musica-reel.yml` (rama de la PR #1071, ánimo `vacia`) y
+  puesta en el MP4 con ffmpeg sin tocar el vídeo (`-c:v copy`, mismo flujo
+  de vídeo byte a byte; fundido de 0,9 s al final); aviso de IA en el texto.
 
 ## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
 
 Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
 desde costa. `scripts/marketing/reel-especie-es/agua_turbia.py` (sin IA) →
 `assets/marketing/reels/2027-01-01-agua-turbia.mp4` + hoja. Issue #1074,
-viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 25 fps, portada 1 s.
+viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 30 fps, portada 1 s.
 - Respuesta en el fotograma 0 (ALGO TURBIA: suben lubina y sargo, bajan
   sepia y calamar); el marcador de un medidor clara→muy turbia pasa a AGUA
   CLARA (4,6 s: suben los que cazan a vista) y MUY TURBIA (8,4 s: bajan
   todas); seis fichas con flecha; la que cambia entra a 1,6x con rebote
-  (`entrada()`). Banco de lubinas detrás todo el rato (otro plano del vídeo de
-  Commons del reel de la lubina, `commons-lubina-zeelandbrug-banco`).
+  (`entrada()`). **v2 (24/12, Mikel: «en verde no queda bien»)**: detrás, la marea
+  entrando contra una roca en Aughacasla (Kerry), «Rocks-1350018», Maoileann,
+  CC BY-SA 4.0, Commons (`commons-marea-dingle-orilla`), a pantalla completa;
+  paleta de la marca (azul marino, ocre, blanco), el agua en tonos naturales
+  (azul claro, arena, marrón) y flechas ocre (sube) / blancas; sin verde
+  (lo comprueba el test). Música estilo B de ACE-Step (`musica-reel.yml`,
+  rama de la PR #1071) montada con ffmpeg; aviso de IA en el texto.
 - Flecha = signo de `reglas.turbidez.preferencia` de cada ficha (las seis de
   España que la tienen); `test/reel-agua-turbia.test.js` lo comprueba.
 - Pastillas abajo en la banda navy, solo texto.
