@@ -87,6 +87,13 @@ solo un administrador y solo con el interruptor encendido.
   `USA_ACTIVO = true` (Production o solo Preview) y redeploy; entrar como
   admin en `/?region=us`. Para datos de olas/viento, además la variable de
   repositorio `USA_ACTIVO = true` en GitHub (robots).
+- **Fase 2 pequeña (2026-12-24, hecha; sigue oculta)**: lluvia en pulgadas
+  (`I18n.lluvia`/`lluviaHora`/`unidadLluvia`, mismo sitio que el resto de
+  unidades); el buscador de `/tabla?region=us` solo sugiere sitios de
+  Florida (`enFlorida`) y la bienvenida (pueblos de España) no sale en EE. UU.;
+  en `/?region=us` no se añaden los créditos que solo valen en España/Europa
+  o NZ (`CREDITOS_SOLO_EUROPA` en index.html: EMODnet, PNOA/IGN, AEMET,
+  Puertos del Estado, LINZ...). Test `test/us-fase2.test.js` y navegador.
 - **Fase 2 (pendiente)**: más estados (Texas, Carolinas, California…),
   comunidad, Escamas, reels y cuenta de Instagram de EE. UU. (no creada),
   boyas NDBC como observación, revisión del inglés, precio en USD.

@@ -381,6 +381,20 @@
     if (imperial()) return num(kg * 2.20462, decimales === undefined ? 1 : decimales, idioma) + " lb";
     return num(kg, decimales === undefined ? 1 : decimales, idioma) + " kg";
   }
+  // Lluvia (llega en mm): pulgadas en imperial (2026-12-24, Florida). En la
+  // hora, "mm/h" o "in/h". Sin decimales fijos en mm; 2 en pulgadas.
+  function lluvia(mm, decimales, idioma) {
+    if (vacio(mm)) return "";
+    if (imperial()) return num(mm / 25.4, decimales === undefined ? 2 : decimales, idioma) + " in";
+    return num(mm, decimales, idioma) + " mm";
+  }
+  function lluviaHora(mm, decimales, idioma) {
+    var v = lluvia(mm, decimales, idioma);
+    return v ? v + "/h" : "";
+  }
+  function unidadLluvia() {
+    return imperial() ? "in" : "mm";
+  }
   // Viento y corriente (llegan en km/h): la unidad de las preferencias, o la
   // que se pida (1 kn = 1,852 km/h; 1 mph = 1,609 km/h; 1 m/s = 3,6 km/h).
   function nombreNudos(idioma) {
@@ -698,6 +712,9 @@
     distancia: distancia,
     centimetros: centimetros,
     kilos: kilos,
+    lluvia: lluvia,
+    lluviaHora: lluviaHora,
+    unidadLluvia: unidadLluvia,
     unidadVelocidad: unidadVelocidad,
     velocidadNumero: velocidadNumero,
     fechaNumerica: fechaNumerica,

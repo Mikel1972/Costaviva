@@ -2231,6 +2231,7 @@
   "escamas.rec.motivo.sin_verificar": "the photo isn't «Verified ✓» (taken ≤72 h ago, near the sea)",
   "escamas.rec.motivo.peso_declarado": "weight missing",
   "escamas.rec.motivo.bascula": "the scale doesn't show that weight (±0.05 kg)",
-  "escamas.rec.motivo.formula": "the weight doesn't fit the length for that species"
+  "escamas.rec.motivo.formula": "the weight doesn't fit the length for that species",
+  "tabla.buscar_ph_us": "E.g. Jupiter, Pensacola…"
 }
 ; })(typeof window !== "undefined" ? window : globalThis);
