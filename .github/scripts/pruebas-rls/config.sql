@@ -97,3 +97,39 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.comunidad_publicaciones', 'padre_id', $$null$$),
   ('public.comunidad_publicaciones', 'foto_path', $$null$$),
   ('public.comunidad_consentimientos', 'version', $$'2026-12-23'$$);
+-- Escamas (2026-12-24, 20261224150000_escamas.sql): siete tablas con RLS y SIN
+-- policies ni permisos para anon/authenticated (nadie toca sus puntos; la app
+-- solo lee por funciones definer que exponen apodo, país, escamas y nivel).
+-- Nada compartido a propósito: si alguien ve una fila de otro, es un fallo.
+-- Valores válidos para sembrar (checks que el motor no adivina).
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.escamas_participantes', 'version', $$'2026-12-24'$$),
+  ('public.escamas_participantes', 'mayor_18', $$true$$),
+  ('public.escamas_participantes', 'pais', $$'es'$$),
+  ('public.escamas_movimientos', 'motivo', $$'captura'$$),
+  ('public.escamas_movimientos', 'puntos', $$10$$),
+  ('public.escamas_movimientos', 'referencia', $$'prueba-{lado}'$$),
+  ('public.escamas_movimientos', 'mes', $$date '2026-12-01'$$),
+  ('public.escamas_premios', 'tipo', $$'nivel'$$),
+  ('public.escamas_premios', 'clave', $$'marinero'$$),
+  ('public.escamas_premios', 'meses', $$1$$),
+  ('public.escamas_premios', 'estado', $$'pendiente_revision'$$),
+  ('public.escamas_premios', 'invitacion_id', $$null$$),
+  ('public.escamas_records', 'especie_id', $$'lubina'$$),
+  ('public.escamas_records', 'pais', $$'es'$$),
+  ('public.escamas_records', 'largo_cm', $$50$$),
+  ('public.escamas_records', 'peso_kg', $$null$$),
+  ('public.escamas_records', 'por', $$'largo'$$),
+  ('public.escamas_records', 'foto_bascula_path', $$null$$),
+  ('public.escamas_verificacion', 'dhash', $$null$$),
+  ('public.escamas_verificacion', 'repetida_de', $$null$$);
+-- Notificaciones push (2026-12-24, 20261224180000_finde_y_push.sql): el
+-- dispositivo de cada uno, sin excepciones. Cada uno ve y borra lo suyo;
+-- nadie inserta ni cambia desde la app (lo hace guardar_push_suscripcion()).
+insert into rls_prueba.estricta (tabla, motivo) values
+  ('public.push_suscripciones', 'la dirección de notificaciones del móvil de cada uno: privada, solo su dueño la ve y la borra');
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.push_suscripciones', 'endpoint', $$'https://fcm.googleapis.com/fcm/send/prueba-{lado}'$$),
+  ('public.push_suscripciones', 'p256dh', $$repeat('{lado}', 65)$$),
+  ('public.push_suscripciones', 'auth', $$repeat('{lado}', 22)$$),
+  ('public.push_suscripciones', 'plataforma', $$'otro'$$);

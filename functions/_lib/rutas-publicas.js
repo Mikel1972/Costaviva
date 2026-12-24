@@ -48,6 +48,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/comunidad",
   "/comunidad-condiciones.html",
   "/comunidad-condiciones",
+  // Bases legales de Escamas (2026-12-24), es/en/pt.
+  "/escamas-bases.html",
+  "/escamas-bases",
   "/suscripcion.html",
   "/suscripcion",
   // Privacidad de las capturas y de "Comparte tu captura" (2026-10-08).
@@ -149,6 +152,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/avisar-renovacion-bizum", // aviso del año con Bizum (2026-11-25), X-Cron-Secret
   "/avisar-mar-bueno", // aviso de mar bueno (2026-12-01), X-Cron-Secret
   "/baja-mar-bueno", // baja en un clic del aviso de mar bueno: solo apaga, con token
+  "/avisar-finde", // «El mar de tu finde» (2026-12-24), X-Cron-Secret
+  "/baja-finde", // baja en un clic del email del finde: solo apaga, con token
+  "/push-clave", // clave PÚBLICA de VAPID de las notificaciones (2026-12-24)
   "/recordar-confirmacion", // recordatorio a las altas por email sin confirmar (2026-12-22), X-Cron-Secret
   "/avisar-consejos-prueba", // consejos de la prueba, días 3 y 10 (2026-12-02), X-Cron-Secret
   "/baja-consejos-prueba", // baja en un clic de esos consejos: solo apaga, con token
@@ -160,6 +166,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario
   "/comunidad-denunciar", // botón «Denunciar»: sesión del usuario
   "/comunidad-moderar", // Publicar/Rechazar del email de moderación: token de un solo dueño
+  "/escamas", // Escamas (2026-12-24): solo dice si está encendido
+  "/escamas-calcular", // cálculo programado de Escamas, X-Cron-Secret
+  "/escamas-conceder", // «Conceder»/«Rechazar» del email de premios a Mikel: token de un solo premio
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",

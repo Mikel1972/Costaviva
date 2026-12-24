@@ -6,6 +6,78 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
+
+Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).
+
+- **Email «El mar de tu finde»** (`functions/_lib/finde.js`, lógica pura y
+  textos es/en/pt; `functions/avisar-finde.js`): los **jueves de 17:00 a
+  20:59, hora local del spot** (cada país a su hora), a quien lo activó:
+  su primer favorito o, sin favorito, el spot más cercano a su base (≤ 150
+  km); en el **plan gratis**, su spot gratis (con pesca) o, si no tiene, el
+  favorito/base solo con el índice de mar (🔒 en la pesca). Sábado y domingo
+  por bloques de 3 h de luz (6-21 h) con el índice de mar
+  (`IndiceMar.calcular`, la misma fórmula) y el de pesca desde costa
+  (`puntuacionesPorHora` de seo/mejor-hora.js = `VA.indiceSpotHoras`),
+  el **mejor momento** (el de más pesca con el mar ≥ 50; sin pesca, el mejor
+  mar; ninguno ≥ 50 → «mar complicado todo el finde»), las **mareas** al
+  minuto (`vertice`; con < 0,3 m de rango no se cuentan) y, a quien no es
+  Premium, «Con Premium ves los 7 días y todos tus spots». HTML en tablas con
+  estilos en línea + texto plano, Resend con `avisos@costaviva.org`, baja en
+  un clic `/baja-finde?t=` + `List-Unsubscribe` (RFC 8058). Datos: `/meteo/*`
+  con `forecast_days=4` (MET Norway + Copernicus, nunca Open-Meteo) y
+  `/prevision` (abrigo, turbidez, caudales).
+- **Reloj: el robot que ya manda los avisos.** `notificar-altas.yml` (pg_cron
+  cada 30 min) llama a `/avisar-finde` en bucle mientras queden
+  (`restantes`, lotes de `LOTE` = 6 por los 50 subrequests de Pages, máx. 40
+  lotes). Fuera del jueves por la tarde responde `fuera_de_hora` sin leer
+  nada. Uno por finde y persona (`reservar_finde` ANTES de enviar con el
+  sábado como id; si no sale ni email ni notificación, `anular_reserva_finde`).
+  Más de `LIMITE` (500) pendientes: no envía ninguno y sale en rojo.
+- **Prueba**: `email-finde-prueba.yml` (solo a mano): UN email a la dirección
+  del input con el spot del input y el próximo finde; no toca usuarios ni la
+  base de datos; vale con el interruptor apagado.
+- **Notificaciones push** (`functions/_lib/web-push.js`): Web Push con VAPID
+  (RFC 8292) y cifrado aes128gcm (RFC 8291) con WebCrypto, sin librerías
+  (comprobado contra `http_ece`; test con descifrado propio en node:crypto).
+  Solo a servicios conocidos (FCM, Mozilla, Apple, Windows); 404/410 borra
+  el dispositivo, 5 fallos seguidos también. Las usan el aviso de mar bueno
+  (`pushMarBueno`, canal `aviso_mar_bueno_push`) y el finde (`pushFinde`).
+  `sw.js` (el service worker de la PWA) pinta la notificación y al tocarla
+  abre la ruta propia que trae (nunca otra web).
+- **Cliente** (`assets/js/avisos-movil.js`, en `/suscripcion`): bloque
+  «📅 El mar de tu finde» (`#finde`, casillas email / notificación) y, en el
+  del aviso de mar bueno, «Avísame también con una notificación en el móvil»
+  y el enlace al finde. El permiso del navegador se pide **solo al pulsar
+  «🔔 Avisarme en el móvil»** (o al marcar la casilla de notificación), nunca
+  al cargar. **iPhone/iPad en Safari sin instalar** (`estadoPush` →
+  `ios_instalar`): en vez del botón, el aviso «En iPhone, las notificaciones
+  solo llegan si instalas Costaviva en la pantalla de inicio» con los 3
+  pasos (Compartir → Añadir a pantalla de inicio → abrir desde el icono).
+  Sin `PUSH_ACTIVO` o sin claves (`/push-clave` → `{activo:false}`) no se ve
+  nada de notificaciones. El email del aviso de mar bueno ofrece el finde.
+- **Migración `20261224180000_finde_y_push.sql`** (sin aplicar; solo
+  `probar`): columnas `finde_*` y `aviso_mar_bueno_push` en `perfiles` (sin
+  UPDATE del usuario: RPC `fijar_finde`, `fijar_aviso_mar_bueno_push`),
+  tabla `push_suscripciones` con **RLS estricta** (cada uno ve y borra lo
+  suyo; se escribe solo con `guardar_push_suscripcion`, máx. 10 por
+  persona), funciones del robot solo service_role, y
+  `usuarios_aviso_mar_bueno_pendientes()` rehecha con `por_email` /
+  `por_push` (sin la migración, el aviso de mar bueno sigue solo por email).
+  El spot gratis se lee con `to_jsonb(p)->>'spot_gratis_slug'` (funciona
+  aunque su migración no esté aplicada). En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` (estricta).
+- **Encenderlo** (Mikel): (1) sí + `sql-aprobado` + aplicar la migración;
+  (2) el email: `FINDE_ACTIVO=true` en Cloudflare Pages Production y
+  redeploy (trampa 1); (3) las notificaciones: generar las claves EN LOCAL
+  con `node scripts/push/generar-claves-vapid.mjs` y crear los secrets
+  `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (nunca en el repo ni en el chat;
+  generarlas UNA vez: si cambian, los dispositivos tienen que volver a
+  pulsar el botón) + `PUSH_ACTIVO=true` y redeploy. `/privacidad` (es/en/pt)
+  lo cuenta.
+- Pruebas: `test/finde.test.js` (tests.yml) y
+  `test/navegador/finde-push.test.mjs` (capturas con CAPTURAS_FINDE=<carpeta>).
+
 ## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
 
 Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
@@ -179,6 +251,84 @@ talla, cebo y fecha se leen de `public.capturas`.
   `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
   las capturas de pantalla).
 
+## Escamas: concurso por méritos de la Comunidad (2026-12-24, Mikel: «Si»; PR sin fusionar, migración SIN aplicar, APAGADO)
+
+Nombre: «Escamas» (en «Scales», pt «Escamas»). Concurso **por méritos, sin
+sorteo**, para mayores de 18 con el email confirmado. Interruptor
+`ESCAMAS_ACTIVO` (Cloudflare Pages, solo el texto `true`; apagado por
+defecto): apagado, la app no enseña nada (`/escamas` → `{activo:false}`), no
+se guarda la verificación y `/escamas-calcular` responde «apagado».
+
+- **Puntos, SOLO en el servidor** (`functions/escamas-calcular.js`, llamado
+  por `notificar-altas.yml` cada 30 min con `X-Cron-Secret`; reglas puras en
+  `assets/js/escamas-logica.js`, las mismas del cliente y los tests). Captura
+  aprobada +10; «Verificada ✓» +10; primera de esa especie en su zona ese mes
+  +10; respuesta marcada «Útil» por otro +3; cada «¡Buena!» recibido +1 (máx.
+  10 por captura, solo de otros concursantes); amigo de «Invita a un amigo»
+  (tabla `referidos`) que confirma el email +20; denuncia confirmada (captura
+  denunciada y rechazada) −50 y ese mes no puntúa. **Devolver al agua NO da
+  escamas** (Mikel, 24/12: no se puede verificar): solo la insignia
+  «🌊 Devuelta» (`capturas.devuelta`). Solo puntúa lo aprobado por Mikel y lo
+  publicado tras aceptar las bases. Se consolida a los 7 días de aprobada sin
+  denuncias pendientes («Mantener» vuelve a fijar `moderado_en`).
+- **Verificación sin IA**: el cliente lee el EXIF de la foto ORIGINAL antes
+  de recodificarla (`indicadoresFoto` en `assets/js/escamas.js`) y manda a
+  `/comunidad-publicar` solo `escamas: {fecha_ok, lat, lon, dhash}`; el
+  servidor calcula la distancia a la costa con la tierra de OSM
+  (`assets/datos/tierra/*.geojson`, `distanciaCostaKm`) y guarda solo la
+  distancia, nunca el punto. dHash de 64 bits de la foto recodificada;
+  Hamming ≤ 6 con otra (`escamas_foto_parecida`, `bit_count`) = repetida: no
+  puntúa y sale «⚠️ Foto repetida» en el email de moderación.
+- **Premios**: Marinero 100 (1 mes) y Patrón 300 (3) se conceden solos;
+  Capitán 1.000 (1 año), ranking mensual (3 primeros por país es/pt/nz, 1
+  mes, desde el día 8 del mes siguiente), anual (el primero, 1 año, desde el
+  8 de enero) y récord anual por especie y país (1 año) mandan un email a
+  `ADMIN_EMAIL` con «Revisar y conceder» → `/escamas-conceder?id&t&a` (token
+  de `escamas_premios`; GET enseña sus capturas, POST concede). Guarda: >30
+  premios nuevos de golpe = ninguno; ≤10 concesiones/emails por pasada
+  (subpeticiones).
+- **Premium regalado = invitación del 100 %** (`escamas_conceder()` crea una
+  fila en `public.invitaciones` con `acceso_hasta` = max(ahora, fin de prueba,
+  invitación en vigor) + meses): `mi_estado_suscripcion()` NO cambia (por eso
+  no choca con la PR del spot gratis). Admin, acceso permanente o invitación
+  para siempre → `no_aplica`. **Si paga (Stripe o Bizum en vigor) → `credito`**:
+  no se toca Stripe ni se cobra; el cálculo lo reintenta y se concede cuando
+  deje de pagar. Las invitaciones que acaban antes quedan con
+  `aviso_fin_enviado_en` para que no avisen «tu acceso termina». Email al
+  ganador en es/en/pt (`emailPremioUsuario`). Salen en la lista de
+  invitaciones de admin con la nota «Escamas: …».
+- **Récord por especie (kg), por país** (ampliación de Mikel): «🏆 Competir
+  por el récord» al publicar: foto publicada con cinta/regla/tabla de medir +
+  foto de la báscula (se sube a `comunidad-fotos/<uid>/bascula-…`, nunca se
+  muestra) + largo y peso. `/identificar-captura` con `modo: "record"`
+  (mismo Haiku 5.5 esfuerzo low, mismos topes y `uso_claude`; sin exigir
+  suscripción: es del concurso) descarga las fotos del bucket con
+  service_role y la IA solo LEE (especie, cinta, báscula, cara); el veredicto
+  es `veredictoRecord()` sin IA: especie, largo ±2 cm, báscula ±0,05 kg, peso
+  vs W=a·L^b ±25 %, foto «Verificada ✓», sin cara. Captura y suelta: sin
+  báscula, peso calculado. `assets/datos/peso-longitud.json` está **VACÍO a
+  propósito**: solo parámetros comprobados en el artículo (IEO, CSIC/Scientia
+  Marina, papers; nunca FishBase/FAO/competidores, lo vigila el test); sin
+  ellos esa especie compite solo por largo. Récord del mes = sello sin premio.
+  Conjunto dorado: `test/golden-records.test.js` (añade un caso por cada error real).
+- **Pantallas** (`assets/js/comunidad.js` + `escamas.js`): contador
+  «🐟 120 escamas · Marinero» con barra; «Participar» con la casilla «Acepto
+  las bases de Escamas y soy mayor de 18» (`escamas_aceptar_bases`, exige email
+  confirmado); vistas Ranking y Récords (país y mes/año, `?vista=`); en cada
+  tarjeta sellos y «👏 ¡Buena!»/«👍 Útil» (`escamas_sellos`, una llamada).
+  Bases: `/escamas-bases`, `/en/scales-rules`, `/pt/regras-escamas`
+  (`VERSION_BASES`).
+- **SQL** `supabase/migrations/20261224150000_escamas.sql` (requiere la de
+  la Comunidad): 7 tablas `escamas_*` con RLS y SIN policies (baseline y
+  `pruebas-rls/config.sql` en la misma PR); la app solo por funciones definer
+  que exponen apodo, país, escamas y nivel. Probada en local (Postgres 16 con
+  stubs) y con `probar` (rollback).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar ANTES la de la
+  Comunidad y luego esta (`aplicar-migraciones.yml`, input `migracion` con las
+  dos); (2) `ESCAMAS_ACTIVO=true` en Production y redeploy (trampa 1).
+  Tests: `test/escamas.test.js`, `test/golden-records.test.js`,
+  `test/navegador/escamas.test.mjs` (`CAPTURAS_ESCAMAS=<carpeta>`).
+
 ## «Vacía el mar» de las Rías Baixas con pesca (2026-12-24, semana del 28/12)
 
 Segundo con pesca y primero de Galicia, con el motor del Cap de Creus
@@ -198,13 +348,27 @@ portada 5,3 s).
   arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
   no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
   está en el puerto de Vigo: corregir si se rehace).
-- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
-  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
-  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+- Preferencias de Mikel (24/12): la entrada de los carteles a 1,6x con
+  rebote la hace grabar-reel.mjs para todos los reels de pesca; por zona,
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
-  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
-  ya montado, no las lleva.
+  carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+
+## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
+
+Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
+desde costa. `scripts/marketing/reel-especie-es/agua_turbia.py` (sin IA) →
+`assets/marketing/reels/2027-01-01-agua-turbia.mp4` + hoja. Issue #1074,
+viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 25 fps, portada 1 s.
+- Respuesta en el fotograma 0 (ALGO TURBIA: suben lubina y sargo, bajan
+  sepia y calamar); el marcador de un medidor clara→muy turbia pasa a AGUA
+  CLARA (4,6 s: suben los que cazan a vista) y MUY TURBIA (8,4 s: bajan
+  todas); seis fichas con flecha; la que cambia entra a 1,6x con rebote
+  (`entrada()`). Banco de lubinas detrás todo el rato (otro plano del vídeo de
+  Commons del reel de la lubina, `commons-lubina-zeelandbrug-banco`).
+- Flecha = signo de `reglas.turbidez.preferencia` de cada ficha (las seis de
+  España que la tienen); `test/reel-agua-turbia.test.js` lo comprueba.
+- Pastillas abajo en la banda navy, solo texto.
 
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
