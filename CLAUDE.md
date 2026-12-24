@@ -10930,17 +10930,16 @@ no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
   formatos de datos), `vacia-el-mar/montar-reel.mjs`, `montarVideo` de
   `reel-comun.mjs` (reel del acierto) y `reel-especie-es/sargo.py` /
   `reel-especie-nz/kahawai.py`. Los reels ya publicados no se tocan.
-- **Caption: estilo B** (Mikel, 2026-12-24, tras oír la pista 1 en el reel
-  del Cap de Creus: «más intensa, viva, que emocione y que no suene tan
-  metálica, artificial»): «cinematic adventurous instrumental, epic
-  orchestral strings and warm brass, big drums, rising tension and
-  triumphant climax, natural acoustic instruments, no synth, 110 bpm, major
-  key» + «no vocals», con un retoque suave por ánimo: `base` (especie,
-  curiosidad, NZ; 110 bpm), `vacia` («sweeping aerial journey», 110 bpm),
-  `temporal` («more driving percussion, faster pace», 120 bpm). Antes (23/12)
-  era la pista 1 (guitarra acústica y piano). **Nunca** nombres de artistas,
-  canciones ni «al estilo de» nadie; siempre instrumental (no usamos voces
-  sintéticas).
+- **Caption: estilo suave** (Mikel, 2026-12-24: la pista 1 sonaba «metálica,
+  artificial» y la B, cinematográfica con metales, «muy estridente»):
+  «gentle cinematic instrumental, warm soft strings and piano, light acoustic
+  guitar, subtle soft percussion, calm and evocative, mellow, no brass, no
+  cymbals, no synthesizer, 90 bpm, major key» + «no vocals», con un retoque
+  suave por ánimo: `base` (90 bpm), `vacia` («slowly evolving, sense of
+  wonder», 90), `temporal` («a little more movement, steady soft pulse»,
+  100). **Nunca** nombres de artistas, canciones ni «al estilo de» nadie;
+  siempre instrumental. A mano se puede probar otro caption (`ACE_CAPTION`,
+  `ACE_BPM`; inputs `caption`, `bpm` e `intentos` de musica-reel.yml).
 - **Un reel ya montado, en Actions:** `.github/workflows/musica-reel.yml` (a
   mano: reel, segundos, ánimo, cierre) deja la pista como artefacto; luego
   se remezcla con `montar-reel-pesca.mjs … --musica pista.wav` sin regrabar.
@@ -10949,7 +10948,7 @@ no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
   `datos-robots/marketing/musica-usada.json` (reel, semilla, caption, ánimo,
   duración, fecha; sin datos personales) impide repetir semilla + caption: un
   reel que se vuelve a montar saca otra pista. Los ensayos apuntan aparte.
-- **Sonido:** recorte a la duración del reel, −16 LUFS con pico a −1 dBFS
+- **Sonido:** recorte a la duración del reel, −18 LUFS con pico a −2 dBFS (desde el 24/12, «muy estridente»; antes −16 y −1)
   (la sintetizada queda entre −15 y −19 LUFS) y fundido bajo la tarjeta de
   cierre.
 - **El modelo de lenguaje (5Hz LM) siempre apagado** (`thinking` y CoT en

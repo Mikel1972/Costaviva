@@ -73,18 +73,26 @@ def el_registro_no_repite():
 
 @prueba
 def caption_sin_artistas_e_instrumental():
-    base = "cinematic adventurous instrumental, epic orchestral strings and warm brass, big drums, rising tension and triumphant climax, natural acoustic instruments, no synth"
+    base = "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer"
     for animo in (None, "base", "especie", "curiosidad", "nz", "vacia", "vacía", "temporal", "temporal-lubina", "despues-del-temporal"):
         c = ace.caption(animo)
-        assert c.startswith(base), f"{animo}: no parte del estilo B"
+        assert c.startswith(base), f"{animo}: no parte del estilo suave"
         assert "instrumental" in c and "no vocals" in c, f"{animo}: no es instrumental"
         assert "major key" in c, f"{animo}: no está en mayor"
         assert not PROHIBIDO.search(c.replace("no vocals", "")), f"{animo}: caption con algo prohibido: {c}"
         assert c == c.lower(), f"{animo}: mayúsculas (¿un nombre propio?): {c}"
-    assert "sweeping aerial journey" in ace.caption("vacia")
-    assert "driving percussion" in ace.caption("temporal") and "120 bpm" in ace.caption("temporal")
+    assert "sense of wonder" in ace.caption("vacia") and "90 bpm" in ace.caption("vacia")
+    assert "steady soft pulse" in ace.caption("temporal") and "100 bpm" in ace.caption("temporal")
+    assert all("no brass" in ace.caption(a) and "no cymbals" in ace.caption(a) for a in ("base", "vacia", "temporal"))
+    assert (ace.LUFS, ace.PICO_DB) == (-18.0, -2.0), "más suave: −18 LUFS, pico −2 dBFS"
+    # El ánimo «suave» (PR #1088) es el mismo caption que el de por defecto.
+    assert ace.caption("suave") == ace.caption("base") == "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals"
     assert ace.caption("nz") == ace.caption(None) == ace.caption("especie")
     assert ace.normalizar_animo("cualquiera") == "base"
+    os.environ["ACE_CAPTION"], os.environ["ACE_BPM"] = "warm cinematic instrumental, 105 bpm, major key", "105"
+    assert ace.caption("vacia") == "warm cinematic instrumental, 105 bpm, major key, no vocals" and ace.bpm("vacia") == 105
+    os.environ.pop("ACE_CAPTION"); os.environ.pop("ACE_BPM")
+    assert ace.bpm("vacia") == 90
 
 
 @prueba

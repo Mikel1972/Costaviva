@@ -8,8 +8,8 @@ falla, `musica.guardar` vuelve a la música sintetizada de siempre y lo dice.
 
 Reglas (CLAUDE.md «Música con ACE-Step»):
 - Siempre instrumental, sin voces. Nunca nombres de artistas, canciones ni
-  «al estilo de» nadie: el caption es el estilo B que eligió Mikel
-  (2026-12-24, cinematográfico; antes la pista 1) con un retoque suave por ánimo.
+  «al estilo de» nadie: el caption es el estilo suave que pidió Mikel
+  (2026-12-24; antes el B y la pista 1) con un retoque suave por ánimo.
 - Cada reel, su pista: semilla = hash(reel + intento); el registro
   datos-robots/marketing/musica-usada.json (sin datos personales) impide
   repetir la misma semilla con el mismo caption.
@@ -32,28 +32,24 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
 REGISTRO = os.path.join(RAIZ, "datos-robots", "marketing", "musica-usada.json")
 
-# Estilo B, elegido por Mikel (2026-12-24) tras oír la pista 1 en el reel del
-# Cap de Creus: «más intensa, viva, que emocione y que no suene tan metálica,
-# artificial». Antes (23/12), la pista 1: guitarra acústica, piano suave,
-# «coastal morning», 92-112 bpm.
-BASE = ("cinematic adventurous instrumental, epic orchestral strings and warm brass, big drums, "
-        "rising tension and triumphant climax, natural acoustic instruments, no synth, {bpm} bpm, major key")
-# Variación suave por ánimo, siempre sobre B: (añadido al caption, bpm).
+# Estilo suave (Mikel, 2026-12-24: la B le pareció «muy estridente»): sin
+# metales ni platillos, cuerdas y piano cálidos, percusión suave. Antes, el
+# estilo B (cinematográfico con metales, 24/12) y la pista 1 (23/12).
+BASE = ("gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, "
+        "calm and evocative, mellow, no brass, no cymbals, no synthesizer, {bpm} bpm, major key")
+# Variación suave por ánimo, siempre sobre el estilo suave: (añadido al caption, bpm).
 ANIMOS = {
-    "base": ("", 110),          # especie, curiosidad, NZ / inglés
-    "vacia": ("sweeping aerial journey", 110),       # «Vacía el mar»
-    "temporal": ("more driving percussion, faster pace", 120),  # temporal / después del temporal
+    "base": ("", 90),          # especie, curiosidad, NZ / inglés
+    "vacia": ("slowly evolving, sense of wonder", 90),       # «Vacía el mar»
+    "temporal": ("a little more movement, steady soft pulse", 100),  # temporal / después del temporal
 }
 SIN_VOCES = "no vocals"
-LUFS, PICO_DB = -16.0, -1.0   # la sintetizada de musica.py queda entre −15 y −19 LUFS, con pico a −1 dBFS
-# B suave (2026-12-24, Mikel sobre la B en los reels de la lubina y del agua
-# turbia: «muy estridente»): caption entero propio, sin metales ni platillos,
-# y más bajo (−18 LUFS, pico −2 dBFS). Ánimo «suave» (reels de especie y
-# evergreen, y los que tengan que sonar con ellos, como Rías Baixas).
-SUAVE = ("gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, "
-         "subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, "
-         "90 bpm, major key")
-VOLUMEN = {"suave": (-18.0, -2.0)}
+LUFS, PICO_DB = -18.0, -2.0   # más suave (Mikel, 24/12: «muy estridente»); antes −16 LUFS y pico −1 dBFS
+# Ánimo «suave» (PR #1088: reels de especie y evergreen, y los que suenan con
+# ellos, como Rías Baixas): desde el 24/12 es el mismo caption que el de por
+# defecto y el mismo volumen.
+SUAVE = BASE.format(bpm=90)
+VOLUMEN = {"suave": (LUFS, PICO_DB)}
 MIN_ACE_S = 10                 # ACE-Step no genera menos de 10 s
 
 
@@ -73,6 +69,11 @@ def normalizar_animo(animo):
 
 
 def caption(animo=None):
+    # ACE_CAPTION (solo a mano, workflow musica-reel.yml): probar variantes para
+    # que Mikel elija; siempre instrumental.
+    propio = os.environ.get("ACE_CAPTION", "").strip()
+    if propio:
+        return propio if SIN_VOCES in propio else f"{propio}, {SIN_VOCES}"
     if normalizar_animo(animo) == "suave":
         return f"{SUAVE}, {SIN_VOCES}"
     extra, bpm = ANIMOS[normalizar_animo(animo)]
@@ -81,6 +82,8 @@ def caption(animo=None):
 
 
 def bpm(animo=None):
+    if os.environ.get("ACE_BPM", "").strip().isdigit():
+        return int(os.environ["ACE_BPM"])
     return 90 if normalizar_animo(animo) == "suave" else ANIMOS[normalizar_animo(animo)][1]
 
 
