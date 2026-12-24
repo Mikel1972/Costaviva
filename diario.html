@@ -284,7 +284,9 @@
   <a href="/diario.html" class="activa"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
   <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
   <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg><span class="punto-novedades-grupos" id="puntoNovedadesGrupos" hidden></span></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+  <a href="/comunidad"><span class="icono"><svg class="ico-comunidad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8 12.2c1.6-2 4.6-2 6.5 0-1.9 2-4.9 2-6.5 0z"/><path d="M14.5 12.2l2-1.4v2.8z"/></svg><span class="globo-comunidad" data-globo-comunidad hidden></span></span><span data-i18n="comun.tab.comunidad">Comunidad</span></a>
 </nav>
+<script type="module" src="/assets/js/comunidad-globo.js"></script>
 
 <script src="/assets/js/errores.js"></script>
 <!-- Visor de fotos de las capturas: ampliar y guardar (2026-11-08). -->
@@ -294,6 +296,9 @@
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { cargarCompartidas, htmlCasillaCompartir, htmlEtiquetaCompartida, sincronizarCompartida } from "/assets/js/compartir-captura.js";
+// Comunidad (2026-12-23): una captura del diario se publica tal cual, sin
+// otro formulario (assets/js/comunidad-publicar.js).
+import { publicarCaptura, pedirRevision } from "/assets/js/comunidad-publicar.js";
 // Índice de pesca v2 y condiciones por fecha de la salida (2026-10-08).
 import * as VentanaActividad from "/assets/js/ventana-actividad.js";
 import { pendientesConcluir, cuentaCapturas, picadasMostradas, picadasAGuardar } from "/assets/js/concluir.js";
@@ -632,6 +637,23 @@ const DIAS_SEMANA = I18n.t("diario.dias_semana").split(",");
 let cursor = new Date();
 cursor.setDate(1);
 let compartidas = { disponible: false, ids: new Set() }; // capturas compartidas de forma anónima
+// Capturas publicadas en la Comunidad: captura_id -> { estado, especie_id }.
+// Sin la migración, disponible=false y el diario no enseña el botón.
+let publicadas = { disponible: false, porCaptura: new Map() };
+async function cargarPublicadas() {
+  try {
+    const { data, error } = await supabase.from("comunidad_publicaciones").select("captura_id,estado,especie_id").eq("tipo", "captura");
+    if (error) return { disponible: false, porCaptura: new Map() };
+    return { disponible: true, porCaptura: new Map((data || []).map((p) => [p.captura_id, p])) };
+  } catch { return { disponible: false, porCaptura: new Map() }; }
+}
+function htmlComunidad(captura) {
+  if (!publicadas.disponible) return "";
+  const p = publicadas.porCaptura.get(captura.id);
+  if (!p) return `<button type="button" class="publicar-comunidad" data-id="${captura.id}" style="background:none; border:none; color:var(--acento); font-size:11px; font-weight:700; cursor:pointer; padding:0;">${I18n.t("comunidad.diario_publicar")}</button>`;
+  const clave = p.estado === "aprobada" ? "aprobada" : p.estado === "rechazada" ? "rechazada" : "pendiente";
+  return `<a href="/comunidad?especie=${encodeURIComponent(p.especie_id)}&tab=captura" style="font-size:11px; color:#2F6B5E;">${I18n.t(`comunidad.diario_${clave}`)}</a>`;
+}
 let salidasPorFecha = {}; // "YYYY-MM-DD" -> { salida, capturas: [...] }
 
 // Instancias activas de los selectores de hora "de rueda" del formulario
@@ -812,6 +834,7 @@ async function cargarDatos() {
   }
   // "Comparte tu captura" (assets/js/compartir-captura.js).
   compartidas = await cargarCompartidas(supabase);
+  publicadas = await cargarPublicadas();
 
   // Varias entradas por día (pedido explícito del usuario: puede pescar
   // en varios spots el mismo día, o ir en barco por la mañana y de
@@ -2036,6 +2059,7 @@ async function tarjetaCapturaHTML(captura, salida) {
       <div style="display:flex; gap:12px; margin-top:6px;">
         <button class="editar-captura" data-id="${captura.id}" style="background:none; border:none; color:var(--tinta-2); font-size:11px; cursor:pointer; padding:0;">${I18n.t("diario.editar")}</button>
         <button class="borrar-captura" data-id="${captura.id}" style="background:none; border:none; color:var(--peligro); font-size:11px; cursor:pointer; padding:0;">${I18n.t("mapa.panel.borrar")}</button>
+        ${htmlComunidad(captura)}
       </div>
     </div>
   `;
@@ -2346,6 +2370,13 @@ async function guardarCaptura(salidaId, fecha, idExistente, ordenFotoBase) {
       } catch (e) { console.warn("Marca de la captura:", e?.message); }
     }
     if (hora && salidaDelDia) completarCaptura(idExistente, salidaDelDia, hora, punto);
+    // Publicada en la Comunidad y con otra especie o talla: la base de datos
+    // ya la devolvió a «pendiente»; se pide otra revisión (email al admin).
+    const pub = publicadas.porCaptura.get(idExistente);
+    if (pub && capturaAlAbrir && (capturaAlAbrir.especie !== especie || Number(capturaAlAbrir.talla_cm || 0) !== Number(talla || 0))) {
+      pedirRevision(supabase, idExistente, pub.especie_id);
+      pub.estado = "pendiente";
+    }
   } else {
     // Sin cobertura (2026-11-19): se guarda en el móvil con las fotos y se
     // sube sola al volver la red (assets/js/cola-sin-conexion.js).
@@ -3150,7 +3181,7 @@ async function mostrarFormularioEditarCaptura(iso, salidaId, captura) {
   await prepararEspeciesCaptura();
   zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId), marcasDeEntrada(iso, salidaId));
   engancharPuntoCaptura(iso, salidaId, PuntoCaptura.puntoValido(captura));
-  capturaAlAbrir = { especie: captura.especie, creado_en: captura.creado_en };
+  capturaAlAbrir = { especie: captura.especie, creado_en: captura.creado_en, talla_cm: captura.talla_cm };
   // Capturas antiguas: el valor guardado es el nombre exacto de la opción
   // (las 7 de siempre siguen con su texto); si no está, «Otra» con el texto.
   const selEspecie = document.getElementById("capturaEspecie");
@@ -3354,6 +3385,20 @@ async function abrirDia(iso, fechaObj) {
       for (const e of entradas) {
         const captura = e.capturas.find((c) => c.id === btn.dataset.id);
         if (captura) { mostrarFormularioEditarCaptura(iso, e.salida.id, captura); break; }
+      }
+    });
+  });
+  contEl.querySelectorAll(".publicar-comunidad").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      for (const e of entradas) {
+        const captura = e.capturas.find((c) => c.id === btn.dataset.id);
+        if (!captura) continue;
+        const { data: fotos } = await supabase.from("captura_fotos").select("foto_path,orden").eq("captura_id", captura.id).order("orden");
+        await publicarCaptura({
+          supabase, usuario, captura: { ...captura, salida: e.salida, captura_fotos: fotos || [] },
+          alTerminar: async () => { publicadas = await cargarPublicadas(); abrirDia(iso, fechaObj); },
+        });
+        break;
       }
     });
   });

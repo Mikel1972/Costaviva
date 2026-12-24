@@ -152,6 +152,20 @@ header:has(.cuenta-menu-dropdown.visible) { z-index: 1200; }
   background: var(--ocre); border: 2px solid var(--superficie); animation: pulso 1.6s infinite;
 }
 @media (max-width: 720px) { .tabs-nav a { font-size: 13.5px; gap: 6px; } }
+/* Globo «+N» de la pestaña Comunidad (2026-12-23, assets/js/comunidad-globo.js). */
+.globo-comunidad {
+  position: absolute; top: -7px; right: -14px; min-width: 18px; height: 17px; padding: 0 4px; border-radius: 999px;
+  background: var(--ocre); color: #fff; border: 2px solid var(--superficie);
+  font-size: 10px; font-weight: 800; line-height: 13px; text-align: center; font-family: var(--f-texto);
+}
+.globo-comunidad[hidden] { display: none; }
+/* Cinco pestañas en el móvil (con Comunidad, 2026-12-23): icono encima del
+   nombre, como las barras de pestañas de los móviles. */
+@media (max-width: 520px) {
+  .tabs-nav { gap: 2px; padding-left: 4px; padding-right: 4px; }
+  .tabs-nav a { flex-direction: column; gap: 1px; font-size: 10.5px; border-radius: 12px; }
+  .tabs-nav a .icono { width: 21px; height: 21px; }
+}
 /* En el móvil la primera píldora es «Tabla» (2026-12-09, Mikel: «en el móvil
    debiera aparecer primero la tabla»); el mapa, desde «🗺️ Mapa | 📋 Tabla».
    En pantalla ancha, «Mapa» como siempre. assets/js/vista-inicio.js. */

@@ -6,6 +6,69 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR #1052, migración SIN aplicar)
+
+No es lo de «Lo de Fishbrain» (mapa de capturas anónimas por zona, en
+espera): esto es un muro moderado por especie. **Encima del diario**, sin
+otro formulario de captura (Mikel odia campos y botones duplicados): especie,
+talla, cebo y fecha se leen de `public.capturas`.
+
+- **Pestaña «Comunidad»** en el menú inferior de index, diario, tabla, alarma,
+  grupos y comunidad, con el globo «+N» (`assets/js/comunidad-globo.js`, RPC
+  `comunidad_contadores()`: aprobadas en 30 días, sin respuestas; 10 min en
+  sessionStorage `cv-comunidad-contadores`, en la política de cookies). En el
+  móvil (≤ 520 px) el menú va con el icono encima del nombre (cinco pestañas).
+- **/comunidad** (`comunidad.html` + `assets/js/comunidad.js`): un recuadro de
+  color por especie de `especies.json` del país de la región (8 tonos fijos,
+  `tonoEspecie`), con «+N en el último mes»; dentro, tres pestañas: 📸 Capturas,
+  ❓ Preguntas (con respuestas) y 🪱 Cebos y consejos (`?especie=&tab=`).
+  **Global, pero las capturas por zonas** (Mikel, 2026-12-23): la rejilla y
+  los «+N» cuentan todo; en Capturas hay chips «Todas» + las zonas amplias con
+  capturas de esa especie y su número (`comunidad_zonas(p_especie)`,
+  `chipsZonas`, `comunidad_listar(..., p_zona)`), por defecto la zona del
+  usuario (la de `cv-tabla-centro`, `hoy-zona.js`) si tiene capturas; si no,
+  «Todas». Preguntas y cebos, globales. Cada tarjeta lleva su zona.
+  Cualquier usuario con sesión (prueba, gratis o pago): sin comprobación de
+  suscripción. Sin sesión, al login; anon no ve nada (RLS `to authenticated`).
+- **Publicar** (`assets/js/comunidad-publicar.js`): desde «🌍 Publicar en la
+  Comunidad» de cada captura del diario o desde «📸 Publicar una captura»
+  (elige una del diario). Primera vez: casilla obligatoria «Acepto las
+  condiciones de la comunidad» (enlace al documento) y aparte, opcional,
+  «Guardar la ubicación de mis capturas para mejorar las previsiones (nunca se
+  muestra)» → `comunidad_guardar_consentimiento(version, ubicacion)` (fecha y
+  versión; al retirar la ubicación borra la ya guardada). `VERSION_CONDICIONES`
+  en `comunidad-logica.js`: si cambia el texto, se sube y se vuelve a pedir.
+- **Sin IA**: talla < mínima de la zona o especie en veda (las mismas reglas
+  que el aviso de talla del diario: `tallasParaRegion`, `vedaActiva`) → «Devuélvelo
+  al agua 🐟» y no se sube nada; lo repite el servidor. Todo entra
+  **pendiente**; email a `ADMIN_EMAIL` (Resend, `_lib/email.js`) con
+  Publicar/Rechazar → `/comunidad-moderar?id&t&a` (token aleatorio de
+  `comunidad_privado`; el GET solo enseña y un botón hace POST, por los
+  antivirus del correo). «Denunciar» → `/comunidad-denunciar` (email con
+  Mantener/Retirar; con 3 denuncias se oculta sola). Editar en el diario la
+  especie o la talla de una captura publicada la devuelve a pendiente y pide
+  otra revisión (`revisar: true`).
+- **GPS**: la foto se recodifica en un canvas (sin EXIF) antes de subirla a
+  `comunidad-fotos/<uid>/`. Ubicación: EXIF de una foto nueva > punto de la
+  captura > spot de la salida > GPS del móvil. Los demás ven solo la zona
+  (`assets/js/zonas-costa.js`, las de la bienvenida). La exacta, solo con
+  permiso, en `comunidad_privado` (sin policies ni permisos: solo
+  service_role), para calibrar «¿Salgo?» y especies por zona y mes.
+- Lógica pura compartida cliente/servidor: `assets/js/comunidad-logica.js`;
+  servidor: `functions/_lib/comunidad.js` + `comunidad-publicar.js`,
+  `comunidad-moderar.js`, `comunidad-denunciar.js`. Condiciones:
+  `/comunidad-condiciones`, `/en/community-terms`, `/pt/condicoes-comunidade`
+  (+ sección `#comunidad` y fila de plazos en la privacidad). Al borrar la
+  cuenta también se borran sus fotos de `comunidad-fotos`.
+- Decisiones de Mikel (2026-12-23): muro moderado ya (no esperar a 100
+  capturas); crédito en redes con el apodo y baja por email; editar en el
+  diario especie o talla la devuelve a revisión; rechazar sin motivo.
+- SQL: `supabase/migrations/20261223120000_comunidad.sql` (probado con
+  ROLLBACK el 2026-12-23: 4 tablas, 7 policies, 1 bucket). Baseline y
+  `pruebas-rls/config.sql` en la misma PR. Tests: `test/comunidad.test.js`,
+  `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
+  las capturas de pantalla).
+
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
 Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
@@ -7905,6 +7968,10 @@ aprendizaje semanal del índice con las salidas reales y momentos de
 actividad. Las funciones `comunidad_capturas_por_zona` y
 `comunidad_capturas_por_condiciones` existen, pero solo para service_role, y
 la app no las usa.
+
+**Sustituida el 2026-12-23** por la «Comunidad» (muro global con revisión
+previa, PR #1052; `aprendizaje/decisiones.json` lo marca). Lo de abajo queda
+como historia del mapa anónimo por zonas.
 
 Decisión de Mikel: **esperar** a tener unas 100 capturas compartidas antes de
 enseñar en la app el mapa por zonas y «qué técnica funciona aquí». Con k = 5,
