@@ -1421,6 +1421,39 @@ Cómo se lanza ahora (desde main, con `actions_run_trigger`):
 `{"confirmacion": "aplicar", "migracion": "20261011230000_cobro_prueba_14_dias_plan_gratis.sql"}`.
 Lógica en `.github/scripts/migraciones.mjs`, test en `test/migraciones.test.js`.
 
+## «🐟 ¿Falta tu especie? Envíanosla y la añadimos» (2026-12-24, Mikel: «Si es una especie que no está, botón para enviárnosla y la creamos»)
+
+Sin SQL y sin IA: va por el buzón de «Ideas y mejoras» (abajo).
+
+- **Dónde sale**: en el diario, la última opción del desplegable de especie
+  (`__especie_nueva`: deja «Otra» y abre la ventana) y un botón bajo «Otra →
+  ¿Cuál?» con la nota «Se guarda en tu diario con este nombre y sumará escamas
+  en cuanto la añadamos» (la captura se guarda con el nombre escrito, como
+  siempre; no puntúa en Escamas porque publicar exige especie de
+  especies.json). En la Comunidad, al final de la rejilla y, si «Buscar
+  especie» no encuentra ninguna, con «Añadamos «…» a la lista» y lo buscado.
+  Publicar desde el diario una captura de especie escrita a mano abre la
+  misma ventana.
+- **Ventana** (`assets/js/especie-nueva.js`, módulo en diario y comunidad;
+  `window.abrirEspecieNueva({ nombre, punto, foto })` o `[data-especie-nueva]`):
+  nombre común (obligatorio, prellenado), científico (opcional), zona
+  (la de la salida o `cv-tabla-centro`, `zonaCercana`) y foto opcional: la de
+  la captura si ya la eligió (casilla marcada) o «📷 Añadir una foto». La
+  foto se redibuja en un canvas a ≤ 1000 px (sin EXIF/GPS). Tras enviar:
+  «¡Gracias! La revisamos y te avisamos cuando esté». Textos
+  `especie_nueva.*` en es/en/pt, **siempre en positivo** (el test lo vigila).
+- **Servidor** (`functions/especie-nueva.js` + `_lib/especie-nueva.js`,
+  sesión del usuario): inserta en `public.sugerencias` con el token del
+  usuario (RLS y el mismo límite de 10 en 24 h del buzón) una fila `otra` con
+  el texto «🐟 Especie nueva: <nombre>» + científico y zona: esa es la
+  categoría «especie» (`esEspecieNueva` de `assets/js/especie-nueva-logica.js`).
+  Si entra, email a `ADMIN_EMAIL` con todo, la foto adjunta (`attachments` de
+  `_lib/email.js`) y responder-a el email de quien la pide, para avisarle.
+  Admin («💬 Ideas y mejoras») la marca «🐟 Especie para añadir» y el informe
+  diario la cuenta aparte con los nombres.
+- Pruebas: `test/especie-nueva.test.js` (tests.yml) y
+  `test/navegador/especie-nueva.test.mjs` (`CAPTURAS_ESPECIE_NUEVA=<carpeta>`).
+
 ## «💬 Ideas y mejoras»: buzón de los usuarios (2026-12-06, Mikel: «igual deberíamos crear un textual para que nos sugieran ideas, propongan cosas o comenten fallos»)
 
 Nombre y textos decididos por Mikel: el botón es **«💬 Ideas y mejoras»**

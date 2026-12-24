@@ -103,7 +103,17 @@ function pintarRejilla() {
       ${n ? `<span class="mas" aria-hidden="true">${esc(textoMas(n))}</span>` : ""}
       <span><span class="nombre">${esc(I18n.nombre(e))}</span><br><span class="mes">${esc(n ? t("comunidad.mes", { n }) : t("comunidad.sin_mes"))}</span></span>
     </button>`;
-  }).join("");
+  }).join("") + htmlFaltaEspecie($("buscarEspecie").value.trim(), lista.length);
+}
+// «¿Falta tu especie? Envíanosla y la añadimos» (2026-12-24, Mikel): al final
+// de la rejilla y, si la búsqueda no encuentra ninguna, con lo buscado
+// (ventana de assets/js/especie-nueva.js).
+function htmlFaltaEspecie(buscado, encontradas) {
+  const nombre = buscado.slice(0, 80);
+  return `<div class="falta-especie">
+    ${nombre && !encontradas ? `<p>${esc(t("especie_nueva.vacio", { q: nombre }))}</p>` : ""}
+    <button type="button" class="esp-nueva-enlace" data-especie-nueva data-nombre="${esc(encontradas ? "" : nombre)}">${esc(t("especie_nueva.boton"))}</button>
+  </div>`;
 }
 $("buscarEspecie").addEventListener("input", pintarRejilla);
 $("rejilla").addEventListener("click", (e) => {

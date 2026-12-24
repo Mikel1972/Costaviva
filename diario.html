@@ -2165,6 +2165,7 @@ async function prepararEspeciesCaptura() {
     new Promise((r) => setTimeout(r, 2500)),
   ]);
 }
+const OPCION_ESPECIE_NUEVA = "__especie_nueva";
 function opcionesEspeciesHTML(salida) {
   const { enSpot, resto } = especiesParaCaptura(salida);
   const opcion = (e) => `<option value="${escNombre(e.nombre)}">${escNombre(e.nombre)}${e.cientifico ? ` (${escNombre(e.cientifico)})` : ""}</option>`;
@@ -2172,7 +2173,10 @@ function opcionesEspeciesHTML(salida) {
   return `<option value="">${I18n.t("diario.esp.elige")}</option>`
     + grupo("diario.esp.en_spot", enSpot)
     + grupo("diario.esp.resto", resto)
-    + `<optgroup label="${escNombre(I18n.t("diario.esp.no_esta"))}"><option value="Otra">${I18n.t("diario.otra")}</option></optgroup>`;
+    + `<optgroup label="${escNombre(I18n.t("diario.esp.no_esta"))}"><option value="Otra">${I18n.t("diario.otra")}</option>`
+    // «¿Falta tu especie? Envíanosla» al final de la lista (2026-12-24, Mikel):
+    // al elegirla se queda en «Otra» y se abre la ventana (assets/js/especie-nueva.js).
+    + `<option value="${OPCION_ESPECIE_NUEVA}">${escNombre(I18n.t("especie_nueva.boton"))}</option></optgroup>`;
 }
 
 // «¿Dónde?» de la captura en barco: puerto, una marca de la salida o el GPS
@@ -2207,6 +2211,8 @@ function formularioCaptura(salida = null, marcas = []) {
       <div id="capturaEspecieOtraBox" style="display:none;">
         <label for="capturaEspecieOtra">${I18n.t("diario.cap.cual")}</label>
         <input type="text" id="capturaEspecieOtra" />
+        <p class="nota-ficha" id="capturaEspecieOtraNota" style="margin:6px 0 0;">${I18n.t("diario.esp.nueva_nota")}</p>
+        <button type="button" class="esp-nueva-enlace" id="btnEspecieNueva">${I18n.t("especie_nueva.boton")}</button>
       </div>
       <label>${I18n.t("diario.cap.hora")}</label>
       <div class="hora-select" id="ruedaCapturaHora"></div>
@@ -2967,7 +2973,25 @@ function mostrarFormularioEditarEntrada(iso, salida) {
 
 function engancharFormularioCaptura(iso, salidaId, idExistente, ordenFotoBase) {
   const especieSel = document.getElementById("capturaEspecie");
+  // «¿Falta tu especie? Envíanosla y la añadimos» (2026-12-24, Mikel): la
+  // ventana de assets/js/especie-nueva.js con lo escrito, la zona de la
+  // salida y la foto de la captura si ya la ha elegido. Mientras tanto la
+  // captura se guarda con el nombre escrito bajo «Otra».
+  const abrirEspecieNueva = () => {
+    const salida = salidaDeEntrada(iso, salidaId);
+    window.abrirEspecieNueva?.({
+      nombre: document.getElementById("capturaEspecieOtra")?.value || "",
+      punto: salida && Number.isFinite(+salida.lat) ? { lat: +salida.lat, lon: +salida.lon } : null,
+      foto: document.getElementById("capturaFotos")?.files?.[0] || null,
+    });
+  };
+  document.getElementById("btnEspecieNueva")?.addEventListener("click", abrirEspecieNueva);
   especieSel.addEventListener("change", () => {
+    if (especieSel.value === OPCION_ESPECIE_NUEVA) {
+      especieSel.value = "Otra";
+      document.getElementById("capturaEspecieOtraBox").style.display = "block";
+      abrirEspecieNueva();
+    }
     document.getElementById("capturaEspecieOtraBox").style.display = especieSel.value === "Otra" ? "block" : "none";
     const aviso = document.getElementById("avisoEspecieSpot");
     if (aviso && especieSel.value) { aviso.className = "mensaje"; aviso.textContent = ""; }
@@ -3054,7 +3078,7 @@ function anadirArchivoAInputFotos(file) {
 function aplicarEspecieIdentificada(nombreEspecie, cientifico = null) {
   const especieSel = document.getElementById("capturaEspecie");
   const aviso = document.getElementById("avisoEspecieSpot");
-  const valores = new Set(Array.from(especieSel.options).map((o) => o.value).filter((v) => v && v !== "Otra"));
+  const valores = new Set(Array.from(especieSel.options).map((o) => o.value).filter((v) => v && v !== "Otra" && v !== OPCION_ESPECIE_NUEVA));
   const enLista = nombreEspecie || cientifico
     ? EspeciesCaptura.especieDeIdentificacion(EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad), { especie: nombreEspecie, cientifico })
     : null;
@@ -3487,5 +3511,6 @@ renderCalendario();
 <script type="module" src="/assets/js/guia.js"></script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
+<script type="module" src="/assets/js/especie-nueva.js"></script>
 </body>
 </html>
