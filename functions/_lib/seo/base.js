@@ -12,6 +12,7 @@
 
 import { CSS_PUBLICO } from "./estilos.js";
 import { tituloAUnPaso } from "./titulos-a-un-paso.js";
+import { tituloGscDic } from "./titulos-gsc-dic.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
 import { fetchConTiempo } from "../fetch-con-tiempo.js";
@@ -240,8 +241,10 @@ ${cuerpo}
 export function documento({ titulo, descripcion, ruta, cuerpo, ld = [], ogTipo = "website", noindex = false, imagen = IMAGEN_OG, imagenAlt = "Costaviva: condiciones de pesca en tiempo real", idioma = "es", alternos = ["es"], pie = "" }) {
   const cfg = IDIOMAS_SEO[idioma] || IDIOMAS_SEO.es;
   // Título y descripción propios de las páginas «a un paso» (desde el 9/12;
-  // functions/_lib/seo/titulos-a-un-paso.js).
-  const propio = noindex ? null : tituloAUnPaso(rutaIdioma(ruta, idioma));
+  // functions/_lib/seo/titulos-a-un-paso.js) y de las de titulos-gsc-dic.js
+  // (desde el 24/12; no comparten ninguna página).
+  const rutaPub = rutaIdioma(ruta, idioma);
+  const propio = noindex ? null : (tituloAUnPaso(rutaPub) || tituloGscDic(rutaPub));
   if (propio) { titulo = propio.titulo; if (propio.descripcion) descripcion = propio.descripcion; }
   const url = `${DOMINIO}${rutaIdioma(ruta, idioma)}`;
   const hreflang = noindex ? "" : enlacesHreflang(ruta, DOMINIO, alternos);
