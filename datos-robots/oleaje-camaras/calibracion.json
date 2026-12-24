@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-24T15:08:15.698Z",
- "lineasHistorial": 19932,
+ "fecha": "2026-12-24T15:38:17.263Z",
+ "lineasHistorial": 19934,
  "etiquetas": 3393,
  "etiquetasClaude": 528,
  "calibracion": {
@@ -167,9 +167,9 @@
    "correlacion": 0.051
   },
   "deba/rompiente": {
-   "a": 2.4077,
+   "a": 2.4079,
    "p": 0.5,
-   "n": 615,
+   "n": 616,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
