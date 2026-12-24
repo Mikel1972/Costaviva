@@ -348,13 +348,27 @@ portada 5,3 s).
   arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
   no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
   está en el puerto de Vigo: corregir si se rehace).
-- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
-  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
-  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+- Preferencias de Mikel (24/12): la entrada de los carteles a 1,6x con
+  rebote la hace grabar-reel.mjs para todos los reels de pesca; por zona,
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
-  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
-  ya montado, no las lleva.
+  carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+
+## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
+
+Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
+desde costa. `scripts/marketing/reel-especie-es/agua_turbia.py` (sin IA) →
+`assets/marketing/reels/2027-01-01-agua-turbia.mp4` + hoja. Issue #1074,
+viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 25 fps, portada 1 s.
+- Respuesta en el fotograma 0 (ALGO TURBIA: suben lubina y sargo, bajan
+  sepia y calamar); el marcador de un medidor clara→muy turbia pasa a AGUA
+  CLARA (4,6 s: suben los que cazan a vista) y MUY TURBIA (8,4 s: bajan
+  todas); seis fichas con flecha; la que cambia entra a 1,6x con rebote
+  (`entrada()`). Banco de lubinas detrás todo el rato (otro plano del vídeo de
+  Commons del reel de la lubina, `commons-lubina-zeelandbrug-banco`).
+- Flecha = signo de `reglas.turbidez.preferencia` de cada ficha (las seis de
+  España que la tienen); `test/reel-agua-turbia.test.js` lo comprueba.
+- Pastillas abajo en la banda navy, solo texto.
 
 ## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
 
