@@ -101,16 +101,71 @@ test("tolerancias fijas de Mikel", () => {
   assert.equal(mismaEspecie(esp("lubina"), { especie: "Robalo-legítimo" }), true);
 });
 
-test("peso-longitud.json: cada especie con a, b y cita; nunca FishBase, FAO ni competidores", () => {
-  const t = JSON.parse(readFileSync("assets/datos/peso-longitud.json", "utf8"));
+const PESO_LONGITUD = JSON.parse(readFileSync("assets/datos/peso-longitud.json", "utf8"));
+const PROHIBIDAS = /fishbase|sealifebase|\bfao\b|fishbrain|fishangler|navionics|windy|wikipedia|chatgpt|openai|gemini|\bIA\b/i;
+
+test("peso-longitud.json: cada especie con a, b, tipo de longitud, cita y página; nunca FishBase, FAO, competidores ni IA", () => {
+  const t = PESO_LONGITUD;
+  assert.ok(Object.keys(t.especies).length > 0);
   for (const [id, p] of Object.entries(t.especies)) {
     assert.ok(esp(id), `${id} no está en especies.json`);
-    assert.ok(Number(p.a) > 0 && Number(p.b) > 2 && Number(p.b) < 4, `${id}: a y b razonables`);
-    assert.ok(String(p.fuente || "").length > 30, `${id}: cita completa`);
-    assert.doesNotMatch(`${p.fuente} ${p.url || ""}`, /fishbase|\bfao\b|fishbrain|fishangler|navionics|windy/i, `${id}: fuente prohibida`);
+    assert.ok(Number(p.a) > 0 && Number(p.b) >= 2.5 && Number(p.b) <= 3.5, `${id}: a > 0 y b entre 2,5 y 3,5`);
+    assert.ok(["LT", "LF"].includes(p.longitud), `${id}: longitud LT o LF`);
+    assert.match(p.unidades || "", new RegExp(`^g, cm ${p.longitud}`), `${id}: unidades g y cm del mismo tipo`);
+    assert.ok(String(p.fuente || "").length > 60 && /\(\d{4}\)/.test(p.fuente), `${id}: cita completa con año`);
+    assert.match(p.url || "", /^https:\/\//, `${id}: enlace al original`);
+    assert.ok(String(p.pagina || "").length > 5 && String(p.zona || "").length > 5 && p.especie_fuente, `${id}: página/tabla, zona y especie del estudio`);
+    assert.doesNotMatch(`${p.fuente} ${p.url} ${p.pagina}`, PROHIBIDAS, `${id}: fuente prohibida`);
+    assert.ok(p.n === null || Number.isInteger(p.n), `${id}: n entero o null`);
     assert.ok(p.comprobado_por && /^\d{4}-\d{2}-\d{2}$/.test(p.fecha || ""), `${id}: quién y cuándo lo comprobó`);
+    // Coherencia: el factor de condición K = 100·W/L³ a la talla media del
+    // estudio (o 40 cm) cae en lo que dan los peces (congrio y pintarroja ~0,3;
+    // los más altos ~2).
+    const L = p.rango_cm ? (p.rango_cm[0] + p.rango_cm[1]) / 2 : 40;
+    const K = (100 * p.a * L ** p.b) / L ** 3;
+    assert.ok(K > 0.15 && K < 2.5, `${id}: K=${K.toFixed(2)} a ${L} cm`);
   }
 });
+
+test("peso-longitud.json real: tallas típicas dan pesos razonables y LF no se usa (la app mide LT)", () => {
+  const kg = (id, cm) => pesoFormulaKg(paramsEspecie(PESO_LONGITUD, id), cm);
+  const entre = (id, cm, min, max) => { const w = kg(id, cm); assert.ok(w >= min && w <= max, `${id} ${cm} cm → ${w} kg`); };
+  entre("lubina", 60, 1.8, 2.8);
+  entre("dorada", 45, 1.1, 1.7);
+  entre("sargo", 40, 0.9, 1.4);
+  entre("corvina", 100, 8, 13);
+  entre("merluza", 60, 1.2, 1.9);
+  entre("nz-blue-cod", 40, 0.75, 1.2);
+  for (const [id, p] of Object.entries(PESO_LONGITUD.especies)) {
+    if (p.longitud === "LF") assert.equal(paramsEspecie(PESO_LONGITUD, id), null, `${id}: medido a la horquilla, no se usa con LT`);
+  }
+  assert.equal(paramsEspecie({ especies: { x: { a: 0.01, b: 3, fuente: "ficticia" } } }, "x").a, 0.01, "sin campo longitud = LT (compatibilidad)");
+});
+
+// Casos con la tabla REAL (Dorel 1986 para la lubina; Soldo 2020 para el
+// sargo). Si cambias un parámetro y uno de estos cambia, revisa la cita.
+const CASOS_REALES = [
+  { nombre: "real: lubina de 60 cm y 2,2 kg cuadra (fórmula 2,20 kg)",
+    especie: "lubina", declarado: { largo_cm: 60, peso_kg: 2.2 }, respuesta: api({ ...IA_OK, largo_estimado_cm: 60, lectura_bascula_kg: 2.2 }),
+    espera: { ok: true, motivos: [], por: "peso", peso_kg: 2.2 } },
+  { nombre: "real: lubina de 60 cm y 3,2 kg no cuadra (+45 %)",
+    especie: "lubina", declarado: { largo_cm: 60, peso_kg: 3.2 }, respuesta: api({ ...IA_OK, largo_estimado_cm: 60, lectura_bascula_kg: 3.2 }),
+    espera: { ok: false, motivos: ["formula"] } },
+  { nombre: "real: sargo de 40 cm devuelto, peso calculado 1,11 kg",
+    especie: "sargo", declarado: { largo_cm: 40, devuelta: true }, respuesta: api({ ...IA_OK, especie: "Sargo", cientifico: "Diplodus sargus", largo_estimado_cm: 40, lectura_bascula_kg: null }),
+    espera: { ok: true, motivos: [], por: "peso", peso_kg: 1.112, peso_calculado: true } },
+  { nombre: "real: snapper de NZ (parámetros a la horquilla) compite por largo",
+    especie: "nz-snapper", declarado: { largo_cm: 50 }, respuesta: api({ especie: "Snapper", cientifico: "Chrysophrys auratus", referencia_visible: true, largo_estimado_cm: 50, lectura_bascula_kg: null, cara_visible: false, motivo: "" }),
+    espera: { ok: true, motivos: [], por: "largo", peso_kg: null } },
+];
+for (const c of CASOS_REALES) {
+  test(`dorado: ${c.nombre}`, () => {
+    const r = interpretarRecord(c.respuesta);
+    assert.ok(r.resultado, `respuesta leída (${r.codigo})`);
+    const v = veredictoRecord({ declarado: c.declarado, ia: r.resultado, especie: esp(c.especie), params: paramsEspecie(PESO_LONGITUD, c.especie), verificacion: VERIFICADA });
+    for (const [k, valor] of Object.entries(c.espera)) assert.deepEqual(v[k], valor, `${k}`);
+  });
+}
 
 test("petición: mismo modelo y esfuerzo que la identificación, dos fotos y sin lo declarado", () => {
   const c = cuerpoPeticionRecord({ imagenes: [{ data: "AAA", mime: "image/jpeg" }, { data: "BBB" }], modelo: MODELO, ajustes: AJUSTES_MODELO[MODELO] });

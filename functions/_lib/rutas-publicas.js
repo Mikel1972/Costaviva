@@ -81,6 +81,14 @@ const ARCHIVOS_PUBLICOS = new Set([
   // (2026-12-13): /nz y /pt redirigen a /empieza en inglés y en portugués
   // (functions/nz.js, functions/pt/index.js). /pt ya estaba en la lista.
   "/nz",
+  // EE. UU. (Florida, fase 1, 2026-12-24; OCULTO): ficha de especie y sus
+  // datos. Estar aquí solo deja llegar la petición: con USA_ACTIVO apagado el
+  // middleware da 404 (_lib/us/oculto-us.js) y los datos solo responden a un
+  // administrador (functions/us/datos.js). Sin enlaces desde ninguna página
+  // pública ni el sitemap (test/us-oculto.test.js).
+  "/us/species.html",
+  "/us/species",
+  "/us/datos",
   // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
   // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
   // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).

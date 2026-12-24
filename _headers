@@ -10,6 +10,12 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# EE. UU. (Florida, fase 1, 2026-12-24; OCULTO): nunca en los buscadores.
+# El middleware pone lo mismo en /?region=us y /tabla?region=us (las
+# cabeceras de aquí no miran la query). test/us-oculto.test.js lo vigila.
+/us/*
+  X-Robots-Tag: noindex, nofollow
+
 # Caché del navegador para imágenes que casi nunca cambian (2026-10-08, SEO y
 # velocidad). Por defecto Pages manda max-age=0 y el navegador revalida cada
 # imagen en cada visita. CSS y JS NO van aquí: no llevan versión en el nombre

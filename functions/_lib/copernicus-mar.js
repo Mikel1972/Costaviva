@@ -38,7 +38,7 @@
 // idénticas a Open-Meteo. Las horas fuera de lo descargado salen null.
 
 import { ejeHorario, ventanaDeConsulta, etiquetaConDesfase, horaUTC, HORA_MS } from "./eje-horario.js";
-import { leerInstantanea, distanciaKm, mismoPunto } from "./instantaneas.js";
+import { leerInstantanea, distanciaKm, mismoPunto, regionInstantanea } from "./instantaneas.js";
 
 export const ATRIBUCION_COPERNICUS = "Generated using E.U. Copernicus Marine Service Information";
 // IBI oleaje y física (España y Portugal) y GLOBAL oleaje y física (NZ).
@@ -64,9 +64,12 @@ const VARIABLES = {
 };
 export const VARIABLES_COPERNICUS = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v].col));
 
-// Instantánea de spots de cada región: España y Portugal (IBI) o NZ (GLOBAL).
+// Instantánea de spots de cada región: España y Portugal (IBI), NZ (GLOBAL)
+// o Florida (GLOBAL, 2026-12-24; región oculta, la sube el robot solo con
+// la variable USA_ACTIVO del repo).
 export function rutaSpotsMar(coords) {
-  return coords.length && coords.every((c) => c.lat < 0) ? "mar/nz/spots.json" : "mar/spots.json";
+  const r = regionInstantanea(coords);
+  return r === "es" ? "mar/spots.json" : `mar/${r}/spots.json`;
 }
 
 // Distancia máxima a una celda de mar para dar dato a un punto suelto. Con

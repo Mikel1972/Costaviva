@@ -30,11 +30,17 @@ import { ORIGEN_IFRAME_WINDY } from "../assets/js/camaras-externas.js";
 import { conClaveLinz } from "./_lib/linz-basemaps.js";
 import { redireccionPortada } from "./_lib/portada-sesion.js";
 import { sitemapConFechaDelDia } from "./_lib/seo/sitemap.js";
+import { decisionUS, conNoindexUS } from "./_lib/us/oculto-us.js";
 
 export async function onRequest(context) {
   const { request, next } = context;
   const { pathname } = new URL(request.url);
   if (!esRutaPermitida(pathname)) return respuestaNoEncontrada(HTMLRewriter);
+  // EE. UU. (Florida, 2026-12-24, OCULTO): interruptor USA_ACTIVO y
+  // noindex/nofollow en todas sus rutas (_lib/us/oculto-us.js).
+  const us = decisionUS(request.url, context.env);
+  if (us.noEncontrada) return conNoindexUS(respuestaNoEncontrada(HTMLRewriter));
+  if (us.redirigir) return new Response(null, { status: 302, headers: { Location: us.redirigir, "cache-control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
   // Un solo dominio para los buscadores (2026-10-08): http -> https y el
   // alias fishnow-59u.pages.dev -> costaviva.org con 301; previews y
   // páginas privadas con X-Robots-Tag: noindex. Ver _lib/seo/indexacion.js.
@@ -72,6 +78,7 @@ export async function onRequest(context) {
     original = conClaveLinz(original, { clave: context.env?.LINZ_BASEMAPS_KEY, pathname, Rewriter: HTMLRewriter });
   } catch { /* sin clave: el mapa sigue como antes */ }
   const respuesta = aplicarCsp(original, HTMLRewriter);
+  if (us.us) return conNoindexUS(respuesta);
   return seo.noindex ? conNoindex(respuesta) : respuesta;
 }
 

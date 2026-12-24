@@ -98,7 +98,11 @@ async function cargarPrevision(region = null) {
     try { const { data } = await supabase.auth.getSession(); if (data?.session?.access_token) headers = { Authorization: `Bearer ${data.session.access_token}` }; } catch {}
   }
   const d = await json(region ? `/prevision?region=${region}` : "/prevision", { headers });
+  // EE. UU. (2026-12-24, oculto): sin permiso (no admin o USA_ACTIVO
+  // apagado) no se ve nada: a la portada.
+  if (region === "us" && !d?.spots) { window.location.replace("/"); return []; }
   if (!d?.spots) return [];
+  if (d.especies?.especies) E.especiesUS = d.especies.especies;
   if (window.registrarFuentesMeteo) window.registrarFuentesMeteo(d.fuentesDatos);
   if (d.caudales) Object.assign(E.caudales, d.caudales);
   if (d.camaras) Object.assign(E.camaras, d.camaras);
@@ -107,6 +111,7 @@ async function cargarPrevision(region = null) {
     zona: s.zona || null, zonaOleaje: s.zonaOleaje || null, oleajeCamara: s.oleajeCamara || null,
     turbidez: d.turbidez?.[s.slug]?.etiqueta || null, turbidezDato: d.turbidez?.[s.slug] || null,
     coefHoy: Number.isFinite(s.marea?.coeficiente) ? s.marea.coeficiente : null,
+    pais: s.pais || null, region: s.region || null,
     camaraVivo: T.camaraEnVivo(s.slug, d.camaras || {}),
   }));
 }
@@ -1297,9 +1302,13 @@ export async function iniciarTabla(opc = {}) {
 
   enganchar();
 
+  // Florida (EE. UU., fase 1, 2026-12-24; OCULTA): /tabla?region=us pide
+  // solo los spots de Florida (admin y USA_ACTIVO; si no, a la portada),
+  // sin pueblos de España, y suma sus especies (normas de la FWC).
+  const enUS = Boolean(I18n.pais && I18n.pais() === "us");
   const [spots, pueblos, datos, boyas, rios] = await Promise.all([
-    cargarPrevision(),
-    json("/assets/datos/pueblos-costa.json").then(T.lugaresDePueblos),
+    enUS ? cargarPrevision("us") : cargarPrevision(),
+    enUS ? Promise.resolve([]) : json("/assets/datos/pueblos-costa.json").then(T.lugaresDePueblos),
     json("/assets/datos/especies.json"),
     json(`${BUCKET}/boyas/copernicus.json`),
     json("/assets/datos/rios.json"),
@@ -1307,9 +1316,14 @@ export async function iniciarTabla(opc = {}) {
   ]);
   E.rios = Array.isArray(rios?.rios) ? rios.rios : [];
   E.spots = spots; E.pueblos = pueblos; E.datos = datos?.especies ? datos : null; E.boyas = boyas || {};
+  if (enUS && E.datos && E.especiesUS) E.datos = { ...E.datos, especies: [...E.datos.especies, ...E.especiesUS] };
   if (!spots.length) mostrarAvisoDatos(t("tabla.sin_prevision"));
-  const c = await centroInicial();
-  ponerCentro(c, c?.origen);
+  // En EE. UU. se centra en Tampa Bay (el GPS o el centro guardado son de España).
+  // Sin guardarlo: el centro guardado es el de la vista de España.
+  if (enUS) { E.centro = { lat: 27.77, lon: -82.64 }; $("avisoZona").hidden = true; } else {
+    const c = await centroInicial();
+    ponerCentro(c, c?.origen);
+  }
   await asegurarNZ();
   pintarEspecies();
   E.radar = await cargarRadar(T.lugaresLista({ centro: E.centro, spots: E.spots, pueblos: [], propios: [], favoritos: E.favoritos })).catch(() => []);

@@ -1,0 +1,77 @@
+name: Datos de Florida (mareas NOAA)
+
+# Florida (EE. UU., fase 1, 2026-12-24; región OCULTA). Solo a mano
+# (workflow_dispatch), como linz-mareas.yml: las predicciones de NOAA CO-OPS
+# de un año no cambian; basta con lanzarlo una vez al año (en diciembre, para
+# el año siguiente). Sin IA, sin claves y sin tocar producción ni el bucket:
+# regenera datos/us/ con scripts/fuentes/noaa-mareas.mjs (dominio público,
+# api.tidesandcurrents.noaa.gov) y sube el resultado a una rama
+# `robot/us-datos-<run>` con su PR para revisarlo antes de llegar a main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      anios:
+        description: "Años de las predicciones, separados por comas (vacío: el actual y el siguiente)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  datos-us:
+    if: vars.AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Descargar las predicciones de NOAA
+        env:
+          ANIOS: ${{ inputs.anios }}
+        run: |
+          if [ -n "$ANIOS" ]; then
+            node scripts/fuentes/noaa-mareas.mjs --anios "$ANIOS"
+          else
+            node scripts/fuentes/noaa-mareas.mjs
+          fi
+
+      - name: Tests de Florida con los datos nuevos
+        run: node --test test/us-mareas.test.js test/us-oculto.test.js
+
+      - name: Rama y PR con los datos nuevos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAMA: robot/us-datos-${{ github.run_id }}
+        run: |
+          git config user.name "Costaviva (datos de Florida)"
+          git config user.email "noreply@anthropic.com"
+          git add datos/us
+          if git diff --cached --quiet; then echo "Sin cambios en datos/us."; exit 0; fi
+          git checkout -q -b "$RAMA"
+          git commit -qm "Datos de Florida: mareas de NOAA regeneradas"
+          git push -q origin "$RAMA"
+          {
+            echo "Mareas de Florida regeneradas a mano (workflow noaa-mareas.yml, sin IA)."
+            echo
+            echo "- Mareas: NOAA CO-OPS, dominio público (obra del Gobierno federal de EE. UU.)."
+            echo
+            echo "EE. UU. sigue oculto (USA_ACTIVO y solo admin): fusionar esto no cambia nada visible."
+          } > /tmp/cuerpo.md
+          if ! gh pr create --base main --head "$RAMA" --title "Datos de Florida (robot): mareas NOAA" --body-file /tmp/cuerpo.md; then
+            {
+              echo "El workflow no ha podido abrir el PR (falta activar Settings → Actions → General → *Allow GitHub Actions to create and approve pull requests*)."
+              echo
+              echo "Créalo con un clic: https://github.com/${{ github.repository }}/compare/main...$RAMA?expand=1"
+            } > /tmp/issue.md
+            gh issue create --title "Datos de Florida regenerados: falta abrir el PR" --body-file /tmp/issue.md
+          fi

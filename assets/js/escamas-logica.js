@@ -386,13 +386,14 @@ export function periodosCerrados(ahora = Date.now()) {
 // --- Récord por especie (kg), por país -------------------------------------------------
 // Relación peso-longitud W = a·L^b (W en g, L en cm de longitud total), con
 // los parámetros de assets/datos/peso-longitud.json (solo fuentes científicas
-// citadas: IEO, CSIC/Scientia Marina, artículos; nunca FishBase, FAO ni
+// u oficiales citadas y leídas en el original; nunca FishBase, FAO ni
 // competidores). Sin parámetros fiables de una especie, en esa especie solo
-// se compite por largo.
+// se compite por largo. La app mide longitud total (LT): una entrada medida a
+// la horquilla (longitud "LF", p. ej. las de Nueva Zelanda) no se usa.
 export const TOLERANCIA = Object.freeze({ largo_cm: 2, bascula_kg: 0.05, formula: 0.25 });
 export function paramsEspecie(tabla, especieId) {
   const p = tabla?.especies?.[especieId];
-  return p && Number(p.a) > 0 && Number(p.b) > 0 && p.fuente ? p : null;
+  return p && Number(p.a) > 0 && Number(p.b) > 0 && p.fuente && (p.longitud ?? "LT") === "LT" ? p : null;
 }
 export function pesoFormulaKg(params, largoCm) {
   if (!params || !(Number(largoCm) > 0)) return null;

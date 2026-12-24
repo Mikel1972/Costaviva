@@ -2,16 +2,14 @@
 
 La respuesta de NUESTRO índice de pesca, sin adornos: ninguna de las dos. La
 lubina puntúa más con la marea subiendo, la mitad bajando y, en el repunte
-(la pleamar o la bajamar, con la marea parada), le resta. 14,6 s. Perenne:
+(la pleamar o la bajamar, con la marea parada), le resta. 13,8 s. Perenne:
 sin fechas ni días de la semana.
 
 Lección del reel del sargo (#1042, 4,8 s de visionado medio de 13,4 s): el
 primer segundo ya da el motivo para quedarse. Por eso, desde el fotograma 0,
-la pregunta Y la respuesta («Ninguna: mejor con la marea subiendo») encima de
-un banco de lubinas nadando, y la curva de marea empieza a moverse en el
-primer segundo. Otro formato que el del sargo: el vídeo no se va nunca (las
-lubinas nadan detrás de todo, hasta en el cierre) y el dato es una curva de
-marea que se recorre, no un mapa.
+la pregunta Y la respuesta («Marea subiendo, según nuestro índice») sobre la
+marea entrando, y la curva de marea ya moviéndose. El vídeo no se va nunca
+(también detrás del cierre).
 
 Datos (todo del motor del índice, nada de memoria):
 - Ficha `lubina` de assets/datos/especies.json, `reglas.marea`: peso_lo 0,48
@@ -30,10 +28,12 @@ Datos (todo del motor del índice, nada de memoria):
 - Desde costa (en embarcación la marea pesa 0,16: `reglas_por_modalidad`).
 - Curva: marea semidiurna de 12 h 25 min dibujada como un coseno, solo para
   enseñar las fases (no es la marea de ningún puerto ni de ningún día).
-Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen / Stichting
-Natuurbeelden (Open Beelden), CC BY-SA 3.0 NL, Wikimedia Commons
-(clips/especies/commons-lubina-zeelandbrug.licencia.json): lubinas en el
-puente de Zelanda (Países Bajos), sin personas.
+Vídeo (v2, Mikel 24/12: «ni la música ni las imágenes… limpias, evocadoras»):
+«Rock-1013994, Dingle Peninsula, Co. Kerry, Ireland», Maoileann, CC BY-SA 4.0,
+Wikimedia Commons: la marea entrando y cubriendo una roca en la playa de
+Aughacasla (bahía de Tralee), sin personas, a velocidad real
+(clips/especies/commons-marea-dingle.licencia.json). Pocas letras y grandes;
+crédito pequeño abajo y en el texto.
 Música: pista propia de ACE-Step (musica-ace/ace.py) o, si no puede, la sintetizada «pesca».
 
 Uso: python lubina_marea.py SALIDA_DIR → SALIDA_DIR/lubina-marea.mp4 y lubina-marea-hoja.jpg (2 fps).
@@ -44,7 +44,7 @@ import os
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
@@ -62,27 +62,25 @@ L = comun.letras()
 
 # Tiempos (s). Pregunta + respuesta: 12 palabras, a la vista de 0 a 12,6 s.
 COMPARTIR = (2.0, 5.0)          # pastilla «Mándaselo a quien pesca contigo»
-T_CURVA = (0.0, 0.5)            # la curva entra (ya en el fotograma 0, a medias)
-T_RECORRE = (0.3, 11.2)         # el punto recorre un ciclo entero de marea
-T_MED = 8.0                     # nota del Mediterráneo
-T_PREGUNTA = 10.4               # «¿Tú a qué marea la pescas?»
-T_CIERRE = 12.6                 # cierre de 2 s, con las lubinas nadando detrás
-DUR = 14.6
-PORTADA_S = 3.2                 # gancho entero + curva en «subiendo +12»
+T_RECORRE = (0.3, 10.4)         # el punto recorre un ciclo entero de marea
+T_PREGUNTA = 9.6                # «¿Tú a qué marea la pescas?»
+T_CIERRE = 11.8                 # cierre de 2 s, con la marea entrando detrás
+DUR = 13.8
+PORTADA_S = 3.0                 # gancho entero + «SUBIENDO +12»
 
-CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-lubina-zeelandbrug.mp4")
-CREDITO_VIDEO = "Vídeo: Peter van Rodijnen / Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons"
-PIE_CURVA = "Puntos del índice de la lubina desde costa, solo por la marea (2,5 m de marea o más)"
+CLIP = os.path.join(RAIZ, "scripts", "marketing", "clips", "especies", "commons-marea-dingle.mp4")
+# Crédito del vídeo: en el texto (la imagen va limpia; Mikel, 24/12: «limpias, evocadoras»).
+CREDITO_VIDEO = "Vídeo: Maoileann, CC BY-SA 4.0, Wikimedia Commons"
 
 # Marea semidiurna de 12 h 25 min (solo para dibujar las fases).
 PERIODO_H = 12.42
 H0, H1 = 1.2, 1.2 + PERIODO_H   # de justo después de la bajamar a lo mismo un ciclo después
 # Fases del índice (ficha lubina, reglas.marea) y sus puntos (ver cabecera).
 FASES = {
-    "subiendo": ("SUBIENDO", "+12", VERDE),
-    "pleamar": ("PLEAMAR", "−2", CORAL),
+    "subiendo": ("SUBIENDO", "+12", OCRE),
+    "pleamar": ("PLEAMAR", "−2", BLANCO),
     "bajando": ("BAJANDO", "+6", AMARILLO),
-    "bajamar": ("BAJAMAR", "−2", CORAL),
+    "bajamar": ("BAJAMAR", "−2", BLANCO),
 }
 
 
@@ -166,139 +164,113 @@ def pastilla(im, y, texto, alfa=1.0):
     im.paste(capa, (int((W - capa.width) / 2), int(y + (alto - capa.height) / 2)), capa)
 
 
+def sombra(im, xy, texto, f, color, anchor="mt", r=10, alfa=170):
+    """Texto con una sombra suave detrás (sobre la imagen, sin cajas)."""
+    capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(capa).text(xy, texto, font=f, fill=(4, 12, 34, alfa), anchor=anchor)
+    capa = capa.filter(ImageFilter.GaussianBlur(r))
+    im.paste(capa, (0, 0), capa)
+    ImageDraw.Draw(im).text(xy, texto, font=f, fill=color, anchor=anchor)
+
+
 class Reel:
     def __init__(self):
-        # Clip 1080x680 a 25 fps (los del original) y velocidad real, en memoria (≥ DUR s, ningún fotograma repetido).
+        # Clip 1080x1920 a 25 fps (la mitad de los 50 del original: velocidad real), en memoria.
         crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", CLIP, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                check=True, capture_output=True).stdout
-        n = W * 680 * 3
+        n = W * H * 3
         self.clip = [crudo[k:k + n] for k in range(0, len(crudo) - n + 1, n)]
         if len(self.clip) < int(DUR * FPS):
             raise SystemExit(f"clip corto: {len(self.clip)} fotogramas, hacen falta {int(DUR * FPS)}")
+        # Degradados: arriba (para el gancho, sobre el cielo) y abajo (curva y pastilla, sobre los cantos).
+        self.velo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(self.velo)
+        # Arriba, banda oscura de verdad bajo el gancho (revision.mjs: letras claras sobre oscuro en el
+        # 22 % de arriba) que se funde con el cielo hasta 780 px.
+        for y in range(780):
+            a = 215 if y < 330 else int(215 * (1 - (y - 330) / 450) ** 1.3)
+            d.line([(0, y), (W, y)], fill=(6, 16, 44, a))
+        for y in range(1380, H):
+            d.line([(0, y), (W, y)], fill=(6, 16, 44, int(205 * min(1.0, (y - 1380) / 260))))
 
-    # --- capas ---------------------------------------------------------------
-    def video(self, im, t, y0=470, alto=680):
-        """Las lubinas a velocidad real con un acercamiento lento: nunca se para."""
+    def video(self, t):
+        """La marea entrando a velocidad real, con un acercamiento muy lento: nunca se para."""
         k = min(len(self.clip) - 1, int(round(t * FPS)))
-        f = Image.frombytes("RGB", (W, alto), self.clip[k])
-        z = 1.0 + 0.06 * t / DUR
-        fw, fh = int(W * z), int(alto * z)
-        f = f.resize((fw, fh), Image.BICUBIC)
-        ox = (fw - W) * 0.5
-        im.paste(f.crop((int(ox), int((fh - alto) / 2), int(ox) + W, int((fh - alto) / 2) + alto)), (0, y0))
-        d = ImageDraw.Draw(im, "RGBA")
-        f22 = fuente("normal", 24)
-        w = d.textlength(CREDITO_VIDEO, font=f22)
-        d.rectangle([W - w - 28, y0 + alto - 38, W, y0 + alto], fill=(0, 0, 0, 150))
-        d.text((W - 14, y0 + alto - 19), CREDITO_VIDEO, font=f22, fill=CREMA, anchor="rm")
+        f = Image.frombytes("RGB", (W, H), self.clip[k])
+        z = 1.0 + 0.05 * t / DUR
+        fw, fh = int(W * z), int(H * z)
+        f = f.resize((fw, fh), Image.BICUBIC).crop((int((fw - W) / 2), int((fh - H) * 0.55), int((fw - W) / 2) + W, int((fh - H) * 0.55) + H))
+        f.paste(self.velo, (0, 0), self.velo)
+        return f
 
-    def banda(self, im):
-        d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, W, 470], fill=NAVY)
-        d.text((W / 2, 150), "Lo que dice nuestro índice de pesca", font=fuente("negrita", 40), fill=OCRE, anchor="mt")
-        # El gancho, dentro de la zona segura del recorte 3:4 (y ≥ 240).
-        centrado(d, 250, "¿Pleamar o bajamar para la lubina?", fuente("titulo", 88), BLANCO, inter=1.02)
-
-    def respuesta(self, im, t):
-        d = ImageDraw.Draw(im, "RGBA")
-        d.rectangle([0, 1150, W, 1920], fill=NAVY)
-        # Late un poco para que el bloque nunca esté quieto.
-        tam = int(78 + 2 * math.sin(t * 3.2))
-        y = centrado(d, 1166, "Ninguna:", fuente("titulo", tam), OCRE)
-        d.text((W / 2, y - 6), "mejor con la marea SUBIENDO", font=fuente("titulo", 62), fill=BLANCO, anchor="mt")
+    def textos(self, im, t):
+        # Gancho y respuesta, dentro de la zona segura del recorte 3:4 (y ≥ 240).
+        y = 250
+        for ln in ("¿Pleamar o bajamar", "para la lubina?"):
+            sombra(im, (W / 2, y), ln, fuente("titulo", 92), BLANCO)
+            y += 100
+        sombra(im, (W / 2, 500), "Marea subiendo", fuente("titulo", 104 + 2 * math.sin(t * 3)), OCRE)
+        sombra(im, (W / 2, 626), "según nuestro índice", fuente("negrita", 50), BLANCO)
 
     def curva(self, im, t):
-        """Ciclo de marea con el punto recorriéndolo y la fase del índice al lado."""
-        a = suave((t - T_CURVA[0]) / (T_CURVA[1] - T_CURVA[0])) * 0.6 + 0.4
-        x0, x1, ya, yb = 70, W - 70, 1500, 1650   # yb = bajamar, ya = pleamar
+        """Ciclo de marea, una línea fina con el punto recorriéndolo, y la fase del índice encima."""
+        x0, x1, ya, yb = 110, W - 110, 1600, 1700
         capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(capa, "RGBA")
         px = lambda h: x0 + (h - H0) / (H1 - H0) * (x1 - x0)
         py = lambda h: yb - nivel(h) * (yb - ya)
-        # Bandas de repunte (±1 h de cada extremo).
-        for c in (PERIODO_H / 2, PERIODO_H):
-            d.rectangle([px(c - 1), ya - 18, px(c + 1), yb + 18], fill=CORAL + (60,))
-        # Curva por tramos de color.
-        u = (t - T_RECORRE[0]) / (T_RECORRE[1] - T_RECORRE[0])
-        u = min(1.0, max(0.0, u))
+        u = min(1.0, max(0.0, (t - T_RECORRE[0]) / (T_RECORRE[1] - T_RECORRE[0])))
         hp = H0 + u * (H1 - H0)
-        pasos = 220
+        pasos = 200
         for i in range(pasos):
-            h = H0 + (H1 - H0) * i / pasos
-            h2 = H0 + (H1 - H0) * (i + 1) / pasos
-            col = FASES[fase((h + h2) / 2)][2]
+            h, h2 = H0 + (H1 - H0) * i / pasos, H0 + (H1 - H0) * (i + 1) / pasos
             hecho = h2 <= hp
-            d.line([(px(h), py(h)), (px(h2), py(h2))], fill=col + ((255 if hecho else 110),), width=12 if hecho else 6)
-        # Agua que sube y baja bajo la curva hasta el punto.
-        pol = [(px(H0), yb + 24)] + [(px(H0 + (hp - H0) * i / 60), py(H0 + (hp - H0) * i / 60)) for i in range(61)] + [(px(hp), yb + 24)]
-        if hp > H0 + 0.05:
-            d.polygon(pol, fill=(60, 130, 210, 70))
-        # Rótulos fijos de los extremos.
-        fl = fuente("negrita", 30)
-        d.text((px(PERIODO_H / 2), ya - 26), "pleamar", font=fl, fill=CREMA, anchor="mb")
-        d.text((px(PERIODO_H), yb + 26), "bajamar", font=fl, fill=CREMA, anchor="mt")
-        # Punto que recorre la marea (late).
-        r = 22 + 4 * math.sin(t * 8)
+            col = FASES[fase((h + h2) / 2)][2] if hecho else BLANCO
+            d.line([(px(h), py(h)), (px(h2), py(h2))], fill=col + ((255 if hecho else 90),), width=6 if hecho else 3)
+        r = 15 + 3 * math.sin(t * 8)
         col = FASES[fase(hp)][2]
-        d.ellipse([px(hp) - r, py(hp) - r, px(hp) + r, py(hp) + r], fill=col + (255,), outline=BLANCO + (255,), width=5)
-        con_alfa(capa, a)
+        d.ellipse([px(hp) - r, py(hp) - r, px(hp) + r, py(hp) + r], fill=col + (255,), outline=BLANCO + (255,), width=4)
         im.paste(capa, (0, 0), capa)
-        # Fase actual, grande y con rebote al cambiar.
+        # Fase actual: entra grande (1,6x) y se encoge con un rebote suave en 0,4 s.
         nombre, puntos, col = FASES[fase(hp)]
-        # Cuándo empezó esta fase (para el rebote).
         k = u
         while k > 0 and fase(H0 + k * (H1 - H0)) == fase(hp):
             k -= 0.004
         t_ini = T_RECORRE[0] + max(k, 0) * (T_RECORRE[1] - T_RECORRE[0])
-        # Cada cartel de fase entra grande (1,6x) y se encoge con un rebote suave en 0,4 s.
         esc = entrada(t, t_ini) if t > T_RECORRE[0] + 0.05 else 1.0
-        ft = fuente("titulo", int(48 * esc))
-        fp = fuente("titulo", int(70 * esc))
-        dd = ImageDraw.Draw(im, "RGBA")
-        txt_p = f"{puntos} puntos"
-        ancho = dd.textlength(nombre, font=ft) + 30 + dd.textlength(txt_p, font=fp)
+        ft, fp = fuente("titulo", int(50 * esc)), fuente("titulo", int(72 * esc))
+        dd = ImageDraw.Draw(im)
+        txt_p = f"{puntos}"
+        ancho = dd.textlength(nombre, font=ft) + 28 + dd.textlength(txt_p, font=fp)
         xi = (W - ancho) / 2
-        dd.text((xi, 1440), nombre, font=ft, fill=col, anchor="ls")
-        dd.text((xi + ancho, 1440), txt_p, font=fp, fill=col, anchor="rs")
-        dd.text((W / 2, 1708), PIE_CURVA, font=fuente("normal", 27), fill=CREMA, anchor="mt")
+        sombra(im, (xi, 1545), nombre, ft, col, anchor="ls", r=8)
+        sombra(im, (xi + ancho, 1545), txt_p, fp, col, anchor="rs", r=8)
 
-    def mediterraneo(self, im, t):
-        if t < T_MED:
-            return
-        a = min(1.0, (t - T_MED) / 0.3)
-        d = ImageDraw.Draw(im, "RGBA")
-        txt = "En el Mediterráneo (menos de 0,6 m de marea), la marea no cuenta"
-        d.text((W / 2 + 30 * (1 - a), 1760), txt, font=fuente("negrita", 32), fill=AMARILLO + (int(255 * a),), anchor="mt")
-
-    # --- fotogramas ------------------------------------------------------------
     def fotograma(self, t):
-        im = Image.new("RGB", (W, H), NAVY)
-        self.video(im, t)
-        self.banda(im)
-        self.respuesta(im, t)
+        im = self.video(t)
+        self.textos(im, t)
         self.curva(im, t)
-        self.mediterraneo(im, t)
         k = min(1.0, max(0.0, (t - COMPARTIR[0]) / 0.3), max(0.0, (COMPARTIR[1] - t) / 0.3))
-        pastilla(im, 1808, "Mándaselo a quien pesca contigo", k)
+        pastilla(im, 1790, "Mándaselo a quien pesca contigo", k)
         if t >= T_PREGUNTA:
-            pastilla(im, 1808, "¿Tú a qué marea la pescas? Dínoslo abajo", min(1.0, (t - T_PREGUNTA) / 0.35))
+            pastilla(im, 1790, "¿Tú a qué marea la pescas?", min(1.0, (t - T_PREGUNTA) / 0.35))
+        ImageDraw.Draw(im).text((W / 2, 1898), CREDITO_VIDEO, font=fuente("normal", 22), fill=CREMA, anchor="mb")
         if t >= T_CIERRE:
             self.cierre(im, t)
         return im
 
     def cierre(self, im, t):
-        """Velo encima: las lubinas siguen nadando detrás (ningún fotograma quieto)."""
+        """Velo encima: la marea sigue entrando detrás (ningún fotograma quieto)."""
         a = min(1.0, (t - T_CIERRE) / 0.25)
-        velo = Image.new("RGBA", (W, H), COBALTO + (int(196 * a),))
+        velo = Image.new("RGBA", (W, H), NAVY + (int(170 * a),))
         im.paste(velo, (0, 0), velo)
         d = ImageDraw.Draw(im, "RGBA")
         al = int(255 * a)
-        tam = int(88 + 3 * math.sin((t - T_CIERRE) * 4))  # late: el cierre tampoco se queda quieto
-        centrado(d, 600, "Guárdalo para tu", fuente("titulo", tam), BLANCO + (al,))
-        centrado(d, 702, "próxima salida", fuente("titulo", tam), OCRE + (al,))
-        d.rounded_rectangle([200, 900, W - 200, 1012], radius=56, fill=OCRE + (al,))
-        d.text((W / 2, 956), "Enlace en la bio", font=fuente("titulo", 64), fill=NAVY + (al,), anchor="mm")
-        centrado(d, 1060, "costaviva.org", fuente("negrita", 44), CREMA + (al,))
+        tam = 88 + 3 * math.sin((t - T_CIERRE) * 4)
+        centrado(d, 640, "Guárdalo para tu", fuente("titulo", tam), BLANCO + (al,))
+        centrado(d, 742, "próxima salida", fuente("titulo", tam), OCRE + (al,))
+        d.rounded_rectangle([200, 930, W - 200, 1042], radius=56, fill=OCRE + (al,))
+        d.text((W / 2, 986), "Enlace en la bio", font=fuente("titulo", 64), fill=NAVY + (al,), anchor="mm")
 
 
 def main():

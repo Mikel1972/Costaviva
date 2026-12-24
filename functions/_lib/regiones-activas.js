@@ -19,10 +19,24 @@
 // test/nz-region.test.js comprueba dónde sale NZ y que España no cambia.
 
 import { SPOTS_NZ } from "./nz/spots-nz.js";
+import { SPOTS_US } from "./us/spots-us.js";
 
+// EE. UU. (Florida, fase 1, 2026-12-24) NO está aquí: es una región OCULTA.
+// Solo la ve un administrador y solo con la variable USA_ACTIVO = "true" de
+// Cloudflare Pages (regionSoloAdmin, abajo, y functions/_lib/vista-previa.js).
+// test/us-oculto.test.js falla si "us" entra en esta lista.
 export const REGIONES_ACTIVAS = Object.freeze(["es", "nz"]);
 
-const SPOTS_POR_REGION = { nz: SPOTS_NZ };
+const SPOTS_POR_REGION = { nz: SPOTS_NZ, us: SPOTS_US };
+
+// Regiones que, apagadas, SOLO ve un administrador (sin la vía de
+// VISTA_PREVIA_CLAVE) y solo con su interruptor de Cloudflare a "true".
+// Sin el interruptor, 404 también para el admin.
+export const REGIONES_SOLO_ADMIN = Object.freeze({ us: "USA_ACTIVO" });
+export function interruptorRegion(region, env) {
+  const v = REGIONES_SOLO_ADMIN[region];
+  return !v || String(env?.[v] || "").trim().toLowerCase() === "true";
+}
 
 // Regiones nuevas que existen en el código (activas o no).
 export const REGIONES_CONOCIDAS = Object.freeze(Object.keys(SPOTS_POR_REGION));

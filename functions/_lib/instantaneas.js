@@ -159,7 +159,19 @@ async function aKv(kv, url, cuerpo, { etag, tipo, ahora }) {
 // y los robots de Actions ~160 MB en mar/spots.json, mar/nz/spots.json,
 // atmosfera/todos.json y atmosfera/nz.json (cambian a diario o cada pocas
 // horas). Comprimidos pesan 6-15 veces menos.
-export const PREFIJOS_GZ = ["prevision/", "mar/punto/", "mar/spots.json", "mar/nz/spots.json", "atmosfera/todos.json", "atmosfera/nz.json"];
+export const PREFIJOS_GZ = ["prevision/", "mar/punto/", "mar/spots.json", "mar/nz/spots.json", "mar/us/spots.json", "atmosfera/todos.json", "atmosfera/nz.json", "atmosfera/us.json"];
+
+// Región de las instantáneas de un lote de puntos (2026-12-24, EE. UU.):
+// "nz" si todos están en el hemisferio sur, "us" si todos están en el
+// hemisferio norte al oeste de 50 W (Florida), "es" en otro caso (España y
+// Portugal, lo de siempre). Cada región tiene sus ficheros (atmosfera/<r>.json,
+// mar/<r>/spots.json) para no hacer más grande lo que parsea /prevision.
+export function regionInstantanea(coords) {
+  if (!coords?.length) return "es";
+  if (coords.every((c) => c.lat < 0)) return "nz";
+  if (coords.every((c) => c.lat > 0 && c.lon < -50)) return "us";
+  return "es";
+}
 export const PREFIJOS_SOLO_GZ = ["mar/punto/"];
 export const conGz = (ruta) => PREFIJOS_GZ.some((p) => String(ruta).startsWith(p));
 
