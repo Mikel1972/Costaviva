@@ -694,12 +694,14 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
     if (t <= T.vaciar[1]) assert.ok(e.nivel < previo.nivel, `t=${t.toFixed(2)}: el mar baja`);
     const mov = Math.hypot(e.x - previo.x, e.y - previo.y) + Math.abs(e.d - previo.d);
     assert.ok(mov > 0.005, `t=${t.toFixed(2)}: la cámara se mueve (${mov.toFixed(4)} km)`);
-    assert.equal(e.rumbo, 0);
+    // Norte arriba mientras se vacía junto a la costa; por el cañón, mirando hacia donde va (al este).
+    if (t <= 1.6) assert.ok(Math.abs(e.rumbo) < 5, `t=${t.toFixed(2)}: norte arriba`);
+    else assert.ok(e.rumbo <= 0 && e.rumbo >= -130, `t=${t.toFixed(2)}: rumbo ${e.rumbo}`);
     assert.ok(Math.abs(e.x) < D.ancho_km / 2 && Math.abs(e.y) < D.alto_km / 2);
     previo = e;
   }
   // Etiquetas de pesca: cota de la rejilla de la zona, cifra del texto redondeada a la decena,
-  // de lo somero a lo hondo, la primera en el fotograma 0 y todas antes de acabar de vaciarse.
+  // la primera en el fotograma 0 y cada una al pasar la cámara (2 s de lectura antes del cierre).
   let antes = -1;
   for (const m of c.marcas) {
     const z = alturaZona(D, m.x, m.y);
@@ -708,7 +710,7 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
     const n = /a (\d+) m/.exec(m.texto);
     if (n) assert.equal(Number(n[1]), Math.round(Math.abs(m.alt_m) / 10) * 10, m.texto);
     const t = momentoEtiqueta("cap-de-creus", m, D.min_m);
-    assert.ok(t >= antes && t < T.vaciar[1], `${m.texto}: sale a ${t.toFixed(2)} s`);
+    assert.ok(t >= antes && t < T.cierre[0] - 2, `${m.texto}: sale a ${t.toFixed(2)} s`);
     antes = t;
     // Cuando sale, la cámara la tiene cerca (dentro de media distancia).
     const e = G.guion(t, v, D);
@@ -726,9 +728,19 @@ test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca
   assert.match(ficha("besugo").habitat.valor, /cañones submarinos/);
   const especies = c.marcas.flatMap((m) => m.especies).map((id) => ficha(id).nombres.es.split(" ")[0].toLowerCase());
   assert.equal(c.resumen.toLowerCase(), `${especies.slice(0, -1).join(", ")} y ${especies.at(-1)}`);
-  // Portada con el relieve ya casi vacío, todas las etiquetas del cabo fuera y el gancho aún entero.
+  // v2 (Mikel: «Iría por el cañón y, entonces, aparecerían los carteles»): tras
+  // vaciarse, la cámara recorre el cañón mar adentro (hacia el este) y los
+  // carteles de lo hondo salen al pasar por su sitio, ya con el mar vacío.
+  const xs = [T.vacio[0], (T.vacio[0] + T.vacio[1]) / 2, T.vacio[1]].map((t) => G.guion(t, v, D).x);
+  assert.ok(xs[0] < xs[1] && xs[1] < xs[2] && xs[2] - xs[0] > 15, `recorre el cañón mar adentro (${xs.map((x) => x.toFixed(1))})`);
+  for (const m of c.marcas.filter((m) => m.alt_m < -100)) assert.ok(momentoEtiqueta("cap-de-creus", m, D.min_m) >= T.vaciar[1], `${m.texto}: sale ya en el cañón`);
+  // Sargo (Mikel): en la orilla de acantilado del cabo, con su regla.
+  const roca = E.reglas_expertas.reglas.find((r) => r.id === "orilla_roca_espuma");
+  assert.ok(roca.ambito.especies.includes("sargo") && roca.condiciones[0].valor.includes("acantilado"));
+  assert.ok(ficha("sargo").sustrato.preferido.includes("roca"));
+  // Portada: el mar ya vacío, en el cañón, con el gancho aún entero.
   const p = portadaPescaMs("cap-de-creus") / 1000;
-  assert.ok(p > momentoEtiqueta("cap-de-creus", c.marcas.at(-1), D.min_m) && p < T.gancho[1] - 0.3);
+  assert.ok(p > momentoEtiqueta("cap-de-creus", c.marcas[3], D.min_m) && p >= T.vaciar[1] && p < T.gancho[1] - 0.3);
   // Las etiquetas de la página que se ocultan existen.
   for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
 });

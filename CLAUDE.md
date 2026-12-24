@@ -103,16 +103,25 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   Cadaqués a 20 m, posidonia (EUSeaMap 2025 MB252) → dorada y sepia (regla
   `posidonia_cerca`); roca a 130 m en la cabecera del cañón (EUSeaMap,
   MD151) → cabracho (sustrato roca, «Cap de Creus» en su hábitat); pared del
-  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartados: sargo
-  y dentón (la roca somera de la costa no está resuelta en EUSeaMap y
-  Overpass no contestaba; el dentón no tiene hábitat en la ficha). En el
+  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartado: el dentón (sin hábitat en su ficha); el sargo, en la v2. En el
   texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
 - Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
-  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (13,5 s,
-  portada 6 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
+  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (v2: 14,5 s,
+  portada 5,3 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
   se quedó sin memoria en la sesión (VAE, ~14,5 GB) y salió la sintetizada,
   semilla 11), en el registro del robot como
   `vacia` (cuenta para los 7 días entre «vacía»).
+- **v2 (23/12, Mikel: «Iría por el cañón y, entonces, aparecerían los
+  carteles de especies» y «sargo»)**: 14,5 s. Vaciado en 0-4 s de Roses a
+  Cadaqués; luego la cámara baja a la cabecera y recorre el cañón mar adentro
+  por su eje, mirando hacia donde va (rumbo al este, alto: plataforma a los
+  lados), y cada cartel sale al pasar por su sitio (`desde`): lubina 0 s,
+  dorada y sepia 1,2 s, **sargo** 2,8 s, cabracho 4 s, besugo 7,4 s. Cierre
+  12,5-14,5 s; portada 5,3 s. Sargo: «Cap de Creus, a 20 m: roca», sobre la
+  orilla de acantilado del faro en OpenStreetMap (natural=cliff, vías
+  189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
+  contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
+  EMODnet (−16 m) a 300 m del acantilado.
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
