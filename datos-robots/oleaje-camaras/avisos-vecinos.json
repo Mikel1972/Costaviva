@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-24T03:07:56.395Z",
+ "actualizado": "2026-12-24T03:37:45.222Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zarautz",
-   "alto": 3,
+   "alto": 2,
    "bajo": 1,
    "spots": [
     "zarautz"
@@ -20,15 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "deba",
-   "camara": "deba",
-   "tipo": "bajo",
-   "horaISO": "2026-12-18T03:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-17T03:37:37.848Z"
-  },
   {
    "slug": "deba",
    "camara": "deba",
@@ -1081,6 +1072,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-24T00:37:55.878Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-25T03:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-24T03:37:45.222Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-25T03:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-24T03:37:45.222Z"
   }
  ]
 }
