@@ -1,4 +1,5 @@
-// /ig/<especie> — enlace corto de un reel de especie (2026-12-24): ver
+// /ig/<especie> o /ig/<zona> — enlace corto de un reel de especie, o de una
+// zona con varias especies (/ig/costa-brava, 2026-12-24): ver
 // functions/_lib/enlace-reel.js.
 import { redirigirReel } from "../_lib/enlace-reel.js";
 

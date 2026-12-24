@@ -170,6 +170,16 @@ test("enlaces cortos /ig/<especie>/<zona>: a /empieza con la campaña del reel; 
   assert.equal(destinoReel("Sargo"), "/empieza?especie=sargo&utm_source=instagram&utm_medium=social&utm_campaign=reel-sargo");
   assert.equal(destinoReel("<x>", "costa-vasca"), DESTINO_BIO);
   assert.equal(destinoReel("lubina", "a/b"), DESTINO_BIO);
+  // /ig/<zona> (Mikel: «por qué índice del sargo si hablamos de varios peces en Creus»):
+  // la zona sin especie, «Índice de pesca hoy» con la mejor especie de la zona.
+  assert.equal(destinoReel("costa-brava"), "/empieza?zona=costa-brava&utm_source=instagram&utm_medium=social&utm_campaign=reel-costa-brava");
+  assert.equal(destinoReel("Costa-Vasca"), "/empieza?zona=costa-vasca&utm_source=instagram&utm_medium=social&utm_campaign=reel-costa-vasca");
+  assert.equal(destinoReel("galicia"), "/empieza?zona=galicia&utm_source=instagram&utm_medium=social&utm_campaign=reel-galicia");
+  for (const z of [...Object.keys(H.ALIAS_ZONA), ...Object.keys(H.ZONAS_PROPIAS)]) assert.ok(destinoReel(z).startsWith(`/empieza?zona=${z}&`), z);
+  assert.equal(destinoReel("lubina"), "/empieza?especie=lubina&utm_source=instagram&utm_medium=social&utm_campaign=reel-lubina");
+  assert.equal(destinoReel("costa-brava", "costa-brava").startsWith("/empieza?especie=costa-brava"), true, "con dos tramos, el primero sigue siendo la especie");
+  const rz = igEspecie({ request: new Request("https://costaviva.org/ig/costa-brava"), params: { especie: "costa-brava" } });
+  assert.equal(rz.headers.get("location"), "https://costaviva.org/empieza?zona=costa-brava&utm_source=instagram&utm_medium=social&utm_campaign=reel-costa-brava");
   const r = igZona({ request: new Request("https://costaviva.org/ig/lubina/costa-vasca"), params: { especie: "lubina", zona: "costa-vasca" } });
   assert.equal(r.status, 302);
   assert.equal(r.headers.get("location"), "https://costaviva.org/empieza?especie=lubina&zona=costa-vasca&utm_source=instagram&utm_medium=social&utm_campaign=reel-lubina-costa-vasca");
