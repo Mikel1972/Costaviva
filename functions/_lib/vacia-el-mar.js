@@ -193,6 +193,31 @@ export const PAGINAS_VACIA = [
     ],
     textos: TEXTOS_ES,
   },
+  // 2026-12-23 (Mikel): el primer «Vacía el mar» del Mediterráneo.
+  {
+    zona: "cap-de-creus", idioma: "es", locale: "es_ES", fecha: "2026-12-23",
+    ruta: "/vacia-el-mar/cap-de-creus", archivo: "vacia-el-mar/cap-de-creus.html",
+    centro: [42.262, 3.176], // Roses (el spot de la zona): la tabla y la bienvenida del alta empiezan aquí
+    titulo: "Vacía el mar: el fondo del Cap de Creus en 3D",
+    descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo el Cap de Creus: la bahía de Roses, la plataforma y el cañón de Cap de Creus, que pasa de 300 m a 4 km del faro y baja a más de 1.300 m. Relieve real en 3D.",
+    ogTitulo: "Vacía el mar: ¿qué hay bajo el mar del Cap de Creus?",
+    ogDescripcion: "Baja el nivel del mar con el dedo y descubre la bahía de Roses, la plataforma y el cañón submarino del Cap de Creus en 3D.",
+    og: "/assets/og/vacia-el-mar-cap-de-creus.jpg", ogAlt: "Relieve 3D del Cap de Creus con el mar a medio vaciar",
+    marca: "Ir a la app",
+    h1: "Vacía <em>el mar</em>",
+    entrada: "¿Qué hay bajo el mar del Cap de Creus? Baja el nivel del mar y mira vaciarse la bahía de Roses y la de Cadaqués, aparecer el veril de 50&nbsp;m y la plataforma y, junto al cabo, la cabecera del cañón de Cap de Creus, que pasa de 300&nbsp;m de fondo a 4&nbsp;km del faro y baja mar adentro a más de 1.300&nbsp;m. Es el relieve real, medido.",
+    ariaEscena: "Relieve 3D del Cap de Creus",
+    ariaLienzo: "Bloque 3D del relieve del Cap de Creus, de Llançà a la bahía de Roses y mar adentro hasta el cañón, con el agua al nivel elegido",
+    marcas: ["0 m", "−20", "−300", "−1.000"],
+    creditosTitulo: "De dónde salen los datos",
+    creditos: [
+      `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+      `Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+      `Foto de la tierra: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0; en Francia, IGN BD ORTHO (Licence Ouverte 2.0).`,
+      `De Llançà a la bahía de Roses y mar adentro por el cañón: rejilla de 300 m de lejos y de 100 m al acercarse. <strong>Relieve exagerado ×4 en vertical bajo el mar y ×2 en tierra. No sirve para navegar.</strong>`,
+    ],
+    textos: TEXTOS_ES,
+  },
   {
     zona: "kaikoura", idioma: "en", locale: "en_NZ", fecha: "2026-12-14",
     ruta: "/en/drain-the-sea/kaikoura", archivo: "en/drain-the-sea/kaikoura.html",

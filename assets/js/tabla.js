@@ -26,6 +26,7 @@
 
 import { serieHoraria } from "./planificador.js";
 import { claseCelda } from "./tabla-escalas.js";
+import "./indice-mar.js";
 import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
 import { estadoCamaraSpot } from "./camaras-externas.js";
 import { enMarAbierto, fuenteDeDatos } from "./mar-abierto.js";
@@ -202,17 +203,18 @@ export function nivelCelda(id, valor, { modalidad = "costa" } = {}) {
   return claseCelda(id, c, { modalidad });
 }
 
-// Índice de mar: copia de indiceMar() de index.html (oleaje + viento +
-// ángulo entre ambos; más alto = mar más movido). test/tabla.test.js
-// comprueba que index.html sigue con la misma fórmula.
-export function indiceMar(ola, viento, dirOla, dirViento) {
-  if (![ola, viento].every((x) => Number.isFinite(x))) return null;
-  const alturaNorm = Math.min(ola / 1.2, 1);
-  const vientoNorm = Math.min(viento / 30, 1);
-  const go = Number.isFinite(dirOla) ? dirOla : 0, gv = Number.isFinite(dirViento) ? dirViento : 0;
-  const diffRad = (((go - gv + 540) % 360) - 180) * (Math.PI / 180);
-  const factorOposicion = (1 - Math.cos(diffRad)) / 2;
-  return Math.round(Math.min(100, alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25));
+// Índice de mar de una hora de la serie (assets/js/indice-mar.js, la misma
+// fórmula que el mapa; 0 = no salgas, 100 = perfecta). La ola de la orilla
+// solo si es fiable (h.orillaFiable, planificador.js serieHoraria); si no,
+// la de mar abierto.
+export function indiceMar(h) {
+  if (!h) return null;
+  const ola = h.orillaFiable === false && Number.isFinite(h.olaMarAbierto) ? h.olaMarAbierto : h.ola;
+  return globalThis.IndiceMar.calcular({
+    ola, olaReferencia: Number.isFinite(h.olaMarAbierto) ? h.olaMarAbierto : ola,
+    periodo: h.periodo, fondoAltura: h.fondoAltura, fondoPeriodo: h.fondoPeriodo,
+    viento: h.viento, dirOla: h.dirOla, dirViento: h.vientoDir,
+  });
 }
 
 // Corrección por cámara: copia de factorCamara() y horasEntreLocales() de
@@ -511,7 +513,7 @@ export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}
     return {
       hora: c.hora, modelo: true,
       indice: n?.nota ?? null, especie: n?.especie ?? null,
-      mar: indiceMar(h.ola, h.viento, h.dirOla, h.vientoDir),
+      mar: indiceMar(h),
       ola: h.ola, olaAbierto: h.olaMarAbierto, periodo: h.periodo, dirOla: h.dirOla,
       fondo: h.fondoAltura, fondoPeriodo: h.fondoPeriodo, fondoDir: h.fondoDir,
       viento: h.viento, rachas, dirViento: h.vientoDir,

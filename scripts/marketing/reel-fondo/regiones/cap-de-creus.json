@@ -1,0 +1,76 @@
+{
+  "id": "cap-de-creus",
+  "caja": {
+    "oeste": 3.02,
+    "este": 3.78,
+    "sur": 42.12,
+    "norte": 42.45
+  },
+  "mar": "emodnet",
+  "tierra": "copernicus",
+  "paso_m": 100,
+  "creditos": [
+    "Batimetría: EMODnet Bathymetry Consortium (DTM 2024), CC BY 4.0",
+    "Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Copernicus (UE/ESA)",
+    "Fotografía: PNOA © Instituto Geográfico Nacional, CC BY 4.0"
+  ],
+  "etiquetas": [
+    {
+      "texto": "Cadaqués",
+      "tipo": "pueblo",
+      "lon": 3.2775,
+      "lat": 42.2885
+    },
+    {
+      "texto": "Roses",
+      "tipo": "pueblo",
+      "lon": 3.177,
+      "lat": 42.262
+    },
+    {
+      "texto": "El Port de la Selva",
+      "tipo": "pueblo",
+      "lon": 3.2035,
+      "lat": 42.3365
+    },
+    {
+      "texto": "Llançà",
+      "tipo": "pueblo",
+      "lon": 3.155,
+      "lat": 42.365
+    },
+    {
+      "texto": "Cap de Creus",
+      "tipo": "pueblo",
+      "lon": 3.3195,
+      "lat": 42.3192
+    },
+    {
+      "texto": "Cabecera del cañón",
+      "tipo": "rasgo",
+      "lon": 3.3466,
+      "lat": 42.3501,
+      "minimo_radio_km": 0.3
+    },
+    {
+      "texto": "Cañón de Cap de Creus",
+      "tipo": "rasgo",
+      "lon": 3.7,
+      "lat": 42.27,
+      "minimo_radio_km": 4
+    },
+    {
+      "texto": "Plataforma continental",
+      "tipo": "rasgo",
+      "lon": 3.32,
+      "lat": 42.2
+    },
+    {
+      "texto": "Veril de 50 m",
+      "tipo": "rasgo",
+      "lon": 3.25,
+      "lat": 42.36,
+      "isobata": -50
+    }
+  ]
+}

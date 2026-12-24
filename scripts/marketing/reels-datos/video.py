@@ -415,7 +415,10 @@ class Video:
             ff.stdin.close()
             if ff.wait() != 0:
                 raise SystemExit("ffmpeg falló")
-            musica.guardar(wav, self.t_fin, semilla, getattr(self, "musica_estilo", None))
+            # Pista propia de ACE-Step por reel (id = nombre del MP4); si no puede, la sintetizada.
+            musica.guardar(wav, self.t_fin, semilla, getattr(self, "musica_estilo", None),
+                           reel=os.path.splitext(os.path.basename(salida))[0],
+                           animo=getattr(self, "musica_animo", None), cierre=getattr(self, "musica_cierre", 2.0))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mudo, "-i", wav, "-c:v", "copy", "-c:a", "aac",
                             "-b:a", "128k", "-ar", "44100", "-shortest", "-movflags", "+faststart", salida], check=True)
         print(f"ok {salida} {os.path.getsize(salida) / 1e6:.1f} MB, {len(tiempos) / FPS:.1f} s", flush=True)

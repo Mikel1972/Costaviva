@@ -6,7 +6,7 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
-## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR en borrador, migración SIN aplicar)
+## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR #1052, migración SIN aplicar)
 
 No es lo de «Lo de Fishbrain» (mapa de capturas anónimas por zona, en
 espera): esto es un muro moderado por especie. **Encima del diario**, sin
@@ -68,6 +68,51 @@ talla, cebo y fecha se leen de `public.capturas`.
   `pruebas-rls/config.sql` en la misma PR. Tests: `test/comunidad.test.js`,
   `test/navegador/comunidad.test.mjs` (`CAPTURAS_COMUNIDAD=<carpeta>` guarda
   las capturas de pantalla).
+
+## «Vacía el mar» del Cap de Creus con pesca (2026-12-23, Mikel lo aprobó el 23/12)
+
+Primer «Vacía el mar» del Mediterráneo (los reels mediterráneos se quedaban en
+23-64 reproducciones; los «vacía», 14-40k) mezclado con pesca. Regla de Mikel:
+**«el que lo ve debe saber desde el segundo 1 lo que viene; normalmente no
+esperan hasta el final»**: la promesa entera en el fotograma 0 y las etiquetas
+de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
+
+- **Zona y página** `cap-de-creus` (`/vacia-el-mar/cap-de-creus`): región
+  `scripts/marketing/reel-fondo/regiones/cap-de-creus.json` (EMODnet DTM 2024 +
+  Copernicus DEM; PNOA y, lo que pasa de la frontera hacia Cerbère, IGN
+  Francia: el WMS del PNOA da 500 con una caja que cruza la frontera y
+  `fotos.py` ahora la deja en blanco para que la rellene la siguiente
+  fuente). Sin fotos finas (el reel no baja a ningún puerto). Cifras de los
+  datos (test): −300 m a 4 km del faro del cabo, cañón a más de 1.300 m.
+- **Reel con pesca**: `scripts/vacia-el-mar/pesca.mjs` (`REELS_PESCA`: gancho,
+  etiquetas, cámara, tiempos), `grabar-reel.mjs <zona> mudo.mp4 --pesca` y
+  `montar-reel-pesca.mjs <zona> mudo.mp4 reel.mp4 [--semilla n]`. Aparte de
+  `ZONAS_REEL`/`montar-reel.mjs` a propósito: el robot no lo coge. 13,5 s, norte
+  arriba, sin recorte (el fotograma 0 ya tiene el mar a −20 m y la primera
+  etiqueta): gancho «Vaciamos el mar en el Cap de Creus: dónde buscar los
+  peces» (texto exacto; «dónde buscar», no «dónde se esconden») + «según
+  nuestros datos» de 0 a 6,5 s, desde 280 px (dentro del recorte 3:4 de la
+  cuadrícula del perfil); pastilla «Mándaselo a quien pesca contigo» de 2 a
+  5 s; resumen «Lubina, dorada, sepia, cabracho y besugo» de 6,5 a 11,5 s;
+  relieve vacío de 7 a 13,5 s siempre en movimiento (cámara Catmull-Rom, nunca
+  se para); cierre de 2 s «Mira cuándo hay buena mar en tu spot · Enlace en la
+  bio» con velo ENCIMA del relieve que sigue moviéndose. Portada a 6 s.
+- **Etiquetas de pesca, solo de nuestros datos** (`fuente` en cada una; el
+  test comprueba cota, cifra redondeada a la decena, orden y especie):
+  boca del río Muga (`rios.json`) → lubina (hábitat «desembocaduras»);
+  Cadaqués a 20 m, posidonia (EUSeaMap 2025 MB252) → dorada y sepia (regla
+  `posidonia_cerca`); roca a 130 m en la cabecera del cañón (EUSeaMap,
+  MD151) → cabracho (sustrato roca, «Cap de Creus» en su hábitat); pared del
+  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartados: sargo
+  y dentón (la roca somera de la costa no está resuelta en EUSeaMap y
+  Overpass no contestaba; el dentón no tiene hábitat en la ficha). En el
+  texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
+- Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
+  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (13,5 s,
+  portada 6 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
+  se quedó sin memoria en la sesión (VAE, ~14,5 GB) y salió la sintetizada,
+  semilla 11), en el registro del robot como
+  `vacia` (cuenta para los 7 días entre «vacía»).
 
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
@@ -207,8 +252,8 @@ Los reels dicen «para más datos reales de tu zona, entra en costaviva.org» y
 los nuevos van a /empieza (#977): 24-25 visitas al día, 2-3 llegan al alta.
 Ahora, bajo el título, una tarjeta gratis y sin cuenta (`#hoyZona`,
 `assets/js/hoy-zona.js`, import dinámico tras pintar): ola en la orilla y en
-mar abierto, viento, dos próximas mareas y estado del mar (fórmula de
-`indiceMar()` de index.html). Datos: `/prevision` precalculada (o
+mar abierto, viento, dos próximas mareas y estado del mar (índice de mar de
+`assets/js/indice-mar.js`). Datos: `/prevision` precalculada (o
 `?region=nz`, con el aviso de LINZ), sin llamadas nuevas; nunca datos de más
 de 6 h. Spot (rehecho dos veces el 19/12; **nada por IP**: Mikel, en Bilbao
 con el Wi-Fi de casa, vio «¿Estás cerca de Alboraia?» porque la IP de su
@@ -2119,9 +2164,10 @@ pequeños: tinta oscura sobre claro, contraste AA).
 - `--degradado` (claro) es solo decorativo; si lleva texto encima, usar
   `--degradado-fuerte` (blanco encima ≥ 5,2:1).
 - **Índices por nivel** (`assets/js/nivel-indice.js`, test
-  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo.
-  Los dos índices van AL REVÉS: en el de mar alto = mar movido = malo; en el
-  de pesca alto = bueno. Hasta el 2026-10-08 el de pesca se pintaba con la
+  `test/nivel-indice.test.js`): verde bueno, amarillo sol regular, coral malo
+  y, solo en el de mar, violeta «no salgas» (`--nota-nosalgas`). Desde el
+  2026-12-23 los dos van en el mismo sentido: más alto = mejor (antes, en el de
+  mar alto = mar movido = malo). Hasta el 2026-10-08 el de pesca se pintaba con la
   escala del de mar y un 77 salía en el color de "malo". El texto ⓘ del
   índice de mar decía "cuanto más alto, mejor pinta", al revés que la
   fórmula y la leyenda: corregido el texto (la fórmula no se tocó).
@@ -5168,13 +5214,11 @@ igual que antes.
 
 ## Fórmulas del índice de mar / índice de pesca (`index.html`)
 
-**`indiceMar(s)`** (línea ~986): `alturaNorm*40 + vientoNorm*35 +
-factorOposicion*25`, con `alturaNorm = altura/1.2m` y `vientoNorm =
-viento/30km/h` (ambos tope 1) y `factorOposicion` según el ángulo entre
-dirección de ola y de viento. **Los umbrales 1.2m/30km/h y los pesos
-40/35/25 no citan ninguna fuente** — son un criterio de diseño inicial,
-no una referencia oficial. Si se ajustan alguna vez, documentar aquí el
-porqué del cambio.
+**Índice de mar nuevo (2026-12-23, ver «Índice de mar 0-100» al final).**
+Hasta ese día `indiceMar(s)` era `alturaNorm*40 + vientoNorm*35 +
+factorOposicion*25` (alturaNorm = altura/1,2 m, vientoNorm = viento/30 km/h,
+más alto = más movido), con 4 copias; sin fuente y saturado en cuanto había
+algo de mar (Bakio con 7,5 m daba 76, casi lo mismo que un día corriente).
 
 **Corregido 2026-09-12 — vigencia máxima de 1h, por spot.** Antes,
 `indiceMar()` no distinguía "dato real de ahora" de "dato ausente": si el
@@ -8900,8 +8944,9 @@ sitios y, al tocar uno, su tabla de horas.
   «suena mal»): la leyenda dice una vez «desde ahora: predicción». Mejor ventana del
   día (≥ 60 y a ≤ 8 de la mejor hora, como el planificador), lista «cerca de
   ti» (12 sitios a ≤ 60 km; un pueblo a < 1,5 km de un spot es ese spot) +
-  favoritos + puntos propios. Copias literales con test: `indiceMar()` de
-  index.html y `factorCamara()` de `functions/_lib/oleaje-camaras.js`.
+  favoritos + puntos propios. El índice de mar, de `assets/js/indice-mar.js`
+  (sin copia). Copia literal con test: `factorCamara()` de
+  `functions/_lib/oleaje-camaras.js`.
 - **Pintado y red** `assets/js/tabla-vista.js`: `/prevision` (y
   `?region=nz` si el centro está en NZ), `/meteo/marine` + `/meteo/forecast`
   por sitio (≤ 10 variables cada una, con los respaldos de la ficha; caché
@@ -10204,3 +10249,89 @@ navegador (`tablaOrillaSpot`) deja `null` en esos huecos. El panel y la
 tarjeta de /empieza enseñan el mar abierto y «Con este mar, la orilla puede
 ser mucho mayor: no tenemos datos fiables». Nunca bajar el mínimo para
 «recuperar» una orilla pequeña: se arregla etiquetando fotos de mar grande.
+Desde el 2026-12-23, con techo (sección siguiente).
+
+## Índice de mar 0-100 y techo de la orilla (2026-12-23, Mikel: «Si. 80 o más»)
+
+Comparado con el temporal del 20/12 y días normales (Bakio 7,5 m y 57 km/h
+daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR.
+
+- **Fórmula, una sola copia**: `assets/js/indice-mar.js` (script clásico,
+  `window.IndiceMar`; los módulos lo importan por efecto, como
+  nivel-indice.js). La usan `index.html` (mapa y ficha), `assets/js/tabla.js`,
+  `assets/js/hoy-zona.js` y `functions/_lib/mar-bueno.js`. Test:
+  `test/indice-mar.test.js`. `nota = 100 × fOla × fViento`: fOla = 1 hasta
+  0,5 m de ola efectiva y 0 a 4 m (lineal); ola efectiva = ola × √(T/10) con
+  T > 10 s, T = periodo de pico de la mar de fondo si esa mar de fondo es al
+  menos la mitad de la ola (si no, el de la ola). fViento = 1 hasta 10 km/h y
+  0 a 50 km/h; el viento contra la ola cuenta hasta ×1,2 ((1 − cos Δ)/2).
+  Ola de la orilla solo con `orillaFiable`; si no, la de mar abierto.
+- **Niveles** (`nivel-indice.js`, `CORTES_MAR` [20, 50, 80]): 80-100
+  perfecta (verde), 50-79 con ojo (amarillo), 20-49 mala (coral), 0-19 no
+  salgas (violeta, `--nota-nosalgas`, nivel `nosalgas`). Leyenda del mapa
+  con 4 filas; la tabla, escala `semaforo4` (4 colores, `--nosalgas-fondo`).
+- **Aviso de mar bueno**: 2 bloques de día seguidos con índice ≥ 80
+  (`UMBRAL_INDICE_MAR`, elección de Mikel).
+- **Techo de la orilla** (`techoOrillaSpot`/`tablaOrillaSpot().techo` en
+  `coef-costa.js`): fuera de calibración, la orilla no pasa de mar abierto ×
+  el coeficiente de mar MEDIANO de la cámara (sin partir por periodo). El
+  bloque sigue `orillaFiable: false` y lleva `orillaTecho: true, coefTecho`;
+  la ficha dice «~2,7 m en la orilla (estimación, fuera de calibración) · mar
+  abierto 7,3–7,6 m». El índice usa el mar abierto, y la regla de vecinos y
+  la corrección por cámara no lo tocan (se saltan `orillaFiable: false`).
+  **Donostia (y Pasaia, con su cámara) se quedan como estaban**:
+  `CAMARAS_SIN_TECHO`.
+- Casos de regresión (tests): Bakio 20/12 índice 0 y orilla ~2,7 m;
+  Plentzia ~2,5; Castro ~1,1; Donostia sin cambios; Sopelana 0,6 m y 7 km/h
+  → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.
+- Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
+
+## Música con ACE-Step: una pista propia por reel (2026-12-23, Mikel eligió la «pista 1»)
+
+Cada reel con música lleva su **propia** pista instrumental, generada en local
+con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la
+ficha del modelo en Hugging Face dice que lo generado se puede usar
+comercialmente; en la UE lo generado por una máquina no tiene autor, así que
+no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
+
+- **Dónde:** `scripts/marketing/musica-ace/` (`ace.py` caption, semilla,
+  registro y posproceso; `ejecutar_ace.py` corre dentro del entorno de
+  ACE-Step; `aviso.mjs` el aviso del texto). Lo llama `musica.guardar(...,
+  reel=, animo=, cierre=)` de `reels-datos/musica.py`: video.py (todos los
+  formatos de datos), `vacia-el-mar/montar-reel.mjs`, `montarVideo` de
+  `reel-comun.mjs` (reel del acierto) y `reel-especie-es/sargo.py` /
+  `reel-especie-nz/kahawai.py`. Los reels ya publicados no se tocan.
+- **Caption:** la pista 1 («melodic instrumental, warm acoustic guitar…
+  100 bpm, major key») + «no vocals», con un retoque suave por ánimo:
+  `base` (especie, curiosidad, NZ), `vacia` (más cinematográfica, «slow
+  build, wide strings», 92 bpm), `temporal` (más empuje, «driving rhythm»,
+  melódica y en mayor, 112 bpm). **Nunca** nombres de artistas, canciones ni
+  «al estilo de» nadie; siempre instrumental (no usamos voces sintéticas).
+- **Una pista distinta por reel:** semilla = hash(id del reel + intento);
+  `datos-robots/marketing/musica-usada.json` (reel, semilla, caption, ánimo,
+  duración, fecha; sin datos personales) impide repetir semilla + caption: un
+  reel que se vuelve a montar saca otra pista. Los ensayos apuntan aparte.
+- **Sonido:** recorte a la duración del reel, −16 LUFS con pico a −1 dBFS
+  (la sintetizada queda entre −15 y −19 LUFS) y fundido bajo la tarjeta de
+  cierre.
+- **El modelo de lenguaje (5Hz LM) siempre apagado** (`thinking` y CoT en
+  false; ni se descarga): en CPU se va a 15 GB y revienta. Solo DiT turbo,
+  VAE y Qwen3-Embedding (~6 GB). `ACESTEP_VAE_DECODE_CHUNK_SIZE=32` (si no,
+  el VAE también revienta). ~70 s por pista de 20 s en 4 CPU.
+- **Respaldo:** sin `ACE_STEP_DIR`, con `MUSICA_ACE=0` o si ACE-Step falla,
+  sale la sintetizada de musica.py de siempre y se avisa (`::warning::`).
+- **Aviso en el texto:** solo si la pista salió de ACE-Step, línea final
+  discreta «Música generada con IA (ACE-Step)» (en: «Music generated with AI
+  (ACE-Step)»; pt: «Música gerada com IA (ACE-Step)»), dejando 240
+  caracteres de margen para lo que se añade al publicar (≤ 2.200 UTF-16).
+- **Actions:** `.github/actions/ace-step` (commit de ACE-Step y revisión de
+  Hugging Face fijos, torch 2.10.0 CPU, modelos en `actions/cache`) en el
+  `borrador` de `reels-datos-robot.yml`, en un solo ensayo de PR (`sst-es`)
+  y en `robot-reel-instagram.yml` solo para el acierto. Nunca falla el job:
+  si no se instala, la sintetizada. ~4-5 min de instalación (1-2 más sin
+  caché) + ~1,5 min por pista.
+- **En local:** clon de ACE-Step con `.venv` (torch CPU, requirements sin
+  torch/triton/flash-attn, `uv pip install --no-deps -e .`) y
+  `ACE_STEP_DIR=<clon> python3 scripts/marketing/reels-datos/musica.py
+  m.wav 20 0 --reel prueba --animo temporal`.
+- Pruebas: `test/musica_ace_test.py` y `test/musica-ace.test.js` (sin modelo).

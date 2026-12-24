@@ -13,6 +13,7 @@ import { PAGINAS_VACIA, destinoVaciaElMar, hrefAlta } from "../functions/_lib/va
 import { campanaVacia, paginaContada, visitaDeBaliza, conContador } from "../functions/_lib/visitas.js";
 import { onRequestGet as redirigir } from "../functions/vacia-el-mar/index.js";
 import { execFileSync } from "node:child_process";
+import { REELS_PESCA, guionPesca, momentoEtiqueta, portadaPescaMs } from "../scripts/vacia-el-mar/pesca.mjs";
 import { GUIONES_ZONAS, ZONAS_REEL, tiemposCostaCanon, rotulos, masDe, puntoEje, fraccionEje, guionCiudadCanon, LUZ_PAGINA, TIEMPOS, TIEMPOS_CC, TIEMPOS_COSTA, RECORTE_INICIO, GANCHO_MIN, rotulosMontados, portadaMs, recorteDe, tiemposZona } from "../scripts/vacia-el-mar/guiones.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -649,4 +650,85 @@ test("tarjeta flotante: tras vaciar o llenar el mar o a los 15 s; nunca al graba
   assert.match(leer("assets/css/vacia-el-mar.css"), /html\.pantalla-completa \.cta-flota \{ display: none; \}/);
   // /empieza: las campañas de NZ (vacia-nz-…) enseñan los precios en NZD.
   assert.match(leer("empieza.html"), /\/\(\^\|-\)nz\(-\|\$\)\/\.test/);
+});
+
+// Cap de Creus (2026-12-23, Mikel): el primer «Vacía el mar» del Mediterráneo,
+// con pesca. Regla de Mikel: «el que lo ve debe saber desde el segundo 1 lo
+// que viene»: la promesa en el fotograma 0 y las etiquetas de pesca mientras
+// se vacía, cada una sobre su sitio y sacada de nuestros datos.
+test("Cap de Creus: cifras de la página sacadas de los datos", () => {
+  const D = zona("cap-de-creus"), et = (t) => D.etiquetas.find((e) => e.texto === t);
+  const cabo = et("Cap de Creus");
+  // «más de 300 m a 4 km del cabo»: el primer punto de más de 300 m, a 4 km (y poco) del faro.
+  let cerca = Infinity;
+  for (let x = -10; x <= 2; x += 0.1) for (let y = 2; y <= 12; y += 0.1) if (alturaZona(D, x, y) < -300) cerca = Math.min(cerca, Math.hypot(x - cabo.x, y - cabo.y));
+  assert.ok(cerca >= 3.5 && cerca < 4.25, `−300 m a ${cerca.toFixed(2)} km del faro`);
+  assert.ok(et("Cabecera del cañón").alt_m < -300);
+  assert.ok(et("Cañón de Cap de Creus").alt_m < -1300 && et("Cañón de Cap de Creus").sub === "más de 1.300 m de profundidad");
+  const pl = et("Plataforma continental").alt_m;
+  assert.ok(pl < -90 && pl > -120, `plataforma a unos 100 m (${pl})`);
+  assert.equal(D.idioma, "es");
+});
+
+test("Cap de Creus: reel de pesca, gancho en el fotograma 0 y etiquetas de pesca de nuestros datos mientras se vacía", () => {
+  const D = zona("cap-de-creus"), c = REELS_PESCA["cap-de-creus"], G = guionPesca("cap-de-creus"), T = c.tiempos, v = { x: 0, y: 0, d: 100 };
+  const E = JSON.parse(leer("assets/datos/especies.json"));
+  const ficha = (id) => E.especies.find((e) => e.id === id);
+  // Texto exacto de Mikel: «dónde buscar», no «dónde se esconden».
+  assert.equal(c.gancho, "Vaciamos el mar en el Cap de Creus: dónde buscar los peces");
+  assert.doesNotMatch(JSON.stringify(c), /esconden|golfo de Bizkaia|mar vasco/i);
+  assert.match(c.ganchoSub, /según nuestros datos/);
+  // Tiempos: gancho desde 0, pastilla entre 2 y 5 s, ≥ 4 s de relieve vacío, cierre ≤ 2 s, ≤ 25 s.
+  assert.equal(T.gancho[0], 0);
+  assert.ok(T.pastilla[0] >= 2 && T.pastilla[1] <= 5);
+  assert.ok(T.vacio[1] - T.vacio[0] >= 4 && T.vacio[0] >= T.vaciar[1]);
+  assert.ok(T.cierre[1] - T.cierre[0] <= 2 && T.cierre[1] === T.duracion && T.duracion <= 25);
+  assert.equal(G.duracion, T.duracion);
+  // El mar ya ha bajado en el fotograma 0 y baja en cada fotograma hasta vaciarse; la cámara nunca se para y siempre norte arriba.
+  const e0 = G.guion(0, v, D);
+  assert.ok(e0.nivel <= -15 && e0.nivel > -30, "fotograma 0: mar ya bajando");
+  assert.ok(Math.abs(G.guion(T.vaciar[1], v, D).nivel - D.min_m) < 1, "vacío del todo");
+  let previo = e0;
+  for (let i = 1; i <= Math.round(T.duracion * 30); i++) {
+    const t = i / 30, e = G.guion(t, v, D);
+    if (t <= T.vaciar[1]) assert.ok(e.nivel < previo.nivel, `t=${t.toFixed(2)}: el mar baja`);
+    const mov = Math.hypot(e.x - previo.x, e.y - previo.y) + Math.abs(e.d - previo.d);
+    assert.ok(mov > 0.005, `t=${t.toFixed(2)}: la cámara se mueve (${mov.toFixed(4)} km)`);
+    assert.equal(e.rumbo, 0);
+    assert.ok(Math.abs(e.x) < D.ancho_km / 2 && Math.abs(e.y) < D.alto_km / 2);
+    previo = e;
+  }
+  // Etiquetas de pesca: cota de la rejilla de la zona, cifra del texto redondeada a la decena,
+  // de lo somero a lo hondo, la primera en el fotograma 0 y todas antes de acabar de vaciarse.
+  let antes = -1;
+  for (const m of c.marcas) {
+    const z = alturaZona(D, m.x, m.y);
+    if (m.alt_m >= 0) assert.ok(z > -2, `${m.texto}: en la orilla (${z.toFixed(1)} m)`);
+    else assert.ok(Math.abs(z - m.alt_m) < 5, `${m.texto}: ${m.alt_m} m y la zona da ${z.toFixed(1)} m`);
+    const n = /a (\d+) m/.exec(m.texto);
+    if (n) assert.equal(Number(n[1]), Math.round(Math.abs(m.alt_m) / 10) * 10, m.texto);
+    const t = momentoEtiqueta("cap-de-creus", m, D.min_m);
+    assert.ok(t >= antes && t < T.vaciar[1], `${m.texto}: sale a ${t.toFixed(2)} s`);
+    antes = t;
+    // Cuando sale, la cámara la tiene cerca (dentro de media distancia).
+    const e = G.guion(t, v, D);
+    assert.ok(Math.hypot(e.x - m.x, e.y - m.y) < e.d / 3, `${m.texto}: a la vista al salir`);
+    assert.ok(m.fuente && m.especies.length);
+    assert.equal(m.hasta, T.cierre[0], `${m.texto}: se quita al empezar el cierre`);
+    for (const id of m.especies) assert.ok(ficha(id)?.presencia?.mediterraneo, `${id}: en el Mediterráneo`);
+  }
+  assert.equal(momentoEtiqueta("cap-de-creus", c.marcas[0], D.min_m), 0, "la primera etiqueta, en el fotograma 0");
+  // Cada especie, con su apoyo en especies.json.
+  assert.match(ficha("lubina").habitat.valor, /desembocaduras/);
+  const pos = E.reglas_expertas.reglas.find((r) => r.id === "posidonia_cerca");
+  assert.ok(["dorada", "sepia"].every((id) => pos.ambito.especies.includes(id)) && pos.ambito.regiones.includes("mediterraneo"));
+  assert.ok(ficha("cabracho").sustrato.preferido.includes("roca") && /Cap de Creus/.test(ficha("cabracho").habitat.valor));
+  assert.match(ficha("besugo").habitat.valor, /cañones submarinos/);
+  const especies = c.marcas.flatMap((m) => m.especies).map((id) => ficha(id).nombres.es.split(" ")[0].toLowerCase());
+  assert.equal(c.resumen.toLowerCase(), `${especies.slice(0, -1).join(", ")} y ${especies.at(-1)}`);
+  // Portada con el relieve ya casi vacío, todas las etiquetas del cabo fuera y el gancho aún entero.
+  const p = portadaPescaMs("cap-de-creus") / 1000;
+  assert.ok(p > momentoEtiqueta("cap-de-creus", c.marcas.at(-1), D.min_m) && p < T.gancho[1] - 0.3);
+  // Las etiquetas de la página que se ocultan existen.
+  for (const t of c.ocultar) assert.ok(D.etiquetas.some((e) => e.texto === t), t);
 });

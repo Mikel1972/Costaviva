@@ -106,6 +106,7 @@
      puede llegar al navegador), ver assets/js/meteo.js. -->
 <script src="/assets/js/meteo.js"></script>
 <script src="/assets/js/nivel-indice.js"></script>
+<script src="/assets/js/indice-mar.js"></script>
 <script src="/assets/js/relleno-datos.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
 <!-- Webcams en vídeo en directo de Gipuzkoa (2026-09-14) — HLS, no hace
@@ -921,6 +922,7 @@
   .indice-box .num[data-nivel="bueno"] { color: var(--nivel-bueno) !important; }
   .indice-box .num[data-nivel="medio"] { color: var(--nivel-medio) !important; }
   .indice-box .num[data-nivel="malo"] { color: var(--nivel-malo) !important; }
+  .indice-box .num[data-nivel="nosalgas"] { color: var(--nivel-nosalgas) !important; }
   .indice-box .num[data-nivel="sd"] { color: var(--nivel-sd) !important; font-size: 40px; }
   #panelIndiceNota, #panelIndicePescaNota { color: var(--blanco) !important; font-size: 12.5px !important; font-weight: 700; letter-spacing: 0; }
   .panel .nota-final { font-size: 11px; color: var(--tinta-3); margin-top: 16px; line-height: 1.5; }
@@ -1163,6 +1165,7 @@
   .salgo-indice[data-nivel="bueno"] { --c-nivel: var(--nivel-bueno); }
   .salgo-indice[data-nivel="medio"] { --c-nivel: var(--nivel-medio); }
   .salgo-indice[data-nivel="malo"] { --c-nivel: var(--nivel-malo); }
+  .salgo-indice[data-nivel="nosalgas"] { --c-nivel: var(--nivel-nosalgas); }
   .salgo-ind-etq { grid-column: 1 / 3; grid-row: 1; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sol); }
   .salgo-indice button.info { grid-column: 3; grid-row: 1 / 3; color: var(--blanco); background: rgba(255,255,255,0.15); }
   .salgo-ind-num { grid-column: 1; grid-row: 2; font-family: var(--f-titulo); font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; color: var(--c-nivel) !important; }
@@ -1549,10 +1552,11 @@
         </div>
       </div>
       <div class="leyenda" id="leyendaPanel">
-        <div class="titulo" data-i18n="mapa.leyenda.titulo">ÍNDICE DE MAR (oleaje + viento + ángulo entre ambos)</div>
-        <div class="fila"><span class="chip" style="background:var(--nivel-bueno)"></span><span data-i18n="mapa.leyenda.tranquilo">tranquilo</span></div>
-        <div class="fila"><span class="chip" style="background:var(--nivel-medio)"></span><span data-i18n="mapa.leyenda.moderado">moderado</span></div>
-        <div class="fila"><span class="chip" style="background:var(--nivel-malo)"></span><span data-i18n="mapa.leyenda.agitado">agitado</span></div>
+        <div class="titulo" data-i18n="mapa.leyenda.titulo">ÍNDICE DE MAR (0 = no salgas, 100 = perfecta)</div>
+        <div class="fila"><span class="chip" style="background:var(--nivel-bueno)"></span><span data-i18n="mapa.leyenda.fila_perfecta">80-100 perfecta</span></div>
+        <div class="fila"><span class="chip" style="background:var(--nivel-medio)"></span><span data-i18n="mapa.leyenda.fila_con_ojo">50-79 con ojo</span></div>
+        <div class="fila"><span class="chip" style="background:var(--nivel-malo)"></span><span data-i18n="mapa.leyenda.fila_mala">20-49 mala</span></div>
+        <div class="fila"><span class="chip" style="background:var(--nivel-nosalgas)"></span><span data-i18n="mapa.leyenda.fila_no_salgas">0-19 no salgas</span></div>
         <div class="nota" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.rios">◆ RÍOS: 3 puntos por río (cabecera→desembocadura), color por caudal bajo/normal/alto — pasa el cursor por un punto para ver el detalle. Lo que se mide arriba llega a la costa horas después — útil como aviso de tendencia. Posiciones ilustrativas, no las estaciones oficiales exactas. Caudal real solo en Sella, Besaya, Pas, Asón, Eo, Júcar, Turia, Mijares, Segura, Lagares, Tordera y Muga (Confederaciones Hidrográficas + Augas de Galicia + Agència Catalana de l'Aigua) y, en Nueva Zelanda, Waiwawa y Tairua (Waikato Regional Council, dato provisional) — los ríos vascos siguen sin dato real (URA/Bizkaia bloquea el acceso automático).</div>
         <div class="nota" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.zonas">▨ ZONAS SIN PESCA: trama roja = no se puede pescar ni coger nada (reservas marinas y zonas protegidas oficiales); trama naranja discontinua = protección del fondo (caña sí, artes de fondo no). Toca una zona para ver su nombre.</div>
         <div class="nota" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.tagua">🌡 T. AGUA: cada color es un grado, siempre el mismo en todo el mapa (del azul frío al rojo cálido); las líneas marcan el grado exacto.</div>
@@ -2477,21 +2481,18 @@ function datosVigentes() {
   return ultimaActualizacionOk !== null && (Date.now() - ultimaActualizacionOk) < VIGENCIA_MAX_MS;
 }
 
+// Índice de mar (2026-12-23): la fórmula vive en assets/js/indice-mar.js
+// (una sola copia para el mapa, la ficha, la tabla y el aviso de mar
+// bueno). 0 = no salgas, 100 = perfecta. Con la orilla fuera de calibración
+// (s.orillaFiable false) cuenta el mar abierto.
 function indiceMar(s) {
   if (!spotVigente(s)) return null;
-  const alturaMedia = (s.altura[0] + s.altura[1]) / 2;
-  const alturaNorm = Math.min(alturaMedia / 1.2, 1);
-  const vientoNorm = Math.min(s.viento / 30, 1);
-  const gradOla = gradosDesdeTexto(s.dirOla);
-  const gradViento = gradosDesdeTexto(s.dirViento);
-  const diffRad = (((gradOla - gradViento + 540) % 360) - 180) * (Math.PI / 180);
-  const factorOposicion = (1 - Math.cos(diffRad)) / 2;
-  return Math.round(Math.min(100, alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25));
+  return IndiceMar.desdeBloque(s);
 }
 
 // Color del índice de mar por nivel (assets/js/nivel-indice.js): más alto =
-// mar más movido = peor. Tres niveles claros en vez del degradado continuo de
-// antes, con los mismos colores que la leyenda y la ficha.
+// mejor. Cuatro niveles (perfecta, con ojo, mala, no salgas), con los mismos
+// colores que la leyenda y la ficha.
 function colorIndiceMarCss(valor) {
   return NivelIndice.colorNivel(NivelIndice.nivelMar(valor));
 }
@@ -2515,6 +2516,11 @@ function aplicarSpotBackend(s, sBackend) {
   // Guarda de calibración (2026-12-19, coef-costa.js): con este mar la
   // cámara no tiene datos fiables de la orilla.
   s.orillaFiable = b.orillaFiable !== false;
+  // Techo (2026-12-23): fuera de calibración, `altura` es la estimación con
+  // el coeficiente de mar mediano de la cámara (no fiable, pero no el mar
+  // abierto entero).
+  s.orillaTecho = b.orillaTecho === true;
+  s.coefTecho = s.orillaTecho && Number.isFinite(b.coefTecho) ? b.coefTecho : null;
   s.coefAbrigo = b.coefAbrigo ?? null;
   s.marDeFondo = b.marDeFondo || null;
   s.zonaOleaje = sBackend.zonaOleaje || null;
@@ -4630,11 +4636,12 @@ function periodoFondoPico(pico, medio, f = null) {
 // coefOrillaDesdeTabla() de functions/_lib/coef-costa.js (allí el criterio;
 // test/coef-costa.test.js comprueba que no se desvía). La tabla del spot
 // llega de /prevision en s.zonaOleaje.orilla.
-function coefOrillaDesdeTabla(t, hs, periodo) {
+function coefOrillaDesdeTabla(t, hs, periodo, conTecho = false) {
   if (!t || !t.tabla || !Number.isFinite(hs)) return null;
   const tam = hs < 1.5 ? "pequeno" : hs < 3 ? "medio" : "grande";
   const per = Number.isFinite(periodo) ? (periodo < 10 ? "corto" : "largo") : "sin";
-  return t.tabla[tam]?.[per] ?? null;
+  const c = t.tabla[tam]?.[per] ?? null;
+  return c === null && conTecho && Number.isFinite(t.techo) ? t.techo : c;
 }
 
 // Corrección por cámara de las próximas horas — copia literal de
@@ -5792,6 +5799,13 @@ function pintarMarDeFondo(s) {
   el.title = I18n.t("mapa.fondo.title", { e: I18n.num(f.energia), ho: alturaOla(f.alturaOrilla), r: alturaOla(f.subida) });
   el.style.color = f.nivel === "muy_fuerte" || f.nivel === "fuerte" ? "var(--peligro)" : "";
 }
+// Ola en la orilla con techo (2026-12-23): mar abierto × coefTecho (el
+// centro, no el del rango ya redondeado), o el centro de s.altura.
+function olaTecho(s) {
+  const a = s.alturaMarAbierto, h = s.altura;
+  if (Number.isFinite(s.coefTecho) && Array.isArray(a)) return ((Number(a[0]) + Number(a[1])) / 2) * s.coefTecho;
+  return (Number(h[0]) + Number(h[1])) / 2;
+}
 function pintarOleajePanel(s) {
   pintarReferenciaCamara(s);
   const val = document.getElementById("panelOla");
@@ -5811,8 +5825,18 @@ function pintarOleajePanel(s) {
     nota.title = I18n.t("mapa.ola.segun_camara_title");
     return;
   }
-  // Fuera de calibración (2026-12-19): nunca una orilla pequeña que
-  // tranquilice; el mar abierto y el aviso.
+  // Fuera de calibración con techo (2026-12-23): la estimación de la orilla
+  // con el coeficiente de mar mediano, dicho como estimación, y el mar
+  // abierto al lado: «~2,7 m en la orilla (estimación, fuera de calibración)
+  // · mar abierto 7,3–7,6 m».
+  if (s.orillaFiable === false && s.orillaTecho && s.alturaMarAbierto) {
+    val.textContent = `~${alturaOla(olaTecho(s))}`;
+    nota.textContent = I18n.t("mapa.ola.orilla_techo", { abierto: textoRangoOla(s.alturaMarAbierto) });
+    nota.title = I18n.t("mapa.ola.orilla_no_fiable");
+    return;
+  }
+  // Fuera de calibración sin techo (Donostia, 2026-12-19): nunca una orilla
+  // pequeña que tranquilice; el mar abierto y el aviso.
   if (s.orillaFiable === false && s.alturaMarAbierto) {
     etq.textContent = I18n.t("mapa.panel.mar_abierto12");
     val.textContent = textoRangoOla(s.alturaMarAbierto);
@@ -5947,7 +5971,9 @@ async function pintarCieloObservado(s) {
 // «¿Salgo?» (2026-12-17): cabecera de la ficha con lo que hace falta para
 // decidir. Solo lee lo que ya trae el spot (las mismas cifras que las
 // tarjetas de «Más datos»); las rachas llegan con las horas (pintarRachasSalgo).
-const PALABRA_MAR = { bueno: "mapa.leyenda.tranquilo", medio: "mapa.leyenda.moderado", malo: "mapa.leyenda.agitado" };
+// Palabra del nivel del índice de mar (perfecta, con ojo, mala, no salgas):
+// NivelIndice.PALABRA_MAR (assets/js/nivel-indice.js).
+const PALABRA_MAR = NivelIndice.PALABRA_MAR;
 function textoSalgo(id, texto) {
   const el = document.getElementById(id);
   el.textContent = texto || "";
@@ -5964,15 +5990,18 @@ function pintarSalgo(s) {
   document.getElementById("salgoMar").dataset.nivel = nivel;
   textoSalgo("salgoMarPalabra", PALABRA_MAR[nivel] ? I18n.t(PALABRA_MAR[nivel]) : "");
   // Ola: rango, periodo y dirección; «🏖 orilla» si es la estimada en la orilla.
-  textoSalgo("salgoOlaVal", textoRangoOla(s.altura));
+  const conTecho = s.orillaFiable === false && s.orillaTecho && Array.isArray(s.altura);
+  textoSalgo("salgoOlaVal", conTecho ? `~${alturaOla(olaTecho(s))}` : textoRangoOla(s.altura));
   textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla)].filter(Boolean).join(" · "));
   // Fuera de calibración (Mikel en Armintza, 20/12: «6,7–8,0 m · orilla» con
   // 7 m mar adentro y ~2–3 m rompiendo): la cifra es la del mar abierto
   // (orillaFiable false), así que la etiqueta lo dice, nunca «orilla».
+  // Con techo (2026-12-23) la cifra es la estimación de la orilla: «🏖 orilla
+  // estimada».
   const etqOrilla = document.getElementById("salgoOlaOrilla");
-  const marAbierto = s.orillaFiable === false;
+  const marAbierto = s.orillaFiable === false && !s.orillaTecho;
   etqOrilla.hidden = !marAbierto && !olaEnOrillaSpot(s);
-  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : "mapa.salgo.orilla");
+  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
   textoSalgo("salgoVientoVal", Number.isFinite(s.viento) ? I18n.velocidad(s.viento) : I18n.t("comun.sd"));
   textoSalgo("salgoVientoSub", rumboCorto(s.dirViento));
   const rachas = textoSalgo("salgoRachas", "");
@@ -6483,7 +6512,10 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
       // aprendido; con vecina, el menor entre ese y el abrigo de la bahía.
       const coefAbr = coeficienteAbrigoDesdeParametros(abrigo, marino.hourly.wave_direction?.[i]);
       const coefOri = ola === null || ola === undefined ? null : coefOrillaDesdeTabla(orilla, ola, marino.hourly.wave_period?.[i]);
-      const coef = coefOri === null ? coefAbr : orilla.propia || !abrigo ? coefOri : Math.min(coefOri, coefAbr);
+      // Fuera de calibración: el techo de mar mediano (2026-12-23, como
+      // /prevision), nunca más que el abrigo de la bahía.
+      const techo = coefOri === null && orilla && Number.isFinite(ola) ? coefOrillaDesdeTabla(orilla, ola, marino.hourly.wave_period?.[i], true) : null;
+      const coef = coefOri !== null ? (orilla.propia || !abrigo ? coefOri : Math.min(coefOri, coefAbr)) : techo !== null ? Math.min(techo, coefAbr) : coefAbr;
       const fCam = cam ? factorCamara(cam.cociente, horasEntreLocales(horaCam, t), cam.peso, cam.decaimientoHoras) : 1;
       // Corrección aprendida de lo previsto frente a lo real, por plazo
       // (functions/_lib/sesgo-plazo.js; 0-6, 6-24, 24-48 y 48-72 h).
@@ -6502,7 +6534,7 @@ async function datosHorariosSpot(s, { dias = 2 } = {}) {
         // coeficiente de orilla: la ventana calcula la resaca con ellos.
         fondoAltura: Number.isFinite(marino.hourly.swell_wave_height?.[i]) ? marino.hourly.swell_wave_height[i] * fBoya : null,
         fondoPeriodo: periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], s.zonaOleaje?.periodoFondo),
-        fondoCoef: coefOri ?? (abrigo ? coefAbr : null),
+        fondoCoef: coefOri ?? (techo !== null ? Math.min(techo, coefAbr) : abrigo ? coefAbr : null),
         tempAgua: marino.hourly.sea_surface_temperature?.[i] ?? null,
       };
     });

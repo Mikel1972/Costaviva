@@ -48,8 +48,12 @@ test("colores: índice de pesca como NivelIndice, ola según modalidad, sin colo
   assert.equal(T.nivelCelda("indice", 81), "bueno");
   assert.equal(T.nivelCelda("indice", 45), "medio");
   assert.equal(T.nivelCelda("indice", 20), "malo");
-  assert.equal(T.nivelCelda("mar", 20), "bueno");
-  assert.equal(T.nivelCelda("mar", 80), "malo");
+  // Índice de mar (2026-12-23): más alto = mejor, 4 niveles [20, 50, 80].
+  assert.equal(T.nivelCelda("mar", 85), "bueno");
+  assert.equal(T.nivelCelda("mar", 80), "bueno");
+  assert.equal(T.nivelCelda("mar", 60), "medio");
+  assert.equal(T.nivelCelda("mar", 30), "malo");
+  assert.equal(T.nivelCelda("mar", 10), "nosalgas");
   assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "costa" }), "bueno");
   assert.equal(T.nivelCelda("ola", 1.2, { modalidad: "embarcacion" }), "medio");
   assert.equal(T.nivelCelda("ola", 1.6, { modalidad: "submarina" }), "malo");
@@ -62,19 +66,25 @@ test("colores: índice de pesca como NivelIndice, ola según modalidad, sin colo
   // Mismos cortes que assets/js/nivel-indice.js.
   const ni = leer("assets/js/nivel-indice.js");
   assert.match(ni, /v >= 60 \? "bueno" : v >= 40 \? "medio" : "malo"/);
-  assert.match(ni, /v < 34 \? "bueno" : v < 67 \? "medio" : "malo"/);
+  assert.match(ni, /var CORTES_MAR = \[20, 50, 80\];/);
+  assert.deepEqual(ESC.ESCALAS.mar.cortes, [20, 50, 80]);
+  assert.equal(ESC.ESCALAS.mar.tipo, "semaforo4");
 });
 
-test("copias literales: factorCamara igual que functions/, indiceMar igual que index.html", () => {
+test("copias literales: factorCamara igual que functions/; el índice de mar, de assets/js/indice-mar.js", () => {
   for (const [c, h, p, d] of [[1.4, 0, 1, 18], [0.6, 5, 0.5, 18], [2, -20, 1, 18], [NaN, 2, 1, 18]]) assert.equal(T.factorCamara(c, h, p, d), factorCamara(c, h, p, d));
   assert.equal(T.horasEntreLocales("2026-12-09T10:00", "2026-12-09T13:00"), horasEntreLocales("2026-12-09T10:00", "2026-12-09T13:00"));
-  const idx = leer("index.html");
-  for (const trozo of ["Math.min(alturaMedia / 1.2, 1)", "Math.min(s.viento / 30, 1)", "alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25", "(((gradOla - gradViento + 540) % 360) - 180)"]) {
-    assert.ok(idx.includes(trozo), `index.html cambió indiceMar(): ${trozo}`);
-  }
-  assert.equal(T.indiceMar(1.2, 30, 0, 180), 100);
-  assert.equal(T.indiceMar(0, 0, 0, 0), 0);
-  assert.equal(T.indiceMar(null, 10, 0, 0), null);
+  assert.match(leer("assets/js/tabla.js"), /import "\.\/indice-mar\.js";/);
+  assert.doesNotMatch(leer("assets/js/tabla.js"), /1 - Math\.cos/, "sin copia de la fórmula");
+  // Sopelana 25/12: 0,6 m en la orilla y 7 km/h → más de 90.
+  assert.ok(T.indiceMar({ ola: 0.6, olaMarAbierto: 1.55, periodo: 13, fondoAltura: 1.2, fondoPeriodo: 16, viento: 7, dirOla: 315, vientoDir: 157.5 }) > 90);
+  // Fuera de calibración (orillaFiable false): cuenta el mar abierto.
+  const temporal = { ola: 2.7, olaMarAbierto: 7.45, orillaFiable: false, periodo: 15, fondoAltura: 6, fondoPeriodo: 19, viento: 20, dirOla: 315, vientoDir: 292.5 };
+  assert.equal(T.indiceMar(temporal), 0);
+  assert.ok(T.indiceMar({ ...temporal, orillaFiable: true }) > 0);
+  assert.equal(T.indiceMar({ ola: 0, viento: 0 }), 100);
+  assert.equal(T.indiceMar({ ola: null, viento: 10 }), null);
+  assert.equal(T.indiceMar(null), null);
 });
 
 const BOYAS = {
@@ -625,7 +635,7 @@ test("color continuo: las anclas caen justo en los cortes, la rampa no retrocede
   const casos = [
     ["ola", "ola", [0.2, 1.2, 1.7, 2.4, 2.6, 4], ["costa", "embarcacion", "submarina"]],
     ["viento", "viento", [3, 14, 19, 22, 29, 31, 50], ["costa", "submarina"]],
-    ["indice", "indice", [5, 39, 41, 59, 61, 95]], ["mar", "mar", [10, 40, 70]], ["rachas", "rachas", [10, 35, 45]],
+    ["indice", "indice", [5, 39, 41, 59, 61, 95]], ["mar", "mar", [5, 10, 19, 21, 40, 49, 51, 70, 79, 81, 95]], ["rachas", "rachas", [10, 35, 45]],
     ["periodo", "periodo", [5, 9, 12]], ["nubes", "nubes", [0, 30, 80, 100]], ["coefMarea", "coefMarea", [40, 75, 100]],
     ["tempAire", "tempAire", [-3, 12, 25]], ["corriente", "corriente", [0.3, 0.7, 1.5, 2.4], ["costa", "submarina"]],
   ];
@@ -670,4 +680,17 @@ test("color continuo: cada casilla se funde con las de al lado por el punto medi
   assert.equal(ESC.colorRampa(R, 0), R[0]);
   assert.equal(ESC.colorRampa(R, 0.5), R[1]);
   assert.equal(ESC.colorRampa(R, 1), R[2]);
+  // Cuatro colores (índice de mar): en t = 0, 1/3, 2/3 y 1, los tokens.
+  const R4 = ["#CDEED8", "#FCE3A0", "#F9CDCA", "#E6D6FC"];
+  assert.equal(ESC.colorRampa(R4, 0), R4[0]);
+  assert.equal(ESC.colorRampa(R4, 1), R4[3]);
+  assert.deepEqual(ESC.posicionCelda("mar", { mar: 100 }), { escala: "semaforo4", t: 0 });
+  assert.deepEqual(ESC.posicionCelda("mar", { mar: 0 }), { escala: "semaforo4", t: 1 });
+  assert.equal(ESC.posicionCelda("mar", { mar: 80 }).t, 1 / 6);
+  assert.equal(ESC.posicionCelda("mar", { mar: 50 }).t, 1 / 2);
+  assert.equal(ESC.posicionCelda("mar", { mar: 20 }).t, 5 / 6);
+  const html = leer("tabla.html");
+  assert.match(html, /table\.horas td\.deg\.r-sem4 \{/);
+  assert.match(html, /table\.horas td\.nosalgas \{ background: var\(--nosalgas-fondo\); \}/);
+  assert.match(leer("assets/js/tabla-vista.js"), /fondo\.escala === "semaforo4" \? "r-sem4"/);
 });

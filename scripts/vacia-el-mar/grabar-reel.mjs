@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { prepararContexto, ORIGEN } from "../../test/navegador/web.mjs";
 import { paginaDeZona } from "../../functions/_lib/vacia-el-mar.js";
 import { GUIONES_ZONAS, ZONAS_REEL, guionCiudadCanon, guionTipo } from "./guiones.mjs";
+import { REELS_PESCA, guionPesca } from "./pesca.mjs";
 
 const [zona, salida, ...resto] = process.argv.slice(2);
 if (!zona || !salida) { console.error("Uso: node scripts/vacia-el-mar/grabar-reel.mjs <zona> <salida.mp4> [--cuadros a,b,c]"); process.exit(1); }
@@ -31,6 +32,10 @@ const soloCuadros = opcion("cuadros") ? opcion("cuadros").split(",").map(Number)
 // → sube al cielo → gira y vuelve el mar); necesita `eje` (cabecera → fondo) y
 // `puerto` en la zona. Por defecto, el `patron` de la zona.
 const patron = opcion("patron");
+// --pesca (2026-12-23, Cap de Creus): el reel con etiquetas de pesca de
+// scripts/vacia-el-mar/pesca.mjs (guion, etiquetas y letras de la escena).
+const pesca = resto.includes("--pesca") ? REELS_PESCA[zona] : null;
+if (resto.includes("--pesca") && !pesca) throw new Error(`Zona sin reel de pesca: ${zona}`);
 // 540×960 CSS a densidad 2 = 1080×1920: etiquetas legibles en el móvil.
 // VACIA_FPS (p. ej. 6): ensayo rápido del robot en las PR, mismo guion con menos cuadros.
 const FPS = Number(process.env.VACIA_FPS) || 30, W = 540, H = 960, ALTO_UTIL = 630, DPR = 2;
@@ -138,7 +143,8 @@ for (const z of ["vasco", "hauraki"]) {
 }
 // Zonas nuevas (2026-12-13): guion común de scripts/vacia-el-mar/guiones.mjs.
 Object.assign(GUIONES, GUIONES_ZONAS);
-if (patron && ZONAS_REEL[zona]) GUIONES[zona] = /^ciudad-ca[nñ]on$/.test(patron) ? guionCiudadCanon(ZONAS_REEL[zona]) : guionTipo(ZONAS_REEL[zona]);
+if (pesca) GUIONES[zona] = guionPesca(zona);
+else if (patron && ZONAS_REEL[zona]) GUIONES[zona] = /^ciudad-ca[nñ]on$/.test(patron) ? guionCiudadCanon(ZONAS_REEL[zona]) : guionTipo(ZONAS_REEL[zona]);
 const G = GUIONES[zona], pagina = paginaDeZona(zona);
 if (!G || !pagina) throw new Error(`Zona sin guion: ${zona}`);
 const carpeta = join(dirname(salida), `cuadros-${zona}`);
@@ -160,10 +166,11 @@ const p = await ctx.newPage();
 // pública no cambia. Con `desde` (s) no sale antes de ese momento.
 // `marcas` (Kaikōura v4, 18/12): más etiquetas solo del reel, con `sub`
 // (profundidades del fondo del cañón, de los datos) y `desde`/`hasta`.
-const farol = ZONAS_REEL[zona]?.farol;
-const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...(ZONAS_REEL[zona]?.marcas || []).map((m) => ({ tipo: "rasgo", ...m }))];
+const Zr = pesca || ZONAS_REEL[zona];
+const farol = Zr?.farol;
+const marcas = [...(farol ? [{ ...farol, sub: null, tipo: "pueblo" }] : []), ...(Zr?.marcas || []).map((m) => ({ tipo: "rasgo", ...m }))];
 // `ocultar` (Asturias v2, 20/12): etiquetas de la página que no salen en el reel.
-const ocultar = ZONAS_REEL[zona]?.ocultar || [];
+const ocultar = Zr?.ocultar || [];
 if (marcas.length || ocultar.length) {
   const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
   await p.route(`**/assets/vacia-el-mar/zonas/${zona}.json*`, (route) => {
@@ -173,6 +180,11 @@ if (marcas.length || ocultar.length) {
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(Dz) });
   });
 }
+// Letras de la escena del reel de pesca: antes de que la página mida las
+// etiquetas (las mide una vez, al crearlas, tras bajar el JSON de la zona).
+if (pesca?.css) await p.addInitScript((css) => document.addEventListener("DOMContentLoaded", () => {
+  const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
+}), pesca.css);
 const errores = [];
 p.on("pageerror", (e) => errores.push(e.message));
 await p.goto(`${ORIGEN}${pagina.ruta}?grabar=1`, { waitUntil: "load" });

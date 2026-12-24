@@ -17,14 +17,14 @@
 // sin datos de ningún spot hasta que elige. Lógica pura arriba:
 // test/hoy-zona.test.js.
 import { horaLocalISO, fechaLocalISO, zonaDeSpot } from "./regiones.js";
+import "./nivel-indice.js";
+import "./indice-mar.js";
 
 export const CLAVE_CENTRO = "cv-tabla-centro";
 // Con el GPS, si el spot más cercano está más lejos, la tarjeta lo dice.
 export const MAX_KM_GPS = 150;
 // Datos más viejos que esto no se enseñan como «hoy».
 export const MAX_EDAD_H = 6;
-
-const RUMBOS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 export function distanciaKm(a, b) {
   const r = Math.PI / 180;
@@ -100,23 +100,15 @@ export function bloqueAhora(spot, ahora = new Date()) {
   return dif <= 3 * 3600e3 ? mejor : null;
 }
 
-function grados(texto) {
-  const t = String(texto || "");
-  const m = t.match(/(\d+(\.\d+)?)°/);
-  if (m) return parseFloat(m[1]);
-  const i = RUMBOS.indexOf(t.trim().split(" ")[0].toUpperCase());
-  return i < 0 ? 0 : i * 22.5;
-}
-
-// Índice de mar: la fórmula de indiceMar() de index.html (ola, viento y
-// ángulo entre ambos; más alto = más movido) y sus niveles (nivel-indice.js).
+// Índice de mar del bloque (assets/js/indice-mar.js, el mismo del mapa; 0 =
+// no salgas, 100 = perfecta) y su nivel (nivel-indice.js: bueno, medio, malo
+// o nosalgas). `palabra`: la clave de assets/i18n (perfecta, con ojo...).
 export function estadoMar(b) {
   if (!b || !Array.isArray(b.altura) || b.viento == null) return null;
-  const altura = Math.min((b.altura[0] + b.altura[1]) / 2 / 1.2, 1);
-  const viento = Math.min(b.viento / 30, 1);
-  const dif = (((grados(b.dirOla) - grados(b.dirViento) + 540) % 360) - 180) * (Math.PI / 180);
-  const v = Math.round(Math.min(100, altura * 40 + viento * 35 + ((1 - Math.cos(dif)) / 2) * 25));
-  return { valor: v, nivel: v < 34 ? "tranquilo" : v < 67 ? "moderado" : "agitado" };
+  const v = globalThis.IndiceMar.desdeBloque(b);
+  if (v === null) return null;
+  const nivel = globalThis.NivelIndice.nivelMar(v);
+  return { valor: v, nivel, palabra: globalThis.NivelIndice.PALABRA_MAR[nivel] };
 }
 
 // "AAAA-MM-DDTHH:MM" local de `fecha` en `zona`.
@@ -158,8 +150,10 @@ export function resumenHoy(spot, ahora = new Date()) {
   const orilla = Array.isArray(b?.altura) ? b.altura : null;
   const distintos = orilla && abierto && (orilla[0] !== abierto[0] || orilla[1] !== abierto[1]);
   // Fuera de calibración (coef-costa.js, 2026-12-19): sin orilla pequeña que
-  // tranquilice; el mar abierto y el aviso.
+  // tranquilice; el mar abierto y el aviso. Con techo (2026-12-23), la
+  // estimación de la orilla, dicha como estimación (orillaTecho).
   const noFiable = b?.orillaFiable === false;
+  const techo = noFiable && b?.orillaTecho === true && distintos;
   const r = {
     hora: b?.horaISO ? b.horaISO.slice(11, 16) : null,
     orilla: distintos && !noFiable ? orilla : null,
@@ -170,6 +164,11 @@ export function resumenHoy(spot, ahora = new Date()) {
     estado: estadoMar(b),
   };
   if (noFiable) r.orillaNoFiable = true;
+  if (techo) {
+    // Mar abierto × coefTecho (el centro sin redondear), o el centro de la orilla.
+    const v = Number.isFinite(b.coefTecho) ? ((abierto[0] + abierto[1]) / 2) * b.coefTecho : (orilla[0] + orilla[1]) / 2;
+    r.orillaTecho = Math.round(v * 10) / 10;
+  }
   return r;
 }
 
@@ -206,14 +205,15 @@ function pintar(raiz, spot, I18n, aviso, origen) {
   $("hoyPara").textContent = r.hora ? t("empieza.hoy.para", { hora: r.hora }) : "";
   const ola = [];
   if (r.orilla) ola.push(t("empieza.hoy.orilla", { v: I18n.rangoMetros(r.orilla[0], r.orilla[1]) }));
+  if (r.orillaTecho) ola.push(t("empieza.hoy.orilla_techo", { v: I18n.metros(r.orillaTecho, 1) }));
   if (r.abierto) ola.push(t("empieza.hoy.abierto", { v: I18n.rangoMetros(r.abierto[0], r.abierto[1]) }));
-  if (r.orillaNoFiable) ola.push(t("empieza.hoy.orilla_no_fiable"));
+  if (r.orillaNoFiable && !r.orillaTecho) ola.push(t("empieza.hoy.orilla_no_fiable"));
   $("hoyOla").textContent = ola.join(" · ") || "—";
   $("hoyViento").textContent = r.viento != null ? I18n.viento(r.viento, r.dirViento) : "—";
   $("hoyMarea").textContent = r.mareas.map((e) =>
     `${mayuscula(t(`mapa.marea.${e.tipo}`))} ${e.manana ? t("empieza.hoy.manana") + " " : ""}${e.hora}`).join(" · ") || "—";
   const est = $("hoyEstado");
-  est.textContent = r.estado ? t(`mapa.leyenda.${r.estado.nivel}`) : "—";
+  est.textContent = r.estado ? `${r.estado.valor} · ${t(r.estado.palabra)}` : "—";
   est.dataset.nivel = r.estado?.nivel || "";
   $("hoyFuente").textContent = [t("empieza.hoy.fuente"), aviso].filter(Boolean).join(" ");
   $("hoyCambiarTxt").textContent = t("empieza.hoy.cambiar");
