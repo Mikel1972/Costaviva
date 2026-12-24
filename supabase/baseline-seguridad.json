@@ -294,6 +294,41 @@
       "policies": []
     },
     {
+      "tablename": "escamas_buenas",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_movimientos",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_participantes",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_premios",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_records",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_utiles",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
+      "tablename": "escamas_verificacion",
+      "rls_enabled": true,
+      "policies": []
+    },
+    {
       "tablename": "especies_comunidad",
       "rls_enabled": true,
       "policies": [

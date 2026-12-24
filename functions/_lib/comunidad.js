@@ -23,6 +23,7 @@ import {
   VERSION_CONDICIONES, UUID_RE, validarPeticion, especieDeNombre, comprobarNorma,
   zonaCercana, nombreDeZona,
 } from "../../assets/js/comunidad-logica.js";
+import { guardarVerificacion, filasModeracion } from "./escamas.js";
 
 export const BUCKET = "comunidad-fotos";
 export const MAX_DIA = 20; // publicaciones por usuario en 24 h
@@ -66,7 +67,7 @@ export function enlacesModeracion(id, token, origen = ORIGEN) {
 const NOMBRE_TIPO = { captura: "Captura", pregunta: "Pregunta", consejo: "Cebo o consejo", respuesta: "Respuesta" };
 
 // Email al administrador: lo justo para decidir, y los dos botones.
-export function emailModeracion({ pub, especie, captura = null, fotoUrl = null, enlaces, denuncia = null }) {
+export function emailModeracion({ pub, especie, captura = null, fotoUrl = null, enlaces, denuncia = null, extra = [] }) {
   const nombre = especie?.nombres?.es || pub.especie_id;
   const titulo = denuncia
     ? `Denuncia en la Comunidad (${denuncia.total}): ${NOMBRE_TIPO[pub.tipo]} de ${nombre}`
@@ -80,6 +81,7 @@ export function emailModeracion({ pub, especie, captura = null, fotoUrl = null, 
     pub.zona ? ["Zona", nombreDeZona(pub.zona, "es")] : null,
     pub.texto ? ["Texto", pub.texto] : null,
     denuncia?.motivo ? ["Motivo de la denuncia", denuncia.motivo] : null,
+    ...extra, // Escamas: verificación y foto repetida (functions/_lib/escamas.js)
   ].filter(Boolean);
   const boton = (href, txt, color) =>
     `<a href="${esc(href)}" style="display:inline-block;padding:12px 22px;border-radius:8px;background:${color};color:#fff;text-decoration:none;font-weight:700;margin-right:10px">${txt}</a>`;
@@ -101,7 +103,7 @@ async function consentimiento(db, userId) {
 }
 
 // POST /comunidad-publicar. `user` ya validado con requireSesion.
-export async function publicar({ env, user, cuerpo: cuerpoRecibido, db, especiesDatos, enviar = enviarEmail, origen = ORIGEN }) {
+export async function publicar({ env, user, cuerpo: cuerpoRecibido, db, especiesDatos, enviar = enviarEmail, origen = ORIGEN, cargarTierra = async () => null }) {
   let cuerpo = cuerpoRecibido;
   if (!user?.id || !UUID_RE.test(user.id)) return json(401, { error: "sin_sesion" });
   // «Revisar»: la captura ya publicada se editó en el diario. Se reusa lo que
@@ -172,14 +174,18 @@ export async function publicar({ env, user, cuerpo: cuerpoRecibido, db, especies
     prefer: "resolution=merge-duplicates,return=representation",
   });
 
+  // Escamas (con ESCAMAS_ACTIVO): foto fresca, cerca de la costa y no repetida.
+  // Nunca rompe la publicación.
+  const escamas = previa ? null : await guardarVerificacion({ env, db, pub, escamas: cuerpoRecibido?.escamas, cargarTierra });
+
   let aviso = "sin_configurar";
   if (env.ADMIN_EMAIL) {
     const fotoUrl = pub.foto_path ? await urlFoto(db, pub.foto_path) : null;
-    const m = emailModeracion({ pub, especie, captura, fotoUrl, enlaces: enlacesModeracion(pub.id, priv.token_moderacion, origen) });
+    const m = emailModeracion({ pub, especie, captura, fotoUrl, enlaces: enlacesModeracion(pub.id, priv.token_moderacion, origen), extra: filasModeracion(escamas) });
     const r = await enviar(env, { to: env.ADMIN_EMAIL, subject: m.asunto, html: m.html, text: m.texto });
     aviso = r.ok ? "enviado" : "fallo";
   }
-  return json(201, { id: pub.id, estado: pub.estado, zona: pub.zona, aviso });
+  return json(201, { id: pub.id, estado: pub.estado, zona: pub.zona, aviso, ...(escamas ? { verificada: escamas.verificada } : {}) });
 }
 
 // --- Moderación --------------------------------------------------------------

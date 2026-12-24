@@ -61,6 +61,12 @@ export const LIMITE_MENSUAL = 100;
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
+// Récord de Escamas (2026-12-24): modo "record" de este mismo endpoint, con
+// los mismos topes y el mismo registro en uso_claude (CLAUDE.md «Escamas»).
+import { cuerpoPeticionRecord, interpretarRecord, validarPeticionRecord, prepararRecord, guardarRecord, fotoBase64 } from "./_lib/escamas-record.js";
+import { escamasActivo } from "./_lib/escamas.js";
+import { clienteServicio } from "./_lib/comunidad.js";
+import { leerAssetJson } from "./_lib/assets-memo.js";
 
 // Degradación cuando la IA no está disponible (añadido 2026-09-25, pedido
 // explícito del usuario: "asegúrate que cuando no hay saldo nada se
@@ -406,6 +412,15 @@ export async function onRequestPost(context) {
       error: "La identificación automática no está configurada." });
   }
 
+  // El cuerpo se lee antes para saber si es el modo «record» de Escamas.
+  let cuerpo;
+  try {
+    cuerpo = await context.request.json();
+  } catch (e) {
+    cuerpo = undefined;
+  }
+  const modoRecord = cuerpo?.modo === "record";
+
   const [acceso, usosDia, usosMes] = await Promise.all([
     tieneAcceso(token),
     contarUsos(context.env, userId, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
@@ -415,14 +430,16 @@ export async function onRequestPost(context) {
   // Sin suscripción activa (ni prueba, ni admin, ni acceso permanente): la
   // app ya le manda a suscripcion.html, pero el endpoint no puede fiarse de
   // eso — es quien gasta.
-  if (acceso === false) {
+  // Escamas: competir por el récord es del concurso, abierto a cualquier
+  // concursante (también del plan gratis); los topes son los mismos.
+  if (acceso === false && !modoRecord) {
     return json(403, { codigo: "sin_suscripcion", disponible: false,
       error: "La identificación automática es parte de la suscripción." });
   }
   // Falla cerrado: sin saber si tiene acceso o cuánto ha gastado, no se
   // llama a Claude. 503 + codigo: la app lo trata como "la ayuda no está",
   // y la captura se rellena a mano.
-  if (acceso === null || usosDia === null || usosMes === null || !userId) {
+  if ((acceso === null && !modoRecord) || usosDia === null || usosMes === null || !userId) {
     console.error(`identificar-captura: no se pudo comprobar ${acceso === null ? "la suscripción" : "el uso"}; no se llama a Claude`);
     return json(503, { codigo: "sin_comprobar", disponible: false,
       error: "La identificación automática no está disponible ahora mismo." });
@@ -438,12 +455,8 @@ export async function onRequestPost(context) {
       error: `Has usado las ${LIMITE_MENSUAL} identificaciones automáticas de este mes.` });
   }
 
-  let cuerpo;
-  try {
-    cuerpo = await context.request.json();
-  } catch (e) {
-    return json(400, { error: "cuerpo inválido" });
-  }
+  if (cuerpo === undefined) return json(400, { error: "cuerpo inválido" });
+  if (modoRecord) return verificarRecord(context, userId, cuerpo);
   const { imagenBase64, tipoMime } = cuerpo;
   if (!imagenBase64) return json(400, { error: "falta la imagen" });
 
@@ -516,5 +529,67 @@ export async function onRequestPost(context) {
     }
     return json(502, { codigo: "fallo_proveedor", disponible: false,
       error: "La identificación automática ha fallado." });
+  }
+}
+
+// --- Récord de Escamas (2026-12-24) ----------------------------------------------
+// POST { modo: "record", publicacion_id, largo_cm, peso_kg, foto_bascula }.
+// Las fotos se leen del bucket (la de la publicación y la de la báscula), la
+// IA solo lee la cinta y la báscula, y el veredicto (tolerancias fijas, sin
+// IA) lo da veredictoRecord(). Se guarda en escamas_records con service_role.
+async function verificarRecord(context, userId, cuerpo) {
+  const { env, request } = context;
+  if (!escamasActivo(env)) return json(409, { codigo: "escamas_apagado", disponible: false, error: "Escamas no está activo." });
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { codigo: "sin_configurar", disponible: false, error: "No disponible." });
+  const v = validarPeticionRecord(cuerpo, userId);
+  if (!v.ok) return json(400, { codigo: v.error, error: "Datos del récord no válidos." });
+  const db = clienteServicio(env);
+  let prep;
+  try {
+    const [especiesDatos, pesoLongitud] = await Promise.all([
+      leerAssetJson(env, new URL("/assets/datos/especies.json", request.url).toString()),
+      leerAssetJson(env, new URL("/assets/datos/peso-longitud.json", request.url).toString()),
+    ]);
+    prep = await prepararRecord({ db, userId, datos: v.datos, especiesDatos, pesoLongitud });
+  } catch (e) {
+    console.error(`identificar-captura (récord): ${String(e)}`);
+    return json(503, { codigo: "sin_comprobar", disponible: false, error: "No disponible ahora mismo." });
+  }
+  if (!prep.ok) return json(prep.status, { codigo: prep.error, error: "No se puede competir con esta captura." });
+  const { pub, params, devuelta } = prep.contexto;
+  let imagenes;
+  try {
+    imagenes = [{ data: await fotoBase64(env, pub.foto_path), mime: "image/jpeg" }];
+    if (params && !devuelta) imagenes.push({ data: await fotoBase64(env, v.datos.foto_bascula), mime: "image/jpeg" });
+  } catch (e) {
+    console.error(`identificar-captura (récord): fotos ${String(e)}`);
+    return json(404, { codigo: "foto", error: "No se encuentra la foto." });
+  }
+
+  const idUso = await reservarUso(env, userId);
+  if (idUso === null) return json(503, { codigo: "sin_comprobar", disponible: false, error: "No disponible ahora mismo." });
+  try {
+    const resp = await fetchConTiempo("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify(cuerpoPeticionRecord({ imagenes, modelo: MODELO, ajustes: AJUSTES_MODELO[MODELO] })),
+    }, TIEMPO.claude);
+    if (!resp.ok) {
+      const textoCrudo = await resp.text();
+      console.error(`identificar-captura (récord): Anthropic HTTP ${resp.status}: ${textoCrudo}`);
+      const c = clasificarFalloProveedor(resp.status, textoCrudo);
+      await cerrarUso(env, context, idUso, { usage: null, ok: false, codigo: c.codigo, userId });
+      return json(c.status, { codigo: c.codigo, disponible: false, error: c.error });
+    }
+    const datos = await resp.json();
+    const r = interpretarRecord(datos);
+    await cerrarUso(env, context, idUso, { modelo: datos?.model || MODELO, usage: datos?.usage, userId, ...(r.codigo ? { ok: false, codigo: r.codigo } : {}) });
+    if (r.codigo) return json(r.codigo === "rechazada" ? 422 : 502, { codigo: r.codigo, disponible: false, error: "No se ha podido verificar el récord." });
+    const veredicto = await guardarRecord({ db, userId, datos: v.datos, contexto: prep.contexto, ia: r.resultado });
+    return json(200, { ...veredicto, ia: r.resultado });
+  } catch (e) {
+    console.error(`identificar-captura (récord): fallo inesperado: ${String(e)}`);
+    await cerrarUso(env, context, idUso, { usage: null, ok: false, codigo: "fallo_proveedor", userId });
+    return json(502, { codigo: "fallo_proveedor", disponible: false, error: "No se ha podido verificar el récord." });
   }
 }
