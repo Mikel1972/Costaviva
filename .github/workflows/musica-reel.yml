@@ -1,0 +1,66 @@
+# Música de ACE-Step para UN reel ya montado (2026-12-23, Mikel: la del Cap de
+# Creus). En la sesión de Claude ACE-Step se queda sin memoria (~14,5 GB en el
+# VAE); aquí corre en el runner con la acción .github/actions/ace-step. Sin IA
+# de pago y sin publicar nada: deja la pista (WAV), el informe de musica.py y
+# el registro musica-usada.json como artefacto; el MP4 se remezcla aparte con
+# ese audio (sin volver a grabar el vídeo).
+name: Música de un reel (ACE-Step)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reel:
+        description: "Id del reel (nombre del MP4 sin .mp4)"
+        required: true
+      segundos:
+        description: "Duración de la pista (s; la del reel + 1)"
+        required: true
+      animo:
+        description: "base | vacia | temporal"
+        default: "vacia"
+      cierre:
+        description: "Segundos del final bajo la tarjeta de cierre (fundido)"
+        default: "2"
+      semilla:
+        description: "Semilla de la sintetizada si ACE-Step no puede"
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  musica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
+      - name: ACE-Step para la música
+        uses: ./.github/actions/ace-step
+      - name: Pista del reel
+        env:
+          REEL: ${{ inputs.reel }}
+          SEGUNDOS: ${{ inputs.segundos }}
+          ANIMO: ${{ inputs.animo }}
+          CIERRE: ${{ inputs.cierre }}
+          SEMILLA: ${{ inputs.semilla }}
+        run: |
+          mkdir -p salida
+          [[ "$REEL" =~ ^[a-z0-9-]+$ ]] || { echo "::error::reel no válido"; exit 1; }
+          MUSICA_INFORME=salida/informe.json python3 -I scripts/marketing/reels-datos/musica.py \
+            "salida/$REEL.wav" "$SEGUNDOS" "$SEMILLA" --reel "$REEL" --animo "$ANIMO" --cierre "$CIERRE"
+          cp datos-robots/marketing/musica-usada.json salida/ 2>/dev/null || true
+          cat salida/informe.json
+          echo "### Música de $REEL" >> "$GITHUB_STEP_SUMMARY"
+          echo "fuente: $(python3 -c 'import json;print(json.load(open("salida/informe.json"))["fuente"])')" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musica-${{ inputs.reel }}
+          path: salida/
+          retention-days: 14
