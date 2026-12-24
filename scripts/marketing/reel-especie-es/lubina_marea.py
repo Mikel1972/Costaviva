@@ -116,6 +116,15 @@ def rebote(p):
     return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
 
 
+def entrada(t, t0, dur=0.4, grande=1.6):
+    """Escala de un cartel al entrar: grande (1,6x) y se encoge con un rebote suave (Mikel, 24/12)."""
+    p = (t - t0) / dur
+    if p >= 1:
+        return 1.0
+    p = max(p, 0.0)
+    return 1 + (grande - 1) * math.exp(-4.5 * p) * math.cos(2.5 * math.pi * p)
+
+
 def centrado(d, y, texto, f, color, ancho=W - 100, inter=1.1):
     lineas, linea = [], ""
     for p in texto.split(" "):
@@ -138,27 +147,18 @@ def con_alfa(capa, alfa):
     return capa
 
 
-def pastilla(im, y, texto, alfa=1.0, flecha=False, t=0.0):
-    """Pastilla navy con un móvil dibujado (compartir) o una flecha a los comentarios."""
+def pastilla(im, y, texto, alfa=1.0):
+    """Pastilla navy, solo texto (sin iconos: el móvil con flecha parecía un glifo roto).
+    Va abajo, en la banda navy: nunca tapa el vídeo, la curva ni los carteles."""
     if alfa <= 0:
         return
     f = fuente("negrita", 44)
     m = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    ic = 44
-    ancho, alto = int(ic + m.textlength(texto, font=f) + 70), 84
+    ancho, alto = int(m.textlength(texto, font=f) + 80), 84
     capa = Image.new("RGBA", (ancho + 2, alto + 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(capa, "RGBA")
     d.rounded_rectangle([0, 0, ancho, alto], radius=42, fill=NAVY + (242,), outline=OCRE + (255,), width=4)
-    x0, y0 = 28, 20
-    if flecha:
-        fy = y0 + 4 + 5 * math.sin(t * 7)
-        d.line([(x0 + 14, fy), (x0 + 14, fy + 26)], fill=OCRE, width=6)
-        d.polygon([(x0, fy + 18), (x0 + 28, fy + 18), (x0 + 14, fy + 36)], fill=OCRE)
-    else:
-        d.rounded_rectangle([x0, y0, x0 + 24, y0 + 44], radius=5, outline=OCRE, width=4)
-        d.line([(x0 + 30, y0 + 22), (x0 + 44, y0 + 22)], fill=OCRE, width=4)
-        d.polygon([(x0 + 44, y0 + 14), (x0 + 52, y0 + 22), (x0 + 44, y0 + 30)], fill=OCRE)
-    d.text((28 + ic + 22, alto / 2), texto, font=f, fill=CREMA, anchor="lm")
+    d.text((ancho / 2, alto / 2), texto, font=f, fill=CREMA, anchor="mm")
     p = min(1.0, alfa)
     esc = 0.7 + 0.3 * rebote(p * 1.5)
     capa = capa.resize((max(1, int(capa.width * esc)), max(1, int(capa.height * esc))), Image.BICUBIC)
@@ -250,9 +250,10 @@ class Reel:
         while k > 0 and fase(H0 + k * (H1 - H0)) == fase(hp):
             k -= 0.004
         t_ini = T_RECORRE[0] + max(k, 0) * (T_RECORRE[1] - T_RECORRE[0])
-        esc = 0.75 + 0.25 * rebote((t - t_ini) / 0.35) if t > T_RECORRE[0] + 0.05 else 1.0
-        ft = fuente("titulo", int(60 * esc))
-        fp = fuente("titulo", int(88 * esc))
+        # Cada cartel de fase entra grande (1,6x) y se encoge con un rebote suave en 0,4 s.
+        esc = entrada(t, t_ini) if t > T_RECORRE[0] + 0.05 else 1.0
+        ft = fuente("titulo", int(48 * esc))
+        fp = fuente("titulo", int(70 * esc))
         dd = ImageDraw.Draw(im, "RGBA")
         txt_p = f"{puntos} puntos"
         ancho = dd.textlength(nombre, font=ft) + 30 + dd.textlength(txt_p, font=fp)
@@ -278,9 +279,9 @@ class Reel:
         self.curva(im, t)
         self.mediterraneo(im, t)
         k = min(1.0, max(0.0, (t - COMPARTIR[0]) / 0.3), max(0.0, (COMPARTIR[1] - t) / 0.3))
-        pastilla(im, 500, "Mándaselo a quien pesca contigo", k)
+        pastilla(im, 1808, "Mándaselo a quien pesca contigo", k)
         if t >= T_PREGUNTA:
-            pastilla(im, 500, "¿Tú a qué marea la pescas?", min(1.0, (t - T_PREGUNTA) / 0.35), flecha=True, t=t)
+            pastilla(im, 1808, "¿Tú a qué marea la pescas? Dínoslo abajo", min(1.0, (t - T_PREGUNTA) / 0.35))
         if t >= T_CIERRE:
             self.cierre(im, t)
         return im

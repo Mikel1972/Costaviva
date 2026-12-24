@@ -211,7 +211,8 @@ Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 Respuesta de NUESTRO índice, sin adornos: «Ninguna: mejor con la marea
 SUBIENDO». `scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA,
 perenne) → `assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja.
-Issue #1058, martes 29/12 19:00, `soloManual`, cuenta es. **14,6 s a 25 fps**
+Issue #1058, martes 29/12 10:00 (Mikel, 24/12: todos los reels de España
+a las 10:00 de Madrid), `soloManual`, cuenta es. **14,6 s a 25 fps**
 (los del vídeo original: velocidad real sin repetir fotogramas).
 - Lección del sargo (#1042, 4,8 s de visionado medio): pregunta Y respuesta
   desde el fotograma 0, sobre lubinas nadando y con la curva ya moviéndose.
@@ -220,6 +221,11 @@ Issue #1058, martes 29/12 19:00, `soloManual`, cuenta es. **14,6 s a 25 fps**
   +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2 puntos; nota del Mediterráneo
   desde 8 s; «Mándaselo…» 2-5 s; «¿Tú a qué marea la pescas?» 10,4-12,6 s;
   cierre de 2 s. Portada 3,2 s.
+- Preferencias de Mikel (24/12, para todos los reels): cada cartel entra
+  grande (1,6x) y se encoge con un rebote suave en 0,4 s (`entrada()`); las
+  pastillas («Mándaselo…», la pregunta) van abajo, en la banda navy, sin
+  tapar el vídeo, la curva ni los carteles, y solo con texto (sin el móvil
+  con flecha, que parecía un glifo roto).
 - Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
   0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; escala con 2,5 m y
   nada por debajo de 0,6 m. `test/reel-lubina-marea.test.js` falla si la ficha
