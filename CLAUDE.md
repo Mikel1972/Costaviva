@@ -270,13 +270,12 @@ portada 5,3 s).
   arena a 500 m/1 km en tipo-fondo.json). EMODnet Seabed Habitats y Overpass
   no contestaban: sin «roca» en las Cíes (el spot `cies` de tipo-fondo.json
   está en el puerto de Vigo: corregir si se rehace).
-- Preferencias de Mikel (24/12) en el motor, por zona: `entrada` (cada
-  cartel entra a 1,6x y se encoge con rebote suave en 0,4 s, en
-  grabar-reel.mjs, encima de la transformación propia de la etiqueta) y
+- Preferencias de Mikel (24/12): la entrada de los carteles a 1,6x con
+  rebote la hace grabar-reel.mjs para todos los reels de pesca; por zona,
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
-  carteles; `ganchoBr`/`resumenBr` para partir las líneas). El Cap de Creus,
-  ya montado, no las lleva.
+  carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+
 ## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
 
 Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
