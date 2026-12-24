@@ -398,7 +398,14 @@ test("web-push: sin claves o con PUSH_ACTIVO apagado no hay push ni clave públi
   assert.equal(WP.pushListo({ PUSH_ACTIVO: "true", VAPID_PUBLIC_KEY: "corta", VAPID_PRIVATE_KEY: "x" }), false);
   assert.equal(WP.pushListo({ ...claves }), false, "con claves pero apagado");
   assert.equal(WP.pushListo({ PUSH_ACTIVO: "true", ...claves }), true);
-  assert.deepEqual(respuestaClave({}), { activo: false });
+  assert.deepEqual(respuestaClave({}), { activo: false, motivo: "interruptor" });
+  assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true" }), { activo: false, motivo: "publica_falta" });
+  assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true", VAPID_PUBLIC_KEY: "abc", VAPID_PRIVATE_KEY: claves.VAPID_PRIVATE_KEY }), { activo: false, motivo: "publica_formato" });
+  assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true", VAPID_PUBLIC_KEY: claves.VAPID_PUBLIC_KEY }), { activo: false, motivo: "privada_falta" });
+  assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true", VAPID_PUBLIC_KEY: claves.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: "abc" }), { activo: false, motivo: "privada_formato" });
+  // Espacios o saltos de línea pegados en el panel de Cloudflare: se quitan.
+  assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true\n", VAPID_PUBLIC_KEY: ` ${claves.VAPID_PUBLIC_KEY}\n`, VAPID_PRIVATE_KEY: `${claves.VAPID_PRIVATE_KEY} ` }), { activo: true, clave: claves.VAPID_PUBLIC_KEY });
+  for (const m of ["publica_formato", "privada_formato"]) assert.doesNotMatch(JSON.stringify(respuestaClave({ PUSH_ACTIVO: "true", VAPID_PUBLIC_KEY: m === "publica_formato" ? "abc" : claves.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: claves.VAPID_PRIVATE_KEY })), new RegExp(claves.VAPID_PRIVATE_KEY));
   assert.deepEqual(respuestaClave({ PUSH_ACTIVO: "true", ...claves }), { activo: true, clave: claves.VAPID_PUBLIC_KEY });
   assert.doesNotMatch(JSON.stringify(respuestaClave({ PUSH_ACTIVO: "true", ...claves })), new RegExp(claves.VAPID_PRIVATE_KEY));
   // Envío a una persona: apunta cada resultado y cuenta las caducadas.

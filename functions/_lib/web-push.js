@@ -40,19 +40,36 @@ function unir(...partes) {
 }
 
 // Interruptor + claves. La clave pública tiene que ser un punto P-256 sin
-// comprimir (65 bytes, empieza por 0x04) y la privada, 32 bytes.
+// comprimir (65 bytes, empieza por 0x04) y la privada, 32 bytes. Se quitan
+// espacios y saltos de línea de los bordes (2026-12-24: al pegarlas en el
+// panel de Cloudflare es fácil que se cuele uno y el push se queda apagado).
+const limpio = (v) => (typeof v === "string" ? v.trim() : v);
 export function clavesVapid(env) {
   try {
-    const pub = deB64url(env?.VAPID_PUBLIC_KEY);
-    const priv = deB64url(env?.VAPID_PRIVATE_KEY);
+    const publica = limpio(env?.VAPID_PUBLIC_KEY);
+    const pub = deB64url(publica);
+    const priv = deB64url(limpio(env?.VAPID_PRIVATE_KEY));
     if (pub.length !== 65 || pub[0] !== 4 || priv.length !== 32) return null;
-    return { publica: env.VAPID_PUBLIC_KEY, pub, priv };
+    return { publica, pub, priv };
   } catch {
     return null;
   }
 }
 export function pushListo(env) {
-  return env?.PUSH_ACTIVO === "true" && clavesVapid(env) !== null;
+  return limpio(env?.PUSH_ACTIVO) === "true" && clavesVapid(env) !== null;
+}
+// Por qué está apagado, sin enseñar ningún valor (solo qué comprobación
+// falla), para poder arreglarlo sin pedir las claves: interruptor,
+// publica_falta, publica_formato, privada_falta o privada_formato.
+export function motivoPushApagado(env) {
+  if (limpio(env?.PUSH_ACTIVO) !== "true") return "interruptor";
+  const tam = (v) => { try { return deB64url(limpio(v)).length; } catch { return -1; } };
+  if (!limpio(env?.VAPID_PUBLIC_KEY)) return "publica_falta";
+  let pub; try { pub = deB64url(limpio(env.VAPID_PUBLIC_KEY)); } catch { pub = null; }
+  if (!pub || pub.length !== 65 || pub[0] !== 4) return "publica_formato";
+  if (!limpio(env?.VAPID_PRIVATE_KEY)) return "privada_falta";
+  if (tam(env.VAPID_PRIVATE_KEY) !== 32) return "privada_formato";
+  return null;
 }
 
 // JWT ES256 de VAPID para el origen del servicio de notificaciones.
@@ -106,7 +123,7 @@ export function endpointValido(endpoint) {
 // mensaje: { titulo, cuerpo, url, etiqueta } (lo pinta sw.js).
 export async function enviarPush(env, sub, mensaje, { fetchImpl = fetchConTiempo, ahora = Date.now() } = {}) {
   const claves = clavesVapid(env);
-  if (env?.PUSH_ACTIVO !== "true" || !claves) return { ok: false, error: "apagado" };
+  if (!pushListo(env) || !claves) return { ok: false, error: "apagado" };
   if (!endpointValido(sub?.endpoint)) return { ok: false, caducada: true, error: "endpoint no válido" };
   try {
     const texto = JSON.stringify(mensaje);
