@@ -20,6 +20,7 @@
 // cambiarlo solo le da otro spot, que podría elegir igual en la app.
 
 import { SPOTS } from "../prevision.js";
+import { htmlDesdeLineas } from "./email-html.js";
 
 export const ORIGEN = "https://costaviva.org";
 export const TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -101,16 +102,21 @@ const T = {
         "Gracias por haberla probado.",
       ],
     }),
+    // Envío único a quien no renovó (2026-12-24, estilo de Mikel).
     unico: (o) => ({
-      asunto: "Ahora puedes quedarte un spot gratis para siempre en Costaviva",
+      asunto: "¿No quieres seguir gratis, con funciones limitadas, para siempre?",
       cuerpo: [
-        "Tu cuenta de Costaviva está en el plan gratuito (mapa, mareas e índice de mar). Desde ahora el plan gratuito incluye algo más:",
+        "Tu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con funciones limitadas: el mapa, las mareas, el índice de mar y tu spot con su índice de pesca de hoy y mañana.",
         "",
-        ...o,
+        ...o.slice(2),
         "",
         "Tus salidas, capturas, fotos y ubicaciones siguen guardadas.",
         "",
         PLANES.es,
+      ],
+      pie: (baja) => [
+        "Recibes este email porque tu cuenta de Costaviva pasó al plan gratuito al acabar la prueba. Es un envío puntual.",
+        `No quiero recibir más emails así: ${baja}`,
       ],
     }),
     recordatorio: (nombre, baja) => ({
@@ -156,15 +162,19 @@ const T = {
       ],
     }),
     unico: (o) => ({
-      asunto: "You can now keep one spot free, forever, on Costaviva",
+      asunto: "Want to keep using Costaviva for free, with limited features, forever?",
       cuerpo: [
-        "Your Costaviva account is on the free plan (map, tides and sea index). From now on the free plan includes something more:",
+        "Your Costaviva trial has ended, but you can keep using it for free, forever, with limited features: the map, tides, the sea index and your own spot with its fishing score for today and tomorrow.",
         "",
-        ...o,
+        ...o.slice(2),
         "",
         "Your trips, catches, photos and spots are saved.",
         "",
         PLANES.en,
+      ],
+      pie: (baja) => [
+        "You are getting this email because your Costaviva account moved to the free plan when your trial ended. It is a one-off email.",
+        `I don't want emails like this: ${baja}`,
       ],
     }),
     recordatorio: (nombre, baja) => ({
@@ -210,15 +220,19 @@ const T = {
       ],
     }),
     unico: (o) => ({
-      asunto: "Agora pode ficar com um pesqueiro grátis para sempre na Costaviva",
+      asunto: "Não quer continuar grátis, com funcionalidades limitadas, para sempre?",
       cuerpo: [
-        "A sua conta da Costaviva está no plano grátis (mapa, marés e índice de mar). A partir de agora o plano grátis inclui mais uma coisa:",
+        "A sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com funcionalidades limitadas: o mapa, as marés, o índice de mar e o seu pesqueiro com o índice de pesca de hoje e amanhã.",
         "",
-        ...o,
+        ...o.slice(2),
         "",
         "As suas saídas, capturas, fotografias e locais continuam guardados.",
         "",
         PLANES.pt,
+      ],
+      pie: (baja) => [
+        "Recebe este email porque a sua conta da Costaviva passou para o plano grátis no fim da experiência. É um envio pontual.",
+        `Não quero receber mais emails assim: ${baja}`,
       ],
     }),
     recordatorio: (nombre, baja) => ({
@@ -242,15 +256,24 @@ const T = {
   },
 };
 
-// Email del día 14 (tipo "fin") o del envío único ("unico"): { asunto, cuerpo }.
+// Email del día 14 (tipo "fin") o del envío único ("unico"):
+// { asunto, cuerpo, html, cabeceras }. El único lleva además baja en un clic
+// (la del recordatorio: /baja-spot-gratis, con List-Unsubscribe).
 export function emailOfertaSpotGratis({ tipo = "fin", idioma = "es", token, spot = null }) {
   if (tipo !== "fin" && tipo !== "unico") throw new Error(`tipo desconocido: ${tipo}`);
   if (!TOKEN_RE.test(String(token || ""))) throw new Error("token no válido");
   const l = idiomaSpot(idioma);
   const t = T[l];
   const oferta = t.oferta(spot, spot ? enlaceElegir(token, spot.slug, l) : null, enlaceElegir(token, null, l));
-  const { asunto, cuerpo } = t[tipo](oferta);
-  return { asunto, cuerpo: [t.hola, "", ...cuerpo, "", ...FIRMA].join("\n") };
+  const { asunto, cuerpo, pie } = t[tipo](oferta);
+  const baja = pie ? enlaceBaja(token, l) : null;
+  const lineas = [t.hola, "", ...cuerpo, "", ...FIRMA, ...(pie ? ["", "—", ...pie(baja)] : [])];
+  return {
+    asunto,
+    cuerpo: lineas.join("\n"),
+    html: htmlDesdeLineas(lineas, { idioma: l, titulo: asunto }),
+    cabeceras: baja ? { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
+  };
 }
 
 // Recordatorio de los 30 días: { asunto, cuerpo, cabeceras } con baja en un

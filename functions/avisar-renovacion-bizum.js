@@ -70,7 +70,7 @@ export async function onRequestPost(context) {
       const usuario = await u.json();
       if (!usuario.email) continue;
       const { asunto, cuerpo } = emailAvisoBizum(tipo, fila.periodo_actual_fin, idiomaAviso(usuario.user_metadata));
-      const envio = await enviarEmail(env, { to: usuario.email, subject: asunto, text: cuerpo });
+      const envio = await enviarEmail(env, { to: usuario.email, subject: asunto, text: cuerpo, campana: "renovacion-bizum" });
       // El detalle de Resend se queda en el log (puede llevar el email).
       if (!envio.ok) throw new Error(envio.error);
       const m = await fetchConTiempo(

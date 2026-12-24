@@ -219,7 +219,7 @@ export async function calcular({ env, db, ahora = Date.now(), enviar = enviarEma
       if (["concedido", "credito"].includes(pr.estado) && !pr.aviso_usuario_en && p?.email && puede()) {
         acciones++;
         const m = emailPremioUsuario({ premio: pr, idioma: p.idioma });
-        const e = await enviar(env, { to: p.email, subject: m.asunto, html: m.html, text: m.texto });
+        const e = await enviar(env, { to: p.email, subject: m.asunto, html: m.html, text: m.texto, campana: "escamas-premio" });
         if (e.ok) { await db(`/rest/v1/escamas_premios?id=eq.${pr.id}`, { method: "PATCH", body: { aviso_usuario_en: nowIso }, prefer: "return=minimal" }); r.emails_usuario++; pr.aviso_usuario_en = nowIso; }
         else r.fallos++;
       }

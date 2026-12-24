@@ -64,7 +64,7 @@ export async function ejecutarRecordatorio({ env, diasMaximo, ahora = Date.now()
       const enlace = datos?.action_link || datos?.properties?.action_link;
       if (!/^https:\/\//.test(String(enlace || ""))) throw new Error("generate_link sin action_link");
       const { asunto, texto, html } = emailRecordatorio({ idioma: u.idioma, enlace, paso: u.paso });
-      const envio = await enviar(env, { to: u.email, subject: asunto, text: texto, html });
+      const envio = await enviar(env, { to: u.email, subject: asunto, text: texto, html, campana: "recordar-confirmacion" });
       if (!envio.ok) throw new Error(envio.error || "envío fallido");
       const m = await fetchImpl(`${SUPABASE_URL}/auth/v1/admin/users/${u.id}`, {
         method: "PUT", headers: cab,

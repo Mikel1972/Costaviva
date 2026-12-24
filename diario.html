@@ -400,7 +400,7 @@ async function registrarEvento(tipo, detalle) {
 try {
   const { data: estadoSuscripcion, error: errorSuscripcion } = await supabase.rpc("mi_estado_suscripcion");
   if (!errorSuscripcion && estadoSuscripcion && estadoSuscripcion.con_acceso === false) {
-    window.location.href = "/suscripcion.html";
+    window.location.href = "/suscripcion.html?desde=muro-diario";
     throw new Error("sin suscripción activa");
   }
 } catch (e) {
@@ -435,7 +435,7 @@ supabase.rpc("es_admin").then(({ data: esAdm, error: errAdm }) => {
 }).catch(() => { /* sin icono */ });
 
 document.getElementById("btnMiSuscripcion").addEventListener("click", () => {
-  window.location.href = "/suscripcion.html";
+  window.location.href = "/suscripcion.html?desde=menu";
 });
 
 document.getElementById("btnCerrarSesion").addEventListener("click", async (e) => {

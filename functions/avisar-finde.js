@@ -164,7 +164,7 @@ export async function ejecutarAvisoFinde({ env, ahora = Date.now(), origen = "ht
       if (p.porEmail) {
         const e = emailFinde(r.res, { idioma: c.idioma, token: c.token, premium: c.premium === true, especiesDatos: r.especiesDatos });
         // El detalle de Resend se queda en el log de email.js (puede llevar el email).
-        const envio = await enviar(env, { to: c.email, subject: e.asunto, html: e.html, text: e.texto, headers: e.cabeceras });
+        const envio = await enviar(env, { to: c.email, subject: e.asunto, html: e.html, text: e.texto, headers: e.cabeceras, campana: "finde" });
         if (envio.ok) { resultado.emails++; salio = true; } else console.error(`avisar-finde: ${c.id}: email no enviado`);
       }
       if (p.porPush) {
@@ -208,7 +208,7 @@ export async function ejecutarPruebaFinde({ env, prueba, ahora = Date.now(), ori
   const res = resumenFinde({ spot, spotPrev: prev?.spots?.find((s) => s.slug === spot.slug && !s.error) || null, marino, tiempo, especiesDatos, conPesca: true, semana });
   if (!res) return { status: 502, cuerpo: { error: "sin_prevision" } };
   const e = emailFinde(res, { idioma: prueba?.idioma, token: null, premium, especiesDatos });
-  const envio = await enviar(env, { to: email, subject: `[Prueba] ${e.asunto}`, html: e.html, text: e.texto });
+  const envio = await enviar(env, { to: email, subject: `[Prueba] ${e.asunto}`, html: e.html, text: e.texto, campana: "finde" });
   return envio.ok ? { status: 200, cuerpo: { prueba: "enviada", semana } } : { status: 502, cuerpo: { error: "no se pudo enviar" } };
 }
 
