@@ -36,6 +36,7 @@ import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { emailFinInvitacion } from "./_lib/invitaciones.js";
 import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
+import { spotGratisActivo, emailOfertaSpotGratis, emailRecordatorioSpotGratis, nombreSpotRecordatorio, sugerirSpot } from "./_lib/spot-gratis.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const LIMITE_POR_PASADA = 10;
@@ -281,8 +282,8 @@ export async function onRequestPost(context) {
     return texto ? JSON.parse(texto) : null;
   }
 
-  async function enviar(para, { asunto, cuerpo }) {
-    const envio = await enviarEmail(env, { to: para, subject: asunto, text: cuerpo });
+  async function enviar(para, { asunto, cuerpo, cabeceras }) {
+    const envio = await enviarEmail(env, { to: para, subject: asunto, text: cuerpo, headers: cabeceras });
     // El detalle de Resend nunca va a la respuesta: puede traer el email del
     // destinatario. El helper ya lo deja en el log; aquí solo el código.
     if (!envio.ok) throw new Error(envio.error);
@@ -297,7 +298,7 @@ export async function onRequestPost(context) {
     }
   }
 
-  const resultado = { bienvenidas: 0, recordados: 0, desactivados: 0, permanentes: 0, invitaciones: 0, fallos: 0 };
+  const resultado = { bienvenidas: 0, recordados: 0, desactivados: 0, permanentes: 0, invitaciones: 0, recordatorios_spot: 0, fallos: 0 };
   const errores = [];
 
   // Un paso: pide la lista a Postgres, aplica la guarda de volumen si toca,
@@ -306,7 +307,7 @@ export async function onRequestPost(context) {
   // permanente, por email (la persona puede no tener cuenta aún).
   // opcional: si la función de la lista aún no existe (migración sin aplicar,
   // HTTP 404 de PostgREST), se avisa en el log y no se pone en rojo.
-  async function paso({ nombre, lista, limitar, email, marcar, contador, argsMarcar = (u) => ({ p_user_id: u.user_id }), opcional = false }) {
+  async function paso({ nombre, lista, limitar, email, marcar, contador, argsMarcar = (u) => ({ p_user_id: u.user_id }), opcional = false, despues = null }) {
     try {
       const pendientes = (await rpc(lista)) || [];
       if (limitar && pendientes.length > LIMITE_POR_PASADA) {
@@ -321,10 +322,11 @@ export async function onRequestPost(context) {
       for (const u of pendientes) {
         if (!u.email) continue;
         try {
-          await enviar(u.email, email(u));
+          await enviar(u.email, await email(u));
           const marcado = await rpc(marcar, argsMarcar(u));
           // desactivar devuelve false si se suscribió entre la lista y ahora.
           if (marcado === false) continue;
+          if (despues) await despues(u);
           resultado[contador]++;
           hechos.push(u.email);
         } catch (e) {
@@ -364,13 +366,38 @@ export async function onRequestPost(context) {
     contador: "recordados",
   });
 
+  // Spot gratis (2026-12-24, migración 20261224120000): con
+  // SPOT_GRATIS_ACTIVO=true el email del día 14 lleva la oferta «quédate un
+  // spot gratis para siempre» y su enlace de un clic, y queda marcado como
+  // ofrecido (spot_gratis_email_en). Si los datos del spot no llegan (p. ej.
+  // sin la migración), sale el email de siempre: nunca se retrasa el paso.
+  const conSpotGratis = spotGratisActivo(env);
+  const ofrecidos = new Set();
+  async function emailFin(u) {
+    if (conSpotGratis) {
+      try {
+        const [d] = (await rpc("spot_gratis_datos_email", { p_user_id: u.user_id })) || [];
+        if (d?.token) {
+          ofrecidos.add(u.user_id);
+          return emailOfertaSpotGratis({ tipo: "fin", idioma: u.idioma, token: d.token, spot: sugerirSpot(d) });
+        }
+      } catch (e) {
+        console.error(`avisar-fin-prueba: datos del spot gratis ${u.user_id}: ${String(e)}`);
+      }
+    }
+    return emailPasoAGratis(u.idioma);
+  }
   const desactivados = await paso({
     nombre: "paso a gratis",
     lista: "usuarios_fin_prueba_pendiente_desactivar",
     limitar: true,
-    email: (u) => emailPasoAGratis(u.idioma),
+    email: emailFin,
     marcar: "desactivar_usuario_fin_prueba",
     contador: "desactivados",
+    despues: async (u) => {
+      if (!ofrecidos.has(u.user_id)) return;
+      try { await rpc("marcar_spot_gratis_email", { p_user_id: u.user_id }); } catch (e) { console.error(`avisar-fin-prueba: marcar spot gratis ${u.user_id}: ${String(e)}`); }
+    },
   });
   if (desactivados.length) {
     await avisarAdmin(`${desactivados.length} prueba(s) terminada(s) sin suscripción`, [
@@ -407,6 +434,20 @@ export async function onRequestPost(context) {
     argsMarcar: (u) => ({ p_id: u.id }),
     opcional: true,
   });
+
+  // Recordatorio del spot gratis a los 30 días de elegirlo (2026-12-24): uno
+  // solo, con baja en un clic. Solo con SPOT_GRATIS_ACTIVO=true.
+  if (conSpotGratis) {
+    await paso({
+      nombre: "recordatorio spot gratis",
+      lista: "usuarios_spot_gratis_recordatorio",
+      limitar: true,
+      email: (u) => emailRecordatorioSpotGratis({ idioma: u.idioma, token: u.token, nombre: nombreSpotRecordatorio(u) }),
+      marcar: "marcar_spot_gratis_recordatorio",
+      contador: "recordatorios_spot",
+      opcional: true,
+    });
+  }
 
   // Un error de paso (una rpc que no responde, la guarda de volumen) pone el
   // workflow en rojo para que se vea; un fallo con una persona suelta solo

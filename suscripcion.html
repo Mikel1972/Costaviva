@@ -794,7 +794,11 @@ async function iniciar() {
     nota.textContent = I18n.t("prec.nota_prueba", { fecha: formatearFecha(estado.prueba_termina_en) });
     nota.hidden = false;
   } else {
-    subEstadoEl.textContent = I18n.t("prec.plan_gratis");
+    // Spot gratis (2026-12-24): si ya lo eligió, se nombra (slug; el nombre
+    // del spot fijo no está en esta página, se le da forma al slug).
+    const sg = estado && estado.spot_gratis;
+    const nombreSg = sg ? (sg.slug ? sg.slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()) : "📌") : "";
+    subEstadoEl.textContent = sg ? I18n.t("prec.plan_gratis_spot", { nombre: nombreSg }) : I18n.t("prec.plan_gratis");
     document.getElementById("badgeGratis").hidden = false;
   }
   if (!suscrito) {
