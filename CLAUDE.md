@@ -13,7 +13,9 @@ fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
 publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
 elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
 sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
-tres puntos que entran de uno en uno, cierre de 1,8 s «Guárdalo para el
+tres puntos que entran de uno en uno (cada carta y cada ficha entra a 1,6x y
+se encoge con rebote suave en 0,4 s; la pastilla, bajo el gancho en la banda,
+sin tapar el vídeo ni los carteles; Mikel, 2026-12-24), cierre de 1,8 s «Guárdalo para el
 próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
 15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
 - Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
