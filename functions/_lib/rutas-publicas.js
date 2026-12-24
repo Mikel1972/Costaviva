@@ -42,6 +42,12 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/alarma",
   "/grupos.html",
   "/grupos",
+  // Comunidad (2026-12-23): capturas, preguntas y consejos por especie, y su
+  // documento de condiciones (en inglés y portugués, por los prefijos /en/ y /pt/).
+  "/comunidad.html",
+  "/comunidad",
+  "/comunidad-condiciones.html",
+  "/comunidad-condiciones",
   "/suscripcion.html",
   "/suscripcion",
   // Privacidad de las capturas y de "Comparte tu captura" (2026-10-08).
@@ -147,6 +153,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/spot-gratis-envio-unico", // envío único de la oferta del spot gratis: X-Cron-Secret, solo a mano
   "/avisar-temporal", // email del aviso de temporal (2026-12-17), X-Cron-Secret
   "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
+  "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario
+  "/comunidad-denunciar", // botón «Denunciar»: sesión del usuario
+  "/comunidad-moderar", // Publicar/Rechazar del email de moderación: token de un solo dueño
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",

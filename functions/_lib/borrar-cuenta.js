@@ -36,6 +36,9 @@ import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 import { enviarEmail } from "./email.js";
 
 export const BUCKET_FOTOS = "capturas-fotos";
+// Fotos publicadas en la Comunidad (2026-12-23, copia sin EXIF de la del
+// diario): se van también con la cuenta.
+export const BUCKET_COMUNIDAD = "comunidad-fotos";
 // Estados de Stripe en los que una suscripción todavía puede cobrar.
 export const ESTADOS_VIVOS = new Set(["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]);
 // La palabra que se teclea para confirmar, por idioma (suscripcion.html).
@@ -185,15 +188,15 @@ export async function cancelarStripe({ env, fila, fetchImpl = fetchConTiempo }) 
 
 // 3. Fotos del diario. Lista por la carpeta del usuario (y las rutas de
 // captura_fotos, por si alguna quedó fuera) y borra por lotes.
-export async function borrarFotos({ db, userId, rutasFilas = [] }) {
+export async function borrarFotos({ db, userId, rutasFilas = [], bucket = BUCKET_FOTOS }) {
   const borrar = async (rutas) => {
     if (!rutas.length) return;
-    await db(`/storage/v1/object/${BUCKET_FOTOS}`, { method: "DELETE", body: { prefixes: rutas } });
+    await db(`/storage/v1/object/${bucket}`, { method: "DELETE", body: { prefixes: rutas } });
   };
   await borrar([...new Set(rutasFilas.filter((r) => typeof r === "string" && r.startsWith(`${userId}/`)))]);
   let total = 0;
   for (let vuelta = 0; vuelta < 50; vuelta++) {
-    const lista = await db(`/storage/v1/object/list/${BUCKET_FOTOS}`, {
+    const lista = await db(`/storage/v1/object/list/${bucket}`, {
       method: "POST",
       body: { prefix: userId, limit: 1000, offset: 0, sortBy: { column: "name", order: "asc" } },
     });
@@ -254,6 +257,13 @@ export async function borrarCuenta({ env, userId, email, idioma, motivo = "usuar
   } catch (e) {
     if (e instanceof ErrorBorrado) throw e;
     throw new ErrorBorrado("storage", String(e.message || e));
+  }
+  // Las de la Comunidad: mientras su migración no esté aplicada el bucket no
+  // existe, y eso no debe impedir borrar la cuenta.
+  try {
+    await borrarFotos({ db, userId, bucket: BUCKET_COMUNIDAD });
+  } catch (e) {
+    console.error("borrar-cuenta: fotos de la comunidad:", String(e.message || e));
   }
 
   // 4. La cuenta (cascade)

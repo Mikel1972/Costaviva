@@ -21,6 +21,11 @@
     "propuesta_id": "costaviva-fishbrain-mapa-y-que-funciona",
     "decision": "esperar",
     "motivo": "Mikel: «la 2, esperamos». No enseñar en la app el mapa de capturas por zona ni «qué técnica funciona aquí» hasta tener unas 100 capturas compartidas (capturas_comunidad); con k=5 hoy saldría vacío (11 capturas de 2 personas, 1 compartida). Mientras, empujar a registrar y compartir.",
-    "issue": null
+    "issue": null,
+    "sustituida": {
+      "fecha": "2026-12-23",
+      "motivo": "Mikel aprueba Comunidad global con revisión previa, PR #1052",
+      "pr": 1052
+    }
   }
 ]
