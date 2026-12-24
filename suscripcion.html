@@ -86,6 +86,16 @@
   .boton-wa { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--ok-borde); background: var(--ok-fondo); color: var(--ok-texto); font-weight: 800; font-size: 13.5px; text-decoration: none; }
   .casilla-datos { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; margin: 0 0 8px; cursor: pointer; }
   .casilla-datos input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acento); flex-shrink: 0; }
+  .casilla-datos[hidden], .push-movil[hidden], .push-movil [hidden], .enlace-finde[hidden] { display: none; }
+  /* Notificaciones en el móvil (2026-12-24, assets/js/avisos-movil.js). */
+  .push-movil { margin: 2px 0 10px; }
+  .push-movil .boton-push { width: auto; padding: 9px 14px; font-size: 14px; }
+  .push-movil .estado-push { margin: 6px 0 0; }
+  .push-movil .estado-push:empty { display: none; }
+  .aviso-ios { border: 1px solid var(--acento); background: var(--superficie-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: var(--tinta); }
+  .aviso-ios strong { display: block; margin: 0 0 4px; }
+  .aviso-ios ol { margin: 0; padding-left: 20px; }
+  .aviso-ios li { margin: 2px 0; }
   .amigo .reglas { font-size: 11px; color: var(--tinta-2); line-height: 1.45; padding-left: 16px; margin: 0; }
   .plan.destacado { border: 2px solid var(--acento); position: relative; }
   .plan .unidad { font-family: var(--f-texto); font-size: 13px; font-weight: 400; color: var(--tinta-2); }
@@ -329,8 +339,37 @@
       <input type="checkbox" id="checkMarBueno" />
       <span data-i18n="susc.mar_casilla">Avísame por email cuando el mar esté bueno en mi spot favorito</span>
     </label>
+    <!-- Notificación en el móvil (2026-12-24, perfiles.aviso_mar_bueno_push,
+         RPC fijar_aviso_mar_bueno_push; migración 20261224180000). Solo con
+         PUSH_ACTIVO y las claves VAPID (/push-clave); si no, no se ve. -->
+    <label class="casilla-datos" id="filaMarBuenoPush" hidden>
+      <input type="checkbox" id="checkMarBuenoPush" />
+      <span data-i18n="push.casilla_mar">Avísame también con una notificación en el móvil</span>
+    </label>
+    <div class="push-movil" id="pushMarBueno" data-push-raiz hidden></div>
     <p class="detalle" id="notaMarBueno" data-i18n="susc.mar_sin_favoritos" hidden>Aún no tienes ningún spot favorito: márcalo con ☆ en su ficha del mapa para recibir el aviso.</p>
     <p class="detalle" id="mensajeMarBueno" role="status"></p>
+    <p class="detalle enlace-finde" id="enlaceFindeDesdeMar" hidden><a href="#finde" data-i18n="finde.desde_mar">📅 ¿Y el mar de tu finde, cada jueves? Actívalo aquí</a></p>
+  </div>
+
+  <!-- El mar de tu finde (2026-12-24): cada jueves por la tarde, sábado y
+       domingo de su spot por email y/o notificación. Opt-in: APAGADO por
+       defecto. perfiles.finde_email / finde_push con la RPC fijar_finde
+       (migración 20261224180000). Sin la migración, no se ve. -->
+  <div id="bloqueFinde" class="amigo" hidden>
+    <h2 data-i18n="finde.titulo">📅 El mar de tu finde</h2>
+    <p class="detalle" data-i18n="finde.explica">Cada jueves por la tarde, cómo viene el sábado y el domingo en tu spot: el índice de mar y el de pesca por franjas, el mejor momento y las mareas. Uno por semana; te das de baja cuando quieras.</p>
+    <label class="casilla-datos">
+      <input type="checkbox" id="checkFindeEmail" />
+      <span data-i18n="finde.casilla_email">Quiero «El mar de tu finde» por email</span>
+    </label>
+    <label class="casilla-datos" id="filaFindePush" hidden>
+      <input type="checkbox" id="checkFindePush" />
+      <span data-i18n="finde.casilla_push">Y como notificación en el móvil</span>
+    </label>
+    <div class="push-movil" id="pushFinde" data-push-raiz hidden></div>
+    <p class="detalle" id="notaFinde" data-i18n="finde.sin_spot" hidden>Para saber de qué spot hablarte, marca un favorito con ☆ en el mapa o fija tu base.</p>
+    <p class="detalle" id="mensajeFinde" role="status"></p>
   </div>
 
   <!-- Contraseña (2026-12-10, alta sin contraseña): no hace falta, se entra
@@ -376,6 +415,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enlaceAmigo, enlaceWhatsapp, mensajeParaCompartir, textoResumen, REGLAS } from "/assets/js/invitar-amigo.js";
 import { VERSION as VERSION_ACEPTACION, textoAceptacion, textoSiCerramos, idiomaAceptacion } from "/assets/js/consentimiento.js";
 import { opcionesPaises, paisResidenciaValido, motivoBizumResidencia } from "/assets/js/pais-residencia.js";
+import { montarPush } from "/assets/js/avisos-movil.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -821,10 +861,14 @@ async function iniciar() {
 }
 
 // Aviso de mar bueno (2026-12-01): opt-in, apagado por defecto. Nunca rompe
-// la página: sin la migración (columna o RPC), el bloque no se ve.
+// la página: sin la migración (columna o RPC), el bloque no se ve. Desde el
+// 2026-12-24 también por notificación (aviso_mar_bueno_push) y, al lado, «El
+// mar de tu finde» (finde_email / finde_push, migración 20261224180000).
 async function mostrarAvisoMarBueno(userId) {
   try {
-    const { data, error } = await supabase.from("perfiles").select("aviso_mar_bueno").eq("id", userId).maybeSingle();
+    let { data, error } = await supabase.from("perfiles").select("aviso_mar_bueno, aviso_mar_bueno_push, finde_email, finde_push, base_lat").eq("id", userId).maybeSingle();
+    const conFinde = !error && data && typeof data.finde_email === "boolean";
+    if (!conFinde) ({ data, error } = await supabase.from("perfiles").select("aviso_mar_bueno").eq("id", userId).maybeSingle());
     if (error || !data || typeof data.aviso_mar_bueno !== "boolean") return;
     const check = document.getElementById("checkMarBueno");
     const mensaje = document.getElementById("mensajeMarBueno");
@@ -845,10 +889,89 @@ async function mostrarAvisoMarBueno(userId) {
       registrarEvento(activo ? "aviso_mar_bueno_si" : "aviso_mar_bueno_no");
     });
     document.getElementById("bloqueMarBueno").hidden = false;
-    if (window.location.hash === "#mar-bueno") document.getElementById("bloqueMarBueno").scrollIntoView({ behavior: "smooth" });
+    if (conFinde) {
+      await montarCanalPush({
+        raiz: document.getElementById("pushMarBueno"), fila: document.getElementById("filaMarBuenoPush"),
+        check: document.getElementById("checkMarBuenoPush"), mensaje, valor: data.aviso_mar_bueno_push,
+        guardar: (v) => supabase.rpc("fijar_aviso_mar_bueno_push", { p_activo: v }),
+        textos: ["push.mar_si", "push.mar_no"], evento: "aviso_mar_bueno_push",
+      });
+      document.getElementById("enlaceFindeDesdeMar").hidden = false;
+      await mostrarFinde(data, count);
+    }
+    const hash = window.location.hash;
+    if (hash === "#mar-bueno" || hash === "#finde") document.getElementById(hash === "#finde" && conFinde ? "bloqueFinde" : "bloqueMarBueno").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
     console.warn("aviso de mar bueno:", e);
   }
+}
+
+// Casilla «notificación en el móvil» de un bloque + el botón «🔔 Avisarme en
+// el móvil» (assets/js/avisos-movil.js). El permiso del navegador se pide
+// solo al pulsar el botón o al marcar la casilla. Sin PUSH_ACTIVO, nada.
+async function montarCanalPush({ raiz, fila, check, mensaje, valor, guardar, textos, evento }) {
+  const push = await montarPush(raiz, {
+    supabase,
+    alActivar: async () => {
+      if (check.checked) return;
+      check.checked = true;
+      check.dispatchEvent(new Event("change"));
+    },
+  });
+  if (!push) return;
+  fila.hidden = false;
+  check.checked = valor === true;
+  check.addEventListener("change", async () => {
+    const activo = check.checked;
+    check.disabled = true;
+    // Encender: este navegador tiene que estar suscrito (pide el permiso aquí,
+    // tras el clic). Apagar no pide nada.
+    if (activo && !(await push.asegurar())) {
+      check.checked = false;
+      check.disabled = false;
+      return;
+    }
+    const { error: e } = await guardar(activo);
+    check.disabled = false;
+    if (e) {
+      check.checked = !activo;
+      mensaje.textContent = I18n.t("push.error");
+      return;
+    }
+    mensaje.textContent = I18n.t(activo ? textos[0] : textos[1]);
+    registrarEvento(activo ? `${evento}_si` : `${evento}_no`);
+  });
+}
+
+// El mar de tu finde (2026-12-24): email y/o notificación, opt-in.
+async function mostrarFinde(data, favoritos) {
+  const bloque = document.getElementById("bloqueFinde");
+  const checkEmail = document.getElementById("checkFindeEmail");
+  const checkPush = document.getElementById("checkFindePush");
+  const mensaje = document.getElementById("mensajeFinde");
+  checkEmail.checked = data.finde_email === true;
+  checkPush.checked = data.finde_push === true;
+  document.getElementById("notaFinde").hidden = !(favoritos === 0 && !Number.isFinite(data.base_lat));
+  const guardar = () => supabase.rpc("fijar_finde", { p_email: checkEmail.checked, p_push: checkPush.checked });
+  checkEmail.addEventListener("change", async () => {
+    const activo = checkEmail.checked;
+    checkEmail.disabled = true;
+    const { error: e } = await guardar();
+    checkEmail.disabled = false;
+    if (e) {
+      checkEmail.checked = !activo;
+      mensaje.textContent = I18n.t("finde.error");
+      return;
+    }
+    mensaje.textContent = I18n.t(activo ? "finde.si" : "finde.no");
+    registrarEvento(activo ? "finde_email_si" : "finde_email_no");
+  });
+  bloque.hidden = false;
+  await montarCanalPush({
+    raiz: document.getElementById("pushFinde"), fila: document.getElementById("filaFindePush"),
+    check: checkPush, mensaje, valor: data.finde_push, guardar: () => guardar(),
+    textos: ["finde.push_si", "finde.push_no"], evento: "finde_push",
+  });
 }
 
 // Tus datos (2026-10-22): oposición a las estadísticas anónimas. Nunca rompe

@@ -6,6 +6,78 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
+
+Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).
+
+- **Email «El mar de tu finde»** (`functions/_lib/finde.js`, lógica pura y
+  textos es/en/pt; `functions/avisar-finde.js`): los **jueves de 17:00 a
+  20:59, hora local del spot** (cada país a su hora), a quien lo activó:
+  su primer favorito o, sin favorito, el spot más cercano a su base (≤ 150
+  km); en el **plan gratis**, su spot gratis (con pesca) o, si no tiene, el
+  favorito/base solo con el índice de mar (🔒 en la pesca). Sábado y domingo
+  por bloques de 3 h de luz (6-21 h) con el índice de mar
+  (`IndiceMar.calcular`, la misma fórmula) y el de pesca desde costa
+  (`puntuacionesPorHora` de seo/mejor-hora.js = `VA.indiceSpotHoras`),
+  el **mejor momento** (el de más pesca con el mar ≥ 50; sin pesca, el mejor
+  mar; ninguno ≥ 50 → «mar complicado todo el finde»), las **mareas** al
+  minuto (`vertice`; con < 0,3 m de rango no se cuentan) y, a quien no es
+  Premium, «Con Premium ves los 7 días y todos tus spots». HTML en tablas con
+  estilos en línea + texto plano, Resend con `avisos@costaviva.org`, baja en
+  un clic `/baja-finde?t=` + `List-Unsubscribe` (RFC 8058). Datos: `/meteo/*`
+  con `forecast_days=4` (MET Norway + Copernicus, nunca Open-Meteo) y
+  `/prevision` (abrigo, turbidez, caudales).
+- **Reloj: el robot que ya manda los avisos.** `notificar-altas.yml` (pg_cron
+  cada 30 min) llama a `/avisar-finde` en bucle mientras queden
+  (`restantes`, lotes de `LOTE` = 6 por los 50 subrequests de Pages, máx. 40
+  lotes). Fuera del jueves por la tarde responde `fuera_de_hora` sin leer
+  nada. Uno por finde y persona (`reservar_finde` ANTES de enviar con el
+  sábado como id; si no sale ni email ni notificación, `anular_reserva_finde`).
+  Más de `LIMITE` (500) pendientes: no envía ninguno y sale en rojo.
+- **Prueba**: `email-finde-prueba.yml` (solo a mano): UN email a la dirección
+  del input con el spot del input y el próximo finde; no toca usuarios ni la
+  base de datos; vale con el interruptor apagado.
+- **Notificaciones push** (`functions/_lib/web-push.js`): Web Push con VAPID
+  (RFC 8292) y cifrado aes128gcm (RFC 8291) con WebCrypto, sin librerías
+  (comprobado contra `http_ece`; test con descifrado propio en node:crypto).
+  Solo a servicios conocidos (FCM, Mozilla, Apple, Windows); 404/410 borra
+  el dispositivo, 5 fallos seguidos también. Las usan el aviso de mar bueno
+  (`pushMarBueno`, canal `aviso_mar_bueno_push`) y el finde (`pushFinde`).
+  `sw.js` (el service worker de la PWA) pinta la notificación y al tocarla
+  abre la ruta propia que trae (nunca otra web).
+- **Cliente** (`assets/js/avisos-movil.js`, en `/suscripcion`): bloque
+  «📅 El mar de tu finde» (`#finde`, casillas email / notificación) y, en el
+  del aviso de mar bueno, «Avísame también con una notificación en el móvil»
+  y el enlace al finde. El permiso del navegador se pide **solo al pulsar
+  «🔔 Avisarme en el móvil»** (o al marcar la casilla de notificación), nunca
+  al cargar. **iPhone/iPad en Safari sin instalar** (`estadoPush` →
+  `ios_instalar`): en vez del botón, el aviso «En iPhone, las notificaciones
+  solo llegan si instalas Costaviva en la pantalla de inicio» con los 3
+  pasos (Compartir → Añadir a pantalla de inicio → abrir desde el icono).
+  Sin `PUSH_ACTIVO` o sin claves (`/push-clave` → `{activo:false}`) no se ve
+  nada de notificaciones. El email del aviso de mar bueno ofrece el finde.
+- **Migración `20261224180000_finde_y_push.sql`** (sin aplicar; solo
+  `probar`): columnas `finde_*` y `aviso_mar_bueno_push` en `perfiles` (sin
+  UPDATE del usuario: RPC `fijar_finde`, `fijar_aviso_mar_bueno_push`),
+  tabla `push_suscripciones` con **RLS estricta** (cada uno ve y borra lo
+  suyo; se escribe solo con `guardar_push_suscripcion`, máx. 10 por
+  persona), funciones del robot solo service_role, y
+  `usuarios_aviso_mar_bueno_pendientes()` rehecha con `por_email` /
+  `por_push` (sin la migración, el aviso de mar bueno sigue solo por email).
+  El spot gratis se lee con `to_jsonb(p)->>'spot_gratis_slug'` (funciona
+  aunque su migración no esté aplicada). En `baseline-seguridad.json` y en
+  `pruebas-rls/config.sql` (estricta).
+- **Encenderlo** (Mikel): (1) sí + `sql-aprobado` + aplicar la migración;
+  (2) el email: `FINDE_ACTIVO=true` en Cloudflare Pages Production y
+  redeploy (trampa 1); (3) las notificaciones: generar las claves EN LOCAL
+  con `node scripts/push/generar-claves-vapid.mjs` y crear los secrets
+  `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (nunca en el repo ni en el chat;
+  generarlas UNA vez: si cambian, los dispositivos tienen que volver a
+  pulsar el botón) + `PUSH_ACTIVO=true` y redeploy. `/privacidad` (es/en/pt)
+  lo cuenta.
+- Pruebas: `test/finde.test.js` (tests.yml) y
+  `test/navegador/finde-push.test.mjs` (capturas con CAPTURAS_FINDE=<carpeta>).
+
 ## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
 
 Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
