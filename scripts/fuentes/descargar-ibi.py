@@ -101,7 +101,9 @@ EXCLUSIONES = [
 ]
 
 
-# Regiones. "es" es lo de siempre (IBI); "nz", Copernicus GLOBAL.
+# Regiones. "es" es lo de siempre (IBI); "nz" y "us" (Florida, 2026-12-24,
+# región OCULTA: el workflow solo la lanza con la variable USA_ACTIVO),
+# Copernicus GLOBAL.
 REGIONES = {
     "es": {
         "ds_ola": DS_OLA, "ds_fis": DS_FIS, "zonas": ZONAS, "exclusiones": EXCLUSIONES,
@@ -124,6 +126,18 @@ REGIONES = {
         "spots": os.path.join("mar", "nz", "spots.json"),
         "prueba": {"lat": (-48.0, -33.0), "lon": (165.0, 179.5), "paso": 1 / 12,
                    "tierra": [(-41.5, -34.5, 172.8, 175.5), (-46.5, -41.5, 168.5, 173.5)]},
+    },
+    "us": {
+        "ds_ola": "cmems_mod_glo_wav_anfc_0.083deg_PT3H-i",
+        "ds_fis": "cmems_mod_glo_phy_anfc_0.083deg_PT1H-m",
+        # Costa de Florida: Atlántico, Cayos y Golfo hasta Pensacola.
+        "zonas": [(24.3, 31.1, -87.8, -79.8)],
+        "exclusiones": [],
+        "paso_costa": 2, "radio_costa_km": 15, "horas_ola": 3,
+        "fuente": "copernicus-glo", "dois": ["10.48670/moi-00017", "10.48670/moi-00016"],
+        "spots": os.path.join("mar", "us", "spots.json"),
+        "prueba": {"lat": (24.0, 31.5), "lon": (-88.0, -79.5), "paso": 1 / 12,
+                   "tierra": [(26.5, 30.3, -82.0, -81.0), (30.5, 31.0, -87.0, -84.0)]},
     },
 }
 REGION = REGIONES["es"]

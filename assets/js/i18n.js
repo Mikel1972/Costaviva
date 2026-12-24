@@ -57,6 +57,51 @@
     fecha: ["dmy", "mdy", "ymd"],
   };
   var PREFS_DEFECTO = { unidades: "metrico", viento: "kmh", fecha: "dmy" };
+  // ---- EE. UU. (Florida, fase 1, 2026-12-24; región OCULTA) -------------
+  // Las vistas de EE. UU. (/?region=us, /tabla?region=us, /us/...) van en
+  // inglés de EE. UU. por defecto y en castellano si se elige en el selector
+  // (decisión de Mikel, 2026-12-24); unidades imperiales, viento en mph y
+  // fecha mes/día/año, salvo que el usuario haya elegido otra cosa. Es el
+  // ÚNICO sitio de la conversión: temp/metros/centimetros... de abajo.
+  var PREFS_DEFECTO_PAIS = { us: { unidades: "imperial", viento: "mph", fecha: "mdy" } };
+  var LOCALES_PAIS = { us: { en: "en-US", es: "es-US" } };
+  function paisDeUbicacion(loc) {
+    try {
+      if (!loc) return null;
+      if (/^\/us(\/|$)/.test(loc.pathname || "")) return "us";
+      return new URLSearchParams(loc.search || "").get("region") === "us" ? "us" : null;
+    } catch (e) { return null; }
+  }
+  var paisVista = hayDomTemprano() ? paisDeUbicacion(raiz.location) : null;
+  function hayDomTemprano() { return typeof document !== "undefined" && !!document.documentElement; }
+  function defectos() {
+    var d = {}, k, extra = PREFS_DEFECTO_PAIS[paisVista] || {};
+    for (k in PREFS_DEFECTO) d[k] = PREFS_DEFECTO[k];
+    for (k in extra) d[k] = extra[k];
+    return d;
+  }
+  // Ortografía de EE. UU. sobre los textos en inglés (en.js va en inglés de
+  // NZ/británico): colour -> color, centre -> center... Palabra entera y con
+  // la mayúscula de la original.
+  var A_EN_US = [
+    ["colour", "color"], ["colours", "colors"], ["coloured", "colored"], ["centre", "center"], ["centres", "centers"],
+    ["favourite", "favorite"], ["favourites", "favorites"], ["licence", "license"], ["licences", "licenses"],
+    ["harbour", "harbor"], ["harbours", "harbors"], ["metre", "meter"], ["metres", "meters"], ["kilometre", "kilometer"],
+    ["kilometres", "kilometers"], ["grey", "gray"], ["recognise", "recognize"], ["neighbouring", "neighboring"],
+    ["analysing", "analyzing"], ["behaviour", "behavior"], ["organise", "organize"], ["travelling", "traveling"],
+  ];
+  function aEnUS(texto) {
+    return String(texto).replace(/[A-Za-z]+/g, function (p) {
+      var bajo = p.toLowerCase();
+      for (var i = 0; i < A_EN_US.length; i++) {
+        if (A_EN_US[i][0] === bajo) {
+          var r = A_EN_US[i][1];
+          return p[0] === p[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
+        }
+      }
+      return p;
+    });
+  }
   var CLAVE_SESION = "sb-imncbmizxkorotpeisic-auth-token";
   var ATRIBUTOS = ["title", "aria-label", "placeholder", "alt"];
   var hayDom = typeof document !== "undefined" && !!document.documentElement;
@@ -71,8 +116,12 @@
   function almacen() {
     try { return raiz.localStorage || null; } catch (e) { return null; }
   }
+  // En las vistas de EE. UU. el idioma elegido se guarda aparte
+  // (costaviva.idioma.us) y no va al perfil: elegir inglés en Florida no
+  // cambia la app de España de esa persona.
+  var CLAVE_LS_US = "costaviva.idioma.us";
   function guardado() {
-    try { var a = almacen(); return a ? normaliza(a.getItem(CLAVE_LS)) : null; } catch (e) { return null; }
+    try { var a = almacen(); return a ? normaliza(a.getItem(paisVista === "us" ? CLAVE_LS_US : CLAVE_LS)) : null; } catch (e) { return null; }
   }
   // ?lang=en|pt|es en la URL (2026-12-13, embudo de NZ y Portugal): los
   // enlaces de las bios (/nz, /pt) y de los reels fijan el idioma de la
@@ -115,8 +164,7 @@
   }
   // Por defecto, luego el perfil y, encima, lo elegido en este navegador.
   function cargarPrefs() {
-    var p = {}, k;
-    for (k in PREFS_DEFECTO) p[k] = PREFS_DEFECTO[k];
+    var p = defectos(), k;
     var perfil = prefsDePerfil(), local = prefsGuardadas();
     for (k in perfil) p[k] = perfil[k];
     for (k in local) p[k] = local[k];
@@ -124,8 +172,7 @@
   }
   var prefs = cargarPrefs();
   function cargarPrefsDe(p) {
-    var r = {}, k;
-    for (k in PREFS_DEFECTO) r[k] = PREFS_DEFECTO[k];
+    var r = defectos(), k;
     var v = prefsValidas(p);
     for (k in v) r[k] = v[k];
     return r;
@@ -186,12 +233,14 @@
   //   elegido a mano > ?lang= del enlace > perfil > región > navegador > español
   function elegirIdioma(o) {
     o = o || {};
+    // EE. UU.: lo elegido a mano o el ?lang= del enlace; si no, inglés.
+    if (o.pais === "us") return normaliza(o.guardado) || normaliza(o.url) || "en";
     return normaliza(o.guardado) || normaliza(o.url) || normaliza(o.perfil) || idiomaDeRegion(o.region) || normaliza(o.navegador) || "es";
   }
 
   var actual = hayDom
     ? elegirIdioma({
-      guardado: guardado(), url: deUrl(), perfil: dePerfil(),
+      guardado: guardado(), url: deUrl(), perfil: dePerfil(), pais: paisVista,
       region: regionInicial({ guardada: regionGuardada(), zona: zonaDispositivo() }),
       navegador: deNavegador(),
     })
@@ -235,7 +284,8 @@
       var n = vars && typeof vars.n === "number" ? vars.n : NaN;
       v = plural(v, n, id);
     }
-    return interpola(String(v), vars);
+    var r = interpola(String(v), vars);
+    return id === "en" && paisVista === "us" ? aEnUS(r) : r;
   }
   // Textos que vienen de los datos (especies.json, normativa...): en inglés,
   // obj[campo + "_en"]; en portugués, obj[campo + "_pt"] y, si no existe,
@@ -384,7 +434,9 @@
     return t("comun.meses_cortos", null, idioma).split(",");
   }
   function locale(idioma) {
-    return LOCALES[normaliza(idioma) || actual];
+    var id = normaliza(idioma) || actual;
+    var pais = LOCALES_PAIS[paisVista];
+    return (pais && pais[id]) || LOCALES[id];
   }
   function fecha(d, opciones, idioma) {
     return new Date(d).toLocaleDateString(locale(idioma), opciones);
@@ -433,6 +485,11 @@
   function cambiar(idioma) {
     var id = normaliza(idioma);
     if (!id) return;
+    if (paisVista === "us") {
+      try { var al = almacen(); if (al) al.setItem(CLAVE_LS_US, id); } catch (e) { /* nada */ }
+      try { raiz.location.reload(); } catch (e) { /* nada */ }
+      return;
+    }
     guardar(id);
     // Al perfil también, para que un móvil nuevo empiece en su idioma. Si
     // falla (sin sesión, sin red), se queda en este navegador y basta.
@@ -538,13 +595,14 @@
     // como aria-label para los lectores de pantalla.
     var fila = document.createElement("span");
     fila.className = "i18n-selector__opciones";
-    IDIOMAS.forEach(function (id) {
+    // EE. UU.: inglés de EE. UU. y castellano (2026-12-24, Mikel).
+    (paisVista === "us" ? ["en", "es"] : IDIOMAS).forEach(function (id) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "i18n-selector__opcion";
       b.setAttribute("lang", id);
       b.setAttribute("aria-pressed", id === actual ? "true" : "false");
-      b.textContent = NOMBRES[id];
+      b.textContent = paisVista === "us" && id === "en" ? "English (US)" : NOMBRES[id];
       b.addEventListener("click", function (e) {
         e.stopPropagation();
         if (id !== actual) cambiar(id);
@@ -626,6 +684,12 @@
     preferencias: function () { var c = {}; for (var k in prefs) c[k] = prefs[k]; return c; },
     // Solo para tests: fija las preferencias sin guardar ni recargar.
     fijarPreferencias: function (p) { prefs = cargarPrefsDe(p); return prefs; },
+    // País de la vista ("us" en las de EE. UU.; null en el resto). Para tests:
+    // fijarPais("us") cambia los defectos, el locale y la ortografía.
+    pais: function () { return paisVista; },
+    fijarPais: function (p) { paisVista = PREFS_DEFECTO_PAIS[p] ? p : null; prefs = cargarPrefs(); return paisVista; },
+    paisDeUbicacion: paisDeUbicacion,
+    aEnUS: aEnUS,
     cambiarPreferencias: cambiarPreferencias,
     OPCIONES_PREFS: OPCIONES_PREFS,
     rangoMetros: rangoMetros,

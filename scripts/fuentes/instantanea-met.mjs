@@ -25,6 +25,7 @@ import { dirname, join } from "node:path";
 // Solo España/Portugal (SPOTS_ES): la fuente de este script es europea; Nueva Zelanda (activa desde 2026-10-11) no entra.
 import { SPOTS_ES as SPOTS } from "../../functions/prevision.js";
 import { SPOTS_NZ } from "../../functions/_lib/nz/spots-nz.js";
+import { SPOTS_US } from "../../functions/_lib/us/spots-us.js";
 import { urlMetNorway, userAgentMetNorway, serieDesdeMet, COLUMNAS_MET } from "../../functions/_lib/met-norway.js";
 import { baseInstantaneas } from "../../functions/_lib/instantaneas.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
@@ -72,6 +73,19 @@ export const CAJAS_REJILLA_NZ = [
 export function puntosInstantaneaNZ(spots = SPOTS_NZ) {
   return puntosInstantanea(spots, CAJAS_REJILLA_NZ, PASO_NZ);
 }
+
+// Florida (EE. UU., 2026-12-24, región OCULTA): atmosfera/us.json con sus 30
+// spots y una rejilla de 1° de la península y el Golfo (80 puntos más). Solo
+// se pide con la variable de repositorio USA_ACTIVO = "true" (el workflow la
+// pasa como entorno): mientras EE. UU. esté apagado, ni una petición más a
+// MET Norway ni un fichero de Florida en el almacenamiento.
+export const RUTA_US = "atmosfera/us.json";
+export const PASO_US = 1;
+export const CAJAS_REJILLA_US = [{ latMin: 24, latMax: 31, lonMin: -88, lonMax: -80 }];
+export function puntosInstantaneaUS(spots = SPOTS_US) {
+  return puntosInstantanea(spots, CAJAS_REJILLA_US, PASO_US);
+}
+export const usaActivo = (env = process.env) => String(env.USA_ACTIVO || "").trim().toLowerCase() === "true";
 
 // Recorta la serie a las horas útiles (desde la hora anterior a ahora).
 export function recortarSerie(serie, ahora = Date.now()) {
@@ -198,11 +212,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const nz = await generarInstantanea({ puntos: puntosNZ, ruta: RUTA_NZ, rejilla: { paso: PASO_NZ, cajas: CAJAS_REJILLA_NZ } });
   writeFileSync(join(dirname(destino), "nz.json"), JSON.stringify(nz));
   console.log(`Instantánea MET Norway NZ: ${nz.puntos.length} puntos`, nz.stats);
+  const regionesPasado = [["es", inst], ["nz", nz]];
+  let us = null;
+  if (usaActivo()) {
+    us = await generarInstantanea({ puntos: puntosInstantaneaUS(), ruta: RUTA_US, rejilla: { paso: PASO_US, cajas: CAJAS_REJILLA_US } });
+    writeFileSync(join(dirname(destino), "us.json"), JSON.stringify(us));
+    console.log(`Instantánea MET Norway US: ${us.puntos.length} puntos`, us.stats);
+    regionesPasado.push(["us", us]);
+  }
   // Pasado reciente (2026-12-05, functions/_lib/pasado-met.js): lo que MET
   // prevé para la hora anterior a ahora y las 3 siguientes queda guardado por
   // día UTC, para rellenar las horas pasadas sin Open-Meteo.
   const ahora = Date.now();
-  for (const [region, datos] of [["es", inst], ["nz", nz]]) {
+  for (const [region, datos] of regionesPasado) {
     const dias = [diaUTC(ahora - 2 * 3600e3), diaUTC(ahora), diaUTC(ahora + 4 * 3600e3)];
     const existentes = await leerPasados(region, [...new Set(dias)]);
     const archivo = archivarInstantanea(datos, existentes, ahora);
@@ -216,7 +238,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   // Más de un 10 % de fallos: en rojo (no se sube una instantánea a medias
   // sin que se note, comun pruebas-y-alertas.md P4).
-  if (inst.stats.fallos > puntosInstantanea().length * 0.1 || nz.stats.fallos > puntosNZ.length * 0.1) {
+  if (inst.stats.fallos > puntosInstantanea().length * 0.1 || nz.stats.fallos > puntosNZ.length * 0.1 || (us && us.stats.fallos > puntosInstantaneaUS().length * 0.1)) {
     console.log("::error::Demasiados fallos pidiendo a MET Norway");
     process.exit(1);
   }

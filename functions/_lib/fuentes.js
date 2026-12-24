@@ -25,7 +25,7 @@ import {
   VARIABLES_MET_NORWAY, ATRIBUCION_MET_NORWAY, ATRIBUCION_MET_NORWAY_HTML,
 } from "./met-norway.js";
 import { pedirCopernicusMar, VARIABLES_COPERNICUS, ATRIBUCION_COPERNICUS, ATRIBUCION_COPERNICUS_HTML } from "./copernicus-mar.js";
-import { leerInstantanea, mismoPunto } from "./instantaneas.js";
+import { leerInstantanea, mismoPunto, regionInstantanea } from "./instantaneas.js";
 import { pedirEra5, ventanaPasada, ATRIBUCION_ERA5, ATRIBUCION_ERA5_HTML } from "./era5.js";
 import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
 import { rellenarPasadoMet } from "./pasado-met.js";
@@ -106,8 +106,10 @@ function coordenadas(sp) {
 // Instantánea de MET de cada región (2026-12-05): España y Portugal en
 // atmosfera/todos.json; Nueva Zelanda (spots y rejilla de 2°) aparte, en
 // atmosfera/nz.json, para no hacer más grande lo que parsea /prevision.
+// Florida (EE. UU., 2026-12-24, oculta) en atmosfera/us.json.
 export function rutaInstantaneaMet(coords) {
-  return coords.length && coords.every((c) => c.lat < 0) ? "atmosfera/nz.json" : "atmosfera/todos.json";
+  const r = regionInstantanea(coords);
+  return r === "es" ? "atmosfera/todos.json" : `atmosfera/${r}.json`;
 }
 
 async function seriesMetNorway(coords, opciones) {
@@ -138,7 +140,7 @@ async function seriesMetNorway(coords, opciones) {
 async function pedirAdaptador(api, fuente, coords, sp, hourly, current, opciones) {
   // Horas pasadas que MET no tiene y ERA5 aún no ha publicado (~6 días): lo
   // que MET preveía para ellas, guardado al vuelo (pasado-met.js, 2026-12-05).
-  const region = rutaInstantaneaMet(coords) === "atmosfera/nz.json" ? "nz" : "es";
+  const region = regionInstantanea(coords);
   if (api === "forecast" && fuente === "era5") {
     const lista = await pedirEra5(coords, sp, { ...opciones, hourly, current });
     if (opciones.pasado !== false) await rellenarPasadoMet(Array.isArray(lista) ? lista : [lista], coords, sp, hourly, { ...opciones, region });
