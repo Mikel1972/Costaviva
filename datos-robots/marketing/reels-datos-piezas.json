@@ -390,7 +390,9 @@
   "fichero": "assets/marketing/reels/datos/2026-12-25-pluma-mino.mp4",
   "issue": 1026,
   "creadoEn": "2026-12-22T12:44:47.284Z",
-  "modo": "disparador"
+  "modo": "disparador",
+  "rechazada": true,
+  "rechazadaEn": "2026-12-24T10:41:17Z"
  },
  {
   "campana": "20270102-reel-datos-sst-algarve",
@@ -453,6 +455,23 @@
   "fichero": "assets/marketing/reels/datos/2026-12-25-viento-nz-wellington.mp4",
   "issue": 1078,
   "creadoEn": "2026-12-24T01:59:30.332Z",
+  "modo": "disparador"
+ },
+ {
+  "campana": "20261225-reel-datos-temporal-valencia",
+  "formato": "temporal",
+  "zona": "valencia",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "pico",
+  "fecha": "2026-12-25",
+  "hora": "12:00",
+  "duracionS": 16.5,
+  "pico": "2026-12-28",
+  "clave": "2026-12-28",
+  "fichero": "assets/marketing/reels/datos/2026-12-25-temporal-valencia.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-24T12:34:18.573Z",
   "modo": "disparador"
  }
 ]

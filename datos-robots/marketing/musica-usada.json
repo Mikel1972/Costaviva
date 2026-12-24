@@ -250,5 +250,14 @@
   "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, slowly evolving, sense of wonder, no vocals",
   "duracion": 35.0,
   "fecha": "2026-12-24"
+ },
+ {
+  "reel": "2026-12-25-temporal-valencia",
+  "intento": 0,
+  "semilla": 785600518,
+  "animo": "temporal",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 100 bpm, major key, a little more movement, steady soft pulse, no vocals",
+  "duracion": 16.5,
+  "fecha": "2026-12-24"
  }
 ]
