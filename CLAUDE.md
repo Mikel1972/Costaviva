@@ -10871,6 +10871,16 @@ daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR
 
 ## Música con ACE-Step: una pista propia por reel (2026-12-23; estilo B desde el 2026-12-24)
 
+**B suave (2026-12-24, Mikel sobre la B en la lubina y el agua turbia: «muy
+estridente»)**: ánimo `suave` de `ace.py` con caption propio («gentle
+cinematic instrumental, warm soft strings and piano, light acoustic guitar,
+subtle soft percussion… no brass, no cymbals, no synthesizer, 90 bpm») y
+−18 LUFS con pico −2 dBFS (`VOLUMEN`). Con `musica-reel.yml` (ánimo
+`suave`) se sacan 3 pistas por reel (id con sufijo -s1/-s2/-s3, otra semilla)
+y se elige la de menos agudos por encima de 4 kHz y sin saltos de volumen;
+se pone en el MP4 con `-c:v copy` (vídeo igual). Así van #1058 (lubina,
+-s3), #1074 (agua turbia, -s3) y #1070 (Rías Baixas, -s1).
+
 Cada reel con música lleva su **propia** pista instrumental, generada en local
 con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la
 ficha del modelo en Hugging Face dice que lo generado se puede usar
