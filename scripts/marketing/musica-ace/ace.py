@@ -8,8 +8,8 @@ falla, `musica.guardar` vuelve a la música sintetizada de siempre y lo dice.
 
 Reglas (CLAUDE.md «Música con ACE-Step»):
 - Siempre instrumental, sin voces. Nunca nombres de artistas, canciones ni
-  «al estilo de» nadie: el caption es el de la pista 1 que eligió Mikel
-  (2026-12-23) con un retoque suave por ánimo (CAPTIONS).
+  «al estilo de» nadie: el caption es el estilo B que eligió Mikel
+  (2026-12-24, cinematográfico; antes la pista 1) con un retoque suave por ánimo.
 - Cada reel, su pista: semilla = hash(reel + intento); el registro
   datos-robots/marketing/musica-usada.json (sin datos personales) impide
   repetir la misma semilla con el mismo caption.
@@ -32,14 +32,17 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
 REGISTRO = os.path.join(RAIZ, "datos-robots", "marketing", "musica-usada.json")
 
-# Pista 1, elegida por Mikel (2026-12-23).
-BASE = ("melodic instrumental, warm acoustic guitar playing a clear catchy lead melody, soft piano chords, "
-        "gentle strings, coastal morning, hopeful and uplifting, {bpm} bpm, major key")
-# Retoque suave por ánimo: (añadido al caption, bpm).
+# Estilo B, elegido por Mikel (2026-12-24) tras oír la pista 1 en el reel del
+# Cap de Creus: «más intensa, viva, que emocione y que no suene tan metálica,
+# artificial». Antes (23/12), la pista 1: guitarra acústica, piano suave,
+# «coastal morning», 92-112 bpm.
+BASE = ("cinematic adventurous instrumental, epic orchestral strings and warm brass, big drums, "
+        "rising tension and triumphant climax, natural acoustic instruments, no synth, {bpm} bpm, major key")
+# Variación suave por ánimo, siempre sobre B: (añadido al caption, bpm).
 ANIMOS = {
-    "base": ("", 100),          # especie, curiosidad, NZ / inglés
-    "vacia": ("more cinematic, slow build, wide strings", 92),       # «Vacía el mar»
-    "temporal": ("more energetic, driving rhythm, still melodic, bright major key", 112),  # temporal / después del temporal
+    "base": ("", 110),          # especie, curiosidad, NZ / inglés
+    "vacia": ("sweeping aerial journey", 110),       # «Vacía el mar»
+    "temporal": ("more driving percussion, faster pace", 120),  # temporal / después del temporal
 }
 SIN_VOCES = "no vocals"
 LUFS, PICO_DB = -16.0, -1.0   # la sintetizada de musica.py queda entre −15 y −19 LUFS, con pico a −1 dBFS
