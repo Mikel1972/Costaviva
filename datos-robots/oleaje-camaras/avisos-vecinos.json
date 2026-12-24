@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-24T11:10:05.436Z",
+ "actualizado": "2026-12-24T11:40:41.049Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "castrourdiales",
    "alto": 0,
@@ -20,15 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zumaia",
-   "camara": "zumaia",
-   "tipo": "bajo",
-   "horaISO": "2026-12-17T15:00",
-   "antes": 0.5,
-   "referencia": null,
-   "visto": "2026-12-17T11:35:39.295Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
