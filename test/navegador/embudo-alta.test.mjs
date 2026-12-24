@@ -80,13 +80,9 @@ async function esperarPaso(pasos, nombre, ms = 8000) {
 // 2026-12-22 (alta con Google primero): un título, «Continuar con Google»
 // arriba como única llamada, el email debajo y «¿Ya tienes cuenta? Entrar»
 // dentro de la caja; sin el botón «Empezar gratis 14 días» encima.
-test("móvil: desde /ig el alta sale primero, con Google arriba, y la vista cuenta", async () => {
+test("móvil: con utm el alta sale primero, con Google arriba, y la vista cuenta", async () => {
   const { ctx, pasos } = await contextoEmbudo(IPHONE);
-  const destino = new URL(irDesdeIg({ request: new Request("https://costaviva.org/ig") }).headers.get("location"));
-  assert.equal(destino.pathname, "/empieza");
-  const { pagina, errores } = await abrir(ctx, destino.pathname + destino.search);
-  await pagina.locator("a.cta").first().click();
-  await pagina.waitForURL(/\/login\?alta=1/);
+  const { pagina, errores } = await abrir(ctx, "/login?alta=1&utm_source=instagram&utm_medium=social&utm_campaign=bio");
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   assert.equal(await pagina.locator("#cajaLogin").isVisible(), false);
   assert.equal(await pagina.locator("#entradaNuevo").count(), 0, "sin el botón duplicado encima");
@@ -103,9 +99,7 @@ test("móvil: desde /ig el alta sale primero, con Google arriba, y la vista cuen
   assert.ok(await pagina.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sin desplazamiento horizontal");
   // Móvil: fondo liso, sin vídeo.
   assert.equal(await pagina.locator("video.video-fondo").count(), 0, "sin vídeo en el móvil");
-  // Pasos: clic en /empieza y formulario visto, con el origen de la bio.
-  const cta = await esperarPaso(pasos, "cta");
-  assert.match(cta.ruta, /^\/empieza\?/);
+  // Formulario visto, con el origen de la bio.
   const vista = await esperarPaso(pasos, "alta_vista");
   assert.deepEqual(vista.origen, { fuente: "instagram", campana: "bio" });
   if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, "entrada-nuevos-es-390x844.png") });
@@ -117,6 +111,61 @@ test("móvil: desde /ig el alta sale primero, con Google arriba, y la vista cuen
   await pagina.locator("#cajaRegistroDatos").waitFor({ state: "visible" });
   await pagina.waitForTimeout(300);
   assert.equal(nombres(pasos).filter((n) => n === "alta_vista").length, 1, "una vez por página");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+// Página de aterrizaje de los reels (2026-12-24): el alta en la propia
+// /empieza, debajo del dato. La vista y el clic se cuentan allí; /login sigue
+// (Google o el email) sin contarlos otra vez.
+test("móvil: desde /ig el alta está en /empieza; Google sale directo y cuenta una vez", async () => {
+  const { ctx, pasos } = await contextoEmbudo(IPHONE);
+  const destino = new URL(irDesdeIg({ request: new Request("https://costaviva.org/ig") }).headers.get("location"));
+  assert.equal(destino.pathname, "/empieza");
+  const { pagina, errores } = await abrir(ctx, destino.pathname + destino.search);
+  const google = pagina.locator("#altaGoogle");
+  await google.waitFor({ state: "visible" });
+  const vista = await esperarPaso(pasos, "alta_vista");
+  assert.deepEqual(vista.origen, { fuente: "instagram", campana: "bio" });
+  assert.match(vista.ruta, /^\/empieza\?/);
+  await Promise.all([pagina.waitForURL(/supabase\.co\/auth\/v1\/authorize/), google.click()]);
+  await esperarPaso(pasos, "cta");
+  await esperarPaso(pasos, "alta_google");
+  await pagina.waitForTimeout(300);
+  assert.deepEqual(nombres(pasos).sort(), ["alta_google", "alta_vista", "cta"], "nada repetido en /login");
+  assert.ok(pasos.every((p) => !p.ruta.startsWith("/login")), "/login no cuenta la vista ni el clic otra vez");
+  // Pulsar Google con el aviso a la vista es la aceptación (como en /login).
+  const almacen = (await ctx.storageState()).origins.find((o) => o.origin === ORIGEN)?.localStorage || [];
+  assert.ok(almacen.some((x) => x.name === "costaviva.hojaGoogle"), "aceptación guardada antes de ir a Google");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: el email de /empieza se envía en /login, sin pasar por la URL", async () => {
+  const { ctx, pasos } = await contextoEmbudo(IPHONE);
+  const otp = [];
+  await ctx.route(`${SUPABASE}/auth/v1/otp**`, (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 200, headers: CORS, body: "" });
+    otp.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: "{}" });
+  });
+  const urls = [];
+  const { pagina, errores } = await abrir(ctx, "/empieza?especie=lubina&zona=costa-vasca&utm_source=instagram&utm_medium=social&utm_campaign=reel-lubina-costa-vasca");
+  pagina.on("framenavigated", (f) => { if (f === pagina.mainFrame()) urls.push(f.url()); });
+  await pagina.fill("#altaEmailCampo", "nuevo@costaviva.test");
+  await esperarPaso(pasos, "alta");
+  await Promise.all([pagina.waitForURL(/\/login\?alta=1/), pagina.click(".alta-email-boton")]);
+  await pagina.locator("#cajaRegistroEsperando").waitFor({ state: "visible", timeout: 10000 });
+  assert.equal(otp.length, 1);
+  assert.equal(otp[0].email, "nuevo@costaviva.test");
+  assert.equal(otp[0].data.origen.campana, "reel-lubina-costa-vasca");
+  assert.ok(otp[0].data.condiciones_alta_version, "con la aceptación del aviso");
+  assert.ok(urls.every((u) => !u.includes("costaviva.test%40") && !u.includes("nuevo@")), "el email nunca en la URL");
+  assert.doesNotMatch(pagina.url(), /continuar=/, "se quita de la URL");
+  assert.equal(await pagina.evaluate(() => sessionStorage.getItem("costaviva.emailAlta")), null, "y se borra");
+  await esperarPaso(pasos, "alta_ok");
+  const enLogin = pasos.filter((p) => p.ruta.startsWith("/login")).map((p) => p.paso);
+  assert.deepEqual(enLogin, ["alta_ok"], "en /login solo el envío");
   assert.deepEqual(errores, []);
   await ctx.close();
 });

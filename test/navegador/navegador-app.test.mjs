@@ -34,32 +34,31 @@ async function contexto(userAgent, extra = {}) {
 const estilo = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 
 // Mikel (19/12): el aviso «ábrelo en Safari» y «Prueba Premium» competían.
-// Ahora una sola llamada que, dentro de Instagram, lleva al alta en la app.
-test("Instagram (iPhone): /empieza con UNA llamada que lleva al alta, sin aviso aparte", async () => {
+// Desde el 2026-12-24 el alta está en /empieza (página de aterrizaje de los
+// reels): UNA llamada (Google) y, como en /login, la línea pequeña
+// «¿Problemas con Google?» debajo; Google sigue dentro de la app.
+test("Instagram (iPhone): /empieza con UNA llamada (Google) y la línea de Safari debajo", async () => {
   const ctx = await contexto(UA_INSTAGRAM);
   const { pagina, errores } = await abrir(ctx, "/empieza?utm_source=instagram&utm_campaign=bio");
-  await pagina.locator(".arriba a.cta").waitFor({ state: "visible" });
-  assert.equal(await pagina.locator("#avisoApp, [data-abrir-navegador]").count(), 0, "sin banner «Abrir en Safari»");
-  assert.equal(await pagina.getByText("Abrir en Safari").count(), 0);
-  assert.equal(await pagina.locator("[data-nota-navegador], [data-pista-navegador]").count(), 0, "sin notas de Safari en /empieza");
-  // Una sola llamada principal a la vista en la primera pantalla.
-  const visibles = await pagina.locator("a.cta-destacada, button.cta-destacada").evaluateAll((els) =>
-    els.filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; }).length);
-  assert.equal(visibles, 1, "una sola llamada en la pantalla");
-  const cta = pagina.locator(".arriba a.cta");
-  assert.equal((await cta.innerText()).replace(/\s+/g, " ").trim(), "Mira tu spot con un toque Te regalamos 14 días de Premium · sin tarjeta");
-  assert.equal(await estilo(cta, "backgroundColor"), "rgb(255, 255, 255)");
-  assert.equal(await estilo(cta, "color"), "rgb(15, 42, 143)");
-  assert.notEqual(await estilo(cta, "animationName"), "none", "halo que respira");
-  assert.notEqual(await estilo(pagina.locator(".arriba .cta-linea"), "animationName"), "none", "la línea grande se aviva y se apaga");
+  const cta = pagina.locator("#alta a.cta");
+  await cta.waitFor({ state: "visible" });
+  assert.equal(await pagina.locator("#avisoApp").count(), 0, "sin banner «Abrir en Safari»");
+  assert.equal(await pagina.locator("[data-abrir-navegador]").count(), 1);
+  const linea = pagina.locator("#alta [data-abrir-navegador]");
+  assert.equal(await linea.innerText(), "¿Problemas con Google? Ábrelo en Safari");
+  assert.ok((await linea.boundingBox()).y > (await cta.boundingBox()).y, "debajo de Google");
+  assert.equal(await pagina.locator("[data-nota-navegador]").count(), 0, "sin notas de Safari en /empieza");
+  assert.equal(await pagina.locator("a.cta").count(), 1, "una sola llamada");
+  assert.equal((await cta.innerText()).trim(), "Continuar con Google");
+  assert.notEqual(await estilo(cta, "animationName"), "none", "la llamada respira");
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, []);
   avisarContraste("/empieza (Instagram)", avisos);
   if (CAPTURAS) await pagina.screenshot({ path: join(CAPTURAS, "empieza-instagram-390x844.png") });
   // 2026-12-19 (Mikel: «no abre»): el botón principal NUNCA se intercepta:
-  // dentro de Instagram va al alta en la propia app.
-  await Promise.all([pagina.waitForURL(/\/login\?alta=1/), cta.click()]);
-  assert.match(pagina.url(), /\/login\?alta=1/, "el botón lleva al alta también dentro de Instagram");
+  // dentro de Instagram va a Google por /login en la propia app.
+  await pagina.route("https://imncbmizxkorotpeisic.supabase.co/auth/v1/authorize**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>google</p>" }));
+  await Promise.all([pagina.waitForURL(/supabase\.co\/auth\/v1\/authorize/), cta.click()]);
   assert.deepEqual(errores, []);
   await ctx.close();
 });
@@ -113,9 +112,8 @@ test("Safari: sin aviso, Google primero como siempre; sin animación con movimie
   assert.ok(google.y < email.y, "Google antes que el email");
   assert.equal(await pagina.locator(".separador-o").first().innerText(), "o con tu email");
   const { pagina: p2 } = await abrir(ctx, "/empieza");
-  assert.equal(await p2.locator("[data-nota-navegador]").first().isVisible(), false);
+  assert.equal(await p2.locator("[data-abrir-navegador]").first().isVisible(), false, "fuera de una app, sin la línea de Safari");
   assert.equal(await estilo(p2.locator("a.cta").first(), "animationName"), "none");
-  assert.equal(await estilo(p2.locator("a.cta .cta-linea").first(), "animationName"), "none");
   assert.deepEqual(errores, []);
   await ctx.close();
 });

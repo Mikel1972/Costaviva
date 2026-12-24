@@ -110,7 +110,8 @@ test("/empieza es pública; login y empieza guardan el origen", () => {
   assert.match(login, /capturarOrigen\(\)/);
   assert.match(login, /origen: leerPrimerContacto\(\)/);
   assert.match(login, /ref: leerRef\(\)/);
-  assert.match(leer("empieza.html"), /href="\/login\?alta=1"/);
+  // Desde el 2026-12-24 el alta está en la propia /empieza: Google sigue en /login.
+  assert.match(leer("empieza.html"), /href="\/login\?alta=1&amp;continuar=google"/);
   // Desde el 2026-11-20 la visita se cuenta desde el navegador (baliza).
   assert.match(leer("functions/_middleware.js"), /conScriptVisita\(/);
   assert.match(leer("functions/contar-visita.js"), /context\.waitUntil\(contarVisita/);

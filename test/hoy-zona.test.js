@@ -100,12 +100,12 @@ test("resumen: nunca enseña como de hoy datos viejos o lejanos", () => {
   assert.equal(lejos.mareas.length, 2, "las mareas siguen");
 });
 
-test("/empieza: tarjeta antes de la llamada, que sigue a /login?alta=1; rutas públicas", () => {
+test("/empieza: tarjeta antes del alta, que sigue en /login?alta=1; rutas públicas", () => {
   const html = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
-  const i = html.indexOf('id="hoyZona"'), j = html.indexOf('class="boton-principal cta cta-destacada" href="/login?alta=1"');
-  assert.ok(i > 0 && j > i, "la tarjeta va antes del botón");
+  const i = html.indexOf('id="hoyZona"'), j = html.indexOf('class="cta btn-google" href="/login?alta=1&amp;continuar=google"');
+  assert.ok(i > 0 && j > i, "la tarjeta va antes del botón de Google");
   assert.match(html, /import\("\/assets\/js\/hoy-zona\.js"\)/);
-  for (const r of ["/prevision", "/assets/js/hoy-zona.js"]) assert.equal(esRutaPermitida(r), true, r);
+  for (const r of ["/prevision", "/hoy-especie", "/assets/js/hoy-zona.js"]) assert.equal(esRutaPermitida(r), true, r);
 });
 
 test("mareas: nunca una que ya pasó (a las 11:52 salía «Pleamar 11:37»)", () => {

@@ -64,7 +64,7 @@ export function regionDe({ centro = null, deNz = false } = {}) {
 }
 
 // Cómo titular la tarjeta: «Hoy en X» con un spot elegido; si no, «elige».
-export const modoTitulo = (origen) => (origen === "zona" || origen === "gps" ? "hoy" : "elige");
+export const modoTitulo = (origen) => (origen === "zona" || origen === "gps" || origen === "mejor_zona" ? "hoy" : "elige");
 
 // { slug, origen: "zona" } con lo guardado en cv-tabla-centro, o null:
 // entonces «¿Dónde pescas?» (nunca un spot adivinado).
@@ -173,6 +173,42 @@ export function resumenHoy(spot, ahora = new Date()) {
 }
 
 // ---------------------------------------------------------------------------
+// Página de aterrizaje de los reels (2026-12-24): /empieza?especie=lubina&
+// zona=costa-vasca. Con la zona, el spot lo elige /hoy-especie (el ya
+// elegido por el visitante si está en la zona; si no, el de mejor mar ahora,
+// y la tarjeta lo dice: nunca «tu spot»). Con la especie, el índice de pesca
+// de hoy de esa especie y su mejor hora; sin ella, el de la mejor especie de
+// ahora (como la ficha del spot). Solo España y Portugal.
+// ---------------------------------------------------------------------------
+const SLUG_REEL = /^[a-z0-9][a-z0-9-]{0,40}$/;
+export const slugReel = (t) => { const v = String(t ?? "").trim().toLowerCase(); return SLUG_REEL.test(v) ? v : null; };
+
+export function urlHoyEspecie({ spot = null, zona = null, cerca = null, especie = null, idioma = "es" } = {}) {
+  const q = new URLSearchParams();
+  if (spot) q.set("spot", spot);
+  else if (zona) { q.set("zona", zona); if (cerca) q.set("cerca", cerca); }
+  if (especie) q.set("especie", especie);
+  if (idioma && idioma !== "es") q.set("lang", idioma);
+  return `/hoy-especie?${q}`;
+}
+
+// «Lubina» de «lubina», «Bonito norte» de «bonito-norte»: el título antes de
+// que conteste /hoy-especie (que trae el nombre en el idioma de la página).
+export const nombreDeSlug = (slug) => (slug ? mayuscula(slug.replace(/-/g, " ")) : null);
+
+// Los spots de la zona con datos de hoy, del mejor mar al peor (los
+// «¿Salgo?» de la zona). [{ slug, nombre, estado }]
+export function spotsDeZona(spots, slugs, ahora = new Date(), max = 4) {
+  const enZona = new Set(slugs || []);
+  return (spots || [])
+    .filter((s) => s && !s.error && enZona.has(s.slug))
+    .map((s) => ({ slug: s.slug, nombre: s.nombre, estado: resumenHoy(s, ahora)?.estado || null }))
+    .filter((x) => x.estado)
+    .sort((a, b) => b.estado.valor - a.estado.valor || a.slug.localeCompare(b.slug))
+    .slice(0, max);
+}
+
+// ---------------------------------------------------------------------------
 // Página (empieza.html)
 // ---------------------------------------------------------------------------
 const leerLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -246,16 +282,100 @@ function posicionGps() {
   });
 }
 
-export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n = globalThis.I18n, deNz = false } = {}) {
+// Índice de pesca de hoy (respuesta de /hoy-especie) en #hoyIndice; sin
+// datos, el bloque se esconde y la tarjeta sigue igual.
+function pintarIndice(raiz, r, I18n) {
+  const caja = raiz.querySelector("#hoyIndice");
+  if (!caja) return;
+  const $ = (id) => raiz.querySelector(`#${id}`);
+  const t = (k, v) => I18n.t(k, v);
+  const ind = r?.indice;
+  // En medio de la frase, en minúscula en español y portugués («Índice de lubina hoy»).
+  const idioma = I18n.idioma ? I18n.idioma() : "es";
+  const nombre = r?.especie?.nombre ? (idioma === "en" ? r.especie.nombre : r.especie.nombre[0].toLowerCase() + r.especie.nombre.slice(1)) : null;
+  if (!ind && !(r?.fueraTemporada && nombre)) { caja.hidden = true; return; }
+  $("hoyIndiceTitulo").textContent = nombre ? t("empieza.indice.titulo_especie", { especie: nombre })
+    : [t("empieza.indice.titulo"), ind?.especie].filter(Boolean).join(" · ");
+  const valor = $("hoyIndiceValor");
+  const motivos = $("hoyIndiceMotivos");
+  motivos.textContent = "";
+  if (!ind) {
+    valor.textContent = t("empieza.indice.fuera", { especie: r.especie.nombre });
+    valor.dataset.nivel = "";
+    $("hoyIndiceHora").textContent = "";
+    caja.hidden = false;
+    return;
+  }
+  valor.textContent = `${ind.puntuacion}/100 · ${t(`empieza.indice.${ind.nivel}`)}`;
+  valor.dataset.nivel = ind.nivel;
+  const m = r.mejorHora;
+  $("hoyIndiceHora").textContent = m ? t(m.dia === "manana" ? "empieza.indice.mejor_hora_manana" : "empieza.indice.mejor_hora", { hora: m.hora, v: m.puntuacion }) : "";
+  for (const x of (ind.motivos || []).slice(0, 2)) {
+    const li = document.createElement("li");
+    li.textContent = `${x.sube ? "▲" : "▼"} ${x.texto}`;
+    li.dataset.sube = x.sube ? "1" : "0";
+    motivos.append(li);
+  }
+  caja.hidden = false;
+}
+
+// Los «¿Salgo?» de la zona: botones con el estado del mar de cada spot.
+function pintarLista(raiz, lista, zonaNombre, actual, I18n, alElegir) {
+  const caja = raiz.querySelector("#hoyLista");
+  if (!caja) return;
+  if (!lista.length) { caja.hidden = true; return; }
+  raiz.querySelector("#hoyListaTitulo").textContent = I18n.t("empieza.lista.titulo", { zona: zonaNombre });
+  const ul = raiz.querySelector("#hoyListaSpots");
+  ul.textContent = "";
+  for (const x of lista) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hoy-chip";
+    b.dataset.slug = x.slug;
+    b.dataset.nivel = x.estado.nivel;
+    b.setAttribute("aria-pressed", String(x.slug === actual));
+    const n = document.createElement("span");
+    n.textContent = x.nombre;
+    const e = document.createElement("span");
+    e.className = "hoy-chip-estado";
+    e.textContent = I18n.t(x.estado.palabra);
+    b.append(n, e);
+    b.addEventListener("click", () => alElegir(x.slug));
+    li.append(b);
+    ul.append(li);
+  }
+  // Con la zona, el desplegable y el GPS van plegados tras «Otro spot»: el
+  // alta tiene que verse sin desplazar (iPhone 13).
+  const cambiar = raiz.querySelector("#hoyCambiar");
+  if (cambiar.hidden) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hoy-chip hoy-chip-otro";
+    b.id = "hoyOtro";
+    b.textContent = I18n.t("empieza.hoy.cambiar");
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", "hoyCambiar");
+    b.addEventListener("click", () => { cambiar.hidden = false; li.remove(); try { raiz.querySelector("#hoySpot").focus(); } catch {} });
+    li.append(b);
+    ul.append(li);
+  }
+  caja.hidden = false;
+}
+
+export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n = globalThis.I18n, deNz = false, especie = null, zona = null, alEspecie = null } = {}) {
   if (!raiz || !I18n) return;
   const ocultar = () => { raiz.hidden = true; };
   try {
+    const reel = { especie: slugReel(especie), zona: slugReel(zona) };
+    const idioma = I18n.idioma ? I18n.idioma() : "es";
     const centro = leerCentro(leerLS(CLAVE_CENTRO));
     const sel = raiz.querySelector("#hoySpot");
     const nota = raiz.querySelector("#hoyGpsNota");
     const boton = raiz.querySelector("#hoyGps");
-    // Sin spot elegido, «¿Dónde pescas?» ya, sin esperar a la previsión.
-    if (!centro) { pintarElige(raiz, I18n); sel.disabled = true; boton.disabled = true; }
+    // Sin spot elegido ni zona del reel, «¿Dónde pescas?» ya, sin esperar a la previsión.
+    if (!centro && !reel.zona) { pintarElige(raiz, I18n); sel.disabled = true; boton.disabled = true; }
     const cargar = async (region) => {
       const datos = await pedirJson(region === "nz" ? "/prevision?region=nz" : "/prevision", 8000);
       const spots = (datos?.spots || []).filter((s) => !s.error && resumenHoy(s));
@@ -263,9 +383,51 @@ export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n 
     };
     let D = await cargar(regionDe({ centro, deNz }));
     if (!D.spots.length) return ocultar();
-    const elegido = elegirSpot(D.spots, { centro });
-    if (elegido) { if (!pintar(raiz, D.porSlug.get(elegido.slug), I18n, D.aviso, elegido.origen)) return ocultar(); }
-    else raiz.removeAttribute("aria-busy");
+    let elegido = elegirSpot(D.spots, { centro });
+    // Índice de pesca de hoy del spot pintado (/hoy-especie). `pedida` evita
+    // que una respuesta lenta de otro spot pise la del que se ve.
+    let pedida = 0;
+    const indiceDe = async (slug, ya = null) => {
+      const n = ++pedida;
+      if (D.region === "nz") return;
+      const r = ya || await pedirJson(urlHoyEspecie({ spot: slug, especie: reel.especie, idioma }), 8000);
+      if (n !== pedida) return;
+      pintarIndice(raiz, r, I18n);
+      if (r?.especie?.nombre && alEspecie) alEspecie(r.especie, r.zona);
+    };
+    let zonaReel = null;
+    let primera = null;
+    if (reel.zona && D.region !== "nz") {
+      const r = await pedirJson(urlHoyEspecie({ zona: reel.zona, cerca: elegido?.slug, especie: reel.especie, idioma }), 8000);
+      if (r?.zona?.spots) zonaReel = r.zona;
+      if (r?.spot?.slug && D.porSlug.has(r.spot.slug)) {
+        elegido = { slug: r.spot.slug, origen: r.spot.elegido === "mejor_mar" ? "mejor_zona" : "zona" };
+        primera = r;
+      }
+      if (!elegido) { pintarElige(raiz, I18n); sel.disabled = true; boton.disabled = true; }
+    }
+    const lista = () => (zonaReel ? spotsDeZona(D.spots, zonaReel.spots) : []);
+    const elegir = (s, origen) => {
+      if (!s || !pintar(raiz, s, I18n, D.aviso, origen)) return false;
+      if (origen === "mejor_zona" && zonaReel) raiz.querySelector("#hoyPara").textContent = I18n.t("empieza.hoy.mejor_zona", { zona: zonaReel.nombre });
+      if (zonaReel) pintarLista(raiz, lista(), zonaReel.nombre, s.slug, I18n, alChip);
+      return true;
+    };
+    function alChip(slug) {
+      const s = D.porSlug.get(slug);
+      if (!elegir(s, "zona")) return;
+      escribirLS(CLAVE_CENTRO, centroDeSpot(s));
+      if ([...sel.options].some((o) => o.value === slug)) { if (sel.options[0]?.value === "") sel.remove(0); sel.value = slug; }
+      nota.textContent = "";
+      indiceDe(slug);
+    }
+    if (elegido) {
+      if (!elegir(D.porSlug.get(elegido.slug), elegido.origen)) return ocultar();
+      indiceDe(elegido.slug, primera);
+    } else {
+      raiz.removeAttribute("aria-busy");
+      if (zonaReel) pintarLista(raiz, lista(), zonaReel.nombre, null, I18n, alChip);
+    }
     const rellenar = (actual) => {
       sel.length = 0;
       if (!actual) sel.add(new Option(I18n.t("empieza.hoy.elige"), "", true, true));
@@ -279,9 +441,10 @@ export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n 
     sel.addEventListener("change", () => {
       const s = D.porSlug.get(sel.value);
       nota.textContent = "";
-      if (s && pintar(raiz, s, I18n, D.aviso, "zona")) {
+      if (elegir(s, "zona")) {
         escribirLS(CLAVE_CENTRO, centroDeSpot(s));
         if (sel.options[0]?.value === "") sel.remove(0);
+        indiceDe(s.slug);
       }
     });
     boton.addEventListener("click", async () => {
@@ -294,16 +457,18 @@ export async function iniciar({ raiz = document.getElementById("hoyZona"), I18n 
         if (reg !== D.region) { const otro = await cargar(reg); if (otro.spots.length) { D = otro; rellenar(null); } }
         const g = elegirPorGps(D.spots, p);
         const s = g && D.porSlug.get(g.slug);
-        if (!s || !pintar(raiz, s, I18n, D.aviso, "gps")) { nota.textContent = I18n.t("empieza.hoy.gps_error"); return; }
+        if (!s || !elegir(s, "gps")) { nota.textContent = I18n.t("empieza.hoy.gps_error"); return; }
         if (sel.options[0]?.value === "") sel.remove(0);
         sel.value = s.slug;
         escribirLS(CLAVE_CENTRO, centroDeSpot(s));
         nota.textContent = g.lejos ? I18n.t("empieza.hoy.gps_lejos", { spot: s.nombre, d: I18n.distancia(g.km, 0) }) : "";
+        indiceDe(s.slug);
       } finally {
         boton.disabled = false;
       }
     });
-    raiz.querySelector("#hoyCambiar").hidden = false;
+    // Con la lista de la zona a la vista, «Otro spot» la abre (pintarLista).
+    if (!zonaReel || raiz.querySelector("#hoyLista").hidden) raiz.querySelector("#hoyCambiar").hidden = false;
   } catch {
     ocultar();
   }

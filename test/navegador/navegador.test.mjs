@@ -36,7 +36,7 @@ async function contexto(opciones, prep) {
 // admin.html queda fuera: solo la usa Mikel y sus datos no se pueden
 // imitar con respuestas vacías.
 const CON_LOGIN = ["/", "/diario", "/tabla", "/alarma", "/grupos", "/comunidad", "/suscripcion", "/etiquetar-olas"];
-const SIN_LOGIN = ["/login", "/privacidad", "/en/privacy", "/pt/privacidade", "/comunidad-condiciones", "/en/community-terms", "/pt/condicoes-comunidade", "/terminos", "/en/terms", "/pt/termos", "/cookies", "/en/cookies", "/pt/cookies", "/empieza", "/clubes", "/vacia-el-mar/costa-vasca", "/en/drain-the-sea/hauraki-gulf", "/vacia-el-mar/asturias", "/vacia-el-mar/tenerife", "/vacia-el-mar/rias-baixas", "/vacia-el-mar/cantabria", "/vacia-el-mar/cap-de-creus", "/en/drain-the-sea/cook-strait", "/en/drain-the-sea/kaikoura", "/pt/esvazia-o-mar/nazare", "/pt/esvazia-o-mar/sesimbra", "/404"];
+const SIN_LOGIN = ["/login", "/privacidad", "/en/privacy", "/pt/privacidade", "/comunidad-condiciones", "/en/community-terms", "/pt/condicoes-comunidade", "/terminos", "/en/terms", "/pt/termos", "/cookies", "/en/cookies", "/pt/cookies", "/empieza", "/empieza?especie=lubina&zona=costa-vasca", "/clubes", "/vacia-el-mar/costa-vasca", "/en/drain-the-sea/hauraki-gulf", "/vacia-el-mar/asturias", "/vacia-el-mar/tenerife", "/vacia-el-mar/rias-baixas", "/vacia-el-mar/cantabria", "/vacia-el-mar/cap-de-creus", "/en/drain-the-sea/cook-strait", "/en/drain-the-sea/kaikoura", "/pt/esvazia-o-mar/nazare", "/pt/esvazia-o-mar/sesimbra", "/404"];
 
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   test(`${nombre}: cada página carga sin errores de JavaScript y pasa la accesibilidad básica`, async () => {
@@ -383,7 +383,8 @@ test("móvil: entrar con un enlace al email, sin contraseña", async () => {
 });
 
 // /empieza (2026-12-10): en un iPhone 13 (390×844) el botón se ve sin
-// desplazar, con «Sin tarjeta…» y la pista del enlace; es el único (Mikel, 19/12).
+// desplazar; es el único (Mikel, 19/12). Desde el 2026-12-24 es «Continuar con
+// Google» del alta en la propia página, con los precios en la misma caja.
 test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", async () => {
   const ctx = await contexto({ ...MOVIL, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }, { conSesion: false });
   const { pagina, errores } = await abrir(ctx, "/empieza?ref=ABCDEFGH");
@@ -391,12 +392,11 @@ test("móvil: en /empieza el botón del alta se ve sin desplazar (iPhone 13)", a
   await primero.waitFor({ state: "visible" });
   const caja = await primero.boundingBox();
   assert.ok(caja.y + caja.height <= 844, `el botón cabe en la primera pantalla (${Math.round(caja.y + caja.height)} px)`);
-  const letra = await pagina.locator(".arriba .letra").boundingBox();
-  assert.ok(letra.y < caja.y + caja.height + 120, "«Sin tarjeta…» va junto al botón");
-  assert.match(await pagina.locator(".arriba .pista").textContent(), /Google en un toque, o con tu email/);
+  assert.match(await pagina.locator("#alta").textContent(), /14 días gratis\. Sin tarjeta\./, "«Sin tarjeta» en la caja del alta");
+  assert.match(await pagina.locator("#alta + .letra").textContent(), /^Sin tarjeta\. Después/, "los precios, justo debajo");
   assert.equal(await pagina.locator("a.cta").count(), 1, "un solo botón en la página");
   // El código de amigo pasa al botón.
-  for (const href of await pagina.locator("a.cta").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) assert.equal(href, "/login?alta=1&ref=ABCDEFGH");
+  for (const href of await pagina.locator("a.cta").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) assert.equal(href, "/login?alta=1&continuar=google&ref=ABCDEFGH");
   if (process.env.CAPTURA_EMPIEZA) await pagina.screenshot({ path: process.env.CAPTURA_EMPIEZA });
   assert.deepEqual(errores, []);
   await ctx.close();

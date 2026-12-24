@@ -29,9 +29,11 @@ export function mesMadrid(fecha = new Date()) {
   return Number(ahoraMadridISO(fecha).slice(5, 7));
 }
 
-// Todo lo que necesita /spots/<slug>. Lo que falle (o tarde) se queda en
-// null y la página sale igual, sin ese bloque.
-export async function datosPaginaSpot(context, spot) {
+// La serie horaria del spot y el contexto de su índice (/prevision +
+// /meteo/* + fondo, profundidad, turbidez y caudal): lo comparten
+// /spots/<slug> (datosPaginaSpot) y /hoy-especie (la página de aterrizaje de
+// los reels, 2026-12-24). Lo que falle (o tarde) se queda en null.
+export async function cargarSerieSpot(context, spot) {
   const base = context.request.url;
   const q = consultasMeteo(spot);
   const [especiesDatos, tipoFondo, profundidad, prevision, marino, tiempo] = await Promise.all([
@@ -45,19 +47,30 @@ export async function datosPaginaSpot(context, spot) {
   // "Ahora" en la hora local del spot (la de su serie de /meteo).
   const ahoraISO = `${horaLocalISO(zonaDeSpot(spot))}:00`;
   const spotPrev = prevision?.spots?.find((s) => s.slug === spot.slug && !s.error) || null;
-  const cond = condicionesDePrevision(spotPrev);
-  let indice = null;
-  let mejorHora = null;
+  let horas = null;
+  let opciones = null;
   if (spotPrev && marino && tiempo) {
-    const horas = serieHorariaSpot(spotPrev, marino, tiempo);
+    horas = serieHorariaSpot(spotPrev, marino, tiempo);
     const rio = rioDeSpot(spot.slug, prevision?.caudales);
-    const opciones = {
+    opciones = {
       ahoraISO,
       tipoFondoEntrada: tipoFondo?.spots?.[spot.slug] || null,
       batimetria: profundidad?.spots?.[spot.slug] || null,
       turbidez: prevision?.turbidez?.[spot.slug]?.etiqueta || null,
       caudalRio: rio?.caudal?.categoria || null,
     };
+  }
+  return { especiesDatos, tipoFondo, profundidad, prevision, spotPrev, horas, opciones, ahoraISO };
+}
+
+// Todo lo que necesita /spots/<slug>. Lo que falle (o tarde) se queda en
+// null y la página sale igual, sin ese bloque.
+export async function datosPaginaSpot(context, spot) {
+  const { especiesDatos, tipoFondo, profundidad, prevision, spotPrev, horas, opciones, ahoraISO } = await cargarSerieSpot(context, spot);
+  const cond = condicionesDePrevision(spotPrev);
+  let indice = null;
+  let mejorHora = null;
+  if (horas) {
     indice = indiceDeHoy(especiesDatos, spotPrev, horas, opciones);
     // «Mejor hora para pescar hoy» (fichas-spot.js): la misma serie, sin red.
     try {
