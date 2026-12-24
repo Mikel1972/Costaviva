@@ -70,17 +70,17 @@ const PLANES = {
 const PREGUNTA_MAR_BUENO = {
   es: (enlace) => [
     `# 🌊 ¿Te avisamos cuando haya buena mar en tu spot?`,
-    `Un toque y te escribimos (como mucho una vez por semana) cuando se venga mar tranquilo en tu spot favorito o, si aún no tienes, en el más cercano a tu base.`,
+    `Un toque y te escribimos (como mucho una vez por semana) cuando se venga mar tranquilo en tu spot favorito o en el más cercano a tu base.`,
     `👉 Avisadme cuando haya buena mar: ${enlace}`,
   ],
   en: (enlace) => [
     `# 🌊 Shall we tell you when the sea is good at your spot?`,
-    `One tap and we'll email you (at most once a week) when a calm-sea window is coming at your favourite spot or, if you don't have one yet, the one closest to your base.`,
+    `One tap and we'll email you (at most once a week) when a calm-sea window is coming at your favourite spot or the one closest to your base.`,
     `👉 Tell me when the sea is good: ${enlace}`,
   ],
   pt: (enlace) => [
     `# 🌊 Avisamos quando houver mar bom no seu pesqueiro?`,
-    `Um toque e escrevemos-lhe (no máximo uma vez por semana) quando se aproximar mar calmo no seu pesqueiro favorito ou, se ainda não tiver, no mais perto da sua base.`,
+    `Um toque e escrevemos-lhe (no máximo uma vez por semana) quando se aproximar mar calmo no seu pesqueiro favorito ou no mais perto da sua base.`,
     `👉 Avisem-me quando houver mar bom: ${enlace}`,
   ],
 };
@@ -95,7 +95,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `O Premium acrescenta o índice de pesca e a janela de atividade, as camadas do mar, as webcams, o seu diário de pesca, os grupos e o alarme SOS. O mapa, as marés e as condições básicas são sempre grátis.`,
       ``,
-      `Quando a experiência terminar, passa simplesmente para o plano grátis: não se cobra nada e não se apaga nada. Avisamos uns dias antes.`,
+      `Quando a experiência terminar, passa para o plano grátis: é grátis e tudo o que é seu fica guardado. Avisamos uns dias antes.`,
       ``,
       PLANES.pt,
     ],
@@ -110,7 +110,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `Premium adds the fishing index and activity window, sea layers, webcams, your fishing log, groups and the SOS alarm. The map, tides and basic conditions are always free.`,
       ``,
-      `When the trial ends you simply move to the free plan: nothing is charged and nothing is deleted. We'll remind you a few days before.`,
+      `When the trial ends you move to the free plan: it's free and everything of yours stays saved. We'll remind you a few days before.`,
       ``,
       PLANES.en,
     ],
@@ -125,7 +125,7 @@ const TEXTOS_BIENVENIDA = {
       ``,
       `Premium añade el índice de pesca y la ventana de actividad, las capas del mar, las webcams, tu cuaderno de pesca, los grupos y la alarma SOS. El mapa, las mareas y las condiciones básicas son siempre gratis.`,
       ``,
-      `Cuando acabe la prueba pasas al plan gratuito sin más: no se cobra nada y no se borra nada. Te avisaremos unos días antes.`,
+      `Cuando acabe la prueba pasas al plan gratuito: es gratis y todo lo tuyo se queda guardado. Te avisaremos unos días antes.`,
       ``,
       PLANES.es,
     ],
