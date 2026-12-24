@@ -6,6 +6,58 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
+
+Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
+8 (con Google, 2/29 y 2/8): el problema es que llega poca gente al alta. La
+landing es **/empieza** (la de la bio, `/ig`, sin cambiar de enlace) y se
+parametriza por reel: `/empieza?especie=lubina&zona=costa-vasca` o el enlace
+corto **`/ig/<especie>[/<zona>]`** (`functions/ig/`, `_lib/enlace-reel.js`:
+302 a /empieza con `utm_source=instagram&utm_medium=social&utm_campaign=reel-<especie>[-<zona>]`;
+lo que no sea un slug va a la de la bio). Se queda en /empieza a propósito:
+la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
+
+- **Arriba, el dato sin cuenta** (`#hoyZona`, `assets/js/hoy-zona.js`): con
+  especie, el título «Lubina hoy · Costa vasca» y, lo primero de la tarjeta,
+  «Índice de lubina hoy» (0-100, nivel, mejor hora y dos motivos ▲▼); sin
+  especie, «Índice de pesca hoy» de la mejor especie del spot (como la ficha).
+  Con zona, el spot lo elige `/hoy-especie`: el ya guardado en
+  `cv-tabla-centro` si es de la zona (`cerca`), si no el de **mejor mar
+  ahora** y la tarjeta lo dice («Spot con mejor mar ahora · Costa vasca»;
+  nunca «tu spot»), con los «¿Salgo?» de la zona en botones (`#hoyLista`,
+  estado del mar de cada spot, del mejor al peor). Fuera de temporada lo
+  dice sin número.
+- **`/hoy-especie`** (`functions/hoy-especie.js`, puro en
+  `_lib/seo/hoy-especie.js`): `?spot=` o `?zona=` (slugs de /mareas/region y
+  alias `ALIAS_ZONA`: costa-vasca, euskadi, rias-baixas, costa-brava…),
+  `especie`, `cerca`, `lang`. Misma cuenta que /spots/<slug> con una sola
+  especie (`cargarSerieSpot` de `seo/carga.js`, compartida con
+  `datosPaginaSpot`; `indiceDeHoy` + `mejorHoraDelDia`): /prevision y /meteo/*
+  en caché, nunca Open-Meteo, sin IA. Cache API por parámetros normalizados
+  (sin utm): 30 min, 5 min si falta un dato, 60 s los errores. Solo España y
+  Portugal (en NZ la tarjeta sigue sin índice).
+- **Debajo, el alta en un paso** (`#alta`, como /login?alta=1 tras #1024;
+  Mikel comparó con Fizk): «Guárdalo y avísame» / «14 días gratis. Sin
+  tarjeta.», «Continuar con Google» grande, «o con tu email» con el campo y
+  «Continuar con mi email», `login.aviso_alta` en una línea, precios y
+  «¿Ya tienes cuenta? Entra». **Sin copiar la lógica del alta**: Google va a
+  `/login?alta=1&continuar=google`, que sale directo a Google («Entrando…»,
+  `irAGoogle` con la aceptación); el email pasa en `sessionStorage`
+  (`costaviva.emailAlta`, en las tres páginas de cookies; **nunca en la
+  URL**) a `/login?alta=1&continuar=email`, que lo envía con su CAPTCHA.
+  /login quita `continuar` de la URL antes de seguir («atrás» desde Google no
+  vuelve a salir) y, con `pageshow` de la caché, enseña el formulario.
+- **Embudo**: en /empieza, `alta_vista` (el bloque se ve, IntersectionObserver),
+  `alta` (escribe), `paso_cta` (clic en Google o envío del email) y
+  `alta_google`; con `continuar`, /login no repite la vista ni Google (solo
+  `alta_ok`/`alta_error` y, a la vuelta, `alta_enlace`).
+- **Instagram**: bajo Google, la misma línea de /login «¿Problemas con
+  Google? Ábrelo en Safari/Chrome» (`[data-abrir-navegador]` de
+  navegador-app.js, abre ESTA página). Ningún otro aviso que compita.
+- Tests: `test/hoy-especie.test.js` (tests.yml), `test/navegador/empieza.test.mjs`
+  (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
+  `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
+  `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
 ## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
 
 Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
@@ -294,6 +346,37 @@ posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 
+## Reel «¿Pleamar o bajamar para la lubina?» (2026-12-24, semana del 28/12)
+
+Respuesta de NUESTRO índice, sin adornos: «Ninguna: mejor con la marea
+SUBIENDO». `scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA,
+perenne) → `assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja.
+Issue #1058, martes 29/12 10:00 (Mikel, 24/12: todos los reels de España
+a las 10:00 de Madrid), `soloManual`, cuenta es. **14,6 s a 25 fps**
+(los del vídeo original: velocidad real sin repetir fotogramas).
+- Lección del sargo (#1042, 4,8 s de visionado medio): pregunta Y respuesta
+  desde el fotograma 0, sobre lubinas nadando y con la curva ya moviéndose.
+  Otro formato: las lubinas no se van nunca (también detrás del cierre, con
+  velo encima) y el dato es un ciclo de marea que recorre un punto: SUBIENDO
+  +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2 puntos; nota del Mediterráneo
+  desde 8 s; «Mándaselo…» 2-5 s; «¿Tú a qué marea la pescas?» 10,4-12,6 s;
+  cierre de 2 s. Portada 3,2 s.
+- Preferencias de Mikel (24/12, para todos los reels): cada cartel entra
+  grande (1,6x) y se encoge con un rebote suave en 0,4 s (`entrada()`); las
+  pastillas («Mándaselo…», la pregunta) van abajo, en la banda navy, sin
+  tapar el vídeo, la curva ni los carteles, y solo con texto (sin el móvil
+  con flecha, que parecía un glifo roto).
+- Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
+  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; escala con 2,5 m y
+  nada por debajo de 0,6 m. `test/reel-lubina-marea.test.js` falla si la ficha
+  cambia. La curva es un coseno de 12 h 25 min (fases, no la marea de ningún
+  puerto).
+- Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen /
+  Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons (puente de
+  Zelanda, sin personas); recorte en `scripts/marketing/clips/especies/` con
+  su `.licencia.json`. Commons da 429 a menudo desde la nube: reintentar
+  cada par de minutos, la versión 480p sale antes.
+
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 
 Formato de los Shorts de especie que más funcionan en la competencia (dato
@@ -425,6 +508,9 @@ contraste > 5,5:1) de continuo (Mikel: «que se encienda y se apague»;
 `--sobre-cta-destacada`; sin animación con prefers-reduced-motion; nunca más
 de 3 destellos por segundo). Tests: `test/navegador-app.test.js`,
 `test/navegador/navegador-app.test.mjs` (`CAPTURAS_APP=<carpeta>`).
+**Desde el 2026-12-24 /empieza ya no lleva la llamada `a[data-cta-app]`**: el
+alta está en la propia página (sección «Página de aterrizaje de los reels»),
+con la línea `[data-abrir-navegador]` bajo Google como en /login.
 
 ## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
 

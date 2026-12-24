@@ -88,9 +88,12 @@ test("login.html: el enlace del email vale en otro navegador (flowType implicit)
     assert.ok(html.indexOf("/assets/js/navegador-app.js") < html.indexOf("</head>"), `${f}: navegador-app.js en el <head>`);
   }
   assert.match(login, /data-abrir-navegador/);
-  // /empieza: una sola llamada por pantalla (Mikel, 19/12: «son complementarias,
-  // no vale»): sin aviso aparte; las llamadas abren el navegador del sistema.
+  // /empieza (2026-12-24, página de aterrizaje de los reels): el alta de /login
+  // en la propia página, con UNA llamada (Google) y, como en /login, la línea
+  // pequeña «¿Problemas con Google?» debajo; ningún otro aviso que compita.
   const empieza = readFileSync(new URL("../empieza.html", import.meta.url), "utf8");
-  assert.doesNotMatch(empieza, /data-abrir-navegador|id="avisoApp"/);
-  assert.equal((empieza.match(/<a class="boton-principal cta cta-destacada" href="\/login\?alta=1" data-cta-app>/g) || []).length, 1);
+  assert.equal((empieza.match(/data-abrir-navegador/g) || []).length, 1);
+  assert.ok(empieza.indexOf("data-abrir-navegador") > empieza.indexOf('id="altaGoogle"'), "la línea va debajo de Google");
+  assert.doesNotMatch(empieza, /id="avisoApp"/);
+  assert.equal((empieza.match(/<a class="cta /g) || []).length, 1, "una sola llamada");
 });

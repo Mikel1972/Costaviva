@@ -73,6 +73,10 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Enlace corto de la biografía de Instagram (2026-12-13): /ig redirige a
   // /empieza con utm_campaign=bio (functions/ig.js).
   "/ig",
+  // Página de aterrizaje de los reels (2026-12-24): /ig/<especie>[/<zona>]
+  // (prefijo /ig/ de abajo, functions/ig/) redirige a /empieza con la
+  // especie y la zona, y /hoy-especie le da el índice de hoy en JSON.
+  "/hoy-especie",
   // Bios de las cuentas de Instagram de Nueva Zelanda y Portugal
   // (2026-12-13): /nz y /pt redirigen a /empieza en inglés y en portugués
   // (functions/nz.js, functions/pt/index.js). /pt ya estaba en la lista.
@@ -208,7 +212,7 @@ const ARCHIVOS_PUBLICOS = new Set([
 //               Portugal y especies (functions/pt/...). /pt a secas redirige.
 //   /aprende/ — centro de formación (2026-11-20, functions/aprende/).
 //   /vacia-el-mar/ — «Vacía el mar» por zona (2026-12-12, estáticas).
-const PREFIJOS_PUBLICOS = ["/assets/", "/fg/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/"];
+const PREFIJOS_PUBLICOS = ["/assets/", "/fg/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/", "/ig/"];
 
 export function esRutaPermitida(pathname) {
   if (ARCHIVOS_PUBLICOS.has(pathname)) return true;
