@@ -152,35 +152,88 @@ def centrado(d, y, texto, f, color, ancho=W - 100, inter=1.12):
     return y + len(lineas) * a
 
 
-def pastilla(im, y, texto, alfa=1.0):
-    """«Send this to your fishing mate» con un móvil dibujado (como video.py)."""
+def pastilla(im, y, texto, alfa=1.0, t=None, t0=None):
+    """«Send this to your fishing mate», solo texto (24/12: el móvil dibujado
+    con flecha parecía un carácter roto «▯→»). Con t0 entra con pop."""
+    if t0 is not None:
+        pop(im, t, t0, lambda c, d: pastilla(c, y, texto), alfa)
+        return
     if alfa <= 0:
         return
     f = fuente("negrita", 42)
     m = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    ic = 44
-    ancho, alto = int(ic + m.textlength(texto, font=f) + 60), 80
+    ancho, alto = int(m.textlength(texto, font=f) + 64), 80
     capa = Image.new("RGBA", (ancho + 2, alto + 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(capa, "RGBA")
     d.rounded_rectangle([0, 0, ancho, alto], radius=40, fill=NAVY + (240,), outline=CREMA + (255,), width=3)
-    x0, y0 = 26, 18
-    d.rounded_rectangle([x0, y0, x0 + 24, y0 + 44], radius=5, outline=OCRE, width=4)
-    d.line([x0 + 30, y0 + 22, x0 + 44, y0 + 22], fill=OCRE, width=4)
-    d.polygon([(x0 + 44, y0 + 14), (x0 + 52, y0 + 22), (x0 + 44, y0 + 30)], fill=OCRE)
-    d.text((26 + ic + 18, alto / 2), texto, font=f, fill=CREMA, anchor="lm")
+    d.text((ancho / 2, alto / 2), texto, font=f, fill=CREMA, anchor="mm")
     if alfa < 1:
         capa.putalpha(capa.getchannel("A").point(lambda v: int(v * alfa)))
     im.paste(capa, (int((W - capa.width) / 2), int(y)), capa)
 
 
-def banda_arriba(im, titulo, sub):
+POP_S = 0.4  # cada cartel entra grande (1,6x) y se encoge con rebote en 0,4 s (Mikel, 24/12)
+
+
+def escala_pop(u):
+    """1,6 → 1 con un rebote suave (pasa un poco por debajo de 1 y vuelve)."""
+    if u >= 1:
+        return 1.0
+    u = max(0.0, u)
+    return 1 + 0.6 * (1 - u) ** 2 * math.cos(u * math.pi * 1.5)
+
+
+def pop(im, t, t0, dibuja, alfa=1.0):
+    """Dibuja un cartel en una capa y lo pega escalado desde su centro."""
+    if t < t0 or alfa <= 0:
+        return
+    capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    dibuja(capa, ImageDraw.Draw(capa, "RGBA"))
+    caja = capa.getbbox()
+    if not caja:
+        return
+    u = (t - t0) / POP_S
+    s = escala_pop(u)
+    a = alfa * min(1.0, 0.35 + u * 2.6)
+    pieza = capa.crop(caja)
+    if abs(s - 1) > 1e-3:
+        pieza = pieza.resize((max(1, int(pieza.width * s)), max(1, int(pieza.height * s))), Image.BICUBIC)
+    if a < 1:
+        pieza.putalpha(pieza.getchannel("A").point(lambda v: int(v * a)))
+    cx, cy = (caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2
+    im.paste(pieza, (int(cx - pieza.width / 2), int(cy - pieza.height / 2)), pieza)
+
+
+def texto_pop(im, t, t0, y, texto, f, color, ancho=W - 100, inter=1.12):
+    pop(im, t, t0, lambda c, d: centrado(d, y, texto, f, color, ancho=ancho, inter=inter))
+    return centrado(ImageDraw.Draw(Image.new("RGBA", (1, 1))), y, texto, f, color, ancho=ancho, inter=inter)
+
+
+def olas(d, t, y0=1340):
+    """Dos líneas de olas que avanzan sin parar (puente y cierre nunca quietos)."""
+    for k, (amp, lon, vel, dy) in enumerate(((16, 180, 160, 0), (11, 130, -120, 46))):
+        pts = [(x, y0 + dy + amp * math.sin(2 * math.pi * (x + vel * t) / lon)) for x in range(0, W + 9, 8)]
+        d.line(pts, fill=OCRE if k == 0 else CREMA, width=5, joint="curve")
+
+
+def banda_arriba(im, titulo, sub, t=None, t0=None):
+    """Sin t0 (gancho y portada del fotograma 0): quietos y legibles desde el
+    primer fotograma. Con t0: título y subtítulo entran con pop."""
     d = ImageDraw.Draw(im)
+    if t0 is not None:
+        d.rectangle([0, 0, W, MAP_Y0], fill=NAVY)
+        y = texto_pop(im, t, t0, 92, titulo, fuente("titulo", 96), BLANCO, inter=1.05)
+        texto_pop(im, t, t0 + 0.2, y + 22, sub, fuente("negrita", 44), OCRE)
+        return
     d.rectangle([0, 0, W, MAP_Y0], fill=NAVY)
     y = centrado(d, 92, titulo, fuente("titulo", 96), BLANCO, inter=1.05)
     centrado(d, y + 22, sub, fuente("negrita", 44), OCRE)
 
 
-def etiqueta(im, x, y, texto, tam=34):
+def etiqueta(im, x, y, texto, tam=34, t=None, t0=None):
+    if t0 is not None:
+        pop(im, t, t0, lambda c, d: etiqueta(c, x, y, texto, tam))
+        return
     d = ImageDraw.Draw(im, "RGBA")
     f = fuente("negrita", tam)
     w = d.textlength(texto, font=f)
@@ -228,21 +281,28 @@ class Reel:
                 banda_arriba(im, "Where do kahawai live?", "Harbours, estuaries, river mouths")
                 # contador abajo
                 y, xc = 1330, 800
-                d.rounded_rectangle([xc - 220, y, xc + 220, y + 150], radius=26, fill=NAVY + (235,))
-                d.text((xc, y + 40), "DEPTH", font=fuente("negrita", 32), fill=CREMA, anchor="mm")
-                d.text((xc, y + 100), f"0 – {int(round(prof))} m", font=fuente("titulo", 72), fill=OCRE, anchor="mm")
+                tp = f"0 – {int(round(prof))} m"
+
+                def contador(c, dd):
+                    dd.rounded_rectangle([xc - 220, y, xc + 220, y + 150], radius=26, fill=NAVY + (235,))
+                    dd.text((xc, y + 40), "DEPTH", font=fuente("negrita", 32), fill=CREMA, anchor="mm")
+                    dd.text((xc, y + 100), tp, font=fuente("titulo", 72), fill=OCRE, anchor="mm")
+                pop(im, t, 0.5, contador)
                 alfa = min(1.0, max(0.0, (t - 0.9) / 0.3), max(0.0, (6.9 - t) / 0.3))
-                pastilla(im, 452, "Send this to your fishing mate", alfa)
+                # Abajo, encima de los créditos: no tapa la costa (Mikel, 24/12).
+                alfa = max(0.0, min(1.0, (6.9 - t) / 0.3))
+                pastilla(im, 1545, "Send this to your fishing mate", alfa, t=t, t0=1.0)
             else:
-                banda_arriba(im, "Spawning: January–February", "Off the northern North Island")
-                for nombre, lon, lat in (("Northland", 173.75, -35.45), ("Auckland", 174.76, -36.85),
-                                         ("Bay of Plenty", 176.7, -37.6)):
+                banda_arriba(im, "Spawning: January–February", "Off the northern North Island", t, T_ZOOM[0] + 0.3)
+                for i, (nombre, lon, lat) in enumerate((("Northland", 173.75, -35.45), ("Auckland", 174.76, -36.85),
+                                                        ("Bay of Plenty", 176.7, -37.6))):
                     x, y = self.a_pixel(lon, lat, cam)
                     if 80 < x < W - 80 and MAP_Y0 + 40 < y < H - 120:
-                        etiqueta(im, x, y, nombre)
-                if t > T_ZOOM[1]:
-                    d.rounded_rectangle([110, 1500, W - 110, 1610], radius=24, fill=NAVY + (235,))
-                    d.text((W / 2, 1555), "That's next month", font=fuente("titulo", 58), fill=OCRE, anchor="mm")
+                        etiqueta(im, x, y, nombre, t=t, t0=T_ZOOM[1] - 0.6 + 0.2 * i)
+                def mes(c, dd):
+                    dd.rounded_rectangle([110, 1500, W - 110, 1610], radius=24, fill=NAVY + (235,))
+                    dd.text((W / 2, 1555), "That's next month", font=fuente("titulo", 58), fill=OCRE, anchor="mm")
+                pop(im, t, T_ZOOM[1], mes)
             d.text((W - 24, H - 250), "Bathymetry: GEBCO 2026 Grid · Habitat & spawning: MPI",
                    font=fuente("normal", 24), fill=CREMA, anchor="rm")
             return im
@@ -251,56 +311,58 @@ class Reel:
             return im
         if t < T_CIERRE:
             return self.puente(t)
-        return self.cierre()
+        return self.cierre(t)
 
     def foto_frame(self, t):
         im = Image.new("RGB", (W, H), NAVY)
         k = (t - T_FOTO) / (T_PUENTE - T_FOTO)
         # Pez: zoom lento.
-        esc = 1.45 + 0.08 * k
+        esc = 1.45 + 0.30 * k  # Ken Burns claro (24/12: antes casi no se movía)
         fw = int(self.foto.width * esc)
         fh = int(self.foto.height * esc)
         f = self.foto.resize((fw, fh), Image.LANCZOS)
-        cx = min(max(fw / 2 + 30 - 30 * k, W / 2), fw - W / 2)
+        cx = min(max(W / 2 + (fw - W) * (0.2 + 0.6 * k), W / 2), fw - W / 2)
         cy = fh * 0.40
         recorte = f.crop((int(cx - W / 2), int(cy - 330), int(cx + W / 2), int(cy + 330)))
         im.paste(recorte, (0, 430))
         d = ImageDraw.Draw(im, "RGBA")
         d.rectangle([0, 0, W, 430], fill=NAVY)
-        y = centrado(d, 70, "Kahawai size & bag limits?", fuente("titulo", 84), BLANCO, inter=1.05)
-        centrado(d, y + 18, "Arripis trutta", fuente("normal", 40), OCRE)
+        y = texto_pop(im, t, T_FOTO, 70, "Kahawai size & bag limits?", fuente("titulo", 84), BLANCO, inter=1.05)
+        texto_pop(im, t, T_FOTO + 0.2, y + 18, "Arripis trutta", fuente("normal", 40), OCRE)
         d.text((W - 20, 1078), "Photo: Lek Khauv, CC BY 4.0, Wikimedia Commons", font=fuente("normal", 24),
                fill=CREMA, anchor="rb")
         y = 1120
-        y = centrado(d, y, "They're set for each MPI fishing area, and they change.", fuente("negrita", 60), BLANCO,
+        y = texto_pop(im, t, T_FOTO + 0.4, y, "They're set for each MPI fishing area, and they change.", fuente("negrita", 60), BLANCO,
                      ancho=W - 140)
-        if t > T_FOTO + 1.4:
-            y = centrado(d, y + 24, "Auckland / Kermadec · Central · Challenger · South-East · Kaikōura · Southland",
-                         fuente("negrita", 46), OCRE, ancho=W - 140)
-        if t > T_FOTO + 2.6:
-            centrado(d, y + 26, "Check yours in the NZ Fishing Rules app before you go.", fuente("normal", 50),
-                     CREMA, ancho=W - 160)
+        y = texto_pop(im, t, T_FOTO + 1.4, y + 24,
+                      "Auckland / Kermadec · Central · Challenger · South-East · Kaikōura · Southland",
+                      fuente("negrita", 46), OCRE, ancho=W - 140)
+        texto_pop(im, t, T_FOTO + 2.6, y + 26, "Check yours in the NZ Fishing Rules app before you go.",
+                  fuente("normal", 50), CREMA, ancho=W - 160)
         return im
 
     def puente(self, t):
         im = Image.new("RGB", (W, H), COBALTO)
         d = ImageDraw.Draw(im)
-        k = suave((t - T_PUENTE) / 0.5)
-        y = 760 - 30 * k
-        centrado(d, y, "Knowing where they live is half of it", fuente("negrita", 46), CREMA)
-        centrado(d, y + 110, "Tide, swell, wind, light and water temperature for your bit of coast",
-                 fuente("titulo", 62), BLANCO, ancho=W - 160)
+        y = 740
+        texto_pop(im, t, T_PUENTE, y, "Knowing where they live is half of it", fuente("negrita", 46), CREMA)
+        texto_pop(im, t, T_PUENTE + 0.2, y + 110, "Tide, swell, wind, light and water temperature for your bit of coast",
+                  fuente("titulo", 62), BLANCO, ancho=W - 160)
+        olas(d, t)
         return im
 
-    def cierre(self):
+    def cierre(self, t=T_CIERRE + 1.0):
         im = Image.new("RGB", (W, H), COBALTO)
         d = ImageDraw.Draw(im)
-        centrado(d, 600, "Costaviva tells you", fuente("titulo", 86), BLANCO)
-        centrado(d, 700, "when to go", fuente("titulo", 86), OCRE)
-        d.rounded_rectangle([250, 880, W - 250, 990], radius=55, fill=OCRE)
-        d.text((W / 2, 935), "Link in bio", font=fuente("titulo", 62), fill=NAVY, anchor="mm")
+        texto_pop(im, t, T_CIERRE, 600, "Costaviva tells you", fuente("titulo", 86), BLANCO)
+        texto_pop(im, t, T_CIERRE + 0.15, 700, "when to go", fuente("titulo", 86), OCRE)
+        s = 1 + 0.045 * math.sin((t - T_CIERRE) * 2 * math.pi * 1.4)  # el botón late
+        bw, bh = (W - 500) / 2 * s, 55 * s
+        d.rounded_rectangle([W / 2 - bw, 935 - bh, W / 2 + bw, 935 + bh], radius=int(bh), fill=OCRE)
+        d.text((W / 2, 935), "Link in bio", font=fuente("titulo", int(62 * s)), fill=NAVY, anchor="mm")
         centrado(d, 1040, "costaviva.org · 14-day free trial", fuente("negrita", 42), CREMA)
-        pastilla(im, 1150, "Send this to your fishing mate")
+        pastilla(im, 1150, "Send this to your fishing mate", t=t, t0=T_CIERRE + 0.3)
+        olas(d, t)
         return im
 
 
@@ -323,14 +385,8 @@ def main():
                           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p",
                           "-crf", "20", "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-shortest",
                           "-movflags", "+faststart", mp4], stdin=subprocess.PIPE)
-    cierre = None
-    for i in range(n):
-        t = i / FPS
-        if t >= T_CIERRE:
-            cierre = cierre or reel.cierre().tobytes()
-            p.stdin.write(cierre)
-        else:
-            p.stdin.write(reel.fotograma(t).tobytes())
+    for i in range(n):  # sin fotograma de cierre fijo: el cierre también se mueve
+        p.stdin.write(reel.fotograma(i / FPS).tobytes())
     p.stdin.close()
     p.wait()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", "fps=2,scale=216:384,tile=8x5",
