@@ -20,7 +20,9 @@
     // lo quita, y como red de seguridad se quita solo a los 15 s.
     try {
       var h = location.hash, q = location.search;
-      if (/access_token=/.test(h) || /[?&](code|google)=/.test(q)) {
+      // Y quien pulsó «Continuar con Google» en /empieza (?continuar=google,
+      // 2026-12-24): sale directo a Google, sin enseñar otra vez el formulario.
+      if (/access_token=/.test(h) || /[?&](code|google)=/.test(q) || /[?&]continuar=google(&|$)/.test(q)) {
         document.documentElement.classList.add("entrando");
         setTimeout(function () { document.documentElement.classList.remove("entrando"); }, 15000);
       }
@@ -575,6 +577,22 @@ const cajaRegistroEsperando = document.getElementById("cajaRegistroEsperando");
 const cajaNuevaContrasena = document.getElementById("cajaNuevaContrasena");
 const cajaAceptarGoogle = document.getElementById("cajaAceptarGoogle");
 const TODAS_LAS_CAJAS = [cajaLogin, cajaRegistroDatos, cajaRegistroEsperando, cajaNuevaContrasena, cajaAceptarGoogle];
+// El alta empezada en /empieza (2026-12-24, página de aterrizaje de los
+// reels): ?continuar=google sale directo a Google y ?continuar=email envía el
+// email que dejó allí en sessionStorage (nunca en la URL). /empieza ya contó
+// la vista del formulario y el clic en Google: aquí no se repiten. Se quita
+// de la URL antes de seguir, para que «atrás» desde Google no vuelva a salir.
+const CONTINUAR = (() => {
+  const v = new URLSearchParams(window.location.search).get("continuar");
+  return v === "google" || v === "email" ? v : null;
+})();
+if (CONTINUAR) {
+  try {
+    const u = new URL(window.location.href);
+    u.searchParams.delete("continuar");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch (e) { /* nada */ }
+}
 
 function mostrarPantalla(caja) {
   document.documentElement.classList.remove("entrando");
@@ -586,7 +604,7 @@ function mostrarPantalla(caja) {
     // Embudo (2026-12-14): se ve el formulario del alta, venga de donde venga
     // (?alta=1, utm, /empieza, «Crear cuenta», «Empezar gratis»...). Antes
     // solo se contaba en dos caminos. cvPaso lo cuenta una vez por página.
-    pasoEmbudo("alta_vista");
+    if (!CONTINUAR) pasoEmbudo("alta_vista");
   }
 }
 
@@ -747,7 +765,9 @@ document.getElementById("btnIrARegistro").addEventListener("click", () => {
 // Desde el 2026-12-14 también quien llega con utm_source o desde /empieza
 // (window.CV_ENTRADA_NUEVOS, script de debajo de las cajas). Solo cambia qué
 // caja se ve primero; el alta en sí no se toca.
-if (window.CV_ENTRADA_NUEVOS) {
+if (window.CV_ENTRADA_NUEVOS && CONTINUAR === "google") {
+  // Sale directo a Google (abajo): se queda «Entrando…» mientras tanto.
+} else if (window.CV_ENTRADA_NUEVOS) {
   // Sin poner el cursor en el email (2026-12-22): la llamada es Google.
   mostrarPantalla(cajaRegistroDatos);
 } else if (cajaLogin.style.display !== "none") {
@@ -1197,6 +1217,21 @@ async function enviarAlta() {
 }
 // Embudo: empieza a escribir el email del alta (una vez por visita).
 document.getElementById("emailRegistro").addEventListener("input", () => pasoEmbudo("alta"), { once: true });
+
+// Seguir el alta empezada en /empieza (ver CONTINUAR arriba).
+if (CONTINUAR === "google" && window.CV_ENTRADA_NUEVOS) {
+  try { localStorage.removeItem(CLAVE_GOOGLE_ENTRAR); } catch (e) { /* nada */ }
+  // «Atrás» desde Google (la página vuelve de la caché del navegador): el
+  // formulario del alta, no «Entrando…».
+  window.addEventListener("pageshow", (e) => { if (e.persisted) mostrarPantalla(cajaRegistroDatos); });
+  irAGoogle(new Date());
+} else if (CONTINUAR === "email" && window.CV_ENTRADA_NUEVOS) {
+  let email = "";
+  try { email = sessionStorage.getItem("costaviva.emailAlta") || ""; sessionStorage.removeItem("costaviva.emailAlta"); } catch (e) { /* nada */ }
+  const campoEmail = document.getElementById("emailRegistro");
+  if (email) { campoEmail.value = email; enviarAlta(); }
+  else { try { campoEmail.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
+}
 </script>
 
 </body>

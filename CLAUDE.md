@@ -6,6 +6,58 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Página de aterrizaje de los reels: el dato primero y el alta debajo (2026-12-24, Mikel lo aprobó)
+
+Del 19-21/12 al 22-23/12 las visitas a la pantalla del alta bajaron de 29 a
+8 (con Google, 2/29 y 2/8): el problema es que llega poca gente al alta. La
+landing es **/empieza** (la de la bio, `/ig`, sin cambiar de enlace) y se
+parametriza por reel: `/empieza?especie=lubina&zona=costa-vasca` o el enlace
+corto **`/ig/<especie>[/<zona>]`** (`functions/ig/`, `_lib/enlace-reel.js`:
+302 a /empieza con `utm_source=instagram&utm_medium=social&utm_campaign=reel-<especie>[-<zona>]`;
+lo que no sea un slug va a la de la bio). Se queda en /empieza a propósito:
+la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
+
+- **Arriba, el dato sin cuenta** (`#hoyZona`, `assets/js/hoy-zona.js`): con
+  especie, el título «Lubina hoy · Costa vasca» y, lo primero de la tarjeta,
+  «Índice de lubina hoy» (0-100, nivel, mejor hora y dos motivos ▲▼); sin
+  especie, «Índice de pesca hoy» de la mejor especie del spot (como la ficha).
+  Con zona, el spot lo elige `/hoy-especie`: el ya guardado en
+  `cv-tabla-centro` si es de la zona (`cerca`), si no el de **mejor mar
+  ahora** y la tarjeta lo dice («Spot con mejor mar ahora · Costa vasca»;
+  nunca «tu spot»), con los «¿Salgo?» de la zona en botones (`#hoyLista`,
+  estado del mar de cada spot, del mejor al peor). Fuera de temporada lo
+  dice sin número.
+- **`/hoy-especie`** (`functions/hoy-especie.js`, puro en
+  `_lib/seo/hoy-especie.js`): `?spot=` o `?zona=` (slugs de /mareas/region y
+  alias `ALIAS_ZONA`: costa-vasca, euskadi, rias-baixas, costa-brava…),
+  `especie`, `cerca`, `lang`. Misma cuenta que /spots/<slug> con una sola
+  especie (`cargarSerieSpot` de `seo/carga.js`, compartida con
+  `datosPaginaSpot`; `indiceDeHoy` + `mejorHoraDelDia`): /prevision y /meteo/*
+  en caché, nunca Open-Meteo, sin IA. Cache API por parámetros normalizados
+  (sin utm): 30 min, 5 min si falta un dato, 60 s los errores. Solo España y
+  Portugal (en NZ la tarjeta sigue sin índice).
+- **Debajo, el alta en un paso** (`#alta`, como /login?alta=1 tras #1024;
+  Mikel comparó con Fizk): «Guárdalo y avísame» / «14 días gratis. Sin
+  tarjeta.», «Continuar con Google» grande, «o con tu email» con el campo y
+  «Continuar con mi email», `login.aviso_alta` en una línea, precios y
+  «¿Ya tienes cuenta? Entra». **Sin copiar la lógica del alta**: Google va a
+  `/login?alta=1&continuar=google`, que sale directo a Google («Entrando…»,
+  `irAGoogle` con la aceptación); el email pasa en `sessionStorage`
+  (`costaviva.emailAlta`, en las tres páginas de cookies; **nunca en la
+  URL**) a `/login?alta=1&continuar=email`, que lo envía con su CAPTCHA.
+  /login quita `continuar` de la URL antes de seguir («atrás» desde Google no
+  vuelve a salir) y, con `pageshow` de la caché, enseña el formulario.
+- **Embudo**: en /empieza, `alta_vista` (el bloque se ve, IntersectionObserver),
+  `alta` (escribe), `paso_cta` (clic en Google o envío del email) y
+  `alta_google`; con `continuar`, /login no repite la vista ni Google (solo
+  `alta_ok`/`alta_error` y, a la vuelta, `alta_enlace`).
+- **Instagram**: bajo Google, la misma línea de /login «¿Problemas con
+  Google? Ábrelo en Safari/Chrome» (`[data-abrir-navegador]` de
+  navegador-app.js, abre ESTA página). Ningún otro aviso que compita.
+- Tests: `test/hoy-especie.test.js` (tests.yml), `test/navegador/empieza.test.mjs`
+  (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
+  `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
+  `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
 ## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
 
 Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
@@ -378,6 +430,9 @@ contraste > 5,5:1) de continuo (Mikel: «que se encienda y se apague»;
 `--sobre-cta-destacada`; sin animación con prefers-reduced-motion; nunca más
 de 3 destellos por segundo). Tests: `test/navegador-app.test.js`,
 `test/navegador/navegador-app.test.mjs` (`CAPTURAS_APP=<carpeta>`).
+**Desde el 2026-12-24 /empieza ya no lleva la llamada `a[data-cta-app]`**: el
+alta está en la propia página (sección «Página de aterrizaje de los reels»),
+con la línea `[data-abrir-navegador]` bajo Google como en /login.
 
 ## /empieza: «Hoy en tu zona» antes de pedir la cuenta (2026-12-19)
 

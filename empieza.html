@@ -96,25 +96,94 @@
   .hoy-gps-nota:empty { display: none; }
   .hoy-cambiar select { min-height: 44px; font: inherit; border-radius: 10px; padding: 0 10px; max-width: 100%; }
   .hoy-fuente { margin: 10px 0 0; color: var(--gris-mar); font-size: 12px; line-height: 1.4; }
+  /* Página de aterrizaje de los reels (2026-12-24, Mikel): primero el dato
+     (índice de la especie del reel, los «¿Salgo?» de la zona) y debajo el
+     alta en un solo paso, como /login?alta=1: Google grande, el email debajo
+     y las condiciones en una línea. */
+  .hoy-para { order: -1; }
+  .hoy-indice { order: -1; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--mar-3); }
+  .hoy-indice[hidden] { display: none; }
+  .hoy-indice-titulo { margin: 0; color: var(--gris-mar); font-size: 14px; font-weight: 700; }
+  .hoy-indice-valor { margin: 2px 0 0; font-family: var(--f-titulo); font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .hoy-indice-valor[data-nivel]::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; background: var(--nota-sd); }
+  .hoy-indice-valor[data-nivel=""]::before { display: none; }
+  .hoy-indice-valor[data-nivel="bueno"]::before { background: var(--nota-bueno); }
+  .hoy-indice-valor[data-nivel="medio"]::before { background: var(--nota-medio); }
+  .hoy-indice-valor[data-nivel="malo"]::before { background: var(--nota-malo); }
+  .hoy-indice-hora { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
+  .hoy-indice-hora:empty { display: none; }
+  .hoy-indice ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .hoy-indice li { background: none; padding: 0; border-radius: 0; font-size: 14px; color: var(--gris-mar); line-height: 1.35; }
+  .hoy-lista { margin: 12px 0 0; }
+  .hoy-lista[hidden] { display: none; }
+  .hoy-lista-titulo { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--gris-mar); }
+  .hoy-lista ul { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .hoy-lista li { padding: 0; background: none; }
+  .hoy-chip-otro { font-weight: 400; box-shadow: inset 0 0 0 1px var(--gris-mar); background: transparent; }
+  .hoy-chip-otro::before { display: none; }
+  .hoy-chip { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 20px; border: 0; background: var(--mar-3); color: var(--blanco); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .hoy-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--foco); }
+  .hoy-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--nota-sd); }
+  .hoy-chip[data-nivel="bueno"]::before { background: var(--nota-bueno); }
+  .hoy-chip[data-nivel="medio"]::before { background: var(--nota-medio); }
+  .hoy-chip[data-nivel="malo"]::before { background: var(--nota-malo); }
+  .hoy-chip[data-nivel="nosalgas"]::before { background: var(--nota-nosalgas); }
+  .hoy-chip-estado { font-weight: 400; color: var(--gris-mar); }
+  .alta { margin: 0 0 28px; padding: 16px; border-radius: 16px; background: var(--superficie); color: var(--tinta); box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+  .alta h2 { font-family: var(--f-titulo); font-size: 22px; line-height: 1.2; margin: 0; }
+  .alta-sub { margin: 2px 0 12px; font-size: 16px; font-weight: 700; color: var(--tinta-2); }
+  .alta .btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 12px; background: #fff; color: #1f1f1f; border: 2px solid #1f1f1f; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-family: var(--f-texto); font-weight: 700; font-size: 18px; text-decoration: none; }
+  .alta .btn-google:hover { background: #f2f2f2; }
+  /* La llamada respira, como la de antes (2026-12-19, Mikel: «que se encienda
+     y se apague»): halo cobalto lento, nunca más de 3 destellos por segundo. */
+  .alta .btn-google { animation: alta-latido 1.8s ease-in-out infinite alternate; }
+  @keyframes alta-latido { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 0%, transparent), 0 6px 18px rgba(0,0,0,.18); } to { box-shadow: 0 0 0 7px color-mix(in srgb, var(--acento) 28%, transparent), 0 6px 18px rgba(0,0,0,.18); } }
+  @media (prefers-reduced-motion: reduce) { .alta .btn-google { animation: none; } }
+  .alta .btn-google .g-logo { width: 22px; height: 22px; flex-shrink: 0; }
+  .alta .aviso-app { margin: 6px 0 0; font-size: 13px; color: var(--tinta-2); }
+  .alta .aviso-app button { min-height: 36px; color: var(--tinta-2); font-weight: 500; }
+  .separador-o { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; font-size: 13px; color: var(--tinta-3); }
+  .separador-o::before, .separador-o::after { content: ""; flex: 1; border-top: 1px solid var(--linea); }
+  .alta form { display: grid; gap: 8px; }
+  .alta input[type="email"] { min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--fondo); color: var(--tinta); font: inherit; font-size: 16px; }
+  .alta-email-boton { min-height: 48px; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; background: transparent; color: var(--acento); border: 2px solid var(--acento); }
+  .aviso-alta { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--tinta-2); }
+  .aviso-alta a { color: var(--acento); }
+  .alta + .letra { margin: -16px 0 24px; font-size: 13px; }
+  .alta .ya { margin: 10px 0 0; color: var(--tinta-2); }
+  .alta .ya a { color: var(--acento); }
 </style>
 </head>
 <body>
 <main>
   <div class="marca">Costaviva</div>
   <p class="volver"><a href="/" data-i18n="empieza.volver">← Volver a Costaviva</a></p>
-  <h1 data-i18n="empieza.h1">¿Merece la pena ir hoy a pescar?</h1>
+  <h1 id="titulo" data-i18n="empieza.h1">¿Merece la pena ir hoy a pescar?</h1>
 
   <!-- «Hoy en tu zona» (2026-12-19): primero el dato real y gratis, luego la
        llamada. Lo rellena assets/js/hoy-zona.js; si falla, se esconde. -->
   <section class="hoy" id="hoyZona" aria-labelledby="hoyTitulo" aria-busy="true">
     <h2 id="hoyTitulo" data-i18n="empieza.hoy.zona">Hoy en tu zona</h2>
     <p class="hoy-para" id="hoyPara"></p>
+    <!-- Índice de pesca de hoy (2026-12-24): el de la especie del reel o, sin
+         ella, el de la mejor especie de ahora (/hoy-especie). -->
+    <div class="hoy-indice" id="hoyIndice" hidden>
+      <p class="hoy-indice-titulo" id="hoyIndiceTitulo"></p>
+      <p class="hoy-indice-valor" id="hoyIndiceValor"></p>
+      <p class="hoy-indice-hora" id="hoyIndiceHora"></p>
+      <ul id="hoyIndiceMotivos"></ul>
+    </div>
     <dl>
       <div><dt data-i18n="empieza.hoy.ola">Ola</dt><dd id="hoyOla" class="esqueleto"></dd></div>
       <div><dt data-i18n="empieza.hoy.viento">Viento</dt><dd id="hoyViento" class="esqueleto"></dd></div>
       <div><dt data-i18n="empieza.hoy.marea">Próximas mareas</dt><dd id="hoyMarea" class="esqueleto"></dd></div>
       <div><dt data-i18n="empieza.hoy.estado">Estado del mar</dt><dd id="hoyEstado" class="esqueleto"></dd></div>
     </dl>
+    <!-- Los «¿Salgo?» de la zona del reel, del mejor mar al peor. -->
+    <div class="hoy-lista" id="hoyLista" hidden>
+      <p class="hoy-lista-titulo" id="hoyListaTitulo"></p>
+      <ul id="hoyListaSpots"></ul>
+    </div>
     <div class="hoy-cambiar" id="hoyCambiar" hidden>
       <label for="hoySpot" id="hoyCambiarTxt" data-i18n="empieza.hoy.cambiar">Otro spot</label> <select id="hoySpot"></select>
       <button type="button" class="hoy-gps" id="hoyGps" data-i18n="empieza.hoy.gps">📍 Usar mi ubicación</button>
@@ -125,15 +194,33 @@
 
   <p class="regalo" id="regalo" data-i18n="empieza.regalo">🎁 Te ha invitado un amigo. Crea tu cuenta con este enlace y tendrás tus 14 días de Premium gratis.</p>
 
-  <!-- Una sola llamada (2026-12-19, Mikel: el aviso «ábrelo en Safari» y
-       «Prueba Premium» competían). Dos líneas en el mismo botón. Dentro de
-       Instagram y compañía va a /login?alta=1 en la propia app (Mikel, 19/12:
-       x-safari-https «no abre» y el menú no ofrece «abrir en el navegador»). -->
-  <div class="arriba" data-cta-bloque>
-    <a class="boton-principal cta cta-destacada" href="/login?alta=1" data-cta-app><span class="cta-linea" data-i18n="empieza.boton">Mira tu spot con un toque</span> <span class="cta-sub" data-i18n="empieza.boton_sub">Te regalamos 14 días de Premium · sin tarjeta</span></a>
-    <p class="pista" data-i18n="empieza.pista">Entra con Google en un toque, o con tu email.</p>
-    <p class="letra" id="letraPrecios" data-i18n="empieza.letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
-  </div>
+  <!-- Alta en un solo paso, debajo del dato (2026-12-24, Mikel: «como en
+       Fizk»: un paso, Google grande, el email debajo). Es la misma alta de
+       /login?alta=1, sin copiar su lógica: Google lleva a
+       /login?alta=1&continuar=google, que sale directo a Google, y el email
+       pasa por sessionStorage (nunca en la URL) a /login?alta=1&continuar=email,
+       que lo envía con su CAPTCHA. Pulsar con el aviso de una línea a la vista
+       es la aceptación, como en /login. Dentro de Instagram, la línea «¿Problemas
+       con Google?» (assets/js/navegador-app.js) abre ESTA página en Safari/Chrome. -->
+  <section class="alta" id="alta" data-cta-bloque aria-labelledby="altaTitulo">
+    <h2 id="altaTitulo" data-i18n="empieza.alta.titulo">Guárdalo y avísame</h2>
+    <p class="alta-sub" data-i18n="empieza.alta.sub">14 días gratis. Sin tarjeta.</p>
+    <a class="cta btn-google" href="/login?alta=1&amp;continuar=google" id="altaGoogle"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span data-i18n="login.google">Continuar con Google</span></a>
+    <div class="aviso-app">
+      <button type="button" data-abrir-navegador data-navegador-titulo></button>
+      <p class="aviso-app-pista" data-pista-navegador hidden aria-live="polite"></p>
+    </div>
+    <p class="separador-o"><span data-i18n="login.o_email">o con tu email</span></p>
+    <form id="altaEmail" novalidate>
+      <label for="altaEmailCampo" class="solo-lector" data-i18n="login.correo">Correo electrónico</label>
+      <input type="email" id="altaEmailCampo" required autocomplete="email" inputmode="email" placeholder="tu@email.com" data-i18n-placeholder="login.placeholder_email" />
+      <button type="submit" class="alta-email-boton" data-i18n="login.continuar_email">Continuar con mi email</button>
+    </form>
+    <p class="aviso-alta" data-i18n-html="login.aviso_alta">Al continuar aceptas los <a href="/terminos" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad" target="_blank" rel="noopener">privacidad</a>; puedes <a href="/privacidad#estadisticas" target="_blank" rel="noopener">oponerte</a> al uso anónimo de tus capturas.</p>
+    <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login?entrar=1" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
+  </section>
+  <!-- Precios, fuera de la caja del alta (formulario corto), justo debajo. -->
+  <p class="letra" id="letraPrecios" data-i18n="empieza.letra">Sin tarjeta. Después, si quieres seguir con Premium, 3,99 €/mes o 34,99 €/año (IVA incluido); si no, sigues gratis con el mapa, las mareas, las condiciones básicas y la actividad pesquera comercial de Global Fishing Watch.</p>
 
   <p class="entrada" data-i18n="empieza.entrada">Mira el índice de pesca, la ola, el viento y la marea de tu spot, hora a hora, antes de cargar el coche.</p>
 
@@ -143,16 +230,14 @@
     <li><strong data-i18n="empieza.f3_t">Tu diario y tu cuadrilla</strong><span data-i18n="empieza.f3">Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
   </ul>
 
-  <!-- Un solo botón en toda la página (Mikel, 19/12: «el botón se muestra dos veces»). -->
   <p class="letra">
     <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/terminos" id="enlaceTerminos" data-i18n="empieza.terminos">Términos</a> · <a href="/cookies" id="enlaceCookies" data-i18n="empieza.cookies">Cookies</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>
-  <p class="ya"><span data-i18n="empieza.ya">¿Ya tienes cuenta?</span> <a href="/login?entrar=1" id="enlaceEntra" data-i18n="empieza.entra">Entra</a></p>
 </main>
 <script type="module">
 // Primer contacto (fuente/campaña de una lista cerrada) y código de amigo:
 // se recuerdan en este navegador hasta que se crea la cuenta. Ver
 // assets/js/origen.js y privacidad.html. Sin cookies ni terceros.
-import { capturarOrigen, normalizarRef } from "/assets/js/origen.js";
+import { capturarOrigen, normalizarRef, leerPrimerContacto } from "/assets/js/origen.js";
 capturarOrigen();
 const idioma = window.I18n ? I18n.idioma() : "es";
 const ref = normalizarRef(new URLSearchParams(location.search).get("ref"));
@@ -160,7 +245,8 @@ if (ref) document.getElementById("regalo").classList.add("visible");
 // El alta sigue en el idioma de esta página aunque el móvil esté en otro
 // (2026-12-13): el ?lang= pasa al enlace del alta.
 const extra = (ref ? `&ref=${ref}` : "") + (idioma !== "es" ? `&lang=${idioma}` : "");
-for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1${extra}`;
+// Google: /login?alta=1&continuar=google sale directo a Google (login.html).
+for (const a of document.querySelectorAll("a.cta")) a.href = `/login?alta=1&continuar=google${extra}`;
 // «Entra» lleva ?entrar=1 (2026-12-14): login.html enseña el alta primero a
 // quien llega desde /empieza, salvo a quien pulsa aquí.
 if (idioma !== "es") document.getElementById("enlaceEntra").href = `/login?entrar=1&lang=${idioma}`;
@@ -178,8 +264,51 @@ const region = window.I18n && I18n.region ? I18n.region() : null;
 // Campañas de NZ: bio-nz, seo-nz-… y vacia-nz-<zona> («Drain the sea», 2026-12-18).
 const deNz = region === "nueva_zelanda" || /(^|-)nz(-|$)/.test(new URLSearchParams(location.search).get("utm_campaign") || "");
 if (idioma === "en" && deNz) document.getElementById("letraPrecios").textContent = I18n.t("empieza.letra_nz");
+// Página de aterrizaje de un reel (2026-12-24): ?especie=lubina&zona=costa-vasca
+// (o el enlace corto /ig/lubina/costa-vasca). El título dice la especie y la
+// zona; la tarjeta enseña su índice de hoy (assets/js/hoy-zona.js).
+const q = new URLSearchParams(location.search);
+const slug = (k) => { const v = String(q.get(k) || "").trim().toLowerCase(); return /^[a-z0-9][a-z0-9-]{0,40}$/.test(v) ? v : null; };
+const reel = { especie: slug("especie"), zona: slug("zona") };
+const ponerTitulo = (especie, zona) => {
+  if (!especie) return;
+  const texto = zona ? I18n.t("empieza.reel.h1_zona", { especie, zona }) : I18n.t("empieza.reel.h1", { especie });
+  document.getElementById("titulo").textContent = texto;
+  document.title = texto;
+};
+const deSlug = (v) => (v ? v[0].toUpperCase() + v.slice(1).replace(/-/g, " ") : null);
+ponerTitulo(deSlug(reel.especie), deSlug(reel.zona));
 // «Hoy en tu zona»: después de pintar, sin bloquear nada de lo de arriba.
-import("/assets/js/hoy-zona.js").then((m) => m.iniciar({ deNz })).catch(() => { document.getElementById("hoyZona").hidden = true; });
+import("/assets/js/hoy-zona.js")
+  .then((m) => m.iniciar({ deNz, ...reel, alEspecie: (e, z) => { if (reel.especie) ponerTitulo(e.nombre, reel.zona ? z?.nombre || deSlug(reel.zona) : null); } }))
+  .catch(() => { document.getElementById("hoyZona").hidden = true; });
+
+// Embudo del alta (visita.js y functions/_lib/visitas.js, sin nada de la
+// persona): el formulario se ve aquí (alta_vista), empieza a escribir el
+// email (alta), pulsa Google (alta_google; el clic en un enlace a
+// /login?alta=1 ya cuenta como paso_cta) o manda el email (paso_cta). Con
+// ?continuar=, /login no vuelve a contar la vista ni el clic en Google.
+const paso = (nombre) => { try { window.cvPaso?.(nombre, leerPrimerContacto() || undefined); } catch (e) { /* nunca rompe el alta */ } };
+const pasoListo = (nombre) => (window.cvPaso ? paso(nombre) : window.addEventListener("load", () => paso(nombre), { once: true }));
+const alta = document.getElementById("alta");
+try {
+  const io = new IntersectionObserver((entradas) => {
+    if (entradas.some((e) => e.isIntersecting)) { io.disconnect(); pasoListo("alta_vista"); }
+  }, { threshold: 0.4 });
+  io.observe(alta);
+} catch (e) { pasoListo("alta_vista"); }
+document.getElementById("altaGoogle").addEventListener("click", () => paso("alta_google"));
+const campo = document.getElementById("altaEmailCampo");
+campo.addEventListener("input", () => paso("alta"), { once: true });
+document.getElementById("altaEmail").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  if (!campo.checkValidity()) { campo.reportValidity(); return; }
+  // El email viaja a /login en sessionStorage, nunca en la URL (registros,
+  // Referer, analítica). Si no se puede guardar, /login lo pide otra vez.
+  try { sessionStorage.setItem("costaviva.emailAlta", campo.value.trim()); } catch (e) { /* lo pedirá /login */ }
+  paso("cta");
+  location.href = `/login?alta=1&continuar=email${extra}`;
+});
 </script>
 <script type="module">
 // Aviso de temporal al entrar (assets/js/aviso-temporal-popup.js, 2026-12-17):
