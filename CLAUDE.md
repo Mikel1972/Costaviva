@@ -6,6 +6,64 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Plan gratis: tu spot gratis para siempre (2026-12-24, Mikel: «sí» a las 4 decisiones; APAGADO hasta que lo encienda)
+
+Al acabar la prueba sin pagar, el plan gratuito incluye además UN spot con su
+**índice de pesca y ventana de actividad (hoy y mañana)**, para siempre. Se
+cambia 1 vez cada 30 días. Webcams, capas del mar, 7 días, diario, grupos,
+alarma y foto siguen siendo Premium. Precios sin cambios.
+
+- **Migración `20261224120000_spot_gratis.sql`** (sin aplicar; basada en
+  `pg_get_functiondef` de producción del 24/12): 7 columnas `spot_gratis_*`
+  en `perfiles` (sin grant de UPDATE: solo las escriben las funciones),
+  `elegir_mi_spot_gratis()` (authenticated), `elegir_spot_gratis_por_token()`
+  y las listas/marcas de los emails (solo service_role),
+  `mi_estado_suscripcion()` = la de producción + `spot_gratis`,
+  `spot_gratis_ofrecido`, `spot_gratis_cambio_desde`. Sin tablas ni policies.
+- **Cliente** (`assets/js/plan.js`: `esSpotGratis`, `pescaEn`,
+  `ofertaSpotGratis`): en la ficha, `#panel.sin-premium` (webcams) y
+  `#panel.sin-pesca` (índice, ventana, «¿Salgo?», nota de la hoja). La oferta
+  «Hacer de este mi spot gratis» sale solo a quien se le ofreció por email.
+  **`/tabla` ya no redirige en gratis**: índice de mar en todos, pesca solo en
+  su spot (🔒 en el resto), cámaras de la ficha solo con Premium.
+- **Emails** (`functions/_lib/spot-gratis.js`, es/en/pt, Resend con
+  `avisos@costaviva.org`, sin IA): el del día 14 de `avisar-fin-prueba.js`
+  lleva la oferta y marca `spot_gratis_email_en`; **envío único** a las ya
+  caducadas por `spot-gratis-envio-unico.yml` (solo a mano: `contar` y luego
+  `enviar` escribiendo «enviar»); **recordatorio a los 30 días** de elegirlo,
+  uno solo, con baja en un clic (`/baja-spot-gratis`, List-Unsubscribe).
+  Enlace de un clic `/spot-gratis?t=<spot_gratis_token>&s=<slug>` (GET, a
+  propósito: elegir no tiene consecuencias; el slug se valida contra
+  `SPOTS`).
+- **Encenderlo**: (1) sí de Mikel + `sql-aprobado` + aplicar la migración;
+  (2) `SPOT_GRATIS_ACTIVO=true` en Cloudflare Pages Production y redeploy
+  (trampa 1); (3) lanzar el envío único (contar → enviar). Pruebas:
+  `test/spot-gratis.test.js` y `test/navegador/spot-gratis.test.mjs`.
+
+## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
+
+`scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
+fechas ni días) → `assets/marketing/reels/despues-temporal.mp4` + hoja. Para
+publicar a mano tras cualquier temporal (`soloManual`, sin fecha fijada: la
+elige Mikel). Fórmula de la lubina (#1005): gancho entero en el fotograma 0
+sobre vídeo propio, pastilla «Mándaselo a quien pesca contigo» de 2 a 5 s,
+tres puntos que entran de uno en uno (cada carta y cada ficha entra a 1,6x y
+se encoge con rebote suave en 0,4 s; la pastilla, bajo el gancho en la banda,
+sin tapar el vídeo ni los carteles; Mikel, 2026-12-24), cierre de 1,8 s «Guárdalo para el
+próximo temporal · Enlace en la bio» con velo sobre el clip, que sigue.
+15,5 s, portada a 12,5 s (gancho y los tres puntos dentro del recorte 3:4).
+- Clips propios de Mikel, rotulados solo con el lugar: Plentzia 0-3,9 s,
+  Bakio (foto hecha clip de 3,2 s) 3,9-7,1 s, Armintza 7,1-15,5 s; un
+  fotograma del original por fotograma del reel (nunca estirados ni a cámara
+  lenta) con acercamiento lento encima: ningún fotograma igual al anterior.
+- Puntos, SOLO reglas del índice (test en `test/reels-datos.test.js`):
+  desembocaduras con agua turbia → lubina (hábitat y
+  `rio_crecido_lubina_desembocadura`); cuando el mar baja, roca con espuma →
+  sargo, mejor con 1 a 2,5 m (`orilla_roca_espuma`,
+  `mar_movida_depredadores_costa`); con agua algo turbia («turbia» del
+  índice) lubina y sargo suben, caballa baja, dorada igual (sin regla). Sin
+  sello (es una cuenta de Costaviva), sin clorofila ni satélite.
+
 ## Comunidad: capturas, preguntas y cebos por especie (2026-12-23, diseño de Mikel; PR #1052, migración SIN aplicar)
 
 No es lo de «Lo de Fishbrain» (mapa de capturas anónimas por zona, en
@@ -181,16 +239,25 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   Cadaqués a 20 m, posidonia (EUSeaMap 2025 MB252) → dorada y sepia (regla
   `posidonia_cerca`); roca a 130 m en la cabecera del cañón (EUSeaMap,
   MD151) → cabracho (sustrato roca, «Cap de Creus» en su hábitat); pared del
-  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartados: sargo
-  y dentón (la roca somera de la costa no está resuelta en EUSeaMap y
-  Overpass no contestaba; el dentón no tiene hábitat en la ficha). En el
+  cañón a 480 m → besugo («veriles y cañones submarinos»). Descartado: el dentón (sin hábitat en su ficha); el sargo, en la v2. En el
   texto, aviso del Parc Natural (zonas con limitaciones a la pesca).
 - Pieza: Issue #1050, domingo 27/12 19:00, `soloManual`, cuenta es,
-  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (13,5 s,
-  portada 6 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
+  `assets/marketing/reels/datos/2026-12-27-vacia-cap-de-creus.mp4` (v2: 14,5 s,
+  portada 5,3 s; música con `musica.py --reel` como montar-reel.mjs: ACE-Step
   se quedó sin memoria en la sesión (VAE, ~14,5 GB) y salió la sintetizada,
   semilla 11), en el registro del robot como
   `vacia` (cuenta para los 7 días entre «vacía»).
+- **v2 (23/12, Mikel: «Iría por el cañón y, entonces, aparecerían los
+  carteles de especies» y «sargo»)**: 14,5 s. Vaciado en 0-4 s de Roses a
+  Cadaqués; luego la cámara baja a la cabecera y recorre el cañón mar adentro
+  por su eje, mirando hacia donde va (rumbo al este, alto: plataforma a los
+  lados), y cada cartel sale al pasar por su sitio (`desde`): lubina 0 s,
+  dorada y sepia 1,2 s, **sargo** 2,8 s, cabracho 4 s, besugo 7,4 s. Cierre
+  12,5-14,5 s; portada 5,3 s. Sargo: «Cap de Creus, a 20 m: roca», sobre la
+  orilla de acantilado del faro en OpenStreetMap (natural=cliff, vías
+  189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
+  contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
+  EMODnet (−16 m) a 300 m del acantilado.
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
@@ -199,21 +266,31 @@ GEBCO, las letras y la pastilla de `kahawai.py`) →
 `assets/marketing/reels/2027-01-02-kingfish-nz.mp4` + hoja. Formato del
 snapper (10/12). Kingfish porque /en/species/nz-kingfish ya sale en Google en
 posición ~9 («haku kingfish») y «kingfish fishing» tiene pico en enero
-(palabras-nz.json). 16 s:
+(palabras-nz.json). 15,2 s:
 - 0-5,2 s: «Where do kingfish hunt?» / «Haku · shallow bays to 200 m deep»
   desde el fotograma 0 **dentro de la zona segura 3:4** (texto desde y=250;
   banda del gancho hasta y=560) y la franja 0-200 m de GEBCO rellenándose con
-  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s.
+  contador; pastilla «Send this to your fishing mate» de 0,9 a 5 s, solo
+  texto (el móvil dibujado de kahawai.py parecía un carácter roto «▯→»).
 - 5,2-9,4 s: vuelo al Hauraki Gulf, «They hunt in schools» / «Open coast and
   shallow bays» con un banco de kingfish **dibujado** (decoración, no son
   posiciones) y, desde 6,6 s, la pregunta «Bay or open coast? Tell us in the
   comments» con una flecha que bota.
-- 9,4-14,2 s: foto de la ficha (Nholtzha, CC BY-SA 3.0, recortada sin el
+- 9,4-13,4 s: foto de la ficha, con Ken Burns marcado (1,5x→2,1x y paneo de
+  la cola a la cabeza; la primera versión casi no se movía) (Nholtzha, CC BY-SA 3.0, recortada sin el
   logotipo de la chaqueta; sin caras): «Size & bag limits? Set per MPI
   fishing area, and they change. Check the NZ Fishing Rules app». Sin cifras,
   como la ficha.
-- 14,2-16 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
+- 13,4-15,2 s: cierre «Link in bio» con el botón latiendo (algo se mueve en
   todos los fotogramas).
+- **Carteles con «pop»** (24/12, Mikel: «los carteles deben hacer algo para
+  que se vean»): cada cartel o texto que aparece entra a 1,6x y se encoge con
+  un rebote suave en 0,4 s (`pop`/`texto_pop`, también en `kahawai.py`); el
+  título y el dato del fotograma 0 (portada) van quietos y legibles. La
+  pastilla «Send this to your fishing mate» va abajo (y=1545, encima de los
+  créditos), sin tapar costa ni peces. Puente y cierre llevan dos líneas de
+  olas que avanzan: ningún fotograma igual al anterior (kingfish y kahawai,
+  comprobado con diferencias entre fotogramas > 0).
 Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 ~200 m y bahías someras, en bancos). Solo sale a mano (`soloManual`).
 

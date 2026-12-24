@@ -1,0 +1,173 @@
+// Plan gratis con un spot (2026-12-24): qué se ve, los tres emails, los
+// enlaces de un clic, el envío único y la migración. Sin red.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { esSpotGratis, pescaEn, ofertaSpotGratis, premiumEn } from "../assets/js/plan.js";
+import {
+  emailOfertaSpotGratis, emailRecordatorioSpotGratis, sugerirSpot, enlaceElegir, enlaceBaja,
+  spotGratisActivo, nombreSpotRecordatorio, paginaBajaSpotGratis,
+} from "../functions/_lib/spot-gratis.js";
+import { resolverSpotGratis } from "../functions/spot-gratis.js";
+import { darDeBajaSpotGratis } from "../functions/baja-spot-gratis.js";
+import { ejecutarEnvioUnico, LIMITE_POR_PASADA } from "../functions/spot-gratis-envio-unico.js";
+import { esRutaPermitida } from "../functions/_lib/rutas-publicas.js";
+
+const TOKEN = "3f2b8c1e-4d5a-4b6c-9e7f-0a1b2c3d4e5f";
+const MIG = readFileSync(new URL("../supabase/migrations/20261224120000_spot_gratis.sql", import.meta.url), "utf8");
+const GRATIS = { plan: "gratis", premium: false, con_acceso: false, spot_gratis: { slug: "mundaka", ubicacion_id: null }, spot_gratis_ofrecido: true, spot_gratis_cambio_desde: "2027-01-20T10:00:00Z" };
+
+test("plan: en su spot gratis, índice de pesca; en los demás, no", () => {
+  assert.equal(esSpotGratis(GRATIS, { slug: "mundaka" }), true);
+  assert.equal(esSpotGratis(GRATIS, { slug: "bakio" }), false);
+  assert.equal(pescaEn(GRATIS, "es", { slug: "mundaka" }), true);
+  assert.equal(pescaEn(GRATIS, "es", { slug: "bakio" }), false);
+  // Webcams y lo demás siguen siendo Premium.
+  assert.equal(premiumEn(GRATIS, "es"), false);
+  // Una ubicación propia se compara por su uuid, no por slug.
+  const prop = { ...GRATIS, spot_gratis: { slug: null, ubicacion_id: TOKEN } };
+  assert.equal(esSpotGratis(prop, { slug: TOKEN, esUsuario: true }), true);
+  assert.equal(esSpotGratis(prop, { id: TOKEN, tipo: "propio" }), true);
+  assert.equal(esSpotGratis(prop, { slug: TOKEN }), false);
+  // En la prueba o con Premium no cuenta (tienen todo); sin estado, se ve todo.
+  assert.equal(esSpotGratis({ ...GRATIS, plan: "prueba" }, { slug: "mundaka" }), false);
+  assert.equal(pescaEn(null, "es", { slug: "bakio" }), true);
+});
+
+test("plan: oferta en la ficha según lo que tenga", () => {
+  const ahora = new Date("2027-01-01T00:00:00Z");
+  assert.equal(ofertaSpotGratis(GRATIS, { slug: "mundaka" }, ahora), "suyo");
+  assert.equal(ofertaSpotGratis(GRATIS, { slug: "bakio" }, ahora), "otro");
+  assert.equal(ofertaSpotGratis(GRATIS, { slug: "bakio" }, new Date("2027-02-01T00:00:00Z")), "cambiar");
+  assert.equal(ofertaSpotGratis({ ...GRATIS, spot_gratis: null }, { slug: "bakio" }, ahora), "elegir");
+  // Sin ofrecer por email (interruptor apagado), nada.
+  assert.equal(ofertaSpotGratis({ ...GRATIS, spot_gratis: null, spot_gratis_ofrecido: false }, { slug: "bakio" }, ahora), null);
+  assert.equal(ofertaSpotGratis({ ...GRATIS, plan: "premium" }, { slug: "bakio" }, ahora), null);
+});
+
+test("sugerencia: primer favorito; si no, el spot más cercano a la base (≤ 40 km); si no, ninguno", () => {
+  assert.equal(sugerirSpot({ favorito_slug: "bakio" }).slug, "bakio");
+  assert.equal(sugerirSpot({ favorito_slug: "no-existe", base_lat: 43.405, base_lon: -2.699 }).slug, "mundaka");
+  assert.equal(sugerirSpot({ base_lat: 40.4, base_lon: -3.7 }), null); // Madrid
+  assert.equal(sugerirSpot({}), null);
+});
+
+test("email del día 14: oferta con enlace de un clic, el otro para elegir y los precios de siempre (es/en/pt)", () => {
+  const spot = { slug: "mundaka", nombre: "Mundaka" };
+  const es = emailOfertaSpotGratis({ tipo: "fin", idioma: "es", token: TOKEN, spot });
+  assert.equal(es.asunto, "Tu prueba ha terminado: quédate un spot gratis para siempre");
+  assert.match(es.cuerpo, /No se cobra nada\./);
+  assert.match(es.cuerpo, new RegExp(`👉 Quedarme Mundaka: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&s=mundaka&l=es`));
+  assert.match(es.cuerpo, new RegExp(`Prefiero elegir otro: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&l=es`));
+  assert.match(es.cuerpo, /3,99 €\/mes o 34,99 €\/año/);
+  assert.match(emailOfertaSpotGratis({ tipo: "fin", idioma: "en", token: TOKEN, spot }).cuerpo, /Keep Mundaka: .*&l=en/);
+  assert.match(emailOfertaSpotGratis({ tipo: "fin", idioma: "pt", token: TOKEN, spot }).cuerpo, /Ficar com Mundaka: .*&l=pt/);
+  // Sin spot sugerido: solo el enlace para elegirlo en el mapa.
+  const sin = emailOfertaSpotGratis({ tipo: "fin", idioma: "es", token: TOKEN });
+  assert.match(sin.cuerpo, /👉 Elegir mi spot gratis: https:\/\/costaviva\.org\/spot-gratis\?t=.*&l=es/);
+  assert.doesNotMatch(sin.cuerpo, /&s=/);
+  assert.throws(() => emailOfertaSpotGratis({ tipo: "fin", token: "x" }));
+});
+
+test("envío único: asunto propio y el mismo enlace (es/en/pt)", () => {
+  for (const [l, asunto] of [["es", /Ahora puedes quedarte un spot gratis/], ["en", /You can now keep one spot free/], ["pt", /Agora pode ficar com um pesqueiro grátis/]]) {
+    const e = emailOfertaSpotGratis({ tipo: "unico", idioma: l, token: TOKEN, spot: { slug: "bakio", nombre: "Bakio" } });
+    assert.match(e.asunto, asunto);
+    assert.match(e.cuerpo, new RegExp(`spot-gratis\\?t=${TOKEN}&s=bakio&l=${l}`));
+  }
+});
+
+test("recordatorio de los 30 días: uno solo, con baja en un clic y List-Unsubscribe (es/en/pt)", () => {
+  for (const l of ["es", "en", "pt"]) {
+    const e = emailRecordatorioSpotGratis({ idioma: l, token: TOKEN, nombre: "Mundaka" });
+    assert.match(e.asunto, /Mundaka/);
+    assert.match(e.cuerpo, new RegExp(`https://costaviva\\.org/baja-spot-gratis\\?t=${TOKEN}&l=${l}`));
+    assert.equal(e.cabeceras["List-Unsubscribe"], `<${enlaceBaja(TOKEN, l)}>`);
+    assert.equal(e.cabeceras["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+  }
+  assert.match(emailRecordatorioSpotGratis({ token: TOKEN, nombre: "Mundaka" }).cuerpo, /único recordatorio de este tipo/);
+  assert.equal(nombreSpotRecordatorio({ spot_slug: "mundaka" }), "Mundaka");
+  assert.equal(nombreSpotRecordatorio({ spot_slug: null, ubicacion_nombre: "Mi roca" }), "Mi roca");
+});
+
+function rpcFalso(respuestas) {
+  const llamadas = [];
+  const fetchImpl = async (url, opc) => {
+    const nombre = url.split("/rpc/")[1];
+    llamadas.push({ nombre, cuerpo: JSON.parse(opc.body || "{}") });
+    const r = respuestas[nombre];
+    const v = typeof r === "function" ? r(JSON.parse(opc.body || "{}")) : r;
+    return { ok: v !== undefined, status: v === undefined ? 404 : 200, json: async () => v, text: async () => JSON.stringify(v ?? "Could not find") };
+  };
+  return { fetchImpl, llamadas };
+}
+const ENV = { SPOT_GRATIS_ACTIVO: "true", SUPABASE_SERVICE_ROLE_KEY: "k", RESEND_API_KEY: "r" };
+
+test("enlace del email: elige el spot y abre la app en él; sin spot, el mapa; apagado, solo la app", async () => {
+  const { fetchImpl, llamadas } = rpcFalso({ elegir_spot_gratis_por_token: { ok: true } });
+  assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: "mundaka", fetchImpl }), { ruta: "/?spot=mundaka&spot_gratis=elegido" });
+  assert.deepEqual(llamadas[0].cuerpo, { p_token: TOKEN, p_slug: "mundaka" });
+  assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: null, fetchImpl }), { ruta: "/?spot_gratis=elegir" });
+  // Un slug que no es un spot fijo no llega a la base de datos.
+  assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: "x'; drop", fetchImpl }), { ruta: "/?spot_gratis=elegir" });
+  assert.equal(llamadas.length, 1);
+  assert.equal((await resolverSpotGratis({ env: ENV, token: "nope", slug: "mundaka", fetchImpl })).status, 400);
+  assert.deepEqual(await resolverSpotGratis({ env: {}, token: TOKEN, slug: "mundaka", fetchImpl }), { ruta: "/" });
+  const espera = rpcFalso({ elegir_spot_gratis_por_token: { ok: false, motivo: "espera" } });
+  assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: "bakio", fetchImpl: espera.fetchImpl }), { ruta: "/?spot=bakio&spot_gratis=espera" });
+});
+
+test("baja del recordatorio: solo con token válido", async () => {
+  const { fetchImpl } = rpcFalso({ baja_spot_gratis_recordatorio: true });
+  assert.equal(await darDeBajaSpotGratis(ENV, TOKEN, fetchImpl), true);
+  assert.equal(await darDeBajaSpotGratis(ENV, "nope", fetchImpl), false);
+  assert.match(paginaBajaSpotGratis(true, "pt"), /não lhe enviaremos mais lembretes/);
+});
+
+test("envío único: contar no envía; enviar marca tras Resend; guarda de volumen; apagado", async () => {
+  const lista = [
+    { user_id: "u1", email: "a@x.test", idioma: "es", token: TOKEN, favorito_slug: "mundaka" },
+    { user_id: "u2", email: "b@x.test", idioma: "en", token: TOKEN, base_lat: null, base_lon: null },
+  ];
+  const enviados = [];
+  const enviar = async (_env, m) => { enviados.push(m); return { ok: true }; };
+  const a = rpcFalso({ usuarios_spot_gratis_envio_unico: lista, marcar_spot_gratis_email: true });
+  const c = await ejecutarEnvioUnico({ env: ENV, modo: "contar", fetchImpl: a.fetchImpl, enviar });
+  assert.deepEqual(c.cuerpo, { modo: "contar", cuentas: 2, con_spot_sugerido: 1 });
+  assert.equal(enviados.length, 0);
+  const e = await ejecutarEnvioUnico({ env: ENV, modo: "enviar", fetchImpl: a.fetchImpl, enviar });
+  assert.equal(e.status, 200);
+  assert.equal(e.cuerpo.enviados, 2);
+  assert.equal(a.llamadas.filter((x) => x.nombre === "marcar_spot_gratis_email").length, 2);
+  assert.match(enviados[0].subject, /Ahora puedes quedarte/);
+  assert.match(enviados[1].subject, /You can now keep/);
+  // Nada de emails en la respuesta.
+  assert.doesNotMatch(JSON.stringify(e.cuerpo), /@/);
+  const muchas = rpcFalso({ usuarios_spot_gratis_envio_unico: Array.from({ length: LIMITE_POR_PASADA + 1 }, (_, i) => ({ ...lista[0], user_id: `u${i}` })) });
+  const g = await ejecutarEnvioUnico({ env: ENV, modo: "enviar", fetchImpl: muchas.fetchImpl, enviar: async () => assert.fail("no debe enviar") });
+  assert.equal(g.status, 502);
+  assert.deepEqual((await ejecutarEnvioUnico({ env: {}, modo: "enviar" })).cuerpo, { omitido: "apagado" });
+  assert.equal(spotGratisActivo({ SPOT_GRATIS_ACTIVO: "1" }), false);
+});
+
+test("rutas públicas y enlaces", () => {
+  for (const r of ["/spot-gratis", "/baja-spot-gratis", "/spot-gratis-envio-unico"]) assert.equal(esRutaPermitida(r), true, r);
+  assert.equal(enlaceElegir(TOKEN, "mundaka", "de"), `https://costaviva.org/spot-gratis?t=${TOKEN}&s=mundaka&l=es`);
+});
+
+test("migración: mi_estado_suscripcion conserva todo lo de producción y añade el spot gratis", () => {
+  for (const campo of ["'estado'", "'plan'", "'con_acceso'", "'premium'", "'ambito'", "'region_contenido'", "'en_prueba'", "'prueba_termina_en'", "'periodo_actual_fin'", "'periodo'", "'fundador'", "'metodo_pago'", "v_bizum_caducado", "invitacion_gratis_vigente", "tiene_acceso_permanente", "es_admin()"]) {
+    assert.ok(MIG.includes(campo), campo);
+  }
+  for (const campo of ["'spot_gratis'", "'spot_gratis_ofrecido'", "'spot_gratis_cambio_desde'"]) assert.ok(MIG.includes(campo), campo);
+  // Sin transacción propia (el workflow la pone) y sin tablas ni policies nuevas.
+  assert.doesNotMatch(MIG, /^\s*(begin|commit)\s*;/im);
+  assert.doesNotMatch(MIG, /create table|create policy|alter policy/i);
+  // Lo que escribe en nombre de otros, solo service_role; lo de la app, authenticated.
+  for (const f of ["elegir_spot_gratis_por_token(uuid, text)", "usuarios_spot_gratis_envio_unico()", "usuarios_spot_gratis_recordatorio()", "marcar_spot_gratis_email(uuid)", "baja_spot_gratis_recordatorio(uuid)"]) {
+    assert.match(MIG, new RegExp(`revoke all on function public\\.${f.replace(/[()]/g, "\\$&")} from public, anon, authenticated;`), f);
+  }
+  assert.match(MIG, /grant execute on function public\.elegir_mi_spot_gratis\(text, uuid\) to authenticated;/);
+  // 1 cambio cada 30 días.
+  assert.match(MIG, /interval '30 days'/);
+});

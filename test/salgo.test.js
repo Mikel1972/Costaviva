@@ -40,7 +40,7 @@ test("los dos índices, cada uno con número, palabra y su ⓘ", () => {
   // Una sola caja grande de índice de mar: la de antes desaparece.
   assert.doesNotMatch(HTML, /data-i18n="mapa\.panel\.indice_mar"/);
   // El índice de pesca es Premium: sin Premium, tampoco en la cabecera.
-  assert.match(HTML, /#panel\.sin-premium #salgoPesca \{ display: none; \}/);
+  assert.match(HTML, /#panel\.sin-pesca #salgoPesca,/);
 });
 
 test("4 baldosas grandes con icono y una línea compacta; nombres para el lector de pantalla", () => {
