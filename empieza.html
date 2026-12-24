@@ -317,7 +317,7 @@ document.getElementById("altaEmail").addEventListener("submit", (ev) => {
 // quien llega de la bio o de un reel cualquiera: el 22/12 la ventana a
 // pantalla completa era lo primero que veía, encima de la única llamada. El
 // mar de hoy ya lo enseña «Hoy en tu zona».
-if (/temporal/.test(new URLSearchParams(location.search).get("utm_campaign") || "")) import("/assets/js/aviso-temporal-popup.js");
+// Quitado el 2026-12-24 (Mikel): ya no se abre la ventana del aviso de temporal.
 </script>
 </body>
 </html>

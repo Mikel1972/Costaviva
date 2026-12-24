@@ -520,6 +520,10 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
   `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
   IA (ACE-Step)» en el texto.
+  Desde el 24/12 con la pista del estilo B (Mikel la eligió): intento 0
+  (semilla 921266522), más grave y menos brillante que el intento 1
+  (centroide 570 Hz frente a 1.740, planitud 2-8 kHz 0,36 frente a 0,62:
+  menos «metálica»).
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
@@ -889,6 +893,15 @@ reservas marinas y zonas sin pesca, y el sello de licencia obligatoria.
   presión…) en `<details id="panelMasDatos">` cerrado. La caja grande del
   índice de mar ya no existe. Tests: `test/salgo.test.js` (tests.yml) y
   `test/navegador/tabla.test.mjs` (390 px sin desbordar).
+
+## Aviso de temporal QUITADO (2026-12-24, Mikel: «Tienes que quitar el aviso de temporal!!!!!»)
+
+La ventana al entrar ya no se carga en el mapa, /tabla ni /empieza (se quitó el
+`<script>` y el `import()`; `test/navegador/aviso-temporal.test.mjs` falla si
+vuelve). El robot `aviso-temporal.yml` está desactivado en Actions. El código
+(`aviso-temporal.js`, `aviso-temporal-popup.js`, email) se queda por si algún
+día se recupera, pero no volver a ponerlo sin que Mikel lo pida. Encaja con su
+regla: la gente quiere pesca, no avisos.
 
 ## Aviso de temporal: ventana al entrar y email (2026-12-17, Mikel: «el sábado hay prevista una borrasca enorme… que saliera un cartel avisando del fuerte temporal»)
 
@@ -10776,7 +10789,7 @@ daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR
   → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.
 - Nunca Open-Meteo: los datos son los de /prevision (Copernicus + MET Norway).
 
-## Música con ACE-Step: una pista propia por reel (2026-12-23, Mikel eligió la «pista 1»)
+## Música con ACE-Step: una pista propia por reel (2026-12-23; estilo B desde el 2026-12-24)
 
 Cada reel con música lleva su **propia** pista instrumental, generada en local
 con **ACE-Step 1.5** (github.com/ACE-Step/ACE-Step-1.5, licencia **MIT**; la
@@ -10791,12 +10804,21 @@ no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
   formatos de datos), `vacia-el-mar/montar-reel.mjs`, `montarVideo` de
   `reel-comun.mjs` (reel del acierto) y `reel-especie-es/sargo.py` /
   `reel-especie-nz/kahawai.py`. Los reels ya publicados no se tocan.
-- **Caption:** la pista 1 («melodic instrumental, warm acoustic guitar…
-  100 bpm, major key») + «no vocals», con un retoque suave por ánimo:
-  `base` (especie, curiosidad, NZ), `vacia` (más cinematográfica, «slow
-  build, wide strings», 92 bpm), `temporal` (más empuje, «driving rhythm»,
-  melódica y en mayor, 112 bpm). **Nunca** nombres de artistas, canciones ni
-  «al estilo de» nadie; siempre instrumental (no usamos voces sintéticas).
+- **Caption: estilo B** (Mikel, 2026-12-24, tras oír la pista 1 en el reel
+  del Cap de Creus: «más intensa, viva, que emocione y que no suene tan
+  metálica, artificial»): «cinematic adventurous instrumental, epic
+  orchestral strings and warm brass, big drums, rising tension and
+  triumphant climax, natural acoustic instruments, no synth, 110 bpm, major
+  key» + «no vocals», con un retoque suave por ánimo: `base` (especie,
+  curiosidad, NZ; 110 bpm), `vacia` («sweeping aerial journey», 110 bpm),
+  `temporal` («more driving percussion, faster pace», 120 bpm). Antes (23/12)
+  era la pista 1 (guitarra acústica y piano). **Nunca** nombres de artistas,
+  canciones ni «al estilo de» nadie; siempre instrumental (no usamos voces
+  sintéticas).
+- **Un reel ya montado, en Actions:** `.github/workflows/musica-reel.yml` (a
+  mano: reel, segundos, ánimo, cierre) deja la pista como artefacto; luego
+  se remezcla con `montar-reel-pesca.mjs … --musica pista.wav` sin regrabar.
+  En la sesión de Claude ACE-Step se queda sin memoria (~14,5 GB en el VAE).
 - **Una pista distinta por reel:** semilla = hash(id del reel + intento);
   `datos-robots/marketing/musica-usada.json` (reel, semilla, caption, ánimo,
   duración, fecha; sin datos personales) impide repetir semilla + caption: un
