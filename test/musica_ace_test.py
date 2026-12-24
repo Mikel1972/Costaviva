@@ -73,16 +73,16 @@ def el_registro_no_repite():
 
 @prueba
 def caption_sin_artistas_e_instrumental():
-    base = "melodic instrumental, warm acoustic guitar playing a clear catchy lead melody, soft piano chords, gentle strings, coastal morning, hopeful and uplifting"
+    base = "cinematic adventurous instrumental, epic orchestral strings and warm brass, big drums, rising tension and triumphant climax, natural acoustic instruments, no synth"
     for animo in (None, "base", "especie", "curiosidad", "nz", "vacia", "vacía", "temporal", "temporal-lubina", "despues-del-temporal"):
         c = ace.caption(animo)
-        assert c.startswith(base), f"{animo}: no parte de la pista 1"
+        assert c.startswith(base), f"{animo}: no parte del estilo B"
         assert "instrumental" in c and "no vocals" in c, f"{animo}: no es instrumental"
         assert "major key" in c, f"{animo}: no está en mayor"
         assert not PROHIBIDO.search(c.replace("no vocals", "")), f"{animo}: caption con algo prohibido: {c}"
         assert c == c.lower(), f"{animo}: mayúsculas (¿un nombre propio?): {c}"
-    assert "slow build, wide strings" in ace.caption("vacia")
-    assert "driving rhythm" in ace.caption("temporal") and "melodic" in ace.caption("temporal")
+    assert "sweeping aerial journey" in ace.caption("vacia")
+    assert "driving percussion" in ace.caption("temporal") and "120 bpm" in ace.caption("temporal")
     assert ace.caption("nz") == ace.caption(None) == ace.caption("especie")
     assert ace.normalizar_animo("cualquiera") == "base"
 
