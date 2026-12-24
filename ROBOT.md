@@ -10894,3 +10894,9 @@ Datos: `camaras-estado.json` de 2026-12-23T03:02Z (fresco). En rojo: zumaia (des
 - Dueños propios: puertodeportivogijon.es responde 200 pero no trae ninguna cámara ni código "Insertar"; ribacam.es y rcnsalinas.com siguen sin respuesta desde esta red (no se dan por caídos).
 - Pendiente (de Mikel): pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella, puerto de Llanes, Cudillero).
 Firmado: robot buscador de fuentes (rutina), 2026-12-23 05:55 UTC.
+
+### 2026-12-24 05:45 UTC — robot de cámaras caídas (rutina; Orio)
+Datos: `camaras-estado.json` de 2026-12-24T03:02Z (fresco). En rojo: orio (fila vieja, comprobada por última vez el 20/12), Windy westport NZ y 1232544942 (inactivas), nerja-balcon (YouTube sin directo), pasaia y bakio (noche/amanecer), mundaka (avería conocida, en reserva).
+- **orio**: `GIP_orio_169.stream` da 200 y el HLS avanza (MEDIA-SEQUENCE 1326 → 1329 en ~25 s); fotograma extraído con la hora de ahora (24-12-2026 06:42, aún de noche, logo de Gipuzkoa, rótulo «Orio»). La Diputación la restableció; sin cambios de código, la app la recupera sola en la próxima pasada de camaras-salud (su `comprobado_en` es del 20/12: fila vieja).
+- Sin tocar (pendientes de retirar o buscar sustituta, sin novedades desde ayer): Windy westport, Windy 1232544942, nerja-balcon. Para la siguiente pasada: buscar sustituta de Nerja (términos ya probados en pasadas anteriores en ROBOT.md) y decidir retirada de las Windy.
+Firmado: robot de cámaras caídas (rutina), 2026-12-24 05:45 UTC.
