@@ -31,20 +31,21 @@ test("los puntos de cada fase son los del índice de la lubina desde costa", () 
 test("rango de referencia y umbral del Mediterráneo, como en el motor", () => {
   const ref = datos.reglas_por_defecto.marea.rango_referencia_m;
   assert.equal(ref, 2.5);
-  assert.match(py, /2,5 m de marea o más/);
+  assert.match(py, /entera con 2,5 m o más/);
   // Por debajo del 25 % de la referencia (0,625 m) la marea no cuenta.
   assert.equal(Math.round(ref * 0.25 * 10) / 10, 0.6);
-  assert.match(py, /menos de 0,6 m de marea\), la marea no cuenta/);
+  assert.match(py, /\(0,6 m\), la marea no cuenta/);
+  assert.match(py, /según nuestro índice/);
   assert.match(leer("assets/js/ventana-actividad.js"), /if \(escala < 0\.25\)/);
 });
 
 test("reglas comunes de los reels: cierre, compartir, crédito y sin Open-Meteo", () => {
   assert.match(py, /Enlace en la bio/);
   assert.match(py, /Mándaselo a quien pesca contigo/);
-  assert.match(py, /CC BY-SA 3\.0 NL/);
+  assert.match(py, /CC BY-SA 4\.0/);
   assert.match(py, /musica\.guardar\([^\n]*reel=/);
   assert.doesNotMatch(py, /open-meteo|agua tomada|mar vasco/i);
-  const lic = JSON.parse(leer("scripts/marketing/clips/especies/commons-lubina-zeelandbrug.licencia.json"));
-  assert.equal(lic.licencia, "CC BY-SA 3.0 NL");
+  const lic = JSON.parse(leer("scripts/marketing/clips/especies/commons-marea-dingle.licencia.json"));
+  assert.equal(lic.licencia, "CC BY-SA 4.0");
   assert.equal(lic.persona_identificable, false);
 });
