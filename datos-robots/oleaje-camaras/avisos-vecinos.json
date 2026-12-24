@@ -1,7 +1,15 @@
 {
- "actualizado": "2026-12-24T12:40:13.617Z",
+ "actualizado": "2026-12-24T13:10:40.683Z",
  "dias": 7,
  "repetidos": [
+  {
+   "clave": "zarautz",
+   "alto": 1,
+   "bajo": 2,
+   "spots": [
+    "zarautz"
+   ]
+  },
   {
    "clave": "castrourdiales",
    "alto": 0,
@@ -1010,6 +1018,24 @@
    "antes": 0.7,
    "referencia": null,
    "visto": "2026-12-24T12:40:13.617Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "alto",
+   "horaISO": "2026-12-25T03:00",
+   "antes": 1.3,
+   "referencia": 1.1,
+   "visto": "2026-12-24T13:10:40.683Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-24T18:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2026-12-24T13:10:40.683Z"
   }
  ]
 }
