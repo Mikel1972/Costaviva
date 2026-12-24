@@ -50,12 +50,20 @@ test("texto del email en es/en/pt, con enlace, spam y último aviso solo en el s
   const enlace = "https://imncbmizxkorotpeisic.supabase.co/auth/v1/verify?token=x&type=magiclink&redirect_to=https://costaviva.org/login";
   const es = emailRecordatorio({ idioma: "es", enlace, paso: 1 });
   assert.equal(es.asunto, "Te falta un paso para entrar en Costaviva");
-  assert.match(es.texto, /Te falta un paso para entrar: pulsa aquí\./);
+  assert.match(es.texto, /te falta un paso para entrar: pulsa aquí\./);
   assert.ok(es.texto.includes(enlace));
   assert.match(es.texto, /spam/);
   assert.doesNotMatch(es.texto, /último recordatorio/);
   assert.match(es.html, /href="https:\/\/imncbmizxkorotpeisic\.supabase\.co\/auth\/v1\/verify\?token=x&amp;type=magiclink/);
   assert.match(emailRecordatorio({ idioma: "es", enlace, paso: 2 }).texto, /último recordatorio/);
+  // Frases en positivo (Mikel, 24/12) y la entrada con Google justo después del consejo de Spam.
+  for (const l of ["es", "en", "pt"]) {
+    const e = emailRecordatorio({ idioma: l, enlace });
+    assert.doesNotMatch(e.texto, /aún no has|pero aún|haven't|não lhe chegam|no te llegan|ainda não/i, l);
+    assert.match(e.texto, /continuar=google/, l);
+    assert.ok(e.texto.indexOf("Spam") < e.texto.indexOf("continuar=google"), l);
+    assert.match(e.html, /continuar=google/, l);
+  }
   assert.equal(emailRecordatorio({ idioma: "en", enlace }).asunto, "One step left to get into Costaviva");
   assert.equal(emailRecordatorio({ idioma: "pt", enlace }).asunto, "Falta um passo para entrar na Costaviva");
 });
