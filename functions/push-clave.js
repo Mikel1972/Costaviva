@@ -5,10 +5,10 @@
 // distinto de "true" o sin las claves, { activo: false }: la cuenta no
 // enseña el botón «Avisarme en el móvil» (no se pide un permiso que luego no
 // se usaría).
-import { pushListo, clavesVapid } from "./_lib/web-push.js";
+import { pushListo, clavesVapid, motivoPushApagado } from "./_lib/web-push.js";
 
 export function respuestaClave(env) {
-  return pushListo(env) ? { activo: true, clave: clavesVapid(env).publica } : { activo: false };
+  return pushListo(env) ? { activo: true, clave: clavesVapid(env).publica } : { activo: false, motivo: motivoPushApagado(env) };
 }
 
 export function onRequestGet({ env }) {
