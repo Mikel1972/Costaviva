@@ -276,7 +276,7 @@ export async function borrarCuenta({ env, userId, email, idioma, motivo = "usuar
   // 5. Email
   let emailEnviado = false;
   if (email) {
-    const envio = await enviar(env, { to: email, ...emailCuentaBorrada(idioma, motivo) });
+    const envio = await enviar(env, { to: email, ...emailCuentaBorrada(idioma, motivo), campana: "cuenta-borrada" });
     emailEnviado = !!envio?.ok;
   }
   return { ok: true, email_enviado: emailEnviado };

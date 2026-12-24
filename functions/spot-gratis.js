@@ -15,6 +15,7 @@
 
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
 import { spotGratisActivo, spotPorSlug, TOKEN_RE, paginaEnlaceNoValido } from "./_lib/spot-gratis.js";
+import { utmDeConsulta, anadirConsulta } from "./_lib/utm.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const CABECERAS_HTML = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" };
@@ -56,6 +57,7 @@ export async function onRequestGet({ env, request }) {
   const url = new URL(request.url);
   const p = url.searchParams;
   const r = await resolverSpotGratis({ env, token: p.get("t"), slug: p.get("s"), idioma: p.get("l") });
-  if (r.ruta) return redirigir(url.origin, r.ruta);
+  // Los utm del email pasan a la app (medición, 2026-12-24).
+  if (r.ruta) return redirigir(url.origin, anadirConsulta(r.ruta, utmDeConsulta(p)));
   return new Response(r.html, { status: r.status, headers: CABECERAS_HTML });
 }

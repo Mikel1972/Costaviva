@@ -141,7 +141,8 @@ export const MIN_EVENTOS = 5;
 // al menos 2 días distintos y hace algo más que mirar el mapa o la pantalla
 // de pago. Con 6 usuarios no se puede validar contra el pago; se revisa al
 // llegar a 30 pruebas terminadas (CLAUDE.md).
-export const EVENTOS_PASIVOS = new Set(["ver_mapa", "ver_suscripcion", "iniciar_checkout"]);
+// abrir_ficha (2026-12-24) es mirar: no cambia la definición de activación.
+export const EVENTOS_PASIVOS = new Set(["ver_mapa", "ver_suscripcion", "iniciar_checkout", "abrir_ficha"]);
 export function activado(eventos, altaISO) {
   const t0 = Date.parse(altaISO);
   const dentro = eventos.filter((e) => { const t = Date.parse(e.creado_en); return t >= t0 && t < t0 + 7 * DIA; });

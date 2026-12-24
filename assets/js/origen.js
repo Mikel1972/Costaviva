@@ -183,3 +183,33 @@ export function capturarOrigen(loc = globalThis.location, doc = globalThis.docum
     if (o) guardarPrimerContacto(o);
   } catch { /* nunca rompe la página */ }
 }
+
+// ---------------------------------------------------------------------------
+// Alta con Google (2026-12-24, medición): el origen se guarda ANTES de ir a
+// Google y se recupera al volver, para escribirlo en la cuenta nueva
+// (user_metadata.origen) y en origen_altas (/origen-alta). Antes, con Google
+// la cuenta se creaba sin metadatos y quedaba como «desconocido» (28 de 29
+// altas con Google entre el 24/11 y el 24/12). Vale 1 hora.
+const CLAVE_ORIGEN_OAUTH = "costaviva.origenOAuth";
+export function guardarOrigenAntesDeOAuth({ loc = globalThis.location, doc = globalThis.document, ahora = Date.now(), ls = almacen() } = {}) {
+  if (!ls) return null;
+  let origen = leerPrimerContacto(ahora, ls);
+  if (!origen) {
+    try { origen = limpiarOrigen(origenDeVisita({ search: loc?.search || "", referrer: doc?.referrer || "", pathname: loc?.pathname || "/", hostPropio: loc?.hostname })); } catch { origen = null; }
+  }
+  const ref = leerRef(ahora, ls);
+  if (!origen && !ref) return null;
+  try { ls.setItem(CLAVE_ORIGEN_OAUTH, JSON.stringify({ origen, ref, t: ahora })); } catch { return null; }
+  return { origen, ref };
+}
+export function recuperarOrigenTrasOAuth({ ahora = Date.now(), ls = almacen() } = {}) {
+  if (!ls) return null;
+  try {
+    const o = JSON.parse(ls.getItem(CLAVE_ORIGEN_OAUTH) || "null");
+    ls.removeItem(CLAVE_ORIGEN_OAUTH);
+    if (!o || !(ahora - Number(o.t) < 3600000)) return null;
+    const origen = limpiarOrigen(o.origen);
+    const ref = normalizarRef(o.ref);
+    return origen || ref ? { origen, ref } : null;
+  } catch { return null; }
+}
