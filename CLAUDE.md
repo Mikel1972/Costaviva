@@ -232,6 +232,18 @@ de pesca saliendo MIENTRAS se vacía, nada guardado para el final.
   189139154 y 589514854; Overpass de maps.mail.ru, la de overpass-api.de no
   contestaba), regla `orilla_roca_espuma` y sustrato roca del sargo; cota
   EMODnet (−16 m) a 300 m del acantilado.
+- **v3 (23/12, Mikel: «los carteles deben hacer algo para que se vean» y la
+  pastilla «no deja ver»)**: cada cartel entra a ×1,6 y se encoge con rebote
+  a su tamaño en 0,45 s, con el punto latiendo (`grabar-reel.mjs --pesca`,
+  propiedad CSS `scale`), letras de 21 px con borde ocre y ningún cartel en
+  el 20 % de abajo; la pastilla, de 2 a 5 s, abajo justo encima del
+  contador (top 1530 px, dentro del 3:4).
+  Música de ACE-Step (Mikel, 23/12) generada en Actions con
+  `.github/workflows/musica-reel.yml` (a mano: reel, segundos, ánimo,
+  cierre; artefacto con el WAV, el informe y musica-usada.json; en la sesión
+  ACE-Step se quedaba sin memoria) y remezclada sin regrabar el vídeo con
+  `montar-reel-pesca.mjs … --musica pista.wav`; aviso «Música generada con
+  IA (ACE-Step)» en el texto.
 
 ## Reel NZ del kingfish: «Where do kingfish hunt?» (2026-12-24, @costaviva.nz)
 
