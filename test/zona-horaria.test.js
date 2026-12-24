@@ -182,7 +182,8 @@ test("horaLocalISO de Madrid = la antigua horaActualMadridISO (verano, invierno,
 test("el proxy /meteo/ admite las zonas de las regiones y nada más", () => {
   const q = (tz) => validarConsultaProxy("marine", new URLSearchParams(`latitude=28.1&longitude=-15.42&timezone=${encodeURIComponent(tz)}&forecast_days=1&hourly=wave_height`), { hoy: "2026-10-09" });
   for (const tz of ["Europe/Madrid", "Atlantic/Canary", "Pacific/Auckland", "UTC", "GMT"]) assert.equal(q(tz).ok, true, tz);
-  assert.equal(q("America/New_York").ok, false);
+  assert.equal(q("Asia/Tokyo").ok, false); // America/New_York y America/Chicago valen desde Florida (2026-12-24)
+  assert.equal(q("America/New_York").ok, true);
   assert.match(q("Atlantic/Canary").consulta, /timezone=Atlantic%2FCanary/);
 });
 
@@ -364,7 +365,7 @@ test("agruparPorZona conserva el orden y los índices", () => {
   ]);
   assert.equal(R.paramZona("Pacific/Auckland"), "timezone=Pacific%2FAuckland");
   assert.equal(R.zonaDeSpot(null), "Europe/Madrid");
-  assert.equal(R.zonaDeSpot({ zona: "America/New_York", lat: 28.1, lon: -15.42 }), "Atlantic/Canary");
+  assert.equal(R.zonaDeSpot({ zona: "Asia/Tokyo", lat: 28.1, lon: -15.42 }), "Atlantic/Canary");
   // Spots NZ de la fase 1: `zona` es geográfica ("Northland") y la horaria va en `tz`.
   assert.equal(R.zonaDeSpot({ zona: "Northland", tz: "Pacific/Auckland", lat: -34.42, lon: 172.68 }), "Pacific/Auckland");
 });

@@ -6,6 +6,165 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## EE. UU., fase 1: Florida OCULTA (2026-12-24, Mikel: «Monta lo de usa sin abrirlo al público»)
+
+A imagen de NZ, reutilizando sus piezas, y **todo oculto**: nada público,
+solo un administrador y solo con el interruptor encendido.
+
+- **Ocultación** (test `test/us-oculto.test.js`, falla si algo se escapa):
+  - `us` NO está en `REGIONES_ACTIVAS`; está en `REGIONES_SOLO_ADMIN`
+    (`functions/_lib/regiones-activas.js`) con su variable **`USA_ACTIVO`**
+    de Cloudflare Pages (apagada salvo el texto `true`).
+  - `autorizarRegion` (`vista-previa.js`): para `us`, sin `USA_ACTIVO` 404
+    también al admin; con ella, solo admin (JWT + `es_admin()`), **sin** la
+    vía de `VISTA_PREVIA_CLAVE`. Respuestas `private, no-store`, nunca en la
+    caché pública.
+  - Middleware (`functions/_lib/us/oculto-us.js`): rutas de EE. UU. = `/us/…`
+    y cualquier `?region=us`. Siempre `X-Robots-Tag: noindex, nofollow`; sin
+    `USA_ACTIVO`, `/us/…` da 404 y `/?region=us` y `/tabla?region=us` 302 a
+    `/`. `_headers` repite la cabecera en `/us/*`; `us/species.html` lleva la
+    meta. Fuera del sitemap y de robots, sin hreflang, sin enlaces desde
+    páginas, menús, selector de región ni etiquetas de región del mapa.
+  - En la app, la caja de datos `us` solo existe con `/?region=us`
+    (`REGIONES_DATOS.us` condicional en index.html): un usuario que mira
+    Florida no pide nada. Si `/prevision?region=us` no responde 200, la página
+    manda a la portada (index, tabla y `/us/species`).
+  - Robots: `fuentes-gratuitas.yml` (mar GLOBAL) e `instantanea-met.mjs`
+    (MET Norway) solo piden Florida con la **variable de repositorio**
+    `USA_ACTIVO = true`. Sin redes sociales ni marketing de EE. UU.
+- **Vistas** (para el admin con el interruptor): `/?region=us` (mapa y ficha),
+  `/tabla?region=us`, `/us/species` y `/us/species?id=us-snook` (datos por
+  `functions/us/datos.js`). Aviso amarillo «Private admin preview».
+- **Spots** (`functions/_lib/us/spots-us.js`, 30, `us-fl-…`): muelles,
+  espigones de bocana, puentes de pesca, playa y pasos del Atlántico (13),
+  Cayos (4) y Golfo (13). Coordenadas de OSM comprobadas el 2026-12-24 con la
+  API de OSM (`osm`, `costa` = vía `natural=coastline` y metros, < 500).
+  `region` = área de gestión de la FWC (las 9 de robalo/corvina/corvinata +
+  `us_fl_keys`, que va con Southwest para esas tres y con el Atlántico para
+  meros y pargos); `areaPescaUS()` de `assets/js/regiones.js` da la misma.
+  `tz`: America/New_York; America/Chicago en el Panhandle oeste
+  (`FLORIDA_CENTRO`). Región `florida` en `REGIONES` (no en
+  `IDIOMA_POR_REGION`: el idioma de EE. UU. lo decide la vista, nunca la
+  región recordada; test en i18n.test.js).
+- **Mareas NOAA CO-OPS** (dominio público, 17 U.S.C. § 105; se cita igual):
+  `scripts/fuentes/noaa-mareas.mjs` (workflow manual `noaa-mareas.yml`, PR
+  `robot/us-datos-*`) deja en `datos/us/` (no público) `noaa-estaciones.json`
+  y `noaa-mareas-AAAA.json` (hilo, MLLW, UTC, formato compacto de LINZ bajo
+  `puertos`). `functions/_lib/us/mareas-noaa.js` reutiliza `mareas-linz.js`
+  y devuelve la forma de siempre (+ `datum: "MLLW"`, estación, cita y aviso
+  «Not for navigation»). Coeficiente propio: rango / rango medio de vivas de
+  la estación (media del 10 % mayor del año). Test con un fixture real de la
+  API (`test/fixtures/noaa/`). Host: api.tidesandcurrents.noaa.gov (llega
+  desde las sesiones y desde Actions).
+- **Olas, viento y agua**: las fuentes de siempre, Copernicus GLOBAL
+  (`descargar-ibi.py --region us`, `mar/us/spots.json`) y MET Norway
+  (`atmosfera/us.json`); `regionInstantanea()` de `instantaneas.js` elige el
+  fichero por coordenadas. Hasta que el robot corra con `USA_ACTIVO`, los
+  spots salen sin índice (S/D) pero con marea y normas
+  (`completarSpotUS`, `errorDatos`). Sin boyas NDBC en la fase 1.
+- **Índices**: los mismos (`indice-mar.js`, `ventana-actividad.js`); en
+  Florida solo puntúan las especies `pais: "us"`.
+- **Unidades e idioma** (`assets/js/i18n.js`, único sitio): en las vistas de
+  EE. UU. (`I18n.pais() === "us"`), por defecto imperial, mph y mes/día/año,
+  locale en-US / es-US y ortografía de EE. UU. (`aEnUS`: color, center,
+  harbor, gray…). **Bilingüe (Mikel, 2026-12-24)**: inglés de EE. UU. por
+  defecto y castellano a elegir en el selector (solo esas dos); la elección
+  se guarda aparte (`costaviva.idioma.us`) y no va al perfil, para no cambiar
+  la app de España.
+- **Especies y normas FWC**: `scripts/us/especies-us.py` → `datos/us/
+  especies-us.json` (NO en el `especies.json` público; llegan a la app por
+  `/prevision?region=us` → `especies`). 10 especies (snook, red drum,
+  spotted seatrout, tarpon, gray snapper, sheepshead, Florida pompano,
+  cobia, Spanish mackerel, gag) con `normas_fwc` copiadas a mano de
+  myfwc.com el 2026-12-24 (temporadas, slot, mínimos TL/FL, cupos por persona
+  y barco, captura y suelta, gag del Golfo cerrado hasta el 1/9/2027) y
+  `url` de cada página. Hábitat, meses y rango de agua: heurística de
+  Costaviva (`verificado: false`). Nunca FishBase/FAO/competidores. Lógica en
+  `assets/js/normas-fwc.js` (estado del día, textos, tallas con
+  `I18n.centimetros`). **Revisar las normas antes de abrir Florida** (cambian
+  cada año: seatrout 2026, gag Atlántico 2026).
+- **Para verlo (Mikel)**: Cloudflare Pages → Settings → Variables →
+  `USA_ACTIVO = true` (Production o solo Preview) y redeploy; entrar como
+  admin en `/?region=us`. Para datos de olas/viento, además la variable de
+  repositorio `USA_ACTIVO = true` en GitHub (robots).
+- **Fase 2 pequeña (2026-12-24, hecha; sigue oculta)**: lluvia en pulgadas
+  (`I18n.lluvia`/`lluviaHora`/`unidadLluvia`, mismo sitio que el resto de
+  unidades); el buscador de `/tabla?region=us` solo sugiere sitios de
+  Florida (`enFlorida`) y la bienvenida (pueblos de España) no sale en EE. UU.;
+  en `/?region=us` no se añaden los créditos que solo valen en España/Europa
+  o NZ (`CREDITOS_SOLO_EUROPA` en index.html: EMODnet, PNOA/IGN, AEMET,
+  Puertos del Estado, LINZ...). Test `test/us-fase2.test.js` y navegador.
+- **Fase 2 (pendiente)**: más estados (Texas, Carolinas, California…),
+  comunidad, Escamas, reels y cuenta de Instagram de EE. UU. (no creada),
+  boyas NDBC como observación, revisión del inglés, precio en USD.
+
+## Medición de los emails, bienvenida con «¿Te avisamos…?» y envíos únicos de novedades (2026-12-24, Mikel: «Lanza todo»)
+
+Sin SQL nuevo (todo con service_role por REST o la API de admin de Auth).
+
+- **utm en todos los emails a usuarios**: `enviarEmail(env, { …, campana })`
+  (`functions/_lib/utm.js`) añade `utm_source=email&utm_medium=email&
+  utm_campaign=<campana>` a cada enlace a costaviva.org del texto y del HTML;
+  no toca `/baja-*`, enlaces ya etiquetados, otros dominios ni las cabeceras
+  (List-Unsubscribe). Campañas: bienvenida, recordatorio-prueba, fin-prueba,
+  spot-gratis-fin/-unico/-recordatorio, consejos-dia3/-dia10, mar-bueno,
+  temporal, recordar-confirmacion, invitacion, pago, renovacion,
+  renovacion-bizum, cambio-zona, cuenta-inactiva, cuenta-borrada,
+  acceso-permanente, fin-invitacion, novedades-2026-12. **Envío nuevo a un
+  usuario = con `campana`** (`test/medicion-emails.test.js` lo exige; los
+  avisos al admin y el SOS, no). `/spot-gratis` y `/mar-bueno-si` pasan los
+  utm a la app.
+- **HTML de los emails de texto**: `functions/_lib/email-html.js`
+  (`htmlDesdeLineas`: «👉 Etiqueta: URL» = botón, «Etiqueta: URL» = enlace,
+  «# Título», «—» = pie; `textoDesdeLineas` quita las almohadillas). Lo usan
+  la bienvenida, el spot gratis (día 14 y único) y las novedades.
+- **Alta con Google conserva la fuente**: antes 28 de 29 altas con Google del
+  último mes quedaban `desconocido` en `origen_altas` (la cuenta se crea en la
+  vuelta de OAuth sin metadatos). `login.html` guarda el origen antes de ir a
+  Google (`guardarOrigenAntesDeOAuth`, localStorage `costaviva.origenOAuth`,
+  1 h, en la política de cookies), al volver lo escribe en `user_metadata`
+  (origen y ref) y llama a `/origen-alta` (sesión; solo su fila, solo si sigue
+  `desconocido` y la cuenta tiene < 1 h; valores de las listas de origen.js).
+  Los referidos con Google siguen sin la fila de `referidos` (trigger al
+  insertar el perfil): pendiente si hace falta.
+- **Eventos**: `ver_suscripcion` lleva `{desde}` (`assets/js/desde-suscripcion.js`:
+  `?desde=` de una lista cerrada que ponen todos los enlaces y muros de la app
+  —menu, aviso-prueba, ficha, hoja, hoja-candado, hoja-7dias, hoja-pez,
+  popup-bienvenida, muro-diario/alarma/grupos, amigo, cinta-bf—, si no
+  `email:<campaña>`, `pagina:<x>` por el referrer o `directo`). `abrir_ficha`
+  ({tipo: spot, slug} o {tipo: propio}) una vez por spot y minuto en
+  `abrirPanel`; está en `EVENTOS_PASIVOS` (no cambia la activación).
+- **Experimento 1, bienvenida con «¿Te avisamos cuando haya buena mar en tu
+  spot?»** (con `AVISO_MAR_BUENO_ACTIVO=true` y si aún no lo tiene): botón a
+  `/mar-bueno-si?t=<aviso_mar_bueno_token>` (`functions/mar-bueno-si.js`).
+  El GET solo enseña la pregunta y el spot (primer favorito o el más cercano
+  a su base ≤ 40 km); **se activa únicamente con el POST de «Sí, avisadme»**
+  (consentimiento explícito; los antivirus que abren enlaces no activan nada):
+  guarda el favorito si no tenía, `aviso_mar_bueno=true` con
+  `aviso_mar_bueno_consentido_en`. Eventos `email_mar_bueno_vista` y
+  `aviso_mar_bueno_si` / `marcar_favorito` con `origen: "email_bienvenida"`.
+  Medir: % de bienvenidas (`bienvenida_email_en` desde el 24/12) con
+  `aviso_mar_bueno_si` de ese origen, y % de ellas con algún evento entre el
+  día 1 y el 7 tras el alta. Tests: `test/mar-bueno-si.test.js`.
+- **Novedades, envío único y a mano** (`novedades-envio-unico.yml`: contar →
+  enviar escribiendo «enviar»; nunca cron). «Seguimos evolucionando para que
+  Costaviva te sea aún más útil» (es/en/pt): índice de mar 0-100 con «no
+  salgas», la Comunidad, **las Escamas solo con `ESCAMAS_ACTIVO=true`** y, a
+  quien está en la prueba con `SPOT_GRATIS_ACTIVO=true`, el spot gratis al
+  acabarla. A quién (`elegirNovedades`): email confirmado, en la prueba (14
+  días desde `perfiles.creado_en`) o con suscripción trialing/active (Bizum
+  en vigor); nunca borradas, bloqueadas, pausadas, el admin y sus alias, ni
+  quien tenga cualquier `*_baja_en` o `app_metadata.baja_novedades`. Apunta
+  `app_metadata.novedades.<ID>` tras Resend (E8); guarda de 80. Baja en un
+  clic firmada (HMAC con `CRON_SECRET`, `/baja-novedades`, List-Unsubscribe).
+  Para otro envío, otro `ID_NOVEDADES` y textos nuevos. Test:
+  `test/novedades.test.js`.
+- **«¿No quieres seguir gratis, con funciones limitadas, para siempre?»**: el
+  envío único del spot gratis (`spot-gratis-envio-unico.yml`) cambió asunto y
+  primera línea (estilo de Mikel) y ahora lleva HTML y baja en un clic (la
+  del recordatorio, `/baja-spot-gratis`).
+- Navegador: `test/navegador/emails-novedades.test.mjs`
+  (`CAPTURAS_EMAILS=<carpeta>`).
 ## El mar de tu finde y notificaciones push (2026-12-24, aprobado por Mikel; APAGADO hasta que lo encienda)
 
 Sin IA ni APIs de pago. Opt-in en todo (apagado por defecto).
@@ -306,10 +465,16 @@ se guarda la verificación y `/escamas-calcular` responde «apagado».
   service_role y la IA solo LEE (especie, cinta, báscula, cara); el veredicto
   es `veredictoRecord()` sin IA: especie, largo ±2 cm, báscula ±0,05 kg, peso
   vs W=a·L^b ±25 %, foto «Verificada ✓», sin cara. Captura y suelta: sin
-  báscula, peso calculado. `assets/datos/peso-longitud.json` está **VACÍO a
-  propósito**: solo parámetros comprobados en el artículo (IEO, CSIC/Scientia
-  Marina, papers; nunca FishBase/FAO/competidores, lo vigila el test); sin
-  ellos esa especie compite solo por largo. Récord del mes = sello sin premio.
+  báscula, peso calculado. `assets/datos/peso-longitud.json` (rellenado el
+  24/12): solo parámetros leídos en el original, con cita, url, tabla y
+  página (Dorel 1986 IFREMER para el golfo de Vizcaya; Soldo 2020 Acta
+  Adriatica para espáridos y otros; Plenary de Fisheries New Zealand); nunca
+  FishBase/FAO/competidores/IA, lo vigila el test, que también exige b entre
+  2,5 y 3,5 y un factor de condición razonable. `longitud` "LT" o "LF": la app
+  mide LT, así que las de NZ a la horquilla (snapper, kahawai, kingfish,
+  gurnard, tarakihi, trevally) están guardadas pero `paramsEspecie` las
+  ignora. Sin parámetros LT esa especie compite solo por largo (lo que falta,
+  en `pendiente` del JSON). Récord del mes = sello sin premio.
   Conjunto dorado: `test/golden-records.test.js` (añade un caso por cada error real).
 - **Pantallas** (`assets/js/comunidad.js` + `escamas.js`): contador
   «🐟 120 escamas · Marinero» con barra; «Participar» con la casilla «Acepto
@@ -353,19 +518,28 @@ portada 5,3 s).
   `pastillaTop` (la pastilla dentro de la banda del gancho, sin tapar mapa ni
   carteles) y `ganchoBr`/`resumenBr` para partir las líneas.
 - Aviso del Parque Nacional de las Islas Atlánticas en el texto.
+- Música (24/12, Mikel aprobó el vídeo tal cual): estilo B de ACE-Step
+  generada con `musica-reel.yml` (rama de la PR #1071, ánimo `vacia`) y
+  puesta en el MP4 con ffmpeg sin tocar el vídeo (`-c:v copy`, mismo flujo
+  de vídeo byte a byte; fundido de 0,9 s al final); aviso de IA en el texto.
 
 ## Reel «Con agua turbia, ¿qué especies entran?» (2026-12-24, semana del 28/12)
 
 Evergreen de «dónde/cómo buscar» con lo que hace el índice con la turbidez,
 desde costa. `scripts/marketing/reel-especie-es/agua_turbia.py` (sin IA) →
 `assets/marketing/reels/2027-01-01-agua-turbia.mp4` + hoja. Issue #1074,
-viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 25 fps, portada 1 s.
+viernes 1/1 10:00, `soloManual`, cuenta es. 15 s a 30 fps, portada 1 s.
 - Respuesta en el fotograma 0 (ALGO TURBIA: suben lubina y sargo, bajan
   sepia y calamar); el marcador de un medidor clara→muy turbia pasa a AGUA
   CLARA (4,6 s: suben los que cazan a vista) y MUY TURBIA (8,4 s: bajan
   todas); seis fichas con flecha; la que cambia entra a 1,6x con rebote
-  (`entrada()`). Banco de lubinas detrás todo el rato (otro plano del vídeo de
-  Commons del reel de la lubina, `commons-lubina-zeelandbrug-banco`).
+  (`entrada()`). **v2 (24/12, Mikel: «en verde no queda bien»)**: detrás, la marea
+  entrando contra una roca en Aughacasla (Kerry), «Rocks-1350018», Maoileann,
+  CC BY-SA 4.0, Commons (`commons-marea-dingle-orilla`), a pantalla completa;
+  paleta de la marca (azul marino, ocre, blanco), el agua en tonos naturales
+  (azul claro, arena, marrón) y flechas ocre (sube) / blancas; sin verde
+  (lo comprueba el test). Música estilo B de ACE-Step (`musica-reel.yml`,
+  rama de la PR #1071) montada con ffmpeg; aviso de IA en el texto.
 - Flecha = signo de `reglas.turbidez.preferencia` de cada ficha (las seis de
   España que la tienen); `test/reel-agua-turbia.test.js` lo comprueba.
 - Pastillas abajo en la banda navy, solo texto.
@@ -477,34 +651,25 @@ Datos: solo la ficha `nz-kingfish` (MPI KIN 3 2024: Haku, semipelágico, hasta
 
 ## Reel «¿Pleamar o bajamar para la lubina?» (2026-12-24, semana del 28/12)
 
-Respuesta de NUESTRO índice, sin adornos: «Ninguna: mejor con la marea
-SUBIENDO». `scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA,
-perenne) → `assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja.
-Issue #1058, martes 29/12 10:00 (Mikel, 24/12: todos los reels de España
-a las 10:00 de Madrid), `soloManual`, cuenta es. **14,6 s a 25 fps**
-(los del vídeo original: velocidad real sin repetir fotogramas).
-- Lección del sargo (#1042, 4,8 s de visionado medio): pregunta Y respuesta
-  desde el fotograma 0, sobre lubinas nadando y con la curva ya moviéndose.
-  Otro formato: las lubinas no se van nunca (también detrás del cierre, con
-  velo encima) y el dato es un ciclo de marea que recorre un punto: SUBIENDO
-  +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2 puntos; nota del Mediterráneo
-  desde 8 s; «Mándaselo…» 2-5 s; «¿Tú a qué marea la pescas?» 10,4-12,6 s;
-  cierre de 2 s. Portada 3,2 s.
-- Preferencias de Mikel (24/12, para todos los reels): cada cartel entra
-  grande (1,6x) y se encoge con un rebote suave en 0,4 s (`entrada()`); las
-  pastillas («Mándaselo…», la pregunta) van abajo, en la banda navy, sin
-  tapar el vídeo, la curva ni los carteles, y solo con texto (sin el móvil
-  con flecha, que parecía un glifo roto).
+Respuesta de NUESTRO índice: «Marea subiendo, según nuestro índice».
+`scripts/marketing/reel-especie-es/lubina_marea.py` (sin IA, perenne) →
+`assets/marketing/reels/2026-12-29-lubina-marea.mp4` + hoja. Issue #1058,
+martes 29/12 10:00, `soloManual`, cuenta es. **13,8 s a 25 fps**.
+- **v2 (24/12, Mikel: «no me gusta ni la música ni las imágenes… limpias,
+  evocadoras»)**: a pantalla completa, la marea entrando y cubriendo una
+  roca en Aughacasla (Kerry): «Rock-1013994, Dingle Peninsula», Maoileann,
+  CC BY-SA 4.0, Commons (`clips/especies/commons-marea-dingle.*`; 50 fps del
+  original → 25 tomando uno de cada dos: velocidad real). Pocas letras y
+  grandes con sombra suave, banda oscura arriba (para `revision.mjs`) que se
+  funde con el cielo; curva de marea fina abajo con el punto y la fase
+  (SUBIENDO +12 / PLEAMAR −2 / BAJANDO +6 / BAJAMAR −2, entrada a 1,6x con
+  rebote); pastillas abajo, solo texto; crédito pequeño abajo. Portada 3 s.
+- Música estilo B de ACE-Step, generada con `musica-reel.yml` (en la rama
+  `claude/musica-b`, PR #1071) y montada encima del vídeo con ffmpeg
+  (fundido de 0,9 s al final); aviso de música con IA en el texto. Agudos
+  por encima de 6 kHz: 0,1 % de la energía (la sintetizada, 0,9 %).
 - Puntos: ficha `lubina` (`reglas.marea`: peso_lo 0,48; subiendo 1, bajando
-  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; escala con 2,5 m y
-  nada por debajo de 0,6 m. `test/reel-lubina-marea.test.js` falla si la ficha
-  cambia. La curva es un coseno de 12 h 25 min (fases, no la marea de ningún
-  puerto).
-- Vídeo: «Zeebaars in grote scholen bij elkaar», Peter van Rodijnen /
-  Stichting Natuurbeelden, CC BY-SA 3.0 NL, Wikimedia Commons (puente de
-  Zelanda, sin personas); recorte en `scripts/marketing/clips/especies/` con
-  su `.licencia.json`. Commons da 429 a menudo desde la nube: reintentar
-  cada par de minutos, la versión 480p sale antes.
+  0,5, repunte −0,2) con P = 100·σ(Σ) y solo la marea; `test/reel-lubina-marea.test.js`.
 
 ## Reel del sargo en invierno: curiosidad de especie (2026-12-23, Mikel: «una de sargos en invierno al estilo de Fito»)
 

@@ -81,6 +81,14 @@ const ARCHIVOS_PUBLICOS = new Set([
   // (2026-12-13): /nz y /pt redirigen a /empieza en inglés y en portugués
   // (functions/nz.js, functions/pt/index.js). /pt ya estaba en la lista.
   "/nz",
+  // EE. UU. (Florida, fase 1, 2026-12-24; OCULTO): ficha de especie y sus
+  // datos. Estar aquí solo deja llegar la petición: con USA_ACTIVO apagado el
+  // middleware da 404 (_lib/us/oculto-us.js) y los datos solo responden a un
+  // administrador (functions/us/datos.js). Sin enlaces desde ninguna página
+  // pública ni el sitemap (test/us-oculto.test.js).
+  "/us/species.html",
+  "/us/species",
+  "/us/datos",
   // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
   // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
   // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).
@@ -161,6 +169,10 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/spot-gratis", // enlace de un clic del email del spot gratis (2026-12-24): token aleatorio
   "/baja-spot-gratis", // baja en un clic del recordatorio de los 30 días del spot gratis: solo apaga
   "/spot-gratis-envio-unico", // envío único de la oferta del spot gratis: X-Cron-Secret, solo a mano
+  "/mar-bueno-si", // botón del email de bienvenida (2026-12-24): token aleatorio; GET solo enseña, POST con «Sí, avisadme»
+  "/novedades-envio-unico", // envío único del email de novedades (2026-12-24): X-Cron-Secret, solo a mano
+  "/baja-novedades", // baja en un clic del email de novedades: solo apaga, enlace firmado
+  "/origen-alta", // fuente del alta con Google (2026-12-24): sesión del usuario, solo su fila de origen_altas «desconocido»
   "/avisar-temporal", // email del aviso de temporal (2026-12-17), X-Cron-Secret
   "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
   "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario

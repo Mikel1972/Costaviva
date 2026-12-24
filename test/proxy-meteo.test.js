@@ -103,7 +103,7 @@ test("proxy: rechaza todo lo que no está en la lista blanca", () => {
     ["marine", "latitude=43.4&longitude=-2.7&hourly=temperature_2m"], // variable de otra API
     ["forecast", "latitude=43.4&longitude=-2.7&hourly=windspeed_10m,soil_moisture_0_1cm"],
     ["forecast", "latitude=43.4&longitude=-2.7&hourly="],
-    ["marine", `${base}&timezone=America/New_York`],
+    ["marine", `${base}&timezone=Asia/Tokyo`], // America/New_York vale desde Florida (2026-12-24)
     ["marine", `${base}&forecast_days=17`],
     ["marine", `${base}&forecast_days=0`],
     ["marine", `${base}&past_days=60`],

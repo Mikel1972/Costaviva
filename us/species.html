@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Ficha de especie de Florida con las normas de la FWC (EE. UU., fase 1,
+     2026-12-24; OCULTA). Solo con USA_ACTIVO = "true" en Cloudflare y para un
+     administrador: los datos (/us/datos) dan 404 a cualquier otro y esta
+     página lo manda a la portada. noindex/nofollow aquí, en _headers y en el
+     middleware; fuera del sitemap y sin enlaces desde páginas públicas
+     (test/us-oculto.test.js). Inglés de EE. UU. por defecto y castellano a
+     elegir (assets/js/i18n.js). Sin on*= (CSP). -->
+<meta name="robots" content="noindex, nofollow" />
+<script src="/assets/js/errores-navegador.js"></script>
+<script src="/assets/i18n/es.js"></script>
+<script src="/assets/i18n/en.js"></script>
+<script src="/assets/i18n/pt.js"></script>
+<script src="/assets/js/i18n.js"></script>
+<script src="/assets/js/normas-fwc.js"></script>
+<title data-i18n="us.especie.titulo_pagina">Especies de Florida — Costaviva</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0F2A8F" />
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--f-texto); background: var(--fondo); color: var(--tinta); }
+  header { padding: max(12px, env(safe-area-inset-top)) 16px 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; flex: 1 1 100%; min-width: 0; }
+  header a { color: var(--blanco); font-weight: 700; font-size: 13px; flex: 1; }
+  main { padding: 0 16px 32px; max-width: 760px; margin: 0 auto; }
+  .aviso { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; margin: 0 0 12px; }
+  .lista { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .lista a { display: block; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; color: var(--tinta); text-decoration: none; }
+  .lista small { color: var(--tinta-2); display: block; font-style: italic; }
+  .ficha h2 { margin: 6px 0 2px; font-size: 22px; }
+  .ficha .cient { color: var(--tinta-2); font-style: italic; margin: 0 0 10px; }
+  .ficha .tarjeta { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 13.5px; line-height: 1.45; }
+  .ficha h3 { font-size: 14px; margin: 0 0 6px; }
+  .regla { border-top: 1px solid var(--linea); padding-top: 8px; margin-top: 8px; }
+  .regla:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .regla .areas { font-weight: 700; }
+  .regla ul { margin: 4px 0 0; padding-left: 18px; }
+  .estado { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 800; background: var(--mar-2); color: var(--blanco); }
+  .estado.cerrado { background: var(--aviso-borde); color: var(--tinta); }
+  .fuente { color: var(--tinta-2); font-size: 11.5px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="us.especie.titulo">Especies de Florida</h1>
+  <a href="/?region=us" id="volverMapa" data-i18n="us.especie.volver_mapa">← Mapa de Florida</a>
+  <div data-i18n-selector></div>
+</header>
+<main>
+  <p class="aviso" data-i18n="us.especie.aviso">Vista privada de administración: Florida aún no está publicada.</p>
+  <div id="cargando" data-i18n="us.especie.cargando">Cargando…</div>
+  <ul class="lista" id="lista" hidden></ul>
+  <article class="ficha" id="ficha" hidden></article>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const fuera = () => { window.location.replace("/"); throw new Error("sin acceso"); };
+const { data: sesion } = await supabase.auth.getSession();
+if (!sesion.session) fuera();
+const resp = await fetch("/us/datos", { headers: { Authorization: `Bearer ${sesion.session.access_token}` } }).catch(() => null);
+if (!resp || !resp.ok) fuera();
+const datos = await resp.json();
+const $ = (id) => document.getElementById(id);
+const el = (tag, texto, clase) => { const n = document.createElement(tag); if (texto != null) n.textContent = texto; if (clase) n.className = clase; return n; };
+const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const nombreArea = (a) => I18n.t(`va.region.${a}`);
+const MESES = I18n.mesesCortos();
+$("cargando").hidden = true;
+
+const id = new URLSearchParams(location.search).get("id");
+const especie = datos.especies.find((e) => e.id === id);
+if (!especie) {
+  const ul = $("lista");
+  ul.replaceChildren(...datos.especies.map((e) => {
+    const li = el("li"); const a = el("a");
+    a.href = `/us/species?id=${encodeURIComponent(e.id)}`;
+    a.append(el("strong", `${e.emoji || ""} ${I18n.nombre(e)}`.trim()), el("small", e.cientifico));
+    li.append(a); return li;
+  }));
+  ul.hidden = false;
+} else {
+  document.title = `${I18n.nombre(especie)} — Costaviva`;
+  const f = $("ficha");
+  f.append(el("h2", `${especie.emoji || ""} ${I18n.nombre(especie)}`.trim()), el("p", especie.cientifico, "cient"));
+  const hab = el("div", null, "tarjeta");
+  hab.append(el("h3", I18n.t("us.especie.habitat")), el("div", I18n.dato(especie.habitat, "valor")));
+  f.append(hab);
+  // Normas de la FWC por área, con el estado de hoy.
+  const normas = el("div", null, "tarjeta");
+  normas.append(el("h3", I18n.t("us.especie.normas")));
+  for (const r of especie.normas_fwc) {
+    const bloque = el("div", null, "regla");
+    const [estado, ...resto] = NormasFWC.lineas(r, hoy);
+    const e = NormasFWC.estado(r, hoy);
+    bloque.append(el("div", r.areas.length >= 10 ? I18n.t("us.especie.todo_florida") : r.areas.map(nombreArea).join(" · "), "areas"));
+    bloque.append(el("span", estado, `estado ${e === "abierto" ? "" : "cerrado"}`.trim()));
+    const ul = el("ul");
+    for (const x of resto) ul.append(el("li", x));
+    bloque.append(ul);
+    normas.append(bloque);
+  }
+  for (const n of especie.notas_fwc || []) normas.append(el("p", I18n.idioma() === "es" ? n.es : n.en));
+  const fuente = el("p", null, "fuente");
+  const a = el("a", "myfwc.com"); a.href = especie.url_fwc; a.target = "_blank"; a.rel = "noopener";
+  fuente.append(I18n.t("fwc.fuente", { fecha: especie.fecha_revision }) + " ", a);
+  normas.append(fuente);
+  f.append(normas);
+  // Dónde y cuándo (heurística de Costaviva, no de la FWC).
+  const pres = el("div", null, "tarjeta");
+  pres.append(el("h3", I18n.t("us.especie.presencia")));
+  const ulp = el("ul");
+  for (const [area, p] of Object.entries(especie.presencia || {})) {
+    const m = p.meses || [];
+    ulp.append(el("li", `${nombreArea(area)}: ${m.length === 12 ? I18n.t("us.especie.todo_el_anio") : m.map((x) => MESES[x - 1]).join(", ")}`));
+  }
+  pres.append(ulp, el("p", I18n.t("us.especie.heuristica"), "fuente"));
+  f.append(pres);
+  const volver = el("a", I18n.t("us.especie.todas")); volver.href = "/us/species";
+  f.append(volver);
+  f.hidden = false;
+}
+</script>
+</body>
+</html>

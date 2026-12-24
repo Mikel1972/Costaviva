@@ -10,13 +10,23 @@
 // Remitente por defecto: avisos@costaviva.org (dominio propio verificado en
 // Resend, ver CLAUDE.md). El SOS pasa el suyo (sos@costaviva.org).
 import { fetchConTiempo, TIEMPO } from "./fetch-con-tiempo.js";
+import { etiquetarEnlaces } from "./utm.js";
 
 const RESEND_URL = "https://api.resend.com/emails";
 export const REMITENTE_AVISOS = "Costaviva <avisos@costaviva.org>";
 
 // `headers`: cabeceras extra del email (p. ej. List-Unsubscribe del aviso de
 // mar bueno, RFC 8058).
-export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo, headers } = {}) {
+// `campana` (2026-12-24): tipo de email; con ella, cada enlace a
+// costaviva.org del texto y del HTML sale con utm_source=email&
+// utm_medium=email&utm_campaign=<campana> (functions/_lib/utm.js). Las
+// cabeceras (List-Unsubscribe) no se tocan. Todo email a un usuario la lleva
+// (test/medicion-emails.test.js); los avisos al admin, no.
+export async function enviarEmail(env, { from = REMITENTE_AVISOS, to, subject, text, html, replyTo, headers, campana } = {}) {
+  if (campana) {
+    text = etiquetarEnlaces(text, campana);
+    html = etiquetarEnlaces(html, campana, { html: true });
+  }
   const apiKey = env?.RESEND_API_KEY;
   if (!apiKey) {
     console.error("[email] RESEND_API_KEY no configurada; no se envía:", subject);

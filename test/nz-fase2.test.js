@@ -116,7 +116,7 @@ test("SPOTS_ES: los 105 de siempre; SPOTS = España + los spots activos de NZ", 
   assert.equal(SPOTS_ES.length, 105);
   assert.deepEqual(SPOTS.map((s) => s.slug), [...SPOTS_ES, ...SPOTS_NZ].map((s) => s.slug));
   assert.ok(SPOTS_ES.every((s) => s.lat > 27 && s.lon < 5));
-  assert.deepEqual(REGIONES_CONOCIDAS, ["nz"]);
+  assert.deepEqual(REGIONES_CONOCIDAS, ["nz", "us"]);
   assert.equal(spotsDeRegion("nz").length, SPOTS_NZ.length);
   assert.deepEqual(spotsDeRegion("xx"), []);
 });

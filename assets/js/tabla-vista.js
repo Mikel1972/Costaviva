@@ -98,7 +98,11 @@ async function cargarPrevision(region = null) {
     try { const { data } = await supabase.auth.getSession(); if (data?.session?.access_token) headers = { Authorization: `Bearer ${data.session.access_token}` }; } catch {}
   }
   const d = await json(region ? `/prevision?region=${region}` : "/prevision", { headers });
+  // EE. UU. (2026-12-24, oculto): sin permiso (no admin o USA_ACTIVO
+  // apagado) no se ve nada: a la portada.
+  if (region === "us" && !d?.spots) { window.location.replace("/"); return []; }
   if (!d?.spots) return [];
+  if (d.especies?.especies) E.especiesUS = d.especies.especies;
   if (window.registrarFuentesMeteo) window.registrarFuentesMeteo(d.fuentesDatos);
   if (d.caudales) Object.assign(E.caudales, d.caudales);
   if (d.camaras) Object.assign(E.camaras, d.camaras);
@@ -107,6 +111,7 @@ async function cargarPrevision(region = null) {
     zona: s.zona || null, zonaOleaje: s.zonaOleaje || null, oleajeCamara: s.oleajeCamara || null,
     turbidez: d.turbidez?.[s.slug]?.etiqueta || null, turbidezDato: d.turbidez?.[s.slug] || null,
     coefHoy: Number.isFinite(s.marea?.coeficiente) ? s.marea.coeficiente : null,
+    pais: s.pais || null, region: s.region || null,
     camaraVivo: T.camaraEnVivo(s.slug, d.camaras || {}),
   }));
 }
@@ -418,7 +423,7 @@ function camposFila(c) {
   if (k.turbidez && c.turbidez) sale.push(`💧 ${valorCelda("turbidez", c, {}, null, null)}`);
   if (k.marea && Number.isFinite(c.nivelMar)) sale.push(`${esc(t("tabla.lista_marea"))} ${alt(c.nivelMar)} ${I18n.unidadMetros()}${c.mareaTend === "sube" ? " ↑" : c.mareaTend === "baja" ? " ↓" : ""}`);
   if (k.presion && Number.isFinite(c.presion)) sale.push(`${Math.round(c.presion)} hPa${c.presionTend === "sube" ? " ↗" : c.presionTend === "baja" ? " ↘" : ""}`);
-  if (k.lluvia && Number.isFinite(c.lluvia)) sale.push(`🌧 ${I18n.num(c.lluvia, 1)} mm`);
+  if (k.lluvia && Number.isFinite(c.lluvia)) sale.push(`🌧 ${I18n.lluvia(c.lluvia, I18n.unidadLluvia() === "in" ? 2 : 1)}`);
   if (k.corriente && Number.isFinite(c.corriente)) sale.push(`${esc(t("tabla.lista_corriente"))} ${I18n.num(c.corriente, 1)} ${esc(I18n.unidadVelocidad("nudos"))}`);
   return sale;
 }
@@ -510,7 +515,7 @@ function mostrarAvisoDatos(texto) {
 function cabeceraFila(id) {
   const u = { ola: I18n.unidadMetros(), olaAbierto: I18n.unidadMetros(), fondo: I18n.unidadMetros(), marea: I18n.unidadMetros(),
     viento: I18n.unidadVelocidad(), rachas: I18n.unidadVelocidad(), tempAgua: unidadTemp(), tempAire: unidadTemp(),
-    periodo: "s", fondoPeriodo: "s", presion: "hPa", lluvia: "mm", nubes: "%", corriente: I18n.unidadVelocidad("nudos"),
+    periodo: "s", fondoPeriodo: "s", presion: "hPa", lluvia: I18n.unidadLluvia(), nubes: "%", corriente: I18n.unidadVelocidad("nudos"),
     clorofila: "mg/m³", rio: "m³/s", aguaNormal: unidadTemp(), frentes: I18n.distancia(1, 0).replace(/^\S+ /, "") }[id];
   return `${esc(t(`tabla.var.${id}`))}${u ? ` <small>(${esc(u)})</small>` : ""}${botonInfo(id)}`;
 }
@@ -556,7 +561,8 @@ function valorCelda(id, c, col, l, d) {
     }
     case "corriente": return Number.isFinite(c.corriente) ? `${I18n.num(c.corriente, 1)} ${flechaHacia(c.dirCorriente)}` : "";
     case "presion": return Number.isFinite(c.presion) ? `${Math.round(c.presion)}${c.presionTend === "sube" ? "↗" : c.presionTend === "baja" ? "↘" : ""}` : "";
-    case "lluvia": return Number.isFinite(c.lluvia) ? (c.lluvia > 0 ? I18n.num(c.lluvia, 1) : "·") : "";
+    // Número sin unidad (va en la cabecera): mm, o pulgadas con 2 decimales en imperial.
+    case "lluvia": return Number.isFinite(c.lluvia) ? (c.lluvia > 0 ? I18n.lluvia(c.lluvia, I18n.unidadLluvia() === "in" ? 2 : 1).replace(/ (mm|in)$/, "") : "·") : "";
     case "nubes": return Number.isFinite(c.nubes) ? String(Math.round(c.nubes)) : "";
     case "sol": return { dia: "☀️", alba: "🌅", ocaso: "🌇", noche: "🌙" }[c.luz] || "";
     case "luna": {
@@ -728,8 +734,13 @@ function htmlAtribucionSim(d) {
 }
 
 // Todos los sitios que se pueden buscar o abrir (sin red: lo ya cargado).
+// En la vista oculta de EE. UU. (/tabla?region=us, 2026-12-24) el buscador
+// solo sugiere sitios de Florida: ni pueblos ni puntos propios de España.
+const vistaUS = () => Boolean(I18n.pais && I18n.pais() === "us");
+export const enFlorida = (l) => Number.isFinite(l?.lat) && Number.isFinite(l?.lon) && regionPorCoordenadas(l.lat, l.lon) === "florida";
 function todosLosLugares() {
-  return [...E.propios, ...E.spots, ...E.otrosPublicos.filter((x) => E.favoritos.has(x.id)), ...E.pueblos];
+  const todos = [...E.propios, ...E.spots, ...E.otrosPublicos.filter((x) => E.favoritos.has(x.id)), ...E.pueblos];
+  return vistaUS() ? todos.filter(enFlorida) : todos;
 }
 
 async function abrirDetalle(id) {
@@ -1297,9 +1308,13 @@ export async function iniciarTabla(opc = {}) {
 
   enganchar();
 
+  // Florida (EE. UU., fase 1, 2026-12-24; OCULTA): /tabla?region=us pide
+  // solo los spots de Florida (admin y USA_ACTIVO; si no, a la portada),
+  // sin pueblos de España, y suma sus especies (normas de la FWC).
+  const enUS = Boolean(I18n.pais && I18n.pais() === "us");
   const [spots, pueblos, datos, boyas, rios] = await Promise.all([
-    cargarPrevision(),
-    json("/assets/datos/pueblos-costa.json").then(T.lugaresDePueblos),
+    enUS ? cargarPrevision("us") : cargarPrevision(),
+    enUS ? Promise.resolve([]) : json("/assets/datos/pueblos-costa.json").then(T.lugaresDePueblos),
     json("/assets/datos/especies.json"),
     json(`${BUCKET}/boyas/copernicus.json`),
     json("/assets/datos/rios.json"),
@@ -1307,9 +1322,15 @@ export async function iniciarTabla(opc = {}) {
   ]);
   E.rios = Array.isArray(rios?.rios) ? rios.rios : [];
   E.spots = spots; E.pueblos = pueblos; E.datos = datos?.especies ? datos : null; E.boyas = boyas || {};
+  if (enUS) { $("buscar").setAttribute("data-i18n-placeholder", "tabla.buscar_ph_us"); $("buscar").placeholder = t("tabla.buscar_ph_us"); }
+  if (enUS && E.datos && E.especiesUS) E.datos = { ...E.datos, especies: [...E.datos.especies, ...E.especiesUS] };
   if (!spots.length) mostrarAvisoDatos(t("tabla.sin_prevision"));
-  const c = await centroInicial();
-  ponerCentro(c, c?.origen);
+  // En EE. UU. se centra en Tampa Bay (el GPS o el centro guardado son de España).
+  // Sin guardarlo: el centro guardado es el de la vista de España.
+  if (enUS) { E.centro = { lat: 27.77, lon: -82.64 }; $("avisoZona").hidden = true; } else {
+    const c = await centroInicial();
+    ponerCentro(c, c?.origen);
+  }
   await asegurarNZ();
   pintarEspecies();
   E.radar = await cargarRadar(T.lugaresLista({ centro: E.centro, spots: E.spots, pueblos: [], propios: [], favoritos: E.favoritos })).catch(() => []);

@@ -327,13 +327,13 @@ export function htmlTabla(serie, notas, { todos = false, nombreEspecie = (id) =>
       () => deBoya(fin(md?.boya?.periodo) ? `${Math.round(md.boya.periodo)} s ${esc(md.boya.dir || "")}` : null)),
     fila(tit("hoja.f.presion"), (h) => (fin(h.presion) ? `${Math.round(h.presion)} hPa` : "—"), true, "",
       () => deEstacion(fin(md?.estacion?.presion) ? `${Math.round(md.estacion.presion)} hPa` : null)),
-    fila(tit("hoja.f.lluvia"), (h) => (fin(h.lluvia) ? conTono("lluvia", h.lluvia, h.lluvia > 0 ? `${I18n.num(h.lluvia, 1)} mm` : "0") : "—"), true, "",
-      () => deEstacion(fin(md?.estacion?.lluvia) ? (md.estacion.lluvia > 0 ? `${I18n.num(md.estacion.lluvia, 1)} mm` : "0") : null)),
+    fila(tit("hoja.f.lluvia"), (h) => (fin(h.lluvia) ? conTono("lluvia", h.lluvia, h.lluvia > 0 ? I18n.lluvia(h.lluvia, I18n.unidadLluvia() === "in" ? 2 : 1) : "0") : "—"), true, "",
+      () => deEstacion(fin(md?.estacion?.lluvia) ? (md.estacion.lluvia > 0 ? I18n.lluvia(md.estacion.lluvia, I18n.unidadLluvia() === "in" ? 2 : 1) : "0") : null)),
     fila(tit("hoja.f.agua"), (h) => (fin(h.tempAgua) ? I18n.temp(h.tempAgua) : "—"), true, "",
       () => deBoya(fin(md?.boya?.agua) ? I18n.temp(md.boya.agua) : null)),
     fila(tit("hoja.f.luz"), (h) => (h.luz ? esc(t(`hoja.luz.${h.luz}`)) : "—"), true),
     fila(tit("hoja.f.nota"), (h, i) => {
-      if (bloqueada) return i === 0 ? `<a class="hp-candado" href="/suscripcion">${esc(t("hoja.nota_premium"))}</a>` : '<span class="hp-candado-mini" aria-hidden="true">🔒</span>';
+      if (bloqueada) return i === 0 ? `<a class="hp-candado" href="/suscripcion?desde=hoja-candado">${esc(t("hoja.nota_premium"))}</a>` : '<span class="hp-candado-mini" aria-hidden="true">🔒</span>';
       const n = notas[i];
       if (!n) return "—";
       if (n.prohibida) return `<span class="hp-nota"><b class="malo">0</b><small>${esc(t("hoja.de_noche_no"))}</small></span>`;

@@ -89,7 +89,7 @@ export async function ejecutarAvisoMarBueno({ env, ahora = Date.now(), fetchImpl
       let error = null;
       if (porEmail(c)) {
         const { asunto, cuerpo, cabeceras } = emailMarBueno(spots, { idioma: c.idioma, token: c.token, ahora });
-        const envio = await enviar(env, { to: c.email, subject: asunto, text: cuerpo, headers: cabeceras });
+        const envio = await enviar(env, { to: c.email, subject: asunto, text: cuerpo, headers: cabeceras, campana: "mar-bueno" });
         if (envio.ok) salio = true; else error = envio.error || "envío fallido";
       }
       if (porPush(c, env)) {

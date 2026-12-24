@@ -45,6 +45,8 @@ import { spotsRegionesActivas, spotsDeRegion } from "./_lib/regiones-activas.js"
 import { autorizarRegion, noEncontrado, regionDeUrl } from "./_lib/vista-previa.js";
 import { cargarDatosLinz, cargarReservasDoc, completarSpotNZ, ATRIBUCION_LINZ, AVISO_LINZ, ATRIBUCION_DOC } from "./_lib/nz/prevision-nz.js";
 import { datosWaikato, mareografoDeSpot, ATRIBUCION_WAIKATO_DATOS } from "./_lib/nz/kiwis-waikato.js";
+// Florida (EE. UU., fase 1, 2026-12-24; OCULTA, solo admin con USA_ACTIVO).
+import { cargarDatosNoaa, cargarEspeciesUS, completarSpotUS, ATRIBUCION_NOAA, AVISO_NOAA, ATRIBUCION_FWC } from "./_lib/us/prevision-us.js";
 
 // Spots de España y Portugal (región "es"): los únicos que pide /prevision
 // sin parámetro. Cada región nueva pide los suyos con ?region=<id> y su
@@ -1515,6 +1517,35 @@ export async function previsionRegionNZ(spots, env, origen, ahora = Date.now(), 
   };
 }
 
+// /prevision?region=us (Florida, 2026-12-24, OCULTA): como NZ, con la marea
+// de NOAA CO-OPS y, además, las especies de Florida con las normas de la FWC
+// (`especies`, de datos/us/especies-us.json: la app las suma a las de
+// especies.json solo en esta vista; especies.json, que es público, no las
+// lleva). Sin boyas, ríos, cámaras ni turbidez en la fase 1.
+export async function previsionRegionUS(spots, env, origen, ahora = Date.now()) {
+  const [resultados, noaa, especies] = await Promise.all([
+    previsionTodosSpots(spots, env, { conMarea: false }).catch((e) =>
+      spots.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon, error: String(e) }))
+    ),
+    cargarDatosNoaa(env, origen, ahora),
+    cargarEspeciesUS(env, origen),
+  ]);
+  const porSlug = new Map(spots.map((s) => [s.slug, s]));
+  const conMarea = acotarMargenesSpots(resultados.map((r) => completarSpotUS(r, porSlug.get(r.slug), noaa, ahora)));
+  return {
+    region: "us",
+    spots: conMarea,
+    avisosVecinos: [],
+    fuentesDatos: [...new Set(conMarea.flatMap((r) => r.fuentesDatos || []))],
+    atribuciones: { marea: ATRIBUCION_NOAA, avisoMarea: AVISO_NOAA, mareaDisponible: Boolean(noaa.catalogo && noaa.anios.length), normativa: ATRIBUCION_FWC },
+    boyas: [],
+    camaras: {},
+    caudales: {},
+    nivelesMarea: {},
+    especies: especies || null,
+  };
+}
+
 async function responderRegion(context, region) {
   const { request, env } = context;
   const auth = await autorizarRegion(request, env, region);
@@ -1555,7 +1586,7 @@ async function responderRegion(context, region) {
       }));
       return { cuerpo: pre.texto, guardar };
     }
-    const datos = await previsionRegionNZ(spots, env, url.origin);
+    const datos = await calcularPrevisionRegion(region, env, url.origin);
     const cuerpo = JSON.stringify(datos, null, 2);
     const conError = datos.spots.filter((s) => s.error).length;
     let guardar = null;
@@ -1602,6 +1633,7 @@ export const rutaPrecalculadaRegion = (region) => `prevision/${region}.json`;
 // robot (scripts/prevision/precalcular.mjs). `env.ASSETS`: los ficheros del
 // repo (datos/nz/), que en Cloudflare sirve Pages.
 export function calcularPrevisionRegion(region, env, origen, ahora = Date.now()) {
+  if (region === "us") return previsionRegionUS(spotsDeRegion(region), env, origen, ahora);
   return previsionRegionNZ(spotsDeRegion(region), env, origen, ahora);
 }
 export const VIEJA_MAX_REGION_S = 45 * 60;

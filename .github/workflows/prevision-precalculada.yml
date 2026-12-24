@@ -78,6 +78,7 @@ jobs:
         continue-on-error: true
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          USA_ACTIVO: ${{ vars.USA_ACTIVO }}
         run: |
           mkdir -p /tmp/instantanea/atmosfera
           node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json

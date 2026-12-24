@@ -56,7 +56,7 @@ test("email del día 14: oferta con enlace de un clic, el otro para elegir y los
   const spot = { slug: "mundaka", nombre: "Mundaka" };
   const es = emailOfertaSpotGratis({ tipo: "fin", idioma: "es", token: TOKEN, spot });
   assert.equal(es.asunto, "Tu prueba ha terminado: quédate un spot gratis para siempre");
-  assert.match(es.cuerpo, /No se cobra nada\./);
+  assert.match(es.cuerpo, /siguen ahí, gratis\./);
   assert.match(es.cuerpo, new RegExp(`👉 Quedarme Mundaka: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&s=mundaka&l=es`));
   assert.match(es.cuerpo, new RegExp(`Prefiero elegir otro: https://costaviva\\.org/spot-gratis\\?t=${TOKEN}&l=es`));
   assert.match(es.cuerpo, /3,99 €\/mes o 34,99 €\/año/);
@@ -69,12 +69,28 @@ test("email del día 14: oferta con enlace de un clic, el otro para elegir y los
   assert.throws(() => emailOfertaSpotGratis({ tipo: "fin", token: "x" }));
 });
 
-test("envío único: asunto propio y el mismo enlace (es/en/pt)", () => {
-  for (const [l, asunto] of [["es", /Ahora puedes quedarte un spot gratis/], ["en", /You can now keep one spot free/], ["pt", /Agora pode ficar com um pesqueiro grátis/]]) {
+test("envío único (no renovaron): «¿No quieres seguir gratis…?», qué incluye gratis, el mismo enlace y baja (es/en/pt)", () => {
+  const casos = [
+    ["es", "¿No quieres seguir gratis, con funciones limitadas, para siempre?", /^Hola,\n\nTu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con funciones limitadas: el mapa, las mareas, el índice de mar y tu spot con su índice de pesca de hoy y mañana\./],
+    ["en", "Want to keep using Costaviva for free, with limited features, forever?", /^Hi,\n\nYour Costaviva trial has ended, but you can keep using it for free, forever, with limited features: the map, tides, the sea index and your own spot with its fishing score for today and tomorrow\./],
+    ["pt", "Não quer continuar grátis, com funcionalidades limitadas, para sempre?", /^Olá,\n\nA sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com funcionalidades limitadas: o mapa, as marés, o índice de mar e o seu pesqueiro com o índice de pesca de hoje e amanhã\./],
+  ];
+  for (const [l, asunto, inicio] of casos) {
     const e = emailOfertaSpotGratis({ tipo: "unico", idioma: l, token: TOKEN, spot: { slug: "bakio", nombre: "Bakio" } });
-    assert.match(e.asunto, asunto);
+    assert.equal(e.asunto, asunto);
+    assert.match(e.cuerpo, inicio);
     assert.match(e.cuerpo, new RegExp(`spot-gratis\\?t=${TOKEN}&s=bakio&l=${l}`));
+    // Sin repetir la frase de la oferta del día 14.
+    assert.doesNotMatch(e.cuerpo, /Además, puedes|You can also keep|Pode ainda ficar/);
+    // Baja en un clic (la del recordatorio) y List-Unsubscribe.
+    assert.match(e.cuerpo, new RegExp(`baja-spot-gratis\\?t=${TOKEN}&l=${l}`));
+    assert.equal(e.cabeceras["List-Unsubscribe"], `<https://costaviva.org/baja-spot-gratis?t=${TOKEN}&l=${l}>`);
+    assert.equal(e.cabeceras["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+    // HTML con botón y sin la URL larga a la vista.
+    assert.match(e.html, /<a href="https:\/\/costaviva\.org\/spot-gratis\?t=[^"]+"[^>]*>(Quedarme|Keep|Ficar com) Bakio<\/a>/);
   }
+  // El del día 14 sigue sin baja (es de servicio).
+  assert.equal(emailOfertaSpotGratis({ tipo: "fin", token: TOKEN }).cabeceras, undefined);
 });
 
 test("recordatorio de los 30 días: uno solo, con baja en un clic y List-Unsubscribe (es/en/pt)", () => {
@@ -121,7 +137,7 @@ test("baja del recordatorio: solo con token válido", async () => {
   const { fetchImpl } = rpcFalso({ baja_spot_gratis_recordatorio: true });
   assert.equal(await darDeBajaSpotGratis(ENV, TOKEN, fetchImpl), true);
   assert.equal(await darDeBajaSpotGratis(ENV, "nope", fetchImpl), false);
-  assert.match(paginaBajaSpotGratis(true, "pt"), /não lhe enviaremos mais lembretes/);
+  assert.match(paginaBajaSpotGratis(true, "pt"), /cancelámos a receção dos lembretes/);
 });
 
 test("envío único: contar no envía; enviar marca tras Resend; guarda de volumen; apagado", async () => {
@@ -139,8 +155,11 @@ test("envío único: contar no envía; enviar marca tras Resend; guarda de volum
   assert.equal(e.status, 200);
   assert.equal(e.cuerpo.enviados, 2);
   assert.equal(a.llamadas.filter((x) => x.nombre === "marcar_spot_gratis_email").length, 2);
-  assert.match(enviados[0].subject, /Ahora puedes quedarte/);
-  assert.match(enviados[1].subject, /You can now keep/);
+  assert.match(enviados[0].subject, /¿No quieres seguir gratis/);
+  assert.match(enviados[1].subject, /Want to keep using Costaviva for free/);
+  // Medición: campaña propia, HTML y baja en la cabecera.
+  assert.equal(enviados[0].campana, "spot-gratis-unico");
+  assert.ok(enviados[0].html && enviados[0].headers["List-Unsubscribe"]);
   // Nada de emails en la respuesta.
   assert.doesNotMatch(JSON.stringify(e.cuerpo), /@/);
   const muchas = rpcFalso({ usuarios_spot_gratis_envio_unico: Array.from({ length: LIMITE_POR_PASADA + 1 }, (_, i) => ({ ...lista[0], user_id: `u${i}` })) });

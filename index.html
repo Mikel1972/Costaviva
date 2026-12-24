@@ -107,6 +107,7 @@
 <script src="/assets/js/meteo.js"></script>
 <script src="/assets/js/nivel-indice.js"></script>
 <script src="/assets/js/indice-mar.js"></script>
+<script src="/assets/js/normas-fwc.js"></script>
 <script src="/assets/js/relleno-datos.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
 <!-- Webcams en vídeo en directo de Gipuzkoa (2026-09-14) — HLS, no hace
@@ -1401,7 +1402,7 @@
   }
 
   document.getElementById("btnMiSuscripcion").addEventListener("click", () => {
-    window.location.href = "/suscripcion.html";
+    window.location.href = "/suscripcion.html?desde=menu";
   });
 
   document.getElementById("btnCerrarSesion").addEventListener("click", async (e) => {
@@ -1422,7 +1423,7 @@
   // "Invita a un amigo" (2026-10-09): el enlace personal (con el que se gana
   // 1 mes gratis por amigo que pague) está en suscripcion.html.
   document.getElementById("btnInvitarAmigo").addEventListener("click", () => {
-    window.location.href = "/suscripcion.html#amigo";
+    window.location.href = "/suscripcion.html?desde=amigo#amigo";
   });
 </script>
 
@@ -1430,7 +1431,7 @@
 <!-- Black Friday 2x1 (2026-11-26): solo a quien no paga, del 27 al 30/11 (Plan.mostrarCintaBf). -->
 <div id="avisoBf" class="aviso-prueba aviso-bf" role="status" hidden>
   <span id="avisoBfTexto"></span>
-  <a href="/suscripcion" data-i18n="plan.bf_ver">Ver oferta</a>
+  <a href="/suscripcion?desde=cinta-bf" data-i18n="plan.bf_ver">Ver oferta</a>
   <button type="button" data-accion="cerrarAvisoBf" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
 </div>
 <div id="avisoSpotGratis" class="spot-gratis-aviso" role="status" hidden>
@@ -1439,7 +1440,7 @@
 </div>
 <div id="avisoPrueba" class="aviso-prueba" role="status" hidden>
   <span id="avisoPruebaTexto"></span>
-  <a href="/suscripcion" data-i18n="plan.ver_planes">Ver planes</a>
+  <a href="/suscripcion?desde=aviso-prueba" data-i18n="plan.ver_planes">Ver planes</a>
   <button type="button" data-accion="cerrarAvisoPrueba" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar"></button>
 </div>
 <header>
@@ -1746,6 +1747,14 @@
       <div id="panelNormativaApp" style="margin-top:4px;"></div>
       <details class="chip-info" id="panelNormativaRahuiInfo"><summary><span data-i18n="mapa.panel.rahui_titulo">Rāhui</span> <span class="chip-i" aria-hidden="true">ⓘ</span></summary><div class="chip-cuerpo" id="panelNormativaRahui"></div></details>
     </div>
+    <!-- Florida (EE. UU., 2026-12-24, región OCULTA): normas de la FWC del
+         área del spot para las especies de Florida (assets/js/normas-fwc.js),
+         con enlace a la ficha de cada especie y a myfwc.com. -->
+    <div class="tarjeta" id="panelNormativaUS" hidden style="margin-top:10px; font-family:var(--f-texto); font-size:12px; line-height:1.45;">
+      <div style="font-weight:700;" id="panelNormativaUSTitulo"></div>
+      <ul id="panelNormativaUSLista" style="margin:6px 0; padding-left:16px;"></ul>
+      <div style="color:var(--tinta-2); font-size:10.5px;" id="panelNormativaUSFuente"></div>
+    </div>
     <!-- Avisos del agua (2026-12-08): ola de calor marina / agua más fría de
          lo normal (agua del día frente a lo normal para esas fechas, Hobday)
          y agua dulce de un río crecido. Solo salen cuando el dato lo
@@ -1825,7 +1834,7 @@
          la ficha); aquí solo se dice cuál está puesta. -->
     <div class="tarjeta premium-aviso" id="panelPremiumAviso" hidden>
       <span id="panelPremiumAvisoTexto"></span>
-      <a href="/suscripcion" data-i18n="plan.ver_planes">Ver planes</a>
+      <a href="/suscripcion?desde=ficha" data-i18n="plan.ver_planes">Ver planes</a>
       <div class="spot-gratis-oferta" id="panelSpotGratis" hidden>
         <span id="panelSpotGratisTexto"></span>
         <button type="button" id="panelSpotGratisBtn" hidden></button>
@@ -2084,6 +2093,15 @@ const REGION_URL = (() => {
     return /^[a-z]{2,8}$/.test(region) ? { region, clave: p.get("clave") || "" } : null;
   } catch (e) { return null; }
 })();
+// Florida (EE. UU., fase 1, 2026-12-24; región OCULTA). Solo existe en el
+// mapa con /?region=us: ni selector, ni etiqueta de región, ni caja que se
+// pida al pasar por encima. Los datos (/prevision?region=us) solo responden
+// a un administrador y con USA_ACTIVO = "true" en Cloudflare; a cualquier
+// otro, 404 y esta página lo manda a la portada (cargarRegion).
+if (REGION_URL && REGION_URL.region === "us") {
+  REGIONES_DATOS.us = { caja: [24, 31.5, -88, -79.5], centro: [27.8, -82.6] };
+  VISTA_INICIAL_REGION.us = { centro: [27.4, -83.2], zoom: 6 };
+}
 // «🗺️ Ver en el mapa» de /tabla (2026-12-09, enlaceMapa de
 // assets/js/ficha-lugar.js): /?spot=<slug o id>&lat=&lon= abre el mapa
 // centrado ahí y con la ficha del spot o del punto abierta; solo lat y lon
@@ -2625,6 +2643,9 @@ async function cargarRegion(region) {
   try {
     const headers = window.supabaseCliente ? await cabeceraSesion() : {};
     const resp = await fetch(`/prevision?${params}`, { headers });
+    // EE. UU. oculto: quien no es admin (o con el interruptor apagado) no ve
+    // nada y vuelve a la portada.
+    if (!resp.ok && region === "us") { window.location.replace("/"); return false; }
     if (!resp.ok) {
       const aviso = document.getElementById("avisoVistaPrevia");
       aviso.textContent = I18n.t("mapa.region.no_disponible");
@@ -2633,6 +2654,16 @@ async function cargarRegion(region) {
     }
     const datos = await resp.json();
     if (window.registrarFuentesMeteo) window.registrarFuentesMeteo(datos.fuentesDatos);
+    // Especies de Florida con las normas de la FWC (solo en esta vista; no
+    // están en el especies.json público): se suman a las de siempre.
+    if (datos.especies?.especies?.length) {
+      const d = await cargarEspeciesDatos().catch(() => null);
+      if (d) {
+        const ids = new Set(d.especies.map((e) => e.id));
+        d.especies.push(...datos.especies.especies.filter((e) => !ids.has(e.id)));
+        d.fuenteUS = datos.especies.fuente || null;
+      }
+    }
     ultimaActualizacionOk = Date.now();
     for (const sb of datos.spots || []) {
       if (sb.error) continue;
@@ -2659,6 +2690,7 @@ async function cargarRegion(region) {
       else { s.zona = sb.zona || s.zona; s.altura = null; s.actualizadoEn = null; s.indice = null; }
       // La marea de LINZ puede faltar (datos sin cargar): no se deja la vieja.
       s.marea = sb.marea || null;
+      s.mareaExtremos = sb.mareaExtremos || null;
       // Nivel medido del mareógrafo de Waikato Regional Council (≤ 20 km).
       s.mareaMedida = sb.mareaMedida || null;
       if (nuevo && marcadoresListos) crearMarcadorSpot(s);
@@ -2672,6 +2704,11 @@ async function cargarRegion(region) {
       if (marcadoresListos) pintarRios();
     }
     if (window.atribucionRegionMapa) window.atribucionRegionMapa(region, datos.atribuciones);
+    if (region === "us") {
+      const aviso = document.getElementById("avisoVistaPrevia");
+      aviso.textContent = I18n.t("us.vista.aviso");
+      aviso.hidden = false;
+    }
     return true;
   } catch (e) {
     console.warn(`Región ${region} no disponible:`, e.message);
@@ -2710,8 +2747,9 @@ function pintarRegionPanel(s) {
   const revisar = document.getElementById("panelUbicacionRevisar");
   revisar.textContent = s.revisarUbicacion ? I18n.t("mapa.panel.ubicacion_revisar") : "";
   revisar.hidden = !s.revisarUbicacion;
+  pintarNormativaUS(s);
   const caja = document.getElementById("panelNormativaNZ");
-  const n = s.normativa;
+  const n = s.pais === "us" ? null : s.normativa;
   caja.hidden = !n;
   if (!n) return;
   const enlace = document.getElementById("panelNormativaEnlace");
@@ -2724,6 +2762,36 @@ function pintarRegionPanel(s) {
   app.textContent = I18n.t("mapa.panel.normativa_app");
   document.getElementById("panelNormativaApp").replaceChildren(app);
   document.getElementById("panelNormativaRahui").textContent = I18n.t("mapa.panel.rahui");
+}
+
+// Normas de la FWC en un spot de Florida (EE. UU., 2026-12-24, oculto): una
+// línea por especie de Florida con el estado de hoy (abierto, cerrado o
+// solo captura y suelta), slot/talla y cupo (assets/js/normas-fwc.js), y el
+// enlace a su ficha (/us/species?id=) y a myfwc.com. Con nodos, sin innerHTML.
+function pintarNormativaUS(s) {
+  const caja = document.getElementById("panelNormativaUS");
+  const lista = s.pais === "us" && window.NormasFWC && especiesDatos
+    ? especiesDatos.especies.filter((e) => e.pais === "us" && window.NormasFWC.reglaDe(e, s.region)) : [];
+  caja.hidden = !lista.length;
+  if (!lista.length) return;
+  const hoy = horaActualISO(zonaSpot(s)).slice(0, 10);
+  document.getElementById("panelNormativaUSTitulo").textContent = I18n.t("fwc.titulo_spot", { area: I18n.t(`va.region.${s.region}`) });
+  document.getElementById("panelNormativaUSLista").replaceChildren(...lista.map((e) => {
+    const regla = window.NormasFWC.reglaDe(e, s.region);
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = `/us/species?id=${encodeURIComponent(e.id)}`;
+    a.textContent = I18n.nombre(e);
+    // Estado de hoy y las cifras (las notas largas van en la ficha de la especie).
+    const [estado, ...resto] = window.NormasFWC.lineas(regla, hoy).slice(0, 4);
+    li.append(a, " — " + [estado, ...resto.filter((x) => x.length < 60)].join(" · "));
+    return li;
+  }));
+  const fuente = document.getElementById("panelNormativaUSFuente");
+  const enlace = document.createElement("a");
+  enlace.href = "https://myfwc.com/fishing/saltwater/recreational/"; enlace.target = "_blank"; enlace.rel = "noopener";
+  enlace.textContent = "myfwc.com";
+  fuente.replaceChildren(I18n.t("fwc.fuente", { fecha: especiesDatos.fuenteUS?.fecha_revision || "" }) + " ", enlace);
 }
 
 // Reservas marinas del DOC a menos de 3 km (solo NZ): aviso "no fishing" con
@@ -2772,7 +2840,9 @@ function pintarFuenteMarea(s) {
     return;
   }
   if (!m || !m.atribucion) { el.hidden = true; return; }
-  const puerto = m.puerto ? I18n.t("mapa.marea.puerto_linz", { puerto: m.puerto.nombre, km: I18n.distancia(m.puerto.km) }) : "";
+  // Florida (2026-12-24): estación de NOAA CO-OPS en vez de puerto de LINZ.
+  const clavePuerto = s.pais === "us" ? "mapa.marea.estacion_noaa" : "mapa.marea.puerto_linz";
+  const puerto = m.puerto ? I18n.t(clavePuerto, { puerto: m.puerto.nombre, km: I18n.distancia(m.puerto.km) }) : "";
   const atrib = m.atribucionCorta || m.atribucion;
   const corte = m.licencia ? atrib.lastIndexOf("CC BY 4.0") : -1;
   if (puerto) el.append(puerto + " · ");
@@ -2853,6 +2923,19 @@ const map = L.map("map", {
   touchZoom: true,
   attributionControl: true,
 });
+// Vista oculta de EE. UU. (2026-12-24): fuera los créditos de fuentes que solo
+// cubren España y Europa (relieve de EMODnet, ortofoto PNOA del IGN, AEMET,
+// Puertos del Estado, Euskalmet, MeteoGalicia, radar OPERA...), que allí no
+// pintan nada. Se quedan los que sí aplican: NOAA, FWC, Copernicus, MET
+// Norway, OpenStreetMap/OpenFreeMap. Una lista cerrada en un solo sitio
+// (CREDITOS_SOLO_EUROPA), probada en test/us-creditos.test.js.
+const CREDITOS_SOLO_EUROPA = /EMODnet|PNOA|Instituto Geogr[aá]fico|AEMET|Puertos del Estado|PORTUS|Euskalmet|MeteoGalicia|EUMETNET|IDEIB|Govern de les Illes|Waikato|LINZ|Toitū|Department of Conservation/i;
+window.CREDITOS_SOLO_EUROPA = CREDITOS_SOLO_EUROPA;
+if (REGION_URL && REGION_URL.region === "us" && map.attributionControl) {
+  const anadir = map.attributionControl.addAttribution.bind(map.attributionControl);
+  map.attributionControl.addAttribution = (texto) => (CREDITOS_SOLO_EUROPA.test(String(texto || "")) ? map.attributionControl : anadir(texto));
+}
+
 // Quita solo el prefijo "Leaflet" (pedido explícito del usuario: "quita
 // la leyenda del mapa, la de leaflet") -- los créditos reales de datos
 // (OpenFreeMap/OpenStreetMap/EMODnet, ver attribution de cada capa) se
@@ -3039,7 +3122,14 @@ actualizarZoomBajo();
 // a la CC BY 4.0 y el aviso de dato provisional) si /prevision la manda.
 let atribucionLinzPuesta = false;
 let atribucionWaikatoPuesta = false;
+let atribucionNoaaPuesta = false;
 window.atribucionRegionMapa = (region, atribuciones) => {
+  // Florida (2026-12-24, oculta): NOAA CO-OPS (mareas) y FWC (normas).
+  if (region === "us" && !atribucionNoaaPuesta) {
+    atribucionNoaaPuesta = true;
+    map.attributionControl.addAttribution(I18n.t("mapa.atrib.noaa"));
+    return;
+  }
   if (region !== "nz") return;
   if (!atribucionLinzPuesta) {
     atribucionLinzPuesta = true;
@@ -6115,7 +6205,7 @@ function pintarSalgo(s) {
   }
   textoSalgo("salgoAguaVal", s.tempAgua === null || s.tempAgua === undefined ? I18n.t("comun.sd") : I18n.temp(s.tempAgua, null));
   datoLineaSalgo("salgoNubes", "☁", "mapa.salgo.nubes", s.nubosidad === null || s.nubosidad === undefined ? "" : `${s.nubosidad}%`);
-  datoLineaSalgo("salgoLluvia", "🌧", "mapa.salgo.lluvia", s.precipitacion === null || s.precipitacion === undefined ? "" : `${I18n.num(s.precipitacion)} mm/h`);
+  datoLineaSalgo("salgoLluvia", "🌧", "mapa.salgo.lluvia", s.precipitacion === null || s.precipitacion === undefined ? "" : I18n.lluviaHora(s.precipitacion));
   const tendencia = s.presion?.valor != null && s.presion.tendencia ? I18n.t(`mapa.presion.${s.presion.tendencia}`).split(" — ")[0] : "";
   datoLineaSalgo("salgoPresion", "⏲", "mapa.salgo.presion", tendencia);
   datoLineaSalgo("salgoCorriente", "🧭", "mapa.salgo.corriente", s.corriente === null || s.corriente === undefined ? ""
@@ -6134,7 +6224,20 @@ async function pintarRachasSalgo(s) {
   el.hidden = false;
 }
 
+// Medición (2026-12-24): evento abrir_ficha, una vez por spot y minuto
+// (abrirPanel también repinta la ficha abierta al refrescar los datos).
+// Solo el slug de los spots públicos; de una ubicación propia, solo el tipo.
+let fichaContada = { clave: null, t: 0 };
+function contarAbrirFicha(s) {
+  const clave = s.esUsuario ? `u:${s.id ?? s.slug}` : `s:${s.slug}`;
+  const ahora = Date.now();
+  if (fichaContada.clave === clave && ahora - fichaContada.t < 60000) return;
+  fichaContada = { clave, t: ahora };
+  registrarEvento("abrir_ficha", s.esUsuario ? { tipo: "propio" } : { tipo: "spot", slug: s.slug });
+}
+
 function abrirPanel(s) {
+  if (spotAbiertoActual !== s || !document.getElementById("panel").classList.contains("visible")) contarAbrirFicha(s);
   spotAbiertoActual = s;
   // Idioma por región (2026-10-09): la próxima vez que se abra la app sin
   // idioma elegido, sale en el de la región del último spot abierto.
@@ -6199,7 +6302,7 @@ function abrirPanel(s) {
   pintarAvisosAgua(s).catch((e) => console.warn("avisos del agua:", e.message));
   document.getElementById("panelNubosidad").textContent = s.nubosidad === null ? I18n.t("mapa.sin_datos") : `${s.nubosidad}%`;
   pintarCieloObservado(s);
-  document.getElementById("panelPrecipitacion").textContent = s.precipitacion === null ? I18n.t("mapa.sin_datos") : `${s.precipitacion} mm/h`;
+  document.getElementById("panelPrecipitacion").textContent = s.precipitacion === null ? I18n.t("mapa.sin_datos") : I18n.lluviaHora(s.precipitacion);
 
   if (s.presion && s.presion.valor !== null) {
     document.getElementById("panelPresion").textContent = `${s.presion.valor} hPa`;
@@ -7014,7 +7117,7 @@ function pintarHojaPrevision() {
   const n24 = HP.HORAS_HOJA + 1;
   document.getElementById("hpResumen").innerHTML = HP.resumenTendencia(hpEstado.serie.slice(0, n24), notas.slice(0, n24))
     .map((r) => `<li class="${r.tono || "igual"}">${escVA(HP.textoResumen(r, nombre, { enOrilla: olaEnOrillaSpot(hpEstado.s) }))}</li>`).join("")
-    + (bloqueada ? `<li class="igual"><a href="/suscripcion">${escVA(I18n.t("hoja.mejor_premium"))}</a></li>` : "")
+    + (bloqueada ? `<li class="igual"><a href="/suscripcion?desde=hoja">${escVA(I18n.t("hoja.mejor_premium"))}</a></li>` : "")
     // Corrección desde la boya: se dice siempre que se aplica.
     // A la vista, «⚓ ajustada con boya»; boya, hora, medida y modelo, en la ⓘ.
     + (hpEstado.corrBoya ? (infoConTexto("hoja.info.corr_boya", I18n.t("hoja.corr_boya", {
@@ -7597,7 +7700,7 @@ document.getElementById("btnCerrarBienvenida").addEventListener("click", () => {
   document.getElementById("modalBienvenida").classList.remove("visible");
 });
 document.getElementById("btnVerPlanesBienvenida").addEventListener("click", () => {
-  window.location.href = "/suscripcion.html";
+  window.location.href = "/suscripcion.html?desde=popup-bienvenida";
 });
 
 document.getElementById("cerrarModalZoomWebcam").addEventListener("click", cerrarZoomWebcam);
@@ -8079,9 +8182,9 @@ else window.addEventListener("supabase-listo", arrancar, { once: true });
     <div class="hp-chips hp-vista" role="group" aria-label="Días" data-i18n-aria-label="hoja.vista">
       <button type="button" class="hp-vista-b" data-hp-dias="1" data-i18n="hoja.vista_24">Próximas 24 h</button>
       <button type="button" class="hp-vista-b" data-hp-dias="7" id="hpSemana" data-i18n="hoja.vista_7">📅 7 días</button>
-      <a class="hp-vista-premium" id="hpSemanaPremium" href="/suscripcion" hidden data-i18n="hoja.vista_7_premium">🔒 7 días · Premium</a>
+      <a class="hp-vista-premium" id="hpSemanaPremium" href="/suscripcion?desde=hoja-7dias" hidden data-i18n="hoja.vista_7_premium">🔒 7 días · Premium</a>
     </div>
-    <label class="hp-pez" for="hpPez"><span data-i18n="hoja.pez">🐟 Pez</span> <select id="hpPez"></select><a class="hp-pez-premium" id="hpPezPremium" href="/suscripcion" hidden data-i18n="hoja.pez_premium">🔒 Elegir el pez · Premium</a></label>
+    <label class="hp-pez" for="hpPez"><span data-i18n="hoja.pez">🐟 Pez</span> <select id="hpPez"></select><a class="hp-pez-premium" id="hpPezPremium" href="/suscripcion?desde=hoja-pez" hidden data-i18n="hoja.pez_premium">🔒 Elegir el pez · Premium</a></label>
   </div>
   <div class="hp-cuerpo">
     <section class="hp-resumen" aria-labelledby="hpResTit">

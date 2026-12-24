@@ -130,7 +130,7 @@ const tx = (clave, vars) => (sinTextos
   : { clave, vars: vars || null, texto: textoMotivo(clave, vars), textoEs: textoMotivo(clave, vars, "es", true) });
 import {
   regionPescaPorCoordenadas, zonaPorCoordenadas, minutosLocales, msAproxDeEtiqueta, usaDatosGenerales, ZONA_POR_DEFECTO,
-  paisDeRegion, AREAS_NZ,
+  paisDeRegion, AREAS_NZ, AREAS_US,
 } from "./regiones.js";
 
 export const VERSION = "2026-10-08";
@@ -1029,6 +1029,9 @@ const JURISDICCIONES_POR_REGION = {
   // enlace a su página oficial (valor_cm null: ninguna cifra en la app).
   nz_auckland_kermadec: ["NZ-AKE"], nz_central: ["NZ-CEN"], nz_challenger: ["NZ-CHA"], nz_south_east: ["NZ-SE"],
   nz_kaikoura: ["NZ-KAI"], nz_southland: ["NZ-SOU"], nz_fiordland: ["NZ-FIO"],
+  // Florida (EE. UU., 2026-12-24, oculta): una jurisdicción por área de la
+  // FWC (datos/us/especies-us.json, talla_minima con valor_cm y valor_in).
+  ...Object.fromEntries(AREAS_US.map((a) => [a, [`US-FL-${a}`]])),
 };
 export function tallasParaRegion(especie, region, enEuskadi = false) {
   const orden = JURISDICCIONES_POR_REGION[region] || [];
@@ -1081,6 +1084,7 @@ const JURIS_MODALIDAD_POR_REGION = {
   mediterraneo: ["ES", "ES-AN", "ES-MC", "ES-VC", "ES-CT"], baleares: ["ES", "ES-IB"], canarias: ["ES", "ES-CN"],
   portugal: ["PT"], azores: ["PT-AC", "PT"], madeira: ["PT-MA", "PT"],
   ...Object.fromEntries(AREAS_NZ.map((a) => [a, ["NZ"]])),
+  ...Object.fromEntries(AREAS_US.map((a) => [a, ["US-FL"]])),
 };
 export function normativaModalidad(datos, modalidad, region, { euskadi = false, especie = null } = {}) {
   // En la costa vasca, Euskadi en vez de Cantabria/Asturias.
@@ -1106,6 +1110,8 @@ export const NOMBRE_REGION = {
   golfo_cadiz: t("va.region.golfo_cadiz"), mediterraneo: t("va.region.mediterraneo"), baleares: t("va.region.baleares"),
   canarias: t("va.region.canarias"), azores: t("va.region.azores"), madeira: t("va.region.madeira"), nueva_zelanda: t("va.region.nueva_zelanda"),
   ...Object.fromEntries(AREAS_NZ.map((a) => [a, t(`va.region.${a}`)])),
+  florida: t("va.region.florida"),
+  ...Object.fromEntries(AREAS_US.map((a) => [a, t(`va.region.${a}`)])),
 };
 const MESES_CORTOS = I18n.mesesCortos();
 

@@ -435,7 +435,7 @@ export async function onRequestPost(context) {
             await apuntarPrimerPago(serviceRoleKey, userId);
             const para = obj.customer_details?.email || obj.customer_email;
             if (para) {
-              const envio = await enviarEmail(env, { to: para, ...emailConfirmacionPago(obj, fila.periodo_actual_fin) });
+              const envio = await enviarEmail(env, { to: para, ...emailConfirmacionPago(obj, fila.periodo_actual_fin), campana: "pago" });
               if (!envio.ok) console.error(`stripe-webhook: confirmación Bizum ${obj.id}: ${envio.error}`);
             }
           }
@@ -475,7 +475,7 @@ export async function onRequestPost(context) {
       // Confirmación del contrato con la renuncia aceptada (soporte duradero).
       const para = obj.customer_details?.email || obj.customer_email;
       if (obj.mode === "subscription" && para) {
-        const envio = await enviarEmail(env, { to: para, ...emailConfirmacionPago(obj) });
+        const envio = await enviarEmail(env, { to: para, ...emailConfirmacionPago(obj), campana: "pago" });
         if (!envio.ok && envio.error !== "sin_configurar") throw new Error(`confirmación de pago: ${envio.error}`);
       }
       // Meses de "Invita a un amigo" pendientes (metadata.referidos_dias):
@@ -566,7 +566,7 @@ export async function onRequestPost(context) {
       if (esRenovacionAnual(obj) && obj.customer_email) {
         const md = metadatosSuscripcionDeFactura(obj);
         const idioma = md.idioma === "en" ? "en" : "es";
-        const envio = await enviarEmail(env, { to: obj.customer_email, ...textoRenovacion(obj, idioma) });
+        const envio = await enviarEmail(env, { to: obj.customer_email, ...textoRenovacion(obj, idioma), campana: "renovacion" });
         if (!envio.ok) throw new Error(`aviso de renovación: ${envio.error}`);
       }
     } else if (evento.type === "invoice.paid") {

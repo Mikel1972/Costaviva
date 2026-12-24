@@ -123,6 +123,9 @@ jobs:
       - name: Instantánea de MET Norway
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          # Florida (2026-12-24, región oculta): atmosfera/us.json solo con la
+          # variable de repositorio USA_ACTIVO = true.
+          USA_ACTIVO: ${{ vars.USA_ACTIVO }}
         run: |
           mkdir -p /tmp/instantanea/atmosfera
           node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json
@@ -350,6 +353,19 @@ jobs:
         run: |
           node scripts/fuentes/agua-diaria.mjs --spots /tmp/mar-nz/mar/nz/spots.json --region nz --salida /tmp/agua-diaria-nz
           node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria-nz
+      # Florida (EE. UU., 2026-12-24, región OCULTA): mar/us/spots.json solo
+      # con la variable de repositorio USA_ACTIVO = true; apagada, ni se pide.
+      - name: Mar de los spots de Florida (Copernicus GLOBAL)
+        if: ${{ vars.USA_ACTIVO == 'true' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region us > /tmp/puntos-us.json
+          python -I scripts/fuentes/descargar-ibi.py --region us --puntos /tmp/puntos-us.json --salida /tmp/mar-us
+          node scripts/fuentes/subir-storage.mjs /tmp/mar-us
       - name: Capas de NZ (Copernicus GLOBAL)
         if: ${{ !cancelled() }}
         env:
