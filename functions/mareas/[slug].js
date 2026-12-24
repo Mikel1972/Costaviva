@@ -30,6 +30,7 @@ import { esSpotIberia } from "../_lib/seo/paginas-ib.js";
 import { SPOTS, cargarValorMarea, valorMareaDe } from "../_lib/seo/carga.js";
 import { htmlValorMarea, CSS_VALOR_MAREA } from "../_lib/seo/valor-marea.js";
 import { descripcionMarea, descripcionCongelada } from "../_lib/seo/descripcion-mareas.js";
+import { tituloGscDic } from "../_lib/seo/titulos-gsc-dic.js";
 
 const DORADO = "#A8792A";
 const NAVY = "#0B2532";
@@ -163,17 +164,21 @@ export function renderizarPagina(spot, todos, valor = null, especiesDatos = null
   // hora de la pleamar parecía caducada): _lib/seo/descripcion-mareas.js.
   // Las de DESCRIPCION_CONGELADA siguen con la de antes hasta que acabe su
   // medida de SEO.
-  const descripcion = descripcionCongelada(`/mareas/${spot.slug}`)
+  const descripcionBase = descripcionCongelada(`/mareas/${spot.slug}`)
     ? `Mareas en ${nombreConPueblos(spot)} hoy: ${resumenMareas ? `próxima ${resumenMareas}; ` : ""}` +
       `oleaje ${oleajeTexto}, viento ${vientoTexto}${tempAgua != null ? `, agua a ${tempAgua} °C` : ""}. ` +
       `Datos reales actualizados cada hora, gratis y sin cuenta.`
     : descripcionMarea(nombreConPueblos(spot), "es");
+  // Título y descripción según lo buscado en Search Console (desde el 24/12,
+  // medida titulos-gsc-dic: _lib/seo/titulos-gsc-dic.js). H1 sin cambios.
+  const propioGsc = tituloGscDic(`/mareas/${spot.slug}`);
+  const descripcion = propioGsc?.descripcion || descripcionBase;
   // "tabla de mareas X", "mareas X hoy" y "pleamar X" son las búsquedas que
   // traen gente (2026-11-19, Search Console: "mareas denia" pos. 10,
   // "tabla de mareas mundaka" pos. 6, sin clics).
   // Con los pueblos de la misma marea (PUEBLOS_ALIAS, 2026-11-25): «Getxo (Ereaga) y Bilbao».
   const nombreBuscado = nombreConPueblos(spot);
-  const titulo = `Tabla de mareas de ${nombreBuscado} hoy y mañana: pleamar y bajamar | Costaviva`;
+  const titulo = propioGsc?.titulo || `Tabla de mareas de ${nombreBuscado} hoy y mañana: pleamar y bajamar | Costaviva`;
   const url = `https://costaviva.org/mareas/${spot.slug}`;
   // Enlaces a otros spots de la misma región (más allá de los 4 más
   // cercanos): cada página de spot enlaza a más páginas hermanas, para que

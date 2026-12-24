@@ -4458,6 +4458,20 @@ Títulos, descripciones y h1 sin tocar. Test `test/seo-20-paginas.test.js`.
   `mareas-nz-kawakawa-ctr`). «high tide kaiapoi» queda fuera: sin puerto de
   LINZ cerca, no hay respuesta honesta.
 
+### Títulos según lo buscado en 28 páginas de España y Portugal (2026-12-24, aprobado por Mikel)
+
+Páginas es/en/pt con impresiones en posición <= 15 y 0 clics (tres semanas
+completas de `gsc-consultas.json` + el bloque de 28 días; nunca sumar el
+bloque de 28 días como total: se trunca a 2.000 filas). Título de **60 o
+menos** (Google no lo corta) que empieza por lo buscado y descripción de 155
+o menos sin horas ni valores: `functions/_lib/seo/titulos-gsc-dic.js` (se
+enciende el DESDE, 24/12; va en `documento()` de base.js detrás de
+`titulos-a-un-paso.js`, y a mano en `functions/mareas/[slug].js`). H1 sin
+cambios. Fuera las de `seo-20-paginas` y `titulos-a-un-paso-9dic` y todo lo
+de NZ y EE. UU. Medida `titulos-gsc-dic` (hasta el 2027-01-14). Test
+`test/titulos-gsc-dic.test.js` (longitud, unicidad, búsqueda delante,
+plantillas reales). Una página nueva aquí = su línea en la medida.
+
 ## Descripción de las páginas de mareas sin horas y lastmod del día (2026-12-02, captura de Google de Mikel)
 
 - Google guarda la meta description días: el resultado de /mareas/bakio decía
