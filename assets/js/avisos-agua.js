@@ -47,6 +47,8 @@
 // test/climatologia_agua_test.py.
 
 import { URL_FG } from "./fuentes-url.js";
+import "./caudal-nivel.js";
+import "../datos/caudal-normal.js";
 export const CONFIG_AVISOS_AGUA = {
   percentil_alto: 0.9,
   percentil_bajo: 0.1,
@@ -185,15 +187,29 @@ export function doisAviso(clima, meses = []) {
 // ---------------------------------------------------------------------------
 // Río crecido
 // ---------------------------------------------------------------------------
-// Un punto de río con caudal real y umbral alto (index.html: { caudal,
-// umbralAlto }; series/rios/: { caudal, umbral_alto }). null si falta alguno:
-// sin dato no se avisa. veces: caudal / umbral alto.
-export function rioCrecido(punto) {
+// Un punto de río con caudal real (index.html: { caudal, umbralAlto,
+// slugCaudal }; series/rios/: { caudal, umbral_alto }). Crecido = el caudal
+// frente al normal histórico de ese mes o un nivel oficial
+// (assets/js/caudal-nivel.js: ≥ 3× la mediana del mes en el Anuario de Aforos,
+// o ≥ el aviso del SAIH). null sin caudal o sin ninguna referencia: sin dato no
+// se avisa. veces: caudal / umbral alto oficial (como antes); veces_base:
+// caudal / normal del mes. opciones: { clave, fecha } (por defecto, la
+// slugCaudal del punto y hoy).
+export function rioCrecido(punto, opciones = {}) {
   const c = punto?.caudal ?? punto?.caudal_m3s, u = punto?.umbralAlto ?? punto?.umbral_alto;
-  if (c === null || c === undefined || u === null || u === undefined) return null;
-  const caudal = Number(c), umbral = Number(u);
-  if (!Number.isFinite(caudal) || caudal < 0 || !(umbral > 0)) return null;
-  return { crecido: caudal >= umbral, caudal_m3s: +caudal.toFixed(1), umbral_alto_m3s: +umbral.toFixed(1), veces: +(caudal / umbral).toFixed(2) };
+  if (c === null || c === undefined) return null;
+  const caudal = Number(c), umbral = u === null || u === undefined ? NaN : Number(u);
+  if (!Number.isFinite(caudal) || caudal < 0) return null;
+  const k = globalThis.CaudalNivel.clasificar(punto, opciones);
+  const conUmbral = umbral > 0;
+  if (k.crecido === null && !conUmbral) return null;
+  return {
+    crecido: k.crecido ?? false, grado: k.grado, oficial: k.oficial,
+    caudal_m3s: +caudal.toFixed(1), base_m3s: k.base_m3s, base_fuente: k.base_fuente, veces_base: k.veces,
+    umbral_alto_m3s: conUmbral ? +umbral.toFixed(1) : null, veces: conUmbral ? +(caudal / umbral).toFixed(2) : null,
+    // Nivel oficial alcanzado (aviso o alarma), para el texto del aviso.
+    umbral_oficial_m3s: k.oficial === "alarma" && conUmbral ? +umbral.toFixed(1) : k.oficial === "aviso" ? +Number(punto.umbralBajo ?? punto.umbral_bajo).toFixed(1) : null,
+  };
 }
 
 // Río de un spot en la lista RIOS de index.html (con el caudal del día ya

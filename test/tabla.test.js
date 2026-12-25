@@ -356,8 +356,14 @@ test("lista y filas del día: campos por defecto, río con caudal real, turbidez
   for (const id of ["clorofila", "frentes", "turbidez", "rio", "aguaNormal", "coefMarea", "solunar", "luna"]) assert.ok(T.VARIABLES.some((v) => v.id === id), id);
   const rios = [{ rio: "Sella", spotCosta: "ribadesella", puntos: [{ lat: 43.3, lon: -5.1, slugCaudal: "sella" }, { lat: 43.46, lon: -5.06 }] }];
   const caudales = { sella: { caudal: 500, umbralBajo: 438, umbralAlto: 885, estacion: "Arriondas" } };
-  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }), { rio: "Sella", caudal: 500, nivel: "normal", km: 0, estacion: "Arriondas", umbralAlto: 885 });
-  assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 43.47, lon: -5.0 }).nivel, "normal");
+  // 500 m³/s pasa el aviso oficial del Sella (438, amarillo del SAIH): riada
+  // (caudal-nivel.js); frente al diciembre normal (CEDEX, ~46 m³/s), 11 veces.
+  const DIC = { fecha: "2026-12-23" };
+  assert.deepEqual(T.rioDeLugar(rios, caudales, { id: "ribadesella", lat: 43.46, lon: -5.06 }, 8, DIC), { rio: "Sella", caudal: 500, nivel: "alto", grado: "riada", veces_base: 10.95, km: 0, estacion: "Arriondas", umbralAlto: 885, umbralOficial: 438 });
+  const normal = T.rioDeLugar(rios, { sella: { caudal: 40, umbralBajo: 438, umbralAlto: 885 } }, { id: "ribadesella", lat: 43.46, lon: -5.06 }, 8, DIC);
+  assert.equal(normal.nivel, "normal");
+  assert.equal(normal.umbralOficial, null);
+  assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 43.47, lon: -5.0 }).nivel, "alto");
   assert.equal(T.rioDeLugar(rios, caudales, { id: "x", lat: 44, lon: -5 }), null);
   assert.equal(T.rioDeLugar(rios, {}, { id: "ribadesella", lat: 43.46, lon: -5.06 }), null);
   assert.equal(T.turbidezVigente({ etiqueta: "no turbia", actualizado: "2026-12-08" }, "2026-12-09").etiqueta, "no turbia");

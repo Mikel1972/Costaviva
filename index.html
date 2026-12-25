@@ -107,6 +107,8 @@
 <script src="/assets/js/meteo.js"></script>
 <script src="/assets/js/nivel-indice.js"></script>
 <script src="/assets/js/indice-mar.js"></script>
+<script src="/assets/datos/caudal-normal.js"></script>
+<script src="/assets/js/caudal-nivel.js"></script>
 <script src="/assets/js/normas-fwc.js"></script>
 <script src="/assets/js/relleno-datos.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
@@ -1568,7 +1570,7 @@
         <div class="fila"><span class="chip" style="background:var(--nivel-medio)"></span><span data-i18n="mapa.leyenda.fila_con_ojo">50-79 con ojo</span></div>
         <div class="fila"><span class="chip" style="background:var(--nivel-malo)"></span><span data-i18n="mapa.leyenda.fila_mala">20-49 mala</span></div>
         <div class="fila"><span class="chip" style="background:var(--nivel-nosalgas)"></span><span data-i18n="mapa.leyenda.fila_no_salgas">0-19 no salgas</span></div>
-        <div class="nota" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.rios">◆ RÍOS: 3 puntos por río (cabecera→desembocadura), color por caudal bajo/normal/alto — pasa el cursor por un punto para ver el detalle. Lo que se mide arriba llega a la costa horas después — útil como aviso de tendencia. Posiciones ilustrativas, no las estaciones oficiales exactas. Caudal real solo en Sella, Besaya, Pas, Asón, Eo, Júcar, Turia, Mijares, Segura, Lagares, Tordera y Muga (Confederaciones Hidrográficas + Augas de Galicia + Agència Catalana de l'Aigua) y, en Nueva Zelanda, Waiwawa y Tairua (Waikato Regional Council, dato provisional) — los ríos vascos siguen sin dato real (URA/Bizkaia bloquea el acceso automático).</div>
+        <div class="nota" style="margin-top:10px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.rios">◆ RÍOS: 3 puntos por río (cabecera→desembocadura), color por caudal bajo/normal/alto — pasa el cursor por un punto para ver el detalle. Lo que se mide arriba llega a la costa horas después — útil como aviso de tendencia. Posiciones ilustrativas, no las estaciones oficiales exactas. Caudal real solo en Sella, Besaya, Pas, Asón, Eo, Júcar, Turia, Mijares, Segura, Lagares, Tordera y Muga (Confederaciones Hidrográficas + Augas de Galicia + Agència Catalana de l'Aigua) y, en Nueva Zelanda, Waiwawa y Tairua (Waikato Regional Council, dato provisional) — los ríos vascos siguen sin dato real (URA/Bizkaia bloquea el acceso automático). Bajo/normal/alto = frente al caudal normal de ese mes en la estación (Anuario de Aforos del CEDEX, MITECO).</div>
         <div class="nota" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.zonas">▨ ZONAS SIN PESCA: trama roja = no se puede pescar ni coger nada (reservas marinas y zonas protegidas oficiales); trama naranja discontinua = protección del fondo (caña sí, artes de fondo no). Toca una zona para ver su nombre.</div>
         <div class="nota" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--linea);" data-i18n="mapa.leyenda.tagua">🌡 T. AGUA: cada color es un grado, siempre el mismo en todo el mapa (del azul frío al rojo cálido); las líneas marcan el grado exacto.</div>
       </div>
@@ -2407,20 +2409,26 @@ const riosCargados = fetch("/assets/datos/rios.json", { cache: "no-cache" })
   })
   .catch((e) => { console.warn("rios.json:", e.message); return RIOS; });
 
-// Categoriza el caudal real (m3/s) contra los umbrales de aviso oficiales
-// de esa estación en concreto (cada río tiene su propia escala — el Eo
-// avisa por encima de 227 m3/s, el Turia por encima de 200 — no existe un
-// "alto" universal). Si no tenemos el umbral oficial de esa fuente
-// (Segura, Lagares), se muestra el número real pero sin colorear como
-// bajo/normal/alto para no inventar una escala.
-function categoriaCaudal(caudal, umbralBajo, umbralAlto) {
+// Categoriza el caudal real (m3/s) con assets/js/caudal-nivel.js (la regla
+// de toda la app): frente al caudal normal histórico de ese mes en su
+// estación (assets/datos/caudal-normal.js, Anuario de Aforos del CEDEX) y los
+// niveles oficiales de aviso/alarma (umbralBajo/umbralAlto del SAIH: el Pas
+// avisa a 251 m³/s). Sin normal histórico, solo los niveles oficiales; sin
+// ninguna referencia (Segura, Lagares...) se muestra el número real sin
+// colorear, para no inventar una escala. En NZ, los umbrales de Waikato.
+function categoriaCaudal(p) {
   // `nivel` es el id (bajo/normal/alto) que usan las reglas; `etiqueta`, el
   // texto en el idioma de la app.
+  const caudal = p?.caudal;
   if (caudal === null || caudal === undefined) return { etiqueta: I18n.t("mapa.sin_datos"), color: "#8B9AA0" };
-  if (umbralBajo == null || umbralAlto == null) return { etiqueta: `${caudal} m³/s`, color: "#5C7680" };
-  if (caudal < umbralBajo) return { nivel: "bajo", etiqueta: I18n.t("mapa.caudal.bajo"), color: "#4F9D69" };
-  if (caudal < umbralAlto) return { nivel: "normal", etiqueta: I18n.t("mapa.caudal.normal"), color: "#D4A24C" };
-  return { nivel: "alto", etiqueta: I18n.t("mapa.caudal.alto"), color: "#A34A35" };
+  const k = window.CaudalNivel.clasificar(p);
+  const oficial = k.oficial ? ` · ${I18n.t(`mapa.caudal.${k.oficial}_oficial`)}` : "";
+  if (!k.nivel) return { etiqueta: `${caudal} m³/s`, color: "#5C7680" };
+  if (k.nivel === "bajo") return { nivel: "bajo", etiqueta: I18n.t("mapa.caudal.bajo"), color: "#4F9D69" };
+  if (k.nivel === "normal") return { nivel: "normal", etiqueta: I18n.t("mapa.caudal.normal"), color: "#D4A24C" };
+  if (k.nivel === "alto" && !k.grado) return { nivel: "alto", etiqueta: I18n.t(`mapa.caudal.${k.oficial || "alto"}${k.oficial ? "_oficial" : ""}`), color: "#7E2A1C" };
+  if (k.grado === "riada") return { nivel: "alto", grado: "riada", etiqueta: I18n.t("mapa.caudal.riada") + oficial, color: "#7E2A1C" };
+  return { nivel: "alto", grado: "crecido", etiqueta: I18n.t("mapa.caudal.alto") + oficial, color: "#A34A35" };
 }
 
 // Caudal real de /prevision (España) o /prevision?region=nz (Waikato
@@ -2446,6 +2454,7 @@ function aplicarCaudales(caudales) {
       p.tendencia = c.tendencia || null;
       // NZ: umbrales propios de la estación (mediana de 30 días, kiwis-waikato.js).
       p.mediana30d = c.mediana30d ?? null;
+      p.umbralesFuente = c.umbralesFuente ?? null;
     });
   });
 }
@@ -4665,11 +4674,11 @@ function pintarRios() {
       const tieneMonte = !!monte && (monte.precipitacionMm != null || monte.presionHpa != null || monte.temperaturaC != null || monte.vientoVelKmh != null);
       if (p.caudal == null && !tieneMonte) return;
 
-      const cat = categoriaCaudal(p.caudal, p.umbralBajo, p.umbralAlto);
+      const cat = categoriaCaudal(p);
       const html = `<div class="rio-marcador" style="background:${cat.color};"></div>`;
       const icon = L.divIcon({ html, className: "", iconSize: [20, 20], iconAnchor: [10, 10] });
       const detalleCaudal =
-        p.caudal != null && p.umbralBajo != null
+        p.caudal != null && cat.nivel
           ? `${p.caudal} m³/s (${cat.etiqueta})`
           : cat.etiqueta;
       // La línea de caudal solo aparece si de verdad hay caudal — un punto
@@ -6498,6 +6507,13 @@ function mostrarFuenteAvisoAgua(dois) {
     el.append(...(i ? [", "] : []), enlace);
   });
 }
+// Texto del aviso de río crecido: frente a lo normal del río si hay base
+// (caudal-nivel.js); si no, frente a su umbral oficial.
+function textoRioCrecido(rio) {
+  const caudal = `${I18n.num(rio.caudal_m3s)} m³/s`;
+  if (rio.veces_base != null) return I18n.t("mapa.avisos_agua.rio_base", { rio: rio.rio, caudal, veces: I18n.num(rio.veces_base, 0) });
+  return I18n.t("mapa.avisos_agua.rio", { rio: rio.rio, caudal, umbral: `${I18n.num(rio.umbral_oficial_m3s ?? rio.umbral_alto_m3s)} m³/s` });
+}
 function actualizarTarjetaAvisosAgua() {
   const visible = ["panelAvisoTemp", "panelAvisoRio"].some((id) => !document.getElementById(id).hidden);
   document.getElementById("panelAvisosAgua").hidden = !visible;
@@ -6513,7 +6529,7 @@ async function pintarAvisosAgua(s) {
   if (spotAbiertoActual !== s) return;
   const rio = A.rioDelSpot(RIOS, s.slug);
   if (rio?.crecido) {
-    mostrarAvisoAgua("panelAvisoRio", I18n.t("mapa.avisos_agua.rio", { rio: rio.rio, caudal: `${I18n.num(rio.caudal_m3s)} m³/s`, umbral: `${I18n.num(rio.umbral_alto_m3s)} m³/s` }));
+    mostrarAvisoAgua("panelAvisoRio", textoRioCrecido(rio));
   }
   actualizarTarjetaAvisosAgua();
   if (s.esUsuario || !s.slug) return; // la climatología es solo de spots públicos
@@ -6533,14 +6549,16 @@ async function pintarAvisosAgua(s) {
   actualizarTarjetaAvisosAgua();
 }
 
-// Caudal del río asociado al spot (bajo/normal/alto), solo si hay dato real
-// con umbrales oficiales; si no, null (no se inventa).
+// Caudal del río asociado al spot (bajo/normal/alto, caudal-nivel.js), solo
+// si hay dato real y alguna referencia; si no, null (no se inventa).
 function caudalRioSpot(s) {
   const r = RIOS.find((x) => x.spotCosta === s.slug);
-  const p = r?.puntos.find((x) => x.caudal != null && x.umbralBajo != null && x.umbralAlto != null);
-  if (!p) return null;
-  const e = categoriaCaudal(p.caudal, p.umbralBajo, p.umbralAlto).nivel;
-  return ["bajo", "normal", "alto"].includes(e) ? e : null;
+  for (const p of r?.puntos || []) {
+    if (p.caudal == null) continue;
+    const e = categoriaCaudal(p).nivel;
+    if (["bajo", "normal", "alto"].includes(e)) return e;
+  }
+  return null;
 }
 const VA_MESES = I18n.mesesCortos();
 

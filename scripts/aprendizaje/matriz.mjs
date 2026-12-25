@@ -52,7 +52,14 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // la temperatura sale solo de Copernicus Marine (climatologia-agua/ y
 // agua-diaria/ del bucket, avisos-agua.js); mismos campos, sin cambio de
 // versión: antes eran siempre null.
-export const VERSION_MATRIZ = 4;
+// 5 (2026-12-25): río frente a lo normal (assets/js/caudal-nivel.js). Los
+// umbrales del SAIH son niveles de aviso/alarma de riada: `rio_crecido` y
+// `momento.rio.nivel` salían «bajo»/false en la riada del 21-23/12. Ahora
+// rio_crecido = crecido o riada frente al caudal normal histórico de ese mes
+// (Anuario de Aforos del CEDEX, assets/datos/caudal-normal.json) o nivel
+// oficial alcanzado, y se añaden rio_grado, rio_aviso_oficial y, en
+// momento.rio, grado, aviso_oficial, base_m3s, base_fuente y veces_base.
+export const VERSION_MATRIZ = 5;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
   radio_spot_km: 15,
@@ -315,7 +322,9 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
     ola_calor_marina: ea?.estado ?? null,
     anomalia_temp_agua: ea?.anomalia_c ?? null,
     dias_extremo_agua: ea ? ea.dias_seguidos : null,
-    rio_crecido: rio && Number.isFinite(rio.caudal_m3s) && Number.isFinite(rio.umbral_alto) ? rio.caudal_m3s >= rio.umbral_alto : null,
+    rio_crecido: rio && Number.isFinite(rio.caudal_m3s) && rio.nivel ? rio.nivel === "alto" : null,
+    rio_grado: rio?.grado ?? null,
+    rio_aviso_oficial: rio?.aviso_oficial ?? null,
   };
   // Pronóstico que guardó la app al crear la salida, frente a lo medido.
   let prevision = null;
