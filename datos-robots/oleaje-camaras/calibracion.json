@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-25T10:08:00.565Z",
- "lineasHistorial": 20057,
+ "fecha": "2026-12-25T10:38:21.099Z",
+ "lineasHistorial": 20068,
  "etiquetas": 3395,
  "etiquetasClaude": 530,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4459,
+   "a": 2.4463,
    "p": 0.5,
-   "n": 1860,
+   "n": 1861,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 69,
    "franjasClaude": [
@@ -142,9 +142,9 @@
    "correlacion": -0.349
   },
   "zumaia/a": {
-   "a": 2.6818,
+   "a": 2.6792,
    "p": 0.5,
-   "n": 178,
+   "n": 179,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -159,17 +159,17 @@
     "2026-12-22T12",
     "2026-12-24T12"
    ],
-   "dias": 40,
+   "dias": 41,
    "hMin": 0.15,
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.051
+   "correlacion": 0.05
   },
   "deba/rompiente": {
-   "a": 2.4079,
+   "a": 2.4094,
    "p": 0.5,
-   "n": 616,
+   "n": 617,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -191,7 +191,7 @@
     "2026-12-23T12",
     "2026-12-24T12"
    ],
-   "dias": 72,
+   "dias": 73,
    "hMin": 0.2,
    "hMax": 6.97,
    "errorRel": 1,
@@ -316,9 +316,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0448,
+   "a": 2.0412,
    "p": 0.5,
-   "n": 296,
+   "n": 297,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -336,7 +336,7 @@
    "hMax": 4.51,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.031
+   "correlacion": -0.032
   },
   "berria/dinamico": {
    "a": 2.0456,
@@ -392,20 +392,20 @@
    "correlacion": -0.095
   },
   "orio/principal": {
-   "a": 2.1632,
+   "a": 2.1638,
    "p": 0.5,
-   "n": 184,
+   "n": 185,
    "nEtiquetas": 53,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
     "2026-11-04T16"
    ],
-   "dias": 41,
+   "dias": 42,
    "hMin": 0.3,
    "hMax": 5.39,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.341
+   "correlacion": 0.342
   },
   "getaria/malkorbe": {
    "a": 2.4576,
@@ -642,7 +642,7 @@
    "motivo": "655 etiquetas",
    "ruido": {
     "ruido": 0.568,
-    "pares": 1079
+    "pares": 1080
    }
   },
   "getaria": {
@@ -762,10 +762,10 @@
    "cerca": 0.249
   },
   "hondarribia": {
-   "n": 106,
+   "n": 107,
    "suficiente": true,
-   "lineas": 0.069,
-   "cerca": 0.23
+   "lineas": 0.066,
+   "cerca": 0.232
   },
   "zarautz": {
    "n": 52,
