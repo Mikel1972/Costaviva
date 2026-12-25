@@ -33,8 +33,7 @@
 // `base_fuente` = "historico" | "oficial" | null: qué referencia se usó.
 // Sin normal histórico de ese río y mes: solo los niveles oficiales (nivel
 // "alto" si se alcanza uno), grado null y nada relativo.
-// NZ (umbralesFuente "mediana_30d", de functions/_lib/nz/kiwis-waikato.js):
-// sus propios umbrales, como hasta ahora; sin grado.
+// Nueva Zelanda (Waikato): sin normal histórico ni niveles oficiales, nada.
 (function (raiz) {
   var FACTOR_BAJO = 0.5, FACTOR_CRECIDO = 3, FACTOR_RIADA = 7;
 
@@ -61,7 +60,7 @@
   }
 
   // Un punto de caudal con los nombres de cualquier sitio de la app:
-  // /prevision ({ caudal | valor, umbralBajo, umbralAlto, umbralesFuente })
+  // /prevision ({ caudal | valor, umbralBajo, umbralAlto })
   // o series/rios ({ caudal | caudal_m3s, umbral_bajo, umbral_alto }).
   // opciones: { clave, fecha, normales }. -> { nivel, grado, oficial, veces,
   // base_m3s, base_fuente, crecido }.
@@ -73,12 +72,6 @@
     if (caudal === null || caudal < 0) return vacio;
     var bajo = num(p.umbralBajo !== undefined ? p.umbralBajo : p.umbral_bajo);
     var alto = num(p.umbralAlto !== undefined ? p.umbralAlto : p.umbral_alto);
-    if (p.umbralesFuente === "mediana_30d" || num(p.mediana30d) > 0) {
-      // NZ: umbrales propios de Waikato (no oficiales), lo de siempre.
-      if (bajo === null || alto === null) return vacio;
-      var nz = caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
-      return { nivel: nz, grado: null, oficial: null, veces: null, base_m3s: null, base_fuente: null, crecido: nz === "alto" };
-    }
     var oficial = alto > 0 && caudal >= alto ? "alarma" : bajo > 0 && caudal >= bajo ? "aviso" : null;
     var conOficial = bajo > 0 || alto > 0;
     var normal = normalDelMes(o.clave || p.clave || p.slugCaudal, o.fecha, o.normales);
