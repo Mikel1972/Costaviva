@@ -9,6 +9,7 @@
 // que lleve una de esas palabras no se publica (TEXTO_INTERNO_PUBLICO).
 
 import * as VA from "../../../assets/js/ventana-actividad.js";
+import "../../../assets/js/caudal-nivel.js";
 import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { CAMARAS_EXTERNAS, CONDICIONES } from "../../../assets/js/camaras-externas.js";
 import { REGIONES as REGIONES_MAREAS, regionDeSlug } from "../../mareas/_regiones.js";
@@ -143,15 +144,17 @@ export function rioDeSpot(slug, caudales) {
   if (!r) return null;
   const c = r.clave ? caudales?.[r.clave] : null;
   const caudal = c && Number.isFinite(c.caudal) && c.caudal > 0
-    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c.caudal, c.umbralBajo, c.umbralAlto) }
+    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c) }
     : null;
   return { nombre: r.rio, caudal };
 }
 
-// Igual que categoriaCaudal() de index.html: "bajo" | "normal" | "alto" | null.
-export function categoriaCaudal(caudal, bajo, alto) {
-  if (!Number.isFinite(caudal) || bajo == null || alto == null) return null;
-  return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+// Igual que categoriaCaudal() de index.html (assets/js/caudal-nivel.js):
+// "bajo" | "normal" | "alto" | null. c: el caudal de /prevision (caudal,
+// umbralBajo/umbralAlto oficiales y base_m3s, lo normal del río).
+export function categoriaCaudal(c) {
+  if (!Number.isFinite(c?.caudal)) return null;
+  return globalThis.CaudalNivel.clasificar(c).nivel;
 }
 
 export function spotsCercanos(todos, spot, n = 6) {

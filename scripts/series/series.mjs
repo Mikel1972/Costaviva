@@ -32,6 +32,7 @@
 // Test: test/series-spots.test.js.
 
 import { gzipSync, gunzipSync } from "node:zlib";
+import "../../assets/js/caudal-nivel.js";
 
 export const VERSION_SERIE = 1;
 export const ATRIBUCION = "Datos de mar: Generated using E.U. Copernicus Marine Service Information. Datos meteorológicos: MET Norway (CC BY 4.0, adaptados); ERA5, contiene información modificada del Servicio de Cambio Climático de Copernicus (C3S) (CC BY 4.0); rachas: ECMWF Open Data (CC BY 4.0). Turbidez y frentes: cálculo propio de Costaviva.";
@@ -273,10 +274,30 @@ export function fotoCaudales(caudales = {}, rios = []) {
   return { dia, fuera };
 }
 
-// Igual que categoriaCaudal() de index.html: sin umbral oficial, null.
-export function nivelCaudal(caudal, bajo, alto) {
-  if (!Number.isFinite(caudal) || bajo == null || alto == null) return null;
-  return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+// Nivel "bajo" | "normal" | "alto" | null (assets/js/caudal-nivel.js, la
+// regla de toda la app). `base`: lo normal del río (mediana de los 30 días
+// anteriores); bajo/alto: los niveles OFICIALES de aviso y alarma del SAIH.
+export function nivelCaudal(caudal, bajo, alto, base = null) {
+  return globalThis.CaudalNivel.clasificar({ caudal, umbral_bajo: bajo, umbral_alto: alto, base_m3s: base }).nivel;
+}
+
+// series/rios/base.json: lo normal de cada río para `fecha` (la noche lo
+// escribe para ese día, sin contar su propia lectura). Fichero plano y pequeño (~1 kB).
+export const RUTA_BASE_RIOS = "series/rios/base.json";
+export function ficheroBaseRios(dias, fecha, ahora = new Date()) {
+  const CN = globalThis.CaudalNivel;
+  return {
+    v: 1, generado_en: ahora.toISOString(), para: fecha,
+    nota: `Mediana del caudal diario (m³/s) de los ${CN.DIAS_BASE} días anteriores a «para», con al menos ${CN.DIAS_BASE_MIN} lecturas (assets/js/caudal-nivel.js).`,
+    bases: CN.basesCaudal(dias, fecha),
+  };
+}
+
+// Los `dias` de varios meses de series/rios/ juntos (fecha -> { clave }).
+export function diasRios(mesesRios) {
+  const dias = {};
+  for (const m of mesesRios?.values?.() || []) Object.assign(dias, m?.dias || {});
+  return dias;
 }
 
 // Lectura del río para un día: la foto de esa noche (series-spots.yml, antes del
@@ -298,15 +319,20 @@ export function caudalDeSpot({ slug, lat, lon }, fecha, porSpot, mesesRios) {
   const base = {
     nombre: r.rio, clave: r.clave,
     distancia_desembocadura_km: Number.isFinite(lat) && Number.isFinite(lon) ? +distanciaKm({ lat, lon }, r.boca).toFixed(2) : null,
-    caudal_m3s: null, nivel: null, umbral_bajo: null, umbral_alto: null, cambio_3d_m3s: null, fecha_lectura: null, sin_dato: null,
+    caudal_m3s: null, nivel: null, grado: null, aviso_oficial: null, base_m3s: null, base_dias: null, veces_base: null,
+    umbral_bajo: null, umbral_alto: null, cambio_3d_m3s: null, fecha_lectura: null, sin_dato: null,
   };
   if (!r.clave) return { ...base, sin_dato: "sin aforo real" };
   const hoy = lecturaRio(r.clave, fecha, mesesRios);
   if (!hoy) return { ...base, sin_dato: "sin foto de ese día" };
   const antes = lecturaRio(r.clave, sumarDias(hoy.fecha, -3), mesesRios);
+  // Lo normal del río: mediana de los 30 días anteriores a la lectura.
+  const normal = globalThis.CaudalNivel.basesCaudal(diasRios(mesesRios), hoy.fecha)[r.clave] || null;
+  const c = globalThis.CaudalNivel.clasificar({ caudal: hoy.caudal, umbral_bajo: hoy.umbral_bajo, umbral_alto: hoy.umbral_alto, base_m3s: normal?.mediana_m3s });
   return {
     ...base,
-    caudal_m3s: hoy.caudal, nivel: nivelCaudal(hoy.caudal, hoy.umbral_bajo, hoy.umbral_alto),
+    caudal_m3s: hoy.caudal, nivel: c.nivel, grado: c.grado, aviso_oficial: c.oficial,
+    base_m3s: c.base_m3s, base_dias: normal?.dias ?? null, veces_base: c.veces,
     umbral_bajo: hoy.umbral_bajo ?? null, umbral_alto: hoy.umbral_alto ?? null,
     cambio_3d_m3s: antes && antes.fecha === sumarDias(hoy.fecha, -3) ? +(hoy.caudal - antes.caudal).toFixed(2) : null,
     fecha_lectura: hoy.fecha,
@@ -314,7 +340,7 @@ export function caudalDeSpot({ slug, lat, lon }, fecha, porSpot, mesesRios) {
 }
 
 // Meses de series/rios/ que hacen falta para un momento (el día, el
-// siguiente y 3 días antes).
+// siguiente, 3 días antes y los 30 de lo normal del río).
 export function mesesRiosDe(fecha) {
-  return [...new Set([sumarDias(fecha, -3), fecha, sumarDias(fecha, 1)].map((f) => f.slice(0, 7)))];
+  return [...new Set([sumarDias(fecha, -30), sumarDias(fecha, -3), fecha, sumarDias(fecha, 1)].map((f) => f.slice(0, 7)))].sort();
 }

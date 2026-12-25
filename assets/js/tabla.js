@@ -30,6 +30,7 @@ import "./indice-mar.js";
 import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
 import { estadoCamaraSpot } from "./camaras-externas.js";
 import { enMarAbierto, fuenteDeDatos } from "./mar-abierto.js";
+import "./caudal-nivel.js";
 
 export { enMarAbierto, fuenteDeDatos };
 
@@ -576,9 +577,10 @@ export const rumbo16 = (g) => (Number.isFinite(g) ? RUMBOS[Math.round((((g % 360
 
 // Río más cercano a un lugar: el de rios.json cuyo spot de costa es este
 // lugar, o cuya desembocadura (último punto) está a ≤ maxKm. Con el caudal
-// real de /prevision (`caudales[slugCaudal]`) y sus umbrales oficiales:
-// { rio, caudal, nivel: "bajo"|"normal"|"alto"|null, km }. Sin caudal real,
-// null (no se inventa).
+// real de /prevision (`caudales[slugCaudal]`), clasificado con
+// assets/js/caudal-nivel.js (frente a lo normal del río y sus niveles
+// oficiales): { rio, caudal, nivel: "bajo"|"normal"|"alto"|null, grado,
+// veces_base, umbralOficial, km }. Sin caudal real, null (no se inventa).
 export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
   let mejor = null;
   for (const r of rios || []) {
@@ -589,9 +591,10 @@ export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
       const c = p.slugCaudal ? caudales?.[p.slugCaudal] : null;
       const caudal = c && !c.error ? c.caudal ?? c.valor ?? null : null;
       if (!Number.isFinite(caudal)) continue;
-      const bajo = c.umbralBajo ?? null, alto = c.umbralAlto ?? null;
-      const nivel = bajo == null || alto == null ? null : caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
-      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel, km: +km.toFixed(1), estacion: c.estacion || null, umbralAlto: alto };
+      const alto = c.umbralAlto ?? null;
+      const k = globalThis.CaudalNivel.clasificar({ ...c, caudal });
+      const umbralOficial = k.oficial === "alarma" ? alto : k.oficial === "aviso" ? c.umbralBajo ?? null : null;
+      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel: k.nivel, grado: k.grado, veces_base: k.veces, km: +km.toFixed(1), estacion: c.estacion || null, umbralAlto: alto, umbralOficial };
       break;
     }
   }

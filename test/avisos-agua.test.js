@@ -140,8 +140,17 @@ test("meses a pedir: los de la racha (30 días) y los recientes", () => {
   assert.deepEqual(A.doisAviso(clima(), [mesDiario("2026-12", () => 1)]), ["10.48670/moi-00029", "10.48670/moi-00027"]);
 });
 
-test("río crecido: caudal real frente a su umbral alto; sin umbral, nada", () => {
-  assert.deepEqual(A.rioCrecido({ caudal: 90, umbralAlto: 60 }), { crecido: true, caudal_m3s: 90, umbral_alto_m3s: 60, veces: 1.5 });
+test("río crecido: frente a lo normal del río o a su nivel oficial; sin referencia, nada", () => {
+  assert.deepEqual(A.rioCrecido({ caudal: 90, umbralAlto: 60 }), {
+    crecido: true, grado: "riada", oficial: "alarma", caudal_m3s: 90, base_m3s: null, veces_base: null,
+    umbral_alto_m3s: 60, veces: 1.5, umbral_oficial_m3s: 60,
+  });
+  // Pas el 23/12/2026: 132 m³/s con lo normal en ~7, muy por debajo del aviso (251).
+  const pas = A.rioCrecido({ caudal: 132.01, umbralBajo: 251, umbralAlto: 374, base_m3s: 6.9 });
+  assert.equal(pas.crecido, true);
+  assert.equal(pas.grado, "riada");
+  assert.equal(pas.oficial, null);
+  assert.equal(A.rioCrecido({ caudal: 7, umbralBajo: 251, umbralAlto: 374, base_m3s: 6.9 }).crecido, false);
   assert.equal(A.rioCrecido({ caudal: 20, umbralAlto: 60 }).crecido, false);
   assert.equal(A.rioCrecido({ caudal: 20, umbralAlto: null }), null);
   assert.equal(A.rioCrecido({ caudal: null, umbralAlto: 60 }), null);

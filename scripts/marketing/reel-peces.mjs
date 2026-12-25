@@ -23,6 +23,7 @@ import { regionPorCoordenadas as regionDeCoordenadas, REGIONES as REGIONES_APP }
 // render.mjs (Playwright) se importa solo al montar: los tests no lo tienen instalado.
 import { mejorTramo } from "./pieza-datos.mjs";
 import * as VA from "../../assets/js/ventana-actividad.js";
+import "../../assets/js/caudal-nivel.js";
 import { instanteMadrid, campanaDePieza, MARCA_ENLACE, piezaAPreparar, apuntarGenerada } from "./calendario.mjs";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
@@ -67,7 +68,10 @@ export function indiceDeEspecie(datos, horas, spot, horaISO, id) {
 
 export function textoCaudal(c) {
   if (!c || typeof c.caudal !== "number") return null;
-  const nivel = c.umbralAlto && c.caudal >= c.umbralAlto ? "crecido" : c.umbralBajo && c.caudal < c.umbralBajo ? "caudal bajo" : "caudal normal";
+  // assets/js/caudal-nivel.js: frente a lo normal del río (base_m3s) y sus
+  // niveles oficiales. Sin ninguna referencia, sin calificativo.
+  const k = globalThis.CaudalNivel.clasificar(c);
+  const nivel = k.grado === "riada" ? "riada" : k.nivel === "alto" ? "crecido" : k.nivel === "bajo" ? "caudal bajo" : k.nivel === "normal" ? "caudal normal" : "caudal actual";
   return { val: `${num(c.caudal)} m³/s`, sub: nivel };
 }
 
