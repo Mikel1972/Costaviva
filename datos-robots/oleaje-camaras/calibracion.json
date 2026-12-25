@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-25T11:38:05.310Z",
- "lineasHistorial": 20103,
+ "fecha": "2026-12-25T12:02:19.942Z",
+ "lineasHistorial": 20113,
  "etiquetas": 3395,
  "etiquetasClaude": 530,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.3994,
+   "a": 1.4003,
    "p": 0.5,
-   "n": 568,
+   "n": 569,
    "nEtiquetas": 178,
    "nEtiquetasClaude": 10,
    "franjasClaude": [
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4483,
+   "a": 2.4486,
    "p": 0.5,
-   "n": 1864,
+   "n": 1865,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 69,
    "franjasClaude": [
@@ -142,9 +142,9 @@
    "correlacion": -0.349
   },
   "zumaia/a": {
-   "a": 2.6789,
+   "a": 2.6786,
    "p": 0.5,
-   "n": 180,
+   "n": 181,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 12,
    "franjasClaude": [
@@ -164,12 +164,12 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.05
+   "correlacion": 0.051
   },
   "deba/rompiente": {
-   "a": 2.412,
+   "a": 2.4141,
    "p": 0.5,
-   "n": 619,
+   "n": 620,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -196,7 +196,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.126
+   "correlacion": 0.125
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -392,9 +392,9 @@
    "correlacion": -0.086
   },
   "orio/principal": {
-   "a": 2.164,
+   "a": 2.1611,
    "p": 0.5,
-   "n": 187,
+   "n": 188,
    "nEtiquetas": 53,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -641,8 +641,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.571,
-    "pares": 1083
+    "ruido": 0.572,
+    "pares": 1084
    }
   },
   "getaria": {
@@ -665,8 +665,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 214
+    "ruido": 0.772,
+    "pares": 215
    }
   },
   "mutriku": {
@@ -744,10 +744,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 174,
+   "n": 175,
    "suficiente": true,
-   "lineas": 0.021,
-   "cerca": 0.116
+   "lineas": 0.012,
+   "cerca": 0.107
   },
   "sopelana": {
    "n": 124,
