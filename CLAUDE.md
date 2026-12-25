@@ -36,7 +36,16 @@ estación, con una sola regla para toda la app: `assets/js/caudal-nivel.js`
   (historico/oficial) van aparte.
 - **Sin normal histórico** de ese río o mes: solo los niveles oficiales
   (`nivel` «alto» si se alcanza uno), `grado` null y nada relativo. Nunca se
-  usa lo reciente como normal. NZ: los umbrales de Waikato de siempre.
+  usa lo reciente como normal, tampoco en Nueva Zelanda: Waiwawa y Tairua
+  salen con el número, sin color ni nivel (Waikato no da niveles de aviso por
+  KiWIS). **Normal de NZ pendiente**: ninguna fuente histórica llega desde las
+  sesiones (KiWIS en http :8080 y data.waikatoregion.govt.nz no responden;
+  lawa.org.nz da 403). Lo que haría falta: un workflow a mano en Actions que
+  pida a KiWIS (`getTimeseriesList` de los sitios 1257 y 940) la serie de
+  medias diarias de varios años y la pase por el mismo cálculo que
+  `caudal-normal.py`, con la cita CC BY 4.0 de Waikato; antes, confirmar con
+  WRC (permiso `waikato-rc`, «pocas consultas») que una descarga histórica
+  única entra en el permiso.
 - **Nuestro registro diario** (`series/rios/<AAAA-MM>.json`) sigue creciendo,
   pero no es el normal. Con un año o más se podrá comparar con el del CEDEX.
 - **Matriz** (`VERSION_MATRIZ` 5): `rio_crecido` = nivel «alto» con esta
@@ -2176,7 +2185,9 @@ el dato es provisional. Acceso KiWIS y `ts_path` de Ross Jones (WRC).
   1 h un fallo) → como mucho una petición por estación cada 2 h y centro de
   datos de Cloudflare. Sin tabla ni robot: no hace falta SQL.
 - Llega con `/prevision?region=nz`: `caudales` (capa Ríos: Waiwawa y Tairua
-  en `assets/datos/rios.json`, sin umbrales oficiales → número sin color; el
+  en `assets/datos/rios.json`, sin umbrales oficiales ni normal histórico →
+  número sin color; desde el 2026-12-25 ya no hay umbrales de la mediana de
+  30 días; el
   `spotCosta` lo manda el servidor porque la lista no lleva slugs de NZ),
   `nivelesMarea` y `mareaMedida` en los spots a ≤ 20 km de un mareógrafo
   (ficha: "Nivel medido…" bajo la marea de LINZ, sobre el cero de la estación,
@@ -9568,7 +9579,7 @@ Open-Meteo**. Lógica pura en `assets/js/avisos-agua.js` (tests
 - **Agua dulce de los ríos:** el río del spot (`assets/datos/rios.json`,
   `spotCosta`) con caudal real crecido frente a su normal histórico del mes
   (Anuario de Aforos del CEDEX) o por encima de su nivel oficial de aviso
-  (`assets/js/caudal-nivel.js`; en NZ, los umbrales de `kiwis-waikato.js`). Ríos sin aforo real (los vascos) o sin umbral (Segura,
+  (`assets/js/caudal-nivel.js`; en NZ, sin normal: nada). Ríos sin aforo real (los vascos) o sin umbral (Segura,
   Lagares): nada.
 - **Matriz de momentos** (`VERSION_MATRIZ` 4): `momento.ola_calor_marina`
   (calor / frio / normal / null), `momento.anomalia_temp_agua` (°C),

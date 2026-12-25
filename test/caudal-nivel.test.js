@@ -103,17 +103,13 @@ test("regla: 0,5× bajo, 3× crecido, 7× riada; niveles oficiales aparte", () =
   // Sin ninguna referencia (Segura, Lagares): nada.
   assert.equal(CN.clasificar({ caudal: 3 }, { clave: "segura" }).nivel, null);
   assert.equal(CN.clasificar({ caudal: null }).nivel, null);
-  // NZ: umbrales propios de Waikato, como hasta ahora; sin grado.
-  const nz = (valor) => CN.clasificar({ valor, mediana30d: 10, umbralBajo: 5, umbralAlto: 30, umbralesFuente: "mediana_30d" });
-  assert.equal(nz(4).nivel, "bajo");
-  assert.equal(nz(12).nivel, "normal");
-  assert.equal(nz(31).nivel, "alto");
-  assert.equal(nz(31).grado, null);
+  // NZ (Waikato): sin normal histórico ni niveles oficiales, nada relativo.
+  assert.deepEqual(CN.clasificar({ valor: 31, slugCaudal: "tairua" }), { nivel: null, grado: null, oficial: null, veces: null, base_m3s: null, base_fuente: null, crecido: null });
 });
 
 test("nunca lo reciente: la regla no lee series/rios ni base.json", () => {
-  for (const f of ["assets/js/caudal-nivel.js", "scripts/series/series.mjs", "functions/prevision.js", "scripts/series/actualizar.mjs"]) {
-    assert.doesNotMatch(leer(f), /rios\/base\.json|basesCaudal|conBaseCaudales/, f);
+  for (const f of ["assets/js/caudal-nivel.js", "scripts/series/series.mjs", "functions/prevision.js", "scripts/series/actualizar.mjs", "functions/_lib/nz/kiwis-waikato.js", "index.html"]) {
+    assert.doesNotMatch(leer(f), /rios\/base\.json|basesCaudal|conBaseCaudales|umbralesCaudal|mediana30d|mediana_30d/, f);
   }
 });
 
