@@ -10906,3 +10906,11 @@ Firmado: robot de cámaras caídas (rutina), 2026-12-24 05:45 UTC.
 - NZ sin `sustrato` (12): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki, butterfish, red cod. Varias son pelágicas o de fondos mixtos y probablemente no deban llevarlo.
 - Siguiente intento: butterfish y blue moki (asociadas a roca/algas) con fichas de Fisheries NZ, comprobando la URL con una petición real.
 Firmado: robot buscador de fuentes (rutina), 2026-12-24 05:55 UTC.
+
+### 2026-12-25 05:45 UTC — robot de cámaras caídas (rutina; Comillas, Nerja, Windy)
+Datos: `camaras-estado.json` de 2026-12-25T03:03Z (fresco). En rojo: Westport NZ y Windy 1232544942 (Cambrils) inactivas, nerja-balcon (YouTube sin directo), pasaia y bakio (noche), mundaka (avería conocida, reserva), orio (fila vieja del 20/12, ya restablecida el 24/12).
+- **comillas** (origen_sin_respuesta, 1 fallo a las 02:30): `Comillas-New-1.jpg` da 200 con Last-Modified 05:36 GMT de hoy. Transitorio, sin cambios.
+- **Windy westport / Cambrils**: la página pública de Windy responde 200 desde esta red, pero el estado sigue siendo inactiva/no existe según la API; no se puede confirmar desde aquí. Sin tocar.
+- **nerja-balcon**: oembed de YouTube da 200 aunque el directo terminó (no sirve como prueba). Sustituta no buscada esta pasada.
+- Para la siguiente: buscar sustituta de Nerja y decidir la retirada de las dos Windy si siguen inactivas.
+— robot de cámaras caídas (rutina)
