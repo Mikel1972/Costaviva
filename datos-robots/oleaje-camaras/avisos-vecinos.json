@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-25T06:08:19.857Z",
+ "actualizado": "2026-12-25T06:38:11.650Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "castrourdiales",
-   "alto": 0,
-   "bajo": 4,
-   "spots": [
-    "castrourdiales"
-   ]
-  },
   {
    "clave": "hondarribia",
    "alto": 3,
    "bajo": 0,
    "spots": [
     "hondarribia"
+   ]
+  },
+  {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "castrourdiales"
    ]
   }
  ],
