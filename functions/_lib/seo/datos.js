@@ -10,6 +10,7 @@
 
 import * as VA from "../../../assets/js/ventana-actividad.js";
 import "../../../assets/js/caudal-nivel.js";
+import "../../../assets/datos/caudal-normal.js";
 import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { CAMARAS_EXTERNAS, CONDICIONES } from "../../../assets/js/camaras-externas.js";
 import { REGIONES as REGIONES_MAREAS, regionDeSlug } from "../../mareas/_regiones.js";
@@ -144,17 +145,18 @@ export function rioDeSpot(slug, caudales) {
   if (!r) return null;
   const c = r.clave ? caudales?.[r.clave] : null;
   const caudal = c && Number.isFinite(c.caudal) && c.caudal > 0
-    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c) }
+    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c, r.clave) }
     : null;
   return { nombre: r.rio, caudal };
 }
 
 // Igual que categoriaCaudal() de index.html (assets/js/caudal-nivel.js):
 // "bajo" | "normal" | "alto" | null. c: el caudal de /prevision (caudal,
-// umbralBajo/umbralAlto oficiales y base_m3s, lo normal del río).
-export function categoriaCaudal(c) {
+// umbralBajo/umbralAlto oficiales); clave: la de /prevision.caudales, para
+// el caudal normal del mes (assets/datos/caudal-normal.js).
+export function categoriaCaudal(c, clave = null, fecha = null) {
   if (!Number.isFinite(c?.caudal)) return null;
-  return globalThis.CaudalNivel.clasificar(c).nivel;
+  return globalThis.CaudalNivel.clasificar(c, { clave, fecha }).nivel;
 }
 
 export function spotsCercanos(todos, spot, n = 6) {

@@ -224,12 +224,6 @@ async function alDia({ clave, hoy, dias = 3 }) {
       previo.rios = S.clavesCaudal(rios);
       previo.dias[hoy] = dia;
       bytes += await subir(S.rutaRios(mes), S.codificar(previo), "application/json", clave);
-      // Lo normal de cada río hoy (mediana de los 30 días anteriores,
-      // assets/js/caudal-nivel.js): lo lee /prevision (functions/prevision.js,
-      // basesCaudalDe) para decir si el río baja crecido con una sola lectura.
-      const anterior = await leerRiosMes(S.sumarDias(`${mes}-01`, -1).slice(0, 7)).catch(() => null);
-      const base = S.ficheroBaseRios(S.diasRios(new Map([["a", anterior], ["b", previo]])), hoy);
-      bytes += await subir(S.RUTA_BASE_RIOS, Buffer.from(JSON.stringify(base)), "application/json", clave);
     }
   } catch (e) { log(`::warning::caudales: ${e.message}`); }
   await subir(S.RUTA_INDICE, Buffer.from(JSON.stringify(indice)), "application/json", clave);

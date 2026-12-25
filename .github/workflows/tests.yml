@@ -50,6 +50,7 @@ jobs:
           python -I test/capas_nz_test.py
           python -I test/descargar_ibi_test.py
           python -I test/climatologia_agua_test.py
+          python -I test/caudal_normal_test.py
           python -I test/rachas_ecmwf_test.py
           python -I test/radar_hf_test.py
           python -I test/simulaciones_test.py

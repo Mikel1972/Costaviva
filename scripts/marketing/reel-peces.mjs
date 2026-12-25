@@ -24,6 +24,7 @@ import { regionPorCoordenadas as regionDeCoordenadas, REGIONES as REGIONES_APP }
 import { mejorTramo } from "./pieza-datos.mjs";
 import * as VA from "../../assets/js/ventana-actividad.js";
 import "../../assets/js/caudal-nivel.js";
+import "../../assets/datos/caudal-normal.js";
 import { instanteMadrid, campanaDePieza, MARCA_ENLACE, piezaAPreparar, apuntarGenerada } from "./calendario.mjs";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
@@ -66,11 +67,11 @@ export function indiceDeEspecie(datos, horas, spot, horaISO, id) {
   return { puntuacion, nivel: globalThis.NivelIndice.nivelPesca(puntuacion), especie: especie.nombres.es, mejorTramo: mejorTramo(barras) };
 }
 
-export function textoCaudal(c) {
+export function textoCaudal(c, clave = null, fecha = null) {
   if (!c || typeof c.caudal !== "number") return null;
-  // assets/js/caudal-nivel.js: frente a lo normal del río (base_m3s) y sus
-  // niveles oficiales. Sin ninguna referencia, sin calificativo.
-  const k = globalThis.CaudalNivel.clasificar(c);
+  // assets/js/caudal-nivel.js: frente al caudal normal histórico del mes y
+  // sus niveles oficiales. Sin ninguna referencia, sin calificativo.
+  const k = globalThis.CaudalNivel.clasificar(c, { clave, fecha });
   const nivel = k.grado === "riada" ? "riada" : k.nivel === "alto" ? "crecido" : k.nivel === "bajo" ? "caudal bajo" : k.nivel === "normal" ? "caudal normal" : "caudal actual";
   return { val: `${num(c.caudal)} m³/s`, sub: nivel };
 }
@@ -84,7 +85,7 @@ async function datosDeSpot(slug, fecha, hora, prevision, especiesDatos) {
   const spot = prevision.spots.find((s) => s.slug === slug);
   if (!spot) throw new Error(`No está ${slug} en /prevision`);
   const bloque = [...spot.bloques].sort((a, b) => Math.abs(new Date(a.horaISO) - new Date(horaISO)) - Math.abs(new Date(b.horaISO) - new Date(horaISO)))[0];
-  const caudal = rio ? textoCaudal(prevision.caudales?.[rio[0]]) : null;
+  const caudal = rio ? textoCaudal(prevision.caudales?.[rio[0]], rio[0], fecha) : null;
   const { horas } = await resumenDeSpot(slug, especiesDatos, horaISO);
   const resumen = indiceDeEspecie(especiesDatos, horas, spot, horaISO, ESPECIE);
   const dia = horas.filter((h) => h.hora.startsWith(fecha) && typeof h.nivelMar === "number");

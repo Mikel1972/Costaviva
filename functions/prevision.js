@@ -1304,29 +1304,6 @@ export function unirCaudales(porCuenca) {
   return out;
 }
 
-// Lo normal de cada río (2026-12-25): series/rios/base.json, la mediana de
-// los 30 días anteriores que deja cada noche series-spots.yml
-// (scripts/series/actualizar.mjs). Va en cada caudal como base_m3s/base_dias
-// y la clasifica assets/js/caudal-nivel.js (crecido ≥ 3×, riada ≥ 7× o nivel
-// oficial). Sin fichero, o de hace más de 3 días: sin base, y los consumidores
-// se quedan con los niveles oficiales del SAIH.
-export const RUTA_BASE_RIOS = "series/rios/base.json";
-export const MAX_EDAD_BASE_RIOS_H = 72;
-async function basesCaudalDe(env) {
-  try { return await leerInstantanea(RUTA_BASE_RIOS, { env, maxEdadHoras: MAX_EDAD_BASE_RIOS_H }); } catch { return null; }
-}
-export function conBaseCaudales(caudales, fichero) {
-  const bases = fichero?.bases;
-  if (!caudales || caudales.error || !bases) return caudales;
-  const out = { ...caudales };
-  for (const [clave, v] of Object.entries(caudales)) {
-    const b = bases[clave];
-    if (!v || typeof v !== "object" || clave === "errores" || !(b?.mediana_m3s > 0)) continue;
-    out[clave] = { ...v, base_m3s: b.mediana_m3s, base_dias: b.dias ?? null };
-  }
-  return out;
-}
-
 async function datosCaudalTodos() {
   const fallo = (e) => ({ error: String(e) });
   const [cantabrico, jucar, segura, galicia, catalunya] = await Promise.all([
@@ -1674,7 +1651,7 @@ export function estadoCopiaRegion(resp, ahora = Date.now()) {
 // gratis). `conAemet: false` en el robot: la clave de AEMET solo está en
 // Cloudflare y las estaciones se añaden al servir.
 export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
-  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudalesSinBase, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje, basesRios] = await Promise.all([
+  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje] = await Promise.all([
     previsionTodosSpots(SPOTS_ES, env).catch((e) =>
       SPOTS_ES.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, error: String(e) }))
     ),
@@ -1692,9 +1669,7 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
     datosCamarasPorSpot(),
     datosMonteRios(),
     datosOleajeCamaras(),
-    basesCaudalDe(env),
   ]);
-  const caudales = conBaseCaudales(caudalesSinBase, basesRios);
   const boyas = [...boyasEspana, boyaNazare];
   // Con lectura de cámara vigente, la altura del spot sale de la cámara
   // (y la de las próximas horas, corregida); si no, modelo × coeficiente.

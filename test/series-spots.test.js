@@ -185,19 +185,17 @@ test("caudal diario: foto solo de los ríos de la lista y lectura por momento", 
   assert.deepEqual(fuera, ["inventado"]);
   const porSpot = S.riosPorSpot(rios);
   // Umbrales del SAIH = niveles de aviso/alarma (438/885 en el Sella); lo
-  // normal sale de las lecturas anteriores (caudal-nivel.js).
+  // normal, el de diciembre en el Anuario de Aforos (caudal-normal.json).
   const sella = (caudal) => ({ sella: { caudal, umbral_bajo: 438, umbral_alto: 885 } });
-  const meses = new Map([
-    ["2026-11", { dias: { "2026-11-28": sella(28), "2026-11-29": sella(30), "2026-11-30": sella(32) } }],
-    ["2026-12", { dias: { "2026-12-01": sella(30), "2026-12-04": { sella: { ...dia.sella, umbral_bajo: 438, umbral_alto: 885 } }, "2026-12-06": sella(150) } }],
-  ]);
+  const meses = new Map([["2026-12", { dias: { "2026-12-01": sella(30), "2026-12-04": { sella: { ...dia.sella, umbral_bajo: 438, umbral_alto: 885 } }, "2026-12-06": sella(150) } }]]);
+  const normalSella = JSON.parse(readFileSync(new URL("../assets/datos/caudal-normal.json", import.meta.url), "utf8")).rios.sella.meses[11].mediana;
   const c = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-04", porSpot, meses);
   assert.equal(c.nombre, "Sella");
   assert.equal(c.caudal_m3s, 40);
   assert.equal(c.nivel, "normal");
   assert.equal(c.grado, "normal");
-  assert.equal(c.base_m3s, 30);
-  assert.equal(c.base_dias, 4);
+  assert.equal(c.base_m3s, +normalSella.toFixed(2));
+  assert.equal(c.base_fuente, "historico");
   assert.equal(c.cambio_3d_m3s, 10);
   assert.equal(c.fecha_lectura, "2026-12-04");
   assert.ok(c.distancia_desembocadura_km < 1);
@@ -205,7 +203,7 @@ test("caudal diario: foto solo de los ríos de la lista y lectura por momento", 
   const c5 = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-05", porSpot, meses);
   assert.equal(c5.fecha_lectura, "2026-12-06");
   assert.equal(c5.nivel, "alto");
-  assert.equal(c5.grado, "crecido", "150 con lo normal en 30: 5 veces");
+  assert.equal(c5.grado, "crecido", "150 con el diciembre normal en ~46: más de 3 veces");
   assert.equal(c5.aviso_oficial, null);
   assert.equal(c5.cambio_3d_m3s, null, "sin la foto de 3 días antes, no se inventa");
   // Sin ninguna foto: sin dato.
@@ -222,7 +220,6 @@ test("caudal diario: foto solo de los ríos de la lista y lectura por momento", 
   // Segura: número real pero sin umbral oficial -> sin nivel.
   assert.equal(S.caudalDeSpot({ slug: "guardamardelsegura", lat: 38.09, lon: -0.65 }, "2026-12-04", porSpot, meses).nivel, null);
   assert.deepEqual(S.mesesRiosDe("2027-01-02"), ["2026-12", "2027-01"]);
-  assert.deepEqual(S.mesesRiosDe("2026-12-23"), ["2026-11", "2026-12"], "los 30 días de lo normal");
 });
 
 test("actualizar.mjs guarda la foto con la lista de rios.json", () => {

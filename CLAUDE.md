@@ -6,41 +6,50 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
-## Caudal de los ríos frente a lo normal (2026-12-25, riada del 21-23/12)
+## Caudal de los ríos frente a su normal histórico (2026-12-25, riada del 21-23/12; Mikel: «no me valen los últimos 30 días»)
 
 Los `umbralBajo`/`umbralAlto` del SAIH del Cantábrico son sus niveles de
 **aviso** (amarillo) y **alarma** (rojo) de riada: el Pas avisa a 251 m³/s.
-El caudal se clasifica frente a lo normal del propio río, con una sola regla
-para toda la app: `assets/js/caudal-nivel.js` (`window.CaudalNivel`, como
-`indice-mar.js`; los módulos la cargan con `import "./caudal-nivel.js"`).
+El caudal se clasifica frente al **caudal normal histórico de ese mes** en su
+estación, con una sola regla para toda la app: `assets/js/caudal-nivel.js`
+(`window.CaudalNivel`, como `indice-mar.js`; los módulos cargan
+`import "./caudal-nivel.js"` y `import "../datos/caudal-normal.js"`).
 
-- **Lo normal** = mediana de las lecturas diarias de los 30 días anteriores
-  (`series/rios/`, sin contar el día), con al menos 4 lecturas.
-- **Regla**: `veces = caudal / normal`. ≥ 3 = «crecido», ≥ 7 o un nivel
-  oficial alcanzado = «riada» (cortes FRE3 y FRE7, Clausen y Biggs 2000),
-  < 0,5 = «bajo». `nivel` sigue siendo bajo/normal/alto («alto» = crecido o
-  riada), así que especies.json, la tabla y los textos no cambian; `grado`
-  (normal/crecido/riada) y `oficial` (aviso/alarma) van aparte. En NZ la
-  base es la `mediana30d` de Waikato (mismos 0,5 y 3: da lo de siempre).
-- **Sin lo normal** (río nuevo, robot sin correr): solo los niveles oficiales
-  (≥ aviso = riada); por debajo, sin nivel (no se dice «bajo»).
-- **De dónde sale lo normal**: `series-spots.yml` (`actualizar.mjs`) escribe
-  cada noche `series/rios/base.json` (~1 kB) y `/prevision`
-  (`conBaseCaudales`, `functions/prevision.js`) lo añade a cada caudal como
-  `base_m3s`/`base_dias` (hasta 72 h de antigüedad). El vigía de frescura
-  lo mira (`rios_base`, 50 h). La matriz y la serie lo
-  calculan de los meses de `series/rios/` (`caudalDeSpot`, `mesesRiosDe`
-  pide 30 días atrás).
+- **Registro del caudal normal**: `assets/datos/caudal-normal.json` (y el
+  mismo JSON como script clásico, `caudal-normal.js`, `window.CaudalNormal`),
+  generado por `scripts/fuentes/caudal-normal.py` del **Anuario de Aforos del
+  CEDEX** (ROEA, MITECO, edición 2021-2022, `afliq.csv` de cada demarcación):
+  por estación y mes del calendario, mediana, p25, p75 y p90 del caudal
+  diario de los últimos 30 años con ese mes medido (≥ 20 días); null con
+  menos de 3 años. Código ROEA = `data-codigo` del SAIH. Hoy: Sella (1292,
+  4-5 años), Besaya (1237, 26), Pas (1215, 30), Asón (1201, 4; jul-ago sin
+  normal) y Eo (1426, 10). Pendientes, explicados en el script: Segura (la
+  serie ROEA no casa con el SAIH), Júcar/Turia/Mijares (el SAIH no responde)
+  y Lagares, Tordera y Muga (no están en el anuario). Atribución en la leyenda
+  de la capa Ríos. Con un anuario nuevo del CEDEX, se cambia `ANUARIO` y se
+  vuelve a lanzar (`--dir` con los `afliq-<DEM>.csv` bajados con curl).
+- **Regla**: `veces = caudal / normal del mes`. ≥ 3 = «crecido», ≥ 7 o un
+  nivel oficial alcanzado = «riada» (cortes FRE3 y FRE7, Clausen y Biggs
+  2000), < 0,5 = «bajo». `nivel` sigue siendo bajo/normal/alto («alto» =
+  crecido o riada), así que especies.json, la tabla y los textos no cambian;
+  `grado` (normal/crecido/riada), `oficial` (aviso/alarma) y `base_fuente`
+  (historico/oficial) van aparte.
+- **Sin normal histórico** de ese río o mes: solo los niveles oficiales
+  (`nivel` «alto» si se alcanza uno), `grado` null y nada relativo. Nunca se
+  usa lo reciente como normal. NZ: los umbrales de Waikato de siempre.
+- **Nuestro registro diario** (`series/rios/<AAAA-MM>.json`) sigue creciendo,
+  pero no es el normal. Con un año o más se podrá comparar con el del CEDEX.
 - **Matriz** (`VERSION_MATRIZ` 5): `rio_crecido` = nivel «alto» con esta
   regla; nuevos `rio_grado`, `rio_aviso_oficial` y, en `momento.rio`,
-  `grado`, `aviso_oficial`, `base_m3s`, `base_dias` y `veces_base`.
+  `grado`, `aviso_oficial`, `base_m3s`, `base_fuente` y `veces_base`.
 - Usan la regla: capa Ríos, aviso «Agua dulce del río» y `caudalRio` del
   índice (`index.html`), la tabla (`rioDeLugar`), las páginas públicas
-  (`categoriaCaudal` de `seo/datos.js`), los avisos del agua, el reel de
-  peces y la foto de `simulaciones/rios/` (guarda `base_m3s`).
-- Conjunto dorado con los datos reales de la riada (Pas 132 m³/s tras 3-8 =
-  riada; el 20/12, normal): `test/caudal-nivel.test.js`. Si un caso real sale
-  mal, añádelo ahí.
+  (`categoriaCaudal` de `seo/datos.js`), los avisos del agua y el reel de
+  peces.
+- Conjunto dorado con los datos reales de la riada (Pas 132 m³/s el 23/12 y
+  50 el 25/12 = riada; el 20/12, normal): `test/caudal-nivel.test.js`;
+  el cálculo del registro, `test/caudal_normal_test.py`. Un caso real que
+  salga mal, ahí.
 
 
 ## EE. UU., fase 1: Florida OCULTA (2026-12-24, Mikel: «Monta lo de usa sin abrirlo al público»)
@@ -9157,8 +9166,8 @@ análisis (y la rutina, ver abajo) busque combinaciones por especie y fase.
   `VERSION_MATRIZ` 2): el río del spot de la serie (o del más cercano a
   ≤ 15 km) sale de `assets/datos/rios.json` y su caudal de la foto nocturna
   de `series/rios/` del día (si falta, la de la noche siguiente; queda en
-  `fecha_lectura`): `caudal_m3s`, `nivel` (bajo/normal/alto frente a lo
-  normal del río, `assets/js/caudal-nivel.js`), `cambio_3d_m3s` y `distancia_desembocadura_km`
+  `fecha_lectura`): `caudal_m3s`, `nivel` (bajo/normal/alto frente al
+  normal histórico del mes, `assets/js/caudal-nivel.js`), `cambio_3d_m3s` y `distancia_desembocadura_km`
   (`caudalDeSpot` de `scripts/series/series.mjs`). Ríos vascos (sin aforo
   real) y días anteriores a la primera foto: `caudal_m3s: null` con
   `sin_dato` y «caudal» en `faltan`; nunca se inventa. Spot sin río:
@@ -9557,9 +9566,9 @@ Open-Meteo**. Lógica pura en `assets/js/avisos-agua.js` (tests
     (análisis) son modelos distintos de Copernicus en la misma rejilla:
     puede haber un sesgo pequeño entre ellos.
 - **Agua dulce de los ríos:** el río del spot (`assets/datos/rios.json`,
-  `spotCosta`) con caudal real crecido frente a lo normal del río o por
-  encima de su nivel oficial de aviso (`assets/js/caudal-nivel.js`; en NZ,
-  sobre la mediana de 30 días de `kiwis-waikato.js`). Ríos sin aforo real (los vascos) o sin umbral (Segura,
+  `spotCosta`) con caudal real crecido frente a su normal histórico del mes
+  (Anuario de Aforos del CEDEX) o por encima de su nivel oficial de aviso
+  (`assets/js/caudal-nivel.js`; en NZ, los umbrales de `kiwis-waikato.js`). Ríos sin aforo real (los vascos) o sin umbral (Segura,
   Lagares): nada.
 - **Matriz de momentos** (`VERSION_MATRIZ` 4): `momento.ola_calor_marina`
   (calor / frio / normal / null), `momento.anomalia_temp_agua` (°C),

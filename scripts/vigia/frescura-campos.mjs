@@ -364,16 +364,6 @@ export const CAMPOS = [
     ficheros: ["scripts/fuentes/descargar-era5.py"],
     diagnostico: "Mirar fuentes-gratuitas.yml (job pasado).",
   },
-  {
-    id: "rios_base",
-    nombre: "Lo normal de cada río (series/rios/base.json)",
-    lector: "storage",
-    ruta: "series/rios/base.json",
-    max_horas: 50,
-    workflow_productor: "series-spots.yml (pg_cron 01:03 UTC; respaldo 03:37 UTC)",
-    ficheros: ["scripts/series/actualizar.mjs", "assets/js/caudal-nivel.js"],
-    diagnostico: "Mediana de 30 días del caudal de cada río, la escribe series-spots.yml tras la foto de series/rios/. /prevision la acepta hasta 72 h; más vieja, los ríos solo se clasifican con los niveles oficiales del SAIH (sin «crecido» frente a lo normal). Mirar series-spots.yml (paso de caudales).",
-  },
 
   // --- Endpoints en vivo ----------------------------------------------------
   {

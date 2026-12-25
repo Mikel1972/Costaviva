@@ -318,7 +318,7 @@ async function main() {
     const anterior = (await json(`${BASE}/simulaciones/rios/${region}/${mes}.json`).catch(() => null)) || { v: 1, region, mes, dias: {} };
     const hoy = {};
     for (const [k, x] of Object.entries(prev.caudales)) {
-      if (x && typeof x === "object" && Number.isFinite(Number(x.caudal))) hoy[k] = { caudal: Number(x.caudal), umbral_alto: Number.isFinite(Number(x.umbralAlto)) ? Number(x.umbralAlto) : null, base_m3s: Number(x.base_m3s) > 0 ? Number(x.base_m3s) : null, actualizado: x.actualizado ?? null };
+      if (x && typeof x === "object" && Number.isFinite(Number(x.caudal))) hoy[k] = { caudal: Number(x.caudal), umbral_alto: Number.isFinite(Number(x.umbralAlto)) ? Number(x.umbralAlto) : null, actualizado: x.actualizado ?? null };
     }
     anterior.dias = { ...(anterior.dias || {}), [emision]: hoy };
     mkdirSync(join(salidaDir, "simulaciones", "rios", region), { recursive: true });

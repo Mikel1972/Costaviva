@@ -55,9 +55,10 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // 5 (2026-12-25): río frente a lo normal (assets/js/caudal-nivel.js). Los
 // umbrales del SAIH son niveles de aviso/alarma de riada: `rio_crecido` y
 // `momento.rio.nivel` salían «bajo»/false en la riada del 21-23/12. Ahora
-// rio_crecido = crecido o riada frente a la mediana de 30 días (o nivel
-// oficial alcanzado), y se añaden rio_grado, rio_aviso_oficial y, en
-// momento.rio, grado, aviso_oficial, base_m3s, base_dias y veces_base.
+// rio_crecido = crecido o riada frente al caudal normal histórico de ese mes
+// (Anuario de Aforos del CEDEX, assets/datos/caudal-normal.json) o nivel
+// oficial alcanzado, y se añaden rio_grado, rio_aviso_oficial y, en
+// momento.rio, grado, aviso_oficial, base_m3s, base_fuente y veces_base.
 export const VERSION_MATRIZ = 5;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
