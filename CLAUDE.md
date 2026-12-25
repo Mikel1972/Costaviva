@@ -27,7 +27,8 @@ para toda la app: `assets/js/caudal-nivel.js` (`window.CaudalNivel`, como
 - **De dónde sale lo normal**: `series-spots.yml` (`actualizar.mjs`) escribe
   cada noche `series/rios/base.json` (~1 kB) y `/prevision`
   (`conBaseCaudales`, `functions/prevision.js`) lo añade a cada caudal como
-  `base_m3s`/`base_dias` (hasta 72 h de antigüedad). La matriz y la serie lo
+  `base_m3s`/`base_dias` (hasta 72 h de antigüedad). El vigía de frescura
+  lo mira (`rios_base`, 50 h). La matriz y la serie lo
   calculan de los meses de `series/rios/` (`caudalDeSpot`, `mesesRiosDe`
   pide 30 días atrás).
 - **Matriz** (`VERSION_MATRIZ` 5): `rio_crecido` = nivel «alto» con esta
