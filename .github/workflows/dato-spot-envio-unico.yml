@@ -1,0 +1,72 @@
+name: Dato de tu spot — envío único (pruebas que acaban pronto)
+
+# Envío ÚNICO de «El dato de tu spot» (2026-12-25, Mikel: «Monta el email con
+# el dato de su spot») a las cuentas cuya prueba de 14 días acaba en los
+# próximos 10 días y que aún no lo han recibido. SOLO a mano: nunca un cron,
+# nunca al hacer push. Sin IA ni API de pago: llama a /dato-spot-envio-unico
+# (Resend con el remitente de siempre, avisos@costaviva.org). Textos, spot y
+# a quién: functions/_lib/dato-spot.js; red: functions/dato-spot-envio-unico.js.
+#
+#   1. Lánzalo primero con modo «contar»: dice cuántas cuentas lo recibirían y
+#      de dónde sale su spot (solo números, nunca emails).
+#   2. Luego con modo «enviar» y escribiendo «enviar» en la confirmación.
+#      Envía por lotes de 4 (subrequests de Pages) hasta que no quede ninguna.
+# Repetirlo no envía dos veces: cada cuenta queda apuntada tras confirmar
+# Resend (app_metadata.dato_spot_prueba), la misma marca que usa el paso
+# automático del cron de la prueba (DATO_SPOT_ACTIVO).
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "contar (no envía) o enviar"
+        required: true
+        default: "contar"
+        type: choice
+        options: [contar, enviar]
+      confirmacion:
+        description: 'Para enviar: escribe "enviar"'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-spot-envio-unico
+  cancel-in-progress: false
+
+jobs:
+  envio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Llamar a /dato-spot-envio-unico
+        env:
+          MODO: ${{ github.event.inputs.modo }}
+          CONFIRMACION: ${{ github.event.inputs.confirmacion }}
+          SECRETO: ${{ secrets.PRESION_CRON_SECRET }}
+        run: |
+          if [ "$MODO" = "enviar" ] && [ "$CONFIRMACION" != "enviar" ]; then
+            echo "::error::Para enviar hay que escribir exactamente 'enviar' en la confirmación. No se ha enviado nada."
+            exit 1
+          fi
+          if [ "$MODO" != "enviar" ]; then MODO=contar; fi
+          # La respuesta solo trae recuentos (nunca emails ni spots).
+          estado=0
+          for vuelta in $(seq 1 30); do
+            code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+              -H "X-Cron-Secret: $SECRETO" --max-time 120 \
+              "https://costaviva.org/dato-spot-envio-unico?modo=$MODO")
+            echo "Vuelta $vuelta: HTTP $code"; cat /tmp/resp.json; echo
+            { echo "### Dato de tu spot, envío único ($MODO), vuelta $vuelta: HTTP $code"; echo '```'; cat /tmp/resp.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$code" != "200" ]; then estado=1; break; fi
+            [ "$MODO" = "contar" ] && break
+            restantes=$(jq -r '.restantes // 0' /tmp/resp.json)
+            enviados=$(jq -r '.enviados // 0' /tmp/resp.json)
+            # Para cuando no quedan o cuando una vuelta no envía nada (no se
+            # repite en bucle a quien no se le puede enviar ahora).
+            if [ "$restantes" = "0" ] || [ "$enviados" = "0" ]; then break; fi
+            sleep 2
+          done
+          exit $estado

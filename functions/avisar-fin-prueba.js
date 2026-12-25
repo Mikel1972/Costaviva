@@ -7,6 +7,9 @@
 //
 //   alta    bienvenida, con la fecha en que acaba la prueba
 //   día 11  recordatorio: la prueba de Premium acaba el día 14
+//   día 12+ «El dato de tu spot» (2026-12-25, solo con DATO_SPOT_ACTIVO=true):
+//            el índice de pesca de su spot en los próximos días, una vez
+//            (app_metadata.dato_spot_prueba; dato-spot-envio-unico.js)
 //   día 14  sin suscripción → pasa al plan gratuito, con su email
 //            (perfiles.desactivado_en guarda cuándo)
 //
@@ -40,6 +43,8 @@ import { spotGratisActivo, emailOfertaSpotGratis, emailRecordatorioSpotGratis, n
 import { avisoMarBuenoActivo, TOKEN_RE as TOKEN_MAR_BUENO_RE } from "./_lib/mar-bueno.js";
 import { enlaceActivarMarBueno } from "./_lib/mar-bueno-si.js";
 import { htmlDesdeLineas, textoDesdeLineas } from "./_lib/email-html.js";
+import { datoSpotActivo } from "./_lib/dato-spot.js";
+import { ejecutarDatoSpot, LIMITE_CRON as LIMITE_DATO_SPOT } from "./dato-spot-envio-unico.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const LIMITE_POR_PASADA = 10;
@@ -332,7 +337,7 @@ export async function onRequestPost(context) {
     }
   }
 
-  const resultado = { bienvenidas: 0, recordados: 0, desactivados: 0, permanentes: 0, invitaciones: 0, recordatorios_spot: 0, fallos: 0 };
+  const resultado = { bienvenidas: 0, recordados: 0, dato_spot: 0, desactivados: 0, permanentes: 0, invitaciones: 0, recordatorios_spot: 0, fallos: 0 };
   const errores = [];
 
   // Un paso: pide la lista a Postgres, aplica la guarda de volumen si toca,
@@ -419,6 +424,30 @@ export async function onRequestPost(context) {
     contador: "recordados",
     campana: "recordatorio-prueba",
   });
+
+  // «El dato de tu spot» (2026-12-25, Mikel: «Monta el email con el dato de
+  // su spot»): del día 12 al fin de la prueba, una vez por cuenta. Apagado
+  // salvo DATO_SPOT_ACTIVO=true. Sus guardas (ciclo, volumen, marca tras
+  // Resend, de 9 a 21 h) viven en dato-spot-envio-unico.js; aquí, el aviso al
+  // admin si la guarda de volumen lo frena.
+  if (datoSpotActivo(env)) {
+    try {
+      const r = await ejecutarDatoSpot({ env, modo: "cron", origen: new URL(context.request.url).origin });
+      resultado.dato_spot = r.cuerpo?.enviados || 0;
+      resultado.fallos += r.cuerpo?.fallos || 0;
+      if (r.cuerpo?.error === "guarda de volumen") {
+        errores.push(`dato del spot: ${r.cuerpo.cuentas} cuentas, por encima del límite; no se ha enviado ninguno`);
+        await avisarAdmin("dato del spot de la prueba FRENADO", [
+          `La pasada iba a mandar «El dato de tu spot» a ${r.cuerpo.cuentas} cuentas de golpe (límite: ${LIMITE_DATO_SPOT}).`,
+          `No se ha enviado ninguno. Si son pruebas reales, usa el envío único (dato-spot-envio-unico.yml) o sube el límite en functions/dato-spot-envio-unico.js.`,
+        ]);
+      } else if (r.status !== 200 && r.cuerpo?.error) {
+        errores.push(`dato del spot: ${r.cuerpo.error}`);
+      }
+    } catch (e) {
+      errores.push(`dato del spot: ${String(e)}`);
+    }
+  }
 
   // Spot gratis (2026-12-24, migración 20261224120000): con
   // SPOT_GRATIS_ACTIVO=true el email del día 14 lleva la oferta «quédate un
