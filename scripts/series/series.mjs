@@ -32,6 +32,8 @@
 // Test: test/series-spots.test.js.
 
 import { gzipSync, gunzipSync } from "node:zlib";
+import "../../assets/js/caudal-nivel.js";
+import "../../assets/datos/caudal-normal.js";
 
 export const VERSION_SERIE = 1;
 export const ATRIBUCION = "Datos de mar: Generated using E.U. Copernicus Marine Service Information. Datos meteorológicos: MET Norway (CC BY 4.0, adaptados); ERA5, contiene información modificada del Servicio de Cambio Climático de Copernicus (C3S) (CC BY 4.0); rachas: ECMWF Open Data (CC BY 4.0). Turbidez y frentes: cálculo propio de Costaviva.";
@@ -273,10 +275,12 @@ export function fotoCaudales(caudales = {}, rios = []) {
   return { dia, fuera };
 }
 
-// Igual que categoriaCaudal() de index.html: sin umbral oficial, null.
-export function nivelCaudal(caudal, bajo, alto) {
-  if (!Number.isFinite(caudal) || bajo == null || alto == null) return null;
-  return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+// Nivel "bajo" | "normal" | "alto" | null (assets/js/caudal-nivel.js, la
+// regla de toda la app): frente al caudal normal histórico de ese mes
+// (assets/datos/caudal-normal.json, Anuario de Aforos del CEDEX); bajo/alto:
+// los niveles OFICIALES de aviso y alarma del SAIH.
+export function nivelCaudal(caudal, bajo, alto, clave = null, fecha = null) {
+  return globalThis.CaudalNivel.clasificar({ caudal, umbral_bajo: bajo, umbral_alto: alto }, { clave, fecha }).nivel;
 }
 
 // Lectura del río para un día: la foto de esa noche (series-spots.yml, antes del
@@ -298,15 +302,19 @@ export function caudalDeSpot({ slug, lat, lon }, fecha, porSpot, mesesRios) {
   const base = {
     nombre: r.rio, clave: r.clave,
     distancia_desembocadura_km: Number.isFinite(lat) && Number.isFinite(lon) ? +distanciaKm({ lat, lon }, r.boca).toFixed(2) : null,
-    caudal_m3s: null, nivel: null, umbral_bajo: null, umbral_alto: null, cambio_3d_m3s: null, fecha_lectura: null, sin_dato: null,
+    caudal_m3s: null, nivel: null, grado: null, aviso_oficial: null, base_m3s: null, base_fuente: null, veces_base: null,
+    umbral_bajo: null, umbral_alto: null, cambio_3d_m3s: null, fecha_lectura: null, sin_dato: null,
   };
   if (!r.clave) return { ...base, sin_dato: "sin aforo real" };
   const hoy = lecturaRio(r.clave, fecha, mesesRios);
   if (!hoy) return { ...base, sin_dato: "sin foto de ese día" };
   const antes = lecturaRio(r.clave, sumarDias(hoy.fecha, -3), mesesRios);
+  // Frente al caudal normal histórico de ese mes (caudal-nivel.js).
+  const c = globalThis.CaudalNivel.clasificar({ caudal: hoy.caudal, umbral_bajo: hoy.umbral_bajo, umbral_alto: hoy.umbral_alto }, { clave: r.clave, fecha: hoy.fecha });
   return {
     ...base,
-    caudal_m3s: hoy.caudal, nivel: nivelCaudal(hoy.caudal, hoy.umbral_bajo, hoy.umbral_alto),
+    caudal_m3s: hoy.caudal, nivel: c.nivel, grado: c.grado, aviso_oficial: c.oficial,
+    base_m3s: c.base_m3s, base_fuente: c.base_fuente, veces_base: c.veces,
     umbral_bajo: hoy.umbral_bajo ?? null, umbral_alto: hoy.umbral_alto ?? null,
     cambio_3d_m3s: antes && antes.fecha === sumarDias(hoy.fecha, -3) ? +(hoy.caudal - antes.caudal).toFixed(2) : null,
     fecha_lectura: hoy.fecha,

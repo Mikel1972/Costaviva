@@ -286,5 +286,14 @@
   "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 100 bpm, major key, a little more movement, steady soft pulse, no vocals",
   "duracion": 16.5,
   "fecha": "2026-12-25"
+ },
+ {
+  "reel": "2026-12-25-agua-dulce-costa-vasca",
+  "intento": 0,
+  "semilla": 484041049,
+  "animo": "base",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals",
+  "duracion": 36.0,
+  "fecha": "2026-12-25"
  }
 ]

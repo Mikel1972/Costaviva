@@ -1030,8 +1030,12 @@ async function pintarAvisosFicha(l, d) {
     items.push({ texto: esc(t(a.estado === "calor" ? "mapa.avisos_agua.calor" : "mapa.avisos_agua.frio", { anomalia: I18n.difTemp(Math.abs(a.anomalia)), dias: a.tope ? `${a.dias}+` : String(a.dias) })) });
   }
   const rio = d?.diarios?.rio || T.rioDeLugar(E.rios, E.caudales, fuente);
-  if (rio?.nivel === "alto" && Number.isFinite(rio.umbralAlto)) {
-    items.push({ texto: esc(t("mapa.avisos_agua.rio", { rio: rio.rio, caudal: `${I18n.num(rio.caudal)} m³/s`, umbral: `${I18n.num(rio.umbralAlto)} m³/s` })) });
+  // Río crecido (assets/js/caudal-nivel.js): frente a lo normal del río o,
+  // sin esa base, frente al nivel oficial alcanzado.
+  if (rio?.nivel === "alto") {
+    const caudal = `${I18n.num(rio.caudal)} m³/s`;
+    if (rio.veces_base != null) items.push({ texto: esc(t("mapa.avisos_agua.rio_base", { rio: rio.rio, caudal, veces: I18n.num(rio.veces_base, 0) })) });
+    else if (Number.isFinite(rio.umbralOficial ?? rio.umbralAlto)) items.push({ texto: esc(t("mapa.avisos_agua.rio", { rio: rio.rio, caudal, umbral: `${I18n.num(rio.umbralOficial ?? rio.umbralAlto)} m³/s` })) });
   }
   for (const z of zonasCercaDe(geo, l.lat, l.lon, { idioma }).slice(0, 3)) {
     const clave = `tabla.ficha.${z.sinPesca ? "zona" : "fondo"}_${z.dentro ? "dentro" : "cerca"}`;

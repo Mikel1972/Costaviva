@@ -140,8 +140,19 @@ test("meses a pedir: los de la racha (30 días) y los recientes", () => {
   assert.deepEqual(A.doisAviso(clima(), [mesDiario("2026-12", () => 1)]), ["10.48670/moi-00029", "10.48670/moi-00027"]);
 });
 
-test("río crecido: caudal real frente a su umbral alto; sin umbral, nada", () => {
-  assert.deepEqual(A.rioCrecido({ caudal: 90, umbralAlto: 60 }), { crecido: true, caudal_m3s: 90, umbral_alto_m3s: 60, veces: 1.5 });
+test("río crecido: frente al normal histórico del mes o a su nivel oficial; sin referencia, nada", () => {
+  // Sin normal histórico (río sin clave): solo el nivel oficial, sin grado.
+  assert.deepEqual(A.rioCrecido({ caudal: 90, umbralAlto: 60 }), {
+    crecido: true, grado: null, oficial: "alarma", caudal_m3s: 90, base_m3s: null, base_fuente: "oficial", veces_base: null,
+    umbral_alto_m3s: 60, veces: 1.5, umbral_oficial_m3s: 60,
+  });
+  // Pas el 23/12/2026: 132 m³/s; su diciembre normal (CEDEX) ~6,5, muy por debajo del aviso (251).
+  const pas = A.rioCrecido({ caudal: 132.01, umbralBajo: 251, umbralAlto: 374, slugCaudal: "pas" }, { fecha: "2026-12-23" });
+  assert.equal(pas.crecido, true);
+  assert.equal(pas.grado, "riada");
+  assert.equal(pas.oficial, null);
+  assert.equal(pas.base_fuente, "historico");
+  assert.equal(A.rioCrecido({ caudal: 7, umbralBajo: 251, umbralAlto: 374, slugCaudal: "pas" }, { fecha: "2026-12-20" }).crecido, false);
   assert.equal(A.rioCrecido({ caudal: 20, umbralAlto: 60 }).crecido, false);
   assert.equal(A.rioCrecido({ caudal: 20, umbralAlto: null }), null);
   assert.equal(A.rioCrecido({ caudal: null, umbralAlto: 60 }), null);
