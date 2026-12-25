@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-25T12:07:56.953Z",
- "lineasHistorial": 20125,
+ "fecha": "2026-12-25T12:38:03.381Z",
+ "lineasHistorial": 20135,
  "etiquetas": 3395,
  "etiquetasClaude": 530,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.205
   },
   "zarautz/dinamico": {
-   "a": 2.4495,
+   "a": 2.4504,
    "p": 0.5,
-   "n": 1866,
+   "n": 1867,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 69,
    "franjasClaude": [
@@ -125,7 +125,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.195
+   "correlacion": 0.194
   },
   "zumaia/c": {
    "a": 1.7158,
@@ -167,9 +167,9 @@
    "correlacion": 0.051
   },
   "deba/rompiente": {
-   "a": 2.4151,
+   "a": 2.4161,
    "p": 0.5,
-   "n": 621,
+   "n": 622,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -316,9 +316,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0412,
+   "a": 2.0425,
    "p": 0.5,
-   "n": 297,
+   "n": 298,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -332,11 +332,11 @@
     "2026-12-20T12"
    ],
    "dias": 54,
-   "hMin": 0.28,
+   "hMin": 0.25,
    "hMax": 4.51,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.032
+   "correlacion": -0.029
   },
   "berria/dinamico": {
    "a": 2.0456,
@@ -392,9 +392,9 @@
    "correlacion": -0.086
   },
   "orio/principal": {
-   "a": 2.1611,
+   "a": 2.1602,
    "p": 0.5,
-   "n": 188,
+   "n": 189,
    "nEtiquetas": 53,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -436,9 +436,9 @@
    "correlacion": 0.408
   },
   "zarautz/principal": {
-   "a": 1.8097,
+   "a": 1.8116,
    "p": 0.5,
-   "n": 165,
+   "n": 166,
    "nEtiquetas": 54,
    "nEtiquetasClaude": 4,
    "franjasClaude": [
@@ -450,7 +450,7 @@
    "dias": 48,
    "hMin": 0.27,
    "hMax": 6.49,
-   "errorRel": 0.999,
+   "errorRel": 0.998,
    "pocosDatos": false,
    "correlacion": 0.044
   },
@@ -633,16 +633,16 @@
    "sustituye": true,
    "motivo": "53 etiquetas",
    "ruido": {
-    "ruido": 0.726,
-    "pares": 74
+    "ruido": 0.725,
+    "pares": 75
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.571,
-    "pares": 1085
+    "ruido": 0.572,
+    "pares": 1086
    }
   },
   "getaria": {
@@ -665,8 +665,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.762,
-    "pares": 216
+    "ruido": 0.772,
+    "pares": 217
    }
   },
   "mutriku": {
@@ -713,8 +713,8 @@
    "sustituye": true,
    "motivo": "95 etiquetas",
    "ruido": {
-    "ruido": 0.585,
-    "pares": 101
+    "ruido": 0.553,
+    "pares": 102
    }
   },
   "nz-napier": {
@@ -744,10 +744,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 176,
+   "n": 177,
    "suficiente": true,
-   "lineas": 0.007,
-   "cerca": 0.115
+   "lineas": 0.01,
+   "cerca": 0.106
   },
   "sopelana": {
    "n": 124,
@@ -774,10 +774,10 @@
    "cerca": -0.257
   },
   "zumaia": {
-   "n": 55,
+   "n": 56,
    "suficiente": false,
-   "lineas": 0.137,
-   "cerca": -0.064
+   "lineas": 0.121,
+   "cerca": -0.044
   },
   "nz-napier": {
    "n": 33,
@@ -798,10 +798,10 @@
    "cerca": -0.152
   },
   "orio": {
-   "n": 36,
+   "n": 37,
    "suficiente": false,
-   "lineas": 0.356,
-   "cerca": -0.203
+   "lineas": 0.365,
+   "cerca": -0.198
   },
   "bakio": {
    "n": 97,
@@ -810,10 +810,10 @@
    "cerca": -0.14
   },
   "donostia": {
-   "n": 23,
+   "n": 24,
    "suficiente": false,
-   "lineas": -0.375,
-   "cerca": 0.586
+   "lineas": -0.412,
+   "cerca": 0.555
   },
   "getaria": {
    "n": 3,
