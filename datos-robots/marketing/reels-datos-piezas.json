@@ -488,5 +488,20 @@
   "issue": 1098,
   "creadoEn": "2026-12-24T23:52:28.672Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20261228-reel-datos-sst-nz-canterbury",
+  "formato": "sst",
+  "zona": "nz-canterbury",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "cambio",
+  "fecha": "2026-12-28",
+  "hora": "19:30",
+  "duracionS": 16.5,
+  "fichero": "assets/marketing/reels/datos/2026-12-28-sst-nz-canterbury.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-25T00:04:38.487Z",
+  "modo": "secuencia"
  }
 ]
