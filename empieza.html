@@ -63,11 +63,13 @@
   .ya { margin-top: 22px; text-align: center; font-size: 15px; }
   .ya a { color: var(--blanco); font-weight: 700; }
   /* «Hoy en tu zona» (2026-12-19): esqueleto con alto fijo, sin saltos al rellenar. */
-  .hoy { background: var(--mar-2); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
+  .hoy { background: var(--mar-2); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; }
   .hoy h2 { font-family: var(--f-titulo); font-size: 20px; margin: 0; }
   .hoy-para { margin: 2px 0 10px; min-height: 1.4em; color: var(--gris-mar); font-size: 14px; }
-  .hoy dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .hoy dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
   .hoy dt { color: var(--gris-mar); font-size: 13px; }
+  .hoy .hoy-ancho { grid-column: 1 / -1; }
+  .hoy .hoy-ancho dd { font-size: 16px; }
   .hoy dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.3; min-height: 1.3em; }
   .hoy dd.esqueleto { border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(255,255,255,.18), rgba(255,255,255,.08)); background-size: 200% 100%; animation: brillo 1.2s linear infinite; }
   @keyframes brillo { to { background-position: -200% 0; } }
@@ -95,7 +97,7 @@
   .hoy-gps-nota { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 400; }
   .hoy-gps-nota:empty { display: none; }
   .hoy-cambiar select { min-height: 44px; font: inherit; border-radius: 10px; padding: 0 10px; max-width: 100%; }
-  .hoy-fuente { margin: 10px 0 0; color: var(--gris-mar); font-size: 12px; line-height: 1.4; }
+  .hoy-fuente { margin: 8px 0 0; color: var(--gris-mar); font-size: 12px; line-height: 1.4; }
   /* Página de aterrizaje de los reels (2026-12-24, Mikel): primero el dato
      (índice de la especie del reel, los «¿Salgo?» de la zona) y debajo el
      alta en un solo paso, como /login?alta=1: Google grande, el email debajo
@@ -113,7 +115,8 @@
   .hoy-indice-hora { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
   .hoy-indice-hora:empty { display: none; }
   .hoy-indice ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-  .hoy-indice li { background: none; padding: 0; border-radius: 0; font-size: 14px; color: var(--gris-mar); line-height: 1.35; }
+  /* Un motivo, una línea (2026-12-25): uno largo no empuja el alta bajo el pliegue. */
+  .hoy-indice li { background: none; padding: 0; border-radius: 0; font-size: 14px; color: var(--gris-mar); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hoy-lista { margin: 12px 0 0; }
   .hoy-lista[hidden] { display: none; }
   .hoy-lista-titulo { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--gris-mar); }
@@ -173,11 +176,15 @@
       <p class="hoy-indice-hora" id="hoyIndiceHora"></p>
       <ul id="hoyIndiceMotivos"></ul>
     </div>
+    <!-- Los dos datos cortos arriba, en dos columnas; la ola y las mareas,
+         de lado a lado (2026-12-25): en media columna «Pleamar 20:10 ·
+         Bajamar mañana 01:15» ocupaba 3 líneas y por la tarde Google caía
+         bajo el pliegue del móvil. -->
     <dl>
-      <div><dt data-i18n="empieza.hoy.ola">Ola</dt><dd id="hoyOla" class="esqueleto"></dd></div>
-      <div><dt data-i18n="empieza.hoy.viento">Viento</dt><dd id="hoyViento" class="esqueleto"></dd></div>
-      <div><dt data-i18n="empieza.hoy.marea">Próximas mareas</dt><dd id="hoyMarea" class="esqueleto"></dd></div>
       <div><dt data-i18n="empieza.hoy.estado">Estado del mar</dt><dd id="hoyEstado" class="esqueleto"></dd></div>
+      <div><dt data-i18n="empieza.hoy.viento">Viento</dt><dd id="hoyViento" class="esqueleto"></dd></div>
+      <div class="hoy-ancho"><dt data-i18n="empieza.hoy.ola">Ola</dt><dd id="hoyOla" class="esqueleto"></dd></div>
+      <div class="hoy-ancho"><dt data-i18n="empieza.hoy.marea">Próximas mareas</dt><dd id="hoyMarea" class="esqueleto"></dd></div>
     </dl>
     <!-- Los «¿Salgo?» de la zona del reel, del mejor mar al peor. -->
     <div class="hoy-lista" id="hoyLista" hidden>
