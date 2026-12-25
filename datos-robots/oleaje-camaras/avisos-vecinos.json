@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-25T15:38:30.080Z",
+ "actualizado": "2026-12-25T17:37:53.899Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,33 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T15:00",
-   "antes": 0.9,
-   "referencia": 0.8,
-   "visto": "2026-12-18T17:37:34.153Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T15:00",
-   "antes": 1.9,
-   "referencia": 1.7,
-   "visto": "2026-12-18T17:37:34.153Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T15:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-12-18T17:37:34.153Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
