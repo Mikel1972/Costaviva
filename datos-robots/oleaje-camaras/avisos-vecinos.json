@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-25T12:39:52.520Z",
+ "actualizado": "2026-12-25T13:10:29.924Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "zarautz",
-   "alto": 0,
-   "bajo": 3,
-   "spots": [
-    "zarautz"
-   ]
-  },
   {
    "clave": "castrourdiales",
    "alto": 1,
@@ -20,42 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-18T21:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-12-18T12:40:30.824Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T12:00",
-   "antes": 1.7,
-   "referencia": 1.5,
-   "visto": "2026-12-18T12:40:30.824Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-12-18T15:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-18T12:40:30.824Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-18T18:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-18T12:40:30.824Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",

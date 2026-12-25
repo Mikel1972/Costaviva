@@ -1,69 +1,15 @@
 {
- "generado": "2026-12-25T12:39:55.295Z",
+ "generado": "2026-12-25T13:10:33.774Z",
  "tolerancia": 0.3,
  "resumen": {
   "examenes": 768,
-  "suspensos": 14
+  "suspensos": 13
  },
  "suspensos24h": [],
  "suspendidas": [
   "sopelana"
  ],
  "camaras": {
-  "bakio": {
-   "spot": "bakio",
-   "examenes": 67,
-   "suspensos": 5,
-   "errorMedio": 0.19,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T13:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-19T12:40:02.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 1.75
-    },
-    {
-     "fecha": "2026-12-19T13:10:02.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 2.75
-    },
-    {
-     "fecha": "2026-12-20T11:29:16.609+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.7,
-      8
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-20T16:07:47.108+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.5,
-      7.8
-     ],
-     "error": 0
-    }
-   ]
-  },
   "nz-riverton": {
    "spot": "nz-riverton",
    "examenes": 18,
@@ -174,20 +120,11 @@
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 54,
+   "examenes": 55,
    "suspensos": 6,
-   "errorMedio": 0.42,
+   "errorMedio": 0.41,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-23T13:00:39.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-23T13:32:46.000Z",
      "banda": "<0.5",
@@ -221,6 +158,15 @@
      "mostrado": [
       0.4,
       0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-25T13:00:24.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
      ],
      "error": 0
     }
@@ -275,6 +221,60 @@
      "mostrado": [
       0.2,
       0.3
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "bakio": {
+   "spot": "bakio",
+   "examenes": 66,
+   "suspensos": 4,
+   "errorMedio": 0.19,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T13:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-19T12:40:02.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 1.75
+    },
+    {
+     "fecha": "2026-12-19T13:10:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 2.75
+    },
+    {
+     "fecha": "2026-12-20T11:29:16.609+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.7,
+      8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-20T16:07:47.108+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.5,
+      7.8
      ],
      "error": 0
     }
