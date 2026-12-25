@@ -10914,3 +10914,10 @@ Datos: `camaras-estado.json` de 2026-12-25T03:03Z (fresco). En rojo: Westport NZ
 - **nerja-balcon**: oembed de YouTube da 200 aunque el directo terminó (no sirve como prueba). Sustituta no buscada esta pasada.
 - Para la siguiente: buscar sustituta de Nerja y decidir la retirada de las dos Windy si siguen inactivas.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-25 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (migraciones / afloramiento y capturas)
+- Factor de hoy: afloramiento y capturas de pelágicos en la costa ibérica atlántica (una búsqueda web; sin petición HTTP de verificación a los textos completos).
+- Solo resultados de resumen (no verificados con el texto): Robles et al. 1992 (ICES, reclutamiento de sardina y afloramiento, escala anual); un estudio del CSIC sobre desembarcos de sardina en el mar de Alborán y viento local (79 % de la varianza con 3 variables y retardo de un año; otra zona); MEPS 2004 (desembarcos del NO ibérico y ciclo solar, escala de décadas); Ferreira et al. 2024, MEPS, abierto (reclutamiento de anchoa vs. índices de afloramiento, solo resumen).
+- Conclusión: todo son series anuales de desembarcos o reclutamiento de pesca comercial, no sirven para una regla horaria del índice de pesca desde costa. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
+- Pendiente para otro viernes: migraciones de bonito, jurel y caballa (fuentes AZTI/IEO abiertas); la luna sigue pendiente de artículos de Scientia Marina o IPMA.
+Firmado: robot buscador de fuentes (rutina), 2026-12-25 05:55 UTC.
