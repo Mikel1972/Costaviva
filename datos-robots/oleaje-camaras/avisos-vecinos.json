@@ -1,71 +1,17 @@
 {
- "actualizado": "2026-12-25T21:37:48.304Z",
+ "actualizado": "2026-12-25T22:07:42.423Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "castrourdiales",
    "alto": 3,
-   "bajo": 1,
+   "bajo": 0,
    "spots": [
     "castrourdiales"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 1.2,
-   "referencia": 1.1,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 2.6,
-   "referencia": 2.3,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 1.2,
-   "referencia": null,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
-  {
-   "slug": "donostia",
-   "camara": "donostia",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 1.1,
-   "referencia": 1,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T03:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 0.8,
-   "referencia": 0.7,
-   "visto": "2026-12-18T21:38:01.940Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
