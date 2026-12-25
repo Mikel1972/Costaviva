@@ -87,3 +87,12 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente.
 - KPIs: país en foco España; paso más en rojo, altas (visita → alta). Evaluación de cambios anteriores: ninguno evaluable. Cambios nuevos: ninguno (el problema sigue sin parecer de texto). Aviso bajo el suelo vigente: ya hay propuesta costaviva-kpis-bajo-suelo (medir clics al botón de prueba gratis por página antes de tocar textos).
 - Esperado próxima pasada: primeros s1 de /spots y /especies; 115 indexadas o más; "Descubierta" a la baja.
+
+## 2026-12-25 06:4x UTC (viernes)
+- Aviso: SEO_ESTADO.md es del 2026-12-22 10:38 UTC (no de hoy). Indexadas 214 de 300 inspeccionadas (71 %; antes 115 el 27-nov), sitemap 1736 URLs; 58 "Descubierta: sin indexar" y 28 "Google no reconoce esta URL"; 86 sin rastrear nunca. Google, 28 días: 251 clics, 29.171 impresiones, CTR 0,9 %, posición 15,7 (últimos 7 días: 89 clics y 10.086 impresiones frente a 79 y 8.775).
+- País priorizado: España (más impresiones y huecos; PT y NZ sin huecos trabajables que no sean técnicas).
+- PARTE C: ningún cambio. Los huecos con más puntuación están congelados o ya trabajados: /mareas/malaga cae bajo la plantilla de mareas (mareas-plural, aún pendiente) y los títulos de 28 páginas cambiaron ayer (titulos-gsc-dic, 24-dic); /especies/lubina y calamar llevan el cambio del 23-oct; /especies/denton, abade, chopa, bicuda y /aprende/equipo-jigging: tocarlas ahora sin una medida clara solo mezclaría efectos con el lote de ayer; se dejan para después del 7-ene.
+- Veredictos: 23-oct mejora; 12-oct, 20-nov y 24-nov siguen pendientes. Nada que revertir.
+- PARTE A y B: ninguna; sin datos que lo justifiquen (día festivo, y el cambio global de títulos de ayer aún sin medir).
+- PARTE D (DeepL) y F: día 25, no aplican. KPIs y lote: solo martes. "Pedir indexación (Mikel)": no hay lote fusionado esta semana que pedir.
+- Esperado próxima pasada: primeros datos de los títulos del 24-dic; indexadas 214 o más; "Descubierta" a la baja.
