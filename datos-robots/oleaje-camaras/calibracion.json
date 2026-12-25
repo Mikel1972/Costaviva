@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-25T13:38:11.775Z",
- "lineasHistorial": 20156,
+ "fecha": "2026-12-25T14:08:06.250Z",
+ "lineasHistorial": 20167,
  "etiquetas": 3400,
  "etiquetasClaude": 535,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4527,
+   "a": 2.4534,
    "p": 0.5,
-   "n": 1870,
+   "n": 1871,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 70,
    "franjasClaude": [
@@ -143,9 +143,9 @@
    "correlacion": -0.349
   },
   "zumaia/a": {
-   "a": 2.6748,
+   "a": 2.6688,
    "p": 0.5,
-   "n": 184,
+   "n": 185,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 13,
    "franjasClaude": [
@@ -166,7 +166,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.052
+   "correlacion": 0.051
   },
   "deba/rompiente": {
    "a": 2.4161,
@@ -319,9 +319,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0437,
+   "a": 2.0462,
    "p": 0.5,
-   "n": 299,
+   "n": 300,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -339,12 +339,12 @@
    "hMax": 4.51,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.027
+   "correlacion": -0.024
   },
   "berria/dinamico": {
-   "a": 2.0455,
+   "a": 2.0454,
    "p": 0.5,
-   "n": 951,
+   "n": 952,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 36,
    "franjasClaude": [
@@ -660,8 +660,8 @@
    "sustituye": true,
    "motivo": "49 etiquetas",
    "ruido": {
-    "ruido": 0.684,
-    "pares": 59
+    "ruido": 0.659,
+    "pares": 60
    }
   },
   "deba": {
@@ -753,10 +753,10 @@
    "cerca": 0.106
   },
   "sopelana": {
-   "n": 125,
+   "n": 126,
    "suficiente": true,
-   "lineas": -0.154,
-   "cerca": -0.019
+   "lineas": -0.163,
+   "cerca": -0.014
   },
   "castrourdiales": {
    "n": 55,
@@ -777,10 +777,10 @@
    "cerca": -0.257
   },
   "zumaia": {
-   "n": 58,
+   "n": 59,
    "suficiente": false,
-   "lineas": 0.129,
-   "cerca": -0.012
+   "lineas": 0.126,
+   "cerca": 0.002
   },
   "nz-napier": {
    "n": 33,
