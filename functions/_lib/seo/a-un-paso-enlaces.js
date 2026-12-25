@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-19). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-22). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -23,14 +23,14 @@ export const A_UN_PASO = [
   "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
-  "ruta": "/en/tides/nz-new-plymouth",
-  "idioma": "en",
-  "texto": "New Plymouth (Port Taranaki) tides"
- },
- {
   "ruta": "/en/tides/nz-kaka-point",
   "idioma": "en",
   "texto": "Kaka Point (Catlins) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-new-plymouth",
+  "idioma": "en",
+  "texto": "New Plymouth (Port Taranaki) tides"
  },
  {
   "ruta": "/en/tides/nz-karitane",
@@ -38,14 +38,14 @@ export const A_UN_PASO = [
   "texto": "Karitane tides"
  },
  {
-  "ruta": "/en/tides/nz-kaikoura",
-  "idioma": "en",
-  "texto": "Kaikoura tides"
- },
- {
   "ruta": "/en/tides/nz-half-moon-bay",
   "idioma": "en",
   "texto": "Half Moon Bay (Bucklands Beach) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-kaikoura",
+  "idioma": "en",
+  "texto": "Kaikoura tides"
  },
  {
   "ruta": "/en/tides/nz-kaiteriteri",
@@ -53,28 +53,28 @@ export const A_UN_PASO = [
   "texto": "Kaiteriteri tides"
  },
  {
-  "ruta": "/en/tides/nz-mangawhai-heads",
-  "idioma": "en",
-  "texto": "Mangawhai Heads tides"
- },
- {
   "ruta": "/en/tides/nz-manukau-heads",
   "idioma": "en",
   "texto": "Manukau Heads (Awhitu) tides"
  },
  {
-  "ruta": "/en/species/calamar",
+  "ruta": "/en/tides/nz-mangawhai-heads",
   "idioma": "en",
-  "texto": "European squid"
+  "texto": "Mangawhai Heads tides"
  },
  {
-  "ruta": "/en/spots/region/portugal",
+  "ruta": "/en/tides/nz-lyttelton",
   "idioma": "en",
-  "texto": "Fishing in Portugal"
+  "texto": "Lyttelton tides"
  },
  {
   "ruta": "/en/tides/nz-russell",
   "idioma": "en",
   "texto": "Russell (Bay of Islands) tides"
+ },
+ {
+  "ruta": "/en/species/calamar",
+  "idioma": "en",
+  "texto": "European squid"
  }
 ];
