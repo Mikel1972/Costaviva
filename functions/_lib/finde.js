@@ -115,19 +115,20 @@ export function mareasDelDia(horas, fecha) {
     const tipo = b > a && b >= c ? "pleamar" : b < a && b <= c ? "bajamar" : null;
     if (!tipo) continue;
     const v = vertice(a, b, c);
-    out.push({ tipo, hora: sumarMinutos(h.hora, v?.desfaseMin || 0).slice(11, 16) });
+    const exacta = sumarMinutos(h.hora, v?.desfaseMin || 0);
+    // Un extremo de las 00:xx que el ajuste al minuto lleva al día anterior
+    // (o de las 23:xx al siguiente) es de ese otro día.
+    if (exacta.slice(0, 10) !== fecha) continue;
+    out.push({ tipo, hora: exacta.slice(11, 16) });
   }
   return out;
 }
 
-// Resumen del finde de un spot. spotPrev: el spot de /prevision (abrigo,
-// cámara, turbidez); marino/tiempo: las respuestas de /meteo/*;
-// especiesDatos: especies.json (solo con conPesca). semana: el sábado.
-export function resumenFinde({ spot, spotPrev = null, marino, tiempo, especiesDatos = null, conPesca = false, semana, turbidez = null, caudalRio = null, tipoFondoEntrada = null, batimetria = null }) {
-  const base = { ...spot, ...(spotPrev || {}), slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon };
-  const horas = serieHorariaSpot(base, marino, tiempo);
-  if (!horas.length) return null;
-  // Lo que el índice de mar necesita y serieHorariaSpot no trae.
+// Índice de mar (assets/js/indice-mar.js, la fórmula de la app) de cada hora
+// de la serie de serieHorariaSpot, con lo que esa serie no trae (mar abierto,
+// periodo, mar de fondo, dirección de la ola). Lo comparte el email «El dato
+// de tu spot» (functions/_lib/dato-spot.js).
+export function indicesMarPorHora(horas, marino) {
   const extra = {};
   (marino?.hourly?.time || []).forEach((t, i) => {
     extra[t] = {
@@ -138,13 +139,23 @@ export function resumenFinde({ spot, spotPrev = null, marino, tiempo, especiesDa
       dirOla: marino.hourly.wave_direction?.[i] ?? null,
     };
   });
-  const mar = horas.map((h) => {
+  return horas.map((h) => {
     const x = extra[h.hora] || {};
     return globalThis.IndiceMar.calcular({
       ola: h.ola, olaReferencia: x.abierto, periodo: x.periodo, fondoAltura: x.fondo, fondoPeriodo: x.fondoT,
       viento: h.viento, dirOla: x.dirOla, dirViento: h.vientoDir,
     });
   });
+}
+
+// Resumen del finde de un spot. spotPrev: el spot de /prevision (abrigo,
+// cámara, turbidez); marino/tiempo: las respuestas de /meteo/*;
+// especiesDatos: especies.json (solo con conPesca). semana: el sábado.
+export function resumenFinde({ spot, spotPrev = null, marino, tiempo, especiesDatos = null, conPesca = false, semana, turbidez = null, caudalRio = null, tipoFondoEntrada = null, batimetria = null }) {
+  const base = { ...spot, ...(spotPrev || {}), slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon };
+  const horas = serieHorariaSpot(base, marino, tiempo);
+  if (!horas.length) return null;
+  const mar = indicesMarPorHora(horas, marino);
   const dias = [semana, sumarDias(semana, 1)];
   const idxLuz = horas.map((h, i) => [h, i])
     .filter(([h]) => dias.includes(h.hora.slice(0, 10)) && Number(h.hora.slice(11, 13)) >= HORAS_BLOQUE[0] && Number(h.hora.slice(11, 13)) < HORAS_BLOQUE.at(-1) + 3)
@@ -307,9 +318,9 @@ export function enlaceSpot(slug, canal = "email") {
   return SLUG_RE.test(String(slug || "")) ? `${ORIGEN}/?spot=${encodeURIComponent(slug)}&${utm}` : `${ORIGEN}/?${utm}`;
 }
 
-const colorMar = (v) => globalThis.NivelIndice.colorNivel(globalThis.NivelIndice.nivelMar(v));
-const colorPesca = (v) => globalThis.NivelIndice.colorNivel(globalThis.NivelIndice.nivelPesca(v));
-const pastilla = (v, color) => `<span style="display:inline-block;min-width:30px;padding:3px 6px;border-radius:8px;background:${color};color:#0A1745;font:800 14px/1.2 Arial,Helvetica,sans-serif;text-align:center;">${v}</span>`;
+export const colorMar = (v) => globalThis.NivelIndice.colorNivel(globalThis.NivelIndice.nivelMar(v));
+export const colorPesca = (v) => globalThis.NivelIndice.colorNivel(globalThis.NivelIndice.nivelPesca(v));
+export const pastilla = (v, color) => `<span style="display:inline-block;min-width:30px;padding:3px 6px;border-radius:8px;background:${color};color:#0A1745;font:800 14px/1.2 Arial,Helvetica,sans-serif;text-align:center;">${v}</span>`;
 
 // { asunto, html, texto, cabeceras }. token null = envío de prueba (sin baja
 // personal: lleva la página de la cuenta).

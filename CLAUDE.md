@@ -6,6 +6,65 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## El dato de tu spot: email del día 12 de la prueba (2026-12-25, Mikel: «Monta el email con el dato de su spot»; APAGADO hasta que lo encienda)
+
+De las 33 cuentas que acaban la prueba entre el 26/12 y el 5/1, 0 suscritas:
+24 solo usaron la app el día del alta, 7 guardaron un favorito y ninguna
+apuntó capturas. El email les lleva el valor: el índice de pesca de su spot.
+Sin IA, sin APIs de pago, sin SQL nuevo (app_metadata), nunca Open-Meteo.
+
+- **Lógica pura**: `functions/_lib/dato-spot.js` (es/en/pt). **Spot, en este
+  orden**: 1) primer favorito (`spots_favoritos`, fijo o propio); 2) primer
+  spot propio de costa (`spots_usuario`); 3) zona de la campaña del alta
+  (`origen_altas.campana` o `user_metadata.origen.campana`:
+  `reel-lubina-costa-vasca` → `spotDeZona` de /hoy-especie, con la especie
+  del reel si está de temporada); 4) región de la base (spot fijo ≤ 150 km)
+  o, sin base, la del idioma (pt → Portugal, es → Costa vasca; en inglés,
+  ninguna: no se envía). Solo España y Portugal. En 3 y 4 dice «Spot con
+  mejor mar en <zona>» y el botón «Ver el spot en la app»; **nunca «tu
+  spot»** si lo elegimos nosotros.
+- **Contenido**: mañana y los dos días siguientes (hora del spot), por día la
+  mejor hora de luz (6-21 h) con el mar ≥ 50: pesca 0-100 con nivel
+  (buena/normal/tranquila), especie, mar (perfecta/con ojo), ola, viento y
+  mareas; sin ninguna hora así, «Mar movida todo el día: buen día para
+  preparar la próxima salida». Los motivos ▲ (solo los que suben) de
+  `respuestaHoyEspecie` a la mejor hora del mejor día. **Mismas cuentas que la
+  app**: `serieHorariaSpot`, `indicesMarPorHora` (sacada de `resumenFinde`
+  sin cambiarla), `puntuacionesPorHora`, `mareasDelDia` (desde hoy descarta
+  el extremo de las 00:xx que el ajuste al minuto pasaba al día anterior;
+  también en el finde) y `consultasFinde`. Asunto: «Este finde en Getxo: buen
+  día para pescar lubina el sábado» (pesca ≥ 60) o «Getxo: el martes a las
+  8:00, la mejor hora para pescar lubina». Botón grande a `/?spot=<slug>`
+  (spot propio: `/tabla`), utm `dato-spot-prueba`. Línea suave: «Tu prueba
+  termina el X. Después puedes seguir gratis con un spot para siempre, o con
+  Premium…» (sin `SPOT_GRATIS_ACTIVO`: «…gratis con el mapa, las mareas y
+  las condiciones básicas…») y «Ver los planes». **Solo en positivo**: el
+  test prohíbe «pierdes», «se acaba», «caduca», cuentas atrás, «no salgas»…
+- **Red**: `functions/dato-spot-envio-unico.js` (`ejecutarDatoSpot`). Lee la
+  API de admin de Auth + `perfiles` (`select=*`), `suscripciones`,
+  `accesos_permanentes`, `invitaciones` (100 % canjeadas), favoritos, spots
+  propios y `origen_altas`. Nunca: email sin confirmar, suscriptor o
+  ex-suscriptor, admin y alias, acceso permanente, invitación del 100 %,
+  `desactivado_en`, bajas de cualquier email nuestro; y, justo antes de
+  enviar, `fin_prueba_fuera_de_ciclo()` y relee la marca. Marca
+  `app_metadata.dato_spot_prueba` SOLO tras Resend 2xx (E8). Log y respuesta:
+  solo recuentos e ids.
+- **Automático** (paso de `avisar-fin-prueba.js`, cron de siempre): desde el
+  día 12 hasta el fin de la prueba (`desactivar_previsto_en` o día 14), de
+  9:00 a 20:59 de Madrid, lotes de 2; **solo con `DATO_SPOT_ACTIVO=true`**
+  (apagado: ni lee la lista). Más de 10 pendientes: no envía ninguno, rojo y
+  email al admin.
+- **Envío único** (`dato-spot-envio-unico.yml`, solo a mano): `contar` (cuántas
+  y de dónde sale su spot: favorito/propio/campana/region/sin_spot) → `enviar`
+  escribiendo «enviar»; pruebas que acaban en ≤ 10 días; lotes de 4 en bucle
+  mientras queden; guarda de 80. Misma marca: no repite con el cron.
+- **Encenderlo** (Mikel, tras ver la vista previa): envío único (contar →
+  enviar) y/o `DATO_SPOT_ACTIVO=true` en Cloudflare Pages Production +
+  redeploy (trampa 1).
+- Tests: `test/dato-spot.test.js` (tests.yml) y
+  `test/navegador/emails-dato-spot.test.mjs` (capturas con
+  `CAPTURAS_DATO_SPOT=<carpeta>`); datos inventados en `test/datos-dato-spot.mjs`.
+
 ## Caudal de los ríos frente a su normal histórico (2026-12-25, riada del 21-23/12; Mikel: «no me valen los últimos 30 días»)
 
 Los `umbralBajo`/`umbralAlto` del SAIH del Cantábrico son sus niveles de
