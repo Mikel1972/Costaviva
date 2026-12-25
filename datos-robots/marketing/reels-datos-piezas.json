@@ -503,5 +503,22 @@
   "issue": 1100,
   "creadoEn": "2026-12-25T00:04:38.487Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20261230-reel-datos-temporal-galicia-coruna",
+  "formato": "temporal",
+  "zona": "galicia-coruna",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "pico",
+  "fecha": "2026-12-30",
+  "hora": "12:00",
+  "duracionS": 16.5,
+  "pico": "2026-12-31",
+  "clave": "2026-12-31",
+  "fichero": "assets/marketing/reels/datos/2026-12-30-temporal-galicia-coruna.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-25T12:19:47.719Z",
+  "modo": "disparador"
  }
 ]
