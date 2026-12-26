@@ -178,3 +178,14 @@ export function avisoContador(s) {
   if (!s?.extra || !(n(s.altas) > 0) || n(s.paso_alta_enlace) > 0) return [];
   return [`  - ⚠️ ${n(s.altas)} altas y el contador de altas completadas (paso_alta_enlace) a 0: revisa contarAltaHecha de login.html y visita.js.`];
 }
+
+// «Fin de prueba: qué hacen» (2026-12-26, Mikel): UNA línea en el email, con
+// los recuentos de _lib/fin-prueba-resultado.js (leerFinPrueba); el detalle y
+// las 8 semanas, en admin.html. Solo números.
+export function lineaFinPrueba(r) {
+  const titulo = "- Fin de prueba: qué hacen";
+  if (r?.estado !== "ok") return `${titulo}: sin datos (${MOTIVO[r?.estado] || MOTIVO.fallo}).`;
+  if (!r.total) return `${titulo}: aún ninguna prueba acabada.`;
+  const de = (k) => `${n(r[k])} (${pct(n(r[k]), r.total)})`;
+  return `${titulo} (${r.total} pruebas acabadas): pagan ${de("pagan")} · se quedan en gratis ${de("gratis")} · rechazan ${de("rechazan")} · pendientes (<${r.dias_decidir} días) ${de("pendientes")}. Por semanas, en el panel de admin.`;
+}

@@ -12,6 +12,7 @@
 import { requireAdmin, SUPABASE_URL } from "./_lib/admin.js";
 import { resumenAdmin } from "./_lib/admin-resumen.js";
 import { fetchConTiempo } from "./_lib/fetch-con-tiempo.js";
+import { leerFinPrueba } from "./_lib/fin-prueba-resultado.js";
 
 const PAGINA = 1000;
 const MAX_PAGINAS = 20;
@@ -45,13 +46,18 @@ export async function onRequestGet({ request, env }) {
   if (!key) return json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY.", codigo: "sin_configurar" }, 501);
   try {
     const [perfiles, admins, permanentes, invitaciones, subs] = await Promise.all([
-      leerTodo(key, "perfiles", "id,email,creado_en,desactivado_en", "&order=creado_en.asc"),
+      // select=*: «Fin de prueba: qué hacen» usa spot_gratis_elegido_en y las
+      // columnas *_baja_en; las que aún no existan simplemente no vienen.
+      leerTodo(key, "perfiles", "*", "&order=creado_en.asc"),
       leerTodo(key, "administradores", "user_id"),
       leerTodo(key, "accesos_permanentes", "email"),
       leerTodo(key, "invitaciones", "user_id,descuento", "&user_id=not.is.null"),
       leerTodo(key, "suscripciones", "user_id,estado,primer_pago_en,metodo_pago,periodo_actual_fin,actualizado_en"),
     ]);
-    return json({ ...resumenAdmin({ perfiles, admins, permanentes, invitaciones, subs }), generado_en: new Date().toISOString() });
+    // «Fin de prueba: qué hacen» (2026-12-26): si falla, sale con su estado
+    // y los cuatro números de arriba siguen.
+    const fin_prueba = await leerFinPrueba(env, { base: { perfiles, admins, permanentes, invitaciones, subs } });
+    return json({ ...resumenAdmin({ perfiles, admins, permanentes, invitaciones, subs }), fin_prueba, generado_en: new Date().toISOString() });
   } catch (e) {
     // El detalle solo al log (trampa 3).
     console.error("admin-resumen:", e);
