@@ -313,5 +313,14 @@
   "caption": "ACE-Step suave (run 51929102914, track 3)",
   "duracion": 35.0,
   "fecha": "2026-12-26"
+ },
+ {
+  "reel": "despues-temporal",
+  "intento": 2,
+  "semilla": 796053405,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51862995256, take 2)",
+  "duracion": 31.8,
+  "fecha": "2026-12-26"
  }
 ]
