@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-26T11:33:46.709Z",
- "lineasHistorial": 20352,
+ "fecha": "2026-12-26T11:38:27.135Z",
+ "lineasHistorial": 20362,
  "etiquetas": 3406,
  "etiquetasClaude": 541,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4568,
+   "a": 2.4571,
    "p": 0.5,
-   "n": 1878,
+   "n": 1879,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 70,
    "franjasClaude": [
@@ -169,9 +169,9 @@
    "correlacion": 0.049
   },
   "deba/rompiente": {
-   "a": 2.4161,
+   "a": 2.4164,
    "p": 0.5,
-   "n": 623,
+   "n": 624,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -193,7 +193,7 @@
     "2026-12-23T12",
     "2026-12-24T12"
    ],
-   "dias": 73,
+   "dias": 74,
    "hMin": 0.2,
    "hMax": 6.97,
    "errorRel": 1,
@@ -395,9 +395,9 @@
    "correlacion": -0.086
   },
   "orio/principal": {
-   "a": 2.1575,
+   "a": 2.1569,
    "p": 0.5,
-   "n": 194,
+   "n": 195,
    "nEtiquetas": 53,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -621,8 +621,8 @@
    "sustituye": true,
    "motivo": "202 etiquetas",
    "ruido": {
-    "ruido": 0.761,
-    "pares": 199
+    "ruido": 0.758,
+    "pares": 200
    }
   },
   "donostia": {
@@ -637,16 +637,16 @@
    "sustituye": true,
    "motivo": "53 etiquetas",
    "ruido": {
-    "ruido": 0.653,
-    "pares": 79
+    "ruido": 0.626,
+    "pares": 80
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.574,
-    "pares": 1094
+    "ruido": 0.573,
+    "pares": 1095
    }
   },
   "getaria": {
@@ -766,10 +766,10 @@
    "cerca": 0.249
   },
   "hondarribia": {
-   "n": 111,
+   "n": 112,
    "suficiente": true,
-   "lineas": 0.053,
-   "cerca": 0.224
+   "lineas": 0.052,
+   "cerca": 0.226
   },
   "zarautz": {
    "n": 55,
@@ -802,10 +802,10 @@
    "cerca": -0.152
   },
   "orio": {
-   "n": 42,
+   "n": 43,
    "suficiente": false,
-   "lineas": 0.333,
-   "cerca": -0.13
+   "lineas": 0.319,
+   "cerca": -0.114
   },
   "bakio": {
    "n": 98,
