@@ -64,8 +64,9 @@
 {"postId":"17870845167675628","red":"instagram","fecha":"2026-12-20T08:09:50.945Z","issueNumber":"877","campana":"20261218-reel-datos-vacia-asturias","medido":true}
 {"postId":"18000469703842099","red":"instagram","fecha":"2026-12-21T12:34:48.305Z","issueNumber":"1005","campana":"20261221-reel-datos-temporal-costa-norte-lubina","medido":true}
 {"postId":"18324388519304424","red":"instagram","fecha":"2026-12-22T18:02:04.602Z","issueNumber":"854","campana":"20261215-reel-estrecho-corrientes","medido":true}
-{"postId":"18174463066465917","red":"instagram","fecha":"2026-12-23T18:42:20.384Z","issueNumber":"1042","campana":"20261228-reel-especie-sargo","medido":false}
-{"postId":"18032285411873953","red":"instagram","fecha":"2026-12-24T10:51:51.554Z","issueNumber":"1050","campana":"20261227-reel-vacia-cap-de-creus","medido":false}
+{"postId":"18174463066465917","red":"instagram","fecha":"2026-12-23T18:42:20.384Z","issueNumber":"1042","campana":"20261228-reel-especie-sargo","medido":true}
+{"postId":"18032285411873953","red":"instagram","fecha":"2026-12-24T10:51:51.554Z","issueNumber":"1050","campana":"20261227-reel-vacia-cap-de-creus","medido":true}
 {"postId":"18119585555609691","red":"instagram","fecha":"2026-12-25T19:48:14.619Z","issueNumber":"1107","campana":"20261225-reel-agua-dulce-costa-vasca","medido":false}
 {"postId":"18021229334749926","red":"instagram","fecha":"2026-12-25T21:02:21.748Z","issueNumber":"878","campana":"20261216-reel-datos-vacia-nz-wellington","medido":false}
 {"postId":"18137734021805691","red":"instagram","fecha":"2026-12-26T11:10:41.184Z","issueNumber":"1053","campana":"reel-temporal-despues","medido":false}
+{"postId":"18349179253260598","red":"instagram","fecha":"2026-12-26T21:04:04.327Z","issueNumber":"1035","campana":"20261227-reel-especie-nz-kahawai","medido":false}
