@@ -1,5 +1,5 @@
 {
- "generado_en": "2026-12-25T03:03:03.975Z",
+ "generado_en": "2026-12-26T03:03:39.453Z",
  "reserva": [
   {
    "clave": "mundaka",
@@ -9,7 +9,7 @@
    "motivo": "frame_congelado",
    "texto": "la imagen no cambia",
    "desde": "2026-10-25T11:30:45.464+00:00",
-   "dias": 60,
+   "dias": 61,
    "reserva_desde": "2026-10-28T11:30:45.464Z",
    "proxima_revision": "2027-01-17T03:03:48.282Z",
    "borrar_desde": "2027-03-28T11:30:45.464Z",
@@ -23,7 +23,7 @@
    "motivo": "sin_respuesta",
    "texto": "no responde",
    "desde": "2026-12-16T20:30:42.788Z",
-   "dias": 8,
+   "dias": 9,
    "reserva_desde": "2026-12-19T20:30:42.788Z",
    "proxima_revision": "2027-01-19T03:03:00.124Z",
    "borrar_desde": "2027-05-19T20:30:42.788Z",
@@ -37,10 +37,24 @@
    "motivo": "windy_no_existe",
    "texto": "ya no existe en Windy",
    "desde": "2026-12-21T16:00:53.736Z",
-   "dias": 3,
+   "dias": 4,
    "reserva_desde": "2026-12-24T16:00:53.736Z",
    "proxima_revision": "2027-01-24T03:03:02.373Z",
    "borrar_desde": "2027-05-24T16:00:53.736Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "ext-yt-nerja-balcon",
+   "spot": "nerja",
+   "spot_nombre": "Nerja",
+   "camara": "Nerja, Balcón de Europa",
+   "motivo": "youtube_sin_directo",
+   "texto": "el directo de YouTube terminó",
+   "desde": "2026-12-22T16:30:45.784Z",
+   "dias": 3,
+   "reserva_desde": "2026-12-25T16:30:45.784Z",
+   "proxima_revision": "2027-01-25T03:03:37.197Z",
+   "borrar_desde": "2027-05-25T16:30:45.784Z",
    "sin_robot": false
   }
  ],
@@ -60,6 +74,14 @@
    "motivo": "windy_no_existe",
    "desde": "2026-12-21T16:00:53.736Z",
    "en_cola_desde": "2026-12-25T03:03:03.975Z"
+  },
+  {
+   "spot": "nerja",
+   "spot_nombre": "Nerja",
+   "camara": "ext-yt-nerja-balcon",
+   "motivo": "youtube_sin_directo",
+   "desde": "2026-12-22T16:30:45.784Z",
+   "en_cola_desde": "2026-12-26T03:03:39.453Z"
   }
  ],
  "para_borrar": []
