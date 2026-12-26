@@ -441,6 +441,17 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   (2) `SPOT_GRATIS_ACTIVO=true` en Cloudflare Pages Production y redeploy
   (trampa 1); (3) lanzar el envío único (contar → enviar). Pruebas:
   `test/spot-gratis.test.js` y `test/navegador/spot-gratis.test.mjs`.
+- **Email del día 14, versión personal de Mikel (2026-12-26, Mikel: «sí»)**:
+  «Te regalamos tu spot, gratis y para siempre 🎣», desde `REMITENTE_PERSONAL`
+  («Mikel — Costaviva <datos@costaviva.org>», respuesta a datos@), en positivo
+  (nunca «ha terminado» en el asunto), le pide su opinión y lleva baja en un
+  clic + List-Unsubscribe. Siempre el enlace del mapa (`/spot-gratis?t=…`, sin
+  `s`), con el token de siempre. El envío único («unico») no cambia.
+  Reenvío a quien recibió el anterior y no ha elegido:
+  `spot-gratis-reenvio-mikel.yml` (a mano, contar → enviar + «enviar»;
+  `scripts/avisos/spot-gratis-reenvio-mikel.mjs`; una vez por cuenta con
+  `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
+  `test/spot-gratis-reenvio-mikel.test.js`.
 
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
