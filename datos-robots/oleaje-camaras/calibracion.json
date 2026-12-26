@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-26T09:08:05.167Z",
- "lineasHistorial": 20288,
+ "fecha": "2026-12-26T09:38:02.065Z",
+ "lineasHistorial": 20299,
  "etiquetas": 3406,
  "etiquetasClaude": 541,
  "calibracion": {
@@ -766,22 +766,22 @@
    "cerca": 0.249
   },
   "hondarribia": {
-   "n": 108,
+   "n": 109,
    "suficiente": true,
-   "lineas": 0.064,
-   "cerca": 0.233
+   "lineas": 0.06,
+   "cerca": 0.224
   },
   "zarautz": {
-   "n": 54,
+   "n": 55,
    "suficiente": false,
-   "lineas": -0.141,
-   "cerca": -0.257
+   "lineas": -0.153,
+   "cerca": -0.238
   },
   "zumaia": {
-   "n": 59,
-   "suficiente": false,
-   "lineas": 0.126,
-   "cerca": 0.002
+   "n": 60,
+   "suficiente": true,
+   "lineas": 0.108,
+   "cerca": -0.001
   },
   "nz-napier": {
    "n": 34,
