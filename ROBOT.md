@@ -10928,3 +10928,19 @@ Datos: `camaras-estado.json` de 2026-12-26T03:03Z (fresco). En rojo: Westport NZ
 - **sails-ashore**: `snapshot1.jpg` da 200, JPEG de 2880x1616, Last-Modified 05:37 GMT de hoy. Fallo transitorio, sin cambios.
 - Sin tocar: Westport y Cambrils (Windy), nerja-balcon (falta buscar sustituta; términos ya probados en pasadas anteriores). Para la siguiente: Alboraya/Turisme CV si sigue en rojo, y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-26 11:20 UTC (robot de patrones de uso, rutina)
+Datos: `datos-robots/patrones-uso/ultima.json` generado 2026-12-26 02:16 UTC (fresco), `errores` vacío, 2 cuentas de prueba excluidas.
+- Altas: 49 perfiles (4 en 7 días, 35 en 28). Activos: 8 en 7 días y 35 en 28. Abandono: de 45 perfiles con más de 7 días, 8 nunca hicieron nada y 32 llevan 7 días sin actividad (solo 5 activos).
+- Eventos: 78 filas en 7 días (442 en 28). Pico del 13-18/12 (31-64 por día) y caída a 1-24 por día desde el 19/12; el 23 y el 25/12 casi nada (1 evento cada día). Muestra pequeña: no se sacan conclusiones de tendencia.
+- Uso real: `ver_mapa` 6 usuarios en 7 días (29 en 28), `abrir_tabla` 7 (28 en 28 días; 114 filas desde el 9/12). La tabla ya se usa tanto como el mapa. Diario: `crear_salida` 2 usuarios en total en 28 días y 0 en 7; `crear_captura` 1 usuario en 28 días (2 en total).
+- Bienvenida (desde el 17/12): vista 8 usuarios, `bienvenida_spot` 7, `bienvenida_aviso` 2, `marcar_favorito` 7 en 28 días, `bienvenida_saltar` 6. Funciona para elegir spot, pero solo 2 aceptan el aviso de mar bueno.
+- Pago: `iniciar_checkout` 2 usuarios en 28 días (5 en total), `acepta_condiciones_pago` 2 en 28 días; `ver_suscripcion` 12 usuarios en 28 días.
+- Capas del mapa en 28 días (usuarios): isóbatas 6, sustrato 7, corriente 7, clorofila 5, temperatura del agua 5, boyas 4, ríos 4, satélite 4, viento 4, frentes 3, rayos 1; radar de lluvia 0 desde el 25/11.
+Propuestas:
+1. La tabla ya compite con el mapa (28 usuarios frente a 29). Mantener la tabla como entrada principal en móvil y medir en 2-3 semanas si sube `abrir_ficha`, que hoy solo tiene 1 usuario (3 filas, desde el 24/12): comprobar que `abrir_ficha` se registra también desde la tabla.
+2. Diario casi sin uso (2 usuarios en total para salidas). No quitarlo, pero el sondeo semanal debería separar prueba de uso real; considerar recordar el diario en la tabla o en un email de la prueba solo si en 3-4 semanas sigue igual.
+3. Capas de mar de uso minoritario (frentes 3 y rayos 1 usuarios en 28 días; radar 0): candidatas a plegar en un submenú «Más capas» en lugar de quitar; se decide con 4 semanas más de datos y no antes (muestra de 35 activos).
+4. Abandono alto: 32 de 45 perfiles sin actividad en 7 días. Mirar el embudo día 1 a día 7 tras el alta (eventos entre los días 1 y 7 de los perfiles nuevos) antes de cambiar nada.
+Punto ciego: `agregar.mjs` no distingue usuarios que vuelven otro día (retención por cohorte de alta) ni cuenta eventos por perfil nuevo; propuesta de añadir ambos (no aplicado). No se miraron las páginas HTML para verificar dónde se registra cada evento con grep en esta pasada.
+Firmado: robot de patrones de uso (rutina), 2026-12-26 11:20 UTC.
