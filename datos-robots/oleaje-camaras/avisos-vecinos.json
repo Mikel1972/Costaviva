@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-26T03:37:50.371Z",
+ "actualizado": "2026-12-26T04:07:49.231Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,51 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "lekeitio",
-   "camara": "deba",
-   "tipo": "alto",
-   "horaISO": "2026-12-20T03:00",
-   "antes": 1.5,
-   "referencia": 1.3,
-   "visto": "2026-12-19T03:38:00.699Z"
-  },
-  {
-   "slug": "bakio",
-   "camara": "bakio",
-   "tipo": "alto",
-   "horaISO": "2026-12-20T03:00",
-   "antes": 3.1,
-   "referencia": 2.6,
-   "visto": "2026-12-19T03:38:00.699Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-12-20T03:00",
-   "antes": 1.4,
-   "referencia": null,
-   "visto": "2026-12-19T03:38:00.699Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-19T09:00",
-   "antes": 0.5,
-   "referencia": 0.4,
-   "visto": "2026-12-19T03:38:00.699Z"
-  },
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-20T03:00",
-   "antes": 1,
-   "referencia": 0.8,
-   "visto": "2026-12-19T03:38:00.699Z"
-  },
   {
    "slug": "lekeitio",
    "camara": "deba",
