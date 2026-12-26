@@ -42,8 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Dependencias
@@ -75,7 +75,7 @@ jobs:
             echo "- $i: $(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["fuente"], d.get("semilla",""))' "salida/informe-$i.json")" >> "$GITHUB_STEP_SUMMARY"
           done
           cp datos-robots/marketing/musica-usada.json salida/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: musica-${{ inputs.reel }}
           path: salida/
