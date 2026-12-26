@@ -1,0 +1,71 @@
+name: Spot gratis — reenvío del email de Mikel
+
+# Reenvío ÚNICO del email personal «Te regalamos tu spot, gratis y para
+# siempre 🎣» (Mikel — Costaviva, datos@costaviva.org) a las cuentas que
+# recibieron el email anterior del día 14 y aún no han elegido su spot
+# (2026-12-26, Mikel: «sí»). SOLO a mano: nunca un cron, nunca al hacer push.
+# Sin IA ni API de pago. Script: scripts/avisos/spot-gratis-reenvio-mikel.mjs.
+#
+#   1. Lánzalo primero con modo «contar»: dice cuántas cuentas lo recibirían
+#      (solo números, nunca emails).
+#   2. Luego con modo «enviar» y escribiendo «enviar» en la confirmación.
+# Repetirlo no envía dos veces (app_metadata.spot_gratis_mikel). Mismo enlace
+# de siempre (spot_gratis_token). Por defecto, los emails del día 14 del 26/12;
+# «desde»/«hasta» (UTC) solo si otro día salió también el anterior.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "contar (no envía) o enviar"
+        required: true
+        default: "contar"
+        type: choice
+        options: [contar, enviar]
+      confirmacion:
+        description: 'Para enviar: escribe "enviar"'
+        required: false
+        default: ""
+      desde:
+        description: "Desde (UTC, incluido)"
+        required: false
+        default: "2026-12-26T00:00:00Z"
+      hasta:
+        description: "Hasta (UTC, sin incluir)"
+        required: false
+        default: "2026-12-27T00:00:00Z"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spot-gratis-reenvio-mikel
+  cancel-in-progress: false
+
+jobs:
+  reenvio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Reenviar
+        env:
+          MODO: ${{ github.event.inputs.modo }}
+          CONFIRMACION: ${{ github.event.inputs.confirmacion }}
+          DESDE: ${{ github.event.inputs.desde }}
+          HASTA: ${{ github.event.inputs.hasta }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          set -o pipefail
+          if [ "$MODO" = "enviar" ] && [ "$CONFIRMACION" != "enviar" ]; then
+            echo "::error::Para enviar hay que escribir exactamente 'enviar' en la confirmación. No se ha enviado nada."
+            exit 1
+          fi
+          if [ "$MODO" != "enviar" ]; then MODO=contar; fi
+          echo "Modo: $MODO"
+          node scripts/avisos/spot-gratis-reenvio-mikel.mjs "$MODO" "$DESDE" "$HASTA" | tee /tmp/salida.txt
+          { echo "### Spot gratis, reenvío del email de Mikel ($MODO)"; echo '```'; cat /tmp/salida.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

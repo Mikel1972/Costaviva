@@ -11,7 +11,10 @@ import { enviarEmail } from "../../functions/_lib/email.js";
 import { SUPABASE_URL } from "../../functions/_lib/admin.js";
 import { fetchConTiempo } from "../../functions/_lib/fetch-con-tiempo.js";
 
-export const REMITENTE_PERSONAL = "Mikel — Costaviva <datos@costaviva.org>";
+// El remitente personal vive en functions/_lib/spot-gratis.js (lo usa también
+// el email del día 14); aquí se reexporta para los otros scripts.
+import { REMITENTE_PERSONAL } from "../../functions/_lib/spot-gratis.js";
+export { REMITENTE_PERSONAL };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ENLACE = "https://costaviva.org/login?alta=1"; // la campaña la pone enviarEmail (campana)
 
