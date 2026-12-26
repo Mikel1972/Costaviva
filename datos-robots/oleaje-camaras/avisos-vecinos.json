@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-26T14:10:18.633Z",
+ "actualizado": "2026-12-26T14:40:05.265Z",
  "dias": 7,
  "repetidos": [
   {
@@ -12,24 +12,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-12-19T21:00",
-   "antes": 0.8,
-   "referencia": null,
-   "visto": "2026-12-19T14:10:21.561Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-12-20T00:00",
-   "antes": 0.9,
-   "referencia": null,
-   "visto": "2026-12-19T14:10:21.561Z"
-  },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
