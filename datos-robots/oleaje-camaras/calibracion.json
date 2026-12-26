@@ -1,13 +1,13 @@
 {
- "fecha": "2026-12-26T10:34:02.927Z",
- "lineasHistorial": 20320,
+ "fecha": "2026-12-26T10:38:02.657Z",
+ "lineasHistorial": 20330,
  "etiquetas": 3406,
  "etiquetasClaude": 541,
  "calibracion": {
   "hondarribia/principal": {
-   "a": 1.4001,
+   "a": 1.4005,
    "p": 0.5,
-   "n": 570,
+   "n": 571,
    "nEtiquetas": 178,
    "nEtiquetasClaude": 10,
    "franjasClaude": [
@@ -63,9 +63,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4553,
+   "a": 2.4558,
    "p": 0.5,
-   "n": 1875,
+   "n": 1876,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 70,
    "franjasClaude": [
@@ -319,9 +319,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0461,
+   "a": 2.0474,
    "p": 0.5,
-   "n": 301,
+   "n": 302,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -342,9 +342,9 @@
    "correlacion": -0.024
   },
   "berria/dinamico": {
-   "a": 2.0463,
+   "a": 2.0469,
    "p": 0.5,
-   "n": 955,
+   "n": 956,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 36,
    "franjasClaude": [
@@ -395,9 +395,9 @@
    "correlacion": -0.086
   },
   "orio/principal": {
-   "a": 2.1599,
+   "a": 2.1595,
    "p": 0.5,
-   "n": 191,
+   "n": 192,
    "nEtiquetas": 53,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
@@ -637,16 +637,16 @@
    "sustituye": true,
    "motivo": "53 etiquetas",
    "ruido": {
-    "ruido": 0.715,
-    "pares": 76
+    "ruido": 0.705,
+    "pares": 77
    }
   },
   "zarautz": {
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.573,
-    "pares": 1091
+    "ruido": 0.572,
+    "pares": 1092
    }
   },
   "getaria": {
@@ -661,8 +661,8 @@
    "sustituye": true,
    "motivo": "49 etiquetas",
    "ruido": {
-    "ruido": 0.635,
-    "pares": 61
+    "ruido": 0.659,
+    "pares": 62
    }
   },
   "deba": {
@@ -717,8 +717,8 @@
    "sustituye": true,
    "motivo": "95 etiquetas",
    "ruido": {
-    "ruido": 0.585,
-    "pares": 103
+    "ruido": 0.587,
+    "pares": 104
    }
   },
   "nz-napier": {
@@ -760,10 +760,10 @@
    "cerca": -0.014
   },
   "castrourdiales": {
-   "n": 57,
+   "n": 58,
    "suficiente": false,
-   "lineas": -0.02,
-   "cerca": 0.245
+   "lineas": -0.003,
+   "cerca": 0.249
   },
   "hondarribia": {
    "n": 110,
@@ -802,10 +802,10 @@
    "cerca": -0.152
   },
   "orio": {
-   "n": 39,
+   "n": 40,
    "suficiente": false,
-   "lineas": 0.359,
-   "cerca": -0.185
+   "lineas": 0.364,
+   "cerca": -0.18
   },
   "bakio": {
    "n": 97,
