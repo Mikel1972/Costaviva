@@ -295,5 +295,14 @@
   "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals",
   "duracion": 36.0,
   "fecha": "2026-12-25"
+ },
+ {
+  "reel": "despues-temporal",
+  "intento": 2,
+  "semilla": 796053405,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51862995256, take 2)",
+  "duracion": 31.8,
+  "fecha": "2026-12-26"
  }
 ]
