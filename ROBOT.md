@@ -10921,3 +10921,10 @@ Datos: `camaras-estado.json` de 2026-12-25T03:03Z (fresco). En rojo: Westport NZ
 - Conclusión: todo son series anuales de desembarcos o reclutamiento de pesca comercial, no sirven para una regla horaria del índice de pesca desde costa. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
 - Pendiente para otro viernes: migraciones de bonito, jurel y caballa (fuentes AZTI/IEO abiertas); la luna sigue pendiente de artículos de Scientia Marina o IPMA.
 Firmado: robot buscador de fuentes (rutina), 2026-12-25 05:55 UTC.
+
+### 2026-12-26 05:45 UTC — robot de cámaras caídas (rutina; Alboraya, Sails Ashore)
+Datos: `camaras-estado.json` de 2026-12-26T03:03Z (fresco). En rojo: Westport NZ y Windy Cambrils (inactivas), nerja-balcon (YouTube sin directo), orio (fila vieja del 20/12, ya restablecida el 24/12), alboraya (origen_404, 4 fallos), sails-ashore (no_es_imagen, 1 fallo), pasaia/bakio (noche), mundaka (avería, reserva).
+- **alboraya**: `AlborayaPatacona/webcam_mini.png` da 404 desde esta red, pero también Gandia y Valencia (`ok` en la app) dan 404 aquí, así que la prueba no es concluyente (posible bloqueo de la red de la rutina o caída general del servidor de Turisme CV). Sin cambios; reintentar con el próximo parte.
+- **sails-ashore**: `snapshot1.jpg` da 200, JPEG de 2880x1616, Last-Modified 05:37 GMT de hoy. Fallo transitorio, sin cambios.
+- Sin tocar: Westport y Cambrils (Windy), nerja-balcon (falta buscar sustituta; términos ya probados en pasadas anteriores). Para la siguiente: Alboraya/Turisme CV si sigue en rojo, y Nerja.
+— robot de cámaras caídas (rutina)
