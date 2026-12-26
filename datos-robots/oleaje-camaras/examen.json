@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-26T12:39:48.471Z",
+ "generado": "2026-12-26T13:10:39.563Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 772,
+  "examenes": 770,
   "suspensos": 13
  },
  "suspensos24h": [],
@@ -12,9 +12,9 @@
  "camaras": {
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 55,
+   "examenes": 54,
    "suspensos": 6,
-   "errorMedio": 0.41,
+   "errorMedio": 0.42,
    "racha": 0,
    "ultimos": [
     {
@@ -66,7 +66,7 @@
   },
   "sopelana": {
    "spot": "sopelana",
-   "examenes": 60,
+   "examenes": 59,
    "suspensos": 3,
    "errorMedio": 0.13,
    "racha": 3,
