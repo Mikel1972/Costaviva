@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-26T01:47:46.341Z",
+ "actualizado": "2026-12-26T11:44:56.909Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -2016,17 +2016,17 @@
     }
    },
    "medidas": {
-    "reproducciones": 8111,
-    "alcance": 6352,
+    "reproducciones": 8129,
+    "alcance": 6368,
     "guardados": 14,
     "compartidos": 34,
     "interacciones": 106,
-    "visionado_medio_ms": 10596,
+    "visionado_medio_ms": 10577,
     "seguidores": null
    },
-   "medidoEn": "2026-12-25T12:17:26.442Z",
-   "edadHoras": 148,
-   "final": false,
+   "medidoEn": "2026-12-26T11:44:56.909Z",
+   "edadHoras": 172,
+   "final": true,
    "formato": "temporal",
    "zona": "costa-norte",
    "idioma": "es",
@@ -2042,9 +2042,9 @@
    },
    "duracionS": 19.5,
    "derivadas": {
-    "tasaCompartidos": 0.535,
+    "tasaCompartidos": 0.534,
     "tasaGuardados": 0.22,
-    "retencion": 0.543
+    "retencion": 0.542
    }
   },
   {
@@ -2618,7 +2618,7 @@
    },
    {
     "campana": "20261219-reel-datos-temporal-costa-norte",
-    "puntuacion": 8.125
+    "puntuacion": 8.127
    },
    {
     "campana": "20261215-reel-datos-sst-nz-hauraki",
@@ -2761,7 +2761,7 @@
    "temporal": {
     "n": 4,
     "media": 6.393,
-    "puntuacion": 5.114
+    "puntuacion": 5.115
    },
    "faros": {
     "n": 1,
@@ -2822,8 +2822,8 @@
    },
    "temporal|costa-norte|es": {
     "n": 1,
-    "media": 8.125,
-    "puntuacion": 4.063
+    "media": 8.127,
+    "puntuacion": 4.064
    },
    "sst|nz-hauraki|en": {
     "n": 1,
@@ -2884,8 +2884,8 @@
    },
    "temporal:costa": {
     "n": 1,
-    "media": 8.125,
-    "puntuacion": 4.063
+    "media": 8.127,
+    "puntuacion": 4.064
    },
    "temporal:lubina": {
     "n": 1,
