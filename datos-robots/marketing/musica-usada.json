@@ -297,6 +297,24 @@
   "fecha": "2026-12-25"
  },
  {
+  "reel": "2026-12-27-kahawai-nz",
+  "intento": 1,
+  "semilla": 15776504,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51865553548, take 1)",
+  "duracion": 31.2,
+  "fecha": "2026-12-26"
+ },
+ {
+  "reel": "2026-12-28-nz-verano",
+  "intento": 2,
+  "semilla": 712755998,
+  "animo": "base",
+  "caption": "ACE-Step suave (run 51929102914, track 3)",
+  "duracion": 35.0,
+  "fecha": "2026-12-26"
+ },
+ {
   "reel": "despues-temporal",
   "intento": 2,
   "semilla": 796053405,

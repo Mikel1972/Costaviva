@@ -321,8 +321,10 @@ export async function onRequestPost(context) {
     return texto ? JSON.parse(texto) : null;
   }
 
-  async function enviar(para, { asunto, cuerpo, html, cabeceras }, campana) {
-    const envio = await enviarEmail(env, { to: para, subject: asunto, text: cuerpo, html, headers: cabeceras, campana });
+  // remitente/responderA: el del día 14 con el spot gratis sale de Mikel
+  // (datos@, functions/_lib/spot-gratis.js); los demás, del de siempre.
+  async function enviar(para, { asunto, cuerpo, html, cabeceras, remitente, responderA }, campana) {
+    const envio = await enviarEmail(env, { from: remitente, replyTo: responderA, to: para, subject: asunto, text: cuerpo, html, headers: cabeceras, campana });
     // El detalle de Resend nunca va a la respuesta: puede traer el email del
     // destinatario. El helper ya lo deja en el log; aquí solo el código.
     if (!envio.ok) throw new Error(envio.error);
@@ -450,8 +452,8 @@ export async function onRequestPost(context) {
   }
 
   // Spot gratis (2026-12-24, migración 20261224120000): con
-  // SPOT_GRATIS_ACTIVO=true el email del día 14 lleva la oferta «quédate un
-  // spot gratis para siempre» y su enlace de un clic, y queda marcado como
+  // SPOT_GRATIS_ACTIVO=true el email del día 14 es el personal de Mikel «Te
+  // regalamos tu spot» (desde el 2026-12-26) con su enlace, y queda marcado como
   // ofrecido (spot_gratis_email_en). Si los datos del spot no llegan (p. ej.
   // sin la migración), sale el email de siempre: nunca se retrasa el paso.
   const conSpotGratis = spotGratisActivo(env);

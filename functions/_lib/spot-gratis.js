@@ -7,8 +7,8 @@
 // functions/spot-gratis.js y functions/baja-spot-gratis.js. Test:
 // test/spot-gratis.test.js.
 //
-//   día 14       el email de fin de prueba de siempre, con la oferta: un spot
-//                con su índice de pesca hoy y mañana, gratis para siempre.
+//   día 14       email personal de Mikel (desde 2026-12-26): te regalamos tu
+//                spot, gratis para siempre, y ¿qué te ha servido? (responde).
 //   envío único  lo mismo a las cuentas que ya estaban en el plan gratis.
 //   30 días      UN recordatorio para pasar a Premium, con baja en un clic
 //                (LSSI 21.2: cliente con relación previa, producto similar,
@@ -71,10 +71,17 @@ export function enlaceBaja(token, idioma = "es", origen = ORIGEN) {
   return `${origen}/baja-spot-gratis?t=${encodeURIComponent(token)}&l=${idiomaSpot(idioma)}`;
 }
 
+// Precios del texto de los emails (los de siempre; el inglés, en su moneda).
+const PRECIOS = {
+  es: "3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras",
+  en: "prices in your currency, tax included; cancel any time",
+  pt: "3,99 €/mês ou 34,99 €/ano, IVA incluído; cancela quando quiser",
+};
+const SUSCRIPCION = `${ORIGEN}/suscripcion`;
 const PLANES = {
-  es: `Planes Premium: ${ORIGEN}/suscripcion (3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)`,
-  en: `Premium plans: ${ORIGEN}/suscripcion (prices in your currency, tax included; cancel any time)`,
-  pt: `Planos Premium: ${ORIGEN}/suscripcion (3,99 €/mês ou 34,99 €/ano, IVA incluído; cancela quando quiser)`,
+  es: `Planes Premium: ${SUSCRIPCION} (${PRECIOS.es})`,
+  en: `Premium plans: ${SUSCRIPCION} (${PRECIOS.en})`,
+  pt: `Planos Premium: ${SUSCRIPCION} (${PRECIOS.pt})`,
 };
 const FIRMA = ["— Costaviva", ORIGEN];
 
@@ -88,20 +95,6 @@ const T = {
       "",
       "Es un clic y puedes cambiarlo una vez al mes.",
     ],
-    fin: (o) => ({
-      asunto: "Tu prueba ha terminado: quédate un spot gratis para siempre",
-      cuerpo: [
-        "Tu prueba gratis de Premium ha terminado y tu cuenta pasa al plan gratuito: el mapa, las mareas y el índice de mar siguen ahí, gratis.",
-        "",
-        ...o,
-        "",
-        "Tus salidas, capturas, fotos y ubicaciones siguen guardadas.",
-        "",
-        `Si quieres el índice de pesca en todos tus spots, 7 días de previsión, webcams y el diario: ${PLANES.es}`,
-        "",
-        "Gracias por haberla probado.",
-      ],
-    }),
     // Envío único a quien no renovó (2026-12-24, estilo de Mikel).
     unico: (o) => ({
       asunto: "¿No quieres seguir gratis, con funciones limitadas, para siempre?",
@@ -147,20 +140,6 @@ const T = {
       "",
       "It takes one click and you can change it once a month.",
     ],
-    fin: (o) => ({
-      asunto: "Your trial has ended: keep one spot free, forever",
-      cuerpo: [
-        "Your free Premium trial has ended, so your account is now on the free plan: the map, tides and sea index are still there, for free.",
-        "",
-        ...o,
-        "",
-        "Your trips, catches, photos and spots are saved.",
-        "",
-        `If you want the fishing score in all your spots, 7-day forecasts, cameras and the log: ${PLANES.en}`,
-        "",
-        "Thanks for trying it.",
-      ],
-    }),
     unico: (o) => ({
       asunto: "Want to keep using Costaviva for free, with limited features, forever?",
       cuerpo: [
@@ -205,20 +184,6 @@ const T = {
       "",
       "É um clique e pode mudá-lo uma vez por mês.",
     ],
-    fin: (o) => ({
-      asunto: "A sua experiência terminou: fique com um pesqueiro grátis para sempre",
-      cuerpo: [
-        "A sua experiência grátis de Premium terminou e a sua conta passa para o plano grátis: o mapa, as marés e o índice de mar continuam disponíveis, grátis.",
-        "",
-        ...o,
-        "",
-        "As suas saídas, capturas, fotografias e locais continuam guardados.",
-        "",
-        `Se quiser o índice de pesca em todos os seus pesqueiros, 7 dias de previsão, câmaras e o diário: ${PLANES.pt}`,
-        "",
-        "Obrigado por ter experimentado.",
-      ],
-    }),
     unico: (o) => ({
       asunto: "Não quer continuar grátis, com funcionalidades limitadas, para sempre?",
       cuerpo: [
@@ -256,13 +221,123 @@ const T = {
   },
 };
 
-// Email del día 14 (tipo "fin") o del envío único ("unico"):
-// { asunto, cuerpo, html, cabeceras }. El único lleva además baja en un clic
-// (la del recordatorio: /baja-spot-gratis, con List-Unsubscribe).
+// Email del día 14, versión personal de Mikel (2026-12-26, Mikel: «sí» a
+// cambiarlo y a reenviarlo a quien recibió el anterior). Sale desde
+// REMITENTE_PERSONAL con respuesta a datos@ (le pide su opinión), en
+// positivo (nada de «ha terminado» en el asunto) y con baja en un clic. El
+// enlace es siempre el del mapa para elegir (el texto dice «Elegir mi spot
+// gratis»); el token, el de siempre de la cuenta.
+export const REMITENTE_PERSONAL = "Mikel — Costaviva <datos@costaviva.org>";
+export const RESPONDER_A = "datos@costaviva.org";
+
+const FIN = {
+  es: {
+    asunto: "Te regalamos tu spot, gratis y para siempre 🎣",
+    hola: "Hola:",
+    antes: [
+      "Soy Mikel, de Costaviva. Gracias por probar la app estos 14 días.",
+      "",
+      "Tu cuenta sigue activa en el plan gratuito, con el mapa, las mareas y el índice de mar. Y como regalo, elige tu spot y tendrás su índice de pesca gratis para siempre:",
+      "",
+    ],
+    boton: "Elegir mi spot gratis",
+    despues: [
+      "",
+      "Es un clic y puedes cambiarlo una vez al mes. Tus salidas, capturas y fotos siguen guardadas.",
+      "",
+      "Me ayudaría mucho saber tu opinión: ¿qué es lo que más te ha servido y qué te gustaría que tuviera la app? Responde a este email; lo leo yo.",
+      "",
+    ],
+    premium: "Si algún día quieres todos tus spots, 7 días de previsión, webcams y el diario, tienes los planes Premium:",
+    planes: "Planes Premium",
+    firma: ["¡Buena pesca!", "Mikel — Costaviva"],
+    pie: (baja) => [
+      "Recibes este email porque tienes una cuenta de Costaviva en el plan gratuito.",
+      `Darme de baja de estos emails: ${baja}`,
+    ],
+  },
+  en: {
+    asunto: "We're giving you your spot, free forever 🎣",
+    hola: "Hi,",
+    antes: [
+      "I'm Mikel, from Costaviva. Thanks for trying the app over these 14 days.",
+      "",
+      "Your account is still active on the free plan, with the map, tides and sea index. And as a gift, choose your spot and you'll have its fishing score free forever:",
+      "",
+    ],
+    boton: "Choose my free spot",
+    despues: [
+      "",
+      "It takes one click and you can change it once a month. Your trips, catches and photos are still saved.",
+      "",
+      "Your opinion would help me a lot: what has been most useful to you, and what would you like the app to have? Just reply to this email; I read every reply myself.",
+      "",
+    ],
+    premium: "If one day you want all your spots, 7-day forecasts, cameras and the log, there are the Premium plans:",
+    planes: "Premium plans",
+    firma: ["Tight lines!", "Mikel — Costaviva"],
+    pie: (baja) => [
+      "You are getting this email because you have a Costaviva account on the free plan.",
+      `Unsubscribe from these emails: ${baja}`,
+    ],
+  },
+  pt: {
+    asunto: "Oferecemos-lhe o seu pesqueiro, grátis e para sempre 🎣",
+    hola: "Olá,",
+    antes: [
+      "Sou o Mikel, da Costaviva. Obrigado por ter experimentado a app durante estes 14 dias.",
+      "",
+      "A sua conta continua ativa no plano grátis, com o mapa, as marés e o índice de mar. E, como presente, escolha o seu pesqueiro e terá o índice de pesca dele grátis para sempre:",
+      "",
+    ],
+    boton: "Escolher o meu pesqueiro grátis",
+    despues: [
+      "",
+      "É um clique e pode mudá-lo uma vez por mês. As suas saídas, capturas e fotografias continuam guardadas.",
+      "",
+      "A sua opinião ajudava-me muito: o que lhe foi mais útil e o que gostaria que a app tivesse? Responda a este email; sou eu que o leio.",
+      "",
+    ],
+    premium: "Se um dia quiser todos os seus pesqueiros, 7 dias de previsão, câmaras e o diário, tem os planos Premium:",
+    planes: "Planos Premium",
+    firma: ["Boa pesca!", "Mikel — Costaviva"],
+    pie: (baja) => [
+      "Recebe este email porque tem uma conta da Costaviva no plano grátis.",
+      `Cancelar a receção destes emails: ${baja}`,
+    ],
+  },
+};
+
+function emailFinMikel(l, token) {
+  const f = FIN[l];
+  const mapa = enlaceElegir(token, null, l);
+  const baja = enlaceBaja(token, l);
+  const antes = [f.hola, "", ...f.antes, `👉 ${f.boton}: ${mapa}`, ...f.despues];
+  const pie = ["", "—", ...f.pie(baja)];
+  // Texto: la frase de Premium con el enlace y los precios en la misma línea.
+  const lineas = [...antes, `${f.premium} ${SUSCRIPCION} (${PRECIOS[l]})`, "", ...f.firma, ...pie];
+  // HTML: la frase y, debajo, el enlace con su etiqueta (email-html.js solo
+  // enlaza etiquetas cortas).
+  const lineasHtml = [...antes, f.premium, `${f.planes}: ${SUSCRIPCION} (${PRECIOS[l]})`, "", ...f.firma, ...pie];
+  return {
+    asunto: f.asunto,
+    cuerpo: lineas.join("\n"),
+    html: htmlDesdeLineas(lineasHtml, { idioma: l, titulo: f.asunto }),
+    cabeceras: { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    remitente: REMITENTE_PERSONAL,
+    responderA: RESPONDER_A,
+  };
+}
+
+// Email del día 14 (tipo "fin", el personal de Mikel) o del envío único
+// ("unico"): { asunto, cuerpo, html, cabeceras, remitente?, responderA? }.
+// Los dos llevan baja en un clic (/baja-spot-gratis, con List-Unsubscribe).
+// Sin remitente, sale con el de siempre (avisos@).
 export function emailOfertaSpotGratis({ tipo = "fin", idioma = "es", token, spot = null }) {
   if (tipo !== "fin" && tipo !== "unico") throw new Error(`tipo desconocido: ${tipo}`);
   if (!TOKEN_RE.test(String(token || ""))) throw new Error("token no válido");
   const l = idiomaSpot(idioma);
+  if (tipo === "fin") return emailFinMikel(l, token);
   const t = T[l];
   const oferta = t.oferta(spot, spot ? enlaceElegir(token, spot.slug, l) : null, enlaceElegir(token, null, l));
   const { asunto, cuerpo, pie } = t[tipo](oferta);
