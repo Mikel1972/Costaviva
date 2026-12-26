@@ -10928,3 +10928,10 @@ Datos: `camaras-estado.json` de 2026-12-26T03:03Z (fresco). En rojo: Westport NZ
 - **sails-ashore**: `snapshot1.jpg` da 200, JPEG de 2880x1616, Last-Modified 05:37 GMT de hoy. Fallo transitorio, sin cambios.
 - Sin tocar: Westport y Cambrils (Windy), nerja-balcon (falta buscar sustituta; términos ya probados en pasadas anteriores). Para la siguiente: Alboraya/Turisme CV si sigue en rojo, y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-26 05:55 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona Galicia — Rías Baixas / costa sur
+- Sin cámaras integradas ni spots creados; no se cambió código. Spots de la zona sin cámara: `aguarda` y `sanxenxo` (los otros 6 siguen con MeteoGalicia).
+- Sanxenxo: las búsquedas apuntan a Enterat (agregador) y a fichas de Windy (Club Náutico Portonovo / playa de Baltar, escultura «La Madama» en Silgar). La página de Enterat para Sanxenxo ya redirige a su portada genérica (`/en-directo/`) y las fichas de Windy son una página dinámica sin imagen accesible sin la clave `WINDY_WEBCAMS_KEY` (no disponible en esta sesión). Sin fotograma visto no se crea spot ni se integra nada (regla «mar a la vista»).
+- A Guarda: solo salen listados de Windy («A Guarda Harbour - Monte de Santa Trega», torre del reloj) y Windfinder; sin comprobar imagen ni fecha, no integrable.
+- Pendiente para una pasada con la clave de Windy (workflow `buscar-camaras.mjs`): mirar esas fichas de Portonovo/Silgar/A Guarda con su `lastUpdatedOn` y fotograma.
+Firmado: robot buscador de fuentes (rutina), 2026-12-26 05:55 UTC.
