@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-26T13:40:12.130Z",
+ "generado": "2026-12-26T14:10:18.875Z",
  "tolerancia": 0.3,
  "resumen": {
   "examenes": 770,
@@ -10,114 +10,6 @@
   "sopelana"
  ],
  "camaras": {
-  "sopelana": {
-   "spot": "sopelana",
-   "examenes": 59,
-   "suspensos": 3,
-   "errorMedio": 0.13,
-   "racha": 3,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T09:47:55.675725+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-18T09:47:55.759307+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-21T12:04:26.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.8,
-      4.1
-     ],
-     "error": 0.95
-    },
-    {
-     "fecha": "2026-12-21T13:04:26.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.3,
-      3.6
-     ],
-     "error": 0.45
-    },
-    {
-     "fecha": "2026-12-21T14:04:08.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.3,
-      3.6
-     ],
-     "error": 0.45
-    }
-   ]
-  },
-  "castrourdiales": {
-   "spot": "castrourdiales",
-   "examenes": 54,
-   "suspensos": 6,
-   "errorMedio": 0.42,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-23T14:04:53.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-24T13:00:31.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-24T13:36:40.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-25T13:00:24.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T13:01:16.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    }
-   ]
-  },
   "nz-aramoana": {
    "spot": "nz-aramoana",
    "examenes": 11,
@@ -169,6 +61,114 @@
       0.3
      ],
      "error": 0
+    }
+   ]
+  },
+  "castrourdiales": {
+   "spot": "castrourdiales",
+   "examenes": 54,
+   "suspensos": 6,
+   "errorMedio": 0.42,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-24T13:00:31.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-24T13:36:40.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-25T13:00:24.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T13:01:16.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T13:34:24.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "sopelana": {
+   "spot": "sopelana",
+   "examenes": 58,
+   "suspensos": 3,
+   "errorMedio": 0.12,
+   "racha": 3,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T09:47:55.675725+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-18T09:47:55.759307+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-21T12:04:26.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.8,
+      4.1
+     ],
+     "error": 0.95
+    },
+    {
+     "fecha": "2026-12-21T13:04:26.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.3,
+      3.6
+     ],
+     "error": 0.45
+    },
+    {
+     "fecha": "2026-12-21T14:04:08.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.3,
+      3.6
+     ],
+     "error": 0.45
     }
    ]
   },
@@ -543,20 +543,11 @@
   },
   "zarautz": {
    "spot": "zarautz",
-   "examenes": 197,
+   "examenes": 198,
    "suspensos": 0,
    "errorMedio": 0.03,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-18T09:49:06.158956+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-18T09:49:06.246554+00:00",
      "banda": "0.5-1",
@@ -590,6 +581,15 @@
      "mostrado": [
       0.9,
       1.2
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T13:36:48.520Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.5,
+      0.6
      ],
      "error": 0
     }
