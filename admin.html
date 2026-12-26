@@ -187,6 +187,13 @@
   .kpi-admin .sub { font-size: 11px; color: var(--tinta-3); line-height: 1.35; }
   .kpis-admin-nota { font-size: 11px; color: var(--tinta-3); margin: 0 0 18px; line-height: 1.45; }
   .kpis-admin-nota summary { cursor: pointer; color: var(--tinta-2); }
+  /* «Fin de prueba: qué hacen» (2026-12-26) */
+  .fin-prueba { margin: 0 0 18px; }
+  .fin-prueba h2 { font-size: 13px; font-weight: 800; color: var(--tinta-2); margin: 0 0 6px; }
+  .fin-prueba .kpi-admin .numero { font-size: 24px; }
+  .fin-prueba-tabla { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .fin-prueba-tabla th, .fin-prueba-tabla td { padding: 3px 4px; text-align: right; border-bottom: 1px solid var(--linea); color: var(--tinta-2); }
+  .fin-prueba-tabla th:first-child, .fin-prueba-tabla td:first-child { text-align: left; }
 </style>
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -243,6 +250,32 @@
     <b>Bajas</b>: pagaron alguna vez y ya no pagan (cancelada, impagada o año de Bizum vencido); no se cuentan en «No pasan a pago». Las cuentas borradas no dejan rastro y no salen.
     «Hoy» y «7 días», en hora de Madrid.
   </details>
+  <!-- «Fin de prueba: qué hacen» (2026-12-26, Mikel: «De las que no pasan a
+       pago, pon un contador de cuántas se quedan en la cuenta gratuita y
+       cuántas también la rechazan»). Sale de /admin-resumen (fin_prueba);
+       definiciones en functions/_lib/fin-prueba-resultado.js. -->
+  <section class="fin-prueba" id="finPrueba" aria-live="polite">
+    <h2>Fin de prueba: qué hacen <span id="finPruebaTotal"></span></h2>
+    <div class="kpis-admin">
+      <div class="kpi-admin"><div class="titulo">Pagan</div><div class="numero" id="fpPagan">…</div><div class="sub" id="fpPaganSub"></div></div>
+      <div class="kpi-admin"><div class="titulo">Se quedan en gratis</div><div class="numero" id="fpGratis">…</div><div class="sub" id="fpGratisSub"></div></div>
+      <div class="kpi-admin"><div class="titulo">Rechazan</div><div class="numero" id="fpRechazan">…</div><div class="sub" id="fpRechazanSub"></div></div>
+      <div class="kpi-admin"><div class="titulo">Pendientes</div><div class="numero" id="fpPendientes">…</div><div class="sub" id="fpPendientesSub"></div></div>
+    </div>
+    <details class="kpis-admin-nota">
+      <summary>Por semana de fin de prueba y qué cuenta cada número</summary>
+      <table class="fin-prueba-tabla">
+        <thead><tr><th>Semana (lunes)</th><th>Acaban</th><th>Pagan</th><th>Gratis</th><th>Rechazan</th><th>Pend.</th></tr></thead>
+        <tbody id="fpSemanas"></tbody>
+      </table>
+      <p>Cuentas con la prueba de 14 días acabada y avisada, con las mismas exclusiones de arriba. Cada cuenta, en un solo número; gana el primero que se cumpla:
+      <b>Pagan</b>: suscripción activa, en prueba de Stripe o impagada, o algún cobro.
+      <b>Se quedan en gratis</b>: eligieron su spot gratis (aunque luego se dieran de baja de un email) o usaron la app después del fin.
+      <b>Rechazan</b>: se dieron de baja de algún email nuestro (aunque sigan entrando, si no eligieron spot), o 30 días desde el fin sin usarla.
+      <b>Pendientes</b>: menos de 30 días desde el fin y nada de lo anterior.
+      Las cuentas borradas no dejan rastro y no se pueden contar.</p>
+    </details>
+  </section>
   <div class="mensaje" id="mensaje"></div>
 
   <!-- Invitaciones con descuento (2026-10-08, aprobado por Mikel). Todo pasa
@@ -629,6 +662,39 @@ async function cargarUsuarios() {
   });
 }
 
+// «Fin de prueba: qué hacen» (2026-12-26). Solo números: textContent y
+// celdas creadas a mano, nada de innerHTML con datos.
+function pintarFinPrueba(fp) {
+  const poner = (id, texto) => { document.getElementById(id).textContent = texto; };
+  const ids = ["fpPagan", "fpGratis", "fpRechazan", "fpPendientes"];
+  if (fp?.estado !== "ok") {
+    for (const id of ids) poner(id, "—");
+    poner("fpPaganSub", "No se han podido contar.");
+    return;
+  }
+  const pct = (x) => (fp.total ? `${Math.round((100 * x) / fp.total)} %` : "–");
+  poner("finPruebaTotal", `· ${fp.total} pruebas acabadas`);
+  poner("fpPagan", fp.pagan);
+  poner("fpPaganSub", `${pct(fp.pagan)} de las acabadas`);
+  poner("fpGratis", fp.gratis);
+  poner("fpGratisSub", `${pct(fp.gratis)} · ${fp.detalle.gratis_spot} con spot, ${fp.detalle.gratis_uso} usándola`);
+  poner("fpRechazan", fp.rechazan);
+  poner("fpRechazanSub", `${pct(fp.rechazan)} · ${fp.detalle.rechazan_baja} de baja, ${fp.detalle.rechazan_inactivas} sin entrar`);
+  poner("fpPendientes", fp.pendientes);
+  poner("fpPendientesSub", `${pct(fp.pendientes)} · menos de ${fp.dias_decidir} días`);
+  const cuerpo = document.getElementById("fpSemanas");
+  cuerpo.replaceChildren(...(fp.semanas || []).map((s) => {
+    const fila = document.createElement("tr");
+    const [, m, d] = String(s.desde).split("-");
+    for (const v of [`${Number(d)}/${Number(m)}`, s.total, s.pagan, s.gratis, s.rechazan, s.pendientes]) {
+      const td = document.createElement("td");
+      td.textContent = v;
+      fila.append(td);
+    }
+    return fila;
+  }));
+}
+
 // Cuadro de números de arriba (2026-12-17). Fallo suave: si /admin-resumen
 // falla, los números salen en «—» y el resto del panel sigue.
 async function cargarResumenAdmin() {
@@ -646,10 +712,12 @@ async function cargarResumenAdmin() {
     poner("kpiNoPasanSub", `${r.no_pasan_a_pago_7d} en 7 días · acumulado`);
     poner("kpiBajas", r.bajas);
     poner("kpiBajasSub", `${r.bajas_7d} en 7 días`);
+    pintarFinPrueba(r.fin_prueba);
   } catch (e) {
     console.error("admin-resumen:", e);
     for (const id of ["kpiPagan", "kpiAltas", "kpiNoPasan", "kpiBajas"]) poner(id, "—");
     poner("kpiPaganSub", "No se han podido contar.");
+    pintarFinPrueba(null);
   }
 }
 

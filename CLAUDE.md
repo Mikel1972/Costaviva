@@ -1273,6 +1273,32 @@ del 100 %. Las cuentas borradas no dejan rastro: no salen en «Bajas»
 `test/admin-resumen.test.js` y `test/navegador/admin-resumen.test.mjs`
 (`CAPTURA_ADMIN_KPI=<png>` guarda la captura del móvil).
 
+## Fin de prueba: qué hacen (2026-12-26, Mikel: «De las que no pasan a pago, pon un contador de cuántas se quedan en la cuenta gratuita y cuántas también la rechazan»)
+
+Bloque «Fin de prueba: qué hacen» en `admin.html`, debajo del cuadro de
+números (de `/admin-resumen`, campo `fin_prueba`), y UNA línea en el email
+del informe diario (`lineaFinPrueba` de `functions/_lib/embudo.js`, detrás
+del embudo). Cálculo en `functions/_lib/fin-prueba-resultado.js`, con la
+service_role y **sin SQL nuevo**; solo recuentos (ni emails ni ids). Prueba:
+`test/fin-prueba-resultado.test.js` y `test/navegador/admin-resumen.test.mjs`.
+
+- Base: cuentas con `perfiles.desactivado_en` (prueba acabada y avisada), con
+  las exclusiones del cuadro de arriba. Cada cuenta en UNA categoría; gana la
+  primera: **pagan** (estado active/trialing/past_due o `primer_pago_en`) →
+  **gratis por spot** (`spot_gratis_elegido_en`) → **rechazan por baja**
+  (cualquier `*_baja_en` de perfiles, la lista de `_lib/dato-spot.js`, o
+  `app_metadata.baja_novedades`; aunque sigan entrando) → **gratis por uso**
+  (`eventos_uso` o último login de Auth después del fin) → **rechazan por
+  inactivas** (30 días o más sin nada) → **pendientes** (menos de 30 días).
+- Total, % de las acabadas y las 8 últimas semanas por semana del fin
+  (lunes, hora de Madrid).
+- **Las cuentas borradas no se cuentan**: el borrado (`_lib/borrar-cuenta.js`)
+  se lleva el perfil en cascada y no queda rastro (no hay `delete_requests`
+  en Costaviva). Contarlas necesita un contador nuevo en SQL, con el sí de
+  Mikel.
+- `perfiles` se lee con `select=*`: una columna de una migración sin aplicar
+  (p. ej. las de spot gratis) simplemente no viene y no cuenta.
+
 ## Bienvenida de tres pasos para las cuentas nuevas (2026-12-17)
 
 Medido el 17/12 (solo lectura): 27 altas desde el 11/12, 22 usaron la app el
