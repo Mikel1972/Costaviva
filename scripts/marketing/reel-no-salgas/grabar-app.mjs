@@ -45,7 +45,7 @@ function fichero(ruta) {
 async function contexto(nav) {
   const ctx = await nav.newContext({
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "es-ES",
-    timezoneId: "Europe/Madrid",
+    timezoneId: "Europe/Madrid", // a propósito: el reel es de España y la app enseña la hora del spot
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
   });
   const sesion = { access_token: jwt(), refresh_token: "demo", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user: USUARIO };
