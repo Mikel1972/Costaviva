@@ -26,6 +26,7 @@ import { app1Exif } from "./comunidad-logica.js";
 export const VERSION_BASES = "2026-12-24";
 export const PUNTOS = Object.freeze({
   captura: 10, verificada: 10, primera_especie_zona: 10, respuesta_util: 3, buena: 1, invitado: 20, denuncia: -50,
+  especie_aportada: 20, // «¿Falta tu especie?» validada por Mikel (2026-12-27)
 });
 export const MOTIVOS = Object.keys(PUNTOS);
 export const MAX_BUENAS = 10;
@@ -233,6 +234,7 @@ const ms = (iso) => new Date(iso).getTime();
 //   buenas / utiles [{ publicacion_id, user_id, creado_en }]
 //   denuncias [{ publicacion_id, creado_en }]
 //   referidos [{ referidor_id, referido_id, confirmado_en, estado }]
+//   aportaciones [{ id, user_id, creado_en }] (especies validadas, 2026-12-27)
 // Devuelve [{ user_id, motivo, puntos, referencia, publicacion_id, mes, base_en, consolidable }].
 export function movimientosDeseados(datos = {}, ahora = Date.now()) {
   const part = new Map();
@@ -301,6 +303,13 @@ export function movimientosDeseados(datos = {}, ahora = Date.now()) {
     if (!r.referidor_id || !r.referido_id || !r.confirmado_en || r.estado === "rechazado") continue;
     if (!desde(r.referidor_id, r.confirmado_en)) continue;
     mov(r.referidor_id, "invitado", r.referido_id, null, r.confirmado_en, r.confirmado_en, ahora >= ms(r.confirmado_en) + DIAS_CONSOLIDAR * DIA);
+  }
+  // Especie aportada (2026-12-27): petición de «¿Falta tu especie?» que Mikel
+  // marca «hecha» en admin. Una vez por petición; consolida en el acto (ya la
+  // revisó una persona). aportaciones [{ id, user_id, creado_en }] de escamas_datos().
+  for (const a of datos.aportaciones || []) {
+    if (!a.user_id || a.id == null || !a.creado_en || !part.has(a.user_id)) continue;
+    mov(a.user_id, "especie_aportada", `sug:${a.id}`, null, a.creado_en, a.creado_en, true);
   }
   // Denuncia confirmada: una captura que se denunció (solo se denuncia lo
   // aprobado) y Mikel retiró. −50, y ese mes no puntúa. Vale para cualquier
