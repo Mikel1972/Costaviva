@@ -34,7 +34,9 @@ Voces: Piper (TTS local, sin API) con voces de licencia libre:
   el que saca     es_ES-sharvard-medium, voz M (Sharvard Corpus, CC BY 3.0)
 Los modelos no van en el repo: VOCES_DIR=<carpeta con los .onnx y .onnx.json>
 (huggingface.co/rhasspy/piper-voices); `pip install piper-tts`.
-Música: «pesca» de musica.py (o ACE-Step con REEL_ID), bajo la voz con
+Efectos: sintetizados aquí (efectos()), suaves y cosidos a cada escena.
+CORTES_NARRADOR=«4.3,7.2,…» corta el audio único del narrador en la pausa más cercana a cada instante.
+MUSICA_WAV=<pista> usa una música hecha aparte. Si no, «pesca» de musica.py (o ACE-Step con REEL_ID), bajo la voz con
 compresión lateral: sube en los huecos y baja cuando se habla.
 
 Con voces grabadas aparte (Speechma u otra): VOCES_AUDIO=<carpeta con voz1.mp3 … voz8.mp3>
@@ -114,12 +116,16 @@ def partir_narrador(dir_audio, tmp):
             i = j
         else:
             i += 1
-    cortes = sorted(sorted(silencios, reverse=True)[:len(NARRADOR) - 1], key=lambda x: x[1])
+    guia = os.environ.get("CORTES_NARRADOR")  # «4.3,7.2,…»: la pausa más cercana a cada instante
+    if guia:
+        cortes = [min(silencios, key=lambda x: abs((x[1] + x[2]) / 200 - float(c))) for c in guia.split(",")]
+    else:
+        cortes = sorted(sorted(silencios, reverse=True)[:len(NARRADOR) - 1], key=lambda x: x[1])
     if len(cortes) < len(NARRADOR) - 1:
         sys.exit("No encuentro pausas suficientes en el audio del narrador.")
     print("Pausas entre frases (s):", [round(c[0] / 100, 2) for c in cortes],
           "· la siguiente más larga:", round(sorted(silencios, reverse=True)[len(NARRADOR) - 1][0] / 100, 2)
-          if len(silencios) >= len(NARRADOR) else "-", file=sys.stderr)
+          if len(silencios) >= len(NARRADOR) and not guia else "-", file=sys.stderr)
     trozos, ini = [], 0
     for _, i0, j0 in cortes:
         trozos.append(a[ini * n:i0 * n])
@@ -179,6 +185,76 @@ def plan(clips):
             "quien": [g[0] for g in GUION], "textos": [g[2] for g in GUION], "escenas": [g[3] for g in GUION], "env": env}
 
 
+def efectos(p, sr=44100):
+    """Efectos de sonido sintetizados, suaves, cosidos a la animación (escena.html)."""
+    import numpy as np
+    rng = np.random.default_rng(3)
+    n = int(p["dur"] * sr)
+    out = np.zeros(n)
+
+    def poner(t, x, vol):
+        i = int(t * sr)
+        if 0 <= i < n:
+            out[i:i + len(x)] += vol * x[:n - i]
+
+    def ruido(d):
+        return rng.standard_normal(int(d * sr))
+
+    def paso_banda(x, lo, hi):
+        f = np.fft.rfft(x)
+        fr = np.fft.rfftfreq(len(x), 1 / sr)
+        f[(fr < lo) | (fr > hi)] = 0
+        return np.fft.irfft(f, len(x))
+
+    def env(d, ataque=0.01, caida=6.0):
+        t = np.arange(int(d * sr)) / sr
+        return np.minimum(1, t / ataque) * np.exp(-caida * t)
+
+    def tono(f0, f1, d, caida=6.0, forma="seno"):
+        t = np.arange(int(d * sr)) / sr
+        fase = 2 * np.pi * np.cumsum(np.linspace(f0, f1, len(t))) / sr
+        x = np.sin(fase) if forma == "seno" else np.sign(np.sin(fase)) * 0.5
+        return x * env(d, 0.005, caida)
+
+    def norm(x):
+        return x / (np.max(np.abs(x)) + 1e-9)
+
+    splash = norm(paso_banda(ruido(0.7), 300, 5000) * env(0.7, 0.01, 7))
+    whoosh_t = np.arange(int(0.5 * sr)) / sr
+    whoosh = norm(paso_banda(ruido(0.5), 400, 3000) * np.sin(np.pi * whoosh_t / 0.5) ** 2)
+    burbuja = lambda: norm(tono(500 + 400 * rng.random(), 1400 + 600 * rng.random(), 0.09, 30))  # noqa: E731
+    brillo = norm(sum(tono(f, f, 0.8, 5) for f in (1568, 2093, 2637)))
+    pop = norm(tono(900, 500, 0.06, 40))
+    baja = norm(tono(660, 330, 0.5, 4))
+    zumbido = norm(paso_banda(tono(110, 110, 0.35, 5, "cuadrada"), 60, 1500))
+    campana = norm(tono(1046, 1046, 1.2, 3) + 0.5 * tono(1568, 1568, 1.2, 4))
+
+    poner(0.35, splash, 0.45)
+    poner(1.6, splash, 0.25)
+    ant = None
+    for i, (t0, t1) in enumerate(p["tiempos"]):
+        esc = p["escenas"][i]
+        if esc != ant and i:
+            poner(max(0, t0 - 0.3), whoosh, 0.35)
+        if esc in ("noche", "turbia", "clara"):
+            poner(t0 + 0.5, brillo, 0.12)
+            for k in range(int((t1 - t0) * 2)):
+                poner(t0 + 0.3 + k * 0.5 + 0.2 * rng.random(), burbuja(), 0.10)
+            if esc == "turbia":
+                poner(t0 + 2.7, baja, 0.22)
+        if esc == "ojo":
+            poner(t0 + 2.0, brillo, 0.12)
+        if esc == "prohibido":
+            poner(t0 + 0.1, zumbido, 0.25)
+        if esc == "movil":
+            for k in range(3):
+                poner(t0 + 0.6 + 0.45 * k, pop, 0.3)
+            poner(t0 + 2.2, pop, 0.35)
+        ant = esc
+    poner(p["dur"] - p["cierre"], campana, 0.25)
+    return np.stack([out, out], 1)
+
+
 def main():
     sal = os.path.abspath(sys.argv[1])
     os.makedirs(sal, exist_ok=True)
@@ -210,17 +286,31 @@ def main():
     w.writeframes(out.tobytes())
     w.close()
     mus = os.path.join(sal, "musica.wav")
-    musica.guardar(mus, p["dur"], 26, "pesca", reel=os.environ.get("REEL_ID"), animo="base", cierre=CIERRE)
+    if os.environ.get("MUSICA_WAV"):  # pista hecha aparte (p. ej. ACE-Step con musica-reel.yml)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.environ["MUSICA_WAV"], "-t", f"{p['dur']:.2f}", "-af",
+                        f"afade=t=out:st={p['dur'] - 1.2:.2f}:d=1.2", mus], check=True)
+    else:
+        musica.guardar(mus, p["dur"], 26, "pesca", reel=os.environ.get("REEL_ID"), animo="base", cierre=CIERRE)
+    import numpy as np
+    fx = os.path.join(sal, "efectos.wav")
+    x = (np.clip(efectos(p), -1, 1) * 32767).astype("<i2")
+    w = wave.open(fx, "wb")
+    w.setnchannels(2)
+    w.setsampwidth(2)
+    w.setframerate(44100)
+    w.writeframes(x.tobytes())
+    w.close()
     audio = os.path.join(sal, "audio.wav")
     # Música viva y presente; se aparta (compresión lateral) cuando habla alguien.
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vz, "-i", mus, "-filter_complex",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vz, "-i", mus, "-i", fx, "-filter_complex",
                     "[0:a]aresample=44100,pan=stereo|c0=c0|c1=c0,highpass=f=90,acompressor=threshold=-20dB:ratio=3,volume=1.8,asplit[v][vs];"
-                    "[1:a]aresample=44100,volume=0.75[m];"
+                    "[1:a]aresample=44100,volume=0.7[m];[2:a]volume=0.8[fx];"
                     "[m][vs]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[md];"
-                    "[v][md]amix=inputs=2:duration=longest:normalize=0,loudnorm=I=-15:TP=-1.5[o]",
+                    "[v][md][fx]amix=inputs=3:duration=longest:normalize=0,loudnorm=I=-15:TP=-1.5[o]",
                     "-map", "[o]", audio], check=True)
     mudo = os.path.join(sal, "mudo.mp4")
-    subprocess.run(["node", render, ruta_plan, mudo], check=True)
+    if not (os.environ.get("REUSAR_MUDO") and os.path.exists(mudo)):  # mismo plan: solo cambia el sonido
+        subprocess.run(["node", render, ruta_plan, mudo], check=True)
     mp4 = os.path.join(sal, "calamar-colores.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mudo, "-i", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
                     "-shortest", "-movflags", "+faststart", mp4], check=True)
