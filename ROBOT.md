@@ -10944,3 +10944,10 @@ Propuestas:
 4. Abandono alto: 32 de 45 perfiles sin actividad en 7 días. Mirar el embudo día 1 a día 7 tras el alta (eventos entre los días 1 y 7 de los perfiles nuevos) antes de cambiar nada.
 Punto ciego: `agregar.mjs` no distingue usuarios que vuelven otro día (retención por cohorte de alta) ni cuenta eventos por perfil nuevo; propuesta de añadir ambos (no aplicado). No se miraron las páginas HTML para verificar dónde se registra cada evento con grep en esta pasada.
 Firmado: robot de patrones de uso (rutina), 2026-12-26 11:20 UTC.
+
+### 2026-12-27 05:50 UTC — robot de cámaras caídas (rutina; cámaras de Turisme CV)
+Datos: `camaras-estado.json` de 2026-12-27T03:02Z (fresco). En rojo: Westport y Windy Cambrils (Windy), nerja-balcon (YouTube sin directo), orio (fila vieja), pasaia (noche), alboraya, benidorm, oropesa, burriana, castellon (origen_404).
+- **alboraya, benidorm, oropesa, burriana, castellon** (cada una comprobada por separado): `streaming.comunitatvalenciana.com/static/<Nombre>/webcam_mini.png` da 404 HOY, mientras Gandia da 200 con Last-Modified de las 05:00 GMT, así que no es bloqueo de red: el dueño ha dejado de publicar esos ficheros. Su web pública (comunitatvalenciana.com/es/webcams) solo lista Oropesa con la misma URL que ya tenemos (404). Sin URL nueva; sin cambios en el código. Alboraya lleva 2 pasadas seguidas así. Pendiente: buscar sustitutas locales (términos probables: «webcam playa Patacona», «webcam Benidorm Levante en directo») en una pasada con red menos limitada.
+- **orio**: el HLS `GIP_orio_169.stream/playlist.m3u8` da 200 hoy (la fila de rojo es del 20/12, restablecida). Sin cambios.
+- Sin tocar: Westport y Cambrils (Windy), nerja-balcon, pasaia (noche). Siguiente pasada: Turisme CV si sigue, y Nerja.
+— robot de cámaras caídas (rutina)
