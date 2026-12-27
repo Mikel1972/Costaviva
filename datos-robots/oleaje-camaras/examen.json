@@ -1,85 +1,20 @@
 {
- "generado": "2026-12-27T12:40:14.682Z",
+ "generado": "2026-12-27T22:08:11.235Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 774,
+  "examenes": 775,
   "suspensos": 13
  },
  "suspensos24h": [],
- "suspendidas": [
-  "sopelana"
- ],
+ "suspendidas": [],
  "camaras": {
-  "nz-aramoana": {
-   "spot": "nz-aramoana",
-   "examenes": 13,
-   "suspensos": 0,
-   "errorMedio": 0,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-25T22:10:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-25T22:40:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-25T23:10:07.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T22:10:05.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T22:40:04.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.2,
-      0.3
-     ],
-     "error": 0
-    }
-   ]
-  },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 54,
+   "examenes": 55,
    "suspensos": 6,
    "errorMedio": 0.42,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-24T13:00:31.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-24T13:36:40.000Z",
      "banda": "<0.5",
@@ -115,25 +50,25 @@
       0.5
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-27T13:01:07.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.6,
+      0.7
+     ],
+     "error": 0.15
     }
    ]
   },
   "sopelana": {
    "spot": "sopelana",
-   "examenes": 58,
+   "examenes": 59,
    "suspensos": 3,
    "errorMedio": 0.12,
-   "racha": 3,
+   "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-18T09:47:55.675725+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
     {
      "fecha": "2026-12-18T09:47:55.759307+00:00",
      "banda": "0.5-1",
@@ -169,6 +104,15 @@
       3.6
      ],
      "error": 0.45
+    },
+    {
+     "fecha": "2026-12-27T12:04:11.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.8,
+      1
+     ],
+     "error": 0.1
     }
    ]
   },
@@ -644,6 +588,60 @@
      "mostrado": [
       0.5,
       0.6
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "nz-aramoana": {
+   "spot": "nz-aramoana",
+   "examenes": 12,
+   "suspensos": 0,
+   "errorMedio": 0,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-25T22:10:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-25T22:40:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-25T23:10:07.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T22:10:05.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T22:40:04.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.2,
+      0.3
      ],
      "error": 0
     }

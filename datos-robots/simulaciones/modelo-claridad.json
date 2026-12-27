@@ -1,6 +1,6 @@
 {
  "v": 1,
- "entrenado_en": "2026-12-20T13:52:26Z",
+ "entrenado_en": "2026-12-27T14:53:43Z",
  "metodo": "ordinal",
  "descripcion": "Regresión logística ordinal (odds proporcionales) sobre la clase de la cámara del día objetivo, con la última clase conocida, el oleaje (relativo a la mediana del spot), el periodo, la lluvia de 24 y 72 h, el viento hacia tierra y las nubes del mediodía.",
  "clases": [
@@ -27,8 +27,8 @@
  },
  "datos": {
   "desde": "2026-09-14",
-  "hasta": "2026-12-19",
-  "lecturas": 3440,
+  "hasta": "2026-12-26",
+  "lecturas": 3711,
   "spots": 43
  },
  "rumbo_mar": {
@@ -77,40 +77,40 @@
   "piles": 51
  },
  "ola_mediana": {
-  "mundaka": 1.13,
-  "bakio": 1.61,
-  "sopelana": 1.44,
-  "mutriku": 0.95,
-  "deba": 0.92,
-  "zarautz": 1.03,
-  "orio": 1.13,
-  "donostia": 1.45,
-  "hondarribia": 1.5,
-  "baiona": 1.43,
-  "cangas": 0.95,
+  "mundaka": 1.18,
+  "bakio": 1.66,
+  "sopelana": 1.48,
+  "mutriku": 1,
+  "deba": 0.96,
+  "zarautz": 1.07,
+  "orio": 1.18,
+  "donostia": 1.49,
+  "hondarribia": 1.55,
+  "baiona": 1.52,
+  "cangas": 1,
   "cies": 0.06,
-  "acoruna": 1.79,
-  "camarinas": 2.08,
-  "ribadeo": 1.36,
-  "suances": 1.61,
-  "comillas": 1.56,
-  "sanvicente": 1.55,
-  "santona": 1.09,
-  "laredo": 0.83,
-  "castrourdiales": 1.29,
+  "acoruna": 1.85,
+  "camarinas": 2.16,
+  "ribadeo": 1.39,
+  "suances": 1.68,
+  "comillas": 1.61,
+  "sanvicente": 1.6,
+  "santona": 1.12,
+  "laredo": 0.85,
+  "castrourdiales": 1.34,
   "peniscola": 0.37,
-  "gandia": 0.27,
-  "calpe": 0.37,
-  "aguilas": 0.36,
+  "gandia": 0.28,
+  "calpe": 0.38,
+  "aguilas": 0.37,
   "alicante": 0.3,
   "altea": 0.2,
-  "benidorm": 0.33,
+  "benidorm": 0.34,
   "guardamardelsegura": 0.37,
-  "vilajoiosa": 0.32,
-  "pilardelahoradada": 0.29,
-  "santapola": 0.34,
-  "javea": 0.34,
-  "alcossebre": 0.35,
+  "vilajoiosa": 0.33,
+  "pilardelahoradada": 0.28,
+  "santapola": 0.35,
+  "javea": 0.36,
+  "alcossebre": 0.36,
   "benicassim": 0.31,
   "xilxes": 0.19,
   "oropesa": 0.38,
@@ -118,237 +118,237 @@
   "vinaros": 0.34,
   "alboraya": 0.3,
   "pobladefarnals": 0.28,
-  "oliva": 0.27,
-  "piles": 0.28
+  "oliva": 0.29,
+  "piles": 0.3
  },
  "por_lead": {
   "0": {
-   "filas": 2834,
+   "filas": 3104,
    "w": [
-    0.5574,
-    -0.14062,
-    -0.03311,
-    0.06504,
-    0.13892,
-    -0.02015,
-    0.00632,
-    -0.14145
+    0.52824,
+    -0.11958,
+    -0.03759,
+    0.06834,
+    0.09033,
+    0.0081,
+    -0.01064,
+    -0.13295
    ],
    "cortes": [
-    -0.50536,
-    0.9497
+    -0.49657,
+    0.94512
    ],
    "media": [
-    0.46868,
-    1.76672,
-    2.07978,
-    8.51182,
-    0.73607,
-    1.4346,
-    -0.73473,
-    0.59746
+    0.46761,
+    1.81033,
+    2.14705,
+    8.68919,
+    0.75426,
+    1.48526,
+    -0.7584,
+    0.5895
    ],
    "escala": [
-    0.29799,
-    1.08704,
-    1.21318,
-    3.31897,
-    0.97737,
-    1.25871,
-    2.21713,
-    0.3609
+    0.29769,
+    1.11379,
+    1.25271,
+    3.47948,
+    1.01225,
+    1.30418,
+    2.36522,
+    0.36312
    ],
    "backtest": {
-    "n": 1930,
-    "fechas": 52,
-    "error": 0.644,
-    "error_persistencia": 0.6409,
-    "error_normal": 0.6839,
-    "habilidad": -0.005,
-    "t_persistencia": -0.17,
+    "n": 2200,
+    "fechas": 59,
+    "error": 0.6555,
+    "error_persistencia": 0.6582,
+    "error_normal": 0.6836,
+    "habilidad": 0.004,
+    "t_persistencia": 0.1,
     "publicable": false,
     "rps": {
-     "modelo": 0.2068,
-     "persistencia": 0.3205,
-     "normal": 0.2251
+     "modelo": 0.2091,
+     "persistencia": 0.3291,
+     "normal": 0.2247
     },
     "acierto": {
-     "modelo": 0.39,
-     "persistencia": 0.494,
+     "modelo": 0.387,
+     "persistencia": 0.485,
      "normal": 0.316
     },
     "tipo": "retrospectiva"
    }
   },
   "1": {
-   "filas": 2790,
+   "filas": 3060,
    "w": [
-    0.397,
-    -0.13162,
-    -0.06023,
-    0.07825,
-    0.12084,
-    0.00013,
-    -0.0087,
-    -0.15454
+    0.38502,
+    -0.12598,
+    -0.05017,
+    0.07918,
+    0.07015,
+    0.02635,
+    -0.02511,
+    -0.13725
    ],
    "cortes": [
-    -0.50328,
-    0.90881
+    -0.49502,
+    0.90874
    ],
    "media": [
-    0.4662,
-    1.76688,
-    2.08102,
-    8.51433,
-    0.73248,
-    1.43708,
-    -0.75623,
-    0.59677
+    0.46511,
+    1.81184,
+    2.14974,
+    8.69545,
+    0.75129,
+    1.48816,
+    -0.77791,
+    0.58888
    ],
    "escala": [
-    0.29711,
-    1.09259,
-    1.21738,
-    3.32666,
-    0.97992,
-    1.26341,
-    2.22712,
-    0.36211
+    0.29686,
+    1.1195,
+    1.25675,
+    3.49061,
+    1.0152,
+    1.30866,
+    2.37709,
+    0.36422
    ],
    "backtest": {
-    "n": 1890,
-    "fechas": 51,
-    "error": 0.6751,
-    "error_persistencia": 0.6884,
-    "error_normal": 0.6815,
-    "habilidad": 0.019,
-    "t_persistencia": 0.52,
+    "n": 2160,
+    "fechas": 58,
+    "error": 0.6838,
+    "error_persistencia": 0.7,
+    "error_normal": 0.6819,
+    "habilidad": 0.023,
+    "t_persistencia": 0.68,
     "publicable": false,
     "rps": {
-     "modelo": 0.2156,
-     "persistencia": 0.3442,
-     "normal": 0.2246
+     "modelo": 0.2166,
+     "persistencia": 0.35,
+     "normal": 0.2243
     },
     "acierto": {
-     "modelo": 0.343,
-     "persistencia": 0.46,
-     "normal": 0.319
+     "modelo": 0.339,
+     "persistencia": 0.453,
+     "normal": 0.318
     },
     "tipo": "retrospectiva"
    }
   },
   "2": {
-   "filas": 2746,
+   "filas": 3016,
    "w": [
-    0.34032,
-    -0.13592,
-    -0.06372,
-    0.08499,
-    0.11297,
-    0.00332,
-    -0.01317,
-    -0.14491
+    0.31803,
+    -0.14531,
+    -0.04412,
+    0.08594,
+    0.06652,
+    0.02284,
+    -0.03253,
+    -0.12709
    ],
    "cortes": [
-    -0.50973,
-    0.89305
+    -0.50169,
+    0.89224
    ],
    "media": [
     0.46517,
-    1.7655,
-    2.08009,
-    8.50672,
-    0.73349,
-    1.43833,
-    -0.76239,
-    0.59436
+    1.81226,
+    2.15059,
+    8.69135,
+    0.7528,
+    1.49009,
+    -0.78578,
+    0.58654
    ],
    "escala": [
-    0.2964,
-    1.09953,
-    1.22379,
-    3.33477,
-    0.98187,
-    1.26978,
-    2.22642,
-    0.36234
+    0.29755,
+    1.12666,
+    1.26299,
+    3.50045,
+    1.0181,
+    1.31496,
+    2.37426,
+    0.3643
    ],
    "backtest": {
-    "n": 1850,
-    "fechas": 50,
-    "error": 0.6827,
-    "error_persistencia": 0.7049,
-    "error_normal": 0.6822,
-    "habilidad": 0.031,
-    "t_persistencia": 0.94,
+    "n": 2120,
+    "fechas": 57,
+    "error": 0.6906,
+    "error_persistencia": 0.7226,
+    "error_normal": 0.6821,
+    "habilidad": 0.044,
+    "t_persistencia": 1.43,
     "publicable": false,
     "rps": {
-     "modelo": 0.2179,
-     "persistencia": 0.3524,
-     "normal": 0.2247
+     "modelo": 0.2191,
+     "persistencia": 0.3613,
+     "normal": 0.2243
     },
     "acierto": {
-     "modelo": 0.332,
-     "persistencia": 0.458,
+     "modelo": 0.33,
+     "persistencia": 0.447,
      "normal": 0.318
     },
     "tipo": "retrospectiva"
    }
   },
   "3": {
-   "filas": 2706,
+   "filas": 2976,
    "w": [
-    0.37568,
-    -0.12861,
-    -0.06542,
-    0.0933,
-    0.11869,
-    -0.03191,
-    -0.00129,
-    -0.12855
+    0.34961,
+    -0.12701,
+    -0.06374,
+    0.09312,
+    0.0699,
+    -0.00888,
+    -0.02462,
+    -0.11548
    ],
    "cortes": [
-    -0.52463,
-    0.89307
+    -0.51241,
+    0.89486
    ],
    "media": [
-    0.46255,
-    1.76432,
-    2.08069,
-    8.50252,
-    0.73486,
-    1.4372,
-    -0.76582,
-    0.59086
+    0.46391,
+    1.81246,
+    2.15334,
+    8.68906,
+    0.75516,
+    1.48995,
+    -0.78568,
+    0.58356
    ],
    "escala": [
-    0.2958,
-    1.10212,
-    1.23031,
-    3.34347,
-    0.98107,
-    1.27379,
-    2.22879,
-    0.363
+    0.29665,
+    1.12938,
+    1.26985,
+    3.50907,
+    1.01829,
+    1.31953,
+    2.38272,
+    0.36483
    ],
    "backtest": {
-    "n": 1813,
-    "fechas": 49,
-    "error": 0.6839,
-    "error_persistencia": 0.6851,
-    "error_normal": 0.6823,
-    "habilidad": 0.002,
-    "t_persistencia": 0.14,
+    "n": 2083,
+    "fechas": 56,
+    "error": 0.6942,
+    "error_persistencia": 0.7086,
+    "error_normal": 0.6822,
+    "habilidad": 0.02,
+    "t_persistencia": 0.64,
     "publicable": false,
     "rps": {
-     "modelo": 0.2175,
-     "persistencia": 0.3425,
-     "normal": 0.2251
+     "modelo": 0.2189,
+     "persistencia": 0.3543,
+     "normal": 0.2246
     },
     "acierto": {
-     "modelo": 0.326,
-     "persistencia": 0.469,
+     "modelo": 0.322,
+     "persistencia": 0.451,
      "normal": 0.318
     },
     "tipo": "retrospectiva"

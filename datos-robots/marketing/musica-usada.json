@@ -331,5 +331,41 @@
   "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals",
   "duracion": 16.5,
   "fecha": "2026-12-26"
+ },
+ {
+  "reel": "2026-12-29-lubina-marea",
+  "intento": 1,
+  "semilla": 1879925657,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51867600440, take 2)",
+  "duracion": 25.5,
+  "fecha": "2026-12-27"
+ },
+ {
+  "reel": "2027-01-01-agua-turbia",
+  "intento": 1,
+  "semilla": 194861720,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51868884007, take 2)",
+  "duracion": 26.8,
+  "fecha": "2026-12-27"
+ },
+ {
+  "reel": "2027-01-02-kingfish-nz",
+  "intento": 1,
+  "semilla": 2059866909,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51871573095, take 2)",
+  "duracion": 30.0,
+  "fecha": "2026-12-27"
+ },
+ {
+  "reel": "2027-01-03-vacia-rias-baixas",
+  "intento": 1,
+  "semilla": 882517853,
+  "animo": "suave",
+  "caption": "ACE-Step suave (run 51871087507, take 2)",
+  "duracion": 28.6,
+  "fecha": "2026-12-27"
  }
 ]

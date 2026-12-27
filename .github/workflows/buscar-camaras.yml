@@ -11,7 +11,12 @@ name: Buscar cámaras nuevas
 on:
   schedule:
     - cron: "47 6 * * 1" # lunes 06:47 UTC
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      spots:
+        description: "solo estos spots, separados por comas (vacío = los que no tienen cámara)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -40,12 +45,24 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           WINDY_WEBCAMS_KEY: ${{ secrets.WINDY_WEBCAMS_KEY }}
-        run: node scripts/camaras/buscar-camaras.mjs --salida /tmp/camaras.md --anteriores /tmp/anteriores.txt
+          SPOTS: ${{ inputs.spots }}
+        run: |
+          extra=""
+          if [ -n "$SPOTS" ]; then
+            [[ "$SPOTS" =~ ^[a-z0-9,-]{1,300}$ ]] || { echo "::error::spots no válidos"; exit 1; }
+            extra="--spots $SPOTS"
+          fi
+          node scripts/camaras/buscar-camaras.mjs --salida /tmp/camaras.md --anteriores /tmp/anteriores.txt $extra
       - name: Issue semanal
         env:
           GH_TOKEN: ${{ github.token }}
+          SPOTS: ${{ inputs.spots }}
         run: |
           gh label create camaras-candidatas --color 1D76DB --description "Cámaras nuevas propuestas por el buscador" --force
+          if [ -n "$SPOTS" ]; then
+            gh issue create --title "📷 Sustitutas para $SPOTS — $(date -u +%Y-%m-%d)" --label camaras-candidatas --body-file /tmp/camaras.md
+            exit 0
+          fi
           for n in $(gh issue list --label camaras-candidatas --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "Sustituido por la búsqueda de esta semana."
           done

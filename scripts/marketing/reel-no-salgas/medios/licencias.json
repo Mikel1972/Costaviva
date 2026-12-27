@@ -1,0 +1,40 @@
+{
+ "comprobado": "2026-12-27",
+ "licencia_url": "https://coverr.co/license",
+ "cita_licencia": "Coverr.co grants you an irrevocable, non-exclusive, worldwide copyright license to download, copy, modify, perform, and use videos and music from Coverr.co for free, including for commercial purposes, without needing permission from the content creator or Coverr.co.",
+ "atribucion": "No obligatoria; se cita «Vídeos: Coverr» en el texto del reel.",
+ "prohibido": "Montar un servicio que compita con Coverr; usarlos para entrenar IA; usar marcas que salgan en el vídeo.",
+ "clips": [
+  {
+   "fichero": "coverr-waves-crashing-on-the-rocks-at-sea-160.mp4",
+   "origen": "https://coverr.co/videos/waves-crashing-on-the-rocks-at-sea-4niyj0hk0z",
+   "recorte": "9 s desde 3,6 s",
+   "personas": "pescador en plano general, cara no reconocible",
+   "persona_identificable": false
+  },
+  {
+   "fichero": "coverr-large-waves-crashing-on-the-rocky-shore-8765.mp4",
+   "origen": "https://coverr.co/videos/large-waves-crashing-on-the-rocky-shore-b4kvcmy1on",
+   "recorte": "9 s desde 1,0 s",
+   "personas": "ninguna",
+   "persona_identificable": false
+  },
+  {
+   "fichero": "coverr-man-texting-on-a-boat-4654.mp4",
+   "origen": "https://coverr.co/videos/man-texting-on-a-boat-r4bu80jepf",
+   "recorte": "9 s desde 3,0 s",
+   "personas": "hombre de espaldas o de lado con gafas de sol",
+   "persona_identificable": false
+  },
+  {
+   "fichero": "coverr-a-fisherman-casting-his-hook-into-the-sea-4386.mp4",
+   "origen": "https://coverr.co/videos/a-fisherman-casting-his-hook-into-the-sea-t1iwyawaxt",
+   "recorte": "9 s desde 1,5 s",
+   "personas": "pescador de espaldas o de lado",
+   "persona_identificable": false
+  }
+ ],
+ "todos": "isPremium=false, isAiGenerated=false, contributorId=null en los datos de cada página (27/12/2026).",
+ "voz": "voz1-5.mp3: Speechma (voz «Fernando», generada por Mikel el 27/12/2026); uso comercial permitido, sin atribución.",
+ "musica": "musica-ace.mp3: ACE-Step 1.5 (MIT) con musica-reel.yml, intento 1 (27/12/2026)."
+}

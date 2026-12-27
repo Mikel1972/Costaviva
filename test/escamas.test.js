@@ -47,7 +47,7 @@ test("niveles: barra hacia el siguiente y premios pendientes una sola vez", () =
 });
 
 test("puntos: los de las bases, y devolver al agua no da escamas", () => {
-  assert.deepEqual(PUNTOS, { captura: 10, verificada: 10, primera_especie_zona: 10, respuesta_util: 3, buena: 1, invitado: 20, denuncia: -50 });
+  assert.deepEqual(PUNTOS, { captura: 10, verificada: 10, primera_especie_zona: 10, respuesta_util: 3, buena: 1, invitado: 20, denuncia: -50, especie_aportada: 20 });
   assert.equal("devuelta" in PUNTOS, false);
   assert.equal(MAX_BUENAS, 10);
 });
@@ -409,4 +409,19 @@ test("bases: las tres versiones dicen lo esencial (sin sorteo, 18, devuelta sin 
     assert.match(h, /6\.1\.b|6\.º, n\.º 1, alínea b/);
     assert.doesNotMatch(h, /\son[a-z]+=/i, "sin on*= (CSP)");
   }
+});
+
+test("especie aportada y validada: 20 escamas, una vez, consolidadas y en el ranking (Mikel, 2026-12-27)", () => {
+  const part = { user_id: "u1", mayor_18: true, email_confirmado: true, aceptado_en: "2026-12-24T10:00:00Z", pais: "es" };
+  const datos = { participantes: [part, { user_id: "u2", mayor_18: false, email_confirmado: true, aceptado_en: "2026-12-24T10:00:00Z" }],
+    aportaciones: [{ id: 1, user_id: "u1", creado_en: "2026-12-27T19:00:00Z" }, { id: 2, user_id: "u2", creado_en: "2026-12-27T19:00:00Z" }, { id: 3, user_id: "nadie", creado_en: "2026-12-27T19:00:00Z" }] };
+  const movs = movimientosDeseados(datos, Date.parse("2026-12-27T20:00:00Z")).filter((m) => m.motivo === "especie_aportada");
+  assert.equal(movs.length, 1);
+  assert.equal(movs[0].user_id, "u1");
+  assert.equal(movs[0].puntos, 20);
+  assert.equal(movs[0].referencia, "sug:1");
+  assert.equal(movs[0].consolidable, true);
+  const r = ranking(movs.map((m) => ({ ...m, consolidado_en: "2026-12-27T20:00:00Z" })), new Map([["u1", "es"]]), { periodo: "2026-12", pais: "es" });
+  assert.deepEqual(r, [{ puesto: 1, user_id: "u1", escamas: 20 }]);
+  assert.ok(readFileSync(new URL("../supabase/migrations/20261227200000_escamas_especie_aportada.sql", import.meta.url), "utf8").includes("'especie_aportada'"));
 });
