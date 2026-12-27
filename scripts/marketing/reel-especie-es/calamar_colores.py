@@ -37,6 +37,9 @@ Los modelos no van en el repo: VOCES_DIR=<carpeta con los .onnx y .onnx.json>
 Música: «pesca» de musica.py (o ACE-Step con REEL_ID), bajo la voz con
 compresión lateral: sube en los huecos y baja cuando se habla.
 
+Con voces grabadas aparte (Speechma u otra): VOCES_AUDIO=<carpeta con voz1.mp3 … voz8.mp3>
+en lugar de VOCES_DIR; el crédito de Piper se quita (Speechma no pide atribución).
+
 Uso: VOCES_DIR=... python calamar_colores.py SALIDA_DIR
      → SALIDA_DIR/calamar-colores.mp4 y calamar-colores-hoja.jpg
      SOLO=0,5,12 → solo esos fotogramas en PNG.
@@ -81,6 +84,24 @@ COMPARTIR = (3.0, 6.0)
 CREDITO = "Voces: Piper (davefx CC0 · carlfm dominio público · Sharvard Corpus CC BY 3.0)"
 
 
+def de_archivos(dir_audio, tmp):
+    """Voces grabadas aparte (Speechma, o tu voz): voz1.mp3 … voz8.mp3, una por frase, en orden."""
+    clips = []
+    for i in range(len(GUION)):
+        orig = next((os.path.join(dir_audio, f"voz{i + 1}.{e}") for e in ("mp3", "wav", "m4a")
+                     if os.path.exists(os.path.join(dir_audio, f"voz{i + 1}.{e}"))), None)
+        if not orig:
+            sys.exit(f"Falta voz{i + 1}.mp3 en {dir_audio}")
+        ruta = os.path.join(tmp, f"voz{i}.wav")
+        # mono 22,05 kHz y sin silencios al principio y al final
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", orig, "-ac", "1", "-ar", str(SR), "-af",
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse", ruta], check=True)
+        w = wave.open(ruta)
+        clips.append(array.array("h", w.readframes(w.getnframes())))
+    return clips
+
+
 def sintetizar(dir_voces, tmp):
     clips = []
     for i, (quien, texto, _, _) in enumerate(GUION):
@@ -112,9 +133,14 @@ def plan(clips):
 def main():
     sal = os.path.abspath(sys.argv[1])
     os.makedirs(sal, exist_ok=True)
-    voces = os.environ.get("VOCES_DIR") or sys.exit("Falta VOCES_DIR (carpeta con los modelos de Piper).")
-    clips = sintetizar(voces, sal)
+    if os.environ.get("VOCES_AUDIO"):
+        clips = de_archivos(os.environ["VOCES_AUDIO"], sal)
+    else:
+        voces = os.environ.get("VOCES_DIR") or sys.exit("Falta VOCES_DIR (modelos de Piper) o VOCES_AUDIO (voz1.mp3…).")
+        clips = sintetizar(voces, sal)
     p = plan(clips)
+    if os.environ.get("VOCES_AUDIO"):
+        p["credito"] = ""
     ruta_plan = os.path.join(sal, "plan.json")
     json.dump(p, open(ruta_plan, "w"), ensure_ascii=False)
     render = os.path.join(AQUI, "calamar-colores", "render.mjs")
