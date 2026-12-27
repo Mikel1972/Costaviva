@@ -395,7 +395,12 @@ async function main() {
   const clave = (process.env.YOUTUBE_API_KEY || "").trim();
   const claveWindy = (process.env.WINDY_WEBCAMS_KEY || "").trim();
   const { spots, conCamara, caidas, yaEnApp } = await cargar();
-  const listaHuecos = huecos(spots, conCamara);
+  // --spots a,b,c (2026-12-27, Mikel: «Busca sustituta para las de YouTube»):
+  // busca solo en esos spots aunque ya tengan otra cámara.
+  const forzados = (arg("--spots") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const desconocidos = forzados.filter((x) => !spots.some((s) => s.slug === x));
+  if (desconocidos.length) throw new Error(`spots desconocidos: ${desconocidos.join(", ")}`);
+  const listaHuecos = forzados.length ? spots.filter((s) => forzados.includes(s.slug)) : huecos(spots, conCamara);
   const candidatas = [];
   try {
     candidatas.push(...await buscarEnOsm(listaHuecos, yaEnApp));
