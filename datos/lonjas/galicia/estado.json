@@ -194,13 +194,13 @@
    "dias_con_ventas": 317
   },
   "2026": {
-   "hasta": "2026-12-23",
+   "hasta": "2026-12-24",
    "fallidos": [],
    "completo": false,
-   "filas": 53913,
-   "kg": 34924682,
-   "dias_con_ventas": 314
+   "filas": 53991,
+   "kg": 34932570,
+   "dias_con_ventas": 315
   }
  },
- "actualizado": "2026-12-26T09:00:45.171Z"
+ "actualizado": "2026-12-27T02:41:45.621Z"
 }
