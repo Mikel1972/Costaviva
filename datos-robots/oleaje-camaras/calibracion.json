@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-27T11:08:03.749Z",
- "lineasHistorial": 20596,
+ "fecha": "2026-12-27T11:38:08.824Z",
+ "lineasHistorial": 20606,
  "etiquetas": 3421,
  "etiquetasClaude": 556,
  "calibracion": {
@@ -28,9 +28,9 @@
    "correlacion": -0.105
   },
   "hondarribia/bocana": {
-   "a": 2.7876,
+   "a": 2.7933,
    "p": 0.5,
-   "n": 98,
+   "n": 99,
    "nEtiquetas": 24,
    "nEtiquetasClaude": 4,
    "franjasClaude": [
@@ -42,7 +42,7 @@
    "dias": 43,
    "hMin": 0.05,
    "hMax": 1.35,
-   "errorRel": 0.921,
+   "errorRel": 0.919,
    "pocosDatos": false,
    "correlacion": 0.087
   },
@@ -170,9 +170,9 @@
    "correlacion": 0.049
   },
   "deba/rompiente": {
-   "a": 2.4183,
+   "a": 2.4196,
    "p": 0.5,
-   "n": 627,
+   "n": 628,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 20,
    "franjasClaude": [
@@ -267,9 +267,9 @@
    "correlacion": -0.052
   },
   "sopelana/principal": {
-   "a": 2.2148,
+   "a": 2.2137,
    "p": 0.5,
-   "n": 448,
+   "n": 449,
    "nEtiquetas": 141,
    "nEtiquetasClaude": 25,
    "franjasClaude": [
@@ -302,7 +302,7 @@
    "dias": 62,
    "hMin": 0.26,
    "hMax": 4.62,
-   "errorRel": 0.981,
+   "errorRel": 0.98,
    "pocosDatos": false,
    "correlacion": 0.172
   },
@@ -321,9 +321,9 @@
    "correlacion": null
   },
   "castrourdiales/principal": {
-   "a": 2.0496,
+   "a": 2.0472,
    "p": 0.5,
-   "n": 303,
+   "n": 304,
    "nEtiquetas": 95,
    "nEtiquetasClaude": 8,
    "franjasClaude": [
@@ -336,12 +336,12 @@
     "2026-11-25T14",
     "2026-12-20T12"
    ],
-   "dias": 55,
+   "dias": 56,
    "hMin": 0.25,
    "hMax": 4.51,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.024
+   "correlacion": -0.025
   },
   "berria/dinamico": {
    "a": 2.0456,
@@ -605,20 +605,20 @@
    "correlacion": 0.287
   },
   "deba/principal": {
-   "a": 2.605,
+   "a": 2.6355,
    "p": 0.5,
-   "n": 38,
+   "n": 39,
    "nEtiquetas": 8,
    "nEtiquetasClaude": 1,
    "franjasClaude": [
     "2026-11-03T16"
    ],
-   "dias": 18,
+   "dias": 19,
    "hMin": 0.3,
    "hMax": 4.2,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.005
+   "correlacion": -0.009
   }
  },
  "sustitucion": {
@@ -722,8 +722,8 @@
    "sustituye": true,
    "motivo": "95 etiquetas",
    "ruido": {
-    "ruido": 0.587,
-    "pares": 104
+    "ruido": 0.588,
+    "pares": 105
    }
   },
   "nz-napier": {
@@ -765,10 +765,10 @@
    "cerca": -0.048
   },
   "castrourdiales": {
-   "n": 59,
-   "suficiente": false,
-   "lineas": 0.001,
-   "cerca": 0.245
+   "n": 60,
+   "suficiente": true,
+   "lineas": 0,
+   "cerca": 0.243
   },
   "hondarribia": {
    "n": 114,
