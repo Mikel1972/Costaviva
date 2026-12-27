@@ -42,10 +42,9 @@ Ver `guion-voz-no-salgas-a-ciegas.md` (en la raíz del repo): frases, tiempos, p
 | Tiempo | Imagen | Voz | Texto en pantalla |
 |---|---|---|---|
 | 0–4 s | Ola rompiendo junto al pescador. Acercamiento lento | «¿Y si el problema no es dónde pescas… sino cuándo vas?» | «¿ESTÁS ELIGIENDO / MAL EL MOMENTO?» (desde el fotograma 0) |
-| 4–6,7 s | Olas grandes en la Nazaré, con ráfagas de viento animadas encima | «El mar cambia. El viento cambia.» | Chip «VIENTO» |
-| 6,7–8,9 s | Rompiente desde dron, con frentes de ola y líneas de corriente animadas | «Y las condiciones, también.» | Chips «OLEAJE» y «CORRIENTES» |
+| 4–8,3 s | La app de verdad en el móvil (sobre el mar de la Nazaré desenfocado, con ráfagas de viento): mapa → toque en Bakio → su ficha «¿Salgo?» con ola, viento, marea y agua, con zoom | «El mar cambia. El viento cambia. Y las condiciones, también.» | Chips «ELIGE TU SPOT» y «OLA · VIENTO · MAREA · AGUA» |
 | 8,9–11,4 s | Hombre consultando el móvil en un barco | «Antes de salir, consulta tu zona…» | Chip «ANTES DE SALIR» |
-| 11,4–18,7 s | El móvil con costaviva.org (página real de Bakio): tu zona → condiciones de hoy (índice de pesca, ola, viento, marea, agua) → mareas → mejor hora. Zooms suaves y recuadro ocre en cada bloque | «Revisa el estado del mar, descubre qué condiciones te esperan… y prepara mejor cada jornada de pesca con Costaviva.» | Chips «TU ZONA», «ESTADO DEL MAR · OLA · VIENTO», «MAREAS», «MEJOR HORA PARA PESCAR» |
+| 10,9–19,5 s | La tabla de la app: la lista de sitios cercanos → toque en Bakio → la tabla hora a hora (índice de pesca, índice de mar, ola, mar de fondo, viento, rachas, agua…) recorriéndose hacia la derecha, con zoom | «Revisa el estado del mar, descubre qué condiciones te esperan… y prepara mejor cada jornada de pesca con Costaviva.» | Chips «TU ZONA», «TABLA HORA A HORA», «ÍNDICE DE PESCA · OLA · VIENTO · AGUA» |
 | 18,7–24 s | Pescador lanzando desde las rocas; la música crece | «No salgas a ciegas. Entra en costaviva.org.» | «NO SALGAS / A CIEGAS» |
 | 24–26 s | Pantalla final: logo, «Costaviva» | — | «NO SALGAS A CIEGAS» · «Consulta Costaviva antes de salir» · COSTAVIVA.ORG |
 
@@ -69,6 +68,10 @@ Ver `guion-voz-no-salgas-a-ciegas.md` (en la raíz del repo): frases, tiempos, p
 | 24–26 s | Logo que late suavemente |
 
 ## 7. Capturas reales de Costaviva
+
+**Versión final (27/12, Mikel):** el mapa y la tabla de la app se graban con `grabar-app.mjs`: el código de la app es el del repo y los datos, los de producción de ese momento (`/prevision`, `/meteo/*`…, solo lectura). La sesión es de demostración (como en las pruebas del navegador): no se usa ninguna cuenta real ni se escribe nada. Las cámaras de terceros se bloquean. Los toques llevan un círculo ocre y un «tap» suave.
+
+Versión anterior (página pública):
 
 - Página pública **costaviva.org/spots/bakio** en un iPhone 13, capturada con `capturar-web.cjs`, con los datos reales del momento de la captura. No hay nada inventado.
 - Bloques que salen: cabecera «Pesca en Bakio», «Condiciones de hoy» (índice de pesca, aviso de ola peligrosa, ola, viento, marea con coeficiente, agua, turbidez de la cámara), «Mareas para pescar hoy» y «Mejor hora para pescar hoy».

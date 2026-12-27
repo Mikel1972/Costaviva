@@ -22,7 +22,7 @@ Música: MUSICA_WAV (ACE-Step con musica-reel.yml) o la sintetizada.
 Ambiente: olas y viento sintetizados (sin licencias de terceros).
 
 Uso: STOCK=<carpeta con los mp4 de Coverr> WEB=<carpeta de capturar-web.cjs>
-     VOCES_AUDIO=... MUSICA_WAV=... python no_salgas.py SALIDA_DIR
+     APP=<carpeta de grabar-app.mjs> VOCES_AUDIO=... MUSICA_WAV=... python no_salgas.py SALIDA_DIR
      SOLO=1,5,13 → solo esos fotogramas en PNG.
 """
 import array
@@ -225,6 +225,53 @@ class Web:
         return m
 
 
+# ---------------------------------------------------------------- app grabada (grabar-app.mjs)
+class Grabacion:
+    """Fotogramas del screencast con su hora; da el más cercano a un instante de la grabación."""
+
+    def __init__(self, carpeta):
+        j = json.load(open(os.path.join(carpeta, "frames.json")))
+        self.dir = carpeta
+        t0 = j["frames"][0]["t"]
+        self.ts = [f["t"] - t0 for f in j["frames"]]
+        self.fs = [f["f"] for f in j["frames"]]
+        self.marcas = {m["nombre"]: m["t"] - t0 for m in j["marcas"]}
+        self.cache = {}
+
+    def en(self, tr):
+        import bisect
+        i = max(0, bisect.bisect_right(self.ts, tr) - 1)
+        f = self.fs[i]
+        if f not in self.cache:
+            self.cache = {f: Image.open(os.path.join(self.dir, f)).convert("RGB")}
+        return self.cache[f]
+
+
+def movil_con(marco, pantalla):
+    m = marco.copy()
+    scr = pantalla.resize((652, 1402), Image.LANCZOS)
+    mask = Image.new("L", scr.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, scr.width - 1, scr.height - 1], radius=70, fill=255)
+    m.paste(scr, (44, 44), mask)
+    ImageDraw.Draw(m).rounded_rectangle([300, 62, 440, 92], radius=15, fill=(10, 10, 12, 255))
+    return m
+
+
+def poner_movil(im, movil, esc, foco_y, cy, entra=1.0):
+    """Pega el móvil escalado con el punto foco_y (px del móvil) en la altura cy de la pantalla."""
+    mw, mh = int(movil.width * esc), int(movil.height * esc)
+    mv = movil.resize((mw, mh), Image.BICUBIC)
+    x = (W - mw) // 2
+    y0 = int(cy - foco_y * esc + (1 - entra) * 1600)
+    capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    capa.paste(mv, (x, y0), mv)
+    mascara = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mascara).rectangle([0, 270, W, 1490], fill=255)
+    mascara = mascara.filter(ImageFilter.GaussianBlur(14))
+    capa.putalpha(Image.fromarray(np.minimum(np.array(capa.getchannel("A")), np.array(mascara))))
+    im.paste(capa, (0, 0), capa)
+
+
 # ---------------------------------------------------------------- gráficos encima
 def flechas_viento(im, t, k, alfa=1.0):
     """Ráfagas de viento: trazos con punta que cruzan la pantalla (dirección W→E con algo de diagonal)."""
@@ -320,6 +367,8 @@ class Reel:
         self.c5 = tiempos[3][1] + 0.4  # vuelta a la costa
         self.cfin = tiempos[4][1] - 0.3  # pantalla final
         self.stock, self.web = stock, Web(web)
+        app = os.environ.get("APP") or sys.exit("Falta APP (carpeta de grabar-app.mjs)")
+        self.mapa, self.tabla = Grabacion(os.path.join(app, "mapa")), Grabacion(os.path.join(app, "tabla"))
         self.clips = {}
         self.logo = Image.open(LOGO).convert("RGBA").resize((210, 210), Image.LANCZOS)
 
@@ -345,7 +394,7 @@ class Reel:
             ancho = d.textlength(txt, font=f)
             if ancho > W - 120:
                 f = fuente("titulo", int(74 * (W - 120) / ancho))
-            y = 1580 if self.c4 <= t < self.c5 else 1420
+            y = 1580 if (self.c4 <= t < self.c5 or self.c2 <= t < self.c3) else 1420
             d = ImageDraw.Draw(im, "RGBA")
             aw = d.textlength(txt, font=f)
             d.rounded_rectangle([W / 2 - aw / 2 - 34, y - f.size * 0.75, W / 2 + aw / 2 + 34, y + f.size * 0.62], radius=30,
@@ -363,21 +412,8 @@ class Reel:
             e = suave(t / 0.25) if t > 0 else 1
             texto_sombra(im, (W / 2, 330), "¿ESTÁS ELIGIENDO", fuente("titulo", 92), BLANCO, 1)
             texto_sombra(im, (W / 2, 440), "MAL EL MOMENTO?", fuente("titulo", 92), OCRE, 1)
-        elif t < self.c3:  # 2 · EL MAR CAMBIA
-            if t < self.c2b:
-                k = (t - self.c2) / (self.c2b - self.c2)
-                im = self.clip("nazare", self.c2, self.c2b).fotograma(k, 1.0, 1.1, -0.03, 0)
-                velo_vertical(im, 0.45, 0.45)
-                flechas_viento(im, t, suave(k * 3))
-                chip(im, W / 2, 300, "VIENTO", suave((t - self.c2 - 0.2) / 0.3))
-            else:
-                k = (t - self.c2b) / (self.c3 - self.c2b)
-                im = self.clip("dron", self.c2b, self.c3).fotograma(k, 1.05, 1.15, 0.02, 0)
-                velo_vertical(im, 0.45, 0.45)
-                ondas_oleaje(im, t, suave(k * 3))
-                lineas_corriente(im, t, suave((k - 0.3) * 3))
-                chip(im, W / 2 - 190, 300, "OLEAJE", suave(k * 4))
-                chip(im, W / 2 + 200, 300, "CORRIENTES", suave((k - 0.3) * 4))
+        elif t < self.c3:  # 2 · EL MAR CAMBIA: eliges tu spot y ves su ola, viento y marea
+            im = self.escena_mapa(t)
         elif t < self.c5:  # 3 y 4 · MÓVIL Y WEB
             im = self.escena_web(t)
         elif t < self.cfin:  # 5 · LANZAMIENTO
@@ -394,66 +430,69 @@ class Reel:
             self.subtitulos(im, t)
         return im
 
+    def fondo_mar(self, clave, t, t0, t1):
+        k = (t - t0) / max(0.01, t1 - t0)
+        base = self.clip(clave, t0, t1).fotograma(k, 1.0, 1.06)
+        base = base.filter(ImageFilter.GaussianBlur(16))
+        return Image.blend(base, Image.new("RGB", (W, H), (6, 16, 42)), 0.5)
+
+    def escena_mapa(self, t):
+        im = self.fondo_mar("nazare", t, self.c2, self.c3)
+        flechas_viento(im, t, 0.55, alfa=0.7)
+        g = self.mapa
+        toque = g.marcas.get("toque", 0.9) + 0.26
+        r0, r1 = 0.2, g.marcas.get("baja", 4.4) - 0.05
+        k = (t - self.c2) / (self.c3 - self.c2)
+        tr = r0 + (r1 - r0) * k
+        movil = movil_con(self.web.marco, g.en(tr))
+        abierto = suave((tr - toque - 1.0) / 1.0)        # la ficha ya está abierta: zoom a las baldosas
+        esc = 0.82 + 0.42 * abierto
+        foco = movil.height / 2 + (790 - movil.height / 2) * abierto  # baldosas de ola, viento, marea y agua
+        poner_movil(im, movil, esc, foco, 300 + 0.82 * movil.height / 2, suave((t - self.c2) / 0.45))
+        chip(im, W / 2, 210, "ELIGE TU SPOT" if tr < toque + 0.8 else "OLA · VIENTO · MAREA · AGUA",
+             suave((t - self.c2 - 0.15) / 0.3))
+        return im
+
     def escena_web(self, t):
-        T = self.t
         if t < self.c4:  # el hombre del barco mira el móvil
             k = (t - self.c3) / (self.c4 - self.c3)
             im = self.clip("movil", self.c3, self.c4 + 0.6).fotograma(k, 1.0, 1.15, 0.03, 0.02)
             velo_vertical(im, 0.4, 0.45)
             chip(im, W / 2, 300, "ANTES DE SALIR", suave((t - self.c3 - 0.2) / 0.3))
             return im
-        # fondo: el mismo plano, borroso y oscuro, detrás del móvil
         cl = self.clip("movil", self.c3, self.c4 + 0.6)
         fondo = cl.ult.resize((W, H)).filter(ImageFilter.GaussianBlur(24)) if cl.ult else Image.new("RGB", (W, H), NAVY)
-        fondo = Image.blend(fondo, Image.new("RGB", (W, H), (6, 16, 42)), 0.55)
-        im = fondo.copy()
-        cajas = self.web.meta["cajas"]
+        im = Image.blend(fondo, Image.new("RGB", (W, H), (6, 16, 42)), 0.55)
+        g = self.tabla
         dur = self.c5 - self.c4
-        # guion de la pantalla: (desde, y CSS, bloque destacado, etiqueta)
-        pasos = [
-            (0.00, cajas["cabecera"]["top"] - 260, None, "TU ZONA"),
-            (0.16, cajas["condiciones"]["top"] - 20, "condiciones", "ESTADO DEL MAR · OLA · VIENTO"),
-            (0.48, cajas["mareas"]["top"] - 30, "mareas", "MAREAS"),
-            (0.72, cajas["mejor_hora"]["top"] - 30, "mejor_hora", "MEJOR HORA PARA PESCAR"),
-        ]
-        k = (t - self.c4) / dur
-        i = max(j for j, p in enumerate(pasos) if k >= p[0])
-        p0 = pasos[i]
-        # desplazamiento suave al siguiente bloque en los primeros 0,5 s del paso
-        prev = pasos[i - 1] if i else p0
-        tk = suave((t - (self.c4 + p0[0] * dur)) / 0.55)
-        y = prev[1] + (p0[1] - prev[1]) * tk
-        dest = None
-        if p0[2]:
-            c = cajas[p0[2]]
-            dest = (c["top"], min(c["alto"], 780), suave((tk - 0.6) / 0.4))
-        movil = self.web.movil(y, dest)
-        # entra desde abajo y luego zoom suave hacia el dato
-        ent = suave((t - self.c4) / 0.5)
-        zk = suave((tk - 0.45) / 0.55) if p0[2] else 0
-        esc = 0.82 + 0.5 * zk           # el móvil se acerca hasta que el dato se lee bien
-        mw, mh = int(movil.width * esc), int(movil.height * esc)
-        mv = movil.resize((mw, mh), Image.BICUBIC)
-        # punto que queremos en el centro: el centro del bloque (o el del móvil)
-        if p0[2]:
-            c = cajas[p0[2]]
-            foco = 44 + (c["top"] + min(c["alto"], 560) / 2 - y) * 652 / 390
+        lista = 2.1                               # la lista de sitios y el toque en uno
+        tabla0 = g.marcas.get("tabla", 7.6) - 1.0  # la ficha ya cargada, antes de recorrer la tabla
+        tabla1 = g.ts[-1]
+        dt = t - self.c4
+        if dt < lista:
+            tr, fase = 0.2 + dt, "lista"
         else:
-            foco = movil.height / 2
-        cy_dest = 300 + 0.82 * movil.height / 2
-        y0 = int(cy_dest - foco * esc + (1 - ent) * 1500)
-        y0 = int(y0 * zk + (300 + (1 - ent) * 1500) * (1 - zk)) if p0[2] else y0
-        x = (W - mw) // 2
-        caja_vis = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        caja_vis.paste(mv, (x, y0), mv)
-        # el móvil acercado no tapa los subtítulos de abajo ni la etiqueta de arriba
-        mascara = Image.new("L", (W, H), 0)
-        ImageDraw.Draw(mascara).rectangle([0, 270, W, 1490], fill=255)
-        mascara = mascara.filter(ImageFilter.GaussianBlur(14))
-        caja_vis.putalpha(Image.fromarray(np.minimum(np.array(caja_vis.getchannel("A")), np.array(mascara))))
-        im.paste(caja_vis, (0, 0), caja_vis)
-        chip(im, W / 2, 210, p0[3], suave((t - (self.c4 + p0[0] * dur)) / 0.3))
+            tr, fase = tabla0 + (dt - lista) * (tabla1 - tabla0) / (dur - lista), "tabla"
+        movil = movil_con(self.web.marco, g.en(tr))
+        if fase == "lista":
+            esc, foco = 0.82, movil.height / 2
+            etiqueta = "TU ZONA"
+        else:
+            k = suave((dt - lista - 0.6) / 0.8)
+            esc = 0.82 + 0.4 * k
+            foco = movil.height / 2 + (430 - movil.height / 2) * k  # la tabla de horas
+            etiqueta = "TABLA HORA A HORA" if dt - lista < 2.3 else "ÍNDICE DE PESCA · OLA · VIENTO · AGUA"
+        poner_movil(im, movil, esc, foco, 300 + 0.82 * movil.height / 2, suave(dt / 0.45))
+        chip(im, W / 2, 210, etiqueta, 1.0 if dt > 0.3 else suave(dt / 0.3))
         return im
+
+    def toques(self):
+        """Momentos (s del reel) de los toques, para el sonido."""
+        g, m = self.mapa, self.tabla
+        r0, r1 = 0.2, g.marcas.get("baja", 4.4) - 0.05
+        t_mapa = self.c2 + (g.marcas.get("toque", 0.9) + 0.26 - r0) / (r1 - r0) * (self.c3 - self.c2)
+        t_tabla = self.c4 + (m.marcas.get("toque", 0.7) + 0.26 - 0.2)
+        return [t_mapa, t_tabla]
 
     def final(self, t):
         a = suave((t - self.cfin) / 0.35)
@@ -474,7 +513,7 @@ class Reel:
 
 
 # ---------------------------------------------------------------- sonido
-def ambiente(dur, cortes, sr=44100):
+def ambiente(dur, cortes, toques=(), barridos=(), sr=44100):
     """Olas y viento costero sintetizados, y un golpe de ola al final del gancho."""
     rng = np.random.default_rng(9)
     n = int(dur * sr)
@@ -499,6 +538,17 @@ def ambiente(dur, cortes, sr=44100):
         s = filtrar(rng.standard_normal(m), 500, 2500) * np.sin(np.pi * np.arange(m) / m) ** 2
         j = int(max(0, c - 0.2) * sr)
         x[j:j + m] += 0.12 * s[: n - j] / np.max(np.abs(s))
+    for tq in toques:  # «tap» suave de interfaz
+        m = int(0.07 * sr)
+        tt = np.arange(m) / sr
+        clic = np.sin(2 * np.pi * 1800 * tt) * np.exp(-tt * 70) + 0.5 * np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 50)
+        j = int(tq * sr)
+        x[j:j + m] += 0.22 * clic[: n - j]
+    for b0, b1 in barridos:  # deslizar: un roce muy leve
+        m = int((b1 - b0) * sr)
+        roce = filtrar(rng.standard_normal(m), 2000, 6000) * np.sin(np.pi * np.arange(m) / m) ** 2
+        j = int(b0 * sr)
+        x[j:j + m] += 0.05 * roce[: n - j] / np.max(np.abs(roce))
     return np.stack([x, x], 1)
 
 
@@ -548,7 +598,8 @@ def main():
     else:
         musica.guardar(mus, dur, 8, "pesca")
     amb = os.path.join(sal, "ambiente.wav")
-    x = (np.clip(ambiente(dur, [reel.c2, reel.c3, reel.c4, reel.c5, reel.cfin]), -1, 1) * 32767).astype("<i2")
+    barr = [(reel.c4 + 2.1 + 1.2, reel.c5 - 0.3)]
+    x = (np.clip(ambiente(dur, [reel.c2, reel.c3, reel.c4, reel.c5, reel.cfin], reel.toques(), barr), -1, 1) * 32767).astype("<i2")
     w = wave.open(amb, "wb")
     w.setnchannels(2)
     w.setsampwidth(2)
