@@ -1,0 +1,52 @@
+name: Email de gracias por una especie validada
+
+# Manda UNA vez el email personal «¡Gracias por tu …! Validado y con 20
+# escamas» (Mikel — Costaviva, datos@costaviva.org) a quien envió una especie
+# desde «¿Falta tu especie?», cuando Mikel la ha marcado como hecha en admin
+# (2026-12-27). A mano: id de la sugerencia, un párrafo con lo que se ve en su
+# foto (opcional) y la palabra «enviar». Sin IA. Repo público: el log no lleva
+# el email. Script: scripts/avisos/email-especie-validada.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sugerencia_id:
+        description: "id de la fila en public.sugerencias"
+        required: true
+        type: string
+      detalle:
+        description: "Párrafo opcional sobre su foto (especie, nombre científico, tamaño estimado)"
+        required: false
+        type: string
+      confirmar:
+        description: "Escribe «enviar» para mandarlo"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-especie-validada
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    if: github.event.inputs.confirmar == 'enviar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enviar
+        env:
+          SUGERENCIA_ID: ${{ github.event.inputs.sugerencia_id }}
+          DETALLE: ${{ github.event.inputs.detalle }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          set -o pipefail
+          node scripts/avisos/email-especie-validada.mjs "$SUGERENCIA_ID" | tee /tmp/salida.txt
+          { echo "### Email de gracias por una especie validada"; echo '```'; cat /tmp/salida.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
