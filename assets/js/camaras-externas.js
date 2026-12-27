@@ -233,11 +233,15 @@ const LISTA = [
   yt("conil-fontanilla", "conil", "Conil, playa de la Fontanilla", "La costa de Cádiz", "KmBrwm5T-Dc", true, "youtube.com (buscar-camaras)"),
 
   // --- Mediterráneo ---
-  yt("nerja-balcon", "nerja", "Nerja, Balcón de Europa", "meteo365es", "liW4_fLCE5A", false, "webcamera24.com"),
+  // 2026-12-27 (Mikel: «Busca sustituta para las de YouTube»): el directo
+  // liW4_fLCE5A terminó el 2026-12-22; el mismo canal emite ahora Yn6iuJxPai8
+  // (Issue #1129).
+  yt("nerja-balcon", "nerja", "Nerja, Balcón de Europa", "meteo365es", "Yn6iuJxPai8", false, "youtube.com (buscar-camaras, #1129)"),
   // Del buscador de cámaras (Issue #359, aprobadas por Mikel el 2026-10-31).
   yt("malaga-puerto", "malaga", "Puerto de Málaga, Muelle de Levante y faro", "meteo365es", "sxgx5ZqAAxo", false, "youtube.com (buscar-camaras)"),
-  // yt("rincon-victoria") retirada 2026-12-17 (auditoría de cámaras): el
-  // directo Ib0xbFBU9Wg terminó el 2026-11-26 (youtube_sin_directo).
+  // yt("rincon-victoria"): el directo Ib0xbFBU9Wg terminó el 2026-11-26; sustituto
+  // del 2026-12-27 (Issue #1129, Mikel: «Busca sustituta para las de YouTube»).
+  yt("rincon-victoria", "malaga", "Rincón de la Victoria, playa", "Malaga Live Cam", "EuJ4pxIwluY", true, "youtube.com (buscar-camaras, #1129)"),
   // Águilas: hasta el 2026-10-08 se pasaban por nuestro proxy
   // (functions/webcam/[slug].js) y se medía su turbidez; las condiciones de
   // SkylineWebcams no lo permiten (ver SKYLINE_EMBED_AUTORIZADO).
@@ -267,7 +271,11 @@ const LISTA = [
   // Muro: su cámara propia (SOCIB) salió el 2026-10-11 por llevar parada
   // desde 2024. yt("playa-de-muro") (Resort Playa Esperanza, mxfelXmWtCA)
   // retirada 2026-12-17 (auditoría de cámaras): el directo terminó el
-  // 2026-12-14 (youtube_sin_directo). Muro se queda sin cámara.
+  // 2026-12-14 (youtube_sin_directo). Sustituta del 2026-12-27 (Issue #1129):
+  // Windy «Muro › East: Platja de Muro».
+  windy("muro", "Platja de Muro", 1793919898, true),
+  // Sustituta de yt("arenal") en la bahía de Palma (Issue #1129).
+  yt("palma-paseo-maritimo", "palma", "Palma, Paseo Marítimo", "WEBCAMS ONLINE", "b_mKk1uL6ZI", false, "youtube.com (buscar-camaras, #1129)"),
   sky("formentera", "Playa de Es Pujols", "espana/islas-baleares/formentera/playa-es-pujols", 4727, true),
 
   // --- Canarias ---
