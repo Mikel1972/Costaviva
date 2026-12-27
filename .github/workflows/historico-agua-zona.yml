@@ -1,0 +1,68 @@
+name: Histórico del agua de una zona (Copernicus Marine, desde 1993)
+
+# 2026-12-27 (Mikel: «Sí, lanza la descarga desde 1993»): temperatura del
+# agua de unos pocos spots de NZ desde 1993, para contrastar con datos lo que
+# dice la gente (y, si sale algo, un reel «registro histórico»). Sin IA, sin
+# API de pago y sin Open-Meteo: reanálisis GLOBAL_MULTIYEAR_PHY_001_030 de
+# Copernicus Marine, como climatologia-agua.yml. Solo a mano. No escribe en
+# Storage ni en el repo: resumen en la ejecución y artefacto (JSON y MD).
+
+on:
+  workflow_dispatch:
+    inputs:
+      zona:
+        description: "nombre corto de la zona (para el fichero)"
+        required: true
+        default: "hauraki"
+      spots:
+        description: "ids de los spots de NZ, separados por comas"
+        required: true
+        default: "nz-matiatia,nz-gulf-harbour,nz-kawakawa-bay,nz-coromandel-town,nz-port-fitzroy,nz-rangitoto-wharf,nz-half-moon-bay,nz-tryphena"
+      desde_anio:
+        description: "primer año (el reanálisis empieza en 1993)"
+        required: false
+        default: "1993"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: historico-agua-zona
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    if: vars.AUTOMATION_PAUSED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar el toolbox de Copernicus Marine
+        run: pip install --quiet -r scripts/fuentes/requirements.txt
+      - name: Histórico de la zona
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          ZONA: ${{ inputs.zona }}
+          SPOTS: ${{ inputs.spots }}
+          DESDE: ${{ inputs.desde_anio }}
+        run: |
+          [[ "$ZONA" =~ ^[a-z0-9-]{1,30}$ && "$SPOTS" =~ ^[a-z0-9,-]{1,600}$ && "$DESDE" =~ ^[0-9]{4}$ ]] || { echo "::error::entradas no válidas"; exit 1; }
+          node scripts/fuentes/puntos.mjs --region nz > /tmp/puntos-nz.json
+          python -I scripts/fuentes/historico-agua-zona.py --puntos /tmp/puntos-nz.json --spots "$SPOTS" \
+            --zona "$ZONA" --salida /tmp/historico --desde-anio "$DESDE"
+          cat "/tmp/historico/historico-agua-$ZONA.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: historico-agua-${{ inputs.zona }}
+          path: /tmp/historico/
+          if-no-files-found: ignore
+          retention-days: 90
