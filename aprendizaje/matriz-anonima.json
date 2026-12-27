@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-20",
+ "generado": "2026-12-27",
  "nota": "Matriz de momentos ANÓNIMA (scripts/aprendizaje/matriz-exportar.mjs): sin usuario, sin lugar (solo región), sin fecha ni hora (mes y franja de 3 h), variables redondeadas, orden sin relación con el tiempo. Filas de otros usuarios solo con 5 personas o más; agregados con 3 o más. objetivo.origen «desconocido» = no se sabe qué se buscaba: un momento sin captura así NO es un intento fallido de ninguna especie. Lo lee la rutina de rutinas/matriz-semanal.md.",
  "variables": [
   "ola",
@@ -68,10 +68,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1.54,
-      "p25": 0.88,
-      "p75": 2.15,
-      "n": 264
+      "mediana": 2.01,
+      "p25": 1.12,
+      "p75": 3.1,
+      "n": 432
      }
     },
     "ola_periodo": {
@@ -80,10 +80,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 10.5,
-      "p25": 8.3,
-      "p75": 11.9,
-      "n": 264
+      "mediana": 11,
+      "p25": 9.2,
+      "p75": 12.4,
+      "n": 432
      }
     },
     "fondo": {
@@ -92,10 +92,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1.19,
-      "p25": 0.85,
-      "p75": 2.1,
-      "n": 264
+      "mediana": 1.94,
+      "p25": 0.98,
+      "p75": 2.94,
+      "n": 432
      }
     },
     "fondo_periodo": {
@@ -104,10 +104,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 9.4,
-      "p25": 7.07,
-      "p75": 11.3,
-      "n": 264
+      "mediana": 10.3,
+      "p25": 8.55,
+      "p75": 11.8,
+      "n": 432
      }
     },
     "viento": {
@@ -116,10 +116,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 16.5,
-      "p25": 11,
-      "p75": 27,
-      "n": 264
+      "mediana": 18,
+      "p25": 12,
+      "p75": 30.25,
+      "n": 432
      }
     },
     "presion": {
@@ -128,10 +128,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1026.1,
-      "p25": 1016.6,
-      "p75": 1029.1,
-      "n": 264
+      "mediana": 1026.55,
+      "p25": 1017.18,
+      "p75": 1031.1,
+      "n": 432
      }
     },
     "presion_3h": {
@@ -152,10 +152,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 14.7,
-      "p25": 14.6,
-      "p75": 15,
-      "n": 264
+      "mediana": 14.6,
+      "p25": 14.1,
+      "p75": 14.72,
+      "n": 432
      }
     },
     "anomalia_temp_agua": {
@@ -170,10 +170,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 11.45,
-      "p25": 9.9,
-      "p75": 13.1,
-      "n": 264
+      "mediana": 12,
+      "p25": 10.3,
+      "p75": 13,
+      "n": 432
      }
     },
     "nubes": {
@@ -182,10 +182,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 77.5,
-      "p25": 41,
+      "mediana": 78,
+      "p25": 46,
       "p75": 98,
-      "n": 264
+      "n": 432
      }
     },
     "corriente": {
@@ -194,10 +194,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 0.15,
-      "p25": 0.12,
+      "mediana": 0.13,
+      "p25": 0.09,
       "p75": 0.18,
-      "n": 264
+      "n": 432
      }
     },
     "marea_altura": {
@@ -299,10 +299,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1.54,
-      "p25": 0.88,
-      "p75": 2.15,
-      "n": 264
+      "mediana": 2.01,
+      "p25": 1.12,
+      "p75": 3.1,
+      "n": 432
      }
     },
     "ola_periodo": {
@@ -311,10 +311,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 10.5,
-      "p25": 8.3,
-      "p75": 11.9,
-      "n": 264
+      "mediana": 11,
+      "p25": 9.2,
+      "p75": 12.4,
+      "n": 432
      }
     },
     "fondo": {
@@ -323,10 +323,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1.19,
-      "p25": 0.85,
-      "p75": 2.1,
-      "n": 264
+      "mediana": 1.94,
+      "p25": 0.98,
+      "p75": 2.94,
+      "n": 432
      }
     },
     "fondo_periodo": {
@@ -335,10 +335,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 9.4,
-      "p25": 7.07,
-      "p75": 11.3,
-      "n": 264
+      "mediana": 10.3,
+      "p25": 8.55,
+      "p75": 11.8,
+      "n": 432
      }
     },
     "viento": {
@@ -347,10 +347,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 16.5,
-      "p25": 11,
-      "p75": 27,
-      "n": 264
+      "mediana": 18,
+      "p25": 12,
+      "p75": 30.25,
+      "n": 432
      }
     },
     "presion": {
@@ -359,10 +359,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 1026.1,
-      "p25": 1016.6,
-      "p75": 1029.1,
-      "n": 264
+      "mediana": 1026.55,
+      "p25": 1017.18,
+      "p75": 1031.1,
+      "n": 432
      }
     },
     "presion_3h": {
@@ -383,10 +383,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 14.7,
-      "p25": 14.6,
-      "p75": 15,
-      "n": 264
+      "mediana": 14.6,
+      "p25": 14.1,
+      "p75": 14.72,
+      "n": 432
      }
     },
     "anomalia_temp_agua": {
@@ -401,10 +401,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 11.45,
-      "p25": 9.9,
-      "p75": 13.1,
-      "n": 264
+      "mediana": 12,
+      "p25": 10.3,
+      "p75": 13,
+      "n": 432
      }
     },
     "nubes": {
@@ -413,10 +413,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 77.5,
-      "p25": 41,
+      "mediana": 78,
+      "p25": 46,
       "p75": 98,
-      "n": 264
+      "n": 432
      }
     },
     "corriente": {
@@ -425,10 +425,10 @@
       "n": 2
      },
      "todas_las_horas": {
-      "mediana": 0.15,
-      "p25": 0.12,
+      "mediana": 0.13,
+      "p25": 0.09,
       "p75": 0.18,
-      "n": 264
+      "n": 432
      }
     },
     "marea_altura": {
