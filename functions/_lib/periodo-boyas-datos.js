@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-26T13:39:31.634Z",
+ "generado": "2026-12-27T13:53:03.371Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.202
+  "medio": 1.21
  },
  "boyas": [
   {
@@ -12,9 +12,9 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 194,
+   "n": 197,
    "pico": null,
-   "medio": 1.145
+   "medio": 1.147
   },
   {
    "codigo": 1101,
@@ -23,16 +23,16 @@ export default {
    "lon": -1.89,
    "n": 214,
    "pico": null,
-   "medio": 1.255
+   "medio": 1.249
   },
   {
    "codigo": 1103,
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 214,
+   "n": 215,
    "pico": null,
-   "medio": 1.208
+   "medio": 1.204
   },
   {
    "codigo": 1239,
@@ -41,7 +41,7 @@ export default {
    "lon": -8.56,
    "n": 215,
    "pico": null,
-   "medio": 1.231
+   "medio": 1.215
   },
   {
    "codigo": 1414,
@@ -59,7 +59,7 @@ export default {
    "lon": -16.23,
    "n": 217,
    "pico": null,
-   "medio": 1.327
+   "medio": 1.29
   },
   {
    "codigo": 1500,
@@ -68,7 +68,7 @@ export default {
    "lon": -5.59,
    "n": 216,
    "pico": null,
-   "medio": 0.672
+   "medio": 0.715
   },
   {
    "codigo": 1504,
@@ -77,7 +77,7 @@ export default {
    "lon": -5.42,
    "n": 215,
    "pico": null,
-   "medio": 1.103
+   "medio": 1.105
   },
   {
    "codigo": 1512,
@@ -86,7 +86,7 @@ export default {
    "lon": -5.33,
    "n": 216,
    "pico": null,
-   "medio": 1.304
+   "medio": 1.258
   },
   {
    "codigo": 1514,
@@ -95,7 +95,7 @@ export default {
    "lon": -4.42,
    "n": 204,
    "pico": null,
-   "medio": 1.193
+   "medio": 1.21
   },
   {
    "codigo": 1712,
@@ -104,7 +104,7 @@ export default {
    "lon": 1.19,
    "n": 217,
    "pico": null,
-   "medio": 1.239
+   "medio": 1.254
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 217,
    "pico": null,
-   "medio": 1.188
+   "medio": 1.227
   },
   {
    "codigo": 2136,
@@ -122,7 +122,7 @@ export default {
    "lon": -3.04,
    "n": 216,
    "pico": null,
-   "medio": 1.217
+   "medio": 1.21
   },
   {
    "codigo": 2242,
@@ -140,16 +140,7 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.238
-  },
-  {
-   "codigo": 2246,
-   "nombre": "Villano-Sisargas",
-   "lat": 43.16,
-   "lon": -9.21,
-   "n": 62,
-   "pico": null,
-   "medio": 1.177
+   "medio": 1.247
   },
   {
    "codigo": 2248,
@@ -158,7 +149,7 @@ export default {
    "lon": -8.9,
    "n": 217,
    "pico": null,
-   "medio": 1.256
+   "medio": 1.231
   },
   {
    "codigo": 2342,
@@ -167,7 +158,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.029
+   "medio": 1.022
   },
   {
    "codigo": 2442,
@@ -176,7 +167,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.253
+   "medio": 1.225
   },
   {
    "codigo": 2446,
@@ -185,7 +176,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 1.112
+   "medio": 1.127
   },
   {
    "codigo": 2548,
@@ -194,7 +185,7 @@ export default {
    "lon": -2.19,
    "n": 217,
    "pico": null,
-   "medio": 1.235
+   "medio": 1.27
   },
   {
    "codigo": 2610,
@@ -203,7 +194,7 @@ export default {
    "lon": -0.7,
    "n": 217,
    "pico": null,
-   "medio": 1.344
+   "medio": 1.271
   },
   {
    "codigo": 2720,
@@ -212,7 +203,7 @@ export default {
    "lon": 1.47,
    "n": 217,
    "pico": null,
-   "medio": 1.037
+   "medio": 1.063
   },
   {
    "codigo": 2798,
@@ -221,7 +212,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.258
+   "medio": 1.291
   },
   {
    "codigo": 2820,
@@ -230,7 +221,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.075
+   "medio": 1.089
   },
   {
    "codigo": 2838,
@@ -239,7 +230,7 @@ export default {
    "lon": 4.29,
    "n": 216,
    "pico": null,
-   "medio": 1.161
+   "medio": 1.177
   }
  ]
 };
