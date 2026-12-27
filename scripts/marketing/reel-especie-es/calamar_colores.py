@@ -66,7 +66,7 @@ VOCES = {
 # (quién, lo que se dice, lo que sale en pantalla, escena)
 GUION = [
     ("a", "¿Pero por qué tú sacas txipirones y yo nada?", "¿Por qué tú sacas txipirones y yo nada?", "muelle"),
-    ("b", "Mira el color de tu jibionera.", "Mira el color de tu jibionera", "muelle"),
+    ("b", "¿Qué color de señuelo estás usando?", "¿Qué color de señuelo estás usando?", "muelle"),
     ("narrador", "El calamar no distingue colores. Lo que ve es el brillo y el contraste.",
      "El calamar no distingue colores: ve brillo y contraste", "ojo"),
     ("narrador", "De noche, la luminiscente es la que brilla.", "De noche: LUMINISCENTE, la que brilla", "noche"),
