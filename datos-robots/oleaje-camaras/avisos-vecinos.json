@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-27T12:11:16.529Z",
+ "actualizado": "2026-12-27T12:40:14.378Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "castrourdiales",
-   "alto": 4,
+   "alto": 3,
    "bajo": 1,
    "spots": [
     "castrourdiales"
@@ -578,6 +578,15 @@
    "antes": 0.6,
    "referencia": null,
    "visto": "2026-12-27T11:10:04.174Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2026-12-27T15:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-27T12:40:14.378Z"
   }
  ]
 }
