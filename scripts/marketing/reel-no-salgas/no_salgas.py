@@ -21,8 +21,10 @@ no, repartidos por igual.
 Música: MUSICA_WAV (ACE-Step con musica-reel.yml) o la sintetizada.
 Ambiente: olas y viento sintetizados (sin licencias de terceros).
 
-Uso: STOCK=<carpeta con los mp4 de Coverr> WEB=<carpeta de capturar-web.cjs>
-     APP=<carpeta de grabar-app.mjs> VOCES_AUDIO=... MUSICA_WAV=... python no_salgas.py SALIDA_DIR
+Uso: node grabar-app.mjs APP_DIR   (graba el mapa y la tabla con los datos de ese momento)
+     APP=APP_DIR python no_salgas.py SALIDA_DIR
+     (clips, voz y música, por defecto los de medios/; STOCK, VOCES_AUDIO, MUSICA_WAV y
+     MUSICA_RETRASO los cambian)
      SOLO=1,5,13 → solo esos fotogramas en PNG.
 """
 import array
@@ -47,6 +49,7 @@ NAVY, OCRE, CREMA = comun.NAVY, comun.OCRE, comun.CREMA
 BLANCO = (255, 255, 255)
 L = comun.letras()
 LOGO = os.path.join(RAIZ, "assets", "iconos", "icono-512.png")
+MEDIOS = os.path.join(AQUI, "medios")  # clips de Coverr recortados, voz de Mikel (Speechma) y música de ACE-Step
 
 FRASES = [
     "¿Y si el problema no es dónde pescas… sino cuándo vas?",
@@ -61,11 +64,11 @@ FINAL = 1.6  # tras la última frase
 
 # Clips de Coverr: fichero, segundo de inicio, centro del recorte vertical (0-1), créditos.
 CLIPS = {
-    "ola": ("coverr-waves-crashing-on-the-rocks-at-sea-160", 3.6, 0.58),
-    "nazare": ("coverr-large-waves-crashing-on-the-rocky-shore-8765", 1.0, 0.62),
-    "dron": ("coverr-drone-footage-of-waves-at-a-beach-5600", 4.5, 0.66),
-    "movil": ("coverr-man-texting-on-a-boat-4654", 3.0, 0.62),
-    "lanza": ("coverr-a-fisherman-casting-his-hook-into-the-sea-4386", 1.5, 0.56),
+    # recortes de 9 s guardados en medios/ (el inicio original: 3,6 / 1,0 / 3,0 / 1,5 s)
+    "ola": ("coverr-waves-crashing-on-the-rocks-at-sea-160", 0.0, 0.58),
+    "nazare": ("coverr-large-waves-crashing-on-the-rocky-shore-8765", 0.0, 0.62),
+    "movil": ("coverr-man-texting-on-a-boat-4654", 0.0, 0.62),
+    "lanza": ("coverr-a-fisherman-casting-his-hook-into-the-sea-4386", 0.0, 0.56),
 }
 
 
@@ -180,11 +183,12 @@ class Clip:
 
 # ---------------------------------------------------------------- web real
 class Web:
-    def __init__(self, web):
-        self.im = Image.open(os.path.join(web, "web-spot.png")).convert("RGB")
-        self.meta = json.load(open(os.path.join(web, "web-spot.json")))
-        self.es = self.meta["escala"]
+    def __init__(self, web=None):
         self.marco = self.hacer_marco()
+        if web:
+            self.im = Image.open(os.path.join(web, "web-spot.png")).convert("RGB")
+            self.meta = json.load(open(os.path.join(web, "web-spot.json")))
+            self.es = self.meta["escala"]
 
     def hacer_marco(self):
         """Móvil sencillo y realista (bisel oscuro con brillo)."""
@@ -555,8 +559,11 @@ def ambiente(dur, cortes, toques=(), barridos=(), sr=44100):
 def main():
     sal = os.path.abspath(sys.argv[1])
     os.makedirs(sal, exist_ok=True)
-    stock = os.environ.get("STOCK") or sys.exit("Falta STOCK")
-    web = os.environ.get("WEB") or sys.exit("Falta WEB")
+    stock = os.environ.get("STOCK") or MEDIOS
+    web = os.environ.get("WEB")
+    os.environ.setdefault("VOCES_AUDIO", MEDIOS)
+    os.environ.setdefault("MUSICA_WAV", os.path.join(MEDIOS, "musica-ace.mp3"))
+    os.environ.setdefault("MUSICA_RETRASO", "2.6")
     clips, durs = voces(sal)
     tiempos, dur = plan(durs)
     pal = palabras(clips, tiempos)
