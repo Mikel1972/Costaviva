@@ -10951,3 +10951,11 @@ Datos: `camaras-estado.json` de 2026-12-27T03:02Z (fresco). En rojo: Westport y 
 - **orio**: el HLS `GIP_orio_169.stream/playlist.m3u8` da 200 hoy (la fila de rojo es del 20/12, restablecida). Sin cambios.
 - Sin tocar: Westport y Cambrils (Windy), nerja-balcon, pasaia (noche). Siguiente pasada: Turisme CV si sigue, y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-27 05:55 UTC — robot buscador de fuentes (rutina): domingo, presión atmosférica e histórico (semana ISO 52 % 3 = 1)
+- Sin cambios de código; solo propuesta (tocar `functions/prevision.js` es decisión de Mikel).
+- IPMA (Portugal): `observations.json` 200 (~1 MB), última hora 2026-12-27T05:00, 227 estaciones, **74 con `pressao` real**. Sigue válido como presión medida para los spots de Portugal. Licencia aún sin confirmar.
+- MeteoGalicia: `servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action` no respondió esta vez desde la sesión (código 000, sin cuerpo; posible bloqueo de red del dominio, no se da por caído). Variables y licencia siguen sin comprobar.
+- Presión propia: `presion_bd` del vigía de frescura en verde (0,2 h).
+- Nada que añadir a ROBOT_REGLAS.md.
+Firmado: robot buscador de fuentes (rutina), 2026-12-27 05:55 UTC.
