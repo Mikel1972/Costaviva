@@ -220,8 +220,6 @@ def efectos(p, sr=44100):
         return x / (np.max(np.abs(x)) + 1e-9)
 
     splash = norm(paso_banda(ruido(0.7), 300, 5000) * env(0.7, 0.01, 7))
-    whoosh_t = np.arange(int(0.5 * sr)) / sr
-    whoosh = norm(paso_banda(ruido(0.5), 400, 3000) * np.sin(np.pi * whoosh_t / 0.5) ** 2)
     burbuja = lambda: norm(tono(500 + 400 * rng.random(), 1400 + 600 * rng.random(), 0.09, 30))  # noqa: E731
     brillo = norm(sum(tono(f, f, 0.8, 5) for f in (1568, 2093, 2637)))
     pop = norm(tono(900, 500, 0.06, 40))
@@ -234,8 +232,6 @@ def efectos(p, sr=44100):
     ant = None
     for i, (t0, t1) in enumerate(p["tiempos"]):
         esc = p["escenas"][i]
-        if esc != ant and i:
-            poner(max(0, t0 - 0.3), whoosh, 0.35)
         if esc in ("noche", "turbia", "clara"):
             poner(t0 + 0.5, brillo, 0.12)
             for k in range(int((t1 - t0) * 2)):
