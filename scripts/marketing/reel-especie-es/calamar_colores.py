@@ -84,10 +84,59 @@ COMPARTIR = (3.0, 6.0)
 CREDITO = "Voces: Piper (davefx CC0 · carlfm dominio público · Sharvard Corpus CC BY 3.0)"
 
 
+NARRADOR = [i for i, g in enumerate(GUION) if g[0] == "narrador"]
+
+
+def partir_narrador(dir_audio, tmp):
+    """Si el narrador viene en un solo audio (voz3.mp3 sin voz4…), lo corta por las pausas más largas.
+
+    Hacen falta tantos cortes como frases menos uno: se toman los silencios más largos (las pausas
+    entre frases deben ser más largas que las de dentro de cada frase).
+    """
+    orig = next((os.path.join(dir_audio, f"voz{NARRADOR[0] + 1}.{e}") for e in ("mp3", "wav", "m4a")
+                 if os.path.exists(os.path.join(dir_audio, f"voz{NARRADOR[0] + 1}.{e}"))), None)
+    if not orig or any(os.path.exists(os.path.join(dir_audio, f"voz{i + 1}.mp3")) for i in NARRADOR[1:]):
+        return None
+    ruta = os.path.join(tmp, "narrador.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", orig, "-ac", "1", "-ar", str(SR), ruta], check=True)
+    w = wave.open(ruta)
+    a = array.array("h", w.readframes(w.getnframes()))
+    n = SR // 100  # ventanas de 10 ms
+    voz = [max((abs(x) for x in a[i:i + n]), default=0) > 700 for i in range(0, len(a), n)]
+    silencios, i = [], 0
+    while i < len(voz):
+        if not voz[i]:
+            j = i
+            while j < len(voz) and not voz[j]:
+                j += 1
+            if i > 0 and j < len(voz):
+                silencios.append((j - i, i, j))
+            i = j
+        else:
+            i += 1
+    cortes = sorted(sorted(silencios, reverse=True)[:len(NARRADOR) - 1], key=lambda x: x[1])
+    if len(cortes) < len(NARRADOR) - 1:
+        sys.exit("No encuentro pausas suficientes en el audio del narrador.")
+    print("Pausas entre frases (s):", [round(c[0] / 100, 2) for c in cortes],
+          "· la siguiente más larga:", round(sorted(silencios, reverse=True)[len(NARRADOR) - 1][0] / 100, 2)
+          if len(silencios) >= len(NARRADOR) else "-", file=sys.stderr)
+    trozos, ini = [], 0
+    for _, i0, j0 in cortes:
+        trozos.append(a[ini * n:i0 * n])
+        ini = j0
+    trozos.append(a[ini * n:])
+    return dict(zip(NARRADOR, trozos))
+
+
 def de_archivos(dir_audio, tmp):
-    """Voces grabadas aparte (Speechma, o tu voz): voz1.mp3 … voz8.mp3, una por frase, en orden."""
+    """Voces grabadas aparte (Speechma, o tu voz): voz1.mp3 … voz8.mp3, una por frase, en orden.
+    El narrador puede venir entero en voz3.mp3 (se corta por las pausas)."""
     clips = []
+    narr = partir_narrador(dir_audio, tmp) or {}
     for i in range(len(GUION)):
+        if i in narr:
+            clips.append(narr[i])
+            continue
         orig = next((os.path.join(dir_audio, f"voz{i + 1}.{e}") for e in ("mp3", "wav", "m4a")
                      if os.path.exists(os.path.join(dir_audio, f"voz{i + 1}.{e}"))), None)
         if not orig:
