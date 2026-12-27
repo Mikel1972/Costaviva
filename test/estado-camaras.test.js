@@ -70,7 +70,7 @@ test("cámaras muertas retiradas el 2026-12-17: fuera de la lista, rojo", () => 
   // (Issue #1129): los directos muertos no vuelven.
   assert.equal(ext("sanxenxo").length, 0);
   assert.equal(estadoCamaraSpot("sanxenxo", false, {}), "rojo");
-  assert.deepEqual(ext("muro"), ["ext-windy-1793919898"]);
+  assert.ok(ext("muro").includes("ext-windy-1793919898"));
   const ids = camarasExternasDeSpot("malaga").map((c) => c.id);
   assert.ok(ids.includes("yt-rincon-victoria"), "Rincón de la Victoria con su sustituta");
   assert.ok(ids.length > 1, "Málaga conserva el puerto");
@@ -90,8 +90,9 @@ test("propia caída pero una de terceros funciona (Suances): verde", () => {
 });
 
 test("enlace caído de verdad: rojo; enlace que solo falló una vez: no cuenta como funcionando", () => {
-  const [clave] = ext("nerja");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: true, motivo: "http_404" } }), "rojo");
+  // Nerja tiene varias desde el 2026-12-27: rojo solo si caen todas.
+  const caidas = Object.fromEntries(ext("nerja").map((k) => [k, { sinSenal: true, motivo: "http_404" }]));
+  assert.equal(estadoCamaraSpot("nerja", false, caidas), "rojo");
   assert.equal(externaFunciona({ sinSenal: false, motivo: "http_500" }), false);
   assert.equal(externaFunciona(undefined), false);
 });
@@ -209,8 +210,9 @@ test("un spot con enlace a una cámara es punto verde aunque el robot no la haya
   const [clave] = ext("nerja");
   assert.ok(clave, "Nerja tiene un enlace");
   assert.equal(estadoCamaraSpot("nerja", false, {}), "verde", "sin fila de salud todavía");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: false, motivo: "http_500" } }), "verde", "un fallo suelto no lo apaga");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: true, motivo: "http_404" } }), "rojo", "roto de verdad: rojo");
+  const todas = (v) => Object.fromEntries(ext("nerja").map((k) => [k, v]));
+  assert.equal(estadoCamaraSpot("nerja", false, todas({ sinSenal: false, motivo: "http_500" })), "verde", "un fallo suelto no lo apaga");
+  assert.equal(estadoCamaraSpot("nerja", false, todas({ sinSenal: true, motivo: "http_404" })), "rojo", "roto de verdad: rojo");
   assert.equal(enlaceCuentaVerde({ modo: "imagen_oficial" }, undefined), false, "solo los enlaces");
   assert.equal(enlaceCuentaVerde({ modo: "enlace", caida_comprobada: { fecha: "2026-10-12" } }, undefined), false);
 });

@@ -227,6 +227,10 @@ const LISTA = [
   sky("cadiz", "Santa María del Mar", "espana/andalucia/cadiz/cadiz-santa-maria-del-mar", 1329, true),
   sky("cadiz", "Playa Santa María del Mar", "espana/andalucia/cadiz/playa-santa-maria-del-mar", 1372, true),
   sky("cadiz", "Playa Victoria", "espana/andalucia/cadiz/playa-victoria", 1735, true),
+  // Nuevas del 2026-12-27 (Issue #1129, Mikel: «Y nuevas, si cumplen criterios»):
+  // en directo, a menos de 5 km, ven el mar y no estaban en la app.
+  windy("cadiz", "Cádiz, Campo del Sur", 1793920340, true),
+  windy("cadiz", "Cádiz, La Caleta y castillo de San Sebastián", 1793920353, true),
   // yt("cortadura") retirada 2026-11-13: el directo kkIA93YOQ6w terminó el
   // 2023-01-17 y el canal no emite. Seguía "en verde" porque oembed da 200.
   // Del buscador de cámaras (Issue #359, aprobadas por Mikel el 2026-10-31).
@@ -237,8 +241,16 @@ const LISTA = [
   // liW4_fLCE5A terminó el 2026-12-22; el mismo canal emite ahora Yn6iuJxPai8
   // (Issue #1129).
   yt("nerja-balcon", "nerja", "Nerja, Balcón de Europa", "meteo365es", "Yn6iuJxPai8", false, "youtube.com (buscar-camaras, #1129)"),
+  // Nuevas del 2026-12-27 (Issue #1129, Mikel: «Y nuevas, si cumplen criterios»):
+  // en directo, a menos de 5 km, ven el mar y no estaban en la app.
+  windy("nerja", "Nerja, playa de Burriana", 1440750699, true),
+  yt("nerja-burriana", "nerja", "Nerja, playa de Burriana y Maro", "NerjaViews", "YfKiW97VY3Q", true, "youtube.com (buscar-camaras, #1129)"),
   // Del buscador de cámaras (Issue #359, aprobadas por Mikel el 2026-10-31).
   yt("malaga-puerto", "malaga", "Puerto de Málaga, Muelle de Levante y faro", "meteo365es", "sxgx5ZqAAxo", false, "youtube.com (buscar-camaras)"),
+  // Nuevas del 2026-12-27 (Issue #1129, Mikel: «Y nuevas, si cumplen criterios»):
+  // en directo, a menos de 5 km, ven el mar y no estaban en la app.
+  windy("malaga", "Málaga, playa de la Malagueta", 1591348629, true),
+  windy("malaga", "Málaga, playas de La Caleta y la Malagueta", 1658397367, true),
   // yt("rincon-victoria"): el directo Ib0xbFBU9Wg terminó el 2026-11-26; sustituto
   // del 2026-12-27 (Issue #1129, Mikel: «Busca sustituta para las de YouTube»).
   yt("rincon-victoria", "malaga", "Rincón de la Victoria, playa", "Malaga Live Cam", "EuJ4pxIwluY", true, "youtube.com (buscar-camaras, #1129)"),
@@ -274,8 +286,14 @@ const LISTA = [
   // 2026-12-14 (youtube_sin_directo). Sustituta del 2026-12-27 (Issue #1129):
   // Windy «Muro › East: Platja de Muro».
   windy("muro", "Platja de Muro", 1793919898, true),
+  windy("muro", "Muro, bahía de Alcúdia", 1377790924, true),
   // Sustituta de yt("arenal") en la bahía de Palma (Issue #1129).
   yt("palma-paseo-maritimo", "palma", "Palma, Paseo Marítimo", "WEBCAMS ONLINE", "b_mKk1uL6ZI", false, "youtube.com (buscar-camaras, #1129)"),
+  // Nuevas del 2026-12-27 (Issue #1129, Mikel: «Y nuevas, si cumplen criterios»):
+  // en directo, a menos de 5 km, ven el mar y no estaban en la app.
+  yt("palma-puerto-bahia", "palma", "Palma, puerto y bahía", "Palma de Mallorca", "tSYRcq6sW2o", false, "youtube.com (buscar-camaras, #1129)"),
+  windy("palma", "Palma, puerto y Auditòrium", 1793918919, false),
+  windy("palma", "Palma, marina y catedral", 1793919891, false),
   sky("formentera", "Playa de Es Pujols", "espana/islas-baleares/formentera/playa-es-pujols", 4727, true),
 
   // --- Canarias ---
