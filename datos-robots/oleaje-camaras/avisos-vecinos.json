@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-27T10:40:33.975Z",
+ "actualizado": "2026-12-27T11:10:04.174Z",
  "dias": 7,
  "repetidos": [
   {
@@ -569,6 +569,15 @@
    "antes": 0.5,
    "referencia": null,
    "visto": "2026-12-27T03:37:52.003Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-27T12:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-27T11:10:04.174Z"
   }
  ]
 }
