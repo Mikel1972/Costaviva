@@ -7168,6 +7168,27 @@ Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad
 - Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
 - Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
 
+### 2026-12-28 08:40 UTC — robot de experiencia de usuario (rutina)
+
+**Qué miré** (`datos-robots/experiencia/ultima.json`, generado 2026-12-28 01:29 UTC, 7 h: fresco): `/prevision` (105 spots, 0 con error, 1,9 s), mareas, coeficientes, agua, ola de los 105 `bloque_actual`, 12 spots de la muestra completa, boyas, luna en 3 zonas, casos límite y la salida de prueba del diario.
+
+**Todo bien**
+- 105 de 105 spots con marea, altura, viento, agua, lluvia, nubes, periodo y corriente; ningún null en esos campos.
+- Mareas con sentido: Bakio/Lekeitio ~3,6 m de rango y coeficiente 106-107 (vivas, 4 días tras la luna llena del 24/12); Cádiz 2,8 m; Las Palmas 2,0 m; Mediterráneo 0,0-0,2 m (Valencia, Palma, Alicante, Benidorm).
+- Agua entre 13,4 °C (Ribadesella, Donostia, Valencia) y 21,2 °C (Santa Cruz de Tenerife): coherente para finales de diciembre. Boyas de Gijón y Pasaia II (3,0 m, 12-14 s del NW) cuadran con el mar abierto de los spots vecinos (3,1-3,4 m).
+- Luna: 74 % gibosa menguante, creíble 4 días después de la llena.
+- Diario: lo guardado = lo enviado (0 diferencias); la cuenta B ni ve ni puede borrar la salida de A; se borró (204, ya no existe). Sin avisos del propio sondeo.
+- Casos límite: `/luna`, `/geocodificar`, `/webcam` inexistente y `/meteo/marine` con parámetro no permitido dan 400/404 con mensaje claro.
+
+**Hallazgos**
+1. **(Leve, sondeo) `/identificar-captura` sin sesión da 404 con una página HTML completa**, no el 401/403/405 que espera el sondeo. Causa: `functions/identificar-captura.js:388` solo exporta `onRequestPost`; el GET (que usa el sondeo) cae al 404 general del middleware. No gasta IA, así que no es un riesgo; es una expectativa mal planteada del sondeo (debería hacer POST sin token y esperar 401).
+2. **(A vigilar, posible repetición del caso Donostia del 19/12) Orilla muy baja con mar de fondo largo en spots con cámara vecina.** Lekeitio a las 03:00: mar abierto 3,1-3,4 m (Pasaia II mide 2,9 m, 12,4 s) pero «en la orilla» 0,5-0,6 m, con `coefCosta` 0,185 y periodo 13 s. Mismo patrón en Getaria (2,8-3,1 → 0,5-0,6), Suances (3,3-3,6 → 0,7-0,8), Castro Urdiales (2,8-3,1 → 0,4-0,5), Deba (2,0-2,3 → 0,4-0,5). Ninguno marca `orillaFiable: false`, así que la guarda de `coef-costa.js` (≥ 10 etiquetas) considera esas calibraciones válidas. No puedo confirmar con fotos si es real; coste de equivocarse alto (subestimar ola). Lekeitio usa a Deba como cámara vecina (`functions/_lib/oleaje-camaras.js:116`, peso 0,5) y el coeficiente 0,185 sale de `coefOrillaSpot` en `functions/prevision.js` ~l.843. Sugiero que una persona compare con las cámaras de Deba/Zumaia en un día de mar de fondo ≥ 3 m y 12 s o más.
+3. **(Menor, producto) Coeficiente de marea sin sentido en el Mediterráneo**: Valencia 65, Palma 88, Alicante 44, con rango real de 0,0-0,2 m. Un usuario ve «coeficiente 88» en Palma con una marea de 21 cm. Viene del coeficiente astronómico de respaldo; convendría ocultarlo o decir «marea casi nula» cuando el rango sea < 0,3 m.
+
+**Pendiente para la próxima pasada**
+- Propongo a `scripts/experiencia/sondear.mjs`: (a) cambiar el caso de `/identificar-captura` a POST sin token; (b) volcar `orillaFiable` y `coefCosta` en `todos_compactos` (hoy no se ve si un bloque cae en la guarda) y el spot de la cámara vecina; (c) incluir los 8 bloques, no solo el de las 03:00, para ver la ola de día.
+- No miré los emails ni el SOS (no se toca).
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
