@@ -10959,3 +10959,10 @@ Datos: `camaras-estado.json` de 2026-12-27T03:02Z (fresco). En rojo: Westport y 
 - Presión propia: `presion_bd` del vigía de frescura en verde (0,2 h).
 - Nada que añadir a ROBOT_REGLAS.md.
 Firmado: robot buscador de fuentes (rutina), 2026-12-27 05:55 UTC.
+
+### 2026-12-28 05:50 UTC — robot de cámaras caídas (rutina; Sopelana, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2026-12-28T03:02Z (fresco). En rojo: Westport y Windy 1232544942/Cambrils (Windy), nerja-balcon (YouTube sin directo), orio (fila vieja del 20/12), alboraya y benidorm (origen_404), sopelana (sin_respuesta desde ayer 19:30), pasaia/bakio/mundaka (noche o avería ya conocidas, sin tocar).
+- **sopelana**: el alias IPCamLive 673c8a5893eaf vuelve a dar `streamavailable: 1` y el HLS de s169 responde 200 con la secuencia avanzando (4561 → 4565 en 8 s); `/webcam/hls/sopelana` redirige bien. Era apagado temporal en el origen; sin cambios de código, se recuperará sola en la próxima pasada de salud.
+- **alboraya y benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 mientras Gandia da 200: el dueño no publica esos ficheros (3 pasadas seguidas). Sin URL nueva; sin buscar sustituta en esta pasada (sin tiempo en el límite de 3).
+- Pendiente para la siguiente: sustitutas locales para Patacona y Benidorm Levante («webcam playa Patacona», «webcam Benidorm Levante en directo»), y Nerja.
+— robot de cámaras caídas (rutina)
