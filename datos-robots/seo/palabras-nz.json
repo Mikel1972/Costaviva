@@ -1,24 +1,18 @@
 {
-  "generado": "2026-12-21T11:59:41.485Z",
-  "semana": "2026-12-07",
+  "generado": "2026-12-28T13:24:28.515Z",
+  "semana": "2026-12-14",
   "fuente": "Mikel1972/comun seo/palabras",
   "terminos": [
     {
-      "termino": "tide times",
+      "termino": "high tide today",
       "mercado": "nz",
       "grupo": "marea",
-      "puntuacion": 80,
+      "puntuacion": 65,
       "tendencia": "sube",
-      "tendencia_pct": 11,
-      "estacionalidad": {
-        "indice_mes_actual": 1.04,
-        "picos": [
-          1
-        ],
-        "estacional": false
-      },
-      "url": "/en/tides",
-      "gsc_posicion": null
+      "tendencia_pct": 67,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-mangawhai-heads",
+      "gsc_posicion": 9.3
     },
     {
       "termino": "tarakihi",
@@ -40,15 +34,21 @@
       "gsc_posicion": null
     },
     {
-      "termino": "high tide today",
+      "termino": "tide times",
       "mercado": "nz",
       "grupo": "marea",
-      "puntuacion": 28,
+      "puntuacion": 47,
       "tendencia": "baja",
-      "tendencia_pct": -14,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 11
+      "tendencia_pct": -30,
+      "estacionalidad": {
+        "indice_mes_actual": 1.04,
+        "picos": [
+          1
+        ],
+        "estacional": false
+      },
+      "url": "/en/tides",
+      "gsc_posicion": null
     },
     {
       "termino": "kingfish fishing",
@@ -113,7 +113,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 9
+      "gsc_posicion": 8.8
     },
     {
       "termino": "bowentown tides",
@@ -127,15 +127,15 @@
       "gsc_posicion": 8.6
     },
     {
-      "termino": "kawakawa bay tide",
+      "termino": "clarks beach tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 20,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 7.8
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 8.3
     },
     {
       "termino": "karitane tides",
@@ -146,7 +146,40 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-karitane",
-      "gsc_posicion": 8.7
+      "gsc_posicion": 7.6
+    },
+    {
+      "termino": "kawakawa bay tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 8.3
+    },
+    {
+      "termino": "kaka point tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaka-point",
+      "gsc_posicion": 5.4
+    },
+    {
+      "termino": "new plymouth tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-new-plymouth",
+      "gsc_posicion": 9.9
     },
     {
       "termino": "high tide kawakawa bay today",
@@ -157,29 +190,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 10.1
-    },
-    {
-      "termino": "kawakawa tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 20,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 8.8
-    },
-    {
-      "termino": "high tide waihi beach",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 20,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 12
+      "gsc_posicion": 9.9
     },
     {
       "termino": "gulf harbour tides",
@@ -193,17 +204,6 @@
       "gsc_posicion": 8.3
     },
     {
-      "termino": "new plymouth tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 20,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 11.1
-    },
-    {
       "termino": "high tide whangaparaoa",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -212,7 +212,51 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-gulf-harbour",
-      "gsc_posicion": 8.4
+      "gsc_posicion": 8.6
+    },
+    {
+      "termino": "high tide clarks beach",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 9.2
+    },
+    {
+      "termino": "kawakawa tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 8.9
+    },
+    {
+      "termino": "high tide waihi beach",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 12
+    },
+    {
+      "termino": "fishing coromandel",
+      "mercado": "nz",
+      "grupo": "region",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/region/coromandel",
+      "gsc_posicion": 36.7
     },
     {
       "termino": "high tide kaiapoi",
@@ -226,28 +270,6 @@
       "gsc_posicion": 15.4
     },
     {
-      "termino": "clarks beach tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 20,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "fishing coromandel",
-      "mercado": "nz",
-      "grupo": "region",
-      "puntuacion": 20,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/region/coromandel",
-      "gsc_posicion": 37
-    },
-    {
       "termino": "kawakawa bay tides today",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -259,6 +281,17 @@
       "gsc_posicion": 9.5
     },
     {
+      "termino": "clarks beach tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 20,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 7.8
+    },
+    {
       "termino": "kawakawa bay tides tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -267,18 +300,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 8.9
+      "gsc_posicion": 9
     },
     {
-      "termino": "kaka point tides",
+      "termino": "low tide whangaparaoa",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 20,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 7.5
+      "url": "/en/tides/nz-gulf-harbour",
+      "gsc_posicion": 8
     },
     {
       "termino": "snapper fishing",
@@ -299,28 +332,6 @@
       "gsc_posicion": null
     },
     {
-      "termino": "low tide whangaparaoa",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gulf-harbour",
-      "gsc_posicion": 7.7
-    },
-    {
-      "termino": "kawakawa bay tide times",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 9
-    },
-    {
       "termino": "high tide bowentown",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -329,7 +340,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 8.4
+      "gsc_posicion": 8.9
     },
     {
       "termino": "high tide kawakawa bay",
@@ -340,7 +351,62 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 9.7
+      "gsc_posicion": 9.6
+    },
+    {
+      "termino": "high tide russell",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-russell",
+      "gsc_posicion": 8.7
+    },
+    {
+      "termino": "kaiteriteri tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 13.8
+    },
+    {
+      "termino": "kawakawa bay high tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 9.4
+    },
+    {
+      "termino": "half moon bay tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 8.4
+    },
+    {
+      "termino": "high tide clarks beach today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 8.2
     },
     {
       "termino": "high tide kawakawa bay tomorrow",
@@ -351,7 +417,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 9.8
+      "gsc_posicion": 10.2
+    },
+    {
+      "termino": "kawakawa bay tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 9.1
     },
     {
       "termino": "kawakawa bay low tide today",
@@ -365,6 +442,61 @@
       "gsc_posicion": 9.4
     },
     {
+      "termino": "low tide kaka point",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaka-point",
+      "gsc_posicion": 4.8
+    },
+    {
+      "termino": "awhitu tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-manukau-heads",
+      "gsc_posicion": 8.9
+    },
+    {
+      "termino": "high tide russell today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-russell",
+      "gsc_posicion": 8.6
+    },
+    {
+      "termino": "low tide new plymouth",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-new-plymouth",
+      "gsc_posicion": 11.8
+    },
+    {
+      "termino": "high tide kaiteriteri",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 12.3
+    },
+    {
       "termino": "high tide whangaparaoa today",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -373,7 +505,62 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-gulf-harbour",
-      "gsc_posicion": 9.5
+      "gsc_posicion": 9.6
+    },
+    {
+      "termino": "low tide moeraki tomorrow",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-moeraki",
+      "gsc_posicion": 8.9
+    },
+    {
+      "termino": "clarks beach high tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 8.5
+    },
+    {
+      "termino": "low tide kaka point today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaka-point",
+      "gsc_posicion": 5.6
+    },
+    {
+      "termino": "lyttelton tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
+      "gsc_posicion": 11.1
+    },
+    {
+      "termino": "high tide new plymouth",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-new-plymouth",
+      "gsc_posicion": 10.1
     },
     {
       "termino": "kahawai legal size",
@@ -387,17 +574,6 @@
       "gsc_posicion": 33.9
     },
     {
-      "termino": "kaiteriteri tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 15.6
-    },
-    {
       "termino": "kawakawa tides",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -409,29 +585,7 @@
       "gsc_posicion": 8.9
     },
     {
-      "termino": "gulf harbour tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gulf-harbour",
-      "gsc_posicion": 8.2
-    },
-    {
-      "termino": "high tide clarks beach",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "kawakawa bay high tide",
+      "termino": "kawakawa bay low tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 19,
@@ -439,7 +593,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 9.3
+      "gsc_posicion": 10.2
     },
     {
       "termino": "kawakawa tide",
@@ -453,7 +607,62 @@
       "gsc_posicion": 8.5
     },
     {
-      "termino": "low tide kawakawa bay today",
+      "termino": "low tide te kaha",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-te-kaha",
+      "gsc_posicion": 7.1
+    },
+    {
+      "termino": "cape reinga tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-cape-reinga",
+      "gsc_posicion": 8.2
+    },
+    {
+      "termino": "clarks beach tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 10.5
+    },
+    {
+      "termino": "gulf harbour tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gulf-harbour",
+      "gsc_posicion": 8.2
+    },
+    {
+      "termino": "high tide otaki",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-otaki",
+      "gsc_posicion": 10.7
+    },
+    {
+      "termino": "kawakawa bay tides for fishing tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 19,
@@ -464,15 +673,81 @@
       "gsc_posicion": 9.1
     },
     {
-      "termino": "half moon bay tides",
+      "termino": "low tide kawakawa bay",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 19,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 9.4
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 17.9
+    },
+    {
+      "termino": "clarks beach tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 9.3
+    },
+    {
+      "termino": "gisborne tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 15.2
+    },
+    {
+      "termino": "high tide bowentown today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 9
+    },
+    {
+      "termino": "high tide muriwai",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-muriwai",
+      "gsc_posicion": 11.3
+    },
+    {
+      "termino": "high tide waiheke",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-matiatia",
+      "gsc_posicion": 6.5
+    },
+    {
+      "termino": "kawakawa bay",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-kawakawa-bay",
+      "gsc_posicion": 22.2
     },
     {
       "termino": "kawakawa bay tides for fishing",
@@ -486,6 +761,28 @@
       "gsc_posicion": 10.5
     },
     {
+      "termino": "low tide kawakawa bay today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 9
+    },
+    {
+      "termino": "lyttelton tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 19,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
+      "gsc_posicion": 11
+    },
+    {
       "termino": "mangawhai high tide",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -497,172 +794,40 @@
       "gsc_posicion": 6.4
     },
     {
-      "termino": "clarks beach tide",
+      "termino": "half moon bay tide",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 19,
+      "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 7.4
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 9.2
     },
     {
-      "termino": "high tide russell",
+      "termino": "high tide opunake",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 19,
+      "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-russell",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "low tide kaka point",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 4.8
-    },
-    {
-      "termino": "low tide moeraki tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-moeraki",
-      "gsc_posicion": 9.8
-    },
-    {
-      "termino": "kaikoura marine reserve",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 30.9
+      "url": "/en/tides/nz-opunake",
+      "gsc_posicion": 9.5
     },
     {
       "termino": "kawakawa bay fishing",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 19,
+      "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 17.8
+      "gsc_posicion": 19.8
     },
     {
-      "termino": "low tide kawakawa bay",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 20.6
-    },
-    {
-      "termino": "low tide new plymouth",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 12.5
-    },
-    {
-      "termino": "mangawhai heads tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 17.4
-    },
-    {
-      "termino": "cape reinga tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-cape-reinga",
-      "gsc_posicion": 8.7
-    },
-    {
-      "termino": "half moon bay tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 9.1
-    },
-    {
-      "termino": "high tide gulf harbour",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gulf-harbour",
-      "gsc_posicion": 9.4
-    },
-    {
-      "termino": "high tide waihi beach today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 11.6
-    },
-    {
-      "termino": "kawakawa bay",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 24.3
-    },
-    {
-      "termino": "kawakawa bay fishing spots",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 19,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 11.7
-    },
-    {
-      "termino": "awhitu tides",
+      "termino": "awhitu tides today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 18,
@@ -670,29 +835,29 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 9.7
+      "gsc_posicion": 9.3
     },
     {
-      "termino": "fishing spots in whangarei",
+      "termino": "fishing tides new plymouth",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-whangarei-heads",
-      "gsc_posicion": 17.7
+      "url": "/en/tides/nz-new-plymouth",
+      "gsc_posicion": 10.5
     },
     {
-      "termino": "high tide bowentown today",
+      "termino": "high tide tairua",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 8.8
+      "url": "/en/tides/nz-tairua",
+      "gsc_posicion": 13.3
     },
     {
       "termino": "kahawai",
@@ -703,29 +868,238 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 23.1
+      "gsc_posicion": 24.8
     },
     {
-      "termino": "lyttelton tides today",
+      "termino": "fishing spots in whangarei",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-lyttelton",
-      "gsc_posicion": 13.1
+      "url": "/en/spots/nz-whangarei-heads",
+      "gsc_posicion": 18.1
     },
     {
-      "termino": "high tide new plymouth",
+      "termino": "gisborne tides for fishing",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 18,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 10.3
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 13.5
+    },
+    {
+      "termino": "high tide waihi beach today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 11.6
+    },
+    {
+      "termino": "kaka point tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaka-point",
+      "gsc_posicion": 9.9
+    },
+    {
+      "termino": "kawakawa bay fishing spots",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-kawakawa-bay",
+      "gsc_posicion": 11.7
+    },
+    {
+      "termino": "mangawhai heads tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-mangawhai-heads",
+      "gsc_posicion": 16.6
+    },
+    {
+      "termino": "clarkes beach tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 8.7
+    },
+    {
+      "termino": "high tide gulf harbour",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gulf-harbour",
+      "gsc_posicion": 8.8
+    },
+    {
+      "termino": "kaikoura marine reserve",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 35.3
+    },
+    {
+      "termino": "kaiteriteri tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 12.1
+    },
+    {
+      "termino": "kawhia tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 17.9
+    },
+    {
+      "termino": "kawhia tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 10.8
+    },
+    {
+      "termino": "low tide whangarei",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangarei-heads",
+      "gsc_posicion": 23.2
+    },
+    {
+      "termino": "where to catch paua in new zealand",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-paua",
+      "gsc_posicion": 5.1
+    },
+    {
+      "termino": "blue cod",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-blue-cod",
+      "gsc_posicion": 53.5
+    },
+    {
+      "termino": "bowentown tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 10.1
+    },
+    {
+      "termino": "bowentown tides tomorrow",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 9.8
+    },
+    {
+      "termino": "gisborne tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 22
+    },
+    {
+      "termino": "high tide muriwai today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-muriwai",
+      "gsc_posicion": 11.3
+    },
+    {
+      "termino": "kaikoura fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 52.1
+    },
+    {
+      "termino": "kawakawabay tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 18,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 8.8
     },
     {
       "termino": "tides waihi beach today",
@@ -737,292 +1111,6 @@
       "estacionalidad": null,
       "url": "/en/tides/nz-waihi-beach",
       "gsc_posicion": 11.3
-    },
-    {
-      "termino": "blue cod",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-blue-cod",
-      "gsc_posicion": 59.6
-    },
-    {
-      "termino": "bowentown tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 9.9
-    },
-    {
-      "termino": "high tide kaiteriteri",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 16.7
-    },
-    {
-      "termino": "high tide mangawhai",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 13
-    },
-    {
-      "termino": "high tide russell today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-russell",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "kaikoura fishing",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 48.9
-    },
-    {
-      "termino": "kaiteriteri tide times",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 12.7
-    },
-    {
-      "termino": "kawakawa bay tides for fishing tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 10.1
-    },
-    {
-      "termino": "kawhia tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawhia",
-      "gsc_posicion": 19.9
-    },
-    {
-      "termino": "low tide kaikoura",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaikoura",
-      "gsc_posicion": 21.1
-    },
-    {
-      "termino": "best places to go fishing",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots",
-      "gsc_posicion": 48.8
-    },
-    {
-      "termino": "blue monkey fish",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-blue-moki",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "bowentown tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 8.3
-    },
-    {
-      "termino": "bowentown tides tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 9.5
-    },
-    {
-      "termino": "clarks beach tide times",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 12.7
-    },
-    {
-      "termino": "gisborne tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "hauraki gulf tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/mareas/region/auckland-hauraki-gulf",
-      "gsc_posicion": 15.8
-    },
-    {
-      "termino": "high tide clarks beach today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 7.8
-    },
-    {
-      "termino": "high tide lyttelton today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-lyttelton",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "high tide mangawhai today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 13.7
-    },
-    {
-      "termino": "high tide manukau harbour",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 25.5
-    },
-    {
-      "termino": "high tide paihia",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawhia",
-      "gsc_posicion": 45.5
-    },
-    {
-      "termino": "kaiapoi tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 41.7
-    },
-    {
-      "termino": "kaka point tide times",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 12.7
-    },
-    {
-      "termino": "kawakawa bay tides and wind",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 11.7
-    },
-    {
-      "termino": "where to catch paua in new zealand",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 18,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-paua",
-      "gsc_posicion": 3.2
     },
     {
       "termino": "soft bait fishing",
@@ -1040,39 +1128,6 @@
       "gsc_posicion": null
     },
     {
-      "termino": "boating forecast lyttelton",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-lyttelton",
-      "gsc_posicion": 16.6
-    },
-    {
-      "termino": "clarks beach tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "gisborne tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 23.4
-    },
-    {
       "termino": "half moon bay tide times",
       "mercado": "nz",
       "grupo": "descubierto",
@@ -1081,7 +1136,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 9.8
+      "gsc_posicion": 8.9
     },
     {
       "termino": "halfmoon bay tides",
@@ -1095,59 +1150,70 @@
       "gsc_posicion": 9
     },
     {
-      "termino": "high tide gisborne",
+      "termino": "high tide awhitu",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 24.8
+      "url": "/en/tides/nz-manukau-heads",
+      "gsc_posicion": 8
     },
     {
-      "termino": "kaiapoi high tide",
+      "termino": "high tide mangawhai",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 43.4
+      "url": "/en/tides/nz-mangawhai-heads",
+      "gsc_posicion": 13
     },
     {
-      "termino": "kaikoura marine weather",
+      "termino": "high tide mangawhai today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 38.4
+      "url": "/en/tides/nz-mangawhai-heads",
+      "gsc_posicion": 12.9
     },
     {
-      "termino": "kawakawa bay low tide",
+      "termino": "high tide whangarei",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 11
+      "url": "/en/tides/nz-whangarei-heads",
+      "gsc_posicion": 10.7
     },
     {
-      "termino": "kawhia tide times",
+      "termino": "kaiteriteri tides today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kawhia",
-      "gsc_posicion": 14.8
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 9.4
+    },
+    {
+      "termino": "low tide bowentown",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 9.4
     },
     {
       "termino": "low tide half moon bay",
@@ -1158,230 +1224,10 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 6.6
+      "gsc_posicion": 6.3
     },
     {
-      "termino": "low tide hokitika",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-hokitika-beach",
-      "gsc_posicion": 7.6
-    },
-    {
-      "termino": "low tide kaka point today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 6
-    },
-    {
-      "termino": "low tide muriwai",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-muriwai",
-      "gsc_posicion": 9.8
-    },
-    {
-      "termino": "low tide waihi beach",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 12.4
-    },
-    {
-      "termino": "male vs female crayfish nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-rock-lobster",
-      "gsc_posicion": 51.2
-    },
-    {
-      "termino": "akaroa tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-akaroa",
-      "gsc_posicion": 21.3
-    },
-    {
-      "termino": "aparima river fishing",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-riverton",
-      "gsc_posicion": 46.5
-    },
-    {
-      "termino": "awhitu tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 9.8
-    },
-    {
-      "termino": "bite times tauranga",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-tauranga",
-      "gsc_posicion": 45.8
-    },
-    {
-      "termino": "blue cod nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-blue-cod",
-      "gsc_posicion": 74.8
-    },
-    {
-      "termino": "clarkes beach tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 8.8
-    },
-    {
-      "termino": "coromandel fishing",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-coromandel-town",
-      "gsc_posicion": 40.5
-    },
-    {
-      "termino": "haku kingfish",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-kingfish",
-      "gsc_posicion": 9
-    },
-    {
-      "termino": "high tide hokitika",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-hokitika-beach",
-      "gsc_posicion": 12.5
-    },
-    {
-      "termino": "high tide kaiteriteri today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 9.3
-    },
-    {
-      "termino": "high tide kawau",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 5
-    },
-    {
-      "termino": "high tide opunake",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-opunake",
-      "gsc_posicion": 9.5
-    },
-    {
-      "termino": "high tide raglan today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-raglan",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "high tide tairua",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-tairua",
-      "gsc_posicion": 17.5
-    },
-    {
-      "termino": "jackson bay tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-jackson-bay",
-      "gsc_posicion": 8.3
-    },
-    {
-      "termino": "kaikoura low tide",
+      "termino": "low tide kaikoura",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
@@ -1389,51 +1235,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kaikoura",
-      "gsc_posicion": 19.8
+      "gsc_posicion": 21.1
     },
     {
-      "termino": "kairaki beach tides",
+      "termino": "low tide moeraki today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 34.3
-    },
-    {
-      "termino": "kaiteriteri tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 24.8
-    },
-    {
-      "termino": "low tide muriwai today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-muriwai",
-      "gsc_posicion": 13.5
-    },
-    {
-      "termino": "low tide napier",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 17,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-napier",
-      "gsc_posicion": 31
+      "url": "/en/tides/nz-moeraki",
+      "gsc_posicion": 8
     },
     {
       "termino": "low tide otaki",
@@ -1444,10 +1257,65 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-otaki",
-      "gsc_posicion": 9.8
+      "gsc_posicion": 9.6
     },
     {
-      "termino": "low tide waihi beach today",
+      "termino": "low tide russell",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-russell",
+      "gsc_posicion": 10.1
+    },
+    {
+      "termino": "tides whangaroa harbour",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangaroa-harbour",
+      "gsc_posicion": 9.9
+    },
+    {
+      "termino": "aparima river fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-riverton",
+      "gsc_posicion": 44.3
+    },
+    {
+      "termino": "best places to go fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots",
+      "gsc_posicion": 48.8
+    },
+    {
+      "termino": "blue monkey fish",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-blue-moki",
+      "gsc_posicion": 8
+    },
+    {
+      "termino": "bowentown tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
@@ -1455,10 +1323,109 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 8.3
+    },
+    {
+      "termino": "cathedral cove tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-coromandel-town",
+      "gsc_posicion": 4
+    },
+    {
+      "termino": "great barrier tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-medlands",
+      "gsc_posicion": 9.3
+    },
+    {
+      "termino": "hauraki gulf tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/mareas/region/auckland-hauraki-gulf",
+      "gsc_posicion": 15.8
+    },
+    {
+      "termino": "high tide gisborne",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 22.5
+    },
+    {
+      "termino": "high tide kaiteriteri today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 9.5
+    },
+    {
+      "termino": "high tide lyttelton",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
+      "gsc_posicion": 14.7
+    },
+    {
+      "termino": "high tide lyttelton today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
       "gsc_posicion": 11
     },
     {
-      "termino": "low tide whangarei",
+      "termino": "high tide manukau harbour",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-manukau-heads",
+      "gsc_posicion": 25.5
+    },
+    {
+      "termino": "high tide raglan today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 17,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-raglan",
+      "gsc_posicion": 20.8
+    },
+    {
+      "termino": "high tide whangarei heads",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
@@ -1466,128 +1433,95 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-whangarei-heads",
-      "gsc_posicion": 41.3
+      "gsc_posicion": 6.5
     },
     {
-      "termino": "lyttelton tide times",
+      "termino": "kaiapoi tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-lyttelton",
-      "gsc_posicion": 27.3
+      "url": "/en/tides",
+      "gsc_posicion": 41.7
     },
     {
-      "termino": "lyttelton tides",
+      "termino": "kaikoura tides today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-lyttelton",
-      "gsc_posicion": 18.8
+      "url": "/en/tides/nz-kaikoura",
+      "gsc_posicion": 12.8
     },
     {
-      "termino": "mangawhai tide times",
+      "termino": "kaka point tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-mangawhai-heads",
-      "gsc_posicion": 52.5
-    },
-    {
-      "termino": "aotea tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-tryphena",
+      "url": "/en/tides/nz-kaka-point",
       "gsc_posicion": 4.7
     },
     {
-      "termino": "aramoana tides",
+      "termino": "kawakawa bay tides and wind",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 16,
+      "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-aramoana",
+      "url": "/en/tides/nz-kawakawa-bay",
       "gsc_posicion": 11.7
     },
     {
-      "termino": "best time to catch kahawai at river mouth",
+      "termino": "low tide moeraki",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 16,
+      "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 18.7
+      "url": "/en/tides/nz-moeraki",
+      "gsc_posicion": 9.3
     },
     {
-      "termino": "black snapper nz",
+      "termino": "low tide muriwai",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 16,
+      "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-snapper",
-      "gsc_posicion": 77.7
+      "url": "/en/tides/nz-muriwai",
+      "gsc_posicion": 22
     },
     {
-      "termino": "blackfoot paua",
+      "termino": "low tide waiheke",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 16,
+      "puntuacion": 17,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-paua",
-      "gsc_posicion": 33.7
+      "url": "/en/tides/nz-matiatia",
+      "gsc_posicion": 5.7
     },
     {
-      "termino": "bowentown fishing tides",
+      "termino": "boating forecast lyttelton",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 15.7
-    },
-    {
-      "termino": "cathedral cove tide times",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-durville-island",
-      "gsc_posicion": 8.3
-    },
-    {
-      "termino": "clarks beach high tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 13.3
+      "url": "/en/spots/nz-lyttelton",
+      "gsc_posicion": 16.6
     },
     {
       "termino": "clarks beach high tide today",
@@ -1598,120 +1532,32 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-clarks-beach",
-      "gsc_posicion": 7.7
+      "gsc_posicion": 7.6
     },
     {
-      "termino": "costaviva",
+      "termino": "crayfish bay coromandel",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species",
-      "gsc_posicion": 3.7
+      "url": "/en/spots/region/coromandel",
+      "gsc_posicion": 25.4
     },
     {
-      "termino": "crayfish spots great barrier island",
+      "termino": "haku kingfish",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-medlands",
-      "gsc_posicion": 10
+      "url": "/en/species/nz-kingfish",
+      "gsc_posicion": 15.6
     },
     {
-      "termino": "deep cove fishing",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-deep-cove",
-      "gsc_posicion": 8
-    },
-    {
-      "termino": "fishing in kaikoura",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 33.7
-    },
-    {
-      "termino": "fishing nelson nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/region/nelson-marlborough",
-      "gsc_posicion": 47.3
-    },
-    {
-      "termino": "fishing spots raglan",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-raglan",
-      "gsc_posicion": 18.3
-    },
-    {
-      "termino": "fishing tauranga",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-tauranga",
-      "gsc_posicion": 55
-    },
-    {
-      "termino": "gisborne low tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 33.3
-    },
-    {
-      "termino": "great barrier island tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-port-fitzroy",
-      "gsc_posicion": 15.7
-    },
-    {
-      "termino": "gulf harbour",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-gulf-harbour",
-      "gsc_posicion": 47.7
-    },
-    {
-      "termino": "high tide half moon bay",
+      "termino": "high tide bucklands beach",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
@@ -1719,51 +1565,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 8.3
-    },
-    {
-      "termino": "high tide manukau",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 31
-    },
-    {
-      "termino": "high tide matarangi",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 20
-    },
-    {
-      "termino": "high tide muriwai",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-muriwai",
-      "gsc_posicion": 18.7
-    },
-    {
-      "termino": "high tide muriwai today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-muriwai",
-      "gsc_posicion": 13.3
+      "gsc_posicion": 10.6
     },
     {
       "termino": "high tide new plymouth today",
@@ -1774,10 +1576,43 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 13.3
+      "gsc_posicion": 12.4
     },
     {
-      "termino": "high tide ruakaka",
+      "termino": "high tide otaki beach",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-otaki",
+      "gsc_posicion": 14.2
+    },
+    {
+      "termino": "high tide paihia",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 42.2
+    },
+    {
+      "termino": "hightide whangarei",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangarei-heads",
+      "gsc_posicion": 9.2
+    },
+    {
+      "termino": "kaiapoi high tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
@@ -1785,10 +1620,329 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides",
+      "gsc_posicion": 43.4
+    },
+    {
+      "termino": "kaikoura marine weather",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 38.4
+    },
+    {
+      "termino": "kawhia tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 14.8
+    },
+    {
+      "termino": "low tide hokitika",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-hokitika-beach",
+      "gsc_posicion": 7.6
+    },
+    {
+      "termino": "low tide opunake",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-opunake",
+      "gsc_posicion": 8.8
+    },
+    {
+      "termino": "low tide waihi beach",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 12.4
+    },
+    {
+      "termino": "lyttelton tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
+      "gsc_posicion": 23.8
+    },
+    {
+      "termino": "male vs female crayfish nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-rock-lobster",
+      "gsc_posicion": 51.2
+    },
+    {
+      "termino": "akaroa tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-akaroa",
+      "gsc_posicion": 21.3
+    },
+    {
+      "termino": "akaroa tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-akaroa",
+      "gsc_posicion": 13.3
+    },
+    {
+      "termino": "back beach tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/taranaki",
+      "gsc_posicion": 32
+    },
+    {
+      "termino": "best time to catch kahawai at river mouth",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-kahawai",
+      "gsc_posicion": 16.8
+    },
+    {
+      "termino": "blackfoot paua",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-paua",
+      "gsc_posicion": 26.3
+    },
+    {
+      "termino": "blue cod nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-blue-cod",
+      "gsc_posicion": 74.8
+    },
+    {
+      "termino": "coromandel fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-coromandel-town",
+      "gsc_posicion": 40.5
+    },
+    {
+      "termino": "dargaville tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides",
+      "gsc_posicion": 3.5
+    },
+    {
+      "termino": "flounder nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-sand-flounder",
+      "gsc_posicion": 44.3
+    },
+    {
+      "termino": "high tide hokitika",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-hokitika-beach",
+      "gsc_posicion": 12.5
+    },
+    {
+      "termino": "high tide kawau",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawakawa-bay",
       "gsc_posicion": 5
     },
     {
-      "termino": "high tide waihi",
+      "termino": "high tide manukau",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-manukau-heads",
+      "gsc_posicion": 26.5
+    },
+    {
+      "termino": "high tide tutukaka today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-tutukaka",
+      "gsc_posicion": 9.3
+    },
+    {
+      "termino": "jackson bay tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-jackson-bay",
+      "gsc_posicion": 8.3
+    },
+    {
+      "termino": "kaikoura low tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaikoura",
+      "gsc_posicion": 19.8
+    },
+    {
+      "termino": "kairaki beach tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides",
+      "gsc_posicion": 34.3
+    },
+    {
+      "termino": "kaiteriteri tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 24.8
+    },
+    {
+      "termino": "kawhia low tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 8.8
+    },
+    {
+      "termino": "low tide kawhia",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 16
+    },
+    {
+      "termino": "low tide kawhia today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 13
+    },
+    {
+      "termino": "low tide muriwai today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-muriwai",
+      "gsc_posicion": 13.5
+    },
+    {
+      "termino": "low tide napier",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-napier",
+      "gsc_posicion": 31
+    },
+    {
+      "termino": "low tide waihi beach today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
@@ -1799,180 +1953,15 @@
       "gsc_posicion": 11
     },
     {
-      "termino": "high tide waihi beach tomorrow",
+      "termino": "mangawhai tide times",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 16,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 12
-    },
-    {
-      "termino": "kahawai fish nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 58.3
-    },
-    {
-      "termino": "kaiapoi tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 33.7
-    },
-    {
-      "termino": "kaikoura marine forecast",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 43.3
-    },
-    {
-      "termino": "kaikoura tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaikoura",
-      "gsc_posicion": 15.7
-    },
-    {
-      "termino": "kaimaumau tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaikoura",
-      "gsc_posicion": 30
-    },
-    {
-      "termino": "kaiteriteri tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 9.7
-    },
-    {
-      "termino": "kawaii fish",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 56.7
-    },
-    {
-      "termino": "kawakawabay tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 8.3
-    },
-    {
-      "termino": "kawhia tides next 7 days",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawhia",
-      "gsc_posicion": 28.7
-    },
-    {
-      "termino": "low tide bowentown",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 9
-    },
-    {
-      "termino": "low tide gisborne",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 29.3
-    },
-    {
-      "termino": "low tide whakatane",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-whakatane",
-      "gsc_posicion": 23.3
-    },
-    {
-      "termino": "low tide whangamata",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-whangamata",
-      "gsc_posicion": 19.7
-    },
-    {
-      "termino": "low tide whitianga",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-whitianga",
-      "gsc_posicion": 8.7
-    },
-    {
-      "termino": "mangawhai tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 16,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 19.3
+      "url": "/en/spots/nz-mangawhai-heads",
+      "gsc_posicion": 52.5
     },
     {
       "termino": "mangawhai tides today",
@@ -1983,84 +1972,106 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 14.7
+      "gsc_posicion": 13.3
     },
     {
-      "termino": "aotea harbour tides",
+      "termino": "manukau heads tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-manukau-heads",
+      "gsc_posicion": 14
+    },
+    {
+      "termino": "tide times half moon bay",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 16,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 6.8
+    },
+    {
+      "termino": "90 mile beach tides today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-port-fitzroy",
-      "gsc_posicion": 37
+      "url": "/en/tides/nz-ninety-mile-beach",
+      "gsc_posicion": 10
     },
     {
-      "termino": "back beach tides",
+      "termino": "akaroa tides tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 40.5
+      "url": "/en/tides/nz-akaroa",
+      "gsc_posicion": 11
     },
     {
-      "termino": "best time to go",
+      "termino": "aotea tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 2
+      "url": "/en/tides/nz-tryphena",
+      "gsc_posicion": 4.7
     },
     {
-      "termino": "bite times whangarei",
+      "termino": "aramoana tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-whangarei-heads",
-      "gsc_posicion": 35.5
+      "url": "/en/tides/nz-aramoana",
+      "gsc_posicion": 11.7
     },
     {
-      "termino": "blue moki",
+      "termino": "bite times tauranga",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-blue-moki",
-      "gsc_posicion": 49
+      "url": "/en/spots/nz-tauranga",
+      "gsc_posicion": 48.3
     },
     {
-      "termino": "blue moki size limit",
+      "termino": "black snapper nz",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-blue-moki",
-      "gsc_posicion": 25
+      "url": "/en/species/nz-snapper",
+      "gsc_posicion": 77.7
     },
     {
-      "termino": "bluff tide chart",
+      "termino": "bowentown fishing tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-bluff",
-      "gsc_posicion": 50.5
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 15.7
     },
     {
       "termino": "bowentown tide times",
@@ -2071,40 +2082,29 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 9
+      "gsc_posicion": 9.3
     },
     {
-      "termino": "cape palliser tides",
+      "termino": "canterbury tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-palliser-bay",
-      "gsc_posicion": 33
+      "url": "/en/tides/region/canterbury",
+      "gsc_posicion": 40
     },
     {
-      "termino": "castlepoint tides",
+      "termino": "cathedral cove tide times",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/region/wellington",
-      "gsc_posicion": 33.5
-    },
-    {
-      "termino": "cathedral cove tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-coromandel-town",
-      "gsc_posicion": 81.5
+      "url": "/en/tides/nz-durville-island",
+      "gsc_posicion": 8.3
     },
     {
       "termino": "catlins tides",
@@ -2115,106 +2115,40 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 17
+      "gsc_posicion": 13.3
     },
     {
-      "termino": "clutha mouth tides",
+      "termino": "clarks beach tides tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 3
+      "url": "/en/tides/nz-clarks-beach",
+      "gsc_posicion": 8
     },
     {
-      "termino": "collingwood tides",
+      "termino": "crayfish spots great barrier island",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-collingwood",
-      "gsc_posicion": 34
+      "url": "/en/spots/nz-medlands",
+      "gsc_posicion": 10
     },
     {
-      "termino": "coromandel harbour tides",
+      "termino": "deep cove fishing",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-coromandel-town",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "coromandel tide chart",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/region/coromandel",
-      "gsc_posicion": 26.5
-    },
-    {
-      "termino": "coromandel tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/region/coromandel",
-      "gsc_posicion": 28
-    },
-    {
-      "termino": "crayfish",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-rock-lobster",
-      "gsc_posicion": 41
-    },
-    {
-      "termino": "crayfish legal size nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-rock-lobster",
-      "gsc_posicion": 30.5
-    },
-    {
-      "termino": "crayfish season",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-rock-lobster",
-      "gsc_posicion": 18
-    },
-    {
-      "termino": "crayfish season nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-rock-lobster",
-      "gsc_posicion": 27
+      "url": "/en/tides/nz-deep-cove",
+      "gsc_posicion": 8
     },
     {
       "termino": "fish nz",
@@ -2225,54 +2159,32 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species",
-      "gsc_posicion": 8
+      "gsc_posicion": 35
     },
     {
-      "termino": "fishing charters bluff",
+      "termino": "fishing forecast whakatane",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-bluff",
-      "gsc_posicion": 69.5
+      "url": "/en/spots/nz-whakatane",
+      "gsc_posicion": 26
     },
     {
-      "termino": "fishing half moon bay",
+      "termino": "fishing in kaikoura",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-halfmoon-bay",
-      "gsc_posicion": 18.5
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 33.7
     },
     {
-      "termino": "fishing in nelson",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/region/nelson-marlborough",
-      "gsc_posicion": 52.5
-    },
-    {
-      "termino": "fishing in wellington",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-wellington-harbour",
-      "gsc_posicion": 33
-    },
-    {
-      "termino": "fishing nelson",
+      "termino": "fishing nelson nz",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2280,21 +2192,21 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/spots/region/nelson-marlborough",
-      "gsc_posicion": 72
+      "gsc_posicion": 47.3
     },
     {
-      "termino": "fishing nelson new zealand",
+      "termino": "fishing spots raglan",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/region/nelson-marlborough",
-      "gsc_posicion": 65.5
+      "url": "/en/spots/nz-raglan",
+      "gsc_posicion": 18.3
     },
     {
-      "termino": "fishing report tauranga",
+      "termino": "fishing tauranga",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2302,62 +2214,29 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/spots/nz-tauranga",
-      "gsc_posicion": 52.5
+      "gsc_posicion": 55
     },
     {
-      "termino": "fishing spots near me",
+      "termino": "foster bay",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-new-plymouth",
-      "gsc_posicion": 12
+      "url": "/en/spots",
+      "gsc_posicion": 73
     },
     {
-      "termino": "fishing tides new plymouth",
+      "termino": "gisborne low tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-new-plymouth",
-      "gsc_posicion": 15.5
-    },
-    {
-      "termino": "fishing wellington",
-      "mercado": "nz",
-      "grupo": "region",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-wellington-harbour",
-      "gsc_posicion": 56.5
-    },
-    {
-      "termino": "fishing whangarei",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-whangarei-heads",
-      "gsc_posicion": 30
-    },
-    {
-      "termino": "flounder nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-sand-flounder",
-      "gsc_posicion": 74.5
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 33.3
     },
     {
       "termino": "gisborne tides tomorrow",
@@ -2368,18 +2247,18 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-gisborne",
-      "gsc_posicion": 22.5
+      "gsc_posicion": 18.7
     },
     {
-      "termino": "green fish",
+      "termino": "golden snapper nz",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-butterfish",
-      "gsc_posicion": 4
+      "url": "/en/species/nz-snapper",
+      "gsc_posicion": 75
     },
     {
       "termino": "greenbone",
@@ -2390,7 +2269,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-butterfish",
-      "gsc_posicion": 39.5
+      "gsc_posicion": 28.3
     },
     {
       "termino": "gurnard",
@@ -2401,7 +2280,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-red-gurnard",
-      "gsc_posicion": 72.5
+      "gsc_posicion": 77.7
     },
     {
       "termino": "half moon bay tides tomorrow",
@@ -2412,7 +2291,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 5.5
+      "gsc_posicion": 5.7
     },
     {
       "termino": "halfmoon bay stewart island",
@@ -2423,7 +2302,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/spots/nz-halfmoon-bay",
-      "gsc_posicion": 30.5
+      "gsc_posicion": 41.7
     },
     {
       "termino": "halfmoon bay tide",
@@ -2434,10 +2313,32 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 8
+      "gsc_posicion": 7.7
     },
     {
-      "termino": "haumoana tides",
+      "termino": "high tide half moon bay",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 8.3
+    },
+    {
+      "termino": "high tide kaikoura today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-kaikoura",
+      "gsc_posicion": 13
+    },
+    {
+      "termino": "high tide matarangi",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2445,109 +2346,21 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides",
-      "gsc_posicion": 44
+      "gsc_posicion": 20
     },
     {
-      "termino": "hawkes bay fishing spots",
+      "termino": "high tide raglan tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/region/gisborne-hawkes-bay",
-      "gsc_posicion": 26
+      "url": "/en/tides/nz-raglan",
+      "gsc_posicion": 14
     },
     {
-      "termino": "high tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "high tide awhitu",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 9
-    },
-    {
-      "termino": "high tide coromandel",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-coromandel-town",
-      "gsc_posicion": 31
-    },
-    {
-      "termino": "high tide fitzroy",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-port-fitzroy",
-      "gsc_posicion": 8.5
-    },
-    {
-      "termino": "high tide kaiteri",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kaiteriteri",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "high tide lyttelton",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-lyttelton",
-      "gsc_posicion": 39.5
-    },
-    {
-      "termino": "high tide milford beach",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-milford-sound",
-      "gsc_posicion": 45.5
-    },
-    {
-      "termino": "high tide napier",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-napier",
-      "gsc_posicion": 27.5
-    },
-    {
-      "termino": "high tide nz",
+      "termino": "high tide ruakaka",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2555,32 +2368,43 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides",
-      "gsc_posicion": 40.5
+      "gsc_posicion": 5
     },
     {
-      "termino": "high tide porirua",
+      "termino": "high tide tairua today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/region/wellington",
+      "url": "/en/tides/nz-tairua",
+      "gsc_posicion": 10.3
+    },
+    {
+      "termino": "high tide tutukaka",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-tutukaka",
       "gsc_posicion": 8
     },
     {
-      "termino": "high tide tahunanui nelson",
+      "termino": "high tide waiheke today",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/region/nelson-marlborough",
-      "gsc_posicion": 22
+      "url": "/en/tides/nz-matiatia",
+      "gsc_posicion": 5.7
     },
     {
-      "termino": "high tide waiheke",
+      "termino": "high tide waihi",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2588,21 +2412,21 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-waihi-beach",
-      "gsc_posicion": 37
+      "gsc_posicion": 11
     },
     {
-      "termino": "high tide whitianga today",
+      "termino": "high tide waihi beach tomorrow",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-whitianga",
-      "gsc_posicion": 29
+      "url": "/en/tides/nz-waihi-beach",
+      "gsc_posicion": 12
     },
     {
-      "termino": "houhora tides",
+      "termino": "houhora heads tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2610,18 +2434,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-houhora-heads",
-      "gsc_posicion": 17.5
-    },
-    {
-      "termino": "is it high tide right now",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 10.5
+      "gsc_posicion": 10
     },
     {
       "termino": "kahawai fish in english",
@@ -2632,10 +2445,10 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 39.5
+      "gsc_posicion": 49.3
     },
     {
-      "termino": "kahawai size limit",
+      "termino": "kahawai fish nz",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2643,65 +2456,10 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 37
+      "gsc_posicion": 58.3
     },
     {
-      "termino": "kahawai size limit nz",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-kahawai",
-      "gsc_posicion": 33.5
-    },
-    {
-      "termino": "kaiapoi fishing tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/region/canterbury",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "kaiapoi tides today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 21
-    },
-    {
-      "termino": "kaikoura fish",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 49.5
-    },
-    {
-      "termino": "kaikoura fishing spots",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kaikoura",
-      "gsc_posicion": 23.5
-    },
-    {
-      "termino": "kaikoura tide times",
+      "termino": "kaiapoi tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2709,142 +2467,54 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kaikoura",
-      "gsc_posicion": 19.5
+      "gsc_posicion": 23
     },
     {
-      "termino": "kaka point tide",
+      "termino": "kaikoura marine forecast",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 5
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 43.3
     },
     {
-      "termino": "kakanui tides today",
+      "termino": "kaimaumau tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-kaka-point",
-      "gsc_posicion": 50.5
+      "url": "/en/tides/nz-kaikoura",
+      "gsc_posicion": 30
     },
     {
-      "termino": "kawakawa bay fishing weather",
+      "termino": "karitane tide",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 15.5
+      "url": "/en/tides/nz-karitane",
+      "gsc_posicion": 8.7
     },
     {
-      "termino": "kawakawa bay marine weather",
+      "termino": "kawaii fish",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 21
+      "url": "/en/species/nz-kahawai",
+      "gsc_posicion": 56.7
     },
     {
-      "termino": "kawakawa bay tides saturday",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 10.5
-    },
-    {
-      "termino": "kawakawa beach",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 58
-    },
-    {
-      "termino": "kawakawa oysters",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-kawakawa-bay",
-      "gsc_posicion": 51.5
-    },
-    {
-      "termino": "leigh tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-leigh",
-      "gsc_posicion": 30.5
-    },
-    {
-      "termino": "low tide",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "low tide great barrier island",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-port-fitzroy",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "low tide half moon bay tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 6
-    },
-    {
-      "termino": "low tide kawakawa bay tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-kawakawa-bay",
-      "gsc_posicion": 10
-    },
-    {
-      "termino": "low tide kawhia",
+      "termino": "kawhia tides next 7 days",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2852,10 +2522,87 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-kawhia",
-      "gsc_posicion": 21.5
+      "gsc_posicion": 28.7
     },
     {
-      "termino": "low tide mangawhai",
+      "termino": "low tide castlepoint tomorrow",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-castlepoint",
+      "gsc_posicion": 10.3
+    },
+    {
+      "termino": "low tide gisborne",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 29.3
+    },
+    {
+      "termino": "low tide new plymouth today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-new-plymouth",
+      "gsc_posicion": 13.7
+    },
+    {
+      "termino": "low tide whakatane",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whakatane",
+      "gsc_posicion": 23.3
+    },
+    {
+      "termino": "low tide whangamata",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangamata",
+      "gsc_posicion": 19.7
+    },
+    {
+      "termino": "low tide whitianga",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-whitianga",
+      "gsc_posicion": 8.7
+    },
+    {
+      "termino": "lyttleton tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 15,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-lyttelton",
+      "gsc_posicion": 9.7
+    },
+    {
+      "termino": "mangawhai tides",
       "mercado": "nz",
       "grupo": "descubierto",
       "puntuacion": 15,
@@ -2863,139 +2610,7 @@
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 21
-    },
-    {
-      "termino": "low tide moeraki today",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-moeraki",
-      "gsc_posicion": 7
-    },
-    {
-      "termino": "low tide mount maunganui",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mount-maunganui",
-      "gsc_posicion": 21.5
-    },
-    {
-      "termino": "low tide porangahau",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 8.5
-    },
-    {
-      "termino": "low tide raglan",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-raglan",
-      "gsc_posicion": 27
-    },
-    {
-      "termino": "low tide westport",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-westport",
-      "gsc_posicion": 27.5
-    },
-    {
-      "termino": "low tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "lyttelton marine forecast",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-lyttelton",
-      "gsc_posicion": 39.5
-    },
-    {
-      "termino": "mangawhai surf report",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/spots/nz-mangawhai-heads",
-      "gsc_posicion": 26
-    },
-    {
-      "termino": "mangawhai tides tomorrow",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-mangawhai-heads",
-      "gsc_posicion": 16
-    },
-    {
-      "termino": "manukau harbour tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 25
-    },
-    {
-      "termino": "manukau heads tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 16
-    },
-    {
-      "termino": "manukau tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 15,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/nz-manukau-heads",
-      "gsc_posicion": 22.5
+      "gsc_posicion": 19.3
     },
     {
       "termino": "slow jigging",
@@ -3015,98 +2630,461 @@
       "gsc_posicion": null
     },
     {
+      "termino": "ahipara tide times",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-ninety-mile-beach",
+      "gsc_posicion": 12
+    },
+    {
       "termino": "akaroa cod",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/species/nz-blue-cod",
-      "gsc_posicion": 54
+      "gsc_posicion": 49
     },
     {
-      "termino": "akaroa tide times",
+      "termino": "aotea harbour tides",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-akaroa",
-      "gsc_posicion": 24
+      "url": "/en/tides/nz-port-fitzroy",
+      "gsc_posicion": 37
     },
     {
-      "termino": "akaroa tides today",
+      "termino": "best time to go",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-akaroa",
+      "url": "/en/tides/nz-kawakawa-bay",
+      "gsc_posicion": 2
+    },
+    {
+      "termino": "bite times whangarei",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-whangarei-heads",
+      "gsc_posicion": 35.5
+    },
+    {
+      "termino": "blue moki size limit",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-blue-moki",
+      "gsc_posicion": 25
+    },
+    {
+      "termino": "bluff fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-bluff",
       "gsc_posicion": 19
     },
     {
-      "termino": "amberley beach fishing",
+      "termino": "bluff tide chart",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/region/canterbury",
-      "gsc_posicion": 45
+      "url": "/en/spots/nz-bluff",
+      "gsc_posicion": 50.5
     },
     {
-      "termino": "amberley beach tides",
+      "termino": "cape palliser tides",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-palliser-bay",
+      "gsc_posicion": 33
+    },
+    {
+      "termino": "castlepoint tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/wellington",
+      "gsc_posicion": 33.5
+    },
+    {
+      "termino": "cathedral cove tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-coromandel-town",
+      "gsc_posicion": 81.5
+    },
+    {
+      "termino": "clutha mouth tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides",
+      "gsc_posicion": 3
+    },
+    {
+      "termino": "collingwood tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-collingwood",
+      "gsc_posicion": 34
+    },
+    {
+      "termino": "coromandel harbour tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-coromandel-town",
+      "gsc_posicion": 26
+    },
+    {
+      "termino": "coromandel tide chart",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/coromandel",
+      "gsc_posicion": 26.5
+    },
+    {
+      "termino": "coromandel tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/coromandel",
+      "gsc_posicion": 28
+    },
+    {
+      "termino": "coromandel tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/coromandel",
+      "gsc_posicion": 17.5
+    },
+    {
+      "termino": "crayfish",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-rock-lobster",
+      "gsc_posicion": 41
+    },
+    {
+      "termino": "crayfish legal size nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-rock-lobster",
+      "gsc_posicion": 30.5
+    },
+    {
+      "termino": "crayfish season",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-rock-lobster",
       "gsc_posicion": 18
     },
     {
-      "termino": "aque hora sube la marea hoy",
+      "termino": "crayfish season nz",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/mareas/nz-nelson",
-      "gsc_posicion": 8
+      "url": "/en/species/nz-rock-lobster",
+      "gsc_posicion": 27
     },
     {
-      "termino": "aramoana tide times",
+      "termino": "fish chart",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-aramoana",
-      "gsc_posicion": 5
+      "url": "/en/species",
+      "gsc_posicion": 11
     },
     {
-      "termino": "aranga beach tides",
+      "termino": "fishing charters bluff",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/region/northland",
-      "gsc_posicion": 39
+      "url": "/en/spots/nz-bluff",
+      "gsc_posicion": 69.5
     },
     {
-      "termino": "are the tides high today",
+      "termino": "fishing half moon bay",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-halfmoon-bay",
+      "gsc_posicion": 18.5
+    },
+    {
+      "termino": "fishing in nelson",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/region/nelson-marlborough",
+      "gsc_posicion": 52.5
+    },
+    {
+      "termino": "fishing in wellington",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-wellington-harbour",
+      "gsc_posicion": 33
+    },
+    {
+      "termino": "fishing nelson",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/region/nelson-marlborough",
+      "gsc_posicion": 72
+    },
+    {
+      "termino": "fishing nelson new zealand",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/region/nelson-marlborough",
+      "gsc_posicion": 65.5
+    },
+    {
+      "termino": "fishing new plymouth",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-new-plymouth",
+      "gsc_posicion": 28
+    },
+    {
+      "termino": "fishing report tauranga",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-tauranga",
+      "gsc_posicion": 52.5
+    },
+    {
+      "termino": "fishing spots near me",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-new-plymouth",
+      "gsc_posicion": 12
+    },
+    {
+      "termino": "fishing wellington",
+      "mercado": "nz",
+      "grupo": "region",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-wellington-harbour",
+      "gsc_posicion": 56.5
+    },
+    {
+      "termino": "fishing whangarei",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/spots/nz-whangarei-heads",
+      "gsc_posicion": 30
+    },
+    {
+      "termino": "gisborne tides for fishing tomorrow",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-gisborne",
+      "gsc_posicion": 11
+    },
+    {
+      "termino": "great barrier island tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-medlands",
+      "gsc_posicion": 11
+    },
+    {
+      "termino": "green fish",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-butterfish",
+      "gsc_posicion": 4
+    },
+    {
+      "termino": "gurnard nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/species/nz-red-gurnard",
+      "gsc_posicion": 64.5
+    },
+    {
+      "termino": "half moon bay tides for fishing",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 10
+    },
+    {
+      "termino": "half moon bay tides today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-half-moon-bay",
+      "gsc_posicion": 7.5
+    },
+    {
+      "termino": "hampden tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides",
+      "gsc_posicion": 14
+    },
+    {
+      "termino": "haumoana tides",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides",
+      "gsc_posicion": 44
+    },
+    {
+      "termino": "high tide",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
@@ -3114,246 +3092,268 @@
       "gsc_posicion": 11
     },
     {
-      "termino": "ashburton tides",
+      "termino": "high tide bucklands beach today",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 4
-    },
-    {
-      "termino": "ashley river tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 7
-    },
-    {
-      "termino": "auckland",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/species/nz-paua",
-      "gsc_posicion": 11
-    },
-    {
-      "termino": "bay of islands tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 15
-    },
-    {
-      "termino": "bay of plenty tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides/region/bay-of-plenty",
-      "gsc_posicion": 28
-    },
-    {
-      "termino": "beach tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
-      "tendencia": null,
-      "tendencia_pct": null,
-      "estacionalidad": null,
-      "url": "/en/tides",
-      "gsc_posicion": 12
-    },
-    {
-      "termino": "beachlands tides",
-      "mercado": "nz",
-      "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
       "url": "/en/tides/nz-half-moon-bay",
-      "gsc_posicion": 36
+      "gsc_posicion": 11
     },
     {
-      "termino": "best fishing area",
+      "termino": "high tide coromandel",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots",
-      "gsc_posicion": 25
+      "url": "/en/tides/nz-coromandel-town",
+      "gsc_posicion": 31
     },
     {
-      "termino": "best fishing spots in nz",
+      "termino": "high tide kaiteri",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots",
-      "gsc_posicion": 1
+      "url": "/en/tides/nz-kaiteriteri",
+      "gsc_posicion": 10
     },
     {
-      "termino": "best fishing spots nz",
+      "termino": "high tide kawhia",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots",
-      "gsc_posicion": 23
+      "url": "/en/tides/nz-kawhia",
+      "gsc_posicion": 19.5
     },
     {
-      "termino": "best fishing times tauranga",
+      "termino": "high tide milford beach",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-tauranga",
+      "url": "/en/tides/nz-milford-sound",
+      "gsc_posicion": 45.5
+    },
+    {
+      "termino": "high tide napier",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-napier",
+      "gsc_posicion": 27.5
+    },
+    {
+      "termino": "high tide napier today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-napier",
+      "gsc_posicion": 26.5
+    },
+    {
+      "termino": "high tide nz",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides",
+      "gsc_posicion": 40.5
+    },
+    {
+      "termino": "high tide porirua",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/wellington",
+      "gsc_posicion": 8
+    },
+    {
+      "termino": "high tide tahunanui nelson",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/region/nelson-marlborough",
+      "gsc_posicion": 22
+    },
+    {
+      "termino": "high tide whangarei today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangarei-heads",
+      "gsc_posicion": 23.5
+    },
+    {
+      "termino": "high tide whangarei tomorrow",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whangarei-heads",
+      "gsc_posicion": 22
+    },
+    {
+      "termino": "high tide whitianga today",
+      "mercado": "nz",
+      "grupo": "descubierto",
+      "puntuacion": 13,
+      "tendencia": null,
+      "tendencia_pct": null,
+      "estacionalidad": null,
+      "url": "/en/tides/nz-whitianga",
       "gsc_posicion": 29
     },
     {
-      "termino": "best place to go fishing near me",
+      "termino": "hightide raglan",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-whangarei-heads",
-      "gsc_posicion": 11
+      "url": "/en/tides/nz-raglan",
+      "gsc_posicion": 8
     },
     {
-      "termino": "bill hohepa fishing calendar",
+      "termino": "houhora tides",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/region/bay-of-plenty",
-      "gsc_posicion": 59
+      "url": "/en/tides/nz-houhora-heads",
+      "gsc_posicion": 17.5
     },
     {
-      "termino": "bite time tauranga",
+      "termino": "inchiku",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-tauranga",
-      "gsc_posicion": 97
+      "url": "/en/aprende/inchiku",
+      "gsc_posicion": 10.5
     },
     {
-      "termino": "bite times new plymouth",
+      "termino": "is it high tide right now",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-new-plymouth",
-      "gsc_posicion": 33
+      "url": "/en/tides/nz-mangawhai-heads",
+      "gsc_posicion": 10.5
     },
     {
-      "termino": "bite times opotiki",
+      "termino": "kahawai fish",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/tides/nz-opotiki",
-      "gsc_posicion": 46
+      "url": "/en/species/nz-kahawai",
+      "gsc_posicion": 40.5
     },
     {
-      "termino": "bite times whakatane",
+      "termino": "kahawai size limit",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-whakatane",
-      "gsc_posicion": 35
+      "url": "/en/species/nz-kahawai",
+      "gsc_posicion": 37
     },
     {
-      "termino": "bite times whitianga",
+      "termino": "kahawai size limit nz",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/spots/nz-whitianga",
-      "gsc_posicion": 20
+      "url": "/en/species/nz-kahawai",
+      "gsc_posicion": 33.5
     },
     {
-      "termino": "black paua",
+      "termino": "kaiapoi fishing tides",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-paua",
-      "gsc_posicion": 94
+      "url": "/en/tides/region/canterbury",
+      "gsc_posicion": 26
     },
     {
-      "termino": "blue fish nz",
+      "termino": "kaiapoi tides today",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-blue-cod",
-      "gsc_posicion": 89
+      "url": "/en/tides",
+      "gsc_posicion": 21
     },
     {
-      "termino": "blue moki eating",
+      "termino": "kaikoura fish",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-blue-moki",
-      "gsc_posicion": 11
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 49.5
     },
     {
-      "termino": "blue moki fish",
+      "termino": "kaikoura fishing spots",
       "mercado": "nz",
       "grupo": "descubierto",
-      "puntuacion": 12,
+      "puntuacion": 13,
       "tendencia": null,
       "tendencia_pct": null,
       "estacionalidad": null,
-      "url": "/en/species/nz-blue-moki",
-      "gsc_posicion": 70
+      "url": "/en/spots/nz-kaikoura",
+      "gsc_posicion": 23.5
     }
   ]
 }
