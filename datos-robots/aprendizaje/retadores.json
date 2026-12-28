@@ -1,6 +1,6 @@
 {
- "generado_en": "2026-12-21T12:20:41.718Z",
- "semana": "2026-W52",
+ "generado_en": "2026-12-28T04:42:58.488Z",
+ "semana": "2026-W53",
  "retadores": [
   {
    "fichero": "calamar-luna-llena.json",
@@ -74,7 +74,7 @@
      }
     ]
    },
-   "n_casos": 16,
+   "n_casos": 17,
    "metricas": {
     "oculto": true,
     "motivo": "menos de 5 usuarios distintos"

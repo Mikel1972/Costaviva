@@ -1,12 +1,12 @@
 {
- "generado_en": "2026-12-21T12:20:41.718Z",
- "semana": "2026-W52",
+ "generado_en": "2026-12-28T04:42:58.488Z",
+ "semana": "2026-W53",
  "nota": "Solo agregados de 5 usuarios distintos o más (o solo del dueño). p = índice/100 de la mejor especie a la hora de la salida; y = se pescó algo. Sin ids, fechas, horas, spots ni coordenadas.",
  "datos": {
-  "casos": 16,
+  "casos": 17,
   "por_fuente": {
    "recalculado": 0,
-   "guardado": 16,
+   "guardado": 17,
    "sin_indice": 3
   },
   "descartes": {
@@ -31,52 +31,8 @@
     "motivo": "menos de 5 usuarios distintos"
    },
    "embarcacion": {
-    "n": 7,
-    "positivos": 6,
-    "tasa": 0.8571,
-    "brier": 0.1597,
-    "brier_referencia": 0.1224,
-    "habilidad_brier": -0.3045,
-    "logloss": 0.5007,
-    "auc": 0.6667,
-    "ece_puntos": 19.09,
-    "calibracion": [
-     {
-      "desde": 0,
-      "hasta": 20,
-      "n": 0,
-      "indice_medio": null,
-      "tasa_real": null
-     },
-     {
-      "desde": 20,
-      "hasta": 40,
-      "n": 0,
-      "indice_medio": null,
-      "tasa_real": null
-     },
-     {
-      "desde": 40,
-      "hasta": 60,
-      "n": 1,
-      "indice_medio": 54,
-      "tasa_real": 100
-     },
-     {
-      "desde": 60,
-      "hasta": 80,
-      "n": 6,
-      "indice_medio": 68.7,
-      "tasa_real": 83.3
-     },
-     {
-      "desde": 80,
-      "hasta": 100,
-      "n": 0,
-      "indice_medio": null,
-      "tasa_real": null
-     }
-    ]
+    "oculto": true,
+    "motivo": "menos de 5 usuarios distintos"
    }
   },
   "por_region": {
@@ -113,7 +69,7 @@
    "aporte_medio_logodds": 0.21,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00481
+   "ablacion_logloss": 0.00452
   },
   "regla:coeficientes_altos": {
    "oculto": true,
@@ -125,7 +81,7 @@
    "aporte_medio_logodds": -0.35,
    "tasa_pesca_si_suma": null,
    "tasa_pesca_si_resta": 1,
-   "ablacion_logloss": -0.00754
+   "ablacion_logloss": -0.00709
   },
   "regla:lubina_noche_invierno": {
    "oculto": true,
@@ -141,7 +97,7 @@
    "aporte_medio_logodds": 0.14,
    "tasa_pesca_si_suma": 0,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": -0.00646
+   "ablacion_logloss": -0.00608
   },
   "regla:presion_bajando_6h": {
    "n": 1,
@@ -149,7 +105,7 @@
    "aporte_medio_logodds": 0.072,
    "tasa_pesca_si_suma": 1,
    "tasa_pesca_si_resta": null,
-   "ablacion_logloss": 0.00095
+   "ablacion_logloss": 0.0009
   },
   "temperatura": {
    "oculto": true,
@@ -157,7 +113,7 @@
   }
  },
  "ajuste": {
-  "casos_ajuste": 11,
+  "casos_ajuste": 12,
   "casos_prueba": 5,
   "b0": null,
   "automaticos": [],
