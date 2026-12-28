@@ -1,121 +1,13 @@
 {
- "generado": "2026-12-28T12:41:20.886Z",
+ "generado": "2026-12-28T22:37:59.645Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 777,
+  "examenes": 774,
   "suspensos": 13
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
-  "castrourdiales": {
-   "spot": "castrourdiales",
-   "examenes": 55,
-   "suspensos": 6,
-   "errorMedio": 0.42,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-24T13:36:40.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-25T13:00:24.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T13:01:16.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T13:34:24.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-27T13:01:07.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0.15
-    }
-   ]
-  },
-  "sopelana": {
-   "spot": "sopelana",
-   "examenes": 59,
-   "suspensos": 3,
-   "errorMedio": 0.12,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-18T09:47:55.759307+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      1,
-      1.2
-     ],
-     "error": 0.1
-    },
-    {
-     "fecha": "2026-12-21T12:04:26.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.8,
-      4.1
-     ],
-     "error": 0.95
-    },
-    {
-     "fecha": "2026-12-21T13:04:26.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.3,
-      3.6
-     ],
-     "error": 0.45
-    },
-    {
-     "fecha": "2026-12-21T14:04:08.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      3.3,
-      3.6
-     ],
-     "error": 0.45
-    },
-    {
-     "fecha": "2026-12-27T12:04:11.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.8,
-      1
-     ],
-     "error": 0.1
-    }
-   ]
-  },
   "nz-riverton": {
    "spot": "nz-riverton",
    "examenes": 23,
@@ -167,6 +59,60 @@
       0.4
      ],
      "error": 0
+    }
+   ]
+  },
+  "castrourdiales": {
+   "spot": "castrourdiales",
+   "examenes": 53,
+   "suspensos": 6,
+   "errorMedio": 0.43,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-24T13:36:40.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-25T13:00:24.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T13:01:16.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-26T13:34:24.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-27T13:01:07.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.6,
+      0.7
+     ],
+     "error": 0.15
     }
    ]
   },
@@ -480,6 +426,60 @@
      "mostrado": [
       0.4,
       0.4
+     ],
+     "error": 0.1
+    }
+   ]
+  },
+  "sopelana": {
+   "spot": "sopelana",
+   "examenes": 58,
+   "suspensos": 3,
+   "errorMedio": 0.13,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-18T09:47:55.759307+00:00",
+     "banda": "0.5-1",
+     "mostrado": [
+      1,
+      1.2
+     ],
+     "error": 0.1
+    },
+    {
+     "fecha": "2026-12-21T12:04:26.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.8,
+      4.1
+     ],
+     "error": 0.95
+    },
+    {
+     "fecha": "2026-12-21T13:04:26.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.3,
+      3.6
+     ],
+     "error": 0.45
+    },
+    {
+     "fecha": "2026-12-21T14:04:08.000Z",
+     "banda": "2-3",
+     "mostrado": [
+      3.3,
+      3.6
+     ],
+     "error": 0.45
+    },
+    {
+     "fecha": "2026-12-27T12:04:11.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.8,
+      1
      ],
      "error": 0.1
     }

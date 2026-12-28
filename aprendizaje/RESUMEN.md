@@ -29,9 +29,11 @@ Barreras: solo el peso (confianza) de reglas expertas, como mucho ±20 % por sem
 
 ## Vigilancia de los datos
 
-- Observaciones abiertas GBIF (martes): último dato hace 291 h (se espera cada 168 h)
+- Salud de las cámaras: último dato hace 11 h (se espera cada 6 h)
+- Observaciones abiertas GBIF (martes): último dato hace 300 h (se espera cada 168 h)
 - el modelo da -30 % frente a la boya Bilbao-Vizcaya (exterior) (8 lecturas)
-- la distribución del índice en los spots vigía cambió mucho frente a la semana pasada (PSI 0,392): puede ser el tiempo o un dato roto
+- el modelo da -22 % frente a la boya Pasaia II (costera) (40 lecturas)
+- la distribución del índice en los spots vigía cambió mucho frente a la semana pasada (PSI 0,431): puede ser el tiempo o un dato roto
 
 ## Retadores en la sombra
 

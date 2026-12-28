@@ -64,6 +64,12 @@
   .ya a { color: var(--blanco); font-weight: 700; }
   /* «Hoy en tu zona» (2026-12-19): esqueleto con alto fijo, sin saltos al rellenar. */
   .hoy { background: var(--mar-2); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; }
+  /* «Así lo medimos» (2026-12-28, Mikel: el reel de la ola, en la web). Solo en castellano: el vídeo lleva los textos en castellano. */
+  .asi-medimos { margin: 18px 0 8px; }
+  .asi-medimos h2 { font-family: var(--f-titulo); font-size: 20px; margin: 0 0 8px; }
+  .asi-medimos video { display: block; width: 100%; max-width: 320px; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 14px; background: var(--mar-2); }
+  .asi-medimos p { color: var(--gris-mar); font-size: 13px; text-align: center; margin: 6px 0 0; }
+  html:not([lang="es"]) .asi-medimos { display: none; }
   .hoy h2 { font-family: var(--f-titulo); font-size: 20px; margin: 0; }
   .hoy-para { margin: 2px 0 10px; min-height: 1.4em; color: var(--gris-mar); font-size: 14px; }
   .hoy dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
@@ -236,6 +242,12 @@
     <li><strong data-i18n="empieza.f2_t">Ola, viento, marea y profundidad del fondo</strong><span data-i18n="empieza.f2">Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.</span></li>
     <li><strong data-i18n="empieza.f3_t">Tu diario y tu cuadrilla</strong><span data-i18n="empieza.f3">Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.</span></li>
   </ul>
+
+  <section class="asi-medimos" aria-labelledby="asiTitulo">
+    <h2 id="asiTitulo" data-i18n="empieza.asi_t">Así lo medimos</h2>
+    <video src="/assets/marketing/web/asi-medimos.mp4" poster="/assets/marketing/web/asi-medimos.jpg" controls muted playsinline preload="none" width="540" height="960"></video>
+    <p data-i18n="empieza.asi_pie">Píxel a píxel, contrastado con las boyas. Vídeo de la ola: Pexels.</p>
+  </section>
 
   <p class="letra">
     <a href="/privacidad" id="enlacePrivacidad" data-i18n="empieza.privacidad">Privacidad</a> · <a href="/terminos" id="enlaceTerminos" data-i18n="empieza.terminos">Términos</a> · <a href="/cookies" id="enlaceCookies" data-i18n="empieza.cookies">Cookies</a> · <a href="/mareas" id="enlaceMareas" data-i18n="empieza.mareas">Mareas gratis y sin cuenta</a></p>

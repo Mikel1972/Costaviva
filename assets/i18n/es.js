@@ -1992,6 +1992,8 @@
   "empieza.f2_t": "Ola, viento, marea y profundidad del fondo",
   "empieza.f2": "Los datos del mar de cada spot, caudal de ríos, turbidez del agua y cámaras en un mismo mapa.",
   "empieza.f3_t": "Tu diario y tu cuadrilla",
+  "empieza.asi_t": "Así lo medimos",
+  "empieza.asi_pie": "Píxel a píxel, contrastado con las boyas. Vídeo de la ola: Pexels.",
   "empieza.f3": "Apunta cada salida y la app guarda el mar que hacía. Grupos privados para compartir ubicaciones y capturas.",
   "empieza.sin_tarjeta": "Sin tarjeta y sin contraseña.",
   "empieza.privacidad": "Privacidad",

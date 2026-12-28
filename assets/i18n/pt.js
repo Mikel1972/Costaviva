@@ -1994,6 +1994,8 @@
   "empieza.f2_t": "Ondulação, vento, maré e profundidade do fundo",
   "empieza.f2": "Os dados do mar de cada pesqueiro, caudal dos rios, turbidez da água e câmaras num só mapa.",
   "empieza.f3_t": "O seu diário e o seu grupo de pesca",
+  "empieza.asi_t": "Assim medimos",
+  "empieza.asi_pie": "Píxel a píxel, contrastado com as boias. Vídeo da onda: Pexels.",
   "empieza.f3": "Registe cada saída e a aplicação guarda o mar que estava. Grupos privados para partilhar locais e capturas.",
   "empieza.sin_tarjeta": "Sem cartão e sem palavra-passe.",
   "empieza.privacidad": "Privacidade",
