@@ -1992,6 +1992,8 @@
   "empieza.f2_t": "Swell, wind, tide and seabed depth",
   "empieza.f2": "Sea data for every spot, river flow, water clarity and webcams on one map.",
   "empieza.f3_t": "Your logbook and your fishing crew",
+  "empieza.asi_t": "How we measure it",
+  "empieza.asi_pie": "Pixel by pixel, checked against the buoys. Wave video: Pexels.",
   "empieza.f3": "Log every trip and the app saves the sea conditions at the time. Private groups to share spots and catches.",
   "empieza.sin_tarjeta": "No card and no password.",
   "empieza.privacidad": "Privacy",
