@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-28T14:10:28.807Z",
+ "actualizado": "2026-12-28T14:40:13.997Z",
  "dias": 7,
  "repetidos": [
   {
@@ -27,8 +27,16 @@
    ]
   },
   {
+   "clave": "getaria",
+   "alto": 5,
+   "bajo": 0,
+   "spots": [
+    "getaria"
+   ]
+  },
+  {
    "clave": "hondarribia",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "hondarribia"
@@ -854,6 +862,42 @@
    "antes": 0.7,
    "referencia": null,
    "visto": "2026-12-28T13:10:15.153Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T03:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T06:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T09:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T18:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T14:40:13.997Z"
   }
  ]
 }

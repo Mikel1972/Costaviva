@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-28T14:08:21.977Z",
- "lineasHistorial": 20935,
+ "fecha": "2026-12-28T14:38:11.976Z",
+ "lineasHistorial": 20946,
  "etiquetas": 3439,
  "etiquetasClaude": 574,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4614,
+   "a": 2.4615,
    "p": 0.5,
-   "n": 1915,
+   "n": 1916,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 74,
    "franjasClaude": [
@@ -172,9 +172,9 @@
    "correlacion": 0.047
   },
   "deba/rompiente": {
-   "a": 2.4105,
+   "a": 2.4096,
    "p": 0.5,
-   "n": 647,
+   "n": 648,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 22,
    "franjasClaude": [
@@ -273,9 +273,9 @@
    "correlacion": -0.054
   },
   "sopelana/principal": {
-   "a": 2.2142,
+   "a": 2.2139,
    "p": 0.5,
-   "n": 459,
+   "n": 460,
    "nEtiquetas": 141,
    "nEtiquetasClaude": 28,
    "franjasClaude": [
@@ -312,7 +312,7 @@
    "hMax": 4.62,
    "errorRel": 0.975,
    "pocosDatos": false,
-   "correlacion": 0.175
+   "correlacion": 0.176
   },
   "berria/principal": {
    "a": 74.2857,
@@ -451,9 +451,9 @@
    "correlacion": 0.408
   },
   "zarautz/principal": {
-   "a": 1.8076,
+   "a": 1.8108,
    "p": 0.5,
-   "n": 173,
+   "n": 174,
    "nEtiquetas": 54,
    "nEtiquetasClaude": 6,
    "franjasClaude": [
@@ -469,7 +469,7 @@
    "hMax": 6.49,
    "errorRel": 0.986,
    "pocosDatos": false,
-   "correlacion": 0.046
+   "correlacion": 0.045
   },
   "nz-napier/principal": {
    "a": 2.2763,
@@ -661,8 +661,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.573,
-    "pares": 1125
+    "ruido": 0.574,
+    "pares": 1126
    }
   },
   "getaria": {
@@ -677,16 +677,16 @@
    "sustituye": true,
    "motivo": "49 etiquetas",
    "ruido": {
-    "ruido": 0.645,
-    "pares": 65
+    "ruido": 0.665,
+    "pares": 66
    }
   },
   "deba": {
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.775,
-    "pares": 234
+    "ruido": 0.778,
+    "pares": 235
    }
   },
   "mutriku": {
@@ -794,10 +794,10 @@
    "cerca": -0.216
   },
   "zumaia": {
-   "n": 68,
+   "n": 69,
    "suficiente": true,
-   "lineas": 0.154,
-   "cerca": 0.044
+   "lineas": 0.149,
+   "cerca": 0.049
   },
   "nz-napier": {
    "n": 39,
