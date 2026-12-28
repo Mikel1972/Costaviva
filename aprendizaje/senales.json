@@ -1,6 +1,6 @@
 {
  "app": "Costaviva",
- "generado": "2026-12-28T04:42:58.488Z",
+ "generado": "2026-12-28T13:41:26.474Z",
  "ventana_dias": 80,
  "estado": "ok",
  "metricas": {
@@ -11,12 +11,12 @@
   "cambios_automaticos_semana": 0,
   "retadores_en_sombra": 3,
   "propuestas_abiertas": 0,
-  "fuentes_no_ok": 1,
-  "avisos_deriva": 3,
+  "fuentes_no_ok": 2,
+  "avisos_deriva": 5,
   "boyas_sesgo_max_pct": 30,
   "camaras_error_medio_pct": 93,
   "panel_indice_medio": 52.2,
-  "vivo_indice_medio": 72.5,
+  "vivo_indice_medio": 72.4,
   "observaciones_abiertas": 873,
   "fotogramas_para_etiquetar": 0,
   "temp_agua_medidas_sonda": 7
