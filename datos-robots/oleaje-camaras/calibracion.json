@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-28T14:38:11.976Z",
- "lineasHistorial": 20946,
+ "fecha": "2026-12-28T15:08:45.555Z",
+ "lineasHistorial": 20958,
  "etiquetas": 3439,
  "etiquetasClaude": 574,
  "calibracion": {
@@ -63,9 +63,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4615,
+   "a": 2.4618,
    "p": 0.5,
-   "n": 1916,
+   "n": 1917,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 74,
    "franjasClaude": [
@@ -146,9 +146,9 @@
    "correlacion": -0.339
   },
   "zumaia/a": {
-   "a": 2.6823,
+   "a": 2.6814,
    "p": 0.5,
-   "n": 196,
+   "n": 197,
    "nEtiquetas": 42,
    "nEtiquetasClaude": 13,
    "franjasClaude": [
@@ -169,12 +169,12 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.047
+   "correlacion": 0.048
   },
   "deba/rompiente": {
-   "a": 2.4096,
+   "a": 2.412,
    "p": 0.5,
-   "n": 648,
+   "n": 649,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 22,
    "franjasClaude": [
@@ -661,8 +661,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.574,
-    "pares": 1126
+    "ruido": 0.573,
+    "pares": 1127
    }
   },
   "getaria": {
@@ -677,16 +677,16 @@
    "sustituye": true,
    "motivo": "49 etiquetas",
    "ruido": {
-    "ruido": 0.665,
-    "pares": 66
+    "ruido": 0.646,
+    "pares": 67
    }
   },
   "deba": {
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.778,
-    "pares": 235
+    "ruido": 0.781,
+    "pares": 236
    }
   },
   "mutriku": {
@@ -764,16 +764,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 202,
+   "n": 203,
    "suficiente": true,
-   "lineas": -0.009,
-   "cerca": 0.093
+   "lineas": -0.006,
+   "cerca": 0.091
   },
   "sopelana": {
-   "n": 138,
+   "n": 139,
    "suficiente": true,
-   "lineas": -0.185,
-   "cerca": -0.062
+   "lineas": -0.189,
+   "cerca": -0.066
   },
   "castrourdiales": {
    "n": 64,
@@ -794,10 +794,10 @@
    "cerca": -0.216
   },
   "zumaia": {
-   "n": 69,
+   "n": 70,
    "suficiente": true,
-   "lineas": 0.149,
-   "cerca": 0.049
+   "lineas": 0.15,
+   "cerca": 0.05
   },
   "nz-napier": {
    "n": 39,
