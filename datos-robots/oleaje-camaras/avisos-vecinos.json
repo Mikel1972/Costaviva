@@ -1,15 +1,7 @@
 {
- "actualizado": "2026-12-28T21:07:56.540Z",
+ "actualizado": "2026-12-28T21:38:16.041Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "mundaka",
-   "alto": 3,
-   "bajo": 0,
-   "spots": [
-    "mundaka"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 8,
@@ -19,19 +11,19 @@
    ]
   },
   {
-   "clave": "hondarribia",
-   "alto": 4,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
-  {
    "clave": "castrourdiales",
    "alto": 0,
    "bajo": 8,
    "spots": [
     "castrourdiales"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "hondarribia"
    ]
   },
   {
@@ -44,7 +36,7 @@
   },
   {
    "clave": "getaria",
-   "alto": 6,
+   "alto": 7,
    "bajo": 0,
    "spots": [
     "getaria"
@@ -942,6 +934,33 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-28T18:37:58.717Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "getaria",
+   "camara": "getaria",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 0.5,
+   "referencia": 0.4,
+   "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T21:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T21:38:16.041Z"
   }
  ]
 }
