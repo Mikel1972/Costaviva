@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-28T21:38:16.041Z",
+ "actualizado": "2026-12-28T22:07:56.406Z",
  "dias": 7,
  "repetidos": [
   {
@@ -44,15 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-22T03:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-12-21T21:38:33.738Z"
-  },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
