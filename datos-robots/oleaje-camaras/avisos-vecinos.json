@@ -1,18 +1,18 @@
 {
- "actualizado": "2026-12-28T00:08:21.296Z",
+ "actualizado": "2026-12-28T00:37:54.200Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "castrourdiales"
    ]
   },
   {
    "clave": "mundaka",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "mundaka"
@@ -20,7 +20,7 @@
   },
   {
    "clave": "bakio",
-   "alto": 3,
+   "alto": 4,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -720,6 +720,33 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-27T21:37:57.572Z"
+  },
+  {
+   "slug": "mundaka",
+   "camara": "mundaka",
+   "tipo": "alto",
+   "horaISO": "2026-12-28T06:00",
+   "antes": 1.3,
+   "referencia": 1.2,
+   "visto": "2026-12-28T00:37:54.200Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-29T00:00",
+   "antes": 1.2,
+   "referencia": 0.9,
+   "visto": "2026-12-28T00:37:54.200Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-29T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-28T00:37:54.200Z"
   }
  ]
 }
