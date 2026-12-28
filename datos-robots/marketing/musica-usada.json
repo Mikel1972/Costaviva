@@ -367,5 +367,14 @@
   "caption": "ACE-Step suave (run 51871087507, take 2)",
   "duracion": 28.6,
   "fecha": "2026-12-27"
+ },
+ {
+  "reel": "2027-01-09-sst-murcia-alicante",
+  "intento": 0,
+  "semilla": 93543073,
+  "animo": "base",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals",
+  "duracion": 16.5,
+  "fecha": "2026-12-28"
  }
 ]

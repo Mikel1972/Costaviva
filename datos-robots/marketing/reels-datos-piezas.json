@@ -536,5 +536,20 @@
   "issue": 1117,
   "creadoEn": "2026-12-26T11:45:24.902Z",
   "modo": "disparador"
+ },
+ {
+  "campana": "20270109-reel-datos-sst-murcia-alicante",
+  "formato": "sst",
+  "zona": "murcia-alicante",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "cambio",
+  "fecha": "2027-01-09",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "fichero": "assets/marketing/reels/datos/2027-01-09-sst-murcia-alicante.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-28T00:18:45.831Z",
+  "modo": "secuencia"
  }
 ]
