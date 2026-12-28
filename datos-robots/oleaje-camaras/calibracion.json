@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-28T05:37:49.714Z",
- "lineasHistorial": 20777,
+ "fecha": "2026-12-28T06:07:46.751Z",
+ "lineasHistorial": 20780,
  "etiquetas": 3428,
  "etiquetasClaude": 563,
  "calibracion": {
@@ -491,9 +491,9 @@
    "correlacion": 0.463
   },
   "nz-riverton/principal": {
-   "a": 4.0726,
+   "a": 4.0707,
    "p": 0.5,
-   "n": 2098,
+   "n": 2099,
    "nEtiquetas": 0,
    "nEtiquetasClaude": 138,
    "franjasClaude": [
@@ -752,7 +752,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1783
+    "pares": 1784
    }
   }
  },
@@ -800,7 +800,7 @@
    "cerca": -0.121
   },
   "nz-riverton": {
-   "n": 981,
+   "n": 982,
    "suficiente": true,
    "lineas": null,
    "cerca": null
