@@ -13,7 +13,98 @@
   "falta_para_proponer": "qué mínimo no se cumple y cuánto falta",
   "estado": "abierta | descartada | propuesta",
   "primera_vez": "AAAA-MM-DD",
-  "ultima_revision": "AAAA-MM-DD"
+  "ultima_revision": "AAAA-MM-DD",
+  "revisiones": "una entrada por pasada de la rutina: fecha, exportación leída, por qué no salió ninguna hipótesis o qué cambió"
  },
- "hipotesis": []
+ "hipotesis": [
+  {
+   "id": "matriz-breca-embarcacion-dia-luna-creciente",
+   "especie": "breca",
+   "fase": "todo el año (capturas de octubre y diciembre, embarcación, Cantábrico)",
+   "condicion": {
+    "texto": "Desde embarcación, de día y con la luna creciente",
+    "reglas": [
+     {
+      "variable": "c.sol",
+      "op": "==",
+      "valor": "dia"
+     },
+     {
+      "variable": "luna",
+      "op": "creciente",
+      "valor": null
+     }
+    ]
+   },
+   "a_favor": 4,
+   "en_contra": 0,
+   "con_captura_sin_cumplirla": 1,
+   "personas": 1,
+   "linea_base": "9,7 % de todas las horas de esos spots y meses (72 de 744); con captura, 80 % (4 de 5): z = 5,3, q = 0,003 (relaciones_sin_ia, fiabilidad baja)",
+   "falta_para_proponer": "momentos 5 de 80; con captura 5 de 15; sin captura buscando breca 0 de 15; personas 1 de 5; fuera de muestra sin comprobar (la exportación no lleva fechas).",
+   "estado": "descartada",
+   "primera_vez": "2026-12-21",
+   "ultima_revision": "2026-12-28",
+   "motivo_descarte": "«De día» no distingue nada: los 11 momentos desde embarcación de la matriz son de día, con breca o sin ella. Queda la luna creciente, y las 5 brecas salen de unas 3 jornadas (deducido de mes, franja, luna y coeficiente): 2 con luna creciente y 1 con luna nueva. Si la luna creciente se da en el 25,8 % de las horas, acertar 2 o más de 3 jornadas por azar pasa un 16-17 % de las veces. La z de 5,3 contaba cada captura como un caso independiente.",
+   "reabrir_si": "hay al menos 10 jornadas distintas buscando breca, con y sin captura, y la luna creciente sigue saliendo más que en las jornadas sin captura."
+  }
+ ],
+ "revisiones": [
+  {
+   "fecha": "2026-12-07",
+   "exportacion": "2026-12-06",
+   "momentos": 35,
+   "publicados": 29,
+   "resultado": "sin hipótesis: no hay datos para separar captura de esfuerzo sin captura",
+   "motivos": [
+    "Las 29 filas solo traen variables astronómicas (coeficiente, luna, altura del sol, horas de luz): ola, viento, presión, agua, marea, turbidez, antes/después y temporal faltan en todas. Las series de esos spots aún no cubren esas fechas o la fila no encontró serie a 15 km.",
+    "Sin línea base (todas_las_horas) en ninguna especie: no se puede saber si una condición distingue algo.",
+    "Esfuerzo sin captura buscando la especie: 0 en breca, cabrilla, calamar y sargo; 1 en pintarroja; 3 en pulpo. Lo demás son momentos con objetivo desconocido, que no cuentan en contra.",
+    "Capturas por especie: 5 como mucho (cabrilla), todas del Cantábrico y de muy pocas salidas; congrio oculto por menos de 3 personas.",
+    "Pulpo (2 con captura frente a 3 sin): la diferencia de coeficiente (66 frente a 42) es la de otoño frente a invierno (una captura en cada estación), no una condición: en cada estación los valores coinciden."
+   ],
+   "falta": "min_momentos 80 (hay 35), min_con_captura 15 por especie (máx. 5), min_sin_captura 15 (máx. 3), min_personas 5, variables del mar en las filas, línea base y momentos con fecha suficiente para el 30 % de prueba."
+  },
+  {
+   "fecha": "2026-12-14",
+   "exportacion": "2026-12-13",
+   "momentos": 37,
+   "publicados": 31,
+   "resultado": "sin hipótesis nuevas: no hay datos suficientes (traída de la PR #895, sin fusionar)",
+   "motivos": [
+    "Las filas solo traían variables astronómicas; sin serie del spot ni línea base (todas_las_horas)."
+   ]
+  },
+  {
+   "fecha": "2026-12-21",
+   "exportacion": "2026-12-20",
+   "momentos": 39,
+   "publicados": 33,
+   "resultado": "una hipótesis abierta (breca de día con luna creciente), lejos de los mínimos; ninguna propuesta",
+   "motivos": [
+    "Mejora: ya hay línea base (todas_las_horas, 264-744 horas) y 2 filas con la serie completa (ola, viento, presión, marea, «antes»). Las otras 31 siguen solo con coeficiente, luna, sol y horas de luz: la serie del spot sigue sin llegar a casi ningún momento.",
+    "Los índices por especie llegan en 13 filas, pero casi todos valen 50 (neutro): no ayudan a separar nada todavía.",
+    "Capturas por especie: cabrilla 5, breca 5, pintarroja 2, pulpo 2, calamar 1, sargo 1, congrio 1 (oculto, < 3 personas). Ninguna llega a 15 con captura.",
+    "Esfuerzo sin captura buscando la especie: 1 salida declarada sin nada (sin especie concreta) y los deducidos de pintarroja (2) y pulpo (3). Ninguna especie llega a 15 sin captura.",
+    "10 de 33 filas con objetivo desconocido (7 salidas sin nada y 3 picadas): no cuentan en contra de nadie.",
+    "Personas: 1 (las filas de otros, retenidas por k = 5).",
+    "fraccion_prueba: la exportación no lleva fecha; no se puede comprobar el signo en el 30 % más reciente."
+   ]
+  },
+  {
+   "fecha": "2026-12-28",
+   "exportacion": "2026-12-27",
+   "momentos": 39,
+   "publicados": 33,
+   "resultado": "se descarta la única hipótesis (breca de día con luna creciente); ninguna nueva y ninguna propuesta",
+   "motivos": [
+    "Las 33 filas publicadas son idénticas a las del 20/12: ningún momento nuevo en la semana. Solo cambia la línea base de la breca de invierno (432 horas, antes 264); las relaciones del robot son las mismas.",
+    "La serie completa (ola, viento, presión, marea) sigue en 2 de 33 filas, las dos de breca. El relleno hacia atrás de las series se quitó el 14/12 y las fuentes libres solo guardan unos 8-9 días: los momentos antiguos no la tendrán mientras no exista un relleno con ERA5 y el reanálisis de Copernicus.",
+    "Ola baja en las 2 brecas con serie (0,75 m, frente a una mediana de 2,01 m): parecen de la misma jornada y salir en barco ya exige poca ola. Un caso, no una hipótesis.",
+    "Cabrilla (5): sin serie y sin línea base; solo 1 momento de esfuerzo sin captura. Pintarroja 2, pulpo 2, calamar 1, sargo 1: demasiado pocos.",
+    "Aviso para leer la exportación: «luna» es la fase del ciclo (0 nueva, 0,5 llena, 1 nueva otra vez), no la parte iluminada. El robot llama «creciente» al tramo de 0,125 a 0,375.",
+    "Aviso sobre relaciones_sin_ia: cuenta capturas, no jornadas; varias capturas de la misma salida inflan la z. Conviene contar por jornada."
+   ]
+  }
+ ]
 }
