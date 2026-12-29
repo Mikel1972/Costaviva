@@ -10987,3 +10987,11 @@ Datos: `camaras-estado.json` de 2026-12-28T03:02Z (fresco). En rojo: Westport y 
 - **alboraya y benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 mientras Gandia da 200: el dueño no publica esos ficheros (3 pasadas seguidas). Sin URL nueva; sin buscar sustituta en esta pasada (sin tiempo en el límite de 3).
 - Pendiente para la siguiente: sustitutas locales para Patacona y Benidorm Levante («webcam playa Patacona», «webcam Benidorm Levante en directo»), y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-29 05:50 UTC — robot de cámaras caídas (rutina; Turisme CV y Getaria)
+Datos: `camaras-estado.json` de 2026-12-29T03:02Z (fresco). En rojo: Westport y Windy 1232544942 (Windy), nerja-balcon y nerja-burriana (YouTube sin directo), orio (fila vieja), pasaia/bakio (noche), mundaka (avería ya conocida), getaria, alboraya, benidorm y, desde las 02:01, altea, denia, peniscola, guardamardelsegura (origen_404).
+- **altea, denia, peniscola, guardamardelsegura** (cada una por separado): sus URLs de `streaming.comunitatvalenciana.com/static/<X>/webcam_mini.png` dan 200 hoy (Altea con Last-Modified 05:00 GMT): el 404 de las 02:01 fue un corte pasajero del dueño; se recuperarán solas. Sin cambios.
+- **alboraya y benidorm**: siguen en 404 (4 pasadas seguidas) mientras el resto de Turisme CV responde: el dueño no publica esos dos ficheros. Sin URL nueva ni sustituta (límite de tiempo; términos pendientes: «webcam playa Patacona», «webcam Benidorm Levante en directo»).
+- **getaria**: `detectia.net/img/webcam-malkorbe-azti.webp` da 200, Last-Modified 28/12 16:04 GMT (foto horaria que se para al anochecer); `/webcam/getaria` responde 200. Sin cambios.
+- Sin tocar: Windy (Westport, Cambrils), Nerja (dos directos terminados). Siguiente pasada: Nerja y sustitutas de Alboraya/Benidorm.
+— robot de cámaras caídas (rutina)
