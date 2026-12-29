@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T13:37:04.787Z",
+ "actualizado": "2026-12-29T17:26:22.829Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -2276,16 +2276,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 1996,
-    "alcance": 1733,
+    "reproducciones": 2001,
+    "alcance": 1738,
     "guardados": 4,
     "compartidos": 0,
     "interacciones": 15,
-    "visionado_medio_ms": 10747,
+    "visionado_medio_ms": 10749,
     "seguidores": null
    },
-   "medidoEn": "2026-12-28T14:23:43.392Z",
-   "edadHoras": 140,
+   "medidoEn": "2026-12-29T17:26:22.829Z",
+   "edadHoras": 167,
    "final": false,
    "formato": "estrecho",
    "zona": null,
@@ -2303,7 +2303,7 @@
    "duracionS": null,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.231,
+    "tasaGuardados": 0.23,
     "retencion": null
    }
   },
@@ -2406,16 +2406,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 429,
-    "alcance": 354,
+    "reproducciones": 435,
+    "alcance": 360,
     "guardados": 1,
     "compartidos": 0,
     "interacciones": 5,
-    "visionado_medio_ms": 7673,
+    "visionado_medio_ms": 7618,
     "seguidores": null
    },
-   "medidoEn": "2026-12-28T14:23:43.392Z",
-   "edadHoras": 100,
+   "medidoEn": "2026-12-29T17:26:22.829Z",
+   "edadHoras": 127,
    "final": false,
    "formato": "vacia",
    "zona": "cap-de-creus",
@@ -2433,8 +2433,8 @@
    "duracionS": 33,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.282,
-    "retencion": 0.233
+    "tasaGuardados": 0.278,
+    "retencion": 0.231
    }
   },
   {
@@ -2689,15 +2689,6 @@
    "postId": "17961605799313108",
    "issueNumber": "1124",
    "publicadoEn": "2026-12-27T08:02:21.598Z",
-   "medidas": {
-    "reproducciones": 1992,
-    "alcance": 1732,
-    "guardados": 4,
-    "compartidos": 0,
-    "interacciones": 21,
-    "visionado_medio_ms": 12965,
-    "seguidores": null
-   },
    "hitos": {
     "h24": {
      "reproducciones": 1992,
@@ -2713,8 +2704,17 @@
      "retencion": null
     }
    },
-   "medidoEn": "2026-12-28T14:23:43.392Z",
-   "edadHoras": 30,
+   "medidas": {
+    "reproducciones": 2013,
+    "alcance": 1751,
+    "guardados": 4,
+    "compartidos": 0,
+    "interacciones": 21,
+    "visionado_medio_ms": 12906,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-29T17:26:22.829Z",
+   "edadHoras": 57,
    "final": false,
    "formato": "calamar",
    "zona": null,
@@ -2732,7 +2732,7 @@
    "duracionS": null,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.231,
+    "tasaGuardados": 0.228,
     "retencion": null
    }
   },
@@ -3115,7 +3115,7 @@
    },
    {
     "campana": "20261215-reel-estrecho-corrientes",
-    "puntuacion": 5.836
+    "puntuacion": 5.84
    },
    {
     "campana": "20261228-reel-especie-sargo",
@@ -3123,7 +3123,7 @@
    },
    {
     "campana": "20261227-reel-vacia-cap-de-creus",
-    "puntuacion": 2.401
+    "puntuacion": 2.415
    },
    {
     "campana": "20261225-reel-agua-dulce-costa-vasca",
@@ -3143,7 +3143,7 @@
    },
    {
     "campana": "20261227-reel-calamar-colores",
-    "puntuacion": 5.968
+    "puntuacion": 5.98
    },
    {
     "campana": "20261227-reel-datos-temporal-baleares",
@@ -3213,8 +3213,8 @@
    },
    "calamar": {
     "n": 2,
-    "media": 3.199,
-    "puntuacion": 2.132
+    "media": 3.204,
+    "puntuacion": 2.136
    },
    "galicia": {
     "n": 1,
@@ -3263,8 +3263,8 @@
    },
    "vacia": {
     "n": 7,
-    "media": 4.083,
-    "puntuacion": 3.572
+    "media": 4.085,
+    "puntuacion": 3.574
    },
    "hauraki": {
     "n": 1,
@@ -3283,8 +3283,8 @@
    },
    "estrecho": {
     "n": 1,
-    "media": 5.836,
-    "puntuacion": 2.918
+    "media": 5.84,
+    "puntuacion": 2.92
    },
    "agua": {
     "n": 1,
@@ -3370,8 +3370,8 @@
    },
    "vacia|cap-de-creus|es": {
     "n": 1,
-    "media": 2.401,
-    "puntuacion": 1.2
+    "media": 2.415,
+    "puntuacion": 1.208
    },
    "vacia|nz-wellington|en": {
     "n": 1,
@@ -3407,8 +3407,8 @@
    },
    "vacia:vaciar": {
     "n": 6,
-    "media": 5.263,
-    "puntuacion": 4.511
+    "media": 5.265,
+    "puntuacion": 4.513
    },
    "temporal:pico": {
     "n": 2,
