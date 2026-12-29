@@ -61,7 +61,7 @@ async function principal() {
   const t0 = Date.now();
   const datos = region
     ? await calcularPrevisionRegion(region, { ...process.env, ASSETS: assetsDelRepo() }, ORIGEN)
-    : await calcularPrevisionEs(process.env, { conAemet: false });
+    : await calcularPrevisionEs(process.env, { conAemet: false, reintentarCaudales: true });
   const conError = datos.spots.filter((s) => s.error);
   console.log(`Spots: ${datos.spots.length}, con error: ${conError.length}, fuentes: ${(datos.fuentesDatos || []).join(", ")}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   for (const s of conError.slice(0, 5)) console.log(`  ${s.slug}: ${String(s.error).slice(0, 160)}`);
