@@ -194,7 +194,7 @@
    "dias_con_ventas": 317
   },
   "2026": {
-   "hasta": "2026-12-25",
+   "hasta": "2026-12-26",
    "fallidos": [],
    "completo": false,
    "filas": 53991,
@@ -202,5 +202,5 @@
    "dias_con_ventas": 315
   }
  },
- "actualizado": "2026-12-28T10:19:52.447Z"
+ "actualizado": "2026-12-29T02:41:46.575Z"
 }
