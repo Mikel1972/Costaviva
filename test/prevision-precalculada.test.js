@@ -92,3 +92,41 @@ test("el robot lee los datos de LINZ del repo como env.ASSETS", async () => {
   assert.ok((await r.json()).tablas);
   assert.equal((await a.fetch("https://costaviva.org/datos/nz/no-existe.json")).status, 404);
 });
+
+// 2026-12-29: MeteoGalicia corta la conexión a ratos y contesta a la siguiente;
+// el Lagares se quedaba sin caudal hasta la pasada siguiente del robot.
+test("caudales: el robot reintenta una vez si se corta la conexión; la Function no", async () => {
+  const { datosCaudalTodos } = await import("../functions/prevision.js");
+  const original = globalThis.fetch;
+  let galicia, jucar, cortes;
+  globalThis.fetch = async (u) => {
+    if (String(u).includes("meteogalicia")) {
+      if (++galicia <= cortes) throw new TypeError("fetch failed");
+      return new Response("Caudal medio da auga</td><td>0,20&nbsp; m3/s</td>");
+    }
+    if (String(u).includes("chj.es")) jucar++;
+    return new Response("no", { status: 503 });
+  };
+  const pasada = async (n, opciones) => { galicia = 0; jucar = 0; cortes = n; return datosCaudalTodos(opciones); };
+  try {
+    let c = await pasada(1, { reintentar: true, esperaMs: 0 });
+    assert.equal(c.lagares.caudal, 0.2);
+    assert.equal(c.errores.galicia, undefined);
+    assert.equal(galicia, 2);
+    assert.equal(jucar, 1, "un HTTP de error no se repite");
+    c = await pasada(9, { reintentar: true, esperaMs: 0 });
+    assert.equal(c.lagares, null);
+    assert.match(c.errores.galicia, /fetch failed/);
+    assert.equal(galicia, 2, "un solo reintento");
+    c = await pasada(1);
+    assert.equal(c.lagares, null);
+    assert.equal(galicia, 1, "sin reintento con una persona esperando");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("el robot pide los caudales con reintento", async () => {
+  const { readFileSync } = await import("node:fs");
+  assert.match(readFileSync(new URL("../scripts/prevision/precalcular.mjs", import.meta.url), "utf8"), /reintentarCaudales: true/);
+});

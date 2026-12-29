@@ -1304,14 +1304,29 @@ export function unirCaudales(porCuenca) {
   return out;
 }
 
-async function datosCaudalTodos() {
+// Un segundo intento solo si se cortó la conexión («fetch failed»):
+// MeteoGalicia corta a ratos y contesta a la siguiente (20/12 y 29/12/2026), y
+// cada corte dejaba el Lagares sin caudal hasta la pasada siguiente. Un HTTP
+// de error, un rechazo (Júcar) o un tiempo agotado no se repiten. Solo lo
+// pide el robot (precalcular.mjs): en la Function hay una persona esperando.
+export async function conReintentoDeRed(pedir, { reintentar = true, esperaMs = 2000 } = {}) {
+  try {
+    return await pedir();
+  } catch (e) {
+    if (!reintentar || !(e instanceof TypeError) || !/fetch failed/i.test(e.message)) throw e;
+    await new Promise((ok) => setTimeout(ok, esperaMs));
+    return pedir();
+  }
+}
+
+export async function datosCaudalTodos(opciones = { reintentar: false }) {
   const fallo = (e) => ({ error: String(e) });
   const [cantabrico, jucar, segura, galicia, catalunya] = await Promise.all([
-    datosCaudalCantabrico().catch(fallo),
-    datosCaudalJucar().catch(fallo),
-    datosCaudalSegura().catch(fallo),
-    datosCaudalGalicia().catch(fallo),
-    datosCaudalCataluna().catch(fallo),
+    conReintentoDeRed(datosCaudalCantabrico, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalJucar, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalSegura, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalGalicia, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalCataluna, opciones).catch(fallo),
   ]);
   return unirCaudales({ cantabrico, jucar, segura, galicia, catalunya });
 }
@@ -1650,7 +1665,7 @@ export function estadoCopiaRegion(resp, ahora = Date.now()) {
 // costaba 100-280 ms de CPU por cálculo, muy por encima de los 10 ms del plan
 // gratis). `conAemet: false` en el robot: la clave de AEMET solo está en
 // Cloudflare y las estaciones se añaden al servir.
-export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
+export async function calcularPrevisionEs(env = {}, { conAemet = true, reintentarCaudales = false } = {}) {
   const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje] = await Promise.all([
     previsionTodosSpots(SPOTS_ES, env).catch((e) =>
       SPOTS_ES.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, error: String(e) }))
@@ -1663,7 +1678,7 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
       codigo: "PT-nazare-costeira", nombre: "Nazaré (costeira, PT)", lat: 39.560, lon: -9.210, error: String(e),
     })),
     metaRayos().catch((e) => ({ error: String(e) })),
-    datosCaudalTodos().catch((e) => ({ error: String(e) })),
+    datosCaudalTodos({ reintentar: reintentarCaudales }).catch((e) => ({ error: String(e) })),
     conAemet ? estacionesAemetConRespaldo(env.AEMET_API_KEY).catch((e) => ({ error: String(e) })) : Promise.resolve(null),
     datosTurbidezPorSpot(),
     datosCamarasPorSpot(),
