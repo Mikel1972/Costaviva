@@ -10987,3 +10987,8 @@ Datos: `camaras-estado.json` de 2026-12-28T03:02Z (fresco). En rojo: Westport y 
 - **alboraya y benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 mientras Gandia da 200: el dueño no publica esos ficheros (3 pasadas seguidas). Sin URL nueva; sin buscar sustituta en esta pasada (sin tiempo en el límite de 3).
 - Pendiente para la siguiente: sustitutas locales para Patacona y Benidorm Levante («webcam playa Patacona», «webcam Benidorm Levante en directo»), y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-29 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin novedades: no se tocó código ni spots; solo comprobaciones HTTP. `servizos.meteogalicia.gal/mgafos/estacions/estacions.action` 200, `opendata.aemet.es` (inventario de estaciones) 200, `chcantabrico.es` 200, `api.euskadi.eus/euskalmet/stations` 403 (sin clave, pendiente de Mikel), `snirh.apambiente.pt` 403 desde esta red (no se da por caído), `saihcantabrico.es` sin respuesta (código 000 desde esta sesión; no se da por caído). `www.ipma.pt/opendata/observacoes.json` devuelve una página HTML, no el JSON (la URL de datos de IPMA que usa la app es otra; no se toca).
+- Pendientes de Mikel sin cambios: clave Euskalmet, licencia MeteoGalicia, acceso SAIH Cantábrico, contacto APA/SNIRH.
+Firmado: robot buscador de fuentes (rutina), 2026-12-29 05:55 UTC.
