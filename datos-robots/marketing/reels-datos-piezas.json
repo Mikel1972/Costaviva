@@ -551,5 +551,21 @@
   "issue": 1136,
   "creadoEn": "2026-12-28T00:18:45.831Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20270105-reel-datos-pluma-portugal-norte",
+  "formato": "pluma",
+  "zona": "portugal-norte",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "riada",
+  "fecha": "2027-01-05",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "clave": "Duero-2026-W53",
+  "fichero": "assets/marketing/reels/datos/2027-01-05-pluma-portugal-norte.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-29T13:40:39.561Z",
+  "modo": "disparador"
  }
 ]
