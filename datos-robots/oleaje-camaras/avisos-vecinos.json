@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T00:08:07.489Z",
+ "actualizado": "2026-12-29T00:37:57.356Z",
  "dias": 7,
  "repetidos": [
   {
@@ -44,15 +44,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "hondarribia",
-   "camara": "hondarribia",
-   "tipo": "alto",
-   "horaISO": "2026-12-22T06:00",
-   "antes": 0.7,
-   "referencia": 0.6,
-   "visto": "2026-12-22T00:37:49.289Z"
-  },
   {
    "slug": "mundaka",
    "camara": "mundaka",
@@ -952,6 +943,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-28T21:38:16.041Z"
+  },
+  {
+   "slug": "bakio",
+   "camara": "bakio",
+   "tipo": "alto",
+   "horaISO": "2026-12-30T00:00",
+   "antes": 1.3,
+   "referencia": 0.9,
+   "visto": "2026-12-29T00:37:57.356Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-29T00:37:57.356Z"
   }
  ]
 }
