@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-29T14:10:21.812Z",
+ "actualizado": "2026-12-29T14:40:31.648Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "getaria",
-   "alto": 6,
-   "bajo": 0,
-   "spots": [
-    "getaria"
-   ]
-  },
   {
    "clave": "bakio",
    "alto": 7,
    "bajo": 0,
    "spots": [
     "bakio"
+   ]
+  },
+  {
+   "clave": "getaria",
+   "alto": 3,
+   "bajo": 0,
+   "spots": [
+    "getaria"
    ]
   },
   {
