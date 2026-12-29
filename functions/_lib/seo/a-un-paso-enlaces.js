@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-22). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-26). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -8,19 +8,9 @@ export const A_UN_PASO = [
   "texto": "Kawakawa Bay tides"
  },
  {
-  "ruta": "/en/tides/nz-waihi-beach",
-  "idioma": "en",
-  "texto": "Waihi Beach / Bowentown tides"
- },
- {
   "ruta": "/en/tides/nz-clarks-beach",
   "idioma": "en",
   "texto": "Clarks Beach tides"
- },
- {
-  "ruta": "/en/tides/nz-gulf-harbour",
-  "idioma": "en",
-  "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
   "ruta": "/en/tides/nz-kaka-point",
@@ -28,9 +18,14 @@ export const A_UN_PASO = [
   "texto": "Kaka Point (Catlins) tides"
  },
  {
-  "ruta": "/en/tides/nz-new-plymouth",
+  "ruta": "/en/tides/nz-waihi-beach",
   "idioma": "en",
-  "texto": "New Plymouth (Port Taranaki) tides"
+  "texto": "Waihi Beach / Bowentown tides"
+ },
+ {
+  "ruta": "/en/tides/nz-gulf-harbour",
+  "idioma": "en",
+  "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
   "ruta": "/en/tides/nz-karitane",
@@ -43,6 +38,11 @@ export const A_UN_PASO = [
   "texto": "Half Moon Bay (Bucklands Beach) tides"
  },
  {
+  "ruta": "/en/tides/nz-new-plymouth",
+  "idioma": "en",
+  "texto": "New Plymouth (Port Taranaki) tides"
+ },
+ {
   "ruta": "/en/tides/nz-kaikoura",
   "idioma": "en",
   "texto": "Kaikoura tides"
@@ -53,28 +53,28 @@ export const A_UN_PASO = [
   "texto": "Kaiteriteri tides"
  },
  {
+  "ruta": "/en/tides/nz-gisborne",
+  "idioma": "en",
+  "texto": "Gisborne tides"
+ },
+ {
   "ruta": "/en/tides/nz-manukau-heads",
   "idioma": "en",
   "texto": "Manukau Heads (Awhitu) tides"
  },
  {
-  "ruta": "/en/tides/nz-mangawhai-heads",
+  "ruta": "/en/tides/nz-whangarei-heads",
   "idioma": "en",
-  "texto": "Mangawhai Heads tides"
+  "texto": "Whangarei Heads tides"
  },
  {
-  "ruta": "/en/tides/nz-lyttelton",
+  "ruta": "/en/tides/nz-kawhia",
   "idioma": "en",
-  "texto": "Lyttelton tides"
+  "texto": "Kawhia tides"
  },
  {
-  "ruta": "/en/tides/nz-russell",
+  "ruta": "/en/tides/nz-matiatia",
   "idioma": "en",
-  "texto": "Russell (Bay of Islands) tides"
- },
- {
-  "ruta": "/en/species/calamar",
-  "idioma": "en",
-  "texto": "European squid"
+  "texto": "Mātiatia (Waiheke Island) tides"
  }
 ];
