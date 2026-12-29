@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-28T17:11:25.096Z",
+ "generado": "2026-12-29T15:23:20.728Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.212
+  "medio": 1.23
  },
  "boyas": [
   {
@@ -12,16 +12,16 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 193,
+   "n": 194,
    "pico": null,
-   "medio": 1.175
+   "medio": 1.193
   },
   {
    "codigo": 1101,
    "nombre": "Pasaia II",
    "lat": 43.36,
    "lon": -1.89,
-   "n": 213,
+   "n": 214,
    "pico": null,
    "medio": 1.272
   },
@@ -32,7 +32,7 @@ export default {
    "lon": -3.13,
    "n": 213,
    "pico": null,
-   "medio": 1.214
+   "medio": 1.231
   },
   {
    "codigo": 1239,
@@ -41,7 +41,7 @@ export default {
    "lon": -8.56,
    "n": 214,
    "pico": null,
-   "medio": 1.249
+   "medio": 1.269
   },
   {
    "codigo": 1414,
@@ -50,7 +50,7 @@ export default {
    "lon": -15.39,
    "n": 214,
    "pico": null,
-   "medio": 1.125
+   "medio": 1.081
   },
   {
    "codigo": 1421,
@@ -59,7 +59,7 @@ export default {
    "lon": -16.23,
    "n": 216,
    "pico": null,
-   "medio": 1.291
+   "medio": 1.32
   },
   {
    "codigo": 1500,
@@ -68,7 +68,7 @@ export default {
    "lon": -5.59,
    "n": 215,
    "pico": null,
-   "medio": 0.725
+   "medio": 0.651
   },
   {
    "codigo": 1504,
@@ -77,7 +77,7 @@ export default {
    "lon": -5.42,
    "n": 213,
    "pico": null,
-   "medio": 1.087
+   "medio": 1.136
   },
   {
    "codigo": 1512,
@@ -86,16 +86,16 @@ export default {
    "lon": -5.33,
    "n": 215,
    "pico": null,
-   "medio": 1.123
+   "medio": 1.107
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 202,
+   "n": 203,
    "pico": null,
-   "medio": 1.198
+   "medio": 1.207
   },
   {
    "codigo": 1712,
@@ -104,7 +104,7 @@ export default {
    "lon": 1.19,
    "n": 216,
    "pico": null,
-   "medio": 1.328
+   "medio": 1.35
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 216,
    "pico": null,
-   "medio": 1.261
+   "medio": 1.296
   },
   {
    "codigo": 2136,
@@ -122,16 +122,16 @@ export default {
    "lon": -3.04,
    "n": 216,
    "pico": null,
-   "medio": 1.232
+   "medio": 1.277
   },
   {
    "codigo": 2242,
    "nombre": "Cabo Peñas",
    "lat": 43.72,
    "lon": -6.16,
-   "n": 213,
+   "n": 212,
    "pico": null,
-   "medio": 1.221
+   "medio": 1.234
   },
   {
    "codigo": 2244,
@@ -140,7 +140,7 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.276
+   "medio": 1.284
   },
   {
    "codigo": 2248,
@@ -149,7 +149,7 @@ export default {
    "lon": -8.9,
    "n": 217,
    "pico": null,
-   "medio": 1.247
+   "medio": 1.255
   },
   {
    "codigo": 2342,
@@ -158,7 +158,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.069
+   "medio": 1.073
   },
   {
    "codigo": 2442,
@@ -167,7 +167,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.167
+   "medio": 1.15
   },
   {
    "codigo": 2446,
@@ -176,7 +176,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 1.132
+   "medio": 1.157
   },
   {
    "codigo": 2548,
@@ -185,7 +185,7 @@ export default {
    "lon": -2.19,
    "n": 217,
    "pico": null,
-   "medio": 1.277
+   "medio": 1.311
   },
   {
    "codigo": 2610,
@@ -194,7 +194,7 @@ export default {
    "lon": -0.7,
    "n": 217,
    "pico": null,
-   "medio": 1.21
+   "medio": 1.202
   },
   {
    "codigo": 2720,
@@ -203,7 +203,7 @@ export default {
    "lon": 1.47,
    "n": 217,
    "pico": null,
-   "medio": 1.059
+   "medio": 1.071
   },
   {
    "codigo": 2798,
@@ -212,7 +212,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.302
+   "medio": 1.334
   },
   {
    "codigo": 2820,
@@ -221,7 +221,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.159
+   "medio": 1.181
   },
   {
    "codigo": 2838,
@@ -230,7 +230,7 @@ export default {
    "lon": 4.29,
    "n": 216,
    "pico": null,
-   "medio": 1.212
+   "medio": 1.23
   }
  ]
 };
