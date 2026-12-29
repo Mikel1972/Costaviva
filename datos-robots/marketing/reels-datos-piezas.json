@@ -551,5 +551,36 @@
   "issue": 1136,
   "creadoEn": "2026-12-28T00:18:45.831Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20270105-reel-datos-pluma-portugal-norte",
+  "formato": "pluma",
+  "zona": "portugal-norte",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "riada",
+  "fecha": "2027-01-05",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "clave": "Duero-2026-W53",
+  "fichero": "assets/marketing/reels/datos/2027-01-05-pluma-portugal-norte.mp4",
+  "issue": 1147,
+  "creadoEn": "2026-12-29T13:40:39.561Z",
+  "modo": "disparador"
+ },
+ {
+  "campana": "20270106-reel-datos-frentes-cadiz-estrecho",
+  "formato": "frentes",
+  "zona": "cadiz-estrecho",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "frente",
+  "fecha": "2027-01-06",
+  "hora": "18:30",
+  "duracionS": 16.5,
+  "fichero": "assets/marketing/reels/datos/2027-01-06-frentes-cadiz-estrecho.mp4",
+  "issue": 1148,
+  "creadoEn": "2026-12-29T17:26:41.625Z",
+  "modo": "secuencia"
  }
 ]
