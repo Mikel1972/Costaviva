@@ -1,8 +1,8 @@
 {
- "fecha": "2026-12-29T23:07:51.533Z",
- "lineasHistorial": 21237,
- "etiquetas": 3456,
- "etiquetasClaude": 591,
+ "fecha": "2026-12-29T23:37:46.996Z",
+ "lineasHistorial": 21240,
+ "etiquetas": 3457,
+ "etiquetasClaude": 592,
  "calibracion": {
   "hondarribia/principal": {
    "a": 1.4021,
@@ -503,11 +503,11 @@
    "correlacion": 0.428
   },
   "nz-riverton/principal": {
-   "a": 3.9845,
+   "a": 3.9779,
    "p": 0.5,
-   "n": 2146,
+   "n": 2148,
    "nEtiquetas": 0,
-   "nEtiquetasClaude": 142,
+   "nEtiquetasClaude": 143,
    "franjasClaude": [
     "2026-10-11T22",
     "2026-10-15T22",
@@ -767,7 +767,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1823
+    "pares": 1824
    }
   }
  },
@@ -815,7 +815,7 @@
    "cerca": -0.135
   },
   "nz-riverton": {
-   "n": 1025,
+   "n": 1026,
    "suficiente": true,
    "lineas": null,
    "cerca": null
@@ -861,15 +861,15 @@
   "global": {
    "24-48": {
     "factor": 0.963,
-    "n": 2162,
-    "peso": 2160.6,
+    "n": 2163,
+    "peso": 2161.6,
     "mae": 0.21,
     "maeCorregido": 0.2
    },
    "6-24": {
     "factor": 0.938,
-    "n": 2232,
-    "peso": 2231.3,
+    "n": 2233,
+    "peso": 2232.3,
     "mae": 0.21,
     "maeCorregido": 0.2
    },
@@ -882,8 +882,8 @@
    },
    "48-72": {
     "factor": 0.962,
-    "n": 1993,
-    "peso": 1993,
+    "n": 1994,
+    "peso": 1994,
     "mae": 0.21,
     "maeCorregido": 0.21
    }
@@ -1135,23 +1135,23 @@
      "maeCorregido": 0.07
     },
     "6-24": {
-     "factor": 0.863,
-     "n": 56,
-     "peso": 56,
+     "factor": 0.868,
+     "n": 57,
+     "peso": 57,
      "mae": 0.09,
      "maeCorregido": 0.07
     },
     "24-48": {
-     "factor": 0.862,
-     "n": 74,
-     "peso": 74,
+     "factor": 0.866,
+     "n": 75,
+     "peso": 75,
      "mae": 0.09,
      "maeCorregido": 0.07
     },
     "48-72": {
-     "factor": 0.873,
-     "n": 54,
-     "peso": 54,
+     "factor": 0.878,
+     "n": 55,
+     "peso": 55,
      "mae": 0.09,
      "maeCorregido": 0.07
     }
