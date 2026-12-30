@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-30T03:37:56.449Z",
+ "actualizado": "2026-12-30T04:08:06.543Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "bakio",
-   "alto": 4,
+   "alto": 3,
    "bajo": 0,
    "spots": [
     "bakio"
@@ -13,7 +13,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 4,
    "spots": [
     "castrourdiales"
    ]
