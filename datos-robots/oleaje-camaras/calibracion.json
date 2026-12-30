@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-30T10:08:16.112Z",
- "lineasHistorial": 21314,
+ "fecha": "2026-12-30T10:38:12.326Z",
+ "lineasHistorial": 21322,
  "etiquetas": 3457,
  "etiquetasClaude": 592,
  "calibracion": {
@@ -64,9 +64,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4675,
+   "a": 2.4673,
    "p": 0.5,
-   "n": 1938,
+   "n": 1939,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 76,
    "franjasClaude": [
@@ -174,9 +174,9 @@
    "correlacion": 0.048
   },
   "deba/rompiente": {
-   "a": 2.4056,
+   "a": 2.4053,
    "p": 0.5,
-   "n": 660,
+   "n": 661,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 22,
    "franjasClaude": [
@@ -205,7 +205,7 @@
    "hMax": 6.97,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": 0.124
+   "correlacion": 0.125
   },
   "mundaka/principal": {
    "a": 2.986,
@@ -235,7 +235,7 @@
   "bakio/principal": {
    "a": 1.606,
    "p": 0.5,
-   "n": 366,
+   "n": 367,
    "nEtiquetas": 111,
    "nEtiquetasClaude": 39,
    "franjasClaude": [
@@ -271,7 +271,7 @@
    "dias": 79,
    "hMin": 0.27,
    "hMax": 4.62,
-   "errorRel": 0.847,
+   "errorRel": 0.846,
    "pocosDatos": false,
    "correlacion": -0.057
   },
@@ -357,9 +357,9 @@
    "correlacion": -0.025
   },
   "berria/dinamico": {
-   "a": 2.0447,
+   "a": 2.0444,
    "p": 0.5,
-   "n": 982,
+   "n": 983,
    "nEtiquetas": 314,
    "nEtiquetasClaude": 37,
    "franjasClaude": [
@@ -397,18 +397,18 @@
    "correlacion": 0.17
   },
   "mutriku/principal": {
-   "a": 1.8028,
+   "a": 1.7794,
    "p": 0.5,
-   "n": 23,
+   "n": 24,
    "nEtiquetas": 8,
    "nEtiquetasClaude": 0,
    "franjasClaude": [],
-   "dias": 12,
+   "dias": 13,
    "hMin": 0.3,
    "hMax": 3.56,
    "errorRel": 1,
    "pocosDatos": false,
-   "correlacion": -0.098
+   "correlacion": -0.101
   },
   "orio/principal": {
    "a": 2.1555,
@@ -670,8 +670,8 @@
    "sustituye": true,
    "motivo": "655 etiquetas",
    "ruido": {
-    "ruido": 0.577,
-    "pares": 1148
+    "ruido": 0.575,
+    "pares": 1149
    }
   },
   "getaria": {
@@ -694,8 +694,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.785,
-    "pares": 243
+    "ruido": 0.789,
+    "pares": 244
    }
   },
   "mutriku": {
@@ -773,10 +773,10 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 213,
+   "n": 214,
    "suficiente": true,
-   "lineas": 0.025,
-   "cerca": 0.059
+   "lineas": 0.03,
+   "cerca": 0.063
   },
   "sopelana": {
    "n": 144,
