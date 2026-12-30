@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T00:07:54.839Z",
+ "actualizado": "2026-12-30T00:26:28.352Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "castrourdiales",
    "alto": 0,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "castrourdiales"
    ]
@@ -901,6 +901,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-29T21:37:50.824Z"
+  },
+  {
+   "slug": "sopelana",
+   "camara": "sopelana",
+   "tipo": "alto",
+   "horaISO": "2026-12-31T00:00",
+   "antes": 1.4,
+   "referencia": 1.1,
+   "visto": "2026-12-30T00:26:28.352Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2026-12-31T00:00",
+   "antes": 0.3,
+   "referencia": null,
+   "visto": "2026-12-30T00:26:28.352Z"
   }
  ]
 }
