@@ -10999,3 +10999,9 @@ Datos: `camaras-estado.json` de 2026-12-30T03:03Z (fresco). En rojo: Westport y 
 - **alboraya** y **benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 con Gandia en 200 (5.ª pasada): el dueño dejó de publicarlos. Sin URL nueva; sin sustituta buscada (no hubo tiempo esta pasada).
 - Sin tocar: Windy (Westport, 1232544942), Nerja (dos directos), pasaia/bakio (noche), mundaka (reserva). Quedan para la siguiente: sustitutas locales de Patacona y Benidorm Levante, y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-30 05:50 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Portugal — centro y norte
+- Sin cambios en código ni spots. Las 7 candidatas de Windy de la cola (Matosinhos–Leixões 1662727342, Viana–Darque 1444832771, Aveiro–Barra 1424817063, Figueira–Cabedelo 1793906895, Nazaré–Norte 1399037667, Peniche–Baleal 1695285178, Areia Branca 1742819240) siguen respondiendo 200 en `imgproxy.windy.com` (variante `full`).
+- No integradas: la pasada corre de noche (05:50 UTC, amanece en Portugal ~07:45 UTC), así que no se puede comprobar mirando la imagen que el mar se lea. Es la misma limitación de las pasadas del 25/11 y 28/11. Recordatorio: Nazaré–Norte lleva el logo de MEO Beachcam y Matosinhos es de Surftotal; ir en el bloque gratis de Windy con atribución.
+- Propuesta: lanzar la pasada de esta zona a mediodía UTC (o que una sesión con luz mire las 7) para poder integrarlas.
+Firmado: robot buscador de fuentes (rutina), 2026-12-30 05:50 UTC.
