@@ -1,16 +1,7 @@
 {
- "actualizado": "2026-12-30T09:39:56.044Z",
+ "actualizado": "2026-12-30T10:10:13.665Z",
  "dias": 7,
- "repetidos": [
-  {
-   "clave": "castrourdiales",
-   "alto": 0,
-   "bajo": 3,
-   "spots": [
-    "castrourdiales"
-   ]
-  }
- ],
+ "repetidos": [],
  "avisos": [
   {
    "slug": "hondarribia",
@@ -866,6 +857,24 @@
    "antes": 0.3,
    "referencia": null,
    "visto": "2026-12-30T00:26:28.352Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T12:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T10:10:13.665Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "bajo",
+   "horaISO": "2026-12-30T15:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2026-12-30T10:10:13.665Z"
   }
  ]
 }
