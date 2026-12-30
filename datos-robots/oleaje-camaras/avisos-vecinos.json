@@ -1,35 +1,8 @@
 {
- "actualizado": "2026-12-30T12:10:10.970Z",
+ "actualizado": "2026-12-30T12:39:58.802Z",
  "dias": 7,
  "repetidos": [],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-12-23T12:00",
-   "antes": 0.8,
-   "referencia": null,
-   "visto": "2026-12-23T12:12:29.893Z"
-  },
-  {
-   "slug": "orio",
-   "camara": "orio",
-   "tipo": "bajo",
-   "horaISO": "2026-12-23T18:00",
-   "antes": 0.6,
-   "referencia": null,
-   "visto": "2026-12-23T12:39:44.807Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-24T12:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-23T12:39:44.807Z"
-  },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
