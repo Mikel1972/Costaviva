@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-30T10:38:12.326Z",
- "lineasHistorial": 21322,
+ "fecha": "2026-12-30T11:08:32.604Z",
+ "lineasHistorial": 21331,
  "etiquetas": 3457,
  "etiquetasClaude": 592,
  "calibracion": {
@@ -64,9 +64,9 @@
    "correlacion": 0.207
   },
   "zarautz/dinamico": {
-   "a": 2.4673,
+   "a": 2.4672,
    "p": 0.5,
-   "n": 1939,
+   "n": 1940,
    "nEtiquetas": 601,
    "nEtiquetasClaude": 76,
    "franjasClaude": [
@@ -174,9 +174,9 @@
    "correlacion": 0.048
   },
   "deba/rompiente": {
-   "a": 2.4053,
+   "a": 2.4056,
    "p": 0.5,
-   "n": 661,
+   "n": 662,
    "nEtiquetas": 195,
    "nEtiquetasClaude": 22,
    "franjasClaude": [
@@ -671,7 +671,7 @@
    "motivo": "655 etiquetas",
    "ruido": {
     "ruido": 0.575,
-    "pares": 1149
+    "pares": 1150
    }
   },
   "getaria": {
@@ -694,8 +694,8 @@
    "sustituye": true,
    "motivo": "203 etiquetas",
    "ruido": {
-    "ruido": 0.789,
-    "pares": 244
+    "ruido": 0.794,
+    "pares": 245
    }
   },
   "mutriku": {
@@ -773,16 +773,16 @@
  },
  "fondoVsEspuma": {
   "deba": {
-   "n": 214,
+   "n": 215,
    "suficiente": true,
-   "lineas": 0.03,
-   "cerca": 0.063
+   "lineas": 0.037,
+   "cerca": 0.07
   },
   "sopelana": {
-   "n": 144,
+   "n": 145,
    "suficiente": true,
-   "lineas": -0.188,
-   "cerca": -0.04
+   "lineas": -0.178,
+   "cerca": -0.029
   },
   "castrourdiales": {
    "n": 66,
@@ -791,10 +791,10 @@
    "cerca": 0.228
   },
   "hondarribia": {
-   "n": 121,
+   "n": 122,
    "suficiente": true,
-   "lineas": 0.072,
-   "cerca": 0.151
+   "lineas": 0.06,
+   "cerca": 0.156
   },
   "zarautz": {
    "n": 65,
@@ -803,10 +803,10 @@
    "cerca": -0.24
   },
   "zumaia": {
-   "n": 80,
+   "n": 81,
    "suficiente": true,
    "lineas": 0.073,
-   "cerca": 0.006
+   "cerca": 0.024
   },
   "nz-napier": {
    "n": 44,
@@ -851,10 +851,10 @@
    "cerca": -0.866
   },
   "mutriku": {
-   "n": 8,
+   "n": 9,
    "suficiente": false,
-   "lineas": -0.439,
-   "cerca": 0.216
+   "lineas": -0.458,
+   "cerca": 0.188
   }
  },
  "previstoVsReal": {
