@@ -71,7 +71,8 @@
 {"postId":"18137734021805691","red":"instagram","fecha":"2026-12-26T11:10:41.184Z","issueNumber":"1053","campana":"reel-temporal-despues","medido":true}
 {"postId":"18349179253260598","red":"instagram","fecha":"2026-12-26T21:04:04.327Z","issueNumber":"1035","campana":"20261227-reel-especie-nz-kahawai","medido":true}
 {"postId":"17961605799313108","red":"instagram","fecha":"2026-12-27T08:02:21.598Z","issueNumber":"1124","campana":"20261227-reel-calamar-colores","medido":true}
-{"postId":"18216127525372813","red":"instagram","fecha":"2026-12-27T18:02:50.816Z","issueNumber":"1036","campana":"20261227-reel-datos-temporal-baleares","medido":false}
-{"postId":"17894225706652610","red":"instagram","fecha":"2026-12-27T21:03:03.667Z","issueNumber":"1116","campana":"20261228-reel-nz-verano","medido":false}
-{"postId":"18123688385074110","red":"instagram","fecha":"2026-12-28T09:55:38.989Z","issueNumber":"1139","campana":"20261228-reel-cuanto-mide-ola","medido":false}
+{"postId":"18216127525372813","red":"instagram","fecha":"2026-12-27T18:02:50.816Z","issueNumber":"1036","campana":"20261227-reel-datos-temporal-baleares","medido":true}
+{"postId":"17894225706652610","red":"instagram","fecha":"2026-12-27T21:03:03.667Z","issueNumber":"1116","campana":"20261228-reel-nz-verano","medido":true}
+{"postId":"18123688385074110","red":"instagram","fecha":"2026-12-28T09:55:38.989Z","issueNumber":"1139","campana":"20261228-reel-cuanto-mide-ola","medido":true}
 {"postId":"18120601970138059","red":"instagram","fecha":"2026-12-29T20:02:23.963Z","issueNumber":"1058","campana":"20261229-reel-especie-lubina-marea","medido":false}
+{"postId":"17915647833598495","red":"instagram","fecha":"2026-12-30T21:12:26.941Z","issueNumber":"1154","campana":"20261231-reel-nz-paua","medido":false}

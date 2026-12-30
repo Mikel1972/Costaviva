@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T02:17:33.017Z",
+ "actualizado": "2026-12-30T12:55:08.327Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -2341,16 +2341,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 1397,
-    "alcance": 1181,
+    "reproducciones": 1401,
+    "alcance": 1185,
     "guardados": 0,
     "compartidos": 2,
     "interacciones": 16,
-    "visionado_medio_ms": 5817,
+    "visionado_medio_ms": 5811,
     "seguidores": null
    },
-   "medidoEn": "2026-12-29T04:01:52.900Z",
-   "edadHoras": 129,
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 162,
    "final": false,
    "formato": "especie",
    "zona": null,
@@ -2471,16 +2471,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 28526,
-    "alcance": 23102,
+    "reproducciones": 28655,
+    "alcance": 23236,
     "guardados": 70,
-    "compartidos": 231,
-    "interacciones": 494,
-    "visionado_medio_ms": 13797,
+    "compartidos": 232,
+    "interacciones": 495,
+    "visionado_medio_ms": 13788,
     "seguidores": null
    },
-   "medidoEn": "2026-12-29T04:01:52.900Z",
-   "edadHoras": 80,
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 113,
    "final": false,
    "formato": "agua",
    "zona": null,
@@ -2497,8 +2497,8 @@
    },
    "duracionS": null,
    "derivadas": {
-    "tasaCompartidos": 1,
-    "tasaGuardados": 0.303,
+    "tasaCompartidos": 0.998,
+    "tasaGuardados": 0.301,
     "retencion": null
    }
   },
@@ -2544,8 +2544,8 @@
     "visionado_medio_ms": 5524,
     "seguidores": null
    },
-   "medidoEn": "2026-12-29T04:01:52.900Z",
-   "edadHoras": 79,
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 112,
    "final": false,
    "formato": "vacia",
    "zona": "nz-wellington",
@@ -2715,19 +2715,32 @@
      "tasaCompartidos": 0,
      "tasaGuardados": 0.231,
      "retencion": null
+    },
+    "h72": {
+     "reproducciones": 2023,
+     "alcance": 1756,
+     "guardados": 4,
+     "compartidos": 0,
+     "interacciones": 22,
+     "visionado_medio_ms": 12870,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.228,
+     "retencion": null
     }
    },
    "medidas": {
-    "reproducciones": 2013,
-    "alcance": 1751,
+    "reproducciones": 2023,
+    "alcance": 1756,
     "guardados": 4,
     "compartidos": 0,
-    "interacciones": 21,
-    "visionado_medio_ms": 12906,
+    "interacciones": 22,
+    "visionado_medio_ms": 12870,
     "seguidores": null
    },
-   "medidoEn": "2026-12-29T17:26:22.829Z",
-   "edadHoras": 57,
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 77,
    "final": false,
    "formato": "calamar",
    "zona": null,
@@ -2754,15 +2767,6 @@
    "postId": "18216127525372813",
    "issueNumber": "1036",
    "publicadoEn": "2026-12-27T18:02:50.816Z",
-   "medidas": {
-    "reproducciones": 317,
-    "alcance": 262,
-    "guardados": 0,
-    "compartidos": 1,
-    "interacciones": 3,
-    "visionado_medio_ms": 3908,
-    "seguidores": null
-   },
    "hitos": {
     "h24": {
      "reproducciones": 317,
@@ -2778,8 +2782,17 @@
      "retencion": 0.237
     }
    },
-   "medidoEn": "2026-12-29T04:01:52.900Z",
-   "edadHoras": 34,
+   "medidas": {
+    "reproducciones": 326,
+    "alcance": 269,
+    "guardados": 0,
+    "compartidos": 1,
+    "interacciones": 5,
+    "visionado_medio_ms": 3920,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 67,
    "final": false,
    "formato": "temporal",
    "zona": "baleares",
@@ -2796,9 +2809,9 @@
    },
    "duracionS": 16.5,
    "derivadas": {
-    "tasaCompartidos": 0.382,
+    "tasaCompartidos": 0.372,
     "tasaGuardados": 0,
-    "retencion": 0.237
+    "retencion": 0.238
    }
   },
   {
@@ -2806,15 +2819,6 @@
    "postId": "17894225706652610",
    "issueNumber": "1116",
    "publicadoEn": "2026-12-27T21:03:03.667Z",
-   "medidas": {
-    "reproducciones": 158,
-    "alcance": 151,
-    "guardados": 0,
-    "compartidos": 0,
-    "interacciones": 2,
-    "visionado_medio_ms": 5778,
-    "seguidores": null
-   },
    "hitos": {
     "h24": {
      "reproducciones": 158,
@@ -2830,8 +2834,17 @@
      "retencion": null
     }
    },
-   "medidoEn": "2026-12-29T04:01:52.900Z",
-   "edadHoras": 31,
+   "medidas": {
+    "reproducciones": 159,
+    "alcance": 152,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 5772,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-30T12:55:08.327Z",
+   "edadHoras": 64,
    "final": false,
    "formato": "nz",
    "zona": null,
@@ -3132,7 +3145,7 @@
    },
    {
     "campana": "20261228-reel-especie-sargo",
-    "puntuacion": 4.381
+    "puntuacion": 4.385
    },
    {
     "campana": "20261227-reel-vacia-cap-de-creus",
@@ -3140,7 +3153,7 @@
    },
    {
     "campana": "20261225-reel-agua-dulce-costa-vasca",
-    "puntuacion": 9.847
+    "puntuacion": 9.853
    },
    {
     "campana": "20261216-reel-datos-vacia-nz-wellington",
@@ -3156,15 +3169,15 @@
    },
    {
     "campana": "20261227-reel-calamar-colores",
-    "puntuacion": 5.98
+    "puntuacion": 5.985
    },
    {
     "campana": "20261227-reel-datos-temporal-baleares",
-    "puntuacion": 1.489
+    "puntuacion": 1.531
    },
    {
     "campana": "20261228-reel-nz-verano",
-    "puntuacion": 1.277
+    "puntuacion": 1.285
    },
    {
     "campana": "20261228-reel-cuanto-mide-ola",
@@ -3216,8 +3229,8 @@
    },
    "especie": {
     "n": 3,
-    "media": 0.948,
-    "puntuacion": 0.711
+    "media": 0.949,
+    "puntuacion": 0.712
    },
    "black": {
     "n": 3,
@@ -3226,8 +3239,8 @@
    },
    "calamar": {
     "n": 2,
-    "media": 3.204,
-    "puntuacion": 2.136
+    "media": 3.207,
+    "puntuacion": 2.138
    },
    "galicia": {
     "n": 1,
@@ -3286,8 +3299,8 @@
    },
    "temporal": {
     "n": 6,
-    "media": 5.156,
-    "puntuacion": 4.419
+    "media": 5.163,
+    "puntuacion": 4.425
    },
    "faros": {
     "n": 1,
@@ -3301,13 +3314,13 @@
    },
    "agua": {
     "n": 1,
-    "media": 9.847,
-    "puntuacion": 4.923
+    "media": 9.853,
+    "puntuacion": 4.926
    },
    "nz": {
     "n": 1,
-    "media": 1.277,
-    "puntuacion": 0.638
+    "media": 1.285,
+    "puntuacion": 0.642
    },
    "cuanto": {
     "n": 1,
@@ -3393,8 +3406,8 @@
    },
    "temporal|baleares|es": {
     "n": 1,
-    "media": 1.489,
-    "puntuacion": 0.745
+    "media": 1.531,
+    "puntuacion": 0.765
    },
    "sst|galicia-coruna|es": {
     "n": 1,
@@ -3425,8 +3438,8 @@
    },
    "temporal:pico": {
     "n": 2,
-    "media": 5.782,
-    "puntuacion": 3.854
+    "media": 5.802,
+    "puntuacion": 3.868
    },
    "faros:faros": {
     "n": 1,

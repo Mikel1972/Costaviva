@@ -1,8 +1,8 @@
 {
- "generado": "2026-12-30T12:43:15.884Z",
+ "generado": "2026-12-30T22:08:09.930Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 785,
+  "examenes": 791,
   "suspensos": 13
  },
  "suspensos24h": [],
@@ -64,38 +64,11 @@
   },
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 55,
+   "examenes": 58,
    "suspensos": 6,
-   "errorMedio": 0.42,
+   "errorMedio": 0.4,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-26T13:01:16.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-26T13:34:24.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-27T13:01:07.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.6,
-      0.7
-     ],
-     "error": 0.15
-    },
     {
      "fecha": "2026-12-29T13:00:48.000Z",
      "banda": "<0.5",
@@ -113,34 +86,43 @@
       0.4
      ],
      "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:00:40.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:33:47.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T14:05:54.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
     }
    ]
   },
   "bakio": {
    "spot": "bakio",
-   "examenes": 66,
+   "examenes": 68,
    "suspensos": 4,
-   "errorMedio": 0.19,
+   "errorMedio": 0.18,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-18T13:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-19T12:40:02.000Z",
-     "banda": "2-3",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 1.75
-    },
     {
      "fecha": "2026-12-19T13:10:02.000Z",
      "banda": "1-2",
@@ -165,6 +147,24 @@
      "mostrado": [
       7.5,
       7.8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T12:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:10:03.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
      ],
      "error": 0
     }
@@ -487,20 +487,11 @@
   },
   "zarautz": {
    "spot": "zarautz",
-   "examenes": 198,
+   "examenes": 199,
    "suspensos": 0,
    "errorMedio": 0.03,
    "racha": 0,
    "ultimos": [
-    {
-     "fecha": "2026-12-18T09:49:06.246554+00:00",
-     "banda": "0.5-1",
-     "mostrado": [
-      0.5,
-      0.6
-     ],
-     "error": 0
-    },
     {
      "fecha": "2026-12-18T09:49:06.342241+00:00",
      "banda": "0.5-1",
@@ -534,6 +525,15 @@
      "mostrado": [
       0.5,
       0.6
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T14:08:38.643Z",
+     "banda": "0.5-1",
+     "mostrado": [
+      0.6,
+      0.8
      ],
      "error": 0
     }
