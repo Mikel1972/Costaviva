@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T03:08:03.280Z",
+ "actualizado": "2026-12-30T03:37:56.449Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,24 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "alto",
-   "horaISO": "2026-12-24T03:00",
-   "antes": 0.8,
-   "referencia": 0.5,
-   "visto": "2026-12-23T03:37:41.554Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-24T03:00",
-   "antes": 0.2,
-   "referencia": null,
-   "visto": "2026-12-23T03:37:41.554Z"
-  },
   {
    "slug": "zarautz",
    "camara": "zarautz",
