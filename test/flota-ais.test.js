@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { claseEslora, celda, celdaDeFaena, leerMensaje, filasDeFaena, resumenBarco, horaEnPunto, zonasDeFaena, zonasPorDia, diaMadrid, posicionParado, puertoCercano, distanciaKm, cargarPuertos, paradosDeEscucha, grupoTipo, diagnosticoTipos, posicionNavegando, navegandoDeEscucha, PASO_MAR, CAJA, MIN_BARCOS_CELDA, CLASES_ZONA as CLASES } from "../scripts/flota/flota-ais.mjs";
+import { claseEslora, celda, celdaDeFaena, leerMensaje, filasDeFaena, resumenBarco, horaEnPunto, zonasDeFaena, zonasPorDia, diaMadrid, posicionParado, puertoCercano, distanciaKm, cargarPuertos, paradosDeEscucha, grupoTipo, diagnosticoTipos, posicionNavegando, navegandoDeEscucha, PASO_MAR, CAJA, MIN_BARCOS_CELDA, CLASES_ZONA as CLASES, escuchaMuda, avisoServicio } from "../scripts/flota/flota-ais.mjs";
 
 test("clase por eslora (A+B del AIS)", () => {
   assert.equal(claseEslora(10, 8), "<24");
@@ -413,4 +413,25 @@ test("conEspecie: 24h usa el día de hoy (o ayer), «ayer» el de ayer y el hist
   const z = (o) => ({ celda_lat: lat, celda_lon: lon, clase: "todas", n_barcos: 3, especie_probable: null, ...o });
   const r = M.conEspecie([z({ periodo: "24h" }), z({ periodo: "ayer" }), z({ dia: "2026-11-18" })], ventas, lonjas, ahora);
   assert.deepEqual(r.map((x) => x.especie_probable), ["pulpo", "pulpo", "jurel"]);
+});
+
+test("escucha muda: 1 o 2 mensajes en 40 min es un fallo, no «no hay barcos» (23-30/12/2026)", () => {
+  assert.equal(escuchaMuda(0, 40), true);
+  assert.equal(escuchaMuda(1, 40), true);
+  assert.equal(escuchaMuda(2, 40), true);
+  // Las escuchas buenas de noviembre y diciembre: entre 1.005 y 1.818.
+  assert.equal(escuchaMuda(1005, 40), false);
+  assert.equal(escuchaMuda(0, 0.5), true);
+  assert.equal(escuchaMuda(120, 5), false);
+  // main() la comprueba y falla: el vigía solo cuenta las ejecuciones buenas.
+  const codigo = readFileSync(new URL("../scripts/flota/flota-ais.mjs", import.meta.url), "utf8");
+  assert.match(codigo, /if \(escuchaMuda\(mensajes, minutos\)\) \{[\s\S]{0,250}throw new Error/);
+});
+
+test("aviso del servicio en el registro público: sin la clave y nunca un barco", () => {
+  assert.equal(avisoServicio({ aviso: "clave abc123 limitada" }, "abc123"), '{"aviso":"clave *** limitada"}');
+  assert.equal(avisoServicio({ MessageType: "PositionReport", MetaData: { MMSI: 1 } }, "k"), null);
+  assert.equal(avisoServicio({ Message: {} }, "k"), null);
+  assert.equal(avisoServicio(null, "k"), null);
+  assert.ok(avisoServicio({ a: "x".repeat(900) }, "k").length <= 200);
 });
