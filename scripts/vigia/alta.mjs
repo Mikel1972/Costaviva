@@ -30,7 +30,9 @@ import { chromium } from "playwright";
 import {
   WEB, SUPABASE, EMAIL_FALSO, ESPERA_CLIC_MS, ESPERA_EMAIL_MS, LOCALE,
   casos, clasificar, errorPropio, limpiar, tablaResumen, hayFallo, PERFILES,
+  comprobarPliegue, REDIRECCIONES, comprobarRedireccion,
 } from "./alta-logica.mjs";
+import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const MARCA_UA = " CostavivaVigia/1"; // no cuenta como visita (NO_PERSONA de _lib/visitas.js)
@@ -248,6 +250,45 @@ async function probarNavegador(p, capt, vig, obs) {
   obs.respaldo = { pista, google };
 }
 
+// ¿Se ve «Continuar con Google» sin desplazar cuando ya están los datos?
+// Espera a la tarjeta «Hoy en tu zona» (#hoyZona pierde aria-busy o se
+// oculta) y a que la red se calme, +2 s: lo que la empuja hacia abajo.
+async function probarPliegue(p) {
+  await p.waitForFunction(() => {
+    const el = document.getElementById("hoyZona");
+    return !el || el.hidden || el.getAttribute("aria-busy") !== "true";
+  }, null, { timeout: 20000 }).catch(() => {});
+  await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  await espera(2000);
+  const g = botonGoogle(p).first();
+  if (!(await g.count())) return { resultado: "FALLO", detalle: "no hay botón de Google" };
+  const medida = await p.evaluate(() => {
+    scrollTo(0, 0);
+    const el = document.querySelector("#altaGoogle, #btnGoogleAlta");
+    const r = el.getBoundingClientRect();
+    const hoy = document.getElementById("hoyZona");
+    return { bottom: r.bottom + scrollY, alto: innerHeight, visible: r.width > 0 && r.height > 0, sinDatos: !!hoy && hoy.hidden };
+  });
+  if (!medida.visible) return { resultado: "FALLO", detalle: "el botón de Google no se ve" };
+  return comprobarPliegue(medida);
+}
+
+// Portada: GET sin cookies, sin seguir la redirección.
+export async function probarRedirecciones() {
+  const filas = [];
+  for (const caso of REDIRECCIONES) {
+    let resp;
+    try {
+      const r = await fetchConTiempo(WEB + caso.ruta, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" + MARCA_UA } }, TIEMPO.usuario);
+      resp = { estado: r.status, location: r.headers.get("location") };
+    } catch (e) {
+      resp = { error: limpiar(e.message, 80) };
+    }
+    filas.push({ entrada: caso.nombre, navegador: "sin navegador (GET)", prueba: "redireccion", idEntrada: caso.ruta, idPerfil: "-", ...comprobarRedireccion(caso, resp) });
+  }
+  return filas;
+}
+
 // Turnstile de verdad en /login?alta=1: que su script carga y pinta el
 // widget al enviar, y que no hay error de configuración (sitekey, dominio).
 // Un robot no saca token: el envío no sale (y si saliera, se contesta aquí).
@@ -291,6 +332,7 @@ async function unCaso(navegador, caso) {
     if (!obs.cargaError) {
       await abrirAlta(p, entrada);
       if (prueba === "captcha") return { ...fila, ...(await probarCaptcha(p, capt, vig)) };
+      if (prueba === "pliegue") return { ...fila, ...(await probarPliegue(p)) };
       if (prueba === "google") await probarGoogle(p, capt, obs);
       else if (prueba === "email") await probarEmail(p, capt, obs);
       else await probarNavegador(p, capt, vig, obs);
@@ -327,6 +369,11 @@ export async function vigilarAlta({ solo = null, paralelo = 4 } = {}) {
     await Promise.all(Array.from({ length: Math.max(1, paralelo) }, trabajador));
   } finally {
     await navegador.close();
+  }
+  if (!solo) {
+    const red = await probarRedirecciones();
+    for (const f of red) console.log(`${f.resultado.padEnd(5)} ${f.idEntrada} · redirección: ${f.detalle}`);
+    filas.push(...red);
   }
   return filas;
 }

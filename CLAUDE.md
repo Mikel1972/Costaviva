@@ -37,6 +37,16 @@ comprobaciones contra producción:
   contestados en el robot). Lo puro en `scripts/vigia/alta-logica.mjs`. En
   local: `npm i --no-save --no-package-lock playwright@1.56.1`, `npx playwright
   install chromium`, `node scripts/vigia/alta.mjs [--solo entrada,perfil]`.
+- **Google sin desplazar** («pliegue», lo que de verdad se rompió: desde #1063
+  el alta iba debajo de la tarjeta del dato y en `/ig/lubina/costa-vasca`
+  Google acababa en y≈914 de un móvil de 844 px; desde #977 `/` mandaba a
+  /empieza a quien no venía de campaña): en los 5 móviles (todos 390×844) y
+  las 6 entradas tipo /empieza, con la tarjeta «Hoy en tu zona» ya cargada
+  (`#hoyZona` sin `aria-busy` + red en calma + 2 s), el borde inferior de
+  «Continuar con Google» tiene que quedar dentro de la pantalla; si la
+  tarjeta se ocultó porque su dato no llegó, AVISO (la medida no vale). Y la
+  portada, por GET sin cookies: `/` → 302 a /login; `/?utm_source=instagram`
+  → /empieza (#1165).
 - **`scripts/vigia/visitas-sin-altas.mjs`**: 40 visitas o más a /empieza y
   /login (`visitas_publicas`, días UTC desde hace 48 h) y 0 cuentas nuevas en
   `auth.users` = FALLO. Es lo que pilla un alta rota por dentro (Supabase,

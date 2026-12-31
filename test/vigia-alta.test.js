@@ -8,6 +8,7 @@ import {
   ENTRADAS, PERFILES, casos, pruebasDe, clasificar, comprobarAuthorize, comprobarOtp,
   comprobarCambioNavegador, comprobarRespuestaAuthorize, reglaVisitasSinAltas, sumarVisitas, contarAltas,
   desdeVentana, tablaResumen, hayFallo, cuerpoAviso, limpiar, EMAIL_FALSO, SUPABASE, MIN_VISITAS,
+  comprobarPliegue, PANTALLA_MOVIL, REDIRECCIONES, comprobarRedireccion,
 } from "../scripts/vigia/alta-logica.mjs";
 import { onRequest as irDesdeIg } from "../functions/ig.js";
 
@@ -63,9 +64,10 @@ test("cada entrada se prueba en cada navegador: Google, email y, en las apps, «
   const lista = casos();
   for (const e of ENTRADAS) for (const p of PERFILES) {
     const de = lista.filter((c) => c.entrada.id === e.id && c.perfil.id === p.id).map((c) => c.prueba).sort();
-    assert.deepEqual(de, pruebasDe(p).sort(), `${e.id} × ${p.id}`);
+    assert.deepEqual(de, pruebasDe(p, e).sort(), `${e.id} × ${p.id}`);
     assert.ok(de.includes("google") && de.includes("email"));
     assert.equal(de.includes("navegador"), !!p.app, `${p.id}: «Ábrelo en…» solo dentro de una app`);
+    assert.equal(de.includes("pliegue"), p.isMobile && e.pagina === "empieza", `${e.id} × ${p.id}: Google sin desplazar en el móvil`);
   }
 });
 
@@ -202,4 +204,32 @@ test("el robot nunca deja salir el alta: Google y el email se contestan sin lleg
   assert.match(src, /CostavivaVigia/);
   assert.doesNotMatch(src, /\.continue\(\)[^\n]*otp/);
   assert.match(EMAIL_FALSO, /@example\.invalid$/, "dominio reservado");
+});
+
+test("pliegue: en el móvil (390×844) Google tiene que acabar dentro de la pantalla", () => {
+  for (const p of PERFILES.filter((x) => x.isMobile)) assert.deepEqual(p.viewport, PANTALLA_MOVIL, `${p.id} en 390×844`);
+  // Todas las entradas tipo /empieza, incluido el enlace de reel que se rompió.
+  for (const id of ["bio-ig", "reel-zona", "reel-corto", "facebook", "en-bio", "pt-bio"]) {
+    assert.ok(casos().some((c) => c.entrada.id === id && c.prueba === "pliegue"), `${id} con «pliegue»`);
+  }
+  assert.equal(comprobarPliegue({ bottom: 858, alto: 844 }).resultado, "FALLO", "el caso real de #1063");
+  assert.match(comprobarPliegue({ bottom: 858, alto: 844 }).detalle, /y=858/);
+  assert.equal(comprobarPliegue({ bottom: 844, alto: 844 }).resultado, "OK");
+  assert.equal(comprobarPliegue({ bottom: 420.4, alto: 844 }).resultado, "OK");
+  assert.equal(comprobarPliegue({}).resultado, "FALLO");
+  assert.equal(comprobarPliegue({ bottom: 261, alto: 844, sinDatos: true }).resultado, "AVISO", "sin la tarjeta del dato la medida no vale");
+  assert.equal(comprobarPliegue({ bottom: 900, alto: 844, sinDatos: true }).resultado, "FALLO");
+});
+
+test("redirección de la portada: sin campaña al login, con utm_source a /empieza", () => {
+  const [sin, con] = REDIRECCIONES;
+  assert.equal(sin.ruta, "/"); assert.equal(sin.destino, "/login");
+  assert.match(con.ruta, /utm_source=/); assert.equal(con.destino, "/empieza");
+  assert.equal(comprobarRedireccion(sin, { estado: 302, location: "https://costaviva.org/login" }).resultado, "OK");
+  assert.equal(comprobarRedireccion(sin, { estado: 302, location: "/login.html" }).resultado, "OK");
+  assert.equal(comprobarRedireccion(sin, { estado: 302, location: "https://costaviva.org/empieza" }).resultado, "FALLO", "lo de #977");
+  assert.equal(comprobarRedireccion(con, { estado: 302, location: "/empieza?utm_source=instagram" }).resultado, "OK");
+  assert.equal(comprobarRedireccion(sin, { estado: 200 }).resultado, "FALLO");
+  assert.equal(comprobarRedireccion(sin, { estado: 302, location: "https://evil.example/login" }).resultado, "FALLO");
+  assert.equal(comprobarRedireccion(sin, { error: "timeout" }).resultado, "FALLO");
 });

@@ -37,7 +37,8 @@ export const ENTRADAS = [
 ];
 
 const MOVIL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
-const ANDROID = { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 };
+// Los teléfonos, todos en 390×844 (ver PANTALLA_MOVIL).
+const ANDROID = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 };
 // User agents reales de cada navegador (los de las apps, como los manda
 // Instagram o Facebook en su navegador de dentro).
 export const PERFILES = [
@@ -71,16 +72,52 @@ export const LOCALE = { es: "es-ES", en: "en-NZ", pt: "pt-PT" };
 
 // Las pruebas de cada caso: Google siempre, el email siempre y, dentro de una
 // app de móvil, el «Ábrelo en Safari/Chrome».
-export function pruebasDe(perfil) {
+// Y, en el móvil y en las páginas tipo /empieza, que «Continuar con Google» se
+// vea sin desplazar cuando ya han cargado los datos («pliegue»): lo que de
+// verdad se rompió (#1063: el alta debajo de la tarjeta del dato, Google en
+// y≈858 en un móvil de 844 px con /ig/lubina/costa-vasca).
+export function pruebasDe(perfil, entrada = null) {
   const p = ["google", "email"];
   if (perfil.app && perfil.so !== "otro") p.push("navegador");
+  if (perfil.isMobile && entrada?.pagina === "empieza") p.push("pliegue");
   return p;
 }
 
 export function casos(entradas = ENTRADAS, perfiles = PERFILES) {
   const out = [];
-  for (const entrada of entradas) for (const perfil of perfiles) for (const prueba of pruebasDe(perfil)) out.push({ entrada, perfil, prueba });
+  for (const entrada of entradas) for (const perfil of perfiles) for (const prueba of pruebasDe(perfil, entrada)) out.push({ entrada, perfil, prueba });
   return out;
+}
+
+// Los teléfonos se miden en 390×844 (iPhone 14/15), el más común entre las
+// visitas de los reels: si Google se ve ahí, se ve en casi todos.
+export const PANTALLA_MOVIL = { width: 390, height: 844 };
+
+// { bottom, alto } en px (getBoundingClientRect sin desplazar); sinDatos: la
+// tarjeta «Hoy en tu zona» se ocultó porque su dato no llegó (con ella fuera,
+// Google sube y la medida no vale: AVISO, no OK).
+export function comprobarPliegue({ bottom, alto, sinDatos = false } = {}) {
+  if (!Number.isFinite(bottom) || !Number.isFinite(alto)) return { resultado: "FALLO", detalle: "no se pudo medir dónde queda «Continuar con Google»" };
+  const b = Math.round(bottom);
+  if (b > alto) return { resultado: "FALLO", detalle: `«Continuar con Google» acaba en y=${b} px y la pantalla mide ${alto}: no se ve sin desplazar` };
+  if (sinDatos) return { resultado: "AVISO", detalle: `la tarjeta del dato no cargó (oculta): Google en y=${b}, pero con el dato podría quedar fuera` };
+  return { resultado: "OK", detalle: `Google se ve sin desplazar (acaba en y=${b} de ${alto} px)` };
+}
+
+// Portada: quien llega sin campaña va al login (las cuentas que vuelven) y
+// quien llega de un enlace con utm_source, a /empieza (#1165, 2026-12-31).
+export const REDIRECCIONES = [
+  { nombre: "Portada sin campaña (/)", ruta: "/", destino: "/login" },
+  { nombre: "Portada con utm_source (/?utm_source=instagram)", ruta: "/?utm_source=instagram", destino: "/empieza" },
+];
+export function comprobarRedireccion(caso, { estado, location, error } = {}) {
+  if (error) return { resultado: "FALLO", detalle: `no contesta (${error})` };
+  if (![301, 302, 303, 307, 308].includes(estado)) return { resultado: "FALLO", detalle: `HTTP ${estado}, no redirige a ${caso.destino}` };
+  let p;
+  try { p = new URL(location, WEB); } catch { return { resultado: "FALLO", detalle: "redirige a una URL ilegible" }; }
+  if (!esWeb(p.href)) return { resultado: "FALLO", detalle: `redirige fuera de costaviva.org (${p.hostname})` };
+  if (p.pathname.replace(/\.html$/, "") !== caso.destino) return { resultado: "FALLO", detalle: `redirige a ${p.pathname}, no a ${caso.destino}` };
+  return { resultado: "OK", detalle: `${estado} a ${p.pathname}` };
 }
 
 const esWeb = (u) => { try { const x = new URL(u); return x.protocol === "https:" && (x.hostname === "costaviva.org" || x.hostname === "www.costaviva.org"); } catch { return false; } };
@@ -204,7 +241,7 @@ export function clasificar(obs) {
   if (!obs.respaldo?.pista) return { resultado: "AVISO", detalle: `${c.motivo}; sin la pista «pulsa ··· → Abrir en el navegador»${extra}` };
   return { resultado: obs.errores?.length ? "AVISO" : "OK", detalle: `${c.motivo}; si no abre, pista y Google siguen ahí${extra}` };
 }
-export const NOMBRE_PRUEBA = { google: "Google", email: "email", navegador: "«Ábrelo en el navegador»" };
+export const NOMBRE_PRUEBA = { google: "Google", email: "email", navegador: "«Ábrelo en el navegador»", pliegue: "Google sin desplazar", redireccion: "redirección" };
 
 // Errores propios que cuentan: solo de costaviva.org (los de terceros, como
 // Turnstile o la analítica de Cloudflare, no son nuestros).
