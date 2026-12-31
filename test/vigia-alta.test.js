@@ -99,7 +99,7 @@ test("email: POST /otp con el email escrito, create_user, CAPTCHA, aceptación y
   assert.equal(comprobarOtp(con({ url: `${SUPABASE}/auth/v1/otp` })).ok, false, "sin redirect_to");
   assert.equal(comprobarOtp(con({ url: `${SUPABASE}/auth/v1/otp?redirect_to=https%3A%2F%2Fevil.example%2F` })).ok, false);
   // Nunca devuelve el email.
-  for (const c of [OTP_OK, con({ cuerpo: { email: "persona@gmail.com" } })]) assert.doesNotMatch(comprobarOtp(c).motivo, /@/);
+  for (const c of [OTP_OK, con({ cuerpo: { email: "persona@ejemplo.test" } })]) assert.doesNotMatch(comprobarOtp(c).motivo, /@/);
 });
 
 test("«Ábrelo en…»: x-safari-https en iPhone, intent:// en Android, siempre a costaviva.org", () => {
@@ -172,7 +172,7 @@ test("resumen y aviso: tabla en español, lo roto primero, sin emails ni tokens"
   assert.match(aviso, /Instagram iPhone/);
   assert.match(aviso, /120 visitas/);
   assert.match(cuerpoAviso({ alta: null, visitas: null, runUrl: "" }), /no llegó a ejecutarse/);
-  assert.equal(limpiar("fallo de persona@gmail.com con eyJhbGciOi.eyJzdWIi.abc en https://x.org/a?token=1"), "fallo de [email] con [jwt] en https://x.org/a");
+  assert.equal(limpiar("fallo de persona@ejemplo.test con eyJhbGciOi.eyJzdWIi.abc en https://x.org/a?token=1"), "fallo de [email] con [jwt] en https://x.org/a");
 });
 
 test("workflow: diario, a mano, pausa, sin Dependabot, misma Playwright que navegador.yml y sin emails", () => {
