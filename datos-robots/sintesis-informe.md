@@ -1,17 +1,17 @@
-<!-- SINTESIS fecha=2026-12-30 hasta_commit=64d2276c1a5c5d0cc726a09fd8944fd8ebdea45d -->
+<!-- SINTESIS fecha=2026-12-31 hasta_commit=5fef4cd85ce705932e3832963e857cb958e5173b -->
 
 ## 🛠 Trabajo interno (calibración y datos)
-Hoy hubo dos pasadas, sin cambios de código ni de spots. El robot de cámaras caídas encontró Getaria y Orio sin señal (los streams de la Diputación dan 404 hoy, aunque Hondarribia, Zurriola, Zarautz y Deba responden; Getaria conserva la imagen de reserva de detectia.net). Alboraya y Benidorm siguen en 404 (5.ª pasada): el dueño parece haber dejado de publicarlas, y no se buscó sustituta. Siguen en rojo, sin tocar: Westport y Windy 1232544942, Nerja (dos directos de YouTube sin emisión) y Mundaka (avería, en reserva).
+Hoy solo dejó entrada el robot de cámaras caídas (05:45 UTC, datos frescos de las 03:08Z). En rojo: benidorm y alboraya (origen 404, sexta pasada seguida; el dueño no publica ya esas imágenes), getaria y orio (streams GIP en 404 mientras zarautz da 200), Westport y una cámara de Windy, nerja-balcon y nerja-burriana (YouTube sin directo), pasaia/bakio (noche) y mundaka (en reserva). El aviso de ext-nz-sails-ashore fue un falso positivo puntual (su imagen hoy da 200). No se tocó ninguna; quedan pendientes sustitutas para Patacona y Benidorm Levante, y Nerja.
 **Cámaras nuevas encontradas:** 0
-**Términos de búsqueda:** no se probaron términos nuevos; se revisaron las 7 candidatas de Windy en Portugal (centro y norte), que siguen respondiendo 200, pero no se integraron porque la pasada es de noche y no se puede comprobar con la imagen que el mar se lea. Propone lanzar esa zona a mediodía UTC. No se menciona ningún tipo de dueño nuevo.
+**Términos de búsqueda:** no consta ninguno probado en este texto; sin novedades sobre tipos de dueño.
 
 ## 🧪 Experiencia de usuario y patrones de uso
-**Robot de experiencia de usuario:** no le tocaba pasar hoy (corre los lunes); sin entrada suya.
-**Robot de patrones de uso:** no le tocaba pasar esta semana (sábados); sin entrada nueva.
+**Robot de experiencia de usuario:** no le tocaba pasar hoy (no hay entrada suya).
+**Robot de patrones de uso:** no le tocaba pasar esta semana.
 
 ## 🔎 Trabajo externo (investigación de contenido)
-Hoy el robot buscador de fuentes miró cámaras de Portugal y no hizo investigación de buenas prácticas de otras apps ni de estudios institucionales.
-**Robot de especies:** no le tocaba pasar hoy (corre los jueves).
+No hay entradas nuevas sobre buenas prácticas de otras apps ni estudios institucionales.
+**Robot de especies:** pasó hoy (jueves, 05:50 UTC). En la rama robot/especies-2026-12-31 cambió una sola ficha: nz-butterfish pasa a sustrato "roca" (costa rocosa con algas, 0–20 m), con fuente de Fisheries NZ. Blue moki no se toca porque cambia de fondo según la edad. Quedan 10 especies de NZ sin sustrato; la siguiente será blue cod.
 
 ## 🆕 Nuevas fuentes encontradas, pendientes de validar
-Ninguna fuente nueva desde la última síntesis. Las 7 candidatas de Windy en Portugal ya estaban en la cola y siguen pendientes de verificar con luz de día. Nazaré–Norte lleva el logo de MEO Beachcam y Matosinhos es de Surftotal, así que habría que revisar su atribución antes de integrarlas.
+Ninguna fuente nueva desde la última síntesis.
