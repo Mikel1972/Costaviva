@@ -201,3 +201,12 @@
 {"fecha":"2026-12-31T09:39:58.516Z","camara":"hondarribia","spot":"hondarribia","altura":[0.5,0.6],"fuente":"modelo"}
 {"fecha":"2026-12-31T09:39:58.516Z","camara":"nz-aramoana","spot":"nz-aramoana","altura":[0.2,0.3],"fuente":"modelo"}
 {"fecha":"2026-12-31T09:39:58.516Z","camara":"nz-riverton","spot":"nz-riverton","altura":[0.4,0.5],"fuente":"modelo_corregido_camara"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"sopelana","spot":"sopelana","altura":[1.6,1.9],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"mutriku","spot":"mutriku","altura":[3.2,3.5],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"deba","spot":"deba","altura":[0.6,0.7],"fuente":"camara"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"zumaia","spot":"zumaia","altura":[1,1.2],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"zarautz","spot":"zarautz","altura":[0.7,0.8],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"donostia","spot":"donostia","altura":[4.9,5.2],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"hondarribia","spot":"hondarribia","altura":[0.5,0.6],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"nz-aramoana","spot":"nz-aramoana","altura":[0.2,0.3],"fuente":"modelo"}
+{"fecha":"2026-12-31T10:10:06.140Z","camara":"nz-riverton","spot":"nz-riverton","altura":[0.4,0.5],"fuente":"modelo_corregido_camara"}
