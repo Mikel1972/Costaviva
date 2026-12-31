@@ -19579,6 +19579,17 @@
     ],
     "verificado": true
    },
+   "sustrato": {
+    "preferido": [
+     "roca"
+    ],
+    "valor": "Costa rocosa con bosques de algas en aguas algo agitadas, de 0 a 20 m (MPI, ficha de butterfish).",
+    "fuentes": [
+     "mpi_but"
+    ],
+    "verificado": true,
+    "nota": "2026-12-31, robot buscador de fuentes. Resumen de pesquería de Fisheries NZ (mpi.govt.nz/dmsdocument/57340/direct): vive en costas rocosas entre algas; la pesca comercial es con redes en bosques de kelp."
+   },
    "modalidades": {
     "costa": {
      "aplica": false,
