@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T01:58:22.419Z",
+ "actualizado": "2026-12-31T13:11:09.730Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -2406,17 +2406,17 @@
     }
    },
    "medidas": {
-    "reproducciones": 439,
-    "alcance": 365,
+    "reproducciones": 446,
+    "alcance": 371,
     "guardados": 1,
     "compartidos": 0,
     "interacciones": 6,
-    "visionado_medio_ms": 7712,
+    "visionado_medio_ms": 7722,
     "seguidores": null
    },
-   "medidoEn": "2026-12-31T01:58:22.419Z",
-   "edadHoras": 159,
-   "final": false,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 170,
+   "final": true,
    "formato": "vacia",
    "zona": "cap-de-creus",
    "idioma": "es",
@@ -2433,7 +2433,7 @@
    "duracionS": 33,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.274,
+    "tasaGuardados": 0.27,
     "retencion": 0.234
    }
   },
@@ -2471,16 +2471,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 28655,
-    "alcance": 23236,
+    "reproducciones": 28730,
+    "alcance": 23246,
     "guardados": 70,
-    "compartidos": 232,
-    "interacciones": 495,
-    "visionado_medio_ms": 13788,
+    "compartidos": 233,
+    "interacciones": 496,
+    "visionado_medio_ms": 13781,
     "seguidores": null
    },
-   "medidoEn": "2026-12-30T12:55:08.327Z",
-   "edadHoras": 113,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 137,
    "final": false,
    "formato": "agua",
    "zona": null,
@@ -2497,7 +2497,7 @@
    },
    "duracionS": null,
    "derivadas": {
-    "tasaCompartidos": 0.998,
+    "tasaCompartidos": 1.002,
     "tasaGuardados": 0.301,
     "retencion": null
    }
@@ -2544,8 +2544,8 @@
     "visionado_medio_ms": 5524,
     "seguidores": null
    },
-   "medidoEn": "2026-12-30T12:55:08.327Z",
-   "edadHoras": 112,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 136,
    "final": false,
    "formato": "vacia",
    "zona": "nz-wellington",
@@ -2674,8 +2674,8 @@
     "visionado_medio_ms": 4975,
     "seguidores": null
    },
-   "medidoEn": "2026-12-30T02:17:33.017Z",
-   "edadHoras": 77,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 112,
    "final": false,
    "formato": "especie",
    "zona": null,
@@ -2731,16 +2731,16 @@
     }
    },
    "medidas": {
-    "reproducciones": 2023,
-    "alcance": 1756,
+    "reproducciones": 2049,
+    "alcance": 1782,
     "guardados": 4,
     "compartidos": 0,
-    "interacciones": 22,
-    "visionado_medio_ms": 12870,
+    "interacciones": 23,
+    "visionado_medio_ms": 13352,
     "seguidores": null
    },
-   "medidoEn": "2026-12-30T12:55:08.327Z",
-   "edadHoras": 77,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 101,
    "final": false,
    "formato": "calamar",
    "zona": null,
@@ -2758,7 +2758,7 @@
    "duracionS": null,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.228,
+    "tasaGuardados": 0.224,
     "retencion": null
    }
   },
@@ -2910,19 +2910,32 @@
      "tasaCompartidos": 0,
      "tasaGuardados": 0.231,
      "retencion": null
+    },
+    "h72": {
+     "reproducciones": 1663,
+     "alcance": 1333,
+     "guardados": 3,
+     "compartidos": 0,
+     "interacciones": 15,
+     "visionado_medio_ms": 9439,
+     "seguidores": null,
+     "edadHoras": 75,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.225,
+     "retencion": null
     }
    },
    "medidas": {
-    "reproducciones": 1646,
-    "alcance": 1324,
+    "reproducciones": 1663,
+    "alcance": 1333,
     "guardados": 3,
     "compartidos": 0,
     "interacciones": 15,
-    "visionado_medio_ms": 9427,
+    "visionado_medio_ms": 9439,
     "seguidores": null
    },
-   "medidoEn": "2026-12-31T01:58:22.419Z",
-   "edadHoras": 64,
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 75,
    "final": false,
    "formato": "cuanto",
    "zona": null,
@@ -2940,7 +2953,7 @@
    "duracionS": null,
    "derivadas": {
     "tasaCompartidos": 0,
-    "tasaGuardados": 0.227,
+    "tasaGuardados": 0.225,
     "retencion": null
    }
   },
@@ -3227,11 +3240,11 @@
    },
    {
     "campana": "20261227-reel-vacia-cap-de-creus",
-    "puntuacion": 2.394
+    "puntuacion": 2.418
    },
    {
     "campana": "20261225-reel-agua-dulce-costa-vasca",
-    "puntuacion": 9.81
+    "puntuacion": 9.813
    },
    {
     "campana": "20261216-reel-datos-vacia-nz-wellington",
@@ -3247,7 +3260,7 @@
    },
    {
     "campana": "20261227-reel-calamar-colores",
-    "puntuacion": 5.943
+    "puntuacion": 5.988
    },
    {
     "campana": "20261227-reel-datos-temporal-baleares",
@@ -3259,7 +3272,7 @@
    },
    {
     "campana": "20261228-reel-cuanto-mide-ola",
-    "puntuacion": 5.422
+    "puntuacion": 5.438
    },
    {
     "campana": "20261229-reel-especie-lubina-marea",
@@ -3321,8 +3334,8 @@
    },
    "calamar": {
     "n": 2,
-    "media": 3.165,
-    "puntuacion": 2.11
+    "media": 3.187,
+    "puntuacion": 2.125
    },
    "galicia": {
     "n": 1,
@@ -3371,8 +3384,8 @@
    },
    "vacia": {
     "n": 7,
-    "media": 4.063,
-    "puntuacion": 3.555
+    "media": 4.067,
+    "puntuacion": 3.558
    },
    "hauraki": {
     "n": 1,
@@ -3396,8 +3409,8 @@
    },
    "agua": {
     "n": 1,
-    "media": 9.81,
-    "puntuacion": 4.905
+    "media": 9.813,
+    "puntuacion": 4.907
    },
    "nz": {
     "n": 1,
@@ -3406,8 +3419,8 @@
    },
    "cuanto": {
     "n": 1,
-    "media": 5.422,
-    "puntuacion": 2.711
+    "media": 5.438,
+    "puntuacion": 2.719
    },
    "frentes": {
     "n": 1,
@@ -3478,8 +3491,8 @@
    },
    "vacia|cap-de-creus|es": {
     "n": 1,
-    "media": 2.394,
-    "puntuacion": 1.197
+    "media": 2.418,
+    "puntuacion": 1.209
    },
    "vacia|nz-wellington|en": {
     "n": 1,
@@ -3515,8 +3528,8 @@
    },
    "vacia:vaciar": {
     "n": 6,
-    "media": 5.241,
-    "puntuacion": 4.492
+    "media": 5.245,
+    "puntuacion": 4.495
    },
    "temporal:pico": {
     "n": 2,

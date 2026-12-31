@@ -6,6 +6,58 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
+
+El 19/12 el alta se rompió sin avisar: días con 0 altas mientras /empieza
+recibía cientos de visitas de los reels. `vigia-alta.yml` (06:37 UTC y a
+mano; sin IA ni API de pago; `AUTOMATION_PAUSED`; sin Dependabot) hace dos
+comprobaciones contra producción:
+
+- **`scripts/vigia/alta.mjs`** (Playwright 1.56.1, como `navegador.yml`): 10
+  entradas (`/ig`, reel con zona, `/ig/lubina/costa-vasca`, Facebook, `/login`,
+  `/login?alta=1`, `/nz` y `/login?alta=1&lang=en`, `/pt` y `…&lang=pt`) × 6
+  navegadores (Instagram Android e iPhone, Facebook Android, Chrome Android,
+  Safari iPhone, Chrome ordenador, con sus user agents reales). En cada una
+  pulsa como una persona (en `/login`, «Crear cuenta» primero):
+  «Continuar con Google» → tiene que salir a `/auth/v1/authorize` de nuestro
+  Supabase con `provider=google` y vuelta a costaviva.org, y Supabase tiene que
+  contestar 302 a accounts.google.com (un GET sin seguir la redirección, una
+  vez por URL; Google nunca se abre); «Continuar con mi email» con
+  `vigia@example.invalid` → el `POST /auth/v1/otp` (email, `create_user`,
+  CAPTCHA, aceptación, `redirect_to`) **se contesta en el robot y nunca llega a
+  Supabase** (ni cuenta ni email) y tiene que salir «Revisa tu email»; dentro
+  de las apps, «Ábrelo en Safari/Chrome» → `x-safari-https://` o `intent://`
+  bien formado, la pista y un Google que sigue funcionando. Un clic sin
+  efecto en 8 s, un botón que no se ve o está desactivado = FALLO; errores
+  de JS o ficheros propios que no cargan = AVISO. El CAPTCHA no da token a un
+  robot: en esas pruebas se simula, y aparte (una por navegador, en
+  `/login?alta=1`) se mira que el Turnstile de verdad carga y se pinta sin
+  error de sitekey/dominio. Las visitas del robot no cuentan (cookie
+  `cv_interno=1`, `CostavivaVigia` en el UA, `/contar-visita` y `/api/errores`
+  contestados en el robot). Lo puro en `scripts/vigia/alta-logica.mjs`. En
+  local: `npm i --no-save --no-package-lock playwright@1.56.1`, `npx playwright
+  install chromium`, `node scripts/vigia/alta.mjs [--solo entrada,perfil]`.
+- **Google sin desplazar** («pliegue», lo que de verdad se rompió: desde #1063
+  el alta iba debajo de la tarjeta del dato y en `/ig/lubina/costa-vasca`
+  Google acababa en y≈914 de un móvil de 844 px; desde #977 `/` mandaba a
+  /empieza a quien no venía de campaña): en los 5 móviles (todos 390×844) y
+  las 6 entradas tipo /empieza, con la tarjeta «Hoy en tu zona» ya cargada
+  (`#hoyZona` sin `aria-busy` + red en calma + 2 s), el borde inferior de
+  «Continuar con Google» tiene que quedar dentro de la pantalla; si la
+  tarjeta se ocultó porque su dato no llegó, AVISO (la medida no vale). Y la
+  portada, por GET sin cookies: `/` → 302 a /login; `/?utm_source=instagram`
+  → /empieza (#1165).
+- **`scripts/vigia/visitas-sin-altas.mjs`**: 40 visitas o más a /empieza y
+  /login (`visitas_publicas`, días UTC desde hace 48 h) y 0 cuentas nuevas en
+  `auth.users` = FALLO. Es lo que pilla un alta rota por dentro (Supabase,
+  CAPTCHA de verdad, el email que no llega) que el navegador no puede ver sin
+  dar de alta a alguien. Solo los dos números en el log.
+- **Aviso**: Issue «Vigía del alta: el alta falla» (como
+  `aviso-token-programador.yml`; le llega a Mikel por email), un comentario
+  cada día que siga fallando, y se cierra solo el primer día que todo va bien.
+  Solo textos limpios (`limpiar()`): el repo es público.
+- Tests: `test/vigia-alta.test.js` (tests.yml).
+
 ## El dato de tu spot: email del día 12 de la prueba (2026-12-25, Mikel: «Monta el email con el dato de su spot»; APAGADO hasta que lo encienda)
 
 De las 33 cuentas que acaban la prueba entre el 26/12 y el 5/1, 0 suscritas:

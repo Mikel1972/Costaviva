@@ -1,121 +1,13 @@
 {
- "generado": "2026-12-31T13:00:16.004Z",
+ "generado": "2026-12-31T23:08:38.043Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 791,
+  "examenes": 789,
   "suspensos": 13
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
-  "castrourdiales": {
-   "spot": "castrourdiales",
-   "examenes": 58,
-   "suspensos": 6,
-   "errorMedio": 0.4,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-29T13:00:48.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-29T13:35:56.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T13:00:40.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T13:33:47.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T14:05:54.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.3
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "nz-riverton": {
-   "spot": "nz-riverton",
-   "examenes": 28,
-   "suspensos": 0,
-   "errorMedio": 0.02,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-28T22:32:12.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.4,
-      0.5
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-29T22:02:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-29T22:32:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-29T23:02:13.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T22:02:14.000Z",
-     "banda": "<0.5",
-     "mostrado": [
-      0.3,
-      0.4
-     ],
-     "error": 0
-    }
-   ]
-  },
   "bakio": {
    "spot": "bakio",
    "examenes": 68,
@@ -165,6 +57,60 @@
      "mostrado": [
       0.9,
       1.1
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "castrourdiales": {
+   "spot": "castrourdiales",
+   "examenes": 57,
+   "suspensos": 6,
+   "errorMedio": 0.4,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-29T13:00:48.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-29T13:35:56.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:00:40.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:33:47.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T14:05:54.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.3
      ],
      "error": 0
     }
@@ -588,6 +534,60 @@
      "mostrado": [
       0.5,
       0.6
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "nz-riverton": {
+   "spot": "nz-riverton",
+   "examenes": 27,
+   "suspensos": 0,
+   "errorMedio": 0.02,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-28T22:32:12.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.4,
+      0.5
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-29T22:02:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-29T22:32:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-29T23:02:13.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T22:02:14.000Z",
+     "banda": "<0.5",
+     "mostrado": [
+      0.3,
+      0.4
      ],
      "error": 0
     }

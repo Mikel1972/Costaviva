@@ -299,6 +299,7 @@
     },
     {
       "id": "seo-20-paginas",
+      "nombre": "20 páginas con más recorrido en Google (12/12)",
       "fecha": "2026-12-12",
       "hasta": "2027-01-02",
       "titulo": "Las ~20 páginas con más recorrido de Search Console (posición 4-20 en sus búsquedas, impresiones de verdad y casi ningún clic; Mikel: «tendríamos que estar en 70-80 clics a la semana»): Aprende (es/en/pt) con preguntas frecuentes con la redacción de lo buscado («What is a circle hook?», «How do you clean a fishing rod and reel?», «Como fazer o nó FG passo a passo?»…), respuestas solo con los campos de la ficha y su FAQPage, y en los materiales el paso a paso que ya estaba en los datos y no salía (abierto, con HowTo) y el primer apartado abierto; fichas de especie (es/en/pt) con la respuesta a «dónde se pesca X» encima de los spots (modalidades, «no desde costa» solo si el dato lo dice, zonas), el nombre español en en/pt («In Spanish it is called “chopa”») y «Se pesca desde embarcación» en vez de «Se pesca embarcación»; mareas de España y Portugal en en/pt con la tabla de todas las pleamares y bajamares de hoy y mañana y sus preguntas con FAQPage (como ya tenía /mareas en español); «Lo más buscado» de 8 a 16 enlaces, con estas páginas primero y el texto como se busca. Títulos, descripciones y h1 sin cambios. Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (su título y descripción los mide mareas-nz-kawakawa-ctr)",
@@ -318,6 +319,7 @@
     },
     {
       "id": "vacia-el-mar",
+      "nombre": "Páginas de «Vacía el mar» (12/12)",
       "fecha": "2026-12-12",
       "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
       "pr": [],
@@ -325,6 +327,7 @@
     },
     {
       "id": "nz-mareas-clics",
+      "nombre": "Mareas de Nueva Zelanda: título y tabla de 7 días (14/12)",
       "fecha": "2026-12-14",
       "hasta": "2026-12-28",
       "titulo": "Mareas de NZ para que Google traiga clics y altas (en/es/pt, plantillas comunes; Kawakawa Bay en posición ~10 con 374 impresiones y 0 clics en 28 días): título en inglés «<lugar> tides: today, tomorrow & 7-day high & low tide times» (si no cabe en 70, «… tides today & tomorrow: high & low tide times», «… tides today, tomorrow & next 7 days» o «… tides today & tomorrow»); h1 en inglés «<lugar> tide times today and tomorrow» (es/pt sin cambios); descripción con la tabla de 7 días; la frase de debajo del h1 con la fecha de hoy («Tides at Kawakawa Bay today (Monday, 14 December): …»); tabla nueva «<lugar> tide times for the next 7 days» (LINZ) detrás de la de hoy y mañana; pregunta frecuente «Where do the <lugar> tide times come from?» (puerto de LINZ y distancia) en la FAQPage; «Tides at nearby spots» con km y también los pueblos; botones de /en/tides/nz-* y /en/spots/nz-* a /empieza?lang=en con utm_campaign seo-nz-tides / seo-nz-spots (antes /login?alta=1 sin idioma ni origen) y el middleware añade la fuente y el medio también en /en/ y /pt/",
@@ -339,6 +342,7 @@
     },
     {
       "id": "legales-es-en-pt",
+      "nombre": "Páginas legales en es/en/pt (17/12)",
       "fecha": "2026-12-17",
       "titulo": "Privacidad, términos y cookies en es/en/pt (nuevas /cookies, /en/privacy, /en/terms, /en/cookies, /pt/privacidade, /pt/termos y /pt/cookies; 301 desde /en/privacidad y /pt/privacidad) y las tres enlazadas en el pie de todas las páginas públicas",
       "pr": [],
@@ -348,6 +352,7 @@
     },
     {
       "id": "titulos-gsc-dic",
+      "nombre": "Títulos de 28 páginas de mareas y especies (24/12)",
       "fecha": "2026-12-24",
       "hasta": "2027-01-14",
       "titulo": "Título (60 caracteres o menos, con lo que se busca delante: «Mareas Plentzia hoy: tabla de pleamar y bajamar», «Lenguado: dónde se pesca, temporada, cebos y talla mínima», «Uni knot: how to tie it…») y descripción (155 o menos, que responde a la búsqueda, sin horas ni valores) en 28 páginas de España y Portugal (es/en/pt) con impresiones en posición <= 15 y 0 clics: 7 mareas en español, 2 marés en portugués, 4 spots o regiones, 7 fichas de especie y 8 de Aprende. H1 y contenido sin cambios. Se enciende sola el 24/12 (functions/_lib/seo/titulos-gsc-dic.js). Fuera: las de seo-20-paginas (hasta el 2/1) y titulos-a-un-paso-9dic, y todo lo de NZ y EE. UU.",
@@ -370,6 +375,7 @@
     },
     {
       "id": "titulos-gsc-31dic",
+      "nombre": "Títulos pāua y golfo de Cádiz (31/12)",
       "fecha": "2026-12-31",
       "hasta": "2027-01-14",
       "titulo": "Mikel 31/12 («saca la lista y reescríbelos»): de las páginas con más impresiones, las que no están ya en una medida abierta (seo-20-paginas hasta 2/1, titulos-gsc-dic hasta 14/1) y tienen algo que arreglar. Pāua NZ: el título repetía el nombre maorí («Pāua (blackfoot) (Pāua)») y se busca «is paua and abalone the same» → «Pāua (blackfoot) (NZ abalone)…»; el resto de especies NZ sin el nombre repetido. Golfo de Cádiz (región): título y descripción con «el golfo de Cádiz» y «de Huelva a Cádiz» («golfo de cadiz pesca», posición ~19). Las mareas de NZ no se tocan: nz-mareas-clics (14/12) cambió su título y el CTR siguió en 0,42–0,44 %; allí la palanca es la posición, no el título.",

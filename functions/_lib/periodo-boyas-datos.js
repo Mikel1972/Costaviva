@@ -1,10 +1,10 @@
 // Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.
 export default {
- "generado": "2026-12-30T14:41:15.379Z",
+ "generado": "2026-12-31T14:51:56.272Z",
  "dias": 9,
  "global": {
   "pico": null,
-  "medio": 1.232
+  "medio": 1.21
  },
  "boyas": [
   {
@@ -12,25 +12,25 @@ export default {
    "nombre": "Gijón",
    "lat": 43.62,
    "lon": -5.66,
-   "n": 199,
+   "n": 195,
    "pico": null,
-   "medio": 1.195
+   "medio": 1.203
   },
   {
    "codigo": 1101,
    "nombre": "Pasaia II",
    "lat": 43.36,
    "lon": -1.89,
-   "n": 216,
+   "n": 217,
    "pico": null,
-   "medio": 1.269
+   "medio": 1.273
   },
   {
    "codigo": 1103,
    "nombre": "AP Bilbao",
    "lat": 43.4,
    "lon": -3.13,
-   "n": 214,
+   "n": 213,
    "pico": null,
    "medio": 1.232
   },
@@ -39,27 +39,27 @@ export default {
    "nombre": "Langosteira (A Coruña)",
    "lat": 43.35,
    "lon": -8.56,
-   "n": 216,
+   "n": 217,
    "pico": null,
-   "medio": 1.271
+   "medio": 1.282
   },
   {
    "codigo": 1414,
    "nombre": "Las Palmas Este",
    "lat": 28.05,
    "lon": -15.39,
-   "n": 215,
+   "n": 217,
    "pico": null,
-   "medio": 1.148
+   "medio": 1.164
   },
   {
    "codigo": 1421,
    "nombre": "Sta. Cruz de Tenerife",
    "lat": 28.46,
    "lon": -16.23,
-   "n": 217,
+   "n": 216,
    "pico": null,
-   "medio": 1.367
+   "medio": 1.403
   },
   {
    "codigo": 1500,
@@ -68,16 +68,16 @@ export default {
    "lon": -5.59,
    "n": 217,
    "pico": null,
-   "medio": 0.603
+   "medio": 0.521
   },
   {
    "codigo": 1504,
    "nombre": "Algeciras-Pta. Carnero",
    "lat": 36.07,
    "lon": -5.42,
-   "n": 215,
+   "n": 216,
    "pico": null,
-   "medio": 1.15
+   "medio": 1.106
   },
   {
    "codigo": 1512,
@@ -86,25 +86,25 @@ export default {
    "lon": -5.33,
    "n": 216,
    "pico": null,
-   "medio": 1.124
+   "medio": 1.038
   },
   {
    "codigo": 1514,
    "nombre": "Málaga",
    "lat": 36.69,
    "lon": -4.42,
-   "n": 207,
+   "n": 209,
    "pico": null,
-   "medio": 1.214
+   "medio": 1.19
   },
   {
    "codigo": 1712,
    "nombre": "Tarragona",
    "lat": 41.07,
    "lon": 1.19,
-   "n": 217,
+   "n": 216,
    "pico": null,
-   "medio": 1.458
+   "medio": 1.462
   },
   {
    "codigo": 1731,
@@ -113,7 +113,7 @@ export default {
    "lon": 2.2,
    "n": 217,
    "pico": null,
-   "medio": 1.333
+   "medio": 1.327
   },
   {
    "codigo": 2136,
@@ -122,7 +122,7 @@ export default {
    "lon": -3.04,
    "n": 216,
    "pico": null,
-   "medio": 1.289
+   "medio": 1.291
   },
   {
    "codigo": 2242,
@@ -131,7 +131,7 @@ export default {
    "lon": -6.16,
    "n": 213,
    "pico": null,
-   "medio": 1.234
+   "medio": 1.241
   },
   {
    "codigo": 2244,
@@ -140,7 +140,7 @@ export default {
    "lon": -7.69,
    "n": 217,
    "pico": null,
-   "medio": 1.29
+   "medio": 1.291
   },
   {
    "codigo": 2248,
@@ -149,7 +149,7 @@ export default {
    "lon": -8.9,
    "n": 217,
    "pico": null,
-   "medio": 1.252
+   "medio": 1.247
   },
   {
    "codigo": 2342,
@@ -158,7 +158,7 @@ export default {
    "lon": -7,
    "n": 217,
    "pico": null,
-   "medio": 1.064
+   "medio": 1.043
   },
   {
    "codigo": 2442,
@@ -167,7 +167,7 @@ export default {
    "lon": -15.6,
    "n": 217,
    "pico": null,
-   "medio": 1.182
+   "medio": 1.151
   },
   {
    "codigo": 2446,
@@ -176,7 +176,7 @@ export default {
    "lon": -16.6,
    "n": 217,
    "pico": null,
-   "medio": 1.171
+   "medio": 1.198
   },
   {
    "codigo": 2548,
@@ -203,7 +203,7 @@ export default {
    "lon": 1.47,
    "n": 217,
    "pico": null,
-   "medio": 1.13
+   "medio": 1.171
   },
   {
    "codigo": 2798,
@@ -212,7 +212,7 @@ export default {
    "lon": 3.23,
    "n": 217,
    "pico": null,
-   "medio": 1.325
+   "medio": 1.303
   },
   {
    "codigo": 2820,
@@ -221,7 +221,7 @@ export default {
    "lon": 2.32,
    "n": 217,
    "pico": null,
-   "medio": 1.202
+   "medio": 1.207
   },
   {
    "codigo": 2838,
@@ -230,7 +230,7 @@ export default {
    "lon": 4.29,
    "n": 216,
    "pico": null,
-   "medio": 1.252
+   "medio": 1.21
   }
  ]
 };
