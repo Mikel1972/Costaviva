@@ -66,8 +66,17 @@ const flecha = (a, b) => `${a} → ${b}`;
 // después (desde el día siguiente al cambio hasta ayer: solo días completos;
 // el día del cambio va a medias y el de hoy aún no ha terminado), en media
 // por día. Devuelve la fila de la tabla de efectividad.
+export function nombreMedida(m) {
+  if (m.nombre) return m.nombre;
+  const t = String(m.titulo || m.id || "").split(/(?<=[.:;])\s|\s\(/)[0].trim();
+  return t.length > 70 ? `${t.slice(0, 69).replace(/\s+\S*$/, "")}…` : t;
+}
+
 export function filaMedida(m, antes, despues, diasDespues) {
-  const cambio = `${m.titulo}${m.pr?.length ? ` (PR ${m.pr.join(", ")})` : ""}`;
+  // 2026-12-31 (Mikel: «ponle nombre corto»): el título entero estiraba la
+  // tabla del email en el móvil. `nombre` si la medida lo tiene; si no, el
+  // título recortado a la primera frase y como mucho 70 caracteres.
+  const cambio = `${nombreMedida(m)}${m.pr?.length ? ` (PR ${m.pr.join(", ")})` : ""}`;
   if (!(diasDespues > 0)) return [cambio, fechaCorta(m.fecha), "0", "–", "–", "–", "–", "⏳ esperando días completos"];
   const iA = antes.impresiones / 7, iD = despues.impresiones / diasDespues;
   const cA = antes.clics / 7, cD = despues.clics / diasDespues;
