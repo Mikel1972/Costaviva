@@ -5,200 +5,120 @@
       "id": "portada-login",
       "fecha": "2026-11-23",
       "titulo": "Portada y login más rápidos (vídeo de 12,8 a 2 MB, salto al login en el servidor)",
-      "pr": [
-        606,
-        607,
-        608
-      ],
-      "paginas": [
-        "^/$",
-        "^/login$"
-      ]
+      "pr": [606, 607, 608],
+      "paginas": ["^/$", "^/login$"]
     },
     {
       "id": "faq-calamar",
       "fecha": "2026-11-22",
       "titulo": "Calamar: pregunta chipirón/calamar y peces de la zona en en/pt",
-      "pr": [
-        597
-      ],
-      "paginas": [
-        "^(/en|/pt)?/(especies|species)/calamar$"
-      ]
+      "pr": [597],
+      "paginas": ["^(/en|/pt)?/(especies|species)/calamar$"]
     },
     {
       "id": "faq-lubina",
       "fecha": "2026-11-23",
       "titulo": "Lubina: ¿agua dulce o salada? (FAO)",
-      "pr": [
-        609
-      ],
-      "paginas": [
-        "^(/en|/pt)?/(especies|species)/lubina$"
-      ]
+      "pr": [609],
+      "paginas": ["^(/en|/pt)?/(especies|species)/lubina$"]
     },
     {
       "id": "faq-regiones",
       "fecha": "2026-11-23",
       "titulo": "Preguntas frecuentes en las páginas de región de España y Portugal",
-      "pr": [
-        610
-      ],
-      "paginas": [
-        "^(/en|/pt)?/(spots|mareas|tides)/region/(pais-vasco|cantabria|asturias|galicia|portugal|mediterraneo|golfo-de-cadiz|canarias)$"
-      ]
+      "pr": [610],
+      "paginas": ["^(/en|/pt)?/(spots|mareas|tides)/region/(pais-vasco|cantabria|asturias|galicia|portugal|mediterraneo|golfo-de-cadiz|canarias)$"]
     },
     {
       "id": "faq-zonas-nz",
       "fecha": "2026-11-23",
       "titulo": "Preguntas frecuentes en las zonas de Nueva Zelanda",
-      "pr": [
-        611
-      ],
-      "paginas": [
-        "^(/en|/pt)?/(spots|mareas|tides)/region/(?!pais-vasco$|cantabria$|asturias$|galicia$|portugal$|mediterraneo$|golfo-de-cadiz$|canarias$)[a-z-]+$"
-      ]
+      "pr": [611],
+      "paginas": ["^(/en|/pt)?/(spots|mareas|tides)/region/(?!pais-vasco$|cantabria$|asturias$|galicia$|portugal$|mediterraneo$|golfo-de-cadiz$|canarias$)[a-z-]+$"]
     },
     {
       "id": "titulos-sin-marca",
       "fecha": "2026-11-23",
       "titulo": "Títulos sin « | Costaviva» (toda la web: mirar el CTR)",
-      "pr": [
-        612
-      ],
-      "paginas": [
-        ".*"
-      ]
+      "pr": [612],
+      "paginas": [".*"]
     },
     {
       "id": "pueblos-mareas",
       "fecha": "2026-11-25",
       "titulo": "Mareas por pueblo en las regiones, Bilbao/Gran Canaria/Loredo/Noja y 5 pueblos de NZ",
-      "pr": [
-        625
-      ],
-      "paginas": [
-        "^/mareas/region/",
-        "^/mareas/(getxo|laspalmas|santander|santona)$",
-        "^/en/tides/region/",
-        "^/en/tides/nz-(mount-maunganui|opotiki|otaki|helensville|clarks-beach)$"
-      ]
+      "pr": [625],
+      "paginas": ["^/mareas/region/", "^/mareas/(getxo|laspalmas|santander|santona)$", "^/en/tides/region/", "^/en/tides/nz-(mount-maunganui|opotiki|otaki|helensville|clarks-beach)$"]
     },
     {
       "id": "titulos-70",
       "fecha": "2026-11-26",
       "titulo": "Títulos de más de 70 caracteres recortados por la cola (Bing: 781 páginas) y títulos con sentido en Aprende",
       "pr": [],
-      "paginas": [
-        ".*"
-      ]
+      "paginas": [".*"]
     },
     {
       "id": "cinta-black-friday",
       "fecha": "2026-11-26",
       "titulo": "Cinta del Black Friday 2x1 en las páginas públicas, /empieza y la app (27-30/11, se apaga sola)",
       "pr": [],
-      "paginas": [
-        ".*"
-      ]
+      "paginas": [".*"]
     },
     {
       "id": "cta-arriba-y-embudo",
       "fecha": "2026-11-26",
       "titulo": "Botón a la app arriba, junto al dato de hoy, en fichas de spot (es/pt/en) y mareas NZ; se miden clic, alta empezada y alta enviada",
       "pr": [],
-      "paginas": [
-        "^/spots/",
-        "^/pt/spots/",
-        "^/en/spots/",
-        "^/en/tides/"
-      ]
+      "paginas": ["^/spots/", "^/pt/spots/", "^/en/spots/", "^/en/tides/"]
     },
     {
       "id": "cta-gancho",
       "fecha": "2026-12-03",
       "titulo": "Llamada propia de cada página debajo del dato (es/pt/en): mareas de España y Portugal («Mira la cámara en directo y el índice de pesca de hoy en Bakio», o sin cámara «…y la mejor hora para salir») y especies («Lubina: mira hora a hora cuándo pica hoy en tu spot»); botón «Pruébalo gratis 14 días», sin precio. Medir paso_cta de mareas y especies. Fuera hasta el 2026-12-10 (cta-arriba-y-embudo, nz-profundidad-camaras): fichas de spot, /en/tides y mareas de NZ",
-      "pr": [
-        719
-      ],
-      "paginas": [
-        "^/mareas/(?!region/|nz-)[a-z0-9-]+$",
-        "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$",
-        "^(/en|/pt)?/(especies|species)/[a-z0-9-]+$"
-      ]
+      "pr": [719],
+      "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^(/en|/pt)?/(especies|species)/[a-z0-9-]+$"]
     },
     {
       "id": "cta-gancho-en-tides",
       "fecha": "2026-12-11",
       "titulo": "La misma llamada propia en /en/tides de España y Portugal, que se enciende sola el 11/12 al acabar cta-arriba-y-embudo (CONGELADAS de functions/_lib/seo/cta-gancho.js)",
       "pr": [],
-      "paginas": [
-        "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"
-      ]
+      "paginas": ["^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
     },
     {
       "id": "nz-profundidad-camaras",
       "fecha": "2026-11-26",
       "titulo": "Fichas de spot NZ (en/es/pt): profundidad GEBCO, cámaras cercanas (enlace) y botón arriba; páginas de zona: especies que empiezan o terminan temporada",
       "pr": [],
-      "paginas": [
-        "^/en/spots/",
-        "^/spots/nz-",
-        "^/pt/spots/nz-",
-        "^/spots/region/",
-        "^/pt/spots/region/",
-        "^/en/spots/region/",
-        "^/mareas/nz-",
-        "^/pt/mareas/nz-"
-      ]
+      "paginas": ["^/en/spots/", "^/spots/nz-", "^/pt/spots/nz-", "^/spots/region/", "^/pt/spots/region/", "^/en/spots/region/", "^/mareas/nz-", "^/pt/mareas/nz-"]
     },
     {
       "id": "faq-fichas-spot",
       "fecha": "2026-11-28",
       "titulo": "Preguntas frecuentes con datos propios en cada ficha de spot de España y Portugal (es/pt/en): qué se pesca este mes por modalidad, profundidad, especies de submarina, cámaras y spots cercanos; FAQPage en JSON-LD. Botón arriba también en las fichas ib (en/pt)",
       "pr": [],
-      "paginas": [
-        "^/spots/",
-        "^/pt/spots/",
-        "^/en/spots/"
-      ]
+      "paginas": ["^/spots/", "^/pt/spots/", "^/en/spots/"]
     },
     {
       "id": "titulos-busquedas-gsc",
       "fecha": "2026-11-28",
       "titulo": "Título y descripción según lo buscado en Search Console: calamar («chipirón y calamar: diferencias»), lubina (nombre primero) y Galicia («peces de Galicia»)",
       "pr": [],
-      "paginas": [
-        "^/especies/calamar$",
-        "^/especies/lubina$",
-        "^/spots/region/galicia$"
-      ]
+      "paginas": ["^/especies/calamar$", "^/especies/lubina$", "^/spots/region/galicia$"]
     },
     {
       "id": "precio-nzd",
       "fecha": "2026-11-28",
       "titulo": "Páginas de Nueva Zelanda (en/es/pt): el precio en NZD (11,99 NZD/mes, 97,99 NZD/año), como se cobra; antes decían euros",
       "pr": [],
-      "paginas": [
-        "^/en/",
-        "^/spots/nz-",
-        "^/mareas/nz-",
-        "^/especies/nz-",
-        "^/pt/spots/nz-",
-        "^/pt/mareas/nz-",
-        "^/pt/especies/nz-"
-      ]
+      "paginas": ["^/en/", "^/spots/nz-", "^/mareas/nz-", "^/especies/nz-", "^/pt/spots/nz-", "^/pt/mareas/nz-", "^/pt/especies/nz-"]
     },
     {
       "id": "mareas-nz-hoy-y-manana",
       "fecha": "2026-11-28",
       "titulo": "Mareas de NZ: título y h1 «<lugar> tides today and tomorrow: high & low tide times» (es/pt: «hoy y mañana»), por «kawakawa bay tides» (30 impresiones, 0 clics) y búsquedas con «tomorrow»",
       "pr": [],
-      "paginas": [
-        "^/en/tides/",
-        "^/mareas/nz-",
-        "^/pt/mareas/nz-"
-      ],
+      "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"],
       "cerrada": "2026-12-12",
       "resultado": "Search Console, páginas /en/tides/nz-* (filas búsqueda+página de gsc-consultas.json; las búsquedas anónimas no salen). Antes, 22-28/11 (7 días, resta de las ventanas de 28 días hasta el 21/11 y el 28/11; incluye el propio 28/11): 325 impresiones = 46,4/día, 0 clics, CTR 0 %, posición media 16,3. Después, 30/11-6/12 (semana completa): 534 = 76,3/día, 2 clics = 0,29/día (new plymouth tides y tides waihi beach today), CTR 0,37 %, posición 20,6. Kawakawa Bay (/en/tides/nz-kawakawa-bay): 24,9 → 14,0 impresiones/día, 0 → 0 clics, posición 9,7 → 10,3; 28 días hasta el 9/12: 280 impresiones, 0 clics, posición 10,0.",
       "conclusion": "Sin efecto medible. Las impresiones suben, pero subieron igual en todo NZ (Google indexando las páginas: ~142 → ~268 impresiones/día de nzl en el mismo tiempo) y la posición empeora algo por búsquedas nuevas más genéricas. 2 clics en una semana es ruido. En Kawakawa Bay el título coincide casi palabra por palabra con lo buscado y aun así 0 clics en ~270 impresiones en la posición 10: el título solo no basta. La descripción con horas (envejece en Google) pasa a la versión sin horas y se prueba un título y descripción con la pesca: medida mareas-nz-kawakawa-ctr."
@@ -208,164 +128,104 @@
       "fecha": "2026-11-28",
       "titulo": "Licencia de pesca: bloque en cada ficha de spot de España y Portugal (es/en/pt) con la comunidad que la expide y su página oficial, y página /spots/fishing-licence en los tres idiomas (anglófonos en Canarias, Costa Blanca, Oporto)",
       "pr": [],
-      "paginas": [
-        "^/spots/",
-        "^/en/spots/",
-        "^/pt/spots/"
-      ]
+      "paginas": ["^/spots/", "^/en/spots/", "^/pt/spots/"]
     },
     {
       "id": "selector-idioma",
       "fecha": "2026-11-28",
       "titulo": "Selector de idioma en la cabecera de todas las páginas públicas con versión en otros idiomas (🌐 English / Português / Español) y aviso «¿Prefieres verlo en…?» según el idioma del navegador, sin redirigir",
       "pr": [],
-      "paginas": [
-        ".*"
-      ]
+      "paginas": [".*"]
     },
     {
       "id": "luna-respaldo",
       "fecha": "2026-11-30",
       "titulo": "/luna con cálculo propio cuando la USNO no responde (fase, iluminación y horas)",
-      "pr": [
-        681
-      ],
-      "paginas": [
-        "^/luna"
-      ]
+      "pr": [681],
+      "paginas": ["^/luna"]
     },
     {
       "id": "mareas-pueblos-nz-es-pt",
       "fecha": "2026-11-30",
       "titulo": "Mareas de los 5 pueblos de NZ también en español y portugués (antes solo /en/tides), en el sitemap e IndexNow",
-      "pr": [
-        677
-      ],
-      "paginas": [
-        "^/mareas/nz-",
-        "^/pt/mareas/nz-"
-      ]
+      "pr": [677],
+      "paginas": ["^/mareas/nz-", "^/pt/mareas/nz-"]
     },
     {
       "id": "enlaces-especies-aprende",
       "fecha": "2026-11-30",
       "titulo": "Enlaces cruzados especies ↔ guías de Aprende (es/en/pt): «Equipo y montajes para pescar X» en cada especie y «Especies para las que sirve» en cada guía, para que Google rastree las «Descubiertas: sin indexar»",
       "pr": [],
-      "paginas": [
-        "^/especies/",
-        "^/aprende/",
-        "^/en/species/",
-        "^/en/aprende/",
-        "^/pt/especies/",
-        "^/pt/aprende/"
-      ]
+      "paginas": ["^/especies/", "^/aprende/", "^/en/species/", "^/en/aprende/", "^/pt/especies/", "^/pt/aprende/"]
     },
     {
       "id": "titulos-especies-dic",
       "fecha": "2026-12-01",
       "titulo": "Títulos y descripciones según lo buscado: lisa o mújol, caballa (verdel, «pesca de caballa»), jurel o chicharro, abadejo, rodaballo y pintarroja",
       "pr": [],
-      "paginas": [
-        "^/especies/(lisa|caballa|jurel|abadejo|rodaballo|pintarroja)$"
-      ]
+      "paginas": ["^/especies/(lisa|caballa|jurel|abadejo|rodaballo|pintarroja)$"]
     },
     {
       "id": "mareas-es-hoy-manana-faq",
       "fecha": "2026-12-02",
       "titulo": "Mareas de los spots de España y Portugal (/mareas/<spot>): tabla con todas las pleamares y bajamares de hoy y mañana y preguntas frecuentes a la vista («¿A qué hora es la bajamar hoy en X?», coeficiente, agua) con su FAQPage (fusionada el 2026-12-02 por la noche con la PR 720)",
-      "pr": [
-        720
-      ],
-      "paginas": [
-        "^/mareas/(?!region/|nz-)[a-z0-9-]+$"
-      ]
+      "pr": [720],
+      "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$"]
     },
     {
       "id": "agua-hoy-spots",
       "fecha": "2026-12-03",
       "titulo": "Línea «💧 Agua hoy» en las fichas de spot de España y Portugal con cámara (es/en/pt): claridad del agua frente a los últimos 90 días del propio spot, solo con lectura de hoy o de ayer. Título, descripción y h1 sin cambios",
-      "pr": [
-        712
-      ],
-      "paginas": [
-        "^(/en|/pt)?/spots/(?!region/|nz-|fishing-licence$)[a-z0-9-]+$"
-      ]
+      "pr": [712],
+      "paginas": ["^(/en|/pt)?/spots/(?!region/|nz-|fishing-licence$)[a-z0-9-]+$"]
     },
     {
       "id": "mareas-descripcion-fresca",
       "fecha": "2026-12-03",
       "titulo": "Mareas de cada spot de España y Portugal (es/pt/en): descripción sin horas ni valores («Tabla de mareas de X hoy y mañana: horas de pleamar y bajamar, coeficiente…»), porque Google la enseñaba días después («hace 5 días — próxima pleamar 17:55»). Título y h1 sin cambios. Además, sitemap.xml con lastmod de hoy en las páginas que cambian cada día. Fuera: Getxo, Las Palmas, Santander y Santoña (pueblos-mareas, hasta el 2026-12-09) y Nueva Zelanda (mareas-nz-hoy-y-manana, hasta el 2026-12-12)",
-      "pr": [
-        716
-      ],
-      "paginas": [
-        "^/mareas/(?!region/|nz-|getxo$|laspalmas$|santander$|santona$)[a-z0-9-]+$",
-        "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$",
-        "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"
-      ]
+      "pr": [716],
+      "paginas": ["^/mareas/(?!region/|nz-|getxo$|laspalmas$|santander$|santona$)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
     },
     {
       "id": "mareas-valor-propio",
       "fecha": "2026-12-03",
       "titulo": "Mareas de cada spot de España y Portugal (es/en/pt): párrafo propio con los datos de hoy (rango de marea, coeficiente, oleaje, agua, cámara), mejor hora para pescar hoy (índice de la app), sol y luna, curva SVG de la marea, especies de la zona con talla mínima y cerca de aquí con km. Título, descripción y h1 sin cambios. Los bloques salen siempre («temporalmente no disponible» si falta el dato)",
-      "pr": [
-        720
-      ],
-      "paginas": [
-        "^/mareas/(?!region/|nz-)[a-z0-9-]+$",
-        "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$",
-        "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"
-      ]
+      "pr": [720],
+      "paginas": ["^/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/pt/mareas/(?!region/|nz-)[a-z0-9-]+$", "^/en/tides/(?!region/|nz-)[a-z0-9-]+$"]
     },
     {
       "id": "fichas-especie-valor-propio",
       "fecha": "2026-12-02",
       "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 con datos reales de especies.json — frase propia en el primer párrafo (zonas, temporada más larga y más corta, freza, número de spots), «Mes a mes» (12 meses por zona: temporada, freza, veda y talla mínima de la zona con su norma), «Dónde se pesca» (3-6 spots con su porqué) y «Cómo reconocerla» (nombres con su fuente, grupo, fondo, profundidad verificada). Título, descripción y h1 sin cambios",
       "pr": [],
-      "paginas": [
-        "^/especies/[a-z0-9-]+$",
-        "^/en/species/[a-z0-9-]+$",
-        "^/pt/especies/[a-z0-9-]+$"
-      ]
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     },
     {
       "id": "especies-busquedas",
       "fecha": "2026-12-02",
       "titulo": "Fichas de especie (es/en/pt): 2-4 secciones con el título como se busca («Pescar X desde costa», «Cebos y señuelos para X», «Cuándo se pesca X: mejor época y hora», «Pescar X desde embarcación»; en/pt equivalentes), solo con datos de especies.json, guías de Aprende por técnica y spots. Título, descripción y h1 sin cambios",
       "pr": [],
-      "paginas": [
-        "^/especies/[a-z0-9-]+$",
-        "^/en/species/[a-z0-9-]+$",
-        "^/pt/especies/[a-z0-9-]+$"
-      ]
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     },
     {
       "id": "especies-preguntas-rotacion",
       "fecha": "2026-12-02",
       "titulo": "Experimento: «Preguntas frecuentes» de las fichas de especie desde datos/especies-preguntas.json, 3 visibles de 5-6 candidatas, rotando cada 14 días desde el 2026-12-03 (igual para todos, sin cloaking) y en el FAQPage. Empieza cuando llegue el fichero (rama claude/preguntas-especies). Resultados por pregunta en datos-robots/seo/preguntas-resultados.json; tras 2 ciclos completos se fijan las 3 ganadoras",
       "pr": [],
-      "paginas": [
-        "^/especies/[a-z0-9-]+$",
-        "^/en/species/[a-z0-9-]+$",
-        "^/pt/especies/[a-z0-9-]+$"
-      ]
+      "paginas": ["^/especies/[a-z0-9-]+$", "^/en/species/[a-z0-9-]+$", "^/pt/especies/[a-z0-9-]+$"]
     },
     {
       "id": "fichas-spot-valor-propio",
       "fecha": "2026-12-02",
       "titulo": "Fichas de spot (es/en/pt, España, Portugal y Nueva Zelanda): bloques propios debajo del h1 — frase de abrigo en el primer párrafo (spots abrigados), «Mejor hora para pescar hoy» (índice de la app hora a hora sobre la serie en caché), «Sol y luna hoy», «Especies de temporada aquí» con la talla mínima de su zona y su norma, «Cámara» más cercana si el spot no tiene, y «Agua hoy» que ya no desaparece (temporalmente no disponible o la lectura más cercana). Título, descripción y h1 sin cambios",
       "pr": [],
-      "paginas": [
-        "^(/en|/pt)?/spots/(?!region/|fishing-licence$)[a-z0-9-]+$"
-      ]
+      "paginas": ["^(/en|/pt)?/spots/(?!region/|fishing-licence$)[a-z0-9-]+$"]
     },
     {
       "id": "a-un-paso",
       "fecha": "2026-12-03",
       "titulo": "Páginas a un paso de la primera página (posición 8-20 o CTR < 2 %, de Search Console, sin IA): mareas de NZ (en/es/pt) con la frase «pleamares y bajamares de hoy y mañana» bajo el h1, «Sol y luna hoy» y preguntas frecuentes con FAQPage; fichas de spot (es/en/pt) con «Mareas para pescar hoy» (mareas del día, marea ahora y si sube o baja a la mejor hora); bloque «Lo más buscado» en /spots, /especies, /mareas, /aprende y páginas de región (es/en/pt) enlazando las páginas a un paso. Título, descripción y h1 sin cambios",
-      "pr": [
-        730
-      ],
+      "pr": [730],
       "paginas": [
         "^/en/tides/nz-[a-z0-9-]+$",
         "^(/pt)?/mareas/nz-[a-z0-9-]+$",
@@ -382,9 +242,7 @@
       "id": "cache-vieja",
       "fecha": "2026-12-03",
       "titulo": "Páginas públicas más rápidas en la primera visita tras caducar: se sirve la copia guardada (hasta 45 min de más las de datos de hoy, un día las fijas) y se rehace detrás; la previsión de Nueva Zelanda igual (30 + 45 min). Sin cambios de contenido",
-      "pr": [
-        731
-      ],
+      "pr": [731],
       "paginas": [
         "^(/en|/pt)?/(spots|especies|species|mareas|tides|aprende)(/[a-z0-9-]+)*$"
       ]
@@ -393,9 +251,7 @@
       "id": "especies-fotos",
       "fecha": "2026-12-03",
       "titulo": "Fichas de especie (es/en/pt, España, Portugal y Nueva Zelanda): foto con licencia libre de Wikimedia Commons (CC0, dominio público, CC BY o CC BY-SA) en «Cómo reconocer X», alojada en Costaviva (WebP de 800 px, carga diferida), con autor, licencia y enlace a Commons, y su ImageObject en JSON-LD. Título, descripción y h1 sin cambios",
-      "pr": [
-        733
-      ],
+      "pr": [733],
       "paginas": [
         "^/especies/[a-z0-9-]+$",
         "^/en/species/[a-z0-9-]+$",
@@ -406,9 +262,7 @@
       "id": "titulos-a-un-paso-9dic",
       "fecha": "2026-12-09",
       "titulo": "Título y descripción según lo buscado en 9 páginas a un paso de la primera página (posición 6-18, 0 clics): partes de la caña y potera (es); circle hook, limpiar caña y carrete, inchiku, black seabream y pesca en Portugal (en); nó FG y nó Albright (pt). H1 sin cambios. Se enciende sola el 9/12 (functions/_lib/seo/titulos-a-un-paso.js)",
-      "pr": [
-        785
-      ],
+      "pr": [785],
       "paginas": [
         "^/aprende/(cana-partes|potera)$",
         "^/en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku)$",
@@ -450,9 +304,7 @@
       "titulo": "Las ~20 páginas con más recorrido de Search Console (posición 4-20 en sus búsquedas, impresiones de verdad y casi ningún clic; Mikel: «tendríamos que estar en 70-80 clics a la semana»): Aprende (es/en/pt) con preguntas frecuentes con la redacción de lo buscado («What is a circle hook?», «How do you clean a fishing rod and reel?», «Como fazer o nó FG passo a passo?»…), respuestas solo con los campos de la ficha y su FAQPage, y en los materiales el paso a paso que ya estaba en los datos y no salía (abierto, con HowTo) y el primer apartado abierto; fichas de especie (es/en/pt) con la respuesta a «dónde se pesca X» encima de los spots (modalidades, «no desde costa» solo si el dato lo dice, zonas), el nombre español en en/pt («In Spanish it is called “chopa”») y «Se pesca desde embarcación» en vez de «Se pesca embarcación»; mareas de España y Portugal en en/pt con la tabla de todas las pleamares y bajamares de hoy y mañana y sus preguntas con FAQPage (como ya tenía /mareas en español); «Lo más buscado» de 8 a 16 enlaces, con estas páginas primero y el texto como se busca. Títulos, descripciones y h1 sin cambios. Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (su título y descripción los mide mareas-nz-kawakawa-ctr)",
       "metrica": "Clics, CTR y posición (búsquedas identificadas de gsc-consultas.json) de las 21 páginas de `paginas`, sumadas y una a una, frente a la base; objetivo: que pasen de ~1 clic en 28 días a varios por semana. Las de NZ (mareas y ficha de Kawakawa Bay) solo reciben enlaces: en ellas mirar la posición; su CTR es de mareas-nz-kawakawa-ctr. /en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku), /pt/aprende/(nudo-fg|nudo-albright) y /en/species/chopa están también en titulos-a-un-paso-9dic (título y descripción desde el 9/12): sus días limpios para esa medida son 9-12/12",
       "base": "28 días hasta el 9/12, solo búsquedas identificadas: 942 impresiones, 1 clic, posición media 14,7 entre las 21. /en/tides/nz-kawakawa-bay 280 imp, 0 clics, pos 10,0 · /en/tides/nz-waihi-beach 82, 1, 12,5 (bowentown tides) · /en/tides/nz-gulf-harbour 55, 0, 9,4 · /en/tides/nz-mangawhai-heads 34, 0, 17,6 · /en/tides/nz-motunau-beach 24, 0, 11,5 · /en/tides/nz-half-moon-bay 20, 0, 13,1 · /en/tides/nz-karitane 18, 0, 10,4 · /en/spots/nz-kawakawa-bay 41, 0, 21,0 · /en/aprende/anzuelo-circular 39, 0, 7,2 · /en/aprende/cana-carrete-mantenimiento 36, 0, 6,2 · /en/aprende/inchiku 19, 0, 13,1 · /en/aprende/pesca-fondeado 17, 0, 20,1 · /pt/aprende/nudo-fg 25, 0, 7,8 · /pt/aprende/nudo-albright 29, 0, 8,8 · /en/species/chopa 26, 0, 11,2 · /especies/merluza 25, 0, 7,6 («donde se pesca la merluza» ~5) · /especies/besugo 29, 0, 52,9 («donde se pesca el besugo» ~6) · /especies/breca 19, 0, 19,5 · /mareas/bakio 19, 0, 11,4 · /mareas/donostia 39, 0, 27,3 («mareas donostia» ~14) · /pt/mareas/peniche 66, 0, 32,0 («baixa mar peniche» ~12). Toda la web: 43-49 clics/semana (semanas del 23/11 y 30/11). Fuera: «high tide kaiapoi» (/en/tides/nz-kaikoura y /en/tides), porque Kaiapoi no tiene puerto de LINZ a menos de 15 km (pueblos-nz.js) y no hay respuesta honesta",
-      "pr": [
-        835
-      ],
+      "pr": [835],
       "paginas": [
         "^/en/tides/nz-(kawakawa-bay|waihi-beach|gulf-harbour|mangawhai-heads|motunau-beach|half-moon-bay|karitane)$",
         "^/en/spots/nz-kawakawa-bay$",
@@ -469,10 +321,7 @@
       "fecha": "2026-12-12",
       "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
       "pr": [],
-      "paginas": [
-        "^/vacia-el-mar/[a-z-]+$",
-        "^/en/drain-the-sea/[a-z-]+$"
-      ]
+      "paginas": ["^/vacia-el-mar/[a-z-]+$", "^/en/drain-the-sea/[a-z-]+$"]
     },
     {
       "id": "nz-mareas-clics",
