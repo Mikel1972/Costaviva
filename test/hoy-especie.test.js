@@ -207,7 +207,7 @@ test("tarjeta: la URL de /hoy-especie, el título y los «¿Salgo?» de la zona"
 test("/empieza y /login: alta en un paso; el email nunca en la URL; embudo sin repetir", () => {
   const html = leer("empieza.html");
   const tarjeta = html.indexOf('id="hoyZona"'), alta = html.indexOf('id="alta"'), google = html.indexOf('id="altaGoogle"'), email = html.indexOf('id="altaEmail"');
-  assert.ok(tarjeta > 0 && alta > tarjeta && google > alta && email > google, "dato → alta → Google → email");
+  assert.ok(alta > 0 && tarjeta > alta && google > alta && email > google, "alta (Google → email) sin desplazar, y el dato debajo");
   assert.match(html, /data-i18n="empieza\.alta\.titulo">Guárdalo y avísame</);
   assert.match(html, /data-i18n="empieza\.alta\.sub">14 días gratis\. Sin tarjeta\.</);
   assert.match(html, /data-abrir-navegador/, "la línea «¿Problemas con Google?» de navegador-app.js");

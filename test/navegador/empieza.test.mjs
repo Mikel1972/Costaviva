@@ -92,7 +92,7 @@ test("móvil: con su zona guardada, «Hoy en X» con el mar de hoy y debajo la l
   assert.equal(await pagina.locator(".alta-sub").innerText(), "14 días gratis. Sin tarjeta.");
   assert.equal(await pagina.locator(".puente").count(), 0, "sin frase que repita el botón");
   const caja = await cta.boundingBox(), tarjeta = await pagina.locator("#hoyZona").boundingBox();
-  assert.ok(caja.y > tarjeta.y + tarjeta.height, "el alta va debajo de la tarjeta");
+  assert.ok(caja.y + caja.height <= tarjeta.y, "el alta va encima de la tarjeta");
   assert.ok(caja.height >= 52, "Google grande");
   assert.ok(caja.y + caja.height <= 844, `Google se ve sin desplazar (abajo en ${Math.round(caja.y + caja.height)} px)`);
   const email = await pagina.locator("#altaEmailCampo").boundingBox();
@@ -210,7 +210,7 @@ test("móvil: reel de lubina en la costa vasca: el índice de la especie primero
   assert.equal(await pagina.locator("#hoyCambiar").isVisible(), false);
   assert.equal(await pagina.locator("#hoyOtro").innerText(), "Otro spot");
   const google = await pagina.locator("#altaGoogle").boundingBox(), tarjeta = await pagina.locator("#hoyZona").boundingBox();
-  assert.ok(google.y > tarjeta.y + tarjeta.height);
+  assert.ok(google.y + google.height <= tarjeta.y, "el alta encima del dato");
   assert.ok(google.y + google.height <= 844, `Google se ve sin desplazar (abajo en ${Math.round(google.y + google.height)} px)`);
   const { rojo, avisos } = await revisarAccesibilidad(pagina);
   assert.deepEqual(rojo, [], "axe sin fallos serios");
