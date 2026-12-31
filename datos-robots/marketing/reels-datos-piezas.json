@@ -582,5 +582,21 @@
   "issue": 1148,
   "creadoEn": "2026-12-29T17:26:41.625Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20270101-reel-datos-viento-nz-wellington",
+  "formato": "viento",
+  "zona": "nz-wellington",
+  "idioma": "en",
+  "mercado": "nz",
+  "gancho": "cambio",
+  "fecha": "2027-01-01",
+  "hora": "19:30",
+  "duracionS": 16.5,
+  "clave": "2026-12-31",
+  "fichero": "assets/marketing/reels/datos/2027-01-01-viento-nz-wellington.mp4",
+  "issue": null,
+  "creadoEn": "2026-12-31T02:01:39.304Z",
+  "modo": "disparador"
  }
 ]
