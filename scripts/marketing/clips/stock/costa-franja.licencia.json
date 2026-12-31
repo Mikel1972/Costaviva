@@ -1,0 +1,13 @@
+{
+  "reel": "2027-01-01-costa-franja.mp4 (assets/marketing/reels/datos)",
+  "datos": [
+    {"que": "Isóbatas (distancias a 10, 20 y 30 m de fondo por tramo)", "fuente": "Batimetría de la Plataforma Continental, MAPA, 1:50.000", "licencia": "CC BY 4.0"},
+    {"que": "Contraste y sombreado del mar", "fuente": "EMODnet Bathymetry Consortium, DTM 2024", "licencia": "CC BY 4.0"},
+    {"que": "Foto aérea", "fuente": "PNOA © Instituto Geográfico Nacional", "licencia": "CC BY 4.0"},
+    {"que": "Línea de costa", "fuente": "Copernicus DEM GLO-30 (© DLR y © Airbus, Copernicus UE/ESA)", "licencia": "Licencia Copernicus DEM, con atribución"},
+    {"que": "Tipo de fondo", "fuente": "EMODnet Seabed Habitats, EUSeaMap 2025", "licencia": "CC BY 4.0"}
+  ],
+  "nota": "Franja dibujada ×5 de ancho. Distancias: mediana por tramo, estimación orientativa; no sirve para navegar.",
+  "musica": {"tema": "Tears of Joy", "autor": "Michael Ramir C.", "origen": "https://assets.mixkit.co/music/839/839.mp3", "licencia": "Mixkit Stock Music Free License"},
+  "fecha": "2027-01-01"
+}
