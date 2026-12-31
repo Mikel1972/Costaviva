@@ -736,7 +736,7 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
     assert.equal(await celdas(), 1);
     await barra.fill("0"); // hace 13 días, sin datos
     assert.equal(await celdas(), 0);
-    assert.match(await pagina.locator("[data-flota-vacio]").innerText(), /Sin flota faenando registrada el /);
+    assert.match(await pagina.locator("[data-flota-vacio]").innerText(), /Sin flota faenando registrada el |ha cerrado/); // desde el 23/12/2026 no hay fuente
     await pagina.locator("[data-periodo='24h']").click();
     assert.equal(await celdas(), 2, "Hoy (24 h) vuelve a lo de siempre");
 
@@ -758,7 +758,7 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   });
 }
 
-test("flota faenando sin datos: aviso «Sin flota faenando registrada en las últimas 24 h» y ▶️ sin días", async () => {
+test("flota faenando sin datos: avisa de que la fuente ha cerrado (no «sin flota») y ▶️ sin días", async () => {
   const ctx = await contexto(PC);
   const { pagina, errores } = await abrir(ctx, "/");
   await pagina.waitForFunction(() => window.Flota && window.supabaseCliente, null, { timeout: 15000 });
@@ -766,10 +766,10 @@ test("flota faenando sin datos: aviso «Sin flota faenando registrada en las úl
   await pagina.locator("[data-flota-chip]").click();
   await pagina.locator("[data-flota-ver]").check();
   await pagina.waitForSelector("[data-flota-vacio]:not([hidden])", { state: "attached" });
-  assert.equal(await pagina.locator("[data-flota-vacio]").innerText(), "Sin flota faenando registrada en las últimas 24 h");
+  assert.equal(await pagina.locator("[data-flota-vacio]").innerText(), "Sin datos: el servicio que nos daba la posición de los barcos ha cerrado. Mira la capa «🌍 Pesca comercial».");
   assert.equal(await pagina.locator("[data-flota-fecha]").innerText(), "Aún no hay días suficientes");
   assert.equal(await pagina.locator("[data-flota-play]").isDisabled(), true);
-  assert.equal(await pagina.locator("[data-flota-escucha]").innerText(), "Sin grupos de 3 o más barcos");
+  assert.equal(await pagina.locator("[data-flota-escucha]").innerText(), "");
   assert.equal(await pagina.locator(".flota-parado").count(), 0);
   assert.deepEqual(errores, []);
   await ctx.close();

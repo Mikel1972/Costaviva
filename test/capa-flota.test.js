@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import {
   zonasVisibles, colorCalor, intensidadFlota, alfaCalor, tablaCalor, radioBlobPx, metrosPorPixel, centroCelda,
   celdaCercana, gradienteCss, PARADAS, OPACIDAD_MAX, RADIO_MIN_PX, RADIO_MAX_PX,
-  diasPlay, diaMadrid, paradosVisibles, navegandoVisibles, posicionParado, textoParado, tamParado, ultimaEscucha, CADUCA_PARADOS_H, zonasDelDia, diasConDatos, fechaDia, DIAS_PLAY, MIN_DIAS_PLAY, limitesCelda, capaVisible, controlVisible, textoCelda, textoVacio, claveClase,
+  diasPlay, diaMadrid, paradosVisibles, navegandoVisibles, posicionParado, textoParado, tamParado, ultimaEscucha, CADUCA_PARADOS_H, zonasDelDia, diasConDatos, fechaDia, DIAS_PLAY, MIN_DIAS_PLAY, limitesCelda, capaVisible, controlVisible, textoCelda, textoVacio, fuenteMuda, FUENTE_MUDA_DESDE, claveClase,
   MIN_BARCOS, CLASES, PERIODOS, CADUCA_H, modalidadInicial,
 } from "../assets/js/capa-flota.js";
 import { leerDiccionario } from "./i18n-html.js";
@@ -124,6 +124,15 @@ test("textos: tooltip con barcos y eslora; vacío según el periodo; especie pro
   assert.equal(textoCelda({ ...z("24h", "todas", 6), especie_probable: "anchoa" }), "6 barcos faenando · Probablemente anchoa");
   assert.equal(textoVacio("24h"), "Sin flota faenando registrada en las últimas 24 h");
   assert.equal(textoVacio("ayer"), "Sin flota faenando registrada ayer");
+});
+
+test("fuente cerrada (aisstream.io, 31/12/2026): sin filas no se dice «sin flota faenando»", () => {
+  assert.equal(FUENTE_MUDA_DESDE, "2026-12-23");
+  assert.equal(fuenteMuda([], "2026-12-31"), true);
+  assert.equal(fuenteMuda(null, "2026-12-23"), true);
+  assert.equal(fuenteMuda([], "2026-12-22"), false, "antes del corte la fuente hablaba: de verdad no había flota");
+  assert.equal(fuenteMuda([z("24h", "todas", 4)], "2027-02-01"), false, "si vuelve a haber datos, los textos de siempre");
+  assert.match(textoVacio("24h", true), /ha cerrado.*Pesca comercial/);
 });
 
 test("▶️ 14 días: días de Madrid, un día cada fotograma (no acumulado), mismo filtro y umbral", () => {
