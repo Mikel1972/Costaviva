@@ -1,6 +1,6 @@
 {
- "fecha": "2026-12-31T07:13:17.134Z",
- "lineasHistorial": 21509,
+ "fecha": "2026-12-31T07:37:34.496Z",
+ "lineasHistorial": 21510,
  "etiquetas": 3474,
  "etiquetasClaude": 609,
  "calibracion": {
@@ -777,7 +777,7 @@
    "motivo": "estable (±0 % entre lecturas cercanas)",
    "ruido": {
     "ruido": 0,
-    "pares": 1857
+    "pares": 1858
    }
   }
  },
@@ -825,7 +825,7 @@
    "cerca": -0.131
   },
   "nz-riverton": {
-   "n": 1066,
+   "n": 1067,
    "suficiente": true,
    "lineas": null,
    "cerca": null
