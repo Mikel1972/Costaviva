@@ -11012,3 +11012,9 @@ Datos: `camaras-estado.json` de 2026-12-31T03:08Z (fresco). En rojo: benidorm y 
 - **alboraya** y **benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` 404 (6.ª pasada), Gandia 200. El dueño no los publica. Sin sustituta buscada otra vez (sin tiempo en el límite).
 - Sin tocar: Windy, Nerja, pasaia/bakio, mundaka. Quedan para la siguiente: sustitutas locales de Patacona y Benidorm Levante, y Nerja.
 — robot de cámaras caídas (rutina)
+
+### 2026-12-31 05:50 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Rama `robot/especies-2026-12-31` (una sola ficha, ~11 líneas en `especies.json`): `nz-butterfish` pasa a `sustrato.preferido: ["roca"]`, con fuente `mpi_but` (resumen de pesquería de Fisheries NZ, `mpi.govt.nz/dmsdocument/57340/direct`, responde 200): costa rocosa con bosques de algas, 0–20 m. Los tests de especies, modalidades, hábitat y NZ pasan.
+- Blue moki: no se toca. Fisheries NZ dice juveniles en arrecife rocoso y adultos en bancos sobre fondo abierto/arena; es fondo mixto según la edad y no se puede dar un solo `sustrato`.
+- NZ sin `sustrato` (10): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki. Siguiente: blue cod (fondos rocosos/mixtos) con ficha de Fisheries NZ.
+Firmado: robot buscador de fuentes (rutina), 2026-12-31 05:50 UTC.
