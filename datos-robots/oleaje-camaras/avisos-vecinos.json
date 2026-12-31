@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T13:10:21.107Z",
+ "actualizado": "2026-12-31T13:41:18.483Z",
  "dias": 7,
  "repetidos": [
   {
@@ -9,27 +9,17 @@
    "spots": [
     "hondarribia"
    ]
+  },
+  {
+   "clave": "zarautz",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "zarautz"
+   ]
   }
  ],
  "avisos": [
-  {
-   "slug": "sopelana",
-   "camara": "sopelana",
-   "tipo": "alto",
-   "horaISO": "2026-12-25T03:00",
-   "antes": 1.3,
-   "referencia": 1.1,
-   "visto": "2026-12-24T13:10:40.683Z"
-  },
-  {
-   "slug": "zarautz",
-   "camara": "zarautz",
-   "tipo": "bajo",
-   "horaISO": "2026-12-24T18:00",
-   "antes": 0.7,
-   "referencia": null,
-   "visto": "2026-12-24T13:10:40.683Z"
-  },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
@@ -884,6 +874,15 @@
    "antes": 1,
    "referencia": null,
    "visto": "2026-12-31T12:59:34.040Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T03:00",
+   "antes": 0.8,
+   "referencia": null,
+   "visto": "2026-12-31T13:41:18.483Z"
   }
  ]
 }
