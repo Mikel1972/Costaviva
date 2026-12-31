@@ -45,7 +45,11 @@ export function redireccionPortada(request) {
     }
     // Nuevo en este navegador → la página de alta; ya conocido → el login.
     // Una invitación siempre al login (su flujo vive allí).
-    if (!esConocido(request.headers.get("cookie")) && !url.searchParams.has("invitacion")) return `/empieza${url.search}`;
+    // 2026-12-31: vuelve al login para todos. Desde el 18/12 (#977) quien
+    // escribía costaviva.org o venía de Google iba a /empieza y las altas de
+    // esa gente (la mayoría, con «Entrar con Google» del login) cayeron a 0.
+    // Solo lo que viene de una campaña (utm_source: reels, bio) va a /empieza.
+    if (url.searchParams.has("utm_source") && !url.searchParams.has("invitacion")) return `/empieza${url.search}`;
     return `/login${url.search}`;
   } catch {
     return null;

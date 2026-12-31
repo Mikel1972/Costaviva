@@ -15,8 +15,8 @@ test("sin sesión y ya conocido, la portada va al login (con su query)", () => {
   assert.equal(redireccionPortada(pet("/?invitacion=ABC", CONOCIDO)), "/login?invitacion=ABC");
 });
 
-test("sin sesión y nuevo en este navegador, la portada va a /empieza (salvo invitación)", () => {
-  assert.equal(redireccionPortada(pet("/", CHROME)), "/empieza");
+test("sin sesión y nuevo: al login; solo con utm_source a /empieza (salvo invitación)", () => {
+  assert.equal(redireccionPortada(pet("/", CHROME)), "/login");
   assert.equal(redireccionPortada(pet("/?utm_source=instagram", CHROME)), "/empieza?utm_source=instagram");
   assert.equal(redireccionPortada(pet("/?invitacion=ABC", CHROME)), "/login?invitacion=ABC");
   assert.equal(esConocido("a=1; cv_conocido=1"), true);
