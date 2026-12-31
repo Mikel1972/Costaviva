@@ -11005,3 +11005,10 @@ Datos: `camaras-estado.json` de 2026-12-30T03:03Z (fresco). En rojo: Westport y 
 - No integradas: la pasada corre de noche (05:50 UTC, amanece en Portugal ~07:45 UTC), así que no se puede comprobar mirando la imagen que el mar se lea. Es la misma limitación de las pasadas del 25/11 y 28/11. Recordatorio: Nazaré–Norte lleva el logo de MEO Beachcam y Matosinhos es de Surftotal; ir en el bloque gratis de Windy con atribución.
 - Propuesta: lanzar la pasada de esta zona a mediodía UTC (o que una sesión con luz mire las 7) para poder integrarlas.
 Firmado: robot buscador de fuentes (rutina), 2026-12-30 05:50 UTC.
+
+### 2026-12-31 05:45 UTC — robot de cámaras caídas (rutina; Getaria, Orio, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2026-12-31T03:08Z (fresco). En rojo: benidorm y alboraya (origen_404), getaria y orio (sin_respuesta), Westport y Windy 1232544942 (Windy), nerja-balcon y nerja-burriana (YouTube sin directo), pasaia/bakio (noche), mundaka (reserva); ext-nz-sails-ashore con `no_es_imagen` (1 fallo) pero hoy su snapshot1.jpg da 200 image/jpeg: falso aviso puntual.
+- **getaria** y **orio** (por separado): `GIP_getaria_169.stream` y `GIP_orio_169.stream` siguen en 404, mientras `GIP_zarautz_169.stream` da 200. El origen no publica esos streams; sin URL nueva.
+- **alboraya** y **benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` 404 (6.ª pasada), Gandia 200. El dueño no los publica. Sin sustituta buscada otra vez (sin tiempo en el límite).
+- Sin tocar: Windy, Nerja, pasaia/bakio, mundaka. Quedan para la siguiente: sustitutas locales de Patacona y Benidorm Levante, y Nerja.
+— robot de cámaras caídas (rutina)
