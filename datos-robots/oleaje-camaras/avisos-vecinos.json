@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T06:37:37.738Z",
+ "actualizado": "2026-12-31T07:08:36.135Z",
  "dias": 7,
  "repetidos": [
   {
@@ -20,15 +20,6 @@
   }
  ],
  "avisos": [
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "bajo",
-   "horaISO": "2026-12-25T06:00",
-   "antes": 0.3,
-   "referencia": null,
-   "visto": "2026-12-24T06:37:43.082Z"
-  },
   {
    "slug": "hondarribia",
    "camara": "hondarribia",
