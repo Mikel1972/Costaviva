@@ -367,6 +367,19 @@
         "^/aprende/(quitavueltas-guia|nudo-palomar|sedal-fluorocarbono)$",
         "^/en/aprende/(senuelo-minnow|plomo-grapa|sedal-lead-core|nudo-uni|pesca-deriva)$"
       ]
+    },
+    {
+      "id": "titulos-gsc-31dic",
+      "fecha": "2026-12-31",
+      "hasta": "2027-01-14",
+      "titulo": "Mikel 31/12 («saca la lista y reescríbelos»): de las páginas con más impresiones, las que no están ya en una medida abierta (seo-20-paginas hasta 2/1, titulos-gsc-dic hasta 14/1) y tienen algo que arreglar. Pāua NZ: el título repetía el nombre maorí («Pāua (blackfoot) (Pāua)») y se busca «is paua and abalone the same» → «Pāua (blackfoot) (NZ abalone)…»; el resto de especies NZ sin el nombre repetido. Golfo de Cádiz (región): título y descripción con «el golfo de Cádiz» y «de Huelva a Cádiz» («golfo de cadiz pesca», posición ~19). Las mareas de NZ no se tocan: nz-mareas-clics (14/12) cambió su título y el CTR siguió en 0,42–0,44 %; allí la palanca es la posición, no el título.",
+      "metrica": "CTR, clics y posición de las dos páginas (consultas_semana), frente a la base.",
+      "base": "28 días hasta el 26/12, búsquedas identificadas: /en/species/nz-paua 27 impresiones, 0 clics, posición 14,3; /spots/region/golfo-de-cadiz 19, 0, 19,5.",
+      "pr": [],
+      "paginas": [
+        "^/en/species/nz-paua$",
+        "^/spots/region/golfo-de-cadiz$"
+      ]
     }
   ]
 }

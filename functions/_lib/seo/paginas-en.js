@@ -526,7 +526,11 @@ export function fichaEspecieNZ(e, todos, mes) {
 export function paginaEspecieNZ(e, especiesDatos, todos, mes) {
   const f = fichaEspecieNZ(e, todos, mes);
   const ruta = `/especies/${f.slug}`; // → /en/species/…
-  const titulo = `${f.nombre}${f.maori && f.maori !== f.nombre ? ` (${f.maori})` : ""}: where and when to catch it in NZ | Costaviva`;
+  // 2026-12-31: sin repetir el nombre maorí si ya va en el inglés («Pāua
+  // (blackfoot) (Pāua)»); pāua sale por «is paua and abalone the same».
+  const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const conMaori = f.maori && !sinTildes(f.nombre).includes(sinTildes(f.maori));
+  const titulo = `${f.nombre}${conMaori ? ` (${f.maori})` : ""}${f.id === "nz-paua" ? " (NZ abalone)" : ""}: where and when to catch it in NZ | Costaviva`;
   const descripcion = `${f.nombre}${f.cientifico ? ` (${f.cientifico})` : ""} in New Zealand: season by MPI fishing area, how it is fished, habitat and the spots where you can catch it. Size and bag limits: MPI.`;
   const migas = [{ nombre: "Species", ruta: "/en/species" }, { nombre: f.nombre, ruta: rutaIdioma(ruta, "en") }];
   const intro = `${f.nombre}${f.maori ? ` (te reo Māori: ${f.maori})` : ""}${f.cientifico ? `, ${f.cientifico}` : ""}. ${f.modalidades.length ? `Fished ${listaY(f.modalidades.map((m) => MODALIDAD_CORTA_EN[m]))}.` : ""}${f.temporada.some((t) => t.ahora) ? ` In ${mesLargoEn(mes)} it is in season in ${listaY(f.temporada.filter((t) => t.ahora).map((t) => t.nombre))}.` : ""}`;

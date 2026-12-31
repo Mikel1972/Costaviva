@@ -86,6 +86,13 @@ const TITULO_REGION_BUSQUEDA = {
     titulo: (nSpots, nPeces) => `Peces de Galicia: ${nPeces} especies, qué se pesca cada mes | Costaviva`,
     descripcion: (nPeces, mes, lista) => `Peces y pescados de Galicia: las ${nPeces} especies que se pescan en sus rías y costa, con los meses de cada una. En ${mes}: ${lista}. Spots, mareas e índice de pesca de hoy.`,
   },
+  // 2026-12-31 (Search Console, 28 días): «golfo de cadiz pesca», «golfo de
+  // cadiz» y «golfo cadiz», posición ~19 y sin clics; la descripción decía
+  // «en Golfo de Cádiz» (sin artículo). Medida titulos-gsc-31dic.
+  "golfo-de-cadiz": {
+    titulo: (nSpots, nPeces) => `Pesca en el golfo de Cádiz: ${nSpots} spots en Cádiz y Huelva | Costaviva`,
+    descripcion: (nPeces, mes, lista) => `Pesca en el golfo de Cádiz, de Huelva a Cádiz: dónde pescar hoy, las ${nPeces} especies de la zona con sus meses y el índice de pesca de cada spot. En ${mes}: ${lista}.`,
+  },
 };
 
 export function paginaSpot(spot, todos, d) {
