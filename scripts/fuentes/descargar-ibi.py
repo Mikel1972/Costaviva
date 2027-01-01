@@ -101,7 +101,9 @@ EXCLUSIONES = [
 ]
 
 
-# Regiones. "es" es lo de siempre (IBI); "nz", Copernicus GLOBAL.
+# Regiones. "es" es lo de siempre (IBI); "nz" y "us" (Florida, 2026-12-24,
+# región OCULTA: el workflow solo la lanza con la variable USA_ACTIVO),
+# Copernicus GLOBAL.
 REGIONES = {
     "es": {
         "ds_ola": DS_OLA, "ds_fis": DS_FIS, "zonas": ZONAS, "exclusiones": EXCLUSIONES,
@@ -124,6 +126,18 @@ REGIONES = {
         "spots": os.path.join("mar", "nz", "spots.json"),
         "prueba": {"lat": (-48.0, -33.0), "lon": (165.0, 179.5), "paso": 1 / 12,
                    "tierra": [(-41.5, -34.5, 172.8, 175.5), (-46.5, -41.5, 168.5, 173.5)]},
+    },
+    "us": {
+        "ds_ola": "cmems_mod_glo_wav_anfc_0.083deg_PT3H-i",
+        "ds_fis": "cmems_mod_glo_phy_anfc_0.083deg_PT1H-m",
+        # Costa de Florida: Atlántico, Cayos y Golfo hasta Pensacola.
+        "zonas": [(24.3, 31.1, -87.8, -79.8)],
+        "exclusiones": [],
+        "paso_costa": 2, "radio_costa_km": 15, "horas_ola": 3,
+        "fuente": "copernicus-glo", "dois": ["10.48670/moi-00017", "10.48670/moi-00016"],
+        "spots": os.path.join("mar", "us", "spots.json"),
+        "prueba": {"lat": (24.0, 31.5), "lon": (-88.0, -79.5), "paso": 1 / 12,
+                   "tierra": [(26.5, 30.3, -82.0, -81.0), (30.5, 31.0, -87.0, -84.0)]},
     },
 }
 REGION = REGIONES["es"]
@@ -349,6 +363,24 @@ def datos_prueba(puntos, inicio, horas):
     return ds(VARS_OLA, tiempos_ola), ds(VARS_FIS, tiempos, 0.01)
 
 
+def num_js(x):
+    """Número como lo escribe JavaScript (`${x}`): 44 y no 44.0."""
+    x = float(x)
+    return str(int(x)) if x.is_integer() else repr(x)
+
+
+def escribir_indice_y_puntos(salida, clave, lista, cabecera):
+    """mar/celdas-i/<clave>.json ({v, puntos: [[lat, lon], ...]}) y
+    mar/punto/<lat>_<lon>.json (la cabecera y esa celda sola)."""
+    os.makedirs(os.path.join(salida, "mar", "celdas-i"), exist_ok=True)
+    os.makedirs(os.path.join(salida, "mar", "punto"), exist_ok=True)
+    with open(os.path.join(salida, "mar", "celdas-i", f"{clave}.json"), "w", encoding="utf-8") as fh:
+        json.dump({"v": 1, "puntos": [[p["lat"], p["lon"]] for p in lista]}, fh, separators=(",", ":"))
+    for p in lista:
+        with open(os.path.join(salida, "mar", "punto", f"{num_js(p['lat'])}_{num_js(p['lon'])}.json"), "w", encoding="utf-8") as fh:
+            json.dump({**cabecera, "puntos": [p]}, fh, separators=(",", ":"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--puntos", required=True, help="JSON [{id, tipo, lat, lon}] (spots y boyas)")
@@ -358,6 +390,10 @@ def main():
     ap.add_argument("--prueba", action="store_true")
     ap.add_argument("--sin-costa", action="store_true")
     ap.add_argument("--region", choices=sorted(REGIONES), default="es")
+    # Días UTC fijos (AAAA-MM-DD, los dos incluidos) en vez de "hoy - dias-atras":
+    # para reconstruir un día pasado (aciertos de los reels, acierto-datos.yml).
+    ap.add_argument("--desde")
+    ap.add_argument("--hasta")
     a = ap.parse_args()
     t_inicio = time.time()
     global REGION
@@ -367,6 +403,9 @@ def main():
     hoy = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     inicio = hoy - timedelta(days=a.dias_atras)
     horas = (a.dias_atras + a.dias_adelante + 1) * 24
+    if a.desde and a.hasta:
+        inicio = datetime.strptime(a.desde, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        horas = ((datetime.strptime(a.hasta, "%Y-%m-%d").replace(tzinfo=timezone.utc) - inicio).days + 1) * 24
     fin = inicio + timedelta(hours=horas - 1)
 
     if a.prueba:
@@ -506,6 +545,12 @@ def main():
         tam = os.path.getsize(ruta)
         tam_max = max(tam_max, tam)
         total += tam
+        # Índice de la caja y un fichero por celda (2026-12-14, egress de
+        # Supabase): la Function lee el índice (solo coordenadas, sin fecha:
+        # igual de un día a otro, se revalida con 304) y luego SOLO la celda
+        # elegida (subir-storage.mjs la sube comprimida, mar/punto/*.json.gz),
+        # no la caja entera. Ver celdaCercana en functions/_lib/copernicus-mar.js.
+        escribir_indice_y_puntos(a.salida, clave, lista, cabecera)
 
     sin_ola = sum(1 for s in spots if all(v is None for v in s["wh"]))
     print(f"IBI: {len(spots)} spots/boyas, {len(celdas_costa)} celdas costeras en {len(cajas)} cajas, "

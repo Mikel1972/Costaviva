@@ -30,6 +30,8 @@ export function sesionFalsa() {
 
 // Respuestas vacías de Supabase: tablas sin filas, RPC null, el usuario de
 // prueba para /auth/v1/user.
+// Administrador (2026-12-24, vistas ocultas de EE. UU.): es_admin() da true.
+let esAdmin = false;
 function supabase(route, url) {
   const { pathname } = new URL(url);
   const json = (body) => route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(body) });
@@ -37,7 +39,7 @@ function supabase(route, url) {
   if (pathname.startsWith("/auth/v1/user")) return json(USUARIO);
   // es_admin() decide si se enseña el icono del panel (2026-11-05): el
   // usuario de prueba no es admin.
-  if (pathname === "/rest/v1/rpc/es_admin") return json(false);
+  if (pathname === "/rest/v1/rpc/es_admin") return json(esAdmin);
   if (pathname.startsWith("/rest/v1/rpc/")) return json(null);
   if (pathname.startsWith("/rest/v1/")) return json([]);
   return json({});
@@ -81,7 +83,25 @@ async function cdn(route, url) {
 // vistaInicio: lo que se guarda en cv-vista-inicio (assets/js/vista-inicio.js).
 // Por defecto "mapa", para que las pruebas que abren "/" en el móvil sigan
 // viendo el mapa; null para probar la entrada por la tabla.
-export async function prepararContexto(ctx, { conSesion = true, vistaInicio = "mapa" } = {}) {
+// Florida (EE. UU., 2026-12-24, OCULTA): /prevision?region=us y /us/datos
+// solo para el administrador (como en producción con USA_ACTIVO); a los
+// demás, 404. Sin red: spots, marea de NOAA y especies salen de los datos
+// del repo con las mismas funciones del servidor (sin oleaje ni atmósfera,
+// que en producción salen de las instantáneas del robot).
+async function respuestaUS(pathname) {
+  const { SPOTS_US } = await import("../../functions/_lib/us/spots-us.js");
+  const { completarSpotUS } = await import("../../functions/_lib/us/prevision-us.js");
+  const leerJson = (r) => JSON.parse(readFileSync(join(RAIZ, r), "utf8"));
+  const especies = leerJson("datos/us/especies-us.json");
+  if (pathname === "/us/datos") return especies;
+  const y = new Date().getUTCFullYear();
+  const noaa = { catalogo: leerJson("datos/us/noaa-estaciones.json"), anios: [y, y + 1].filter((a) => existsSync(join(RAIZ, `datos/us/noaa-mareas-${a}.json`))).map((a) => leerJson(`datos/us/noaa-mareas-${a}.json`)) };
+  const spots = SPOTS_US.map((s) => completarSpotUS({ slug: s.slug, nombre: s.nombre, lat: s.lat, lon: s.lon, bloques: [] }, s, noaa));
+  return { region: "us", spots, fuentesDatos: [], atribuciones: {}, boyas: [], camaras: {}, caudales: {}, nivelesMarea: {}, especies };
+}
+
+export async function prepararContexto(ctx, { conSesion = true, vistaInicio = "mapa", admin = false } = {}) {
+  esAdmin = admin;
   if (conSesion) {
     await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); localStorage.setItem("cv-guia-vista", "1"); } catch (e) {} }, [CLAVE_SESION, JSON.stringify(sesionFalsa())]);
   }
@@ -91,7 +111,11 @@ export async function prepararContexto(ctx, { conSesion = true, vistaInicio = "m
   await ctx.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith(ORIGEN)) {
-      const { pathname } = new URL(url);
+      const { pathname, searchParams } = new URL(url);
+      if ((pathname === "/prevision" && searchParams.get("region") === "us") || pathname === "/us/datos") {
+        if (!admin) return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(await respuestaUS(pathname)) });
+      }
       const f = fichero(pathname);
       if (f) return route.fulfill({ status: 200, contentType: TIPOS[extname(f)] || "application/octet-stream", body: readFileSync(f) });
       return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });

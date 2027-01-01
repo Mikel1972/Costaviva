@@ -1,5 +1,5 @@
 // Series históricas por spot (scripts/series/series.mjs y actualizar.mjs).
-// Sin red: Open-Meteo y Storage se simulan.
+// Sin red: las fuentes libres y Storage se simulan.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -34,7 +34,7 @@ test("un mes: todas las horas, redondeo y cobertura", () => {
   assert.deepEqual(S.decodificar(S.codificar(m)), m);
 });
 
-test("mar de fondo: dirección y periodo de pico se piden y se guardan; la dirección no cuesta cuota", () => {
+test("mar de fondo: dirección y periodo de pico se piden y se guardan", () => {
   assert.match(S.HOURLY_MAR, /swell_wave_direction/);
   assert.match(S.HOURLY_MAR, /swell_wave_peak_period/);
   const meses = new Map();
@@ -45,12 +45,6 @@ test("mar de fondo: dirección y periodo de pico se piden y se guardan; la direc
   const h = S.serieDeMeses([m])[3];
   assert.equal(h.fondoDir, 315);
   assert.equal(h.fondoPico, 14);
-  // Cuota: 10 variables marinas cuestan lo mismo que 9; la 11.ª, un 10 % más
-  // de la petición marina (+5 % del tramo con la atmósfera).
-  assert.equal(S.unidadesOpenMeteo(10, 92), S.unidadesOpenMeteo(9, 92));
-  assert.equal(S.N_VARS_MAR, 11);
-  const antes = S.unidadesOpenMeteo(9, 92) + S.unidadesOpenMeteo(S.N_VARS_ATM, 92);
-  assert.ok(S.unidadesTramo(92) / antes < 1.06, `${S.unidadesTramo(92)} / ${antes}`);
 });
 
 test("un mes guardado sin la dirección del mar de fondo no está hecho: el relleno lo vuelve a pedir", () => {
@@ -111,43 +105,22 @@ test("serie seguida en el formato del índice, con el factor de ola y la corrien
   assert.equal(s[30].ola, null, "sin dato = null, nunca inventado");
 });
 
-test("cuota: fracciones de Open-Meteo (más de 10 variables o de 14 días)", () => {
-  assert.equal(S.unidadesOpenMeteo(9, 3), 1);
-  assert.equal(S.unidadesOpenMeteo(20, 14), 2);
-  assert.equal(S.unidadesOpenMeteo(9, 28), 2);
-  assert.ok(S.unidadesTramo(92) > 10 && S.unidadesTramo(92) < 15);
-});
-
-test("plan de relleno: primero los spots con salidas y sus vecinos, del tramo más reciente hacia atrás", () => {
-  const spots = [
-    { slug: "lejos", lat: 36.5, lon: -6.3 },
-    { slug: "lemoiz", lat: 43.44, lon: -2.91 },
-    { slug: "bakio", lat: 43.43, lon: -2.81 },
-  ];
-  const plan = S.planRelleno({ spots, actividad: new Map([["lemoiz", 4]]), hasta: "2025-12", desde: "2025-01", maxUnidades: 1000 });
-  assert.deepEqual(plan.tareas.slice(0, 3).map((t) => t.slug), ["lemoiz", "bakio", "lejos"]);
-  assert.equal(plan.tareas[0].start_date, "2025-10-01");
-  assert.equal(plan.tareas[0].end_date, "2025-12-31");
-  assert.equal(plan.tareas.length, 12);
-  assert.equal(plan.completo, true);
-  const corto = S.planRelleno({ spots, actividad: new Map([["lemoiz", 4]]), hasta: "2025-12", desde: "2025-01", maxUnidades: 25 });
-  assert.equal(corto.completo, false);
-  assert.ok(corto.unidades <= 25);
-  const hechos = { lemoiz: ["2025-10", "2025-11", "2025-12"] };
-  assert.equal(S.planRelleno({ spots, actividad: new Map([["lemoiz", 4]]), hechos, hasta: "2025-12", desde: "2025-01" }).tareas[0].slug, "bakio");
-});
-
-test("el relleno no va antes de 2022 (histórico marino de Open-Meteo)", () => {
-  assert.equal(S.PRIMER_MES, "2022-01");
-  const t = S.tramosDe("2022-01", "2022-05");
-  assert.deepEqual(t, [{ desde: "2022-03", hasta: "2022-05" }, { desde: "2022-01", hasta: "2022-02" }]);
-});
-
-test("índice: meses hechos con cobertura suficiente", () => {
+test("índice: por spot, los meses guardados y su cobertura", () => {
   let i = S.actualizarIndice(null, "a", "2025-01", 1, "2026-12-04");
   i = S.actualizarIndice(i, "a", "2025-02", 0.5, "2026-12-04");
-  assert.deepEqual(S.hechosDeIndice(i), { a: ["2025-01"] });
-  assert.equal(S.relleno_pendiente({ spots: [{ slug: "a" }], hechos: S.hechosDeIndice(i), desde: "2025-01", hasta: "2025-03" }).tramos, 1);
+  assert.deepEqual(i.spots.a, { "2025-01": 1, "2025-02": 0.5 });
+  assert.equal(i.actualizado, "2026-12-04");
+});
+
+test("sin Open-Meteo: ni relleno hacia atrás ni cuota; la atribución nueva cita las fuentes libres", () => {
+  for (const f of ["planRelleno", "relleno_pendiente", "unidadesTramo", "unidadesOpenMeteo", "PRIMER_MES"]) assert.equal(S[f], undefined, f);
+  assert.match(S.ATRIBUCION, /Copernicus Marine/);
+  assert.match(S.ATRIBUCION, /MET Norway/);
+  assert.doesNotMatch(S.ATRIBUCION, /Open-Meteo/);
+  // Un mes antiguo (Open-Meteo) que recibe horas nuevas cita las dos.
+  const viejo = { ...S.mesVacio(SPOT, "2026-12", "Europe/Madrid"), atribucion: "Datos meteorológicos y marinos: Open-Meteo.com (CC BY 4.0)." };
+  const f = S.fusionarMes(viejo, S.mesVacio(SPOT, "2026-12", "Europe/Madrid"));
+  assert.match(f.atribucion, /Open-Meteo.*\|.*Copernicus/);
 });
 
 test("solo spots públicos (nunca ubicaciones de usuarios en un bucket público)", () => {
@@ -156,18 +129,21 @@ test("solo spots públicos (nunca ubicaciones de usuarios en un bucket público)
   assert.ok(spotsConSerie().length > 100);
 });
 
-test("pedirTramo: una petición por API con todas las coordenadas; archive si falla historical-forecast", async () => {
+test("pedirTramo: fuentes libres, UNA coordenada por petición y un spot que falla no tumba el resto", async () => {
   const llamadas = [];
   const pedir = async (api, q) => {
     llamadas.push({ api, q });
-    if (api === "historical-forecast") throw new Error("HTTP 400");
-    return [respuestaMar("2025-01-01", 24), respuestaMar("2025-01-01", 24)];
+    if (q.latitude === 43.5 && api === "forecast") throw new Error("ERA5: ventana demasiado larga");
+    return api === "marine" ? { ...respuestaMar("2025-01-01", 24), fuentes_datos: ["copernicus"] } : { ...respuestaAtm("2025-01-01", 24), fuentes_datos: ["era5", "metno"] };
   };
-  const r = await pedirTramo([SPOT, { slug: "b", lat: 43.5, lon: -2.5 }], "Europe/Madrid", "2025-01-01", "2025-01-01", { apiKey: "k", pedir });
-  assert.equal(r.fuenteAtm, "archive");
-  assert.deepEqual(llamadas.map((l) => l.api), ["marine", "historical-forecast", "archive"]);
-  assert.equal(llamadas[0].q.latitude, "43.41,43.5");
+  const r = await pedirTramo([SPOT, { slug: "b", lat: 43.5, lon: -2.5 }], "Europe/Madrid", "2025-01-01", "2025-01-01", { pedir });
+  assert.deepEqual(llamadas.map((l) => l.api), ["marine", "forecast", "marine", "forecast"]);
+  assert.equal(llamadas[0].q.latitude, 43.41);
   assert.equal(llamadas[0].q.hourly, S.HOURLY_MAR);
+  assert.equal(r.fuenteMar, "copernicus");
+  assert.equal(r.fuenteAtm, "era5+metno");
+  assert.equal(r.atm[1], null);
+  assert.ok(r.mar[1]);
 });
 
 test("guardar: fusiona con lo que había en Storage y sube gzip con la service_role", async () => {
@@ -195,7 +171,8 @@ test("workflow: sin IA, solo main, pausa y sin imprimir datos de usuarios", () =
   assert.match(yml, /AUTOMATION_PAUSED != 'true'/);
   assert.match(yml, /refs\/heads\/main/);
   assert.doesNotMatch(yml, /ANTHROPIC|claude -p/);
-  assert.match(yml, /--relleno --max-unidades/);
+  assert.doesNotMatch(yml, /--relleno|OPEN_METEO/);
+  assert.match(yml, /--al-dia/);
   const src = readFileSync(new URL("../scripts/series/actualizar.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /log\([^)]*actividad/);
 });
@@ -207,11 +184,18 @@ test("caudal diario: foto solo de los ríos de la lista y lectura por momento", 
   assert.deepEqual(dia, { sella: { caudal: 40, umbral_bajo: 10, umbral_alto: 100 }, segura: { caudal: 3, umbral_bajo: null, umbral_alto: null } });
   assert.deepEqual(fuera, ["inventado"]);
   const porSpot = S.riosPorSpot(rios);
-  const meses = new Map([["2026-12", { dias: { "2026-12-01": { sella: { caudal: 30, umbral_bajo: 10, umbral_alto: 100 } }, "2026-12-04": dia, "2026-12-06": { sella: { caudal: 150, umbral_bajo: 10, umbral_alto: 100 } } } }]]);
+  // Umbrales del SAIH = niveles de aviso/alarma (438/885 en el Sella); lo
+  // normal, el de diciembre en el Anuario de Aforos (caudal-normal.json).
+  const sella = (caudal) => ({ sella: { caudal, umbral_bajo: 438, umbral_alto: 885 } });
+  const meses = new Map([["2026-12", { dias: { "2026-12-01": sella(30), "2026-12-04": { sella: { ...dia.sella, umbral_bajo: 438, umbral_alto: 885 } }, "2026-12-06": sella(150) } }]]);
+  const normalSella = JSON.parse(readFileSync(new URL("../assets/datos/caudal-normal.json", import.meta.url), "utf8")).rios.sella.meses[11].mediana;
   const c = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-04", porSpot, meses);
   assert.equal(c.nombre, "Sella");
   assert.equal(c.caudal_m3s, 40);
   assert.equal(c.nivel, "normal");
+  assert.equal(c.grado, "normal");
+  assert.equal(c.base_m3s, +normalSella.toFixed(2));
+  assert.equal(c.base_fuente, "historico");
   assert.equal(c.cambio_3d_m3s, 10);
   assert.equal(c.fecha_lectura, "2026-12-04");
   assert.ok(c.distancia_desembocadura_km < 1);
@@ -219,6 +203,8 @@ test("caudal diario: foto solo de los ríos de la lista y lectura por momento", 
   const c5 = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-12-05", porSpot, meses);
   assert.equal(c5.fecha_lectura, "2026-12-06");
   assert.equal(c5.nivel, "alto");
+  assert.equal(c5.grado, "crecido", "150 con el diciembre normal en ~46: más de 3 veces");
+  assert.equal(c5.aviso_oficial, null);
   assert.equal(c5.cambio_3d_m3s, null, "sin la foto de 3 días antes, no se inventa");
   // Sin ninguna foto: sin dato.
   const sin = S.caudalDeSpot({ slug: "ribadesella", lat: 43.46, lon: -5.06 }, "2026-11-20", porSpot, meses);

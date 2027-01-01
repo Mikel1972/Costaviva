@@ -41,8 +41,13 @@ test("atribuciones obligatorias de OpenFreeMap/OpenStreetMap y EMODnet", () => {
 test("index.html ya no pide teselas de Esri y carga MapLibre con SRI", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(!/arcgisonline\.com/.test(html), "sin teselas de Esri");
-  for (const m of html.matchAll(/<(?:script|link)[^>]+(?:maplibre)[^>]*>/g)) {
-    assert.match(m[0], /integrity="sha(384|512)-/, `sin SRI: ${m[0].slice(0, 80)}`);
-    assert.match(m[0], /@?\d+\.\d+\.\d+/, "versión fija");
+  // Desde 2027-01-01 MapLibre se pide al usarlo (assets/js/librerias.js),
+  // alojado aquí, con versión fija y SRI.
+  const libs = readFileSync(new URL("../assets/js/librerias.js", import.meta.url), "utf8");
+  const pares = [...libs.matchAll(/\[V \+ "(maplibre[^"]+)", "([^"]+)"\]/g)];
+  assert.equal(pares.length, 3);
+  for (const [, url, integridad] of pares) {
+    assert.match(integridad, /^sha(384|512)-/, `sin SRI: ${url}`);
+    assert.match(url, /-\d+\.\d+\.\d+\//, "versión fija");
   }
 });

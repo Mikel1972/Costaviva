@@ -118,7 +118,10 @@
       "fecha": "2026-11-28",
       "titulo": "Mareas de NZ: título y h1 «<lugar> tides today and tomorrow: high & low tide times» (es/pt: «hoy y mañana»), por «kawakawa bay tides» (30 impresiones, 0 clics) y búsquedas con «tomorrow»",
       "pr": [],
-      "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"]
+      "paginas": ["^/en/tides/", "^/mareas/nz-", "^/pt/mareas/nz-"],
+      "cerrada": "2026-12-12",
+      "resultado": "Search Console, páginas /en/tides/nz-* (filas búsqueda+página de gsc-consultas.json; las búsquedas anónimas no salen). Antes, 22-28/11 (7 días, resta de las ventanas de 28 días hasta el 21/11 y el 28/11; incluye el propio 28/11): 325 impresiones = 46,4/día, 0 clics, CTR 0 %, posición media 16,3. Después, 30/11-6/12 (semana completa): 534 = 76,3/día, 2 clics = 0,29/día (new plymouth tides y tides waihi beach today), CTR 0,37 %, posición 20,6. Kawakawa Bay (/en/tides/nz-kawakawa-bay): 24,9 → 14,0 impresiones/día, 0 → 0 clics, posición 9,7 → 10,3; 28 días hasta el 9/12: 280 impresiones, 0 clics, posición 10,0.",
+      "conclusion": "Sin efecto medible. Las impresiones suben, pero subieron igual en todo NZ (Google indexando las páginas: ~142 → ~268 impresiones/día de nzl en el mismo tiempo) y la posición empeora algo por búsquedas nuevas más genéricas. 2 clics en una semana es ruido. En Kawakawa Bay el título coincide casi palabra por palabra con lo buscado y aun así 0 clics en ~270 impresiones en la posición 10: el título solo no basta. La descripción con horas (envejece en Google) pasa a la versión sin horas y se prueba un título y descripción con la pesca: medida mareas-nz-kawakawa-ctr."
     },
     {
       "id": "licencia-pesca",
@@ -275,6 +278,113 @@
       "pr": [],
       "paginas": [
         "^/mareas/(getxo|laspalmas|santander|santona)$"
+      ]
+    },
+    {
+      "id": "mareas-nz-kawakawa-ctr",
+      "fecha": "2026-12-12",
+      "hasta": "2026-12-26",
+      "titulo": "Mareas de NZ (fin de mareas-nz-hoy-y-manana): descripción sin horas ni valores en en/es/pt («Kawakawa Bay tide times today & tomorrow: every high and low tide from official LINZ predictions, plus waves, wind, water temperature, sun and moon to plan your fishing…»); título en inglés «<lugar> tides today & tomorrow: high & low tide times for fishing» (si cabe en 70; h1 y títulos es/pt sin cambios). Ficha /en/spots/nz-kawakawa-bay: «Kawakawa Bay fishing: what to catch, tides & marine weather today» y descripción con especies, profundidad, mareas, olas, viento, agua y spots cercanos (sin rampa: la página no la tiene)",
+      "metrica": "CTR y clics/día de /en/tides/nz-kawakawa-bay y de /en/tides/nz-* (y posición, para no confundir un cambio de posición con uno de CTR); /en/spots/nz-kawakawa-bay aparte (pocas impresiones)",
+      "base": "/en/tides/nz-*: 76,3 impresiones/día, 0,29 clics/día, CTR 0,37 %, posición 20,6 (30/11-6/12). /en/tides/nz-kawakawa-bay: 14,0 impresiones/día, 0 clics, posición 10,3 (30/11-6/12); 280 impresiones, 0 clics, posición 10,0 en 28 días hasta el 9/12. /en/spots/nz-kawakawa-bay: 2,1 impresiones/día, 0 clics, posición 21,8 (30/11-6/12); 41 impresiones, 0 clics, posición 21 en 28 días. La medida a-un-paso (contenido de estas páginas, desde el 3/12) aún corre: mirar el CTR, no las impresiones",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-[a-z0-9-]+$",
+        "^(/pt)?/mareas/nz-[a-z0-9-]+$",
+        "^/en/spots/nz-kawakawa-bay$"
+      ],
+      "cerrada": "2026-12-14",
+      "resultado": "Sin datos: las búsquedas por página de Search Console llegan hasta el 11/12 y la medida empezó el 12/12. Solo hay el total por país: NZ 12/12 3 clics y 735 impresiones, 13/12 1 clic y 286 (antes, 7-11/12: 1-2 clics/día).",
+      "conclusion": "Se cierra antes de medir: Mikel pide ir a por las altas de NZ desde Google y la sustituye nz-mareas-clics (mismas páginas y más cambios: título con la tabla de 7 días, que nadie busca «for fishing»; h1 con «tide times»; fecha de hoy en la frase; tabla de 7 días; pregunta del puerto de LINZ; mareas cercanas con km y pueblos; botón a /empieza?lang=en). Su base vale para la nueva."
+    },
+    {
+      "id": "seo-20-paginas",
+      "nombre": "20 páginas con más recorrido en Google (12/12)",
+      "fecha": "2026-12-12",
+      "hasta": "2027-01-02",
+      "titulo": "Las ~20 páginas con más recorrido de Search Console (posición 4-20 en sus búsquedas, impresiones de verdad y casi ningún clic; Mikel: «tendríamos que estar en 70-80 clics a la semana»): Aprende (es/en/pt) con preguntas frecuentes con la redacción de lo buscado («What is a circle hook?», «How do you clean a fishing rod and reel?», «Como fazer o nó FG passo a passo?»…), respuestas solo con los campos de la ficha y su FAQPage, y en los materiales el paso a paso que ya estaba en los datos y no salía (abierto, con HowTo) y el primer apartado abierto; fichas de especie (es/en/pt) con la respuesta a «dónde se pesca X» encima de los spots (modalidades, «no desde costa» solo si el dato lo dice, zonas), el nombre español en en/pt («In Spanish it is called “chopa”») y «Se pesca desde embarcación» en vez de «Se pesca embarcación»; mareas de España y Portugal en en/pt con la tabla de todas las pleamares y bajamares de hoy y mañana y sus preguntas con FAQPage (como ya tenía /mareas en español); «Lo más buscado» de 8 a 16 enlaces, con estas páginas primero y el texto como se busca. Títulos, descripciones y h1 sin cambios. Mareas de NZ y la ficha de Kawakawa Bay: solo enlaces (su título y descripción los mide mareas-nz-kawakawa-ctr)",
+      "metrica": "Clics, CTR y posición (búsquedas identificadas de gsc-consultas.json) de las 21 páginas de `paginas`, sumadas y una a una, frente a la base; objetivo: que pasen de ~1 clic en 28 días a varios por semana. Las de NZ (mareas y ficha de Kawakawa Bay) solo reciben enlaces: en ellas mirar la posición; su CTR es de mareas-nz-kawakawa-ctr. /en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku), /pt/aprende/(nudo-fg|nudo-albright) y /en/species/chopa están también en titulos-a-un-paso-9dic (título y descripción desde el 9/12): sus días limpios para esa medida son 9-12/12",
+      "base": "28 días hasta el 9/12, solo búsquedas identificadas: 942 impresiones, 1 clic, posición media 14,7 entre las 21. /en/tides/nz-kawakawa-bay 280 imp, 0 clics, pos 10,0 · /en/tides/nz-waihi-beach 82, 1, 12,5 (bowentown tides) · /en/tides/nz-gulf-harbour 55, 0, 9,4 · /en/tides/nz-mangawhai-heads 34, 0, 17,6 · /en/tides/nz-motunau-beach 24, 0, 11,5 · /en/tides/nz-half-moon-bay 20, 0, 13,1 · /en/tides/nz-karitane 18, 0, 10,4 · /en/spots/nz-kawakawa-bay 41, 0, 21,0 · /en/aprende/anzuelo-circular 39, 0, 7,2 · /en/aprende/cana-carrete-mantenimiento 36, 0, 6,2 · /en/aprende/inchiku 19, 0, 13,1 · /en/aprende/pesca-fondeado 17, 0, 20,1 · /pt/aprende/nudo-fg 25, 0, 7,8 · /pt/aprende/nudo-albright 29, 0, 8,8 · /en/species/chopa 26, 0, 11,2 · /especies/merluza 25, 0, 7,6 («donde se pesca la merluza» ~5) · /especies/besugo 29, 0, 52,9 («donde se pesca el besugo» ~6) · /especies/breca 19, 0, 19,5 · /mareas/bakio 19, 0, 11,4 · /mareas/donostia 39, 0, 27,3 («mareas donostia» ~14) · /pt/mareas/peniche 66, 0, 32,0 («baixa mar peniche» ~12). Toda la web: 43-49 clics/semana (semanas del 23/11 y 30/11). Fuera: «high tide kaiapoi» (/en/tides/nz-kaikoura y /en/tides), porque Kaiapoi no tiene puerto de LINZ a menos de 15 km (pueblos-nz.js) y no hay respuesta honesta",
+      "pr": [835],
+      "paginas": [
+        "^/en/tides/nz-(kawakawa-bay|waihi-beach|gulf-harbour|mangawhai-heads|motunau-beach|half-moon-bay|karitane)$",
+        "^/en/spots/nz-kawakawa-bay$",
+        "^/en/aprende/(anzuelo-circular|cana-carrete-mantenimiento|inchiku|pesca-fondeado)$",
+        "^/pt/aprende/(nudo-fg|nudo-albright)$",
+        "^/en/species/chopa$",
+        "^/especies/(merluza|besugo|breca)$",
+        "^/mareas/(bakio|donostia)$",
+        "^/pt/mareas/peniche$"
+      ]
+    },
+    {
+      "id": "vacia-el-mar",
+      "nombre": "Páginas de «Vacía el mar» (12/12)",
+      "fecha": "2026-12-12",
+      "titulo": "Página nueva «Vacía el mar» (prototipo): relieve 3D de la costa vasca con el mar que se vacía, para prensa local y foros",
+      "pr": [],
+      "paginas": ["^/vacia-el-mar/[a-z-]+$", "^/en/drain-the-sea/[a-z-]+$"]
+    },
+    {
+      "id": "nz-mareas-clics",
+      "nombre": "Mareas de Nueva Zelanda: título y tabla de 7 días (14/12)",
+      "fecha": "2026-12-14",
+      "hasta": "2026-12-28",
+      "titulo": "Mareas de NZ para que Google traiga clics y altas (en/es/pt, plantillas comunes; Kawakawa Bay en posición ~10 con 374 impresiones y 0 clics en 28 días): título en inglés «<lugar> tides: today, tomorrow & 7-day high & low tide times» (si no cabe en 70, «… tides today & tomorrow: high & low tide times», «… tides today, tomorrow & next 7 days» o «… tides today & tomorrow»); h1 en inglés «<lugar> tide times today and tomorrow» (es/pt sin cambios); descripción con la tabla de 7 días; la frase de debajo del h1 con la fecha de hoy («Tides at Kawakawa Bay today (Monday, 14 December): …»); tabla nueva «<lugar> tide times for the next 7 days» (LINZ) detrás de la de hoy y mañana; pregunta frecuente «Where do the <lugar> tide times come from?» (puerto de LINZ y distancia) en la FAQPage; «Tides at nearby spots» con km y también los pueblos; botones de /en/tides/nz-* y /en/spots/nz-* a /empieza?lang=en con utm_campaign seo-nz-tides / seo-nz-spots (antes /login?alta=1 sin idioma ni origen) y el middleware añade la fuente y el medio también en /en/ y /pt/",
+      "metrica": "CTR, clics/día y posición de /en/tides/nz-* y de /en/tides/nz-kawakawa-bay (búsquedas identificadas de gsc-consultas.json; mirar también la posición para no confundirla con el CTR); paso_cta de en_tides y en_spots; altas con origen google y campaña seo-nz-* (origen_altas)",
+      "base": "28 días hasta el 11/12, búsquedas identificadas: /en/tides/nz-* 1.126 impresiones, 2 clics, posición 17,4; /en/tides/nz-kawakawa-bay 374, 0, 10,1 («kawakawa bay tides» 101, «high tide kawakawa bay today» 39, «kawakawa tides today» 30, «… tides tomorrow» 24); /en/spots/nz-* 331, 0, 29,4. Semana del 30/11: /en/tides/nz-* 534 impresiones, 2 clics, posición 20,6. NZ entero: 11-12 clics/semana (23/11 y 30/11). Una sola alta en inglés desde octubre. Se solapa con seo-20-paginas (posición de las mareas de NZ)",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-[a-z0-9-]+$",
+        "^(/pt)?/mareas/nz-[a-z0-9-]+$",
+        "^/en/spots/nz-[a-z0-9-]+$"
+      ]
+    },
+    {
+      "id": "legales-es-en-pt",
+      "nombre": "Páginas legales en es/en/pt (17/12)",
+      "fecha": "2026-12-17",
+      "titulo": "Privacidad, términos y cookies en es/en/pt (nuevas /cookies, /en/privacy, /en/terms, /en/cookies, /pt/privacidade, /pt/termos y /pt/cookies; 301 desde /en/privacidad y /pt/privacidad) y las tres enlazadas en el pie de todas las páginas públicas",
+      "pr": [],
+      "paginas": [
+        "^(/en|/pt)?/(privacidad|privacy|privacidade|terminos|terms|termos|cookies)$"
+      ]
+    },
+    {
+      "id": "titulos-gsc-dic",
+      "nombre": "Títulos de 28 páginas de mareas y especies (24/12)",
+      "fecha": "2026-12-24",
+      "hasta": "2027-01-14",
+      "titulo": "Título (60 caracteres o menos, con lo que se busca delante: «Mareas Plentzia hoy: tabla de pleamar y bajamar», «Lenguado: dónde se pesca, temporada, cebos y talla mínima», «Uni knot: how to tie it…») y descripción (155 o menos, que responde a la búsqueda, sin horas ni valores) en 28 páginas de España y Portugal (es/en/pt) con impresiones en posición <= 15 y 0 clics: 7 mareas en español, 2 marés en portugués, 4 spots o regiones, 7 fichas de especie y 8 de Aprende. H1 y contenido sin cambios. Se enciende sola el 24/12 (functions/_lib/seo/titulos-gsc-dic.js). Fuera: las de seo-20-paginas (hasta el 2/1) y titulos-a-un-paso-9dic, y todo lo de NZ y EE. UU.",
+      "metrica": "CTR y clics de las 28 páginas, sumadas y una a una, con semanas completas (consultas_semana, que no se trunca) frente a la base; posición al lado para no confundir un cambio de posición con uno de CTR. Primera lectura con la semana del 28/12 (gsc-consultas.json del martes 5/1 o viernes 8/1); lectura buena con las semanas del 28/12 y del 4/1 (el 12-15/1). Objetivo: pasar de 0 clics en 3 semanas a varios por semana entre las 28. Ojo: Navidad baja las búsquedas; comparar CTR, no clics a secas",
+      "base": "Tres semanas completas (23/11, 30/11 y 7/12; consultas_semana de gsc-consultas.json, sin truncar), solo búsquedas identificadas: 311 impresiones, 0 clics, posición media 13,8 entre las 28. Criterio de entrada: posición <= 15 en el bloque de 28 días hasta el 19/12 o en las dos últimas semanas completas, impresiones y 0 clics. /mareas/sanvicente 15 imp, 0 clics, pos 12,9 («bajamar de hoy») · /mareas/guardamardelsegura 10 imp, 0 clics, pos 11,4 («marea guardamar») · /mareas/cangas 9 imp, 0 clics, pos 8,6 («tabla de mareas») · /mareas/santona 21 imp, 0 clics, pos 19,2 («mareas santoña») · /mareas/denia 6 imp, 0 clics, pos 10,8 («pleamar») · /mareas/zarautz 12 imp, 0 clics, pos 27,2 («mareas zarautz») · /mareas/plentzia 5 imp, 0 clics, pos 22,4 («mareas en plentzia hoy») · /pt/mareas/lagos 7 imp, 0 clics, pos 6,1 («tabua de mares lagos») · /pt/mareas/figueiradafoz 19 imp, 0 clics, pos 17,9 («baixa mar hoje») · /pt/spots/peniche 33 imp, 0 clics, pos 9,0 («marés peniche pesca») · /en/spots/lagos 11 imp, 0 clics, pos 12,1 («lagos fish») · /spots/corralejo 6 imp, 0 clics, pos 10,5 («marea corralejo») · /en/spots/region/canarias 10 imp, 0 clics, pos 20,5 («canary islands fishing») · /especies/lenguado 11 imp, 0 clics, pos 13,9 («linguado fish») · /en/species/herrera 16 imp, 0 clics, pos 14,7 («sand steenbras») · /en/species/bocinegro 6 imp, 0 clics, pos 12,3 («bocinegro fish») · /en/species/raspallon 4 imp, 0 clics, pos 2,5 («diplodus annularis») · /pt/especies/vieja 14 imp, 0 clics, pos 5,7 («sparisoma cretense») · /pt/especies/bonito-norte 6 imp, 0 clics, pos 10,5 («atum voador») · /pt/especies/oblada 5 imp, 0 clics, pos 8,4 («dobrada peixe») · /aprende/quitavueltas-guia 14 imp, 0 clics, pos 11,7 («quitavueltas») · /aprende/nudo-palomar 8 imp, 0 clics, pos 13,6 («nudo palomar pesca») · /aprende/sedal-fluorocarbono 6 imp, 0 clics, pos 14,5 («fluorocarbono que es») · /en/aprende/senuelo-minnow 9 imp, 0 clics, pos 8,4 («what is minnow») · /en/aprende/plomo-grapa 8 imp, 0 clics, pos 10,8 («grip lead») · /en/aprende/sedal-lead-core 6 imp, 0 clics, pos 9,0 («lead core fishing line») · /en/aprende/nudo-uni 30 imp, 0 clics, pos 21,0 («uni knot») · /en/aprende/pesca-deriva 4 imp, 0 clics, pos 13,5 («deep drift fishing»). Toda la web: 74 clics/semana (semana del 7/12) y 80 en los 6 días hasta el 19/12.",
+      "pr": [],
+      "paginas": [
+        "^/mareas/(sanvicente|guardamardelsegura|cangas|santona|denia|zarautz|plentzia)$",
+        "^/pt/mareas/(lagos|figueiradafoz)$",
+        "^/pt/spots/peniche$",
+        "^/en/spots/lagos$",
+        "^/spots/corralejo$",
+        "^/en/spots/region/canarias$",
+        "^/especies/lenguado$",
+        "^/en/species/(herrera|bocinegro|raspallon)$",
+        "^/pt/especies/(vieja|bonito-norte|oblada)$",
+        "^/aprende/(quitavueltas-guia|nudo-palomar|sedal-fluorocarbono)$",
+        "^/en/aprende/(senuelo-minnow|plomo-grapa|sedal-lead-core|nudo-uni|pesca-deriva)$"
+      ]
+    },
+    {
+      "id": "titulos-gsc-31dic",
+      "nombre": "Títulos pāua y golfo de Cádiz (31/12)",
+      "fecha": "2026-12-31",
+      "hasta": "2027-01-14",
+      "titulo": "Mikel 31/12 («saca la lista y reescríbelos»): de las páginas con más impresiones, las que no están ya en una medida abierta (seo-20-paginas hasta 2/1, titulos-gsc-dic hasta 14/1) y tienen algo que arreglar. Pāua NZ: el título repetía el nombre maorí («Pāua (blackfoot) (Pāua)») y se busca «is paua and abalone the same» → «Pāua (blackfoot) (NZ abalone)…»; el resto de especies NZ sin el nombre repetido. Golfo de Cádiz (región): título y descripción con «el golfo de Cádiz» y «de Huelva a Cádiz» («golfo de cadiz pesca», posición ~19). Las mareas de NZ no se tocan: nz-mareas-clics (14/12) cambió su título y el CTR siguió en 0,42–0,44 %; allí la palanca es la posición, no el título.",
+      "metrica": "CTR, clics y posición de las dos páginas (consultas_semana), frente a la base.",
+      "base": "28 días hasta el 26/12, búsquedas identificadas: /en/species/nz-paua 27 impresiones, 0 clics, posición 14,3; /spots/region/golfo-de-cadiz 19, 0, 19,5.",
+      "pr": [],
+      "paginas": [
+        "^/en/species/nz-paua$",
+        "^/spots/region/golfo-de-cadiz$"
       ]
     }
   ]

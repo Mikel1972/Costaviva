@@ -56,6 +56,19 @@ import { WEBCAMS } from "../../functions/webcam/[slug].js";
 import { decidirEstado, UMBRAL_DESVIACION, UMBRAL_FALLOS_SEGUIDOS } from "./decidir-estado.mjs";
 import { CAMARAS_EXTERNAS, claveSalud, resultadoComprobacionExterna, lecturaSaludExterna } from "../../assets/js/camaras-externas.js";
 import { ajustarConApis, consultarYoutube, consultarWindy } from "./apis-externas.mjs";
+import { tocaRevisarReserva } from "./sin-servicio.mjs";
+
+// Reserva (2026-12-17, Mikel): una cámara con más de 3 días sin servicio pasa
+// a datos-robots/camaras-reserva.json (volcado diario, scripts/camaras/
+// sin-servicio.mjs). Ya está oculta en la app; aquí solo se vuelve a pedir una
+// vez al mes, o si la otra cámara del spot también cae (tocaRevisarReserva).
+function leerReserva() {
+  try {
+    return JSON.parse(readFileSync(new URL("../../datos-robots/camaras-reserva.json", import.meta.url), "utf8")).reserva || [];
+  } catch {
+    return [];
+  }
+}
 
 const BASE_URL = "https://costaviva.org";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
@@ -189,24 +202,30 @@ async function comprobarVideo(url) {
 // "caída" (ver resultadoComprobacionExterna en assets/js/camaras-externas.js).
 function pedirSinCuerpo(url) {
   const pedir = (metodo) => {
-    const args = ["-sS", "-L", "--max-time", "20", "-o", "/dev/null", "-A", "CostaVivaCamarasBot/1.0", "-w", "%{http_code} %{content_type}"];
+    // Tabuladores: el content-type y el Last-Modified llevan espacios.
+    // Last-Modified (de la última respuesta tras -L) para ver si una
+    // "imagen_oficial" lleva días parada (resultadoComprobacionExterna).
+    const args = ["-sS", "-L", "--max-time", "20", "-o", "/dev/null", "-A", "CostaVivaCamarasBot/1.0", "-w", "%{http_code}\t%{content_type}\t%header{last-modified}"];
     if (metodo === "HEAD") args.push("-I");
-    const [codigo, tipo = ""] = execFileSync("curl", [...args, url], { encoding: "utf8", timeout: 25000 }).trim().split(" ");
-    return { status: Number(codigo), tipo };
+    const [codigo, tipo = "", modificada = ""] = execFileSync("curl", [...args, url], { encoding: "utf8", timeout: 25000 }).trim().split("\t");
+    return { status: Number(codigo), tipo: tipo.split(" ")[0], modificada };
   };
   const r = pedir("HEAD");
   return r.status === 405 || r.status === 403 ? pedir("GET") : r;
 }
 
 async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
+  // Dueños cuyos términos prohíben robots sin permiso escrito (p. ej. Tairua,
+  // Earth Sciences NZ, 2026-12-17): no se les hace ninguna petición.
+  if (camara.sin_robot) return { ok: true, motivo: "no_verificable_condiciones" };
   let url = camara.url;
   if (camara.modo === "imagen_oficial") url = camara.imagen;
   // Iframe del dueño (CoroLive, NZ, 2026-10-11): HEAD de la página del iframe.
   else if (camara.modo === "iframe_oficial") url = camara.iframe;
   else if (camara.youtube_id) url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(camara.url)}`;
   try {
-    const { status, tipo } = pedir(url);
-    return resultadoComprobacionExterna(camara, status, tipo);
+    const { status, tipo, modificada } = pedir(url);
+    return resultadoComprobacionExterna(camara, status, tipo, modificada);
   } catch {
     return { ok: false, motivo: "sin_respuesta" };
   }
@@ -218,7 +237,7 @@ async function comprobarExterna(camara, pedir = pedirSinCuerpo) {
 // mismo que el de la anterior (frame congelado), y cuántos fallos seguidos
 // lleva (debounce de fallos/frame plano).
 async function estadoPrevioPorSlug() {
-  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,ultima_senal_en,hash_frame,hash_desde,fallos_seguidos`, {
+  const resp = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/camara_estado?select=spot_slug,sin_senal,motivo,comprobado_en,ultima_senal_en,hash_frame,hash_desde,fallos_seguidos`, {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
   }, TIEMPO.lote);
   if (!resp.ok) return {};
@@ -226,7 +245,7 @@ async function estadoPrevioPorSlug() {
   return Object.fromEntries(
     filas.map((f) => [
       f.spot_slug,
-      { ultimaSenalEn: f.ultima_senal_en, hashFrame: f.hash_frame, hashDesde: f.hash_desde, fallosSeguidos: f.fallos_seguidos ?? 0 },
+      { ultimaSenalEn: f.ultima_senal_en, hashFrame: f.hash_frame, hashDesde: f.hash_desde, fallosSeguidos: f.fallos_seguidos ?? 0, sinSenal: !!f.sin_senal, motivo: f.motivo, comprobadoEn: f.comprobado_en },
     ])
   );
 }
@@ -260,6 +279,14 @@ async function main() {
   });
   const ahora = new Date().toISOString();
   const lecturas = [];
+  // Cámaras en reserva que esta pasada no toca pedir: siguen vigiladas (el
+  // volcado no debe olvidarlas) pero no se les hace ninguna petición.
+  const camarasApp = Object.fromEntries(Object.entries(previo).map(([k, v]) => [k, { sinSenal: v.sinSenal, motivo: v.motivo }]));
+  const propias = new Set([...Object.keys(WEBCAMS), ...Object.keys(WEBCAMS_VIDEO)]);
+  const enReservaSinPedir = new Set(
+    leerReserva().filter((e) => !tocaRevisarReserva(e, previo[e.clave], camarasApp, Date.parse(ahora), propias)).map((e) => e.clave)
+  );
+  if (enReservaSinPedir.size) console.log(`En reserva, sin pedir esta pasada: ${[...enReservaSinPedir].join(", ")}`);
 
   // Spots que ya se comprueban como vídeo (WEBCAMS_VIDEO, más abajo) se
   // saltan aquí aunque también tengan una entrada de imagen fija de
@@ -267,7 +294,7 @@ async function main() {
   // vigilar es lo que de verdad se pinta en pantalla (ver index.html,
   // pintarWebcam(): WEBCAMS_HLS gana siempre a la imagen fija).
   for (const slug of Object.keys(WEBCAMS)) {
-    if (WEBCAMS_VIDEO[slug]) continue;
+    if (WEBCAMS_VIDEO[slug] || enReservaSinPedir.has(slug)) continue;
     let bruto;
     try {
       bruto = await comprobarImagen(slug);
@@ -280,6 +307,7 @@ async function main() {
     console.log(`${lectura.sinSenal ? "✗" : "✓"} ${slug}: ${lectura.motivo}${avisoReserva}`);
   }
   for (const [slug, url] of Object.entries(WEBCAMS_VIDEO)) {
+    if (enReservaSinPedir.has(slug)) continue;
     const bruto = await comprobarVideo(url);
     const lectura = construirLectura(slug, bruto, previo[slug], ahora);
     lecturas.push(lectura);
@@ -297,6 +325,7 @@ async function main() {
   };
   for (const camara of CAMARAS_EXTERNAS) {
     const clave = claveSalud(camara);
+    if (enReservaSinPedir.has(clave)) continue;
     const bruto = ajustarConApis(camara, await comprobarExterna(camara), apis);
     const lectura = lecturaSaludExterna(clave, bruto, previo[clave], ahora, UMBRAL_FALLOS_SEGUIDOS);
     lecturas.push(lectura);
@@ -314,7 +343,7 @@ async function main() {
   // (siguen en camara_estado, que esta pasada no borra): sin esto, Muro, Cala
   // Millor y Son Bou seguirían saliendo "en rojo" en el parte para siempre.
   try {
-    writeFileSync(join(tmpdir(), "camaras-vigiladas.json"), JSON.stringify(lecturas.map((l) => l.spot)));
+    writeFileSync(join(tmpdir(), "camaras-vigiladas.json"), JSON.stringify([...lecturas.map((l) => l.spot), ...enReservaSinPedir]));
   } catch {}
 
   const resp = await fetchConTiempo(`${BASE_URL}/registrar-estado-camaras`, {

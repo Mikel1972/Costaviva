@@ -1,0 +1,58 @@
+{
+  "reel": "nz-paua (@costaviva.nz)",
+  "fecha": "2026-12-30",
+  "medios": [
+    {
+      "uso": "Foto del gancho (0-3,8 s), de la escena de talla y cupo (7,2-12,4 s) y de story.png",
+      "fichero_repo": "costaviva/assets/img/especies/nz-paua.webp",
+      "obra": "Haliotis iris 01.JPG (conchas de pāua, sin personas)",
+      "autor": "H. Zell",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Haliotis_iris_01.JPG",
+      "registro_repo": "datos/especies-fotos.json (nz-paua)",
+      "edicion": "Recortes y acercamiento lento (Ken Burns); la obra derivada sigue en CC BY-SA 3.0",
+      "persona_identificable": false,
+      "credito_en_pantalla": "Photo: H. Zell, CC BY-SA 3.0, Wikimedia Commons"
+    },
+    {
+      "uso": "Fondo de la pregunta (12,4-15,0 s)",
+      "fichero_repo": "costaviva/scripts/marketing/clips/especies/commons-marea-dingle-orilla.mp4 (desde 2,0 s del clip)",
+      "obra": "Rocks-1350018, Dingle Peninsula, Co. Kerry, Ireland.webm (orilla rocosa con marea; Irlanda, no NZ; sin rótulo de lugar)",
+      "autor": "Maoileann",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Rocks-1350018,_Dingle_Peninsula,_Co._Kerry,_Ireland.webm",
+      "persona_identificable": false,
+      "credito_en_pantalla": "Video: Maoileann, CC BY-SA 4.0, Wikimedia Commons"
+    },
+    {
+      "uso": "Escena de profundidad (3,8-7,2 s): dibujo propio (agua, arrecife, algas, óvalos de pāua). Ilustración, no batimetría real",
+      "autor": "Costaviva (generado por código, sin IA)",
+      "licencia": "propia"
+    },
+    {
+      "uso": "Letras",
+      "obra": "Fraunces 800 y Atkinson Hyperlegible (costaviva/assets/fonts)",
+      "licencia": "SIL Open Font License 1.1"
+    }
+  ],
+  "musica": [
+    {
+      "version": "paua-nz-mixkit-351.mp4 y paua-nz-v2-mixkit-351.mp4 (v2: 0-17,5 s, fundido de salida desde 15,8 s, medido -18,3 LUFS)",
+      "pista": "Mixkit 351 («Slow Pop» según el encargo; título y autor no comprobados en la página de Mixkit)",
+      "origen": "https://assets.mixkit.co/music/351/351.mp3",
+      "licencia": "Mixkit Stock Music Free License",
+      "licencia_url": "https://mixkit.co/license/#musicFree",
+      "edicion": "0-16,9 s, fundido de entrada 0,3 s y de salida 1,7 s, loudnorm -18 LUFS (medido -18,4)"
+    },
+    {
+      "version": "paua-nz-mixkit-529.mp4",
+      "pista": "Mixkit 529 («Walking in the Park» según el encargo; título y autor no comprobados en la página de Mixkit)",
+      "origen": "https://assets.mixkit.co/music/529/529.mp3",
+      "licencia": "Mixkit Stock Music Free License",
+      "licencia_url": "https://mixkit.co/license/#musicFree",
+      "edicion": "0-16,9 s, fundido de entrada 0,3 s y de salida 1,7 s, loudnorm -18 LUFS (medido -18,4)"
+    }
+  ]
+}

@@ -12,7 +12,7 @@
 //   0-1,5 s  «¿Mapa o tabla?» sobre la tabla moviéndose
 //   1,5-4 s  foco en índice, ola, viento y agua: «Todo, hora a hora, 7 días»
 //   4-6 s    interruptor Mapa ↔ Tabla: «Elige cómo verlo»
-//   6-8 s    logo + «Prueba 14 días gratis» (la llamada de los otros reels) + costaviva.org
+//   6-8 s    logo + «Enlace en la bio · 14 días gratis» (la llamada de los otros reels) + costaviva.org
 //
 // La tabla es la DE VERDAD: tabla.html y assets/js/tabla*.js en un Chromium
 // de móvil (reel-tabla-captura.mjs, con test/navegador/web.mjs), un PNG por
@@ -66,19 +66,19 @@ export const TEXTOS = {
   es: {
     mercado: "es", hora: "13:00", nuevo: "NUEVO",
     gancho: "¿Mapa o *tabla*?", filas: "Todo, hora a hora, *7\u00a0días*", elige: "Elige *cómo verlo*",
-    mapa: "Mapa", tabla: "Tabla", ejemplo: "Datos de ejemplo", cta: "Prueba 14 días gratis", web: "costaviva.org",
+    mapa: "Mapa", tabla: "Tabla", ejemplo: "Datos de ejemplo", cta: "Enlace en la bio · 14 días gratis", web: "costaviva.org",
     credito: "© OpenStreetMap contributors",
   },
   en: {
     mercado: "nz", hora: "07:00", nuevo: "NEW",
     gancho: "Map or *table*?", filas: "Everything, hour by\u00a0hour, *7\u00a0days*", elige: "Choose *how you see\u00a0it*",
-    mapa: "Map", tabla: "Table", ejemplo: "Example data", cta: "Try it free for 14 days", web: "costaviva.org",
+    mapa: "Map", tabla: "Table", ejemplo: "Example data", cta: "Link in bio · 14-day free trial", web: "costaviva.org",
     credito: "© OpenStreetMap contributors",
   },
   pt: {
     mercado: null, hora: "13:00", nuevo: "NOVO",
     gancho: "Mapa ou *tabela*?", filas: "Tudo, hora a hora, *7\u00a0dias*", elige: "Escolha *como ver*",
-    mapa: "Mapa", tabla: "Tabela", ejemplo: "Dados de exemplo", cta: "Experimente 14 dias grátis", web: "costaviva.org",
+    mapa: "Mapa", tabla: "Tabela", ejemplo: "Dados de exemplo", cta: "Link na bio · 14 dias grátis", web: "costaviva.org",
     credito: "© OpenStreetMap contributors",
   },
 };

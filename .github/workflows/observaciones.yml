@@ -17,9 +17,8 @@ name: Observaciones abiertas (GBIF / iNaturalist)
 #   ATRIBUCION.md           conjuntos de datos, publicadores y licencias.
 #
 # Condiciones de uso verificadas y citadas en datos-robots/observaciones/LEEME.md.
-# Las condiciones de mar: instantánea de Copernicus (si fuentes-gratuitas.yml
-# ya la deja) y Open-Meteo archive/marine SOLO con OPEN_METEO_API_KEY (plan
-# comercial); sin la key no se cruza con Open-Meteo.
+# Las condiciones: mar de la instantánea de Copernicus (si fuentes-gratuitas.yml
+# ya la deja) y atmósfera de ERA5 (bucket pasado/, ~30 días). Nunca Open-Meteo.
 #
 # Respeta AUTOMATION_PAUSED (comun, pruebas-y-alertas.md P8). Si GBIF falla o
 # devuelve 429, el job sale en ROJO (P4).
@@ -60,7 +59,6 @@ jobs:
       - name: Descargar y cruzar
         env:
           OBSERVACIONES_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           DESDE: ${{ inputs.desde }}
           HASTA: ${{ inputs.hasta }}
         run: |

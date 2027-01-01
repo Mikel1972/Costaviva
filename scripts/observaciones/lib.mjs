@@ -302,7 +302,7 @@ export function filaDesdeGbif(r, { mapa, spots, regionDe = null }) {
 }
 
 // ---------------------------------------------------------------------------
-// Condiciones (Copernicus / Open-Meteo) -> valor a la hora de la observación
+// Condiciones (Copernicus / ERA5) -> valor a la hora de la observación
 // ---------------------------------------------------------------------------
 
 // Valor de una serie horaria con inicio ISO (formato de las instantáneas de
@@ -325,8 +325,9 @@ export function valorEnSerie(inicioISO, serie, fecha, hora) {
   return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100;
 }
 
-// Respuesta horaria de Open-Meteo (timezone=GMT) -> valor a la hora/día.
-export function valorOpenMeteo(hourly, variable, fecha, hora) {
+// Respuesta horaria (formato de la app: hourly.time + hourly.<var>,
+// timezone=GMT) -> valor a la hora/día.
+export function valorHorario(hourly, variable, fecha, hora) {
   if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly[variable])) return null;
   if (hora != null) {
     const etiqueta = `${fecha}T${String(hora).padStart(2, "0")}:00`;

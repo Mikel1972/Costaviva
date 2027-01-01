@@ -9,7 +9,7 @@
 // /webcam/<slug> para las de imagen fija, o un frame vía ffmpeg para las de
 // vídeo de Gipuzkoa), calcula saturación/tono medios del agua en HSV (se
 // salta el 35% superior del encuadre — cielo/tierra/marca de fecha), pide
-// la nubosidad real de Open-Meteo para ese spot a esta misma hora, y manda
+// la nubosidad del modelo (MET Norway) para ese spot a esta misma hora, y manda
 // todo junto a /registrar-turbidez.
 //
 // Nunca inventa un dato: un spot cuya imagen no se puede descargar o
@@ -140,8 +140,7 @@ async function nubosidadPorSpot(slugs) {
   if (!validos.length) return {};
   const lats = validos.map((s) => spotsPorSlug.get(s).lat).join(",");
   const lons = validos.map((s) => spotsPorSlug.get(s).lon).join(",");
-  // OPEN_METEO_API_KEY (secret de GitHub Actions, turbidez.yml): si está,
-  // host comercial con key; si no, el gratuito. Ver functions/_lib/open-meteo.js.
+  // Nubosidad de MET Norway (functions/_lib/fuentes.js), nunca Open-Meteo.
   const datos = await pedirDatosMeteo(
     "forecast",
     // Europe/Madrid a propósito: solo `current` (la zona no cambia el dato) y las cámaras están en la Península.

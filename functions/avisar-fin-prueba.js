@@ -7,6 +7,9 @@
 //
 //   alta    bienvenida, con la fecha en que acaba la prueba
 //   día 11  recordatorio: la prueba de Premium acaba el día 14
+//   día 12+ «El dato de tu spot» (2026-12-25, solo con DATO_SPOT_ACTIVO=true):
+//            el índice de pesca de su spot en los próximos días, una vez
+//            (app_metadata.dato_spot_prueba; dato-spot-envio-unico.js)
 //   día 14  sin suscripción → pasa al plan gratuito, con su email
 //            (perfiles.desactivado_en guarda cuándo)
 //
@@ -36,13 +39,19 @@ import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { emailFinInvitacion } from "./_lib/invitaciones.js";
 import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
+import { spotGratisActivo, emailOfertaSpotGratis, emailRecordatorioSpotGratis, nombreSpotRecordatorio, sugerirSpot } from "./_lib/spot-gratis.js";
+import { avisoMarBuenoActivo, TOKEN_RE as TOKEN_MAR_BUENO_RE } from "./_lib/mar-bueno.js";
+import { enlaceActivarMarBueno } from "./_lib/mar-bueno-si.js";
+import { htmlDesdeLineas, textoDesdeLineas } from "./_lib/email-html.js";
+import { datoSpotActivo } from "./_lib/dato-spot.js";
+import { ejecutarDatoSpot, LIMITE_CRON as LIMITE_DATO_SPOT } from "./dato-spot-envio-unico.js";
 
 const SUPABASE_URL = "https://imncbmizxkorotpeisic.supabase.co";
 const LIMITE_POR_PASADA = 10;
 
 // Hora de Madrid a propósito (ZONA_NEGOCIO): fechas de la suscripción en los emails.
 function fecha(valor, idioma = "es") {
-  return new Date(valor).toLocaleDateString(idioma === "en" ? "en-NZ" : "es-ES", {
+  return new Date(valor).toLocaleDateString(idioma === "en" ? "en-NZ" : idioma === "pt" ? "pt-PT" : "es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -54,48 +63,117 @@ const PIE = [``, `— Costaviva`, `https://costaviva.org`];
 const PLANES = {
   es: `Planes Premium:  https://costaviva.org/suscripcion  (desde 3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)`,
   en: `Premium plans:  https://costaviva.org/suscripcion  (prices in your currency, tax included; cancel any time)`,
+  pt: `Planos Premium:  https://costaviva.org/suscripcion  (desde 3,99 €/mês ou 34,99 €/ano, IVA incluído; cancela quando quiser)`,
 };
 
-function emailBienvenida(pruebaTerminaEn, idioma = "es") {
-  if (idioma === "en") {
-    return {
-      asunto: "Welcome to Costaviva: 14 days of Premium, free",
-      cuerpo: [
-        `Hi,`,
-        ``,
-        `Thanks for signing up to Costaviva. You have 14 days of Premium for free, no card needed, until ${fecha(pruebaTerminaEn, "en")}.`,
-        ``,
-        `Premium adds the fishing index and activity window, sea layers, webcams, your fishing log, groups and the SOS alarm. The map, tides and basic conditions are always free.`,
-        ``,
-        `When the trial ends you simply move to the free plan: nothing is charged and nothing is deleted. We'll remind you a few days before.`,
-        ``,
-        PLANES.en,
-        ``,
-        `Tight lines!`,
-        ...PIE,
-      ].join("\n"),
-    };
-  }
-  return {
+// Experimento 1 (2026-12-24, Mikel: «Lanza todo»): la bienvenida termina con
+// «¿Te avisamos cuando haya buena mar en tu spot?» y un botón que lleva a
+// /mar-bueno-si, donde se activa con «Sí, avisadme» (nunca solo por abrir el
+// enlace). Solo si el aviso de mar bueno está encendido y la persona aún no
+// lo tiene. Medición: eventos email_mar_bueno_vista / aviso_mar_bueno_si con
+// origen "email_bienvenida" (CLAUDE.md, «Medición de los emails»).
+const PREGUNTA_MAR_BUENO = {
+  es: (enlace) => [
+    `# 🌊 ¿Te avisamos cuando haya buena mar en tu spot?`,
+    `Un toque y te escribimos (como mucho una vez por semana) cuando se venga mar tranquilo en tu spot favorito o en el más cercano a tu base.`,
+    `👉 Avisadme cuando haya buena mar: ${enlace}`,
+  ],
+  en: (enlace) => [
+    `# 🌊 Shall we tell you when the sea is good at your spot?`,
+    `One tap and we'll email you (at most once a week) when a calm-sea window is coming at your favourite spot or the one closest to your base.`,
+    `👉 Tell me when the sea is good: ${enlace}`,
+  ],
+  pt: (enlace) => [
+    `# 🌊 Avisamos quando houver mar bom no seu pesqueiro?`,
+    `Um toque e escrevemos-lhe (no máximo uma vez por semana) quando se aproximar mar calmo no seu pesqueiro favorito ou no mais perto da sua base.`,
+    `👉 Avisem-me quando houver mar bom: ${enlace}`,
+  ],
+};
+
+const TEXTOS_BIENVENIDA = {
+  pt: {
+    asunto: "Bem-vindo à Costaviva: 14 dias de Premium grátis",
+    lineas: (fin) => [
+      `Olá,`,
+      ``,
+      `Obrigado por se registar na Costaviva. Tem 14 dias de Premium grátis, sem cartão, até ${fin}.`,
+      ``,
+      `O Premium acrescenta o índice de pesca e a janela de atividade, as camadas do mar, as webcams, o seu diário de pesca, os grupos e o alarme SOS. O mapa, as marés e as condições básicas são sempre grátis.`,
+      ``,
+      `Quando a experiência terminar, passa para o plano grátis: é grátis e tudo o que é seu fica guardado. Avisamos uns dias antes.`,
+      ``,
+      PLANES.pt,
+    ],
+    adios: `Boas pescarias!`,
+  },
+  en: {
+    asunto: "Welcome to Costaviva: 14 days of Premium, free",
+    lineas: (fin) => [
+      `Hi,`,
+      ``,
+      `Thanks for signing up to Costaviva. You have 14 days of Premium for free, no card needed, until ${fin}.`,
+      ``,
+      `Premium adds the fishing index and activity window, sea layers, webcams, your fishing log, groups and the SOS alarm. The map, tides and basic conditions are always free.`,
+      ``,
+      `When the trial ends you move to the free plan: it's free and everything of yours stays saved. We'll remind you a few days before.`,
+      ``,
+      PLANES.en,
+    ],
+    adios: `Tight lines!`,
+  },
+  es: {
     asunto: "Bienvenido a Costaviva: 14 días de Premium gratis",
-    cuerpo: [
+    lineas: (fin) => [
       `Hola,`,
       ``,
-      `Gracias por darte de alta en Costaviva. Tienes 14 días de Premium gratis, sin tarjeta, hasta el ${fecha(pruebaTerminaEn)}.`,
+      `Gracias por darte de alta en Costaviva. Tienes 14 días de Premium gratis, sin tarjeta, hasta el ${fin}.`,
       ``,
       `Premium añade el índice de pesca y la ventana de actividad, las capas del mar, las webcams, tu cuaderno de pesca, los grupos y la alarma SOS. El mapa, las mareas y las condiciones básicas son siempre gratis.`,
       ``,
-      `Cuando acabe la prueba pasas al plan gratuito sin más: no se cobra nada y no se borra nada. Te avisaremos unos días antes.`,
+      `Cuando acabe la prueba pasas al plan gratuito: es gratis y todo lo tuyo se queda guardado. Te avisaremos unos días antes.`,
       ``,
       PLANES.es,
-      ``,
-      `¡Buena pesca!`,
-      ...PIE,
-    ].join("\n"),
+    ],
+    adios: `¡Buena pesca!`,
+  },
+};
+
+// enlaceMarBueno: el de /mar-bueno-si de esa persona, o null (sin pregunta).
+export function emailBienvenida(pruebaTerminaEn, idioma = "es", enlaceMarBueno = null) {
+  const l = idioma === "en" || idioma === "pt" ? idioma : "es";
+  const T = TEXTOS_BIENVENIDA[l];
+  const lineas = [
+    ...T.lineas(fecha(pruebaTerminaEn, l)),
+    ...(enlaceMarBueno ? [``, ...PREGUNTA_MAR_BUENO[l](enlaceMarBueno)] : []),
+    ``,
+    T.adios,
+    ...PIE,
+  ];
+  return {
+    asunto: T.asunto,
+    cuerpo: textoDesdeLineas(lineas),
+    html: htmlDesdeLineas(lineas, { idioma: l, titulo: T.asunto }),
   };
 }
 
 function emailRecordatorio(finEn, idioma = "es") {
+  if (idioma === "pt") {
+    return {
+      asunto: `A sua experiência Premium na Costaviva termina a ${fecha(finEn, "pt")}`,
+      cuerpo: [
+        `Olá,`,
+        ``,
+        `A sua experiência grátis de Premium termina a ${fecha(finEn, "pt")}. Depois continua com o plano grátis (mapa, marés e condições básicas). Os seus dados ficam guardados.`,
+        ``,
+        `Se quiser continuar com o Premium, pode subscrever antes:`,
+        ``,
+        PLANES.pt,
+        ``,
+        `Se não, não precisa de fazer nada.`,
+        ...PIE,
+      ].join("\n"),
+    };
+  }
   if (idioma === "en") {
     return {
       asunto: `Your Costaviva Premium trial ends on ${fecha(finEn, "en")}`,
@@ -131,6 +209,23 @@ function emailRecordatorio(finEn, idioma = "es") {
 }
 
 function emailPasoAGratis(idioma = "es") {
+  if (idioma === "pt") {
+    return {
+      asunto: "A sua experiência Premium na Costaviva terminou",
+      cuerpo: [
+        `Olá,`,
+        ``,
+        `A sua experiência grátis de Premium terminou e a sua conta passa para o plano grátis: o mapa, as marés e as condições básicas continuam disponíveis.`,
+        ``,
+        `As suas saídas, capturas, fotografias e locais continuam guardados. Se subscrever o Premium em qualquer altura, tem tudo como deixou.`,
+        ``,
+        PLANES.pt,
+        ``,
+        `Obrigado por ter experimentado.`,
+        ...PIE,
+      ].join("\n"),
+    };
+  }
   if (idioma === "en") {
     return {
       asunto: "Your Costaviva Premium trial has ended",
@@ -226,8 +321,10 @@ export async function onRequestPost(context) {
     return texto ? JSON.parse(texto) : null;
   }
 
-  async function enviar(para, { asunto, cuerpo }) {
-    const envio = await enviarEmail(env, { to: para, subject: asunto, text: cuerpo });
+  // remitente/responderA: el del día 14 con el spot gratis sale de Mikel
+  // (datos@, functions/_lib/spot-gratis.js); los demás, del de siempre.
+  async function enviar(para, { asunto, cuerpo, html, cabeceras, remitente, responderA }, campana) {
+    const envio = await enviarEmail(env, { from: remitente, replyTo: responderA, to: para, subject: asunto, text: cuerpo, html, headers: cabeceras, campana });
     // El detalle de Resend nunca va a la respuesta: puede traer el email del
     // destinatario. El helper ya lo deja en el log; aquí solo el código.
     if (!envio.ok) throw new Error(envio.error);
@@ -242,7 +339,7 @@ export async function onRequestPost(context) {
     }
   }
 
-  const resultado = { bienvenidas: 0, recordados: 0, desactivados: 0, permanentes: 0, invitaciones: 0, fallos: 0 };
+  const resultado = { bienvenidas: 0, recordados: 0, dato_spot: 0, desactivados: 0, permanentes: 0, invitaciones: 0, recordatorios_spot: 0, fallos: 0 };
   const errores = [];
 
   // Un paso: pide la lista a Postgres, aplica la guarda de volumen si toca,
@@ -251,7 +348,8 @@ export async function onRequestPost(context) {
   // permanente, por email (la persona puede no tener cuenta aún).
   // opcional: si la función de la lista aún no existe (migración sin aplicar,
   // HTTP 404 de PostgREST), se avisa en el log y no se pone en rojo.
-  async function paso({ nombre, lista, limitar, email, marcar, contador, argsMarcar = (u) => ({ p_user_id: u.user_id }), opcional = false }) {
+  // campana: el utm_campaign de los enlaces de ese email (functions/_lib/utm.js).
+  async function paso({ nombre, lista, limitar, email, marcar, contador, campana, argsMarcar = (u) => ({ p_user_id: u.user_id }), opcional = false, despues = null }) {
     try {
       const pendientes = (await rpc(lista)) || [];
       if (limitar && pendientes.length > LIMITE_POR_PASADA) {
@@ -266,10 +364,12 @@ export async function onRequestPost(context) {
       for (const u of pendientes) {
         if (!u.email) continue;
         try {
-          await enviar(u.email, email(u));
+          const e = await email(u);
+          await enviar(u.email, e, e.campana || campana);
           const marcado = await rpc(marcar, argsMarcar(u));
           // desactivar devuelve false si se suscribió entre la lista y ahora.
           if (marcado === false) continue;
+          if (despues) await despues(u);
           resultado[contador]++;
           hechos.push(u.email);
         } catch (e) {
@@ -288,13 +388,30 @@ export async function onRequestPost(context) {
     }
   }
 
+  // Token del aviso de mar bueno para la pregunta del final (experimento 1).
+  // Si no llega o ya lo tiene activado, la bienvenida sale sin la pregunta.
+  const conMarBueno = avisoMarBuenoActivo(env);
+  async function enlaceMarBueno(u) {
+    if (!conMarBueno) return null;
+    try {
+      const r = await fetchConTiempo(`${SUPABASE_URL}/rest/v1/perfiles?id=eq.${encodeURIComponent(u.user_id)}&select=aviso_mar_bueno,aviso_mar_bueno_token`, { headers: cabeceras }, TIEMPO.lote);
+      if (!r.ok) throw new Error(`perfil HTTP ${r.status}`);
+      const [p] = await r.json();
+      if (!p || p.aviso_mar_bueno || !TOKEN_MAR_BUENO_RE.test(String(p.aviso_mar_bueno_token || ""))) return null;
+      return enlaceActivarMarBueno(p.aviso_mar_bueno_token, u.idioma);
+    } catch (e) {
+      console.error(`avisar-fin-prueba: token de mar bueno ${u.user_id}: ${String(e)}`);
+      return null;
+    }
+  }
   await paso({
     nombre: "bienvenida",
     lista: "usuarios_bienvenida_pendiente_email",
     limitar: false,
-    email: (u) => emailBienvenida(u.prueba_termina_en, u.idioma),
+    email: async (u) => emailBienvenida(u.prueba_termina_en, u.idioma, await enlaceMarBueno(u)),
     marcar: "marcar_bienvenida_email",
     contador: "bienvenidas",
+    campana: "bienvenida",
   });
 
   // El recordatorio fija la fecha de fin de la prueba. El primer día incluye a
@@ -307,15 +424,66 @@ export async function onRequestPost(context) {
     email: (u) => emailRecordatorio(u.desactivar_en, u.idioma),
     marcar: "marcar_fin_prueba_recordatorio",
     contador: "recordados",
+    campana: "recordatorio-prueba",
   });
 
+  // «El dato de tu spot» (2026-12-25, Mikel: «Monta el email con el dato de
+  // su spot»): del día 12 al fin de la prueba, una vez por cuenta. Apagado
+  // salvo DATO_SPOT_ACTIVO=true. Sus guardas (ciclo, volumen, marca tras
+  // Resend, de 9 a 21 h) viven en dato-spot-envio-unico.js; aquí, el aviso al
+  // admin si la guarda de volumen lo frena.
+  if (datoSpotActivo(env)) {
+    try {
+      const r = await ejecutarDatoSpot({ env, modo: "cron", origen: new URL(context.request.url).origin });
+      resultado.dato_spot = r.cuerpo?.enviados || 0;
+      resultado.fallos += r.cuerpo?.fallos || 0;
+      if (r.cuerpo?.error === "guarda de volumen") {
+        errores.push(`dato del spot: ${r.cuerpo.cuentas} cuentas, por encima del límite; no se ha enviado ninguno`);
+        await avisarAdmin("dato del spot de la prueba FRENADO", [
+          `La pasada iba a mandar «El dato de tu spot» a ${r.cuerpo.cuentas} cuentas de golpe (límite: ${LIMITE_DATO_SPOT}).`,
+          `No se ha enviado ninguno. Si son pruebas reales, usa el envío único (dato-spot-envio-unico.yml) o sube el límite en functions/dato-spot-envio-unico.js.`,
+        ]);
+      } else if (r.status !== 200 && r.cuerpo?.error) {
+        errores.push(`dato del spot: ${r.cuerpo.error}`);
+      }
+    } catch (e) {
+      errores.push(`dato del spot: ${String(e)}`);
+    }
+  }
+
+  // Spot gratis (2026-12-24, migración 20261224120000): con
+  // SPOT_GRATIS_ACTIVO=true el email del día 14 es el personal de Mikel «Te
+  // regalamos tu spot» (desde el 2026-12-26) con su enlace, y queda marcado como
+  // ofrecido (spot_gratis_email_en). Si los datos del spot no llegan (p. ej.
+  // sin la migración), sale el email de siempre: nunca se retrasa el paso.
+  const conSpotGratis = spotGratisActivo(env);
+  const ofrecidos = new Set();
+  async function emailFin(u) {
+    if (conSpotGratis) {
+      try {
+        const [d] = (await rpc("spot_gratis_datos_email", { p_user_id: u.user_id })) || [];
+        if (d?.token) {
+          ofrecidos.add(u.user_id);
+          return { ...emailOfertaSpotGratis({ tipo: "fin", idioma: u.idioma, token: d.token, spot: sugerirSpot(d) }), campana: "spot-gratis-fin" };
+        }
+      } catch (e) {
+        console.error(`avisar-fin-prueba: datos del spot gratis ${u.user_id}: ${String(e)}`);
+      }
+    }
+    return emailPasoAGratis(u.idioma);
+  }
   const desactivados = await paso({
     nombre: "paso a gratis",
     lista: "usuarios_fin_prueba_pendiente_desactivar",
     limitar: true,
-    email: (u) => emailPasoAGratis(u.idioma),
+    email: emailFin,
     marcar: "desactivar_usuario_fin_prueba",
     contador: "desactivados",
+    campana: "fin-prueba",
+    despues: async (u) => {
+      if (!ofrecidos.has(u.user_id)) return;
+      try { await rpc("marcar_spot_gratis_email", { p_user_id: u.user_id }); } catch (e) { console.error(`avisar-fin-prueba: marcar spot gratis ${u.user_id}: ${String(e)}`); }
+    },
   });
   if (desactivados.length) {
     await avisarAdmin(`${desactivados.length} prueba(s) terminada(s) sin suscripción`, [
@@ -332,6 +500,7 @@ export async function onRequestPost(context) {
     email: () => emailAccesoPermanente(),
     marcar: "marcar_acceso_permanente_avisado",
     contador: "permanentes",
+    campana: "acceso-permanente",
     argsMarcar: (u) => ({ p_email: u.email }),
   });
 
@@ -349,9 +518,24 @@ export async function onRequestPost(context) {
     },
     marcar: "marcar_invitacion_aviso_fin",
     contador: "invitaciones",
+    campana: "fin-invitacion",
     argsMarcar: (u) => ({ p_id: u.id }),
     opcional: true,
   });
+
+  // Recordatorio del spot gratis a los 30 días de elegirlo (2026-12-24): uno
+  // solo, con baja en un clic. Solo con SPOT_GRATIS_ACTIVO=true.
+  if (conSpotGratis) {
+    await paso({
+      nombre: "recordatorio spot gratis",
+      lista: "usuarios_spot_gratis_recordatorio",
+      limitar: true,
+      email: (u) => emailRecordatorioSpotGratis({ idioma: u.idioma, token: u.token, nombre: nombreSpotRecordatorio(u) }),
+      marcar: "marcar_spot_gratis_recordatorio",
+      contador: "recordatorios_spot",
+      opcional: true,
+    });
+  }
 
   // Un error de paso (una rpc que no responde, la guarda de volumen) pone el
   // workflow en rojo para que se vea; un fallo con una persona suelta solo

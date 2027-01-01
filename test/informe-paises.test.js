@@ -63,10 +63,12 @@ test("NZ sin desglose: umbral de privacidad o sin impresiones", () => {
   assert.match(formatearSeccion({ ultimo: "2026-11-29", mercados: [{ ...base, actual: [] }] }), /sin impresiones en estos 7 días/);
 });
 
-test("el informe lo pone solo en el email, nunca en el Issue ni en los logs", () => {
+test("el informe por país nunca va al Issue, al resumen ni a los logs (repo público)", () => {
   const wf = readFileSync(new URL("../.github/workflows/daily-report.yml", import.meta.url), "utf8");
   assert.match(wf, /node informe-paises\.mjs "\$RUNNER_TEMP\/informe-paises\.txt"/);
-  const publicar = wf.slice(wf.indexOf("id: publicar"), wf.indexOf("id: email"));
+  // Después de generarlo, ningún paso lo lee para publicarlo (el email que
+  // lo llevaba se quitó el 2027-01-01).
+  const publicar = wf.slice(wf.indexOf("id: publicar"));
   assert.doesNotMatch(publicar, /informe-paises/);
   const script = readFileSync(new URL("../scripts/seo/informe-paises.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(script, /console\.log\(texto/);

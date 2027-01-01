@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { valorCercano, valorEnPunto, MAX_KM_CELDA_CERCANA, pixelesCapa } from "../assets/js/capas-mar.js";
 import { textoTemperatura, lineasGlobo } from "../assets/js/capas-combinadas.js";
 import {
-  leerTempSonda, textoCampo, registroSonda, diferencias, ibiParaSalida, muestraDeSalida, muestraDeCalibracion, sesgoPorZona,
+  leerTempSonda, textoCampo, registroSonda, diferencias, ibiParaSalida, muestraDeSalida, muestraDeCalibracion, sesgoPorZona, valorSerie, serieDeOpenMeteo,
 } from "../assets/js/temp-agua-sonda.js";
 import { muestrasTempAgua, evaluarSesgo, publicarSesgo, propuestasSesgo } from "../scripts/aprendizaje/sesgo-temp-agua.mjs";
 import { validarPropuesta } from "../scripts/aprendizaje/propuestas.mjs";
@@ -108,13 +108,29 @@ test("registro de la sonda junto al modelo de esa hora y ese punto", () => {
   const ibi = ibiParaSalida(d, bytes, la, lo, "2026-10-10");
   assert.deepEqual(Object.keys(ibi).sort(), ["c", "fecha", "hora_utc", "km"]);
   assert.equal(ibi.c, 20.75);
-  const reg = registroSonda({ medida: 19.55, horaSerie: "2026-10-10T18:00", openMeteo: 20.3, fuenteSerie: ["openmeteo"], ibi, boya: { nombre: "Bilbao", c: 19.9 } });
-  assert.equal(reg.v, 1);
+  // 2026-12-13: la serie se guarda como serie_c (ya no open_meteo_c) y su
+  // fuente dice con qué modelo se compara.
+  const reg = registroSonda({ medida: 19.55, horaSerie: "2026-10-10T18:00", serie: 20.3, fuenteSerie: ["copernicus"], ibi, boya: { nombre: "Bilbao", c: 19.9 } });
+  assert.equal(reg.v, 2);
   assert.equal(reg.medida_c, 19.55);
-  assert.equal(reg.open_meteo_c, 20.3);
-  assert.deepEqual(diferencias(reg), { open_meteo: -0.75, ibi: -1.2, boya: -0.35 });
+  assert.equal(reg.serie_c, 20.3);
+  assert.equal("open_meteo_c" in reg, false, "la clave engañosa ya no se escribe");
+  assert.equal(valorSerie(reg), 20.3);
+  assert.deepEqual(diferencias(reg), { serie: -0.75, open_meteo: null, ibi: -1.2, boya: -0.35 });
   const sinModelo = registroSonda({ medida: 18 });
-  assert.deepEqual(diferencias(sinModelo), { open_meteo: null, ibi: null, boya: null });
+  assert.deepEqual(diferencias(sinModelo), { serie: null, open_meteo: null, ibi: null, boya: null });
+});
+
+test("sonda: los registros v 1 (open_meteo_c) se siguen leyendo, cada uno con su modelo", () => {
+  // La salida de Mikel del 13/12: open_meteo_c 15,07 de una serie de Copernicus.
+  const v1Copernicus = { v: 1, medida_c: 14.55, open_meteo_c: 15.07, fuente_serie: ["copernicus"], ibi: null, boya: null };
+  assert.equal(valorSerie(v1Copernicus), 15.07);
+  assert.equal(serieDeOpenMeteo(v1Copernicus), false);
+  assert.deepEqual(diferencias(v1Copernicus), { serie: -0.52, open_meteo: null, ibi: null, boya: null });
+  const v1OpenMeteo = { v: 1, medida_c: 19.55, open_meteo_c: 20.3, fuente_serie: ["openmeteo"], ibi: null, boya: null };
+  assert.deepEqual(diferencias(v1OpenMeteo), { serie: null, open_meteo: -0.75, ibi: null, boya: null });
+  // Sin fuente_serie: anterior a las fuentes libres, era Open-Meteo.
+  assert.equal(serieDeOpenMeteo({ medida_c: 19, open_meteo_c: 20 }), true);
 });
 
 const reg = (medida, om) => ({ v: 1, medida_c: medida, open_meteo_c: om, ibi: null, boya: null });
@@ -131,7 +147,7 @@ test("muestras: de las salidas y de la calibración; fuera cuentas de prueba", (
   const lista = muestrasTempAgua({ salidas: [salida("a", "2026-10-10", 19, 20), { user_id: "b", indice_factores: null }], calibracion: [{ fecha: "2026-10-10", lat: 43.44, lon: -2.9, medida_c: 19.55, open_meteo_c: 20.3, ibi: { mas_cercana_5km: { c: 20.75, km: 3.6 } } }] });
   assert.equal(lista.length, 2);
   assert.equal(lista[0].zona, "cantabrico");
-  assert.deepEqual(lista[1].dif, { open_meteo: -0.75, ibi: -1.2, boya: null });
+  assert.deepEqual(lista[1].dif, { serie: null, open_meteo: -0.75, ibi: -1.2, boya: null });
 });
 
 test("el punto de calibración sembrado: dato del dueño, sin nombre y redondeado a 0,01°", () => {

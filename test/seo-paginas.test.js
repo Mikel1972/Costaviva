@@ -3,7 +3,7 @@
 // datos salen del repo y de test/fixtures/seo-*.json (respuestas reales de
 // /prevision y /meteo/* de Bakio del 2026-10-08). Corre en tests.yml.
 
-import { BEACON_CF } from "../functions/_lib/seo/base.js";
+import { BEACON_CF, vaciarMemoPrevision } from "../functions/_lib/seo/base.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -225,6 +225,9 @@ test("condiciones de hoy: índice de pesca con flechas a partir de los datos rea
 test("/spots/<slug> sin datos de hoy: sale igual, sin índice y con caché corta", async () => {
   const guardado = globalThis.fetch;
   globalThis.fetch = async () => new Response("caído", { status: 503 });
+  // La /prevision de las pruebas de antes sigue en la memoria del isolate
+  // (pedirConLimite, MEMO_PREVISION_MS): aquí se prueba sin ella.
+  vaciarMemoPrevision();
   try {
     const r = await html(await rutaSpot.onRequestGet(contexto("/spots/mundaka", { slug: "mundaka" })));
     assert.equal(r.status, 200);

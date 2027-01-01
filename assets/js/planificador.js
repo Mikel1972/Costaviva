@@ -86,16 +86,6 @@ const nivelDe = (p) => globalThis.NivelIndice?.nivelPesca(p) ?? (p >= 60 ? "buen
 // Copias literales de functions/ (el navegador no puede importar functions/;
 // test/planificador.test.js comprueba que no se desvían, como index.html).
 // ---------------------------------------------------------------------------
-const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
-const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-// = factorOleaje() de functions/prevision.js: solo con oleaje de Open-Meteo
-// (con Copernicus, por defecto desde el 2026-12-05, es 1).
-export function factorOleaje(lat, lon, fuente = "openmeteo") {
-  if (fuente !== "openmeteo") return 1;
-  const c = CAJA_OLEAJE_GIPUZKOA;
-  const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
-  return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
-}
 // = coeficienteDesdeParametros() de functions/_lib/oleaje-costero.js
 export function coeficienteAbrigo(p, dirGrados) {
   if (!p) return 1;
@@ -108,12 +98,14 @@ export function coeficienteAbrigo(p, dirGrados) {
   const t = (d - p.semiancho) / 30;
   return +(p.coefAbierto + (p.coefAbrigado - p.coefAbierto) * t).toFixed(3);
 }
-// = coefOrillaDesdeTabla() de functions/_lib/coef-costa.js
-export function coefOrilla(t, hs, periodo) {
+// = coefOrillaDesdeTabla() de functions/_lib/coef-costa.js (conTecho: fuera
+// de calibración, el techo de mar mediano de la cámara, 2026-12-23).
+export function coefOrilla(t, hs, periodo, conTecho = false) {
   if (!t || !t.tabla || !Number.isFinite(hs)) return null;
   const tam = hs < 1.5 ? "pequeno" : hs < 3 ? "medio" : "grande";
   const per = Number.isFinite(periodo) ? (periodo < 10 ? "corto" : "largo") : "sin";
-  return t.tabla[tam]?.[per] ?? null;
+  const c = t.tabla[tam]?.[per] ?? null;
+  return c === null && conTecho && Number.isFinite(t.techo) ? t.techo : c;
 }
 
 // ---------------------------------------------------------------------------
@@ -224,13 +216,12 @@ export function puntosDeMar({ centro, radioKm = CONFIG_PLAN.radio_km, isobatas =
 
 // ---------------------------------------------------------------------------
 // Serie horaria de un punto (como datosHorariosSpot de index.html): marino +
-// atmósfera de /meteo/*. En embarcación la ola es la de MAR ABIERTO (con el
-// factor de zona): la de la orilla no es la que se encuentra el barco.
+// atmósfera de /meteo/*. En embarcación la ola es la de MAR ABIERTO: la de
+// la orilla no es la que se encuentra el barco.
 // ---------------------------------------------------------------------------
 export function serieHoraria(punto, marino, tiempo, { orilla = true } = {}) {
   const zo = orilla && punto.tipo !== "mar" ? punto.zonaOleaje || null : null;
   const abrigo = zo?.parametros || null, tabla = zo?.orilla || null;
-  const factor = factorOleaje(punto.lat, punto.lon, marino?.fuentes_variables?.wave_height || marino?.fuentes_datos?.[0] || "openmeteo");
   const porHora = {};
   const th = tiempo?.hourly || {};
   (th.time || []).forEach((t, i) => {
@@ -243,18 +234,24 @@ export function serieHoraria(punto, marino, tiempo, { orilla = true } = {}) {
   const mar = {};
   (mh.time || []).forEach((t, i) => {
     const o = mh.wave_height?.[i];
-    const abierta = Number.isFinite(o) ? o * factor : null;
+    const abierta = Number.isFinite(o) ? o : null;
     const coefAbr = coeficienteAbrigo(abrigo, mh.wave_direction?.[i]);
     const coefOri = abierta === null ? null : coefOrilla(tabla, abierta, mh.wave_period?.[i]);
-    const coef = coefOri === null ? coefAbr : tabla?.propia || !abrigo ? coefOri : Math.min(coefOri, coefAbr);
+    // Fuera de calibración (la cámara no tiene ese mar): el techo de mar
+    // mediano, nunca más que el abrigo; la hora queda orillaFiable false
+    // (el índice de mar usa entonces el mar abierto).
+    const fuera = !!zo && !!tabla && abierta !== null && coefOri === null;
+    const techo = fuera ? coefOrilla(tabla, abierta, mh.wave_period?.[i], true) : null;
+    const coef = coefOri !== null ? (tabla?.propia || !abrigo ? coefOri : Math.min(coefOri, coefAbr)) : techo !== null ? Math.min(techo, coefAbr) : coefAbr;
     mar[t] = {
       nivelMar: mh.sea_level_height_msl?.[i] ?? null,
       ola: abierta === null ? null : abierta * (zo ? coef : 1),
       olaMarAbierto: abierta, periodo: mh.wave_period?.[i] ?? null, dirOla: mh.wave_direction?.[i] ?? null,
-      fondoAltura: Number.isFinite(mh.swell_wave_height?.[i]) ? mh.swell_wave_height[i] * factor : null,
+      fondoAltura: Number.isFinite(mh.swell_wave_height?.[i]) ? mh.swell_wave_height[i] : null,
       fondoPeriodo: periodoFondoPico(mh.swell_wave_peak_period?.[i], mh.swell_wave_period?.[i], punto.zonaOleaje?.periodoFondo),
       fondoDir: mh.swell_wave_direction?.[i] ?? null,
-      fondoCoef: zo ? (coefOri ?? (abrigo ? coefAbr : null)) : null,
+      fondoCoef: zo ? (coefOri ?? (techo !== null ? Math.min(techo, coefAbr) : abrigo ? coefAbr : null)) : null,
+      orillaFiable: !fuera,
       tempAgua: mh.sea_surface_temperature?.[i] ?? null,
     };
   });
@@ -263,6 +260,7 @@ export function serieHoraria(punto, marino, tiempo, { orilla = true } = {}) {
     nivelMar: mar[t]?.nivelMar ?? null, ola: mar[t]?.ola ?? null, tempAgua: mar[t]?.tempAgua ?? null,
     olaMarAbierto: mar[t]?.olaMarAbierto ?? null, periodo: mar[t]?.periodo ?? null, dirOla: mar[t]?.dirOla ?? null,
     fondoAltura: mar[t]?.fondoAltura ?? null, fondoPeriodo: mar[t]?.fondoPeriodo ?? null, fondoDir: mar[t]?.fondoDir ?? null, fondoCoef: mar[t]?.fondoCoef ?? null,
+    orillaFiable: mar[t]?.orillaFiable ?? true,
     viento: porHora[t]?.viento ?? null, vientoDir: porHora[t]?.vientoDir ?? null, rachas: porHora[t]?.rachas ?? null,
     presion: porHora[t]?.presion ?? null, lluvia: porHora[t]?.lluvia ?? null,
   }));

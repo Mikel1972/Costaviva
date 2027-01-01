@@ -25,6 +25,7 @@ import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { zonaDeSpot } from "../../../assets/js/regiones.js";
 import { I18n } from "../../../assets/js/i18n-modulo.js";
 import { preguntasSpotsRegion, preguntasMareasRegion, faqHtml, faqLd } from "./faq-region.js";
+import { preguntasMareaIB, tablaMareaIB } from "./mareas-hoy-ib.js";
 import { preguntasSpot } from "./faq-spot.js";
 import { bloqueLicencia } from "./licencias.js";
 import { htmlValorMarea, CSS_VALOR_MAREA } from "./valor-marea.js";
@@ -97,6 +98,7 @@ const L = {
       zonaTalla: { "ES-RD560-I": "Cantábrico-Noroeste e Golfo de Cádis", "ES-RD560-II": "Mediterrâneo", "ES-RD560-III": "Canárias", "UE-SWW": "águas ocidentais austrais", "UE-MED": "Mediterrâneo" },
       intro: (n) => `${n}: onde e quando se pesca em Portugal e Espanha, tamanhos mínimos e iscos.`,
       modalidades: (l) => `Modalidades: ${l}.`, ahora: (mes, l) => `Em ${mes} está na época em ${l}.`,
+      alias: (x) => `Em espanhol chama-se «${x}».`,
       talla1: (x) => `Tamanho mínimo: ${x} cm.`, talla2: (a, b) => `Tamanho mínimo: de ${a} a ${b} cm consoante a zona.`,
       titulo: (n) => `${n}: onde e quando pescar, tamanho mínimo e iscos | Costaviva`,
       desc: (n, extra) => `${n}: época por zonas de Portugal e Espanha, modalidades, iscos e pesqueiros onde a pescar.${extra}`, descTalla: (x) => ` Tamanho mínimo desde ${x} cm.`,
@@ -188,6 +190,7 @@ const L = {
       zonaTalla: { "ES-RD560-I": "Cantabrian–Northwest and Gulf of Cádiz", "ES-RD560-II": "Mediterranean", "ES-RD560-III": "Canary Islands", "UE-SWW": "South Western Waters", "UE-MED": "Mediterranean" },
       intro: (n) => `${n}: where and when to fish it in Spain and Portugal, minimum sizes and baits.`,
       modalidades: (l) => `Methods: ${l}.`, ahora: (mes, l) => `In ${mes} it is in season in ${l}.`,
+      alias: (x) => `In Spanish it is called “${x}”.`,
       talla1: (x) => `Minimum size: ${x} cm.`, talla2: (a, b) => `Minimum size: ${a} to ${b} cm depending on the area.`,
       titulo: (n) => `${n}: where and when to fish, minimum size and baits | Costaviva`,
       desc: (n, extra) => `${n}: season by area in Spain and Portugal, methods, baits and spots where to fish it.${extra}`, descTalla: (x) => ` Minimum size from ${x} cm.`,
@@ -542,6 +545,10 @@ ${T.cta()}`;
   function introEspecie(f, mes) {
     const E = T.especie;
     const partes = [E.intro(`${f.nombre}${f.cientifico && f.cientifico !== f.nombre ? ` (${f.cientifico})` : ""}`)];
+    // El nombre español (el de la URL) en palabras (2026-12-12: «chopa fish»,
+    // «lubina peixe», «bocinegro fish» se buscan así).
+    const alias = f.otros.find((o) => o.toLowerCase() !== String(f.nombre).toLowerCase());
+    if (alias && E.alias) partes.push(E.alias(alias.toLowerCase()));
     if (f.modalidades.length) partes.push(E.modalidades(lista(f.modalidades.map((m) => m.nombre.toLowerCase()))));
     const ahora = f.temporada.filter((x) => x.ahora && !x.veda).map((x) => x.nombre);
     if (ahora.length) partes.push(E.ahora(mesLargo(mes), lista(ahora)));
@@ -657,6 +664,9 @@ ${T.cta()}`;
       },
       migasJsonLd(migas),
     ];
+    // Hoy y mañana enteros y sus preguntas (2026-12-12, mareas-hoy-ib.js).
+    const preguntasDia = preguntasMareaIB(nombre, sp.marea, idioma);
+    if (preguntasDia.length) ld.push(faqLd(preguntasDia, T.lang));
     const actualizado = sp.actualizado ? new Date(sp.actualizado).toLocaleString(T.locale, { timeZone: zonaDeSpot(sp) }) : null;
     const filas = (sp.bloques || []).map((x) => `<tr><td>${esc(hora24(x.hora))}</td><td>${x.altura ? `${fmt(x.altura[0])}–${fmt(x.altura[1])} m` : "–"}</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${fmt(x.tempAgua)} °C` : "–"}</td></tr>`).join("");
     const cercanos = spotsCercanos(spotsIberia(todos), sp, 8);
@@ -670,10 +680,12 @@ ${actualizado ? `<p class="nota">${esc(M.actualizado(actualizado))}</p>` : ""}
 <div class="datos">${celda(M.pleamar, pleamar ? textoEvento(pleamar) : null)}${celda(M.bajamar, bajamar ? textoEvento(bajamar) : null)}${celda(M.ahora, cond?.marea || null)}${celda(M.ola, cond?.ola || null)}${celda(M.viento, cond?.viento || null)}${celda(M.agua, cond?.tempAgua || null)}</div>
 ${sp.marea?.coeficiente ? `<p class="nota">${esc(M.coef(sp.marea.coeficiente, sp.marea.coeficienteSpot))}</p>` : ""}
 ${sp.marea?.referencia ? `<p class="nota">${esc(M.ref(sp.marea.referencia.puerto))} <a href="${esc(sp.marea.referencia.url)}" rel="noopener">${esc(sp.marea.referencia.fuente)}</a>.</p>` : ""}</section>
+${tablaMareaIB(nombre, sp.marea, idioma)}
 ${ganchoPermitido(pub) ? ctaGancho({ idioma, tipo: "marea", nombre, camara: spotConCamara(sp.slug) }) : T.cta()}
 ${propio.bloques ? `<style>${CSS_VALOR_MAREA}</style>\n${propio.bloques}` : ""}
 ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">${esc(M.prev(nombre))}</h2>
 <div class="tabla-env"><table><thead><tr><th scope="col">${M.hora}</th><th scope="col">${M.ola}</th><th scope="col">${M.viento}</th><th scope="col">${M.agua}</th></tr></thead><tbody>${filas}</tbody></table></div></section>` : ""}
+${faqHtml(preguntasDia, idioma)}
 <p class="nota">${esc(M.nota(nombre))}</p>
 ${cercanos.length && !propio.bloques ? `<section aria-labelledby="t-cerca"><h2 id="t-cerca">${M.cercanos}</h2><ul class="chips">${cercanos.map((s) => `<li><a href="${esc(rMarea(s.slug))}">${esc(nombreCortoSpot(s.nombre))}</a></li>`).join("")}</ul></section>` : ""}
 <p><a href="${esc(rSpot(sp.slug))}">${esc(M.pescaEn(nombre))}</a></p>

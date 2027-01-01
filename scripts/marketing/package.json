@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Robot de marketing de Instagram (posts, stories y reels en estilo Amanecer, sin IA), corrido por .github/workflows/robot-marketing-instagram.yml — NO forma parte del deploy de Cloudflare Pages (scripts/ no es público, ver functions/_lib/rutas-publicas.js).",
   "dependencies": {
-    "playwright": "1.56.1"
+    "playwright": "1.56.1",
+    "three": "0.170.0"
   }
 }

@@ -39,17 +39,20 @@
   cuandoSeVea(contar);
   // Pasos del embudo (2026-11-26, functions/_lib/visitas.js): mismo envío,
   // con «paso». El referer es el de ESTA página (de dónde llegó la persona).
-  const paso = (nombre) => {
+  // origen (2026-12-10, opcional): { fuente, campana } del primer contacto;
+  // el servidor solo acepta valores de sus listas cerradas.
+  const paso = (nombre, origen) => {
     try {
       if (navigator.webdriver) return;
-      const d = JSON.stringify({ paso: nombre, ruta: location.pathname + location.search, referer: document.referrer || "" });
+      const o = origen && origen.fuente ? { fuente: String(origen.fuente), campana: origen.campana ? String(origen.campana) : null } : undefined;
+      const d = JSON.stringify({ paso: nombre, ruta: location.pathname + location.search, referer: document.referrer || "", origen: o });
       if (!(navigator.sendBeacon && navigator.sendBeacon("/contar-visita", new Blob([d], { type: "application/json" })))) {
         fetch("/contar-visita", { method: "POST", body: d, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
       }
     } catch (e) { /* nunca rompe la página */ }
   };
   const hechos = new Set();
-  window.cvPaso = (nombre) => { if (!hechos.has(nombre)) { hechos.add(nombre); paso(nombre); } };
+  window.cvPaso = (nombre, origen) => { if (!hechos.has(nombre)) { hechos.add(nombre); paso(nombre, origen); } };
   // Clic en «Empieza gratis» (o la cinta / la entrada) de una página pública.
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="/login?alta=1"], a[href^="/empieza"]');

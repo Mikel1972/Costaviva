@@ -64,11 +64,19 @@ test("retirada del código (Son Bou): la fila vieja no cuenta, rojo", () => {
   assert.equal(estadoCamaraSpot("calamillor", false, { calamillor: { sinSenal: true, motivo: "origen_404" }, [clave]: ok }), "verde");
 });
 
-test("retirada con enlace de YouTube comprobado (Muro): verde", () => {
-  const [clave] = ext("muro");
-  assert.ok(clave, "Muro debe tener su enlace de YouTube");
-  const camaras = { muro: { sinSenal: true, motivo: "http_502" }, [clave]: ok };
-  assert.equal(estadoCamaraSpot("muro", false, camaras), "verde");
+test("cámaras muertas retiradas el 2026-12-17: fuera de la lista, rojo", () => {
+  // Sanxenxo (Windy, no existen desde el 2026-12-09) se queda sin cámara.
+  // Muro y Rincón de la Victoria tienen sustituta desde el 2026-12-27
+  // (Issue #1129): los directos muertos no vuelven.
+  assert.equal(ext("sanxenxo").length, 0);
+  assert.equal(estadoCamaraSpot("sanxenxo", false, {}), "rojo");
+  assert.ok(ext("muro").includes("ext-windy-1793919898"));
+  const ids = camarasExternasDeSpot("malaga").map((c) => c.id);
+  assert.ok(ids.includes("yt-rincon-victoria"), "Rincón de la Victoria con su sustituta");
+  assert.ok(ids.length > 1, "Málaga conserva el puerto");
+  const todas = JSON.stringify(CAMARAS_EXTERNAS);
+  for (const fuera of ["1276183252", "1302031812", "Ib0xbFBU9Wg", "mxfelXmWtCA", "liW4_fLCE5A"]) assert.ok(!todas.includes(fuera), fuera);
+  assert.ok(todas.includes("EuJ4pxIwluY") && todas.includes("Yn6iuJxPai8"));
 });
 
 test("solo cámara de terceros funcionando (Santander, Skyline): verde", () => {
@@ -82,8 +90,9 @@ test("propia caída pero una de terceros funciona (Suances): verde", () => {
 });
 
 test("enlace caído de verdad: rojo; enlace que solo falló una vez: no cuenta como funcionando", () => {
-  const [clave] = ext("nerja");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: true, motivo: "http_404" } }), "rojo");
+  // Nerja tiene varias desde el 2026-12-27: rojo solo si caen todas.
+  const caidas = Object.fromEntries(ext("nerja").map((k) => [k, { sinSenal: true, motivo: "http_404" }]));
+  assert.equal(estadoCamaraSpot("nerja", false, caidas), "rojo");
   assert.equal(externaFunciona({ sinSenal: false, motivo: "http_500" }), false);
   assert.equal(externaFunciona(undefined), false);
 });
@@ -201,8 +210,9 @@ test("un spot con enlace a una cámara es punto verde aunque el robot no la haya
   const [clave] = ext("nerja");
   assert.ok(clave, "Nerja tiene un enlace");
   assert.equal(estadoCamaraSpot("nerja", false, {}), "verde", "sin fila de salud todavía");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: false, motivo: "http_500" } }), "verde", "un fallo suelto no lo apaga");
-  assert.equal(estadoCamaraSpot("nerja", false, { [clave]: { sinSenal: true, motivo: "http_404" } }), "rojo", "roto de verdad: rojo");
+  const todas = (v) => Object.fromEntries(ext("nerja").map((k) => [k, v]));
+  assert.equal(estadoCamaraSpot("nerja", false, todas({ sinSenal: false, motivo: "http_500" })), "verde", "un fallo suelto no lo apaga");
+  assert.equal(estadoCamaraSpot("nerja", false, todas({ sinSenal: true, motivo: "http_404" })), "rojo", "roto de verdad: rojo");
   assert.equal(enlaceCuentaVerde({ modo: "imagen_oficial" }, undefined), false, "solo los enlaces");
   assert.equal(enlaceCuentaVerde({ modo: "enlace", caida_comprobada: { fecha: "2026-10-12" } }, undefined), false);
 });

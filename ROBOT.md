@@ -488,6 +488,10 @@ usar el swell en el índice de mar cambia lo que se le enseña al usuario
 como fiable, así que sigue la regla de "producto → proponer, no
 implementar". Si se retoma la idea de mar de fondo, este es el primer
 peldaño más barato antes de nada de batimetría/propagación.
+**Actualización 2026-12-23:** el índice de mar ya usa la mar de fondo (con
+el sí de Mikel): su periodo de pico, cuando es al menos la mitad de la ola,
+alarga la ola efectiva (`assets/js/indice-mar.js`). Los datos salen de
+Copernicus, nunca de Open-Meteo.
 
 **Alternativa más completa, anotada pero NO verificada con HTTP (exige
 alta/credenciales):** Copernicus Marine
@@ -7164,6 +7168,27 @@ Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad
 - Propuesta para `scripts/experiencia/sondear.mjs` (no aplicada): pedir `/identificar-captura` con POST sin sesión, y listar en `avisos` los spots cuya turbidez tenga `actualizado` de más de 3 días.
 - Comprobar que el hallazgo 1 no llega a la pantalla del usuario.
 
+### 2026-12-28 08:40 UTC — robot de experiencia de usuario (rutina)
+
+**Qué miré** (`datos-robots/experiencia/ultima.json`, generado 2026-12-28 01:29 UTC, 7 h: fresco): `/prevision` (105 spots, 0 con error, 1,9 s), mareas, coeficientes, agua, ola de los 105 `bloque_actual`, 12 spots de la muestra completa, boyas, luna en 3 zonas, casos límite y la salida de prueba del diario.
+
+**Todo bien**
+- 105 de 105 spots con marea, altura, viento, agua, lluvia, nubes, periodo y corriente; ningún null en esos campos.
+- Mareas con sentido: Bakio/Lekeitio ~3,6 m de rango y coeficiente 106-107 (vivas, 4 días tras la luna llena del 24/12); Cádiz 2,8 m; Las Palmas 2,0 m; Mediterráneo 0,0-0,2 m (Valencia, Palma, Alicante, Benidorm).
+- Agua entre 13,4 °C (Ribadesella, Donostia, Valencia) y 21,2 °C (Santa Cruz de Tenerife): coherente para finales de diciembre. Boyas de Gijón y Pasaia II (3,0 m, 12-14 s del NW) cuadran con el mar abierto de los spots vecinos (3,1-3,4 m).
+- Luna: 74 % gibosa menguante, creíble 4 días después de la llena.
+- Diario: lo guardado = lo enviado (0 diferencias); la cuenta B ni ve ni puede borrar la salida de A; se borró (204, ya no existe). Sin avisos del propio sondeo.
+- Casos límite: `/luna`, `/geocodificar`, `/webcam` inexistente y `/meteo/marine` con parámetro no permitido dan 400/404 con mensaje claro.
+
+**Hallazgos**
+1. **(Leve, sondeo) `/identificar-captura` sin sesión da 404 con una página HTML completa**, no el 401/403/405 que espera el sondeo. Causa: `functions/identificar-captura.js:388` solo exporta `onRequestPost`; el GET (que usa el sondeo) cae al 404 general del middleware. No gasta IA, así que no es un riesgo; es una expectativa mal planteada del sondeo (debería hacer POST sin token y esperar 401).
+2. **(A vigilar, posible repetición del caso Donostia del 19/12) Orilla muy baja con mar de fondo largo en spots con cámara vecina.** Lekeitio a las 03:00: mar abierto 3,1-3,4 m (Pasaia II mide 2,9 m, 12,4 s) pero «en la orilla» 0,5-0,6 m, con `coefCosta` 0,185 y periodo 13 s. Mismo patrón en Getaria (2,8-3,1 → 0,5-0,6), Suances (3,3-3,6 → 0,7-0,8), Castro Urdiales (2,8-3,1 → 0,4-0,5), Deba (2,0-2,3 → 0,4-0,5). Ninguno marca `orillaFiable: false`, así que la guarda de `coef-costa.js` (≥ 10 etiquetas) considera esas calibraciones válidas. No puedo confirmar con fotos si es real; coste de equivocarse alto (subestimar ola). Lekeitio usa a Deba como cámara vecina (`functions/_lib/oleaje-camaras.js:116`, peso 0,5) y el coeficiente 0,185 sale de `coefOrillaSpot` en `functions/prevision.js` ~l.843. Sugiero que una persona compare con las cámaras de Deba/Zumaia en un día de mar de fondo ≥ 3 m y 12 s o más.
+3. **(Menor, producto) Coeficiente de marea sin sentido en el Mediterráneo**: Valencia 65, Palma 88, Alicante 44, con rango real de 0,0-0,2 m. Un usuario ve «coeficiente 88» en Palma con una marea de 21 cm. Viene del coeficiente astronómico de respaldo; convendría ocultarlo o decir «marea casi nula» cuando el rango sea < 0,3 m.
+
+**Pendiente para la próxima pasada**
+- Propongo a `scripts/experiencia/sondear.mjs`: (a) cambiar el caso de `/identificar-captura` a POST sin token; (b) volcar `orillaFiable` y `coefCosta` en `todos_compactos` (hoy no se ve si un bloque cae en la guarda) y el spot de la cámara vecina; (c) incluir los 8 bloques, no solo el de las 03:00, para ver la ola de día.
+- No miré los emails ni el SOS (no se toca).
+
 ## Robot de patrones de uso
 
 ### 2026-09-17
@@ -10692,3 +10717,319 @@ Datos: `camaras-estado.json` de 2026-12-09T03:01Z (fresco). En rojo: valencia (`
   - **Plentzia**: la IP directa de la escuela de surf (`62.99.56.33:81`) sigue rechazando la conexión. Una búsqueda web da listados (camaramar.com, surf30.net, camarastrafico.com) que no revelan el origen del stream; la página de la escuela de Sopelana está tras verificación anti-robot y no se pudo leer. Sin fuente verificable, no se integra.
 - Nada más nuevo que proponer hoy.
 Firmado: robot buscador de fuentes (rutina), 2026-12-09 05:55 UTC.
+
+### 2026-12-10 05:45 UTC — robot de cámaras caídas (rutina; Mundaka, Pasaia, Valencia, Orio)
+Datos: `camaras-estado.json` de 2026-12-10T03:02Z (fresco). En rojo: valencia (`origen_404`, 284 fallos), orio (`sin_respuesta`, 177), mundaka y pasaia (`frame_congelado`), ext-yt-rincon-victoria, Windy (Roses x2 `windy_no_existe`; 1276183252, 1302031812 y 1232544942 `windy_inactiva`).
+- **mundaka**: confirmado con Read que NO es avería nocturna: `kostasystem.com/.../mundaka/camara1_snap.jpeg` (y camara2) dan 200 pero con Last-Modified 2026-10-25 y la propia imagen lleva el sello "2026-10-25 12:50": el dueño (AZTI/KOSTASystem) lleva 46 días sin actualizar. Es la misma situación de puntaluzero. Sin alternativa verificada para Mundaka; la app la oculta tras 24 h sin señal. Términos: "webcam Mundaka en directo".
+- **pasaia**: la imagen de detectia.net es de ayer (Last-Modified 9-dic 14:05 GMT), se ve mar y faro, con luz baja: no está rota, es la última foto del día anterior; revisar con luz.
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404; retirada por el dueño, sin alternativa.
+- **orio**: `GIP_orio_169.stream` sigue en 404 (caída del dueño).
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión; las dos nuevas Windy inactivas (1276183252, 1302031812) quedan para la siguiente. No se cambió código.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-10 06:00 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se buscó el fondo (`sustrato`) de salmonete y rape, las candidatas sin `sustrato` con presencia en costa o embarcación.
+  - **Salmonete**: la URL del MAPA (`servicio.mapama.gob.es/.../salmonete_tcm38-102849.pdf`) responde 404. La ficha comercial del MAPA (`SALMONETE DE FANGO_tcm34-286874.pdf`) y la de la Junta de Andalucía no traen el hábitat en los resultados. La ficha actual es de «salmonete de roca» y su hábitat sigue sin fuente. Pendiente.
+  - **Rape**: la ficha antigua del MAPA (`rape_tcm38-102823.pdf`) dice fango y a veces roca con vegetación, pero ese PDF es una guía comercial de mercado y no un documento científico. El resto de fuentes que salieron (FishBase, Wikipedia) están prohibidas. Además el rape no se pesca desde costa, así que `topeHabitat` no cambiaría nada. No se añade.
+- Sin fuente abierta verificada, no se escribe nada (regla de no inventar). Siguiente intento: buscar fichas del IEO-CSIC o de IPMA, o artículos CC BY, para salmonete, pulpo y sepia.
+Firmado: robot buscador de fuentes (rutina), 2026-12-10 06:00 UTC.
+
+### 2026-12-11 05:50 UTC — robot de cámaras caídas (rutina; Altea, Benidorm, Orio, Valencia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-11T03:01Z (fresco). En rojo: valencia (`origen_404`, 332 fallos), orio (`sin_respuesta`, 225), pasaia (`frame_plano`), altea y benidorm (`origen_404`, 1 fallo), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria, Windy (varias `windy_no_existe`/`windy_inactiva`).
+- **altea / benidorm**: ya responden 200 con Last-Modified 11-dic 05:00 GMT (fallo transitorio, recuperadas).
+- **valencia**: `static/ValenciaLasArenas`, `static/Valencia` y `static/Alicante` siguen en 404; retirada por el dueño, sin alternativa verificada.
+- **orio**: `GIP_orio_169.stream` 404 mientras `GIP_zarautz_169.stream` da 200: caída del dueño, sin cambios.
+- **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-11 06:05 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (turbidez, caudal y salinidad)
+- Factores mirados: turbidez del agua y caudal de río/salinidad en rías frente a capturabilidad de lubina y dorada desde costa en Iberia. Concursos: no se revisó ninguna federación (sin margen).
+- Resultado: sin novedades. Dos búsquedas no dieron ningún estudio con pesca recreativa en Iberia que mida turbidez o caudal contra capturas. Lo más cercano, solo como pista (no leído a fondo, sin regla): Frontiers in Marine Science 2023 (10.3389/fmars.2023.1209311), caudal del río y abundancia de lubina juvenil en estuarios de Inglaterra y Gales (juveniles, no pesca, otra zona); un estudio sudafricano antiguo según el cual a más turbidez baja la tasa de alimentación de depredadores visuales (otra especie y zona); Alós et al. 2015, CJFAS (pesca recreativa en el Mediterráneo, no trata turbidez).
+- Reglas existentes (río crecido, turbidez de submarina, de Mikel y científicas): sin contraste nuevo; no se tocó nada. Sin cambios en código ni en `especies.json`; no se creó rama.
+- Pendiente para otra viernes: luz y luna, migraciones; buscar estudios de Ría Formosa, Tajo o Guadalquivir con CPUE y salinidad.
+Firmado: robot buscador de fuentes (rutina), 2026-12-11 06:05 UTC.
+
+### 2026-12-12 05:45 UTC — robot de cámaras caídas (rutina; Orio, Valencia, Pasaia, Mundaka, Bakio)
+Datos: `camaras-estado.json` de 2026-12-12T03:03Z (fresco). En rojo: valencia (`origen_404`, 381 fallos), orio (`sin_respuesta`, 41 en el estado), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria y Windy (roses x2 `windy_no_existe`, uno `windy_inactiva`); whangamata-beach con 1 fallo sin pérdida de señal.
+- **orio**: `GIP_orio_169.stream` sigue en 404 y `GIP_zarautz_169`/`GIP_deba_169` (mismo servidor) en 200: caída del dueño, sin cambios.
+- **valencia**: `/webcam/valencia` da 502; el dueño sigue sin publicar el fichero. Sin alternativa verificada.
+- **pasaia / bakio / mundaka**: nocturnas o paradas por el dueño (mundaka, ver 10-dic); revisar de día.
+- Windy y Rincón de la Victoria: sin clave/verificación desde la sesión. No se cambió código. Sin cambios respecto al 11-dic.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-12 06:00 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona País Vasco — Gipuzkoa (y Baiona)
+- Zona de hoy: N = semana 50 × 2 + 1 = 101 → zona 1. Búsqueda web "webcam en directo playa Gipuzkoa Hondarribia Zumaia Getaria Pasaia Lekeitio cámara mar" y petición HTTP a las páginas que salieron.
+- Resultado: sin cámaras nuevas integradas, sin spots creados, sin cambios de código. Lo que salió son agregadores, no dueños del stream:
+  - Windfinder (`es.windfinder.com/webcams/zumaia_faro`, 200): agregador, solo imagen de terceros. Sin permiso del dueño ni comprobación visual del encuadre; no se integra.
+  - enterat.com (Ondarreta, La Concha, Zurriola, Igeldo): reenvían streams de YouTube. YouTube va solo como enlace y no se pudo ver el encuadre desde esta red.
+  - in2thebeach (Hondarribia): da 301 y no se siguió el redirect; Hondarribia ya tiene la cámara de la Diputación.
+  - Getaria (webcams.org.ru): agregador genérico sin verificar.
+  - Pasaia, Lekeitio y Baiona: sin resultados útiles esta pasada.
+- Orio sigue en 404 (caída del dueño, ver entradas anteriores).
+- Siguiente vez en esta zona: mirar webs de ayuntamientos y clubes náuticos (Pasaia, Lekeitio, Getaria) y la costa de Iparralde (Baiona, Biarritz, Hendaia) con nombres en euskera y francés.
+Firmado: robot buscador de fuentes (rutina), 2026-12-12 06:00 UTC.
+### 2026-12-13 05:55 UTC — robot buscador de fuentes (rutina): domingo, buenas prácticas de otras apps (solo propuesta)
+- Domingo, semana ISO 50 (50 % 3 = 2) → buenas prácticas de otras apps. Nada tocado en código.
+- Una búsqueda web: no hay notas de versión nuevas de Fishbrain, Windy ni Tides4fishing de diciembre de 2026. Lo visible son sus fichas en vivo: Windy.app (spots de pesca con puntuación de picada, mejor franja y tabla de 7 días con viento y presión), Tides4fishing (mareas, solunar y coeficientes) y Wildlane (puntuación de picada con confianza, mareas, solunar, mar de fondo y tendencia de presión).
+- Idea menor (propuesta para Mikel, sin implementar): mostrar junto a la nota del índice un indicador de confianza, como Wildlane. Costaviva ya calcula la fiabilidad (★) pero no la enseña a los usuarios por decisión suya; queda como dato, no se propone cambiarlo.
+- Pendiente de la pasada del 2026-11-22: aviso de PescaREC en el diario, sin novedad.
+Firmado: robot buscador de fuentes (rutina), 2026-12-13 05:55 UTC.
+
+
+### 2026-12-12 (robot de patrones de uso, rutina)
+
+**Datos:** `datos-robots/patrones-uso/ultima.json` con `generado_en` 2026-12-05 03:37 UTC: **7 días de antigüedad (más de 3)**, así que los números son viejos; el workflow semanal parece no haber regenerado el fichero el viernes 11-12 (a revisar). `errores` vacío. Perfiles: 14 (0 altas en 7 días, 3 en 28). Activos: 5 en 7 días y 9 en 28. De 14 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad. `eventos_uso`: 46 filas/5 usuarios en 7 días; 288 filas/9 usuarios en 28 días; 988 filas/11 usuarios en total desde 2026-09-17.
+
+**Qué se usa (7 días, usuarios distintos):** `ver_mapa` 5 de 5 (33 filas); `crear_salida` 2; `crear_captura` 1; `ver_suscripcion` 2; capas: viento 1, estaciones 1, el resto 0. En 28 días (de 9 activos): clorofila 4, corriente 4, frentes 4, estaciones 4, boyas 3, ríos 3, radar de lluvia 3, sustrato 3, temperatura del agua 2, isóbatas 2, viento 2, vista 3D 2, rayos 1. Diario: solo 2 usuarios en toda la vida (19 salidas, 14 capturas, casi todas costa/surfcasting). Pago: `iniciar_checkout` 3 usuarios en total, 0 en 28 días; `acepta_condiciones_pago` 1 usuario.
+
+**Propuestas (solo propuestas; no he tocado código):**
+1. **Punto ciego de medición: `tabla.html` no tiene ningún `registrarEvento`** (los demás: index 15, diario 4, grupos 3, alarma 5, suscripcion 8). La tabla es ya la pantalla de inicio en móvil y la hoja de ficha (cámara, especies, avisos) no deja rastro. Propongo registrar al menos `ver_tabla`, `abrir_sitio_tabla` y `ver_en_mapa`; sin eso el siguiente informe verá caer `ver_mapa` sin saber si es abandono o cambio de pantalla. Vigilar `ver_mapa` (33 filas en 7 días, 5 usuarios) en las próximas semanas por este motivo.
+2. **Diario: 2 de 9 activos en 28 días (22 %)**, siempre los mismos. Las capas de mar nuevas las prueban 4 usuarios cada una. Antes de rediseñar, comprobar por qué el resto no lo abre; opción barata: enlace al diario desde la ficha del spot. Sin cambios de producto aún.
+3. **Embudo de pago:** 3 de 9 activos vieron la suscripción en 28 días y ninguno inició checkout en ese tiempo (últimos checkouts, 5-nov). Con tan pocos usuarios no hay conclusión; seguir mirando cuando haya altas (0 en los últimos 7 días).
+4. **Abandono:** 9 de 14 perfiles viejos (3 nunca activos + 6 sin actividad en 7 días) no usan la app. Antes de proponer nada, confirmar que llegan los emails de fin de prueba/consejos (apagados hasta que Mikel los encienda).
+- Nada sobre SOS (1 uso en total; función de seguridad, no se toca). Capas poco usadas (satélite 1, rayos 1): demasiado poco dato para quitarlas.
+
+**No me dio tiempo / falta:** el dato es del 5-12; conviene que alguien compruebe por qué `robot-patrones-uso.yml` no lo regeneró el viernes. A `agregar.mjs` le falta contar uso de `/tabla` (depende de la propuesta 1).
+
+Firmado: robot de patrones de uso (rutina), 2026-12-12 UTC.
+
+### 2026-12-13 05:45 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia, Bakio, Mundaka)
+Datos: `camaras-estado.json` de 2026-12-13T03:01Z (fresco). En rojo: valencia (`origen_404`, 431 fallos), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria (`youtube_sin_directo`) y 3 de Windy (2 `windy_no_existe`, 1 `windy_inactiva`).
+- **valencia**: `static/ValenciaLasArenas` y `static/Valencia` (streaming.comunitatvalenciana.com) siguen en 404 hoy; retirada por el dueño, sin alternativa verificada (ya revisado 11 y 12-dic, no repito búsquedas).
+- **pasaia**: la imagen de Detectia responde 200 pero su Last-Modified es 12-dic 18:04 GMT (sin actualizar desde el anochecer); es de noche, revisar de día antes de tocar nada.
+- **bakio / mundaka**: congeladas a las 03:00 UTC = noche; sin acción. (`/webcam/<slug>` da 404 porque usan otra vía, no es dato nuevo.)
+- Windy (`windy_no_existe` x2, `windy_inactiva`) y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`; pendientes para la siguiente pasada.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-14 05:50 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia, Tairua)
+Datos: `camaras-estado.json` de 2026-12-14T03:02Z (fresco). En rojo: valencia (`origen_404`), pasaia (`frame_plano`), ext-yt-rincon-victoria, 3 de Windy, Tairua y Pauanui (Cam-Era, `sin_respuesta`, 3 fallos) y bakio/mundaka (congeladas de noche).
+- **valencia**: `static/ValenciaLasArenas/webcam_mini.png` sigue en 404 (retirada por el dueño); sin alternativa verificada, ya buscada los días 11-13, no repito.
+- **pasaia**: Detectia responde 200 pero con Last-Modified 13-dic 18:04 GMT (no se actualiza de noche); revisar de día.
+- **tairua / pauanui (Cam-Era)**: el blob de Azure da 502 desde la red de la rutina; sin verificar (puede ser el proxy), solo 3 fallos seguidos: probable caída temporal. Sin acción.
+- Bakio/Mundaka: noche, sin acción. Windy x3 y YouTube Rincón de la Victoria: candidatas a retirar de `camaras-externas.js`, pendientes para la próxima pasada.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-17 05:45 UTC — robot de cámaras caídas (rutina; Benidorm/Dénia/Peñíscola/Calpe, Orio, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-17T03:02Z (fresco). En rojo: valencia, Benidorm, Dénia, Peñíscola y Calpe (`origen_404`, los cuatro últimos con 1-2 fallos), orio, pasaia, bakio/mundaka (congeladas de noche), Tairua/Pauanui (Cam-Era), Windy x3, YouTube Rincón de la Victoria y Playa de Muro.
+- **Benidorm, Dénia, Peñíscola, Calpe**: caída pasajera del origen; hoy `static/<nombre>/webcam_mini.png` responde 200 con imagen de tamaño normal (160-260 KB). Se recuperarán solas en la próxima lectura de camaras-salud. Sin cambios.
+- **valencia**: `static/ValenciaLasArenas` sigue en 404 (retirada por el dueño; ya buscado en pasadas anteriores).
+- **orio**: `GIP_orio_169.stream/playlist.m3u8` sigue en 404 (caída del dueño, sin alternativa verificada).
+- **pasaia**: Detectia sigue con Last-Modified 16-dic 18:04 GMT; es de noche (05:43 UTC), revisar de día.
+- Pendiente para la siguiente pasada: retirar de `camaras-externas.js` los 3 Windy y YouTube Rincón de la Victoria/Muro; mirar Pasaia de día.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
+
+### 2026-12-17 06:00 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se miró el fondo del bacalao azul (`nz-blue-cod`, NZ, sin `sustrato`). Las fuentes (revisión de medidas BCO 8 de Fisheries NZ en mpi.govt.nz y el estudio de Southland en fs.fish.govt.nz) hablan de bordes de arrecife, fondos complejos y grava/arena junto a roca: fondo mixto, no un `preferido` limpio, y no pude abrir los PDF para citarlos con la URL comprobada. Si se añadiera, un `preferido: ["roca"]` limitaría mal; queda en `pendiente`, no se escribe.
+- Siguiente intento: nz-snapper, nz-tarakihi y nz-hapuku con fichas de Fisheries NZ (fs.fish.govt.nz), comprobando la URL con una petición real.
+Firmado: robot buscador de fuentes (rutina), 2026-12-17 06:00 UTC.
+
+### 2026-12-18 05:42 UTC — robot de cámaras caídas (rutina; Orio, Zumaia, Pasaia)
+Datos: `camaras-estado.json` de 2026-12-18T03:03Z (fresco). En rojo: orio, zumaia (sin_respuesta, 4 fallos), pasaia (frame_plano, noche), bakio/mundaka (congeladas; Bakio de noche, Mundaka ya en reserva por la avería desde el 25/10), Windy ext-1232544942 (inactiva).
+- **zumaia**: `GIP_zumaia2.stream/playlist.m3u8` responde 200 ahora; caída pasajera, se recupera sola.
+- **orio**: `GIP_orio_169.stream` sigue en 404 (probado también `GIP_orio.stream`: 404). Sin alternativa verificada; no se ha buscado otro dueño en esta pasada.
+- **pasaia**: Detectia con Last-Modified 17-dic 18:04 GMT, es de noche; revisar de día.
+- Pendiente (siguiente pasada): retirar de `camaras-externas.js` los Windy inactivos; buscar sustituta de Orio; mirar Pasaia de día.
+Sin cambios en el código. — robot de cámaras caídas (rutina)
+### 2026-12-18 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (luz y luna)
+- Factor de hoy: luna (fase y capturabilidad). Dos búsquedas web (lubina/dorada/calamar en España y Portugal). Sin estudio abierto y revisado de esas especies en esas zonas; lo que sale son blogs de pescadores que se contradicen (llena, creciente, cuartos).
+- Único estudio comprobado con petición real (resumen de NC Sea Grant, no el artículo): Lowry, Williams y Metti 2007, Fisheries Research 88:15-23, doi 10.1016/j.fishres.2007.07.011. Torneos de altura en Nueva Gales del Sur (Australia), 9 años, 145 torneos, 14.319 peces: 5 de 8 especies con relación con la fase (atún de aleta amarilla y dorado en cuarto creciente, etc.), 3 sin relación. Otras zona y especies: no vale para nuestras reglas. Licencia del artículo no comprobada.
+- Otro dato citado en un resumen de NOAA (Stevenson y Millar 2013, besugo plateado): efecto de como mucho 13,7 % entre mejor y peor día; no abierto ni verificado.
+- Conclusión: efecto específico de cada especie y pequeño. Sin regla nueva ni cambio de peso (la luna sigue en peso 0 en el motor, salvo las reglas del congrio y el calamar ya existentes). Ninguna rama, concursos no revisados.
+- Pendiente para otro viernes: migraciones (bonito, jurel, caballa) y, para la luna, buscar artículos de Scientia Marina o IPMA con CPUE y fase lunar.
+Firmado: robot buscador de fuentes (rutina), 2026-12-18 05:55 UTC.
+
+### 2026-12-19 05:43 UTC — robot de cámaras caídas (rutina; Orio, Windy Cambrils)
+Datos: `camaras-estado.json` de 2026-12-19T03:01Z (fresco). En rojo: orio (sin_respuesta, desde el 16/12), windy ext-1232544942 (Cambrils, inactiva), pasaia y bakio (congeladas/planas de noche, sin tocar), mundaka (ya en reserva, avería desde el 25/10).
+- **orio**: la página oficial de la Diputación (gipuzkoa.eus/…/webcams/orio) sigue embebiendo la misma URL `GIP_orio_169.stream`, que da 404 (probadas también variantes GIP_orio, _16_9, _43, antilla: 404; Zarautz del mismo servidor funciona). Caída del dueño, no movida. Búsquedas: "Orio webcam playa en directo", agregadores (surf30, noradoa, playawebcams) solo reenvían la misma fuente o fotos antiguas. Sin alternativa verificada.
+- **windy Cambrils (1232544942)**: Windy la da por inactiva; no se ha buscado sustituta en esta pasada.
+- Pendiente próxima pasada: retirar de camaras-externas.js los Windy inactivos; mirar Pasaia de día; sustituta de Orio.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-19 05:55 UTC — robot buscador de fuentes (rutina): sábado, cámaras, zona Asturias
+- Sin cámaras integradas ni spots creados; no se cambió código. Spots fijos de Asturias: solo `llanes` y `ribadesella`, sin cámara.
+- Ribadesella: la página del Ayuntamiento (ayto-ribadesella.es/en/webcams, 200) solo trae miniaturas estáticas del 2011-2013 y enlaces a webcamsdeasturias.com (id 32, backend rtsp.me, ya descartado como no integrable sin proxy con token) y a ribacam.es (sin respuesta desde esta red, de nuevo). Webcamsdeasturias anuncia cámara nueva en la barra del Sella (sep 2025) y puerto de Llanes con la Cofradía (mejorada oct 2025): mismo proveedor, mismo bloqueo; hispacams.com tiene Puerto de Llanes, sin dueño ni permiso verificados. No se pudo sacar fotograma con mar a la vista, así que no se integra.
+- Dueños propios: puertodeportivogijon.es responde 301 (sin comprobar imagen "Insertar"); rcnsalinas.com sin respuesta desde esta red.
+- Pendiente: pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella y puerto de Llanes cubrirían los dos spots); reintentar ribacam.es y Puerto Deportivo de Gijón.
+Firmado: robot buscador de fuentes (rutina), 2026-12-19 05:55 UTC.
+
+### 2026-12-19 11:20 UTC (robot de patrones de uso, rutina)
+
+**Datos:** `datos-robots/patrones-uso/ultima.json`, `generado_en` 2026-12-19 01:13 UTC (fresco, 10 h). `errores` vacío. Perfiles: 45 (30 altas en 7 días, 32 en 28; hace una semana eran 14). Activos: 31 en 7 días y 33 en 28. De 15 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad (6 activos). Eventos: 276 filas en 7 días (31 usuarios); picos de 61-64 filas/día el 13 y 14-12, luego ~31-35/día.
+
+**Qué se usa (7 días, usuarios distintos):** `abrir_tabla` 25 (89 filas; empezó el 9-12) y `ver_mapa` 24 (77 filas); `ver_suscripcion` 8; capas: isóbatas 6, sustrato 6, corriente 5, clorofila 4, satélite 3, viento 3, boyas 3, estaciones 3, ríos 3, temperatura del agua 3, frentes 2, rayos 1, vista 3D 6, «vaciar mar» 1. Diario: 1 usuario con salidas (7 filas) y capturas (2 filas) en 7 días; en total solo 2 usuarios han creado salidas/capturas. Bienvenida de 3 pasos (desde el 17-12): vista 4, spot elegido 4, aviso activado 2, saltar 2. `marcar_favorito` 4, `aviso_mar_bueno_si` 2. Checkout: 1 usuario en 7 días (14-12, también `acepta_condiciones_pago` 1); 14 checkouts históricos de 4 usuarios.
+
+**Propuestas (solo propuestas; no he tocado código):**
+1. **La propuesta del 12-12 ya está hecha en parte**: `abrir_tabla` existe y mide 25 de 31 activos. Falta lo siguiente: `tabla.html` solo registra la apertura; no hay evento al abrir un sitio, ver la cámara, tocar una especie ni «Ver en el mapa». Con 25 usuarios usando la tabla, proponer `abrir_sitio_tabla` (con slug) y `ver_en_mapa` para saber si la ficha nueva sirve.
+2. **Diario casi sin uso**: 2 usuarios en toda la historia de 45 perfiles (4 %), frente a 25 en la tabla. Las 30 altas nuevas entran por tabla y bienvenida. Considerar un enlace «Apunta tu salida» en la ficha del sitio de la tabla antes de rediseñar nada; medirlo con un evento propio.
+3. **Bienvenida**: 4 la vieron, 4 eligieron spot, 2 activaron el aviso y 2 la saltaron (muestra muy pequeña, 2 días). Seguir midiendo una semana más antes de tocar los pasos; el aviso (2 de 4) es el paso más débil.
+4. **Capas de mar**: isóbatas y sustrato (6 usuarios cada una) y vista 3D (6) superan en 7 días a clorofila, frentes y viento (2-4). Nada que quitar con 31 activos; solo vigilar frentes (2) y rayos (1), sin proponer retirarlas aún.
+- Nada sobre SOS (1 uso en total, 8-10-2026; función de seguridad, no se toca).
+
+**No me dio tiempo / falta:** `agregar.mjs` no separa altas por origen (tabla/mapa/campañas), lo que ayudaría a ver qué reel trae a quién; propongo añadir al agregado el recuento de `eventos_uso` de `abrir_tabla` por usuarios nuevos (≤ 7 días) como cambio futuro de `scripts/patrones-uso/agregar.mjs`, sin aplicarlo. Tampoco comprobé conversión alta → pago (el dato no está en este fichero).
+
+Firmado: robot de patrones de uso (rutina), 2026-12-19 UTC.
+
+### 2026-12-20 05:42 UTC — robot de cámaras caídas (rutina; Orio, Deba, Sopelana)
+Datos: `camaras-estado.json` de 2026-12-20T03:03Z (fresco). En rojo de verdad: orio (desde 16/12), deba (desde 00:14 de hoy), sopelana (desde 02:00), windy Cambrils (inactiva); pasaia, bakio y mundaka son noche/avería ya conocidas (sin tocar). Suances, San Vicente, Comillas y Santoña con 1 fallo: transitorios.
+- **orio** y **deba**: `GIP_orio_169.stream` y `GIP_deba_169.stream` dan 404 en el servidor de la Diputación mientras `GIP_zarautz_169` da 200: caída del dueño, no hay URL movida. Deba cae hoy, parecido a Orio el 16/12; vigilar si se extiende a más playas de Gipuzkoa. Página oficial no consultable desde la rutina (sin URL de stream nueva).
+- **sopelana**: el alias IPCamLive 673c8a5893eaf responde `streamavailable: 0` (cámara apagada en el origen, no movida). `/webcam/hls/sopelana` redirige a la última URL conocida, sin imagen.
+- Sin cambios de código. Pendiente próxima pasada: retirar Windy inactivos de camaras-externas.js; sustituta de Orio/Deba; Pasaia de día.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-20 05:55 UTC — robot buscador de fuentes (rutina): domingo, corrientes marinas
+- Sin novedades; no se tocó código. El catálogo de radares HF se revisó el 2026-11-29 (próxima revisión espaciada: ~marzo 2027), así que hoy solo se comprobó que lo ya integrado sigue vivo: `corrientes-radar/indice.json` generado 2026-12-20 05:23 UTC con EUSKOOS (último dato 19/12 22:00), DeltaEbro, ICATMAR, Ibiza y Gibraltar al día. Cantabria sigue sin red de radar (hueco estructural).
+Firmado: robot buscador de fuentes (rutina), 2026-12-20 05:55 UTC.
+
+### 2026-12-21 05:45 UTC — robot de cámaras caídas (rutina; Orio, Deba, Windy Cambrils)
+Datos: `camaras-estado.json` de 2026-12-21T03:01Z (fresco). En rojo de verdad: orio (desde 16/12), deba (desde 20/12), windy Cambrils (inactiva). Pasaia y Bakio son noche; Mundaka avería ya conocida (sin tocar).
+- **orio** y **deba**: `GIP_orio_169.stream` y `GIP_deba_169.stream` siguen en 404 (también variantes sin sufijo y `_16_9`), mientras zarautz y hondarribia dan 200: caída del dueño (Diputación de Gipuzkoa), sin URL movida. Términos probados: variantes del nombre del stream en streamlock. No se vuelve a repetir hasta que el dueño publique algo.
+- **windy Cambrils** (1232544942): sigue inactiva; no se retira hoy del código (pendiente, junto con buscar sustituta de Orio/Deba).
+- Sin cambios de código.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-22 05:45 UTC — robot de cámaras caídas (rutina; Orio, Deba, Getxo)
+Datos: `camaras-estado.json` de 2026-12-22T03:03Z (fresco). En rojo de verdad: orio (marcada desde 16/12), deba (desde 20/12), getxo (imagen parada), dos Windy inactivas (westport NZ y 1232544942). Pasaia y Bakio son noche; Mundaka avería ya conocida (sin tocar).
+- **orio**: `GIP_orio_169.stream` vuelve a dar 200 y el HLS avanza (MEDIA-SEQUENCE 1324 → 1325 en 12 s): la Diputación la ha restablecido. Sin cambios de código; la app la recupera sola en la próxima pasada de camaras-salud.
+- **deba**: sigue en 404 (zarautz y orio dan 200): caída del dueño, sin URL movida. Sin cambios.
+- **getxo** (Ereaga, Detectia, `webcam-ereaga.webp`): Last-Modified 21/12 10:05 GMT, fotograma 11:04:32 local con mar visible y correcto, sin renovarse desde hace ~19 h de día: avería en origen, no movida. Sin alternativa de otro dueño comprobada en esta pasada.
+- Windy inactivas: no se han retirado aún del código; queda pendiente. Siguiente pasada: Deba, Getxo, retirar Windy inactivas.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-22 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin cambios de código ni spots; solo comprobaciones HTTP. `servizos.meteogalicia.gal/mgafos/estacions/estacions.action` 200; `ultimos10minEstacionsMeteo.action` sin parámetros devuelve página de error de MeteoGalicia (pide parámetros; la licencia sigue pendiente de Mikel). IPMA `observacoes.json` 200, `opendata.aemet.es` 200, `api.euskadi.eus/euskalmet/stations` 403 (sin clave, pendiente de Mikel), `snirh.apambiente.pt` 403 desde esta red (no se da por caído), `saih.chj.es` 200 pero ya documentado como bloqueo a robots, `saihebro.com` sin respuesta.
+- Pendientes de Mikel sin cambios: clave Euskalmet, licencia MeteoGalicia, acceso SAI Cantábrico, contacto APA/SNIRH.
+Firmado: robot buscador de fuentes (rutina), 2026-12-22 05:55 UTC.
+
+### 2026-12-23 05:42 UTC — robot de cámaras caídas (rutina; Zumaia, Comunitat Valenciana, Deba)
+Datos: `camaras-estado.json` de 2026-12-23T03:02Z (fresco). En rojo: zumaia (desde 22/12), 7 de la Comunitat Valenciana (origen_404 a las 02:30), Westport NZ y Windy 1232544942 (inactivas), nerja-balcon (YouTube sin directo), mundaka (avería conocida). Pasaia y Bakio son noche.
+- **deba** y **orio**: `GIP_deba_169.stream` y `GIP_orio_169.stream` devuelven playlist HLS válida: restablecidas por la Diputación. Sin cambios de código.
+- **Comunitat Valenciana** (javea, oropesa, burriana, castellon, gandia, benicassim, alcossebre): los 404 de las 02:30 UTC eran transitorios; hoy las 25 URLs de streaming.comunitatvalenciana.com dan 200 (Xabiapuerto con Last-Modified 05:00 GMT de hoy). Sin cambios.
+- **zumaia** (`GIP_zumaia2.stream`, también `GIP_zumaia`): 404 mientras orio y deba responden; caída del dueño, sin URL movida. Términos probados: variantes del nombre del stream en streamlock. Pasada siguiente: volver a mirarla.
+- Windy inactivas, nerja-balcon (YouTube) y Westport NZ: sin tocar; pendiente retirarlas o buscar sustituta.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-23 05:55 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Asturias
+- Sin cámaras integradas ni spots creados; no se cambió código. Spots fijos de Asturias: solo `llanes` y `ribadesella`, sin cámara.
+- Búsqueda: las cámaras de Gijón, Luanco, Cudillero, Llanes y Ribadesella salen todas de webcamsdeasturias.com / agregadores (camarastrafico, webprincipal), mismo backend `rtsp.me` ya descartado como no integrable sin proxy con token. No se pudo sacar fotograma con mar a la vista, así que no se crea ningún spot.
+- Dueños propios: puertodeportivogijon.es responde 200 pero no trae ninguna cámara ni código "Insertar"; ribacam.es y rcnsalinas.com siguen sin respuesta desde esta red (no se dan por caídos).
+- Pendiente (de Mikel): pedir a Webcamsdeasturias código oficial de inserción/permiso (barra del Sella, puerto de Llanes, Cudillero).
+Firmado: robot buscador de fuentes (rutina), 2026-12-23 05:55 UTC.
+
+### 2026-12-24 05:45 UTC — robot de cámaras caídas (rutina; Orio)
+Datos: `camaras-estado.json` de 2026-12-24T03:02Z (fresco). En rojo: orio (fila vieja, comprobada por última vez el 20/12), Windy westport NZ y 1232544942 (inactivas), nerja-balcon (YouTube sin directo), pasaia y bakio (noche/amanecer), mundaka (avería conocida, en reserva).
+- **orio**: `GIP_orio_169.stream` da 200 y el HLS avanza (MEDIA-SEQUENCE 1326 → 1329 en ~25 s); fotograma extraído con la hora de ahora (24-12-2026 06:42, aún de noche, logo de Gipuzkoa, rótulo «Orio»). La Diputación la restableció; sin cambios de código, la app la recupera sola en la próxima pasada de camaras-salud (su `comprobado_en` es del 20/12: fila vieja).
+- Sin tocar (pendientes de retirar o buscar sustituta, sin novedades desde ayer): Windy westport, Windy 1232544942, nerja-balcon. Para la siguiente pasada: buscar sustituta de Nerja (términos ya probados en pasadas anteriores en ROBOT.md) y decidir retirada de las Windy.
+Firmado: robot de cámaras caídas (rutina), 2026-12-24 05:45 UTC.
+
+### 2026-12-24 05:55 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Sin cambios en `especies.json` esta pasada. Se buscó el fondo del tarakihi (`nz-tarakihi`, sin `sustrato`). Los resultados (informes de evaluación de Fisheries NZ, `fs.fish.govt.nz`, y NIWA) dan distribución y profundidad (plataforma continental, pesca de arrastre a 100–200 m), pero ninguno nombra arena, fango o roca como preferido. Sin fuente verificable, no se escribe `sustrato` y queda en `pendiente`.
+- NZ sin `sustrato` (12): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki, butterfish, red cod. Varias son pelágicas o de fondos mixtos y probablemente no deban llevarlo.
+- Siguiente intento: butterfish y blue moki (asociadas a roca/algas) con fichas de Fisheries NZ, comprobando la URL con una petición real.
+Firmado: robot buscador de fuentes (rutina), 2026-12-24 05:55 UTC.
+
+### 2026-12-25 05:45 UTC — robot de cámaras caídas (rutina; Comillas, Nerja, Windy)
+Datos: `camaras-estado.json` de 2026-12-25T03:03Z (fresco). En rojo: Westport NZ y Windy 1232544942 (Cambrils) inactivas, nerja-balcon (YouTube sin directo), pasaia y bakio (noche), mundaka (avería conocida, reserva), orio (fila vieja del 20/12, ya restablecida el 24/12).
+- **comillas** (origen_sin_respuesta, 1 fallo a las 02:30): `Comillas-New-1.jpg` da 200 con Last-Modified 05:36 GMT de hoy. Transitorio, sin cambios.
+- **Windy westport / Cambrils**: la página pública de Windy responde 200 desde esta red, pero el estado sigue siendo inactiva/no existe según la API; no se puede confirmar desde aquí. Sin tocar.
+- **nerja-balcon**: oembed de YouTube da 200 aunque el directo terminó (no sirve como prueba). Sustituta no buscada esta pasada.
+- Para la siguiente: buscar sustituta de Nerja y decidir la retirada de las dos Windy si siguen inactivas.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-25 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (migraciones / afloramiento y capturas)
+- Factor de hoy: afloramiento y capturas de pelágicos en la costa ibérica atlántica (una búsqueda web; sin petición HTTP de verificación a los textos completos).
+- Solo resultados de resumen (no verificados con el texto): Robles et al. 1992 (ICES, reclutamiento de sardina y afloramiento, escala anual); un estudio del CSIC sobre desembarcos de sardina en el mar de Alborán y viento local (79 % de la varianza con 3 variables y retardo de un año; otra zona); MEPS 2004 (desembarcos del NO ibérico y ciclo solar, escala de décadas); Ferreira et al. 2024, MEPS, abierto (reclutamiento de anchoa vs. índices de afloramiento, solo resumen).
+- Conclusión: todo son series anuales de desembarcos o reclutamiento de pesca comercial, no sirven para una regla horaria del índice de pesca desde costa. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
+- Pendiente para otro viernes: migraciones de bonito, jurel y caballa (fuentes AZTI/IEO abiertas); la luna sigue pendiente de artículos de Scientia Marina o IPMA.
+Firmado: robot buscador de fuentes (rutina), 2026-12-25 05:55 UTC.
+
+### 2026-12-26 05:45 UTC — robot de cámaras caídas (rutina; Alboraya, Sails Ashore)
+Datos: `camaras-estado.json` de 2026-12-26T03:03Z (fresco). En rojo: Westport NZ y Windy Cambrils (inactivas), nerja-balcon (YouTube sin directo), orio (fila vieja del 20/12, ya restablecida el 24/12), alboraya (origen_404, 4 fallos), sails-ashore (no_es_imagen, 1 fallo), pasaia/bakio (noche), mundaka (avería, reserva).
+- **alboraya**: `AlborayaPatacona/webcam_mini.png` da 404 desde esta red, pero también Gandia y Valencia (`ok` en la app) dan 404 aquí, así que la prueba no es concluyente (posible bloqueo de la red de la rutina o caída general del servidor de Turisme CV). Sin cambios; reintentar con el próximo parte.
+- **sails-ashore**: `snapshot1.jpg` da 200, JPEG de 2880x1616, Last-Modified 05:37 GMT de hoy. Fallo transitorio, sin cambios.
+- Sin tocar: Westport y Cambrils (Windy), nerja-balcon (falta buscar sustituta; términos ya probados en pasadas anteriores). Para la siguiente: Alboraya/Turisme CV si sigue en rojo, y Nerja.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-26 11:20 UTC (robot de patrones de uso, rutina)
+Datos: `datos-robots/patrones-uso/ultima.json` generado 2026-12-26 02:16 UTC (fresco), `errores` vacío, 2 cuentas de prueba excluidas.
+- Altas: 49 perfiles (4 en 7 días, 35 en 28). Activos: 8 en 7 días y 35 en 28. Abandono: de 45 perfiles con más de 7 días, 8 nunca hicieron nada y 32 llevan 7 días sin actividad (solo 5 activos).
+- Eventos: 78 filas en 7 días (442 en 28). Pico del 13-18/12 (31-64 por día) y caída a 1-24 por día desde el 19/12; el 23 y el 25/12 casi nada (1 evento cada día). Muestra pequeña: no se sacan conclusiones de tendencia.
+- Uso real: `ver_mapa` 6 usuarios en 7 días (29 en 28), `abrir_tabla` 7 (28 en 28 días; 114 filas desde el 9/12). La tabla ya se usa tanto como el mapa. Diario: `crear_salida` 2 usuarios en total en 28 días y 0 en 7; `crear_captura` 1 usuario en 28 días (2 en total).
+- Bienvenida (desde el 17/12): vista 8 usuarios, `bienvenida_spot` 7, `bienvenida_aviso` 2, `marcar_favorito` 7 en 28 días, `bienvenida_saltar` 6. Funciona para elegir spot, pero solo 2 aceptan el aviso de mar bueno.
+- Pago: `iniciar_checkout` 2 usuarios en 28 días (5 en total), `acepta_condiciones_pago` 2 en 28 días; `ver_suscripcion` 12 usuarios en 28 días.
+- Capas del mapa en 28 días (usuarios): isóbatas 6, sustrato 7, corriente 7, clorofila 5, temperatura del agua 5, boyas 4, ríos 4, satélite 4, viento 4, frentes 3, rayos 1; radar de lluvia 0 desde el 25/11.
+Propuestas:
+1. La tabla ya compite con el mapa (28 usuarios frente a 29). Mantener la tabla como entrada principal en móvil y medir en 2-3 semanas si sube `abrir_ficha`, que hoy solo tiene 1 usuario (3 filas, desde el 24/12): comprobar que `abrir_ficha` se registra también desde la tabla.
+2. Diario casi sin uso (2 usuarios en total para salidas). No quitarlo, pero el sondeo semanal debería separar prueba de uso real; considerar recordar el diario en la tabla o en un email de la prueba solo si en 3-4 semanas sigue igual.
+3. Capas de mar de uso minoritario (frentes 3 y rayos 1 usuarios en 28 días; radar 0): candidatas a plegar en un submenú «Más capas» en lugar de quitar; se decide con 4 semanas más de datos y no antes (muestra de 35 activos).
+4. Abandono alto: 32 de 45 perfiles sin actividad en 7 días. Mirar el embudo día 1 a día 7 tras el alta (eventos entre los días 1 y 7 de los perfiles nuevos) antes de cambiar nada.
+Punto ciego: `agregar.mjs` no distingue usuarios que vuelven otro día (retención por cohorte de alta) ni cuenta eventos por perfil nuevo; propuesta de añadir ambos (no aplicado). No se miraron las páginas HTML para verificar dónde se registra cada evento con grep en esta pasada.
+Firmado: robot de patrones de uso (rutina), 2026-12-26 11:20 UTC.
+
+### 2026-12-27 05:50 UTC — robot de cámaras caídas (rutina; cámaras de Turisme CV)
+Datos: `camaras-estado.json` de 2026-12-27T03:02Z (fresco). En rojo: Westport y Windy Cambrils (Windy), nerja-balcon (YouTube sin directo), orio (fila vieja), pasaia (noche), alboraya, benidorm, oropesa, burriana, castellon (origen_404).
+- **alboraya, benidorm, oropesa, burriana, castellon** (cada una comprobada por separado): `streaming.comunitatvalenciana.com/static/<Nombre>/webcam_mini.png` da 404 HOY, mientras Gandia da 200 con Last-Modified de las 05:00 GMT, así que no es bloqueo de red: el dueño ha dejado de publicar esos ficheros. Su web pública (comunitatvalenciana.com/es/webcams) solo lista Oropesa con la misma URL que ya tenemos (404). Sin URL nueva; sin cambios en el código. Alboraya lleva 2 pasadas seguidas así. Pendiente: buscar sustitutas locales (términos probables: «webcam playa Patacona», «webcam Benidorm Levante en directo») en una pasada con red menos limitada.
+- **orio**: el HLS `GIP_orio_169.stream/playlist.m3u8` da 200 hoy (la fila de rojo es del 20/12, restablecida). Sin cambios.
+- Sin tocar: Westport y Cambrils (Windy), nerja-balcon, pasaia (noche). Siguiente pasada: Turisme CV si sigue, y Nerja.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-27 05:55 UTC — robot buscador de fuentes (rutina): domingo, presión atmosférica e histórico (semana ISO 52 % 3 = 1)
+- Sin cambios de código; solo propuesta (tocar `functions/prevision.js` es decisión de Mikel).
+- IPMA (Portugal): `observations.json` 200 (~1 MB), última hora 2026-12-27T05:00, 227 estaciones, **74 con `pressao` real**. Sigue válido como presión medida para los spots de Portugal. Licencia aún sin confirmar.
+- MeteoGalicia: `servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action` no respondió esta vez desde la sesión (código 000, sin cuerpo; posible bloqueo de red del dominio, no se da por caído). Variables y licencia siguen sin comprobar.
+- Presión propia: `presion_bd` del vigía de frescura en verde (0,2 h).
+- Nada que añadir a ROBOT_REGLAS.md.
+Firmado: robot buscador de fuentes (rutina), 2026-12-27 05:55 UTC.
+
+### 2026-12-28 05:50 UTC — robot de cámaras caídas (rutina; Sopelana, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2026-12-28T03:02Z (fresco). En rojo: Westport y Windy 1232544942/Cambrils (Windy), nerja-balcon (YouTube sin directo), orio (fila vieja del 20/12), alboraya y benidorm (origen_404), sopelana (sin_respuesta desde ayer 19:30), pasaia/bakio/mundaka (noche o avería ya conocidas, sin tocar).
+- **sopelana**: el alias IPCamLive 673c8a5893eaf vuelve a dar `streamavailable: 1` y el HLS de s169 responde 200 con la secuencia avanzando (4561 → 4565 en 8 s); `/webcam/hls/sopelana` redirige bien. Era apagado temporal en el origen; sin cambios de código, se recuperará sola en la próxima pasada de salud.
+- **alboraya y benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 mientras Gandia da 200: el dueño no publica esos ficheros (3 pasadas seguidas). Sin URL nueva; sin buscar sustituta en esta pasada (sin tiempo en el límite de 3).
+- Pendiente para la siguiente: sustitutas locales para Patacona y Benidorm Levante («webcam playa Patacona», «webcam Benidorm Levante en directo»), y Nerja.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-29 05:55 UTC — robot buscador de fuentes (rutina): martes, caudal de ríos y estaciones de monte
+- Sin novedades: no se tocó código ni spots; solo comprobaciones HTTP. `servizos.meteogalicia.gal/mgafos/estacions/estacions.action` 200, `opendata.aemet.es` (inventario de estaciones) 200, `chcantabrico.es` 200, `api.euskadi.eus/euskalmet/stations` 403 (sin clave, pendiente de Mikel), `snirh.apambiente.pt` 403 desde esta red (no se da por caído), `saihcantabrico.es` sin respuesta (código 000 desde esta sesión; no se da por caído). `www.ipma.pt/opendata/observacoes.json` devuelve una página HTML, no el JSON (la URL de datos de IPMA que usa la app es otra; no se toca).
+- Pendientes de Mikel sin cambios: clave Euskalmet, licencia MeteoGalicia, acceso SAIH Cantábrico, contacto APA/SNIRH.
+Firmado: robot buscador de fuentes (rutina), 2026-12-29 05:55 UTC.
+
+### 2026-12-30 05:45 UTC — robot de cámaras caídas (rutina; Getaria, Orio, Benidorm/Alboraya)
+Datos: `camaras-estado.json` de 2026-12-30T03:03Z (fresco). En rojo: Westport y Windy 1232544942 (Windy), nerja-balcon y nerja-burriana (YouTube sin directo), getaria y orio (sin_respuesta), alboraya y benidorm (origen_404, 4 días), pasaia/bakio (noche), mundaka (avería, reserva).
+- **getaria** y **orio** (por separado): en el servidor de la Diputación, `GIP_getaria_169.stream` y `GIP_orio_169.stream` dan 404 HOY, mientras hondarribia, zurriola, zarautz y deba dan 200 (mutriku también 404). No es un cambio de nombre (probados `malkorbe_169`, `getaria2`, `getaria`, `orio2`, `orio`: todos 404): el origen no publica esos streams ahora, como otras veces. Getaria conserva la imagen de reserva de detectia.net (200, Last-Modified 29/12 16:04 GMT). Sin cambios de código; reintentar.
+- **alboraya** y **benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` siguen en 404 con Gandia en 200 (5.ª pasada): el dueño dejó de publicarlos. Sin URL nueva; sin sustituta buscada (no hubo tiempo esta pasada).
+- Sin tocar: Windy (Westport, 1232544942), Nerja (dos directos), pasaia/bakio (noche), mundaka (reserva). Quedan para la siguiente: sustitutas locales de Patacona y Benidorm Levante, y Nerja.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-30 05:50 UTC — robot buscador de fuentes (rutina): miércoles, cámaras, zona Portugal — centro y norte
+- Sin cambios en código ni spots. Las 7 candidatas de Windy de la cola (Matosinhos–Leixões 1662727342, Viana–Darque 1444832771, Aveiro–Barra 1424817063, Figueira–Cabedelo 1793906895, Nazaré–Norte 1399037667, Peniche–Baleal 1695285178, Areia Branca 1742819240) siguen respondiendo 200 en `imgproxy.windy.com` (variante `full`).
+- No integradas: la pasada corre de noche (05:50 UTC, amanece en Portugal ~07:45 UTC), así que no se puede comprobar mirando la imagen que el mar se lea. Es la misma limitación de las pasadas del 25/11 y 28/11. Recordatorio: Nazaré–Norte lleva el logo de MEO Beachcam y Matosinhos es de Surftotal; ir en el bloque gratis de Windy con atribución.
+- Propuesta: lanzar la pasada de esta zona a mediodía UTC (o que una sesión con luz mire las 7) para poder integrarlas.
+Firmado: robot buscador de fuentes (rutina), 2026-12-30 05:50 UTC.
+
+### 2026-12-31 05:45 UTC — robot de cámaras caídas (rutina; Getaria, Orio, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2026-12-31T03:08Z (fresco). En rojo: benidorm y alboraya (origen_404), getaria y orio (sin_respuesta), Westport y Windy 1232544942 (Windy), nerja-balcon y nerja-burriana (YouTube sin directo), pasaia/bakio (noche), mundaka (reserva); ext-nz-sails-ashore con `no_es_imagen` (1 fallo) pero hoy su snapshot1.jpg da 200 image/jpeg: falso aviso puntual.
+- **getaria** y **orio** (por separado): `GIP_getaria_169.stream` y `GIP_orio_169.stream` siguen en 404, mientras `GIP_zarautz_169.stream` da 200. El origen no publica esos streams; sin URL nueva.
+- **alboraya** y **benidorm** (por separado): `streaming.comunitatvalenciana.com/static/AlborayaPatacona|BenidormLevante/webcam_mini.png` 404 (6.ª pasada), Gandia 200. El dueño no los publica. Sin sustituta buscada otra vez (sin tiempo en el límite).
+- Sin tocar: Windy, Nerja, pasaia/bakio, mundaka. Quedan para la siguiente: sustitutas locales de Patacona y Benidorm Levante, y Nerja.
+— robot de cámaras caídas (rutina)
+
+### 2026-12-31 05:50 UTC — robot buscador de fuentes (rutina): jueves, fichas de especies (sustrato)
+- Rama `robot/especies-2026-12-31` (una sola ficha, ~11 líneas en `especies.json`): `nz-butterfish` pasa a `sustrato.preferido: ["roca"]`, con fuente `mpi_but` (resumen de pesquería de Fisheries NZ, `mpi.govt.nz/dmsdocument/57340/direct`, responde 200): costa rocosa con bosques de algas, 0–20 m. Los tests de especies, modalidades, hábitat y NZ pasan.
+- Blue moki: no se toca. Fisheries NZ dice juveniles en arrecife rocoso y adultos en bancos sobre fondo abierto/arena; es fondo mixto según la edad y no se puede dar un solo `sustrato`.
+- NZ sin `sustrato` (10): snapper, kingfish, kahawai, trevally, tarakihi, blue cod, john dory, hapuku, arrow squid, blue moki. Siguiente: blue cod (fondos rocosos/mixtos) con ficha de Fisheries NZ.
+Firmado: robot buscador de fuentes (rutina), 2026-12-31 05:50 UTC.
+
+### 2027-01-01 05:42 UTC — robot de cámaras caídas (rutina; Orio, Getaria, Alboraya, Benidorm)
+Datos: `camaras-estado.json` de 2027-01-01T03:02Z (fresco). Sin cambios de código: ninguna URL nueva.
+- **orio**: `GIP_orio_169.stream` vuelve a dar 200 y el HLS avanza (secuencia 1327→1330); fotograma con sello 01-01-2027 06:41:40, de noche y con niebla (se ve el sitio, "Orio"). Se recuperará sola en la próxima pasada de salud; el código no cambia.
+- **getaria**: `GIP_getaria_169.stream` sigue en 404 (zarautz 200). Sin URL nueva.
+- **alboraya** y **benidorm** (por separado): `webcam_mini.png` de AlborayaPatacona y BenidormLevante siguen en 404 (7.ª pasada). Sin sustituta.
+- Sin tocar: Windy (Westport, 1232544942), Nerja (YouTube sin directo), pasaia/bakio (noche), mundaka (reserva, avería desde 25/10). Quedan: sustitutas de Patacona, Benidorm y Nerja; Getaria.
+— robot de cámaras caídas (rutina)
+
+### 2027-01-01 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (luz y luna)
+- Factor de hoy: fase lunar y CPUE en pesca recreativa desde costa (una búsqueda web; solo resúmenes, sin verificar el texto completo).
+- Resultados: Lowry et al. 2007 (Fisheries Research, torneos de altura en Australia, 5 de 8 especies con relación; son peces de altura, otra zona y otro tipo de pesca); Frontiers Mar. Sci. 2025 (pesca recreativa del Mediterráneo NO; analiza modalidad, zona y estación, sin variable lunar visible); estudios de Portugal (Algarve, Ria de Alvor) y de Cataluña sobre capturas recreativas sin análisis lunar en el resumen.
+- Conclusión: ningún estudio abierto mide fase lunar frente a capturas de especies de costa ibéricas. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
+- Pendiente para otro viernes: migraciones de bonito, jurel y caballa (AZTI/IEO abiertas); para la luna, probar Google Scholar con "Dicentrarchus labrax" + "lunar" + CPUE.
+Firmado: robot buscador de fuentes (rutina), 2027-01-01 05:55 UTC.

@@ -85,7 +85,7 @@ jobs:
   generar-y-proponer:
     if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
     runs-on: ubuntu-24.04  # Playwright 1.56.1 no soporta Ubuntu 26.04 (2026-11-06)
-    timeout-minutes: 20
+    timeout-minutes: 30  # 20 + ACE-Step (~6 min en el reel del acierto)
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +103,13 @@ jobs:
       - name: Instalar Chromium para Playwright
         working-directory: scripts/marketing
         run: npx playwright install --with-deps chromium
+
+      # Música del reel del acierto (el único de este robot con música): una
+      # pista propia de ACE-Step; si no se instala, la sintetizada de musica.py.
+      - name: ACE-Step para la música
+        uses: ./.github/actions/ace-step
+        with:
+          activar: ${{ inputs.tipo == 'acierto' && 'true' || 'false' }}
 
       - name: Generar el reel
         id: generar
@@ -165,14 +172,26 @@ jobs:
 
       - name: Comitear el reel (y dejar solo los 4 últimos)
         if: steps.generar.outputs.generada == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Claude (robot Costaviva)"
           git config user.email "actions@github.com"
-          ls -1 assets/marketing/reels/*.mp4 | sort | head -n -4 | xargs -r git rm -q --
+          # Nunca se borra un vídeo que use un Issue de marketing abierto
+          # (2026-12-17: se borraron «Drain the Hauraki Gulf» y el del
+          # Estrecho, programados y sin publicar). Si no se puede leer la
+          # lista de Issues, no se borra nada.
+          if abiertos=$(gh api "repos/${{ github.repository }}/issues?labels=marketing&state=open&per_page=100" --jq '.[].body'); then
+            ls -1 assets/marketing/reels/*.mp4 | sort | head -n -4 | while read -r f; do
+              if grep -qF "$(basename "$f" .mp4)" <<<"$abiertos"; then echo "Se queda (Issue abierto): $f"; else git rm -q -- "$f"; fi
+            done
+          else
+            echo "::warning::No se pudo leer la lista de Issues: no se borra ningún vídeo."
+          fi
           git add assets/marketing/reels/
           # Con spot o clip forzados el generador no escribe todos los ficheros
           # de rotación: añadir solo los que existen (si no, git add falla).
-          for f in scripts/marketing/rotacion-reels.json scripts/marketing/rotacion-reels-peces.json scripts/marketing/rotacion-reels-normas.json scripts/marketing/rotacion-reels-region.json scripts/marketing/rotacion-reels-finde.json scripts/marketing/rotacion-reels-visibilidad.json scripts/marketing/rotacion-reels-nz.json scripts/marketing/rotacion-zonas.json scripts/marketing/rotacion-zonas-nz.json scripts/marketing/calendario-estado.json; do
+          for f in scripts/marketing/rotacion-reels.json scripts/marketing/rotacion-reels-peces.json scripts/marketing/rotacion-reels-normas.json scripts/marketing/rotacion-reels-region.json scripts/marketing/rotacion-reels-finde.json scripts/marketing/rotacion-reels-visibilidad.json scripts/marketing/rotacion-reels-nz.json scripts/marketing/rotacion-zonas.json scripts/marketing/rotacion-zonas-nz.json scripts/marketing/calendario-estado.json datos-robots/marketing/musica-usada.json; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then

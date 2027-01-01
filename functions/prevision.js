@@ -4,16 +4,14 @@
 // restricciones de red que sí tuvimos en el sandbox de desarrollo.
 // Alcanzable en /prevision (sin el prefijo /functions/, por convención).
 //
-// Fuente de datos: Open-Meteo (Marine API + Forecast API), con el host
-// comercial y la API key si existe el secret OPEN_METEO_API_KEY, o el
-// gratuito si no (functions/_lib/open-meteo.js, 2026-10-08). Ya no dependemos de scrapear el HTML de Todosurf — pedimos los
-// datos crudos de oleaje (altura, periodo, dirección) y viento por
-// coordenadas, y calculamos nosotros mismos todo lo demás (etiquetas de
-// hora, rumbos en texto, y el índice de mar combinado que hace el cliente).
-
-// Fuente por variable (Open-Meteo por defecto; MET Norway / Copernicus si se
-// activan FUENTE_* — ver functions/_lib/fuentes.js, 2026-10-08).
-import { pedirDatosMeteo, fuentesUsadas, fuenteDeVariable } from "./_lib/fuentes.js";
+// Fuente de datos: solo fuentes libres de uso comercial (functions/_lib/
+// fuentes.js): Copernicus Marine (oleaje, agua, marea, corriente) y MET
+// Norway (viento, presión, nubes, lluvia). Nunca Open-Meteo (2026-12-14).
+// Pedimos los datos crudos por coordenadas y calculamos nosotros todo lo
+// demás (etiquetas de hora, rumbos en texto, ola en la orilla). El índice
+// de mar sale de estos bloques con assets/js/indice-mar.js (la app y el
+// aviso de mar bueno), no aquí.
+import { pedirDatosMeteo, fuentesUsadas } from "./_lib/fuentes.js";
 import { aplicarVientoMet, resumenFuenteViento } from "./_lib/viento-metno.js";
 import { agruparPorZona, horaLocalISO, paramZona, zonaDeSpot, ZONA_POR_DEFECTO } from "../assets/js/regiones.js";
 // Mar abierto frente a "en la playa" para spots abrigados (2026-10-08).
@@ -26,15 +24,18 @@ const OPCIONES_VECINOS = {
   relaciones: RELACIONES_VECINOS,
   camaraDe: (slug) => (FUENTE_POR_SPOT[slug]?.propia ? FUENTE_POR_SPOT[slug].camara : null),
 };
-import { coefOrillaSpot, tablaOrillaSpot, lecturasContraOrilla } from "./_lib/coef-costa.js";
+import { coefOrillaSpot, tablaOrillaSpot, techoOrillaSpot, lecturasContraOrilla } from "./_lib/coef-costa.js";
 import { vertice, sumarMinutos } from "./_lib/marea-extremo.js";
 import COEF_COSTA from "./_lib/coef-costa-datos.js";
+import OLA_ROMPIENTE from "./_lib/ola-rompiente-datos.js";
+import { fisicaDelSpot, olaFisicaBloque } from "./_lib/ola-rompiente.js";
+import { aplicarIndicios } from "./_lib/indicios-costa.js";
 import { marDeFondo, factoresPeriodo, periodoFondoPico } from "../assets/js/mar-de-fondo.js";
 import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
 import { factorPlazo, PLAZOS_APP } from "./_lib/sesgo-plazo.js";
 // Boyas del mapa vía Copernicus Marine In Situ (instantánea en Storage).
-import { leerInstantanea, baseInstantaneas } from "./_lib/instantaneas.js";
+import { leerInstantanea, baseInstantaneas, leerConCache, kvFuentes } from "./_lib/instantaneas.js";
 import { referenciaMarea, desplazamientoReferencia, FUENTE_REFERENCIA } from "./_lib/marea-referencia.js";
 import { REGIONES } from "./mareas/_regiones.js";
 const SPOTS_PORTUGAL = REGIONES.find((r) => r.slug === "portugal")?.spots || new Set();
@@ -47,6 +48,8 @@ import { spotsRegionesActivas, spotsDeRegion } from "./_lib/regiones-activas.js"
 import { autorizarRegion, noEncontrado, regionDeUrl } from "./_lib/vista-previa.js";
 import { cargarDatosLinz, cargarReservasDoc, completarSpotNZ, ATRIBUCION_LINZ, AVISO_LINZ, ATRIBUCION_DOC } from "./_lib/nz/prevision-nz.js";
 import { datosWaikato, mareografoDeSpot, ATRIBUCION_WAIKATO_DATOS } from "./_lib/nz/kiwis-waikato.js";
+// Florida (EE. UU., fase 1, 2026-12-24; OCULTA, solo admin con USA_ACTIVO).
+import { cargarDatosNoaa, cargarEspeciesUS, completarSpotUS, ATRIBUCION_NOAA, AVISO_NOAA, ATRIBUCION_FWC } from "./_lib/us/prevision-us.js";
 
 // Spots de España y Portugal (región "es"): los únicos que pide /prevision
 // sin parámetro. Cada región nueva pide los suyos con ?region=<id> y su
@@ -697,71 +700,17 @@ async function fetchJSON(url) {
   return resp.json();
 }
 
-// Cloudflare Pages Functions (plan gratuito) corta la invocación entera con
-// "Too many subrequests" a partir de 50 fetches por petición. Con ~70 spots,
-// pedir cada uno por separado (2 fetches x spot) lo revienta de largo. Open-
-// Meteo admite varias localizaciones en una sola llamada pasando las listas
-// de lat/lon separadas por comas — así, sea cual sea el número de spots,
-// siempre son solo 2 fetches a Open-Meteo (uno marino, uno de viento) más
-// las boyas y los rayos, muy por debajo del límite.
-// Corrección de oleaje en Gipuzkoa (aplicada 2026-09-25, decisión explícita
-// del usuario tras 22 noches de calibración).
+// Cloudflare Pages Functions corta la invocación con "Too many subrequests"
+// a partir de 50 fetches. Todos los spots van en UNA consulta por zona horaria
+// con las listas de lat/lon separadas por comas: fuentes.js las resuelve con
+// las instantáneas del bucket (MET Norway, Copernicus), pocas lecturas.
 //
-// La boya 1101 Pasaia II lleva 22 puntos de calibración y en los 22 la
-// altura que calcula Open-Meteo queda POR DEBAJO de la medida por la boya —
-// ni una sola excepción de signo. Media −28.2%. Las alturas medidas van de
-// 0.82 a 3.39 m, o sea oleaje real: el porcentaje significa algo, a
-// diferencia de los puntos con olas de 30 cm donde un error absoluto
-// pequeño dispara el porcentaje (ver la nota de Dragonera en
-// CALIBRACION.jsonl).
-//
-// FACTOR: se usa la MEDIANA de los 22 factores medida/calculada (1.381),
-// no la media (1.417). Hay un punto de 1.98 que tira de la media hacia
-// arriba; la mediana aguanta mejor ese tipo de valor suelto. Rango
-// observado: 1.08 a 1.98.
-//
-// POR QUÉ SOLO GIPUZKOA, y no toda la costa: las otras dos boyas del
-// Cantábrico calibradas el mismo número de noches NO muestran sesgo —
-// 2136 Bilbao-Vizcaya está en −1.0% con signo mixto (12/21 negativos) y
-// 1117 Gijón en −4.9%, también alternando. O sea que esto no es "Open-Meteo
-// se queda corto en el Cantábrico", es algo de este tramo concreto.
-// Extenderlo más allá sería inventar.
-//
-// LIMITACIÓN HONESTA: la evidencia viene de UNA boya, la de Pasaia. Aplicar
-// su factor a toda la costa guipuzcoana es una extrapolación razonable
-// (mismo tramo, misma orientación al oleaje del NW) pero extrapolación al
-// fin y al cabo. Mutriku y Hondarribia están a ~50 km de la boya. Si algún
-// día hay una segunda boya en la zona, conviene recalibrar por separado.
-// Se decide por COORDENADAS, no por lista de slugs: así vale igual para los
-// spots fijos y para las ubicaciones personalizadas que alguien cree en esa
-// costa, y permite usar exactamente el mismo criterio en diario.html, que
-// solo recibe lat/lon. Un usuario que marque su punto frente a Orio debe ver
-// la misma altura que el spot de Orio.
-//
-// La caja cubre la costa guipuzcoana, de Mutriku (−2.3833) a Hondarribia
-// (−1.7964). ONDARROA QUEDA FUERA A PROPÓSITO pese a estar a 2 km de
-// Mutriku: es Bizkaia, y hacia ese lado está justamente la boya que NO
-// muestra sesgo (Bilbao-Vizcaya). Ante la duda, no corregir: un dato sin
-// tocar es honesto, uno corregido de más no.
-//
-// QUÉ CORRIGE Y QUÉ NO (2026-10-08, caso Hondarribia): la boya Pasaia II es
-// una boya EXTERIOR, en mar abierto. El ×1,38 corrige el valor de MAR
-// ABIERTO del modelo, y solo eso. No dice nada de lo que llega a una playa
-// abrigada: eso lo aplica después el coeficiente de abrigo
-// (functions/_lib/oleaje-costero.js), sobre este mar abierto ya corregido.
-// Y solo vale para Open-Meteo, que es el modelo con el que se calibró: si
-// algún día FUENTE_OLEAJE pasa a copernicus (otra rejilla, otro sesgo), el
-// factor deja de aplicarse hasta recalibrar contra la boya.
-const CAJA_OLEAJE_GIPUZKOA = { latMin: 43.20, latMax: 43.50, lonMin: -2.40, lonMax: -1.70 };
-const FACTOR_OLEAJE_GIPUZKOA = 1.38;
-export function factorOleaje(lat, lon, fuente = "openmeteo") {
-  if (fuente !== "openmeteo") return 1;
-  const c = CAJA_OLEAJE_GIPUZKOA;
-  const dentro = lat >= c.latMin && lat <= c.latMax && lon >= c.lonMin && lon <= c.lonMax;
-  return dentro ? FACTOR_OLEAJE_GIPUZKOA : 1;
-}
+// Sin corrección de oleaje en Gipuzkoa (2026-12-14): el ×1,38 de la boya
+// Pasaia II se calibró contra el oleaje de Open-Meteo, que ya no se usa.
+// Copernicus IBI no tiene ese sesgo (MAE en Pasaia II 0,20 m frente a 0,53,
+// datos-robots/fuentes/COMPARATIVA.md), así que la ola del modelo va tal cual.
 
-// Una consulta por zona horaria (Open-Meteo etiqueta TODA la respuesta con
+// Una consulta por zona horaria (la respuesta etiqueta TODAS sus horas con
 // una sola zona): una para la Península, otra para Canarias (Atlantic/Canary)
 // y otra para Portugal (Europe/Lisbon). Devuelve la lista en el orden de `spots`.
 export async function pedirPorZona(spots, api, resto, opciones) {
@@ -773,60 +722,54 @@ export async function pedirPorZona(spots, api, resto, opciones) {
   )));
   const salida = new Array(spots.length);
   grupos.forEach((g, k) => {
-    // Con más de una localización, Open-Meteo devuelve un array (uno por
+    // Con más de una localización la respuesta es un array (uno por
     // coordenada, mismo orden que se pidió) en vez de un único objeto.
     const r = respuestas[k];
     const lista = Array.isArray(r) ? r : g.items.length === 1 ? [r] : null;
-    if (!lista) throw new Error(r?.reason || "Open-Meteo no devolvió una lista");
+    if (!lista) throw new Error(r?.reason || "la fuente no devolvió una lista");
     g.indices.forEach((idx, j) => { salida[idx] = lista[j]; });
   });
   return salida;
 }
 
-// Variables de Open-Meteo Marine. En NZ sin sea_level_height_msl: la marea
+// Variables de mar. En NZ sin sea_level_height_msl: la marea
 // sale de LINZ (functions/_lib/nz/prevision-nz.js).
 const VARIABLES_MARINE = "wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_peak_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction";
 
-async function previsionTodosSpots(spots, env = {}, { mareaOpenMeteo = true } = {}) {
+async function previsionTodosSpots(spots, env = {}, { conMarea = true } = {}) {
   const [marinos, vientos, historicoPresion, coeficientes] = await Promise.all([
-    // Copernicus Marine por defecto; Open-Meteo comercial solo con
-    // OPEN_METEO_API_KEY (functions/_lib/fuentes.js). Los errores salen sin
-    // la key: van al JSON público de cada spot.
+    // Copernicus Marine (functions/_lib/fuentes.js). Los errores van al JSON
+    // público de cada spot.
     pedirPorZona(
       spots,
       "marine",
-      `forecast_days=2&hourly=${VARIABLES_MARINE}${mareaOpenMeteo ? ",sea_level_height_msl" : ""}`,
+      `forecast_days=2&hourly=${VARIABLES_MARINE}${conMarea ? ",sea_level_height_msl" : ""}`,
       { env }
     ),
-    // El viento de esta petición, de Open-Meteo SOLO con OPEN_METEO_API_KEY
-    // (es el respaldo del de MET Norway, que se pone encima hora a hora,
-    // viento-metno.js, 2026-12-01); sin key ya es MET Norway (fuentes.js,
-    // 2026-12-05). FUENTE_VIENTO=openmeteo apaga la capa de MET solo con key.
+    // Atmósfera de MET Norway (fuentes.js); encima, el viento de la
+    // instantánea de MET hora a hora (viento-metno.js, 2026-12-01).
     pedirPorZona(
       spots,
       "forecast",
       "forecast_days=2&hourly=windspeed_10m,winddirection_10m,precipitation,cloudcover,pressure_msl&windspeed_unit=kmh",
-      { env: { ...env, FUENTE_VIENTO: "openmeteo" } }
+      { env }
     ),
     historicoPresionPorSpot(),
-    mareaOpenMeteo ? coeficienteMareaCache() : Promise.resolve({}),
+    conMarea ? coeficienteMareaCache() : Promise.resolve({}),
   ]);
   // Solo España y Portugal: la instantánea de MET no tiene los spots de NZ.
   const { vientos: vientosMet, aviso: avisoViento } = await aplicarVientoMet(spots, vientos, { env, cubiertos: SLUGS_ES });
   const usaMet = vientosMet.some((v) => v?.hourly?.fuente_viento?.includes("metno"));
   const fuentes = [...new Set([...fuentesUsadas(marinos), ...fuentesUsadas(vientos), ...(usaMet ? ["metno"] : [])])];
-  const soloOpenMeteo = fuentes.length === 1 && fuentes[0] === "openmeteo";
-  const fuenteOleaje = fuenteDeVariable("marine", "wave_height", env);
-  const baseViento = vientos.find((v) => v?.fuentes_variables)?.fuentes_variables?.windspeed_10m || "openmeteo";
   return spots.map((spot, i) => {
-    const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes, fuenteOleaje);
-    if (!soloOpenMeteo) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
-    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de ${baseViento === "openmeteo" ? "Open-Meteo" : "la previsión general de MET Norway"}`;
+    const r = procesarSpot(spot, marinos[i], vientosMet[i], historicoPresion, coeficientes);
+    if (fuentes.length) r.fuente = `${fuentes.join(" + ")} — cálculo propio`;
+    if (avisoViento && SLUGS_ES.has(spot.slug)) r.avisoViento = `${avisoViento}: viento de la previsión general de MET Norway`;
     return { ...r, fuentesDatos: fuentes };
   });
 }
 
-export function procesarSpot(spot, marino, viento, historicoPresion, coeficientes, fuenteOleaje = "openmeteo") {
+export function procesarSpot(spot, marino, viento, historicoPresion, coeficientes) {
   // Zona del spot (regiones.js): la misma con la que se pidió la serie.
   const zona = zonaDeSpot(spot);
   const tempAguaPorHoraISO = Object.fromEntries(
@@ -863,7 +806,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
   const vientoPorHoraISO = Object.fromEntries(
     horasViento.map((t, i) => [
       t,
-      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "openmeteo" },
+      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "metno" },
     ])
   );
 
@@ -876,16 +819,17 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
   const bloques = [];
   // Cociente del periodo de la boya más cercana (mar-de-fondo.js).
   const factoresFondo = factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon);
+  // Modelo físico de la ola que rompe (2027-01-01, ola-rompiente.js): en los
+  // spots sin cámara ni abrigo estático, y en los de cámara donde gana en el
+  // benchmark fuera de muestra (aprender-ola-rompiente.yml).
+  const fisica = fisicaDelSpot(OLA_ROMPIENTE, spot.slug, { camara: FUENTE_POR_SPOT[spot.slug]?.propia ? FUENTE_POR_SPOT[spot.slug].camara : null });
   for (let i = idxAhoraOla; i < horasOla.length && bloques.length < 8; i++) {
     const h = horaLocalDesdeISO(horasOla[i]);
     if (!(h in HORAS_BLOQUE)) continue;
 
     // Altura del modelo = MAR ABIERTO (la celda del modelo está a varios km
-    // de la costa), corregida si este spot tiene factor (ver factorOleaje()
-    // arriba). Fuera de esa zona el factor es 1 y no toca nada.
-    const alturaCruda = marino.hourly.wave_height[i];
-    const factor = factorOleaje(spot.lat, spot.lon, fuenteOleaje);
-    const alturaOla = alturaCruda === null || alturaCruda === undefined ? alturaCruda : alturaCruda * factor;
+    // de la costa), tal cual (sin factor desde el 2026-12-14, ver arriba).
+    const alturaOla = marino.hourly.wave_height[i];
     const periodoOla = marino.hourly.wave_period[i];
     const dirOlaGrados = marino.hourly.wave_direction[i];
     if (alturaOla === null || alturaOla === undefined) continue;
@@ -905,22 +849,40 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // Ola EN LA ORILLA aprendida de las cámaras (2026-11-19, coef-costa.js):
     // spots con cámara propia o vecina de la misma costa. El resto, como
     // antes (mar abierto, o abrigo estático en bahías y puertos).
-    const orilla = coefOrillaSpot(COEF_COSTA, spot.slug, alturaOla, periodoOla, dirOlaGrados);
+    const orillaCam = coefOrillaSpot(COEF_COSTA, spot.slug, alturaOla, periodoOla, dirOlaGrados);
+    // Guarda de calibración (2026-12-19, coef-costa.js): con un mar para el
+    // que la cámara tiene pocas etiquetas, su coeficiente NO se usa (se queda
+    // el camino de los spots sin cámara) y el bloque lo dice (orillaFiable).
+    const fueraCalibracion = orillaCam?.fiable === false;
+    const orilla = fueraCalibracion ? null : orillaCam;
+    // Techo (2026-12-23, coef-costa.js techoOrillaSpot): fuera de calibración,
+    // la orilla no pasa de mar abierto × el coeficiente de mar MEDIANO de la
+    // cámara (Bakio 20/12: ~2,7 m en vez de los 7,5 m de fuera). Sigue siendo
+    // orillaFiable false: el índice de mar usa el mar abierto, y la regla de
+    // vecinos y la corrección por cámara no lo tocan. Si el abrigo estático
+    // ya da menos, se queda el abrigo. Donostia (y Pasaia), sin techo.
+    const techo = fueraCalibracion ? techoOrillaSpot(COEF_COSTA, spot.slug, dirOlaGrados) : null;
+    const coefTecho = techo !== null && !(Number.isFinite(olaEstatica.coefAbrigo) && olaEstatica.coefAbrigo <= techo) ? techo : null;
     // Lo que preveíamos frente a lo que pasó (sesgo-plazo.js): corrección
     // aprendida por cámara y plazo; 1 mientras no haya datos suficientes.
     const plazoH = (Date.parse(`${horasOla[i].slice(0, 16)}:00Z`) - Date.parse(`${horaActualISO(zona).slice(0, 13)}:00:00Z`)) / 3600e3;
-    const fPlazo = orilla ? factorPlazo(SESGO_PLAZO, spot.slug, plazoH) : 1;
-    const ola = orilla
+    const fis = fisica ? olaFisicaBloque(fisica, { hs: alturaOla, periodo: periodoOla, dir: dirOlaGrados }, plazoH) : null;
+    const fPlazo = orilla && !fis ? factorPlazo(SESGO_PLAZO, spot.slug, plazoH) : 1;
+    const ola = fis
+      ? { altura: rangoAltura(fis.altura), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
+      : orilla
       ? { altura: rangoAltura(alturaOla * orilla.coef * fPlazo), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
-      : olaEstatica;
-    // Mar de fondo en la orilla (mar-de-fondo.js): misma corrección de zona
-    // y mismo coeficiente de orilla (o de abrigo) que la ola del spot.
+      : coefTecho !== null
+        ? { altura: rangoAltura(alturaOla * coefTecho), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
+        : olaEstatica;
+    // Mar de fondo en la orilla (mar-de-fondo.js): mismo coeficiente de
+    // orilla (o techo, o abrigo) que la ola del spot.
     // Periodo de PICO calibrado con las boyas (periodo-boyas-datos.js).
     const hsFondo = marino.hourly.swell_wave_height?.[i];
     const fondo = marDeFondo(
-      Number.isFinite(hsFondo) ? hsFondo * factor : null,
+      Number.isFinite(hsFondo) ? hsFondo : null,
       periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], factoresFondo),
-      orilla ? orilla.coef : olaEstatica.coefAbrigo
+      fis ? fis.coef : orilla ? orilla.coef : coefTecho ?? olaEstatica.coefAbrigo
     );
 
     bloques.push({
@@ -931,15 +893,16 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       altura: ola.altura,
       alturaMarAbierto: ola.alturaMarAbierto,
       coefAbrigo: ola.coefAbrigo,
-      coefCosta: orilla ? orilla.coef : null,
+      coefCosta: fis ? fis.coef : orilla ? orilla.coef : null,
+      ...(fis ? { fuenteOrilla: "fisica", orillaBanda: [fis.min, fis.max], fiabilidad: fis.fiabilidad, ...(fisica.estimacion ? { orillaEstimada: true } : {}) } : {}),
+      ...(fueraCalibracion && !fis ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion", ...(coefTecho !== null ? { orillaTecho: true, coefTecho } : {}) } : {}),
       factorPlazo: fPlazo,
       marDeFondo: fondo,
       periodo: periodoOla === null ? null : Math.round(periodoOla),
       dirOla: dirOlaGrados === null ? null : `${rumboDesdeGrados(dirOlaGrados)} ${Math.round(dirOlaGrados)}°`,
       viento: v ? Math.round(v.viento) : null,
       dirViento: v ? rumboDesdeGrados(v.dirGrados) : null,
-      // De dónde sale el viento de este bloque: "metno" u "openmeteo"
-      // (respaldo, viento-metno.js).
+      // De dónde sale el viento de este bloque: "metno" (viento-metno.js).
       fuenteViento: v && Number.isFinite(v.viento) ? v.fuente : null,
       tempAgua: tempAgua === null || tempAgua === undefined ? null : +tempAgua.toFixed(1),
       precipitacion: pn?.precipitacion ?? null,
@@ -961,11 +924,10 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     actualizado: new Date().toISOString(),
     marea,
     presion,
-    // Fuente del viento de los bloques: "metno", "openmeteo" o
-    // "metno+openmeteo" (2026-12-01, viento-metno.js).
-    fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "openmeteo"),
+    // Fuente del viento de los bloques: "metno" (viento-metno.js).
+    fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "metno"),
     // Mar abierto / zona abrigada y dónde cae la celda del modelo.
-    zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
+    zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, ...(fisica ? { orillaFisica: { tramo: fisica.par.clave, estimacion: fisica.estimacion } } : {}), periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
     bloques,
   };
 }
@@ -1171,34 +1133,43 @@ async function datosCaudalCantabrico() {
 // Una fila por bloque (cortando en cada `data-codigo=`) y regex simples
 // dentro de cada bloque: un regex único sobre toda la tabla cruzaba de fila
 // cuando una tenía los umbrales en "-" (ROBOT.md 2026-10-08: `sella` daba el
-// caudal del Piloña y `ason` salía null). Hay dos estaciones "Arriondas"
-// (Piloña y Sella), por eso se busca por río + estación.
+// caudal del Piloña y `ason` salía null).
+// Cada río se busca por el CÓDIGO de su estación (`data-codigo`) y, si
+// faltara, por río + nombre de estación (igual o que empiece por él). El
+// 2026-12 el SAIH renombró «Arriondas» a «Arriondas - Sella» (y «Arriondas -
+// Piloña») y `sella` salía null cada día en el vigía de frescura; los códigos
+// no cambiaron. `estacion` sigue siendo el nombre corto de siempre.
+export const CAUDAL_CANTABRICO_ESTACIONES = [
+  { slugRio: "sella", codigo: "1292", rio: "Sella", estacion: "Arriondas" },
+  { slugRio: "besaya", codigo: "1237", rio: "Besaya", estacion: "Puente de Torres" },
+  { slugRio: "pas", codigo: "1215", rio: "Pas", estacion: "Puente Viesgo" },
+  { slugRio: "ason", codigo: "1201", rio: "Asón", estacion: "Ramales de la Victoria" },
+  { slugRio: "eo", codigo: "1426", rio: "Eo", estacion: "A Pontenova" },
+];
 export function parsearCaudalCantabrico(html) {
-  const filas = html.split(/(?=<tr[^>]*data-codigo=")/).slice(1).map((b) => {
+  const filas = String(html || "").split(/(?=<tr[^>]*data-codigo=")/).slice(1).map((b) => {
+    const codigo = b.match(/data-codigo="([^"]*)"/)?.[1] || null;
     const textos = [...b.matchAll(/<span class="_texto">([^<]+)<\/span>/g)].map((m) => m[1].trim());
-    const caudal = b.match(/title="Caudal río[^"]*"><span class="[a-z]+">([0-9.]+)<\/span>/);
+    const caudal = b.match(/title="Caudal río[^"]*"><span class="[a-z]*">([0-9.]+)<\/span>/);
     const umbrales = [...b.matchAll(/&nbsp;<span>([^<]*)<\/span>/g)].map((m) => (/^\d+(\.\d+)?$/.test(m[1].trim()) ? parseFloat(m[1]) : null));
     const act = b.match(/class="td-actualizacion">([^<]+)</);
     return {
-      rio: textos[1], estacion: textos[2], caudal: caudal ? parseFloat(caudal[1]) : null,
+      codigo, rio: textos[1], estacion: textos[2], caudal: caudal ? parseFloat(caudal[1]) : null,
       umbralBajo: umbrales[0] ?? null, umbralAlto: umbrales[2] ?? null,
-      actualizado: act ? act[1].trim() : null,
+      actualizado: act && /\d/.test(act[1]) ? act[1].trim() : null,
     };
   });
 
-  const buscar = (rio, estacion) => {
-    const f = filas.find((x) => x.rio === rio && x.estacion === estacion && x.caudal != null);
-    return f
-      ? { caudal: f.caudal, actualizado: f.actualizado, estacion: f.estacion, umbralBajo: f.umbralBajo, umbralAlto: f.umbralAlto }
+  const resultado = {};
+  for (const e of CAUDAL_CANTABRICO_ESTACIONES) {
+    const nombre = (x) => x === e.estacion || String(x || "").startsWith(`${e.estacion} -`);
+    const f = filas.find((x) => x.codigo === e.codigo && x.caudal != null)
+      || filas.find((x) => x.rio === e.rio && nombre(x.estacion) && x.caudal != null);
+    resultado[e.slugRio] = f
+      ? { caudal: f.caudal, actualizado: f.actualizado, estacion: e.estacion, umbralBajo: f.umbralBajo, umbralAlto: f.umbralAlto }
       : null;
-  };
-  return {
-    sella: buscar("Sella", "Arriondas"),
-    besaya: buscar("Besaya", "Puente de Torres"),
-    pas: buscar("Pas", "Puente Viesgo"),
-    ason: buscar("Asón", "Ramales de la Victoria"),
-    eo: buscar("Eo", "A Pontenova"),
-  };
+  }
+  return resultado;
 }
 
 // Confederación Hidrográfica del Júcar — Júcar, Turia, Mijares. Página con
@@ -1208,10 +1179,24 @@ async function datosCaudalJucar() {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; CostaVivaApp/0.1)" },
   }, TIEMPO.datos);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const html = await resp.text();
+  return parsearCaudalJucar(await resp.text());
+}
+
+// Desde el 2026-12-02 saih.chj.es contesta a cualquier petición automática
+// con la página «Request Rejected» de su cortafuegos (200 y 247 bytes; visto
+// en prevision-precalculada.yml y a mano el 2026-12-14): no es un cambio de
+// formato de la página.
+// No se intenta saltar (ni disfrazarse de navegador): sin dato del Júcar,
+// Turia y Mijares, con el motivo claro para el vigía de frescura
+// (CAUDALES_SIN_SERVICIO en scripts/vigia/frescura-campos.mjs).
+export function parsearCaudalJucar(html) {
+  html = String(html || "");
+  if (/<title>\s*Request Rejected\s*<\/title>/i.test(html)) {
+    throw new Error("saih.chj.es rechaza las peticiones automáticas (cortafuegos: «Request Rejected»)");
+  }
   const inicio = html.indexOf("let aforos = [") + "let aforos = ".length;
   const fin = html.indexOf("];", inicio) + 1;
-  if (inicio < "let aforos = ".length || fin < 0) throw new Error("no se encontró el array de aforos");
+  if (inicio < "let aforos = ".length || fin < 1) throw new Error("no se encontró el array de aforos");
   const aforos = JSON.parse(html.slice(inicio, fin));
 
   const buscar = (nombre) => {
@@ -1301,15 +1286,60 @@ export function parsearCaudalCataluna(filas) {
   return resultado;
 }
 
-async function datosCaudalTodos() {
+// Ríos de cada cuenca. Si una cuenca falla, sus ríos salen `null` (la app no
+// pinta caudal) y el motivo va en `errores.<cuenca>` (2026-12-14). Antes el
+// `error` de una tapaba el de otra y sus ríos ni aparecían. El vigía de
+// frescura (scripts/vigia/frescura-campos.mjs, CUENCAS_CAUDAL) usa la misma
+// lista: test/vigia-frescura.test.js comprueba que coinciden.
+export const CUENCAS_CAUDAL = {
+  cantabrico: ["sella", "besaya", "pas", "ason", "eo"],
+  jucar: ["jucar", "turia", "mijares"],
+  segura: ["segura"],
+  galicia: ["lagares"],
+  catalunya: CAUDAL_CATALUNYA_ESTACIONES.map((e) => e.slugRio),
+};
+
+export function unirCaudales(porCuenca) {
+  const out = {};
+  const errores = {};
+  for (const [cuenca, rios] of Object.entries(CUENCAS_CAUDAL)) {
+    const r = porCuenca[cuenca];
+    if (!r || r.error) {
+      errores[cuenca] = String(r?.error || "sin respuesta").slice(0, 200);
+      for (const rio of rios) out[rio] = null;
+    } else {
+      for (const rio of rios) out[rio] = r[rio] ?? null;
+    }
+  }
+  if (Object.keys(errores).length) out.errores = errores;
+  return out;
+}
+
+// Un segundo intento solo si se cortó la conexión («fetch failed»):
+// MeteoGalicia corta a ratos y contesta a la siguiente (20/12 y 29/12/2026), y
+// cada corte dejaba el Lagares sin caudal hasta la pasada siguiente. Un HTTP
+// de error, un rechazo (Júcar) o un tiempo agotado no se repiten. Solo lo
+// pide el robot (precalcular.mjs): en la Function hay una persona esperando.
+export async function conReintentoDeRed(pedir, { reintentar = true, esperaMs = 2000 } = {}) {
+  try {
+    return await pedir();
+  } catch (e) {
+    if (!reintentar || !(e instanceof TypeError) || !/fetch failed/i.test(e.message)) throw e;
+    await new Promise((ok) => setTimeout(ok, esperaMs));
+    return pedir();
+  }
+}
+
+export async function datosCaudalTodos(opciones = { reintentar: false }) {
+  const fallo = (e) => ({ error: String(e) });
   const [cantabrico, jucar, segura, galicia, catalunya] = await Promise.all([
-    datosCaudalCantabrico().catch((e) => ({ error: String(e) })),
-    datosCaudalJucar().catch((e) => ({ error: String(e) })),
-    datosCaudalSegura().catch((e) => ({ error: String(e) })),
-    datosCaudalGalicia().catch((e) => ({ error: String(e) })),
-    datosCaudalCataluna().catch((e) => ({ error: String(e) })),
+    conReintentoDeRed(datosCaudalCantabrico, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalJucar, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalSegura, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalGalicia, opciones).catch(fallo),
+    conReintentoDeRed(datosCaudalCataluna, opciones).catch(fallo),
   ]);
-  return { ...cantabrico, ...jucar, ...segura, ...galicia, ...catalunya };
+  return unirCaudales({ cantabrico, jucar, segura, galicia, catalunya });
 }
 
 // ---------------------------------------------------------------------------
@@ -1427,6 +1457,42 @@ export async function estacionesAemetConRespaldo(apiKey) {
   return { error: String(ultimoError) };
 }
 
+// Las estaciones nunca retrasan la previsión entera (2027-01-01): con AEMET
+// colgado (504 a los 30 s), los dos intentos de 20 s dejaban /prevision en
+// 42 s, y las páginas públicas (que esperan 4-8 s) se quedaban sin olas,
+// viento ni mareas. Se espera como mucho ESPERA_ESTACIONES_MS; la petición a
+// AEMET sigue por detrás (waitUntil, con sus tiempos de siempre) y deja sus
+// lecturas de respaldo para la siguiente visita. Tras un fallo se apunta una
+// marca de 30 min: mientras dure, no se espera nada. Se borra en cuanto AEMET
+// contesta.
+export const ESPERA_ESTACIONES_MS = 6000;
+const CLAVE_FALLO_ESTACIONES = "https://costaviva.org/__respaldo/estaciones-aemet-fallo";
+export async function estacionesAemetSinBloquear(context, { esperaMs = ESPERA_ESTACIONES_MS } = {}) {
+  const cache = caches.default;
+  const marcarFallo = () => cache.put(CLAVE_FALLO_ESTACIONES, new Response("1", { headers: { "cache-control": "public, max-age=1800" } })).catch(() => {});
+  const falloReciente = await cache.match(CLAVE_FALLO_ESTACIONES).catch(() => undefined);
+  const trabajo = estacionesAemetConRespaldo(context.env.AEMET_API_KEY)
+    .catch((e) => ({ error: String(e) }))
+    .then(async (r) => {
+      if (r.error || r._respaldo) await marcarFallo();
+      else await cache.delete(CLAVE_FALLO_ESTACIONES).catch(() => {});
+      return r;
+    });
+  context.waitUntil?.(trabajo);
+  if (!falloReciente) {
+    let t;
+    const limite = new Promise((resolve) => { t = setTimeout(() => resolve(null), esperaMs); });
+    const r = await Promise.race([trabajo, limite]);
+    clearTimeout(t);
+    if (r) return r;
+    await marcarFallo();
+  }
+  const motivo = falloReciente ? "falló hace menos de 30 min" : `sin respuesta en ${esperaMs} ms`;
+  const respaldo = await cache.match(CLAVE_RESPALDO_ESTACIONES).catch(() => undefined);
+  if (respaldo) return { ...(await respaldo.json()), _respaldo: `AEMET no responde (${motivo}); últimas lecturas guardadas` };
+  return { error: `AEMET no responde (${motivo})` };
+}
+
 // Metadato de la imagen nacional de rayos de AEMET (ver /rayos-imagen) —
 // solo la hora de la última actualización, para no repetir la llamada al
 // timeline en el navegador.
@@ -1477,7 +1543,7 @@ export function camarasDeNZ(camaras) {
 // aparte de la de 30 min de esta respuesta.
 export async function previsionRegionNZ(spots, env, origen, ahora = Date.now(), cargarCamaras = datosCamarasPorSpot, cargarOleajeCamaras = datosOleajeCamaras, cargarWaikato = () => datosWaikato({ origen, ahora })) {
   const [resultados, linz, reservasDoc, camaras, lecturasOleaje, waikato] = await Promise.all([
-    previsionTodosSpots(spots, env, { mareaOpenMeteo: false }).catch((e) =>
+    previsionTodosSpots(spots, env, { conMarea: false }).catch((e) =>
       spots.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon, error: String(e) }))
     ),
     cargarDatosLinz(env, origen, ahora),
@@ -1513,6 +1579,35 @@ export async function previsionRegionNZ(spots, env, origen, ahora = Date.now(), 
   };
 }
 
+// /prevision?region=us (Florida, 2026-12-24, OCULTA): como NZ, con la marea
+// de NOAA CO-OPS y, además, las especies de Florida con las normas de la FWC
+// (`especies`, de datos/us/especies-us.json: la app las suma a las de
+// especies.json solo en esta vista; especies.json, que es público, no las
+// lleva). Sin boyas, ríos, cámaras ni turbidez en la fase 1.
+export async function previsionRegionUS(spots, env, origen, ahora = Date.now()) {
+  const [resultados, noaa, especies] = await Promise.all([
+    previsionTodosSpots(spots, env, { conMarea: false }).catch((e) =>
+      spots.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, lat: spot.lat, lon: spot.lon, error: String(e) }))
+    ),
+    cargarDatosNoaa(env, origen, ahora),
+    cargarEspeciesUS(env, origen),
+  ]);
+  const porSlug = new Map(spots.map((s) => [s.slug, s]));
+  const conMarea = acotarMargenesSpots(resultados.map((r) => completarSpotUS(r, porSlug.get(r.slug), noaa, ahora)));
+  return {
+    region: "us",
+    spots: conMarea,
+    avisosVecinos: [],
+    fuentesDatos: [...new Set(conMarea.flatMap((r) => r.fuentesDatos || []))],
+    atribuciones: { marea: ATRIBUCION_NOAA, avisoMarea: AVISO_NOAA, mareaDisponible: Boolean(noaa.catalogo && noaa.anios.length), normativa: ATRIBUCION_FWC },
+    boyas: [],
+    camaras: {},
+    caudales: {},
+    nivelesMarea: {},
+    especies: especies || null,
+  };
+}
+
 async function responderRegion(context, region) {
   const { request, env } = context;
   const auth = await autorizarRegion(request, env, region);
@@ -1533,7 +1628,27 @@ async function responderRegion(context, region) {
   const cacheKey = new Request(`${url.origin}/prevision?region=${region}${auth.publica ? "" : "&vista-previa=1"}`);
   // Calcula y guarda (con su hora). Devuelve { cuerpo, guardar }.
   const calcularYGuardar = async () => {
-    const datos = await previsionRegionNZ(spots, env, url.origin);
+    // Precalculada por el robot (2026-12-12, como la de España): calcularla
+    // aquí costaba 40-600 ms de CPU y el plan gratis corta a los 10 ms
+    // (aviso de Cloudflare: más de 100 cortes en 24 h). Se sirve el texto tal
+    // cual, sin parsearlo. En la caché cuenta desde que se lee (30 min
+    // fresca), salvo que la del robot ya tenga más de 30 min: entonces con su
+    // hora, para volver a leerla pronto. Si falta o tiene más de
+    // MAX_EDAD_PRECALCULADA_MIN, se calcula aquí como siempre.
+    const pre = auth.publica && REGIONES_PRECALCULADAS.includes(region)
+      ? await leerPrevisionPrecalculada(env, { ruta: rutaPrecalculadaRegion(region) })
+      : null;
+    if (pre) {
+      const guardar = cache.put(cacheKey, new Response(pre.texto, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": `public, max-age=${TTL_REGION_S + VIEJA_MAX_REGION_S}`,
+          "x-cv-generado": String(Math.round(Date.now() - (pre.edad * 60 > TTL_REGION_S ? pre.edad * 60000 : 0))),
+        },
+      }));
+      return { cuerpo: pre.texto, guardar };
+    }
+    const datos = await calcularPrevisionRegion(region, env, url.origin);
     const cuerpo = JSON.stringify(datos, null, 2);
     const conError = datos.spots.filter((s) => s.error).length;
     let guardar = null;
@@ -1573,6 +1688,16 @@ async function responderRegion(context, region) {
 // hasta 45 min más mientras se recalcula detrás. Las copias de antes del
 // 2026-12-03 (sin x-cv-generado) se sirven como frescas hasta que caducan.
 export const TTL_REGION_S = 1800;
+// Regiones que el robot deja precalculadas (prevision-precalculada.yml).
+export const REGIONES_PRECALCULADAS = Object.freeze(["nz"]);
+export const rutaPrecalculadaRegion = (region) => `prevision/${region}.json`;
+// La previsión de una región como la sirve /prevision?region=<id>, para el
+// robot (scripts/prevision/precalcular.mjs). `env.ASSETS`: los ficheros del
+// repo (datos/nz/), que en Cloudflare sirve Pages.
+export function calcularPrevisionRegion(region, env, origen, ahora = Date.now()) {
+  if (region === "us") return previsionRegionUS(spotsDeRegion(region), env, origen, ahora);
+  return previsionRegionNZ(spotsDeRegion(region), env, origen, ahora);
+}
 export const VIEJA_MAX_REGION_S = 45 * 60;
 const recalculandoRegion = new Map();
 export function estadoCopiaRegion(resp, ahora = Date.now()) {
@@ -1587,8 +1712,8 @@ export function estadoCopiaRegion(resp, ahora = Date.now()) {
 // costaba 100-280 ms de CPU por cálculo, muy por encima de los 10 ms del plan
 // gratis). `conAemet: false` en el robot: la clave de AEMET solo está en
 // Cloudflare y las estaciones se añaden al servir.
-export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
-  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje] = await Promise.all([
+export async function calcularPrevisionEs(env = {}, { conAemet = true, reintentarCaudales = false, context = { env } } = {}) {
+  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje, avisosCosteros] = await Promise.all([
     previsionTodosSpots(SPOTS_ES, env).catch((e) =>
       SPOTS_ES.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, error: String(e) }))
     ),
@@ -1600,12 +1725,14 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
       codigo: "PT-nazare-costeira", nombre: "Nazaré (costeira, PT)", lat: 39.560, lon: -9.210, error: String(e),
     })),
     metaRayos().catch((e) => ({ error: String(e) })),
-    datosCaudalTodos().catch((e) => ({ error: String(e) })),
-    conAemet ? estacionesAemetConRespaldo(env.AEMET_API_KEY).catch((e) => ({ error: String(e) })) : Promise.resolve(null),
+    datosCaudalTodos({ reintentar: reintentarCaudales }).catch((e) => ({ error: String(e) })),
+    conAemet ? estacionesAemetSinBloquear(context).catch((e) => ({ error: String(e) })) : Promise.resolve(null),
     datosTurbidezPorSpot(),
     datosCamarasPorSpot(),
     datosMonteRios(),
     datosOleajeCamaras(),
+    // Avisos costeros oficiales como INDICIO (indicios-costa.js): si faltan, nada.
+    leerInstantanea("avisos/costeros.json", { env, maxEdadHoras: 6 }).catch(() => null),
   ]);
   const boyas = [...boyasEspana, boyaNazare];
   // Con lectura de cámara vigente, la altura del spot sale de la cámara
@@ -1616,14 +1743,14 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true } = {}) {
   // tiene 1,9 y Lekeitio 1,7, Bakio no puede tener 2,8"): ningún spot muy
   // por encima de los de al lado; si pasa, se recorta y queda en
   // avisosVecinos, que apunta el robot de las cámaras.
-  const revisados = revisarVecinos(aplicarReferenciasCamara(aplicarCamarasASpots(resultadosModelo, lecturasOleaje.lecturas), lecturasOleaje.medidas), OPCIONES_VECINOS);
+  const revisados = revisarVecinos(aplicarReferenciasCamara(aplicarCamarasASpots(aplicarIndicios(resultadosModelo, avisosCosteros), lecturasOleaje.lecturas), lecturasOleaje.medidas), OPCIONES_VECINOS);
   // Mar abierto enseñado en celdas más expuestas que la calibrada (Hondarribia,
   // oleaje-costero.js): al final, sin tocar la orilla ni lo de arriba.
   const resultados = ajustarMarAbiertoMostrado(acotarMargenesSpots(revisados.spots));
   const avisosVecinos = revisados.avisos;
 
   // Fuentes de los datos de los spots, para que la página muestre su
-  // atribución (CC BY de Open-Meteo / MET Norway, Copernicus Marine).
+  // atribución (CC BY de MET Norway, Copernicus Marine).
   const fuentesDatos = [...new Set(resultados.flatMap((r) => r.fuentesDatos || []))];
   return { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios };
 }
@@ -1648,20 +1775,20 @@ export function conEstacionesAemet(texto, estaciones) {
   return String(texto).replace(/\}\s*$/, `,"estacionesAemet":${JSON.stringify(estaciones ?? null)}}`);
 }
 
-export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now() } = {}) {
-  const url = `${baseInstantaneas(env)}/${RUTA_PREVISION_PRECALCULADA}`;
-  const clave = new Request(url);
-  const cache = globalThis.caches?.default;
+// Lee con leerConCache (2026-12-14, egress de Supabase): copia guardada con
+// su ETag; caducada la frescura (10 min) se revalida con If-None-Match y, si
+// el robot no ha subido otra, Supabase contesta 304 sin cuerpo. Si la copia
+// fresca ya pasa de MAX_EDAD_PRECALCULADA_MIN, se revalida en el acto.
+export async function leerPrevisionPrecalculada(env = {}, { fetchImpl = fetchConTiempo, ahora = Date.now(), ruta = RUTA_PREVISION_PRECALCULADA } = {}) {
+  const url = `${baseInstantaneas(env)}/${ruta}`;
   try {
-    let texto = null;
-    const enCache = cache ? await cache.match(clave) : null;
-    if (enCache) texto = await enCache.text();
-    if (texto == null || edadPrecalculadaMin(texto, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
-      const r = await fetchImpl(url);
-      if (!r.ok) return null;
-      texto = await r.text();
-      if (cache) await cache.put(clave, new Response(texto, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${TTL_PREVISION_PRECALCULADA_S}` } }));
+    const kv = kvFuentes(env);
+    let r = await leerConCache(url, { fetchImpl, ahora, frescoS: TTL_PREVISION_PRECALCULADA_S, kv, gz: true });
+    if (r.estado === 200 && r.origen === "copia" && edadPrecalculadaMin(r.cuerpo, ahora) > MAX_EDAD_PRECALCULADA_MIN) {
+      r = await leerConCache(url, { fetchImpl, ahora, frescoS: 0, kv, gz: true });
     }
+    if (r.estado !== 200) return null;
+    const texto = r.cuerpo;
     const edad = edadPrecalculadaMin(texto, ahora);
     return edad <= MAX_EDAD_PRECALCULADA_MIN ? { texto, edad } : null;
   } catch {
@@ -1697,7 +1824,7 @@ export async function onRequestGet(context) {
   // 2) Si no hay o está vieja, se calcula aquí como siempre.
   const precalculada = await leerPrevisionPrecalculada(context.env);
   if (precalculada) {
-    const estacionesAemet = await estacionesAemetConRespaldo(context.env.AEMET_API_KEY).catch((e) => ({ error: String(e) }));
+    const estacionesAemet = await estacionesAemetSinBloquear(context);
     const respuestaPre = new Response(conEstacionesAemet(precalculada.texto, estacionesAemet), {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${TTL_PREVISION_PRECALCULADA_S}`, "x-prevision": "precalculada" },
     });
@@ -1705,7 +1832,7 @@ export async function onRequestGet(context) {
     return respuestaPre;
   }
 
-  const { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios } = await calcularPrevisionEs(context.env);
+  const { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios } = await calcularPrevisionEs(context.env, { context });
   const respuesta = new Response(JSON.stringify({ spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios }, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",

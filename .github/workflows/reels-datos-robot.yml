@@ -1,0 +1,355 @@
+name: Robot de reels de datos (borradores, nunca publica)
+
+# 2026-12-12, Mikel: «hay que hacer de otras zonas también. Pon un robot a
+# generar cosas de estas constantemente, sobre todo las ideas que vemos que
+# funcionan». Sin IA ni APIs de pago (repo público: minutos de Actions
+# gratis; ~6-8 min por pasada).
+#
+# Cada pasada: mide los reels publicados (Instagram Graph API, mismo token
+# que la publicación) → elige formato y zona (70 % lo que mejor puntúa, 30 %
+# explorar; nunca la misma zona dos veces seguidas) → baja la temperatura del
+# agua de Copernicus Marine → monta el MP4 y la hoja de contactos → los
+# comitea en assets/marketing/reels/datos/ (como robot-reel-instagram.yml,
+# para que tengan URL pública en costaviva.org) → abre el Issue de borrador
+# (etiqueta marketing, formato de #849). NUNCA publica: la pieza lleva
+# soloManual y publicar-con-veto.mjs la salta; la publica el workflow
+# «Publicar post de Instagram» cuando Mikel dice sí.
+#
+# Calendario (desde el 2026-12-13, la misma secuencia en los tres países):
+# 3 pasadas por semana, cada una con la pieza del mismo formato en España,
+# NZ y Portugal (job `plan`; antes 2 de España y 1 de NZ), con minutos
+# sueltos y fuera de las 06-09 del Pacífico; además, un vigía diario por
+# mercado que solo deja borrador si la previsión de oleaje trae temporal
+# (formato «temporal», para que salga antes de que llegue).
+# Formatos (scripts/marketing/reels-datos/formatos/): sst (temperatura del
+# agua, el que funcionó), temporal (previsión de oleaje) y corrientes
+# (corriente con marea en el Estrecho y Cook Strait). Desde el 2026-12-13
+# (ideas de mapped.earth elegidas por Mikel): frentes (semanal), bonito (agua
+# de 16-18 °C, junio-octubre), faros (uno por zona, de vez en cuando) y, por
+# disparador en el vigía diario, pluma (río), afloramiento (Galicia y
+# Portugal) y viento (los jueves, para el finde). Nunca dos borradores
+# seguidos del mismo formato. Y vacia («Vacía el mar» de una zona con página
+# propia, 2026-12-13): puntuación de partida la más alta, pero como mucho 1 de
+# cada 3 borradores y uno por semana por mercado; se graba aquí con Chrome y
+# WebGL por software (~25 min). A mano: mercado, zona, formato, gancho;
+# «ensayo» deja el vídeo como artefacto sin tocar el repo ni Issues.
+# Las PR que tocan el robot hacen un ensayo de cada formato (en paralelo).
+#
+# Secrets: COPERNICUSMARINE_USERNAME/_PASSWORD (ya puestos),
+# META_PAGE_ACCESS_TOKEN (opcional: sin él no aprende de métricas nuevas).
+
+on:
+  schedule:
+    - cron: "41 20 * * 0"   # domingo, los tres mercados
+    - cron: "23 9 * * 2"    # martes, los tres mercados
+    - cron: "52 19 * * 4"   # jueves, los tres mercados
+    # Vigía diario de temporales (solo hay borrador si la previsión trae uno).
+    - cron: "17 5 * * *"    # España
+    - cron: "43 21 * * *"   # Nueva Zelanda
+  workflow_dispatch:
+    inputs:
+      mercado:
+        description: "todos (la misma secuencia en España, NZ y Portugal a la vez), es, nz o pt"
+        type: choice
+        options: ["todos", "es", "nz", "pt"]
+        default: "todos"
+      zona:
+        description: "Forzar una zona de scripts/marketing/reels-datos/zonas.json (p. ej. galicia-rias-baixas, nz-hauraki); vacío = la elige el robot"
+        required: false
+        type: string
+      formato:
+        description: "Forzar un formato (sst, temporal, corrientes, frentes, bonito, faros, pluma, afloramiento, viento, vacia); vacío = el robot (los de disparador solo si sus datos lo piden)"
+        required: false
+        type: string
+      gancho:
+        description: "Forzar el gancho del formato sst (cambio, anomalia, extremos); vacío = el robot"
+        required: false
+        type: string
+      ensayo:
+        description: "Ensayo: solo el vídeo como artefacto, sin comitear ni abrir Issue"
+        type: boolean
+        default: false
+      fecha:
+        description: "Día de publicación pedido (AAAA-MM-DD); manda sobre lo aprendido. Vacío = el robot elige día y hora con lo aprendido (franjas.mjs)"
+        required: false
+        type: string
+      hora:
+        description: "Hora pedida (HH:MM, hora del mercado), solo con fecha; vacío = la mejor franja aprendida ese día"
+        required: false
+        type: string
+      hasta:
+        description: "Ensayo: datos hasta este día (AAAA-MM-DD; p. ej. un verano pasado para el bonito); vacío = hoy"
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - "scripts/marketing/reels-datos/**"
+      - "scripts/vacia-el-mar/grabar-reel.mjs"
+      - "scripts/vacia-el-mar/montar-reel.mjs"
+      - "scripts/vacia-el-mar/guiones.mjs"
+      - ".github/workflows/reels-datos-robot.yml"
+      - "scripts/marketing/musica-ace/**"
+      - ".github/actions/ace-step/**"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: reels-datos-robot-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  # La misma secuencia en los tres países (2026-12-13, Mikel: «todos a la vez
+  # en los tres países»; scripts/marketing/reels-datos/secuencia.mjs): las
+  # pasadas semanales (y «todos» a mano) eligen UN formato y preparan su pieza
+  # en España, NZ y Portugal, cada una con su zona, su idioma y su cuenta, el
+  # mismo día a la hora fuerte de cada mercado. Un mercado sin zona o datos
+  # honestos para ese formato se salta. El vigía diario de disparadores y lo
+  # pedido a mano para un mercado siguen siendo de un solo mercado.
+  plan:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matriz: ${{ steps.plan.outputs.matriz }}
+      hay: ${{ steps.plan.outputs.hay }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Decidir qué se prepara y en qué mercados
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERCADO: ${{ inputs.mercado || ((github.event.schedule == '43 21 * * *') && 'nz') || ((github.event.schedule == '17 5 * * *') && 'es') || 'todos' }}
+          SOLO_DISPARADORES: ${{ (github.event.schedule == '17 5 * * *' || github.event.schedule == '43 21 * * *') && 'true' || 'false' }}
+          ZONA: ${{ inputs.zona }}
+          FORMATO: ${{ inputs.formato }}
+          ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
+        run: |
+          # A mano con zona o formato, en ensayo o en el vigía: un solo mercado, como siempre.
+          if [ "$MERCADO" = "todos" ] && [ -z "$ZONA" ] && [ -z "$FORMATO" ] && [ "$ENSAYO" != "true" ] && [ "$SOLO_DISPARADORES" != "true" ]; then
+            node scripts/marketing/reels-datos/robot.mjs plan --mercados es,nz,pt
+          else
+            [ "$MERCADO" = "todos" ] && MERCADO=es
+            echo "matriz={\"include\":[{\"mercado\":\"$MERCADO\",\"formato\":\"\",\"candidatas\":\"\",\"fecha\":\"\"}]}" >> "$GITHUB_OUTPUT"
+            echo "hay=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  borrador:
+    needs: plan
+    if: ${{ needs.plan.outputs.hay == 'true' }}
+    runs-on: ubuntu-24.04
+    # vacia graba ~870 fotogramas con WebGL por software (~25 min).
+    timeout-minutes: 75
+    # Uno detrás de otro: los tres escriben el mismo registro y comitean en main.
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar ffmpeg y las librerías
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
+          # Formato vacia: Playwright con el Chrome del runner (WebGL por SwiftShader).
+          npm install --no-save --no-package-lock playwright@1.56.1
+          if [ -x /usr/bin/google-chrome ]; then echo "CHROMIUM_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+
+      # Música: una pista propia de ACE-Step por reel (CLAUDE.md «Música con
+      # ACE-Step»); si no se instala, la sintetizada de musica.py.
+      - name: ACE-Step para la música
+        uses: ./.github/actions/ace-step
+
+      - name: Medir los reels publicados (aprendizaje)
+        env:
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}  # Issues de borradores cerrados como «not planned» = descartados
+        run: node scripts/marketing/reels-datos/metricas.mjs
+
+      - name: Preparar el reel
+        id: preparar
+        env:
+          PYTHONUNBUFFERED: "1"
+          GH_TOKEN: ${{ github.token }}
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          MERCADO: ${{ matrix.mercado }}
+          SOLO_DISPARADORES: ${{ (github.event.schedule == '17 5 * * *' || github.event.schedule == '43 21 * * *') && 'true' || 'false' }}
+          ZONA: ${{ inputs.zona }}
+          FORMATO: ${{ matrix.formato || inputs.formato }}
+          CANDIDATAS: ${{ matrix.candidatas }}
+          FECHA: ${{ matrix.fecha || inputs.fecha }}
+          HORA: ${{ inputs.hora }}
+          GANCHO: ${{ inputs.gancho }}
+          ENSAYO: ${{ inputs.ensayo && 'true' || 'false' }}
+          HASTA: ${{ inputs.hasta }}
+        run: |
+          for v in "$MERCADO" "$ZONA" "$FORMATO" "$GANCHO" "$HASTA" "$FECHA"; do
+            [[ -z "$v" || "$v" =~ ^[a-z0-9-]+$ ]] || { echo "::error::valor no válido: $v"; exit 1; }
+          done
+          [[ -z "$HORA" || "$HORA" =~ ^[0-9]{2}:[0-9]{2}$ ]] || { echo "::error::hora no válida: $HORA"; exit 1; }
+          [[ -z "$CANDIDATAS" || "$CANDIDATAS" =~ ^[a-z0-9,-]+$ ]] || { echo "::error::candidatas no válidas"; exit 1; }
+          A=(preparar --mercado "$MERCADO")
+          [ -n "$CANDIDATAS" ] && A+=(--candidatas "$CANDIDATAS")
+          [ -n "$FECHA" ] && A+=(--fecha "$FECHA")
+          [ -n "$FECHA" ] && [ -n "$HORA" ] && A+=(--hora "$HORA")
+          [ -n "$ZONA" ] && A+=(--zona "$ZONA")
+          [ -n "$FORMATO" ] && A+=(--formato "$FORMATO")
+          [ -n "$GANCHO" ] && A+=(--gancho "$GANCHO")
+          [ "$SOLO_DISPARADORES" = "true" ] && A+=(--solo-disparadores)
+          if [ "$ENSAYO" = "true" ]; then A+=(--ensayo "$RUNNER_TEMP/ensayo" --ignorar-disparador); mkdir -p "$RUNNER_TEMP/ensayo"; fi
+          [ "$ENSAYO" = "true" ] && [ -n "$HASTA" ] && A+=(--hasta "$HASTA")
+          node scripts/marketing/reels-datos/robot.mjs "${A[@]}"
+
+      - name: Guardar el ensayo
+        if: ${{ inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-datos-ensayo-${{ matrix.mercado }}
+          path: ${{ runner.temp }}/ensayo
+          retention-days: 7
+
+      - name: Comitear lo aprendido (sin borrador)
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada != 'true' }}
+        run: |
+          git config user.name "Claude (robot Costaviva)"
+          git config user.email "actions@github.com"
+          git add -A datos-robots/marketing
+          if git diff --cached --quiet; then echo "Nada nuevo."; exit 0; fi
+          git commit -q -m "Robot de reels de datos: métricas de los reels [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Comitear el reel y lo aprendido
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        run: |
+          git config user.name "Claude (robot Costaviva)"
+          git config user.email "actions@github.com"
+          git add -A assets/marketing/reels/datos datos-robots/marketing
+          if git diff --cached --quiet; then echo "::error::no hay nada que comitear"; exit 1; fi
+          git commit -q -m "Robot de reels de datos: borrador ${{ steps.preparar.outputs.mp4 }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+
+      - name: Esperar a que el vídeo esté en costaviva.org
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        env:
+          MP4: ${{ steps.preparar.outputs.mp4 }}
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sfI "https://costaviva.org/$MP4" | grep -qi 'content-type: video/mp4'; then echo "En línea: https://costaviva.org/$MP4"; exit 0; fi
+            sleep 20
+          done
+          echo "::warning::El vídeo aún no responde en costaviva.org (despliegue lento); el Issue se abre igual."
+
+      # Revisión con lo aprendido (revision.mjs): si el vídeo no la pasa, no
+      # hay Issue; lo aprendido y la revisión fallida ya están comiteados, y
+      # la ejecución queda en rojo con el motivo (no en silencio).
+      - name: Borrador parado por la revisión
+        if: ${{ steps.preparar.outputs.revision == 'fallida' }}
+        run: |
+          echo "::error::El reel no pasó la revisión (gancho en el fotograma 0, primer fotograma, cierre ≤ 2 s, portada o cañón). Motivos en el resumen de la ejecución y en datos-robots/marketing/reels-revision-fallida.json."
+          exit 1
+
+      - name: Abrir el Issue de borrador
+        if: ${{ !inputs.ensayo && steps.preparar.outputs.generada == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/marketing/reels-datos/robot.mjs issue --pieza "${{ steps.preparar.outputs.pieza }}"
+          git add datos-robots/marketing
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Robot de reels de datos: número del Issue [skip ci]"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+          fi
+
+  # Ensayo en las PR que tocan el robot: un vídeo de cada formato, en
+  # paralelo, sin comitear ni abrir Issues (los de disparador, con los datos de
+  # hoy aunque no salte; el bonito, con el verano pasado). Las de Dependabot no
+  # tienen los secrets.
+  ensayo-pr:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: sst-es, args: "--mercado es --zona galicia-rias-baixas --formato sst" }
+          - { nombre: sst-nz, args: "--mercado nz --zona nz-hauraki --formato sst" }
+          - { nombre: corrientes, args: "--mercado es --zona estrecho --formato corrientes" }
+          - { nombre: frentes, args: "--mercado es --formato frentes" }
+          - { nombre: frentes-nz, args: "--mercado nz --formato frentes" }
+          - { nombre: bonito, args: "--mercado es --zona golfo-bizkaia --formato bonito --hasta 2026-06-15" }
+          - { nombre: afloramiento, args: "--mercado es --zona galicia-rias-baixas --formato afloramiento" }
+          - { nombre: pluma, args: "--mercado es --zona mino --formato pluma --hasta 2026-11-29" }
+          - { nombre: viento, args: "--mercado es --zona cadiz-estrecho --formato viento" }
+          - { nombre: faros, args: "--mercado es --zona costa-da-morte --formato faros" }
+          # Temporal de costa (2026-12-17): toda la costa norte, boyas, hora peligrosa y acercamiento al golfo
+          # (el del sábado 19/12; con la fecha ya pasada, empieza en la primera hora de la previsión).
+          - { nombre: temporal-costa, args: "--mercado es --zona costa-norte --formato temporal --fecha 2026-12-19 --hora 12:00" }
+          # «El miércoles es día de lubina» (2026-12-20): ola bajando tras el temporal, turbidez medida por
+          # satélite y pueblos que se encienden (el del lunes 21/12; con la fecha ya pasada, desde la primera hora).
+          - { nombre: temporal-lubina, args: "--mercado es --zona costa-norte-lubina --formato temporal --fecha 2026-12-21 --hora 19:00" }
+          # «La ola de la previsión no es la que rompe en tu orilla» (2026-12-20): vídeo propio de Armintza + mar de fondo
+          # del día de publicación (el del jueves 24/12; con la fecha ya pasada, el primer día de la previsión).
+          - { nombre: temporal-fondo, args: "--mercado es --zona costa-norte-fondo --formato temporal --fecha 2026-12-24 --hora 09:00" }
+          # vacia a 6 fotogramas por segundo (VACIA_FPS): graba y monta sin gastar 25 min.
+          - { nombre: vacia, args: "--mercado es --zona asturias --formato vacia" }
+          # Mercado de Portugal (2026-12-13): la Nazaré en portugués, con el vuelo por el cañón.
+          - { nombre: vacia-pt, args: "--mercado pt --zona pt-nazare --formato vacia" }
+          # Temporal en portugués (2026-12-19): la Nazaré y Peniche, textos en portugués europeo.
+          - { nombre: temporal-pt, args: "--mercado pt --zona pt-nazare --formato temporal --fecha 2026-12-19 --hora 17:00" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar ffmpeg y las librerías
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet -r scripts/marketing/reels-datos/requirements.txt
+          # Formato vacia: Playwright con el Chrome del runner (WebGL por SwiftShader).
+          npm install --no-save --no-package-lock playwright@1.56.1
+          if [ -x /usr/bin/google-chrome ]; then echo "CHROMIUM_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+      # ACE-Step solo en un ensayo (~5 min más): prueba la instalación y la
+      # pista en Actions sin multiplicar el tiempo por 16. Los demás, la sintetizada.
+      - name: ACE-Step para la música (solo sst-es)
+        uses: ./.github/actions/ace-step
+        with:
+          activar: ${{ matrix.nombre == 'sst-es' && 'true' || 'false' }}
+      - name: Ensayo (${{ matrix.nombre }})
+        env:
+          PYTHONUNBUFFERED: "1"
+          VACIA_FPS: "6"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ensayo"
+          node scripts/marketing/reels-datos/robot.mjs preparar ${{ matrix.args }} --ensayo "$RUNNER_TEMP/ensayo" --ignorar-disparador
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: reel-datos-ensayo-${{ matrix.nombre }}
+          path: ${{ runner.temp }}/ensayo
+          retention-days: 5

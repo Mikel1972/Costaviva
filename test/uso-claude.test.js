@@ -138,7 +138,7 @@ test("identificar-captura: registra tokens y usuario sin cambiar la respuesta", 
   await Promise.all(pendientes);
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), {
-    especie: "Lubina", talla_cm: null, peso_g: null, confianza: "media",
+    especie: "Lubina", cientifico: null, talla_cm: null, peso_g: null, confianza: "media",
     // Talla por foto que aprende (2026-11-09): lo que calculó la foto y el margen.
     talla_foto_cm: null, peso_foto_g: null, margen_cm: null, margen_peso_g: null, calibrada: false,
     limite_mes: 100, restantes_mes: 89,
@@ -355,7 +355,7 @@ test("interpretarRespuesta: lee los bloques de texto aunque empiece por thinking
     { type: "thinking", thinking: "" },
     { type: "text", text: 'Aquí va: {"especie":"Dorada","talla_cm":30,"peso_g":400,"confianza":"alta"}' },
   ] });
-  assert.deepEqual(r.resultado, { especie: "Dorada", talla_cm: 30, peso_g: 400, confianza: "alta" });
+  assert.deepEqual(r.resultado, { especie: "Dorada", cientifico: null, talla_cm: 30, peso_g: 400, confianza: "alta" });
 });
 
 test("inicioMesMadrid: día 1 a las 00:00 en Madrid, con horario de verano e invierno", () => {

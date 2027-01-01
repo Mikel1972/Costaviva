@@ -58,7 +58,17 @@ export const REGIONES = {
   nueva_zelanda: R("nueva_zelanda", "Nueva Zelanda", "NZ", "Pacific/Auckland", {
     hemisferio: "sur", moneda: "NZD", idioma: "en", bbox: [-54.0, -28.0, 162.0, 186.0],
   }),
+  // Florida (EE. UU., fase 1, 2026-12-24; región OCULTA, solo admin con
+  // USA_ACTIVO). Hora del Este; el Panhandle al oeste del Apalachicola va en
+  // la del Centro (FLORIDA_CENTRO, abajo). Inglés de EE. UU. por defecto y
+  // castellano a elegir (i18n.js), unidades imperiales.
+  florida: R("florida", "Florida", "US", "America/New_York", {
+    moneda: "USD", idioma: "en", bbox: [24.3, 31.1, -87.8, -79.8],
+  }),
 };
+// Panhandle oeste de Florida: hora del Centro (condado de Bay y al oeste;
+// caja aproximada al oeste de 85,35 W).
+const FLORIDA_CENTRO = { bbox: [29.5, 31.1, -87.8, -85.35], zona: "America/Chicago" };
 // Islas Chatham: misma región, otra hora (UTC+12:45 / +13:45).
 const CHATHAM = { bbox: [-44.8, -43.3, 182.8, 184.5], zona: "Pacific/Chatham" };
 
@@ -74,6 +84,7 @@ const enCaja = (lat, lon, [a, b, c, d]) => {
 // (antes en ventana-actividad.js, que la reexporta).
 export function regionPorCoordenadas(lat, lon) {
   if (enCaja(lat, lon, REGIONES.nueva_zelanda.bbox)) return "nueva_zelanda";
+  if (enCaja(lat, lon, REGIONES.florida.bbox)) return "florida";
   if (enCaja(lat, lon, REGIONES.azores.bbox)) return "azores";
   if (enCaja(lat, lon, REGIONES.madeira.bbox)) return "madeira";
   if (enCaja(lat, lon, REGIONES.canarias.bbox)) return "canarias";
@@ -97,12 +108,52 @@ export function regionPorCoordenadas(lat, lon) {
 export const AREAS_NZ = [
   "nz_auckland_kermadec", "nz_central", "nz_challenger", "nz_south_east", "nz_kaikoura", "nz_southland", "nz_fiordland",
 ];
-const regionBase = (id) => (typeof id === "string" && id.startsWith("nz_") ? "nueva_zelanda" : id);
+// Áreas de gestión de la FWC en Florida (EE. UU., 2026-12-24): las de
+// robalo, corvina roja y corvinata de myfwc.com, más los Cayos aparte (ver
+// functions/_lib/us/spots-us.js). Claves de `presencia` y de las normas de
+// las especies de datos/us/especies-us.json y `region` de los spots.
+export const AREAS_US = [
+  "us_fl_panhandle", "us_fl_big_bend", "us_fl_tampa_bay", "us_fl_sarasota_bay", "us_fl_charlotte_harbor",
+  "us_fl_southwest", "us_fl_keys", "us_fl_southeast", "us_fl_indian_river_lagoon", "us_fl_northeast",
+];
+// Costa de la FWC para meros y pargos (Golfo o Atlántico; las aguas
+// estatales de Monroe, los Cayos, van con el Atlántico).
+export const COSTA_AREA_US = {
+  us_fl_panhandle: "gulf", us_fl_big_bend: "gulf", us_fl_tampa_bay: "gulf", us_fl_sarasota_bay: "gulf",
+  us_fl_charlotte_harbor: "gulf", us_fl_southwest: "gulf", us_fl_keys: "atlantic", us_fl_southeast: "atlantic",
+  us_fl_indian_river_lagoon: "atlantic", us_fl_northeast: "atlantic",
+};
+const regionBase = (id) => (typeof id === "string" && id.startsWith("nz_") ? "nueva_zelanda"
+  : typeof id === "string" && id.startsWith("us_fl_") ? "florida" : id);
 
-// País de una región o área ("es" para España y Portugal, "nz"): el de las
-// especies que valen allí (especies.json `pais`, "es" si falta).
+// País de una región o área ("es" para España y Portugal, "nz", "us"): el de
+// las especies que valen allí (especies.json `pais`, "es" si falta).
 export function paisDeRegion(id) {
-  return regionBase(id) === "nueva_zelanda" ? "nz" : "es";
+  const b = regionBase(id);
+  return b === "nueva_zelanda" ? "nz" : b === "florida" ? "us" : "es";
+}
+
+// Área de la FWC de un punto de Florida por coordenadas. APROXIMADA, con
+// los límites de la costa de myfwc.com (2026-12-24): Alligator Point
+// (84°20,8' W), Fred Howard Park (28°09,35' N), SR 64 de Manatee (27,495 N),
+// aeropuerto de Venice (27°04,727' N), Vanderbilt Beach Rd (26°15,227' N),
+// la raya Miami-Dade/Monroe (Cayos), Martin/Palm Beach (26,97 N) y Lytle
+// Avenue de New Smyrna Beach (29,03 N). test/us-mareas.test.js la compara
+// con la región asignada a mano a los 30 spots.
+export function areaPescaUS(lat, lon) {
+  if (lat < 25.35 && lon < -80.2) return "us_fl_keys";
+  const atlantico = lat >= 26.9 ? lon > -81.7 : lon > -80.9;
+  if (atlantico) {
+    if (lat >= 29.03) return "us_fl_northeast";
+    if (lat >= 26.97) return "us_fl_indian_river_lagoon";
+    return "us_fl_southeast";
+  }
+  if (lon < -84.347) return "us_fl_panhandle";
+  if (lat >= 28.156) return "us_fl_big_bend";
+  if (lat >= 27.495) return "us_fl_tampa_bay";
+  if (lat >= 27.079) return "us_fl_sarasota_bay";
+  if (lat >= 26.254) return "us_fl_charlotte_harbor";
+  return "us_fl_southwest";
 }
 
 // Área de MPI de un punto de NZ por coordenadas. APROXIMADA (como las cajas
@@ -154,6 +205,7 @@ export function areaPescaNZ(lat, lon) {
 // regionPorCoordenadas. En España devuelve exactamente lo mismo.
 export function regionPescaPorCoordenadas(lat, lon) {
   const r = regionPorCoordenadas(lat, lon);
+  if (r === "florida") return areaPescaUS(lat, lon);
   return r === "nueva_zelanda" ? areaPescaNZ(lat, lon) : r;
 }
 
@@ -177,6 +229,7 @@ export function zonaPorCoordenadas(lat, lon) {
     return ZONA_POR_DEFECTO;
   }
   if (enCaja(la, lo, CHATHAM.bbox)) return CHATHAM.zona;
+  if (enCaja(la, lo, FLORIDA_CENTRO.bbox)) return FLORIDA_CENTRO.zona;
   return zonaDeRegion(regionPorCoordenadas(la, lo));
 }
 
@@ -191,7 +244,7 @@ export function zonaDeSpot(s) {
 
 // Zonas que admiten el proxy /meteo/ y los adaptadores (lista cerrada).
 export const ZONAS_HORARIAS = new Set([
-  ...Object.values(REGIONES).flatMap((r) => [r.zona, r.zonaOficial]), CHATHAM.zona, "UTC", "GMT",
+  ...Object.values(REGIONES).flatMap((r) => [r.zona, r.zonaOficial]), CHATHAM.zona, FLORIDA_CENTRO.zona, "UTC", "GMT",
 ]);
 
 // ---------------------------------------------------------------------------

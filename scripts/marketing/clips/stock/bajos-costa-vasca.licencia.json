@@ -1,0 +1,15 @@
+{
+  "reel": "2027-01-bajos-costa-vasca.mp4 (assets/marketing/reels/datos)",
+  "datos": [
+    {"que": "Profundidades (malla)", "fuente": "EMODnet Bathymetry Consortium, DTM 2024", "licencia": "CC BY 4.0"},
+    {"que": "Isóbatas cada 5 m", "fuente": "Batimetría de la Plataforma Continental, MAPA, 1:50.000", "licencia": "CC BY 4.0"},
+    {"que": "Tipo de fondo", "fuente": "EMODnet Seabed Habitats, EUSeaMap 2025", "licencia": "CC BY 4.0"},
+    {"que": "Relieve de tierra", "fuente": "Copernicus DEM GLO-30 (© DLR y © Airbus, Copernicus UE/ESA)", "licencia": "Licencia Copernicus DEM, con atribución"},
+    {"que": "Pueblos", "fuente": "GeoNames", "licencia": "CC BY 4.0"},
+    {"que": "Profundidad y hábitat del abadejo", "fuente": "ICES", "licencia": "CC BY 4.0"}
+  ],
+  "metodo": "Solo bajos que salen en EMODnet y en las isóbatas del MAPA a menos de 1,5 km, con la cima a menos de 6 m de diferencia y que suben al menos 10 m sobre el entorno (mediana entre 1,5 y 3 km) en las dos. Sin nombres de cartas náuticas.",
+  "nota": "Relieve exagerado ×25 (de cerca) y ×4 (vista general). Estimación orientativa; no sirve para navegar.",
+  "musica": {"tema": "Mixkit 574 (título por confirmar)", "origen": "https://assets.mixkit.co/music/574/574.mp3", "licencia": "Mixkit Stock Music Free License"},
+  "fecha": "2026-12-31"
+}

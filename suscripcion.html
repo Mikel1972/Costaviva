@@ -6,9 +6,9 @@
 <!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="susc.titulo_pagina">Mi suscripción — Costaviva</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -86,6 +86,16 @@
   .boton-wa { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--ok-borde); background: var(--ok-fondo); color: var(--ok-texto); font-weight: 800; font-size: 13.5px; text-decoration: none; }
   .casilla-datos { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4; margin: 0 0 8px; cursor: pointer; }
   .casilla-datos input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--acento); flex-shrink: 0; }
+  .casilla-datos[hidden], .push-movil[hidden], .push-movil [hidden], .enlace-finde[hidden] { display: none; }
+  /* Notificaciones en el móvil (2026-12-24, assets/js/avisos-movil.js). */
+  .push-movil { margin: 2px 0 10px; }
+  .push-movil .boton-push { width: auto; padding: 9px 14px; font-size: 14px; }
+  .push-movil .estado-push { margin: 6px 0 0; }
+  .push-movil .estado-push:empty { display: none; }
+  .aviso-ios { border: 1px solid var(--acento); background: var(--superficie-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: var(--tinta); }
+  .aviso-ios strong { display: block; margin: 0 0 4px; }
+  .aviso-ios ol { margin: 0; padding-left: 20px; }
+  .aviso-ios li { margin: 2px 0; }
   .amigo .reglas { font-size: 11px; color: var(--tinta-2); line-height: 1.45; padding-left: 16px; margin: 0; }
   .plan.destacado { border: 2px solid var(--acento); position: relative; }
   .plan .unidad { font-family: var(--f-texto); font-size: 13px; font-weight: 400; color: var(--tinta-2); }
@@ -209,11 +219,11 @@
     </div>
     <div class="plan plan-gratis">
       <p class="precio"><span data-i18n="prec.gratis">Gratis</span> <span class="badge-actual" id="badgeGratis" hidden data-i18n="susc.plan_actual">✓ Tu plan actual</span></p>
-      <p class="detalle" data-i18n="prec.gratis_incluye">Mapa, mareas y condiciones básicas (ola, viento, temperatura del agua, nubes, lluvia y presión) en todas las regiones, y la actividad pesquera comercial de Global Fishing Watch. Sin anuncios.</p>
+      <p class="detalle" data-i18n="prec.gratis_incluye">Mapa, mareas y condiciones básicas (ola, viento, temperatura del agua, nubes, lluvia y presión) en todas las regiones, índice de mar, radar y rayos. Diario de pesca, grupos con tus amigos, escamas y ranking, y el índice de pesca con su ventana de actividad en tu spot (hoy y mañana). Actividad pesquera comercial de Global Fishing Watch. Sin anuncios.</p>
     </div>
 
     <h2 class="titulo-premium" id="tituloPremium" data-i18n="prec.premium">Premium</h2>
-    <p class="detalle" data-i18n="prec.premium_incluye">Además de lo gratuito: índice de pesca y ventana de actividad por horas, webcams, capas del mar (clorofila, temperatura, frentes y corrientes), diario de pesca, grupos, alarma SOS e identificación de capturas por foto.</p>
+    <p class="detalle" data-i18n="prec.premium_incluye">Más potente y especializado, para quien pesca de verdad. Además de lo gratuito: índice de pesca y ventana de actividad por horas en todos los spots, previsión de 7 días, webcams, capas del mar (agua turbia, clorofila, temperatura, frentes, corrientes y batimetría), alarma SOS e identificación de capturas por foto.</p>
 
     <div class="plan destacado" id="planAnual">
       <span class="etiqueta-ahorro" id="ahorroAnual"></span>
@@ -318,7 +328,7 @@
   </div>
 
   <!-- Aviso de mar bueno (2026-12-01): email como mucho semanal cuando la
-       previsión de un spot favorito sale en «tranquilo». Opt-in: APAGADO por
+       previsión de un spot favorito sale «perfecta» (índice de mar ≥ 80). Opt-in: APAGADO por
        defecto. La casilla es perfiles.aviso_mar_bueno y se cambia con la RPC
        fijar_aviso_mar_bueno (migración 20261201090000). Sin la columna o sin
        la RPC, no se ve. -->
@@ -329,8 +339,46 @@
       <input type="checkbox" id="checkMarBueno" />
       <span data-i18n="susc.mar_casilla">Avísame por email cuando el mar esté bueno en mi spot favorito</span>
     </label>
+    <!-- Notificación en el móvil (2026-12-24, perfiles.aviso_mar_bueno_push,
+         RPC fijar_aviso_mar_bueno_push; migración 20261224180000). Solo con
+         PUSH_ACTIVO y las claves VAPID (/push-clave); si no, no se ve. -->
+    <label class="casilla-datos" id="filaMarBuenoPush" hidden>
+      <input type="checkbox" id="checkMarBuenoPush" />
+      <span data-i18n="push.casilla_mar">Avísame también con una notificación en el móvil</span>
+    </label>
+    <div class="push-movil" id="pushMarBueno" data-push-raiz hidden></div>
     <p class="detalle" id="notaMarBueno" data-i18n="susc.mar_sin_favoritos" hidden>Aún no tienes ningún spot favorito: márcalo con ☆ en su ficha del mapa para recibir el aviso.</p>
     <p class="detalle" id="mensajeMarBueno" role="status"></p>
+    <p class="detalle enlace-finde" id="enlaceFindeDesdeMar" hidden><a href="#finde" data-i18n="finde.desde_mar">📅 ¿Y el mar de tu finde, cada jueves? Actívalo aquí</a></p>
+  </div>
+
+  <!-- El mar de tu finde (2026-12-24): cada jueves por la tarde, sábado y
+       domingo de su spot por email y/o notificación. Opt-in: APAGADO por
+       defecto. perfiles.finde_email / finde_push con la RPC fijar_finde
+       (migración 20261224180000). Sin la migración, no se ve. -->
+  <div id="bloqueFinde" class="amigo" hidden>
+    <h2 data-i18n="finde.titulo">📅 El mar de tu finde</h2>
+    <p class="detalle" data-i18n="finde.explica">Cada jueves por la tarde, cómo viene el sábado y el domingo en tu spot: el índice de mar y el de pesca por franjas, el mejor momento y las mareas. Uno por semana; te das de baja cuando quieras.</p>
+    <label class="casilla-datos">
+      <input type="checkbox" id="checkFindeEmail" />
+      <span data-i18n="finde.casilla_email">Quiero «El mar de tu finde» por email</span>
+    </label>
+    <label class="casilla-datos" id="filaFindePush" hidden>
+      <input type="checkbox" id="checkFindePush" />
+      <span data-i18n="finde.casilla_push">Y como notificación en el móvil</span>
+    </label>
+    <div class="push-movil" id="pushFinde" data-push-raiz hidden></div>
+    <p class="detalle" id="notaFinde" data-i18n="finde.sin_spot" hidden>Para saber de qué spot hablarte, marca un favorito con ☆ en el mapa o fija tu base.</p>
+    <p class="detalle" id="mensajeFinde" role="status"></p>
+  </div>
+
+  <!-- Contraseña (2026-12-10, alta sin contraseña): no hace falta, se entra
+       con un enlace al email; quien la quiera la crea o la cambia en
+       /login?contrasena=1 (updateUser con la sesión abierta). -->
+  <div id="bloqueContrasena" class="amigo">
+    <h2 data-i18n="susc.contrasena_titulo">🔑 Contraseña</h2>
+    <p class="detalle" data-i18n="susc.contrasena_explica">No hace falta: siempre puedes entrar con un enlace al email. Si prefieres entrar con contraseña, créala o cámbiala aquí.</p>
+    <p class="detalle"><a href="/login?contrasena=1" data-i18n="susc.contrasena_boton">Crear o cambiar la contraseña</a></p>
   </div>
 
   <!-- Borrar mi cuenta (2026-12-02, RGPD R5, aprobado por Mikel): POST
@@ -362,11 +410,14 @@
   </div>
 </div>
 
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
+import { desdeSuscripcion } from "/assets/js/desde-suscripcion.js";
 import { enlaceAmigo, enlaceWhatsapp, mensajeParaCompartir, textoResumen, REGLAS } from "/assets/js/invitar-amigo.js";
 import { VERSION as VERSION_ACEPTACION, textoAceptacion, textoSiCerramos, idiomaAceptacion } from "/assets/js/consentimiento.js";
 import { opcionesPaises, paisResidenciaValido, motivoBizumResidencia } from "/assets/js/pais-residencia.js";
+import { montarPush } from "/assets/js/avisos-movil.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -744,7 +795,8 @@ async function iniciar() {
   }
   window.quitarPantallaInicio();
   cajaEl.style.display = "block";
-  registrarEvento("ver_suscripcion");
+  // Desde qué muro o pantalla llega (medición, 2026-12-24).
+  registrarEvento("ver_suscripcion", { desde: desdeSuscripcion({ search: location.search, referrer: document.referrer, host: location.hostname }) });
 
   const query = new URLSearchParams(window.location.search);
   if (query.get("exito") === "1") {
@@ -785,7 +837,11 @@ async function iniciar() {
     nota.textContent = I18n.t("prec.nota_prueba", { fecha: formatearFecha(estado.prueba_termina_en) });
     nota.hidden = false;
   } else {
-    subEstadoEl.textContent = I18n.t("prec.plan_gratis");
+    // Spot gratis (2026-12-24): si ya lo eligió, se nombra (slug; el nombre
+    // del spot fijo no está en esta página, se le da forma al slug).
+    const sg = estado && estado.spot_gratis;
+    const nombreSg = sg ? (sg.slug ? sg.slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()) : "📌") : "";
+    subEstadoEl.textContent = sg ? I18n.t("prec.plan_gratis_spot", { nombre: nombreSg }) : I18n.t("prec.plan_gratis");
     document.getElementById("badgeGratis").hidden = false;
   }
   if (!suscrito) {
@@ -808,10 +864,14 @@ async function iniciar() {
 }
 
 // Aviso de mar bueno (2026-12-01): opt-in, apagado por defecto. Nunca rompe
-// la página: sin la migración (columna o RPC), el bloque no se ve.
+// la página: sin la migración (columna o RPC), el bloque no se ve. Desde el
+// 2026-12-24 también por notificación (aviso_mar_bueno_push) y, al lado, «El
+// mar de tu finde» (finde_email / finde_push, migración 20261224180000).
 async function mostrarAvisoMarBueno(userId) {
   try {
-    const { data, error } = await supabase.from("perfiles").select("aviso_mar_bueno").eq("id", userId).maybeSingle();
+    let { data, error } = await supabase.from("perfiles").select("aviso_mar_bueno, aviso_mar_bueno_push, finde_email, finde_push, base_lat").eq("id", userId).maybeSingle();
+    const conFinde = !error && data && typeof data.finde_email === "boolean";
+    if (!conFinde) ({ data, error } = await supabase.from("perfiles").select("aviso_mar_bueno").eq("id", userId).maybeSingle());
     if (error || !data || typeof data.aviso_mar_bueno !== "boolean") return;
     const check = document.getElementById("checkMarBueno");
     const mensaje = document.getElementById("mensajeMarBueno");
@@ -832,10 +892,89 @@ async function mostrarAvisoMarBueno(userId) {
       registrarEvento(activo ? "aviso_mar_bueno_si" : "aviso_mar_bueno_no");
     });
     document.getElementById("bloqueMarBueno").hidden = false;
-    if (window.location.hash === "#mar-bueno") document.getElementById("bloqueMarBueno").scrollIntoView({ behavior: "smooth" });
+    if (conFinde) {
+      await montarCanalPush({
+        raiz: document.getElementById("pushMarBueno"), fila: document.getElementById("filaMarBuenoPush"),
+        check: document.getElementById("checkMarBuenoPush"), mensaje, valor: data.aviso_mar_bueno_push,
+        guardar: (v) => supabase.rpc("fijar_aviso_mar_bueno_push", { p_activo: v }),
+        textos: ["push.mar_si", "push.mar_no"], evento: "aviso_mar_bueno_push",
+      });
+      document.getElementById("enlaceFindeDesdeMar").hidden = false;
+      await mostrarFinde(data, count);
+    }
+    const hash = window.location.hash;
+    if (hash === "#mar-bueno" || hash === "#finde") document.getElementById(hash === "#finde" && conFinde ? "bloqueFinde" : "bloqueMarBueno").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
     console.warn("aviso de mar bueno:", e);
   }
+}
+
+// Casilla «notificación en el móvil» de un bloque + el botón «🔔 Avisarme en
+// el móvil» (assets/js/avisos-movil.js). El permiso del navegador se pide
+// solo al pulsar el botón o al marcar la casilla. Sin PUSH_ACTIVO, nada.
+async function montarCanalPush({ raiz, fila, check, mensaje, valor, guardar, textos, evento }) {
+  const push = await montarPush(raiz, {
+    supabase,
+    alActivar: async () => {
+      if (check.checked) return;
+      check.checked = true;
+      check.dispatchEvent(new Event("change"));
+    },
+  });
+  if (!push) return;
+  fila.hidden = false;
+  check.checked = valor === true;
+  check.addEventListener("change", async () => {
+    const activo = check.checked;
+    check.disabled = true;
+    // Encender: este navegador tiene que estar suscrito (pide el permiso aquí,
+    // tras el clic). Apagar no pide nada.
+    if (activo && !(await push.asegurar())) {
+      check.checked = false;
+      check.disabled = false;
+      return;
+    }
+    const { error: e } = await guardar(activo);
+    check.disabled = false;
+    if (e) {
+      check.checked = !activo;
+      mensaje.textContent = I18n.t("push.error");
+      return;
+    }
+    mensaje.textContent = I18n.t(activo ? textos[0] : textos[1]);
+    registrarEvento(activo ? `${evento}_si` : `${evento}_no`);
+  });
+}
+
+// El mar de tu finde (2026-12-24): email y/o notificación, opt-in.
+async function mostrarFinde(data, favoritos) {
+  const bloque = document.getElementById("bloqueFinde");
+  const checkEmail = document.getElementById("checkFindeEmail");
+  const checkPush = document.getElementById("checkFindePush");
+  const mensaje = document.getElementById("mensajeFinde");
+  checkEmail.checked = data.finde_email === true;
+  checkPush.checked = data.finde_push === true;
+  document.getElementById("notaFinde").hidden = !(favoritos === 0 && !Number.isFinite(data.base_lat));
+  const guardar = () => supabase.rpc("fijar_finde", { p_email: checkEmail.checked, p_push: checkPush.checked });
+  checkEmail.addEventListener("change", async () => {
+    const activo = checkEmail.checked;
+    checkEmail.disabled = true;
+    const { error: e } = await guardar();
+    checkEmail.disabled = false;
+    if (e) {
+      checkEmail.checked = !activo;
+      mensaje.textContent = I18n.t("finde.error");
+      return;
+    }
+    mensaje.textContent = I18n.t(activo ? "finde.si" : "finde.no");
+    registrarEvento(activo ? "finde_email_si" : "finde_email_no");
+  });
+  bloque.hidden = false;
+  await montarCanalPush({
+    raiz: document.getElementById("pushFinde"), fila: document.getElementById("filaFindePush"),
+    check: checkPush, mensaje, valor: data.finde_push, guardar: () => guardar(),
+    textos: ["finde.push_si", "finde.push_no"], evento: "finde_push",
+  });
 }
 
 // Tus datos (2026-10-22): oposición a las estadísticas anónimas. Nunca rompe

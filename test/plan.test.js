@@ -71,7 +71,7 @@ test("SQL y config dicen lo mismo: 14 días y las plazas de fundador", () => {
 });
 
 test("ninguna página enseña un price_ de Stripe (los precios se resuelven en el servidor)", () => {
-  for (const f of ["suscripcion.html", "index.html", "terminos.html"]) {
+  for (const f of ["suscripcion.html", "index.html", "terminos.html", "en/terms.html", "pt/termos.html"]) {
     assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), /price_[A-Za-z0-9]{8,}/, f);
   }
 });
@@ -116,12 +116,12 @@ test("aceptación: el servidor la exige y la repite en el checkout y en la confi
   assert.match(checkout, /consent_collection\[terms_of_service\]/);
   const webhook = readFileSync(new URL("../functions/stripe-webhook.js", import.meta.url), "utf8");
   assert.match(webhook, /emailConfirmacionPago\(obj\)/);
-  const terminos = readFileSync(new URL("../terminos.html", import.meta.url), "utf8");
+  const terminos = ["../terminos.html", "../en/terms.html", "../pt/termos.html"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
   assert.match(terminos, /103\.m/);
   // Lo proporcional solo para el cierre del servicio, en los tres idiomas.
   assert.match(terminos, /Si Costaviva deja de prestar el servicio/);
   assert.match(terminos, /If Costaviva stops providing the service/);
-  assert.match(terminos, /Se o Costaviva deixar de prestar o serviço/);
+  assert.match(terminos, /Se a Costaviva deixar de prestar o serviço/);
   assert.doesNotMatch(terminos, /parte proporcional del tiempo|minus the proportional/);
   assert.match(webhook, /textoSiCerramos\(idioma\)/);
 });
@@ -153,7 +153,8 @@ test("COBRO_ACTIVO: por defecto cerrado; solo 'true' abre los pagos", () => {
 });
 
 test("términos: sin datos del titular inventados; marcador mientras falte el alta", () => {
-  const t = readFileSync(new URL("../terminos.html", import.meta.url), "utf8");
+  // Un fichero por idioma desde el 2026-12-17 (terminos.html, en/terms.html, pt/termos.html).
+  const t = ["../terminos.html", "../en/terms.html", "../pt/termos.html"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
   const cfg = JSON.parse(readFileSync(new URL("../functions/_lib/precios-zonas.json", import.meta.url), "utf8"));
   if (cfg.alta_fiscal?.pendiente) {
     assert.equal((t.match(/<p data-titular>/g) || []).length, 3, "marcador del titular en es, en y pt");

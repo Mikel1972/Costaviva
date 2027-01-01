@@ -1,0 +1,31 @@
+{{- $i := "es" -}}{{- with .Data -}}{{- $a := printf "%v" .idioma -}}{{- $b := printf "%v" .condiciones_alta_idioma -}}{{- if eq $a "es" "en" "pt" -}}{{- $i = $a -}}{{- else if eq $b "en" "pt" -}}{{- $i = $b -}}{{- end -}}{{- end -}}<!doctype html>
+<!-- Plantilla de Supabase Auth «recovery» en español, inglés y portugués europeo
+     (2026-12-14). El idioma sale de user_metadata.idioma (o, si falta,
+     condiciones_alta_idioma); sin ninguno, español. Se pega entera en
+     Supabase → Authentication → Emails → Templates. No editar a mano sin
+     cambiar también test/plantillas-auth.test.js. -->
+<html lang="{{ $i }}"><body style="margin:0;background:#F7F3E8;font-family:Arial,Helvetica,sans-serif;color:#0B2532;">
+<div style="max-width:520px;margin:0 auto;padding:24px 20px;">
+  <p style="font-size:20px;font-weight:bold;margin:0 0 16px;">Costaviva</p>
+{{ if eq $i "en" }}
+  <h1 style="font-size:20px;margin:0 0 12px;">Reset your password</h1>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px;">You asked to reset the password for your account ({{ .Email }}). Tap the button and choose a new one.</p>
+  <p style="text-align:center;margin:0 0 20px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1F6F8B;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:8px;">Choose a new password</a></p>
+  <p style="font-size:13px;line-height:1.5;color:#42585F;margin:0 0 16px;">If you didn't ask for this, just ignore this email: your password stays the same.</p>
+  <p style="font-size:11.5px;line-height:1.5;color:#5C7680;border-top:1px solid #DDE2DC;padding-top:12px;margin:0;">If the button doesn't work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#1F6F8B;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+{{ else if eq $i "pt" }}
+  <h1 style="font-size:20px;margin:0 0 12px;">Redefina a sua palavra-passe</h1>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px;">Pediu para redefinir a palavra-passe da sua conta ({{ .Email }}). Toque no botão e escolha uma nova.</p>
+  <p style="text-align:center;margin:0 0 20px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1F6F8B;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:8px;">Escolher nova palavra-passe</a></p>
+  <p style="font-size:13px;line-height:1.5;color:#42585F;margin:0 0 16px;">Se não foi você a pedir, ignore este email: a sua palavra-passe não muda.</p>
+  <p style="font-size:11.5px;line-height:1.5;color:#5C7680;border-top:1px solid #DDE2DC;padding-top:12px;margin:0;">Se o botão não funcionar, copie esta ligação para o navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#1F6F8B;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+{{ else }}
+  <h1 style="font-size:20px;margin:0 0 12px;">Restablece tu contraseña</h1>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px;">Has pedido restablecer la contraseña de tu cuenta ({{ .Email }}). Pulsa el botón y escribe la nueva.</p>
+  <p style="text-align:center;margin:0 0 20px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1F6F8B;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:8px;">Elegir contraseña nueva</a></p>
+  <p style="font-size:13px;line-height:1.5;color:#42585F;margin:0 0 16px;">Si no lo has pedido tú, ignora este email: tu contraseña no cambia.</p>
+  <p style="font-size:11.5px;line-height:1.5;color:#5C7680;border-top:1px solid #DDE2DC;padding-top:12px;margin:0;">Si el botón no funciona, copia este enlace en el navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#1F6F8B;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+{{ end }}
+  <p style="font-size:11.5px;color:#5C7680;margin:12px 0 0;">Costaviva · costaviva.org</p>
+</div>
+</body></html>

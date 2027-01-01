@@ -1,0 +1,55 @@
+name: Aprender la ola que rompe (modelo físico + benchmark)
+
+# Sin IA y sin API de pago (regla de coste de Mikel). Cada domingo (y a mano):
+# scripts/oleaje-reglas/aprender.mjs aprende los parámetros del modelo físico
+# de la ola en la orilla (functions/_lib/ola-rompiente.js) con todo lo visto
+# en las cámaras (espuma.jsonl, etiquetas de Claude, y de Supabase las de
+# Mikel y las «🌊 Ola real que veo» de los usuarios), lo mide fuera de muestra
+# contra el modelo tal cual y la boya (BENCHMARK.md) y, SOLO si no empeora el
+# error del último benchmark, sube los parámetros nuevos
+# (functions/_lib/ola-rompiente-datos.js; el commit sin [skip ci] despliega).
+# Coste: ~6 min de Actions a la semana (repo público: gratis).
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      solo_medir:
+        description: "Solo medir: benchmark en el resumen de la ejecución, sin subir nada al repo"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aprender-ola-rompiente
+  cancel-in-progress: false
+
+jobs:
+  aprender:
+    if: vars.AUTOMATION_PAUSED != 'true' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Aprender y medir
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/oleaje-reglas/aprender.mjs >> "$GITHUB_STEP_SUMMARY"
+          # Solo agregados (error medio y % por conjunto de verdad): sin fechas ni bandas de nadie.
+          node scripts/oleaje-reglas/conjuntos.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar en el repo
+        if: ${{ github.event.inputs.solo_medir != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/oleaje-reglas datos-robots/algoritmo functions/_lib/ola-rompiente-datos.js
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Ola que rompe: parámetros y benchmark de la semana"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          echo "::warning::No se pudo subir"; exit 1

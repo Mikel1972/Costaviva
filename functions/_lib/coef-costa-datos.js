@@ -1,314 +1,334 @@
 // Generado por scripts/oleaje-camaras/medir-espuma.mjs (coef-costa.js). No editar a mano.
 export default {
- "generado": "2026-12-09T14:39:59.749Z",
- "n": 2374,
+ "generado": "2027-01-01T13:32:31.843Z",
+ "n": 3422,
  "k": 8,
  "global": {
-  "coef": 0.265,
-  "n": 2374
+  "coef": 0.296,
+  "n": 3422
  },
  "camaras": {
   "zarautz": {
-   "coef": 0.383,
-   "n": 551,
+   "coef": 0.416,
+   "n": 791,
    "tamanos": {
     "pequeno": {
-     "coef": 0.48,
-     "n": 264,
+     "coef": 0.493,
+     "n": 474,
+     "hsMax": 1.49,
      "periodos": {
       "corto": {
-       "coef": 0.422,
-       "n": 116
+       "coef": 0.51,
+       "n": 214
       },
       "largo": {
-       "coef": 0.531,
-       "n": 148
+       "coef": 0.479,
+       "n": 260
       }
      }
     },
     "medio": {
-     "coef": 0.339,
-     "n": 229,
+     "coef": 0.352,
+     "n": 251,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.382,
-       "n": 120
+       "coef": 0.386,
+       "n": 123
       },
       "largo": {
-       "coef": 0.3,
-       "n": 109
+       "coef": 0.325,
+       "n": 128
       }
      }
     },
     "grande": {
-     "coef": 0.233,
-     "n": 58,
+     "coef": 0.245,
+     "n": 66,
+     "hsMax": 5.16,
      "periodos": {
       "corto": {
-       "coef": 0.266,
+       "coef": 0.27,
        "n": 14
       },
       "largo": {
-       "coef": 0.215,
-       "n": 44
+       "coef": 0.232,
+       "n": 52
       }
      }
     }
    }
   },
   "deba": {
-   "coef": 0.246,
-   "n": 173,
+   "coef": 0.36,
+   "n": 256,
    "tamanos": {
     "pequeno": {
-     "coef": 0.356,
-     "n": 63,
+     "coef": 0.584,
+     "n": 138,
+     "hsMax": 1.45,
      "periodos": {
       "corto": {
-       "coef": 0.371,
-       "n": 28
+       "coef": 0.695,
+       "n": 72
       },
       "largo": {
-       "coef": 0.347,
-       "n": 35
+       "coef": 0.496,
+       "n": 66
       }
      }
     },
     "medio": {
-     "coef": 0.21,
-     "n": 86,
+     "coef": 0.222,
+     "n": 91,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.226,
-       "n": 39
+       "coef": 0.229,
+       "n": 40
       },
       "largo": {
-       "coef": 0.196,
-       "n": 47
+       "coef": 0.209,
+       "n": 51
       }
      }
     },
     "grande": {
-     "coef": 0.166,
-     "n": 24,
+     "coef": 0.181,
+     "n": 27,
+     "hsMax": 4.97,
      "periodos": {
       "corto": {
-       "coef": 0.156,
+       "coef": 0.169,
        "n": 1
       },
       "largo": {
-       "coef": 0.163,
-       "n": 23
+       "coef": 0.172,
+       "n": 26
       }
      }
     }
    }
   },
   "berria": {
-   "coef": 0.315,
-   "n": 298,
+   "coef": 0.328,
+   "n": 416,
    "tamanos": {
     "pequeno": {
-     "coef": 0.399,
-     "n": 153,
+     "coef": 0.389,
+     "n": 255,
+     "hsMax": 1.48,
      "periodos": {
       "corto": {
-       "coef": 0.399,
-       "n": 78
+       "coef": 0.417,
+       "n": 135
       },
       "largo": {
-       "coef": 0.399,
-       "n": 75
+       "coef": 0.358,
+       "n": 120
       }
      }
     },
     "medio": {
-     "coef": 0.246,
-     "n": 117,
+     "coef": 0.251,
+     "n": 127,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.299,
-       "n": 55
+       "coef": 0.301,
+       "n": 58
       },
       "largo": {
-       "coef": 0.205,
-       "n": 62
+       "coef": 0.216,
+       "n": 69
       }
      }
     },
     "grande": {
-     "coef": 0.246,
-     "n": 28,
+     "coef": 0.251,
+     "n": 34,
+     "hsMax": 5.15,
      "periodos": {
       "corto": {
-       "coef": 0.327,
+       "coef": 0.334,
        "n": 10
       },
       "largo": {
-       "coef": 0.213,
-       "n": 18
+       "coef": 0.224,
+       "n": 24
       }
      }
     }
    }
   },
   "hondarribia": {
-   "coef": 0.138,
-   "n": 616,
+   "coef": 0.159,
+   "n": 882,
    "tamanos": {
     "pequeno": {
-     "coef": 0.302,
-     "n": 138,
+     "coef": 0.308,
+     "n": 292,
+     "hsMax": 1.49,
      "periodos": {
       "corto": {
-       "coef": 0.294,
-       "n": 77
+       "coef": 0.299,
+       "n": 156
       },
       "largo": {
-       "coef": 0.326,
-       "n": 61
+       "coef": 0.323,
+       "n": 136
       }
      }
     },
     "medio": {
-     "coef": 0.136,
-     "n": 286,
+     "coef": 0.139,
+     "n": 381,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.129,
-       "n": 106
+       "coef": 0.132,
+       "n": 124
       },
       "largo": {
-       "coef": 0.14,
-       "n": 180
+       "coef": 0.143,
+       "n": 257
       }
      }
     },
     "grande": {
-     "coef": 0.078,
-     "n": 192,
+     "coef": 0.079,
+     "n": 209,
+     "hsMax": 8,
      "periodos": {
       "corto": {
-       "coef": 0.08,
-       "n": 103
+       "coef": 0.081,
+       "n": 107
       },
       "largo": {
-       "coef": 0.072,
-       "n": 89
+       "coef": 0.074,
+       "n": 102
       }
      }
     }
    }
   },
   "castrourdiales": {
-   "coef": 0.341,
-   "n": 202,
+   "coef": 0.318,
+   "n": 244,
    "tamanos": {
     "pequeno": {
-     "coef": 0.453,
-     "n": 148,
+     "coef": 0.432,
+     "n": 166,
+     "hsMax": 1.4,
      "periodos": {
       "corto": {
-       "coef": 0.488,
-       "n": 63
+       "coef": 0.471,
+       "n": 67
       },
       "largo": {
-       "coef": 0.432,
-       "n": 85
+       "coef": 0.41,
+       "n": 99
       }
      }
     },
     "medio": {
      "coef": 0.172,
-     "n": 48,
+     "n": 68,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.177,
-       "n": 18
+       "coef": 0.179,
+       "n": 23
       },
       "largo": {
-       "coef": 0.158,
-       "n": 30
+       "coef": 0.161,
+       "n": 45
       }
      }
     },
     "grande": {
      "coef": 0.172,
-     "n": 6,
+     "n": 10,
+     "hsMax": 6.52,
      "periodos": {
       "largo": {
-       "coef": 0.153,
-       "n": 6
+       "coef": 0.16,
+       "n": 10
       }
      }
     }
    }
   },
   "donostia": {
-   "coef": 0.252,
-   "n": 45,
+   "coef": 0.286,
+   "n": 83,
    "tamanos": {
     "pequeno": {
-     "coef": 0.314,
-     "n": 22,
+     "coef": 0.359,
+     "n": 47,
+     "hsMax": 1.46,
      "periodos": {
       "corto": {
-       "coef": 0.273,
-       "n": 9
+       "coef": 0.309,
+       "n": 18
       },
       "largo": {
-       "coef": 0.345,
-       "n": 13
+       "coef": 0.397,
+       "n": 29
       }
      }
     },
     "medio": {
-     "coef": 0.211,
-     "n": 18,
+     "coef": 0.21,
+     "n": 25,
+     "hsMax": 2.26,
      "periodos": {
       "corto": {
-       "coef": 0.233,
-       "n": 13
+       "coef": 0.234,
+       "n": 14
       },
       "largo": {
-       "coef": 0.185,
-       "n": 5
+       "coef": 0.18,
+       "n": 11
       }
      }
     },
     "grande": {
-     "coef": 0.178,
-     "n": 5,
+     "coef": 0.21,
+     "n": 11,
+     "hsMax": 4.91,
      "periodos": {
       "largo": {
-       "coef": 0.176,
-       "n": 5
+       "coef": 0.222,
+       "n": 11
       }
      }
     }
    }
   },
   "getaria": {
-   "coef": 0.275,
-   "n": 32,
+   "coef": 0.281,
+   "n": 33,
    "tamanos": {
     "pequeno": {
-     "coef": 0.38,
-     "n": 20,
+     "coef": 0.379,
+     "n": 21,
+     "hsMax": 1.24,
      "periodos": {
       "corto": {
        "coef": 0.36,
        "n": 13
       },
       "largo": {
-       "coef": 0.432,
-       "n": 7
+       "coef": 0.421,
+       "n": 8
       }
      }
     },
     "medio": {
      "coef": 0.174,
      "n": 12,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
        "coef": 0.176,
@@ -323,92 +343,103 @@ export default {
     "grande": {
      "coef": 0.174,
      "n": 0,
+     "hsMax": null,
      "periodos": {}
     }
    }
   },
   "sopelana": {
-   "coef": 0.422,
-   "n": 118,
+   "coef": 0.496,
+   "n": 193,
    "tamanos": {
     "pequeno": {
-     "coef": 0.635,
-     "n": 45,
+     "coef": 0.759,
+     "n": 80,
+     "hsMax": 1.42,
      "periodos": {
       "corto": {
-       "coef": 0.694,
-       "n": 15
+       "coef": 0.793,
+       "n": 34
       },
       "largo": {
-       "coef": 0.613,
-       "n": 30
+       "coef": 0.746,
+       "n": 46
       }
      }
     },
     "medio": {
-     "coef": 0.356,
-     "n": 64,
+     "coef": 0.384,
+     "n": 98,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.332,
-       "n": 32
+       "coef": 0.353,
+       "n": 39
       },
       "largo": {
-       "coef": 0.382,
-       "n": 32
+       "coef": 0.405,
+       "n": 59
       }
      }
     },
     "grande": {
-     "coef": 0.28,
-     "n": 9,
+     "coef": 0.35,
+     "n": 15,
+     "hsMax": 7.64,
      "periodos": {
+      "corto": {
+       "coef": 0.376,
+       "n": 1
+      },
       "largo": {
-       "coef": 0.264,
-       "n": 9
+       "coef": 0.335,
+       "n": 14
       }
      }
     }
    }
   },
   "mundaka": {
-   "coef": 0.463,
+   "coef": 0.478,
    "n": 20,
    "tamanos": {
     "pequeno": {
-     "coef": 0.63,
+     "coef": 0.645,
      "n": 9,
+     "hsMax": 1.48,
      "periodos": {
       "corto": {
-       "coef": 0.614,
+       "coef": 0.621,
        "n": 8
       },
       "largo": {
-       "coef": 0.669,
+       "coef": 0.682,
        "n": 1
       }
      }
     },
     "medio": {
-     "coef": 0.463,
+     "coef": 0.467,
      "n": 10,
+     "hsMax": 2.32,
      "periodos": {
       "corto": {
-       "coef": 0.495,
+       "coef": 0.497,
        "n": 8
       },
       "largo": {
-       "coef": 0.488,
+       "coef": 0.492,
        "n": 2
       }
      }
     },
     "grande": {
-     "coef": 0.353,
+     "coef": 0.359,
      "n": 1,
+     "hsMax": 3.3,
      "periodos": {
       "corto": {
-       "coef": 0.363,
+       "coef": 0.368,
        "n": 1
       }
      }
@@ -416,179 +447,195 @@ export default {
    }
   },
   "zumaia": {
-   "coef": 0.282,
-   "n": 50,
+   "coef": 0.333,
+   "n": 71,
    "tamanos": {
     "pequeno": {
-     "coef": 0.526,
-     "n": 5,
+     "coef": 0.588,
+     "n": 7,
+     "hsMax": 1.35,
      "periodos": {
       "corto": {
-       "coef": 0.522,
+       "coef": 0.577,
        "n": 1
       },
       "largo": {
-       "coef": 0.591,
-       "n": 4
+       "coef": 0.625,
+       "n": 6
       }
      }
     },
     "medio": {
-     "coef": 0.27,
-     "n": 29,
+     "coef": 0.334,
+     "n": 41,
+     "hsMax": 2.98,
      "periodos": {
       "corto": {
-       "coef": 0.287,
-       "n": 14
+       "coef": 0.344,
+       "n": 19
       },
       "largo": {
-       "coef": 0.254,
-       "n": 15
+       "coef": 0.328,
+       "n": 22
       }
      }
     },
     "grande": {
-     "coef": 0.241,
-     "n": 16,
+     "coef": 0.281,
+     "n": 23,
+     "hsMax": 4.97,
      "periodos": {
+      "corto": {
+       "coef": 0.32,
+       "n": 3
+      },
       "largo": {
-       "coef": 0.239,
-       "n": 16
+       "coef": 0.265,
+       "n": 20
       }
      }
     }
    }
   },
   "orio": {
-   "coef": 0.308,
-   "n": 33,
+   "coef": 0.381,
+   "n": 65,
    "tamanos": {
     "pequeno": {
-     "coef": 0.404,
-     "n": 21,
+     "coef": 0.458,
+     "n": 43,
+     "hsMax": 1.49,
      "periodos": {
       "corto": {
-       "coef": 0.456,
-       "n": 8
+       "coef": 0.493,
+       "n": 20
       },
       "largo": {
-       "coef": 0.375,
-       "n": 13
+       "coef": 0.426,
+       "n": 23
       }
      }
     },
     "medio": {
-     "coef": 0.221,
-     "n": 8,
+     "coef": 0.302,
+     "n": 17,
+     "hsMax": 2.65,
      "periodos": {
       "corto": {
-       "coef": 0.228,
+       "coef": 0.292,
        "n": 2
       },
       "largo": {
-       "coef": 0.209,
-       "n": 6
+       "coef": 0.316,
+       "n": 15
       }
      }
     },
     "grande": {
-     "coef": 0.209,
-     "n": 4,
+     "coef": 0.244,
+     "n": 5,
+     "hsMax": 4.47,
      "periodos": {
       "largo": {
-       "coef": 0.206,
-       "n": 4
+       "coef": 0.241,
+       "n": 5
       }
      }
     }
    }
   },
   "bakio": {
-   "coef": 0.489,
-   "n": 75,
+   "coef": 0.527,
+   "n": 139,
    "tamanos": {
     "pequeno": {
-     "coef": 0.684,
-     "n": 44,
+     "coef": 0.74,
+     "n": 80,
+     "hsMax": 1.48,
      "periodos": {
       "corto": {
-       "coef": 0.713,
-       "n": 22
+       "coef": 0.716,
+       "n": 33
       },
       "largo": {
-       "coef": 0.676,
-       "n": 22
+       "coef": 0.771,
+       "n": 47
       }
      }
     },
     "medio": {
-     "coef": 0.347,
-     "n": 28,
+     "coef": 0.363,
+     "n": 53,
+     "hsMax": 2.86,
      "periodos": {
       "corto": {
-       "coef": 0.293,
-       "n": 18
+       "coef": 0.306,
+       "n": 22
       },
       "largo": {
-       "coef": 0.428,
-       "n": 10
+       "coef": 0.406,
+       "n": 31
       }
      }
     },
     "grande": {
-     "coef": 0.347,
-     "n": 3,
+     "coef": 0.34,
+     "n": 6,
+     "hsMax": 6.31,
      "periodos": {
       "corto": {
-       "coef": 0.361,
+       "coef": 0.357,
        "n": 2
       },
       "largo": {
-       "coef": 0.353,
-       "n": 1
+       "coef": 0.318,
+       "n": 4
       }
      }
     }
    }
   },
   "mutriku": {
-   "coef": 0.233,
-   "n": 11,
+   "coef": 0.257,
+   "n": 13,
    "tamanos": {
     "pequeno": {
-     "coef": 0.32,
-     "n": 6,
+     "coef": 0.346,
+     "n": 8,
+     "hsMax": 1.32,
      "periodos": {
       "corto": {
-       "coef": 0.33,
-       "n": 1
+       "coef": 0.371,
+       "n": 2
       },
       "largo": {
-       "coef": 0.322,
-       "n": 5
+       "coef": 0.335,
+       "n": 6
       }
      }
     },
     "medio": {
-     "coef": 0.169,
+     "coef": 0.175,
      "n": 4,
+     "hsMax": 2.73,
      "periodos": {
       "corto": {
-       "coef": 0.168,
+       "coef": 0.174,
        "n": 2
       },
       "largo": {
-       "coef": 0.155,
+       "coef": 0.16,
        "n": 2
       }
      }
     },
     "grande": {
-     "coef": 0.155,
+     "coef": 0.163,
      "n": 1,
+     "hsMax": 4,
      "periodos": {
       "largo": {
-       "coef": 0.143,
+       "coef": 0.149,
        "n": 1
       }
      }
@@ -596,105 +643,114 @@ export default {
    }
   },
   "nz-aramoana": {
-   "coef": 0.298,
-   "n": 24,
+   "coef": 0.311,
+   "n": 51,
    "tamanos": {
     "pequeno": {
-     "coef": 0.332,
-     "n": 22,
+     "coef": 0.324,
+     "n": 49,
+     "hsMax": 1.43,
      "periodos": {
       "corto": {
-       "coef": 0.331,
-       "n": 22
+       "coef": 0.322,
+       "n": 49
       }
      }
     },
     "medio": {
-     "coef": 0.194,
+     "coef": 0.188,
      "n": 2,
+     "hsMax": 2.08,
      "periodos": {
       "corto": {
-       "coef": 0.185,
+       "coef": 0.181,
        "n": 2
       }
      }
     },
     "grande": {
-     "coef": 0.185,
+     "coef": 0.178,
      "n": 0,
+     "hsMax": null,
      "periodos": {}
     }
    }
   },
   "nz-napier": {
-   "coef": 0.647,
-   "n": 19,
+   "coef": 0.678,
+   "n": 20,
    "tamanos": {
     "pequeno": {
-     "coef": 0.869,
-     "n": 19,
+     "coef": 0.884,
+     "n": 20,
+     "hsMax": 1.2,
      "periodos": {
       "corto": {
-       "coef": 0.92,
-       "n": 19
+       "coef": 0.926,
+       "n": 20
       }
      }
     },
     "medio": {
-     "coef": 0.438,
+     "coef": 0.448,
      "n": 0,
+     "hsMax": null,
      "periodos": {}
     },
     "grande": {
-     "coef": 0.395,
+     "coef": 0.402,
      "n": 0,
+     "hsMax": null,
      "periodos": {}
     }
    }
   },
   "nz-riverton": {
    "coef": 0.175,
-   "n": 107,
+   "n": 145,
    "tamanos": {
     "pequeno": {
-     "coef": 0.268,
-     "n": 34,
+     "coef": 0.267,
+     "n": 50,
+     "hsMax": 1.46,
      "periodos": {
       "corto": {
-       "coef": 0.273,
-       "n": 30
+       "coef": 0.266,
+       "n": 43
       },
       "largo": {
-       "coef": 0.266,
-       "n": 4
+       "coef": 0.28,
+       "n": 7
       }
      }
     },
     "medio": {
-     "coef": 0.15,
-     "n": 61,
+     "coef": 0.148,
+     "n": 78,
+     "hsMax": 2.86,
      "periodos": {
       "corto": {
-       "coef": 0.151,
-       "n": 50
+       "coef": 0.149,
+       "n": 64
       },
       "largo": {
-       "coef": 0.147,
-       "n": 11
+       "coef": 0.145,
+       "n": 14
       }
      }
     },
     "grande": {
-     "coef": 0.1,
-     "n": 12,
+     "coef": 0.097,
+     "n": 17,
+     "hsMax": 4.62,
      "periodos": {
       "corto": {
-       "coef": 0.092,
-       "n": 5
+       "coef": 0.091,
+       "n": 8
       },
       "largo": {
-       "coef": 0.092,
-       "n": 7
+       "coef": 0.089,
+       "n": 9
       }
      }
     }
@@ -702,13 +758,13 @@ export default {
   }
  },
  "efectoTamano": {
-  "pequeno": 1.41,
-  "medio": 0.863,
-  "grande": 0.777
+  "pequeno": 1.436,
+  "medio": 0.855,
+  "grande": 0.768
  },
  "globalTamanos": {
-  "pequeno": 0.434,
-  "medio": 0.239,
-  "grande": 0.202
+  "pequeno": 0.468,
+  "medio": 0.251,
+  "grande": 0.213
  }
 };

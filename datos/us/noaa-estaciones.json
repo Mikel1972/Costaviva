@@ -1,0 +1,213 @@
+{
+ "v": 1,
+ "fuente": "NOAA CO-OPS tide predictions",
+ "atribucion": "Tide predictions: NOAA Center for Operational Oceanographic Products and Services (CO-OPS), tidesandcurrents.noaa.gov. U.S. Government work, public domain.",
+ "url": "https://tidesandcurrents.noaa.gov/",
+ "datum": "MLLW",
+ "generado_en": "2026-12-24T01:01:29.099Z",
+ "estaciones": {
+  "8720291": {
+   "nombre": "Jacksonville Beach",
+   "lat": 30.2833,
+   "lon": -81.3867,
+   "tipo": "referencia",
+   "rango_vivas_m": 2.06
+  },
+  "8720587": {
+   "nombre": "St. Augustine Beach",
+   "lat": 29.8567,
+   "lon": -81.2633,
+   "tipo": "referencia",
+   "rango_vivas_m": 1.92
+  },
+  "8720833": {
+   "nombre": "Smith Creek, Flagler Beach",
+   "lat": 29.4783,
+   "lon": -81.1367,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.37
+  },
+  "8721147": {
+   "nombre": "Ponce de Leon Inlet",
+   "lat": 29.06333333333333,
+   "lon": -80.91583333333334,
+   "tipo": "referencia",
+   "rango_vivas_m": 1.23
+  },
+  "8721649": {
+   "nombre": "Cocoa Beach",
+   "lat": 28.3683,
+   "lon": -80.6,
+   "tipo": "referencia",
+   "rango_vivas_m": 1.45
+  },
+  "8722004": {
+   "nombre": "Sebastian Inlet bridge",
+   "lat": 27.86,
+   "lon": -80.4483,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.87
+  },
+  "8722212": {
+   "nombre": "Fort Pierce Inlet, south jetty",
+   "lat": 27.47,
+   "lon": -80.2883,
+   "tipo": "subordinada",
+   "rango_vivas_m": 1.09
+  },
+  "8722495": {
+   "nombre": "Jupiter Inlet, south jetty",
+   "lat": 26.9433,
+   "lon": -80.0733,
+   "tipo": "subordinada",
+   "rango_vivas_m": 1.03
+  },
+  "8722670": {
+   "nombre": "Lake Worth Pier (ocean)",
+   "lat": 26.6127778,
+   "lon": -80.0341667,
+   "tipo": "referencia",
+   "rango_vivas_m": 1.12
+  },
+  "8722832": {
+   "nombre": "Deerfield Beach, Hillsboro River",
+   "lat": 26.31329917907715,
+   "lon": -80.08170318603516,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.96
+  },
+  "8722862": {
+   "nombre": "Hillsboro Inlet (ocean)",
+   "lat": 26.2567,
+   "lon": -80.08,
+   "tipo": "subordinada",
+   "rango_vivas_m": 1.05
+  },
+  "8723080": {
+   "nombre": "Haulover Pier, N. Miami Beach",
+   "lat": 25.9033,
+   "lon": -80.12,
+   "tipo": "referencia",
+   "rango_vivas_m": 1
+  },
+  "8723899": {
+   "nombre": "Long Key, western end",
+   "lat": 24.8033,
+   "lon": -80.85,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.54
+  },
+  "8724008": {
+   "nombre": "Knight Key Channel, Knight Key, Florida Bay",
+   "lat": 24.7067,
+   "lon": -81.125,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.34
+  },
+  "8724138": {
+   "nombre": "Bahia Honda Key, Bahia Honda Channel",
+   "lat": 24.655,
+   "lon": -81.2817,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.55
+  },
+  "8724557": {
+   "nombre": "Key West, south side, White Street Pier",
+   "lat": 24.545,
+   "lon": -81.7833,
+   "tipo": "subordinada",
+   "rango_vivas_m": 0.68
+  },
+  "8725110": {
+   "nombre": "Naples (outer coast)",
+   "lat": 26.1316667,
+   "lon": -81.8075,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.89
+  },
+  "8725366": {
+   "nombre": "Matanzas Pass (fixed bridge) Estero Island",
+   "lat": 26.4567,
+   "lon": -81.9533,
+   "tipo": "subordinada",
+   "rango_vivas_m": 1.16
+  },
+  "8725391": {
+   "nombre": "Punta Rassa, San Carlos Bay",
+   "lat": 26.488300323486328,
+   "lon": -82.01329803466797,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.76
+  },
+  "8725577": {
+   "nombre": "Port Boca Grande, Charlotte Harbor",
+   "lat": 26.719999313354492,
+   "lon": -82.25830078125,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.74
+  },
+  "8725858": {
+   "nombre": "Venice Municipal Airport",
+   "lat": 27.0717,
+   "lon": -82.4533,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.8
+  },
+  "8726364": {
+   "nombre": "Mullet Key Channel (Skyway)",
+   "lat": 27.615,
+   "lon": -82.7267,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.85
+  },
+  "8726384": {
+   "nombre": "Port Manatee",
+   "lat": 27.638700485229492,
+   "lon": -82.56210327148438,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.92
+  },
+  "8726724": {
+   "nombre": "Clearwater Beach",
+   "lat": 27.978300094604492,
+   "lon": -82.83170318603516,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.9
+  },
+  "8727520": {
+   "nombre": "Cedar Key",
+   "lat": 29.135000228881836,
+   "lon": -83.03170013427734,
+   "tipo": "referencia",
+   "rango_vivas_m": 1.16
+  },
+  "8729210": {
+   "nombre": "Panama City Beach",
+   "lat": 30.21375,
+   "lon": -85.87858333333334,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.74
+  },
+  "8729547": {
+   "nombre": "Okaloosa Island",
+   "lat": 30.391399383544922,
+   "lon": -86.59320068359375,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.77
+  },
+  "8729678": {
+   "nombre": "Navarre Beach",
+   "lat": 30.3767,
+   "lon": -86.865,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.74
+  },
+  "8729807": {
+   "nombre": "Pensacola Beach Pier",
+   "lat": 30.3275,
+   "lon": -87.141944,
+   "tipo": "referencia",
+   "rango_vivas_m": 0.76
+  }
+ }
+}

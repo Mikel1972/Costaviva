@@ -1,0 +1,4015 @@
+{
+ "version": "2026-12-24",
+ "pais": "us",
+ "fuente": {
+  "id": "fwc",
+  "nombre": "Florida Fish and Wildlife Conservation Commission (FWC)",
+  "url": "https://myfwc.com/fishing/saltwater/recreational/",
+  "fecha_revision": "2026-12-24",
+  "aviso_en": "Rules summarized from the FWC on 2026-12-24. Regulations change: always check myfwc.com before you keep a fish.",
+  "aviso": "Normas resumidas de la FWC el 2026-12-24. Cambian: compruébalas siempre en myfwc.com antes de quedarte un pez."
+ },
+ "areas": [
+  "us_fl_panhandle",
+  "us_fl_big_bend",
+  "us_fl_tampa_bay",
+  "us_fl_sarasota_bay",
+  "us_fl_charlotte_harbor",
+  "us_fl_southwest",
+  "us_fl_keys",
+  "us_fl_southeast",
+  "us_fl_indian_river_lagoon",
+  "us_fl_northeast"
+ ],
+ "especies": [
+  {
+   "id": "us-snook",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Common snook",
+    "es": "Róbalo (snook)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Centropomus undecimalis",
+   "habitat": {
+    "valor_en": "Inshore: mangrove shorelines, inlets, passes, bridges, piers and beaches; very sensitive to cold water.",
+    "valor": "Costero: manglares, bocanas, pasos, puentes, muelles y playas; muy sensible al agua fría.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    },
+    "us_fl_panhandle": {
+     "meses": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Subtropical; scarce in winter north of Tampa Bay and Cape Canaveral (expert heuristic).",
+     "criterio": "Subtropical; escaso en invierno al norte de Tampa Bay y de Cabo Cañaveral (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     22,
+     30
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 71.1,
+     "valor_in": 28,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        12,
+        1
+       ],
+       "hasta": [
+        2,
+        29
+       ]
+      },
+      {
+       "desde": [
+        5,
+        1
+       ],
+       "hasta": [
+        8,
+        31
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 28,
+      "max_in": 33,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 1
+     },
+     "nota": {
+      "en": "Snook permit plus a recreational saltwater fishing license. Hook and line only. Must remain whole until landed ashore.",
+      "es": "Permiso de snook además de la licencia de pesca recreativa en agua salada. Solo caña y anzuelo. Entero hasta tierra."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        12,
+        1
+       ],
+       "hasta": [
+        2,
+        29
+       ]
+      },
+      {
+       "desde": [
+        5,
+        1
+       ],
+       "hasta": [
+        9,
+        30
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 28,
+      "max_in": 33,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 1
+     },
+     "nota": {
+      "en": "Snook permit plus a recreational saltwater fishing license. Hook and line only. Must remain whole until landed ashore.",
+      "es": "Permiso de snook además de la licencia de pesca recreativa en agua salada. Solo caña y anzuelo. Entero hasta tierra."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        12,
+        15
+       ],
+       "hasta": [
+        1,
+        31
+       ]
+      },
+      {
+       "desde": [
+        6,
+        1
+       ],
+       "hasta": [
+        8,
+        31
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 28,
+      "max_in": 32,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 1
+     },
+     "nota": {
+      "en": "Snook permit plus a recreational saltwater fishing license. Hook and line only. Must remain whole until landed ashore.",
+      "es": "Permiso de snook además de la licencia de pesca recreativa en agua salada. Solo caña y anzuelo. Entero hasta tierra."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/snook/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-red-drum",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Red drum (redfish)",
+    "es": "Corvina roja (redfish)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Sciaenops ocellatus",
+   "habitat": {
+    "valor_en": "Shallow flats, oyster bars, marsh edges, docks, inlets and the surf.",
+    "valor": "Bajos, bancos de ostras, orillas de marisma, muelles, bocanas y rompiente.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_panhandle": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     15,
+     30
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 45.7,
+     "valor_in": 18,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 18,
+      "max_in": 27,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 1,
+      "barco": 4
+     },
+     "nota": {
+      "en": "Hook and line or cast net. No spearing, gigging or snatch hooking. Must remain whole until landed ashore.",
+      "es": "Caña o atarraya. Prohibido arpón, fisga y enganchar a tirón. Entera hasta tierra."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 18,
+      "max_in": 27,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 1,
+      "barco": 2
+     },
+     "nota": {
+      "en": "Hook and line or cast net. No spearing, gigging or snatch hooking. Must remain whole until landed ashore.",
+      "es": "Caña o atarraya. Prohibido arpón, fisga y enganchar a tirón. Entera hasta tierra."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_indian_river_lagoon"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+     "fecha_revision": "2026-12-24",
+     "captura_suelta": true,
+     "nota": {
+      "en": "Indian River Lagoon region: catch-and-release only.",
+      "es": "Región de Indian River Lagoon: solo captura y suelta."
+     }
+    }
+   ],
+   "notas_fwc": [
+    {
+     "en": "4 fish per person transport limit on land, away from the fishing site.",
+     "es": "En tierra, lejos del pesquero, como mucho 4 por persona en el transporte."
+    }
+   ],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/red-drum/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-spotted-seatrout",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Spotted seatrout",
+    "es": "Corvinata pintada (seatrout)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Cynoscion nebulosus",
+   "habitat": {
+    "valor_en": "Seagrass flats, channel edges and docks in every major estuary; also around piers and in the surf.",
+    "valor": "Praderas marinas, bordes de canal y muelles de todos los estuarios grandes; también muelles y rompiente.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_panhandle": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident all year statewide (expert heuristic).",
+     "criterio": "Residente todo el año en todo el estado (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     15,
+     28
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 38.1,
+     "valor_in": 15,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        2,
+        1
+       ],
+       "hasta": [
+        2,
+        29
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 15,
+      "max_in": 19,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 3
+     },
+     "nota": {
+      "en": "One fish over 19\" allowed per vessel (or per person from shore), within the bag limit.",
+      "es": "Se puede quedar uno de más de 19\" por barco (o por persona desde tierra), dentro del cupo."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_big_bend"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 15,
+      "max_in": 19,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 5
+     },
+     "nota": {
+      "en": "One fish over 19\" allowed per vessel (or per person from shore), within the bag limit.",
+      "es": "Se puede quedar uno de más de 19\" por barco (o por persona desde tierra), dentro del cupo."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 15,
+      "max_in": 19,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 3
+     },
+     "nota": {
+      "en": "One fish over 19\" allowed per vessel (or per person from shore), within the bag limit.",
+      "es": "Se puede quedar uno de más de 19\" por barco (o por persona desde tierra), dentro del cupo."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_indian_river_lagoon"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        11,
+        1
+       ],
+       "hasta": [
+        12,
+        31
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 15,
+      "max_in": 19,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 2
+     },
+     "nota": {
+      "en": "No fish over 19\" may be kept.",
+      "es": "No se puede quedar ninguno de más de 19\"."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 15,
+      "max_in": 19,
+      "medida": "TL",
+      "slot": true
+     },
+     "cupo": {
+      "persona": 3
+     },
+     "nota": {
+      "en": "No fish over 19\" may be kept.",
+      "es": "No se puede quedar ninguno de más de 19\"."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-tarpon",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Tarpon",
+    "es": "Sábalo real (tarpón)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Megalops atlanticus",
+   "habitat": {
+    "valor_en": "Passes, inlets, bridges, beaches and rivers; migrates along both coasts in late spring and summer.",
+    "valor": "Pasos, bocanas, puentes, playas y ríos; migra por las dos costas a final de primavera y en verano.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_panhandle": {
+     "meses": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; spring-summer run further north (expert heuristic).",
+     "criterio": "Todo el año en el sur; más al norte, con la migración de primavera y verano (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     24,
+     32
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/tarpon/",
+     "fecha_revision": "2026-12-24",
+     "captura_suelta": true,
+     "nota": {
+      "en": "Catch-and-release only. Tarpon over 40\" must stay in the water (one tarpon tag per person per year only for a state or world record). Hook and line only.",
+      "es": "Solo captura y suelta. Los de más de 40\" no se sacan del agua (una etiqueta por persona y año, solo para un récord). Solo caña y anzuelo."
+     }
+    }
+   ],
+   "notas_fwc": [
+    {
+     "en": "Boca Grande Pass: no gear with the weight hanging below the hook, all year; April to June, at most 3 lines per vessel and no breakaway gear.",
+     "es": "Paso de Boca Grande: prohibido el aparejo con el peso por debajo del anzuelo todo el año; de abril a junio, como mucho 3 líneas por barco y sin aparejo de desprendimiento."
+    }
+   ],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/tarpon/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-gray-snapper",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Gray snapper (mangrove snapper)",
+    "es": "Pargo prieto (mangrove snapper)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Lutjanus griseus",
+   "habitat": {
+    "valor_en": "Mangroves, docks, bridges, piers and jetties inshore; reefs and wrecks offshore.",
+    "valor": "Manglares, muelles, puentes y espigones en la costa; arrecifes y pecios mar adentro.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    },
+    "us_fl_panhandle": {
+     "meses": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round in the south; warm months in the north (expert heuristic).",
+     "criterio": "Todo el año en el sur; meses cálidos en el norte (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     20,
+     30
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 25.4,
+     "valor_in": 10,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 10,
+      "medida": "TL"
+     },
+     "cupo": {
+      "persona": 5
+     },
+     "nota": {
+      "en": "State waters: 10\" TL, 5 per person within the 10-snapper aggregate. Federal waters: 12\" TL, 10 per person. Open year-round.",
+      "es": "Aguas estatales: 10\" TL, 5 por persona dentro del cupo conjunto de 10 pargos. Aguas federales: 12\" TL, 10 por persona. Abierto todo el año."
+     }
+    }
+   ],
+   "notas_fwc": [
+    {
+     "en": "State Reef Fish Survey sign-up is required to fish for snappers from a boat.",
+     "es": "Para pescar pargos desde barco hay que apuntarse a la State Reef Fish Survey."
+    }
+   ],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/snappers/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-sheepshead",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Sheepshead",
+    "es": "Sargo chopa (sheepshead)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Archosargus probatocephalus",
+   "habitat": {
+    "valor_en": "Pilings, bridges, piers, jetties and oyster bars; feeds on barnacles, crabs and shellfish.",
+    "valor": "Pilotes, puentes, muelles, espigones y bancos de ostras; come percebes, cangrejos y marisco.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_panhandle": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Year-round; best in late winter and early spring (expert heuristic).",
+     "criterio": "Todo el año; lo mejor a final de invierno y principio de primavera (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {
+     "us_fl_panhandle": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_big_bend": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_tampa_bay": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_sarasota_bay": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_charlotte_harbor": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_southwest": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_keys": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_southeast": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_indian_river_lagoon": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     },
+     "us_fl_northeast": {
+      "meses": [
+       2,
+       3,
+       4
+      ],
+      "tipo_fuente": "heuristica_experta",
+      "verificado": false
+     }
+    }
+   },
+   "temperatura_agua": {
+    "rango": [
+     12,
+     26
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 12,
+      "medida": "TL"
+     },
+     "cupo": {
+      "persona": 8,
+      "barco_marzo_abril": 50
+     },
+     "nota": {
+      "en": "Open year-round. Vessel limit of 50 per trip in March and April.",
+      "es": "Abierto todo el año. En marzo y abril, como mucho 50 por barco y salida."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-florida-pompano",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Florida pompano",
+    "es": "Pámpano de Florida"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Trachinotus carolinus",
+   "habitat": {
+    "valor_en": "The surf zone of sandy beaches, troughs and passes; a classic surf-fishing target.",
+    "valor": "Rompiente de playas de arena, canales y pasos; clásico del surfcasting.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_panhandle": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Moves along the beaches with water temperature (expert heuristic).",
+     "criterio": "Se mueve por las playas según la temperatura del agua (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     18,
+     28
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 27.9,
+     "valor_in": 11,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 11,
+      "medida": "FL"
+     },
+     "cupo": {
+      "persona": 6
+     },
+     "nota": {
+      "en": "Open year-round. Hook and line, cast net and beach or haul seine only; no snatching.",
+      "es": "Abierto todo el año. Solo caña, atarraya y red de playa; prohibido enganchar a tirón."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/permit/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-cobia",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Cobia",
+    "es": "Cobia"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Rachycentron canadum",
+   "habitat": {
+    "valor_en": "Follows rays, turtles and buoys near the coast; spring run along the Panhandle beaches and piers.",
+    "valor": "Sigue a rayas, tortugas y boyas cerca de la costa; pasa en primavera por las playas y muelles del Panhandle.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_keys": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_panhandle": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring-summer in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, primavera y verano en el norte (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     20,
+     29
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 91.4,
+     "valor_in": 36,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 36,
+      "medida": "FL"
+     },
+     "cupo": {
+      "persona": 1,
+      "barco": 2
+     },
+     "nota": {
+      "en": "1 per person or 2 per vessel, whichever is less (state and federal waters).",
+      "es": "1 por persona o 2 por barco, lo que sea menos (aguas estatales y federales)."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/cobia/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-spanish-mackerel",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Spanish mackerel",
+    "es": "Carite pintado (Spanish mackerel)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Scomberomorus maculatus",
+   "habitat": {
+    "valor_en": "Fast schools off beaches, piers and passes, following baitfish.",
+    "valor": "Bancos rápidos frente a playas, muelles y pasos, detrás del pescado pasto.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "costa": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    },
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_keys": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      11,
+      12,
+      1,
+      2,
+      3,
+      4
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_panhandle": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Migratory: winter in the south, spring to fall in the north (expert heuristic).",
+     "criterio": "Migratoria: invierno en el sur, de primavera a otoño en el norte (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     21,
+     29
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 30.5,
+     "valor_in": 12,
+     "medida": "FL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest",
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+     "fecha_revision": "2026-12-24",
+     "talla": {
+      "min_in": 12,
+      "medida": "FL"
+     },
+     "cupo": {
+      "persona": 15
+     },
+     "nota": {
+      "en": "Open year-round. 15 per harvester.",
+      "es": "Abierto todo el año. 15 por pescador."
+     }
+    }
+   ],
+   "notas_fwc": [],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/spanish-mackerel/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  },
+  {
+   "id": "us-gag",
+   "pais": "us",
+   "grupo": "pez",
+   "emoji": "🐟",
+   "nombres": {
+    "en": "Gag grouper",
+    "es": "Abadejo (gag grouper)"
+   },
+   "nombres_nota": "Nombre en español orientativo (traducción de Costaviva); el oficial es el inglés de la FWC.",
+   "cientifico": "Mycteroperca microlepis",
+   "habitat": {
+    "valor_en": "Ledges, reefs and wrecks offshore; juveniles in seagrass beds and nearshore rocks.",
+    "valor": "Escalones, arrecifes y pecios mar adentro; los jóvenes en praderas y piedras cerca de la costa.",
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false
+   },
+   "modalidades": {
+    "embarcacion": {
+     "aplica": true,
+     "tipo_fuente": "heuristica_experta"
+    }
+   },
+   "presencia": {
+    "us_fl_panhandle": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_big_bend": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_tampa_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_sarasota_bay": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_charlotte_harbor": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_southwest": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_keys": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_southeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_indian_river_lagoon": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    },
+    "us_fl_northeast": {
+     "meses": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "tipo_fuente": "heuristica_experta",
+     "verificado": false,
+     "criterio_en": "Resident offshore all year (expert heuristic).",
+     "criterio": "Residente mar adentro todo el año (heurística experta)."
+    }
+   },
+   "freza": {
+    "por_region": {}
+   },
+   "temperatura_agua": {
+    "rango": [
+     16,
+     27
+    ],
+    "tipo_fuente": "heuristica_experta",
+    "verificado": false,
+    "nota": "Rango orientativo de Costaviva (no es de la FWC)."
+   },
+   "talla_minima": [
+    {
+     "jurisdiccion": "US-FL-us_fl_panhandle",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_big_bend",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_tampa_bay",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_sarasota_bay",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_charlotte_harbor",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southwest",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_keys",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_southeast",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_indian_river_lagoon",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    },
+    {
+     "jurisdiccion": "US-FL-us_fl_northeast",
+     "valor_cm": 61.0,
+     "valor_in": 24,
+     "medida": "TL",
+     "fuente": "fwc",
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "ambito": "Florida (FWC)",
+     "ambito_en": "Florida (FWC)"
+    }
+   ],
+   "normas_fwc": [
+    {
+     "areas": [
+      "us_fl_panhandle",
+      "us_fl_big_bend",
+      "us_fl_tampa_bay",
+      "us_fl_sarasota_bay",
+      "us_fl_charlotte_harbor",
+      "us_fl_southwest"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "cerrado": [
+      {
+       "desde": [
+        1,
+        1
+       ],
+       "hasta": [
+        12,
+        31
+       ],
+       "hasta_fecha": "2027-09-01"
+      }
+     ],
+     "talla": {
+      "min_in": 24,
+      "medida": "TL"
+     },
+     "cupo": {
+      "persona": 2
+     },
+     "nota": {
+      "en": "Gulf (excluding Monroe County state waters): closed until September 1, 2027. When open: 24\" TL, 2 per person within the 4-grouper aggregate; captain and crew 0.",
+      "es": "Golfo (sin las aguas estatales de Monroe): cerrado hasta el 1 de septiembre de 2027. Cuando abra: 24\" TL, 2 por persona dentro del cupo conjunto de 4 meros; patrón y tripulación, 0."
+     }
+    },
+    {
+     "areas": [
+      "us_fl_keys",
+      "us_fl_southeast",
+      "us_fl_indian_river_lagoon",
+      "us_fl_northeast"
+     ],
+     "url": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+     "fecha_revision": "2026-12-24",
+     "abierto": [
+      {
+       "desde": [
+        5,
+        1
+       ],
+       "hasta": [
+        8,
+        1
+       ]
+      }
+     ],
+     "talla": {
+      "min_in": 24,
+      "medida": "TL"
+     },
+     "cupo": {
+      "persona": 1,
+      "barco": 2
+     },
+     "nota": {
+      "en": "Atlantic (including Monroe County state waters): open May 1 – August 1. 1 gag or black grouper within the 3-grouper aggregate; 2 gag/black per vessel per day; for-hire captain and crew may not keep any.",
+      "es": "Atlántico (con las aguas estatales de Monroe): abierto del 1 de mayo al 1 de agosto. 1 gag o mero negro dentro del cupo conjunto de 3 meros; 2 gag/negro por barco y día; patrón y tripulación de barcos de alquiler, ninguno."
+     }
+    }
+   ],
+   "notas_fwc": [
+    {
+     "en": "State Reef Fish Survey sign-up is required to fish for grouper in Florida waters.",
+     "es": "Para pescar meros en aguas de Florida hay que apuntarse a la State Reef Fish Survey."
+    }
+   ],
+   "url_fwc": "https://myfwc.com/fishing/saltwater/recreational/groupers/",
+   "fecha_revision": "2026-12-24",
+   "cebos": []
+  }
+ ]
+}

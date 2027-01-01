@@ -58,7 +58,7 @@ export async function ejecutarConsejosPrueba({ env, ahora = Date.now(), fetchImp
   for (const u of pendientes) {
     try {
       const { asunto, cuerpo, cabeceras } = emailConsejoPrueba({ paso: u.paso, idioma: u.idioma, fin: u.prueba_termina_en, token: u.token, ahora });
-      const envio = await enviar(env, { to: u.email, subject: asunto, text: cuerpo, headers: cabeceras });
+      const envio = await enviar(env, { to: u.email, subject: asunto, text: cuerpo, headers: cabeceras, campana: `consejos-${u.paso}` });
       // El detalle de Resend se queda en el log de email.js (puede llevar el email).
       if (!envio.ok) throw new Error(envio.error || "envío fallido");
       const m = await rpc("marcar_consejo_prueba", { p_user_id: u.user_id, p_paso: u.paso, p_fin: u.prueba_termina_en });

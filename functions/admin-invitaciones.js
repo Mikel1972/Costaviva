@@ -84,7 +84,7 @@ const conEstado = (inv, ahora = new Date()) => ({ ...inv, estado: estadoInvitaci
 
 async function mandarEmail(env, inv) {
   const { asunto, texto, html } = emailInvitacion(inv, { contacto: env.ADMIN_EMAIL || null });
-  return enviarEmail(env, { to: inv.email, subject: asunto, text: texto, html, replyTo: env.ADMIN_EMAIL || undefined });
+  return enviarEmail(env, { to: inv.email, subject: asunto, text: texto, html, replyTo: env.ADMIN_EMAIL || undefined, campana: "invitacion" });
 }
 
 // E8: se marca solo si Resend respondió 2xx.

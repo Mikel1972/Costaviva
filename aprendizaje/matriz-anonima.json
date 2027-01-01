@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-06",
+ "generado": "2026-12-27",
  "nota": "Matriz de momentos ANÓNIMA (scripts/aprendizaje/matriz-exportar.mjs): sin usuario, sin lugar (solo región), sin fecha ni hora (mes y franja de 3 h), variables redondeadas, orden sin relación con el tiempo. Filas de otros usuarios solo con 5 personas o más; agregados con 3 o más. objetivo.origen «desconocido» = no se sabe qué se buscaba: un momento sin captura así NO es un intento fallido de ninguna especie. Lo lee la rutina de rutinas/matriz-semanal.md.",
  "variables": [
   "ola",
@@ -14,6 +14,7 @@
   "agua",
   "agua_anomalia",
   "agua_5d",
+  "anomalia_temp_agua",
   "aire",
   "nubes",
   "corriente",
@@ -44,11 +45,12 @@
   "marea",
   "clorofila",
   "turbidez_etiqueta",
-  "caudal_nivel"
+  "caudal_nivel",
+  "ola_calor_marina"
  ],
  "totales": {
-  "momentos": 35,
-  "publicados": 29,
+  "momentos": 39,
+  "publicados": 33,
   "retenidos": 6,
   "filas_de_otros_usuarios": "retenidas (menos de 5 personas): solo agregados"
  },
@@ -56,31 +58,460 @@
   {
    "especie": "breca",
    "estacion": "todo el año",
-   "n_con_captura": 2,
+   "n_con_captura": 5,
    "n_esfuerzo_sin_captura": 0,
    "n_sin_saber_que_se_buscaba": 8,
    "variables": {
+    "ola": {
+     "con_captura": {
+      "mediana": 0.75,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 2.01,
+      "p25": 1.12,
+      "p75": 3.1,
+      "n": 432
+     }
+    },
+    "ola_periodo": {
+     "con_captura": {
+      "mediana": 7.7,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 11,
+      "p25": 9.2,
+      "p75": 12.4,
+      "n": 432
+     }
+    },
+    "fondo": {
+     "con_captura": {
+      "mediana": 0.54,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 1.94,
+      "p25": 0.98,
+      "p75": 2.94,
+      "n": 432
+     }
+    },
+    "fondo_periodo": {
+     "con_captura": {
+      "mediana": 5.5,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 10.3,
+      "p25": 8.55,
+      "p75": 11.8,
+      "n": 432
+     }
+    },
+    "viento": {
+     "con_captura": {
+      "mediana": 11.5,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 18,
+      "p25": 12,
+      "p75": 30.25,
+      "n": 432
+     }
+    },
+    "presion": {
+     "con_captura": {
+      "mediana": 1028.2,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 1026.55,
+      "p25": 1017.18,
+      "p75": 1031.1,
+      "n": 432
+     }
+    },
+    "presion_3h": {
+     "con_captura": {
+      "mediana": 0.6,
+      "n": 2
+     }
+    },
+    "presion_72h": {
+     "con_captura": {
+      "mediana": -2.15,
+      "n": 2
+     }
+    },
+    "agua": {
+     "con_captura": {
+      "mediana": 15,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 14.6,
+      "p25": 14.1,
+      "p75": 14.72,
+      "n": 432
+     }
+    },
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 1,
+      "n": 3
+     }
+    },
+    "aire": {
+     "con_captura": {
+      "mediana": 12.8,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 12,
+      "p25": 10.3,
+      "p75": 13,
+      "n": 432
+     }
+    },
+    "nubes": {
+     "con_captura": {
+      "mediana": 35,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 78,
+      "p25": 46,
+      "p75": 98,
+      "n": 432
+     }
+    },
+    "corriente": {
+     "con_captura": {
+      "mediana": 0.21,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 0.13,
+      "p25": 0.09,
+      "p75": 0.18,
+      "n": 432
+     }
+    },
+    "marea_altura": {
+     "con_captura": {
+      "mediana": 0.81,
+      "n": 2
+     }
+    },
+    "a_pleamar": {
+     "con_captura": {
+      "mediana": 8.5,
+      "n": 2
+     }
+    },
+    "a_bajamar": {
+     "con_captura": {
+      "mediana": 2.5,
+      "n": 2
+     }
+    },
     "coeficiente": {
      "con_captura": {
-      "mediana": 23,
-      "n": 2
+      "mediana": 70,
+      "n": 5
      }
     },
     "luna": {
      "con_captura": {
       "mediana": 0.27,
-      "n": 2
+      "n": 5
      }
     },
     "sol_altura": {
      "con_captura": {
-      "mediana": 34.75,
-      "n": 2
+      "mediana": 21.6,
+      "n": 5
      }
     },
     "horas_luz": {
      "con_captura": {
-      "mediana": 10.9,
+      "mediana": 9.1,
+      "n": 5
+     }
+    },
+    "ola_max_72h": {
+     "con_captura": {
+      "mediana": 2.05,
+      "n": 2
+     }
+    },
+    "ola_max_5d": {
+     "con_captura": {
+      "mediana": 2.05,
+      "n": 2
+     }
+    },
+    "lluvia_72h": {
+     "con_captura": {
+      "mediana": 13.7,
+      "n": 2
+     }
+    },
+    "lluvia_5d": {
+     "con_captura": {
+      "mediana": 14.8,
+      "n": 2
+     }
+    },
+    "ola_despues_24h": {
+     "con_captura": {
+      "mediana": 0.95,
+      "n": 2
+     }
+    },
+    "error_prevision_viento": {
+     "con_captura": {
+      "mediana": 2,
+      "n": 2
+     }
+    },
+    "error_prevision_ola": {
+     "con_captura": {
+      "mediana": 0.14,
+      "n": 2
+     }
+    }
+   }
+  },
+  {
+   "especie": "breca",
+   "estacion": "invierno",
+   "n_con_captura": 3,
+   "n_esfuerzo_sin_captura": 0,
+   "n_sin_saber_que_se_buscaba": 1,
+   "variables": {
+    "ola": {
+     "con_captura": {
+      "mediana": 0.75,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 2.01,
+      "p25": 1.12,
+      "p75": 3.1,
+      "n": 432
+     }
+    },
+    "ola_periodo": {
+     "con_captura": {
+      "mediana": 7.7,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 11,
+      "p25": 9.2,
+      "p75": 12.4,
+      "n": 432
+     }
+    },
+    "fondo": {
+     "con_captura": {
+      "mediana": 0.54,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 1.94,
+      "p25": 0.98,
+      "p75": 2.94,
+      "n": 432
+     }
+    },
+    "fondo_periodo": {
+     "con_captura": {
+      "mediana": 5.5,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 10.3,
+      "p25": 8.55,
+      "p75": 11.8,
+      "n": 432
+     }
+    },
+    "viento": {
+     "con_captura": {
+      "mediana": 11.5,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 18,
+      "p25": 12,
+      "p75": 30.25,
+      "n": 432
+     }
+    },
+    "presion": {
+     "con_captura": {
+      "mediana": 1028.2,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 1026.55,
+      "p25": 1017.18,
+      "p75": 1031.1,
+      "n": 432
+     }
+    },
+    "presion_3h": {
+     "con_captura": {
+      "mediana": 0.6,
+      "n": 2
+     }
+    },
+    "presion_72h": {
+     "con_captura": {
+      "mediana": -2.15,
+      "n": 2
+     }
+    },
+    "agua": {
+     "con_captura": {
+      "mediana": 15,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 14.6,
+      "p25": 14.1,
+      "p75": 14.72,
+      "n": 432
+     }
+    },
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 1,
+      "n": 3
+     }
+    },
+    "aire": {
+     "con_captura": {
+      "mediana": 12.8,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 12,
+      "p25": 10.3,
+      "p75": 13,
+      "n": 432
+     }
+    },
+    "nubes": {
+     "con_captura": {
+      "mediana": 35,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 78,
+      "p25": 46,
+      "p75": 98,
+      "n": 432
+     }
+    },
+    "corriente": {
+     "con_captura": {
+      "mediana": 0.21,
+      "n": 2
+     },
+     "todas_las_horas": {
+      "mediana": 0.13,
+      "p25": 0.09,
+      "p75": 0.18,
+      "n": 432
+     }
+    },
+    "marea_altura": {
+     "con_captura": {
+      "mediana": 0.81,
+      "n": 2
+     }
+    },
+    "a_pleamar": {
+     "con_captura": {
+      "mediana": 8.5,
+      "n": 2
+     }
+    },
+    "a_bajamar": {
+     "con_captura": {
+      "mediana": 2.5,
+      "n": 2
+     }
+    },
+    "coeficiente": {
+     "con_captura": {
+      "mediana": 72,
+      "n": 3
+     }
+    },
+    "luna": {
+     "con_captura": {
+      "mediana": 0.14,
+      "n": 3
+     }
+    },
+    "sol_altura": {
+     "con_captura": {
+      "mediana": 19.5,
+      "n": 3
+     }
+    },
+    "horas_luz": {
+     "con_captura": {
+      "mediana": 9,
+      "n": 3
+     }
+    },
+    "ola_max_72h": {
+     "con_captura": {
+      "mediana": 2.05,
+      "n": 2
+     }
+    },
+    "ola_max_5d": {
+     "con_captura": {
+      "mediana": 2.05,
+      "n": 2
+     }
+    },
+    "lluvia_72h": {
+     "con_captura": {
+      "mediana": 13.7,
+      "n": 2
+     }
+    },
+    "lluvia_5d": {
+     "con_captura": {
+      "mediana": 14.8,
+      "n": 2
+     }
+    },
+    "ola_despues_24h": {
+     "con_captura": {
+      "mediana": 0.95,
+      "n": 2
+     }
+    },
+    "error_prevision_viento": {
+     "con_captura": {
+      "mediana": 2,
+      "n": 2
+     }
+    },
+    "error_prevision_ola": {
+     "con_captura": {
+      "mediana": 0.14,
       "n": 2
      }
     }
@@ -123,31 +554,47 @@
    "especie": "cabrilla",
    "estacion": "todo el año",
    "n_con_captura": 5,
-   "n_esfuerzo_sin_captura": 0,
+   "n_esfuerzo_sin_captura": 1,
    "n_sin_saber_que_se_buscaba": 8,
    "variables": {
     "coeficiente": {
      "con_captura": {
       "mediana": 88,
       "n": 5
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 70,
+      "n": 1
      }
     },
     "luna": {
      "con_captura": {
       "mediana": 0.93,
       "n": 5
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 0.9,
+      "n": 1
      }
     },
     "sol_altura": {
      "con_captura": {
       "mediana": 30.2,
       "n": 5
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 21.6,
+      "n": 1
      }
     },
     "horas_luz": {
      "con_captura": {
       "mediana": 11.3,
       "n": 5
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 9.1,
+      "n": 1
      }
     }
    }
@@ -192,6 +639,12 @@
    "n_esfuerzo_sin_captura": 0,
    "n_sin_saber_que_se_buscaba": 8,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.4,
+      "n": 1
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 42,
@@ -225,6 +678,12 @@
    "n_esfuerzo_sin_captura": 0,
    "n_sin_saber_que_se_buscaba": 1,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.4,
+      "n": 1
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 42,
@@ -270,6 +729,12 @@
    "n_esfuerzo_sin_captura": 0,
    "n_sin_saber_que_se_buscaba": 8,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.3,
+      "n": 2
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 42,
@@ -300,17 +765,27 @@
    "especie": "pintarroja",
    "estacion": "invierno",
    "n_con_captura": 2,
-   "n_esfuerzo_sin_captura": 1,
+   "n_esfuerzo_sin_captura": 2,
    "n_sin_saber_que_se_buscaba": 1,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.3,
+      "n": 2
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 0.3,
+      "n": 2
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 42,
       "n": 2
      },
      "esfuerzo_sin_captura": {
-      "mediana": 42,
-      "n": 1
+      "mediana": 56,
+      "n": 2
      }
     },
     "luna": {
@@ -319,8 +794,8 @@
       "n": 2
      },
      "esfuerzo_sin_captura": {
-      "mediana": 0.81,
-      "n": 1
+      "mediana": 0.86,
+      "n": 2
      }
     },
     "sol_altura": {
@@ -329,8 +804,8 @@
       "n": 2
      },
      "esfuerzo_sin_captura": {
-      "mediana": -61.5,
-      "n": 1
+      "mediana": -19.95,
+      "n": 2
      }
     },
     "horas_luz": {
@@ -339,8 +814,8 @@
       "n": 2
      },
      "esfuerzo_sin_captura": {
-      "mediana": 9.2,
-      "n": 1
+      "mediana": 9.15,
+      "n": 2
      }
     }
    }
@@ -352,6 +827,16 @@
    "n_esfuerzo_sin_captura": 3,
    "n_sin_saber_que_se_buscaba": 8,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.4,
+      "n": 1
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 0.3,
+      "n": 2
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 66,
@@ -401,6 +886,16 @@
    "n_esfuerzo_sin_captura": 2,
    "n_sin_saber_que_se_buscaba": 1,
    "variables": {
+    "anomalia_temp_agua": {
+     "con_captura": {
+      "mediana": 0.4,
+      "n": 1
+     },
+     "esfuerzo_sin_captura": {
+      "mediana": 0.3,
+      "n": 2
+     }
+    },
     "coeficiente": {
      "con_captura": {
       "mediana": 42,
@@ -559,8 +1054,407 @@
    }
   }
  ],
- "relaciones_sin_ia": [],
+ "relaciones_sin_ia": [
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "dia+luna_creciente",
+   "rasgo_texto": "de día y con luna creciente",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 4,
+   "n_ref": 744,
+   "k_ref": 72,
+   "p_con": 0.8,
+   "p_ref": 0.0968,
+   "z": 5.32,
+   "q_valor": 0.002832,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "dia+luna_creciente",
+   "rasgo_texto": "de día y con luna creciente",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 4,
+   "n_ref": 744,
+   "k_ref": 72,
+   "p_con": 0.8,
+   "p_ref": 0.0968,
+   "z": 5.32,
+   "q_valor": 0.002832,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "dia",
+   "rasgo_texto": "de día",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 5,
+   "n_ref": 744,
+   "k_ref": 285,
+   "p_con": 1,
+   "p_ref": 0.3831,
+   "z": 2.84,
+   "q_valor": 0.01925,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "dia",
+   "rasgo_texto": "de día",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 5,
+   "n_ref": 744,
+   "k_ref": 285,
+   "p_con": 1,
+   "p_ref": 0.3831,
+   "z": 2.84,
+   "q_valor": 0.01925,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "dia+mareas_medias",
+   "rasgo_texto": "de día y con coeficiente de 60 a 80",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 3,
+   "n_ref": 744,
+   "k_ref": 55,
+   "p_con": 0.6,
+   "p_ref": 0.0739,
+   "z": 4.5,
+   "q_valor": 0.01262,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "dia+mareas_medias",
+   "rasgo_texto": "de día y con coeficiente de 60 a 80",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 3,
+   "n_ref": 744,
+   "k_ref": 55,
+   "p_con": 0.6,
+   "p_ref": 0.0739,
+   "z": 4.5,
+   "q_valor": 0.01262,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "luna_creciente",
+   "rasgo_texto": "con luna creciente",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 4,
+   "n_ref": 744,
+   "k_ref": 192,
+   "p_con": 0.8,
+   "p_ref": 0.2581,
+   "z": 2.77,
+   "q_valor": 0.0308,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "luna_creciente",
+   "rasgo_texto": "con luna creciente",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 4,
+   "n_ref": 744,
+   "k_ref": 192,
+   "p_con": 0.8,
+   "p_ref": 0.2581,
+   "z": 2.77,
+   "q_valor": 0.0308,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "mareas_medias",
+   "rasgo_texto": "con coeficiente de 60 a 80",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 3,
+   "n_ref": 744,
+   "k_ref": 144,
+   "p_con": 0.6,
+   "p_ref": 0.1935,
+   "z": 2.3,
+   "q_valor": 0.07432,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "mareas_medias",
+   "rasgo_texto": "con coeficiente de 60 a 80",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 3,
+   "n_ref": 744,
+   "k_ref": 144,
+   "p_con": 0.6,
+   "p_ref": 0.1935,
+   "z": 2.3,
+   "q_valor": 0.07432,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "luna_nueva",
+   "rasgo_texto": "con luna nueva",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 1,
+   "n_ref": 744,
+   "k_ref": 168,
+   "p_con": 0.2,
+   "p_ref": 0.2258,
+   "z": -0.14,
+   "q_valor": 1,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "embarcacion",
+   "estacion": "todo el año",
+   "rasgo": "mareas_muertas",
+   "rasgo_texto": "con mareas muertas (coeficiente < 60)",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 2,
+   "n_ref": 744,
+   "k_ref": 288,
+   "p_con": 0.4,
+   "p_ref": 0.3871,
+   "z": 0.06,
+   "q_valor": 1,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "luna_nueva",
+   "rasgo_texto": "con luna nueva",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 1,
+   "n_ref": 744,
+   "k_ref": 168,
+   "p_con": 0.2,
+   "p_ref": 0.2258,
+   "z": -0.14,
+   "q_valor": 1,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  },
+  {
+   "especie": "breca",
+   "modalidad": "todas",
+   "estacion": "todo el año",
+   "rasgo": "mareas_muertas",
+   "rasgo_texto": "con mareas muertas (coeficiente < 60)",
+   "comparacion": "base",
+   "n_con": 5,
+   "k_con": 2,
+   "n_ref": 744,
+   "k_ref": 288,
+   "p_con": 0.4,
+   "p_ref": 0.3871,
+   "z": 0.06,
+   "q_valor": 1,
+   "fiabilidad": "baja",
+   "n_personas": 1
+  }
+ ],
  "filas": [
+  {
+   "tipo": "observada",
+   "especie": "calamar",
+   "cantidad": 10,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "21-24",
+   "objetivo": {
+    "origen": "observado",
+    "especies": [
+     "calamar"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -60,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50
+   }
+  },
+  {
+   "tipo": "captura",
+   "especie": "breca",
+   "cantidad": 1,
+   "modalidad": "embarcacion",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "09-12",
+   "objetivo": {
+    "origen": "declarado",
+    "especies": [
+     "abadejo",
+     "jurel",
+     "merluza",
+     "besugo",
+     "breca"
+    ],
+    "lo_que_salga": true
+   },
+   "tecnica": "Jigging",
+   "talla_cm": 20,
+   "peso_g": 500,
+   "v": {
+    "ola": 0.75,
+    "ola_periodo": 8,
+    "fondo": 0.5,
+    "fondo_periodo": 6,
+    "viento": 15,
+    "presion": 1028,
+    "presion_3h": 0.5,
+    "presion_72h": -2,
+    "agua": 15,
+    "anomalia_temp_agua": 1,
+    "aire": 12,
+    "nubes": 50,
+    "corriente": 0.2,
+    "marea_altura": 1,
+    "a_pleamar": 9,
+    "a_bajamar": 3,
+    "coeficiente": 70,
+    "luna": 0.1,
+    "sol_altura": 10,
+    "horas_luz": 9,
+    "ola_max_72h": 2,
+    "ola_max_5d": 2,
+    "lluvia_72h": 15,
+    "lluvia_5d": 15,
+    "ola_despues_24h": 1,
+    "error_prevision_viento": 0,
+    "error_prevision_ola": 0.25
+   },
+   "c": {
+    "sol": "dia",
+    "solunar": "ninguno",
+    "marea": "bajando",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "rape": 60,
+    "raya": 60,
+    "breca": 60,
+    "chopa": 60,
+    "gallo": 60,
+    "jurel": 60,
+    "pulpo": 55,
+    "remol": 60,
+    "sargo": 65,
+    "besugo": 60,
+    "dorada": 70,
+    "faneca": 60,
+    "lubina": 70,
+    "abadejo": 60,
+    "aligote": 60,
+    "calamar": 65,
+    "congrio": 55,
+    "merluza": 60,
+    "mojarra": 60,
+    "cabracho": 60,
+    "cabrilla": 60,
+    "lenguado": 55,
+    "maragota": 60,
+    "rascacio": 60,
+    "bocinegro": 60,
+    "rodaballo": 60,
+    "salmonete": 60,
+    "pintarroja": 60
+   }
+  },
   {
    "tipo": "captura",
    "especie": "congrio",
@@ -604,37 +1498,6 @@
    "indices": {}
   },
   {
-   "tipo": "observada",
-   "especie": "calamar",
-   "cantidad": 10,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "21-24",
-   "objetivo": {
-    "origen": "observado",
-    "especies": [
-     "calamar"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": null,
-   "talla_cm": null,
-   "peso_g": null,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -60,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
    "tipo": "nada",
    "especie": null,
    "cantidad": 0,
@@ -662,6 +1525,79 @@
     "solunar": "ninguno"
    },
    "indices": {}
+  },
+  {
+   "tipo": "picada",
+   "especie": null,
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "21-24",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -60,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
   },
   {
    "tipo": "captura",
@@ -770,6 +1706,110 @@
    "region": "cantabrico",
    "mes": 11,
    "estacion": "otoño",
+   "franja": "21-24",
+   "objetivo": {
+    "origen": "desconocido",
+    "especies": [],
+    "lo_que_salga": false
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0,
+    "coeficiente": 60,
+    "luna": 0.7,
+    "sol_altura": -50,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {}
+  },
+  {
+   "tipo": "captura",
+   "especie": "pintarroja",
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "00-03",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": "Surfcasting",
+   "talla_cm": 75,
+   "peso_g": 2000,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -70,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
+  },
+  {
+   "tipo": "nada",
+   "especie": null,
+   "cantidad": 0,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 11,
+   "estacion": "otoño",
    "franja": "00-03",
    "objetivo": {
     "origen": "desconocido",
@@ -784,186 +1824,6 @@
     "luna": 0.8,
     "sol_altura": -60,
     "horas_luz": 10
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
-   "tipo": "picada",
-   "especie": null,
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": null,
-   "talla_cm": null,
-   "peso_g": null,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
-   "tipo": "picada",
-   "especie": null,
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": null,
-   "talla_cm": null,
-   "peso_g": null,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
-   "tipo": "picada",
-   "especie": null,
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": null,
-   "talla_cm": null,
-   "peso_g": null,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
-   "tipo": "picada",
-   "especie": null,
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": null,
-   "talla_cm": null,
-   "peso_g": null,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
    },
    "c": {
     "sol": "noche",
@@ -1005,6 +1865,67 @@
     "solunar": "ninguno"
    },
    "indices": {}
+  },
+  {
+   "tipo": "nada",
+   "especie": null,
+   "cantidad": 0,
+   "modalidad": "embarcacion",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "12-15",
+   "objetivo": {
+    "origen": "declarado",
+    "especies": [],
+    "lo_que_salga": true
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0,
+    "coeficiente": 90,
+    "luna": 1,
+    "sol_altura": 20,
+    "horas_luz": 9,
+    "ola_despues_24h": 0.75
+   },
+   "c": {
+    "sol": "dia",
+    "solunar": "mayor",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "rape": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "gallo": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 55,
+    "besugo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 50,
+    "abadejo": 50,
+    "aligote": 50,
+    "calamar": 45,
+    "congrio": 45,
+    "merluza": 50,
+    "mojarra": 50,
+    "cabracho": 50,
+    "cabrilla": 50,
+    "lenguado": 45,
+    "maragota": 50,
+    "rascacio": 50,
+    "bocinegro": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50
+   }
   },
   {
    "tipo": "captura",
@@ -1049,6 +1970,162 @@
    "indices": {}
   },
   {
+   "tipo": "captura",
+   "especie": "pintarroja",
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "00-03",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": "Surfcasting",
+   "talla_cm": 40,
+   "peso_g": 1000,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -70,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
+  },
+  {
+   "tipo": "captura",
+   "especie": "breca",
+   "cantidad": 1,
+   "modalidad": "embarcacion",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "09-12",
+   "objetivo": {
+    "origen": "declarado",
+    "especies": [
+     "abadejo",
+     "jurel",
+     "merluza",
+     "besugo",
+     "dorada",
+     "sargo",
+     "congrio",
+     "faneca",
+     "maragota",
+     "breca",
+     "aligote",
+     "cabracho",
+     "rascacio",
+     "salmonete",
+     "pintarroja",
+     "raya",
+     "lenguado",
+     "rodaballo",
+     "gallo",
+     "cabrilla",
+     "chopa",
+     "mojarra"
+    ],
+    "lo_que_salga": true
+   },
+   "tecnica": "Jigging",
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0,
+    "coeficiente": 70,
+    "luna": 0.9,
+    "sol_altura": 20,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "dia",
+    "solunar": "mayor",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "rape": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "gallo": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 55,
+    "besugo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 50,
+    "abadejo": 50,
+    "aligote": 50,
+    "calamar": 45,
+    "congrio": 45,
+    "merluza": 50,
+    "mojarra": 50,
+    "cabracho": 50,
+    "cabrilla": 50,
+    "lenguado": 45,
+    "maragota": 50,
+    "rascacio": 50,
+    "bocinegro": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50
+   }
+  },
+  {
    "tipo": "picada",
    "especie": null,
    "cantidad": 1,
@@ -1056,7 +2133,7 @@
    "region": "cantabrico",
    "mes": 12,
    "estacion": "invierno",
-   "franja": "21-24",
+   "franja": "00-03",
    "objetivo": {
     "origen": "deducido",
     "especies": [
@@ -1082,45 +2159,263 @@
    "talla_cm": null,
    "peso_g": null,
    "v": {
+    "anomalia_temp_agua": 0.5,
     "coeficiente": 40,
     "luna": 0.8,
-    "sol_altura": -60,
+    "sol_altura": -70,
     "horas_luz": 9
    },
    "c": {
     "sol": "noche",
-    "solunar": "ninguno"
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
    },
-   "indices": {}
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
   },
   {
-   "tipo": "nada",
+   "tipo": "picada",
    "especie": null,
-   "cantidad": 0,
+   "cantidad": 1,
    "modalidad": "costa",
    "region": "cantabrico",
-   "mes": 11,
-   "estacion": "otoño",
-   "franja": "21-24",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "00-03",
    "objetivo": {
-    "origen": "desconocido",
-    "especies": [],
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
     "lo_que_salga": false
    },
    "tecnica": null,
    "talla_cm": null,
    "peso_g": null,
    "v": {
-    "coeficiente": 60,
-    "luna": 0.7,
-    "sol_altura": -50,
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -70,
     "horas_luz": 9
    },
    "c": {
     "sol": "noche",
-    "solunar": "ninguno"
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
    },
-   "indices": {}
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
+  },
+  {
+   "tipo": "picada",
+   "especie": null,
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "00-03",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -70,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
+  },
+  {
+   "tipo": "picada",
+   "especie": null,
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "00-03",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": null,
+   "talla_cm": null,
+   "peso_g": null,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -70,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
   },
   {
    "tipo": "captura",
@@ -1163,6 +2458,79 @@
     "solunar": "mayor"
    },
    "indices": {}
+  },
+  {
+   "tipo": "captura",
+   "especie": "pulpo",
+   "cantidad": 1,
+   "modalidad": "costa",
+   "region": "cantabrico",
+   "mes": 12,
+   "estacion": "invierno",
+   "franja": "21-24",
+   "objetivo": {
+    "origen": "deducido",
+    "especies": [
+     "dorada",
+     "sargo",
+     "lubina",
+     "mojarra",
+     "herrera",
+     "lenguado",
+     "raya",
+     "pintarroja",
+     "chopa",
+     "salmonete",
+     "rodaballo",
+     "congrio",
+     "corvina",
+     "bonito_norte",
+     "pulpo"
+    ],
+    "lo_que_salga": false
+   },
+   "tecnica": "Surfcasting",
+   "talla_cm": null,
+   "peso_g": 1000,
+   "v": {
+    "anomalia_temp_agua": 0.5,
+    "coeficiente": 40,
+    "luna": 0.8,
+    "sol_altura": -60,
+    "horas_luz": 9
+   },
+   "c": {
+    "sol": "noche",
+    "solunar": "ninguno",
+    "ola_calor_marina": "normal"
+   },
+   "indices": {
+    "lisa": 50,
+    "raya": 50,
+    "breca": 50,
+    "chopa": 50,
+    "jurel": 50,
+    "pulpo": 50,
+    "remol": 50,
+    "sargo": 50,
+    "dorada": 50,
+    "faneca": 50,
+    "lubina": 55,
+    "abadejo": 50,
+    "calamar": 60,
+    "congrio": 60,
+    "corvina": 60,
+    "herrera": 50,
+    "mojarra": 50,
+    "cabrilla": 50,
+    "lenguado": 60,
+    "maragota": 50,
+    "rascacio": 50,
+    "rodaballo": 50,
+    "salmonete": 50,
+    "pintarroja": 50,
+    "bonito_norte": 50
+   }
   },
   {
    "tipo": "nada",
@@ -1451,138 +2819,92 @@
   },
   {
    "tipo": "captura",
-   "especie": "pulpo",
+   "especie": "breca",
    "cantidad": 1,
-   "modalidad": "costa",
+   "modalidad": "embarcacion",
    "region": "cantabrico",
    "mes": 12,
    "estacion": "invierno",
-   "franja": "21-24",
+   "franja": "09-12",
    "objetivo": {
-    "origen": "deducido",
+    "origen": "declarado",
     "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
+     "abadejo",
+     "jurel",
+     "merluza",
+     "besugo",
+     "breca"
     ],
-    "lo_que_salga": false
+    "lo_que_salga": true
    },
-   "tecnica": "Surfcasting",
-   "talla_cm": null,
-   "peso_g": 1000,
+   "tecnica": "Jigging",
+   "talla_cm": 30,
+   "peso_g": 500,
    "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -60,
-    "horas_luz": 9
+    "ola": 0.75,
+    "ola_periodo": 8,
+    "fondo": 0.5,
+    "fondo_periodo": 6,
+    "viento": 10,
+    "presion": 1028,
+    "presion_3h": 0.5,
+    "presion_72h": -2,
+    "agua": 15,
+    "anomalia_temp_agua": 1,
+    "aire": 13,
+    "nubes": 20,
+    "corriente": 0.2,
+    "marea_altura": 0.5,
+    "a_pleamar": 8,
+    "a_bajamar": 2,
+    "coeficiente": 70,
+    "luna": 0.1,
+    "sol_altura": 20,
+    "horas_luz": 9,
+    "ola_max_72h": 2,
+    "ola_max_5d": 2,
+    "lluvia_72h": 15,
+    "lluvia_5d": 15,
+    "ola_despues_24h": 1,
+    "error_prevision_viento": 0,
+    "error_prevision_ola": 0.25
    },
    "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
+    "sol": "dia",
+    "solunar": "menor",
+    "marea": "bajando",
+    "ola_calor_marina": "normal"
    },
-   "indices": {}
-  },
-  {
-   "tipo": "captura",
-   "especie": "pintarroja",
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": "Surfcasting",
-   "talla_cm": 40,
-   "peso_g": 1000,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
-  },
-  {
-   "tipo": "captura",
-   "especie": "pintarroja",
-   "cantidad": 1,
-   "modalidad": "costa",
-   "region": "cantabrico",
-   "mes": 12,
-   "estacion": "invierno",
-   "franja": "00-03",
-   "objetivo": {
-    "origen": "deducido",
-    "especies": [
-     "dorada",
-     "sargo",
-     "lubina",
-     "mojarra",
-     "herrera",
-     "lenguado",
-     "raya",
-     "pintarroja",
-     "chopa",
-     "salmonete",
-     "rodaballo",
-     "congrio",
-     "corvina",
-     "bonito_norte",
-     "pulpo"
-    ],
-    "lo_que_salga": false
-   },
-   "tecnica": "Surfcasting",
-   "talla_cm": 75,
-   "peso_g": 2000,
-   "v": {
-    "coeficiente": 40,
-    "luna": 0.8,
-    "sol_altura": -70,
-    "horas_luz": 9
-   },
-   "c": {
-    "sol": "noche",
-    "solunar": "ninguno"
-   },
-   "indices": {}
+   "indices": {
+    "rape": 60,
+    "raya": 60,
+    "breca": 60,
+    "chopa": 60,
+    "gallo": 60,
+    "jurel": 60,
+    "pulpo": 55,
+    "remol": 60,
+    "sargo": 65,
+    "besugo": 60,
+    "dorada": 65,
+    "faneca": 60,
+    "lubina": 65,
+    "abadejo": 60,
+    "aligote": 60,
+    "calamar": 60,
+    "congrio": 50,
+    "merluza": 60,
+    "mojarra": 60,
+    "cabracho": 60,
+    "cabrilla": 60,
+    "lenguado": 55,
+    "maragota": 60,
+    "rascacio": 60,
+    "bocinegro": 60,
+    "rodaballo": 60,
+    "salmonete": 60,
+    "pintarroja": 60
+   }
   },
   {
    "tipo": "nada",

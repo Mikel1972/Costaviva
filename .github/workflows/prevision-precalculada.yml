@@ -6,12 +6,11 @@ name: Previsión precalculada (cada 30 min)
 # gratis corta a los 10 ms: trampa 26 de comun), y la deja en Supabase
 # Storage fuentes-gratuitas/prevision/es.json. /prevision la sirve tal cual;
 # si falta o tiene más de 75 min, la calcula como antes. Sin IA.
+# Desde el 2026-12-12 también la de Nueva Zelanda (prevision/nz.json, para
+# /prevision?region=nz), en un paso aparte que no tumba el de España.
 #
-# Usa las mismas fuentes que la web: desde el 2026-12-05, MET Norway y
-# Copernicus Marine (instantáneas del bucket); Open-Meteo solo si existe el
-# secret OPEN_METEO_API_KEY (plan comercial), con los interruptores FUENTE_*
-# (variables del repo, como espuma-camaras.yml). Sin key no se llama nunca a
-# Open-Meteo. El paso de MET rehace a la vez atmosfera/todos.json (España y
+# Usa las mismas fuentes que la web: MET Norway y Copernicus Marine
+# (instantáneas del bucket), nunca Open-Meteo (2026-12-14). El paso de MET rehace a la vez atmosfera/todos.json (España y
 # Portugal) y atmosfera/nz.json (NZ).
 # En rojo si más de la mitad de los spots vienen con error (no se sube).
 # Repo público: los minutos de Actions no cuentan.
@@ -22,9 +21,17 @@ name: Previsión precalculada (cada 30 min)
 # que aquí, antes de calcular, se mira la edad de la instantánea de MET
 # Norway (atmosfera/todos.json, HEAD sin bajarla) y, si tiene 2 h 45 min o
 # más, se rehace con el mismo script (~75 s, cada 3 h). Si pasa de 6 h,
-# ::warning:: en el resumen del run (/prevision estaba en Open-Meteo). Si
+# ::warning:: en el resumen del run (/prevision no pudo poner encima el
+# viento de la instantánea). Si
 # MET falla, el cálculo sigue (continue-on-error) y se reintenta a los 30 min.
 # Solo con la variable FUENTES_GRATUITAS=true, como el cron de antes.
+#
+# 2026-12-14: igual con las corrientes del radar HF. El schedule de
+# corrientes-radar.yml (4 al día) solo salía 1-2 veces al día y el vigía de
+# frescura (14 h) salía en rojo. Al final, si corrientes-radar/indice.json
+# tiene 5 h 45 min o más y no hay una ejecución suya de la última hora y
+# media, se lanza con workflow_dispatch (scripts/fuentes/lanzar-radar-hf.mjs,
+# GITHUB_TOKEN con actions: write). Nunca tumba la previsión.
 
 on:
   schedule:
@@ -42,12 +49,25 @@ jobs:
   calcular:
     if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Solo para lanzar corrientes-radar.yml (último paso).
+      actions: write
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      # Copia de las instantáneas entre pasadas (2026-12-14, egress de
+      # Supabase): con su ETag, cada lectura pregunta con If-None-Match y lo
+      # que no cambió llega en un 304 sin cuerpo (scripts/fuentes/cache-disco.mjs).
+      - name: Copia de las instantáneas
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cache-instantaneas
+          key: instantaneas-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: instantaneas-
       - name: Edad de la instantánea de MET Norway
         id: edad
         if: ${{ vars.FUENTES_GRATUITAS == 'true' }}
@@ -58,6 +78,7 @@ jobs:
         continue-on-error: true
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          USA_ACTIVO: ${{ vars.USA_ACTIVO }}
         run: |
           mkdir -p /tmp/instantanea/atmosfera
           node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json
@@ -75,23 +96,30 @@ jobs:
           echo "⚠️ Falló la instantánea de MET Norway; se reintenta en la próxima pasada." >> "$GITHUB_STEP_SUMMARY"
       - name: Calcular
         env:
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+          CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          FUENTE_ATMOSFERA: ${{ vars.FUENTE_ATMOSFERA }}
-          FUENTE_MAR: ${{ vars.FUENTE_MAR }}
-          FUENTE_VIENTO: ${{ vars.FUENTE_VIENTO }}
-          FUENTE_PRESION: ${{ vars.FUENTE_PRESION }}
-          FUENTE_NUBES_LLUVIA: ${{ vars.FUENTE_NUBES_LLUVIA }}
-          FUENTE_TEMPERATURA: ${{ vars.FUENTE_TEMPERATURA }}
-          FUENTE_OLEAJE: ${{ vars.FUENTE_OLEAJE }}
-          FUENTE_TEMP_AGUA: ${{ vars.FUENTE_TEMP_AGUA }}
-          FUENTE_MAREA: ${{ vars.FUENTE_MAREA }}
-          FUENTE_CORRIENTE: ${{ vars.FUENTE_CORRIENTE }}
         run: |
           mkdir -p /tmp/prevision
           node scripts/prevision/precalcular.mjs /tmp/prevision/es.json
+      # Nueva Zelanda (2026-12-12): /prevision?region=nz costaba 40-600 ms de
+      # CPU por cálculo en Cloudflare (aviso de más de 100 cortes en 24 h).
+      # Mismo código (calcularPrevisionRegion), se sube como prevision/nz.json.
+      # Si falla, se sube solo la de España y la Function la calcula como antes.
+      - name: Calcular Nueva Zelanda
+        continue-on-error: true
+        env:
+          CV_CACHE_INSTANTANEAS: ${{ runner.temp }}/cache-instantaneas
+          METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+        run: node scripts/prevision/precalcular.mjs /tmp/prevision/nz.json nz || { rm -f /tmp/prevision/nz.json; exit 1; }
       - name: Subir a Supabase Storage
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUBIR_CACHE_SEGUNDOS: "300"
         run: node scripts/fuentes/subir-storage.mjs /tmp/prevision prevision
+      # Aunque la previsión haya fallado: no depende de ella.
+      - name: Radar HF (lanzar corrientes-radar.yml si toca)
+        if: ${{ !cancelled() && vars.FUENTES_GRATUITAS == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/fuentes/lanzar-radar-hf.mjs

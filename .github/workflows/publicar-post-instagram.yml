@@ -66,6 +66,14 @@ jobs:
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           META_IG_BUSINESS_ACCOUNT_ID: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID }}
           META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+          # Cuentas de NZ y Portugal (2026-12-13, scripts/marketing/cuentas.mjs):
+          # cada pieza sale solo en la de su mercado; sin estas, no se publica.
+          META_PAGE_ACCESS_TOKEN_NZ: ${{ secrets.META_PAGE_ACCESS_TOKEN_NZ }}
+          META_IG_BUSINESS_ACCOUNT_ID_NZ: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID_NZ }}
+          META_PAGE_ID_NZ: ${{ vars.META_PAGE_ID_NZ }}
+          META_PAGE_ACCESS_TOKEN_PT: ${{ secrets.META_PAGE_ACCESS_TOKEN_PT }}
+          META_IG_BUSINESS_ACCOUNT_ID_PT: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID_PT }}
+          META_PAGE_ID_PT: ${{ vars.META_PAGE_ID_PT }}
           # Los inputs van por entorno, nunca pegados en el script (inyección).
           ISSUE_NUMBER: ${{ inputs.issue_number }}
           REDES: ${{ inputs.redes }}
@@ -76,6 +84,8 @@ jobs:
           CODIGO=${CODIGO:-0}
           if [ "$CODIGO" -eq 3 ]; then
             echo "::error::El token de Meta (META_PAGE_ACCESS_TOKEN) ha caducado o no es válido. Lanza \"Comprobar token de Instagram\"."
+          elif [ "$CODIGO" -eq 5 ]; then
+            echo "::error::La pieza es de otra cuenta (Nueva Zelanda o Portugal) y esa cuenta no está configurada: no se publica en la de España (scripts/marketing/cuentas.mjs)."
           elif [ "$CODIGO" -eq 4 ]; then
             echo "::error::Falta configuración de Facebook: variable META_PAGE_ID o permiso pages_manage_posts del token (CLAUDE.md, sección Facebook)."
           fi

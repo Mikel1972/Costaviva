@@ -1,14 +1,16 @@
 // scripts/fuentes/periodo-boyas.mjs
-// Aprende, SIN IA, cuánto se desvía el periodo de la mar de fondo de
-// Open-Meteo del periodo de pico (Tp) que miden las boyas de Puertos del
-// Estado (2026-11-19). Lo usa la subida del agua / resaca de la app
+// Aprende, SIN IA, cuánto se desvía el periodo de la mar de fondo del modelo
+// del periodo de pico (Tp) que miden las boyas de Puertos del Estado
+// (2026-11-19). Lo usa la subida del agua / resaca de la app
 // (assets/js/mar-de-fondo.js, factoresPeriodo).
 //
 // Cada día (fuentes-gratuitas.yml, tras la comparativa): baja de cada boya
-// el Tp de los últimos DIAS días (solo marca de calidad 1) y de Open-Meteo,
-// para el mismo punto y las mismas horas, swell_wave_peak_period y
-// swell_wave_period (past_days: análisis y previsión a muy corto plazo, que
-// es lo que se calibra aquí, no el acierto a varios días). Por boya, la
+// el Tp de los últimos DIAS días (solo marca de calidad 1) y, de las fuentes
+// libres (Copernicus Marine IBI, functions/_lib/fuentes.js), para el mismo
+// punto y las mismas horas, swell_wave_period (VTM01_SW1; Copernicus no da
+// periodo de pico, así que `pico` sale null). Análisis y previsión a muy
+// corto plazo, que es lo que se calibra aquí. Antes del 2026-12-14 el modelo
+// era Open-Meteo; ya no se usa. Por boya, la
 // mediana de Tp / modelo con al menos MIN_HORAS horas; global, la mediana de
 // las boyas. Escribe functions/_lib/periodo-boyas-datos.js solo si algún
 // cociente cambia más de un 3 % (cada cambio despliega la web).
@@ -19,12 +21,13 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BOYAS } from "../../functions/prevision.js";
-import { pedirOpenMeteo, claveOpenMeteo } from "../../functions/_lib/open-meteo.js";
+import { pedirDatosMeteo } from "../../functions/_lib/fuentes.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const FICHERO = join(RAIZ, "functions", "_lib", "periodo-boyas-datos.js");
-export const DIAS = 30;
+// Lo que guarda la instantánea de Copernicus hacia atrás (~9 días).
+export const DIAS = 9;
 export const MIN_HORAS = 48;
 const CABECERA = "// Generado por scripts/fuentes/periodo-boyas.mjs. No editar a mano.\nexport default ";
 
@@ -106,7 +109,7 @@ async function tpBoya(boya, desde, hasta) {
 export async function aprender({ env = process.env, ahora = Date.now() } = {}) {
   const hasta = Math.floor(ahora / 3600e3) * 3600e3, desde = hasta - DIAS * 86400e3;
   const lats = BOYAS.map((b) => b.lat).join(","), lons = BOYAS.map((b) => b.lon).join(",");
-  const mar = await pedirOpenMeteo("marine", `latitude=${lats}&longitude=${lons}&timezone=GMT&past_days=${DIAS}&forecast_days=1&hourly=swell_wave_peak_period,swell_wave_period`, { apiKey: claveOpenMeteo(env) });
+  const mar = await pedirDatosMeteo("marine", `latitude=${lats}&longitude=${lons}&timezone=GMT&past_days=${DIAS}&forecast_days=1&hourly=swell_wave_peak_period,swell_wave_period`, { env });
   const lista = Array.isArray(mar) ? mar : [mar];
   const porBoya = [], avisos = [];
   for (const [i, b] of BOYAS.entries()) {
@@ -122,9 +125,6 @@ export async function aprender({ env = process.env, ahora = Date.now() } = {}) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  // Sin OPEN_METEO_API_KEY no se llama a Open-Meteo (2026-12-05, sin plan
-  // comercial): la tabla guardada se queda como está.
-  if (!claveOpenMeteo(process.env)) { console.log("::warning::Sin OPEN_METEO_API_KEY: no se recalcula el periodo (la tabla guardada sigue)"); process.exit(0); }
   const { tabla, avisos } = await aprender();
   for (const a of avisos) console.log(`::warning::${a}`);
   const viejo = existsSync(FICHERO) ? leerDatos(readFileSync(FICHERO, "utf8")) : null;

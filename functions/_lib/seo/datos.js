@@ -9,6 +9,8 @@
 // que lleve una de esas palabras no se publica (TEXTO_INTERNO_PUBLICO).
 
 import * as VA from "../../../assets/js/ventana-actividad.js";
+import "../../../assets/js/caudal-nivel.js";
+import "../../../assets/datos/caudal-normal.js";
 import { textoFondo } from "../../../assets/js/capa-tipo-fondo.js";
 import { CAMARAS_EXTERNAS, CONDICIONES } from "../../../assets/js/camaras-externas.js";
 import { REGIONES as REGIONES_MAREAS, regionDeSlug } from "../../mareas/_regiones.js";
@@ -143,15 +145,18 @@ export function rioDeSpot(slug, caudales) {
   if (!r) return null;
   const c = r.clave ? caudales?.[r.clave] : null;
   const caudal = c && Number.isFinite(c.caudal) && c.caudal > 0
-    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c.caudal, c.umbralBajo, c.umbralAlto) }
+    ? { valor: c.caudal, estacion: c.estacion || null, categoria: categoriaCaudal(c, r.clave) }
     : null;
   return { nombre: r.rio, caudal };
 }
 
-// Igual que categoriaCaudal() de index.html: "bajo" | "normal" | "alto" | null.
-export function categoriaCaudal(caudal, bajo, alto) {
-  if (!Number.isFinite(caudal) || bajo == null || alto == null) return null;
-  return caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
+// Igual que categoriaCaudal() de index.html (assets/js/caudal-nivel.js):
+// "bajo" | "normal" | "alto" | null. c: el caudal de /prevision (caudal,
+// umbralBajo/umbralAlto oficiales); clave: la de /prevision.caudales, para
+// el caudal normal del mes (assets/datos/caudal-normal.js).
+export function categoriaCaudal(c, clave = null, fecha = null) {
+  if (!Number.isFinite(c?.caudal)) return null;
+  return globalThis.CaudalNivel.clasificar(c, { clave, fecha }).nivel;
 }
 
 export function spotsCercanos(todos, spot, n = 6) {
@@ -290,7 +295,10 @@ export function introEspecie(f, mes) {
   const n = f.nombres.es;
   const partes = [];
   partes.push(`${n}${f.nombres.cientifico ? ` (${f.nombres.cientifico})` : ""}: dónde y cuándo se pesca en España y Portugal, tallas mínimas y cebos.`);
-  if (f.modalidades.length) partes.push(`Se pesca ${f.modalidades.map((m) => m.nombre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
+  // «Se pesca desde costa y desde embarcación» (antes «Se pesca costa y
+  // embarcación», 2026-12-12).
+  const MODO = { costa: "desde costa", embarcacion: "desde embarcación", submarina: "en pesca submarina" };
+  if (f.modalidades.length) partes.push(`Se pesca ${f.modalidades.map((m) => MODO[m.id] || m.nombre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
   const ahora = f.temporada.filter((t) => t.ahora && !t.veda).map((t) => t.nombre);
   if (ahora.length) partes.push(`En ${mesLargo(mes)} está de temporada en ${ahora.join(", ").replace(/, ([^,]*)$/, " y $1")}.`);
   const max = f.tallas.length ? Math.max(...f.tallas.map((t) => t.cm)) : null;

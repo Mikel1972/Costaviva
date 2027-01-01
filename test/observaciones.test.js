@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import {
   normalizarLicencia, clasificarLicencia, necesitaAtribucion, construirMapaEspecies, especieDeNombre,
   patronesDeEspecie, coordenadaOculta, coordenadasGuardables, celdaDifuminada, distanciaKm, spotCercano,
-  filaDesdeGbif, fechaHora, valorEnSerie, valorOpenMeteo, agregarK, franjaHoraria, DATASET_INATURALIST,
+  filaDesdeGbif, fechaHora, valorEnSerie, valorHorario, agregarK, franjaHoraria, DATASET_INATURALIST,
 } from "../scripts/observaciones/lib.mjs";
 import { validarConcurso, validarTodo } from "../scripts/observaciones/concursos.mjs";
 import { serializar } from "../scripts/observaciones/descargar.mjs";
@@ -214,9 +214,9 @@ test("condiciones: valor a la hora, media del día solo con el día completo", (
   assert.equal(valorEnSerie(inicio, serie.slice(0, 30), "2026-10-02", null), null); // día a medias
   assert.equal(valorEnSerie(inicio, serie, "2026-10-09", 5), null); // fuera de la ventana
   const hourly = { time: ["2026-10-02T05:00", "2026-10-02T06:00"], wave_height: [1.2, null] };
-  assert.equal(valorOpenMeteo(hourly, "wave_height", "2026-10-02", 5), 1.2);
-  assert.equal(valorOpenMeteo(hourly, "wave_height", "2026-10-02", 6), null);
-  assert.equal(valorOpenMeteo(hourly, "wave_height", "2026-10-02", null), null);
+  assert.equal(valorHorario(hourly, "wave_height", "2026-10-02", 5), 1.2);
+  assert.equal(valorHorario(hourly, "wave_height", "2026-10-02", 6), null);
+  assert.equal(valorHorario(hourly, "wave_height", "2026-10-02", null), null);
 });
 
 test("ficheros de observaciones: una fila por línea y JSON válido", () => {

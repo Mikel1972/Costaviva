@@ -24,7 +24,7 @@ test("Windy: inactiva o sin imagen nueva en 2 días = caída", () => {
   const cam = (id) => ({ url: `https://www.windy.com/webcams/${id}` });
   assert.deepEqual(ajustarConApis(cam(1), ok, { windy: w }, AHORA), { ok: true });
   assert.deepEqual(ajustarConApis(cam(2), ok, { windy: w }, AHORA), { ok: false, motivo: "windy_inactiva" });
-  assert.deepEqual(ajustarConApis(cam(3), ok, { windy: w }, AHORA), { ok: false, motivo: "windy_congelada" });
+  assert.deepEqual(ajustarConApis(cam(3), ok, { windy: w }, AHORA), { ok: false, motivo: "windy_congelada", desde: "2026-11-01T00:00:00.000Z" });
   assert.deepEqual(ajustarConApis(cam(9), ok, { windy: w }, AHORA), { ok: false, motivo: "windy_no_existe" });
   assert.deepEqual(ajustarConApis({ windy_id: 1 }, ok, { windy: w }, AHORA), { ok: true }, "por windy_id");
   assert.deepEqual(ajustarConApis({ url: "https://beachcam.meo.pt/x" }, { ok: false, motivo: "http_500" }, { windy: w }, AHORA), { ok: false, motivo: "http_500" }, "las demás no cambian");

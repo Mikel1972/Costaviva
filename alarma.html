@@ -6,9 +6,9 @@
 <!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="alarma.titulo_pagina">Alarma — Costaviva</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -308,14 +308,17 @@
   <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
   <a href="/alarma.html" class="activa"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
   <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg><span class="punto-novedades-grupos" id="puntoNovedadesGrupos" hidden></span></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+  <a href="/comunidad"><span class="icono"><svg class="ico-comunidad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8 12.2c1.6-2 4.6-2 6.5 0-1.9 2-4.9 2-6.5 0z"/><path d="M14.5 12.2l2-1.4v2.8z"/></svg><span class="globo-comunidad" data-globo-comunidad hidden></span></span><span data-i18n="comun.tab.comunidad">Comunidad</span></a>
 </nav>
+<script type="module" src="/assets/js/comunidad-globo.js"></script>
 
 <script src="/assets/js/errores.js"></script>
 <script src="/assets/js/sos-whatsapp.js"></script>
 <script src="/assets/js/region-pais.js"></script>
 <script src="/assets/js/agenda-contactos.js"></script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { regionPorCoordenadas } from "/assets/js/regiones.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
@@ -360,7 +363,7 @@ async function registrarEvento(tipo, detalle) {
 try {
   const { data: estadoSuscripcion, error: errorSuscripcion } = await supabase.rpc("mi_estado_suscripcion");
   if (!errorSuscripcion && estadoSuscripcion && estadoSuscripcion.con_acceso === false) {
-    window.location.href = "/suscripcion.html";
+    window.location.href = "/suscripcion.html?desde=muro-alarma";
     throw new Error("sin suscripción activa");
   }
 } catch (e) {
@@ -378,7 +381,7 @@ supabase.rpc("es_admin").then(({ data: esAdm, error: errAdm }) => {
 }).catch(() => { /* sin icono */ });
 
 document.getElementById("btnMiSuscripcion").addEventListener("click", () => {
-  window.location.href = "/suscripcion.html";
+  window.location.href = "/suscripcion.html?desde=menu";
 });
 
 document.getElementById("btnCerrarSesion").addEventListener("click", async (e) => {

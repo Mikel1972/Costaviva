@@ -1,0 +1,160 @@
+{
+ "generado_en": "2027-01-01T03:02:44.705Z",
+ "reserva": [
+  {
+   "clave": "mundaka",
+   "spot": "mundaka",
+   "spot_nombre": "Mundaka",
+   "camara": "cámara propia",
+   "motivo": "frame_congelado",
+   "texto": "la imagen no cambia",
+   "desde": "2026-10-25T11:30:45.464+00:00",
+   "dias": 67,
+   "reserva_desde": "2026-10-28T11:30:45.464Z",
+   "proxima_revision": "2027-01-17T03:03:48.282Z",
+   "borrar_desde": "2027-03-28T11:30:45.464Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "orio",
+   "spot": "orio",
+   "spot_nombre": "Orio",
+   "camara": "cámara propia",
+   "motivo": "sin_respuesta",
+   "texto": "no responde",
+   "desde": "2026-12-16T20:30:42.788Z",
+   "dias": 15,
+   "reserva_desde": "2026-12-19T20:30:42.788Z",
+   "proxima_revision": "2027-01-19T03:03:00.124Z",
+   "borrar_desde": "2027-05-19T20:30:42.788Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "ext-nz-windy-westport",
+   "spot": "nz-westport",
+   "spot_nombre": "Westport",
+   "camara": "Westport, desembocadura del Buller",
+   "motivo": "windy_no_existe",
+   "texto": "ya no existe en Windy",
+   "desde": "2026-12-21T16:00:53.736Z",
+   "dias": 10,
+   "reserva_desde": "2026-12-24T16:00:53.736Z",
+   "proxima_revision": "2027-01-24T03:03:02.373Z",
+   "borrar_desde": "2027-05-24T16:00:53.736Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "ext-yt-nerja-balcon",
+   "spot": "nerja",
+   "spot_nombre": "Nerja",
+   "camara": "Nerja, Balcón de Europa",
+   "motivo": "youtube_sin_directo",
+   "texto": "el directo de YouTube terminó",
+   "desde": "2026-12-22T16:30:45.784Z",
+   "dias": 9,
+   "reserva_desde": "2026-12-25T16:30:45.784Z",
+   "proxima_revision": "2027-01-25T03:03:37.197Z",
+   "borrar_desde": "2027-05-25T16:30:45.784Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "alboraya",
+   "spot": "alboraya",
+   "spot_nombre": "Alboraia (La Patacona)",
+   "camara": "cámara propia",
+   "motivo": "origen_404",
+   "texto": "error 404 del servidor",
+   "desde": "2026-12-26T00:00:52.132Z",
+   "dias": 6,
+   "reserva_desde": "2026-12-29T00:00:52.132Z",
+   "proxima_revision": "2027-01-28T03:02:55.297Z",
+   "borrar_desde": "2027-05-29T00:00:52.132Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "benidorm",
+   "spot": "benidorm",
+   "spot_nombre": "Benidorm (Levante)",
+   "camara": "cámara propia",
+   "motivo": "origen_404",
+   "texto": "error 404 del servidor",
+   "desde": "2026-12-26T11:01:09.360Z",
+   "dias": 5,
+   "reserva_desde": "2026-12-29T11:01:09.360Z",
+   "proxima_revision": "2027-01-29T03:03:12.890Z",
+   "borrar_desde": "2027-05-29T11:01:09.360Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "getaria",
+   "spot": "getaria",
+   "spot_nombre": "Getaria",
+   "camara": "cámara propia",
+   "motivo": "sin_respuesta",
+   "texto": "no responde",
+   "desde": "2026-12-28T18:31:02.445Z",
+   "dias": 3,
+   "reserva_desde": "2026-12-31T18:31:02.445Z",
+   "proxima_revision": "2027-01-31T03:02:42.839Z",
+   "borrar_desde": "2027-05-31T18:31:02.445Z",
+   "sin_robot": false
+  },
+  {
+   "clave": "ext-yt-nerja-burriana",
+   "spot": "nerja",
+   "spot_nombre": "Nerja",
+   "camara": "Nerja, playa de Burriana y Maro",
+   "motivo": "youtube_sin_directo",
+   "texto": "el directo de YouTube terminó",
+   "desde": "2026-12-28T18:31:02.445Z",
+   "dias": 3,
+   "reserva_desde": "2026-12-31T18:31:02.445Z",
+   "proxima_revision": "2027-01-31T03:02:42.839Z",
+   "borrar_desde": "2027-05-31T18:31:02.445Z",
+   "sin_robot": false
+  }
+ ],
+ "buscar_reemplazo": [
+  {
+   "spot": "orio",
+   "spot_nombre": "Orio",
+   "camara": "orio",
+   "motivo": "sin_respuesta",
+   "desde": "2026-12-16T20:30:42.788Z",
+   "en_cola_desde": "2026-12-20T03:03:01.640Z"
+  },
+  {
+   "spot": "nz-westport",
+   "spot_nombre": "Westport",
+   "camara": "ext-nz-windy-westport",
+   "motivo": "windy_no_existe",
+   "desde": "2026-12-21T16:00:53.736Z",
+   "en_cola_desde": "2026-12-25T03:03:03.975Z"
+  },
+  {
+   "spot": "alboraya",
+   "spot_nombre": "Alboraia (La Patacona)",
+   "camara": "alboraya",
+   "motivo": "origen_404",
+   "desde": "2026-12-26T00:00:52.132Z",
+   "en_cola_desde": "2026-12-29T03:02:56.735Z"
+  },
+  {
+   "spot": "benidorm",
+   "spot_nombre": "Benidorm (Levante)",
+   "camara": "benidorm",
+   "motivo": "origen_404",
+   "desde": "2026-12-26T11:01:09.360Z",
+   "en_cola_desde": "2026-12-30T03:03:14.896Z"
+  },
+  {
+   "spot": "getaria",
+   "spot_nombre": "Getaria",
+   "camara": "getaria",
+   "motivo": "sin_respuesta",
+   "desde": "2026-12-28T18:31:02.445Z",
+   "en_cola_desde": "2027-01-01T03:02:44.705Z"
+  }
+ ],
+ "para_borrar": []
+}

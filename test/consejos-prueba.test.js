@@ -19,8 +19,10 @@ test("día 10: cuándo acaba, que no se cobra nada, qué sigue gratis, qué nece
   assert.equal(asunto, "Tu prueba de Premium termina el miércoles, 16 de diciembre: qué pasa después");
   assert.match(cuerpo, /Te quedan 4 días de prueba de Premium en Costaviva: termina el miércoles, 16 de diciembre\./);
   assert.match(cuerpo, /No se cobra nada\. La prueba no lleva tarjeta, así que no hay nada que cancelar\./);
-  assert.match(cuerpo, /Gratis sigues teniendo el mapa, las mareas y las condiciones básicas/);
-  assert.match(cuerpo, /Lo que necesita Premium: el índice de pesca/);
+  // Nuevo plan gratis (2027-01-03): qué tiene la cuenta gratuita, en presente.
+  assert.match(cuerpo, /Con ella tienes el mapa, las mareas y las condiciones básicas/);
+  assert.match(cuerpo, /el diario de pesca, los grupos, las escamas y su ranking, y el índice de pesca con su ventana de actividad en el spot que elijas/);
+  assert.match(cuerpo, /Premium es más potente y especializado, para quien pesca de verdad: el índice de pesca y la ventana de actividad en todos los spots/);
   assert.match(cuerpo, /se cancela cuando quieras desde «Tu cuenta» y deja de renovarse al final del periodo pagado/);
   assert.match(cuerpo, /Recibes este email porque estás en la prueba gratuita de 14 días que empezaste al darte de alta/);
   assert.match(cuerpo, new RegExp(`https://costaviva\\.org/baja-consejos-prueba\\?t=${TOKEN}&l=es`));

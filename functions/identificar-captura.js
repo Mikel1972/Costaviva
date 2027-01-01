@@ -19,7 +19,7 @@
 
 // La foto aprende a calcular la talla (2026-11-09): calibración por especie
 // del aprendizaje semanal (assets/js/talla-foto.js).
-import { aplicarCalibracion } from "../assets/js/talla-foto.js";
+import { aplicarCalibracion, claveEspecie } from "../assets/js/talla-foto.js";
 import CALIBRACION_TALLA from "../assets/js/talla-foto-calibracion.js";
 
 // Registro del gasto en public.uso_claude (comun, estandares/claude-api.md C5).
@@ -61,6 +61,12 @@ export const LIMITE_MENSUAL = 100;
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../assets/js/supabase-publica.js";
 import { fetchConTiempo, TIEMPO } from "./_lib/fetch-con-tiempo.js";
+// Récord de Escamas (2026-12-24): modo "record" de este mismo endpoint, con
+// los mismos topes y el mismo registro en uso_claude (CLAUDE.md «Escamas»).
+import { cuerpoPeticionRecord, interpretarRecord, validarPeticionRecord, prepararRecord, guardarRecord, fotoBase64 } from "./_lib/escamas-record.js";
+import { escamasActivo } from "./_lib/escamas.js";
+import { clienteServicio } from "./_lib/comunidad.js";
+import { leerAssetJson } from "./_lib/assets-memo.js";
 
 // Degradación cuando la IA no está disponible (añadido 2026-09-25, pedido
 // explícito del usuario: "asegúrate que cuando no hay saldo nada se
@@ -269,10 +275,27 @@ function json(status, obj) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 }
 
+// Rasgos para distinguir especies parecidas, escritos a mano (no de
+// memoria del modelo). Se usan en el prompt fijo y, cuando el aprendizaje
+// semanal publica una confusión «dijo X y era Y», detrás de esa línea con
+// los rasgos de Y (textoConfusiones). Claves = claveEspecie() del nombre.
+// Espáridos rojizos (2026-12-13, Mikel: «No ha detectado la breca en
+// ninguna de las dos fotos»; el 2026-12-06 otra breca salió como «Pargo»).
+// «El carmín de la branquia» es de Mikel, pescador con experiencia.
+export const RASGOS_ESPECIE = {
+  breca: "Breca (Pagellus erythrinus): rosa-rojiza, con el borde del opérculo y la branquia de color carmín intenso (\"el carmín de la branquia\"), puntitos azules en la parte alta de los costados cuando está fresca, SIN mancha negra en el nacimiento de la pectoral ni al principio de la línea lateral; cuerpo más bajo y alargado que el pargo y hocico más puntiagudo.",
+  besugo: "Besugo (Pagellus bogaraveo): gris rojizo, ojo muy grande y una mancha negra grande al principio de la línea lateral, encima de la pectoral; sin el carmín de la branquia de la breca.",
+  aligote: "Aligote (Pagellus acarne): rosado plateado y más pálido, con una mancha oscura en la axila (base) de la aleta pectoral; sin el carmín de la branquia de la breca.",
+  pargo: "Pargo (Pagrus pagrus): rosa-rojo también con puntitos azules, pero de cuerpo más alto, perfil de la frente empinado y puntas de la cola blanquecinas; sin el carmín de la branquia de la breca.",
+  sargo: "Sargo (Diplodus sargus): gris plateado con bandas verticales oscuras y una mancha negra en el pedúnculo de la cola; nunca rosa-rojizo.",
+};
+const ROJIZOS = ["breca", "besugo", "aligote", "pargo", "sargo"];
+
 export const PROMPT_IDENTIFICACION = `Eres un asistente de pesca recreativa en España. Te doy una foto de un pez recién pescado.
 
 Identifica, si puedes:
-- "especie": el nombre común en español más probable (ej. "Lubina", "Sargo", "Congrio", "Calamar / chipirón"). Si no estás razonablemente seguro de la especie, pon "" (cadena vacía) — no adivines al azar.
+- "especie": el nombre común en español más probable, el oficial de España y uno solo (ej. "Lubina", "Sargo", "Congrio", "Calamar / chipirón", "Breca"; nunca "Pandora" ni "Pagel" para la breca). Si no estás razonablemente seguro de la especie, pon "" (cadena vacía) — no adivines al azar.
+- "cientifico": el nombre científico de esa especie (ej. "Pagellus erythrinus"), o "" si "especie" es "".
 - "talla_cm": longitud aproximada en centímetros, SOLO si en la foto hay algo que sirva de referencia real de escala (una mano, un aparejo o cebo de tamaño reconocible, el suelo con baldosas, etc.). Si no hay ninguna referencia de escala fiable en la imagen, pon null — nunca inventes un número de talla sin base real en la foto.
 - "peso_g": peso aproximado en gramos, estimado a partir de la especie y la talla — pon null si talla_cm es null o la especie es incierta.
 - "confianza": "alta", "media" o "baja", tu propia confianza en el conjunto de la estimación.
@@ -283,8 +306,12 @@ Peces alargados como serpientes (2026-11-10: dos congrios pescados en el mar se 
 - Morena: sin aletas pectorales, dibujo jaspeado o moteado y dientes muy visibles.
 Si no se distinguen la boca ni dónde empieza la dorsal, pon la más probable en el mar (congrio) y confianza "baja".
 
+Espáridos rosados o rojizos (breca, besugo, aligote, pargo) y el sargo. Mira primero el borde del opérculo, la base de la pectoral y el principio de la línea lateral:
+${ROJIZOS.map((k) => `- ${RASGOS_ESPECIE[k]}`).join("\n")}
+Un espárido rosa-rojizo con el carmín en la branquia y sin manchas negras es una breca. Si dudas entre ellos, pon el más probable con confianza "media" o "baja" en vez de "".
+
 Responde ÚNICAMENTE con el JSON, sin texto antes ni después:
-{"especie": "...", "talla_cm": ..., "peso_g": ..., "confianza": "..."}`;
+{"especie": "...", "cientifico": "...", "talla_cm": ..., "peso_g": ..., "confianza": "..."}`;
 
 // Cuerpo de la petición a la API de mensajes. Lo usan este endpoint y el
 // script de evaluación (scripts/eval-identificacion/evaluar.mjs), para que
@@ -295,7 +322,13 @@ Responde ÚNICAMENTE con el JSON, sin texto antes ni después:
 export function textoConfusiones(confusiones = []) {
   const lista = (confusiones || []).filter((c) => c?.dijo && c?.era).slice(0, 8);
   if (!lista.length) return "";
-  return `\n\nErrores que has cometido otras veces con fotos de pescadores (revísalos antes de responder):\n${lista.map((c) => `- Dijiste "${c.dijo}" y era "${c.era}" (${c.n} veces).`).join("\n")}`;
+  // Los rasgos de la especie correcta, si están escritos y no van ya en el
+  // prompt fijo (los espáridos rojizos ya van).
+  const rasgos = (era) => {
+    const k = claveEspecie(era);
+    return RASGOS_ESPECIE[k] && !ROJIZOS.includes(k) ? ` ${RASGOS_ESPECIE[k]}` : "";
+  };
+  return `\n\nErrores que has cometido otras veces con fotos de pescadores (revísalos antes de responder):\n${lista.map((c) => `- Dijiste "${c.dijo}" y era "${c.era}" (${c.n} veces).${rasgos(c.era)}`).join("\n")}`;
 }
 
 export function cuerpoPeticion({ imagenBase64, tipoMime, modelo = MODELO, confusiones = CALIBRACION_TALLA?.confusiones || [] }) {
@@ -344,6 +377,7 @@ export function interpretarRespuesta(datos) {
   return {
     resultado: {
       especie: typeof r.especie === "string" && r.especie.trim() ? r.especie.trim() : null,
+      cientifico: typeof r.cientifico === "string" && r.cientifico.trim() ? r.cientifico.trim().slice(0, 80) : null,
       talla_cm: typeof r.talla_cm === "number" ? r.talla_cm : null,
       peso_g: typeof r.peso_g === "number" ? r.peso_g : null,
       confianza: r.confianza || null,
@@ -378,6 +412,15 @@ export async function onRequestPost(context) {
       error: "La identificación automática no está configurada." });
   }
 
+  // El cuerpo se lee antes para saber si es el modo «record» de Escamas.
+  let cuerpo;
+  try {
+    cuerpo = await context.request.json();
+  } catch (e) {
+    cuerpo = undefined;
+  }
+  const modoRecord = cuerpo?.modo === "record";
+
   const [acceso, usosDia, usosMes] = await Promise.all([
     tieneAcceso(token),
     contarUsos(context.env, userId, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
@@ -387,14 +430,16 @@ export async function onRequestPost(context) {
   // Sin suscripción activa (ni prueba, ni admin, ni acceso permanente): la
   // app ya le manda a suscripcion.html, pero el endpoint no puede fiarse de
   // eso — es quien gasta.
-  if (acceso === false) {
+  // Escamas: competir por el récord es del concurso, abierto a cualquier
+  // concursante (también del plan gratis); los topes son los mismos.
+  if (acceso === false && !modoRecord) {
     return json(403, { codigo: "sin_suscripcion", disponible: false,
       error: "La identificación automática es parte de la suscripción." });
   }
   // Falla cerrado: sin saber si tiene acceso o cuánto ha gastado, no se
   // llama a Claude. 503 + codigo: la app lo trata como "la ayuda no está",
   // y la captura se rellena a mano.
-  if (acceso === null || usosDia === null || usosMes === null || !userId) {
+  if ((acceso === null && !modoRecord) || usosDia === null || usosMes === null || !userId) {
     console.error(`identificar-captura: no se pudo comprobar ${acceso === null ? "la suscripción" : "el uso"}; no se llama a Claude`);
     return json(503, { codigo: "sin_comprobar", disponible: false,
       error: "La identificación automática no está disponible ahora mismo." });
@@ -410,12 +455,8 @@ export async function onRequestPost(context) {
       error: `Has usado las ${LIMITE_MENSUAL} identificaciones automáticas de este mes.` });
   }
 
-  let cuerpo;
-  try {
-    cuerpo = await context.request.json();
-  } catch (e) {
-    return json(400, { error: "cuerpo inválido" });
-  }
+  if (cuerpo === undefined) return json(400, { error: "cuerpo inválido" });
+  if (modoRecord) return verificarRecord(context, userId, cuerpo);
   const { imagenBase64, tipoMime } = cuerpo;
   if (!imagenBase64) return json(400, { error: "falta la imagen" });
 
@@ -488,5 +529,67 @@ export async function onRequestPost(context) {
     }
     return json(502, { codigo: "fallo_proveedor", disponible: false,
       error: "La identificación automática ha fallado." });
+  }
+}
+
+// --- Récord de Escamas (2026-12-24) ----------------------------------------------
+// POST { modo: "record", publicacion_id, largo_cm, peso_kg, foto_bascula }.
+// Las fotos se leen del bucket (la de la publicación y la de la báscula), la
+// IA solo lee la cinta y la báscula, y el veredicto (tolerancias fijas, sin
+// IA) lo da veredictoRecord(). Se guarda en escamas_records con service_role.
+async function verificarRecord(context, userId, cuerpo) {
+  const { env, request } = context;
+  if (!escamasActivo(env)) return json(409, { codigo: "escamas_apagado", disponible: false, error: "Escamas no está activo." });
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) return json(503, { codigo: "sin_configurar", disponible: false, error: "No disponible." });
+  const v = validarPeticionRecord(cuerpo, userId);
+  if (!v.ok) return json(400, { codigo: v.error, error: "Datos del récord no válidos." });
+  const db = clienteServicio(env);
+  let prep;
+  try {
+    const [especiesDatos, pesoLongitud] = await Promise.all([
+      leerAssetJson(env, new URL("/assets/datos/especies.json", request.url).toString()),
+      leerAssetJson(env, new URL("/assets/datos/peso-longitud.json", request.url).toString()),
+    ]);
+    prep = await prepararRecord({ db, userId, datos: v.datos, especiesDatos, pesoLongitud });
+  } catch (e) {
+    console.error(`identificar-captura (récord): ${String(e)}`);
+    return json(503, { codigo: "sin_comprobar", disponible: false, error: "No disponible ahora mismo." });
+  }
+  if (!prep.ok) return json(prep.status, { codigo: prep.error, error: "No se puede competir con esta captura." });
+  const { pub, params, devuelta } = prep.contexto;
+  let imagenes;
+  try {
+    imagenes = [{ data: await fotoBase64(env, pub.foto_path), mime: "image/jpeg" }];
+    if (params && !devuelta) imagenes.push({ data: await fotoBase64(env, v.datos.foto_bascula), mime: "image/jpeg" });
+  } catch (e) {
+    console.error(`identificar-captura (récord): fotos ${String(e)}`);
+    return json(404, { codigo: "foto", error: "No se encuentra la foto." });
+  }
+
+  const idUso = await reservarUso(env, userId);
+  if (idUso === null) return json(503, { codigo: "sin_comprobar", disponible: false, error: "No disponible ahora mismo." });
+  try {
+    const resp = await fetchConTiempo("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify(cuerpoPeticionRecord({ imagenes, modelo: MODELO, ajustes: AJUSTES_MODELO[MODELO] })),
+    }, TIEMPO.claude);
+    if (!resp.ok) {
+      const textoCrudo = await resp.text();
+      console.error(`identificar-captura (récord): Anthropic HTTP ${resp.status}: ${textoCrudo}`);
+      const c = clasificarFalloProveedor(resp.status, textoCrudo);
+      await cerrarUso(env, context, idUso, { usage: null, ok: false, codigo: c.codigo, userId });
+      return json(c.status, { codigo: c.codigo, disponible: false, error: c.error });
+    }
+    const datos = await resp.json();
+    const r = interpretarRecord(datos);
+    await cerrarUso(env, context, idUso, { modelo: datos?.model || MODELO, usage: datos?.usage, userId, ...(r.codigo ? { ok: false, codigo: r.codigo } : {}) });
+    if (r.codigo) return json(r.codigo === "rechazada" ? 422 : 502, { codigo: r.codigo, disponible: false, error: "No se ha podido verificar el récord." });
+    const veredicto = await guardarRecord({ db, userId, datos: v.datos, contexto: prep.contexto, ia: r.resultado });
+    return json(200, { ...veredicto, ia: r.resultado });
+  } catch (e) {
+    console.error(`identificar-captura (récord): fallo inesperado: ${String(e)}`);
+    await cerrarUso(env, context, idUso, { usage: null, ok: false, codigo: "fallo_proveedor", userId });
+    return json(502, { codigo: "fallo_proveedor", disponible: false, error: "No se ha podido verificar el récord." });
   }
 }

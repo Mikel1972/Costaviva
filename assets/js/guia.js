@@ -10,7 +10,8 @@
 //   con el evento "guia-modalidad") y adapta el resto de pantallas.
 // - Una idea por pantalla, deslizando de lado (scroll-snap) o con los botones.
 // - Sale sola la primera vez que se abre el mapa en este navegador
-//   (localStorage "cv-guia-vista"), después del pop-up de bienvenida si lo hay.
+//   (localStorage "cv-guia-vista"), después del pop-up de bienvenida si lo hay
+//   y nunca en la misma visita que la bienvenida de tres pasos (bienvenida.js).
 // - Siempre a mano en el menú 👤: botón #btnGuia ("📖 Cómo funciona").
 // Sin on*= (CSP): todo con addEventListener.
 
@@ -174,10 +175,16 @@ if (typeof document !== "undefined") {
   // bienvenida, si lo hay.
   const enMapa = ["/", "/index", "/index.html"].includes(location.pathname);
   if (enMapa && !leer(CLAVE_VISTA)) {
+    const desde = Date.now();
     setTimeout(function intentar() {
       const bienvenida = document.getElementById("modalBienvenida");
       const inicio = document.getElementById("comprobandoAcceso");
-      if (inicio || bienvenida?.classList.contains("visible")) { setTimeout(intentar, 800); return; }
+      // Bienvenida de las cuentas nuevas (bienvenida.js): mientras decide o
+      // está abierta, se espera; si salió en esta visita, la guía queda para
+      // la próxima (no dos ventanas seguidas al estrenar la cuenta).
+      const bv = window.cvBienvenida?.estado;
+      if (bv === "pendiente" || bv === "mostrada" || bv === "cerrada") return;
+      if (inicio || bienvenida?.classList.contains("visible") || (bv === "decidiendo" && Date.now() - desde < 20000)) { setTimeout(intentar, 800); return; }
       if (!leer(CLAVE_VISTA)) abrirGuia();
     }, 1500);
   }

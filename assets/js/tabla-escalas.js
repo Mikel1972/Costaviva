@@ -22,8 +22,8 @@
 export const ESCALAS = {
   indice: { tipo: "semaforo", cortes: [40, 60], invertida: true,
     fuente: "assets/js/nivel-indice.js (nivelPesca): ≥ 60 bueno, 40-59 regular, < 40 malo" },
-  mar: { tipo: "semaforo", cortes: [34, 67],
-    fuente: "assets/js/nivel-indice.js (nivelMar): < 34 tranquilo, 34-66 moderado, ≥ 67 agitado" },
+  mar: { tipo: "semaforo4", cortes: [20, 50, 80], invertida: true,
+    fuente: "assets/js/nivel-indice.js (nivelMar, CORTES_MAR): ≥ 80 perfecta, 50-79 con ojo, 20-49 mala, < 20 no salgas (índice de assets/js/indice-mar.js, más alto = mejor)" },
   ola: { tipo: "semaforo",
     cortes: { costa: [1.5, 2.5], embarcacion: [1, 2.5], submarina: [0.5, 1.5] },
     fuente: "especies.json reglas_por_modalidad.*.oleaje: óptimo hasta 1,5 m desde costa (0,3-1,5), 1 m en barco, 0,5 m en submarina; max_seguro_m 2,5 / 2,5 / 1,5" },
@@ -78,6 +78,9 @@ export const ESCALAS = {
     fuente: "Periodos solunares de sol-luna.js: menor (±30 min de salida o puesta de la luna) y mayor (±1 h del tránsito). Sin efecto comprobado: solo información" },
 };
 
+// Cuatro niveles (solo el índice de mar, 2026-12-23): cortes [a, b, c] de
+// abajo arriba; invertida = más alto, mejor.
+const SEMAFORO4 = (v, [a, b, c]) => (v >= c ? "bueno" : v >= b ? "medio" : v >= a ? "malo" : "nosalgas");
 const SEMAFORO = (v, [a, b], invertida = false) => (invertida
   ? (v >= b ? "bueno" : v >= a ? "medio" : "malo")
   : (v < a ? "bueno" : v < b ? "medio" : "malo"));
@@ -107,7 +110,8 @@ export function claseCelda(id, c, ctx = {}) {
   const v = c[id];
   switch (id) {
     case "indice": return num(v) ? SEMAFORO(Number(v), e.cortes, true) : null;
-    case "mar": case "olaAbierto": case "fondo": case "rachas":
+    case "mar": return num(v) ? SEMAFORO4(Number(v), e.cortes) : null;
+    case "olaAbierto": case "fondo": case "rachas":
       return num(v) ? SEMAFORO(Number(v), e.cortes) : null;
     case "ola": case "viento": case "corriente":
       return num(v) ? SEMAFORO(Number(v), cortesDe(e, m)) : null;
@@ -197,6 +201,21 @@ export function claseCelda(id, c, ctx = {}) {
 // con las horas de al lado (fondosFila).
 
 const POS_CLASE = { bueno: 0, medio: 0.5, malo: 1, s1: 0, s2: 0.5, s3: 1 };
+// Rampa de cuatro colores (escala «semaforo4», solo el índice de mar):
+// bueno-fondo → medio-fondo → malo-fondo → nosalgas-fondo en t = 0, 1/3, 2/3
+// y 1; los cortes caen a mitad de camino (1/6, 1/2, 5/6).
+const POS_CLASE4 = { bueno: 0, medio: 1 / 3, malo: 2 / 3, nosalgas: 1 };
+// v → t con cortes [a, b, c] (de abajo arriba, más alto = mejor): en c,
+// 1/6; en b, 1/2; en a, 5/6; el color puro del extremo a media banda más
+// allá (c + (c − b)/2 y a − (b − a)/2).
+export function posicionRampa4(v, [a, b, c]) {
+  const P = [[a - (b - a) / 2, 1], [a, 5 / 6], [b, 1 / 2], [c, 1 / 6], [c + (c - b) / 2, 0]];
+  if (v <= P[0][0]) return 1;
+  for (let i = 1; i < P.length; i++) {
+    if (v < P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (v - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+  }
+  return 0;
+}
 
 // v → t en [0, 1] con los cortes [a, b] como anclas. min: valor más bajo
 // posible (0 en casi todo), para que «nada» (0 mm, 0 % de nubes) sea el
@@ -218,6 +237,7 @@ export function posicionRampa(v, [a, b], { invertida = false, log = false, min =
 
 // Banda de una posición (la misma que claseCelda salvo justo en el corte).
 export function claseDePosicion(escala, t) {
+  if (escala === "semaforo4") return t < 1 / 6 ? "bueno" : t < 1 / 2 ? "medio" : t < 5 / 6 ? "malo" : "nosalgas";
   const i = t < 0.25 ? 0 : t < 0.75 ? 1 : 2;
   return escala === "secuencial" ? ["s1", "s2", "s3"][i] : ["bueno", "medio", "malo"][i];
 }
@@ -227,14 +247,15 @@ export function claseDePosicion(escala, t) {
 export function posicionCelda(id, c, ctx = {}) {
   const clase = claseCelda(id, c, ctx);
   if (!clase) return null;
-  const escala = clase.startsWith("s") ? "secuencial" : "semaforo";
+  const escala = ESCALAS[id]?.tipo === "semaforo4" ? "semaforo4" : clase.startsWith("s") ? "secuencial" : "semaforo";
   const m = ctx.modalidad || "costa";
   const e = ESCALAS[id];
   const v = c[id];
   let t = null;
   switch (id) {
     case "indice": t = posicionRampa(Number(v), e.cortes, { invertida: true }); break;
-    case "mar": case "olaAbierto": case "fondo": case "rachas":
+    case "mar": t = posicionRampa4(Number(v), e.cortes); break;
+    case "olaAbierto": case "fondo": case "rachas":
     case "periodo": case "fondoPeriodo": case "nubes": case "tempAire": case "coefMarea":
       t = posicionRampa(Number(v), e.cortes); break;
     case "ola": case "viento": case "corriente": t = posicionRampa(Number(v), cortesDe(e, m)); break;
@@ -259,7 +280,8 @@ export function posicionCelda(id, c, ctx = {}) {
     }
     default: t = POS_CLASE[clase];
   }
-  return Number.isFinite(t) ? { escala, t } : { escala, t: POS_CLASE[clase] };
+  const defecto = escala === "semaforo4" ? POS_CLASE4[clase] : POS_CLASE[clase];
+  return Number.isFinite(t) ? { escala, t } : { escala, t: defecto };
 }
 
 // Fondo de cada casilla de una fila: [{ escala, ti, t, td } | null], con ti y
@@ -306,7 +328,10 @@ export function mezclarOklch(p, q, f) {
   const L = x[0] + (y[0] - x[0]) * f, C = x[1] + (y[1] - x[1]) * f, h = x[2] + dh * f;
   return oklabAHex([L, C * Math.cos(h), C * Math.sin(h)]);
 }
-// Color de la rampa [c0, c1, c2] (hex) en la posición t.
-export function colorRampa([c0, c1, c2], t) {
-  return t <= 0.5 ? mezclarOklch(c0, c1, t * 2) : mezclarOklch(c1, c2, t * 2 - 1);
+// Color de la rampa [c0, c1, c2] (o [c0, c1, c2, c3], semaforo4) (hex) en
+// la posición t: tramos iguales entre colores.
+export function colorRampa(cs, t) {
+  const n = cs.length - 1;
+  const k = Math.max(0, Math.min(n - 1, Math.floor(t * n)));
+  return mezclarOklch(cs[k], cs[k + 1], t * n - k);
 }

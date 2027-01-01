@@ -60,9 +60,11 @@ export async function capturarTabla({ navegador, idioma, spot, dir, cuadros, aho
     await pagina.screenshot({ path: join(dir, "lista.png") });
     await tarjeta.click();
     await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 45000 });
-    // La línea de «Hoy no hay boya…» se esconde: en un vídeo de 8 s no se lee
-    // y quita sitio a las filas.
-    await pagina.addStyleTag({ content: "#detalleInfo{display:none!important}" });
+    // Se esconde lo que en un vídeo de 8 s no se lee y quita sitio a las
+    // filas: la línea de «Hoy no hay boya…», la ficha del sitio (cámara, qué
+    // se pesca, avisos: va encima de la tabla desde el 2026-12), la barra
+    // para mover la tabla a los lados y la barra de pestañas de abajo.
+    await pagina.addStyleTag({ content: "#detalleInfo,#detalleFicha,#desplazaTabla,.tabs-nav{display:none!important}" });
     await pagina.waitForTimeout(400);
     // Medidas: columnas («ahora», primera), filas clave y la cabecera de la hoja.
     const m = await pagina.evaluate((claves) => {
@@ -73,9 +75,9 @@ export async function capturarTabla({ navegador, idioma, spot, dir, cuadros, aho
       const caja = (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
       const pos = {};
       // La fila del índice es la primera; las otras se reconocen por su id de
-      // variable (data-var del botón ⓘ) o por el texto de la cabecera.
+      // variable, en el botón ⓘ común (info-pop.js: data-info="tabla.info.<id>").
       for (const id of claves) {
-        const tr = filas.find((f) => f.querySelector(`.info-var[data-info="${id}"]`)) || null;
+        const tr = filas.find((f) => f.querySelector(`th [data-info="tabla.info.${id}"]`)) || null;
         if (tr) pos[id] = { ...caja(tr), etiqueta: tr.querySelector("th").textContent.replace(/ⓘ|ℹ️?/g, "").trim() };
       }
       return {
@@ -84,7 +86,7 @@ export async function capturarTabla({ navegador, idioma, spot, dir, cuadros, aho
         fondoTabla: Math.min(c.getBoundingClientRect().bottom, c.querySelector("table.horas").getBoundingClientRect().bottom),
         nombre: document.getElementById("detalleNombre").textContent,
         cabeceras: filas.map((f) => f.querySelector("th").textContent.trim()).slice(0, 20),
-        infos: filas.map((f) => f.querySelector(".info-var")?.dataset.info || null).slice(0, 20),
+        infos: filas.map((f) => f.querySelector("th [data-info]")?.dataset.info || null).slice(0, 20),
       };
     }, FILAS_CLAVE);
     const tope = m.anchoTotal - m.anchoVisible;

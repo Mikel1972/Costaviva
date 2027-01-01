@@ -36,7 +36,9 @@ test("tres idiomas con todos sus textos; pocas palabras por pantalla", () => {
     const T = TEXTOS[idioma];
     for (const k of ["nuevo", "gancho", "filas", "elige", "mapa", "tabla", "ejemplo", "cta", "web"]) assert.ok(String(T[k] || "").trim(), `${idioma}.${k}`);
     assert.ok(palabras(T.gancho) <= 4, `${idioma}: gancho de 4 palabras como mucho`);
-    for (const k of ["filas", "elige", "cta"]) assert.ok(palabras(T[k]) <= 6, `${idioma}.${k}: ${T[k]}`);
+    for (const k of ["filas", "elige"]) assert.ok(palabras(T[k]) <= 6, `${idioma}.${k}: ${T[k]}`);
+    // La llamada es la común de los reels («Enlace en la bio · 14 días gratis»): 7.
+    assert.ok(palabras(T.cta) <= 7, `${idioma}.cta: ${T.cta}`);
     assert.match(T.filas, /7/);
     assert.equal(T.web, "costaviva.org");
   }
@@ -176,4 +178,17 @@ test("la pieza pasa las barreras de la publicación con veto (reel sin clip)", (
   assert.equal(campanaDeTabla("2026-12-12", "en"), "20261212-reel-tabla-nz");
   assert.equal(campanaDeTabla("2026-12-12", "pt"), "20261212-reel-tabla-pt");
   assert.equal(rutaReel("2026-12-12", "pt"), "assets/marketing/reels/2026-12-12-tabla-pt.mp4");
+});
+
+test("la captura reconoce las filas por la ⓘ de verdad de la tabla y esconde lo que va encima", () => {
+  // Si tabla-vista.js cambia cómo pinta la ⓘ o la hoja gana bloques encima de
+  // la tabla, el reel sale sin foco en las filas o sin tabla a la vista.
+  const captura = leer("scripts/marketing/reel-tabla-captura.mjs");
+  assert.match(leer("assets/js/tabla-vista.js"), /InfoPop\.boton\(`tabla\.info\.\$\{id\}`/);
+  assert.match(leer("assets/js/info-pop.js"), /data-info="/);
+  assert.match(captura, /\[data-info="tabla\.info\.\$\{id\}"\]/);
+  for (const id of ["detalleFicha", "desplazaTabla"]) {
+    assert.match(leer("tabla.html"), new RegExp(`id="${id}"`));
+    assert.match(captura, new RegExp(`#${id}`));
+  }
 });

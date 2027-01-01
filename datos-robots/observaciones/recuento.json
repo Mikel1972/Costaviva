@@ -1,51 +1,51 @@
 {
- "generado_en": "2026-12-08T17:15:26.646Z",
+ "generado_en": "2026-12-29T14:01:39.329Z",
  "desde": 2025,
  "hasta": 2026,
  "por_especie": {
   "lubina": {
-   "gbif_total": 477,
-   "guardadas": 381
+   "gbif_total": 488,
+   "guardadas": 389
   },
   "sargo": {
-   "gbif_total": 1047,
-   "guardadas": 798
+   "gbif_total": 1054,
+   "guardadas": 804
   },
   "dorada": {
-   "gbif_total": 417,
-   "guardadas": 368
+   "gbif_total": 423,
+   "guardadas": 373
   },
   "salmonete": {
-   "gbif_total": 840,
-   "guardadas": 624
+   "gbif_total": 855,
+   "guardadas": 635
   },
   "jurel": {
-   "gbif_total": 19,
-   "guardadas": 15
+   "gbif_total": 21,
+   "guardadas": 17
   },
   "caballa": {
-   "gbif_total": 16,
-   "guardadas": 11
+   "gbif_total": 17,
+   "guardadas": 12
   },
   "faneca": {
-   "gbif_total": 45,
-   "guardadas": 43
+   "gbif_total": 46,
+   "guardadas": 44
   },
   "congrio": {
-   "gbif_total": 205,
-   "guardadas": 161
+   "gbif_total": 212,
+   "guardadas": 165
   },
   "pulpo": {
-   "gbif_total": 1718,
-   "guardadas": 1417
+   "gbif_total": 1787,
+   "guardadas": 1463
   },
   "sepia": {
-   "gbif_total": 1143,
-   "guardadas": 812
+   "gbif_total": 1178,
+   "guardadas": 840
   },
   "calamar": {
-   "gbif_total": 27,
-   "guardadas": 18
+   "gbif_total": 28,
+   "guardadas": 19
   },
   "abadejo": {
    "gbif_total": 5,
@@ -56,48 +56,48 @@
    "guardadas": 0
   },
   "lisa": {
-   "gbif_total": 766,
-   "guardadas": 402
+   "gbif_total": 788,
+   "guardadas": 415
   },
   "breca": {
-   "gbif_total": 71,
-   "guardadas": 54
+   "gbif_total": 74,
+   "guardadas": 57
   },
   "lenguado": {
    "gbif_total": 38,
    "guardadas": 36
   },
   "corvina": {
-   "gbif_total": 15,
-   "guardadas": 15
+   "gbif_total": 14,
+   "guardadas": 14
   },
   "denton": {
-   "gbif_total": 153,
-   "guardadas": 123
+   "gbif_total": 156,
+   "guardadas": 124
   },
   "bocinegro": {
-   "gbif_total": 122,
-   "guardadas": 83
+   "gbif_total": 125,
+   "guardadas": 86
   },
   "vieja": {
-   "gbif_total": 703,
-   "guardadas": 201
+   "gbif_total": 777,
+   "guardadas": 248
   },
   "sama": {
    "gbif_total": 6,
    "guardadas": 0
   },
   "chicharro_canario": {
-   "gbif_total": 20,
-   "guardadas": 15
+   "gbif_total": 23,
+   "guardadas": 17
   },
   "salema": {
-   "gbif_total": 1469,
-   "guardadas": 1064
+   "gbif_total": 1508,
+   "guardadas": 1090
   },
   "cabrilla": {
-   "gbif_total": 500,
-   "guardadas": 400
+   "gbif_total": 512,
+   "guardadas": 411
   },
   "rodaballo": {
    "gbif_total": 5,
@@ -108,36 +108,36 @@
    "guardadas": 6
   },
   "cabracho": {
-   "gbif_total": 149,
-   "guardadas": 82
+   "gbif_total": 153,
+   "guardadas": 83
   },
   "rascacio": {
-   "gbif_total": 592,
-   "guardadas": 529
+   "gbif_total": 612,
+   "guardadas": 549
   },
   "maragota": {
-   "gbif_total": 114,
+   "gbif_total": 119,
    "guardadas": 91
   },
   "besugo": {
-   "gbif_total": 7,
+   "gbif_total": 8,
    "guardadas": 1
   },
   "aligote": {
-   "gbif_total": 42,
-   "guardadas": 26
+   "gbif_total": 46,
+   "guardadas": 29
   },
   "mero": {
-   "gbif_total": 884,
-   "guardadas": 587
+   "gbif_total": 901,
+   "guardadas": 594
   },
   "gallo": {
    "gbif_total": 1,
    "guardadas": 0
   },
   "raya": {
-   "gbif_total": 314,
-   "guardadas": 264
+   "gbif_total": 326,
+   "guardadas": 275
   },
   "merluza": {
    "gbif_total": 6,
@@ -148,31 +148,31 @@
    "guardadas": 16
   },
   "chopa": {
-   "gbif_total": 215,
-   "guardadas": 181
+   "gbif_total": 219,
+   "guardadas": 183
   },
   "mojarra": {
-   "gbif_total": 1264,
-   "guardadas": 970
+   "gbif_total": 1288,
+   "guardadas": 987
   },
   "herrera": {
-   "gbif_total": 351,
-   "guardadas": 229
+   "gbif_total": 357,
+   "guardadas": 234
   },
   "raspallon": {
    "gbif_total": 185,
    "guardadas": 150
   },
   "oblada": {
-   "gbif_total": 764,
-   "guardadas": 554
+   "gbif_total": 776,
+   "guardadas": 558
   },
   "sargo_picudo": {
-   "gbif_total": 321,
-   "guardadas": 244
+   "gbif_total": 323,
+   "guardadas": 246
   },
   "pez_limon": {
-   "gbif_total": 143,
+   "gbif_total": 144,
    "guardadas": 99
   },
   "bacoreta": {
@@ -188,16 +188,16 @@
    "guardadas": 2
   },
   "abade": {
-   "gbif_total": 195,
-   "guardadas": 53
+   "gbif_total": 217,
+   "guardadas": 65
   },
   "anjova": {
-   "gbif_total": 27,
-   "guardadas": 14
+   "gbif_total": 29,
+   "guardadas": 15
   },
   "pintarroja": {
-   "gbif_total": 337,
-   "guardadas": 305
+   "gbif_total": 344,
+   "guardadas": 311
   }
  }
 }

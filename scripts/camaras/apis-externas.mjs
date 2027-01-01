@@ -37,7 +37,7 @@ export function ajustarConApis(camara, bruto, { youtube, windy } = {}, ahoraMs =
     if (!e) return { ok: false, motivo: "windy_no_existe" };
     if (e.status && e.status !== "active") return { ok: false, motivo: "windy_inactiva" };
     const t = Date.parse(e.ultima || "");
-    if (Number.isFinite(t) && ahoraMs - t > DIAS_WINDY_CONGELADA * 86400000) return { ok: false, motivo: "windy_congelada" };
+    if (Number.isFinite(t) && ahoraMs - t > DIAS_WINDY_CONGELADA * 86400000) return { ok: false, motivo: "windy_congelada", desde: new Date(t).toISOString() };
     return { ok: true };
   }
   return bruto;

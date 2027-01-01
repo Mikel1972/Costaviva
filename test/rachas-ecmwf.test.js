@@ -137,10 +137,10 @@ test("espacio: bilineal, y en la costa solo con las celdas de mar", () => {
 
 // --- Por pedirDatosMeteo / el proxy ------------------------------------------
 
-test("fuente: las rachas van a ECMWF cuando la atmósfera es la libre", () => {
+test("fuente: las rachas van a ECMWF siempre (nunca Open-Meteo)", () => {
   assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", {}), "ecmwf");
   assert.equal(fuenteDeVariable("forecast", "windspeed_10m", {}), "metno");
-  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { OPEN_METEO_API_KEY: "k" }), "openmeteo");
+  assert.equal(fuenteDeVariable("forecast", "wind_gusts_10m", { OPEN_METEO_API_KEY: "k" }), "ecmwf"); // nunca Open-Meteo
   assert.match(ATRIBUCIONES_HTML.ecmwf, /ECMWF Open Data.*CC BY 4\.0/);
 });
 

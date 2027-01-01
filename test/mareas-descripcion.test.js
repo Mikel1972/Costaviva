@@ -57,16 +57,20 @@ test("/mareas/<spot>: descripción, og y twitter sin horas; título y h1 iguales
   assert.equal(desc(renderizarPagina({ slug: "bakio", nombre: "Bakio", bloques: [], marea: null }, [])), descripcionMarea("Bakio"));
 });
 
-test("congeladas: desde el 2026-12-09 Getxo, Las Palmas, Santander y Santoña ya llevan la descripción sin horas; NZ sigue congelada", () => {
+test("congeladas: Getxo, Las Palmas, Santander y Santoña (desde el 2026-12-09) y NZ (desde el 2026-12-12) ya llevan la descripción sin horas", () => {
   for (const [slug, nombre] of [["getxo", "Getxo (Ereaga)"], ["laspalmas", "Las Palmas"], ["santander", "Santander"], ["santona", "Santoña"]]) {
     assert.equal(descripcionCongelada(`/mareas/${slug}`), false, slug);
     const h = renderizarPagina(spot(slug, nombre), []);
-    assert.match(desc(h), /^Tabla de mareas de .+ hoy y mañana: horas de pleamar y bajamar/, slug);
     assert.doesNotMatch(desc(h), /17:55|23:52/, slug);
+    // Santoña lleva desde el 2026-12-24 título y descripción propios
+    // (medida titulos-gsc-dic, test/titulos-gsc-dic.test.js), también sin horas.
+    if (slug === "santona") { assert.match(titulo(h), /^Mareas Santoña y Noja hoy/); continue; }
+    assert.match(desc(h), /^Tabla de mareas de .+ hoy y mañana: horas de pleamar y bajamar/, slug);
     assert.match(titulo(h), /^Tabla de mareas de .+ hoy y mañana/);
   }
   for (const r of ["/mareas/bakio", "/mareas/getxo2", "/pt/mareas/getxo", "/en/tides/santander"]) assert.equal(descripcionCongelada(r), false, r);
-  for (const r of ["/mareas/nz-leigh", "/pt/mareas/nz-leigh", "/en/tides/nz-kawakawa-bay"]) assert.equal(descripcionCongelada(r), true, r);
+  // mareas-nz-hoy-y-manana acabó el 2026-12-12 (test/mareas-nz-kawakawa.test.js).
+  for (const r of ["/mareas/nz-leigh", "/pt/mareas/nz-leigh", "/en/tides/nz-kawakawa-bay"]) assert.equal(descripcionCongelada(r), false, r);
   // Cada exclusión con su medida y fecha de fin (14 días desde la medida).
   const { medidas } = JSON.parse(leer("datos-robots/seo/medidas.json"));
   for (const x of DESCRIPCION_CONGELADA) {

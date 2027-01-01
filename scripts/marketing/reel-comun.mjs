@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 import { clipsDePeces, siguienteDe } from "./reel-peces.mjs";
+import { leerInformeMusica } from "./musica-ace/aviso.mjs";
 import { apuntarGenerada } from "./calendario.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -36,10 +37,15 @@ export function elegirClip(forzado = "") {
 
 // plantilla/duracion: otra plantilla con el mismo contrato (preparar y
 // fotograma), p. ej. la del reel del acierto (reel-acierto.mjs, 15 s).
-export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION }) {
+// musica: un estilo de reels-datos/musica.py (p. ej. "pesca"); sin él, audio mudo.
+// Con música, pista propia de ACE-Step por reel (id = nombre del MP4) y, si
+// no puede, la sintetizada de ese estilo. Devuelve { musica: informe } para
+// el aviso «Música generada con IA (ACE-Step)» (musica-ace/aviso.mjs).
+export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANTILLA_LISTA, duracion = DURACION, musica = null }) {
   const DURACION = duracion;
   const salida = join(RAIZ_REPO, rutaRelativa);
   mkdirSync(dirname(salida), { recursive: true });
+  let infoMusica = null;
   const dir = mkdtempSync(join(tmpdir(), "reel-lista-"));
   try {
     const durClip = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip.ruta]).toString());
@@ -64,14 +70,24 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
     } finally {
       await navegador.close();
     }
+    let audio = ["-f", "lavfi", "-t", String(DURACION), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"];
+    if (musica) {
+      const wav = join(dir, "musica.wav");
+      const informe = join(dir, "musica.json");
+      execFileSync("python3", ["-I", join(__dirname, "reels-datos", "musica.py"), wav, String(DURACION), "0", musica,
+        "--reel", rutaRelativa.split("/").pop().replace(/\.mp4$/, ""), "--animo", "base"], { stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, MUSICA_INFORME: informe } });
+      infoMusica = leerInformeMusica(informe);
+      audio = ["-i", wav];
+    }
     execFileSync("ffmpeg", ["-v", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "f%04d.png"),
-      "-f", "lavfi", "-t", String(DURACION), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+      ...audio,
       "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-profile:v", "high", "-pix_fmt", "yuv420p",
       "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", salida]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
   console.log(`✓ ${rutaRelativa} (${(statSync(salida).size / 1e6).toFixed(1)} MB)`);
+  return { musica: infoMusica };
 }
 
 // Deja reel-pendiente.json (lo lee publicar-borrador-instagram.mjs), avanza
@@ -82,12 +98,12 @@ export async function montarVideo({ datos, clip, rutaRelativa, plantilla = PLANT
 // va a Nueva Zelanda (reel-acierto.mjs).
 // variante: el gancho usado (A/B del reel del acierto); llega hasta
 // posts-publicados.jsonl y la medida de las 48 h para compararlas.
-export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null }) {
+export function apuntarReel({ tipo, caption, rutaRelativa, baseUrl, fecha, hora, campana, clip, estado, clave, rotacionPropia, sinRotacionPeces = false, mercado = "es", idioma = "es", variante = null, portadaMs = null }) {
   writeFileSync(join(__dirname, "reel-pendiente.json"), JSON.stringify({
     tipo, esReel: true, caption, rutaRelativa, publicUrl: `${baseUrl}/${rutaRelativa}`,
     fecha, hora, dia: new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`)),
     // clip null = reel sin vídeo de gancho (p. ej. el de la tabla, reel-tabla.mjs).
-    campana, mercado, idioma, ...(variante ? { variante } : {}), clip: clip ? { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true } : null,
+    campana, mercado, idioma, ...(variante ? { variante } : {}), ...(Number.isFinite(portadaMs) ? { portadaMs } : {}), clip: clip ? { carpeta: "stock", fichero: clip.fichero, personaIdentificable: clip.licencia.persona_identificable === false ? false : true } : null,
   }, null, 2));
   if (!sinRotacionPeces && clip) {
     const rot = leerJson(RUTA_ROTACION_PECES);

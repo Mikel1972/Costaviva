@@ -47,8 +47,8 @@ name: Fuentes gratuitas (MET Norway, Copernicus) y comparativa
 #               boyas y compara lo archivado con lo medido ->
 #               datos-robots/fuentes/COMPARATIVA.md (commit en main)
 #
-# Desde el 2026-12-05 la app usa por defecto estas fuentes (MET Norway y
-# Copernicus Marine): Open-Meteo solo con OPEN_METEO_API_KEY (plan comercial).
+# La app usa solo estas fuentes (MET Norway, ERA5, ECMWF y Copernicus
+# Marine); nunca Open-Meteo (2026-12-14).
 # Si estas instantáneas faltan o caducan, la web se queda sin ese dato.
 #
 # Activación: los `schedule` solo hacen algo con la variable de repositorio
@@ -123,6 +123,9 @@ jobs:
       - name: Instantánea de MET Norway
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
+          # Florida (2026-12-24, región oculta): atmosfera/us.json solo con la
+          # variable de repositorio USA_ACTIVO = true.
+          USA_ACTIVO: ${{ vars.USA_ACTIVO }}
         run: |
           mkdir -p /tmp/instantanea/atmosfera
           node scripts/fuentes/instantanea-met.mjs /tmp/instantanea/atmosfera/todos.json
@@ -350,6 +353,19 @@ jobs:
         run: |
           node scripts/fuentes/agua-diaria.mjs --spots /tmp/mar-nz/mar/nz/spots.json --region nz --salida /tmp/agua-diaria-nz
           node scripts/fuentes/subir-storage.mjs /tmp/agua-diaria-nz
+      # Florida (EE. UU., 2026-12-24, región OCULTA): mar/us/spots.json solo
+      # con la variable de repositorio USA_ACTIVO = true; apagada, ni se pide.
+      - name: Mar de los spots de Florida (Copernicus GLOBAL)
+        if: ${{ vars.USA_ACTIVO == 'true' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_USERNAME }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_PASSWORD }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/fuentes/puntos.mjs --region us > /tmp/puntos-us.json
+          python -I scripts/fuentes/descargar-ibi.py --region us --puntos /tmp/puntos-us.json --salida /tmp/mar-us
+          node scripts/fuentes/subir-storage.mjs /tmp/mar-us
       - name: Capas de NZ (Copernicus GLOBAL)
         if: ${{ !cancelled() }}
         env:
@@ -370,7 +386,7 @@ jobs:
   comparativa:
     needs: [mar]
     # Corre aunque `mar` se haya saltado (otra hora de cron) o haya fallado:
-    # la comparativa de Open-Meteo frente a MET Norway no depende de él.
+    # la comparativa de MET Norway contra las boyas no depende de él.
     if: >-
       always() && vars.AUTOMATION_PAUSED != 'true' && (
         (github.event_name == 'schedule' && github.event.schedule == '37 6 * * *' && vars.FUENTES_GRATUITAS == 'true') ||
@@ -387,22 +403,29 @@ jobs:
       - name: Archivar pronósticos y comparar con las boyas
         env:
           METNO_CONTACTO: ${{ vars.METNO_CONTACTO }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/comparar-boyas.mjs ambos --dias 14
       # Periodo de la mar de fondo calibrado con las boyas (2026-11-19):
       # functions/_lib/periodo-boyas-datos.js solo cambia si algún cociente
       # se mueve más de un 3 %. Si falla, la comparativa se guarda igual.
       - name: Aprender el periodo de la mar de fondo con las boyas
         continue-on-error: true
-        env:
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
         run: node scripts/fuentes/periodo-boyas.mjs
+      # Módulo del viento (2027-01-01, CAD): benchmark fuera de muestra,
+      # fiabilidad diaria y campeón/aspirante contra los anemómetros de las
+      # boyas (datos-robots/viento/). Sin IA. Solo los domingos (o a mano
+      # con parte=comparativa): ~26 peticiones a Portus, < 10 s. Si falla,
+      # la comparativa se guarda igual.
+      - name: Módulo del viento (domingos)
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%u)" != 7 ] && [ "${{ github.event_name }}" != workflow_dispatch ]; then echo "Hoy no toca (solo los domingos)."; exit 0; fi
+          node scripts/viento/benchmark.mjs
       - name: Guardar la comparativa en el repo
         run: |
           git config user.name "Costaviva (comparativa de fuentes)"
           git config user.email "noreply@anthropic.com"
           HAY=0
-          git add datos-robots/fuentes
+          git add datos-robots/fuentes datos-robots/viento
           if ! git diff --cached --quiet; then git commit -qm "Comparativa de fuentes contra boyas [skip ci]"; HAY=1; fi
           # El periodo va en un commit aparte SIN [skip ci]: tiene que desplegar.
           git add functions/_lib/periodo-boyas-datos.js

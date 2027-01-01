@@ -42,6 +42,15 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/alarma",
   "/grupos.html",
   "/grupos",
+  // Comunidad (2026-12-23): capturas, preguntas y consejos por especie, y su
+  // documento de condiciones (en inglés y portugués, por los prefijos /en/ y /pt/).
+  "/comunidad.html",
+  "/comunidad",
+  "/comunidad-condiciones.html",
+  "/comunidad-condiciones",
+  // Bases legales de Escamas (2026-12-24), es/en/pt.
+  "/escamas-bases.html",
+  "/escamas-bases",
   "/suscripcion.html",
   "/suscripcion",
   // Privacidad de las capturas y de "Comparte tu captura" (2026-10-08).
@@ -50,12 +59,41 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Términos y condiciones de la suscripción (2026-10-11).
   "/terminos.html",
   "/terminos",
+  // Política de cookies (2026-12-17). Las versiones en inglés y portugués
+  // (/en/privacy, /en/terms, /en/cookies, /pt/privacidade, /pt/termos,
+  // /pt/cookies) entran por los prefijos /en/ y /pt/ (enlaces-legales.js).
+  "/cookies.html",
+  "/cookies",
   // Página de entrada de las campañas y de "Invita a un amigo" (2026-10-09).
   "/empieza.html",
   "/empieza",
   // Página para clubes y asociaciones (2026-11-09): nos escriben ellos (LSSI).
   "/clubes.html",
   "/clubes",
+  // Enlace corto de la biografía de Instagram (2026-12-13): /ig redirige a
+  // /empieza con utm_campaign=bio (functions/ig.js).
+  "/ig",
+  // Página de aterrizaje de los reels (2026-12-24): /ig/<especie>[/<zona>]
+  // (prefijo /ig/ de abajo, functions/ig/) redirige a /empieza con la
+  // especie y la zona, y /hoy-especie le da el índice de hoy en JSON.
+  "/hoy-especie",
+  // Bios de las cuentas de Instagram de Nueva Zelanda y Portugal
+  // (2026-12-13): /nz y /pt redirigen a /empieza en inglés y en portugués
+  // (functions/nz.js, functions/pt/index.js). /pt ya estaba en la lista.
+  "/nz",
+  // EE. UU. (Florida, fase 1, 2026-12-24; OCULTO): ficha de especie y sus
+  // datos. Estar aquí solo deja llegar la petición: con USA_ACTIVO apagado el
+  // middleware da 404 (_lib/us/oculto-us.js) y los datos solo responden a un
+  // administrador (functions/us/datos.js). Sin enlaces desde ninguna página
+  // pública ni el sitemap (test/us-oculto.test.js).
+  "/us/species.html",
+  "/us/species",
+  "/us/datos",
+  // «Vacía el mar» (2026-12-12, prototipo): relieve 3D compartible, una
+  // página por zona (/vacia-el-mar/<zona>, /en/drain-the-sea/<zona>, prefijos
+  // de abajo). /vacia-el-mar a secas redirige (functions/vacia-el-mar/).
+  // Sus datos y three.js van bajo /assets/ (ya público).
+  "/vacia-el-mar",
   // admin.html no es secreto: su seguridad real está en Supabase
   // (es_admin() y las funciones security definer), no en ocultar la URL.
   "/admin.html",
@@ -111,6 +149,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   // Invitaciones con descuento (2026-10-08): admin-invitaciones exige
   // es_admin() en el servidor; canjear-invitacion, la sesión del invitado.
   "/admin-invitaciones",
+  // Cuadro de números de arriba de admin.html (2026-12-17): exige es_admin()
+  // en el servidor antes de leer con service_role; solo devuelve recuentos.
+  "/admin-resumen",
   "/canjear-invitacion",
   "/regalo-black-friday", // Black Friday 2x1 (2026-11-19)
   "/stripe-webhook",
@@ -119,8 +160,31 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/avisar-renovacion-bizum", // aviso del año con Bizum (2026-11-25), X-Cron-Secret
   "/avisar-mar-bueno", // aviso de mar bueno (2026-12-01), X-Cron-Secret
   "/baja-mar-bueno", // baja en un clic del aviso de mar bueno: solo apaga, con token
+  "/avisar-finde", // «El mar de tu finde» (2026-12-24), X-Cron-Secret
+  "/baja-finde", // baja en un clic del email del finde: solo apaga, con token
+  "/push-clave", // clave PÚBLICA de VAPID de las notificaciones (2026-12-24)
+  "/recordar-confirmacion", // recordatorio a las altas por email sin confirmar (2026-12-22), X-Cron-Secret
   "/avisar-consejos-prueba", // consejos de la prueba, días 3 y 10 (2026-12-02), X-Cron-Secret
   "/baja-consejos-prueba", // baja en un clic de esos consejos: solo apaga, con token
+  "/spot-gratis", // enlace de un clic del email del spot gratis (2026-12-24): token aleatorio
+  "/baja-spot-gratis", // baja en un clic del recordatorio de los 30 días del spot gratis: solo apaga
+  "/spot-gratis-ofrecer", // nuevo plan gratis (2027-01-03): exige la sesión; solo marca la oferta de su cuenta
+  "/spot-gratis-envio-unico", // envío único de la oferta del spot gratis: X-Cron-Secret, solo a mano
+  "/mar-bueno-si", // botón del email de bienvenida (2026-12-24): token aleatorio; GET solo enseña, POST con «Sí, avisadme»
+  "/novedades-envio-unico", // envío único del email de novedades (2026-12-24): X-Cron-Secret, solo a mano
+  "/novedades-2027-envio", // email «Costaviva 2027» (2027-01): X-Cron-Secret, solo a mano
+  "/dato-spot-envio-unico", // envío único de «El dato de tu spot» (2026-12-25): X-Cron-Secret, solo a mano
+  "/baja-novedades", // baja en un clic del email de novedades: solo apaga, enlace firmado
+  "/origen-alta", // fuente del alta con Google (2026-12-24): sesión del usuario, solo su fila de origen_altas «desconocido»
+  "/avisar-temporal", // email del aviso de temporal (2026-12-17), X-Cron-Secret
+  "/baja-temporal", // baja en un clic de los avisos de temporal: solo apaga, con token
+  "/comunidad-publicar", // publicar en la Comunidad: sesión del usuario
+  "/comunidad-denunciar", // botón «Denunciar»: sesión del usuario
+  "/especie-nueva", // «¿Falta tu especie? Envíanosla»: sesión del usuario (2026-12-24)
+  "/comunidad-moderar", // Publicar/Rechazar del email de moderación: token de un solo dueño
+  "/escamas", // Escamas (2026-12-24): solo dice si está encendido
+  "/escamas-calcular", // cálculo programado de Escamas, X-Cron-Secret
+  "/escamas-conceder", // «Conceder»/«Rechazar» del email de premios a Mikel: token de un solo premio
   "/registrar-presion",
   "/registrar-turbidez",
   "/registrar-estado-camaras",
@@ -137,9 +201,9 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/aprende",
   // Nueva Zelanda en inglés (functions/en/index.js redirige a /en/spots).
   "/en",
-  // Portugués (functions/pt/index.js redirige a /pt/spots/region/portugal).
+  // Portugués: /pt es el enlace de la bio de Instagram de Portugal (functions/pt/index.js, 2026-12-13).
   "/pt",
-  // Proxy de Open-Meteo para el navegador (functions/meteo/[api].js). Rutas
+  // Proxy de datos meteorológicos para el navegador (functions/meteo/[api].js). Rutas
   // exactas, no el prefijo /meteo/: solo existen estas dos APIs.
   "/meteo/forecast",
   "/meteo/marine",
@@ -166,7 +230,8 @@ const ARCHIVOS_PUBLICOS = new Set([
 //   /pt/      — páginas públicas en portugués (2026-10-11): spots y mareas de
 //               Portugal y especies (functions/pt/...). /pt a secas redirige.
 //   /aprende/ — centro de formación (2026-11-20, functions/aprende/).
-const PREFIJOS_PUBLICOS = ["/assets/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/"];
+//   /vacia-el-mar/ — «Vacía el mar» por zona (2026-12-12, estáticas).
+const PREFIJOS_PUBLICOS = ["/assets/", "/fg/", "/webcam/", "/mareas/", "/spots/", "/especies/", "/aprende/", "/en/", "/pt/", "/vacia-el-mar/", "/ig/"];
 
 export function esRutaPermitida(pathname) {
   if (ARCHIVOS_PUBLICOS.has(pathname)) return true;

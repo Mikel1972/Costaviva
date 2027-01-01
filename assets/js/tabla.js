@@ -26,9 +26,12 @@
 
 import { serieHoraria } from "./planificador.js";
 import { claseCelda } from "./tabla-escalas.js";
+import "./indice-mar.js";
 import { esSimulacion, diasDeAntelacion, fechasSimuladas, valorSimulado } from "./simulaciones.js";
 import { estadoCamaraSpot } from "./camaras-externas.js";
 import { enMarAbierto, fuenteDeDatos } from "./mar-abierto.js";
+import "./caudal-nivel.js";
+import "../datos/caudal-normal.js";
 
 export { enMarAbierto, fuenteDeDatos };
 
@@ -202,17 +205,18 @@ export function nivelCelda(id, valor, { modalidad = "costa" } = {}) {
   return claseCelda(id, c, { modalidad });
 }
 
-// Índice de mar: copia de indiceMar() de index.html (oleaje + viento +
-// ángulo entre ambos; más alto = mar más movido). test/tabla.test.js
-// comprueba que index.html sigue con la misma fórmula.
-export function indiceMar(ola, viento, dirOla, dirViento) {
-  if (![ola, viento].every((x) => Number.isFinite(x))) return null;
-  const alturaNorm = Math.min(ola / 1.2, 1);
-  const vientoNorm = Math.min(viento / 30, 1);
-  const go = Number.isFinite(dirOla) ? dirOla : 0, gv = Number.isFinite(dirViento) ? dirViento : 0;
-  const diffRad = (((go - gv + 540) % 360) - 180) * (Math.PI / 180);
-  const factorOposicion = (1 - Math.cos(diffRad)) / 2;
-  return Math.round(Math.min(100, alturaNorm * 40 + vientoNorm * 35 + factorOposicion * 25));
+// Índice de mar de una hora de la serie (assets/js/indice-mar.js, la misma
+// fórmula que el mapa; 0 = no salgas, 100 = perfecta). La ola de la orilla
+// solo si es fiable (h.orillaFiable, planificador.js serieHoraria); si no,
+// la de mar abierto.
+export function indiceMar(h) {
+  if (!h) return null;
+  const ola = h.orillaFiable === false && Number.isFinite(h.olaMarAbierto) ? h.olaMarAbierto : h.ola;
+  return globalThis.IndiceMar.calcular({
+    ola, olaReferencia: Number.isFinite(h.olaMarAbierto) ? h.olaMarAbierto : ola,
+    periodo: h.periodo, fondoAltura: h.fondoAltura, fondoPeriodo: h.fondoPeriodo,
+    viento: h.viento, dirOla: h.dirOla, dirViento: h.vientoDir,
+  });
 }
 
 // Corrección por cámara: copia de factorCamara() y horasEntreLocales() de
@@ -319,11 +323,14 @@ export function camaraReciente(oleajeCamara, { ahoraMs = Date.now(), cfg = CONFI
 // (`camaras` de /prevision, clave = slug) comprobada hace ≤
 // camara_estado_max_h. Sin el estado de las cámaras: nada.
 // ---------------------------------------------------------------------------
+export function camaraPropiaViva(slug, camaras, { ahoraMs = Date.now(), cfg = CONFIG_TABLA } = {}) {
+  const p = slug && camaras ? camaras[slug] : null;
+  const edad = p?.comprobadoEn ? (ahoraMs - Date.parse(p.comprobadoEn)) / 3600e3 : Infinity;
+  return !!p && !p.sinSenal && edad <= cfg.camara_estado_max_h;
+}
 export function camaraEnVivo(slug, camaras, { ahoraMs = Date.now(), cfg = CONFIG_TABLA } = {}) {
   if (!slug || !camaras || !Object.keys(camaras).length) return false;
-  const p = camaras[slug];
-  const edad = p?.comprobadoEn ? (ahoraMs - Date.parse(p.comprobadoEn)) / 3600e3 : Infinity;
-  const propia = !!p && !p.sinSenal && edad <= cfg.camara_estado_max_h;
+  const propia = camaraPropiaViva(slug, camaras, { ahoraMs, cfg });
   try { return estadoCamaraSpot(slug, propia, camaras) === "verde"; } catch { return false; }
 }
 
@@ -508,7 +515,7 @@ export function celdas(columnas, horas, { medidas = {}, notas = {}, diarios = {}
     return {
       hora: c.hora, modelo: true,
       indice: n?.nota ?? null, especie: n?.especie ?? null,
-      mar: indiceMar(h.ola, h.viento, h.dirOla, h.vientoDir),
+      mar: indiceMar(h),
       ola: h.ola, olaAbierto: h.olaMarAbierto, periodo: h.periodo, dirOla: h.dirOla,
       fondo: h.fondoAltura, fondoPeriodo: h.fondoPeriodo, fondoDir: h.fondoDir,
       viento: h.viento, rachas, dirViento: h.vientoDir,
@@ -571,10 +578,11 @@ export const rumbo16 = (g) => (Number.isFinite(g) ? RUMBOS[Math.round((((g % 360
 
 // Río más cercano a un lugar: el de rios.json cuyo spot de costa es este
 // lugar, o cuya desembocadura (último punto) está a ≤ maxKm. Con el caudal
-// real de /prevision (`caudales[slugCaudal]`) y sus umbrales oficiales:
-// { rio, caudal, nivel: "bajo"|"normal"|"alto"|null, km }. Sin caudal real,
-// null (no se inventa).
-export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
+// real de /prevision (`caudales[slugCaudal]`), clasificado con
+// assets/js/caudal-nivel.js (frente al caudal normal histórico del mes y sus
+// niveles oficiales): { rio, caudal, nivel: "bajo"|"normal"|"alto"|null, grado,
+// veces_base, umbralOficial, km }. Sin caudal real, null (no se inventa).
+export function rioDeLugar(rios, caudales, lugar, maxKm = 8, { fecha = null } = {}) {
   let mejor = null;
   for (const r of rios || []) {
     const boca = r.puntos?.[r.puntos.length - 1];
@@ -584,9 +592,10 @@ export function rioDeLugar(rios, caudales, lugar, maxKm = 8) {
       const c = p.slugCaudal ? caudales?.[p.slugCaudal] : null;
       const caudal = c && !c.error ? c.caudal ?? c.valor ?? null : null;
       if (!Number.isFinite(caudal)) continue;
-      const bajo = c.umbralBajo ?? null, alto = c.umbralAlto ?? null;
-      const nivel = bajo == null || alto == null ? null : caudal < bajo ? "bajo" : caudal < alto ? "normal" : "alto";
-      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel, km: +km.toFixed(1), estacion: c.estacion || null };
+      const alto = c.umbralAlto ?? null;
+      const k = globalThis.CaudalNivel.clasificar({ ...c, caudal }, { clave: p.slugCaudal, fecha });
+      const umbralOficial = k.oficial === "alarma" ? alto : k.oficial === "aviso" ? c.umbralBajo ?? null : null;
+      if (!mejor || km < mejor.km) mejor = { rio: r.rio, caudal: +caudal.toFixed(1), nivel: k.nivel, grado: k.grado, veces_base: k.veces, km: +km.toFixed(1), estacion: c.estacion || null, umbralAlto: alto, umbralOficial };
       break;
     }
   }

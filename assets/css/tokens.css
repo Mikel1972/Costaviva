@@ -39,6 +39,8 @@
   --malo-fondo: #F9CDCA;
   --malo-texto: #5A0B0B;
   --malo-borde: #E0948D;
+  --nosalgas-fondo: #E6D6FC;
+  --nosalgas-texto: #2E0D5C;
   --ok: #157A3A;
   --ok-solido: #157A3A;
   --peligro: #B42318;
@@ -50,10 +52,13 @@
   --nota-bueno: #35C97A;
   --nota-medio: #F7BE25;
   --nota-malo: #F7887B;
+  --nota-nosalgas: #BF94FF;
   --nota-sd: #C9D4F0;
   --sobre-nota: #0A1745;
   --pasada: #E3E7F1;
   --foco: #1636B0;
+  --cta-destacada: #FFFFFF;
+  --sobre-cta-destacada: #0F2A8F;
   --sombra-tarjeta: 0 4px 14px rgba(10, 23, 69, 0.18);
   color-scheme: light;
 }
@@ -86,6 +91,8 @@
     --malo-fondo: #5F1619;
     --malo-texto: #FFE1DE;
     --malo-borde: #A2474A;
+    --nosalgas-fondo: #3A1C66;
+    --nosalgas-texto: #F1E6FF;
     --ok: #6EDB9C;
     --ok-solido: #157A3A;
     --peligro: #FF9A8F;
@@ -97,10 +104,13 @@
     --nota-bueno: #35C97A;
     --nota-medio: #F7BE25;
     --nota-malo: #F7887B;
+    --nota-nosalgas: #BF94FF;
     --nota-sd: #97A5D2;
     --sobre-nota: #060C26;
     --pasada: #111B44;
     --foco: #9DB4FF;
+    --cta-destacada: #FFFFFF;
+    --sobre-cta-destacada: #091A66;
     --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
@@ -133,6 +143,8 @@
   --malo-fondo: #5F1619;
   --malo-texto: #FFE1DE;
   --malo-borde: #A2474A;
+  --nosalgas-fondo: #3A1C66;
+  --nosalgas-texto: #F1E6FF;
   --ok: #6EDB9C;
   --ok-solido: #157A3A;
   --peligro: #FF9A8F;
@@ -144,10 +156,13 @@
   --nota-bueno: #35C97A;
   --nota-medio: #F7BE25;
   --nota-malo: #F7887B;
+  --nota-nosalgas: #BF94FF;
   --nota-sd: #97A5D2;
   --sobre-nota: #060C26;
   --pasada: #111B44;
   --foco: #9DB4FF;
+  --cta-destacada: #FFFFFF;
+  --sobre-cta-destacada: #091A66;
   --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
@@ -168,6 +183,9 @@
   --nivel-bueno: var(--nota-bueno);
   --nivel-medio: var(--nota-medio);
   --nivel-malo: var(--nota-malo);
+  /* «No salgas» del índice de mar (2026-12-23, 0-19): violeta, más allá
+     del coral de «mala». */
+  --nivel-nosalgas: var(--nota-nosalgas);
   --nivel-sd: var(--nota-sd);
   --ok-texto: var(--bueno-texto);
   --ok-fondo: var(--bueno-fondo);

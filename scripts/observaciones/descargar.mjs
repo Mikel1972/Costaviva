@@ -31,22 +31,24 @@
 // Uso:
 //   node scripts/observaciones/descargar.mjs [--desde 2025] [--hasta 2026]
 //        [--salida datos-robots/observaciones] [--sin-condiciones]
-//        [--max-open-meteo 150]
+//        [--max-era5 150]
 // Variables: OBSERVACIONES_CONTACTO (User-Agent; por defecto el de
-// METNO_CONTACTO o datos@costaviva.org), OPEN_METEO_API_KEY (sin ella NO se
-// cruza con Open-Meteo: el plan gratuito es solo no comercial),
-// FUENTES_GRATUITAS_URL (instantáneas de Copernicus, opcional).
+// METNO_CONTACTO o datos@costaviva.org), FUENTES_GRATUITAS_URL (instantáneas
+// de Copernicus y ERA5, opcional). Condiciones: mar de Copernicus IBI (~10
+// días atrás) y atmósfera de ERA5 (~30 días, functions/_lib/fuentes.js).
+// Nunca Open-Meteo (2026-12-14): las condiciones antiguas que venían de allí
+// se borran de las filas al pasar.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
-  construirMapaEspecies, patronesDeEspecie, filaDesdeGbif, valorEnSerie, valorOpenMeteo,
+  construirMapaEspecies, patronesDeEspecie, filaDesdeGbif, valorEnSerie, valorHorario,
   DATASET_INATURALIST,
 } from "./lib.mjs";
 import { regionPorCoordenadas } from "../../assets/js/ventana-actividad.js";
 // Solo España/Portugal (SPOTS_ES): la fuente de este script es europea; Nueva Zelanda (activa desde 2026-10-11) no entra.
 import { SPOTS_ES as SPOTS } from "../../functions/prevision.js";
-import { pedirOpenMeteo, claveOpenMeteo, ATRIBUCION_OPEN_METEO } from "../../functions/_lib/open-meteo.js";
+import { pedirDatosMeteo, ATRIBUCIONES } from "../../functions/_lib/fuentes.js";
 import { leerInstantanea } from "../../functions/_lib/instantaneas.js";
 import { ATRIBUCION_COPERNICUS, DOIS_COPERNICUS } from "../../functions/_lib/copernicus-mar.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
@@ -61,14 +63,14 @@ const MAX_OFFSET = 9000;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function args(argv) {
-  const a = { desde: null, hasta: null, salida: "datos-robots/observaciones", condiciones: true, maxOM: 150 };
+  const a = { desde: null, hasta: null, salida: "datos-robots/observaciones", condiciones: true, maxEra5: 150 };
   for (let i = 2; i < argv.length; i++) {
     const k = argv[i];
     if (k === "--desde") a.desde = Number(argv[++i]);
     else if (k === "--hasta") a.hasta = Number(argv[++i]);
     else if (k === "--salida") a.salida = argv[++i];
     else if (k === "--sin-condiciones") a.condiciones = false;
-    else if (k === "--max-open-meteo") a.maxOM = Number(argv[++i]);
+    else if (k === "--max-era5") a.maxEra5 = Number(argv[++i]);
   }
   const ahora = new Date().getUTCFullYear();
   a.hasta = a.hasta || ahora;
@@ -184,65 +186,52 @@ async function condicionesCopernicus(filas) {
   return n;
 }
 
-async function condicionesOpenMeteo(filas, maxLlamadas) {
-  const apiKey = claveOpenMeteo(process.env);
-  if (!apiKey) {
-    console.log("Open-Meteo: sin OPEN_METEO_API_KEY -> no se cruza (el plan gratuito es solo no comercial).");
-    return 0;
-  }
+// Atmósfera de ERA5 (fuentes.js; bucket pasado/, ~30 días atrás, ~6 días
+// de retraso). Se añade a lo que haya puesto Copernicus (mar) en la misma
+// fila. Una petición por spot y día (UNA coordenada, pocos ficheros).
+export const DIAS_ERA5 = 30;
+async function condicionesEra5(filas, maxLlamadas) {
   const spots = new Map(SPOTS.map((s) => [s.slug, s]));
-  // Agrupar por spot y mes: una petición por grupo y API.
+  const limite = new Date(Date.now() - DIAS_ERA5 * 86400000).toISOString().slice(0, 10);
   const grupos = new Map();
   for (const f of filas) {
-    if (f.c) continue;
-    const k = `${f.spot}|${f.f.slice(0, 7)}`;
+    if (f.c?.presion_hpa !== undefined || f.f < limite) continue;
+    const k = `${f.spot}|${f.f}`;
     (grupos.get(k) || grupos.set(k, []).get(k)).push(f);
   }
-  let llamadas = 0;
-  let n = 0;
+  let llamadas = 0, n = 0;
   for (const [k, lista] of grupos) {
-    if (llamadas + 2 > maxLlamadas) { console.log(`Open-Meteo: tope de ${maxLlamadas} llamadas; quedan grupos para la próxima semana.`); break; }
+    if (llamadas >= maxLlamadas) { console.log(`ERA5: tope de ${maxLlamadas} llamadas; quedan grupos para la próxima semana.`); break; }
     const s = spots.get(k.split("|")[0]);
     if (!s) continue;
-    const fechas = lista.map((f) => f.f).sort();
+    const fecha = lista[0].f;
     // Un día antes para la tendencia de presión de 3 h a primera hora.
-    const ini = new Date(Date.parse(fechas[0]) - 86400000).toISOString().slice(0, 10);
-    const fin = fechas[fechas.length - 1];
-    const comun = { latitude: s.lat, longitude: s.lon, start_date: ini, end_date: fin, timezone: "GMT" };
-    let atm = null;
-    let mar = null;
+    const ini = new Date(Date.parse(fecha) - 86400000).toISOString().slice(0, 10);
+    let h = null;
     try {
-      atm = await pedirOpenMeteo("archive", { ...comun, hourly: "pressure_msl,wind_speed_10m,wind_direction_10m,temperature_2m,cloud_cover,precipitation" }, { apiKey });
-    } catch (e) { console.log(`Open-Meteo archive ${k}: ${e.message}`); }
+      const atm = await pedirDatosMeteo("forecast", `latitude=${s.lat}&longitude=${s.lon}&start_date=${ini}&end_date=${fecha}&timezone=GMT&hourly=pressure_msl,wind_speed_10m,wind_direction_10m,temperature_2m,cloud_cover,precipitation&wind_speed_unit=kmh`, { env: process.env });
+      h = atm?.hourly;
+    } catch (e) { console.log(`ERA5 ${k}: ${e.message}`); }
     llamadas++;
-    try {
-      mar = await pedirOpenMeteo("marine", { ...comun, hourly: "wave_height,wave_period,sea_surface_temperature" }, { apiKey });
-    } catch (e) { console.log(`Open-Meteo marine ${k}: ${e.message}`); }
-    llamadas++;
-    await espera(300);
     for (const f of lista) {
-      const h = atm?.hourly;
-      const pres = valorOpenMeteo(h, "pressure_msl", f.f, f.h);
+      const pres = valorHorario(h, "pressure_msl", f.f, f.h);
       let tend = null;
       if (f.h != null && pres != null) {
         const ant = new Date(Date.parse(`${f.f}T${String(f.h).padStart(2, "0")}:00:00Z`) - 3 * 3600000);
-        const p3 = valorOpenMeteo(h, "pressure_msl", ant.toISOString().slice(0, 10), ant.getUTCHours());
+        const p3 = valorHorario(h, "pressure_msl", ant.toISOString().slice(0, 10), ant.getUTCHours());
         if (p3 != null) tend = Math.round((pres - p3) * 10) / 10;
       }
       const c = {
         presion_hpa: pres,
         presion_tend_3h: tend,
-        viento_kmh: valorOpenMeteo(h, "wind_speed_10m", f.f, f.h),
-        viento_dir: f.h != null ? valorOpenMeteo(h, "wind_direction_10m", f.f, f.h) : null,
-        temp_aire_c: valorOpenMeteo(h, "temperature_2m", f.f, f.h),
-        nubes_pct: valorOpenMeteo(h, "cloud_cover", f.f, f.h),
-        lluvia_mm: valorOpenMeteo(h, "precipitation", f.f, f.h),
-        ola_m: valorOpenMeteo(mar?.hourly, "wave_height", f.f, f.h),
-        periodo_s: valorOpenMeteo(mar?.hourly, "wave_period", f.f, f.h),
-        sst_c: valorOpenMeteo(mar?.hourly, "sea_surface_temperature", f.f, f.h),
+        viento_kmh: valorHorario(h, "wind_speed_10m", f.f, f.h),
+        viento_dir: f.h != null ? valorHorario(h, "wind_direction_10m", f.f, f.h) : null,
+        temp_aire_c: valorHorario(h, "temperature_2m", f.f, f.h),
+        nubes_pct: valorHorario(h, "cloud_cover", f.f, f.h),
+        lluvia_mm: valorHorario(h, "precipitation", f.f, f.h),
       };
       if (Object.values(c).every((v) => v == null)) continue;
-      f.c = { ...c, fuente: "open-meteo" };
+      f.c = { ...(f.c || {}), ...c, fuente: f.c?.fuente ? `${f.c.fuente}+era5` : "era5" };
       n++;
     }
   }
@@ -303,12 +292,13 @@ async function main() {
       const previo = leerPrevio(ruta);
       const lista = [...filas[uso].values()].sort((x, y) => (x.f + x.id).localeCompare(y.f + y.id));
       // Conservar las condiciones ya calculadas en semanas anteriores.
-      const previas = new Map((previo?.filas || []).map((f) => [f.id, f.c]));
+      // Las que salieron de Open-Meteo (hasta el 2026-12-14) se borran.
+      const previas = new Map((previo?.filas || []).filter((f) => !String(f.c?.fuente || "").includes("open-meteo")).map((f) => [f.id, f.c]));
       for (const f of lista) if (previas.get(f.id)) f.c = previas.get(f.id);
       if (a.condiciones && uso === "comercial") {
         const nc = await condicionesCopernicus(lista);
-        const no = await condicionesOpenMeteo(lista, a.maxOM);
-        console.log(`${anio}: condiciones nuevas — Copernicus ${nc}, Open-Meteo ${no}.`);
+        const ne = await condicionesEra5(lista, a.maxEra5);
+        console.log(`${anio}: condiciones nuevas — Copernicus ${nc}, ERA5 ${ne}.`);
       }
       // Sin cambios en las filas -> no se reescribe (ni cambia generado_en):
       // así el commit semanal solo trae lo nuevo.
@@ -322,7 +312,7 @@ async function main() {
         fuente: "GBIF.org occurrence search API (incluye iNaturalist Research-grade Observations)",
         condiciones_fuentes: {
           "copernicus-ibi": `${ATRIBUCION_COPERNICUS} (${DOIS_COPERNICUS.join(", ")})`,
-          "open-meteo": ATRIBUCION_OPEN_METEO,
+          era5: ATRIBUCIONES.era5,
         },
         n: lista.length,
       }, lista));

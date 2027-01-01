@@ -6,9 +6,9 @@
 <!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="grupos.titulo_pagina">Grupos — Costaviva</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -79,6 +79,13 @@
   }
 
   .actividad-compartida { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+  /* Muro del grupo: reacciones (2027-01-01). */
+  .reaccion-fila { margin-top: 4px; }
+  .reaccion-btn { min-height: 32px; min-width: 44px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 13px; cursor: pointer; }
+  .reaccion-btn[aria-pressed="true"] { background: var(--acento-suave, #FFF4CC); border-color: var(--acento, #F2B705); font-weight: 700; }
+  .reaccion-btn:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+  .reaccion-cuenta { font-size: 11.5px; color: var(--tinta-3); }
+  .reaccion-aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 4000; margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--tinta); color: var(--superficie); font-size: 13px; }
   .actividad-compartida h3 { font-size: 11px; color: var(--tinta-3); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; }
   .fila-actividad { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
   .fila-actividad:last-child { border-bottom: none; }
@@ -117,7 +124,7 @@
   <a href="/" class="enlace-marca" aria-label="Costaviva, ir al mapa" data-i18n-aria-label="comun.ir_al_mapa"><svg class="marca-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="marca-fondo" cx="20" cy="20" r="19"/><path class="marca-pez" d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z"/><path class="marca-pez" d="M27.5 17l6-4.5v9z"/><circle class="marca-ojo" cx="13.5" cy="16" r="1.4"/><path class="marca-ola" d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0"/></svg></a>
   <div class="titulos">
     <h1 data-i18n="grupos.titulo">👥 Grupos</h1>
-    <p data-i18n="grupos.subtitulo">Comparte ubicaciones, capturas y calendario con tu cuadrilla — nadie tiene más permisos que nadie.</p>
+    <p data-i18n="grupos.subtitulo">Comparte ubicaciones, capturas y calendario con tus amigos — nadie tiene más permisos que nadie.</p>
   </div>
   <a id="enlaceAdmin" class="cuenta-menu-btn" href="/admin.html" title="Admin" aria-label="Administración" style="display:none;" data-i18n-aria-label="comun.administracion" data-i18n-title="comun.admin">⚙️</a>
   <div class="cuenta-menu-wrap">
@@ -147,7 +154,7 @@
 
   <div class="seccion">
     <h2 data-i18n="grupos.unirse">Unirse a un grupo</h2>
-    <p class="explicacion" data-i18n="grupos.unirse_explica">Pega aquí el código o enlace de invitación que te ha pasado alguien de tu cuadrilla.</p>
+    <p class="explicacion" data-i18n="grupos.unirse_explica">Pega aquí el código o enlace de invitación que te ha pasado alguno de tus amigos.</p>
     <label for="codigoUnirse" data-i18n="grupos.codigo">Código de invitación</label>
     <input type="text" id="codigoUnirse" placeholder="ej. AB12CD34" data-i18n-placeholder="grupos.ej_codigo" />
     <button class="principal" id="btnUnirse" data-i18n="grupos.unirme">Unirme</button>
@@ -157,7 +164,7 @@
   <div class="seccion">
     <h2 data-i18n="grupos.crear_titulo">Crear un grupo</h2>
     <label for="nombreGrupo" data-i18n="grupos.nombre_grupo">Nombre del grupo</label>
-    <input type="text" id="nombreGrupo" placeholder="ej. Cuadrilla Mundaka" maxlength="60" data-i18n-placeholder="grupos.ej_nombre" />
+    <input type="text" id="nombreGrupo" placeholder="ej. Amigos de Mundaka" maxlength="60" data-i18n-placeholder="grupos.ej_nombre" />
     <button class="principal" id="btnCrearGrupo" data-i18n="grupos.crear">Crear grupo</button>
     <div class="mensaje" id="mensajeCrearGrupo"></div>
   </div>
@@ -176,13 +183,17 @@
   <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
   <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
   <a href="/grupos.html" class="activa"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg><span class="punto-novedades-grupos" id="puntoNovedadesGrupos" hidden></span></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+  <a href="/comunidad"><span class="icono"><svg class="ico-comunidad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8 12.2c1.6-2 4.6-2 6.5 0-1.9 2-4.9 2-6.5 0z"/><path d="M14.5 12.2l2-1.4v2.8z"/></svg><span class="globo-comunidad" data-globo-comunidad hidden></span></span><span data-i18n="comun.tab.comunidad">Comunidad</span></a>
 </nav>
+<script type="module" src="/assets/js/comunidad-globo.js"></script>
 
 <script src="/assets/js/errores.js"></script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+import * as Muro from "/assets/js/muro-grupo.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: sesionInicial } = await supabase.auth.getSession();
@@ -202,23 +213,9 @@ async function registrarEvento(tipo, detalle) {
   } catch (e) { /* nunca debe romper la interacción del usuario */ }
 }
 
-// Página solo Premium (cobro, 2026-10-11): con la prueba de 14 días o con
-// Premium (regional o Mundial) se entra; en el plan gratuito, a la página de
-// planes (con_acceso = tiene Premium en alguna región) —
-// mi_estado_suscripcion() ya resuelve el bypass del admin en el
-// servidor. Fallo silencioso a propósito si la RPC falla (red, error
-// devuelto, o una excepción real) — try/catch explícito porque un
-// throw sin capturar aquí dejaría "Comprobando acceso…" colgado.
-try {
-  const { data: estadoSuscripcion, error: errorSuscripcion } = await supabase.rpc("mi_estado_suscripcion");
-  if (!errorSuscripcion && estadoSuscripcion && estadoSuscripcion.con_acceso === false) {
-    window.location.href = "/suscripcion.html";
-    throw new Error("sin suscripción activa");
-  }
-} catch (e) {
-  if (e.message === "sin suscripción activa") throw e;
-  console.error("mi_estado_suscripcion falló, se deja pasar:", e);
-}
+// Los grupos y su muro: en todos los planes, también en el gratuito (nuevo plan
+// gratis, 2027-01-03, Mikel: «sí»). Antes aquí había un muro de pago que
+// mandaba a /suscripcion; la RLS nunca miró el plan.
 
 window.quitarPantallaInicio();
 // Icono del panel de administrador: lo decide el servidor (RPC es_admin(),
@@ -229,7 +226,7 @@ supabase.rpc("es_admin").then(({ data: esAdm, error: errAdm }) => {
 }).catch(() => { /* sin icono */ });
 
 document.getElementById("btnMiSuscripcion").addEventListener("click", () => {
-  window.location.href = "/suscripcion.html";
+  window.location.href = "/suscripcion.html?desde=menu";
 });
 
 document.getElementById("btnCerrarSesion").addEventListener("click", async (e) => {
@@ -344,11 +341,74 @@ function fechaGrupo(f) {
   return /^\d{4}-\d{2}-\d{2}$/.test(String(f)) ? I18n.fechaNumerica(`${f}T00:00`) : (f ? I18n.fechaNumerica(f) : "");
 }
 
+// Reacciones del muro (2027-01-01): un «👏» por persona y captura en cada
+// grupo (reacciones_captura_grupo, RLS: solo miembros y solo capturas que
+// siguen compartidas). Si la tabla aún no existe, el muro sale sin botones.
+const reaccionesPorGrupo = new Map();
+
+function reaccionHTML(c, grupoId) {
+  const info = reaccionesPorGrupo.get(grupoId);
+  if (!info?.disponible || !c?.id) return "";
+  const r = info.mapa.get(c.id) || { n: 0, mia: false };
+  const cuenta = r.n ? I18n.t("grupos.reaccion.n", { n: r.n }) : "";
+  if (!Muro.puedeReaccionar(c, usuario.id, true)) {
+    return cuenta ? `<div class="reaccion-fila"><span class="reaccion-cuenta">👏 ${esc(cuenta)}</span></div>` : "";
+  }
+  return `<div class="reaccion-fila"><button type="button" class="reaccion-btn" data-captura="${esc(c.id)}" aria-pressed="${r.mia}" aria-label="${esc(I18n.t(r.mia ? "grupos.reaccion.quitar" : "grupos.reaccion.dar", { autor: c.autor_nombre || "" }))}">👏${r.n ? ` <span>${esc(String(r.n))}</span>` : ""}</button></div>`;
+}
+
+async function cargarReacciones(grupoId) {
+  const { data, error } = await supabase.from("reacciones_captura_grupo").select("captura_id, user_id").eq("grupo_id", grupoId);
+  reaccionesPorGrupo.set(grupoId, error
+    ? { disponible: false, mapa: new Map(), falta: Muro.tablaFalta(error) }
+    : { disponible: true, mapa: Muro.contarReacciones(data, usuario.id) });
+}
+
+// Un clic en 👏: se pinta al momento y se deshace si el servidor dice que no.
+function activarReacciones(zonaEl, grupoId) {
+  zonaEl.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".reaccion-btn");
+    if (!btn || btn.disabled) return;
+    const info = reaccionesPorGrupo.get(grupoId);
+    if (!info?.disponible) return;
+    const capturaId = btn.dataset.captura;
+    const { operacion, antes } = Muro.alternar(info.mapa, capturaId);
+    const pintar = () => {
+      const r = info.mapa.get(capturaId) || { n: 0, mia: false };
+      btn.setAttribute("aria-pressed", String(r.mia));
+      btn.innerHTML = `👏${r.n ? ` <span>${esc(String(r.n))}</span>` : ""}`;
+    };
+    pintar();
+    btn.disabled = true;
+    const q = supabase.from("reacciones_captura_grupo");
+    const { error } = operacion === "dar"
+      ? await q.insert({ grupo_id: grupoId, captura_id: capturaId })
+      : await q.delete().eq("grupo_id", grupoId).eq("captura_id", capturaId).eq("user_id", usuario.id);
+    btn.disabled = false;
+    // 23505: ya estaba (otra pestaña): cuenta como hecha.
+    if (error && error.code !== "23505") {
+      info.mapa.set(capturaId, antes);
+      pintar();
+      avisoReaccion(I18n.t("grupos.reaccion.error"));
+    }
+  });
+}
+
+function avisoReaccion(texto) {
+  const p = document.createElement("p");
+  p.className = "reaccion-aviso";
+  p.setAttribute("role", "status");
+  p.textContent = texto;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 3500);
+}
+
 async function actividadCompartidaHTML(grupoId) {
   const [{ data: calendario }, { data: capturas }, { data: ubicaciones }] = await Promise.all([
     supabase.rpc("obtener_calendario_grupo", { p_grupo_id: grupoId }),
     supabase.rpc("obtener_capturas_grupo", { p_grupo_id: grupoId }),
     supabase.rpc("obtener_ubicaciones_grupo", { p_grupo_id: grupoId }),
+    cargarReacciones(grupoId),
   ]);
 
   const filaCalendario = (s) =>
@@ -358,6 +418,7 @@ async function actividadCompartidaHTML(grupoId) {
   const filaCaptura = (c) =>
     `<div class="fila-actividad"><span class="autor">${esc(c.autor_nombre)}</span> — 🐟 ${esc(c.especie)}
       <div class="detalle">${c.fecha ? `${esc(fechaGrupo(c.fecha))} · ` : ""}${c.hora ? `🕐 ${esc(String(c.hora).slice(0, 5))} · ` : ""}${esc(c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : "")}${esc(c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : "")}</div>
+      ${reaccionHTML(c, grupoId)}
     </div>`;
   const filaUbicacion = (u) =>
     `<div class="fila-actividad"><span class="autor">${esc(u.autor_nombre)}</span> — 📍 ${esc(u.nombre)}</div>`;
@@ -471,6 +532,7 @@ async function cargarGrupos() {
       await cargarGrupos();
     });
 
+    activarReacciones(tarjetaEl.querySelector(".actividad-zona"), grupoId);
     actividadCompartidaHTML(grupoId).then((html) => {
       tarjetaEl.querySelector(".actividad-zona").innerHTML = html;
     });

@@ -47,12 +47,13 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
   const previo = S.codificar(mesSintetico("2026-10")).toString("utf8");
   const indice = { v: 1, spots: { ribadesella: { "2026-10": 1, [MES]: 1 }, lekeitio: { [MES]: 1 } } };
   const pedidos = [];
-  await ctx.route(`${SUPABASE}/**`, (route) => {
+  // Las series las pide el navegador a /fg/ (egress de Supabase, 2026-12-14).
+  const manejador = (route) => {
     const url = new URL(route.request().url());
     const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: typeof body === "string" ? body : JSON.stringify(body) });
     if (route.request().method() === "OPTIONS") return json({});
     const p = url.pathname;
-    if (p.includes("/storage/v1/object/public/fuentes-gratuitas/series/")) {
+    if (p.startsWith("/fg/series/")) {
       pedidos.push(p.split("/series/")[1]);
       if (p.endsWith("/series/indice.json")) return json(indice);
       if (p.endsWith(`/series/ribadesella/${MES}.json`)) return json(serie);
@@ -64,7 +65,9 @@ test("móvil: la línea de tiempo del admin pinta las franjas y las capturas, ca
     if (p === "/rest/v1/rpc/admin_listar_usuarios" || p === "/rest/v1/rpc/admin_ultima_sesion_usuarios") return json([]);
     if (p === "/rest/v1/rpc/es_admin") return json(true);
     return route.fallback();
-  });
+  };
+  await ctx.route(`${SUPABASE}/**`, manejador);
+  await ctx.route("https://costaviva.test/fg/**", manejador);
   const { pagina, errores } = await abrir(ctx, `/admin#linea?spot=ribadesella&periodo=mes&fecha=${MES}-15`);
   await pagina.waitForSelector("#ltGrafico svg", { timeout: 20000 });
   await pagina.waitForTimeout(500);

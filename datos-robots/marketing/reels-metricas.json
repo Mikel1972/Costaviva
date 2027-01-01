@@ -1,0 +1,3667 @@
+{
+ "actualizado": "2027-01-01T13:43:27.268Z",
+ "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
+ "reels": [
+  {
+   "campana": "20261010-reel-condiciones-bakio",
+   "postId": "18187680766365125",
+   "issueNumber": "147",
+   "publicadoEn": "2026-10-09T14:58:08.174Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 46,
+    "alcance": 40,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 3074,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 1541,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-09",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "16:58",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261023-reel-peces-suances",
+   "postId": "18346627657267455",
+   "issueNumber": "297",
+   "publicadoEn": "2026-10-22T19:18:33.063Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 120,
+    "alcance": 112,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 3,
+    "visionado_medio_ms": 2339,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 1225,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-22",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "21:18",
+    "banda": "noche"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261031-reel-peces-cullera",
+   "postId": "18118273676079847",
+   "issueNumber": "349",
+   "publicadoEn": "2026-10-31T08:05:32.616Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 110,
+    "alcance": 103,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3408,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 1020,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-31",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261030-reel-peces-santona",
+   "postId": "17918218707265361",
+   "issueNumber": "342",
+   "publicadoEn": "2026-10-31T08:58:42.116Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 110,
+    "alcance": 103,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 3,
+    "visionado_medio_ms": 2911,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 1019,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-10-31",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:58",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261101-reel-peces-valencia",
+   "postId": "18127450493475800",
+   "issueNumber": "368",
+   "publicadoEn": "2026-11-01T11:54:49.412Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 116,
+    "alcance": 101,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 4211,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 992,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-01",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "12:54",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261102-reel-peces-burriana",
+   "postId": "18149602711483406",
+   "issueNumber": "371",
+   "publicadoEn": "2026-11-02T08:05:27.928Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 37,
+    "alcance": 36,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2829,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 972,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-02",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261103-reel-peces-suances",
+   "postId": "18200790079384655",
+   "issueNumber": "388",
+   "publicadoEn": "2026-11-03T08:05:34.757Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 33,
+    "alcance": 31,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 2774,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 948,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-03",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261104-reel-peces-santander",
+   "postId": "18137828152654640",
+   "issueNumber": "394",
+   "publicadoEn": "2026-11-04T08:05:30.074Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 106,
+    "alcance": 104,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 1518,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 924,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-04",
+    "dia": 3,
+    "diaTexto": "mié",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261105-reel-especie-nz-kingfish",
+   "postId": "18172847179478874",
+   "issueNumber": "397",
+   "publicadoEn": "2026-11-04T18:03:48.787Z",
+   "formato": "especie",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 14,
+    "alcance": 14,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 2074,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 914,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-05",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "07:03",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261105-reel-peces-santona",
+   "postId": "18574577845076308",
+   "issueNumber": "401",
+   "publicadoEn": "2026-11-05T08:05:32.159Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 26,
+    "alcance": 25,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2192,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 900,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-05",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261107-reel-peces-cullera",
+   "postId": "17916669750542678",
+   "issueNumber": "417",
+   "publicadoEn": "2026-11-07T08:05:26.530Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 69,
+    "alcance": 65,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 2270,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 852,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-07",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261110-reel-peces-valencia",
+   "postId": "18360503863220493",
+   "issueNumber": "477",
+   "publicadoEn": "2026-11-10T08:05:31.848Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 37,
+    "alcance": 34,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 1983,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 780,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-10",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261112-reel-peces-suances",
+   "postId": "18109486313189299",
+   "issueNumber": "496",
+   "publicadoEn": "2026-11-12T08:05:37.313Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 54,
+    "alcance": 52,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2889,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 732,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-12",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261114-reel-condiciones-nz-kaiteriteri",
+   "postId": "18094511810662806",
+   "issueNumber": "500",
+   "publicadoEn": "2026-11-13T18:05:34.962Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 73,
+    "alcance": 69,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 1566,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 698,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-14",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261114-reel-peces-santander",
+   "postId": "18100275599407285",
+   "issueNumber": "503",
+   "publicadoEn": "2026-11-14T08:05:33.731Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 121,
+    "alcance": 114,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2085,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 684,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-14",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261117-reel-peces-santona",
+   "postId": "18194270533405137",
+   "issueNumber": "515",
+   "publicadoEn": "2026-11-17T08:05:33.245Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 120,
+    "alcance": 110,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 5,
+    "visionado_medio_ms": 3659,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 612,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-17",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261119-reel-black-friday",
+   "postId": "18120877846782823",
+   "issueNumber": "531",
+   "publicadoEn": "2026-11-19T04:04:50.379Z",
+   "formato": "black",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 39,
+    "alcance": 37,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3040,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 568,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-19",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "05:04",
+    "banda": "madrugada"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261120-reel-calamar",
+   "postId": "18131794882869629",
+   "issueNumber": "554",
+   "publicadoEn": "2026-11-20T13:35:36.687Z",
+   "formato": "calamar",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 153,
+    "alcance": 138,
+    "guardados": 0,
+    "compartidos": 1,
+    "interacciones": 5,
+    "visionado_medio_ms": 3616,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 535,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-20",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "14:35",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.725,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261121-reel-condiciones-nz-motunau-beach",
+   "postId": "17901478350395182",
+   "issueNumber": "555",
+   "publicadoEn": "2026-11-20T18:05:44.335Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 17,
+    "alcance": 15,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 2370,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 530,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-21",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261122-reel-galicia",
+   "postId": "18121388366600163",
+   "issueNumber": "601",
+   "publicadoEn": "2026-11-22T13:21:13.107Z",
+   "formato": "galicia",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 146,
+    "alcance": 129,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 3,
+    "visionado_medio_ms": 2693,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 487,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-22",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "14:21",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261124-reel-normas-lubina",
+   "postId": "18134029567818290",
+   "issueNumber": "617",
+   "publicadoEn": "2026-11-24T08:05:32.247Z",
+   "formato": "normas",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 175,
+    "alcance": 149,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 4789,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 444,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-24",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261126-reel-peces-acoruna",
+   "postId": "18458688457193094",
+   "issueNumber": "630",
+   "publicadoEn": "2026-11-26T08:05:30.560Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 205,
+    "alcance": 179,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 4232,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 396,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-26",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261127-reel-black-friday",
+   "postId": "17979129486138664",
+   "issueNumber": "636",
+   "publicadoEn": "2026-11-26T18:20:23.925Z",
+   "formato": "black",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 161,
+    "alcance": 147,
+    "guardados": 1,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 3762,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 386,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-26",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "19:20",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.68,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261127-reel-finde-cantabrico",
+   "postId": "18103895588445341",
+   "issueNumber": "637",
+   "publicadoEn": "2026-11-27T08:05:38.389Z",
+   "formato": "finde",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 201,
+    "alcance": 181,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 4075,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 372,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-27",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261128-reel-black-friday",
+   "postId": "18121895144006996",
+   "issueNumber": "651",
+   "publicadoEn": "2026-11-27T13:04:20.043Z",
+   "formato": "black",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 103,
+    "alcance": 94,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 2113,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 367,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-27",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "14:04",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261128-reel-condiciones-nz-moeraki",
+   "postId": "17991836936874565",
+   "issueNumber": "650",
+   "publicadoEn": "2026-11-27T18:05:27.838Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 18,
+    "alcance": 17,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 1444,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 362,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-11-28",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261128-reel-peces-aguarda",
+   "postId": "17922119070462014",
+   "issueNumber": "652",
+   "publicadoEn": "2026-11-28T08:05:27.678Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 177,
+    "alcance": 151,
+    "guardados": 1,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 3497,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 348,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-28",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.662,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261130-reel-region-cantabria",
+   "postId": "17950628397367017",
+   "issueNumber": "660",
+   "publicadoEn": "2026-11-30T12:22:11.313Z",
+   "formato": "region",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 131,
+    "alcance": 117,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 3150,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 296,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-11-30",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "13:22",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261201-reel-normas-dorada",
+   "postId": "17915600721591998",
+   "issueNumber": "676",
+   "publicadoEn": "2026-12-01T08:05:29.558Z",
+   "formato": "normas",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 206,
+    "alcance": 196,
+    "guardados": 1,
+    "compartidos": 0,
+    "interacciones": 4,
+    "visionado_medio_ms": 4737,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 276,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-01",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.51,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261203-reel-region-mediterraneo",
+   "postId": "17884573524549188",
+   "issueNumber": "710",
+   "publicadoEn": "2026-12-03T08:05:36.629Z",
+   "formato": "region",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 23,
+    "alcance": 17,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 7828,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 228,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-03",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261204-reel-finde-mediterraneo",
+   "postId": "17913802839590543",
+   "issueNumber": "734",
+   "publicadoEn": "2026-12-04T08:05:32.193Z",
+   "formato": "finde",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 64,
+    "alcance": 63,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2444,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 204,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-04",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
+   "postId": "17932402269182852",
+   "issueNumber": "739",
+   "publicadoEn": "2026-12-04T18:05:31.753Z",
+   "formato": "archivo",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 40,
+    "alcance": 34,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 1841,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 194,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261205-reel-acierto-calamar",
+   "postId": "18117414233325972",
+   "issueNumber": "749",
+   "publicadoEn": "2026-12-04T18:25:32.970Z",
+   "formato": "acierto",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 123,
+    "alcance": 109,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 3880,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 194,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-04",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "19:25",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261205-reel-acierto-nz-calamar",
+   "postId": "17884379127544982",
+   "issueNumber": "750",
+   "publicadoEn": "2026-12-04T18:49:25.195Z",
+   "formato": "acierto",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 48,
+    "alcance": 42,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 4031,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 193,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "07:49",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261205-reel-visibilidad",
+   "postId": "18224466265343333",
+   "issueNumber": "746",
+   "publicadoEn": "2026-12-05T08:05:30.185Z",
+   "formato": "visibilidad",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 40,
+    "alcance": 39,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3991,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-12T20:13:49.940Z",
+   "edadHoras": 180,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-05",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261206-reel-acierto-b-calamar",
+   "postId": "18130618168676258",
+   "issueNumber": "771",
+   "publicadoEn": "2026-12-06T12:05:26.716Z",
+   "formato": "acierto",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 60,
+    "alcance": 55,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3469,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-13T17:01:00.586Z",
+   "edadHoras": 173,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-06",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "13:05",
+    "banda": "mediodía"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261207-reel-acierto-nz-b-calamar",
+   "postId": "18132162343877300",
+   "issueNumber": "772",
+   "publicadoEn": "2026-12-06T18:05:28.590Z",
+   "formato": "acierto",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 29,
+    "alcance": 24,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3800,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-13T18:16:16.239Z",
+   "edadHoras": 168,
+   "final": true,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-07",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "07:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261208-reel-normas-abadejo",
+   "postId": "18146942011614409",
+   "issueNumber": "788",
+   "publicadoEn": "2026-12-08T08:05:32.520Z",
+   "formato": "normas",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 296,
+    "alcance": 242,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 4,
+    "visionado_medio_ms": 5502,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-15T15:43:51.328Z",
+   "edadHoras": 176,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-08",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261210-reel-fondo-vasco",
+   "postId": "18580962868072313",
+   "issueNumber": "817",
+   "publicadoEn": "2026-12-10T05:14:49.991Z",
+   "formato": "fondo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 750,
+    "alcance": 472,
+    "guardados": 3,
+    "compartidos": 2,
+    "interacciones": 20,
+    "visionado_medio_ms": 10633,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-17T11:43:22.071Z",
+   "edadHoras": 174,
+   "final": true,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-10",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "06:14",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.424,
+    "tasaGuardados": 0.636,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261211-reel-snapper-nz",
+   "postId": "18239317411322312",
+   "issueNumber": "821",
+   "publicadoEn": "2026-12-10T12:29:48.318Z",
+   "medidas": {
+    "reproducciones": 352,
+    "alcance": 303,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 4,
+    "visionado_medio_ms": 7103,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-17T19:49:38.373Z",
+   "edadHoras": 175,
+   "final": true,
+   "formato": "snapper",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-11",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "01:29",
+    "banda": "madrugada"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261211-reel-finde-atlantico-norte",
+   "postId": "18129395543293118",
+   "issueNumber": "823",
+   "publicadoEn": "2026-12-11T08:05:37.288Z",
+   "formato": "finde",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "medidas": {
+    "reproducciones": 26,
+    "alcance": 24,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 3605,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-13T09:18:38.169Z",
+   "edadHoras": 156,
+   "final": false,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-11",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "09:05",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   },
+   "borrado": true,
+   "borradoVistoEn": "2026-12-17T19:49:38.373Z"
+  },
+  {
+   "campana": "20261212-reel-agua-se-enfria",
+   "postId": "18114005314937798",
+   "issueNumber": "829",
+   "publicadoEn": "2026-12-12T17:31:26.151Z",
+   "medidas": {
+    "reproducciones": 4133,
+    "alcance": 3488,
+    "guardados": 6,
+    "compartidos": 3,
+    "interacciones": 39,
+    "visionado_medio_ms": 10513,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-20T00:01:38.754Z",
+   "edadHoras": 175,
+   "final": true,
+   "formato": "sst",
+   "zona": "golfo-bizkaia",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "cambio",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-12",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "18:31",
+    "banda": "tarde"
+   },
+   "duracionS": 17,
+   "derivadas": {
+    "tasaCompartidos": 0.086,
+    "tasaGuardados": 0.172,
+    "retencion": 0.618
+   }
+  },
+  {
+   "campana": "20261213-reel-vacia-el-mar",
+   "postId": "18106725116639578",
+   "issueNumber": "849",
+   "publicadoEn": "2026-12-13T11:01:42.926Z",
+   "hitos": {
+    "h72": {
+     "reproducciones": 37350,
+     "alcance": 30374,
+     "guardados": 135,
+     "compartidos": 155,
+     "interacciones": 668,
+     "visionado_medio_ms": 18568,
+     "seguidores": null,
+     "edadHoras": 105,
+     "tasaCompartidos": 0.51,
+     "tasaGuardados": 0.444,
+     "retencion": 0.774
+    }
+   },
+   "medidas": {
+    "reproducciones": 39893,
+    "alcance": 32249,
+    "guardados": 146,
+    "compartidos": 171,
+    "interacciones": 721,
+    "visionado_medio_ms": 18440,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-20T10:52:36.905Z",
+   "edadHoras": 168,
+   "final": true,
+   "formato": "vacia",
+   "zona": "euskadi",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-13",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "12:01",
+    "banda": "mediodía"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0.53,
+    "tasaGuardados": 0.453,
+    "retencion": 0.768
+   }
+  },
+  {
+   "campana": "20261213-reel-pargo-donde-vive",
+   "postId": "17915459814596449",
+   "issueNumber": "830",
+   "publicadoEn": "2026-12-13T18:01:37.416Z",
+   "borrado": true,
+   "borradoVistoEn": "2026-12-17T19:49:38.373Z",
+   "edadHoras": 98,
+   "formato": "pargo",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-13",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "19:01",
+    "banda": "tarde"
+   },
+   "duracionS": null
+  },
+  {
+   "campana": "20261225-reel-datos-vacia-cantabria",
+   "postId": "18134022748862364",
+   "issueNumber": "881",
+   "publicadoEn": "2026-12-17T07:40:39.383Z",
+   "borrado": true,
+   "borradoVistoEn": "2026-12-17T08:30:00.000Z",
+   "edadHoras": 1,
+   "nota": "v1 borrado por Mikel a los 30 min (fotograma 0 sin texto: 8 espectadores)",
+   "formato": "vacia",
+   "zona": "cantabria",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-17",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "08:40",
+    "banda": "mañana"
+   },
+   "duracionS": 26
+  },
+  {
+   "campana": "20261225-reel-datos-vacia-cantabria",
+   "postId": "18123645739785559",
+   "issueNumber": "881",
+   "publicadoEn": "2026-12-17T08:45:23.387Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 8155,
+     "alcance": 6549,
+     "guardados": 37,
+     "compartidos": 46,
+     "interacciones": 188,
+     "visionado_medio_ms": 15054,
+     "seguidores": null,
+     "edadHoras": 27,
+     "tasaCompartidos": 0.702,
+     "tasaGuardados": 0.565,
+     "retencion": 0.627
+    },
+    "h72": {
+     "reproducciones": 12754,
+     "alcance": 9944,
+     "guardados": 64,
+     "compartidos": 72,
+     "interacciones": 300,
+     "visionado_medio_ms": 15284,
+     "seguidores": null,
+     "edadHoras": 74,
+     "tasaCompartidos": 0.724,
+     "tasaGuardados": 0.644,
+     "retencion": 0.637
+    }
+   },
+   "medidas": {
+    "reproducciones": 14410,
+    "alcance": 11206,
+    "guardados": 71,
+    "compartidos": 76,
+    "interacciones": 326,
+    "visionado_medio_ms": 15239,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-24T12:31:54.419Z",
+   "edadHoras": 172,
+   "final": true,
+   "formato": "vacia",
+   "zona": "cantabria",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-17",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "09:45",
+    "banda": "mañana"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0.678,
+    "tasaGuardados": 0.634,
+    "retencion": 0.635
+   }
+  },
+  {
+   "campana": "20261217-reel-hauraki-snapper",
+   "postId": "17920374513481892",
+   "issueNumber": "856",
+   "publicadoEn": "2026-12-17T19:02:00.208Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 106,
+     "alcance": 105,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 1,
+     "visionado_medio_ms": 5670,
+     "seguidores": null,
+     "edadHoras": 30,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 106,
+     "alcance": 105,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 1,
+     "visionado_medio_ms": 5632,
+     "seguidores": null,
+     "edadHoras": 78,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 106,
+    "alcance": 105,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 1,
+    "visionado_medio_ms": 5632,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-24T23:52:05.221Z",
+   "edadHoras": 173,
+   "final": true,
+   "formato": "hauraki",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-17",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "20:02",
+    "banda": "noche"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
+   "postId": "18657735256007586",
+   "issueNumber": "962",
+   "publicadoEn": "2026-12-18T12:02:07.300Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 35025,
+     "alcance": 26456,
+     "guardados": 33,
+     "compartidos": 104,
+     "interacciones": 289,
+     "visionado_medio_ms": 11851,
+     "seguidores": null,
+     "edadHoras": 36,
+     "tasaCompartidos": 0.393,
+     "tasaGuardados": 0.125,
+     "retencion": 0.718
+    },
+    "h72": {
+     "reproducciones": 35917,
+     "alcance": 27201,
+     "guardados": 34,
+     "compartidos": 106,
+     "interacciones": 300,
+     "visionado_medio_ms": 11756,
+     "seguidores": null,
+     "edadHoras": 73,
+     "tasaCompartidos": 0.39,
+     "tasaGuardados": 0.125,
+     "retencion": 0.712
+    }
+   },
+   "medidas": {
+    "reproducciones": 36261,
+    "alcance": 27477,
+    "guardados": 34,
+    "compartidos": 106,
+    "interacciones": 301,
+    "visionado_medio_ms": 11708,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-25T12:17:26.442Z",
+   "edadHoras": 168,
+   "final": true,
+   "formato": "temporal",
+   "zona": "galicia-rias-baixas",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "pico",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-18",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "13:02",
+    "banda": "mediodía"
+   },
+   "duracionS": 16.5,
+   "derivadas": {
+    "tasaCompartidos": 0.386,
+    "tasaGuardados": 0.124,
+    "retencion": 0.71
+   }
+  },
+  {
+   "campana": "20261217-reel-datos-faros-costa-da-morte",
+   "postId": "18118617230521532",
+   "issueNumber": "873",
+   "publicadoEn": "2026-12-18T17:32:09.056Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 2363,
+     "alcance": 2026,
+     "guardados": 6,
+     "compartidos": 1,
+     "interacciones": 29,
+     "visionado_medio_ms": 7398,
+     "seguidores": null,
+     "edadHoras": 30,
+     "tasaCompartidos": 0.049,
+     "tasaGuardados": 0.296,
+     "retencion": 0.448
+    },
+    "h72": {
+     "reproducciones": 2512,
+     "alcance": 2133,
+     "guardados": 6,
+     "compartidos": 1,
+     "interacciones": 31,
+     "visionado_medio_ms": 7314,
+     "seguidores": null,
+     "edadHoras": 81,
+     "tasaCompartidos": 0.047,
+     "tasaGuardados": 0.281,
+     "retencion": 0.443
+    }
+   },
+   "medidas": {
+    "reproducciones": 2584,
+    "alcance": 2184,
+    "guardados": 6,
+    "compartidos": 1,
+    "interacciones": 32,
+    "visionado_medio_ms": 7282,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-26T01:47:46.341Z",
+   "edadHoras": 176,
+   "final": true,
+   "formato": "faros",
+   "zona": "costa-da-morte",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "faros",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-18",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "18:32",
+    "banda": "tarde"
+   },
+   "duracionS": 16.5,
+   "derivadas": {
+    "tasaCompartidos": 0.046,
+    "tasaGuardados": 0.275,
+    "retencion": 0.441
+   }
+  },
+  {
+   "campana": "20261219-reel-drain-kaikoura",
+   "postId": "18138044170740308",
+   "issueNumber": "974",
+   "publicadoEn": "2026-12-18T19:01:54.055Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 153,
+     "alcance": 144,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 6210,
+     "seguidores": null,
+     "edadHoras": 29,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.259
+    },
+    "h72": {
+     "reproducciones": 153,
+     "alcance": 144,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 6210,
+     "seguidores": null,
+     "edadHoras": 80,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.259
+    }
+   },
+   "medidas": {
+    "reproducciones": 153,
+    "alcance": 144,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 6210,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-26T01:47:46.341Z",
+   "edadHoras": 175,
+   "final": true,
+   "formato": "vacia",
+   "zona": "nz-canterbury",
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": "vaciar",
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-19",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "08:01",
+    "banda": "mañana"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": 0.259
+   }
+  },
+  {
+   "campana": "20261219-reel-datos-temporal-costa-norte",
+   "postId": "17951552187369774",
+   "issueNumber": "972",
+   "publicadoEn": "2026-12-19T08:01:52.761Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 7675,
+     "alcance": 5999,
+     "guardados": 14,
+     "compartidos": 34,
+     "interacciones": 102,
+     "visionado_medio_ms": 10721,
+     "seguidores": null,
+     "edadHoras": 27,
+     "tasaCompartidos": 0.567,
+     "tasaGuardados": 0.233,
+     "retencion": 0.55
+    },
+    "h72": {
+     "reproducciones": 8016,
+     "alcance": 6276,
+     "guardados": 14,
+     "compartidos": 34,
+     "interacciones": 105,
+     "visionado_medio_ms": 10634,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0.542,
+     "tasaGuardados": 0.223,
+     "retencion": 0.545
+    }
+   },
+   "medidas": {
+    "reproducciones": 8129,
+    "alcance": 6368,
+    "guardados": 14,
+    "compartidos": 34,
+    "interacciones": 106,
+    "visionado_medio_ms": 10577,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-26T11:44:56.909Z",
+   "edadHoras": 172,
+   "final": true,
+   "formato": "temporal",
+   "zona": "costa-norte",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "costa",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-19",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "09:01",
+    "banda": "mañana"
+   },
+   "duracionS": 19.5,
+   "derivadas": {
+    "tasaCompartidos": 0.534,
+    "tasaGuardados": 0.22,
+    "retencion": 0.542
+   }
+  },
+  {
+   "campana": "20261215-reel-datos-sst-nz-hauraki",
+   "postId": "18364223413169470",
+   "issueNumber": "859",
+   "publicadoEn": "2026-12-19T19:03:57.349Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 201,
+     "alcance": 178,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 1,
+     "visionado_medio_ms": 7547,
+     "seguidores": null,
+     "edadHoras": 30,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.444
+    },
+    "h72": {
+     "reproducciones": 201,
+     "alcance": 178,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 1,
+     "visionado_medio_ms": 7547,
+     "seguidores": null,
+     "edadHoras": 79,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.444
+    }
+   },
+   "medidas": {
+    "reproducciones": 201,
+    "alcance": 178,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 3,
+    "visionado_medio_ms": 7568,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-27T01:04:48.543Z",
+   "edadHoras": 174,
+   "final": true,
+   "formato": "sst",
+   "zona": "nz-hauraki",
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": "cambio",
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-20",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "08:03",
+    "banda": "mañana"
+   },
+   "duracionS": 17,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": 0.445
+   }
+  },
+  {
+   "campana": "20261218-reel-datos-vacia-asturias",
+   "postId": "17870845167675628",
+   "issueNumber": "877",
+   "publicadoEn": "2026-12-20T08:09:50.945Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 4298,
+     "alcance": 3624,
+     "guardados": 5,
+     "compartidos": 7,
+     "interacciones": 36,
+     "visionado_medio_ms": 9197,
+     "seguidores": null,
+     "edadHoras": 29,
+     "tasaCompartidos": 0.193,
+     "tasaGuardados": 0.138,
+     "retencion": 0.383
+    },
+    "h72": {
+     "reproducciones": 4954,
+     "alcance": 4188,
+     "guardados": 5,
+     "compartidos": 7,
+     "interacciones": 40,
+     "visionado_medio_ms": 9125,
+     "seguidores": null,
+     "edadHoras": 76,
+     "tasaCompartidos": 0.167,
+     "tasaGuardados": 0.119,
+     "retencion": 0.38
+    }
+   },
+   "medidas": {
+    "reproducciones": 5338,
+    "alcance": 4417,
+    "guardados": 9,
+    "compartidos": 9,
+    "interacciones": 52,
+    "visionado_medio_ms": 9112,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-27T11:51:39.355Z",
+   "edadHoras": 172,
+   "final": true,
+   "formato": "vacia",
+   "zona": "asturias",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-20",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "09:09",
+    "banda": "mañana"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0.204,
+    "tasaGuardados": 0.204,
+    "retencion": 0.38
+   }
+  },
+  {
+   "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
+   "postId": "18000469703842099",
+   "issueNumber": "1005",
+   "publicadoEn": "2026-12-21T12:34:48.305Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 25973,
+     "alcance": 21155,
+     "guardados": 59,
+     "compartidos": 364,
+     "interacciones": 615,
+     "visionado_medio_ms": 11083,
+     "seguidores": null,
+     "edadHoras": 24,
+     "tasaCompartidos": 1.721,
+     "tasaGuardados": 0.279,
+     "retencion": 0.443
+    },
+    "h72": {
+     "reproducciones": 30031,
+     "alcance": 24258,
+     "guardados": 67,
+     "compartidos": 433,
+     "interacciones": 734,
+     "visionado_medio_ms": 11396,
+     "seguidores": null,
+     "edadHoras": 83,
+     "tasaCompartidos": 1.785,
+     "tasaGuardados": 0.276,
+     "retencion": 0.456
+    }
+   },
+   "medidas": {
+    "reproducciones": 30937,
+    "alcance": 25052,
+    "guardados": 67,
+    "compartidos": 437,
+    "interacciones": 742,
+    "visionado_medio_ms": 11435,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-28T14:23:43.392Z",
+   "edadHoras": 170,
+   "final": true,
+   "formato": "temporal",
+   "zona": "costa-norte-lubina",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "lubina",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-21",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "13:34",
+    "banda": "mediodía"
+   },
+   "duracionS": 25,
+   "derivadas": {
+    "tasaCompartidos": 1.744,
+    "tasaGuardados": 0.267,
+    "retencion": 0.457
+   }
+  },
+  {
+   "campana": "20261215-reel-estrecho-corrientes",
+   "postId": "18324388519304424",
+   "issueNumber": "854",
+   "publicadoEn": "2026-12-22T18:02:04.602Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 1915,
+     "alcance": 1666,
+     "guardados": 4,
+     "compartidos": 0,
+     "interacciones": 14,
+     "visionado_medio_ms": 10913,
+     "seguidores": null,
+     "edadHoras": 32,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.24,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 1974,
+     "alcance": 1715,
+     "guardados": 4,
+     "compartidos": 0,
+     "interacciones": 15,
+     "visionado_medio_ms": 10792,
+     "seguidores": null,
+     "edadHoras": 80,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.233,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 2002,
+    "alcance": 1739,
+    "guardados": 4,
+    "compartidos": 0,
+    "interacciones": 15,
+    "visionado_medio_ms": 10748,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-30T02:17:33.017Z",
+   "edadHoras": 176,
+   "final": true,
+   "formato": "estrecho",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-22",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "19:02",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.23,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261228-reel-especie-sargo",
+   "postId": "18174463066465917",
+   "issueNumber": "1042",
+   "publicadoEn": "2026-12-23T18:42:20.384Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 1277,
+     "alcance": 1090,
+     "guardados": 0,
+     "compartidos": 2,
+     "interacciones": 14,
+     "visionado_medio_ms": 5692,
+     "seguidores": null,
+     "edadHoras": 29,
+     "tasaCompartidos": 0.183,
+     "tasaGuardados": 0,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 1368,
+     "alcance": 1160,
+     "guardados": 0,
+     "compartidos": 2,
+     "interacciones": 16,
+     "visionado_medio_ms": 5802,
+     "seguidores": null,
+     "edadHoras": 78,
+     "tasaCompartidos": 0.172,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 1404,
+    "alcance": 1187,
+    "guardados": 0,
+    "compartidos": 2,
+    "interacciones": 16,
+    "visionado_medio_ms": 5815,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-31T01:58:22.419Z",
+   "edadHoras": 175,
+   "final": true,
+   "formato": "especie",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-23",
+    "dia": 3,
+    "diaTexto": "mié",
+    "hora": "19:42",
+    "banda": "tarde"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.168,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261227-reel-vacia-cap-de-creus",
+   "postId": "18032285411873953",
+   "issueNumber": "1050",
+   "publicadoEn": "2026-12-24T10:51:51.554Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 301,
+     "alcance": 254,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 3,
+     "visionado_medio_ms": 6667,
+     "seguidores": null,
+     "edadHoras": 25,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.202
+    },
+    "h72": {
+     "reproducciones": 413,
+     "alcance": 336,
+     "guardados": 1,
+     "compartidos": 0,
+     "interacciones": 5,
+     "visionado_medio_ms": 7816,
+     "seguidores": null,
+     "edadHoras": 73,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.298,
+     "retencion": 0.237
+    }
+   },
+   "medidas": {
+    "reproducciones": 446,
+    "alcance": 371,
+    "guardados": 1,
+    "compartidos": 0,
+    "interacciones": 6,
+    "visionado_medio_ms": 7722,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-31T13:11:09.730Z",
+   "edadHoras": 170,
+   "final": true,
+   "formato": "vacia",
+   "zona": "cap-de-creus",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "vaciar",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-24",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "11:51",
+    "banda": "mediodía"
+   },
+   "duracionS": 33,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.27,
+    "retencion": 0.234
+   }
+  },
+  {
+   "campana": "20261225-reel-agua-dulce-costa-vasca",
+   "postId": "18119585555609691",
+   "issueNumber": "1107",
+   "publicadoEn": "2026-12-25T19:48:14.619Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 27365,
+     "alcance": 22184,
+     "guardados": 70,
+     "compartidos": 226,
+     "interacciones": 482,
+     "visionado_medio_ms": 13705,
+     "seguidores": null,
+     "edadHoras": 29,
+     "tasaCompartidos": 1.019,
+     "tasaGuardados": 0.316,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 28526,
+     "alcance": 23102,
+     "guardados": 70,
+     "compartidos": 231,
+     "interacciones": 494,
+     "visionado_medio_ms": 13797,
+     "seguidores": null,
+     "edadHoras": 80,
+     "tasaCompartidos": 1,
+     "tasaGuardados": 0.303,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 28815,
+    "alcance": 23294,
+    "guardados": 70,
+    "compartidos": 233,
+    "interacciones": 497,
+    "visionado_medio_ms": 13844,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 162,
+   "final": false,
+   "formato": "agua",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-25",
+    "dia": 5,
+    "diaTexto": "vie",
+    "hora": "20:48",
+    "banda": "noche"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 1,
+    "tasaGuardados": 0.301,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261216-reel-datos-vacia-nz-wellington",
+   "postId": "18021229334749926",
+   "issueNumber": "878",
+   "publicadoEn": "2026-12-25T21:02:21.748Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 163,
+     "alcance": 147,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 2,
+     "visionado_medio_ms": 5549,
+     "seguidores": null,
+     "edadHoras": 28,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.231
+    },
+    "h72": {
+     "reproducciones": 163,
+     "alcance": 147,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 2,
+     "visionado_medio_ms": 5524,
+     "seguidores": null,
+     "edadHoras": 79,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": 0.23
+    }
+   },
+   "medidas": {
+    "reproducciones": 163,
+    "alcance": 147,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 5524,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 161,
+   "final": false,
+   "formato": "vacia",
+   "zona": "nz-wellington",
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": "vaciar",
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-26",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "10:02",
+    "banda": "mañana"
+   },
+   "duracionS": 24,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": 0.23
+   }
+  },
+  {
+   "campana": "reel-temporal-despues",
+   "postId": "18137734021805691",
+   "issueNumber": "1053",
+   "publicadoEn": "2026-12-26T11:10:41.184Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 865,
+     "alcance": 687,
+     "guardados": 1,
+     "compartidos": 5,
+     "interacciones": 14,
+     "visionado_medio_ms": 10181,
+     "seguidores": null,
+     "edadHoras": 25,
+     "tasaCompartidos": 0.728,
+     "tasaGuardados": 0.146,
+     "retencion": 0.599
+    },
+    "h72": {
+     "reproducciones": 925,
+     "alcance": 741,
+     "guardados": 1,
+     "compartidos": 5,
+     "interacciones": 15,
+     "visionado_medio_ms": 10205,
+     "seguidores": null,
+     "edadHoras": 74,
+     "tasaCompartidos": 0.675,
+     "tasaGuardados": 0.135,
+     "retencion": 0.6
+    }
+   },
+   "medidas": {
+    "reproducciones": 980,
+    "alcance": 781,
+    "guardados": 1,
+    "compartidos": 5,
+    "interacciones": 15,
+    "visionado_medio_ms": 10094,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T02:10:13.085Z",
+   "edadHoras": 135,
+   "final": false,
+   "formato": "temporal",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-26",
+    "dia": 6,
+    "diaTexto": "sáb",
+    "hora": "12:10",
+    "banda": "mediodía"
+   },
+   "duracionS": 17,
+   "derivadas": {
+    "tasaCompartidos": 0.64,
+    "tasaGuardados": 0.128,
+    "retencion": 0.594
+   }
+  },
+  {
+   "campana": "20261227-reel-especie-nz-kahawai",
+   "postId": "18349179253260598",
+   "issueNumber": "1035",
+   "publicadoEn": "2026-12-26T21:04:04.327Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 114,
+     "alcance": 107,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 4989,
+     "seguidores": null,
+     "edadHoras": 27,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 114,
+     "alcance": 107,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 4975,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 114,
+    "alcance": 107,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 4975,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 137,
+   "final": false,
+   "formato": "especie",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-27",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "10:04",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261227-reel-calamar-colores",
+   "postId": "17961605799313108",
+   "issueNumber": "1124",
+   "publicadoEn": "2026-12-27T08:02:21.598Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 1992,
+     "alcance": 1732,
+     "guardados": 4,
+     "compartidos": 0,
+     "interacciones": 21,
+     "visionado_medio_ms": 12965,
+     "seguidores": null,
+     "edadHoras": 30,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.231,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 2023,
+     "alcance": 1756,
+     "guardados": 4,
+     "compartidos": 0,
+     "interacciones": 22,
+     "visionado_medio_ms": 12870,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.228,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 2083,
+    "alcance": 1813,
+    "guardados": 4,
+    "compartidos": 0,
+    "interacciones": 23,
+    "visionado_medio_ms": 13503,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 126,
+   "final": false,
+   "formato": "calamar",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-27",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "09:02",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.221,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261227-reel-datos-temporal-baleares",
+   "postId": "18216127525372813",
+   "issueNumber": "1036",
+   "publicadoEn": "2026-12-27T18:02:50.816Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 317,
+     "alcance": 262,
+     "guardados": 0,
+     "compartidos": 1,
+     "interacciones": 3,
+     "visionado_medio_ms": 3908,
+     "seguidores": null,
+     "edadHoras": 34,
+     "tasaCompartidos": 0.382,
+     "tasaGuardados": 0,
+     "retencion": 0.237
+    },
+    "h72": {
+     "reproducciones": 329,
+     "alcance": 271,
+     "guardados": 0,
+     "compartidos": 1,
+     "interacciones": 5,
+     "visionado_medio_ms": 3905,
+     "seguidores": null,
+     "edadHoras": 80,
+     "tasaCompartidos": 0.369,
+     "tasaGuardados": 0,
+     "retencion": 0.237
+    }
+   },
+   "medidas": {
+    "reproducciones": 329,
+    "alcance": 271,
+    "guardados": 0,
+    "compartidos": 1,
+    "interacciones": 5,
+    "visionado_medio_ms": 3905,
+    "seguidores": null
+   },
+   "medidoEn": "2026-12-31T01:58:22.419Z",
+   "edadHoras": 104,
+   "final": false,
+   "formato": "temporal",
+   "zona": "baleares",
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": "pico",
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-27",
+    "dia": 0,
+    "diaTexto": "dom",
+    "hora": "19:02",
+    "banda": "tarde"
+   },
+   "duracionS": 16.5,
+   "derivadas": {
+    "tasaCompartidos": 0.369,
+    "tasaGuardados": 0,
+    "retencion": 0.237
+   },
+   "borrado": true,
+   "borradoVistoEn": "2027-01-01T02:10:13.085Z"
+  },
+  {
+   "campana": "20261228-reel-nz-verano",
+   "postId": "17894225706652610",
+   "issueNumber": "1116",
+   "publicadoEn": "2026-12-27T21:03:03.667Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 158,
+     "alcance": 151,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 2,
+     "visionado_medio_ms": 5778,
+     "seguidores": null,
+     "edadHoras": 31,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 159,
+     "alcance": 152,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 2,
+     "visionado_medio_ms": 5772,
+     "seguidores": null,
+     "edadHoras": 77,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 159,
+    "alcance": 152,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 2,
+    "visionado_medio_ms": 5772,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T02:10:13.085Z",
+   "edadHoras": 101,
+   "final": false,
+   "formato": "nz",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-28",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "10:03",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261228-reel-cuanto-mide-ola",
+   "postId": "18123688385074110",
+   "issueNumber": "1139",
+   "publicadoEn": "2026-12-28T09:55:38.989Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 1600,
+     "alcance": 1299,
+     "guardados": 3,
+     "compartidos": 0,
+     "interacciones": 15,
+     "visionado_medio_ms": 9521,
+     "seguidores": null,
+     "edadHoras": 28,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.231,
+     "retencion": null
+    },
+    "h72": {
+     "reproducciones": 1663,
+     "alcance": 1333,
+     "guardados": 3,
+     "compartidos": 0,
+     "interacciones": 15,
+     "visionado_medio_ms": 9439,
+     "seguidores": null,
+     "edadHoras": 75,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0.225,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 1709,
+    "alcance": 1368,
+    "guardados": 4,
+    "compartidos": 0,
+    "interacciones": 16,
+    "visionado_medio_ms": 9476,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 100,
+   "final": false,
+   "formato": "cuanto",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-28",
+    "dia": 1,
+    "diaTexto": "lun",
+    "hora": "10:55",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0.292,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261229-reel-especie-lubina-marea",
+   "postId": "18120601970138059",
+   "issueNumber": "1058",
+   "publicadoEn": "2026-12-29T20:02:23.963Z",
+   "hitos": {
+    "h24": {
+     "reproducciones": 341,
+     "alcance": 263,
+     "guardados": 1,
+     "compartidos": 1,
+     "interacciones": 8,
+     "visionado_medio_ms": 6554,
+     "seguidores": null,
+     "edadHoras": 30,
+     "tasaCompartidos": 0.38,
+     "tasaGuardados": 0.38,
+     "retencion": null
+    }
+   },
+   "medidas": {
+    "reproducciones": 399,
+    "alcance": 301,
+    "guardados": 1,
+    "compartidos": 1,
+    "interacciones": 8,
+    "visionado_medio_ms": 7156,
+    "seguidores": null
+   },
+   "medidoEn": "2027-01-01T02:10:13.085Z",
+   "edadHoras": 54,
+   "final": false,
+   "formato": "especie",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-29",
+    "dia": 2,
+    "diaTexto": "mar",
+    "hora": "21:02",
+    "banda": "noche"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.332,
+    "tasaGuardados": 0.332,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261231-reel-nz-paua",
+   "postId": "17915647833598495",
+   "issueNumber": "1154",
+   "publicadoEn": "2026-12-30T21:12:26.941Z",
+   "medidas": {
+    "reproducciones": 22,
+    "alcance": 21,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2372,
+    "seguidores": null
+   },
+   "hitos": {
+    "h24": {
+     "reproducciones": 22,
+     "alcance": 21,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 2372,
+     "seguidores": null,
+     "edadHoras": 28,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidoEn": "2027-01-01T01:01:55.023Z",
+   "edadHoras": 28,
+   "final": false,
+   "formato": "nz",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-31",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "10:12",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
+  },
+  {
+   "campana": "20261231-reel-orilla-abismo",
+   "postId": "18123832130050279",
+   "issueNumber": "1157",
+   "publicadoEn": "2026-12-31T09:02:44.286Z",
+   "medidas": {
+    "reproducciones": 10844,
+    "alcance": 8759,
+    "guardados": 44,
+    "compartidos": 36,
+    "interacciones": 145,
+    "visionado_medio_ms": 15319,
+    "seguidores": null
+   },
+   "hitos": {
+    "h24": {
+     "reproducciones": 10844,
+     "alcance": 8759,
+     "guardados": 44,
+     "compartidos": 36,
+     "interacciones": 145,
+     "visionado_medio_ms": 15319,
+     "seguidores": null,
+     "edadHoras": 29,
+     "tasaCompartidos": 0.411,
+     "tasaGuardados": 0.502,
+     "retencion": null
+    }
+   },
+   "medidoEn": "2027-01-01T13:43:27.268Z",
+   "edadHoras": 29,
+   "final": false,
+   "formato": "orilla",
+   "zona": null,
+   "idioma": "es",
+   "mercado": "es",
+   "gancho": null,
+   "cuenta": "es",
+   "publicacion": {
+    "fecha": "2026-12-31",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "10:02",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0.411,
+    "tasaGuardados": 0.502,
+    "retencion": null
+   }
+  }
+ ],
+ "resumen": {
+  "referencias": {
+   "es": {
+    "reproducciones": 157,
+    "visionado_medio_ms": 4143
+   },
+   "nz": {
+    "reproducciones": 60.5,
+    "visionado_medio_ms": 3915.5
+   },
+   "pt": {
+    "reproducciones": 138.5,
+    "visionado_medio_ms": 4053
+   }
+  },
+  "reels": [
+   {
+    "campana": "20261010-reel-condiciones-bakio",
+    "puntuacion": -1.792
+   },
+   {
+    "campana": "20261023-reel-peces-suances",
+    "puntuacion": -0.774
+   },
+   {
+    "campana": "20261031-reel-peces-cullera",
+    "puntuacion": -0.618
+   },
+   {
+    "campana": "20261030-reel-peces-santona",
+    "puntuacion": -0.731
+   },
+   {
+    "campana": "20261101-reel-peces-valencia",
+    "puntuacion": -0.395
+   },
+   {
+    "campana": "20261102-reel-peces-burriana",
+    "puntuacion": -2.104
+   },
+   {
+    "campana": "20261103-reel-peces-suances",
+    "puntuacion": -2.247
+   },
+   {
+    "campana": "20261104-reel-peces-santander",
+    "puntuacion": -1.25
+   },
+   {
+    "campana": "20261105-reel-especie-nz-kingfish",
+    "puntuacion": -2.013
+   },
+   {
+    "campana": "20261105-reel-peces-santona",
+    "puntuacion": -2.673
+   },
+   {
+    "campana": "20261107-reel-peces-cullera",
+    "puntuacion": -1.514
+   },
+   {
+    "campana": "20261110-reel-peces-valencia",
+    "puntuacion": -2.361
+   },
+   {
+    "campana": "20261112-reel-peces-suances",
+    "puntuacion": -1.644
+   },
+   {
+    "campana": "20261114-reel-condiciones-nz-kaiteriteri",
+    "puntuacion": -0.426
+   },
+   {
+    "campana": "20261114-reel-peces-santander",
+    "puntuacion": -0.846
+   },
+   {
+    "campana": "20261117-reel-peces-santona",
+    "puntuacion": -0.451
+   },
+   {
+    "campana": "20261119-reel-black-friday",
+    "puntuacion": -1.992
+   },
+   {
+    "campana": "20261120-reel-calamar",
+    "puntuacion": 0.367
+   },
+   {
+    "campana": "20261121-reel-condiciones-nz-motunau-beach",
+    "puntuacion": -1.747
+   },
+   {
+    "campana": "20261122-reel-galicia",
+    "puntuacion": -0.409
+   },
+   {
+    "campana": "20261124-reel-normas-lubina",
+    "puntuacion": 0.252
+   },
+   {
+    "campana": "20261126-reel-peces-acoruna",
+    "puntuacion": 0.38
+   },
+   {
+    "campana": "20261127-reel-black-friday",
+    "puntuacion": 0.465
+   },
+   {
+    "campana": "20261127-reel-finde-cantabrico",
+    "puntuacion": 0.325
+   },
+   {
+    "campana": "20261128-reel-black-friday",
+    "puntuacion": -1.049
+   },
+   {
+    "campana": "20261128-reel-condiciones-nz-moeraki",
+    "puntuacion": -2.052
+   },
+   {
+    "campana": "20261128-reel-peces-aguarda",
+    "puntuacion": 0.541
+   },
+   {
+    "campana": "20261130-reel-region-cantabria",
+    "puntuacion": -0.442
+   },
+   {
+    "campana": "20261201-reel-normas-dorada",
+    "puntuacion": 0.968
+   },
+   {
+    "campana": "20261203-reel-region-mediterraneo",
+    "puntuacion": -1.88
+   },
+   {
+    "campana": "20261204-reel-finde-mediterraneo",
+    "puntuacion": -1.555
+   },
+   {
+    "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
+    "puntuacion": -1.04
+   },
+   {
+    "campana": "20261205-reel-acierto-calamar",
+    "puntuacion": -0.376
+   },
+   {
+    "campana": "20261205-reel-acierto-nz-calamar",
+    "puntuacion": -0.261
+   },
+   {
+    "campana": "20261205-reel-visibilidad",
+    "puntuacion": -1.767
+   },
+   {
+    "campana": "20261206-reel-acierto-b-calamar",
+    "puntuacion": -1.382
+   },
+   {
+    "campana": "20261207-reel-acierto-nz-b-calamar",
+    "puntuacion": -0.876
+   },
+   {
+    "campana": "20261208-reel-normas-abadejo",
+    "puntuacion": 1.078
+   },
+   {
+    "campana": "20261210-reel-fondo-vasco",
+    "puntuacion": 4.366
+   },
+   {
+    "campana": "20261211-reel-snapper-nz",
+    "puntuacion": 2.79
+   },
+   {
+    "campana": "20261212-reel-agua-se-enfria",
+    "puntuacion": 6.804
+   },
+   {
+    "campana": "20261213-reel-vacia-el-mar",
+    "puntuacion": 10.478
+   },
+   {
+    "campana": "20261225-reel-datos-vacia-cantabria",
+    "puntuacion": 8.872
+   },
+   {
+    "campana": "20261217-reel-hauraki-snapper",
+    "puntuacion": -0.304
+   },
+   {
+    "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
+    "puntuacion": 10.012
+   },
+   {
+    "campana": "20261217-reel-datos-faros-costa-da-morte",
+    "puntuacion": 5.864
+   },
+   {
+    "campana": "20261219-reel-drain-kaikoura",
+    "puntuacion": 1.542
+   },
+   {
+    "campana": "20261219-reel-datos-temporal-costa-norte",
+    "puntuacion": 7.783
+   },
+   {
+    "campana": "20261215-reel-datos-sst-nz-hauraki",
+    "puntuacion": 2.057
+   },
+   {
+    "campana": "20261218-reel-datos-vacia-asturias",
+    "puntuacion": 7.07
+   },
+   {
+    "campana": "20261221-reel-datos-temporal-costa-norte-lubina",
+    "puntuacion": 9.766
+   },
+   {
+    "campana": "20261215-reel-estrecho-corrientes",
+    "puntuacion": 5.778
+   },
+   {
+    "campana": "20261228-reel-especie-sargo",
+    "puntuacion": 4.326
+   },
+   {
+    "campana": "20261227-reel-vacia-cap-de-creus",
+    "puntuacion": 2.398
+   },
+   {
+    "campana": "20261225-reel-agua-dulce-costa-vasca",
+    "puntuacion": 9.802
+   },
+   {
+    "campana": "20261216-reel-datos-vacia-nz-wellington",
+    "puntuacion": 1.543
+   },
+   {
+    "campana": "reel-temporal-despues",
+    "puntuacion": 4.71
+   },
+   {
+    "campana": "20261227-reel-especie-nz-kahawai",
+    "puntuacion": 0.987
+   },
+   {
+    "campana": "20261227-reel-calamar-colores",
+    "puntuacion": 6
+   },
+   {
+    "campana": "20261228-reel-nz-verano",
+    "puntuacion": 1.541
+   },
+   {
+    "campana": "20261228-reel-cuanto-mide-ola",
+    "puntuacion": 5.46
+   },
+   {
+    "campana": "20261229-reel-especie-lubina-marea",
+    "puntuacion": 2.686
+   },
+   {
+    "campana": "20261231-reel-nz-paua",
+    "puntuacion": -1.501
+   },
+   {
+    "campana": "20261231-reel-orilla-abismo",
+    "puntuacion": 8.466
+   }
+  ],
+  "rechazos": [
+   {
+    "campana": "20261214-reel-datos-sst-galicia-coruna",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261218-reel-datos-frentes-asturias",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261218-reel-datos-temporal-galicia-rias-baixas",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261225-reel-datos-pluma-mino",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261211-reel-finde-atlantico-norte",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261213-reel-pargo-donde-vive",
+    "puntuacion": -3,
+    "rechazada": true
+   },
+   {
+    "campana": "20261225-reel-datos-vacia-cantabria",
+    "puntuacion": -3,
+    "rechazada": true
+   }
+  ],
+  "formatos": {
+   "archivo": {
+    "n": 20,
+    "media": -1.187,
+    "puntuacion": -1.131
+   },
+   "especie": {
+    "n": 4,
+    "media": 1.497,
+    "puntuacion": 1.197
+   },
+   "black": {
+    "n": 3,
+    "media": -0.859,
+    "puntuacion": -0.644
+   },
+   "calamar": {
+    "n": 2,
+    "media": 3.183,
+    "puntuacion": 2.122
+   },
+   "galicia": {
+    "n": 1,
+    "media": -0.409,
+    "puntuacion": -0.205
+   },
+   "normas": {
+    "n": 3,
+    "media": 0.766,
+    "puntuacion": 0.575
+   },
+   "finde": {
+    "n": 3,
+    "media": -1.41,
+    "puntuacion": -1.057
+   },
+   "region": {
+    "n": 2,
+    "media": -1.161,
+    "puntuacion": -0.774
+   },
+   "acierto": {
+    "n": 4,
+    "media": -0.724,
+    "puntuacion": -0.579
+   },
+   "visibilidad": {
+    "n": 1,
+    "media": -1.767,
+    "puntuacion": -0.883
+   },
+   "fondo": {
+    "n": 1,
+    "media": 4.366,
+    "puntuacion": 2.183
+   },
+   "snapper": {
+    "n": 1,
+    "media": 2.79,
+    "puntuacion": 1.395
+   },
+   "sst": {
+    "n": 3,
+    "media": 1.954,
+    "puntuacion": 1.465
+   },
+   "vacia": {
+    "n": 7,
+    "media": 4.129,
+    "puntuacion": 3.613
+   },
+   "hauraki": {
+    "n": 1,
+    "media": -0.304,
+    "puntuacion": -0.152
+   },
+   "temporal": {
+    "n": 5,
+    "media": 5.854,
+    "puntuacion": 4.879
+   },
+   "faros": {
+    "n": 1,
+    "media": 5.864,
+    "puntuacion": 2.932
+   },
+   "estrecho": {
+    "n": 1,
+    "media": 5.778,
+    "puntuacion": 2.889
+   },
+   "agua": {
+    "n": 1,
+    "media": 9.802,
+    "puntuacion": 4.901
+   },
+   "nz": {
+    "n": 2,
+    "media": 0.02,
+    "puntuacion": 0.013
+   },
+   "cuanto": {
+    "n": 1,
+    "media": 5.46,
+    "puntuacion": 2.73
+   },
+   "orilla": {
+    "n": 1,
+    "media": 8.466,
+    "puntuacion": 4.233
+   },
+   "frentes": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   },
+   "pluma": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   },
+   "pargo": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   }
+  },
+  "combos": {
+   "sst|golfo-bizkaia|es": {
+    "n": 1,
+    "media": 6.804,
+    "puntuacion": 3.402
+   },
+   "vacia|euskadi|es": {
+    "n": 1,
+    "media": 10.478,
+    "puntuacion": 5.239
+   },
+   "vacia|cantabria|es": {
+    "n": 2,
+    "media": 2.936,
+    "puntuacion": 1.957
+   },
+   "temporal|galicia-rias-baixas|es": {
+    "n": 2,
+    "media": 3.506,
+    "puntuacion": 2.337
+   },
+   "faros|costa-da-morte|es": {
+    "n": 1,
+    "media": 5.864,
+    "puntuacion": 2.932
+   },
+   "vacia|nz-canterbury|en": {
+    "n": 1,
+    "media": 1.542,
+    "puntuacion": 0.771
+   },
+   "temporal|costa-norte|es": {
+    "n": 1,
+    "media": 7.783,
+    "puntuacion": 3.892
+   },
+   "sst|nz-hauraki|en": {
+    "n": 1,
+    "media": 2.057,
+    "puntuacion": 1.028
+   },
+   "vacia|asturias|es": {
+    "n": 1,
+    "media": 7.07,
+    "puntuacion": 3.535
+   },
+   "temporal|costa-norte-lubina|es": {
+    "n": 1,
+    "media": 9.766,
+    "puntuacion": 4.883
+   },
+   "vacia|cap-de-creus|es": {
+    "n": 1,
+    "media": 2.398,
+    "puntuacion": 1.199
+   },
+   "vacia|nz-wellington|en": {
+    "n": 1,
+    "media": 1.543,
+    "puntuacion": 0.772
+   },
+   "sst|galicia-coruna|es": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   },
+   "frentes|asturias|es": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   },
+   "pluma|mino|es": {
+    "n": 1,
+    "media": -3,
+    "puntuacion": -1.5
+   }
+  },
+  "ganchos": {
+   "sst:cambio": {
+    "n": 2,
+    "media": 4.431,
+    "puntuacion": 2.954
+   },
+   "vacia:vaciar": {
+    "n": 6,
+    "media": 5.317,
+    "puntuacion": 4.557
+   },
+   "temporal:pico": {
+    "n": 1,
+    "media": 10.012,
+    "puntuacion": 5.006
+   },
+   "faros:faros": {
+    "n": 1,
+    "media": 5.864,
+    "puntuacion": 2.932
+   },
+   "temporal:costa": {
+    "n": 1,
+    "media": 7.783,
+    "puntuacion": 3.892
+   },
+   "temporal:lubina": {
+    "n": 1,
+    "media": 9.766,
+    "puntuacion": 4.883
+   }
+  },
+  "vetados": []
+ }
+}

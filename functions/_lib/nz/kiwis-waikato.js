@@ -44,16 +44,15 @@ export const MAX_ANTIGUEDAD_MS = 24 * 3600e3;
 // Mareógrafo -> spots a esta distancia o menos llevan su nivel medido.
 export const KM_MAREOGRAFO_SPOT = 20;
 
-// Umbrales de caudal para el índice de pesca (2026-11-09, Mikel: "empieza
-// por el río en el índice"). Waikato no publica umbrales oficiales como las
-// confederaciones españolas, así que salen de la propia estación: la mediana
-// de los últimos 30 días es "lo normal"; por debajo de la mitad, "bajo"; a
-// partir del triple (una avenida tras lluvia), "alto". Heurística propia,
-// documentada en la ficha del río; con 14 días de dato o más.
-export const PERIODO_CAUDAL = "P30D";
-export const FACTOR_BAJO = 0.5;
-export const FACTOR_ALTO = 3;
-export const DIAS_MIN_UMBRALES = 14;
+// Caudal: solo el último día (último valor, tendencia y máximo de 24 h).
+// Sin umbrales (2026-12-25, Mikel: «no me valen los últimos 30 días»): hasta
+// el 2026-12-25 «bajo/normal/alto» salía de la mediana de 30 días de la propia
+// estación (0,5× y 3×); una semana de lluvias la arrastraba. Waikato no
+// publica niveles de aviso por KiWIS y no tenemos su normal histórico
+// (assets/datos/caudal-normal.json): el número sale sin color ni nivel
+// (assets/js/caudal-nivel.js). Qué haría falta para el normal: CLAUDE.md,
+// «Caudal de los ríos frente a su normal histórico».
+export const PERIODO_CAUDAL = "P1D";
 
 // Coordenadas: APROXIMADAS (el mapa de Envirohub no se pudo leer y KiWIS no
 // se alcanza desde la sesión). Se pueden afinar con getStationList
@@ -200,27 +199,8 @@ export function resumenSerie(serie, tipo, ahora = Date.now()) {
   if (tipo === "caudal") {
     const dia = puntos.filter((p) => ult.t - p.t <= 24 * 3600e3).map(val);
     out.max24h = redondear(Math.max(...dia));
-    Object.assign(out, umbralesCaudal(puntos.map((p) => ({ t: p.t, v: val(p) })), redondear));
   }
   return out;
-}
-
-// Mediana de los últimos 30 días -> { mediana30d, umbralBajo, umbralAlto,
-// umbralesFuente } o {} si hay menos de DIAS_MIN_UMBRALES días de dato.
-export function umbralesCaudal(puntos, redondear = (x) => +x.toFixed(2)) {
-  if (puntos.length < 2) return {};
-  const dias = (puntos[puntos.length - 1].t - puntos[0].t) / 864e5;
-  if (dias < DIAS_MIN_UMBRALES) return {};
-  const v = puntos.map((p) => p.v).filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
-  if (!v.length) return {};
-  const m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
-  if (!(m > 0)) return {};
-  return {
-    mediana30d: redondear(m),
-    umbralBajo: redondear(m * FACTOR_BAJO),
-    umbralAlto: redondear(m * FACTOR_ALTO),
-    umbralesFuente: "mediana_30d",
-  };
 }
 
 // Ficha pública de una estación (sin ts_path ni URL del servidor).

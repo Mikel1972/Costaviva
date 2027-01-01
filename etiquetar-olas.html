@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
 <title>Etiquetar olas — Costaviva</title>
@@ -92,8 +93,9 @@
 </div>
 <div class="grande oculto" id="grande"><img id="imgGrande" alt="Fotograma en grande" /></div>
 <script src="/assets/js/errores-navegador.js"></script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const NOMBRES = {
@@ -129,8 +131,10 @@ async function cargar() {
     return;
   }
   const { data: esAdmin } = await supabase.rpc("es_admin");
+  // Quien no es admin vuelve a la portada (2027-01-01, Mikel: «Asegúrate que
+  // no le aparece a nadie»). La escritura la protege es_admin() en Postgres.
   if (esAdmin !== true) {
-    mostrar("Esta página no es para ti.");
+    window.location.replace("/");
     return;
   }
   const [lect, mias] = await Promise.all([

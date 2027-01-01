@@ -1,0 +1,100 @@
+/* assets/css/aviso-temporal.css — ventana del aviso de temporal
+   (assets/js/aviso-temporal-popup.js, 2026-12-17). La carga el JS solo
+   cuando hay temporal. Tarjeta oscura de tormenta en los dos modos (claro y
+   oscuro) a propósito: es un aviso, tiene que destacar sobre la app. Sus
+   colores van aquí, en variables, y no en tokens.css porque no cambian con
+   el tema. Los tres de nivel son los del email (NIVELES de aviso-temporal.js).
+   Texto blanco sobre el degradado: > 9:1 en todo el degradado. */
+.tp {
+  --tp-fondo-1: #071426;
+  --tp-fondo-2: #0D2A4A;
+  --tp-fondo-3: #163D63;
+  --tp-tinta: #FFFFFF;
+  --tp-tinta-2: #D6E4F5;
+  --tp-linea: rgba(255, 255, 255, 0.18);
+  --tp-ocre: #FFC94D;
+  --tp-naranja: #F28C28;
+  --tp-rojo: #D7263D;
+  --tp-morado: #7B2CBF;
+  position: fixed; inset: 0; z-index: 3700;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(3, 8, 20, 0.66);
+  font-family: var(--f-texto, system-ui, sans-serif);
+}
+html.tp-abierta { overflow: hidden; }
+.tp-caja {
+  position: relative; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;
+  width: min(720px, calc(100% - 32px)); max-height: calc(100% - 32px);
+  color: var(--tp-tinta);
+  background: radial-gradient(120% 70% at 85% 0%, rgba(120, 170, 230, 0.22), transparent 60%),
+              linear-gradient(170deg, var(--tp-fondo-1) 0%, var(--tp-fondo-2) 55%, var(--tp-fondo-3) 100%);
+  border: 1px solid var(--tp-linea); border-radius: 22px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+/* El contenido se desliza por encima de las olas, que se quedan al pie. */
+.tp-desliza { position: relative; z-index: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; padding: 22px 24px 72px; }
+@media (max-width: 600px) {
+  .tp { align-items: stretch; }
+  .tp-caja { width: 100%; max-height: none; border-radius: 0; border: 0; }
+  .tp-desliza { padding: max(16px, env(safe-area-inset-top)) 16px calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 700px) {
+  .tp-zonas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+}
+.tp-cerrar {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  min-width: 44px; min-height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--tp-tinta-2); font-size: 20px; cursor: pointer;
+}
+.tp-titulo { position: relative; z-index: 1; margin: 4px 44px 10px 0; font: 700 clamp(24px, 6vw, 30px)/1.15 var(--f-titulo, Georgia, serif); color: var(--tp-tinta); }
+.tp-grande { position: relative; z-index: 1; margin: 0 0 6px; font-size: clamp(20px, 5.2vw, 26px); font-weight: 800; line-height: 1.2; color: var(--tp-ocre); letter-spacing: -0.01em; }
+.tp-peor { position: relative; z-index: 1; margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--tp-tinta); }
+.tp-general { position: relative; z-index: 1; margin: -8px 0 14px; font-size: 14px; color: var(--tp-tinta-2); }
+.tp-texto { position: relative; z-index: 1; margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--tp-tinta-2); }
+.tp-consejos { position: relative; z-index: 1; list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.tp-consejos li { font-size: 15px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--tp-linea); }
+.tp-zonas-titulo { position: relative; z-index: 1; margin: 0 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tp-tinta-2); }
+.tp-zonas { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tp-linea); }
+.tp-zona {
+  display: grid; grid-template-columns: 12px 1fr auto; grid-template-areas: "chip nombre pico" "chip datos datos";
+  column-gap: 10px; row-gap: 2px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--tp-linea); font-size: 14px;
+}
+.tp-chip { grid-area: chip; align-self: stretch; width: 12px; min-height: 30px; border-radius: 4px; background: var(--tp-naranja); }
+.tp-zona[data-nivel="rojo"] .tp-chip, .tp-ley[data-nivel="rojo"]::before { background: var(--tp-rojo); }
+.tp-zona[data-nivel="morado"] .tp-chip, .tp-ley[data-nivel="morado"]::before { background: var(--tp-morado); }
+.tp-zona-nombre { grid-area: nombre; font-weight: 700; color: var(--tp-tinta); }
+.tp-zona-datos { grid-area: datos; color: var(--tp-tinta-2); font-variant-numeric: tabular-nums; }
+.tp-zona-pico { grid-area: pico; color: var(--tp-tinta-2); font-size: 13px; white-space: nowrap; }
+.tp-tuya { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--tp-ocre); color: #1B1300; }
+.tp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tp-leyenda { position: relative; z-index: 1; margin: 8px 0 16px; font-size: 12.5px; color: var(--tp-tinta-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.tp-ley { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tp-tinta); }
+.tp-ley::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--tp-naranja); }
+.tp-botones { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.tp-boton {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 12px 18px; border-radius: 999px; box-sizing: border-box;
+  font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--tp-linea); background: rgba(255, 255, 255, 0.08); color: var(--tp-tinta);
+}
+.tp-principal { background: var(--tp-ocre); color: #1B1300; border: 0; flex-basis: 100%; }
+.tp-compartir { background: #1E8E4F; border-color: #1E8E4F; color: #FFFFFF; }
+.tp-boton:hover { filter: brightness(1.08); }
+.tp-cerrar:focus-visible, .tp-boton:focus-visible, .tp-pie a:focus-visible { outline: 3px solid var(--tp-ocre); outline-offset: 2px; }
+.tp-pie { position: relative; z-index: 1; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--tp-tinta-2); }
+.tp-pie a { color: var(--tp-ocre); }
+
+/* Olas al pie de la tarjeta: dos capas que se deslizan despacio. */
+.tp-olas { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; pointer-events: none; overflow: hidden; z-index: 0; }
+.tp-ola { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+.tp-ola path { fill: rgba(140, 190, 240, 0.16); }
+.tp-ola-2 path { fill: rgba(140, 190, 240, 0.10); }
+.tp-ola-1 { animation: tp-mar 9s linear infinite; }
+.tp-ola-2 { height: 75%; animation: tp-mar 14s linear infinite reverse; }
+@keyframes tp-mar { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tp-caja { animation: tp-entra 0.35s ease-out; }
+@keyframes tp-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tp-ola-1, .tp-ola-2, .tp-caja { animation: none; }
+}

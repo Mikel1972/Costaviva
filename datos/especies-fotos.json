@@ -1,7 +1,7 @@
 {
   "version": 1,
   "descripcion": "Una foto por especie, de Wikimedia Commons (Wikidata P18 o búsqueda por nombre científico), solo CC0, dominio público, CC BY o CC BY-SA. Generado por scripts/especies-fotos/generar.mjs: no editar a mano.",
-  "generado": "2026-12-03",
+  "generado": "2026-12-17",
   "fotos": {
     "abade": {
       "archivo": "/assets/img/especies/abade.webp",
@@ -145,12 +145,12 @@
     },
     "congrio": {
       "archivo": "/assets/img/especies/congrio.webp",
-      "autor": "West Brom 4ever",
-      "licencia": "Dominio público",
-      "licencia_url": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "fuente_url": "https://commons.wikimedia.org/wiki/File:European_conger.jpg",
+      "autor": "olly_morgan",
+      "licencia": "CC0",
+      "licencia_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Conger_conger_GB.jpg",
       "ancho": 800,
-      "alto": 600,
+      "alto": 364,
       "taxon": "Conger conger"
     },
     "corvina": {

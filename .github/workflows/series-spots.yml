@@ -1,14 +1,12 @@
 name: Series históricas por spot (sin IA)
 
 # Mikel (2026-12-04): «series históricas continuas de todo el año, y de años
-# anteriores si se puede». Cada noche, sin IA:
-#   1. al día: los últimos 3 días de cada spot público (Open-Meteo con
-#      OPEN_METEO_API_KEY, todas las coordenadas de una zona horaria en una
-#      petición), la turbidez de las cámaras, la capa 〰 Frentes de ayer y la
-#      instantánea de caudales de los ríos;
-#   2. relleno hacia atrás (desde 2022-01, cuando empieza el histórico marino
-#      de Open-Meteo) por tramos de 3 meses, primero los spots con salidas en
-#      el diario y sus vecinos, hasta gastar `max_unidades` de cuota.
+# anteriores si se puede». Cada noche, sin IA: los últimos 3 días de cada spot
+# público desde las fuentes libres de uso comercial (functions/_lib/fuentes.js:
+# Copernicus Marine, MET Norway, ERA5), la turbidez de las cámaras, la capa
+# 〰 Frentes de ayer y la instantánea de caudales de los ríos. Nunca
+# Open-Meteo (2026-12-14): el antiguo relleno hacia atrás desde 2022 solo
+# existía con Open-Meteo y se quitó.
 # Todo va a Supabase Storage, bucket público fuentes-gratuitas, carpeta
 # series/ (un JSON comprimido por spot y mes; nada de usuarios). Detalle,
 # tamaño y cuota: CLAUDE.md, «Series históricas por spot».
@@ -22,8 +20,7 @@ name: Series históricas por spot (sin IA)
 # 20261204230000_programador_series_matriz.sql (pendiente del sí de Mikel),
 # antes de matriz-momentos.yml (03:03 UTC), que lee estas series. El
 # `schedule:` de las 03:37 UTC queda de respaldo, como en flota-ais.yml: si
-# pg_cron ya la lanzó hoy, no se repite (gastaría dos veces la cuota de
-# Open-Meteo del relleno).
+# pg_cron ya la lanzó hoy, no se repite.
 
 on:
   schedule:
@@ -31,13 +28,10 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "al-dia + relleno (lo normal), solo al-dia, solo relleno o capas-historicas"
+        description: "al-dia (lo normal) o capas-historicas"
         type: choice
         default: todo
-        options: [todo, al-dia, relleno, capas-historicas]
-      max_unidades:
-        description: "Tope de unidades de cuota de Open-Meteo para el relleno de esta pasada"
-        default: "3000"
+        options: [todo, al-dia, capas-historicas]
 
 permissions:
   contents: read
@@ -55,9 +49,7 @@ jobs:
     timeout-minutes: 120
     env:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
       MODO: ${{ inputs.modo || 'todo' }}
-      MAX_UNIDADES: ${{ inputs.max_unidades || vars.SERIES_MAX_UNIDADES || '3000' }}
     steps:
       - name: ¿Ya corrió hoy? (solo el respaldo del schedule)
         id: ya
@@ -84,10 +76,6 @@ jobs:
       - name: Al día (últimos 3 días, turbidez, frentes y caudales)
         if: ${{ steps.ya.outputs.saltar != 'true' && (env.MODO == 'todo' || env.MODO == 'al-dia') }}
         run: node scripts/series/actualizar.mjs --al-dia
-
-      - name: Relleno hacia atrás (dentro del tope de cuota)
-        if: ${{ always() && steps.ya.outputs.saltar != 'true' && (env.MODO == 'todo' || env.MODO == 'relleno') }}
-        run: node scripts/series/actualizar.mjs --relleno --max-unidades "$MAX_UNIDADES"
 
       - name: Turbidez y frentes ya guardados (una vez)
         if: ${{ steps.ya.outputs.saltar != 'true' && env.MODO == 'capas-historicas' }}

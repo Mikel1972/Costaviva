@@ -11,7 +11,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { chromium } from "playwright";
-import { prepararContexto, abrir, ORIGEN } from "./web.mjs";
+import { readFileSync } from "node:fs";
+import { prepararContexto, abrir, ORIGEN, RAIZ } from "./web.mjs";
+import { revisarAccesibilidad, avisarContraste } from "./accesibilidad.mjs";
 
 const SUPABASE = "https://imncbmizxkorotpeisic.supabase.co";
 const MOVIL = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -23,10 +25,11 @@ const SPOTS = [
   { slug: "getxo", nombre: "Getxo", lat: 43.3443, lon: -3.0128, zona: ZONA },
 ];
 // Estado de las cámaras (/prevision `camaras`, tabla camara_estado): Bakio y
-// Getxo con señal, comprobadas ahora; Mundaka sin señal.
+// Getxo con señal, comprobadas ahora; Mundaka sin señal (la propia y el
+// enlace a Surfline, caído de verdad: así sigue siendo el sitio sin cámara).
 const camaras = () => {
   const ahora = new Date().toISOString();
-  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
+  return { bakio: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, getxo: { sinSenal: false, motivo: "ok", comprobadoEn: ahora }, mundaka: { sinSenal: true, motivo: "http_404", comprobadoEn: ahora }, "ext-surfline-mundaka": { sinSenal: true, motivo: "http_404", comprobadoEn: ahora } };
 };
 const etiqueta = (ms) => new Date(ms).toLocaleString("sv-SE", { timeZone: ZONA }).replace(" ", "T").slice(0, 13) + ":00";
 
@@ -93,13 +96,13 @@ function simulacion() {
 
 async function preparar(ctx, opciones) {
   await prepararContexto(ctx, opciones);
-  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/capas/clorofila.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(clorofila()) }));
-  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
-  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
-  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/simulaciones/es/ultimo.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(simulacion()) }));
+  await ctx.route(`${ORIGEN}/fg/capas/clorofila.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(clorofila()) }));
+  await ctx.route(`${ORIGEN}/fg/climatologia-agua/bakio.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(CLIMA) }));
+  await ctx.route(`${ORIGEN}/fg/agua-diaria/es/*.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(aguaMes(r.request().url().match(/(\d{4}-\d{2})\.json$/)[1])) }));
+  await ctx.route(`${ORIGEN}/fg/simulaciones/es/ultimo.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(simulacion()) }));
   await ctx.route(`${ORIGEN}/prevision`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spots: SPOTS, camaras: camaras(), fuentesDatos: ["metno", "ecmwf", "copernicus"], turbidez: { bakio: { etiqueta: "no turbia", actualizado: hoyLocal(), percentil: 0.1 } } }) }));
   await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
-  await ctx.route(`${SUPABASE}/storage/v1/object/public/fuentes-gratuitas/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
+  await ctx.route(`${ORIGEN}/fg/boyas/copernicus.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(boyas()) }));
 }
 
 let navegador;
@@ -148,7 +151,9 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   assert.ok(await pagina.locator("#detalleTabla td.pasada.modelo").count() > 0, "el modelo del pasado, en gris");
   assert.equal(await pagina.locator("#detalleTabla td.menos-fiable").count(), 0);
   // Filas sin ningún dato en este sitio (río): fuera, con la nota debajo.
-  assert.match(await pagina.textContent("#detalleTabla .sin-dato-aqui"), /Río/);
+  // «Sin dato aquí: …» ya no se pinta (2026-12-17); queda en el atributo de la tabla.
+  assert.match(await pagina.getAttribute("#detalleTabla table.horas", "data-sin-dato"), /Río/);
+  assert.equal(await pagina.locator("#detalleTabla .sin-dato-aqui").count(), 0);
   assert.equal(await pagina.locator("#detalleTabla tbody th", { hasText: /^Río/ }).count(), 0);
   if (process.env.CAPTURA_TABLA) {
     await pagina.evaluate(() => { const c = document.getElementById("detalleTabla"); c.scrollLeft = Math.max(0, document.querySelector("#detalleTabla th.ahora").offsetLeft - 200); });
@@ -218,6 +223,64 @@ test("móvil: /tabla lista sitios cercanos (todos iguales, «📷 cámara en viv
   await pagina.waitForFunction(() => !document.getElementById("btnGuardarPunto").disabled);
   assert.match(await pagina.textContent("#puntoElegido"), /43,41/);
   assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("ordenador 1280×800: la tabla de horas se mueve a la derecha sin bajar hasta su pie (‹ ›, barra pegada y rueda)", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", viewport: { width: 1280, height: 800 }, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await preparar(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"]', { timeout: 30000 });
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  // La hoja, con la tabla arriba del todo (como Mikel al empezar a leerla).
+  await pagina.evaluate(() => { const v = document.getElementById("hojaScroll"); v.scrollTop += document.getElementById("detalleTabla").getBoundingClientRect().top - v.getBoundingClientRect().top; });
+  await pagina.waitForSelector("#desplazaTabla.a-la-vista", { timeout: 5000 });
+  const medidas = await pagina.evaluate(() => {
+    const r = (id) => document.getElementById(id).getBoundingClientRect();
+    const c = document.getElementById("detalleTabla");
+    return { fila: r("desplazaTabla"), caja: r("detalleTabla"), ancho: c.scrollWidth, visible: c.clientWidth, vis: getComputedStyle(document.getElementById("desplazaTabla")).visibility };
+  });
+  assert.ok(medidas.ancho > medidas.visible, "la tabla desborda a lo ancho");
+  assert.equal(medidas.vis, "visible");
+  assert.ok(medidas.fila.top >= 0 && medidas.fila.bottom <= 800, `la fila se ve en la pantalla: ${JSON.stringify(medidas.fila)}`);
+  assert.ok(medidas.caja.bottom > medidas.fila.top, "el pie de la tabla (su barra nativa) queda debajo: sin la fila no se llegaba");
+  const x = () => pagina.evaluate(() => document.getElementById("detalleTabla").scrollLeft);
+  const pulgarX = () => pagina.evaluate(() => document.querySelector("#desplazaTabla .pulgar").getBoundingClientRect().left);
+  // › mueve la tabla a la derecha y el pulgar la sigue.
+  const x0 = await x(), p0 = await pulgarX();
+  const pulgar = await pagina.locator("#desplazaTabla .pulgar").boundingBox();
+  assert.ok(pulgar.width >= 32 && pulgar.height >= 10 && pulgar.y + pulgar.height <= 800, `pulgar visible: ${JSON.stringify(pulgar)}`);
+  await pagina.click('#desplazaTabla [data-salto="1"]');
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 20, x0, { timeout: 5000 });
+  await pagina.waitForTimeout(600);
+  assert.ok(await pulgarX() > p0, "el pulgar sigue a la tabla");
+  // Arrastrar el pulgar con el ratón mueve la tabla.
+  const x1 = await x();
+  const b = await pagina.locator("#desplazaTabla .pulgar").boundingBox();
+  await pagina.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await pagina.mouse.down();
+  await pagina.mouse.move(b.x + b.width / 2 + 120, b.y + b.height / 2, { steps: 5 });
+  await pagina.mouse.up();
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 50, x1, { timeout: 5000 });
+  // La rueda sobre la fila también; y ‹ vuelve.
+  const x2 = await x();
+  await pagina.hover("#desplazaTabla .pista");
+  await pagina.mouse.wheel(0, 300);
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft > a + 50, x2, { timeout: 5000 });
+  if (process.env.CAPTURA_TABLA) await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-escritorio-desplaza.png") });
+  const x3 = await x();
+  await pagina.click('#desplazaTabla [data-salto="-1"]');
+  await pagina.waitForFunction((a) => document.getElementById("detalleTabla").scrollLeft < a - 20, x3, { timeout: 5000 });
+  // Con la hoja arriba del todo y la tabla aún por debajo, la fila no se ve.
+  await pagina.evaluate(() => { document.querySelector("#detalleFicha details[data-bloque='especies']")?.setAttribute("open", ""); document.getElementById("hojaScroll").scrollTop = 0; });
+  await pagina.waitForTimeout(200);
+  const arriba = await pagina.evaluate(() => {
+    const c = document.getElementById("detalleTabla").getBoundingClientRect(), v = document.getElementById("hojaScroll").getBoundingClientRect();
+    return { fuera: c.top > v.bottom - 8, vis: getComputedStyle(document.getElementById("desplazaTabla")).visibility };
+  });
+  if (arriba.fuera) assert.equal(arriba.vis, "hidden");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();
 });
 
@@ -297,39 +360,39 @@ test("móvil: días siguientes con la predicción (clorofila…) y ⓘ en cada f
     const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => /^Clorofila/.test(tr.querySelector("th").textContent));
     c.scrollTop = Math.max(0, fila.offsetTop - 160);
   });
-  const info = pagina.locator("#detalleTabla tbody th", { hasText: /^Clorofila/ }).locator(".info-var");
+  const info = pagina.locator("#detalleTabla tbody th", { hasText: /^Clorofila/ }).locator("button.info");
   assert.equal(await info.getAttribute("aria-expanded"), "false");
   await info.click();
-  await pagina.waitForSelector("#infoVariable:not([hidden])");
-  assert.match(await pagina.textContent("#infoVariable"), /fitoplancton/);
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /fitoplancton/);
   assert.equal(await info.getAttribute("aria-expanded"), "true");
-  assert.equal(await info.getAttribute("aria-describedby"), "infoVariable");
-  const caja = await pagina.locator("#infoVariable").boundingBox();
+  assert.equal(await info.getAttribute("aria-describedby"), "infoPop");
+  const caja = await pagina.locator("#infoPop").boundingBox();
   assert.ok(caja.x >= 0 && caja.x + caja.width <= 390, "el globo cabe en la pantalla");
   if (process.env.CAPTURA_TABLA) {
     await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
     await pagina.screenshot({ path: join(process.env.CAPTURA_TABLA, "tabla-info.png") });
   }
   await pagina.keyboard.press("Escape");
-  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
   assert.equal(await info.getAttribute("aria-expanded"), "false");
   assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true, "Escape cierra el globo, no la hoja");
   // Tocar fuera lo cierra.
-  await pagina.locator("#detalleTabla tbody th", { hasText: /^Frente/ }).locator(".info-var").click();
-  assert.match(await pagina.textContent("#infoVariable"), /aguas distintas/);
+  await pagina.locator("#detalleTabla tbody th", { hasText: /^Frente/ }).locator("button.info").click();
+  assert.match(await pagina.textContent("#infoPop"), /aguas distintas/);
   await pagina.click("#detalleInfo");
-  assert.equal(await pagina.locator("#infoVariable").isHidden(), true);
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
   // Teclado: Tab hasta una ⓘ la abre.
-  await pagina.locator("#detalleTabla tbody th .info-var").first().focus();
+  await pagina.locator("#detalleTabla tbody th button.info").first().focus();
   await pagina.keyboard.press("Tab");
-  await pagina.waitForSelector("#infoVariable:not([hidden])");
+  await pagina.waitForSelector("#infoPop:not([hidden])");
   await pagina.keyboard.press("Escape");
 
   // ⚙️ Variables: también con su ⓘ.
   await pagina.click("#btnCerrarDetalle");
   await pagina.click("#btnVariables");
-  await pagina.locator('#listaVariables .info-var[data-info="solunar"]').click();
-  assert.match(await pagina.textContent("#infoVariable"), /solunares/);
+  await pagina.locator('#listaVariables button.info[data-info="tabla.info.solunar"]').click();
+  assert.match(await pagina.textContent("#infoPop"), /solunares/);
   assert.equal(await pagina.locator('[data-var="solunar"]').isChecked(), true, "la ⓘ no toca la casilla");
   await pagina.keyboard.press("Escape");
   assert.equal(await pagina.locator("#modalVariables").isVisible(), true);
@@ -403,4 +466,235 @@ test("en el móvil la app abre primero la tabla; en el ordenador, el mapa; y se 
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-pc").isVisible(), true);
   assert.equal(await p2.pagina.locator(".tabs-nav a.solo-movil").isVisible(), false);
   await pc.close();
+});
+
+// Ficha del sitio encima de la tabla (2026-12-09, Mikel: «en tabla no podemos
+// ver ni los sitios, ni las cámaras, ni qué especies pescar o qué no
+// pescar»). especies.json con una veda INVENTADA del sargo todo el año en el
+// Cantábrico (para que el sello salga cualquier mes) y /webcam/bakio con una
+// foto del repo.
+function especiesConVeda() {
+  const d = JSON.parse(readFileSync(join(RAIZ, "assets/datos/especies.json"), "utf8"));
+  const sargo = d.especies.find((e) => e.id === "sargo");
+  sargo.presencia.cantabrico = { ...(sargo.presencia.cantabrico || {}), meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  sargo.vedas = [...(sargo.vedas || []), { jurisdiccion: "ES", tipo: "veda_recreativa", meses: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], regiones: ["cantabrico"], texto: "Veda inventada para la prueba." }];
+  return d;
+}
+async function prepararFicha(ctx) {
+  await preparar(ctx);
+  const especies = JSON.stringify(especiesConVeda());
+  await ctx.route(`${ORIGEN}/assets/datos/especies.json`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: especies }));
+  const foto = readFileSync(join(RAIZ, "assets/inicio/orilla-ancha.jpg"));
+  await ctx.route(`${ORIGEN}/webcam/**`, (r) => r.fulfill({ status: 200, contentType: "image/jpeg", body: foto }));
+}
+
+test("móvil: ficha del sitio encima de la tabla — cámara solo si hay, qué se pesca (veda, talla) y tocar una especie la pone en la tabla", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.41, longitude: -2.75 } });
+  await prepararFicha(ctx);
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="bakio"] .nota', { timeout: 30000 });
+
+  // Mundaka: sin cámara que funcione → sin bloque de cámara.
+  await pagina.click('.lugar[data-id="mundaka"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaEspecies:not([hidden])");
+  assert.equal(await pagina.locator("#fichaCamara").isHidden(), true, "sin cámara en vivo, sin bloque");
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=mundaka&lat=43.4047&lon=-2.6989");
+  await pagina.click("#btnCerrarDetalle");
+
+  // Bakio: cámara en vivo (la imagen del proxy, como el mapa).
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  await pagina.waitForSelector("#fichaCamara:not([hidden]) #fichaCamImg");
+  assert.match(await pagina.getAttribute("#fichaCamImg", "src"), /^\/webcam\/bakio\?_=\d+$/);
+  assert.match(await pagina.getAttribute("#fichaCamImg", "alt"), /Bakio/);
+  await pagina.waitForFunction(() => document.getElementById("fichaCamImg").naturalWidth > 0);
+  assert.equal(await pagina.getAttribute("#fichaVerMapa", "href"), "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  // La ficha va encima de la tabla de horas.
+  const [yFicha, yTabla] = await pagina.evaluate(() => [document.getElementById("detalleFicha").getBoundingClientRect().top, document.getElementById("detalleTabla").getBoundingClientRect().top]);
+  assert.ok(yFicha < yTabla);
+
+  // Qué se pesca aquí ahora: el sargo con su sello «veda», al final; talla mínima.
+  const especies = pagina.locator("#fichaEspeciesLista [data-especie]");
+  assert.ok(await especies.count() > 2);
+  const sargo = pagina.locator('#fichaEspeciesLista [data-especie="sargo"]');
+  assert.match(await sargo.locator(".sello.veda").textContent(), /^veda$/);
+  // Puede haber más vedadas según el mes (el abadejo, de enero a abril): todas
+  // van detrás de las que se pueden pescar.
+  const conVeda = await especies.evaluateAll((l) => l.map((e) => Boolean(e.querySelector(".sello.veda"))));
+  assert.ok(conVeda.includes(true) && !conVeda[0], "hay vedadas y no van las primeras");
+  assert.ok(conVeda.slice(conVeda.indexOf(true)).every(Boolean), "las vedadas, al final");
+  assert.ok(await pagina.locator("#fichaEspeciesLista .talla").count() > 0, "con talla mínima");
+  assert.match(await pagina.textContent("#fichaEspeciesResumen"), /Costa · \d+ especies/);
+  // ⚠️ Avisos y normas: ola de calor (agua de 15 °C frente a 13,5) y licencia.
+  await pagina.waitForSelector("#fichaAvisos:not([hidden])");
+  assert.match(await pagina.textContent("#fichaAvisosLista"), /Ola de calor marina/);
+  // Licencia (2026-12-17): sello «🪪 Licencia obligatoria» a la vista (y 🪪 en el
+  // resumen del bloque); el texto y el enlace, en su ⓘ.
+  assert.match(await pagina.textContent("#fichaAvisosLista .sello.licencia"), /Licencia obligatoria/);
+  assert.match(await pagina.textContent("#fichaAvisosResumen"), /🪪/);
+  await pagina.locator('#fichaAvisosLista button.info[data-info="tabla.ficha.licencia_info"]').click();
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /licencia de pesca/);
+  assert.equal(await pagina.getAttribute('#infoPop a[href="/spots/fishing-licence"]', "href"), "/spots/fishing-licence");
+  await pagina.keyboard.press("Escape");
+  // La ayuda de las especies y «Tallas y vedas oficiales», en su ⓘ.
+  assert.doesNotMatch(await pagina.locator("#fichaEspecies").innerText(), /Toca una especie|Tallas y vedas oficiales/);
+  assert.equal(await pagina.locator('#fichaEspeciesNota button.info[data-info="tabla.ficha.ayuda"]').count(), 1);
+  // «Hoy no hay boya, cámara ni radar…» ya no sale.
+  assert.doesNotMatch(await pagina.locator("#hojaDetalle").innerText(), /Hoy no hay boya/);
+
+  const a11y = await revisarAccesibilidad(pagina);
+  assert.deepEqual(a11y.rojo, [], "accesibilidad de la ficha");
+  avisarContraste("/tabla (ficha)", a11y.avisos);
+  if (process.env.CAPTURA_FICHA) {
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 10000 });
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA });
+    await pagina.evaluate(() => document.getElementById("fichaAvisos").scrollIntoView({ block: "center" }));
+    await pagina.screenshot({ path: process.env.CAPTURA_FICHA.replace(/\.png$/, "-avisos.png") });
+    await pagina.evaluate(() => { document.getElementById("hojaScroll").scrollTop = 0; });
+  }
+
+  // Tocar una especie = elegirla en el selector: la fila del índice la usa.
+  const filaIndice = () => pagina.evaluate(() => {
+    const fila = [...document.querySelectorAll("#detalleTabla tbody tr")].find((tr) => tr.querySelector(".nota, td[title]") && /^Índice/.test(tr.querySelector("th").textContent));
+    return [...fila.querySelectorAll("td")].map((td) => `${td.title}|${td.textContent}`).join(";");
+  });
+  const antes = await filaIndice();
+  const primera = especies.first();
+  const idPrimera = await primera.getAttribute("data-especie");
+  await primera.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), idPrimera);
+  assert.equal(await primera.getAttribute("aria-pressed"), "true");
+  const despues = await filaIndice();
+  assert.notEqual(despues, antes, "la fila del índice cambia con la especie");
+  // La vedada: el índice dice «veda».
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "sargo");
+  assert.match(await filaIndice(), /veda/);
+  // Otra vez: todas.
+  await sargo.click();
+  assert.equal(await pagina.inputValue("#selEspecie"), "");
+  assert.equal(await sargo.getAttribute("aria-pressed"), "false");
+
+  // Bloques plegables: cerrar «cámara» se recuerda al volver a abrir.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.waitForFunction(() => JSON.parse(localStorage.getItem("cv-tabla-ficha") || "{}").camara === false);
+  await pagina.click("#btnCerrarDetalle");
+  await pagina.click('.lugar[data-id="bakio"]');
+  await pagina.waitForSelector("#fichaCamara:not([hidden])");
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaCamara").open), false);
+  assert.equal(await pagina.evaluate(() => document.getElementById("fichaEspecies").open), true);
+  // Tocar la cámara la amplía; Escape cierra el visor y no la hoja.
+  await pagina.locator("#fichaCamara > summary").click();
+  await pagina.click("#fichaCamaraCuerpo .cam-ampliar");
+  await pagina.waitForSelector("#zoomCam.visible #contenidoZoomCam img");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#zoomCam").isVisible(), false);
+  assert.equal(await pagina.locator("#hojaDetalle").isVisible(), true);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado en el spot y con su ficha", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(ctx, { vistaInicio: null });
+  const { pagina, errores } = await abrir(ctx, "/?spot=bakio&lat=43.4297&lon=-2.8103");
+  await pagina.waitForTimeout(800);
+  assert.equal(new URL(pagina.url()).pathname, "/", "con parámetros no se manda a la tabla");
+  await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
+  assert.equal((await pagina.textContent("#panelNombre")).trim(), "Bakio");
+  // «¿Salgo?» (2026-12-17): arriba, a la vista, sin desbordar a 390 px.
+  assert.equal(await pagina.locator("#panelSalgo").isVisible(), true);
+  assert.equal(await pagina.locator("#panelSalgo .salgo-baldosa").count(), 4);
+  for (const id of ["#salgoOlaVal", "#salgoVientoVal", "#salgoMareaVal", "#salgoAguaVal"]) assert.match(await pagina.textContent(id), /\d|S\/D/, id);
+  assert.match(await pagina.textContent("#salgoMar"), /\d+|S\/D/);
+  assert.equal(await pagina.locator("#btnHojaPrevision").isVisible(), true);
+  assert.equal(await pagina.locator("#panelMasDatos").getAttribute("open"), null, "«Más datos» empieza plegado");
+  assert.equal(await pagina.locator("#panelOla").isVisible(), false);
+  const anchos = await pagina.evaluate(() => {
+    const p = document.getElementById("panel");
+    const s = document.getElementById("panelSalgo");
+    return [p.scrollWidth, p.clientWidth, Math.max(...[...s.querySelectorAll("*")].map((e) => e.getBoundingClientRect().right))];
+  });
+  assert.ok(anchos[0] <= anchos[1] && anchos[2] <= 390, `sin desplazamiento lateral: ${anchos}`);
+  // «ⓒ Fuentes» (2026-12-17): cerrado, con el texto legal dentro; se abre al tocar.
+  assert.equal(await pagina.locator("#panelFuentes").getAttribute("open"), null);
+  assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), false);
+  assert.match(await pagina.textContent("#panelFuentes"), /Copernicus Marine Service Information/);
+  await pagina.locator("#panelFuentes > summary").scrollIntoViewIfNeeded();
+  await pagina.locator("#panelFuentes > summary").click();
+  assert.equal(await pagina.locator("#panelAtribBoyas").isVisible(), true, "en España sí van las boyas");
+  // Normas plegadas (2026-12-17): «⚖ Normas · Euskadi (n)», cerrado, con el texto legal dentro.
+  await pagina.waitForFunction(() => /·/.test(document.getElementById("modNormativaResumen")?.textContent || ""), null, { timeout: 30000 });
+  assert.match(await pagina.textContent("#modNormativaResumen"), /^⚖ Normas · Euskadi \(\d+\)$/);
+  assert.equal(await pagina.locator("#modNormativaBox").getAttribute("open"), null);
+  assert.equal(await pagina.locator("#modNormativa").isVisible(), false);
+  assert.match(await pagina.textContent("#modNormativa"), /revisado/);
+  await pagina.locator("#modNormativaResumen").scrollIntoViewIfNeeded();
+  await pagina.locator("#modNormativaResumen").click();
+  assert.equal(await pagina.locator("#modNormativa").isVisible(), true);
+  // La nota de reglas ya no se repite al pie de la ventana de actividad (en costa).
+  assert.equal(await pagina.locator("#vaNotaReglas").isVisible(), false);
+  // ⓘ comunes (info-pop.js, 2026-12-17): cerradas; tocar abre, Escape cierra el globo y no la ficha.
+  assert.equal(await pagina.locator("#infoPop").count() === 0 || await pagina.locator("#infoPop").isHidden(), true);
+  await pagina.locator("#infoIndicePescaBtn").scrollIntoViewIfNeeded();
+  await pagina.locator("#infoIndicePescaBtn").click();
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /especie de temporada que mejor está/);
+  assert.equal(await pagina.getAttribute("#infoIndicePescaBtn", "aria-expanded"), "true");
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
+  assert.equal(await pagina.locator("#panel").isVisible(), true, "Escape cierra el globo, no la ficha");
+  const coords = pagina.locator('button.info[data-info="mapa.info.coords"]');
+  await coords.scrollIntoViewIfNeeded();
+  await coords.click();
+  assert.match(await pagina.textContent("#infoPop"), /°N/);
+  const tam = await coords.evaluate((b) => { const r = getComputedStyle(b, "::after"); return [b.getBoundingClientRect().width + 2 * -parseFloat(r.left), b.getBoundingClientRect().height + 2 * -parseFloat(r.top)]; });
+  assert.ok(tam[0] >= 44 && tam[1] >= 44, `zona táctil ${tam}`);
+  await pagina.click("#panelNombre");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true, "tocar fuera la cierra");
+  // Coordenadas y «Se cambia con 🪨 🚤 🤿» ya no se leen en la ficha.
+  assert.doesNotMatch(await pagina.locator("#panel").innerText(), /°N|Se cambia con/);
+  await revisarAccesibilidad(pagina, "ficha del mapa con normas y chips plegados");
+  // Hoja hora a hora (2026-12-17): «Desliza a la derecha…» en la ⓘ de «Hora a hora» y una ⓘ por fila.
+  await pagina.evaluate(() => { document.getElementById("panel").scrollTop = 0; });
+  await pagina.click("#btnHojaPrevision");
+  await pagina.waitForSelector("#hpTabla tbody th button.info", { timeout: 30000 });
+  assert.doesNotMatch(await pagina.locator("#hojaPrevision").innerText(), /Desliza a la derecha/);
+  await pagina.click("#hpInfoPie");
+  await pagina.waitForSelector("#infoPop:not([hidden])");
+  assert.match(await pagina.textContent("#infoPop"), /Desliza a la derecha/);
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.locator("#infoPop").isHidden(), true);
+  assert.equal(await pagina.locator("#hojaPrevision").isVisible(), true, "Escape cierra el globo, no la hoja");
+  await pagina.locator("#hpTabla tbody th button.info").first().click();
+  assert.match(await pagina.textContent("#infoPop"), /.{30,}/);
+  await pagina.keyboard.press("Escape");
+  assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
+  await ctx.close();
+});
+
+test("móvil: las ubicaciones públicas de los demás llegan por ubicaciones_publicas_otros(), sin dueño; las propias, solo las mías", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.335, longitude: -3.01 } });
+  await preparar(ctx);
+  const cab = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  const responder = (r, cuerpo) => r.fulfill({ status: 200, contentType: "application/json", headers: cab, body: JSON.stringify(r.request().method() === "OPTIONS" ? {} : cuerpo) });
+  const consultasTabla = [];
+  await ctx.route(`${SUPABASE}/rest/v1/spots_usuario*`, (r) => { if (r.request().method() !== "OPTIONS") consultasTabla.push(new URL(r.request().url()).search); return responder(r, [{ id: "p-mio", nombre: "Frente a Armintza", tipo: "embarcacion", lat: 43.445, lon: -2.9, publica: false }]); });
+  // Como la devuelve la RPC: sin user_id y con 2 decimales.
+  await ctx.route(`${SUPABASE}/rest/v1/rpc/ubicaciones_publicas_otros*`, (r) => responder(r, [{ id: "p-otro", nombre: "Punta Galea", tipo: "costa", pais: "España", ccaa: "País Vasco", lat: 43.37, lon: -3.04 }]));
+  await ctx.route(`${SUPABASE}/rest/v1/spots_favoritos*`, (r) => responder(r, [{ id: "f1", spot_slug: null, spot_usuario_id: "p-otro" }]));
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="p-otro"]', { timeout: 30000 });
+  await pagina.waitForSelector('.lugar[data-id="p-mio"]', { timeout: 30000 });
+  assert.ok(consultasTabla.length >= 1 && consultasTabla.every((q) => /user_id=eq\./.test(q)), `la tabla solo se pide con mi user_id (${consultasTabla.join(" | ")})`);
+  assert.doesNotMatch(await pagina.textContent('.lugar[data-id="p-otro"]'), /📌/, "la de otro no sale como propia");
+  assert.match(await pagina.textContent('.lugar[data-id="p-mio"]'), /📌/);
+  await pagina.click('.lugar[data-id="p-otro"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  assert.equal(await pagina.locator("#btnBorrarPunto").isVisible(), false, "la de otro no se puede borrar");
+  assert.deepEqual(errores, []);
+  await ctx.close();
 });

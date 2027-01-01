@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # última ejecución buena del robot de una tabla vacía
 
 concurrency:
   group: vigia-frescura

@@ -1509,9 +1509,9 @@
      "pt": "Bica: quando se pesca?"
     },
     "a": {
-     "es": "Depende de la zona. Según los datos de esta ficha: en el Mediterráneo, Baleares y Portugal, todo el año; en Canarias, en enero, febrero, marzo, abril, junio, julio y diciembre. Son meses orientativos de presencia y actividad, no fechas legales: si hay veda o cierre, manda la norma de tu zona.",
-     "en": "It depends on the area. According to this page's data: in the Mediterranean, the Balearic Islands and Portugal, all year round; in the Canary Islands, in January, February, March, April, June, July and December. These are indicative months of presence and activity, not legal dates: if there is a closed season, the local rules apply.",
-     "pt": "Depende da zona. Segundo os dados desta ficha: em o Mediterrâneo, as Baleares e Portugal, todo o ano; em as Canárias, em janeiro, fevereiro, março, abril, junho, julho e dezembro. São meses indicativos de presença e atividade, não datas legais: se houver defeso, aplica-se a norma da tua zona."
+     "es": "Depende de la zona. Según los datos de esta ficha: en el Cantábrico, el Mediterráneo, Baleares y Portugal, todo el año; en Canarias, en enero, febrero, marzo, abril, junio, julio y diciembre. Son meses orientativos de presencia y actividad, no fechas legales: si hay veda o cierre, manda la norma de tu zona.",
+     "en": "It depends on the area. According to this page's data: in the Bay of Biscay (Cantabrian coast), the Mediterranean, the Balearic Islands and Portugal, all year round; in the Canary Islands, in January, February, March, April, June, July and December. These are indicative months of presence and activity, not legal dates: if there is a closed season, the local rules apply.",
+     "pt": "Depende da zona. Segundo os dados desta ficha: em o Cantábrico, o Mediterrâneo, as Baleares e Portugal, todo o ano; em as Canárias, em janeiro, fevereiro, março, abril, junho, julho e dezembro. São meses indicativos de presença e atividade, não datas legais: se houver defeso, aplica-se a norma da tua zona."
     },
     "fuentes": [
      "https://www.leurredelapeche.fr/es/articles/112-cuando-se-puede-pescar-junto-al-mar.html"
@@ -2756,9 +2756,9 @@
      "pt": "Garoupa: quando se pesca?"
     },
     "a": {
-     "es": "Depende de la zona. Según los datos de esta ficha: en Canarias, de marzo a julio. Son meses orientativos de presencia y actividad, no fechas legales: si hay veda o cierre, manda la norma de tu zona.",
-     "en": "It depends on the area. According to this page's data: in the Canary Islands, from March to July. These are indicative months of presence and activity, not legal dates: if there is a closed season, the local rules apply.",
-     "pt": "Depende da zona. Segundo os dados desta ficha: em as Canárias, de março a julho. São meses indicativos de presença e atividade, não datas legais: se houver defeso, aplica-se a norma da tua zona."
+     "es": "Depende de la zona. Según los datos de esta ficha: en el Cantábrico y Azores, todo el año; en Canarias, de marzo a julio. Son meses orientativos de presencia y actividad, no fechas legales: si hay veda o cierre, manda la norma de tu zona.",
+     "en": "It depends on the area. According to this page's data: in the Bay of Biscay (Cantabrian coast) and the Azores, all year round; in the Canary Islands, from March to July. These are indicative months of presence and activity, not legal dates: if there is a closed season, the local rules apply.",
+     "pt": "Depende da zona. Segundo os dados desta ficha: em o Cantábrico e os Açores, todo o ano; em as Canárias, de março a julho. São meses indicativos de presença e atividade, não datas legais: se houver defeso, aplica-se a norma da tua zona."
     },
     "fuentes": [
      "https://www.leurredelapeche.fr/es/articles/112-cuando-se-puede-pescar-junto-al-mar.html"

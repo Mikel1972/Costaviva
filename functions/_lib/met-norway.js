@@ -19,14 +19,14 @@
 //     a punto, leen la instantánea que deja el workflow fuentes-gratuitas.yml.
 //
 // Variables (inventario de lo que usa la app, PROXY_PERMITIDO de
-// open-meteo.js y las llamadas de servidor):
+// proxy-meteo.js y las llamadas de servidor):
 //   windspeed_10m / wind_speed_10m   <- wind_speed (m/s, se pasa a la unidad pedida)
 //   winddirection_10m / wind_direction_10m <- wind_from_direction (°)
 //   pressure_msl                     <- air_pressure_at_sea_level (hPa)
 //   cloudcover / cloud_cover         <- cloud_area_fraction (%)
 //   temperature_2m                   <- air_temperature (°C)
 //   precipitation                    <- next_1_hours.precipitation_amount de la
-//        hora ANTERIOR: en Open-Meteo `precipitation` es la suma de la hora
+//        hora ANTERIOR: en el formato de la app `precipitation` es la suma de la hora
 //        precedente; en MET, next_1_hours es la hora siguiente.
 // Las horas que MET no da (más allá de ~60 h solo da cada 6 h, y nada del
 // pasado) salen como null: nunca se interpola ni se inventa. Excepción
@@ -59,7 +59,7 @@ const VARIABLES = {
   // Escandinavia (comprobado en /complete para Bizkaia y Auckland). Se
   // devuelven null con su unidad para no romper la forma; no cuentan como
   // cubiertas. Desde el 2026-12-06 salen de ECMWF Open Data
-  // (rachas-ecmwf.js; con OPEN_METEO_API_KEY, de Open-Meteo; fuentes.js).
+  // (rachas-ecmwf.js; fuentes.js).
   wind_gusts_10m: "g",
 };
 export const VARIABLES_MET_NORWAY = new Set(Object.keys(VARIABLES).filter((v) => VARIABLES[v] !== "g"));

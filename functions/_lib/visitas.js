@@ -20,7 +20,32 @@ export const FUENTES = [
 // en_*: páginas de Nueva Zelanda en inglés (/en/spots, /en/tides, /en/species),
 // para separar las visitas de NZ en KPIS.md (2026-10-11). Necesitan la
 // migración 20261011220000_visitas_en.sql; sin ella, la función las ignora.
-export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species"];
+// pt_*: páginas de Portugal en portugués (/pt/spots, /pt/mareas, /pt/especies,
+// 2026-12-13, embudo de Portugal). Necesitan la migración
+// 20261214090000_embudo_portugal.sql; sin ella, la función las ignora.
+// vacia: páginas 3D de «Vacía el mar» en es/en/pt (2026-12-18, embudo de los
+// reels: 8.190 reproducciones del de Cantabria y solo 16 visitas a /empieza).
+// La campaña dice la zona (campanaVacia). Necesita la migración
+// 20261218120000_visitas_vacia.sql; sin ella, la función la ignora sin error.
+export const PAGINA_VACIA = "vacia";
+export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "login", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies", PAGINA_VACIA];
+
+// Prefijos de las páginas de «Vacía el mar» y su marca de mercado en la
+// campaña: /vacia-el-mar/cantabria → vacia-cantabria,
+// /en/drain-the-sea/kaikoura → vacia-nz-kaikoura (las inglesas son de NZ),
+// /pt/esvazia-o-mar/nazare → vacia-pt-nazare. La usan el contador (visita y
+// clic en la llamada) y el enlace al alta de la propia página
+// (functions/_lib/vacia-el-mar.js), así las tres cifras se cruzan por campaña.
+const PREFIJOS_VACIA = [["/vacia-el-mar/", ""], ["/en/drain-the-sea/", "nz-"], ["/pt/esvazia-o-mar/", "pt-"]];
+export function campanaVacia(pathname) {
+  const p = String(pathname || "").replace(/\.html$/, "");
+  for (const [pre, mercado] of PREFIJOS_VACIA) {
+    if (!p.startsWith(pre)) continue;
+    const zona = p.slice(pre.length).toLowerCase();
+    return /^[a-z0-9][a-z0-9-]{0,40}$/.test(zona) ? `vacia-${mercado}${zona}` : null;
+  }
+  return null;
+}
 
 const ALIAS = {
   ig: "instagram", insta: "instagram", "instagram.com": "instagram",
@@ -81,6 +106,8 @@ export function paginaContada(pathname) {
   if (p === "/login" || p === "/login.html") return "login";
   for (const t of ["mareas", "spots", "especies"]) if (p === `/${t}` || p.startsWith(`/${t}/`)) return t;
   for (const t of ["spots", "tides", "species"]) if (p === `/en/${t}` || p.startsWith(`/en/${t}/`)) return `en_${t}`;
+  for (const t of ["spots", "mareas", "especies"]) if (p === `/pt/${t}` || p.startsWith(`/pt/${t}/`)) return `pt_${t}`;
+  if (campanaVacia(p)) return PAGINA_VACIA;
   return null;
 }
 
@@ -95,6 +122,11 @@ function fuenteDeReferer(referer, hostPropio) {
   let host;
   try { host = new URL(referer).hostname.toLowerCase(); } catch { return "directo"; }
   if (!host || host === hostPropio || host.endsWith(".pages.dev") || host === "costaviva.org") return "interna";
+  // Vuelta del propio acceso (2026-12-14): Google (accounts.google.com, al
+  // volver de «Continuar con Google») y Supabase (enlace del email) no son
+  // una fuente. Antes, las 9 altas con Google del 12-13/12 salían como
+  // «google» (buscador) en el embudo.
+  if (esVueltaDeAcceso(host)) return "interna";
   const es = (d) => host === d || host.endsWith(`.${d}`);
   if (es("instagram.com")) return "instagram";
   if (es("facebook.com") || es("fb.com") || es("messenger.com")) return "facebook";
@@ -107,6 +139,13 @@ function fuenteDeReferer(referer, hostPropio) {
   if (es("t.me") || es("telegram.org")) return "telegram";
   if (es("t.co") || es("x.com") || es("twitter.com")) return "x";
   return "otro";
+}
+
+// Hosts por los que pasa el propio acceso: misma lista que
+// assets/js/origen.js (test/embudo-alta.test.js comprueba que coinciden).
+export function esVueltaDeAcceso(host) {
+  const h = String(host || "").toLowerCase();
+  return h === "accounts.google.com" || h.endsWith(".supabase.co");
 }
 
 function campanaValida(texto) {
@@ -135,7 +174,11 @@ export function visitaAContar(request, respuesta) {
     // Navegar dentro de la propia web no es una visita nueva.
     if (fuente === "interna") return null;
   }
-  return { p_pagina: pagina, p_fuente: fuente, p_campana: campanaValida(q.get("utm_campaign")) };
+  // «Vacía el mar»: casi nadie llega con utm (en Instagram el enlace del pie
+  // no se puede pulsar; se teclea el del cierre del reel): sin campaña, la de
+  // la zona, para saber qué página trae la gente.
+  const campana = campanaValida(q.get("utm_campaign")) || (pagina === PAGINA_VACIA ? campanaVacia(url.pathname) : null);
+  return { p_pagina: pagina, p_fuente: fuente, p_campana: campana };
 }
 
 // Manda el recuento a Supabase. Nunca lanza: un contador caído no puede
@@ -165,21 +208,30 @@ const MEDIO_DE = {
   instagram: "social", facebook: "social", whatsapp: "social", telegram: "social", x: "social",
   email: "email", referido: "referido", invitacion: "email",
 };
+// 2026-12-14 (medida nz-mareas-clics): también las páginas /en/ y /pt/
+// (antes su botón llegaba a /login sin decir de dónde venía la persona) y
+// los botones a /empieza (las de NZ en inglés llevan ahí, con su
+// utm_campaign): se le añaden la fuente y el medio, y la campaña de la
+// visita solo si el enlace no trae la suya.
+const PAGINAS_CON_ORIGEN = ["mareas", "spots", "especies", "en_spots", "en_tides", "en_species", "pt_spots", "pt_mareas", "pt_especies"];
+const esCta = (href) => href.startsWith("/login?alta=1") || href.startsWith("/empieza?") || href === "/empieza";
 export function hrefConOrigen(href, visita) {
-  if (!visita || !href || !href.startsWith("/login?alta=1")) return href;
-  if (visita.p_fuente === "directo" || !["mareas", "spots", "especies"].includes(visita.p_pagina)) return href;
+  if (!visita || !href || !esCta(href)) return href;
+  if (visita.p_fuente === "directo" || !PAGINAS_CON_ORIGEN.includes(visita.p_pagina)) return href;
   if (/[?&]utm_source=/.test(href)) return href;
   const medio = MEDIO_DE[visita.p_fuente] || "otro";
+  const conCampana = /[?&]utm_campaign=/.test(href);
   const campana = visita.p_campana || `web-${visita.p_pagina}`;
-  return `${href}&utm_source=${visita.p_fuente}&utm_medium=${medio}&utm_campaign=${campana}`;
+  const sep = href.includes("?") ? "&" : "?";
+  return `${href}${sep}utm_source=${visita.p_fuente}&utm_medium=${medio}${conCampana ? "" : `&utm_campaign=${campana}`}`;
 }
 
 export function conOrigenEnCta(respuesta, visita, Rewriter) {
-  if (!visita || visita.p_fuente === "directo" || !["mareas", "spots", "especies"].includes(visita.p_pagina)) return respuesta;
+  if (!visita || visita.p_fuente === "directo" || !PAGINAS_CON_ORIGEN.includes(visita.p_pagina)) return respuesta;
+  const reescribir = { element(el) { el.setAttribute("href", hrefConOrigen(el.getAttribute("href"), visita)); } };
   const reescrita = new Rewriter()
-    .on('a[href^="/login?alta=1"]', {
-      element(el) { el.setAttribute("href", hrefConOrigen(el.getAttribute("href"), visita)); },
-    })
+    .on('a[href^="/login?alta=1"]', reescribir)
+    .on('a[href^="/empieza"]', reescribir)
     .transform(respuesta);
   const headers = new Headers(reescrita.headers);
   const cc = headers.get("cache-control");
@@ -259,10 +311,25 @@ export function visitaDeBaliza(cuerpo, request) {
 //   paso_alta_ok  envía el alta (le llega el email de confirmación).
 // Necesitan la migración 20261126230000_visitas_pasos.sql; sin ella, la
 // función los ignora sin error.
-export const PASOS = { cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_ok" };
+//
+// Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»): en un mes ~190
+// visitas de Google y redes llegaron a /empieza o /login y NINGUNA mandó el
+// email. Cuatro pasos más, para ver en qué punto exacto se van:
+//   paso_alta_vista   se ve el formulario del alta (login.html).
+//   paso_alta_error   el envío del email del alta falla (CAPTCHA, límite...).
+//   paso_alta_google  pulsa «Continuar con Google» en el alta.
+//   paso_alta_enlace  vuelve del enlace del email con la cuenta recién creada.
+// (paso_alta_ok sigue siendo «email del alta enviado bien».) Necesitan la
+// migración 20261210120000_visitas_pasos_alta.sql (PR aparte, pendiente del
+// sí de Mikel); sin ella, contar_visita_publica los ignora sin error.
+export const PASOS = {
+  cta: "paso_cta", alta: "paso_alta", alta_ok: "paso_alta_ok",
+  alta_vista: "paso_alta_vista", alta_error: "paso_alta_error",
+  alta_google: "paso_alta_google", alta_enlace: "paso_alta_enlace",
+};
 
 function pasoDeBaliza(cuerpo, request, url) {
-  const pagina = PASOS[cuerpo.paso];
+  const pagina = Object.hasOwn(PASOS, String(cuerpo.paso)) ? PASOS[cuerpo.paso] : null;
   if (!pagina) return null;
   if (!esPersona(request.headers.get("user-agent"))) return null;
   if (esVisitaInterna(request.headers.get("cookie") || "")) return null;
@@ -271,11 +338,20 @@ function pasoDeBaliza(cuerpo, request, url) {
   let r;
   try { r = new URL(ruta, url.origin); } catch { return null; }
   const q = r.searchParams;
-  let fuente = /^[A-HJ-NP-Z2-9]{8}$/.test(String(q.get("ref") || "").toUpperCase()) ? "referido" : fuenteDeUtm(q.get("utm_source"));
+  // Primer contacto (2026-12-10): en el alta, login.html manda la fuente y
+  // la campaña que origen.js guardó al llegar (o las del metadato de la
+  // cuenta al volver del enlace, que puede abrirse en otro navegador y sin
+  // UTM). Solo valores de las listas cerradas; si no valen, se ignoran.
+  const origen = cuerpo.paso !== "cta" && cuerpo?.origen && typeof cuerpo.origen === "object" ? cuerpo.origen : null;
+  const fuenteOrigen = origen && FUENTES.includes(origen.fuente) ? origen.fuente : null;
+  let fuente = fuenteOrigen || (/^[A-HJ-NP-Z2-9]{8}$/.test(String(q.get("ref") || "").toUpperCase()) ? "referido" : fuenteDeUtm(q.get("utm_source")));
   if (!fuente) {
     fuente = fuenteDeReferer(String(cuerpo?.referer || "").slice(0, 600), url.hostname);
     if (fuente === "interna") fuente = "directo";
   }
-  const campana = cuerpo.paso === "cta" ? paginaContada(r.pathname) : campanaValida(q.get("utm_campaign"));
+  // Clic en la llamada: la campaña es el tipo de página; en «Vacía el mar»,
+  // la zona (vacia-cantabria...), para cruzarla con su visita y su /empieza.
+  const campana = cuerpo.paso === "cta" ? (campanaVacia(r.pathname) || paginaContada(r.pathname))
+    : fuenteOrigen ? campanaValida(origen.campana) : campanaValida(q.get("utm_campaign"));
   return { p_pagina: pagina, p_fuente: fuente, p_campana: campana || null };
 }

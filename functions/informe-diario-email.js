@@ -22,7 +22,8 @@ import { secretoValido } from "./_lib/secreto.js";
 import { enviarEmail } from "./_lib/email.js";
 import { informeAHtml } from "./_lib/informe-html.js";
 import { resumenErrores, seccionInforme } from "./_lib/errores-navegador.js";
-import { resumenEmbudo, seccionEmbudo } from "./_lib/embudo.js";
+import { resumenEmbudo, seccionEmbudo, lineaFinPrueba } from "./_lib/embudo.js";
+import { leerFinPrueba } from "./_lib/fin-prueba-resultado.js";
 import { resumenSugerencias, seccionSugerencias } from "./_lib/sugerencias.js";
 
 export async function onRequestPost(context) {
@@ -64,6 +65,8 @@ export async function onRequestPost(context) {
   cuerpo = `${cuerpo.trimEnd()}\n${seccionInforme(await resumenErrores(env))}\n`;
   // Embudo de 7 días (2026-12-02): también solo en el email. Ver _lib/embudo.js.
   cuerpo = `${cuerpo.trimEnd()}\n${seccionEmbudo(await resumenEmbudo(env))}\n`;
+  // «Fin de prueba: qué hacen» (2026-12-26): una línea, solo recuentos.
+  cuerpo = `${cuerpo.trimEnd()}\n${lineaFinPrueba(await leerFinPrueba(env))}\n`;
   // «💬 Ideas y mejoras» (2026-12-06): solo en el email, nunca en el Issue
   // (los mensajes son de personas). Ver _lib/sugerencias.js.
   cuerpo = `${cuerpo.trimEnd()}\n${seccionSugerencias(await resumenSugerencias(env))}\n`;

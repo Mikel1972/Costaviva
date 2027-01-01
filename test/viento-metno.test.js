@@ -1,10 +1,12 @@
-// Viento de /prevision desde MET Norway con Open-Meteo de respaldo
-// (functions/_lib/viento-metno.js, 2026-12-01). Sin red: la instantánea y
+// Viento de /prevision desde la instantánea de MET Norway hora a hora
+// (functions/_lib/viento-metno.js, 2026-12-01; sin Open-Meteo desde el
+// 2026-12-14: lo que no cubre la instantánea sigue con el viento que ya traía
+// la respuesta, que también es de MET Norway). Sin red: la instantánea y
 // fetch son dobles. Corre en tests.yml.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  fuenteBase, ponerVientoMet, aplicarVientoMet, leerVientoMet, vientoMetActivo, resumenFuenteViento,
+  fuenteBase, ponerVientoMet, aplicarVientoMet, leerVientoMet, resumenFuenteViento,
   MAX_EDAD_VIENTO_MET_HORAS,
 } from "../functions/_lib/viento-metno.js";
 import { vaciarMemoriaInstantaneas } from "../functions/_lib/instantaneas.js";
@@ -14,7 +16,7 @@ import { indiceMarBloque } from "../functions/_lib/mar-bueno.js";
 const AHORA = Date.parse("2026-12-01T10:30:00Z");
 const INICIO = Date.parse("2026-12-01T09:00:00Z");
 
-// Respuesta de Open-Meteo Forecast (Europe/Madrid en invierno: +1 h).
+// Respuesta de forecast (Europe/Madrid en invierno: +1 h).
 function respuestaOM(horas = ["2026-12-01T10:00", "2026-12-01T11:00", "2026-12-01T12:00"]) {
   return {
     utc_offset_seconds: 3600,
@@ -29,60 +31,45 @@ function respuestaOM(horas = ["2026-12-01T10:00", "2026-12-01T11:00", "2026-12-0
 // Serie compacta de MET (UTC, m/s): 09Z=10 local, 10Z=11 local, 11Z=12 local.
 const SERIE = { inicio: INICIO, horas: 3, ws: [5, 6, null], wd: [300, 310, 320], p: [1, 1, 1], t: [1, 1, 1], c: [1, 1, 1], pr: [0, 0, 0] };
 
-test("ponerVientoMet: MET hora a hora (m/s -> km/h), Open-Meteo donde MET no tiene velocidad o dirección", () => {
+test("ponerVientoMet: MET hora a hora (m/s -> km/h), la de la respuesta donde la instantánea no tiene velocidad o dirección", () => {
   const om = respuestaOM();
   const r = ponerVientoMet(om, SERIE, "kmh");
   assert.deepEqual(r.hourly.windspeed_10m, [18, 21.6, 10]);
   assert.deepEqual(r.hourly.winddirection_10m, [300, 310, 90]);
-  assert.deepEqual(r.hourly.fuente_viento, ["metno", "metno", "openmeteo"]);
+  assert.deepEqual(r.hourly.fuente_viento, ["metno", "metno", "metno"]);
   // El resto de variables y el original quedan intactos.
   assert.deepEqual(r.hourly.pressure_msl, [1015, 1015, 1015]);
   assert.deepEqual(om.hourly.windspeed_10m, [10, 10, 10]);
   assert.equal(om.hourly.fuente_viento, undefined);
 });
 
-test("ponerVientoMet: horas fuera de la serie de MET (pasado, más allá) siguen en Open-Meteo", () => {
+test("ponerVientoMet: horas fuera de la serie de MET (pasado, más allá) siguen con la de la respuesta", () => {
   const r = ponerVientoMet(respuestaOM(["2026-12-01T08:00", "2026-12-01T10:00", "2026-12-03T10:00"]), SERIE);
-  assert.deepEqual(r.hourly.fuente_viento, ["openmeteo", "metno", "openmeteo"]);
+  assert.deepEqual(r.hourly.fuente_viento, ["metno", "metno", "metno"]);
   assert.deepEqual(r.hourly.windspeed_10m, [10, 18, 10]);
 });
 
-test("ponerVientoMet sin serie: todo Open-Meteo; con aviso_respaldo (fuentes gratuitas) la base ya es MET", () => {
-  assert.deepEqual(ponerVientoMet(respuestaOM(), null).hourly.fuente_viento, ["openmeteo", "openmeteo", "openmeteo"]);
-  const resp = { ...respuestaOM(), aviso_respaldo: "Open-Meteo 429: fuentes gratuitas" };
-  assert.deepEqual(ponerVientoMet(resp, null).hourly.fuente_viento, ["metno", "metno", "metno"]);
+test("ponerVientoMet sin serie: todas las horas con la fuente de la respuesta (MET Norway)", () => {
+  assert.deepEqual(ponerVientoMet(respuestaOM(), null).hourly.fuente_viento, ["metno", "metno", "metno"]);
 });
 
-test("vientoMetActivo: MET por defecto; solo FUENTE_VIENTO=openmeteo CON key lo apaga", () => {
-  assert.equal(vientoMetActivo({}), true);
-  assert.equal(vientoMetActivo({ FUENTE_VIENTO: "" }), true);
-  assert.equal(vientoMetActivo({ FUENTE_VIENTO: "metno" }), true);
-  assert.equal(vientoMetActivo({ FUENTE_VIENTO: " OpenMeteo ", OPEN_METEO_API_KEY: "k" }), false);
-  // Sin key no hay Open-Meteo al que volver (2026-12-05).
-  assert.equal(vientoMetActivo({ FUENTE_VIENTO: " OpenMeteo " }), true);
-});
-
-test("fuenteBase: lo dice fuentes_variables (sin key, MET Norway)", () => {
-  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "metno" } }), "metno");
-  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "era5" } }), "metno");
-  assert.equal(fuenteBase({ fuentes_variables: { windspeed_10m: "openmeteo" } }), "openmeteo");
-  assert.equal(fuenteBase({}), "openmeteo");
-  assert.equal(fuenteBase({ aviso_respaldo: "x" }), "metno");
+test("fuenteBase: siempre MET Norway (la respuesta sale de las fuentes libres)", () => {
+  for (const r of [{ fuentes_variables: { windspeed_10m: "metno" } }, { fuentes_variables: { windspeed_10m: "era5" } }, {}]) assert.equal(fuenteBase(r), "metno");
 });
 
 const SPOTS2 = [{ slug: "a" }, { slug: "b" }];
 const instCon = (puntos) => async () => ({ inst: { puntos }, aviso: null });
 
-test("aplicarVientoMet: por spot; el que no está en la instantánea sigue en Open-Meteo", async () => {
+test("aplicarVientoMet: por spot; el que no está en la instantánea sigue con la de la respuesta", async () => {
   const { vientos, aviso } = await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], {
     leer: instCon([{ id: "a", tipo: "spot", serie: SERIE }, { id: "r43_-3", tipo: "rejilla", serie: SERIE }]),
   });
   assert.equal(aviso, null);
-  assert.deepEqual(vientos[0].hourly.fuente_viento, ["metno", "metno", "openmeteo"]);
-  assert.deepEqual(vientos[1].hourly.fuente_viento, ["openmeteo", "openmeteo", "openmeteo"]);
+  assert.deepEqual(vientos[0].hourly.fuente_viento, ["metno", "metno", "metno"]);
+  assert.deepEqual(vientos[1].hourly.fuente_viento, ["metno", "metno", "metno"]);
 });
 
-test("aplicarVientoMet: instantánea que falta o caducada -> todo Open-Meteo con aviso", async () => {
+test("aplicarVientoMet: instantánea que falta o caducada -> el viento de la respuesta con aviso", async () => {
   const { vientos, aviso } = await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], {
     leer: async () => ({ inst: null, aviso: "MET Norway no disponible (caducada)" }),
   });
@@ -90,10 +77,9 @@ test("aplicarVientoMet: instantánea que falta o caducada -> todo Open-Meteo con
   for (const v of vientos) assert.deepEqual(v.hourly.windspeed_10m, [10, 10, 10]);
 });
 
-test("aplicarVientoMet: apagado o sin spots cubiertos (NZ) no lee la instantánea", async () => {
+test("aplicarVientoMet: sin spots cubiertos (NZ) no lee la instantánea", async () => {
   let lecturas = 0;
   const leer = async () => { lecturas++; return { inst: null, aviso: null }; };
-  await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], { env: { FUENTE_VIENTO: "openmeteo", OPEN_METEO_API_KEY: "k" }, leer });
   await aplicarVientoMet(SPOTS2, [respuestaOM(), respuestaOM()], { cubiertos: new Set(["x"]), leer });
   assert.equal(lecturas, 0);
 });
@@ -124,21 +110,21 @@ test("procesarSpot: cada bloque lleva fuenteViento y el spot su resumen; el índ
     hourly: { time: horas, wave_height: [1, 1], wave_period: [8, 8], wave_direction: [320, 320],
       sea_surface_temperature: [15, 15], ocean_current_velocity: [0, 0], ocean_current_direction: [0, 0], sea_level_height_msl: [0, 0] },
   };
-  const viento = { hourly: { time: horas, windspeed_10m: [21.6, 10], winddirection_10m: [310, 90], fuente_viento: ["metno", "openmeteo"],
+  const viento = { hourly: { time: horas, windspeed_10m: [21.6, 10], winddirection_10m: [310, 90], fuente_viento: ["metno", "metno"],
     precipitation: [0, 0], cloudcover: [0, 0], pressure_msl: [1015, 1015] } };
   const r = procesarSpot(spot, marino, viento, null, null);
-  assert.deepEqual(r.bloques.map((b) => b.fuenteViento), ["metno", "openmeteo"]);
+  assert.deepEqual(r.bloques.map((b) => b.fuenteViento), ["metno", "metno"]);
   assert.deepEqual(r.bloques.map((b) => b.viento), [22, 10]);
-  assert.equal(r.fuenteViento, "metno+openmeteo");
+  assert.equal(r.fuenteViento, "metno");
   assert.ok(Number.isFinite(indiceMarBloque(r.bloques[0])));
-  // Sin fuente_viento (respuesta de siempre): Open-Meteo.
+  // Sin fuente_viento: MET Norway (fuentes libres).
   const { fuente_viento, ...sin } = viento.hourly;
-  assert.equal(procesarSpot(spot, marino, { hourly: sin }, null, null).fuenteViento, "openmeteo");
+  assert.equal(procesarSpot(spot, marino, { hourly: sin }, null, null).fuenteViento, "metno");
 });
 
 test("resumenFuenteViento", () => {
   assert.equal(resumenFuenteViento([{ fuenteViento: "metno" }, { fuenteViento: "metno" }]), "metno");
-  assert.equal(resumenFuenteViento([{ fuenteViento: "openmeteo" }, { fuenteViento: "metno" }]), "metno+openmeteo");
+  assert.equal(resumenFuenteViento([]), "metno");
   assert.equal(resumenFuenteViento([], "metno"), "metno");
 });
 

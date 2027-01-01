@@ -21,7 +21,8 @@ name: Aprendizaje semanal del índice (sin IA)
 #      código que corre es el de main: de la rama solo se leen los JSON.
 #
 # Datos: service_role en SOLO LECTURA (salidas_pesca, capturas, perfiles,
-# administradores) y Open-Meteo con OPEN_METEO_API_KEY. El repo es público:
+# administradores) y las fuentes libres de functions/_lib/fuentes.js (nunca
+# Open-Meteo). El repo es público:
 # solo se escriben agregados (scripts/aprendizaje/privacidad.mjs) y nada se
 # guarda en la caché de Actions (la leerían las PR de forks).
 
@@ -69,13 +70,11 @@ jobs:
         env:
           SUPABASE_URL: https://imncbmizxkorotpeisic.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
           TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
           APLICAR: ${{ github.event_name != 'workflow_dispatch' || inputs.aplicar }}
         run: |
           if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "::error::Falta el secret SUPABASE_SERVICE_ROLE_KEY."; exit 1; fi
-          if [ -z "$OPEN_METEO_API_KEY" ]; then echo "::warning::Sin OPEN_METEO_API_KEY: el banco de pruebas solo usa los términos guardados por el diario."; fi
           if [ "$APLICAR" = "true" ]; then node scripts/aprendizaje/semanal.mjs; else node scripts/aprendizaje/semanal.mjs --no-aplicar; fi
           cat aprendizaje/RESUMEN.md >> "$GITHUB_STEP_SUMMARY"
 
@@ -162,7 +161,6 @@ jobs:
         env:
           SUPABASE_URL: https://imncbmizxkorotpeisic.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
           TEST_USER_A_EMAIL: ${{ secrets.TEST_USER_A_EMAIL }}
           TEST_USER_B_EMAIL: ${{ secrets.TEST_USER_B_EMAIL }}
         run: |

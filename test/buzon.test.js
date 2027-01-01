@@ -184,5 +184,5 @@ test("textos en es, en y pt", () => {
   assert.equal(dic.es["buzon.gracias"], "¡Gracias! Lo leemos todo.");
   assert.equal(dic.es["buzon.rgpd"], "Guardamos tu mensaje para mejorar la app. Si marcas la casilla, podremos escribirte.");
   assert.match(dic.es["buzon.no_disponible"], /^Todavía no disponible/);
-  for (const f of ["privacidad.html", "en/privacidad.html", "pt/privacidad.html"]) assert.match(leer(f), /id="ideas-y-mejoras"/, f);
+  for (const f of ["privacidad.html", "en/privacy.html", "pt/privacidade.html"]) assert.match(leer(f), /id="ideas-y-mejoras"/, f);
 });

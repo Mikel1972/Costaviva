@@ -109,7 +109,7 @@ export async function corregirZona({ env, serviceRoleKey, stripeKey, userId, fil
       pais: fila.zona_correccion_origen === "tarjeta" ? fila.pais_tarjeta || pais : pais,
       precio, finPeriodo: item?.current_period_end, periodo: precioActual.periodo, origen: fila.zona_correccion_origen || origen,
       noRenovar: fila.zona_correccion === "no_renovar_moneda",
-    }) });
+    }), campana: "cambio-zona" });
     if (!envio.ok) throw new Error(`aviso de cambio de zona (reintento): ${envio.error}`);
     await patch(serviceRoleKey, `user_id=eq.${userId}`, { zona_aviso_enviado_en: new Date().toISOString() });
     return { accion: "aviso_reenviado" };
@@ -165,7 +165,7 @@ export async function corregirZona({ env, serviceRoleKey, stripeKey, userId, fil
     console.error(`corregir-zona: ${sub.id} cambiada a ${d.zona} sin email al que avisar`);
     return d;
   }
-  const envio = await enviarEmail(env, { to: para, ...emailCambioZona({ idioma: idioma || md.aceptacion_idioma || md.idioma, pais, precio: d.precio, finPeriodo: item?.current_period_end, periodo: precioActual.periodo, origen, noRenovar: d.accion === "no_renovar" }) });
+  const envio = await enviarEmail(env, { to: para, ...emailCambioZona({ idioma: idioma || md.aceptacion_idioma || md.idioma, pais, precio: d.precio, finPeriodo: item?.current_period_end, periodo: precioActual.periodo, origen, noRenovar: d.accion === "no_renovar" }), campana: "cambio-zona" });
   if (!envio.ok) throw new Error(`aviso de cambio de zona: ${envio.error}`);
   await patch(serviceRoleKey, `user_id=eq.${userId}`, { zona_aviso_enviado_en: new Date().toISOString() });
   console.log(`corregir-zona: ${sub.id} pasa a la zona ${d.zona} desde la próxima factura (${origen})`);

@@ -66,9 +66,25 @@ export function distanciaReserva(punto, geometria) {
 // Reservas y zonas a menos de `radioKm` del spot, de la más cercana a la más
 // lejana: [{ nombre, km, tipo }] (km redondeado a 0,1; 0 = el punto cae en la
 // geometría simplificada; tipo "reserva" si el fichero es de antes de tipos).
+//
+// Memorizado por geojson (llega memorizado de assets-memo.js) y punto
+// (2026-12-12, límite de CPU): recorrer todas las geometrías por spot costaba
+// ~0,1 s en cada /prevision?region=nz. Se devuelve una copia.
+const memoReservas = new WeakMap();
 export function reservasCercanas(spot, geojson, radioKm = radioAvisoKm(spot)) {
   if (!geojson?.features || !Number.isFinite(spot?.lat) || !Number.isFinite(spot?.lon)) return [];
-  const p = [spot.lon, spot.lat];
+  let m = memoReservas.get(geojson);
+  if (!m) { m = new Map(); memoReservas.set(geojson, m); }
+  const k = `${spot.lon},${spot.lat},${radioKm}`;
+  let r = m.get(k);
+  if (!r) {
+    if (m.size > 2000) m.clear();
+    r = calcularReservasCercanas([spot.lon, spot.lat], geojson, radioKm);
+    m.set(k, r);
+  }
+  return r.map((x) => ({ ...x }));
+}
+function calcularReservasCercanas(p, geojson, radioKm) {
   return geojson.features
     .map((f) => ({ nombre: f.properties?.nombre || "Marine reserve", tipo: f.properties?.tipo || "reserva", ...distanciaReserva(p, f.geometry) }))
     .filter((r) => r.km <= radioKm)

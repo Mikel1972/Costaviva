@@ -1,21 +1,11 @@
 {
   "usadas": [
-    "northland",
-    "auckland-hauraki-gulf",
     "coromandel",
-    "bay-of-plenty",
-    "gisborne-hawkes-bay",
-    "waikato-west-coast",
-    "taranaki",
-    "wellington",
-    "nelson-marlborough",
-    "canterbury",
-    "otago",
-    "southland"
+    "northland"
   ],
-  "ciclo": 1,
-  "ultimaZona": "southland",
-  "ultimaRegion": "nz_southland",
-  "ultimoSpot": "nz-te-waewae-bay",
-  "fecha": "2026-12-04T05:21:50.304Z"
+  "ciclo": 2,
+  "ultimaZona": "northland",
+  "ultimaRegion": "nz_auckland_kermadec",
+  "ultimoSpot": "nz-cape-reinga",
+  "fecha": "2027-01-01T05:21:39.087Z"
 }

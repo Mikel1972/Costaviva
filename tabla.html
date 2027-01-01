@@ -8,9 +8,10 @@
      pintado y datos en assets/js/tabla-vista.js. Sin on*= (CSP). -->
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<script src="/assets/js/info-pop.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="tabla.titulo_pagina">Tabla — Costaviva</title>
 <meta name="robots" content="noindex" />
 <link rel="manifest" href="manifest.json" />
@@ -27,6 +28,7 @@
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <script src="/assets/js/nivel-indice.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
+<link rel="stylesheet" href="/assets/css/bienvenida.css">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -54,6 +56,7 @@
   .boton:disabled { opacity: 0.55; cursor: default; }
   .aviso { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
   .aviso[hidden] { display: none; }
+  #btnVoyAPor[hidden] { display: none; }
   .aviso .controles { margin: 8px 0 0; }
   .seccion-titulo { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 6px; color: var(--tinta-2); }
 
@@ -84,11 +87,79 @@
   .hoja-cab h2 { font-family: var(--f-titulo); font-size: 16px; margin: 0; flex: 1; min-width: 0; }
   .hoja-cab .cerrar { background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--tinta); padding: 6px; }
   .hoja-info { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; }
-  .hoja-cuerpo { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .hoja-info:empty { display: none; }
+  .sello.licencia { background: var(--aviso-fondo); color: var(--aviso-texto); border: 1px solid var(--aviso-borde); font-size: 12px; padding: 3px 9px; }
+  /* Con la ficha encima (2026-12-09) la hoja entera baja con el dedo; la
+     tabla de horas guarda su propio desplazamiento (cabeceras fijas) y, al
+     llegar a ella, ocupa la pantalla bajo la cabecera. */
+  .hoja-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .hoja-cuerpo { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100dvh - var(--menu-alto, 56px) - 64px); }
+  /* Fila pegada al pie de la hoja para mover la tabla a los lados
+     (desplazamiento-horizontal.js): ‹ › y una barra propia (pista y
+     pulgar) que la refleja. Solo si la tabla desborda; invisible (sin dejar hueco que salte)
+     mientras la tabla no está en pantalla. */
+  .desplaza-tabla { position: sticky; bottom: 0; z-index: 4; display: none; align-items: center; gap: 6px; padding: 4px 8px; background: var(--superficie); border-top: 1px solid var(--linea); visibility: hidden; }
+  .desplaza-tabla.desborda { display: flex; }
+  .desplaza-tabla.a-la-vista { visibility: visible; }
+  .desplaza-tabla .salto { flex: none; width: 40px; height: 34px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--fondo); color: var(--tinta); font: inherit; font-size: 22px; line-height: 1; font-weight: 800; cursor: pointer; padding: 0; }
+  .desplaza-tabla .salto:disabled { opacity: .35; cursor: default; }
+  .desplaza-tabla .salto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .desplaza-tabla .pista { flex: 1; min-width: 0; position: relative; height: 34px; cursor: pointer; touch-action: none; border-radius: 10px; }
+  .desplaza-tabla .pista::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 5px; background: var(--linea); }
+  .desplaza-tabla .pulgar { position: absolute; left: 0; top: 9px; height: 16px; border-radius: 8px; background: var(--tinta-2); cursor: grab; }
+  .desplaza-tabla .pista:hover .pulgar, .desplaza-tabla.arrastrando .pulgar { background: var(--tinta); }
+  .desplaza-tabla.arrastrando .pulgar { cursor: grabbing; }
+  .desplaza-tabla .pista:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   .hoja-pie { padding: 8px 12px 12px; font-size: 11px; color: var(--tinta-2); }
   .hoja-pie .atribucion-meteo, .atribucion-meteo { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 6px; }
   .atribucion-meteo a, .atribucion-extra a { color: inherit; text-decoration: underline; }
   .atribucion-extra { font-size: 10.5px; line-height: 1.4; color: var(--tinta-2); margin-top: 4px; }
+
+  /* Ficha del sitio encima de la tabla de horas (2026-12-09, Mikel: «en
+     tabla no podemos ver ni los sitios, ni las cámaras, ni qué especies
+     pescar o qué no pescar»). assets/js/ficha-lugar.js + tabla-vista.js.
+     Bloques plegables (<details>), con tope de alto para que la tabla de
+     horas siga a mano; abiertos o cerrados se recuerda (cv-tabla-ficha). */
+  .ficha { padding: 0 12px 8px; display: grid; gap: 6px; }
+  .ficha[hidden], .ficha .bloque[hidden] { display: none; }
+  .ficha .acciones { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ficha .acciones a { font-size: 12.5px; font-weight: 800; color: var(--acento); text-decoration: none; padding: 6px 2px; }
+  .ficha .acciones a:hover { text-decoration: underline; }
+  .bloque { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; }
+  .bloque > summary { list-style: none; cursor: pointer; padding: 8px 10px; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .bloque > summary::-webkit-details-marker { display: none; }
+  .bloque > summary::after { content: "▾"; margin-left: auto; color: var(--tinta-2); transition: transform .15s; }
+  .bloque:not([open]) > summary::after { transform: rotate(-90deg); }
+  .bloque > summary .resumen { font-weight: 700; font-size: 12px; color: var(--tinta-2); }
+  .bloque .cuerpo { padding: 0 10px 10px; font-size: 13px; }
+  .bloque .cuerpo figure { margin: 0 0 6px; }
+  .cam-ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .cam-ampliar img, .cam-video { width: 100%; max-height: 22dvh; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); display: block; background: var(--mar-2); }
+  .cam-video { aspect-ratio: 16 / 9; cursor: zoom-in; }
+  .bloque figcaption, .nota-ficha { font-size: 11px; color: var(--tinta-2); margin-top: 3px; }
+  .especies-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .especies-aqui li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .esp { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; text-align: left; font: inherit; font-size: 13px; color: var(--tinta);
+    background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 4px 8px; cursor: pointer; min-height: 34px; }
+  .esp[aria-pressed="true"] { border: 2px solid var(--acento); padding: 3px 7px; }
+  .talla-nz { font-size: 11.5px; color: var(--acento); }
+  .ver-mas { padding: 5px 12px; font-size: 12.5px; }
+  .esp .n { flex: 1; min-width: 0; font-weight: 700; }
+  .esp .talla { font-size: 12px; color: var(--tinta-2); white-space: nowrap; }
+  .esp .talla a { color: inherit; }
+  .esp .nota { min-width: 2em; font-size: 12px; padding: 1px 5px; }
+  .sello.veda { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); white-space: nowrap; }
+  .avisos-aqui { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .avisos-aqui li { line-height: 1.4; }
+  .avisos-aqui li.grave { background: var(--peligro-fondo); color: var(--peligro-texto); border: 1px solid var(--peligro-borde); border-radius: 8px; padding: 6px 8px; }
+  .avisos-aqui a { color: inherit; text-decoration: underline; }
+  .avisos-aqui .detalle { display: block; font-size: 11.5px; opacity: .9; }
+  /* Cámara ampliada (assets/js/zoom-foto.js, como el mapa). */
+  .zoom-cam { position: fixed; inset: 0; z-index: 2100; background: rgba(9,26,102,0.94); display: none; align-items: center; justify-content: center; }
+  .zoom-cam.visible { display: flex; }
+  .zoom-cam .cerrar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 2; background: rgba(9,26,102,0.7); border: 0; color: #fff; font-size: 20px; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; }
+  #contenidoZoomCam { width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #contenidoZoomCam img, #contenidoZoomCam video { max-width: 100%; max-height: 100%; cursor: zoom-in; touch-action: none; user-select: none; -webkit-user-drag: none; }
 
   table.horas { border-collapse: separate; border-spacing: 0; font-size: 12px; }
   table.horas th, table.horas td { padding: 4px 5px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--linea); min-width: 40px; }
@@ -106,13 +177,13 @@
   table.horas td.nuevo-dia, table.horas th.nuevo-dia { border-left: 2px solid var(--tinta-2); }
   /* Pasado sin medida: lo que daba el modelo, en gris y cursiva. */
   table.horas td.modelo { color: var(--tinta-2); font-style: italic; }
-  .sin-dato-aqui { font-size: 12px; color: var(--tinta-2); padding: 6px 12px; margin: 0; }
   table.horas td.s1 { background: var(--escala-1); }
   table.horas td.s2 { background: var(--escala-2); }
   table.horas td.s3 { background: var(--escala-3); }
   table.horas td.bueno { background: var(--ok-fondo); }
   table.horas td.medio { background: var(--aviso-fondo); }
   table.horas td.malo { background: var(--peligro-fondo); }
+  table.horas td.nosalgas { background: var(--nosalgas-fondo); }
   /* Color continuo (2026-12-09, Mikel: «transiciones en degradados más que
      en celdas enteras»): cada casilla lleva su posición en la rampa (--t, de
      0 a 1) y el punto medio con la de la izquierda y la de la derecha (--ti,
@@ -128,6 +199,13 @@
       --cc: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--t) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--t) * 2 - 1, 1) * 100%));
       --cd: color-mix(in oklch, color-mix(in oklch, var(--r0), var(--r1) calc(clamp(0, var(--td) * 2, 1) * 100%)), var(--r2) calc(clamp(0, var(--td) * 2 - 1, 1) * 100%));
       background: var(--cc) linear-gradient(90deg, var(--ci), var(--cc) 50%, var(--cd));
+    }
+    /* Índice de mar (2026-12-23): cuatro colores, perfecta → con ojo → mala
+       → no salgas, en t = 0, 1/3, 2/3 y 1 (tabla-escalas.js, semaforo4). */
+    table.horas td.deg.r-sem4 {
+      --ci: color-mix(in oklch, color-mix(in oklch, color-mix(in oklch, var(--bueno-fondo), var(--medio-fondo) calc(clamp(0, var(--ti) * 3, 1) * 100%)), var(--malo-fondo) calc(clamp(0, var(--ti) * 3 - 1, 1) * 100%)), var(--nosalgas-fondo) calc(clamp(0, var(--ti) * 3 - 2, 1) * 100%));
+      --cc: color-mix(in oklch, color-mix(in oklch, color-mix(in oklch, var(--bueno-fondo), var(--medio-fondo) calc(clamp(0, var(--t) * 3, 1) * 100%)), var(--malo-fondo) calc(clamp(0, var(--t) * 3 - 1, 1) * 100%)), var(--nosalgas-fondo) calc(clamp(0, var(--t) * 3 - 2, 1) * 100%));
+      --cd: color-mix(in oklch, color-mix(in oklch, color-mix(in oklch, var(--bueno-fondo), var(--medio-fondo) calc(clamp(0, var(--td) * 3, 1) * 100%)), var(--malo-fondo) calc(clamp(0, var(--td) * 3 - 1, 1) * 100%)), var(--nosalgas-fondo) calc(clamp(0, var(--td) * 3 - 2, 1) * 100%));
     }
   }
   .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -167,25 +245,12 @@
   #mapaPunto[hidden] { display: none; }
   .punto-elegido { font-size: 13px; margin-top: 8px; color: var(--tinta-2); }
 
-  /* ⓘ de cada fila y su globo (#infoVariable): ratón, toque o teclado. */
-  .info-var { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px -4px -4px 1px; padding: 0; border: 0; border-radius: 999px;
-    background: none; color: var(--acento); cursor: pointer; vertical-align: middle; flex-shrink: 0; }
-  .info-var:hover, .info-var[aria-expanded="true"] { background: var(--superficie-3); }
-  .info-var:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
-  .info-var svg { display: block; }
-  /* En la tabla, arriba a la derecha del nombre (el texto lo rodea). */
-  table.horas th[scope="row"] .info-var { float: right; margin: -3px -4px 0 2px; }
+  /* ⓘ de cada fila: el botón y el globo son el componente común
+     (assets/js/info-pop.js, estilos en costaviva.css); aquí solo dónde va. */
+  table.horas th[scope="row"] button.info { float: right; margin: -3px -4px 0 2px; }
   .var-fila { display: flex; align-items: center; gap: 4px; }
   .var-fila label { flex: 1; min-width: 0; }
-  .var-fila .info-var { margin: 0; width: 32px; height: 32px; }
-  .info-pop { position: fixed; z-index: 1400; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4;
-    background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea-fuerte); box-shadow: var(--sombra-tarjeta); text-align: left; white-space: normal; }
-  .info-pop[hidden] { display: none; }
-  .info-pop strong { display: block; font-family: var(--f-titulo); font-size: 13.5px; margin-bottom: 3px; color: var(--acento); }
-  .info-pop::before { content: ""; position: absolute; left: calc(var(--flecha-x, 20px) - 6px); width: 10px; height: 10px; background: var(--superficie);
-    border: 1px solid var(--linea-fuerte); transform: rotate(45deg); }
-  .info-pop[data-lado="abajo"]::before { top: -6px; border-right: 0; border-bottom: 0; }
-  .info-pop[data-lado="arriba"]::before { bottom: -6px; border-left: 0; border-top: 0; }
+  .var-fila button.info { margin: 0; width: 32px; height: 32px; }
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -252,6 +317,8 @@
     <button type="button" class="boton" id="btnVariables" data-i18n="tabla.variables_btn">⚙️ Variables</button>
     <button type="button" class="boton principal" id="btnAnadir" data-i18n="tabla.anadir_btn">+ Añadir punto</button>
   </div>
+  <!-- «Hoy voy a por…» (2027-01-01): empezar por el pez (assets/js/voy-a-por-vista.js). -->
+  <div class="controles"><button type="button" class="boton principal" id="btnVoyAPor" hidden data-i18n="voyapor.boton">🎯 Hoy voy a por…</button></div>
 
   <div class="aviso" id="avisoZona" hidden>
     <span data-i18n="tabla.sin_ubicacion">No sabemos dónde estás. Elige tu zona para ver los sitios cercanos:</span>
@@ -267,8 +334,11 @@
   <div class="lista" id="lista" aria-live="polite"></div>
   <p class="cargando" id="listaVacia" data-i18n="tabla.cargando">Cargando sitios…</p>
 
+  <!-- Atribuciones obligatorias plegadas en «ⓒ Fuentes» (2026-12-17, Mikel: «hay mucha letra»); el texto sigue en el DOM y meteo.js reescribe .atribucion-meteo. -->
+  <details class="fuentes" id="listaFuentes"><summary data-i18n="creditos.boton">ⓒ Fuentes</summary>
   <div class="atribucion-meteo" data-i18n-html="mapa.atrib.meteo">Datos meteorológicos: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptados) · Rachas: <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">ECMWF Open Data</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Datos de mar: <a href="https://marine.copernicus.eu/" target="_blank" rel="noopener">Generated using E.U. Copernicus Marine Service Information</a>; <a href="https://doi.org/10.48670/moi-00025" target="_blank" rel="noopener">10.48670/moi-00025</a>, <a href="https://doi.org/10.48670/moi-00027" target="_blank" rel="noopener">10.48670/moi-00027</a>, <a href="https://doi.org/10.48670/moi-00017" target="_blank" rel="noopener">10.48670/moi-00017</a>, <a href="https://doi.org/10.48670/moi-00016" target="_blank" rel="noopener">10.48670/moi-00016</a></div>
   <p class="atribucion-extra" data-i18n-html="tabla.atrib_extra">Boyas: Puertos del Estado vía E.U. Copernicus Marine Service (In Situ TAC, <a href="https://doi.org/10.48670/moi-00043" target="_blank" rel="noopener">10.48670/moi-00043</a>) · Corrientes medidas por radares HF: <a href="https://doi.org/10.48670/moi-00041" target="_blank" rel="noopener">10.48670/moi-00041</a> · Pueblos: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) y costa de © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Clorofila y frentes: <a href="https://doi.org/10.48670/moi-00288" target="_blank" rel="noopener">10.48670/moi-00288</a>, <a href="https://doi.org/10.48670/moi-00279" target="_blank" rel="noopener">10.48670/moi-00279</a> · Agua frente a lo normal: <a href="https://doi.org/10.48670/moi-00029" target="_blank" rel="noopener">10.48670/moi-00029</a>, <a href="https://doi.org/10.48670/moi-00021" target="_blank" rel="noopener">10.48670/moi-00021</a> (Generated using E.U. Copernicus Marine Service Information)</p>
+  </details>
   <p class="pie-buzon"><button type="button" class="enlace-buzon" data-buzon-abrir data-i18n="buzon.menu">💬 Ideas y mejoras</button></p>
 </div>
 
@@ -281,8 +351,35 @@
     <button type="button" class="boton" id="btnFavorito" aria-pressed="false" data-i18n="tabla.favorito">☆ Favorito</button>
     <button type="button" class="boton" id="btnBorrarPunto" hidden data-i18n="tabla.borrar_punto">🗑 Borrar</button>
   </div>
+  <div class="hoja-scroll" id="hojaScroll">
   <div class="hoja-info" id="detalleInfo"></div>
+  <!-- Ficha del sitio (assets/js/ficha-lugar.js): cámara, qué se pesca y avisos. -->
+  <div class="ficha" id="detalleFicha" hidden>
+    <div class="acciones"><a href="#detalleTabla" id="fichaIrTabla" data-i18n="tabla.ficha.ir_tabla">⬇️ Tabla de horas</a><a class="ver-mapa" id="fichaVerMapa" href="/" data-i18n="tabla.ficha.ver_mapa">🗺️ Ver en el mapa</a></div>
+    <details class="bloque" id="fichaCamara" data-bloque="camara" hidden>
+      <summary data-i18n="tabla.ficha.camara">📷 Cámara en vivo</summary>
+      <div class="cuerpo" id="fichaCamaraCuerpo"></div>
+    </details>
+    <details class="bloque" id="fichaEspecies" data-bloque="especies" hidden>
+      <summary><span data-i18n="tabla.ficha.especies">🐟 Qué se pesca aquí ahora</span> <span class="resumen" id="fichaEspeciesResumen"></span></summary>
+      <div class="cuerpo">
+        <ul class="especies-aqui" id="fichaEspeciesLista"></ul>
+        <p class="nota-ficha" id="fichaEspeciesNota"></p>
+      </div>
+    </details>
+    <details class="bloque" id="fichaAvisos" data-bloque="avisos" hidden>
+      <summary><span data-i18n="tabla.ficha.avisos">⚠️ Avisos y normas</span> <span class="resumen" id="fichaAvisosResumen"></span></summary>
+      <div class="cuerpo"><ul class="avisos-aqui" id="fichaAvisosLista"></ul></div>
+    </details>
+  </div>
   <div class="hoja-cuerpo" id="detalleTabla"></div>
+  <!-- Mover la tabla a los lados sin bajar hasta su pie (2026-12-13, Mikel):
+       pegada abajo mientras la tabla está a la vista. assets/js/desplazamiento-horizontal.js -->
+  <div class="desplaza-tabla" id="desplazaTabla" aria-hidden="true">
+    <button type="button" class="salto" data-salto="-1" aria-label="Horas anteriores" title="Horas anteriores" data-i18n-aria-label="tabla.salto_antes" data-i18n-title="tabla.salto_antes">‹</button>
+    <div class="pista" role="scrollbar" aria-controls="detalleTabla" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" aria-label="Mover la tabla a los lados" data-i18n-aria-label="tabla.mover_lados"><div class="pulgar"></div></div>
+    <button type="button" class="salto" data-salto="1" aria-label="Horas siguientes" title="Horas siguientes" data-i18n-aria-label="tabla.salto_despues" data-i18n-title="tabla.salto_despues">›</button>
+  </div>
   <div class="leyenda-tabla">
     <span><span data-i18n="tabla.ley.bueno">bueno</span><i class="barra barra-sem" aria-hidden="true"></i><span data-i18n="tabla.ley.malo">malo</span></span>
     <span><span data-i18n="tabla.ley.poco">poco</span><i class="barra barra-sec" aria-hidden="true"></i><span data-i18n="tabla.ley.mucho">mucho</span></span>
@@ -291,6 +388,7 @@
   </div>
   <div class="leyenda-tabla"><button type="button" class="boton" id="btnColores" data-i18n="tabla.colores_btn">ℹ️ Qué significan los colores</button></div>
   <div class="hoja-pie" id="detallePie"></div>
+  </div>
 </section>
 
 <div class="modal" id="modalVariables" role="dialog" aria-modal="true" aria-labelledby="tituloVariables">
@@ -308,6 +406,8 @@
   <div class="caja">
     <h2 id="tituloColores" data-i18n="tabla.colores_titulo">Qué significan los colores</h2>
     <p class="punto-elegido" data-i18n="tabla.colores_intro">Verde → ámbar → rojo: de bueno a malo para pescar o para la seguridad, con la modalidad elegida. Azul claro → oscuro: solo cuánto (de poco a mucho). El color cambia poco a poco con el valor (justo en cada corte, el tono intermedio) y se funde con las horas de al lado. El número siempre está en la casilla.</p>
+    <!-- Lo que antes iba en prosa al pie de la tabla (2026-12-17, «hay mucha letra»). -->
+    <p class="punto-elegido" data-i18n="tabla.pie_pasado">Horas pasadas: lo medido (boya, cámara o radar), en negrita; sin medida, se ve lo que daba el modelo, en gris. Desde ahora, todo es predicción.</p>
     <dl class="lista-colores" id="listaColores"></dl>
     <div class="fila-botones"><button type="button" class="boton principal" id="btnColoresListo" data-i18n="tabla.listo">Listo</button></div>
   </div>
@@ -333,8 +433,13 @@
   </div>
 </div>
 
+<!-- Cámara ampliada: tocar amplía, arrastrar mueve, Escape o ✕ cierra. -->
+<div class="zoom-cam" id="zoomCam" role="dialog" aria-modal="true" aria-label="Cámara ampliada" data-i18n-aria-label="tabla.ficha.zoom">
+  <button type="button" class="cerrar" id="btnCerrarZoomCam" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
+  <div id="contenidoZoomCam"></div>
+</div>
+
 <!-- Globo de las ⓘ de cada fila (tabla-vista.js, botonInfo). -->
-<div class="info-pop" id="infoVariable" role="tooltip" hidden></div>
 
 <nav class="tabs-nav">
   <a href="/tabla" class="solo-movil activa" data-vista-inicio="tabla"><span class="icono"><svg class="ico-tabla" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg></span><span data-i18n="comun.tab.tabla">Tabla</span></a>
@@ -342,15 +447,18 @@
   <a href="/diario.html"><span class="icono"><svg class="ico-diario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2 2 0 0 1 6 2.5h14V19H6a2 2 0 0 0-2 2V4.5z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span data-i18n="comun.tab.diario">Diario</span></a>
   <a href="/alarma.html"><span class="icono"><svg class="ico-alarma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.5 20h19L12 3.2z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg></span><span data-i18n="comun.tab.alarma">Alarma</span></a>
   <a href="/grupos.html"><span class="icono"><svg class="ico-grupos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.3 19.5c0-3.5 2.6-5.7 5.7-5.7s5.7 2.2 5.7 5.7"/><circle cx="17" cy="9" r="2.6"/><path d="M15.3 13.9c2.5.4 4.2 2.3 4.2 5.6"/></svg></span><span data-i18n="comun.tab.grupos">Grupos</span></a>
+  <a href="/comunidad"><span class="icono"><svg class="ico-comunidad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8 12.2c1.6-2 4.6-2 6.5 0-1.9 2-4.9 2-6.5 0z"/><path d="M14.5 12.2l2-1.4v2.8z"/></svg><span class="globo-comunidad" data-globo-comunidad hidden></span></span><span data-i18n="comun.tab.comunidad">Comunidad</span></a>
 </nav>
+<script type="module" src="/assets/js/comunidad-globo.js"></script>
 
 <script src="/assets/js/errores.js"></script>
 <!-- Datos del tiempo siempre por nuestro proxy /meteo/ (assets/js/meteo.js). -->
 <script src="/assets/js/meteo.js"></script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
-import { iniciarTabla } from "/assets/js/tabla-vista.js";
+import { iniciarTabla, spotsCargados, centroActual, abrirSitio, anotarFavorito } from "/assets/js/tabla-vista.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: sesionInicial } = await supabase.auth.getSession();
@@ -361,17 +469,16 @@ if (!sesionInicial.session) {
 import("/assets/js/dispositivos.js").then((m) => m.vigilarDispositivos(supabase)).catch(() => {});
 const usuario = sesionInicial.session.user;
 
-// Solo Premium, como el diario: mi_estado_suscripcion() resuelve el bypass
-// del admin en el servidor. Si la RPC falla, se deja pasar.
+// Plan (2026-12-24, Mikel: «sí»): la tabla es también del plan gratuito, con
+// el índice de mar de todos los sitios y el de pesca solo en su spot gratis
+// (assets/js/plan.js, pescaEn). Las cámaras siguen siendo Premium. Si la RPC
+// falla, se deja ver todo, como en el mapa.
+let estadoPlan = null;
 try {
   const { data: estado, error } = await supabase.rpc("mi_estado_suscripcion");
-  if (!error && estado && estado.con_acceso === false) {
-    window.location.href = "/suscripcion.html";
-    throw new Error("sin suscripción activa");
-  }
+  if (!error && estado) { estadoPlan = estado; window.estadoPlan = estado; } // «Hoy voy a por…» lo lee
 } catch (e) {
-  if (e.message === "sin suscripción activa") throw e;
-  console.error("mi_estado_suscripcion falló, se deja pasar:", e);
+  console.error("mi_estado_suscripcion falló, se deja ver todo:", e);
 }
 
 window.quitarPantallaInicio();
@@ -384,7 +491,7 @@ window.quitarPantallaInicio();
 supabase.rpc("es_admin").then(({ data, error }) => {
   if (!error && data === true) document.getElementById("enlaceAdmin").style.display = "flex";
 }).catch(() => {});
-document.getElementById("btnMiSuscripcion").addEventListener("click", () => { window.location.href = "/suscripcion.html"; });
+document.getElementById("btnMiSuscripcion").addEventListener("click", () => { window.location.href = "/suscripcion.html?desde=menu"; });
 document.getElementById("btnCerrarSesion").addEventListener("click", async () => {
   await supabase.auth.signOut();
   window.location.href = "/login.html";
@@ -396,9 +503,29 @@ document.getElementById("btnCuentaMenu").addEventListener("click", (e) => {
 document.addEventListener("click", () => document.getElementById("cuentaMenuDropdown").classList.remove("visible"));
 
 try { await supabase.from("eventos_uso").insert({ user_id: usuario.id, tipo: "abrir_tabla", detalle: null }); } catch (e) { /* nunca rompe */ }
-iniciarTabla({ supabase, usuario });
+const tablaLista = iniciarTabla({ supabase, usuario, estadoPlan });
+// Bienvenida de las cuentas nuevas (assets/js/bienvenida.js): ¿dónde pescas?,
+// aviso de mar bueno y la tabla de su spot. Solo una vez; nunca rompe la tabla.
+import("/assets/js/bienvenida.js").then((m) => m.iniciarBienvenida({
+  supabase, usuario, pagina: "tabla",
+  spots: async () => { await tablaLista; return spotsCargados(); },
+  centro: async () => { await tablaLista; return centroActual(); },
+  abrirSpot: async (slug) => { await tablaLista; return abrirSitio(slug); },
+  favoritoGuardado: anotarFavorito,
+  crearPropio: async () => { await tablaLista; document.getElementById("btnAnadir")?.click(); },
+})).catch(() => {});
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
+<script type="module">
+// «Hoy voy a por…» (2027-01-01): la zona es la guardada de la tabla
+// (cv-tabla-centro); se vuelve a mirar al cambiarla.
+import { montarVoyAPor } from "/assets/js/voy-a-por-vista.js";
+import { leerCentro, CLAVE_CENTRO } from "/assets/js/hoy-zona.js";
+const centro = () => { try { return leerCentro(localStorage.getItem(CLAVE_CENTRO)); } catch { return null; } };
+const vap = montarVoyAPor({ boton: document.getElementById("btnVoyAPor"), centro });
+setInterval(() => vap?.actualizar(), 5000);
+</script>
+<!-- Aviso de temporal al entrar: quitado el 2026-12-24 (Mikel: «Tienes que quitar el aviso de temporal»). -->
 </body>
 </html>

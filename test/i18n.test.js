@@ -27,9 +27,9 @@ const PT = leerDiccionario(new URL("../assets/i18n/pt.js", import.meta.url));
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), "utf8");
 
 // Páginas de la app ya traducidas. admin.html se queda en español a propósito.
-export const PAGINAS_I18N = ["index.html", "diario.html", "tabla.html", "alarma.html", "grupos.html", "login.html", "suscripcion.html"];
+export const PAGINAS_I18N = ["index.html", "diario.html", "tabla.html", "alarma.html", "grupos.html", "comunidad.html", "login.html", "suscripcion.html", "empieza.html"];
 // Sin menú de cuenta: el idioma se cambia desde las demás páginas.
-const SIN_SELECTOR = new Set(["suscripcion.html"]);
+const SIN_SELECTOR = new Set(["suscripcion.html", "empieza.html"]);
 
 // Textos del HTML que se quedan igual en los dos idiomas.
 const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "WhatsApp", "Pexels"]);
@@ -37,9 +37,13 @@ const EXCEPCIONES = new Set(["Costaviva", "0 km/h", "54+ km/h", "Open-Meteo", "W
 // unidades, palabras iguales en los dos idiomas).
 const IGUALES_PERMITIDOS = new Set([
   "hoja.nota_premium",
+  "empieza.cookies", // «Cookies» es igual en los tres idiomas (2026-12-17)
+  "escamas.pais.pt", // «Portugal» es igual en español e inglés (Escamas, 2026-12-24)
+  // Nombres propios de comunidades y regiones, iguales en español e inglés (2026-12-17).
+  "mapa.norma.j.es_cb", "mapa.norma.j.es_as", "mapa.norma.j.es_ga", "mapa.norma.j.es_mc", "mapa.norma.j.pt", "mapa.norma.j.pt_ac", "mapa.norma.j.pt_ma", "mapa.panel.rahui_titulo",
   "susc.bf_ph_codigo", "mapa.panel.banda_mas3", "comun.admin", "prec.premium", "prec.premium_region", "mapa.capa.spots", "mapa.caudal.normal", "mapa.rio.humedad",
   "mapa.marea.coef", "mapa.va.natural", "va.ola.rango", "va.region.atlantico_norte", "va.region.portugal",
-  "va.region.madeira", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",
+  "va.region.madeira", "diario.puertos.r.atlantico_norte", "diario.puertos.r.portugal", "diario.puertos.r.madeira", "diario.puertos.r.azores", "rayos.lugar_spot", "lluvia.radar", "corriente.ley_tramo",
   "login.region.cantabria", "login.region.asturias", "login.region.galicia", "login.region.portugal",
   // Selector de región del mapa (NZ, 2026-10-11): "New Zealand" en los dos.
   "mapa.region.nz", "mapa.region.chip_nz", "mapa.region.pt",
@@ -125,15 +129,18 @@ for (const pagina of PAGINAS_I18N) {
         n++;
       }
     }
-    assert.ok(n > 20, `${pagina}: casi sin marcas de idioma (${n})`);
+    assert.ok(n > (pagina === "empieza.html" ? 15 : 20), `${pagina}: casi sin marcas de idioma (${n})`);
   });
 
   test(`${pagina}: carga los diccionarios y el núcleo antes que ningún otro script, y tiene el selector`, () => {
+    // Desde 2027-01-01 solo es.js (el respaldo): i18n.js pide él mismo, en
+    // ese sitio, el diccionario del idioma si no es el español (pantalla en
+    // blanco con poca cobertura: ~100 KB menos antes del primer pintado).
     const i = src.indexOf('<script src="/assets/i18n/es.js"></script>');
-    const j = src.indexOf('<script src="/assets/i18n/en.js"></script>');
-    const p = src.indexOf('<script src="/assets/i18n/pt.js"></script>');
     const k = src.indexOf('<script src="/assets/js/i18n.js"></script>');
-    assert.ok(i > 0 && i < j && j < p && p < k, "orden es.js, en.js, pt.js, i18n.js");
+    assert.ok(i > 0 && i < k, "orden es.js, i18n.js");
+    assert.equal(src.slice(i, k), '<script src="/assets/i18n/es.js"></script>\n', "i18n.js justo después de es.js");
+    assert.doesNotMatch(src, /<script[^>]+assets\/i18n\/(en|pt)\.js/, "en.js y pt.js los pide i18n.js solo si hacen falta");
     // Excepciones: el salto al login sin sesión de index.html (2026-11-23,
     // PageSpeed) y el aviso de errores del navegador (2026-12-02), que va
     // antes para ver también los errores de los diccionarios.
@@ -191,6 +198,11 @@ test("elegir idioma: a mano > perfil > región > navegador > español", () => {
   // Sin región, un navegador en portugués (también de Brasil: la app solo tiene el europeo).
   assert.equal(I18n.elegirIdioma({ region: null, navegador: "pt-PT" }), "pt");
   assert.equal(I18n.elegirIdioma({ region: null, navegador: "pt-BR" }), "pt");
+  // ?lang= del enlace (2026-12-13, bios /nz y /pt): por encima del perfil y la región, por debajo de lo elegido a mano.
+  assert.equal(I18n.elegirIdioma({ url: "en", perfil: null, region: "cantabrico", navegador: "es-ES" }), "en");
+  assert.equal(I18n.elegirIdioma({ url: "pt", perfil: "es", region: "nueva_zelanda" }), "pt");
+  assert.equal(I18n.elegirIdioma({ guardado: "es", url: "en" }), "es");
+  assert.equal(I18n.elegirIdioma({ url: "xx", region: "nueva_zelanda" }), "en");
   assert.equal(I18n.elegirIdioma({ guardado: "es", region: "portugal" }), "es", "lo elegido a mano manda");
   // Nueva Zelanda en inglés, aunque el navegador diga español.
   assert.equal(I18n.elegirIdioma({ region: "nueva_zelanda", navegador: "es-ES" }), "en");
@@ -210,9 +222,16 @@ test("región para el idioma: la última conocida > zona horaria del dispositivo
   assert.equal(I18n.idiomaDeRegion(I18n.regionInicial({ zona: "Atlantic/Madeira" })), "pt");
   assert.equal(I18n.regionInicial({ guardada: "marte", zona: "America/New_York" }), null);
   const { REGIONES, regionPorCoordenadas } = await import("../assets/js/regiones.js");
-  // Cada región de regiones.js con su idioma, y nada más.
-  assert.deepEqual(Object.keys(I18n.IDIOMA_POR_REGION).sort(), Object.keys(REGIONES).sort());
-  for (const [id, r] of Object.entries(REGIONES)) {
+  // Cada región de regiones.js con su idioma, y nada más. Salvo Florida
+  // (EE. UU., 2026-12-24, oculta): su idioma lo decide la vista (/?region=us,
+  // inglés de EE. UU. o castellano elegido), nunca la región recordada ni la
+  // zona horaria del dispositivo, para que nada de EE. UU. cambie la app de
+  // quien está en España ni se vea fuera de esas vistas.
+  const visibles = Object.fromEntries(Object.entries(REGIONES).filter(([id]) => id !== "florida"));
+  assert.equal(I18n.IDIOMA_POR_REGION.florida, undefined);
+  assert.equal(I18n.REGION_POR_ZONA["America/New_York"], undefined);
+  assert.deepEqual(Object.keys(I18n.IDIOMA_POR_REGION).sort(), Object.keys(visibles).sort());
+  for (const [id, r] of Object.entries(visibles)) {
     assert.equal(I18n.IDIOMA_POR_REGION[id], r.idioma, id);
     for (const z of [r.zona, r.zonaOficial]) assert.equal(I18n.idiomaDeRegion(I18n.REGION_POR_ZONA[z]), r.idioma, `${id}: zona ${z}`);
   }
@@ -349,7 +368,7 @@ test("SEO /en/: hreflang de los idiomas que existen; sin alternos, sin hreflang 
   assert.match(html, /<link rel="canonical" href="https:\/\/costaviva\.org\/spots\/bakio">\n<meta property="og:type"/);
   // En el sitemap, /en/ para NZ y el centro de formación (/en/aprende,
   // 2026-11-20: «todo lo que hagamos debe estar en todos los idiomas»).
-  assert.ok((leer("sitemap.xml").match(/<loc>https:\/\/costaviva\.org\/en\/[^<]*<\/loc>/g) || []).every((l) => /\/en\/(spots|tides|species|aprende|privacidad)(\/|<)/.test(l)));
+  assert.ok((leer("sitemap.xml").match(/<loc>https:\/\/costaviva\.org\/en\/[^<]*<\/loc>/g) || []).every((l) => /\/en\/(spots|tides|species|aprende|privacy|terms|cookies|drain-the-sea)(\/|<)/.test(l)));
   // 2026-11-20 (espejo de idiomas): España y Portugal también en inglés y portugués.
   assert.match(leer("sitemap.xml"), /<loc>https:\/\/costaviva\.org\/en\/spots\/bakio<\/loc>/);
   const rutas = await import("../functions/_lib/rutas-publicas.js");

@@ -50,6 +50,10 @@ export function capturas(prevision, ahora = Date.now()) {
     const f = FUENTE_POR_SPOT[s?.slug];
     const b = s?.bloques?.[0];
     if (!f?.propia || !Array.isArray(b?.altura)) return [];
+    // Techo fuera de calibración (coef-costa.js, 2026-12-23): una estimación
+    // con el coeficiente de mar mediano, no lo que la cámara sabe; no examina
+    // (ni castiga) a la cámara.
+    if (b.orillaTecho === true) return [];
     return [{ fecha, camara: f.camara, spot: s.slug, altura: b.altura, fuente: b.fuenteAltura || "modelo" }];
   });
 }

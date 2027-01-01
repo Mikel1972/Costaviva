@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-06). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-29). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -8,29 +8,14 @@ export const A_UN_PASO = [
   "texto": "Kawakawa Bay tides"
  },
  {
-  "ruta": "/aprende/cana-partes",
-  "idioma": "es",
-  "texto": "La caña: partes y cómo leer sus datos"
+  "ruta": "/en/tides/nz-clarks-beach",
+  "idioma": "en",
+  "texto": "Clarks Beach tides"
  },
  {
-  "ruta": "/en/spots/region/portugal",
+  "ruta": "/en/tides/nz-kaka-point",
   "idioma": "en",
-  "texto": "Fishing in Portugal"
- },
- {
-  "ruta": "/en/tides/nz-gulf-harbour",
-  "idioma": "en",
-  "texto": "Gulf Harbour (Whangaparaoa) tides"
- },
- {
-  "ruta": "/en/aprende/anzuelo-circular",
-  "idioma": "en",
-  "texto": "Circle hook"
- },
- {
-  "ruta": "/en/aprende/cana-carrete-mantenimiento",
-  "idioma": "en",
-  "texto": "Rod and reel maintenance"
+  "texto": "Kaka Point (Catlins) tides"
  },
  {
   "ruta": "/en/tides/nz-waihi-beach",
@@ -38,43 +23,58 @@ export const A_UN_PASO = [
   "texto": "Waihi Beach / Bowentown tides"
  },
  {
-  "ruta": "/aprende/carrete-partes",
-  "idioma": "es",
-  "texto": "El carrete: tipos y partes"
- },
- {
-  "ruta": "/en/tides/nz-mangawhai-heads",
+  "ruta": "/en/tides/nz-half-moon-bay",
   "idioma": "en",
-  "texto": "Mangawhai Heads tides"
+  "texto": "Half Moon Bay (Bucklands Beach) tides"
  },
  {
-  "ruta": "/en/species/chopa",
+  "ruta": "/en/tides/nz-gulf-harbour",
   "idioma": "en",
-  "texto": "Black seabream"
+  "texto": "Gulf Harbour (Whangaparaoa) tides"
  },
  {
-  "ruta": "/pt/aprende/nudo-fg",
-  "idioma": "pt",
-  "texto": "Nó FG"
- },
- {
-  "ruta": "/especies/merluza",
-  "idioma": "es",
-  "texto": "Merluza"
- },
- {
-  "ruta": "/en/aprende/inchiku",
+  "ruta": "/en/tides/nz-karitane",
   "idioma": "en",
-  "texto": "Inchiku"
+  "texto": "Karitane tides"
  },
  {
-  "ruta": "/en/tides/nz-motunau-beach",
+  "ruta": "/en/tides/nz-kaiteriteri",
   "idioma": "en",
-  "texto": "Motunau Beach tides"
+  "texto": "Kaiteriteri tides"
  },
  {
-  "ruta": "/mareas/bakio",
-  "idioma": "es",
-  "texto": "Mareas en Bakio"
+  "ruta": "/en/tides/nz-kaikoura",
+  "idioma": "en",
+  "texto": "Kaikoura tides"
+ },
+ {
+  "ruta": "/en/tides/nz-lyttelton",
+  "idioma": "en",
+  "texto": "Lyttelton tides"
+ },
+ {
+  "ruta": "/en/tides/nz-new-plymouth",
+  "idioma": "en",
+  "texto": "New Plymouth (Port Taranaki) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-tutukaka",
+  "idioma": "en",
+  "texto": "Tutukaka tides"
+ },
+ {
+  "ruta": "/en/tides/nz-matiatia",
+  "idioma": "en",
+  "texto": "Mātiatia (Waiheke Island) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-manukau-heads",
+  "idioma": "en",
+  "texto": "Manukau Heads (Awhitu) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-whangarei-heads",
+  "idioma": "en",
+  "texto": "Whangarei Heads tides"
  }
 ];

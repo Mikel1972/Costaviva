@@ -29,16 +29,11 @@ const CALMA = [
 ];
 const spot = (slug, bloques, extra = {}) => ({ slug, nombre: slug[0].toUpperCase() + slug.slice(1), zona: "Europe/Madrid", bloques, ...extra });
 
-test("índice de mar: la misma fórmula que indiceMar() de index.html", () => {
+test("índice de mar: el de assets/js/indice-mar.js, sin copias (index.html lo usa también)", () => {
   const html = leer("index.html");
-  const trozo = (re) => html.match(re)[0];
-  const codigo = [
-    trozo(/const GRADOS_COMPAS = \{[\s\S]*?\n\};/),
-    trozo(/function gradosDesdeTexto\(texto\) \{[\s\S]*?\n\}/),
-    trozo(/function indiceMar\(s\) \{[\s\S]*?\n\}/),
-    "return indiceMar;",
-  ].join("\n");
-  const indiceMarApp = new Function("spotVigente", codigo)(() => true);
+  assert.match(html, /<script src="\/assets\/js\/indice-mar\.js"><\/script>/);
+  assert.match(html, /function indiceMar\(s\) \{\n  if \(!spotVigente\(s\)\) return null;\n  return IndiceMar\.desdeBloque\(s\);\n\}/);
+  assert.doesNotMatch(leer("functions/_lib/mar-bueno.js"), /Math\.cos/, "sin copia de la fórmula");
   const casos = [
     bloque("2026-12-02T09:00", [0.3, 0.4], 8),
     bloque("2026-12-02T09:00", [0.9, 1.1], 22, "W 270°", "E"),
@@ -46,26 +41,27 @@ test("índice de mar: la misma fórmula que indiceMar() de index.html", () => {
     bloque("2026-12-02T09:00", [0.5, 0.6], 15, "N 10°", "NNE"),
     bloque("2026-12-02T09:00", [0, 0.1], 0, "SE 130°", "WNW"),
   ];
-  for (const b of casos) assert.equal(MB.indiceMarBloque(b), indiceMarApp(b), JSON.stringify(b));
+  for (const b of casos) assert.equal(MB.indiceMarBloque(b), globalThis.IndiceMar.desdeBloque(b), JSON.stringify(b));
+  assert.deepEqual(casos.map(MB.indiceMarBloque), [100, 51, 0, 86, 100]);
   assert.equal(MB.indiceMarBloque({ ...casos[0], viento: null }), null);
   assert.equal(MB.indiceMarBloque({ ...casos[0], altura: null }), null);
 });
 
-test("umbral: < 34 es mar bueno, igual que el verde «tranquilo» de la app", async () => {
+test("umbral: 80 o más es mar bueno (Mikel, 23/12), igual que el verde «perfecta» de la app", async () => {
   await import("../assets/js/nivel-indice.js");
   const NI = globalThis.NivelIndice;
-  assert.equal(MB.UMBRAL_INDICE_MAR, 34);
-  assert.equal(NI.nivelMar(33), "bueno");
-  assert.equal(NI.nivelMar(34), "medio");
+  assert.equal(MB.UMBRAL_INDICE_MAR, 80);
+  assert.equal(NI.nivelMar(80), "bueno");
+  assert.equal(NI.nivelMar(79), "medio");
 });
 
-test("ventana: 2 bloques seguidos de día con índice < 34", () => {
+test("ventana: 2 bloques seguidos de día con índice de 80 o más", () => {
   const v = MB.ventanaMarBueno(spot("sopela", CALMA));
   assert.deepEqual(
     { desde: v.desde, hasta: v.hasta, bloques: v.bloques, olaMax: v.olaMax, vientoMax: v.vientoMax },
     { desde: "2026-12-02T09:00", hasta: "2026-12-02T15:00", bloques: 2, olaMax: 0.5, vientoMax: 10 },
   );
-  assert.ok(v.indiceMax < 34);
+  assert.ok(v.indiceMin >= 80);
 });
 
 test("ventana: la calma de noche no cuenta, ni un solo bloque de día", () => {
@@ -75,13 +71,14 @@ test("ventana: la calma de noche no cuenta, ni un solo bloque de día", () => {
   assert.equal(MB.ventanaMarBueno(spot("a", unSolo)), null);
 });
 
-test("ventana: justo en el umbral (34) no es mar bueno", () => {
-  // altura media 0,6 (20) + viento 12 (14) + mismo rumbo (0) = 34.
-  const b = [bloque("2026-12-02T09:00", [0.55, 0.65], 12), bloque("2026-12-02T12:00", [0.55, 0.65], 12)];
-  assert.equal(MB.indiceMarBloque(b[0]), 34);
-  assert.equal(MB.ventanaMarBueno(spot("a", b)), null);
-  const b2 = b.map((x) => ({ ...x, viento: 11 }));
-  assert.ok(MB.ventanaMarBueno(spot("a", b2)));
+test("ventana: justo en el umbral (80) sí es mar bueno; 78 no", () => {
+  // Ola media 0,5 m (fOla 1) y 18 km/h a favor de la ola (fViento 0,8) = 80.
+  const b = [bloque("2026-12-02T09:00", [0.45, 0.55], 18), bloque("2026-12-02T12:00", [0.45, 0.55], 18)];
+  assert.equal(MB.indiceMarBloque(b[0]), 80);
+  assert.ok(MB.ventanaMarBueno(spot("a", b)));
+  const b2 = b.map((x) => ({ ...x, viento: 19 }));
+  assert.equal(MB.indiceMarBloque(b2[0]), 78);
+  assert.equal(MB.ventanaMarBueno(spot("a", b2)), null);
 });
 
 test("ventana: bloques no consecutivos (falta uno) no se juntan", () => {

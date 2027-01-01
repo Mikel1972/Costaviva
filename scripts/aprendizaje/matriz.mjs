@@ -52,12 +52,19 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // la temperatura sale solo de Copernicus Marine (climatologia-agua/ y
 // agua-diaria/ del bucket, avisos-agua.js); mismos campos, sin cambio de
 // versión: antes eran siempre null.
-export const VERSION_MATRIZ = 4;
+// 5 (2026-12-25): río frente a lo normal (assets/js/caudal-nivel.js). Los
+// umbrales del SAIH son niveles de aviso/alarma de riada: `rio_crecido` y
+// `momento.rio.nivel` salían «bajo»/false en la riada del 21-23/12. Ahora
+// rio_crecido = crecido o riada frente al caudal normal histórico de ese mes
+// (Anuario de Aforos del CEDEX, assets/datos/caudal-normal.json) o nivel
+// oficial alcanzado, y se añaden rio_grado, rio_aviso_oficial y, en
+// momento.rio, grado, aviso_oficial, base_m3s, base_fuente y veces_base.
+export const VERSION_MATRIZ = 5;
 export const CONFIG_MATRIZ = {
   ...CONFIG_VENTANAS,
   radio_spot_km: 15,
   max_momentos_noche: 400,
-  max_llamadas_open_meteo: 120,
+  max_llamadas_punto: 120,
   factores_por_especie: 5,
 };
 
@@ -139,10 +146,16 @@ export function momentosDeDiario({ salidas = [], capturas = [], picadas = [], av
     for (const c of cs) {
       const hora = hhmm(c.hora) || mitad.hora;
       const ids = idsEspecie(mapa, c.especie);
+      // Devueltas al mar (2026-12-13): un recuento (cantidad) sin talla ni
+      // peso; sin hora ni punto es «en toda la salida»: va a la mitad de la
+      // salida y a su lugar, marcado como repartido, nunca como un punto.
+      const devuelta = c.devuelta === true;
+      const cantidad = Number.isInteger(c.cantidad) && c.cantidad > 0 ? c.cantidad : 1;
       out.push({
         ...base, ...enSuPunto(c), clave: `captura:${c.id}`, tipo: "captura", captura_id: c.id, hora, hora_estimada: !hhmm(c.hora) || (!c.hora && mitad.estimada),
-        fecha: fechaDeHora(s, hora), especie: ids[0] || normalizarEspecie(c.especie), especie_en_indice: !!ids[0], cantidad: 1,
-        que: { talla_cm: r(c.talla_cm ?? c.talla_estimada_cm, 1), talla_medida: c.talla_medida ?? null, peso_g: r(c.peso_g ?? c.peso_estimado_g, 0), tecnica: c.tecnica || null },
+        fecha: fechaDeHora(s, hora), especie: ids[0] || normalizarEspecie(c.especie), especie_en_indice: !!ids[0], cantidad,
+        ...(devuelta ? { devuelta: true, repartida: !hhmm(c.hora) && !puntoValido(c) } : {}),
+        que: devuelta ? { talla_cm: null, talla_medida: null, peso_g: null, tecnica: c.tecnica || null } : { talla_cm: r(c.talla_cm ?? c.talla_estimada_cm, 1), talla_medida: c.talla_medida ?? null, peso_g: r(c.peso_g ?? c.peso_estimado_g, 0), tecnica: c.tecnica || null },
         app: c.condiciones && typeof c.condiciones === "object" ? c.condiciones : null,
       });
     }
@@ -182,8 +195,8 @@ export function momentosObservados(lineas = []) {
 }
 
 // Spot público con serie más cercano (≤ radio). null: el momento se calcula
-// con una petición propia a Open-Meteo (los sitios de usuarios nunca tienen
-// serie pública: diría dónde pesca alguien).
+// con una petición propia a las fuentes libres si es reciente (los sitios de
+// usuarios nunca tienen serie pública: diría dónde pesca alguien).
 export function spotDeSerie(lat, lon, spots, radioKm = CONFIG_MATRIZ.radio_spot_km) {
   let mejor = null;
   for (const s of spots) {
@@ -303,13 +316,15 @@ export function construirFila(m, { serie, fuenteSerie = null, clima = null, dato
   // Avisos del agua (assets/js/avisos-agua.js). extras.agua: { diarios: Map
   // fecha -> °C del día (agua-diaria/ de Copernicus), clima: climatología del
   // spot (climatologia-agua/, reanálisis de Copernicus 2016-2025) }. null =
-  // sin dato de ese día o sin climatología (no se adivina). Nada de Open-Meteo.
+  // sin dato de ese día o sin climatología (no se adivina).
   const ea = extras.agua?.diarios && extras.agua?.clima ? estadoAgua(extras.agua.diarios, m.fecha, extras.agua.clima) : null;
   const avisosAgua = {
     ola_calor_marina: ea?.estado ?? null,
     anomalia_temp_agua: ea?.anomalia_c ?? null,
     dias_extremo_agua: ea ? ea.dias_seguidos : null,
-    rio_crecido: rio && Number.isFinite(rio.caudal_m3s) && Number.isFinite(rio.umbral_alto) ? rio.caudal_m3s >= rio.umbral_alto : null,
+    rio_crecido: rio && Number.isFinite(rio.caudal_m3s) && rio.nivel ? rio.nivel === "alto" : null,
+    rio_grado: rio?.grado ?? null,
+    rio_aviso_oficial: rio?.aviso_oficial ?? null,
   };
   // Pronóstico que guardó la app al crear la salida, frente a lo medido.
   let prevision = null;
@@ -405,14 +420,12 @@ export { percentil };
 async function main() {
   const args = process.argv.slice(2);
   const { fetchConTiempo, TIEMPO } = await import("../../functions/_lib/fetch-con-tiempo.js");
-  const { pedirOpenMeteo } = await import("../../functions/_lib/open-meteo.js");
-  const { SPOTS, factorOleaje } = await import("../../functions/prevision.js");
-  const { leerMes, leerIndice, spotsConSerie, pedirTramo, mesesDeRespuesta, leerRios, leerRiosMes, SUPABASE_URL } = await import("../series/actualizar.mjs");
+  const { SPOTS } = await import("../../functions/prevision.js");
+  const { leerMes, leerIndice, spotsConSerie, pedirTramo, mesesDeRespuesta, leerRios, leerRiosMes, SUPABASE_URL, DIAS_LIBRES } = await import("../series/actualizar.mjs");
   const { leerJSONL } = await import("./datos.mjs");
   const { fechaLocalISO, ZONA_NEGOCIO } = await import("../../assets/js/regiones.js");
   const url = process.env.SUPABASE_URL || SUPABASE_URL;
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  const apiKey = (process.env.OPEN_METEO_API_KEY || "").trim();
   if (!key) { console.log("::error::Falta SUPABASE_SERVICE_ROLE_KEY."); process.exit(1); }
   const leerJ = (ruta, def) => { try { return JSON.parse(readFileSync(join(RAIZ, ruta), "utf8")); } catch { return def; } };
   const config = leerJ("aprendizaje/config.json", {});
@@ -444,7 +457,10 @@ async function main() {
   catch (e) { if (e.status !== 400) throw e; salidas = await get(`salidas_pesca?select=${COLS_S}&order=fecha.asc`); }
   let capturas;
   const COLS_C = "id,salida_id,especie,hora,talla_cm,talla_estimada_cm,talla_medida,peso_g,peso_estimado_g,tecnica,cebo,senuelo,aparejo,condiciones";
-  try { capturas = await get(`capturas?select=${COLS_C},lat,lon`); }
+  // devuelta/cantidad (migración 20261213120000): sin ellas, como antes.
+  try { capturas = await get(`capturas?select=${COLS_C},lat,lon,devuelta,cantidad`); }
+  catch (e00) { if (e00.status !== 400) throw e00; capturas = null; }
+  if (!capturas) try { capturas = await get(`capturas?select=${COLS_C},lat,lon`); }
   catch (e) {
     if (e.status !== 400) throw e;
     try { capturas = await get(`capturas?select=${COLS_C}`); }
@@ -524,7 +540,7 @@ async function main() {
     if (sp) {
       const ms = (await Promise.all(meses.map((x) => mesDeSpot(sp.slug, x)))).filter(Boolean);
       if (ms.length) {
-        serie = serieDeMeses(ms, ms[0].factor_ola ?? factorOleaje(m.lat, m.lon));
+        serie = serieDeMeses(ms, ms[0].factor_ola ?? 1);
         fuente = `spot:${sp.slug}`;
         // Climatología: el mismo mes de todos los años guardados.
         const mesAno = m.fecha.slice(5, 7);
@@ -535,18 +551,19 @@ async function main() {
       // Agua frente a lo normal para esas fechas (Copernicus; avisos-agua.js).
       aguaSpot = await aguaDe(sp.slug, m.fecha);
     }
-    if (!serie && apiKey && llamadas + 2 <= cfg.max_llamadas_open_meteo) {
-      // Sin serie pública cerca: una petición propia en el punto (nunca se
-      // guarda en Storage).
+    const hastaPunto = sumarDias(m.fecha, 3) < hoy ? sumarDias(m.fecha, 3) : sumarDias(hoy, -1);
+    const desdePunto = sumarDias(m.fecha, -5);
+    if (!serie && desdePunto >= sumarDias(hoy, -DIAS_LIBRES) && llamadas + 2 <= cfg.max_llamadas_punto) {
+      // Sin serie pública cerca: una petición propia en el punto a las
+      // fuentes libres (nunca se guarda en Storage). Solo momentos recientes:
+      // las fuentes libres guardan ~8 días hacia atrás (DIAS_LIBRES).
       const zona = zonaPorCoordenadas(m.lat, m.lon);
-      const desde = `${meses[0]}-01`;
-      const hasta = sumarDias(m.fecha, 3) < hoy ? sumarDias(m.fecha, 3) : sumarDias(hoy, -1);
       try {
         const punto = { slug: "punto", lat: m.lat, lon: m.lon };
-        const rr = await pedirTramo([punto], zona, desde, hasta, { apiKey, pedir: pedirOpenMeteo });
+        const rr = await pedirTramo([punto], zona, desdePunto, hastaPunto);
         llamadas += 2;
-        const mm = mesesDeRespuesta(punto, zona, rr.mar[0], rr.atm[0], rr.fuenteAtm);
-        serie = serieDeMeses([...mm.values()], factorOleaje(m.lat, m.lon));
+        const mm = mesesDeRespuesta(punto, zona, rr.mar[0], rr.atm[0], rr.fuenteAtm, rr.fuenteMar);
+        serie = serieDeMeses([...mm.values()]);
         fuente = "punto";
       } catch { llamadas += 2; }
     }
@@ -566,7 +583,7 @@ async function main() {
     if (!r.ok) throw new Error(`guardar matriz_momentos: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
   // Solo recuentos (repo público).
-  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin, ${conCaudal} con caudal del río, ${conRadar} con corriente de radar HF, ${conAgua} con aviso del agua de Copernicus), ${fuera.length} borrados, ${llamadas} llamadas a Open-Meteo. Fuera: ${JSON.stringify(descartes)}.`;
+  const resumen = `Matriz de momentos ${hoy}: ${momentos.length} momentos, ${filas.length} calculados (${conSerie} con serie, ${sinSerie} sin, ${conCaudal} con caudal del río, ${conRadar} con corriente de radar HF, ${conAgua} con aviso del agua de Copernicus), ${fuera.length} borrados, ${llamadas} llamadas a las fuentes libres. Fuera: ${JSON.stringify(descartes)}.`;
   console.log(resumen);
   if (process.env.GITHUB_STEP_SUMMARY) { const { appendFileSync } = await import("node:fs"); appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${resumen}\n`); }
 }

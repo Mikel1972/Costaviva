@@ -87,8 +87,8 @@ test("nadie la llama desde la API y la lanza pg_cron cada semana", () => {
 test("las tres páginas de privacidad dicen los plazos", () => {
   for (const [pagina, plazos] of [
     ["privacidad.html", ["24 meses", "90 días", "30 días después de caducar", "13 meses", "14 días", "30 días", "12 meses", "36 meses"]],
-    ["en/privacidad.html", ["24 months", "90 days", "30 days after they expire", "13 months", "14 days", "30 days", "12 months", "36 months"]],
-    ["pt/privacidad.html", ["24 meses", "90 dias", "30 dias depois de expirarem", "13 meses", "14 dias", "30 dias", "12 meses", "36 meses"]],
+    ["en/privacy.html", ["24 months", "90 days", "30 days after they expire", "13 months", "14 days", "30 days", "12 months", "36 months"]],
+    ["pt/privacidade.html", ["24 meses", "90 dias", "30 dias depois de expirarem", "13 meses", "14 dias", "30 dias", "12 meses", "36 meses"]],
   ]) {
     const html = leer(pagina);
     const i = html.indexOf('id="plazos"');

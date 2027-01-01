@@ -67,3 +67,83 @@ test("assets de NZ: una lectura por isolate; un fallo no se memoriza", async () 
   assert.equal(await leerAssetJson({}, "https://costaviva.org/x.json"), null);
   vaciarMemoAssets();
 });
+
+// Límite de CPU de Cloudflare otra vez (aviso del 2026-12-12: más de 100
+// cortes en 24 h). Banco local: /prevision?region=nz 600 ms -> 40 ms (y
+// precalculada por el robot), /mareas y /spots sin reparsear /prevision.
+test("pedirConLimite: /prevision se parsea una vez por isolate (con ASSETS); un fallo no se queda", async () => {
+  const { pedirConLimite, vaciarMemoPrevision } = await import("../functions/_lib/seo/base.js");
+  vaciarMemoPrevision();
+  const guardado = globalThis.fetch;
+  let n = 0;
+  globalThis.fetch = async () => { n++; return n === 1 ? new Response("x", { status: 503 }) : new Response('{"spots":[1]}'); };
+  try {
+    const context = { env: { ASSETS: {} }, waitUntil() {} };
+    assert.equal(await pedirConLimite("https://costaviva.org/prevision", 1000, context), null);
+    const a = await pedirConLimite("https://costaviva.org/prevision", 1000, context);
+    const b = await pedirConLimite("https://costaviva.org/prevision", 1000, context);
+    assert.deepEqual(a, { spots: [1] });
+    assert.strictEqual(a, b);
+    assert.equal(n, 2);
+    // Sin ASSETS (tests, scripts) y fuera de /prevision, siempre a la red.
+    await pedirConLimite("https://costaviva.org/prevision", 1000, { env: {} });
+    await pedirConLimite("https://costaviva.org/meteo/marine?latitude=1", 1000, context);
+    await pedirConLimite("https://costaviva.org/meteo/marine?latitude=1", 1000, context);
+    assert.equal(n, 5);
+  } finally {
+    globalThis.fetch = guardado;
+    vaciarMemoPrevision();
+  }
+});
+
+test("LINZ: coeficienteDia solo mira los extremos cercanos al día y da lo mismo", async () => {
+  const L = await import("../functions/_lib/nz/mareas-linz.js");
+  // Serie sintética de 2 años: una pleamar y una bajamar cada ~6 h 12 min.
+  const t0 = Date.UTC(2026, 0, 1);
+  const eventos = [];
+  for (let i = 0; i < 2 * 705 * 2; i++) eventos.push({ t: t0 + i * 372 * 60000, h: i % 2 ? 0.5 + (i % 7) / 10 : 2.5 + (i % 11) / 10 });
+  const ev = L.conTipo(eventos);
+  const constantes = { mhws: 3, mlws: 0.4 };
+  const lento = (dia) => {
+    let max = null;
+    ev.forEach((e, i) => {
+      if (e.tipo !== "pleamar" || L.etiquetaLocal(e.t, L.ZONA_NZ).slice(0, 10) !== dia) return;
+      const c = L.coeficientePleamar(ev, i, constantes);
+      if (c !== null && (max === null || c > max)) max = c;
+    });
+    return max;
+  };
+  for (const dia of ["2026-01-01", "2026-04-05", "2026-09-27", "2026-12-12", "2027-12-31", "2030-01-01"]) {
+    assert.equal(L.coeficienteDia(ev, dia, constantes), lento(dia), dia);
+  }
+});
+
+test("LINZ: eventosTabla memorizada por años y tabla, sin cambiar el resultado", async () => {
+  const L = await import("../functions/_lib/nz/mareas-linz.js");
+  const anio = { puertos: { Auckland: L.comprimirEventos([{ t: Date.UTC(2026, 0, 1, 3), h: 3.1 }, { t: Date.UTC(2026, 0, 1, 9), h: 0.9 }]) } };
+  const a = L.eventosTabla([anio], "Auckland");
+  assert.strictEqual(L.eventosTabla([anio], "Auckland"), a);
+  assert.deepEqual(a.map((e) => e.tipo), ["pleamar", "bajamar"]);
+  assert.notStrictEqual(L.eventosTabla([{ ...anio }], "Auckland"), a, "otros años, otro cálculo");
+});
+
+test("celdas de mar: cotaFueraDeCaja nunca pasa de la distancia real a fuera de la caja", async () => {
+  const { cotaFueraDeCaja, claveCaja } = await import("../functions/_lib/copernicus-mar.js");
+  const { distanciaKm } = await import("../functions/_lib/instantaneas.js");
+  for (const [lat, lon] of [[43.36, -2.51], [36.75, -3.875], [-36.78, 174.99], [-43.61, 172.7], [41.9, -8.867]]) {
+    const cota = cotaFueraDeCaja(lat, lon);
+    for (let k = 0; k < 2000; k++) {
+      const q = [lat + (Math.random() - 0.5), lon + (Math.random() - 0.5)];
+      if (claveCaja(q[0], q[1]) !== claveCaja(lat, lon)) assert.ok(distanciaKm(lat, lon, q[0], q[1]) >= cota - 1e-9, `${lat},${lon} -> ${q}`);
+    }
+  }
+});
+
+test("NZ precalculada: el robot la sube como prevision/nz.json", async () => {
+  const P = await import("../functions/prevision.js");
+  assert.deepEqual([...P.REGIONES_PRECALCULADAS], ["nz"]);
+  assert.equal(P.rutaPrecalculadaRegion("nz"), "prevision/nz.json");
+  assert.equal(typeof P.calcularPrevisionRegion, "function");
+  const yml = (await import("node:fs")).readFileSync(new URL("../.github/workflows/prevision-precalculada.yml", import.meta.url), "utf8");
+  assert.match(yml, /precalcular\.mjs \/tmp\/prevision\/nz\.json nz/);
+});

@@ -6,15 +6,21 @@
 // email solo llega si la persona marcó «Podéis responderme». Sin innerHTML
 // con datos de usuarios: todo con textContent. Solo en español (admin).
 
+import { esEspecieNueva } from "./especie-nueva-logica.js";
+
 export const TIPO = { mejora: "🔧 Algo no va bien", otra: "💬 Algo más (ideas, propuestas…)", idea: "💡 Idea" };
+// «¿Falta tu especie?» (2026-12-24): tipo 'otra' con el texto «🐟 Especie nueva: …».
+export const TIPO_ESPECIE = "🐟 Especie para añadir";
+export const etiquetaTipo = (s) => (esEspecieNueva(s) ? TIPO_ESPECIE : TIPO[s?.tipo] || s?.tipo || "");
 export const ESTADO = { nueva: "Nueva", vista: "Vista", hecha: "Hecha", descartada: "Descartada" };
 const DISPOSITIVO = { movil: "📱 Móvil", tableta: "📱 Tableta", ordenador: "💻 Ordenador" };
 
 // Recuento para la cabecera: «N (X algo no va bien, Y otras)».
 export function recuento(lista = []) {
   const mejoras = lista.filter((s) => s.tipo === "mejora").length;
-  const otras = lista.length - mejoras;
-  return `${lista.length} (${mejoras} «algo no va bien», ${otras} ${otras === 1 ? "otra" : "otras"})`;
+  const especies = lista.filter(esEspecieNueva).length;
+  const otras = lista.length - mejoras - especies;
+  return `${lista.length} (${mejoras} «algo no va bien», ${especies ? `${especies} ${especies === 1 ? "especie" : "especies"} para añadir, ` : ""}${otras} ${otras === 1 ? "otra" : "otras"})`;
 }
 
 // Hora de Madrid a propósito: el admin (Mikel) está en España.
@@ -87,7 +93,7 @@ export async function montarBuzonAdmin({ supabase }) {
       ? (s.email ? el("a", { href: `mailto:${s.email}`, text: `✉️ Responder a ${s.email}` }) : el("span", { text: "✉️ Se puede responder" }))
       : el("span", { text: "No quiere respuesta" });
     const tarjetaEl = el("li", { class: "buzon-admin-item", "data-estado": s.estado },
-      el("div", { class: "buzon-admin-cab" }, el("strong", { text: TIPO[s.tipo] || s.tipo }), el("span", { class: "fecha", text: datos })),
+      el("div", { class: "buzon-admin-cab" }, el("strong", { text: etiquetaTipo(s) }), el("span", { class: "fecha", text: datos })),
       el("p", { class: "buzon-admin-texto", text: s.texto }),
       el("div", { class: "buzon-admin-resp" }, responder),
       el("div", { class: "fila-botones" }, sel, rapido("vista", "👁 Vista"), rapido("hecha", "✅ Hecha"), rapido("descartada", "🗑 Descartar")),

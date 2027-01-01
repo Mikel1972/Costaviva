@@ -12,10 +12,12 @@
 
 import { CSS_PUBLICO } from "./estilos.js";
 import { tituloAUnPaso } from "./titulos-a-un-paso.js";
+import { tituloGscDic } from "./titulos-gsc-dic.js";
 import { cintaBfHtml, CSS_CINTA_BF } from "../black-friday.js";
 import { IDIOMAS_SEO, rutaIdioma, enlacesHreflang } from "./idiomas.js";
 import { fetchConTiempo } from "../fetch-con-tiempo.js";
 import { conMasBuscado } from "./mas-buscado.js";
+import { enlacesLegales } from "../enlaces-legales.js";
 
 export const DOMINIO = "https://costaviva.org";
 // Rendimiento (2026-10-08, PageSpeed móvil de /spots/bakio: 87, "solicitudes
@@ -162,9 +164,10 @@ const TEXTO_CTA_ARRIBA = {
   en: { spot: "See today's fishing score for this spot · free for 14 days →", marea: "See the best time to fish today with this tide · free for 14 days →" },
   pt: { spot: "Veja o índice de pesca de hoje neste pesqueiro · grátis 14 dias →", marea: "Veja a melhor hora para pescar hoje com esta maré · grátis 14 dias →" },
 };
-export function ctaArriba(idioma = "es", tipo = "spot") {
+// `href`: las páginas de NZ en inglés llevan a /empieza?lang=en (2026-12-14).
+export function ctaArriba(idioma = "es", tipo = "spot", href = "/login?alta=1") {
   const t = (TEXTO_CTA_ARRIBA[idioma] || TEXTO_CTA_ARRIBA.es)[tipo] || TEXTO_CTA_ARRIBA.es.spot;
-  return `<p class="cta-arriba"><a class="cta-boton" href="/login?alta=1">${esc(t)}</a></p>`;
+  return `<p class="cta-arriba"><a class="cta-boton" href="${esc(href)}">${esc(t)}</a></p>`;
 }
 
 // Llamada a la app: siempre a /login?alta=1 (mismo destino que /mareas).
@@ -210,7 +213,7 @@ function CABECERA_PIE_EN(cuerpo, pie, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · <a href="/en/privacidad">Privacy</a> · <a href="/login">Log in</a></p>
+  <p><a href="/en/spots">Fishing spots</a> · <a href="/en/species">Species</a> · <a href="/en/tides">Tides today</a> · <a href="/en/aprende">Learn to fish</a> · ${enlacesLegales("en")} · <a href="/login">Log in</a></p>
   ${pie ? `<p class="nota">${pie}</p>` : ""}
 </footer>`;
 }
@@ -227,7 +230,7 @@ function CABECERA_PIE_PT(cuerpo, selector = "") {
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · <a href="/pt/privacidad">Privacidade</a> · <a href="/login">Entrar</a></p>
+  <p><a href="/pt/spots/region/portugal">Pesqueiros em Portugal</a> · <a href="/pt/especies">Espécies</a> · <a href="/pt/mareas/region/portugal">Marés de hoje</a> · <a href="/pt/aprende">Aprender a pescar</a> · <a href="/spots" lang="es">España (español)</a> · ${enlacesLegales("pt")} · <a href="/login">Entrar</a></p>
   <p class="nota">Dados do tempo: MET Norway (CC BY 4.0). Dados do mar: Generated using E.U. Copernicus Marine Service Information. Profundidade: EMODnet Bathymetry (CC BY 4.0). Tipo de fundo: EMODnet Seabed Habitats (CC BY 4.0) e © contribuidores do OpenStreetMap (ODbL). Orientativo: não serve para navegar. Tamanhos mínimos e defesos orientativos: prevalece a norma em vigor publicada no Diário da República.</p>
 </footer>`;
 }
@@ -238,8 +241,10 @@ ${cuerpo}
 export function documento({ titulo, descripcion, ruta, cuerpo, ld = [], ogTipo = "website", noindex = false, imagen = IMAGEN_OG, imagenAlt = "Costaviva: condiciones de pesca en tiempo real", idioma = "es", alternos = ["es"], pie = "" }) {
   const cfg = IDIOMAS_SEO[idioma] || IDIOMAS_SEO.es;
   // Título y descripción propios de las páginas «a un paso» (desde el 9/12;
-  // functions/_lib/seo/titulos-a-un-paso.js).
-  const propio = noindex ? null : tituloAUnPaso(rutaIdioma(ruta, idioma));
+  // functions/_lib/seo/titulos-a-un-paso.js) y de las de titulos-gsc-dic.js
+  // (desde el 24/12; no comparten ninguna página).
+  const rutaPub = rutaIdioma(ruta, idioma);
+  const propio = noindex ? null : (tituloAUnPaso(rutaPub) || tituloGscDic(rutaPub));
   if (propio) { titulo = propio.titulo; if (propio.descripcion) descripcion = propio.descripcion; }
   const url = `${DOMINIO}${rutaIdioma(ruta, idioma)}`;
   const hreflang = noindex ? "" : enlacesHreflang(ruta, DOMINIO, alternos);
@@ -289,7 +294,7 @@ ${cinta}${idioma === "en" ? CABECERA_PIE_EN(cuerpo, pie, selector) : idioma === 
 ${cuerpo}
 </main>
 <footer class="pie-publico">
-  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · <a href="/privacidad">Privacidad</a> · <a href="/login">Entrar</a></p>
+  <p><a href="/spots">Spots de pesca</a> · <a href="/especies">Especies</a> · <a href="/mareas">Mareas hoy</a> · <a href="/aprende">Aprende a pescar</a> · <a href="/en/spots" lang="en">New Zealand (English)</a> · <a href="/pt/spots/region/portugal" lang="pt-PT">Portugal (português)</a> · ${enlacesLegales("es")} · <a href="/login">Entrar</a></p>
   <p class="nota">Datos de tiempo: MET Norway (CC BY 4.0). Datos de mar: Generated using E.U. Copernicus Marine Service Information. Profundidad: EMODnet Bathymetry (CC BY 4.0). Tipo de fondo: EMODnet Seabed Habitats (CC BY 4.0) y © colaboradores de OpenStreetMap (ODbL). Orientativo: no sirve para navegar. Tallas y vedas orientativas: manda la norma vigente publicada en el boletín oficial.</p>
 </footer>`}
 ${selector ? SCRIPT_IDIOMA : ""}
@@ -412,10 +417,43 @@ export async function cargarJson(context, ruta) {
 // Una petición con tiempo máximo; null si falla o tarda. No se aborta: si
 // tarda, la página sale sin ese dato pero la petición sigue (waitUntil) y
 // deja caliente la caché de /prevision para la siguiente visita.
+//
+// /prevision (y ?region=nz) pesa ~0,6 MB y cada página de mareas o spots la
+// parseaba entera: 5-8 ms de CPU por petición de un plan que corta a los
+// 10 ms (aviso de Cloudflare del 2026-12-12, robots rastreando cientos de
+// páginas). Ahora se memoriza por isolate MEMO_PREVISION_MS: la previsión
+// cambia cada 30 min y la propia /prevision ya se sirve de caché 10 min. Lo
+// que se memoriza es el objeto parseado: quien lo usa NO debe modificarlo
+// (como cargarJson). Un fallo (null) no se memoriza. Como cargarJson, solo
+// con env.ASSETS (producción): en los tests cada petición va a su fetch.
+export const MEMO_PREVISION_MS = 5 * 60 * 1000;
+const memoPrevision = new Map();
+export function vaciarMemoPrevision() {
+  memoPrevision.clear();
+}
+function esPrevision(url) {
+  try {
+    return new URL(url).pathname === "/prevision";
+  } catch {
+    return false;
+  }
+}
 export async function pedirConLimite(url, ms = ESPERA_MAX_DATOS_MS, context = null) {
-  const peticion = fetchConTiempo(url)
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+  const memorizar = Boolean(context?.env?.ASSETS) && esPrevision(url);
+  const memo = memorizar ? memoPrevision.get(String(url)) : null;
+  let peticion;
+  if (memo && Date.now() - memo.t < MEMO_PREVISION_MS) {
+    peticion = memo.p;
+  } else {
+    peticion = fetchConTiempo(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (memorizar) {
+      const entrada = { t: Date.now(), p: peticion };
+      memoPrevision.set(String(url), entrada);
+      peticion.then((d) => { if (d == null && memoPrevision.get(String(url)) === entrada) memoPrevision.delete(String(url)); });
+    }
+  }
   context?.waitUntil?.(peticion);
   let t;
   const limite = new Promise((resolve) => { t = setTimeout(() => resolve(null), ms); });

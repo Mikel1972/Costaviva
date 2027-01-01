@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sumarDias, diasEntre, totalesPaginas, filaMedida, tablaVisitas, tablaDias, tablaMd, rutaDeUrl } from "../scripts/seo/efectividad-lib.mjs";
+import { sumarDias, diasEntre, totalesPaginas, filaMedida, nombreMedida, tablaVisitas, tablaDias, tablaMd, rutaDeUrl } from "../scripts/seo/efectividad-lib.mjs";
 import { informeAHtml } from "../functions/_lib/informe-html.js";
 
 const fila = (url, clicks, impressions, position) => ({ keys: [url], clicks, impressions, position });
@@ -98,3 +98,11 @@ test("medidas.json: fechas, títulos y patrones válidos", () => {
 
 // Embudo de 7 días del email (2026-12-02): en su propio fichero, corre aquí.
 import "./embudo-informe.test.js";
+
+test("nombreMedida: nombre corto si existe; si no, primera frase y como mucho 70 caracteres", () => {
+  assert.equal(nombreMedida({ nombre: "Títulos pāua (31/12)", titulo: "largo…" }), "Títulos pāua (31/12)");
+  assert.equal(nombreMedida({ titulo: "Mareas de NZ para que Google traiga clics (en/es/pt, plantillas comunes)" }), "Mareas de NZ para que Google traiga clics");
+  const largo = nombreMedida({ titulo: "a ".repeat(80) });
+  assert.ok(largo.length <= 70 && largo.endsWith("…"));
+  assert.equal(filaMedida({ nombre: "Corto", titulo: "Muy largo", fecha: "2026-11-23", pr: [1] }, { clics: 0, impresiones: 0, posicion: NaN }, null, 0)[0], "Corto (PR 1)");
+});
