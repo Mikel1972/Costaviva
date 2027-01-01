@@ -1,0 +1,12 @@
+{
+  "reel": "2027-01-03-costaviva-2027.mp4 (assets/marketing/reels/datos)",
+  "datos": [
+    {"que": "Apertura (0-3 s): el mar vaciándose frente a Bakio", "fuente": "Reel propio «De la orilla al abismo» (publicado el 31/12, commit 97590609), con sus fuentes: isóbatas MAPA 1:50.000 (CC BY 4.0), EMODnet Bathymetry DTM 2024 (CC BY 4.0), PNOA © IGN (CC BY 4.0), Copernicus DEM GLO-30 (© DLR y © Airbus, Licencia Copernicus DEM), EUSeaMap 2025 (CC BY 4.0), © OpenStreetMap (ODbL)", "licencia": "Ver scripts/marketing/clips/stock/orilla-abismo.licencia.json"},
+    {"que": "Pantallas de la app", "fuente": "Costaviva (capturas propias con Playwright y datos de ejemplo; nombres inventados, sin usuarios reales)", "licencia": "Propia"},
+    {"que": "Mapa base de la app", "fuente": "OpenFreeMap, © colaboradores de OpenStreetMap", "licencia": "ODbL"},
+    {"que": "Batimetría del mapa y de «Vacía el mar»", "fuente": "EMODnet Bathymetry Consortium, DTM 2024", "licencia": "CC BY 4.0"}
+  ],
+  "nota": "Relieve de la apertura exagerado ×6; estimación orientativa, no sirve para navegar. Los valores de los marcadores, índices y capturas de la app son datos de ejemplo (sello «Datos de ejemplo» en pantalla). «Hoy voy a por…», diario por voz y muro son maquetas con «Próximamente».",
+  "musica": {"tema": "Mixkit 465 (título por confirmar)", "origen": "https://assets.mixkit.co/music/465/465.mp3", "licencia": "Mixkit Stock Music Free License"},
+  "fecha": "2027-01-01"
+}
