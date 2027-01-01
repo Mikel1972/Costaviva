@@ -74,14 +74,24 @@ compara con `supabase/baseline-seguridad.json`:
 - Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
 - Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
 
-**Ubicaciones propias sin anon (2027-01-01, Mikel: «1 sí»; PENDIENTE de
-aplicar)**: `supabase/migrations/20270101190000_spots_usuario_sin_anon.sql`
-quita a `anon` todos los permisos de `spots_usuario` y deja su policy de
-lectura solo `to authenticated` (antes, sin sesión se leían el `user_id` y
-el GPS exacto de las ubicaciones «públicas»). Ya no está en
-`TABLAS_PUBLICAS`. Si algún día una página pública necesita ubicaciones de
-usuarios: una Function con la service role, sin `user_id` y con las
-coordenadas redondeadas; nunca un grant a `anon`.
+**Ubicaciones propias sin anon y las públicas sin dueño (2027-01-01,
+Mikel: «1 sí» y «Sí. Si son públicos»)**:
+- `20270101190000_spots_usuario_sin_anon.sql` (aplicada): `anon` sin
+  ningún permiso en `spots_usuario`; ya no está en `TABLAS_PUBLICAS`.
+- `20270101210000_spots_publicos_aproximados.sql` (PENDIENTE de aplicar):
+  la tabla solo da a cada uno **sus** filas (policy «ver solo mis
+  ubicaciones»); las públicas de los demás salen de
+  `ubicaciones_publicas_otros()` (SECURITY DEFINER, `search_path` vacío,
+  solo `authenticated`): `id, nombre, tipo, pais, ccaa` y `lat/lon`
+  redondeadas a 2 decimales (~1 km), **nunca `user_id`** ni el GPS exacto.
+  `index.html`, `diario.html` y `assets/js/tabla-vista.js` leen la tabla con
+  `.eq("user_id", …)` y suman las de la RPC como «públicas de otros» (ni
+  📌 ni borrar). Los grupos (`obtener_ubicaciones_grupo`) siguen igual, a
+  propósito. Tests: `test/spots-publicos.test.js` y el de
+  `test/navegador/tabla.test.mjs`.
+- Si algún día una página pública necesita ubicaciones de usuarios: una
+  Function con la service role, sin `user_id` y redondeadas; nunca un
+  grant a `anon`.
 
 **3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
 sin el conector de Supabase (que pide el visto bueno de Mikel en cada

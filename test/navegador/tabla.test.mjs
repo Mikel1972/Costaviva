@@ -674,3 +674,27 @@ test("«🗺️ Ver en el mapa» abre el mapa (también en el móvil) centrado e
   assert.deepEqual(errores.filter((e) => !/Failed to fetch|NetworkError|Load failed/.test(e)), []);
   await ctx.close();
 });
+
+test("móvil: las ubicaciones públicas de los demás llegan por ubicaciones_publicas_otros(), sin dueño; las propias, solo las mías", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL, permissions: ["geolocation"], geolocation: { latitude: 43.335, longitude: -3.01 } });
+  await preparar(ctx);
+  const cab = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  const responder = (r, cuerpo) => r.fulfill({ status: 200, contentType: "application/json", headers: cab, body: JSON.stringify(r.request().method() === "OPTIONS" ? {} : cuerpo) });
+  const consultasTabla = [];
+  await ctx.route(`${SUPABASE}/rest/v1/spots_usuario*`, (r) => { if (r.request().method() !== "OPTIONS") consultasTabla.push(new URL(r.request().url()).search); return responder(r, [{ id: "p-mio", nombre: "Frente a Armintza", tipo: "embarcacion", lat: 43.445, lon: -2.9, publica: false }]); });
+  // Como la devuelve la RPC: sin user_id y con 2 decimales.
+  await ctx.route(`${SUPABASE}/rest/v1/rpc/ubicaciones_publicas_otros*`, (r) => responder(r, [{ id: "p-otro", nombre: "Punta Galea", tipo: "costa", pais: "España", ccaa: "País Vasco", lat: 43.37, lon: -3.04 }]));
+  await ctx.route(`${SUPABASE}/rest/v1/spots_favoritos*`, (r) => responder(r, [{ id: "f1", spot_slug: null, spot_usuario_id: "p-otro" }]));
+  await ctx.route(`${ORIGEN}/meteo/**`, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(meteo(r.request().url())) }));
+  const { pagina, errores } = await abrir(ctx, "/tabla");
+  await pagina.waitForSelector('.lugar[data-id="p-otro"]', { timeout: 30000 });
+  await pagina.waitForSelector('.lugar[data-id="p-mio"]', { timeout: 30000 });
+  assert.ok(consultasTabla.length >= 1 && consultasTabla.every((q) => /user_id=eq\./.test(q)), `la tabla solo se pide con mi user_id (${consultasTabla.join(" | ")})`);
+  assert.doesNotMatch(await pagina.textContent('.lugar[data-id="p-otro"]'), /📌/, "la de otro no sale como propia");
+  assert.match(await pagina.textContent('.lugar[data-id="p-mio"]'), /📌/);
+  await pagina.click('.lugar[data-id="p-otro"]');
+  await pagina.waitForSelector("#detalleTabla table.horas", { timeout: 30000 });
+  assert.equal(await pagina.locator("#btnBorrarPunto").isVisible(), false, "la de otro no se puede borrar");
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
