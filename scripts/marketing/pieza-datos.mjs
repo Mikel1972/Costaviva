@@ -135,9 +135,9 @@ export const FUNCIONES = {
   grupos: {
     pagina: "/grupos.html",
     titulo: "Pesca con tus amigos",
-    frase: "Crea un grupo con tu cuadrilla y compartid ubicaciones, capturas y calendario.",
+    frase: "Crea un grupo con tus amigos y compartid ubicaciones, capturas y calendario.",
     puntos: ["Grupos privados por invitación", "Ubicaciones compartidas", "Aviso de novedades en el grupo"],
-    claim: "Grupos privados con tu cuadrilla: ubicaciones, capturas y calendario.",
+    claim: "Grupos privados con tus amigos: ubicaciones, capturas y calendario.",
   },
   alarma: {
     pagina: "/alarma.html",
