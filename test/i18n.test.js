@@ -133,11 +133,14 @@ for (const pagina of PAGINAS_I18N) {
   });
 
   test(`${pagina}: carga los diccionarios y el núcleo antes que ningún otro script, y tiene el selector`, () => {
+    // Desde 2027-01-01 solo es.js (el respaldo): i18n.js pide él mismo, en
+    // ese sitio, el diccionario del idioma si no es el español (pantalla en
+    // blanco con poca cobertura: ~100 KB menos antes del primer pintado).
     const i = src.indexOf('<script src="/assets/i18n/es.js"></script>');
-    const j = src.indexOf('<script src="/assets/i18n/en.js"></script>');
-    const p = src.indexOf('<script src="/assets/i18n/pt.js"></script>');
     const k = src.indexOf('<script src="/assets/js/i18n.js"></script>');
-    assert.ok(i > 0 && i < j && j < p && p < k, "orden es.js, en.js, pt.js, i18n.js");
+    assert.ok(i > 0 && i < k, "orden es.js, i18n.js");
+    assert.equal(src.slice(i, k), '<script src="/assets/i18n/es.js"></script>\n', "i18n.js justo después de es.js");
+    assert.doesNotMatch(src, /<script[^>]+assets\/i18n\/(en|pt)\.js/, "en.js y pt.js los pide i18n.js solo si hacen falta");
     // Excepciones: el salto al login sin sesión de index.html (2026-11-23,
     // PageSpeed) y el aviso de errores del navegador (2026-12-02), que va
     // antes para ver también los errores de los diccionarios.

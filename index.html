@@ -35,8 +35,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
 <script src="/assets/js/info-pop.js"></script>
 <title data-i18n="mapa.titulo_pagina">Costaviva, pesca en tiempo real | Mareas y previsión marina</title>
@@ -84,23 +82,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Costaviva" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<!-- Mapa base vectorial (2026-10-08): MapLibre GL + el plugin oficial para
-     Leaflet, versiones fijas con SRI. Ver assets/js/mapa-base.js. -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.css" integrity="sha512-KIMsMWIdnoG9OwZa+oaIafmbDonqck1UCmq+/zcUi2aaZ97N9QE6TqpTM+n36EO40HGh64hU/375zxtjx7WTyQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js" integrity="sha512-hoXlvOdSmh58mppUyZHZsscHkR/yXl6zLpTMTNwA6IZ61DpeaCNjosRu1WJ2DeIpkfW5MsJJ9H89zjV4IBGqRw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
+<!-- Librerías del mapa alojadas aquí (2027-01-01, pantalla en blanco con poca
+     cobertura): ver assets/js/librerias.js. Leaflet va al final del <body>,
+     antes del script del mapa; MapLibre GL (mapa base vectorial y 3D) y
+     hls.js (cámaras en vídeo) se piden al usarlos. Nada de aquí bloquea el
+     primer pintado con una librería grande ni con un CDN de fuera. -->
+<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" />
+<script src="/assets/js/librerias.js"></script>
 <script src="/assets/js/mapa-base.js"></script>
 <script src="/assets/js/creditos-mapa.js"></script>
 <script src="/assets/js/tarjetas-mapa.js"></script>
 <script src="/assets/js/plegar-tarjeta.js"></script>
 <!-- Capa de viento estilo Windy (2026-09-19, pedido explícito del
      usuario) — partículas animadas sobre una rejilla u/v, sin más
-     dependencia que Leaflet (ya cargado arriba). cdnjs no aloja este
-     paquete, jsDelivr sí (permitido en el CDN de este proyecto). -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-velocity@2.1.4/dist/leaflet-velocity.min.css" />
-<script src="/assets/js/leaflet-velocity.js"></script>
+     dependencia que Leaflet. Su CSS, alojado aquí (2027-01-01); el script
+     (assets/js/leaflet-velocity.js) va con Leaflet al final del <body>. -->
+<link rel="stylesheet" href="/assets/vendor/leaflet-velocity-2.1.4/leaflet-velocity.min.css" />
 <script src="/assets/js/errores.js"></script>
 <!-- Open-Meteo siempre por nuestro proxy /meteo/ (la API key comercial no
      puede llegar al navegador), ver assets/js/meteo.js. -->
@@ -112,9 +109,6 @@
 <script src="/assets/js/normas-fwc.js"></script>
 <script src="/assets/js/relleno-datos.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
-<!-- Webcams en vídeo en directo de Gipuzkoa (2026-09-14) — HLS, no hace
-     falta en Safari (soporte nativo) pero sí en Chrome/Firefox/Edge. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.min.js"></script>
 <!-- Letras propias (/assets/fonts, @font-face en costaviva.css), sin Google
      Fonts desde 2026-10-08: se precargan los dos ficheros "latin". -->
 <link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -2050,6 +2044,30 @@
   import * as LluviaAnimada from "/assets/js/lluvia-animada.js";
   window.LluviaAnimada = LluviaAnimada;
 </script>
+<!-- Leaflet y lo que lo necesita al cargarse (2027-01-01): aquí y no en el
+     <head>, para que la pantalla de inicio se pinte mientras llegan. Alojado
+     aquí con SRI (assets/js/librerias.js). -->
+<script src="/assets/vendor/leaflet-1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script>
+  // Sin Leaflet (la red se ha cortado a mitad de la carga) el mapa no puede
+  // arrancar: en vez de dejar la pantalla de inicio girando, se dice y se
+  // ofrece reintentar. Con Leaflet, no hace nada.
+  if (!window.L) {
+    (function () {
+      var estado = document.querySelector("#comprobandoAcceso .pantalla-inicio__estado");
+      if (!estado) return;
+      estado.textContent = I18n.t("comun.inicio.sin_mapa") + " ";
+      estado.setAttribute("data-mapa-estado", "sin-leaflet");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pantalla-inicio__reintentar";
+      b.textContent = I18n.t("comun.inicio.reintentar");
+      b.addEventListener("click", function () { location.reload(); });
+      estado.appendChild(b);
+    })();
+  }
+</script>
+<script src="/assets/js/leaflet-velocity.js"></script>
 <script>
 // Zona horaria de un spot, boya o estación (2026-10-09, assets/js/regiones.js
 // vía window.Regiones): la que manda /prevision (s.zona) o la de sus
@@ -3114,8 +3132,14 @@ const Control3D = L.Control.extend({
     L.DomEvent.disableClickPropagation(div);
     div.querySelector("button").addEventListener("click", () => {
       if (!window.Vista3D) return;
-      window.Vista3D.abrir(map, { titulo: I18n.t("vista3d.titulo"), cerrar: I18n.t("vista3d.cerrar"), ayuda: I18n.t("vista3d.ayuda"), registrar: registrarEvento });
-      registrarEvento("ver_vista_3d");
+      // MapLibre se pide al usarlo (assets/js/librerias.js); casi siempre ya
+      // ha llegado con el mapa base.
+      const boton = div.querySelector("button");
+      boton.setAttribute("aria-busy", "true");
+      window.Librerias.cargar("maplibre").then(() => {
+        window.Vista3D.abrir(map, { titulo: I18n.t("vista3d.titulo"), cerrar: I18n.t("vista3d.cerrar"), ayuda: I18n.t("vista3d.ayuda"), registrar: registrarEvento });
+        registrarEvento("ver_vista_3d");
+      }, () => {}).finally(() => boton.removeAttribute("aria-busy"));
     });
     return div;
   },
@@ -5827,6 +5851,16 @@ function pintarWebcamHls(slug, nombre) {
   // revés, Chrome entraba en la rama "nativa" y se quedaba colgado sin pedir
   // nada al stream. Nativo queda solo como respaldo para cuando hls.js no
   // esté disponible (Safari antiguo/iOS con MSE restringido).
+  // hls.js se pide al abrir la cámara (2027-01-01, assets/js/librerias.js):
+  // ya no se descarga en cada arranque. Si no llega, se prueba el nativo.
+  const conHls = () => {
+    if (!video.isConnected) return;
+    arrancarVideoWebcam(video, url, fallo, cont);
+  };
+  if (window.Hls || !window.Librerias) conHls();
+  else window.Librerias.cargar("hls").then(conHls, conHls);
+}
+function arrancarVideoWebcam(video, url, fallo, cont) {
   if (window.Hls && window.Hls.isSupported()) {
     hlsActivo = new Hls();
     hlsActivo.loadSource(url);

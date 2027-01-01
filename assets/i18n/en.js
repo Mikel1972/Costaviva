@@ -14,6 +14,8 @@
   "mapa.titulo_pagina": "Costaviva, real-time fishing | Tides and marine forecast",
   "comun.inicio.frase": "Today's sea, before you go fishing",
   "comun.inicio.comprobando": "Checking access…",
+  "comun.inicio.sin_mapa": "The map couldn't load: the signal is weak.",
+  "comun.inicio.reintentar": "Try again",
   "mapa.seo.texto": "<strong>Costaviva</strong>: real-time fishing conditions. Tides, swell, wind, fishing index per spot, in-season species and a fishing log.",
   "mapa.seo.spots": "Fishing spots",
   "mapa.seo.especies": "Species",
