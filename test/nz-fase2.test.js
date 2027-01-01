@@ -219,6 +219,8 @@ test("sin los datos de LINZ la marea sale null y el spot sigue", async () => {
   assert.equal(r.marea, null);
   assert.equal(r.normativa.region, s.region);
   assert.deepEqual(aniosNecesarios(Date.UTC(2026, 11, 31)), [2026, 2027]);
+  assert.deepEqual(aniosNecesarios(Date.UTC(2027, 0, 1)), [2026, 2027]);
+  assert.deepEqual(aniosNecesarios(Date.UTC(2027, 0, 3)), [2027, 2028]);
   assert.equal(typeof previsionRegionNZ, "function");
   assert.equal(listaSpotsRegion(SPOTS_NZ).length, SPOTS_NZ.length);
 });

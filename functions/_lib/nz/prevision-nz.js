@@ -20,10 +20,13 @@ import { reservasCercanas, ATRIBUCION_DOC } from "./reservas-doc.js";
 export { ATRIBUCION_LINZ, AVISO_LINZ, ATRIBUCION_DOC };
 
 // Años de tablas que hacen falta para "ahora": el actual y el siguiente
-// (las próximas pleamares de fin de año caen en el siguiente).
+// (las próximas pleamares de fin de año caen en el siguiente). El 1 y el 2 de
+// enero (UTC), el anterior y el actual: antes del primer extremo del año nuevo
+// no se puede interpolar sin el último de diciembre, y en América aún es 31
+// (2027-01-01: Florida sin marea hasta las 05-09 UTC).
 export function aniosNecesarios(ahora = Date.now()) {
-  const y = new Date(ahora).getUTCFullYear();
-  return [y, y + 1];
+  const d = new Date(ahora), y = d.getUTCFullYear();
+  return d.getUTCMonth() === 0 && d.getUTCDate() <= 2 ? [y - 1, y] : [y, y + 1];
 }
 
 // Memorizado por isolate (assets-memo.js): linz-mareas-<año>.json pesa
