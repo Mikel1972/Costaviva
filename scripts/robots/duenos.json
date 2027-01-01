@@ -1,0 +1,41 @@
+{
+  "_nota": "Dueño (del comité) y familia de cada workflow de .github/workflows/. Todo robot programado (con cron) tiene que estar aquí: test/mapa-robots.test.js falla si falta uno. Los que solo se lanzan a mano también, para que el mapa salga completo. Lo usa scripts/robots/mapa.mjs.",
+  "duenos": {
+    "CAD": {
+      "ambito": "datos del mar, cámaras, algoritmo y previsiones",
+      "familias": {
+        "Datos del mar y del tiempo": { "robots": ["boyas-copernicus.yml", "corrientes-radar.yml", "euskalmet-rios.yml", "fuentes-gratuitas.yml", "presion-historico.yml", "turbidez.yml", "observaciones.yml", "esfuerzo-gfw.yml", "flota-ais.yml", "capturas-gfw.yml", "climatologia-agua.yml", "historico-agua-zona.yml", "relieve-emodnet.yml", "linz-mareas.yml", "noaa-mareas.yml", "traducir-reglas-zonas.yml"] },
+        "Cámaras": { "robots": ["camaras-salud.yml", "espuma-camaras.yml", "buscar-camaras.yml", "robot-camaras-caidas.yml"] },
+        "Algoritmo y aprendizaje": { "robots": ["aprender-ola-rompiente.yml", "aprendizaje-semanal.yml", "matriz-momentos.yml", "predicciones-indice.yml", "series-spots.yml", "simulaciones.yml", "robot-buscador-fuentes.yml"] },
+        "Previsiones": { "robots": ["prevision-precalculada.yml", "grabador-temporal.yml"] }
+      }
+    },
+    "CTO": {
+      "ambito": "vigías, seguridad, copias, pruebas y mantenimiento",
+      "familias": {
+        "Vigías": { "robots": ["vigia-alta.yml", "vigia-esquema.yml", "vigia-frescura.yml", "vigia-paginas.yml", "vigia-robots.yml", "vigia-encuadre-camaras.yml"] },
+        "Seguridad": { "robots": ["security-scan.yml", "pruebas-rls.yml", "secretos.yml", "auth-test.yml", "aviso-token-programador.yml", "guardar-token-programador.yml"] },
+        "Copias de seguridad": { "robots": ["copia-bd.yml"] },
+        "Pruebas": { "robots": ["smoke-test.yml", "tests.yml", "navegador.yml"] },
+        "Mantenimiento": { "robots": ["borrar-ramas.yml", "aplicar-migraciones.yml", "migraciones-aprobadas.yml", "consultar-bd.yml", "comprobar-deepl.yml", "i18n-contraste.yml", "robot-diseno-pr.yml"] }
+      }
+    },
+    "CBD": {
+      "ambito": "marketing, reels, Instagram, SEO, KPIs y mercado",
+      "familias": {
+        "Instagram y reels": { "robots": ["metricas-instagram.yml", "publicar-con-veto.yml", "reels-datos-robot.yml", "reels-serie.yml", "robot-marketing-instagram.yml", "robot-reel-instagram.yml", "publicar-post-instagram.yml", "musica-reel.yml", "datos-reel-copernicus.yml", "datos-reel-sst.yml", "acierto-datos.yml", "comprobar-token-instagram.yml"] },
+        "SEO": { "robots": ["indexacion-google.yml", "indexnow.yml", "espejo-semanal.yml", "fusion-robot-seo.yml"] },
+        "KPIs e informes": { "robots": ["kpis.yml", "daily-report.yml", "robot-patrones-uso.yml"] },
+        "Mercado y lonjas": { "robots": ["lonjas-galicia.yml", "lonjas-historico.yml"] }
+      }
+    },
+    "Vicepresidente": {
+      "ambito": "avisos a los usuarios, suscripciones y todo lo demás",
+      "familias": {
+        "Avisos a los usuarios": { "robots": ["aviso-mar-bueno.yml", "aviso-temporal.yml", "email-temporal.yml", "notificar-altas.yml", "cuentas-inactivas.yml", "aviso-condiciones.yml", "dato-spot-envio-unico.yml", "email-alta-personal.yml", "email-especie-validada.yml", "email-finde-prueba.yml", "email-fundador.yml", "email-suscriptor-personal.yml", "enviar-invitacion.yml", "novedades-2027-envio.yml", "novedades-envio-unico.yml", "reenviar-enlace-acceso.yml", "spot-gratis-envio-unico.yml", "spot-gratis-reenvio-mikel.yml"] },
+        "Suscripciones y precios": { "robots": ["aviso-renovacion-bizum.yml", "precios-semanal.yml", "multiplicadores-anual.yml", "precios-stripe.yml", "crear-codigo-stripe.yml", "probar-cambio-plan.yml", "probar-checkout-stripe.yml"] },
+        "Experiencia de usuario": { "robots": ["robot-experiencia-usuario.yml"] }
+      }
+    }
+  }
+}

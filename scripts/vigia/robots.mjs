@@ -10,7 +10,8 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
-import { cronsDeYaml, evaluarWorkflow, evaluarCiMain, evaluarDespliegue, evaluarMarketing } from "./robots-logica.mjs";
+import { cronsDeYaml, evaluarWorkflow, evaluarCiMain, evaluarDespliegue, evaluarMarketing, lineasRobotsRotos } from "./robots-logica.mjs";
+import { generarMapa } from "../robots/mapa.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const REPO = process.env.GITHUB_REPOSITORY || "Mikel1972/Costaviva";
@@ -89,7 +90,14 @@ try {
 const rotos = resultado.robots.filter((r) => r.problemas.length);
 const l = [];
 l.push(`Robots programados mirados: ${resultado.robots.length}; con problemas: ${rotos.length}.`);
-for (const r of rotos) l.push(`- ❌ ${r.fichero} («${r.nombre}»): ${r.problemas.join("; ")}`);
+// Causa raíz: el mapa de dependencias se calcula aquí mismo desde los
+// ficheros del repo (sin red), así no depende de que el de la semana esté al día.
+let aristas = null;
+if (rotos.length > 1) {
+  try { aristas = generarMapa(RAIZ).mapa.aristas; }
+  catch (e) { resultado.errores.push(`mapa de dependencias (causa raíz): ${e.message}`); }
+}
+l.push(...lineasRobotsRotos(rotos, aristas));
 for (const r of resultado.robots.filter((x) => x.nota)) l.push(`- ℹ️ ${r.fichero}: ${r.nota}`);
 for (const p of resultado.ci) l.push(`- ❌ CI de main: ${p}`);
 const d = resultado.despliegue || {};

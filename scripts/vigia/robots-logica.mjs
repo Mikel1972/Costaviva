@@ -11,6 +11,8 @@
 //  3. Publicaciones en Instagram/Facebook sin su Issue de PIEZA con la
 //     etiqueta «marketing» (o con «veto»).
 
+import { agruparCausaRaiz } from "../robots/mapa-logica.mjs";
+
 const MIN = 60_000;
 const H = 60 * MIN;
 
@@ -154,4 +156,22 @@ export function evaluarMarketing(posts, issues, ahora = Date.now(), dias = 14) {
     vistos.set(clave, true);
   }
   return problemas;
+}
+
+// ---------- causa raíz (mapa de dependencias) ----------
+// Si varios robots están en rojo o parados y uno de ellos deja lo que usan
+// los otros (scripts/robots/mapa-logica.mjs), se avisa una vez: «causa raíz:
+// X; afecta a: Y, Z», en vez de un aviso por robot. `aristas` del mapa
+// ([{ de, a }]); sin mapa (null), un aviso por robot como antes.
+export function lineasRobotsRotos(rotos, aristas) {
+  const porFichero = new Map(rotos.map((r) => [r.fichero, r]));
+  const linea = (r) => `${r.fichero} («${r.nombre}»): ${r.problemas.join("; ")}`;
+  if (!aristas) return rotos.map((r) => `- ❌ ${linea(r)}`);
+  const { grupos, sueltos } = agruparCausaRaiz(rotos.map((r) => r.fichero), aristas);
+  const l = [];
+  for (const g of grupos) {
+    l.push(`- ❌ causa raíz: ${linea(porFichero.get(g.raiz))}; afecta a: ${g.afectados.join(", ")} (usan lo que deja ${g.raiz}: se arregla primero este)`);
+  }
+  for (const f of sueltos) l.push(`- ❌ ${linea(porFichero.get(f))}`);
+  return l;
 }
