@@ -44,6 +44,9 @@ const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // functions/_lib/vacia-el-mar.js).
 const T = (() => { try { return JSON.parse($("textos").textContent); } catch { return {}; } })();
 const IDIOMA = document.documentElement.lang || "es";
+// Etiquetas y texto de compartir de la zona en el idioma de la página (las
+// páginas del espejo de idiomas; functions/_lib/vacia-el-mar.js).
+const traducir = (t) => (T.etiquetas && Object.prototype.hasOwnProperty.call(T.etiquetas, t) ? T.etiquetas[t] : t);
 const fmt = (m) => fmtNivel(m, IDIOMA);
 // Versión de los datos de la zona (huella de sus ficheros, la pone
 // generar-paginas.mjs en <main data-version>): va en cada URL de datos, así
@@ -706,8 +709,9 @@ function montar(THREE, MapControls, D, H) {
     const palo = document.createElement("div"); palo.className = "palo";
     const punto = document.createElement("div"); punto.className = "punto";
     const txt = document.createElement("div"); txt.className = "txt";
-    txt.textContent = et.texto;
-    if (et.sub) { const s = document.createElement("small"); s.textContent = et.sub; txt.appendChild(s); }
+    // Espejo de idiomas (2027-01-01): la página trae sus etiquetas traducidas.
+    txt.textContent = traducir(et.texto);
+    if (et.sub) { const s = document.createElement("small"); s.textContent = traducir(et.sub); txt.appendChild(s); }
     el.append(palo, punto, txt);
     capa.appendChild(el);
     const y = et.alt_m >= 0 ? kmz(Math.max(et.alt_m, 0)) + 0.2 : kmz(et.alt_m);
@@ -912,7 +916,7 @@ function montar(THREE, MapControls, D, H) {
     const url = new URL(location.pathname, location.origin);
     const m = Math.round(U.nivel.value);
     if (m < 0) url.searchParams.set("m", String(-m));
-    const datos = { title: document.title, text: D.texto_compartir, url: url.toString() };
+    const datos = { title: document.title, text: T.compartirTexto || D.texto_compartir, url: url.toString() };
     try {
       if (navigator.share) { await navigator.share(datos); return; }
     } catch (e) { if (e?.name === "AbortError") return; }

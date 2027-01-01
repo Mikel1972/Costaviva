@@ -16,6 +16,11 @@ test("espejo: cada ruta se reduce a la misma clave en los tres idiomas", () => {
   assert.deepEqual(claveDeUrl("https://costaviva.org/pt/especies/lubina"), { idioma: "pt", clave: "especies/lubina" });
   assert.deepEqual(claveDeUrl("https://costaviva.org/en/species/lubina"), { idioma: "en", clave: "especies/lubina" });
   assert.deepEqual(claveDeUrl("https://costaviva.org/"), { idioma: "es", clave: "inicio" });
+  // «Vacía el mar» (2027-01-01): la semana del 28/12 salía en rojo porque cada
+  // idioma tenía sus zonas y la palabra de la ruta no se reducía a la misma.
+  assert.deepEqual(claveDeUrl("https://costaviva.org/vacia-el-mar/asturias"), { idioma: "es", clave: "vacia/asturias" });
+  assert.deepEqual(claveDeUrl("https://costaviva.org/en/drain-the-sea/asturias"), { idioma: "en", clave: "vacia/asturias" });
+  assert.deepEqual(claveDeUrl("https://costaviva.org/pt/esvazia-o-mar/asturias"), { idioma: "pt", clave: "vacia/asturias" });
 });
 
 test("espejo: ninguna página nueva sin su versión en los tres idiomas", () => {
