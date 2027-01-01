@@ -598,5 +598,20 @@
   "issue": 1161,
   "creadoEn": "2026-12-31T02:01:39.304Z",
   "modo": "disparador"
+ },
+ {
+  "campana": "20270110-reel-datos-vacia-canarias",
+  "formato": "vacia",
+  "zona": "canarias",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "vaciar",
+  "fecha": "2027-01-10",
+  "hora": "12:00",
+  "duracionS": 23,
+  "fichero": "assets/marketing/reels/datos/2027-01-10-vacia-canarias.mp4",
+  "issue": null,
+  "creadoEn": "2027-01-01T01:01:58.082Z",
+  "modo": "secuencia"
  }
 ]

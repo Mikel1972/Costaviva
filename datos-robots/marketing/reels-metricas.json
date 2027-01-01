@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T13:11:09.730Z",
+ "actualizado": "2027-01-01T01:01:55.023Z",
  "nota": "Métricas reales de Instagram de cada reel (24 h a 7 días tras publicar; hitos h24 y h72 = medidas a edad fija; null = Meta no la da). Puntuación: aprendizaje.mjs; franjas: franjas.mjs.",
  "reels": [
   {
@@ -3008,6 +3008,58 @@
     "tasaGuardados": 0.38,
     "retencion": null
    }
+  },
+  {
+   "campana": "20261231-reel-nz-paua",
+   "postId": "17915647833598495",
+   "issueNumber": "1154",
+   "publicadoEn": "2026-12-30T21:12:26.941Z",
+   "medidas": {
+    "reproducciones": 22,
+    "alcance": 21,
+    "guardados": 0,
+    "compartidos": 0,
+    "interacciones": 0,
+    "visionado_medio_ms": 2372,
+    "seguidores": null
+   },
+   "hitos": {
+    "h24": {
+     "reproducciones": 22,
+     "alcance": 21,
+     "guardados": 0,
+     "compartidos": 0,
+     "interacciones": 0,
+     "visionado_medio_ms": 2372,
+     "seguidores": null,
+     "edadHoras": 28,
+     "tasaCompartidos": 0,
+     "tasaGuardados": 0,
+     "retencion": null
+    }
+   },
+   "medidoEn": "2027-01-01T01:01:55.023Z",
+   "edadHoras": 28,
+   "final": false,
+   "formato": "nz",
+   "zona": null,
+   "idioma": "en",
+   "mercado": "nz",
+   "gancho": null,
+   "cuenta": "nz",
+   "publicacion": {
+    "fecha": "2026-12-31",
+    "dia": 4,
+    "diaTexto": "jue",
+    "hora": "10:12",
+    "banda": "mañana"
+   },
+   "duracionS": null,
+   "derivadas": {
+    "tasaCompartidos": 0,
+    "tasaGuardados": 0,
+    "retencion": null
+   }
   }
  ],
  "resumen": {
@@ -3017,12 +3069,12 @@
     "visionado_medio_ms": 4033
    },
    "nz": {
-    "reproducciones": 73,
-    "visionado_medio_ms": 4031
+    "reproducciones": 60.5,
+    "visionado_medio_ms": 3915.5
    },
    "pt": {
-    "reproducciones": 146,
-    "visionado_medio_ms": 4031
+    "reproducciones": 138.5,
+    "visionado_medio_ms": 4011
    }
   },
   "reels": [
@@ -3060,7 +3112,7 @@
    },
    {
     "campana": "20261105-reel-especie-nz-kingfish",
-    "puntuacion": -2.269
+    "puntuacion": -2.013
    },
    {
     "campana": "20261105-reel-peces-santona",
@@ -3080,7 +3132,7 @@
    },
    {
     "campana": "20261114-reel-condiciones-nz-kaiteriteri",
-    "puntuacion": -0.682
+    "puntuacion": -0.426
    },
    {
     "campana": "20261114-reel-peces-santander",
@@ -3100,7 +3152,7 @@
    },
    {
     "campana": "20261121-reel-condiciones-nz-motunau-beach",
-    "puntuacion": -2.003
+    "puntuacion": -1.747
    },
    {
     "campana": "20261122-reel-galicia",
@@ -3128,7 +3180,7 @@
    },
    {
     "campana": "20261128-reel-condiciones-nz-moeraki",
-    "puntuacion": -2.308
+    "puntuacion": -2.052
    },
    {
     "campana": "20261128-reel-peces-aguarda",
@@ -3152,7 +3204,7 @@
    },
    {
     "campana": "20261205-reel-condiciones-nz-te-waewae-bay",
-    "puntuacion": -1.297
+    "puntuacion": -1.04
    },
    {
     "campana": "20261205-reel-acierto-calamar",
@@ -3160,7 +3212,7 @@
    },
    {
     "campana": "20261205-reel-acierto-nz-calamar",
-    "puntuacion": -0.517
+    "puntuacion": -0.261
    },
    {
     "campana": "20261205-reel-visibilidad",
@@ -3172,7 +3224,7 @@
    },
    {
     "campana": "20261207-reel-acierto-nz-b-calamar",
-    "puntuacion": -1.132
+    "puntuacion": -0.876
    },
    {
     "campana": "20261208-reel-normas-abadejo",
@@ -3184,7 +3236,7 @@
    },
    {
     "campana": "20261211-reel-snapper-nz",
-    "puntuacion": 2.533
+    "puntuacion": 2.79
    },
    {
     "campana": "20261212-reel-agua-se-enfria",
@@ -3212,7 +3264,7 @@
    },
    {
     "campana": "20261219-reel-drain-kaikoura",
-    "puntuacion": 1.285
+    "puntuacion": 1.542
    },
    {
     "campana": "20261219-reel-datos-temporal-costa-norte",
@@ -3220,7 +3272,7 @@
    },
    {
     "campana": "20261215-reel-datos-sst-nz-hauraki",
-    "puntuacion": 1.8
+    "puntuacion": 2.057
    },
    {
     "campana": "20261218-reel-datos-vacia-asturias",
@@ -3248,7 +3300,7 @@
    },
    {
     "campana": "20261216-reel-datos-vacia-nz-wellington",
-    "puntuacion": 1.287
+    "puntuacion": 1.543
    },
    {
     "campana": "reel-temporal-despues",
@@ -3256,7 +3308,7 @@
    },
    {
     "campana": "20261227-reel-especie-nz-kahawai",
-    "puntuacion": 0.731
+    "puntuacion": 0.987
    },
    {
     "campana": "20261227-reel-calamar-colores",
@@ -3268,7 +3320,7 @@
    },
    {
     "campana": "20261228-reel-nz-verano",
-    "puntuacion": 1.285
+    "puntuacion": 1.541
    },
    {
     "campana": "20261228-reel-cuanto-mide-ola",
@@ -3277,6 +3329,10 @@
    {
     "campana": "20261229-reel-especie-lubina-marea",
     "puntuacion": 2.422
+   },
+   {
+    "campana": "20261231-reel-nz-paua",
+    "puntuacion": -1.501
    }
   ],
   "rechazos": [
@@ -3319,13 +3375,13 @@
   "formatos": {
    "archivo": {
     "n": 20,
-    "media": -1.223,
-    "puntuacion": -1.165
+    "media": -1.172,
+    "puntuacion": -1.116
    },
    "especie": {
     "n": 4,
-    "media": 1.307,
-    "puntuacion": 1.046
+    "media": 1.436,
+    "puntuacion": 1.148
    },
    "black": {
     "n": 3,
@@ -3359,8 +3415,8 @@
    },
    "acierto": {
     "n": 4,
-    "media": -0.842,
-    "puntuacion": -0.674
+    "media": -0.714,
+    "puntuacion": -0.571
    },
    "visibilidad": {
     "n": 1,
@@ -3374,18 +3430,18 @@
    },
    "snapper": {
     "n": 1,
-    "media": 2.533,
-    "puntuacion": 1.267
+    "media": 2.79,
+    "puntuacion": 1.395
    },
    "sst": {
     "n": 3,
-    "media": 1.875,
-    "puntuacion": 1.406
+    "media": 1.96,
+    "puntuacion": 1.47
    },
    "vacia": {
     "n": 7,
-    "media": 4.067,
-    "puntuacion": 3.558
+    "media": 4.14,
+    "puntuacion": 3.622
    },
    "hauraki": {
     "n": 1,
@@ -3413,9 +3469,9 @@
     "puntuacion": 4.907
    },
    "nz": {
-    "n": 1,
-    "media": 1.285,
-    "puntuacion": 0.642
+    "n": 2,
+    "media": 0.02,
+    "puntuacion": 0.013
    },
    "cuanto": {
     "n": 1,
@@ -3466,8 +3522,8 @@
    },
    "vacia|nz-canterbury|en": {
     "n": 1,
-    "media": 1.285,
-    "puntuacion": 0.643
+    "media": 1.542,
+    "puntuacion": 0.771
    },
    "temporal|costa-norte|es": {
     "n": 1,
@@ -3476,8 +3532,8 @@
    },
    "sst|nz-hauraki|en": {
     "n": 1,
-    "media": 1.8,
-    "puntuacion": 0.9
+    "media": 2.057,
+    "puntuacion": 1.028
    },
    "vacia|asturias|es": {
     "n": 1,
@@ -3496,8 +3552,8 @@
    },
    "vacia|nz-wellington|en": {
     "n": 1,
-    "media": 1.287,
-    "puntuacion": 0.643
+    "media": 1.543,
+    "puntuacion": 0.772
    },
    "temporal|baleares|es": {
     "n": 1,
@@ -3523,13 +3579,13 @@
   "ganchos": {
    "sst:cambio": {
     "n": 2,
-    "media": 4.312,
-    "puntuacion": 2.875
+    "media": 4.44,
+    "puntuacion": 2.96
    },
    "vacia:vaciar": {
     "n": 6,
-    "media": 5.245,
-    "puntuacion": 4.495
+    "media": 5.33,
+    "puntuacion": 4.569
    },
    "temporal:pico": {
     "n": 2,

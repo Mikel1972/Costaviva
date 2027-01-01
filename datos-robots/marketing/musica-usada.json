@@ -403,5 +403,14 @@
   "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, no vocals",
   "duracion": 16.5,
   "fecha": "2026-12-31"
+ },
+ {
+  "reel": "2027-01-10-vacia-canarias",
+  "intento": 0,
+  "semilla": 895485064,
+  "animo": "vacia",
+  "caption": "gentle cinematic instrumental, warm soft strings and piano, light acoustic guitar, subtle soft percussion, calm and evocative, mellow, no brass, no cymbals, no synthesizer, 90 bpm, major key, slowly evolving, sense of wonder, no vocals",
+  "duracion": 24.0,
+  "fecha": "2027-01-01"
  }
 ]
