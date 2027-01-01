@@ -45,9 +45,9 @@ jobs:
   vigia:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -113,7 +113,7 @@ jobs:
 
       - name: Baseline propuesto (estado vivo, para copiar tras revisarlo)
         if: ${{ always() && steps.consulta.outputs.listo == 'si' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: baseline-propuesto
           path: baseline-propuesto.json

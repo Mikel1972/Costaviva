@@ -69,9 +69,9 @@ jobs:
       contents: write
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -88,7 +88,7 @@ jobs:
         run: |
           if [ -z "$TOKEN" ]; then echo "::error::Falta APRENDIZAJE_TOKEN: los patrones de uso se guardan en comun (privado)."; exit 1; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Mikel1972/comun
           token: ${{ secrets.APRENDIZAJE_TOKEN }}
@@ -120,7 +120,7 @@ jobs:
 
       - name: Guardar el artefacto cifrado (90 días)
         if: steps.cifrar.outputs.hay == '1'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: patrones-uso
           path: ${{ runner.temp }}/patrones-uso.json.gpg

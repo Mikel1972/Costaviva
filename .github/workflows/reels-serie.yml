@@ -40,11 +40,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
@@ -56,7 +56,7 @@ jobs:
           if [ -z "$TOKEN" ]; then echo "::warning::Falta APRENDIZAJE_TOKEN: las altas del embudo (privadas, van a comun) no se guardan."; exit 0; fi
           echo "hay=1" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.comun.outputs.hay == '1'
         with:
           repository: Mikel1972/comun

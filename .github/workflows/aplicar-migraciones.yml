@@ -67,7 +67,7 @@ jobs:
     if: github.event.inputs.modo == 'probar'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Probar las pendientes con ROLLBACK
         env:
@@ -107,7 +107,7 @@ jobs:
     if: github.event.inputs.modo != 'probar'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Comprobar la confirmación
         env:
@@ -129,11 +129,11 @@ jobs:
       # GitHub cuál es la última y el 2026-11-30 falló por «rate limit» (run
       # #73, hubo que relanzarlo). Con una versión exacta descarga sin
       # preguntar. Para actualizarla: cambiar el número a mano.
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.120.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
 
