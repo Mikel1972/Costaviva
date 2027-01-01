@@ -137,6 +137,40 @@ pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
 `vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
 Dependabot y `test/sin-emails-personales.test.js`.
 
+## Mapa de robots: dueños, familias y dependencias (2027-01-01, Mikel: «¿organizar jerárquicamente esos robots? ¿Y las interdependencias?»)
+
+Sin IA, sin red, gratis. `node scripts/robots/mapa.mjs` (lógica en
+`scripts/robots/mapa-logica.mjs`, test `test/mapa-robots.test.js`) lee cada
+`.github/workflows/*.yml` y deja `datos-robots/robots/mapa.json` (nodos con
+familia, dueño, cron, nivel y nº de dependientes; aristas; ciclos) y
+`datos-robots/robots/MAPA.md` (por dueño → familia → robot, y un grafo
+Mermaid). Lo regenera cada lunes el job `mapa` de `vigia-robots.yml` (solo
+sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
+
+- **Qué ve solo**: lo que sube cada workflow con `git add` (variables `F=`,
+  `env:` y `for f in` resueltas) y lo que escriben/leen sus scripts
+  (`node|python|bash scripts/…`, siguiendo sus imports propios); las
+  Functions que llama por URL (un nivel); de un `functions/_lib/` importado,
+  solo sus `*-datos.js`/`.json`; `subir-storage.mjs <dir> <prefijo>`; y
+  `workflow_run`. La CI (sin cron, push/PR y sin subir nada: `tests.yml`,
+  `navegador.yml`…) no es consumidora. Nivel 0 = no depende de nadie; si
+  no, 1 + el camino más largo; los de un ciclo comparten nivel.
+- **Lo que no se ve** (tablas de Supabase, subidas al Storage sin prefijo,
+  un script que ejecuta el cálculo de `functions/prevision.js`) va a mano en
+  `scripts/robots/dependencias-extra.json`, cada uno con su `motivo`.
+- **Dueños** en `scripts/robots/duenos.json`: CAD (datos del mar, cámaras,
+  algoritmo, previsiones), CTO (vigías, seguridad, copias, pruebas,
+  mantenimiento), CBD (Instagram/reels, SEO, KPIs, lonjas) y
+  Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
+  workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
+  ahí en la misma PR.
+- **Causa raíz en el vigía**: si varios robots están en rojo o parados y
+  uno deja lo que usan otros (directa o indirectamente), el Issue de
+  `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
+  vez de un aviso por robot (`lineasRobotsRotos` de
+  `scripts/vigia/robots-logica.mjs`). El mapa se calcula en el momento, no
+  se lee el de la semana.
+
 ## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
 
 - `admin.html` llama a `es_admin()` antes de cualquier otra RPC o Function:
@@ -760,6 +794,21 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   `scripts/avisos/spot-gratis-reenvio-mikel.mjs`; una vez por cuenta con
   `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
   `test/spot-gratis-reenvio-mikel.test.js`.
+
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
+
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (30 s, 30 fps,
+1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
+`20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
+kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+costa / barco / buceando, tres tarjetas, «Donde tú vayas. No donde te digan»
+(puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
+«menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
+- El acierto sale de `datos-robots/oleaje-reglas/fiabilidad-diaria.json`
+  (2027-01-01, ventana de 7 días: 82 frente a 16, n=122; ±0,5 m en costa).
+  Si se reutiliza otro día, se vuelve a mirar ese fichero: el número cambia.
+- Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
+  y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
 
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
@@ -2278,6 +2327,44 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   espera a la señal de la página, `main[data-escena]` en «Vacía el mar»
   (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
   en la vista 3D (vista-3d.js).
+
+## Arranque sin librerías grandes ni CDN de fuera (2027-01-01, PWA en blanco minutos con poca cobertura)
+
+La PWA del iPhone con poca red se quedaba en blanco hasta que llegaba todo lo
+que bloqueaba el primer pintado: en `index.html`, MapLibre GL (~270 KB
+comprimido), hls.js (~160 KB) y Leaflet de cdnjs/jsDelivr; en TODAS las
+páginas, los tres diccionarios de idioma (~50 KB cada uno).
+
+- **Librerías en `/assets/vendor/<librería>-<versión>/`** (Leaflet 1.9.4,
+  MapLibre GL 5.24.0, maplibre-gl-leaflet 0.1.4, hls.js 1.6.15, CSS de
+  leaflet-velocity 2.1.4), con su licencia al lado y el SRI de siempre. Un año
+  de caché (`_headers`): otra versión = otra carpeta, nunca se cambia un
+  fichero dentro. Ninguna página pide librerías a cdnjs, jsDelivr ni unpkg
+  (`test/librerias.test.js`).
+- **`assets/js/librerias.js`** (`Librerias.cargar("maplibre" | "hls" |
+  "leaflet")`, promesa; 90 s de plazo, reintenta al volver a pedir). MapLibre lo
+  pide `MapaBase.montar` a la vez que el estilo (si no llega, el relieve de
+  EMODnet, como sin estilo) y el botón 3D; hls.js, `pintarWebcamHls` al abrir
+  una cámara en vídeo (sin él, el vídeo nativo). `tabla-vista.js` ya cargaba
+  así y ahora lo hace desde `/assets/vendor/`.
+- **Leaflet, al final del `<body>`** de `index.html`, justo antes del script del
+  mapa (con `leaflet-velocity.js`): la pantalla de inicio se pinta mientras
+  llega. Si no llega, la pantalla de inicio lo dice con «Reintentar»
+  (`data-mapa-estado="sin-leaflet"`). Nada que use `L` al cargarse puede ir
+  antes de ese punto.
+- **Idiomas:** las páginas cargan solo `es.js` (el respaldo) y `i18n.js`; si
+  el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
+  `document.write` y el nonce de la CSP (bloqueando, como antes). Página
+  nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (módulos,
+  después del pintado).
+- **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
+  origen) no pasa por el service worker (`deOtraPagina`).
+- Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
+  tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
+  aviso; en inglés, `en.js`).
+- Pendiente: `@supabase/supabase-js` sigue viniendo de esm.sh (módulos, no
+  bloquea el pintado, pero la comprobación de la sesión lo espera).
 
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 

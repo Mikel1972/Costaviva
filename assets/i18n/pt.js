@@ -16,6 +16,8 @@
   "mapa.titulo_pagina": "Costaviva, pesca em tempo real | Marés e previsão marítima",
   "comun.inicio.frase": "O mar de hoje, antes de ir à pesca",
   "comun.inicio.comprobando": "A verificar o acesso…",
+  "comun.inicio.sin_mapa": "Não foi possível carregar o mapa: há pouca rede.",
+  "comun.inicio.reintentar": "Tentar de novo",
   "mapa.seo.texto": "<strong>Costaviva</strong>: pesca em tempo real em Espanha e Portugal. Marés, ondulação, vento, índice de pesca por pesqueiro, espécies da época e diário de pesca.",
   "mapa.seo.spots": "Pesqueiros",
   "mapa.seo.especies": "Espécies",

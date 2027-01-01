@@ -1,0 +1,2711 @@
+{
+ "resumen": {
+  "robots_programados": 56,
+  "workflows": 99,
+  "dependencias": 91
+ },
+ "nodos": [
+  {
+   "fichero": "acierto-datos.yml",
+   "nombre": "Datos de un acierto (ERA5 + Copernicus IBI, sin Open-Meteo)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [
+    "assets/marketing/reels",
+    "scripts/marketing/calendario-estado.json",
+    "scripts/marketing/reel-pendiente.json",
+    "scripts/marketing/rotacion-reels-peces.json"
+   ],
+   "lee": [
+    ".github/workflows/acierto-datos.yml",
+    "CALIBRACION.jsonl",
+    "assets/datos/especies.json",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/ola-rompiente-datos.js",
+    "functions/_lib/periodo-boyas-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js",
+    "scripts/fuentes/requirements.txt",
+    "scripts/marketing/aciertos",
+    "scripts/marketing/clips/stock",
+    "scripts/marketing/obtener-datos.mjs",
+    "scripts/marketing/pieza-datos.mjs",
+    "scripts/marketing/plantillas/reel-acierto-lista.html",
+    "scripts/marketing/plantillas/reel-acierto.html",
+    "scripts/marketing/plantillas/reel-lista.html",
+    "scripts/marketing/plantillas/reel-peces.html"
+   ]
+  },
+  {
+   "fichero": "aplicar-migraciones.yml",
+   "nombre": "Aplicar migraciones a producción",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "supabase/migrations"
+   ]
+  },
+  {
+   "fichero": "aprender-ola-rompiente.yml",
+   "nombre": "Aprender la ola que rompe (modelo físico + benchmark)",
+   "cron": [
+    "17 4 * * 0"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 6,
+   "escribe": [
+    "datos-robots/algoritmo",
+    "datos-robots/algoritmo/desacuerdos.json",
+    "datos-robots/oleaje-reglas",
+    "datos-robots/oleaje-reglas/BENCHMARK.md",
+    "datos-robots/oleaje-reglas/RESUMEN.md",
+    "datos-robots/oleaje-reglas/fiabilidad-diaria.json",
+    "datos-robots/oleaje-reglas/historial-benchmark.jsonl",
+    "datos-robots/oleaje-reglas/razonamiento.jsonl",
+    "datos-robots/oleaje-reglas/tamano-diario.json",
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "lee": [
+    "datos-robots/oleaje-camaras",
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl",
+    "datos-robots/oleaje-camaras/pronosticos",
+    "functions/_lib",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/examen-olas-datos.js",
+    "functions/_lib/exposicion-costa-datos.js"
+   ]
+  },
+  {
+   "fichero": "aprendizaje-semanal.yml",
+   "nombre": "Aprendizaje semanal del índice (sin IA)",
+   "cron": [
+    "41 4 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 2,
+   "dependientes": 8,
+   "escribe": [
+    "aprendizaje",
+    "aprendizaje/evaluacion-retadores.json",
+    "aprendizaje/propuestas.json",
+    "assets/datos/aprendizaje-indice.json",
+    "assets/datos/especies.json",
+    "assets/js/talla-foto-calibracion.js",
+    "datos-robots/aprendizaje"
+   ],
+   "lee": [
+    ".github/workflows/tests.yml",
+    "aprendizaje/RESUMEN.md",
+    "aprendizaje/RESUMEN.md.",
+    "aprendizaje/config.json",
+    "aprendizaje/decisiones.json",
+    "aprendizaje/frentes-hipotesis.json",
+    "aprendizaje/matriz-anonima.json",
+    "aprendizaje/retadores",
+    "aprendizaje/senales.json",
+    "assets/datos/profundidad-spots.json",
+    "assets/datos/tipo-fondo.json",
+    "datos-robots/aprendizaje/auto-cambios.json",
+    "datos-robots/aprendizaje/backtest.json",
+    "datos-robots/aprendizaje/deriva.json",
+    "datos-robots/aprendizaje/etiquetar.json",
+    "datos-robots/aprendizaje/frentes-sombra.json",
+    "datos-robots/aprendizaje/historial.jsonl",
+    "datos-robots/aprendizaje/momentos-actividad.json",
+    "datos-robots/aprendizaje/retadores.json",
+    "datos-robots/aprendizaje/sesgo-condiciones.json",
+    "datos-robots/aprendizaje/sesgo-temp-agua.json",
+    "datos-robots/aprendizaje/talla-foto.json",
+    "datos-robots/calibracion-temp-agua.jsonl",
+    "datos-robots/observaciones/comercial",
+    "datos-robots/oleaje-camaras/avisos-vecinos.json",
+    "datos-robots/oleaje-camaras/calibracion.json",
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "storage:fuentes-gratuitas/capas/historico"
+   ]
+  },
+  {
+   "fichero": "auth-test.yml",
+   "nombre": "Test de autenticación (endpoints de usuario)",
+   "cron": [
+    "19 6 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "aviso-condiciones.yml",
+   "nombre": "Aviso de condiciones (2026-10)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "aviso-mar-bueno.yml",
+   "nombre": "Aviso de mar bueno",
+   "cron": [
+    "43 17 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "aviso-renovacion-bizum.yml",
+   "nombre": "Aviso de renovación Bizum",
+   "cron": [
+    "41 9 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "aviso-temporal.yml",
+   "nombre": "Aviso de temporal (robot)",
+   "cron": [
+    "41 */3 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "storage:fuentes-gratuitas/avisos"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "aviso-token-programador.yml",
+   "nombre": "Aviso de caducidad del token del programador",
+   "cron": [
+    "17 7 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "borrar-ramas.yml",
+   "nombre": "Borrar ramas fusionadas",
+   "cron": [
+    "47 4 * * 0"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "boyas-copernicus.yml",
+   "nombre": "Boyas del mapa (Copernicus Marine In Situ)",
+   "cron": [
+    "13 */2 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "storage:fuentes-gratuitas/boyas"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "buscar-camaras.yml",
+   "nombre": "Buscar cámaras nuevas",
+   "cron": [
+    "47 6 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Cámaras",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "datos-robots/camaras-estado.json"
+   ]
+  },
+  {
+   "fichero": "camaras-salud.yml",
+   "nombre": "Salud de las webcams",
+   "cron": [
+    "*/30 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Cámaras",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 5,
+   "escribe": [
+    "datos-robots/camaras-estado.json",
+    "datos-robots/camaras-reserva.json"
+   ],
+   "lee": [
+    "scripts/camaras"
+   ]
+  },
+  {
+   "fichero": "capturas-gfw.yml",
+   "nombre": "Capturas de la capa de Global Fishing Watch",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "climatologia-agua.yml",
+   "nombre": "Climatología del agua (Copernicus Marine)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "scripts/fuentes/requirements.txt",
+    "storage:fuentes-gratuitas/climatologia-agua"
+   ]
+  },
+  {
+   "fichero": "comprobar-deepl.yml",
+   "nombre": "Comprobar clave de DeepL",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "comprobar-token-instagram.yml",
+   "nombre": "Comprobar token de Instagram",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "consultar-bd.yml",
+   "nombre": "Consultar la base de datos (solo lectura, solo agregados)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "copia-bd.yml",
+   "nombre": "Copia de seguridad de la base de datos",
+   "cron": [
+    "17 2 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Copias de seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    ".github/scripts/copia-bd-recuento.sql",
+    ".github/workflows/copia-bd.yml"
+   ]
+  },
+  {
+   "fichero": "corrientes-radar.yml",
+   "nombre": "Corrientes medidas por radar HF (Copernicus)",
+   "cron": [
+    "47 2,8,14,20 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 2,
+   "escribe": [],
+   "lee": [
+    "scripts/fuentes/requirements-radar.txt"
+   ]
+  },
+  {
+   "fichero": "crear-codigo-stripe.yml",
+   "nombre": "Crear código promocional en Stripe",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "cuentas-inactivas.yml",
+   "nombre": "Cuentas inactivas",
+   "cron": [
+    "47 9 * * 2"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "daily-report.yml",
+   "nombre": "Informe diario",
+   "cron": [
+    "13 6 * * *",
+    "13 7 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "KPIs e informes",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/fuentes",
+    "datos-robots/fuentes/COMPARATIVA.md",
+    "datos-robots/fuentes/pronosticos"
+   ],
+   "lee": [
+    ".github/workflows/presion-historico.yml",
+    "CALIBRACION.jsonl",
+    "ROBOT.md",
+    "ROBOT_REGLAS.md",
+    "assets/datos/puertos.json",
+    "datos-robots/camaras-reserva.json",
+    "datos-robots/marketing/reels-aprendizaje.json",
+    "datos-robots/observaciones/recuento.json",
+    "datos-robots/seo/medidas.json",
+    "datos-robots/sintesis-informe.md",
+    "datos/nz",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/instantaneas.js (MAX_EDAD_HORAS = 36)",
+    "functions/_lib/ola-rompiente-datos.js",
+    "functions/_lib/periodo-boyas-datos.js",
+    "functions/_lib/precios-zonas.json",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js",
+    "functions/prevision.js (datosBoyasCopernicus)",
+    "functions/prevision.js (datosCamarasPorSpot)",
+    "functions/prevision.js (datosMonteRios)",
+    "functions/prevision.js (datosOleajeCamaras)",
+    "functions/prevision.js (datosTurbidezPorSpot, clasificarTurbidez)",
+    "functions/prevision.js (estacionesAemetConRespaldo)",
+    "functions/prevision.js (metaRayos)",
+    "robots.txt",
+    "scripts/fuentes/descargar-capas.py --region nz",
+    "scripts/fuentes/descargar-ibi.py (--region nz)",
+    "scripts/lonjas/lonjas-galicia.json",
+    "scripts/marketing/posts-publicados.jsonl",
+    "scripts/observaciones",
+    "scripts/oleaje-camaras",
+    "scripts/seo",
+    "sitemap.xml",
+    "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
+   ]
+  },
+  {
+   "fichero": "dato-spot-envio-unico.yml",
+   "nombre": "Dato de tu spot — envío único (pruebas que acaban pronto)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "datos-reel-copernicus.yml",
+   "nombre": "Datos de Copernicus para reels (oleaje, corrientes, temperatura)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "scripts/fuentes/requirements.txt"
+   ]
+  },
+  {
+   "fichero": "datos-reel-sst.yml",
+   "nombre": "Datos del reel del agua que se enfría (Copernicus Marine)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "scripts/fuentes/requirements.txt"
+   ]
+  },
+  {
+   "fichero": "email-alta-personal.yml",
+   "nombre": "Email personal a un alta sin confirmar",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "email-especie-validada.yml",
+   "nombre": "Email de gracias por una especie validada",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "email-finde-prueba.yml",
+   "nombre": "Email de prueba del finde",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "email-fundador.yml",
+   "nombre": "Email personal «plaza de fundador» a un suscriptor",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "email-suscriptor-personal.yml",
+   "nombre": "Email personal de agradecimiento a un suscriptor",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "email-temporal.yml",
+   "nombre": "Email del aviso de temporal",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "enviar-invitacion.yml",
+   "nombre": "Enviar invitación (email)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "esfuerzo-gfw.yml",
+   "nombre": "Actividad pesquera (Global Fishing Watch)",
+   "cron": [
+    "37 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "espejo-semanal.yml",
+   "nombre": "Espejo de idiomas (cada lunes)",
+   "cron": [
+    "17 6 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "SEO",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/seo/espejo-pendientes.json"
+   ],
+   "lee": [
+    "sitemap.xml"
+   ]
+  },
+  {
+   "fichero": "espuma-camaras.yml",
+   "nombre": "Oleaje por cámara (espuma de las webcams)",
+   "cron": [
+    "7,37 5-18 * * *",
+    "7,37 0-4,19-23 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Cámaras",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 10,
+   "escribe": [
+    "datos-robots/oleaje-camaras/avisos-vecinos.json",
+    "datos-robots/oleaje-camaras/calibracion.json",
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl",
+    "datos-robots/oleaje-camaras/examen.json",
+    "datos-robots/oleaje-camaras/mostrado",
+    "datos-robots/oleaje-camaras/pronosticos",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/examen-olas-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js"
+   ],
+   "lee": [
+    "datos-robots/oleaje-camaras",
+    "functions/_lib/ola-rompiente-datos.js",
+    "functions/_lib/periodo-boyas-datos.js"
+   ]
+  },
+  {
+   "fichero": "euskalmet-rios.yml",
+   "nombre": "Precipitación/presión ríos vascos (Euskalmet)",
+   "cron": [
+    "30 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 2,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "flota-ais.yml",
+   "nombre": "Flota pesquera faenando (AIS)",
+   "cron": [
+    "41 */2 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [],
+   "lee": [
+    "assets/datos/puertos.json",
+    "scripts/lonjas/lonjas-galicia.json"
+   ]
+  },
+  {
+   "fichero": "fuentes-gratuitas.yml",
+   "nombre": "Fuentes gratuitas (MET Norway, Copernicus) y comparativa",
+   "cron": [
+    "47 4 * * *",
+    "37 6 * * *",
+    "13 8 * * *",
+    "53 16 * * *",
+    "13 9 * * *",
+    "13 21 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 10,
+   "escribe": [
+    "datos-robots/fuentes",
+    "datos-robots/fuentes/COMPARATIVA.md",
+    "datos-robots/fuentes/pronosticos",
+    "functions/_lib/periodo-boyas-datos.js",
+    "storage:fuentes-gratuitas/capas_nz",
+    "storage:fuentes-gratuitas/comparativa",
+    "storage:fuentes-gratuitas/historico_frentes",
+    "storage:fuentes-gratuitas/mar",
+    "storage:fuentes-gratuitas/pasado",
+    "storage:fuentes-gratuitas/rachas"
+   ],
+   "lee": [
+    "scripts/fuentes/requirements-rachas.txt",
+    "scripts/fuentes/requirements.txt",
+    "storage:fuentes-gratuitas/capas/historico",
+    "storage:fuentes-gratuitas/pasado/indice.json"
+   ]
+  },
+  {
+   "fichero": "fusion-robot-seo.yml",
+   "nombre": "Fusionar solas las PR del robot de SEO",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "SEO",
+   "dueno": "CBD",
+   "nivel": 2,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl"
+   ]
+  },
+  {
+   "fichero": "grabador-temporal.yml",
+   "nombre": "Grabador del temporal (TEMPORAL, hasta el 21/12)",
+   "cron": [
+    "11 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Previsiones",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "guardar-token-programador.yml",
+   "nombre": "Guardar clave del programador (pg_cron → GitHub)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "historico-agua-zona.yml",
+   "nombre": "Histórico del agua de una zona (Copernicus Marine, desde 1993)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "scripts/fuentes/requirements.txt"
+   ]
+  },
+  {
+   "fichero": "i18n-contraste.yml",
+   "nombre": "Contraste de traducciones con DeepL",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "assets/i18n",
+    "i18n/glosario-pt.json"
+   ]
+  },
+  {
+   "fichero": "indexacion-google.yml",
+   "nombre": "Comprobar indexación en Google",
+   "cron": [
+    "23 3 * * 2,5"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "SEO",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [
+    "SEO_ESTADO.md",
+    "datos-robots/seo/a-un-paso.json",
+    "datos-robots/seo/datos-robots/seo/a-un-paso.json.json",
+    "datos-robots/seo/functions/_lib/seo/a-un-paso-enlaces.js.json",
+    "datos-robots/seo/gsc-consultas.json",
+    "datos-robots/seo/preguntas-resultados.json",
+    "datos-robots/seo/preguntas-rotacion.json",
+    "functions/_lib/seo/a-un-paso-enlaces.js",
+    "preguntas-resultados",
+    "preguntas-rotacion"
+   ],
+   "lee": [
+    "assets/datos/especies.json",
+    "assets/datos/formacion.en.json",
+    "assets/datos/formacion.json",
+    "assets/datos/formacion.pt.json",
+    "datos/especies-preguntas.json",
+    "robots.txt",
+    "scripts/seo",
+    "sitemap.xml"
+   ]
+  },
+  {
+   "fichero": "indexnow.yml",
+   "nombre": "IndexNow (avisar a Bing y compañía)",
+   "cron": [
+    "17 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "SEO",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "assets/datos/especies.json",
+    "assets/datos/profundidad-spots.json",
+    "assets/datos/tipo-fondo.json",
+    "sitemap.xml"
+   ]
+  },
+  {
+   "fichero": "kpis.yml",
+   "nombre": "KPIs de facturación",
+   "cron": [
+    "37 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "KPIs e informes",
+   "dueno": "CBD",
+   "nivel": 2,
+   "dependientes": 0,
+   "escribe": [
+    "kpis/costaviva",
+    "scripts/kpis/KPIS.md",
+    "scripts/kpis/mrr.svg",
+    "scripts/kpis/resumen.json"
+   ],
+   "lee": [
+    "datos-robots/kpis/objetivos.json",
+    "functions/_lib/precios-zonas.json"
+   ]
+  },
+  {
+   "fichero": "linz-mareas.yml",
+   "nombre": "Datos de Nueva Zelanda (mareas LINZ y reservas DOC)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 2,
+   "escribe": [
+    "assets/datos/zonas-sin-pesca",
+    "assets/datos/zonas-sin-pesca/es.geojson",
+    "assets/datos/zonas-sin-pesca/nz.geojson",
+    "assets/datos/zonas-sin-pesca/pt.geojson",
+    "datos/nz"
+   ],
+   "lee": [
+    "datos/es/reservas-marines-ideib.geojson",
+    "datos/es/zonas-sin-pesca-boe.geojson",
+    "datos/nz.",
+    "datos/nz/reservas-marinas-doc.geojson",
+    "datos/pt/zonas-sin-pesca-dr.geojson",
+    "datos/zonas-sin-pesca-traducciones.json"
+   ]
+  },
+  {
+   "fichero": "lonjas-galicia.yml",
+   "nombre": "Lonjas de Galicia (primera venta)",
+   "cron": [
+    "17 10 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Mercado y lonjas",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [],
+   "lee": [
+    "scripts/lonjas/lonjas-galicia.json"
+   ]
+  },
+  {
+   "fichero": "lonjas-historico.yml",
+   "nombre": "Lonjas de Galicia (histórico para patrones)",
+   "cron": [
+    "41 2 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Mercado y lonjas",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "datos/lonjas/galicia"
+   ],
+   "lee": [
+    "scripts/lonjas/lonjas-galicia.json"
+   ]
+  },
+  {
+   "fichero": "matriz-momentos.yml",
+   "nombre": "Matriz de momentos (sin IA)",
+   "cron": [
+    "23 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 2,
+   "dependientes": 1,
+   "escribe": [
+    "aprendizaje/matriz-anonima.json"
+   ],
+   "lee": [
+    "CALIBRACION.jsonl",
+    "aprendizaje/config.json",
+    "assets/datos/especies.json",
+    "assets/datos/objetivo-tecnica.json",
+    "assets/datos/rios.json",
+    "assets/datos/tipo-fondo.json",
+    "datos-robots/observaciones/comercial",
+    "storage:fuentes-gratuitas",
+    "storage:fuentes-gratuitas/capas/historico",
+    "storage:fuentes-gratuitas/corrientes-radar"
+   ]
+  },
+  {
+   "fichero": "metricas-instagram.yml",
+   "nombre": "Métricas de Instagram",
+   "cron": [
+    "0 8 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 8,
+   "escribe": [
+    "CALIBRACION.jsonl",
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "migraciones-aprobadas.yml",
+   "nombre": "Migraciones aprobadas",
+   "cron": [],
+   "programado": false,
+   "ci": true,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "supabase/migrations"
+   ]
+  },
+  {
+   "fichero": "multiplicadores-anual.yml",
+   "nombre": "Precios (multiplicadores por renta, anual)",
+   "cron": [
+    "41 6 15 7 *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 2,
+   "escribe": [
+    "PRECIOS.md",
+    "datos/precios-resumen.md",
+    "functions/_lib/precios-zonas.json"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "musica-reel.yml",
+   "nombre": "Música de un reel (ACE-Step)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 4,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    ".github/actions/ace-step",
+    "datos-robots/marketing/musica-usada.json",
+    "scripts/marketing/reels-datos/requirements.txt"
+   ]
+  },
+  {
+   "fichero": "navegador.yml",
+   "nombre": "Pruebas en el navegador",
+   "cron": [],
+   "programado": false,
+   "ci": true,
+   "familia": "Pruebas",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "noaa-mareas.yml",
+   "nombre": "Datos de Florida (mareas NOAA)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [
+    "datos/us"
+   ],
+   "lee": [
+    "datos/us."
+   ]
+  },
+  {
+   "fichero": "notificar-altas.yml",
+   "nombre": "Notificar altas",
+   "cron": [
+    "*/30 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "novedades-2027-envio.yml",
+   "nombre": "Novedades 2027 «Costaviva 2027» — envío único",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "novedades-envio-unico.yml",
+   "nombre": "Novedades — envío único (prueba y Premium)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "observaciones.yml",
+   "nombre": "Observaciones abiertas (GBIF / iNaturalist)",
+   "cron": [
+    "41 5 * * 2"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 2,
+   "dependientes": 5,
+   "escribe": [
+    "datos-robots/observaciones"
+   ],
+   "lee": [
+    "assets/datos/especies.json"
+   ]
+  },
+  {
+   "fichero": "precios-semanal.yml",
+   "nombre": "Precios (equivalentes en EUR, semanal)",
+   "cron": [
+    "23 4 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 2,
+   "escribe": [
+    "PRECIOS.md",
+    "datos/precios-resumen.md",
+    "functions/_lib/precios-zonas.json"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "precios-stripe.yml",
+   "nombre": "Precios de Stripe",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 3,
+   "escribe": [
+    "functions/_lib/precios-zonas.json",
+    "functions/_lib/stripe-ids.json"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "predicciones-indice.yml",
+   "nombre": "Predicciones y aciertos del índice (sin IA)",
+   "cron": [
+    "7 19 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "CALIBRACION.jsonl",
+    "aprendizaje/config.json",
+    "assets/datos",
+    "assets/datos/especies.json",
+    "assets/datos/objetivo-tecnica.json",
+    "assets/datos/rios.json",
+    "assets/datos/tipo-fondo.json",
+    "assets/js/planificador-datos.js",
+    "datos-robots/observaciones/comercial",
+    "storage:fuentes-gratuitas",
+    "storage:fuentes-gratuitas/capas/historico",
+    "storage:fuentes-gratuitas/corrientes-radar"
+   ]
+  },
+  {
+   "fichero": "presion-historico.yml",
+   "nombre": "Histórico de presión",
+   "cron": [
+    "7 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 2,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "prevision-precalculada.yml",
+   "nombre": "Previsión precalculada (cada 30 min)",
+   "cron": [
+    "7,37 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Previsiones",
+   "dueno": "CAD",
+   "nivel": 2,
+   "dependientes": 0,
+   "escribe": [
+    "storage:fuentes-gratuitas/prevision"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "probar-cambio-plan.yml",
+   "nombre": "Probar cobro y cambios de plan (Stripe test)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 1,
+   "dependientes": 2,
+   "escribe": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "lee": [
+    "functions/_lib/stripe-ids.json"
+   ]
+  },
+  {
+   "fichero": "probar-checkout-stripe.yml",
+   "nombre": "Probar el checkout de Stripe",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Suscripciones y precios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "pruebas-rls.yml",
+   "nombre": "Pruebas de RLS",
+   "cron": [
+    "37 3 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    ".github/workflows/pruebas-rls.yml"
+   ]
+  },
+  {
+   "fichero": "publicar-con-veto.yml",
+   "nombre": "Publicar con veto (Instagram y Facebook)",
+   "cron": [
+    "17,47 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 3,
+   "escribe": [
+    "scripts/marketing/posts-facebook.jsonl",
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "publicar-post-instagram.yml",
+   "nombre": "Publicar post de Instagram",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 3,
+   "escribe": [
+    "scripts/marketing/posts-facebook.jsonl",
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "lee": [
+    "CLAUDE.md"
+   ]
+  },
+  {
+   "fichero": "reels-datos-robot.yml",
+   "nombre": "Robot de reels de datos (borradores, nunca publica)",
+   "cron": [
+    "41 20 * * 0",
+    "23 9 * * 2",
+    "52 19 * * 4",
+    "17 5 * * *",
+    "43 21 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 1,
+   "dependientes": 2,
+   "escribe": [
+    "assets/marketing/reels/datos",
+    "datos-robots/marketing",
+    "datos-robots/marketing/reels-aprendizaje.json",
+    "datos-robots/marketing/reels-datos-piezas.json",
+    "datos-robots/marketing/reels-metricas.json",
+    "datos-robots/marketing/reels-revision-fallida.json"
+   ],
+   "lee": [
+    ".github/actions/ace-step",
+    ".github/workflows/reels-datos-robot.yml",
+    "assets/vacia-el-mar/zonas",
+    "datos/us",
+    "datos/us/especies-us.json",
+    "datos/us/noaa-estaciones.json",
+    "scripts/marketing/posts-publicados.jsonl",
+    "scripts/marketing/reels-datos/formatos-zonas.json",
+    "scripts/marketing/reels-datos/requirements.txt",
+    "scripts/marketing/reels-datos/zonas.json"
+   ]
+  },
+  {
+   "fichero": "reels-serie.yml",
+   "nombre": "Serie horaria de los reels",
+   "cron": [
+    "17 * * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 1,
+   "dependientes": 2,
+   "escribe": [
+    "datos-robots/marketing",
+    "datos-robots/marketing/embudo-horario",
+    "datos-robots/marketing/reels-serie",
+    "datos-robots/marketing/reels-serie-estado.json"
+   ],
+   "lee": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ]
+  },
+  {
+   "fichero": "reenviar-enlace-acceso.yml",
+   "nombre": "Reenviar enlace de acceso",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "relieve-emodnet.yml",
+   "nombre": "Relieve EMODnet para la vista 3D",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "storage:fuentes-gratuitas/relieve-emodnet"
+   ],
+   "lee": []
+  },
+  {
+   "fichero": "robot-buscador-fuentes.yml",
+   "nombre": "Robot buscador de fuentes",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "CALIBRACION.jsonl",
+    "CLAUDE.md",
+    "ROBOT.md",
+    "ROBOT_REGLAS.md",
+    "assets/datos/rios.json"
+   ]
+  },
+  {
+   "fichero": "robot-camaras-caidas.yml",
+   "nombre": "Robot de cámaras caídas",
+   "cron": [
+    "23 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Cámaras",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "CLAUDE.md",
+    "ROBOT.md",
+    "ROBOT_REGLAS.md",
+    "datos-robots/camaras-rutina-ultima.txt"
+   ]
+  },
+  {
+   "fichero": "robot-diseno-pr.yml",
+   "nombre": "Abrir PR de las propuestas de diseño del robot",
+   "cron": [],
+   "programado": false,
+   "ci": true,
+   "familia": "Mantenimiento",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "aprendizaje/evaluacion-retadores.json.",
+    "aprendizaje/propuestas.json",
+    "assets/datos/especies.json",
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl"
+   ]
+  },
+  {
+   "fichero": "robot-experiencia-usuario.yml",
+   "nombre": "Robot de experiencia de usuario",
+   "cron": [
+    "30 21 * * 0"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Experiencia de usuario",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/experiencia/ultima.json"
+   ],
+   "lee": [
+    "ROBOT.md"
+   ]
+  },
+  {
+   "fichero": "robot-marketing-instagram.yml",
+   "nombre": "Robot de marketing — Instagram",
+   "cron": [
+    "40 18 * * 1,3,4",
+    "40 6 * * 1,4"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [
+    "assets/marketing",
+    "scripts/marketing/calendario-estado.json",
+    "scripts/marketing/post-pendiente.json",
+    "scripts/marketing/rotacion-zonas-nz.json",
+    "scripts/marketing/rotacion-zonas.json"
+   ],
+   "lee": [
+    "assets/datos/especies.json",
+    "assets/fonts",
+    "datos-robots/seo/palabras-es.json",
+    "datos-robots/seo/palabras-nz.json",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/ola-rompiente-datos.js",
+    "functions/_lib/periodo-boyas-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js",
+    "scripts/marketing/obtener-datos.mjs",
+    "scripts/marketing/pieza-datos.mjs",
+    "sitemap.xml"
+   ]
+  },
+  {
+   "fichero": "robot-patrones-uso.yml",
+   "nombre": "Robot de patrones de uso",
+   "cron": [
+    "12 22 * * 5"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "KPIs e informes",
+   "dueno": "CBD",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/patrones-uso/ultima.json"
+   ],
+   "lee": [
+    "CLAUDE.md",
+    "ROBOT.md",
+    "ROBOT_REGLAS.md"
+   ]
+  },
+  {
+   "fichero": "robot-reel-instagram.yml",
+   "nombre": "Robot de marketing — reel de Instagram",
+   "cron": [
+    "20 18 * * 5",
+    "20 6 * * 5"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Instagram y reels",
+   "dueno": "CBD",
+   "nivel": 3,
+   "dependientes": 1,
+   "escribe": [
+    "assets/marketing",
+    "assets/marketing/reels",
+    "datos-robots/marketing/musica-usada.json",
+    "scripts/marketing/calendario-estado.json",
+    "scripts/marketing/post-pendiente.json",
+    "scripts/marketing/reel-pendiente.json",
+    "scripts/marketing/rotacion-reels-finde.json",
+    "scripts/marketing/rotacion-reels-normas.json",
+    "scripts/marketing/rotacion-reels-nz.json",
+    "scripts/marketing/rotacion-reels-peces.json",
+    "scripts/marketing/rotacion-reels-region.json",
+    "scripts/marketing/rotacion-reels-visibilidad.json",
+    "scripts/marketing/rotacion-reels.json",
+    "scripts/marketing/rotacion-zonas-nz.json",
+    "scripts/marketing/rotacion-zonas.json"
+   ],
+   "lee": [
+    ".github/actions/ace-step",
+    "CALIBRACION.jsonl",
+    "assets/datos/especies.json",
+    "assets/fonts",
+    "datos-robots/seo/palabras-es.json",
+    "datos-robots/seo/palabras-nz.json",
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/ola-rompiente-datos.js",
+    "functions/_lib/periodo-boyas-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js",
+    "scripts/marketing/aciertos",
+    "scripts/marketing/clips",
+    "scripts/marketing/clips/propios",
+    "scripts/marketing/clips/stock",
+    "scripts/marketing/obtener-datos.mjs",
+    "scripts/marketing/pieza-datos.mjs",
+    "scripts/marketing/plantillas/reel-acierto-lista.html",
+    "scripts/marketing/plantillas/reel-acierto.html",
+    "scripts/marketing/plantillas/reel-lista.html",
+    "scripts/marketing/plantillas/reel-peces.html",
+    "sitemap.xml"
+   ]
+  },
+  {
+   "fichero": "secretos.yml",
+   "nombre": "Escaneo de secretos",
+   "cron": [],
+   "programado": false,
+   "ci": true,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    ".github/gitleaks.toml",
+    ".github/gitleaks.toml.",
+    ".github/workflows/secretos.yml"
+   ]
+  },
+  {
+   "fichero": "security-scan.yml",
+   "nombre": "Escaneo de seguridad (OWASP ZAP baseline)",
+   "cron": [
+    "30 4 * * 1"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Seguridad",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "series-spots.yml",
+   "nombre": "Series históricas por spot (sin IA)",
+   "cron": [
+    "37 3 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "assets/datos/rios.json"
+   ]
+  },
+  {
+   "fichero": "simulaciones.yml",
+   "nombre": "Simulaciones por variable",
+   "cron": [
+    "23 6 * * *",
+    "13 18 * * *",
+    "43 7 * * 0"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/simulaciones/EVALUACION.md",
+    "datos-robots/simulaciones/modelo-claridad.json"
+   ],
+   "lee": [
+    "assets/datos/tierra/es.geojson",
+    "scripts/fuentes/requirements.txt",
+    "storage:fuentes-gratuitas",
+    "storage:fuentes-gratuitas/mar/spots.json"
+   ]
+  },
+  {
+   "fichero": "smoke-test.yml",
+   "nombre": "Smoke test E2E",
+   "cron": [
+    "0 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Pruebas",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "supabase/migrations/20260915120000_eliminar_grupo.sql"
+   ]
+  },
+  {
+   "fichero": "spot-gratis-envio-unico.yml",
+   "nombre": "Spot gratis — envío único a las cuentas en gratis",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "spot-gratis-reenvio-mikel.yml",
+   "nombre": "Spot gratis — reenvío del email de Mikel",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Avisos a los usuarios",
+   "dueno": "Vicepresidente",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "tests.yml",
+   "nombre": "Tests",
+   "cron": [],
+   "programado": false,
+   "ci": true,
+   "familia": "Pruebas",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [],
+   "lee": [
+    "assets/datos",
+    "assets/datos/caudal-normal.json",
+    "scripts/marketing/musica-ace",
+    "scripts/marketing/reels-datos",
+    "scripts/simulaciones",
+    "test/pieza-datos.test.js",
+    "test/reels-datos.test.js",
+    "test/rios-datos.test.js"
+   ]
+  },
+  {
+   "fichero": "traducir-reglas-zonas.yml",
+   "nombre": "Traducir reglas de las zonas sin pesca (DeepL)",
+   "cron": [],
+   "programado": false,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [
+    "datos/zonas-sin-pesca-traducciones.json"
+   ],
+   "lee": [
+    "datos/es/zonas-sin-pesca-boe.geojson",
+    "datos/pt/zonas-sin-pesca-dr.geojson"
+   ]
+  },
+  {
+   "fichero": "turbidez.yml",
+   "nombre": "Turbidez del agua",
+   "cron": [
+    "0 11 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Datos del mar y del tiempo",
+   "dueno": "CAD",
+   "nivel": 0,
+   "dependientes": 3,
+   "escribe": [],
+   "lee": [
+    "scripts/turbidez"
+   ]
+  },
+  {
+   "fichero": "vigia-alta.yml",
+   "nombre": "Vigía del alta (todas las entradas, sin IA)",
+   "cron": [
+    "37 6 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "vigia-encuadre-camaras.yml",
+   "nombre": "Vigía de encuadre de las cámaras de oleaje (sin IA)",
+   "cron": [
+    "41 16 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 2,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": [
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "functions/_lib/examen-olas-datos.js"
+   ]
+  },
+  {
+   "fichero": "vigia-esquema.yml",
+   "nombre": "Vigía de esquema (RLS, políticas y migraciones)",
+   "cron": [
+    "41 3 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 1,
+   "escribe": [
+    "supabase/baseline-seguridad.json"
+   ],
+   "lee": [
+    ".github/scripts/esquema-seguridad-query.sql",
+    ".github/scripts/invariantes-query.sql",
+    "supabase/excepciones-seguridad.json",
+    "supabase/migrations"
+   ]
+  },
+  {
+   "fichero": "vigia-frescura.yml",
+   "nombre": "Vigía de frescura de los datos (sin IA)",
+   "cron": [
+    "23 4 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 3,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/frescura.json",
+    "datos-robots/fuentes",
+    "datos-robots/fuentes/COMPARATIVA.md",
+    "datos-robots/fuentes/pronosticos"
+   ],
+   "lee": [
+    ".github/workflows/presion-historico.yml",
+    "assets/datos/puertos.json",
+    "datos-robots/camaras-reserva.json",
+    "datos-robots/frescura.json.",
+    "datos-robots/observaciones/recuento.json",
+    "datos/nz",
+    "functions/_lib/instantaneas.js (MAX_EDAD_HORAS = 36)",
+    "functions/prevision.js (datosBoyasCopernicus)",
+    "functions/prevision.js (datosCamarasPorSpot)",
+    "functions/prevision.js (datosMonteRios)",
+    "functions/prevision.js (datosOleajeCamaras)",
+    "functions/prevision.js (datosTurbidezPorSpot, clasificarTurbidez)",
+    "functions/prevision.js (estacionesAemetConRespaldo)",
+    "functions/prevision.js (metaRayos)",
+    "scripts/fuentes/descargar-capas.py --region nz",
+    "scripts/fuentes/descargar-ibi.py (--region nz)",
+    "scripts/lonjas/lonjas-galicia.json",
+    "scripts/observaciones",
+    "scripts/oleaje-camaras",
+    "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
+   ]
+  },
+  {
+   "fichero": "vigia-paginas.yml",
+   "nombre": "Vigía de páginas (sitemap entero, sin IA)",
+   "cron": [
+    "37 7 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 0,
+   "dependientes": 0,
+   "escribe": [],
+   "lee": []
+  },
+  {
+   "fichero": "vigia-robots.yml",
+   "nombre": "Vigía de robots, despliegue y fugas (sin IA)",
+   "cron": [
+    "47 8 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Vigías",
+   "dueno": "CTO",
+   "nivel": 1,
+   "dependientes": 0,
+   "escribe": [
+    "datos-robots/robots",
+    "datos-robots/robots/MAPA.md",
+    "datos-robots/robots/mapa.json"
+   ],
+   "lee": [
+    ".github/workflows",
+    "CLAUDE.md",
+    "functions/_lib",
+    "scripts/robots",
+    "scripts/robots/dependencias-extra.json",
+    "scripts/robots/duenos.json",
+    "supabase/baseline-seguridad.json"
+   ]
+  }
+ ],
+ "aristas": [
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "acierto-datos.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "espuma-camaras.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "a mano",
+   "motivo": "precalcular.mjs importa functions/prevision.js, que usa el modelo de ola rompiente que reaprende este robot"
+  },
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "robot-marketing-instagram.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprender-ola-rompiente.yml",
+   "a": "robot-reel-instagram.yml",
+   "via": [
+    "functions/_lib/ola-rompiente-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "acierto-datos.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "indexacion-google.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "indexnow.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "matriz-momentos.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "observaciones.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "predicciones-indice.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "robot-marketing-instagram.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "aprendizaje-semanal.yml",
+   "a": "robot-reel-instagram.yml",
+   "via": [
+    "assets/datos/especies.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "camaras-salud.yml",
+   "a": "buscar-camaras.yml",
+   "via": [
+    "datos-robots/camaras-estado.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "camaras-salud.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "datos-robots/camaras-reserva.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "camaras-salud.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "tabla:camara_estado"
+   ],
+   "origen": "a mano",
+   "motivo": "precalcular.mjs ejecuta calcularPrevisionEs de functions/prevision.js, que lee camara_estado para saber qué cámaras sirven"
+  },
+  {
+   "de": "camaras-salud.yml",
+   "a": "robot-camaras-caidas.yml",
+   "via": [
+    "tabla:camara_estado"
+   ],
+   "origen": "a mano",
+   "motivo": "camaras-salud escribe el estado de cada webcam en camara_estado y el robot de cámaras caídas lo lee para avisar"
+  },
+  {
+   "de": "camaras-salud.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "datos-robots/camaras-reserva.json",
+    "tabla:camara_estado"
+   ],
+   "origen": "ficheros y a mano",
+   "motivo": "el vigía de frescura mira la fecha de la última fila de camara_estado"
+  },
+  {
+   "de": "corrientes-radar.yml",
+   "a": "matriz-momentos.yml",
+   "via": [
+    "storage:fuentes-gratuitas/corrientes-radar"
+   ],
+   "origen": "a mano",
+   "motivo": "corrientes-radar sube corrientes-radar/<red>/<día>.json (sin prefijo) y matriz.mjs lo lee para la corriente de cada momento"
+  },
+  {
+   "de": "corrientes-radar.yml",
+   "a": "predicciones-indice.yml",
+   "via": [
+    "storage:fuentes-gratuitas/corrientes-radar"
+   ],
+   "origen": "a mano",
+   "motivo": "las predicciones del índice usan la corriente medida por radar HF"
+  },
+  {
+   "de": "esfuerzo-gfw.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:gfw_esfuerzo"
+   ],
+   "origen": "a mano",
+   "motivo": "esfuerzo-gfw escribe gfw_esfuerzo y el vigía de frescura la vigila"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "acierto-datos.yml",
+   "via": [
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "aprender-ola-rompiente.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/avisos-vecinos.json",
+    "datos-robots/oleaje-camaras/calibracion.json",
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl",
+    "datos-robots/oleaje-camaras/examen.json"
+   ],
+   "origen": "ficheros y a mano",
+   "motivo": "scripts/oleaje-reglas/aprender.mjs aprende de las lecturas y etiquetas de oleaje por cámara (oleaje_camara_lecturas, oleaje_etiquetas)"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "aprendizaje-semanal.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/avisos-vecinos.json",
+    "datos-robots/oleaje-camaras/calibracion.json",
+    "datos-robots/oleaje-camaras/espuma.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "fusion-robot-seo.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/etiquetas-claude.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "tabla:oleaje_camara_lecturas"
+   ],
+   "origen": "a mano",
+   "motivo": "functions/prevision.js usa la última lectura de oleaje por cámara y los coeficientes (*-datos.js) que deja espuma-camaras"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "robot-marketing-instagram.yml",
+   "via": [
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "robot-reel-instagram.yml",
+   "via": [
+    "functions/_lib/coef-costa-datos.js",
+    "functions/_lib/relaciones-vecinos-datos.js",
+    "functions/_lib/sesgo-plazo-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "vigia-encuadre-camaras.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/espuma.jsonl",
+    "functions/_lib/examen-olas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:oleaje_camara_lecturas"
+   ],
+   "origen": "a mano",
+   "motivo": "espuma-camaras escribe oleaje_camara_lecturas y el vigía de frescura la vigila"
+  },
+  {
+   "de": "euskalmet-rios.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "tabla:euskalmet_rios"
+   ],
+   "origen": "a mano",
+   "motivo": "functions/prevision.js lee la lluvia y los ríos de euskalmet_rios para la turbidez"
+  },
+  {
+   "de": "euskalmet-rios.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:euskalmet_rios"
+   ],
+   "origen": "a mano",
+   "motivo": "euskalmet-rios escribe euskalmet_rios (por /actualizar-euskalmet-rios) y el vigía de frescura la vigila"
+  },
+  {
+   "de": "flota-ais.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:flota_zonas"
+   ],
+   "origen": "a mano",
+   "motivo": "flota-ais escribe flota_zonas y el vigía de frescura la vigila (así se vio su racha en rojo del 30/12)"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "acierto-datos.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "aprendizaje-semanal.yml",
+   "via": [
+    "storage:fuentes-gratuitas/capas/historico"
+   ],
+   "origen": "a mano",
+   "motivo": "fuentes-gratuitas sube capas/historico (sin prefijo) y el aprendizaje semanal lo usa"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "espuma-camaras.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "matriz-momentos.yml",
+   "via": [
+    "storage:fuentes-gratuitas/capas/historico"
+   ],
+   "origen": "a mano",
+   "motivo": "la matriz de momentos rellena el mar de cada momento con capas/historico"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "predicciones-indice.yml",
+   "via": [
+    "storage:fuentes-gratuitas/capas/historico"
+   ],
+   "origen": "a mano",
+   "motivo": "las predicciones del índice usan capas/historico"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "a mano",
+   "motivo": "functions/prevision.js usa el periodo de las boyas reaprendido en fuentes-gratuitas"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "robot-marketing-instagram.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "robot-reel-instagram.yml",
+   "via": [
+    "functions/_lib/periodo-boyas-datos.js"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "fuentes-gratuitas.yml",
+   "a": "simulaciones.yml",
+   "via": [
+    "storage:fuentes-gratuitas/mar/spots.json"
+   ],
+   "origen": "ficheros y a mano",
+   "motivo": "fuentes-gratuitas sube mar/spots.json (se sube sin prefijo) y simular.mjs lo baja para el agua y el oleaje de cada spot"
+  },
+  {
+   "de": "linz-mareas.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "datos/nz"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "linz-mareas.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "datos/nz"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "lonjas-galicia.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:lonja_ventas"
+   ],
+   "origen": "a mano",
+   "motivo": "lonjas-galicia escribe lonja_ventas y el vigía de frescura la vigila"
+  },
+  {
+   "de": "matriz-momentos.yml",
+   "a": "aprendizaje-semanal.yml",
+   "via": [
+    "aprendizaje/matriz-anonima.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "acierto-datos.yml",
+   "via": [
+    "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "CALIBRACION.jsonl",
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "matriz-momentos.yml",
+   "via": [
+    "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "predicciones-indice.yml",
+   "via": [
+    "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "reels-datos-robot.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "reels-serie.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "robot-buscador-fuentes.yml",
+   "via": [
+    "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "metricas-instagram.yml",
+   "a": "robot-reel-instagram.yml",
+   "via": [
+    "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "multiplicadores-anual.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "multiplicadores-anual.yml",
+   "a": "kpis.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "noaa-mareas.yml",
+   "a": "reels-datos-robot.yml",
+   "via": [
+    "datos/us",
+    "datos/us/especies-us.json",
+    "datos/us/noaa-estaciones.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "observaciones.yml",
+   "a": "aprendizaje-semanal.yml",
+   "via": [
+    "datos-robots/observaciones/comercial"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "observaciones.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "datos-robots/observaciones/recuento.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "observaciones.yml",
+   "a": "matriz-momentos.yml",
+   "via": [
+    "datos-robots/observaciones/comercial"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "observaciones.yml",
+   "a": "predicciones-indice.yml",
+   "via": [
+    "datos-robots/observaciones/comercial"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "observaciones.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "datos-robots/observaciones/recuento.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "precios-semanal.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "precios-semanal.yml",
+   "a": "kpis.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "precios-stripe.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "precios-stripe.yml",
+   "a": "kpis.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "precios-stripe.yml",
+   "a": "probar-cambio-plan.yml",
+   "via": [
+    "functions/_lib/stripe-ids.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "presion-historico.yml",
+   "a": "prevision-precalculada.yml",
+   "via": [
+    "tabla:presion_historico"
+   ],
+   "origen": "a mano",
+   "motivo": "la previsión precalculada usa la tendencia de la presión y el coeficiente de marea que deja /registrar-presion"
+  },
+  {
+   "de": "presion-historico.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:presion_historico"
+   ],
+   "origen": "a mano",
+   "motivo": "presion-historico llama a /registrar-presion, que escribe presion_historico y coeficiente_marea_actual; el vigía de frescura mira las dos"
+  },
+  {
+   "de": "probar-cambio-plan.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "probar-cambio-plan.yml",
+   "a": "kpis.yml",
+   "via": [
+    "functions/_lib/precios-zonas.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-con-veto.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-con-veto.yml",
+   "a": "reels-datos-robot.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-con-veto.yml",
+   "a": "reels-serie.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-post-instagram.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-post-instagram.yml",
+   "a": "reels-datos-robot.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "publicar-post-instagram.yml",
+   "a": "reels-serie.yml",
+   "via": [
+    "scripts/marketing/posts-publicados.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "reels-datos-robot.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "datos-robots/marketing/reels-aprendizaje.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "reels-datos-robot.yml",
+   "a": "musica-reel.yml",
+   "via": [
+    "datos-robots/marketing/musica-usada.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "reels-serie.yml",
+   "a": "daily-report.yml",
+   "via": [
+    "datos-robots/marketing/reels-aprendizaje.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "reels-serie.yml",
+   "a": "musica-reel.yml",
+   "via": [
+    "datos-robots/marketing/musica-usada.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "robot-reel-instagram.yml",
+   "a": "musica-reel.yml",
+   "via": [
+    "datos-robots/marketing/musica-usada.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "tests.yml",
+   "a": "fusion-robot-seo.yml",
+   "via": [
+    "workflow_run «Tests»"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "traducir-reglas-zonas.yml",
+   "a": "linz-mareas.yml",
+   "via": [
+    "datos/zonas-sin-pesca-traducciones.json"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "turbidez.yml",
+   "a": "series-spots.yml",
+   "via": [
+    "tabla:turbidez_historico"
+   ],
+   "origen": "a mano",
+   "motivo": "scripts/series/actualizar.mjs mete la turbidez histórica en la serie de cada spot"
+  },
+  {
+   "de": "turbidez.yml",
+   "a": "simulaciones.yml",
+   "via": [
+    "tabla:turbidez_historico"
+   ],
+   "origen": "a mano",
+   "motivo": "las simulaciones de claridad entrenan con turbidez_historico"
+  },
+  {
+   "de": "turbidez.yml",
+   "a": "vigia-frescura.yml",
+   "via": [
+    "tabla:turbidez_historico"
+   ],
+   "origen": "a mano",
+   "motivo": "turbidez escribe turbidez_historico y el vigía de frescura la vigila"
+  },
+  {
+   "de": "vigia-esquema.yml",
+   "a": "vigia-robots.yml",
+   "via": [
+    "supabase/baseline-seguridad.json"
+   ],
+   "origen": "ficheros"
+  }
+ ],
+ "ciclos": [
+  [
+   "aprender-ola-rompiente.yml",
+   "espuma-camaras.yml"
+  ],
+  [
+   "aprendizaje-semanal.yml",
+   "matriz-momentos.yml",
+   "observaciones.yml"
+  ]
+ ]
+}

@@ -179,7 +179,11 @@
     map.getPane("mapaBase").style.pointerEvents = "none";
     map.getPane("relieveFondo").style.pointerEvents = "none";
 
-    var conVector = hayWebGL() && L.maplibreGL && raiz.maplibregl;
+    // MapLibre ya no bloquea el arranque (2027-01-01, assets/js/librerias.js):
+    // con WebGL se cuenta con el mapa vectorial y se pide la librería a la vez
+    // que el estilo; si no llega, se pasa al relieve como cuando falla el estilo.
+    var libs = raiz.Librerias;
+    var conVector = hayWebGL() && ((L.maplibreGL && raiz.maplibregl) || !!(libs && libs.cargar));
     modoVector = !!conVector;
     var relieve = L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {
       layers: "emodnet:mean_atlas_land",
@@ -195,11 +199,14 @@
     });
 
     if (conVector) {
-      fetch(URL_ESTILO)
+      var libreria = L.maplibreGL && raiz.maplibregl ? Promise.resolve() : libs.cargar("maplibre");
+      var estiloPedido = fetch(URL_ESTILO)
         .then(function (r) {
           if (!r.ok) throw new Error("estilo " + r.status);
           return r.json();
-        })
+        });
+      Promise.all([estiloPedido, libreria])
+        .then(function (res) { return res[0]; })
         .then(function (estilo) {
           capaVector = L.maplibreGL({ style: retocarEstilo(estilo), pane: "mapaBase", attributionControl: false, interactive: false }).addTo(map);
           if (colorMarPedido) ponerColorMar(colorMarPedido);

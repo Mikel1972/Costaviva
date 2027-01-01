@@ -30,3 +30,12 @@ test("lo que enseñaba el modelo externo a la hora de la muestra (indicio, solo 
   assert.equal(hsExterna(serie, { camara: "x", t: 0 }), null);
   assert.equal(hsExterna(null, { camara: "c", t: 0 }), null);
 });
+
+test("benchmark por conjunto de verdad: solo agregados", async () => {
+  const { tablaConjuntos, CONJUNTOS } = await import("../scripts/oleaje-reglas/conjuntos.mjs");
+  const ms = [{ origen: "foto", camara: "c", hs: 2, verdad: 1, peso: 5 }, { origen: "camara", camara: "nz-riverton", hs: 1, verdad: 1.2, peso: 1 }];
+  const t = tablaConjuntos(ms, { fisico: [1.1, 1.2], modelo: [2, 1.2] });
+  assert.match(t, /\| Mikel \(fotos\) \| 1 \| 0,1 m · 100 % · 100 % \| 1 m · 0 % · 0 %/);
+  assert.match(t, /Lecturas de cámara sin Riverton \| 0 \|/);
+  assert.equal(t.split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Conjunto")).length, CONJUNTOS.length);
+});
