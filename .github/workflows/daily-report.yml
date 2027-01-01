@@ -942,7 +942,7 @@ jobs:
         # cuadro de mando en tiempo real). Se quitó el paso que lo mandaba;
         # los datos siguen en el Issue "Informe diario" (se edita el cuerpo,
         # lo que NO manda notificaciones) y aquí, en el resumen de la
-        # ejecución. Lo privado que solo iba en el email (por país, embudo,
+        # ejecución. Lo privado que solo iba en el email (por país, altas,
         # buzón, fin de prueba, errores del navegador) NO se publica aquí:
         # el repo es público. functions/informe-diario-email.js sigue
         # existiendo (con X-Cron-Secret) por si el cuadro de mando lo quiere.
