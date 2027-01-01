@@ -133,3 +133,12 @@ insert into rls_prueba.valor (tabla, columna, expr) values
   ('public.push_suscripciones', 'p256dh', $$repeat('{lado}', 65)$$),
   ('public.push_suscripciones', 'auth', $$repeat('{lado}', 22)$$),
   ('public.push_suscripciones', 'plataforma', $$'otro'$$);
+-- Muro del grupo con reacciones (2027-01-01, 20270101120000_reacciones_grupo.sql):
+-- los miembros de un grupo ven las reacciones de su grupo a las capturas que
+-- siguen compartidas en él (captura_visible_en_grupo); cada uno crea y quita
+-- solo la suya; nadie las cambia; anon nada. A y B están cada uno en su
+-- grupo, así que no hay nada compartido a propósito que declarar: si A ve una
+-- reacción de B, es un fallo. Se siembra compartiendo capturas para que A
+-- vea las suyas y la prueba de «A no ve las de B» tenga sentido.
+insert into rls_prueba.valor (tabla, columna, expr) values
+  ('public.miembros_grupo', 'compartir_capturas', $$true$$);
