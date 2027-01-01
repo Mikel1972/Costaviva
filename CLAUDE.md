@@ -11612,6 +11612,27 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
   hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
   guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
 
+## Ola que rompe: acierto a ±0,3 m, ruido de la verdad y «lo que ves en Windy» (2027-01-01)
+
+- **±0,3 m** (Mikel: «0,3 es suficiente») al lado de ±0,5 m en todo:
+  `metricas` (`ok03`), tablas de BENCHMARK.md (cada celda: error · sesgo ·
+  % ≤ 0,5 m · % ≤ 0,3 m), previsión por plazo, `fiabilidad-diaria.json`
+  (`fiabilidad_03`, `fiabilidad_tradicional_03`, misma ventana de 7 días) y
+  RESUMEN.md. `MARGEN_ESTRICTO_M` en modelo.mjs.
+- **Ruido de la verdad** (`ruidoVerdad`): pares de medidas de la misma cámara
+  con ≤ 1 h entre ellas (cámara-cámara separadas ≥ 10 min, cámara-etiqueta,
+  etiquetas de origen distinto). Una lectura que repite exactamente la
+  anterior no cuenta (Riverton repetía la cifra horas). Tabla en BENCHMARK.md:
+  ningún modelo puede coincidir con la verdad más que ella consigo misma.
+- **Modelos de Windy/Windguru como indicio**: `modelos-externos.yml` (diario,
+  sin IA ni clave) guarda la Hs de NOAA WaveWatch III («GFS Wave») por el
+  ERDDAP de PacIOOS en la celda de mar de cada cámara y su previsión a 72 h
+  (`scripts/modelos-externos/ww3.mjs` → `datos-robots/modelos-externos/`).
+  Columna «Lo que ves en Windy/Windguru» en BENCHMARK.md y su previsión por
+  plazo. Nunca entra en la física. Open-Meteo, nunca; ECMWF WAM y DWD
+  EWAM/GWAM (CC BY 4.0) pendientes de un lector de GRIB2. Licencias:
+  `datos-robots/fuentes/LICENCIAS.md` (registro: fuente nueva = fila nueva).
+
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 
 Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
