@@ -35,10 +35,14 @@ select json_build_object(
      where u.raw_app_meta_data ->> 'baja_novedades' ~ '^\d{4}-\d{2}-\d{2}'
        and e.value ~ '^\d{4}-\d{2}-\d{2}'
        and left(e.value, 19) > left(u.raw_app_meta_data ->> 'baja_novedades', 19)),
-  -- Stripe: una suscripción "activa" cuyo periodo acabó hace más de 3 días
-  -- es que el webhook no recibió (o no procesó) la renovación o la baja.
+  -- Stripe: una suscripción de Stripe "activa" cuyo periodo acabó hace más
+  -- de 3 días es que el webhook no recibió (o no procesó) la renovación o
+  -- la baja. Las de Bizum (pago único anual, sin stripe_subscription_id) se
+  -- quedan en 'active' al caducar a propósito: mi_estado_suscripcion() las
+  -- trata como caducadas por la fecha (v_bizum_caducado).
   'suscripcion_activa_caducada', (select count(*) from public.suscripciones
      where estado in ('active', 'trialing')
+       and stripe_subscription_id is not null
        and periodo_actual_fin < now() - interval '3 days'),
   -- Grupos (informativo: puede pasar si el último miembro se va): un grupo
   -- sin ningún miembro no lo ve nadie (la RLS deja verlo solo a sus
