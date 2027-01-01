@@ -795,6 +795,21 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
   `test/spot-gratis-reenvio-mikel.test.js`.
 
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
+
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (30 s, 30 fps,
+1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
+`20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
+kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+costa / barco / buceando, tres tarjetas, «Donde tú vayas. No donde te digan»
+(puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
+«menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
+- El acierto sale de `datos-robots/oleaje-reglas/fiabilidad-diaria.json`
+  (2027-01-01, ventana de 7 días: 82 frente a 16, n=122; ±0,5 m en costa).
+  Si se reutiliza otro día, se vuelve a mirar ese fichero: el número cambia.
+- Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
+  y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
+
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
 `scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
