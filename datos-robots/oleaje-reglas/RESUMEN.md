@@ -2,12 +2,14 @@
 
 Sin IA. Lo escribe aprender-ola-rompiente.yml cada domingo.
 
-- Observaciones de verdad: 1108 (primera pasada: 1095).
+- Observaciones de verdad: 1111 (primera pasada: 1095).
 - Error fuera de muestra (etiquetas): 0.308 m (primera pasada: 0.308 m).
 - Fiabilidad de un punto sin cámara (pequeño/mediano/grande): 87 / 69 / 55 %.
-- Cierre costa ↔ boyas: 93 %; sin explicar: 42.
+- Acierto fuera de muestra (etiquetas): 83 % a ±0,5 m y 64 % a ±0,3 m (modelo tal cual: 31 % y 18 %).
+- Ruido de la verdad: dos medidas de la misma orilla en ≤ 1 h coinciden a ±0,3 m el 7 % (cámara-etiqueta) y el 79 % (cámara-cámara).
+- Cierre costa ↔ boyas: 92 %; sin explicar: 42.
 - Aprendido esta semana: 15 correcciones por sector aceptadas, 4 descartadas.
-- Reglas fijas que quedan en el camino de la ola: 7 (techo_por_tamano, techo_fuera_calibracion, camaras_sin_techo, guarda_calibracion, cociente_camara_pocos_datos, cociente_camara, abrigo_estatico).
+- Reglas fijas que quedan en el camino de la ola: 8 (techo_por_tamano, techo_fuera_calibracion, camaras_sin_techo, guarda_calibracion, cociente_camara_pocos_datos, cociente_camara, recorte_vecinos, abrigo_estatico).
 - Desacuerdos escalados: 0.
 
 ## Razonamientos recientes que no cierran

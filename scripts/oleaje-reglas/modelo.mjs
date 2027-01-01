@@ -26,6 +26,10 @@ export const TOLERANCIA_MIN = 45;
 export const FOLDS = 5;
 export const PRIOR_N = 15; // muestras «equivalentes» del global en cada tramo
 export const MARGEN_OK_M = 0.5;
+// Acierto estricto (Mikel, 2027-01-01: «¿podemos bajarlo a 0,2?» y luego «0,3 es suficiente»): se enseña al
+// lado del de ±0,5 m, con el ruido de la propia «verdad» (ruidoVerdad) para
+// saber si 0,3 m está por debajo de lo que se puede medir.
+export const MARGEN_ESTRICTO_M = 0.3;
 
 const ln = Math.log;
 
@@ -140,13 +144,15 @@ export function prediccionesCruzadas(ms, expo, folds = FOLDS, { soloGlobal = fal
 }
 
 export function metricas(filas) {
-  let w = 0, sa = 0, sb = 0, ok = 0;
+  let w = 0, sa = 0, sb = 0, ok = 0, ok03 = 0;
   for (const { pred, verdad, peso } of filas) {
     if (!Number.isFinite(pred)) continue;
     const e = pred - verdad;
-    w += peso; sa += peso * Math.abs(e); sb += peso * e; if (Math.abs(e) <= MARGEN_OK_M) ok += peso;
+    w += peso; sa += peso * Math.abs(e); sb += peso * e;
+    if (Math.abs(e) <= MARGEN_OK_M + 1e-9) ok += peso;
+    if (Math.abs(e) <= MARGEN_ESTRICTO_M + 1e-9) ok03 += peso;
   }
-  return w ? { n: filas.filter((f) => Number.isFinite(f.pred)).length, mae: +(sa / w).toFixed(2), sesgo: +(sb / w).toFixed(2), ok: Math.round((100 * ok) / w) } : null;
+  return w ? { n: filas.filter((f) => Number.isFinite(f.pred)).length, mae: +(sa / w).toFixed(2), sesgo: +(sb / w).toFixed(2), ok: Math.round((100 * ok) / w), ok03: Math.round((100 * ok03) / w) } : null;
 }
 
 // metodos: { nombre: array de predicciones alineado con ms }.
@@ -166,12 +172,12 @@ export function benchmark(ms, metodos, { solo = null } = {}) {
   return out;
 }
 
-const NOMBRES = { modelo: "Modelo tal cual (apps)", boya: "Boya costera", app: "Costaviva hasta hoy", fisico: "Costaviva física (nuevo)", sinCamara: "Física sin su cámara" };
-const celda = (r) => (r ? `${String(r.mae).replace(".", ",")} m · ${r.sesgo > 0 ? "+" : ""}${String(r.sesgo).replace(".", ",")} · ${r.ok} %` : "—");
+const NOMBRES = { modelo: "Modelo tal cual (apps)", boya: "Boya costera", app: "Costaviva hasta hoy", fisico: "Costaviva física (nuevo)", sinCamara: "Física sin su cámara", ww3: "Lo que ves en Windy/Windguru (modelo GFS Wave / WW3 de NOAA)" };
+const celda = (r) => (r ? `${String(r.mae).replace(".", ",")} m · ${r.sesgo > 0 ? "+" : ""}${String(r.sesgo).replace(".", ",")} · ${r.ok} % · ${r.ok03} %` : "—");
 
 export function benchmarkMd(titulo, b, nMuestras, nota = "") {
   const met = Object.keys(b.general.todas);
-  const L = [`## ${titulo}`, "", nota, "", "Cada celda: error medio absoluto · sesgo · % con error ≤ 0,5 m.", "",
+  const L = [`## ${titulo}`, "", nota, "", "Cada celda: error medio absoluto · sesgo · % con error ≤ 0,5 m · % con error ≤ 0,3 m.", "",
     `| Mar | ${met.map((m) => NOMBRES[m] || m).join(" | ")} |`, `|---|${met.map(() => "---").join("|")}|`];
   const TAM = { todas: `Todo (${nMuestras})`, pequeno: "Pequeño (< 1,5 m fuera)", medio: "Mediano (1,5–3 m)", grande: "Grande (≥ 3 m)" };
   for (const [g, fila] of Object.entries(b.general)) L.push(`| ${TAM[g]} | ${met.map((m) => celda(fila[m])).join(" | ")} |`);
@@ -189,7 +195,7 @@ export function fiabilidadDiaria(ms, pred, base, { solo = (m) => m.origen !== "c
   const porDia = new Map();
   ms.forEach((m, i) => { if (solo(m) && Number.isFinite(pred[i]) && Number.isFinite(base[i])) (porDia.get(m.dia) || porDia.set(m.dia, []).get(m.dia)).push(i); });
   const dias = [...porDia.keys()].sort();
-  const pct = (idx, p) => { const w = idx.reduce((s, i) => s + ms[i].peso, 0); return w ? Math.round((100 * idx.reduce((s, i) => s + (Math.abs(p[i] - ms[i].verdad) <= MARGEN_OK_M ? ms[i].peso : 0), 0)) / w) : null; };
+  const pct = (idx, p, margen = MARGEN_OK_M) => { const w = idx.reduce((s, i) => s + ms[i].peso, 0); return w ? Math.round((100 * idx.reduce((s, i) => s + (Math.abs(p[i] - ms[i].verdad) <= margen + 1e-9 ? ms[i].peso : 0), 0)) / w) : null; };
   return dias.map((d) => {
     let idx = porDia.get(d), ventana = 1;
     if (idx.length < MIN_DIA) {
@@ -197,7 +203,7 @@ export function fiabilidadDiaria(ms, pred, base, { solo = (m) => m.origen !== "c
       idx = dias.filter((x) => Date.parse(x) <= t && Date.parse(x) > t - 7 * 86400e3).flatMap((x) => porDia.get(x));
       ventana = 7;
     }
-    return { fecha: d, fiabilidad: pct(idx, pred), fiabilidad_tradicional: pct(idx, base), n: idx.length, ventana_dias: ventana };
+    return { fecha: d, fiabilidad: pct(idx, pred), fiabilidad_tradicional: pct(idx, base), fiabilidad_03: pct(idx, pred, MARGEN_ESTRICTO_M), fiabilidad_tradicional_03: pct(idx, base, MARGEN_ESTRICTO_M), n: idx.length, ventana_dias: ventana };
   });
 }
 
@@ -232,10 +238,73 @@ export function puntuarPrevision(pronosticos, ms, parDe, expoDe) {
   return out;
 }
 
-export function previsionMd(p) {
-  const c = (r) => (r ? `${String(r.mae).replace(".", ",")} m · ${r.ok} % (n=${r.n})` : "—");
-  return ["## Previsión por plazo (lo dicho frente a lo visto después)", "",
-    "Los pronósticos archivados llevan el mar de fuera previsto desde el 2027-01-01: la tabla se llena sola con los días.", "",
-    "| Plazo | Modelo tal cual | Costaviva antes (coeficiente) | Física |", "|---|---|---|---|",
+export function previsionMd(p, titulo = "Previsión por plazo (lo dicho frente a lo visto después)", tradicional = "Modelo tal cual", fisica = "Física") {
+  const c = (r) => (r ? `${String(r.mae).replace(".", ",")} m · ${r.ok} % · ${r.ok03} % (n=${r.n})` : "—");
+  return [`## ${titulo}`, "",
+    "Los pronósticos archivados llevan el mar de fuera previsto desde el 2027-01-01: la tabla se llena sola con los días. Cada celda: error medio · % ≤ 0,5 m · % ≤ 0,3 m.", "",
+    `| Plazo | ${tradicional} | Costaviva antes (coeficiente) | ${fisica} |`, "|---|---|---|---|",
     ...Object.entries(p).map(([k, r]) => `| ${k} | ${c(r.tradicional)} | ${c(r.antes)} | ${c(r.fisico)} |`), ""].join("\n");
+}
+
+// RUIDO DE LA «VERDAD»: cuánto discrepan entre sí dos medidas de la orilla de
+// la misma cámara con ≤ VENTANA_RUIDO_MIN de diferencia (el mar apenas cambia
+// en ese rato). Tres pares: cámara-cámara (repetibilidad de la lectura),
+// cámara-etiqueta y etiqueta-etiqueta (dos personas o fotos). Ningún modelo
+// puede acertar contra esa verdad más de lo que la verdad coincide consigo
+// misma: si el % ≤ 0,3 m entre pares es bajo, 0,3 m está por debajo del ruido.
+export const VENTANA_RUIDO_MIN = 60;
+export const MIN_SEPARACION_MIN = 10;
+export function ruidoVerdad(ms, ventanaMin = VENTANA_RUIDO_MIN) {
+  const porCam = new Map();
+  for (const m of ms) if (Number.isFinite(m.verdad) && Number.isFinite(m.t)) (porCam.get(m.camara) || porCam.set(m.camara, []).get(m.camara)).push(m);
+  const pares = { camara_camara: [], camara_etiqueta: [], etiqueta_etiqueta: [] };
+  for (const l0 of porCam.values()) {
+    l0.sort((a, b) => a.t - b.t);
+    // Una lectura de cámara que repite EXACTAMENTE la anterior (Riverton
+    // repitió la misma cifra horas) no es una medida nueva: cuenta una vez.
+    const ultima = {};
+    const l = l0.filter((m) => { const k = m.origen === "camara" ? "camara" : null; if (!k) return true; const rep = ultima[k] === m.verdad; ultima[k] = m.verdad; return !rep; });
+    for (let i = 0; i < l.length; i++) {
+      // Cada medida con la siguiente de cada clase dentro de la ventana (sin repetir pares).
+      const vistos = new Set();
+      for (let j = i + 1; j < l.length && l[j].t - l[i].t <= ventanaMin * 60e3; j++) {
+        const a = l[i].origen === "camara", b = l[j].origen === "camara";
+        const clase = a && b ? "camara_camara" : a || b ? "camara_etiqueta" : "etiqueta_etiqueta";
+        // Medidas independientes: dos lecturas de cámara separadas al menos
+        // MIN_SEPARACION_MIN (no la misma pasada) y dos etiquetas de origen
+        // distinto (Mikel con IA, no la misma etiqueta dos veces).
+        if (clase === "camara_camara" && l[j].t - l[i].t < MIN_SEPARACION_MIN * 60e3) continue;
+        if (clase === "etiqueta_etiqueta" && (l[i].origen === l[j].origen || l[i].origen.startsWith("claude") && l[j].origen.startsWith("claude"))) continue;
+        if (vistos.has(clase)) continue;
+        vistos.add(clase);
+        pares[clase].push(Math.abs(l[i].verdad - l[j].verdad));
+      }
+    }
+  }
+  const out = {};
+  for (const [k, d] of Object.entries(pares)) {
+    if (!d.length) { out[k] = null; continue; }
+    const o = [...d].sort((x, y) => x - y);
+    const med = o[Math.floor(o.length / 2)];
+    out[k] = {
+      n: d.length,
+      dif_media: +(d.reduce((s, x) => s + x, 0) / d.length).toFixed(2),
+      dif_mediana: +med.toFixed(2),
+      // Error de UNA medida: dos independientes, la diferencia tiene √2 veces
+      // su sigma, y en una normal la media de |d| es 0,798·σd.
+      sigma_medida: +(d.reduce((s, x) => s + x, 0) / d.length / 0.798 / Math.SQRT2).toFixed(2),
+      ok: Math.round((100 * d.filter((x) => x <= MARGEN_OK_M + 1e-9).length) / d.length),
+      ok03: Math.round((100 * d.filter((x) => x <= MARGEN_ESTRICTO_M + 1e-9).length) / d.length),
+    };
+  }
+  return out;
+}
+
+export function ruidoMd(r) {
+  const N = { camara_camara: "Cámara con cámara (misma cámara, ≤ 1 h)", camara_etiqueta: "Cámara con etiqueta (Mikel o IA, ≤ 1 h)", etiqueta_etiqueta: "Etiqueta con etiqueta (≤ 1 h)" };
+  const c = (x) => String(x).replace(".", ",");
+  return ["## Ruido de la propia verdad", "",
+    "Dos medidas de la misma orilla con menos de una hora entre ellas: cuánto discrepan. Ningún modelo puede coincidir con la verdad más de lo que la verdad coincide consigo misma.", "",
+    "| Pares | n | diferencia media | mediana | error de una medida (σ) | % ≤ 0,5 m | % ≤ 0,3 m |", "|---|---|---|---|---|---|---|",
+    ...Object.entries(r).map(([k, v]) => (v ? `| ${N[k]} | ${v.n} | ${c(v.dif_media)} m | ${c(v.dif_mediana)} m | ${c(v.sigma_medida)} m | ${v.ok} % | ${v.ok03} % |` : `| ${N[k]} | 0 | — | — | — | — | — |`)), ""].join("\n");
 }

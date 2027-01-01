@@ -24,7 +24,7 @@ import { olaRompiente, sectorDir } from "../../functions/_lib/ola-rompiente.js";
 import { razonar, persistencia, cierreDiario, correccionesSector, traza } from "./cierre.mjs";
 import { resolverDesacuerdo } from "../../functions/_lib/algoritmo/modulos.js";
 import { spotsConCoef, tamanoDiario, reglasFijasVigentes, contarParametros, contarParametrosCoefCosta } from "./tamano.mjs";
-import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M, fiabilidadDiaria, puntuarPrevision, previsionMd } from "./modelo.mjs";
+import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M, fiabilidadDiaria, puntuarPrevision, previsionMd, ruidoVerdad, ruidoMd } from "./modelo.mjs";
 import { tamanoMar } from "../../functions/_lib/coef-costa.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -58,7 +58,7 @@ export function etiquetasDeSupabase(filas) {
   return out;
 }
 
-async function leerSupabase() {
+export async function leerSupabase() {
   const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!clave) return null;
   const filas = [];
@@ -84,13 +84,24 @@ export function prediccionApp(m) {
   return m.hs * (techo ?? 1);
 }
 
-export function evaluar(ms) {
+// «Lo que ves en Windy/Windguru»: Hs de cada modelo externo a la hora de la
+// muestra (indicio: solo se mide, nunca entra en la física).
+export function hsExterna(serie, m) {
+  const c = serie?.camaras?.[m.camara];
+  if (!c?.t0 || !Array.isArray(c.hs)) return null;
+  const k = Math.round((m.t - Date.parse(c.t0)) / 3600e3);
+  const v = c.hs[k];
+  return k >= 0 && Number.isFinite(v) ? v : null;
+}
+
+export function evaluar(ms, { externos = {} } = {}) {
   const metodos = {
     modelo: ms.map((m) => m.hsModelo ?? m.hs),
     boya: ms.map((m) => m.hsBoya),
     app: ms.map(prediccionApp),
     fisico: prediccionesCruzadas(ms, expoDeMuestra),
     sinCamara: prediccionesCruzadas(ms, expoDeMuestra, undefined, { soloGlobal: true }),
+    ...Object.fromEntries(Object.entries(externos).map(([k, serie]) => [k, ms.map((m) => hsExterna(serie, m))])),
   };
   return { metodos, etiquetas: benchmark(ms, metodos, { solo: (m) => m.origen !== "camara" }), camaras: benchmark(ms, metodos, { solo: (m) => m.origen === "camara" }) };
 }
@@ -195,7 +206,7 @@ export function bucleAutonomo(ms, pred, par, ahora = new Date().toISOString()) {
 export const MIN_CASOS_COMITE = 8;
 
 // RESUMEN.md (autoauditoría semanal): qué sabe, cuánto acierta, qué aprendió.
-export function resumenSemanal({ ahora, bucle, reglas, tamano }) {
+export function resumenSemanal({ ahora, bucle, reglas, tamano, ruido = null }) {
   const h = tamano || [];
   const pri = h[0], ult = h.at(-1);
   const L = [`# Autoauditoría semanal del algoritmo de la ola (${ahora.slice(0, 10)})`, "",
@@ -203,6 +214,8 @@ export function resumenSemanal({ ahora, bucle, reglas, tamano }) {
     `- Observaciones de verdad: ${ult?.n ?? "—"} (primera pasada: ${pri?.n ?? "—"}).`,
     `- Error fuera de muestra (etiquetas): ${ult?.errorFisico ?? "—"} m (primera pasada: ${pri?.errorFisico ?? "—"} m).`,
     `- Fiabilidad de un punto sin cámara (pequeño/mediano/grande): ${["pequeno", "medio", "grande"].map((t) => ult?.fiabilidadGlobal?.[t] ?? "—").join(" / ")} %.`,
+    `- Acierto fuera de muestra (etiquetas): ${ult?.etiquetasFisico?.ok ?? "—"} % a ±0,5 m y ${ult?.etiquetasFisico?.ok03 ?? "—"} % a ±0,3 m (modelo tal cual: ${ult?.etiquetasModelo?.ok ?? "—"} % y ${ult?.etiquetasModelo?.ok03 ?? "—"} %).`,
+    `- Ruido de la verdad: dos medidas de la misma orilla en ≤ 1 h coinciden a ±0,3 m el ${ruido?.camara_etiqueta?.ok03 ?? "—"} % (cámara-etiqueta) y el ${ruido?.camara_camara?.ok03 ?? "—"} % (cámara-cámara).`,
     `- Cierre costa ↔ boyas: ${bucle.resumen.cierre_pct ?? "—"} %; sin explicar: ${bucle.resumen.abiertas}.`,
     `- Aprendido esta semana: ${bucle.correcciones.aplicadas.length} correcciones por sector aceptadas, ${bucle.correcciones.descartadas.length} descartadas.`,
     `- Reglas fijas que quedan en el camino de la ola: ${reglas.length}${reglas.length ? ` (${reglas.map((r) => r.id).join(", ")})` : ""}.`,
@@ -212,15 +225,26 @@ export function resumenSemanal({ ahora, bucle, reglas, tamano }) {
   return L.join("\n");
 }
 
-async function main() {
-  const ahora = new Date().toISOString();
+// Todas las muestras (lecturas de cámara y etiquetas) con su mar de fuera.
+export async function cargarMuestras() {
   const historial = leerJsonl(join(DIR_CAM, "espuma.jsonl"));
   let supa = null;
   try { supa = await leerSupabase(); } catch (e) { console.log(`::warning::Etiquetas de Supabase no disponibles: ${e.message}`); }
   const etq = [...etiquetasClaude(leerJsonl(join(DIR_CAM, "etiquetas-claude.jsonl"))), ...etiquetasDeSupabase(supa || [])];
   const ms = muestras(historial, etq, centroBanda, (id) => BANDAS_OLA.find((b) => b.id === id) || null);
+  ms.conSupabase = !!supa;
+  return ms;
+}
+
+async function main() {
+  const ahora = new Date().toISOString();
+  const ms = await cargarMuestras();
+  const supa = ms.conSupabase;
+  const historial = leerJsonl(join(DIR_CAM, "espuma.jsonl"));
   const nEtq = ms.filter((m) => m.origen !== "camara").length;
-  const { etiquetas, camaras, metodos } = evaluar(ms);
+  const fWw3 = join(RAIZ, "datos-robots", "modelos-externos", "ww3-serie.json");
+  const externos = existsSync(fWw3) ? { ww3: JSON.parse(readFileSync(fWw3, "utf8")) } : {};
+  const { etiquetas, camaras, metodos } = evaluar(ms, { externos });
   const par = ajustar(ms, expoDeMuestra);
   anotarTramos(par, ms, metodos);
   const bucle = bucleAutonomo(ms, metodos.fisico, par, ahora);
@@ -229,7 +253,11 @@ async function main() {
   anotarTramos(par, ms, { ...metodos, fisico: bucle.predCorregida });
   const dirP = join(DIR_CAM, "pronosticos");
   const pronosticos = existsSync(dirP) ? readdirSync(dirP).filter((n) => n.endsWith(".json")).map((n) => { try { return JSON.parse(readFileSync(join(dirP, n), "utf8")); } catch { return null; } }).filter(Boolean) : [];
+  const ruido = ruidoVerdad(ms);
   const prevision = puntuarPrevision(pronosticos, ms, (m) => par.tramos[m.camara] || par.global, expoDeMuestra);
+  const dirW = join(RAIZ, "datos-robots", "modelos-externos", "ww3-previsiones");
+  const prevWw3 = existsSync(dirW) ? readdirSync(dirW).filter((n) => n.endsWith(".json")).map((n) => { try { return JSON.parse(readFileSync(join(dirW, n), "utf8")); } catch { return null; } }).filter(Boolean) : [];
+  const previsionWw3 = puntuarPrevision(prevWw3, ms, (m) => par.tramos[m.camara] || par.global, expoDeMuestra);
   const md = [`# Benchmark de la ola en la orilla (${ahora.slice(0, 10)})`, "",
     "Robot aprender-ola-rompiente.yml, sin IA. «Costaviva física» se mide fuera de muestra (validación cruzada por días).",
     supa ? "" : "\n> Sin las etiquetas de Mikel ni de los usuarios (falta SUPABASE_SERVICE_ROLE_KEY): solo etiquetas de Claude y lecturas de cámara.\n",
@@ -239,7 +267,7 @@ async function main() {
     "| Tramo | K | hb (m) | sigma | n | días | fiabilidad (peq/med/gra) | se usa |", "|---|---|---|---|---|---|---|---|",
     ...Object.entries(par.tramos).sort().map(([c, p]) => `| ${c} | ${p.K} | ${p.hb} | ${p.sigma} | ${p.n} | ${p.dias} | ${["pequeno", "medio", "grande"].map((t) => p.fiabilidad?.[t] ?? "—").join(" / ")} % | ${p.usar === "fisico" ? "física" : "coeficiente de costa"} |`),
     "", `Fiabilidad global (puntos sin cámara): ${["pequeno", "medio", "grande"].map((t) => par.global.fiabilidad?.[t] ?? "—").join(" / ")} %.`, "",
-    bucle.md, previsionMd(prevision)].join("\n");
+    bucle.md, previsionMd(prevision), previsionMd(previsionWw3, "Previsión por plazo del modelo WW3 (GFS Wave, lo que ves en Windy/Windguru)", "WW3 tal cual", "Física con el mar de WW3"), ruidoMd(ruido)].join("\n");
   console.log(md);
   if (!supa && !process.argv.includes("--forzar")) return;
   // Guarda contra saltos (sin reglas de valor, solo de seguridad): los
@@ -250,7 +278,7 @@ async function main() {
   const d = decidirCambio(ms, metodos.fisico, historialB);
   console.log(`\nÚltima subida: ${d.errorVigente ?? "—"} m · hoy (fuera de muestra): ${d.errorNuevo} m → ${d.cambiar ? "se suben los nuevos" : "se quedan los vigentes"}`);
   mkdirSync(DIR, { recursive: true });
-  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, errorFisico: d.errorNuevo, subido: d.cambiar, correcciones: { aplicadas: d.cambiar ? bucle.correcciones.aplicadas.length : 0, descartadas: bucle.correcciones.descartadas.length + (d.cambiar ? 0 : bucle.correcciones.aplicadas.length) }, cierre: bucle.resumen, prevision: Object.fromEntries(Object.entries(prevision).map(([k, r]) => [k, { fisico: r.fisico, tradicional: r.tradicional }])), fiabilidadGlobal: par.global.fiabilidad, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
+  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, errorFisico: d.errorNuevo, subido: d.cambiar, correcciones: { aplicadas: d.cambiar ? bucle.correcciones.aplicadas.length : 0, descartadas: bucle.correcciones.descartadas.length + (d.cambiar ? 0 : bucle.correcciones.aplicadas.length) }, cierre: bucle.resumen, prevision: Object.fromEntries(Object.entries(prevision).map(([k, r]) => [k, { fisico: r.fisico, tradicional: r.tradicional }])), fiabilidadGlobal: par.global.fiabilidad, etiquetasFisico: etiquetas.general.todas.fisico, etiquetasModelo: etiquetas.general.todas.modelo, ruido, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
   writeFileSync(join(DIR, "BENCHMARK.md"), md);
   // Serie para el cuadro de mando (objetivo 90 %): desde el primer día con datos.
   writeFileSync(join(DIR, "fiabilidad-diaria.json"), JSON.stringify(fiabilidadDiaria(ms, metodos.fisico, metodos.modelo), null, 0).replace(/\},\{/g, "},\n{") + "\n");
@@ -267,7 +295,7 @@ async function main() {
   writeFileSync(join(DIR, "razonamiento.jsonl"), bucle.casos.filter((r) => r.fecha >= desde14).map((r) => JSON.stringify({ ...r, traza: traza(r) })).join("\n") + "\n");
   mkdirSync(join(RAIZ, "datos-robots", "algoritmo"), { recursive: true });
   writeFileSync(join(RAIZ, "datos-robots", "algoritmo", "desacuerdos.json"), JSON.stringify(bucle.desacuerdos, null, 1) + "\n");
-  writeFileSync(join(DIR, "RESUMEN.md"), resumenSemanal({ ahora, md, bucle, reglas, tamano: leerJsonl(join(DIR, "historial-benchmark.jsonl")) }));
+  writeFileSync(join(DIR, "RESUMEN.md"), resumenSemanal({ ahora, md, bucle, reglas, ruido, tamano: leerJsonl(join(DIR, "historial-benchmark.jsonl")) }));
   if (!d.cambiar) { console.log("::warning::Los parámetros nuevos empeoran el error fuera de muestra: se quedan los vigentes."); return; }
   writeFileSync(FICHERO_DATOS, `// Generado por scripts/oleaje-reglas/aprender.mjs. No editar a mano.\nexport default ${JSON.stringify({ generado: ahora, global: par.global, tramos: par.tramos })};\n`);
 }

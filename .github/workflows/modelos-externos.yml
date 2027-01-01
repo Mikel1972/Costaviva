@@ -1,0 +1,42 @@
+name: Modelos externos (lo que ves en Windy/Windguru)
+
+# Sin IA, sin clave y sin API de pago. Cada día guarda, para cada cámara, la
+# Hs del modelo NOAA WaveWatch III (la capa «GFS Wave» de Windy/Windguru) en
+# su celda de mar más cercana y su previsión a 72 h
+# (scripts/modelos-externos/ww3.mjs → datos-robots/modelos-externos/), para que
+# aprender-ola-rompiente.yml los compare con nuestra física en BENCHMARK.md.
+# Indicio: nunca entra en la física. Open-Meteo, nunca (regla de Mikel).
+# Fuente y licencia: datos-robots/fuentes/LICENCIAS.md. ~1 min al día.
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modelos-externos
+  cancel-in-progress: false
+
+jobs:
+  recoger:
+    if: vars.AUTOMATION_PAUSED != 'true' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Recoger WW3
+        run: node scripts/modelos-externos/ww3.mjs
+      - name: Guardar en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/modelos-externos
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Modelos externos: WW3 del día [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          echo "::warning::No se pudo subir"; exit 1
