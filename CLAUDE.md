@@ -1788,7 +1788,12 @@ apunta en `reels-serie-estado.json` y no se vuelve a pedir. Con
 `SUPABASE_SERVICE_ROLE_KEY`, una línea por hora en
 `datos-robots/marketing/embudo-horario/AAAA-MM.jsonl`: acumulados del día de
 Madrid de empieza, paso_cta, paso_alta_enlace, paso_alta_google y vacia (total
-y por fuente) y altas del día (`auth.users`). Token caducado o límite de Meta:
+y por fuente), solo visitas anónimas. Las altas del día y el total de usuarios
+(`auth.users`) **no van al repo** (es público; Mikel, 2027-01-01): `serie.mjs`
+los deja en `EMBUDO_PRIVADO` (`$RUNNER_TEMP`) y `reels-serie.yml` los añade a
+`Mikel1972/comun` (privado) `kpis/costaviva/embudo-horario/AAAA-MM.jsonl` con
+`APRENDIZAJE_TOKEN` (sin él, aviso y se sigue); nunca al log. Las líneas
+antiguas del repo se limpiaron (el historial de git no se reescribe). Token caducado o límite de Meta:
 aviso y se salta esa cuenta, nunca rojo por un reel. No toca `metricas.mjs`
 (hitos h24/h72). Test: `test/reels-serie.test.js`. Los gráficos, después.
 
@@ -12002,7 +12007,7 @@ deducir (cuántas personas usan una función, porcentajes sobre usuarios).
 - `test/sin-recuentos-publicos.test.js` falla si un fichero versionado fuera de
   `kpis/` lleva claves de recuento de usuarios (`usuarios_activos`,
   `usuarios_total`, `perfiles_con_mas_de_7_dias`, `altas_7d`…) o si vuelve la
-  ruta `datos-robots/patrones-uso`. Excepción temporal con motivo:
-  `datos-robots/marketing/embudo-horario/` (`usuarios_total`, lo escribe
-  `reels-serie.yml`, pendiente de su propia PR).
+  ruta `datos-robots/patrones-uso`. Sin excepciones: el embudo horario de
+  `reels-serie.yml` ya no lleva `altas_dia` ni `usuarios_total` (van a comun,
+  `kpis/costaviva/embudo-horario/`), y el test lo comprueba.
 
