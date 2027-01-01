@@ -11355,9 +11355,10 @@ aquí» y previsión por plazo).
   (`historial-benchmark.jsonl`), se quedan los vigentes. Pérdida con bandas:
   una etiqueta «más de 3 m» no castiga lo que pasa de 3 m (su centro, 3,5 m,
   no es un techo) y «menos de 0,5 m» lo que queda por debajo.
-- **/prevision**: física en los spots SIN cámara y sin abrigo estático
-  (`orillaEstimada: true`, antes enseñaban el mar abierto como si rompiera
-  eso) y en los de cámara cuyo tramo gana en el benchmark (`usar: "fisico"`).
+- **/prevision**: física en los spots SIN cámara (`orillaEstimada: true`,
+  antes enseñaban el mar abierto como si rompiera eso; desde la etapa 2
+  también bahías y puertos) y en los de cámara cuyo tramo gana en el
+  benchmark (`usar: "fisico"`).
   Bloque: `fuenteOrilla: "fisica"`, `orillaBanda` (log-normal, se abre
   0,004/h con el plazo) y `fiabilidad` (% de aciertos ±0,5 m fuera de
   muestra por tamaño de mar). La app dice «🏖 orilla estimada» y
@@ -11397,6 +11398,53 @@ aquí» y previsión por plazo).
   "módulos"|"vicepresidente"|"comité", acuerdo, estado}`) con el nivel
   siguiente. Con un solo módulo aún no hay casos (fichero `[]`).
 - Test: `test/ola-rompiente.test.js`.
+
+## Ola que rompe, etapa 2: cierre bidireccional y bucle autónomo (2027-01-01)
+
+Mikel: «ambas dos patas (costa y boyas) deben atacarse mutuamente… una
+propiedad conmutativa»; «no quiero reglas sino secuencias lógicas»; «la visión
+de la ola debe ser un double check»; «quita todas las reglas fijas».
+
+- **Cierre** (`scripts/oleaje-reglas/cierre.mjs`, sin IA): por cada
+  observación de la orilla, pata A (la física predice la orilla) y pata B
+  (`MODULO_OLA.invertir`: qué Hs de fuera haría falta para ver lo visto).
+  Cierra si A→B→A vuelve a lo medido fuera (boya y modelo) y B→A→B a lo visto,
+  dentro de su incertidumbre (`SIGMA_OBS`, `SIGMA_FUERA`, sigma del tramo;
+  la de B se divide por la elasticidad orilla/fuera). Si no cierra, se
+  comparan hipótesis por inconsistencia total (suma de z²) + coste previo
+  (`PREVIO`): modelo de fuera, boya, observación (barata para una cámara,
+  cara para una etiqueta de Mikel), parámetro del tramo en ese sector (solo si
+  el error se repite con el mismo signo ≥ 70 % en ≥ 8 casos) o el fondo.
+  «Explicada» si gana con margen; si no, «abierta». Traza en palabras
+  (`traza`) en `datos-robots/oleaje-reglas/razonamiento.jsonl` (14 días; solo
+  números y cámaras) y en RESUMEN.md.
+- **Corrección autónoma**: factor por tramo y sector de dirección
+  (`correccionesSector`), encogido hacia 1 con n/(n+10), acotado 0,6–1,6 y
+  aceptado solo si mejora en las dos mitades de días (pares/impares). Va en
+  `tramos[c].sectores` de `ola-rompiente-datos.js` (multiplica K). Con las
+  correcciones se vuelve a decidir `usar` (física o coeficiente) y la
+  fiabilidad de cada tramo.
+- **Comité**: cámaras cuyas lecturas no cierran y apuntan a la imagen (≥ 50 %
+  de ≥ 8) → `resolverDesacuerdo` entre «vision» y «ola_rompiente»; sin
+  hipótesis que se pueda probar aquí, escala a «vicepresidente» en
+  `datos-robots/algoritmo/desacuerdos.json`.
+- **Cámara = contraste**: en los bloques con física, la lectura de la cámara
+  ya NO sustituye a la orilla (`oleaje-camaras.js`): queda en
+  `contrasteCamara {visto, previsto, dentroDeBanda, pocoSegura}` y entra en
+  el cierre. Los cocientes 0,25–3 y 0,6–1,6 solo actúan en el camino del
+  coeficiente.
+- **Reglas fijas quitadas del camino de la física**: abrigo escrito a mano
+  (bahías y puertos van con la exposición de GEBCO: Pasaia, Hondarribia,
+  Getaria…), cocientes de cámara (contraste), techos y guardas del
+  coeficiente de costa (solo los recorre un tramo con `usar: "coef"`).
+  `reglas_fijas` de tamano-diario.json cuenta las que siguen en el código Y
+  en el camino de algún spot (`reglasFijasVigentes`, `camino: "coef"`); el
+  estrechado del rango a 0,3 m es presentación (el centro no cambia; la
+  incertidumbre va en `orillaBanda`) y no cuenta. Cámaras sin tramo (pocas
+  etiquetas) usan la física global.
+- `fiabilidad-diaria.json`: ventana de 7 días si el día tiene < 20 puntos.
+- Meteoalarm (aviso costero Severe el 1/1 en Gipuzkoa, Bizkaia y Cantabria)
+  entrará en la etapa 3 como indicio, nunca como regla.
 
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 

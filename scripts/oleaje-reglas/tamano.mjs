@@ -13,29 +13,38 @@ import { join } from "node:path";
 import { VARIABLES_MODELO } from "../../functions/_lib/ola-rompiente.js";
 
 export const REGLAS_FIJAS = [
-  { id: "techo_por_tamano", fichero: "functions/_lib/coef-costa.js", patron: "export function ordenarPorTamano", motivo: "un mar mayor nunca deja llegar más proporción a la orilla (coeficiente de costa)" },
-  { id: "techo_fuera_calibracion", fichero: "functions/_lib/coef-costa.js", patron: "export function techoOrillaSpot", motivo: "fuera de calibración, orilla ≤ mar abierto × coeficiente de mar mediano" },
-  { id: "camaras_sin_techo", fichero: "functions/_lib/coef-costa.js", patron: "CAMARAS_SIN_TECHO", motivo: "lista a mano de cámaras sin techo" },
-  { id: "guarda_calibracion", fichero: "functions/_lib/coef-costa.js", patron: "MARGEN_HS_CALIBRACION", motivo: "coeficiente solo hasta 1,2 × el mayor mar etiquetado" },
-  { id: "cociente_camara_pocos_datos", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_POCOS_DATOS", motivo: "lectura de cámara con pocos datos acotada a 0,6–1,6 × el modelo" },
-  { id: "cociente_camara", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_MAX", motivo: "lectura de cámara acotada a 0,25–3 × el modelo" },
-  { id: "abrigo_estatico", fichero: "functions/_lib/oleaje-costero.js", patron: "export const ABRIGO_SPOTS", motivo: "coeficientes de abrigo escritos a mano en puertos y bahías" },
-  { id: "margen_rango", fichero: "functions/_lib/oleaje-costero.js", patron: "MARGEN_MAX_OLA_M", motivo: "rango enseñado estrechado a 0,3 m (presentación)" },
+  { id: "techo_por_tamano", camino: "coef", fichero: "functions/_lib/coef-costa.js", patron: "export function ordenarPorTamano", motivo: "un mar mayor nunca deja llegar más proporción a la orilla (coeficiente de costa)" },
+  { id: "techo_fuera_calibracion", camino: "coef", fichero: "functions/_lib/coef-costa.js", patron: "export function techoOrillaSpot", motivo: "fuera de calibración, orilla ≤ mar abierto × coeficiente de mar mediano" },
+  { id: "camaras_sin_techo", camino: "coef", fichero: "functions/_lib/coef-costa.js", patron: "CAMARAS_SIN_TECHO", motivo: "lista a mano de cámaras sin techo" },
+  { id: "guarda_calibracion", camino: "coef", fichero: "functions/_lib/coef-costa.js", patron: "MARGEN_HS_CALIBRACION", motivo: "coeficiente solo hasta 1,2 × el mayor mar etiquetado" },
+  { id: "cociente_camara_pocos_datos", camino: "coef", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_POCOS_DATOS", motivo: "lectura de cámara con pocos datos acotada a 0,6–1,6 × el modelo" },
+  { id: "cociente_camara", camino: "coef", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_MAX", motivo: "lectura de cámara acotada a 0,25–3 × el modelo" },
+  { id: "abrigo_estatico", camino: "coef", fichero: "functions/_lib/oleaje-costero.js", patron: "export const ABRIGO_SPOTS", motivo: "coeficientes de abrigo escritos a mano en puertos y bahías" },
+  // Presentación, no predicción: el centro no cambia y la incertidumbre real
+  // va en orillaBanda (Mikel 2026-11-20: «margen de 0,3 pero no más»). No cuenta.
+  { id: "margen_rango", fichero: "functions/_lib/oleaje-costero.js", patron: "MARGEN_MAX_OLA_M", motivo: "rango enseñado estrechado a 0,3 m", presentacion: true },
 ];
 
-export function reglasFijasVigentes(raiz) {
+// Una regla cuenta si sigue en el código y, si es del camino del coeficiente
+// de costa (camino "coef"), si algún spot lo usa aún (spotsCoef > 0): los
+// spots con la física no pasan por ellas (la cámara es contraste, el abrigo
+// sale de la batimetría).
+export function reglasFijasVigentes(raiz, { spotsCoef = Infinity } = {}) {
   return REGLAS_FIJAS.filter((r) => {
+    if (r.presentacion) return false;
+    if (r.camino === "coef" && !(spotsCoef > 0)) return false;
     const f = join(raiz, r.fichero);
     return existsSync(f) && readFileSync(f, "utf8").includes(r.patron);
   });
 }
+export const spotsConCoef = (datos) => Object.values(datos?.tramos || {}).filter((t) => t.usar === "coef").length;
 
 // Antes del modelo físico la ola salía del coeficiente de costa (coef-costa.js:
 // mar abierto, periodo y dirección; un coeficiente por cámara y tamaño de mar).
 export const FECHA_MODELO_FISICO = "2027-01-01";
 export const VARIABLES_COEF_COSTA = ["hs", "periodo", "dir"];
 export const contarParametrosCoefCosta = (m) => Object.values(m?.camaras || {}).reduce((s, c) => s + Object.values(c.tamanos || {}).filter((t) => t?.n > 0).length, 0);
-export const contarParametros = (datos) => (datos?.global ? 3 + 3 * Object.keys(datos.tramos || {}).length : 0);
+export const contarParametros = (datos) => (datos?.global ? 3 + Object.values(datos.tramos || {}).reduce((n, t) => n + 3 + Object.keys(t.sectores || {}).length, 0) : 0);
 
 // historial: filas de espuma.jsonl; ms: muestras de verdad (modelo.mjs).
 // pred: predicción fuera de muestra alineada con ms (error y acierto del día);
@@ -72,7 +81,7 @@ export function tamanoDiario(historial, ms, { puntos, parametros, parametrosAnte
     if (m.hs >= 3) { x.wg += m.peso; if (e <= 0.5) x.ok += m.peso; }
     errDia.set(m.dia, x);
   });
-  const pasadasDia = (d, subido) => (pasadas || []).filter((p) => String(p.fecha).slice(0, 10) === d && p.subido === subido).length;
+  const pasadasDia = (d, subido) => (pasadas || []).filter((p) => String(p.fecha).slice(0, 10) === d).reduce((n, p) => n + (p.correcciones ? (subido ? p.correcciones.aplicadas : p.correcciones.descartadas) : p.subido === subido ? 1 : 0), 0);
   return dias.map((d) => {
     acumulado += obsPorDia.get(d) || 0;
     for (const c of porDia.get(d).camaras) camarasVistas.add(c);

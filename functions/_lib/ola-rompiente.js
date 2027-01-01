@@ -25,12 +25,17 @@
 // lo que lo distingue es su propia exposición, marea y mar.
 // Banda de confianza: log-normal con el error típico del tramo (sigma).
 import EXPOSICION from "./exposicion-costa-datos.js";
-import { ABRIGO_SPOTS } from "./oleaje-costero.js";
 import { tamanoMar } from "./coef-costa.js";
 
 // Variables de entrada que usa olaRompiente (las cuenta el cuadro de mando,
 // scripts/oleaje-reglas/tamano.mjs): súbelas aquí al añadir una.
 export const VARIABLES_MODELO = ["hs", "periodo", "dir", "dispersion_direccional", "marea", "abertura_36_rumbos", "normal_costa", "profundidad_rotura"];
+
+// Sector de 45° de donde viene la ola (N, NE… NW), o null.
+export function sectorDir(g) {
+  if (!Number.isFinite(g)) return null;
+  return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round((((g % 360) + 360) % 360) / 45) % 8];
+}
 
 export const G = 9.81;
 export const GAMMA = 0.78;
@@ -85,7 +90,9 @@ export function olaRompiente(entrada, expo, par = PARAMETROS_DEFECTO) {
   const hb = alturaRoturaKG(h0, periodo);
   const prof = Math.max(0.3, (par.hb ?? PARAMETROS_DEFECTO.hb) + (Number.isFinite(marea) ? marea : 0));
   const hsat = GAMMA * prof;
-  const K = par.K ?? PARAMETROS_DEFECTO.K;
+  // Corrección por sector de dirección aprendida por el bucle autónomo
+  // (scripts/oleaje-reglas/cierre.mjs correccionesSector): multiplica K.
+  const K = (par.K ?? PARAMETROS_DEFECTO.K) * (par.sectores?.[sectorDir(dir)] ?? 1);
   const h = hsat * Math.tanh((K * hb) / hsat);
   const sigma = par.sigma ?? PARAMETROS_DEFECTO.sigma;
   return {
@@ -110,19 +117,22 @@ export function parametrosDe(datos, claves) {
 export const SIGMA_POR_HORA = 0.004;
 export const SIGMA_MAX = 1.2;
 
-// Qué física usa un spot en /prevision, o null si se queda el camino de
-// antes. Con cámara propia: solo si su tramo está aprendido y gana en el
-// benchmark (usar "fisico"). Sin cámara: siempre, salvo los abrigos estáticos
-// de oleaje-costero.js (puertos y bahías descritos a mano), y es ESTIMACIÓN.
+// Qué física usa un spot en /prevision, o null si se queda el camino del
+// coeficiente de costa (solo cámaras cuyo tramo pierde con la física en el
+// benchmark). Sin cámara o sin tramo, es ESTIMACIÓN.
 export function fisicaDelSpot(datos, slug, { camara = null, tabla = EXPOSICION } = {}) {
   if (!datos?.global) return null;
   if (camara) {
     const p = datos.tramos?.[camara];
-    const expo = exposicionDe(`camara:${camara}`, tabla);
-    if (!p || p.usar !== "fisico" || !expo) return null;
-    return { par: { ...p, clave: camara }, expo, estimacion: false };
+    const expo = exposicionDe(`camara:${camara}`, tabla) || exposicionDe(slug, tabla);
+    if (!expo) return null;
+    // Cámara con tramo aprendido: la física salvo que el coeficiente de costa
+    // gane en el benchmark. Cámara sin tramo (pocas etiquetas): física global.
+    if (p) return p.usar === "fisico" ? { par: { ...p, clave: camara }, expo, estimacion: false } : null;
+    return { par: { ...datos.global, clave: "global" }, expo, estimacion: true };
   }
-  if (ABRIGO_SPOTS[slug]) return null;
+  // Sin cámara (también bahías y puertos: su abrigo lo da la exposición
+  // calculada con la batimetría, ya no un coeficiente escrito a mano).
   const expo = exposicionDe(slug, tabla);
   if (!expo) return null;
   return { par: { ...datos.global, clave: "global" }, expo, estimacion: true };

@@ -47,9 +47,9 @@ test("qué física usa cada spot", () => {
   const tabla = { "camara:a": abierta(0), "camara:b": abierta(0), libre: abierta(0), [abrigo]: abierta(0) };
   assert.equal(fisicaDelSpot(datos, "x", { camara: "a", tabla }).estimacion, false);
   assert.equal(fisicaDelSpot(datos, "x", { camara: "b", tabla }), null);
-  assert.equal(fisicaDelSpot(datos, "x", { camara: "sin-tramo", tabla }), null);
+  assert.equal(fisicaDelSpot(datos, "libre", { tabla: { ...tabla, "camara:sin-tramo": abierta(0) }, camara: "sin-tramo" }).estimacion, true, "cámara sin tramo: física global");
   assert.equal(fisicaDelSpot(datos, "libre", { tabla }).estimacion, true);
-  assert.equal(fisicaDelSpot(datos, abrigo, { tabla }), null);
+  assert.equal(fisicaDelSpot(datos, abrigo, { tabla }).estimacion, true, "el abrigo sale de la batimetría");
   const f = fisicaDelSpot(datos, "libre", { tabla });
   const ahora = olaFisicaBloque(f, { hs: 1, periodo: 9, dir: 0 }, 0);
   const luego = olaFisicaBloque(f, { hs: 1, periodo: 9, dir: 0 }, 72);
@@ -118,14 +118,14 @@ test("datos: exposición de todos los spots y cámaras, parámetros dentro de lo
 
 test("fiabilidad diaria: nuestra y la tradicional; ventana de 7 días con pocos puntos", () => {
   const ms = [];
-  for (let i = 0; i < 6; i++) ms.push({ dia: "2027-01-02", verdad: 1, peso: 1, origen: "claude" });
+  for (let i = 0; i < 20; i++) ms.push({ dia: "2027-01-02", verdad: 1, peso: 1, origen: "claude" });
   ms.push({ dia: "2027-01-03", verdad: 1, peso: 1, origen: "claude" });
   ms.push({ dia: "2027-01-03", verdad: 1, peso: 1, origen: "camara" });
   const pred = ms.map((_, i) => (i === 0 ? 2 : 1.2)), base = ms.map(() => 3);
   const s = fiabilidadDiaria(ms, pred, base);
-  assert.deepEqual(s[0], { fecha: "2027-01-02", fiabilidad: 83, fiabilidad_tradicional: 0, n: 6, ventana_dias: 1 });
-  assert.equal(s[1].ventana_dias, 7);
-  assert.equal(s[1].n, 7, "la lectura de cámara no cuenta");
+  assert.deepEqual(s[0], { fecha: "2027-01-02", fiabilidad: 95, fiabilidad_tradicional: 0, n: 20, ventana_dias: 1 });
+  assert.equal(s[1].ventana_dias, 7, "con menos de 20 puntos, 7 días");
+  assert.equal(s[1].n, 21, "la lectura de cámara no cuenta");
 });
 
 test("tamaño diario: variables, fuentes, observaciones acumuladas y reglas fijas del código", async () => {
@@ -176,4 +176,40 @@ test("comité de módulos: acuerdo si una hipótesis mejora a todos; si no, esca
   const b = resolverDesacuerdo({ ...caso, hipotesis: hip.slice(0, 1), evaluar: (h) => errores[h.id] });
   assert.deepEqual([b.estado, b.nivel], ["abierto", "vicepresidente"]);
   assert.equal(resolverDesacuerdo({ ...caso, hipotesis: [], evaluar: () => null, nivel: "vicepresidente" }).nivel, "comité");
+});
+
+test("cierre bidireccional: cierra, sospecha de la observación y corrección por sector validada", async () => {
+  const { razonar, traza, correccionesSector, cierreDiario, persistencia } = await import("../scripts/oleaje-reglas/cierre.mjs");
+  const expo = abierta(0), par = { K: 0.8, hb: 3, sigma: 0.3 };
+  const base = { camara: "c", hs: 2, hsBoya: 2, periodo: 11, dir: 0, marea: 0, t: Date.parse("2027-01-01T12:00:00Z"), dia: "2027-01-01" };
+  const p = olaRompiente(base, expo, par).altura;
+  const ok = razonar({ ...base, verdad: p, origen: "claude", peso: 2 }, p, { par, expo });
+  assert.equal(ok.cierra, true);
+  assert.ok(Math.abs(ok.hsNecesaria - 2) < 0.05, "B→A→B vuelve a lo medido fuera");
+  const raro = razonar({ ...base, verdad: p * 4, origen: "camara", peso: 1 }, p, { par, expo });
+  assert.equal(raro.cierra, false);
+  assert.equal(raro.causa, "observacion", "la cámara, barata de sospechar");
+  assert.match(traza(raro), /observación/);
+  const mikel = razonar({ ...base, verdad: p / 2.5, origen: "foto", peso: 5, hsBoya: 0.8 }, p, { par, expo });
+  assert.equal(mikel.causa, "modelo_fuera", "si la boya explica lo que vio Mikel, el que falla es el modelo");
+  assert.equal(cierreDiario([ok, raro])["2027-01-01"].pct, 50);
+  // Sobrestima siempre un 30 % con mar del N: la corrección pasa en las dos mitades.
+  const filas = Array.from({ length: 20 }, (_, i) => ({ m: { ...base, camara: "c", dir: 0, dia: `2027-01-${String(i + 1).padStart(2, "0")}`, verdad: 1, peso: 1 }, pred: 1.3 }));
+  const c = correccionesSector(filas);
+  assert.equal(c.aplicadas.length, 1);
+  assert.ok(c.aplicadas[0].factor < 1 && c.aplicadas[0].factor >= 0.6);
+  assert.equal(persistencia(filas)["c|N"].mismoSigno, 1);
+  // El factor aprendido entra en el modelo por sector.
+  assert.ok(olaRompiente(base, expo, { ...par, sectores: { N: 0.8 } }).altura < p);
+});
+
+test("la cámara no sustituye a la física: queda como contraste", async () => {
+  const { aplicarCamarasASpots } = await import("../functions/_lib/oleaje-camaras.js");
+  const ahora = new Date();
+  const hora = new Date(ahora.getTime() + 3600e3).toISOString().slice(0, 13) + ":00";
+  const spot = { slug: "bakio", bloques: [{ horaISO: hora, altura: [2, 2.4], alturaMarAbierto: [5, 5.5], fuenteOrilla: "fisica", orillaBanda: [1.5, 3.2] }] };
+  const [s] = aplicarCamarasASpots([spot], { bakio: { fecha: ahora.toISOString(), estimacion: 3.5, cociente: 1.4, marAbierto: 5.2, encuadre: "principal" } });
+  assert.deepEqual(s.bloques[0].altura, [2, 2.4]);
+  assert.equal(s.bloques[0].fuenteAltura, undefined);
+  if (s.bloques[0].contrasteCamara) assert.equal(s.bloques[0].contrasteCamara.dentroDeBanda, false);
 });
