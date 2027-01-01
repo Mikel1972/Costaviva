@@ -30,12 +30,10 @@ const RE_PERFILES = /"perfiles"\s*:\s*\{\s*"total"\s*:/;
 // En texto (ROBOT.md y lo que escriben los robots): «12 usuarios activos».
 const RE_TEXTO = /\b\d+ (perfiles( totales| con más de)?|usuarios (activos|registrados|reales|de pago)|altas (confirmadas|nuevas)|suscriptores( de pago| activos| anuales| mensuales)?)\b/i;
 
-// Excepción TEMPORAL, con su motivo: lo escribe reels-serie.yml
-// (scripts/marketing/reels-datos/serie.mjs), que no se toca en la PR que
-// creó este test. Quitarla en cuanto ese robot deje de escribir usuarios_total.
-const EXCEPCIONES = [
-  { prefijo: "datos-robots/marketing/embudo-horario/", motivo: "usuarios_total de reels-serie.yml, pendiente" },
-];
+// Sin excepciones: el embudo horario de reels-serie.yml ya no lleva altas ni
+// usuarios_total (van a comun, privado, desde 2027-01-01). Una excepción
+// nueva necesita motivo y el sí de Mikel.
+const EXCEPCIONES = [];
 
 function ficherosPublicados() {
   const salida = execFileSync("git", ["ls-files", "-z"], { cwd: RAIZ, encoding: "utf8" });
@@ -115,4 +113,21 @@ test("el patrón detecta lo que publicaba el fichero antiguo", () => {
   assert.match("Muestra muy pequeña: 6 perfiles, 4 usuarios activos en 7 días", RE_TEXTO);
   assert.doesNotMatch('{"motivo": "menos de 5 usuarios distintos", "personas": 3}', RE_CLAVE);
   assert.doesNotMatch("la capa de batimetría es de las menos usadas", RE_TEXTO);
+});
+
+test("el embudo horario de los reels no guarda recuentos de personas en el repo", () => {
+  const src = leer("scripts/marketing/reels-datos/serie.mjs");
+  // La línea pública (lineaEmbudo) no lleva altas ni total de usuarios.
+  const publica = src.slice(src.indexOf("export function lineaEmbudo"), src.indexOf("export function lineaAltas"));
+  assert.ok(publica.length > 50, "no se encontró lineaEmbudo/lineaAltas en serie.mjs");
+  assert.ok(!/altas_dia|usuarios_total/.test(publica), "lineaEmbudo vuelve a llevar recuentos de personas");
+  // Las altas solo al fichero privado, y nunca al log.
+  assert.match(src, /process\.env\.EMBUDO_PRIVADO/);
+  for (const l of src.split("\n").filter((x) => /console\.log\(/.test(x))) {
+    assert.ok(!/altas_dia|usuarios_total/.test(l), `serie.mjs imprime un recuento: ${l.trim()}`);
+  }
+  const wf = leer(".github/workflows/reels-serie.yml");
+  const codigo = wf.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+  assert.match(codigo, /repository: Mikel1972\/comun/);
+  assert.match(codigo, /D=kpis\/costaviva\/embudo-horario/);
 });

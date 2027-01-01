@@ -1,7 +1,8 @@
 // Serie horaria de los reels (2026-12-19): scripts/marketing/reels-datos/serie.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reelsEnVentana, lineaSerie, valorInsight, lineaEmbudo, diaMadrid, ficheroMes, METRICAS_SERIE } from "../scripts/marketing/reels-datos/serie.mjs";
+import { readFileSync } from "node:fs";
+import { reelsEnVentana, lineaSerie, valorInsight, lineaEmbudo, lineaAltas, diaMadrid, ficheroMes, METRICAS_SERIE } from "../scripts/marketing/reels-datos/serie.mjs";
 
 const AHORA = Date.parse("2026-12-19T12:17:00Z");
 
@@ -54,14 +55,25 @@ test("lineaEmbudo: acumulados del día de Madrid por página y fuente, altas del
     { pagina: "empieza", fuente: "otro", visitas: 2 },
     { pagina: "paso_cta", fuente: "instagram", visitas: 1 },
     { pagina: "mareas", fuente: "google", visitas: 50 },
-  ], ["2026-12-19T23:10:00Z", "2026-12-19T22:00:00Z", "2026-10-01T10:00:00Z"], ahora);
+  ], ahora);
   assert.equal(e.dia, "2026-12-20");
   assert.deepEqual(e.empieza, { total: 5, fuentes: { instagram: 3, otro: 2 } });
   assert.equal(e.paso_cta.total, 1);
   assert.equal(e.paso_alta_enlace.total, 0);
   assert.ok(!("mareas" in e));
-  assert.equal(e.altas_dia, 1);
-  assert.equal(e.usuarios_total, 3);
+  // Repo público: ningún recuento de personas en la línea del embudo.
+  assert.ok(!("altas_dia" in e) && !("usuarios_total" in e));
+  const a = lineaAltas(["2026-12-19T23:10:00Z", "2026-12-19T22:00:00Z", "2026-10-01T10:00:00Z"], ahora);
+  assert.equal(a.dia, "2026-12-20");
+  assert.equal(a.altas_dia, 1);
+  assert.equal(a.usuarios_total, 3);
+});
+
+test("reels-serie.yml: las altas van a comun (privado), nunca al repo", () => {
+  const wf = readFileSync(new URL("../.github/workflows/reels-serie.yml", import.meta.url), "utf8");
+  assert.match(wf, /EMBUDO_PRIVADO: \$\{\{ runner\.temp \}\}\//);
+  assert.match(wf, /repository: Mikel1972\/comun/);
+  assert.match(wf, /kpis\/costaviva\/embudo-horario/);
 });
 
 test("ficheroMes: un fichero por mes", () => {

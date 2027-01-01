@@ -22,8 +22,15 @@
 //   4. Una línea del embudo de la web en datos-robots/marketing/embudo-horario/
 //      AAAA-MM.jsonl: acumulados del día (hora de Madrid, como
 //      visitas_publicas) de empieza, paso_cta, paso_alta_enlace,
-//      paso_alta_google y vacia (total y por fuente) y altas del día en
-//      auth.users. Solo con SUPABASE_SERVICE_ROLE_KEY; sin ella, se salta.
+//      paso_alta_google y vacia (total y por fuente): visitas anónimas, sin
+//      recuentos de personas. Solo con SUPABASE_SERVICE_ROLE_KEY; sin ella,
+//      se salta.
+//   5. PRIVACIDAD (Mikel, 2027-01-01): las altas del día y el total de
+//      usuarios (auth.users) NO van al repo, que es público. Se escriben en
+//      el fichero de EMBUDO_PRIVADO (fuera del repo, en $RUNNER_TEMP) y
+//      reels-serie.yml los sube a Mikel1972/comun (privado),
+//      kpis/costaviva/embudo-horario/AAAA-MM.jsonl. Sin EMBUDO_PRIVADO no se
+//      leen. Nunca se imprimen en el log (también es público).
 // Un fichero por mes para que ninguno crezca sin fin.
 //
 // Errores: token caducado o límite de Meta → aviso y se sigue con la otra
@@ -106,8 +113,9 @@ export function diaMadrid(fecha = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(fecha));
 }
 
-// Línea del embudo (pura): filas de visitas_publicas del día y fechas de alta.
-export function lineaEmbudo(filas = [], altas = [], ahora = Date.now()) {
+// Línea del embudo (pura): filas de visitas_publicas del día. Solo visitas
+// anónimas por página y fuente: va al repo público.
+export function lineaEmbudo(filas = [], ahora = Date.now()) {
   const dia = diaMadrid(ahora);
   const paginas = {};
   for (const p of PAGINAS_EMBUDO) paginas[p] = { total: 0, fuentes: {} };
@@ -119,7 +127,14 @@ export function lineaEmbudo(filas = [], altas = [], ahora = Date.now()) {
     const fuente = f.fuente || "desconocido";
     p.fuentes[fuente] = (p.fuentes[fuente] || 0) + n;
   }
-  return { t: new Date(ahora).toISOString(), dia, ...paginas, altas_dia: altas.filter((c) => c && diaMadrid(c) === dia).length, usuarios_total: altas.length };
+  return { t: new Date(ahora).toISOString(), dia, ...paginas };
+}
+
+// Línea PRIVADA de altas (pura): fechas de alta de auth.users. Va solo a
+// comun (privado), nunca al repo ni al log.
+export function lineaAltas(altas = [], ahora = Date.now()) {
+  const dia = diaMadrid(ahora);
+  return { t: new Date(ahora).toISOString(), dia, altas_dia: altas.filter((c) => c && diaMadrid(c) === dia).length, usuarios_total: altas.length };
 }
 
 export const ficheroMes = (dir, ahora = Date.now()) => join(dir, `${new Date(ahora).toISOString().slice(0, 7)}.jsonl`);
@@ -195,6 +210,13 @@ async function embudo(ahora) {
   }
   const dia = diaMadrid(ahora);
   const filas = await supabase(`/rest/v1/visitas_publicas?select=pagina,fuente,visitas&dia=eq.${dia}&pagina=in.(${PAGINAS_EMBUDO.join(",")})`);
+  return lineaEmbudo(filas, ahora);
+}
+
+// Altas del día y total de usuarios, solo al fichero privado (EMBUDO_PRIVADO).
+async function altasPrivadas(ahora) {
+  const destino = process.env.EMBUDO_PRIVADO;
+  if (!destino || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
   const altas = [];
   for (let page = 1; page < 50; page++) {
     const j = await supabase(`/auth/v1/admin/users?page=${page}&per_page=1000`);
@@ -202,7 +224,9 @@ async function embudo(ahora) {
     for (const u of us) altas.push(u.created_at);
     if (us.length < 1000) break;
   }
-  return lineaEmbudo(filas, altas, ahora);
+  mkdirSync(dirname(destino), { recursive: true });
+  writeFileSync(destino, JSON.stringify(lineaAltas(altas, ahora)) + "\n");
+  return true;
 }
 
 function leerPosts() {
@@ -262,10 +286,15 @@ async function main() {
     const e = await embudo(ahora);
     if (e) {
       anadir(join(DIR_DATOS, "embudo-horario"), [e], ahora);
-      console.log(`Embudo ${e.dia}: empieza ${e.empieza.total}, paso_cta ${e.paso_cta.total}, alta_enlace ${e.paso_alta_enlace.total}, altas ${e.altas_dia}.`);
+      console.log(`Embudo ${e.dia}: empieza ${e.empieza.total}, paso_cta ${e.paso_cta.total}, alta_enlace ${e.paso_alta_enlace.total}.`);
     }
   } catch (e) {
     console.log(`::warning::Embudo sin leer: ${e.message}`);
+  }
+  try {
+    console.log((await altasPrivadas(ahora)) ? "Altas del día: en el fichero privado (van a comun)." : "Sin EMBUDO_PRIVADO: altas sin leer.");
+  } catch (e) {
+    console.log(`::warning::Altas sin leer: ${e.message}`);
   }
 
   if (Object.keys(estado.rechazadas).length !== rechazadasAntes) {

@@ -8,9 +8,18 @@ name: Serie horaria de los reels
 # Cada hora: scripts/marketing/reels-datos/serie.mjs añade una línea por reel
 # de < 7 días a datos-robots/marketing/reels-serie/AAAA-MM.jsonl (cada uno con
 # el token de su cuenta: es, nz y pt cuando exista) y una línea del embudo de
-# la web a datos-robots/marketing/embudo-horario/AAAA-MM.jsonl. Comitea con
-# [skip ci] (sin despliegue). No toca reels-metricas.json (metricas.mjs, hitos
-# h24/h72 del aprendizaje del robot de reels de datos).
+# la web a datos-robots/marketing/embudo-horario/AAAA-MM.jsonl (solo visitas
+# anónimas por página y fuente). Comitea con [skip ci] (sin despliegue). No
+# toca reels-metricas.json (metricas.mjs, hitos h24/h72 del aprendizaje del
+# robot de reels de datos).
+#
+# PRIVACIDAD (Mikel, 2027-01-01): este repo, sus logs y sus artefactos son
+# PÚBLICOS. Las altas del día y el total de usuarios (auth.users) no van al
+# repo: serie.mjs los deja en $RUNNER_TEMP (EMBUDO_PRIVADO) y se añaden a
+# Mikel1972/comun (privado), kpis/costaviva/embudo-horario/AAAA-MM.jsonl, con
+# APRENDIZAJE_TOKEN, como robot-patrones-uso.yml. Sin el token, solo se
+# avisa: la serie pública sigue. test/sin-recuentos-publicos.test.js falla
+# si vuelven al repo.
 
 on:
   schedule:
@@ -39,8 +48,24 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Comprobar el token de comun
+        id: comun
+        env:
+          TOKEN: ${{ secrets.APRENDIZAJE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::warning::Falta APRENDIZAJE_TOKEN: las altas del embudo (privadas, van a comun) no se guardan."; exit 0; fi
+          echo "hay=1" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.comun.outputs.hay == '1'
+        with:
+          repository: Mikel1972/comun
+          token: ${{ secrets.APRENDIZAJE_TOKEN }}
+          path: comun
+
       - name: Medir los reels de menos de 7 días y el embudo
         env:
+          EMBUDO_PRIVADO: ${{ runner.temp }}/embudo-privado/linea.json
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           META_IG_BUSINESS_ACCOUNT_ID: ${{ vars.META_IG_BUSINESS_ACCOUNT_ID }}
           META_PAGE_ACCESS_TOKEN_NZ: ${{ secrets.META_PAGE_ACCESS_TOKEN_NZ }}
@@ -61,3 +86,20 @@ jobs:
           git commit -q -m "Serie horaria de los reels [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep $((i * 7)); done
           echo "::error::No se pudo subir la serie tras 5 intentos"; exit 1
+
+      - name: Guardar las altas en comun (privado)
+        if: steps.comun.outputs.hay == '1'
+        working-directory: comun
+        run: |
+          F="$RUNNER_TEMP/embudo-privado/linea.json"
+          if [ ! -s "$F" ]; then echo "Sin línea privada de altas."; exit 0; fi
+          D=kpis/costaviva/embudo-horario
+          mkdir -p "$D"
+          cat "$F" >> "$D/$(date -u +%Y-%m).jsonl"
+          git config user.name "Costaviva (embudo horario)"
+          git config user.email "noreply@anthropic.com"
+          git add "$D"
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -qm "Embudo horario de Costaviva: altas (privado) [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::No se pudieron subir las altas del embudo a comun"; exit 1
