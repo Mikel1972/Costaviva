@@ -98,3 +98,45 @@ jobs:
         run: |
           echo "::error::Robots parados, despliegue roto, publicación sin PIEZA o fuga: ver el resumen."
           exit 1
+
+  # Mapa de dependencias de los robots (2027-01-01, Mikel: «¿y las
+  # interdependencias?»): cada lunes (y a mano) regenera
+  # datos-robots/robots/mapa.json y MAPA.md con scripts/robots/mapa.mjs. Sin
+  # IA y sin red: solo lee los ficheros del repo. Sube solo esa carpeta, con
+  # [skip ci]. La causa raíz del job de arriba no depende de esto: calcula el
+  # mapa en el momento.
+  mapa:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: ¿Toca hoy? (lunes o a mano)
+        id: toca
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Hoy no es lunes: el mapa se regenera los lunes."; fi
+      - uses: actions/checkout@v4
+        if: ${{ steps.toca.outputs.si == '1' }}
+      - uses: actions/setup-node@v4
+        if: ${{ steps.toca.outputs.si == '1' }}
+        with:
+          node-version: "20"
+      - name: Regenerar el mapa y subirlo
+        if: ${{ steps.toca.outputs.si == '1' }}
+        run: |
+          set +e
+          node scripts/robots/mapa.mjs | tee "$RUNNER_TEMP/mapa.txt"
+          codigo=${PIPESTATUS[0]}
+          set -e
+          { echo "### Mapa de robots"; cat "$RUNNER_TEMP/mapa.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "Costaviva (vigía)"
+          git config user.email "noreply@anthropic.com"
+          git add datos-robots/robots/
+          if git diff --cached --quiet; then echo "Sin cambios en el mapa."; else
+            git commit -qm "Mapa de robots y dependencias [skip ci]"
+            ok=0
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && { ok=1; break; }; git rebase --abort 2>/dev/null || true; sleep 5; done
+            [ "$ok" = "1" ] || { echo "::warning::No se pudo subir el mapa"; exit 1; }
+          fi
+          if [ "$codigo" != "0" ]; then echo "::error::Hay un robot programado sin familia en scripts/robots/duenos.json o una entrada rota en dependencias-extra.json"; exit 1; fi

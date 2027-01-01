@@ -137,6 +137,40 @@ pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
 `vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
 Dependabot y `test/sin-emails-personales.test.js`.
 
+## Mapa de robots: dueños, familias y dependencias (2027-01-01, Mikel: «¿organizar jerárquicamente esos robots? ¿Y las interdependencias?»)
+
+Sin IA, sin red, gratis. `node scripts/robots/mapa.mjs` (lógica en
+`scripts/robots/mapa-logica.mjs`, test `test/mapa-robots.test.js`) lee cada
+`.github/workflows/*.yml` y deja `datos-robots/robots/mapa.json` (nodos con
+familia, dueño, cron, nivel y nº de dependientes; aristas; ciclos) y
+`datos-robots/robots/MAPA.md` (por dueño → familia → robot, y un grafo
+Mermaid). Lo regenera cada lunes el job `mapa` de `vigia-robots.yml` (solo
+sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
+
+- **Qué ve solo**: lo que sube cada workflow con `git add` (variables `F=`,
+  `env:` y `for f in` resueltas) y lo que escriben/leen sus scripts
+  (`node|python|bash scripts/…`, siguiendo sus imports propios); las
+  Functions que llama por URL (un nivel); de un `functions/_lib/` importado,
+  solo sus `*-datos.js`/`.json`; `subir-storage.mjs <dir> <prefijo>`; y
+  `workflow_run`. La CI (sin cron, push/PR y sin subir nada: `tests.yml`,
+  `navegador.yml`…) no es consumidora. Nivel 0 = no depende de nadie; si
+  no, 1 + el camino más largo; los de un ciclo comparten nivel.
+- **Lo que no se ve** (tablas de Supabase, subidas al Storage sin prefijo,
+  un script que ejecuta el cálculo de `functions/prevision.js`) va a mano en
+  `scripts/robots/dependencias-extra.json`, cada uno con su `motivo`.
+- **Dueños** en `scripts/robots/duenos.json`: CAD (datos del mar, cámaras,
+  algoritmo, previsiones), CTO (vigías, seguridad, copias, pruebas,
+  mantenimiento), CBD (Instagram/reels, SEO, KPIs, lonjas) y
+  Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
+  workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
+  ahí en la misma PR.
+- **Causa raíz en el vigía**: si varios robots están en rojo o parados y
+  uno deja lo que usan otros (directa o indirectamente), el Issue de
+  `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
+  vez de un aviso por robot (`lineasRobotsRotos` de
+  `scripts/vigia/robots-logica.mjs`). El mapa se calcula en el momento, no
+  se lee el de la semana.
+
 ## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
 
 - `admin.html` llama a `es_admin()` antes de cualquier otra RPC o Function:
