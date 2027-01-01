@@ -9236,6 +9236,11 @@ lleva sus traducciones en `assets/datos/formacion.en.json` y
 `formacion.pt.json` (mismos id; glosario `i18n/glosario-pt.json`).
 Cada lunes `espejo-semanal.yml` (sin IA) revisa la web publicada: % de
 espejo, huecos que quedan y páginas que no responden 200.
+«Vacía el mar» entra en el espejo desde el 2027-01-01 (tipo `vacia` de
+`scripts/seo/espejo.mjs`: `vacia-el-mar`/`drain-the-sea`/`esvazia-o-mar`;
+el lunes salía en rojo 4 de 5 semanas porque cada idioma tenía sus zonas).
+`test/espejo-idiomas.test.js` está ahora en tests.yml: una página nueva en un
+solo idioma sale en rojo en la PR, no el lunes.
 
 ## CPU de Cloudflare y vigía de páginas (2026-11-21)
 
@@ -10940,6 +10945,17 @@ alta desde el 2026-12-18 (sección «Embudo de los reels de “Vacía el mar”�
   `/assets/vacia-el-mar/*` un día (versión en los nombres).
 - Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
   `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.
+- **Tres idiomas por zona (2027-01-01)**: cada zona tiene página en es, en y
+  pt con el mismo slug (`/vacia-el-mar/<slug>`, `/en/drain-the-sea/<slug>`,
+  `/pt/esvazia-o-mar/<slug>`), hreflang de las tres y enlaces de idioma en
+  los créditos. Las originales van en `ORIGINALES`; las traducciones en
+  `ESPEJOS` (textos y créditos) y `ETIQUETAS` (etiquetas del relieve y texto
+  de compartir, que vacia-el-mar.js cambia al pintar: `T.etiquetas`,
+  `T.compartirTexto`; el JSON de la zona no se toca). Zona nueva = sus tres
+  idiomas en la misma PR (el test lo exige). Campaña: las inglesas de zonas
+  que no son de NZ llevan `vacia-en-<slug>` (no `nz-`: /empieza les daría
+  precios en NZD; `SLUGS_VACIA_NZ` de visitas.js). OG propia por idioma
+  (`ogPie`; `SOLO=<ruta>` en captura-og.mjs).
 
 ## Lecciones de los reels (2026-12-12, decididas con Mikel)
 
@@ -11660,9 +11676,23 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
   aprendido hasta D−2), `historial-benchmark.jsonl` y `parametros.json`
   (campeón; el aspirante se entrena sin los últimos 7 días y solo entra si no
   es peor en ellos; `anterior` = vuelta atrás).
-- Primera pasada (1/1, 16 boyas, 35 días fuera de muestra): **80 % frente a
-  59 %** de MET Norway tal cual (MAE 1,27 frente a 1,98 m/s); ajuste de
-  altura por ley logarítmica 69 %; sin su boya 73 %. La app aún no lo usa.
+- **Todo a 10 m** (desde el 2/1): la medida de la boya (~3 m) se sube a 10 m
+  con el perfil logarítmico (`FACTOR_ALTURA_3M`) antes de aprender y medir,
+  para compararse con lo que dan todas las previsiones y que el índice lea lo
+  mismo. Primera pasada (16 boyas, 35 días fuera de muestra): **76 % frente a
+  64 %** de MET Norway tal cual junto a una boya (MAE 1,43 frente a 1,81
+  m/s); sin su boya 67 %. (La cifra del 1/1, 80 % frente a 59 %, comparaba a
+  3 m: regalaba la corrección de altura.)
+- **En /prevision** (`procesarSpot`, solo `SLUGS_ES`: España y Portugal):
+  `bloque.viento` = corregido (km/h), `vientoModelo` = MET tal cual,
+  `fiabilidadViento` (% ±2 m/s) y `vientoBoya` si se usan los parámetros de
+  una boya (spot a ≤ `RADIO_BOYA_KM` = 10 km y ≥ 500 pares; con la boya
+  vecina a 57 km o más ya acierta menos que la recta global). Si no, la
+  recta global y la fiabilidad «sin su boya». Sin `viento-datos.js`, MET tal
+  cual. Rachas, sin tocar. La tarjeta «¿Salgo?» dice «fiabilidad N %» bajo
+  el viento (misma clave i18n que la ola). NZ y Florida, MET tal cual.
+- `functions/_lib/viento-datos.js` lo escribe el robot (campeón +
+  fiabilidad) en un commit aparte SIN `[skip ci]` (tiene que desplegar).
 - Inventario de módulos: `datos-robots/algoritmo/MODULOS.md`; diseño de la
   capa de integración: `datos-robots/algoritmo/INTEGRACION.md`.
 

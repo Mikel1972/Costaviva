@@ -21,6 +21,8 @@ const TIPOS = {
   // Páginas legales (2026-12-17, functions/_lib/enlaces-legales.js).
   privacidad: { es: "privacidad", en: "privacy", pt: "privacidade" },
   terminos: { es: "terminos", en: "terms", pt: "termos" },
+  // «Vacía el mar» (2027-01-01): misma zona, otra palabra en cada idioma.
+  vacia: { es: "vacia-el-mar", en: "drain-the-sea", pt: "esvazia-o-mar" },
 };
 
 // "https://costaviva.org/en/tides/region/otago" -> { idioma: "en", clave: "mareas/region/otago" }

@@ -19,14 +19,15 @@ const PIE = {
   setubal: "O que há debaixo do mar de Sesimbra? · costaviva.org",
   "cap-de-creus": "¿Qué hay bajo el mar del Cap de Creus? · costaviva.org",
 };
-// SOLO=zona,zona: solo esas imágenes (las demás no se tocan).
+// Las páginas del espejo de idiomas (2027-01-01) llevan su pie en ogPie.
+// SOLO=zona,ruta: solo esas imágenes (las demás no se tocan).
 const SOLO = process.env.SOLO ? process.env.SOLO.split(",") : null;
 
 const navegador = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
-for (const p of PAGINAS_VACIA.filter((x) => !SOLO || SOLO.includes(x.zona))) {
+for (const p of PAGINAS_VACIA.filter((x) => !SOLO || SOLO.includes(x.zona) || SOLO.includes(x.ruta))) {
   const ctx = await navegador.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, locale: p.idioma });
   await prepararContexto(ctx, { conSesion: false });
   const pg = await ctx.newPage();
@@ -45,7 +46,7 @@ for (const p of PAGINAS_VACIA.filter((x) => !SOLO || SOLO.includes(x.zona))) {
     d.innerHTML = `<b>${h1}</b><span>${pie}</span>`;
     document.body.appendChild(d);
     window.dispatchEvent(new Event("resize"));
-  }, [p.h1, PIE[p.zona]]);
+  }, [p.h1, p.ogPie || PIE[p.zona]]);
   await pg.waitForTimeout(4000);
   await pg.screenshot({ path: join(RAIZ, p.og.slice(1)), type: "jpeg", quality: 85 });
   console.log(p.og);

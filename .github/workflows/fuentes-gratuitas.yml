@@ -430,6 +430,9 @@ jobs:
           # El periodo va en un commit aparte SIN [skip ci]: tiene que desplegar.
           git add functions/_lib/periodo-boyas-datos.js
           if ! git diff --cached --quiet; then git commit -qm "Mar de fondo: periodo reaprendido de las boyas"; HAY=1; fi
+          # Módulo del viento: lo que lee /prevision, también SIN [skip ci].
+          git add functions/_lib/viento-datos.js
+          if ! git diff --cached --quiet; then git commit -qm "Viento: parámetros y fiabilidad reaprendidos de las boyas"; HAY=1; fi
           if [ "$HAY" = 0 ]; then echo "Sin cambios."; exit 0; fi
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
           echo "::error::No se pudo subir la comparativa"; exit 1

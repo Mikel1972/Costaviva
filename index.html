@@ -2626,6 +2626,8 @@ function aplicarSpotBackend(s, sBackend) {
   s.periodo = b.periodo;
   s.dirOla = b.dirOla;
   if (b.viento !== null) { s.viento = b.viento; s.dirViento = b.dirViento; }
+  // Viento corregido con las boyas (2027-01-01): fiabilidad medida, como la ola.
+  s.fiabilidadViento = Number.isFinite(b.fiabilidadViento) ? b.fiabilidadViento : null;
   if (b.tempAgua !== undefined) s.tempAgua = b.tempAgua;
   if (b.precipitacion !== undefined) s.precipitacion = b.precipitacion;
   if (b.nubosidad !== undefined) s.nubosidad = b.nubosidad;
@@ -6278,7 +6280,7 @@ function pintarSalgo(s) {
   etqOrilla.hidden = !marAbierto && !olaEnOrillaSpot(s);
   etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho || s.orillaEstimada ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
   textoSalgo("salgoVientoVal", Number.isFinite(s.viento) ? I18n.velocidad(s.viento) : I18n.t("comun.sd"));
-  textoSalgo("salgoVientoSub", rumboCorto(s.dirViento));
+  textoSalgo("salgoVientoSub", [rumboCorto(s.dirViento), s.fiabilidadViento != null ? I18n.t("mapa.salgo.fiabilidad", { p: s.fiabilidadViento }) : ""].filter(Boolean).join(" · "));
   const rachas = textoSalgo("salgoRachas", "");
   rachas.hidden = true;
   const m = s.marea;
