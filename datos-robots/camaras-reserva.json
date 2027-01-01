@@ -1,5 +1,5 @@
 {
- "generado_en": "2027-01-01T03:00:46.070Z",
+ "generado_en": "2027-01-01T03:02:44.705Z",
  "reserva": [
   {
    "clave": "mundaka",
@@ -95,7 +95,7 @@
    "desde": "2026-12-28T18:31:02.445Z",
    "dias": 3,
    "reserva_desde": "2026-12-31T18:31:02.445Z",
-   "proxima_revision": "2027-01-31T03:00:43.932Z",
+   "proxima_revision": "2027-01-31T03:02:42.839Z",
    "borrar_desde": "2027-05-31T18:31:02.445Z",
    "sin_robot": false
   },
@@ -109,7 +109,7 @@
    "desde": "2026-12-28T18:31:02.445Z",
    "dias": 3,
    "reserva_desde": "2026-12-31T18:31:02.445Z",
-   "proxima_revision": "2027-01-31T03:00:43.932Z",
+   "proxima_revision": "2027-01-31T03:02:42.839Z",
    "borrar_desde": "2027-05-31T18:31:02.445Z",
    "sin_robot": false
   }
@@ -153,7 +153,7 @@
    "camara": "getaria",
    "motivo": "sin_respuesta",
    "desde": "2026-12-28T18:31:02.445Z",
-   "en_cola_desde": "2027-01-01T03:00:46.070Z"
+   "en_cola_desde": "2027-01-01T03:02:44.705Z"
   }
  ],
  "para_borrar": []
