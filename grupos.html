@@ -79,6 +79,13 @@
   }
 
   .actividad-compartida { margin-top: 12px; border-top: 1px solid var(--linea); padding-top: 10px; }
+  /* Muro del grupo: reacciones (2027-01-01). */
+  .reaccion-fila { margin-top: 4px; }
+  .reaccion-btn { min-height: 32px; min-width: 44px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 13px; cursor: pointer; }
+  .reaccion-btn[aria-pressed="true"] { background: var(--acento-suave, #FFF4CC); border-color: var(--acento, #F2B705); font-weight: 700; }
+  .reaccion-btn:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+  .reaccion-cuenta { font-size: 11.5px; color: var(--tinta-3); }
+  .reaccion-aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 4000; margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--tinta); color: var(--superficie); font-size: 13px; }
   .actividad-compartida h3 { font-size: 11px; color: var(--tinta-3); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: 0.5px; }
   .fila-actividad { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
   .fila-actividad:last-child { border-bottom: none; }
@@ -185,6 +192,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
+import * as Muro from "/assets/js/muro-grupo.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const { data: sesionInicial } = await supabase.auth.getSession();
@@ -346,11 +354,74 @@ function fechaGrupo(f) {
   return /^\d{4}-\d{2}-\d{2}$/.test(String(f)) ? I18n.fechaNumerica(`${f}T00:00`) : (f ? I18n.fechaNumerica(f) : "");
 }
 
+// Reacciones del muro (2027-01-01): un «👏» por persona y captura en cada
+// grupo (reacciones_captura_grupo, RLS: solo miembros y solo capturas que
+// siguen compartidas). Si la tabla aún no existe, el muro sale sin botones.
+const reaccionesPorGrupo = new Map();
+
+function reaccionHTML(c, grupoId) {
+  const info = reaccionesPorGrupo.get(grupoId);
+  if (!info?.disponible || !c?.id) return "";
+  const r = info.mapa.get(c.id) || { n: 0, mia: false };
+  const cuenta = r.n ? I18n.t("grupos.reaccion.n", { n: r.n }) : "";
+  if (!Muro.puedeReaccionar(c, usuario.id, true)) {
+    return cuenta ? `<div class="reaccion-fila"><span class="reaccion-cuenta">👏 ${esc(cuenta)}</span></div>` : "";
+  }
+  return `<div class="reaccion-fila"><button type="button" class="reaccion-btn" data-captura="${esc(c.id)}" aria-pressed="${r.mia}" aria-label="${esc(I18n.t(r.mia ? "grupos.reaccion.quitar" : "grupos.reaccion.dar", { autor: c.autor_nombre || "" }))}">👏${r.n ? ` <span>${esc(String(r.n))}</span>` : ""}</button></div>`;
+}
+
+async function cargarReacciones(grupoId) {
+  const { data, error } = await supabase.from("reacciones_captura_grupo").select("captura_id, user_id").eq("grupo_id", grupoId);
+  reaccionesPorGrupo.set(grupoId, error
+    ? { disponible: false, mapa: new Map(), falta: Muro.tablaFalta(error) }
+    : { disponible: true, mapa: Muro.contarReacciones(data, usuario.id) });
+}
+
+// Un clic en 👏: se pinta al momento y se deshace si el servidor dice que no.
+function activarReacciones(zonaEl, grupoId) {
+  zonaEl.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".reaccion-btn");
+    if (!btn || btn.disabled) return;
+    const info = reaccionesPorGrupo.get(grupoId);
+    if (!info?.disponible) return;
+    const capturaId = btn.dataset.captura;
+    const { operacion, antes } = Muro.alternar(info.mapa, capturaId);
+    const pintar = () => {
+      const r = info.mapa.get(capturaId) || { n: 0, mia: false };
+      btn.setAttribute("aria-pressed", String(r.mia));
+      btn.innerHTML = `👏${r.n ? ` <span>${esc(String(r.n))}</span>` : ""}`;
+    };
+    pintar();
+    btn.disabled = true;
+    const q = supabase.from("reacciones_captura_grupo");
+    const { error } = operacion === "dar"
+      ? await q.insert({ grupo_id: grupoId, captura_id: capturaId })
+      : await q.delete().eq("grupo_id", grupoId).eq("captura_id", capturaId).eq("user_id", usuario.id);
+    btn.disabled = false;
+    // 23505: ya estaba (otra pestaña): cuenta como hecha.
+    if (error && error.code !== "23505") {
+      info.mapa.set(capturaId, antes);
+      pintar();
+      avisoReaccion(I18n.t("grupos.reaccion.error"));
+    }
+  });
+}
+
+function avisoReaccion(texto) {
+  const p = document.createElement("p");
+  p.className = "reaccion-aviso";
+  p.setAttribute("role", "status");
+  p.textContent = texto;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 3500);
+}
+
 async function actividadCompartidaHTML(grupoId) {
   const [{ data: calendario }, { data: capturas }, { data: ubicaciones }] = await Promise.all([
     supabase.rpc("obtener_calendario_grupo", { p_grupo_id: grupoId }),
     supabase.rpc("obtener_capturas_grupo", { p_grupo_id: grupoId }),
     supabase.rpc("obtener_ubicaciones_grupo", { p_grupo_id: grupoId }),
+    cargarReacciones(grupoId),
   ]);
 
   const filaCalendario = (s) =>
@@ -360,6 +431,7 @@ async function actividadCompartidaHTML(grupoId) {
   const filaCaptura = (c) =>
     `<div class="fila-actividad"><span class="autor">${esc(c.autor_nombre)}</span> — 🐟 ${esc(c.especie)}
       <div class="detalle">${c.fecha ? `${esc(fechaGrupo(c.fecha))} · ` : ""}${c.hora ? `🕐 ${esc(String(c.hora).slice(0, 5))} · ` : ""}${esc(c.talla_cm ? I18n.centimetros(c.talla_cm, Number.isInteger(Number(c.talla_cm)) ? undefined : 1) + " " : "")}${esc(c.peso_g ? "· " + (I18n.preferencias().unidades === "imperial" ? I18n.kilos(c.peso_g / 1000) : c.peso_g + " g") : "")}</div>
+      ${reaccionHTML(c, grupoId)}
     </div>`;
   const filaUbicacion = (u) =>
     `<div class="fila-actividad"><span class="autor">${esc(u.autor_nombre)}</span> — 📍 ${esc(u.nombre)}</div>`;
@@ -473,6 +545,7 @@ async function cargarGrupos() {
       await cargarGrupos();
     });
 
+    activarReacciones(tarjetaEl.querySelector(".actividad-zona"), grupoId);
     actividadCompartidaHTML(grupoId).then((html) => {
       tarjetaEl.querySelector(".actividad-zona").innerHTML = html;
     });

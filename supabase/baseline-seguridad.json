@@ -723,6 +723,33 @@
       "policies": []
     },
     {
+      "tablename": "reacciones_captura_grupo",
+      "rls_enabled": true,
+      "policies": [
+        {
+          "name": "cada miembro quita solo su reaccion",
+          "cmd": "d",
+          "roles": [
+            "authenticated"
+          ]
+        },
+        {
+          "name": "los miembros ven las reacciones de su grupo",
+          "cmd": "r",
+          "roles": [
+            "authenticated"
+          ]
+        },
+        {
+          "name": "un miembro reacciona a una captura compartida en su grupo",
+          "cmd": "a",
+          "roles": [
+            "authenticated"
+          ]
+        }
+      ]
+    },
+    {
       "tablename": "referidos",
       "rls_enabled": true,
       "policies": []

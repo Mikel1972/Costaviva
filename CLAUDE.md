@@ -6,6 +6,22 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Muro del grupo con reacciones (2027-01-01, PENDIENTE del sí de Mikel para el SQL)
+
+En grupos.html, cada captura compartida del grupo lleva un «👏» con su
+contador: una reacción por persona, captura y grupo; a las propias solo se ve
+el contador. Tabla `reacciones_captura_grupo`
+(`supabase/migrations/20270101120000_reacciones_grupo.sql`): PK
+(grupo_id, captura_id, user_id), FK a `miembros_grupo` (al salir del grupo se
+borran tus reacciones) y a `capturas` (cascade). RLS: ver e insertar solo si
+`captura_visible_en_grupo()` (security definer; es miembro y la captura sigue
+compartida en ESE grupo, el mismo filtro que `obtener_capturas_grupo`);
+insertar solo con `user_id = auth.uid()`; borrar solo la propia; sin UPDATE;
+anon nada. Sin textos ni comentarios. Mientras la migración no esté aplicada
+(PGRST205/42P01), el muro sale como antes, sin botones. Lógica pura
+`assets/js/muro-grupo.js`; tests `test/muro-grupo.test.js` y
+`test/navegador/muro-grupo.test.mjs` (`CAPTURAS_MURO=<carpeta>`).
+
 ## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
 
 El 19/12 el alta se rompió sin avisar: días con 0 altas mientras /empieza
