@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Administración — Costaviva</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -533,6 +534,26 @@ const { data: sesionInicial } = await supabase.auth.getSession();
 if (!sesionInicial.session) {
   window.location.href = "/login.html";
   throw new Error("sin sesión");
+}
+
+// Solo el administrador (2027-01-01, Mikel: «solo soy yo. Asegúrate que no le
+// aparece a nadie»). Antes de pedir nada más, es_admin() con el JWT: quien no
+// lo es vuelve a la portada sin que la página pida ninguna otra RPC ni
+// Function. Es solo para no enseñarla: la seguridad está en el servidor
+// (cada admin_* y /admin-* comprueban es_admin() con el token). Si la RPC
+// falla (red), no se redirige al admin a ciegas: mensaje y nada más.
+// La espera infinita detiene el módulo sin lanzar un error (errores.js).
+{
+  let esAdm = null;
+  try {
+    const { data, error } = await supabase.rpc("es_admin");
+    esAdm = error ? null : data === true;
+  } catch (e) { esAdm = null; }
+  if (esAdm !== true) {
+    if (esAdm === false) window.location.replace("/");
+    else { window.quitarPantallaInicio(); document.getElementById("zonaNoAdmin").style.display = "block"; }
+    await new Promise(() => {});
+  }
 }
 
 // Paywall (2026-09-15): por consistencia con el resto de páginas,

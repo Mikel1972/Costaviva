@@ -118,6 +118,24 @@ pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
 `vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
 Dependabot y `test/sin-emails-personales.test.js`.
 
+## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
+
+- `admin.html` llama a `es_admin()` antes de cualquier otra RPC o Function:
+  si da `false`, `location.replace("/")` y el módulo se detiene (espera
+  infinita, sin error); si la RPC falla, el aviso «no es para ti» y nada
+  más. `etiquetar-olas.html` igual. Las dos llevan además `<meta
+  name="robots" content="noindex, nofollow">` (ya tenían `X-Robots-Tag`
+  y no están en el sitemap).
+- El enlace ⚙️ (`#enlaceAdmin`) empieza oculto y solo se enseña con
+  `es_admin() === true`. La seguridad de verdad sigue en el servidor: cada
+  `admin_*` de Postgres comprueba `es_admin()`, y `functions/admin-*.js`
+  usan `requireAdmin` (y están en `SOLO_CON_SESION` del vigía de fugas);
+  `comunidad-moderar` y `escamas-conceder` van por token aleatorio del email.
+- Tests: `test/admin-solo-mikel.test.js` y
+  `test/navegador/admin-solo.test.mjs` (un usuario no admin vuelve a la
+  portada sin pedir nada de admin). `/etiquetar-olas` pasa de `CON_LOGIN` a
+  `SOLO_ADMIN` en `navegador.test.mjs`.
+
 ## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
 
 - **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
