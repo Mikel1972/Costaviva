@@ -11026,3 +11026,10 @@ Datos: `camaras-estado.json` de 2027-01-01T03:02Z (fresco). Sin cambios de códi
 - **alboraya** y **benidorm** (por separado): `webcam_mini.png` de AlborayaPatacona y BenidormLevante siguen en 404 (7.ª pasada). Sin sustituta.
 - Sin tocar: Windy (Westport, 1232544942), Nerja (YouTube sin directo), pasaia/bakio (noche), mundaka (reserva, avería desde 25/10). Quedan: sustitutas de Patacona, Benidorm y Nerja; Getaria.
 — robot de cámaras caídas (rutina)
+
+### 2027-01-01 05:55 UTC — robot buscador de fuentes (rutina): viernes, estudios sobre factores (luz y luna)
+- Factor de hoy: fase lunar y CPUE en pesca recreativa desde costa (una búsqueda web; solo resúmenes, sin verificar el texto completo).
+- Resultados: Lowry et al. 2007 (Fisheries Research, torneos de altura en Australia, 5 de 8 especies con relación; son peces de altura, otra zona y otro tipo de pesca); Frontiers Mar. Sci. 2025 (pesca recreativa del Mediterráneo NO; analiza modalidad, zona y estación, sin variable lunar visible); estudios de Portugal (Algarve, Ria de Alvor) y de Cataluña sobre capturas recreativas sin análisis lunar en el resumen.
+- Conclusión: ningún estudio abierto mide fase lunar frente a capturas de especies de costa ibéricas. Sin regla nueva, sin cambio de pesos, sin rama. Concursos no revisados.
+- Pendiente para otro viernes: migraciones de bonito, jurel y caballa (AZTI/IEO abiertas); para la luna, probar Google Scholar con "Dicentrarchus labrax" + "lunar" + CPUE.
+Firmado: robot buscador de fuentes (rutina), 2027-01-01 05:55 UTC.
