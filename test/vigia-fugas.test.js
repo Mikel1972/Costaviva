@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { escanearTexto, evaluarTablaAnon, evaluarFunction, functionsConGet, TABLAS_PUBLICAS, SOLO_CON_SESION } from "../scripts/vigia/fugas-logica.mjs";
+
+test("escanearTexto caza emails ajenos, tokens, claves e ids de usuario y nunca devuelve el valor", () => {
+  assert.deepEqual(escanearTexto('{"contacto":"datos@costaviva.org","icono":"logo@2x.png"}'), []);
+  assert.deepEqual(escanearTexto('{"a":"pepe@ejemplo.net"}'), ["email"]);
+  assert.ok(escanearTexto("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop").includes("jwt"));
+  assert.ok(escanearTexto("sb_secret_abcdefghijklmn").includes("clave secreta de Supabase"));
+  assert.ok(escanearTexto('"user_id":"0f8fad5b-d9cb-469f-a165-70867728950e"').includes("id de usuario"));
+  for (const t of escanearTexto("pepe@ejemplo.net sk_live_abcdefghijkl")) assert.doesNotMatch(t, /pepe|abcdef/);
+});
+
+test("tablas sin sesión: privada con filas es fuga; pública sin columnas personales, no", () => {
+  assert.equal(evaluarTablaAnon("capturas", 200, "[]"), null);
+  assert.equal(evaluarTablaAnon("capturas", 401, "{}"), null);
+  assert.match(evaluarTablaAnon("capturas", 200, '[{"id":1}]'), /LEE filas de una tabla privada/);
+  assert.equal(evaluarTablaAnon("flota_zonas", 200, '[{"celda":"x","barcos":4}]'), null);
+  assert.match(evaluarTablaAnon("spots_usuario", 200, '[{"nombre":"x","user_id":"0f8fad5b-d9cb-469f-a165-70867728950e"}]'), /columnas personales \(user_id\)/);
+  assert.match(evaluarTablaAnon("capturas", 500, ""), /HTTP 500/);
+});
+
+test("Functions: las de sesión dicen que no sin sesión y con token falso", () => {
+  assert.deepEqual(evaluarFunction("admin-resumen", { status: 401, cuerpo: "{}", statusTokenFalso: 401 }), []);
+  assert.match(evaluarFunction("admin-resumen", { status: 200, cuerpo: "{}", statusTokenFalso: 401 })[0], /SIN sesión/);
+  assert.match(evaluarFunction("admin-resumen", { status: 401, cuerpo: "{}", statusTokenFalso: 200 })[0], /token FALSO/);
+  assert.deepEqual(evaluarFunction("luna", { status: 200, cuerpo: '{"fase":"llena"}' }), []);
+  assert.match(evaluarFunction("luna", { status: 200, cuerpo: '{"x":"alguien@ejemplo.net"}' })[0], /contiene email/);
+});
+
+test("functionsConGet lista las Functions de primer nivel con GET del repo", () => {
+  const dir = new URL("../functions/", import.meta.url);
+  const nombres = functionsConGet(readdirSync(dir).filter((n) => n.endsWith(".js")).map((nombre) => ({ nombre, texto: readFileSync(new URL(nombre, dir), "utf8") })));
+  assert.ok(nombres.includes("prevision"));
+  assert.ok(!nombres.includes("_middleware"));
+  assert.ok(!nombres.includes("stripe-webhook"), "solo POST");
+  for (const n of SOLO_CON_SESION) assert.ok(nombres.includes(n), `${n} debe existir y tener GET`);
+});
+
+test("cada tabla pública a propósito existe en el baseline y tiene una policy de lectura para anon", () => {
+  const base = JSON.parse(readFileSync(new URL("../supabase/baseline-seguridad.json", import.meta.url), "utf8"));
+  const porNombre = new Map(base.tablas.map((t) => [t.tablename, t]));
+  for (const [t, motivo] of Object.entries(TABLAS_PUBLICAS)) {
+    assert.ok(motivo.length >= 10, t);
+    const b = porNombre.get(t);
+    assert.ok(b, `${t} no está en el baseline`);
+    assert.ok(b.policies.some((p) => p.cmd === "r" && (p.roles.includes("anon") || p.roles.includes("-"))), `${t} sin policy de lectura pública`);
+  }
+});

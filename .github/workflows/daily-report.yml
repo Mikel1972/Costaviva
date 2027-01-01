@@ -18,8 +18,9 @@ name: Informe diario
 # añadió a ROBOT.md en las últimas 24h y pide a Claude Code que lo
 # sintetice. Todo se añade como una fila nueva al mismo Issue "Informe
 # diario" de siempre (uno que crece con el tiempo, no uno nuevo cada
-# día) — GitHub ya avisa por email de la actividad en Issues que sigues,
-# y además se manda un email real aparte (ver el paso final del job).
+# día). Desde el 2027-01-01 (Mikel) YA NO se manda por email: el cuadro
+# de mando en tiempo real lo sustituye; el informe queda en el Issue (se
+# edita su cuerpo, sin notificaciones) y en el resumen de la ejecución.
 #
 # ACTUALIZADO 2026-09-20 (pedido explícito del usuario): tras notar que
 # le llegaba "el informe" varias veces al día, se quitó la publicación
@@ -44,7 +45,7 @@ name: Informe diario
 # robot-buscador-fuentes.yml) para el paso de síntesis — si falta o no
 # tiene crédito, ese paso avisa con ::warning:: y el resto del informe (los
 # chequeos deterministas) se publica igual. Cualquier otro fallo de la
-# síntesis deja el job en rojo, pero el Issue y el email salen igual
+# síntesis deja el job en rojo, pero el Issue sale igual
 # (if: !cancelled(), 2026-10-07).
 
 on:
@@ -299,11 +300,13 @@ jobs:
         continue-on-error: true
         # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
 
-      - name: Search Console -- por país (Nueva Zelanda, España, Portugal), solo email
+      - name: Search Console -- por país (Nueva Zelanda, España, Portugal), privado
         # Añadido 2026-12-02 (Mikel): clics, impresiones, CTR y posición de
         # cada mercado, 7 días cerrados frente a los 7 anteriores, y top 3
         # de búsquedas y páginas de Nueva Zelanda. Escribe en un fichero, no
-        # en el log ni en el Issue (repo público): solo lo añade el email.
+        # en el log ni en el Issue (repo público). Iba solo en el email, que
+        # se quitó el 2027-01-01: hoy no se publica en ningún sitio público;
+        # queda en $RUNNER_TEMP para el cuadro de mando privado.
         # Lógica en scripts/seo/informe-paises.mjs (+ -lib, con tests).
         id: paises
         if: steps.auth_google.outcome == 'success'
@@ -930,35 +933,25 @@ jobs:
               });
             }
 
-            // Se manda también por email (ver el paso siguiente) además de
-            // quedar en el Issue — el Issue solo avisa por email si el
-            // usuario está "Watching" ese repo/Issue en GitHub, cosa que no
-            // se puede garantizar ni activar desde aquí.
-            core.setOutput("texto_email", fila);
+            // Desde 2027-01-01 ya no se manda por email (Mikel): va al
+            // resumen de la ejecución en el paso siguiente.
+            core.setOutput("texto_informe", fila);
 
-      - name: Mandar también por email (Resend, vía functions/informe-diario-email.js)
-        # Añadido 2026-09-19 — hallazgo real: en Pólizas.ai este informe
-        # llega solo porque se manda por email de verdad (avisar.js/Resend),
-        # no por depender de las notificaciones de GitHub. El Issue de
-        # arriba se queda como histórico, pero esto es lo que garantiza que
-        # de verdad llegue cada día sin que el usuario tenga que configurar
-        # nada en GitHub. Es el último paso que hace algo, así que un fallo
-        # aquí ya no tumba el resto del informe (que quedó en el Issue); sin
-        # continue-on-error desde 2026-10-07 para que un email que no llega
-        # se vea en rojo (comun P4).
-        id: email
+      - name: Dejar el informe en el resumen de la ejecución (sin email)
+        # 2027-01-01, Mikel: el email diario ya no hace falta (lo sustituye el
+        # cuadro de mando en tiempo real). Se quitó el paso que lo mandaba;
+        # los datos siguen en el Issue "Informe diario" (se edita el cuerpo,
+        # lo que NO manda notificaciones) y aquí, en el resumen de la
+        # ejecución. Lo privado que solo iba en el email (por país, embudo,
+        # buzón, fin de prueba, errores del navegador) NO se publica aquí:
+        # el repo es público. functions/informe-diario-email.js sigue
+        # existiendo (con X-Cron-Secret) por si el cuadro de mando lo quiere.
+        # Los avisos de cuando algo se rompe (vigías, alarmas) no cambian.
         if: ${{ !cancelled() && steps.publicar.outcome == 'success' }}
         env:
-          TEXTO: ${{ steps.publicar.outputs.texto_email }}
-          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          TEXTO: ${{ steps.publicar.outputs.texto_informe }}
         run: |
-          # El bloque por país (paso "paises") va solo aquí, leído del fichero.
-          node -e 'const fs=require("fs");let p="";try{p=fs.readFileSync(process.env.RUNNER_TEMP+"/informe-paises.txt","utf8")}catch{};process.stdout.write(JSON.stringify({texto: process.env.TEXTO+(p?"\n"+p:"")}))' > /tmp/informe-email.json
-          curl -sS -X POST "https://costaviva.org/informe-diario-email" \
-            -H "X-Cron-Secret: $CRON_SECRET" \
-            -H "Content-Type: application/json" \
-            --fail-with-body \
-            --data-binary @/tmp/informe-email.json
+          { echo "## Informe diario"; echo; printf '%s\n' "$TEXTO"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Avisar de pasos fallidos
         # Los pasos de datos llevan continue-on-error para que uno roto no
