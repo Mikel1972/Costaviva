@@ -114,7 +114,10 @@ test("procesarSpot: cada bloque lleva fuenteViento y el spot su resumen; el índ
     precipitation: [0, 0], cloudcover: [0, 0], pressure_msl: [1015, 1015] } };
   const r = procesarSpot(spot, marino, viento, null, null);
   assert.deepEqual(r.bloques.map((b) => b.fuenteViento), ["metno", "metno"]);
-  assert.deepEqual(r.bloques.map((b) => b.viento), [22, 10]);
+  // Desde el 2027-01-01 el viento de España y Portugal va corregido con las
+  // boyas (módulo del viento); lo de MET queda en vientoModelo.
+  assert.deepEqual(r.bloques.map((b) => b.vientoModelo), [22, 10]);
+  assert.ok(r.bloques.every((b) => Number.isFinite(b.viento) && Number.isFinite(b.fiabilidadViento)));
   assert.equal(r.fuenteViento, "metno");
   assert.ok(Number.isFinite(indiceMarBloque(r.bloques[0])));
   // Sin fuente_viento: MET Norway (fuentes libres).

@@ -43,7 +43,7 @@ const TEXTOS_PT = {
   ctaBoton: "Ver a previsão grátis", ctaBotonCorto: "Ver a previsão", ctaCorto: "14 dias grátis, sem cartão", ctaDetalle: "Mar, vento, marés e índice de pesca de cada pesqueiro, hora a hora.", cerrar: "Fechar",
 };
 
-export const PAGINAS_VACIA = [
+const ORIGINALES = [
   {
     zona: "vasco", idioma: "es", locale: "es_ES",
     ruta: "/vacia-el-mar/costa-vasca", archivo: "vacia-el-mar/costa-vasca.html",
@@ -318,6 +318,452 @@ export const PAGINAS_VACIA = [
   },
 ];
 
+// Espejo de idiomas (2027-01-01, Mikel: «todo lo que hagamos debe estar en
+// todos los idiomas»): cada zona también en los otros dos idiomas, con la
+// misma dirección final (/vacia-el-mar/<slug>, /en/drain-the-sea/<slug>,
+// /pt/esvazia-o-mar/<slug>). Lo común (zona, centro, datos) sale de la página
+// original; aquí solo los textos. Van detrás de las originales: paginaDeZona
+// (reels) y la redirección de /vacia-el-mar?zona= siguen dando la original.
+const LINZ = `<a href="https://www.linz.govt.nz/">LINZ (Toitū Te Whenua)</a>`;
+const CC_BY = `<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>`;
+const GEBCO = `GEBCO Compilation Group (2026), <a href="https://www.gebco.net/">GEBCO_2026 Grid</a>`;
+const DGT = `<a href="https://www.dgterritorio.gov.pt/">Direção-Geral do Território (DGT)</a>`;
+const MAPA_PLATAFORMA = `<a href="https://www.mapa.gob.es/es/cartografia-y-sig/ide/descargas/pesca/plataforma-batimetria">Batimetría de la Plataforma Continental</a>`;
+const COPERNICUS = {
+  es: `Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+  en: `Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).`,
+  pt: `Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+};
+const FONDO_EMODNET = {
+  es: `Fondo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+  en: `Seafloor: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+  pt: `Fundo: ${EMODNET} Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.`,
+};
+const PNOA = {
+  en: `Land imagery: PNOA courtesy of © Instituto Geográfico Nacional (scne.es), CC BY 4.0.`,
+  pt: `Fotografia da terra: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0.`,
+};
+const PNOA_FRANCIA = {
+  en: `Land imagery: PNOA courtesy of © Instituto Geográfico Nacional (scne.es), CC BY 4.0; in France, IGN BD ORTHO (Licence Ouverte 2.0).`,
+  pt: `Fotografia da terra: PNOA cedido por © Instituto Geográfico Nacional (scne.es), CC BY 4.0; em França, IGN BD ORTHO (Licence Ouverte 2.0).`,
+};
+const ORTOFOTOS = {
+  es: `Foto de la tierra: ${DGT}, Ortofotos 2018, ${CC_BY}.`,
+  en: `Land imagery: ${DGT}, Orthophotos 2018, ${CC_BY}.`,
+};
+const MILES = { es: "−1.000", en: "−1,000", pt: "−1.000" };
+const COMUN = {
+  es: { prefijo: "/vacia-el-mar/", og: "vacia-el-mar-", locale: "es_ES", marca: "Ir a la app", h1: "Vacía <em>el mar</em>", creditosTitulo: "De dónde salen los datos", textos: TEXTOS_ES },
+  en: { prefijo: "/en/drain-the-sea/", og: "drain-the-sea-", locale: "en_GB", marca: "Open the app", h1: "Drain <em>the sea</em>", creditosTitulo: "Where the data comes from", textos: TEXTOS_EN },
+  pt: { prefijo: "/pt/esvazia-o-mar/", og: "esvazia-o-mar-", locale: "pt_PT", marca: "Abrir a aplicação", h1: "Esvazie <em>o mar</em>", creditosTitulo: "De onde vêm os dados", textos: TEXTOS_PT },
+};
+// Las zonas de Nueva Zelanda (GEBCO + LINZ): en inglés siguen en en_NZ.
+const ZONAS_NZ = ["hauraki", "kaikoura", "cook-strait"];
+
+const ESPEJOS = {
+  vasco: {
+    en: {
+      titulo: "Drain the sea: the Basque coast seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under the Basque coast: the 50 m drop-off, the continental shelf and the Capbreton Canyon, over 2,500 m deep. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the Basque coast?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the drop-off, the shelf and the Capbreton Canyon in 3D.",
+      ogAlt: "3D relief of the Basque coast with the sea half drained", ogPie: "What's under the Basque coast? · costaviva.org",
+      entrada: "What's under the Basque coast? Lower the sea level and watch the 50&nbsp;m drop-off appear, then the flat continental shelf and the Capbreton Canyon, which plunges past 2,500&nbsp;m just a few kilometres off the beach. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Basque coast",
+      ariaLienzo: "3D block of the Basque coast relief, from Bermeo to Capbreton, with the water at the chosen level",
+      creditos: [
+        FONDO_EMODNET.en,
+        `Close up, from Bermeo to Getaria: Spanish Ministry of Agriculture, Fisheries and Food (MAPA), ${MAPA_PLATAFORMA} (continental shelf bathymetry, 1:50,000 isobaths), CC BY 4.0.`,
+        `Close up, head of the Capbreton Canyon: SHOM, DTM 1/64' (2018), via ${EMODNET} (high-resolution surveys, HRSM), CC BY 4.0.`,
+        COPERNICUS.en, PNOA_FRANCIA.en,
+        `From Bermeo (Bizkaia) to Capbreton (Landes): 300 m grid from afar, 100 m closer in and 25 m from Bermeo to Getaria and at the head of the canyon. <strong>Relief exaggerated ×5 vertically. Not for navigation.</strong>`,
+      ],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo da costa basca em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo da costa basca: a batimétrica dos 50 m, a plataforma e o canhão de Capbreton, a mais de 2.500 m. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo da costa basca?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra a plataforma e o canhão de Capbreton em 3D.",
+      ogAlt: "Relevo 3D da costa basca com o mar meio vazio", ogPie: "O que há debaixo da costa basca? · costaviva.org",
+      entrada: "O que há debaixo da costa basca? Baixe o nível do mar e veja aparecer a batimétrica dos 50&nbsp;m, a plataforma plana e o canhão de Capbreton, que desce a mais de 2.500&nbsp;m a poucos quilómetros da praia. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D da costa basca",
+      ariaLienzo: "Bloco 3D do relevo da costa basca, de Bermeo a Capbreton, com a água ao nível escolhido",
+      creditos: [
+        FONDO_EMODNET.pt,
+        `De perto, de Bermeo a Getaria: Ministério da Agricultura, Pescas e Alimentação de Espanha (MAPA), ${MAPA_PLATAFORMA} (batimetria da plataforma continental, isóbatas 1:50.000), CC BY 4.0.`,
+        `De perto, cabeceira do canhão de Capbreton: SHOM, DTM 1/64' (2018), via ${EMODNET} (levantamentos de alta resolução, HRSM), CC BY 4.0.`,
+        COPERNICUS.pt, PNOA_FRANCIA.pt,
+        `De Bermeo (Biscaia) a Capbreton (Landes): grelha de 300 m ao longe, de 100 m ao aproximar e de 25 m de Bermeo a Getaria e na cabeceira do canhão. <strong>Relevo exagerado ×5 na vertical. Não serve para navegar.</strong>`,
+      ],
+    },
+  },
+  asturias: {
+    en: {
+      titulo: "Drain the sea: the Asturias coast seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under the coast of Asturias: the 50 m drop-off, the continental shelf and the Avilés Canyon, over 3,200 m deep. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the sea off Asturias?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the drop-off, the shelf and the Avilés Canyon in 3D.",
+      ogAlt: "3D relief of the Asturias coast and the Avilés Canyon with the sea half drained", ogPie: "What's under the sea off Asturias? · costaviva.org",
+      entrada: "What's under the sea off Asturias? Lower the sea level and watch the 50&nbsp;m drop-off appear, then the shelf and the Avilés Canyon, which plunges past 3,200&nbsp;m off Cabo Peñas and ends on a plain more than 4,700&nbsp;m deep. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Asturias coast",
+      ariaLienzo: "3D block of the Asturias coast relief, from Cudillero to Gijón, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, PNOA.en,
+        `From Cudillero to Gijón and out to the abyssal plain: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×4 vertically. Not for navigation.</strong>`],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo da costa das Astúrias em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo da costa das Astúrias: a batimétrica dos 50 m, a plataforma e o canhão de Avilés, a mais de 3.200 m. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo do mar das Astúrias?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra a plataforma e o canhão de Avilés em 3D.",
+      ogAlt: "Relevo 3D da costa das Astúrias e do canhão de Avilés com o mar meio vazio", ogPie: "O que há debaixo do mar das Astúrias? · costaviva.org",
+      entrada: "O que há debaixo do mar das Astúrias? Baixe o nível do mar e veja aparecer a batimétrica dos 50&nbsp;m, a plataforma e o canhão de Avilés, que desce a mais de 3.200&nbsp;m ao largo do Cabo Peñas e acaba numa planície a mais de 4.700&nbsp;m. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D da costa das Astúrias",
+      ariaLienzo: "Bloco 3D do relevo da costa das Astúrias, de Cudillero a Gijón, com a água ao nível escolhido",
+      creditos: [FONDO_EMODNET.pt, COPERNICUS.pt, PNOA.pt,
+        `De Cudillero a Gijón e mar adentro até à planície abissal: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×4 na vertical. Não serve para navegar.</strong>`],
+    },
+  },
+  tenerife: {
+    en: {
+      titulo: "Drain the sea: Tenerife and its seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under Tenerife: the island is a mountain that starts over 3,000 m deep. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the sea around Tenerife?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the whole mountain of Tenerife, from the seafloor to Mount Teide, in 3D.",
+      ogAlt: "3D relief of Tenerife with the sea half drained", ogPie: "What's under the sea around Tenerife? · costaviva.org",
+      entrada: "What's under the sea around Tenerife? Lower the sea level and see the whole island: a mountain rising from more than 2,600&nbsp;m deep, in the channel towards Gran Canaria, all the way up to Mount Teide. It's the real, measured relief.",
+      ariaEscena: "3D relief of Tenerife",
+      ariaLienzo: "3D block of the relief of Tenerife and the seafloor around it, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, PNOA.en,
+        `All of Tenerife and the seafloor out to the Gran Canaria channel: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×2 vertically. Not for navigation.</strong>`],
+    },
+    pt: {
+      titulo: "Esvazie o mar: Tenerife e o seu fundo em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo de Tenerife: a ilha é uma montanha que nasce a mais de 3.000 m de profundidade. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo do mar de Tenerife?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra a montanha inteira de Tenerife, do fundo ao Teide, em 3D.",
+      ogAlt: "Relevo 3D de Tenerife com o mar meio vazio", ogPie: "O que há debaixo do mar de Tenerife? · costaviva.org",
+      entrada: "O que há debaixo do mar de Tenerife? Baixe o nível do mar e veja a ilha inteira: uma montanha que sobe desde mais de 2.600&nbsp;m de profundidade, no canal para a Gran Canaria, até ao Teide. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D de Tenerife",
+      ariaLienzo: "Bloco 3D do relevo de Tenerife e do fundo à sua volta, com a água ao nível escolhido",
+      creditos: [FONDO_EMODNET.pt, COPERNICUS.pt, PNOA.pt,
+        `Tenerife inteira e o fundo até ao canal da Gran Canaria: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×2 na vertical. Não serve para navegar.</strong>`],
+    },
+  },
+  "rias-baixas": {
+    en: {
+      titulo: "Drain the sea: the Rías Baixas seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under the Rías Baixas: the rías, the Cíes Islands, the shelf and the continental slope, over 2,200 m deep. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the Rías Baixas?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the rías, the shelf and the Galician slope in 3D.",
+      ogAlt: "3D relief of the Rías Baixas with the sea half drained", ogPie: "What's under the Rías Baixas? · costaviva.org",
+      entrada: "What's under the Rías Baixas? Lower the sea level and watch the rías of Vigo, Pontevedra and Arousa empty, the Cíes Islands join the mainland and, further out, the shelf and the continental slope, which drops past 2,200&nbsp;m. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Rías Baixas",
+      ariaLienzo: "3D block of the Rías Baixas relief, from Baiona to Sanxenxo and out to sea, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, PNOA.en,
+        `From Baiona to Sanxenxo and out to the continental slope: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×5 vertically. Not for navigation.</strong>`],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo das Rías Baixas em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo das Rías Baixas: as rias, as Cíes, a plataforma e o talude, a mais de 2.200 m. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo das Rías Baixas?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra as rias, a plataforma e o talude galego em 3D.",
+      ogAlt: "Relevo 3D das Rías Baixas com o mar meio vazio", ogPie: "O que há debaixo das Rías Baixas? · costaviva.org",
+      entrada: "O que há debaixo das Rías Baixas? Baixe o nível do mar e veja esvaziarem-se as rias de Vigo, Pontevedra e Arousa, as Cíes ficarem ligadas à terra e, mar adentro, a plataforma e o talude, que cai a mais de 2.200&nbsp;m. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D das Rías Baixas",
+      ariaLienzo: "Bloco 3D do relevo das Rías Baixas, de Baiona a Sanxenxo e mar adentro, com a água ao nível escolhido",
+      creditos: [FONDO_EMODNET.pt, COPERNICUS.pt, PNOA.pt,
+        `De Baiona a Sanxenxo e mar adentro até ao talude: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×5 na vertical. Não serve para navegar.</strong>`],
+    },
+  },
+  cantabria: {
+    en: {
+      titulo: "Drain the sea: the Cantabria coast seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under the coast of Cantabria: Santander Bay, the shelf and the Santander and Torrelavega canyons, over 4,100 m deep. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the sea off Cantabria?",
+      ogDescripcion: "Lower the sea level with your finger and uncover Santander Bay, the shelf and the submarine canyons of Cantabria in 3D.",
+      ogAlt: "3D relief of the Cantabria coast with the sea half drained", ogPie: "What's under the sea off Cantabria? · costaviva.org",
+      entrada: "What's under the sea off Cantabria? Lower the sea level and watch Santander Bay empty, the 50&nbsp;m drop-off and the shelf appear and, further out, the Santander Canyon, which starts less than 25&nbsp;km from the city and drops past 3,600&nbsp;m, and the Torrelavega Canyon, past 4,100&nbsp;m. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Cantabria coast",
+      ariaLienzo: "3D block of the Cantabria coast relief, from San Vicente de la Barquera to Castro Urdiales, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, PNOA.en,
+        `Canyon names: Marine Regions (GEBCO gazetteer), CC BY 4.0.`,
+        `From San Vicente de la Barquera to Castro Urdiales and out to the floor of the Bay of Biscay: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×4 vertically. Not for navigation.</strong>`],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo da costa da Cantábria em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo da costa da Cantábria: a baía de Santander, a plataforma e os canhões de Santander e Torrelavega, a mais de 4.100 m. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo do mar da Cantábria?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra a baía de Santander, a plataforma e os canhões submarinos da Cantábria em 3D.",
+      ogAlt: "Relevo 3D da costa da Cantábria com o mar meio vazio", ogPie: "O que há debaixo do mar da Cantábria? · costaviva.org",
+      entrada: "O que há debaixo do mar da Cantábria? Baixe o nível do mar e veja esvaziar-se a baía de Santander, aparecer a batimétrica dos 50&nbsp;m e a plataforma e, mar adentro, o canhão de Santander, que nasce a menos de 25&nbsp;km da cidade e desce a mais de 3.600&nbsp;m, e o de Torrelavega, a mais de 4.100&nbsp;m. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D da costa da Cantábria",
+      ariaLienzo: "Bloco 3D do relevo da costa da Cantábria, de San Vicente de la Barquera a Castro Urdiales, com a água ao nível escolhido",
+      creditos: [FONDO_EMODNET.pt, COPERNICUS.pt, PNOA.pt,
+        `Nomes dos canhões: Marine Regions (gazeteiro do GEBCO), CC BY 4.0.`,
+        `De San Vicente de la Barquera a Castro Urdiales e mar adentro até ao fundo do golfo da Biscaia: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×4 na vertical. Não serve para navegar.</strong>`],
+    },
+  },
+  "cap-de-creus": {
+    en: {
+      titulo: "Drain the sea: the Cap de Creus seafloor in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under Cap de Creus: the Bay of Roses, the shelf and the Cap de Creus Canyon, 300 m deep just 4 km from the lighthouse and over 1,300 m further out. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the sea off Cap de Creus?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the Bay of Roses, the shelf and the Cap de Creus submarine canyon in 3D.",
+      ogAlt: "3D relief of Cap de Creus with the sea half drained", ogPie: "What's under the sea off Cap de Creus? · costaviva.org",
+      entrada: "What's under the sea off Cap de Creus? Lower the sea level and watch the bays of Roses and Cadaqués empty, the 50&nbsp;m drop-off and the shelf appear and, next to the cape, the head of the Cap de Creus Canyon, already 300&nbsp;m deep 4&nbsp;km from the lighthouse and dropping past 1,300&nbsp;m further out. It's the real, measured relief.",
+      ariaEscena: "3D relief of Cap de Creus",
+      ariaLienzo: "3D block of the Cap de Creus relief, from Llançà to the Bay of Roses and out to the canyon, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, PNOA_FRANCIA.en,
+        `From Llançà to the Bay of Roses and out along the canyon: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×4 vertically under the sea and ×2 on land. Not for navigation.</strong>`],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo do Cap de Creus em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo do Cap de Creus: a baía de Roses, a plataforma e o canhão do Cap de Creus, com 300 m de fundo a 4 km do farol e mais de 1.300 m mar adentro. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo do mar do Cap de Creus?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra a baía de Roses, a plataforma e o canhão submarino do Cap de Creus em 3D.",
+      ogAlt: "Relevo 3D do Cap de Creus com o mar meio vazio", ogPie: "O que há debaixo do mar do Cap de Creus? · costaviva.org",
+      entrada: "O que há debaixo do mar do Cap de Creus? Baixe o nível do mar e veja esvaziarem-se as baías de Roses e de Cadaqués, aparecer a batimétrica dos 50&nbsp;m e a plataforma e, junto ao cabo, a cabeceira do canhão do Cap de Creus, que já tem 300&nbsp;m de fundo a 4&nbsp;km do farol e desce mar adentro a mais de 1.300&nbsp;m. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D do Cap de Creus",
+      ariaLienzo: "Bloco 3D do relevo do Cap de Creus, de Llançà à baía de Roses e mar adentro até ao canhão, com a água ao nível escolhido",
+      creditos: [FONDO_EMODNET.pt, COPERNICUS.pt, PNOA_FRANCIA.pt,
+        `De Llançà à baía de Roses e mar adentro pelo canhão: grelha de 300 m ao longe e de 100 m ao aproximar. <strong>Relevo exagerado ×4 na vertical debaixo do mar e ×2 em terra. Não serve para navegar.</strong>`],
+    },
+  },
+  hauraki: {
+    es: {
+      titulo: "Vacía el mar: el fondo del golfo de Hauraki en 3D",
+      descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo el golfo de Hauraki: una cuenca llana y poco profunda entre Auckland y la península de Coromandel. Relieve real en 3D.",
+      ogTitulo: "Vacía el mar: ¿qué hay bajo el golfo de Hauraki?",
+      ogDescripcion: "Baja el nivel del mar con el dedo y descubre el fondo del golfo de Hauraki en 3D.",
+      ogAlt: "Relieve 3D del golfo de Hauraki con el mar a medio vaciar", ogPie: "¿Qué hay bajo el golfo de Hauraki? · costaviva.org",
+      entrada: "¿Qué hay bajo el golfo de Hauraki? Baja el nivel del mar y mira aparecer el fondo: casi todo el golfo tiene menos de 50&nbsp;m, una cuenca llana entre Auckland, Waiheke y la península de Coromandel. Es el relieve real, medido.",
+      ariaEscena: "Relieve 3D del golfo de Hauraki",
+      ariaLienzo: "Bloque 3D del relieve del golfo de Hauraki, de Auckland a la península de Coromandel, con el agua al nivel elegido",
+      creditos: [
+        `Fondo: ${GEBCO} (dominio público, con atribución), suavizado; cerca de Waiheke, ${LINZ} Waiheke Island Coastal LiDAR (2025-2026), ${CC_BY}.`,
+        `Tierra: ${LINZ}, New Zealand LiDAR 1m DEM, ${CC_BY}; donde no hay LiDAR, Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+        `Fotos aéreas y de satélite: ${LINZ}, Auckland 0.25m Rural (2024) y 0.075m Urban (2024-2025) Aerial Photos, Waikato 0.3m Rural Aerial Photos (2023-2024) y New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Rejilla de 150 m (mar adentro, GEBCO es más grueso). <strong>Relieve exagerado ×12 en vertical bajo el mar y ×3 en tierra. No sirve para navegar.</strong>`,
+      ],
+    },
+    pt: {
+      titulo: "Esvazie o mar: o fundo do golfo de Hauraki em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo do golfo de Hauraki: uma bacia plana e pouco funda entre Auckland e a península de Coromandel. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar: o que há debaixo do golfo de Hauraki?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra o fundo do golfo de Hauraki em 3D.",
+      ogAlt: "Relevo 3D do golfo de Hauraki com o mar meio vazio", ogPie: "O que há debaixo do golfo de Hauraki? · costaviva.org",
+      entrada: "O que há debaixo do golfo de Hauraki? Baixe o nível do mar e veja aparecer o fundo: quase todo o golfo tem menos de 50&nbsp;m, uma bacia plana entre Auckland, Waiheke e a península de Coromandel. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D do golfo de Hauraki",
+      ariaLienzo: "Bloco 3D do relevo do golfo de Hauraki, de Auckland à península de Coromandel, com a água ao nível escolhido",
+      creditos: [
+        `Fundo: ${GEBCO} (domínio público, com atribuição), suavizado; junto a Waiheke, ${LINZ} Waiheke Island Coastal LiDAR (2025-2026), ${CC_BY}.`,
+        `Terra: ${LINZ}, New Zealand LiDAR 1m DEM, ${CC_BY}; onde não há LiDAR, Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA).`,
+        `Fotografia aérea e de satélite: ${LINZ}, Auckland 0.25m Rural (2024) e 0.075m Urban (2024-2025) Aerial Photos, Waikato 0.3m Rural Aerial Photos (2023-2024) e New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Grelha de 150 m (ao largo, o GEBCO é mais grosseiro). <strong>Relevo exagerado ×12 na vertical debaixo do mar e ×3 em terra. Não serve para navegar.</strong>`,
+      ],
+    },
+  },
+  kaikoura: {
+    es: {
+      titulo: "Vacía el mar frente a Kaikōura: el cañón en 3D",
+      descripcion: "Baja el nivel del mar con el dedo y mira el cañón de Kaikōura: pasa de 1.000 m de fondo a menos de 5 km de la costa y de 2.200 m más afuera. Relieve real en 3D.",
+      ogTitulo: "Vacía el mar frente a Kaikōura: ¿qué hay bajo el agua?",
+      ogDescripcion: "Baja el nivel del mar con el dedo y descubre el cañón de Kaikōura en 3D.",
+      ogAlt: "Relieve 3D de la costa y el cañón de Kaikōura con el mar a medio vaciar", ogPie: "¿Qué hay bajo el mar de Kaikōura? · costaviva.org",
+      entrada: "¿Qué hay bajo el mar de Kaikōura? Baja el nivel del mar y mira aparecer el cañón de Kaikōura: el fondo pasa de 1.000&nbsp;m a menos de 5&nbsp;km de la costa y el cañón sigue mar adentro a más de 2.200&nbsp;m. Es el relieve real, medido.",
+      ariaEscena: "Relieve 3D de la costa y el cañón de Kaikōura",
+      ariaLienzo: "Bloque 3D de la costa de Kaikōura y el cañón de Kaikōura, con el agua al nivel elegido",
+      creditos: [
+        `Fondo: ${GEBCO} (dominio público, con atribución), suavizado.`,
+        `Tierra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus 2014-2018, Programa Copernicus (UE/ESA); alrededor de Kaikōura y la península, ${LINZ} New Zealand LiDAR 1m DEM a 25 m, ${CC_BY}.`,
+        `Fotos aéreas y de satélite: ${LINZ}, Canterbury 0.25m Rural Aerial Photos (2025) y New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Rejilla de 150 m (25 m alrededor de Kaikōura; mar adentro, GEBCO es más grueso). <strong>Relieve exagerado ×3 en vertical bajo el mar y ×1,5 en tierra. No sirve para navegar.</strong>`,
+      ],
+    },
+    pt: {
+      titulo: "Esvazie o mar ao largo de Kaikōura: o canhão em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o canhão de Kaikōura: passa dos 1.000 m de fundo a menos de 5 km da costa e dos 2.200 m mais ao largo. Relevo real em 3D.",
+      ogTitulo: "Esvazie o mar ao largo de Kaikōura: o que há debaixo de água?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra o canhão de Kaikōura em 3D.",
+      ogAlt: "Relevo 3D da costa e do canhão de Kaikōura com o mar meio vazio", ogPie: "O que há debaixo do mar de Kaikōura? · costaviva.org",
+      entrada: "O que há debaixo do mar de Kaikōura? Baixe o nível do mar e veja aparecer o canhão de Kaikōura: o fundo passa dos 1.000&nbsp;m a menos de 5&nbsp;km da costa e o canhão continua mar adentro a mais de 2.200&nbsp;m. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D da costa e do canhão de Kaikōura",
+      ariaLienzo: "Bloco 3D da costa de Kaikōura e do canhão de Kaikōura, com a água ao nível escolhido",
+      creditos: [
+        `Fundo: ${GEBCO} (domínio público, com atribuição), suavizado.`,
+        `Terra: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 e © Airbus 2014-2018, Programa Copernicus (UE/ESA); à volta de Kaikōura e da península, ${LINZ} New Zealand LiDAR 1m DEM a 25 m, ${CC_BY}.`,
+        `Fotografia aérea e de satélite: ${LINZ}, Canterbury 0.25m Rural Aerial Photos (2025) e New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Grelha de 150 m (25 m à volta de Kaikōura; ao largo, o GEBCO é mais grosseiro). <strong>Relevo exagerado ×3 na vertical debaixo do mar e ×1,5 em terra. Não serve para navegar.</strong>`,
+      ],
+    },
+  },
+  "cook-strait": {
+    es: {
+      titulo: "Vacía el estrecho de Cook: el fondo en 3D",
+      descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo el estrecho de Cook: el canal estrecho frente a Wellington y el cañón de Cook, a más de 1.600 m. Relieve real en 3D.",
+      ogTitulo: "Vacía el estrecho de Cook: ¿qué hay bajo el agua?",
+      ogDescripcion: "Baja el nivel del mar con el dedo y descubre el estrecho de Cook y su cañón en 3D.",
+      ogAlt: "Relieve 3D del estrecho de Cook con el mar a medio vaciar", ogPie: "¿Qué hay bajo el estrecho de Cook? · costaviva.org",
+      entrada: "¿Qué hay bajo el estrecho de Cook? Baja el nivel del mar y mira aparecer el fondo: un canal de unos cientos de metros entre las dos islas y el cañón de Cook, que baja a más de 1.600&nbsp;m camino de la fosa de Hikurangi. Es el relieve real, medido.",
+      ariaEscena: "Relieve 3D del estrecho de Cook",
+      ariaLienzo: "Bloque 3D del relieve del estrecho de Cook, de Picton a Wellington y el cabo Palliser, con el agua al nivel elegido",
+      creditos: [
+        `Fondo: ${GEBCO} (dominio público, con atribución).`,
+        COPERNICUS.es,
+        `Fotos aéreas y de satélite: ${LINZ}, Wellington 0.075m Urban (2025) y 0.25m Rural (2024-2025) Aerial Photos, Marlborough 0.25m Rural Aerial Photos (2023-2024) y New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Rejilla de 150 m (mar adentro, GEBCO es más grueso). <strong>Relieve exagerado ×4 en vertical bajo el mar y ×2 en tierra. No sirve para navegar.</strong>`,
+      ],
+    },
+    pt: {
+      titulo: "Esvazie o estreito de Cook: o fundo em 3D",
+      descripcion: "Baixe o nível do mar com o dedo e veja o que há debaixo do estreito de Cook: o canal estreito ao largo de Wellington e o canhão de Cook, a mais de 1.600 m. Relevo real em 3D.",
+      ogTitulo: "Esvazie o estreito de Cook: o que há debaixo de água?",
+      ogDescripcion: "Baixe o nível do mar com o dedo e descubra o estreito de Cook e o seu canhão em 3D.",
+      ogAlt: "Relevo 3D do estreito de Cook com o mar meio vazio", ogPie: "O que há debaixo do estreito de Cook? · costaviva.org",
+      entrada: "O que há debaixo do estreito de Cook? Baixe o nível do mar e veja aparecer o fundo: um canal com algumas centenas de metros entre as duas ilhas e o canhão de Cook, que desce a mais de 1.600&nbsp;m a caminho da fossa de Hikurangi. É o relevo real, medido.",
+      ariaEscena: "Relevo 3D do estreito de Cook",
+      ariaLienzo: "Bloco 3D do relevo do estreito de Cook, de Picton a Wellington e ao cabo Palliser, com a água ao nível escolhido",
+      creditos: [
+        `Fundo: ${GEBCO} (domínio público, com atribuição).`,
+        COPERNICUS.pt,
+        `Fotografia aérea e de satélite: ${LINZ}, Wellington 0.075m Urban (2025) e 0.25m Rural (2024-2025) Aerial Photos, Marlborough 0.25m Rural Aerial Photos (2023-2024) e New Zealand 10m Satellite Imagery (2025-2026), ${CC_BY}.`,
+        `Grelha de 150 m (ao largo, o GEBCO é mais grosseiro). <strong>Relevo exagerado ×4 na vertical debaixo do mar e ×2 em terra. Não serve para navegar.</strong>`,
+      ],
+    },
+  },
+  nazare: {
+    es: {
+      titulo: "Vacía el mar: el cañón de Nazaré en 3D",
+      descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo Nazaré: un cañón submarino que empieza junto a la playa y baja a más de 4.100 m. Relieve real en 3D.",
+      ogTitulo: "Vacía el mar: ¿qué hay bajo Nazaré?",
+      ogDescripcion: "Baja el nivel del mar con el dedo y descubre el cañón de Nazaré, de la playa a más de 4.100 m de profundidad, en 3D.",
+      ogAlt: "Relieve 3D del cañón de Nazaré con el mar a medio vaciar", ogPie: "¿Qué hay bajo el mar de Nazaré? · costaviva.org",
+      entrada: "¿Qué hay bajo el mar de Nazaré? Baja el nivel del mar y mira aparecer el cañón de Nazaré: a menos de 2&nbsp;km de la costa ya tiene más de 200&nbsp;m de fondo y, mar adentro, baja a más de 4.100&nbsp;m. Es el relieve real, medido.",
+      ariaEscena: "Relieve 3D del cañón de Nazaré",
+      ariaLienzo: "Bloque 3D del relieve de la costa de Nazaré y su cañón submarino, de Peniche a São Martinho do Porto y mar adentro, con el agua al nivel elegido",
+      creditos: [FONDO_EMODNET.es, COPERNICUS.es, ORTOFOTOS.es,
+        `De Peniche a São Martinho do Porto y mar adentro hasta la boca del cañón: rejilla de 300 m de lejos y de 100 m al acercarse. <strong>Relieve exagerado ×3 en vertical. No sirve para navegar.</strong>`],
+    },
+    en: {
+      titulo: "Drain the sea: the Nazaré Canyon in 3D",
+      descripcion: "Lower the sea with your finger and see what lies under Nazaré: a submarine canyon that starts right by the beach and drops past 4,100 m. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under Nazaré?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the Nazaré Canyon, from the beach to over 4,100 m deep, in 3D.",
+      ogAlt: "3D relief of the Nazaré Canyon with the sea half drained", ogPie: "What's under the sea off Nazaré? · costaviva.org",
+      entrada: "What's under the sea off Nazaré? Lower the sea level and watch the Nazaré Canyon appear: less than 2&nbsp;km off the coast it is already more than 200&nbsp;m deep and, further out, it drops past 4,100&nbsp;m. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Nazaré Canyon",
+      ariaLienzo: "3D block of the Nazaré coast and its submarine canyon, from Peniche to São Martinho do Porto and out to sea, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, ORTOFOTOS.en,
+        `From Peniche to São Martinho do Porto and out to the mouth of the canyon: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×3 vertically. Not for navigation.</strong>`],
+    },
+  },
+  setubal: {
+    es: {
+      titulo: "Vacía el mar: el cañón de Setúbal en 3D, frente a Sesimbra",
+      descripcion: "Baja el nivel del mar con el dedo y mira qué hay bajo Sesimbra y la bahía de Setúbal: un cañón submarino que baja a más de 4.200 m. Relieve real en 3D.",
+      ogTitulo: "Vacía el mar: ¿qué hay bajo el mar de Sesimbra?",
+      ogDescripcion: "Baja el nivel del mar con el dedo y descubre el cañón de Setúbal, de la bahía a más de 4.200 m de profundidad, en 3D.",
+      ogAlt: "Relieve 3D del cañón de Setúbal con el mar a medio vaciar", ogPie: "¿Qué hay bajo el mar de Sesimbra? · costaviva.org",
+      entrada: "¿Qué hay bajo el mar de Sesimbra? Baja el nivel del mar y mira aparecer el cañón de Setúbal: nace en la bahía, a unos 10&nbsp;km de la costa de Tróia, pasa frente a Sesimbra y el cabo Espichel y baja a más de 4.200&nbsp;m. Es el relieve real, medido.",
+      ariaEscena: "Relieve 3D del cañón de Setúbal",
+      ariaLienzo: "Bloque 3D del relieve de la costa de Sesimbra y Setúbal y del cañón de Setúbal, del cabo Espichel a Tróia y mar adentro, con el agua al nivel elegido",
+      creditos: [FONDO_EMODNET.es, COPERNICUS.es, ORTOFOTOS.es,
+        `Del cabo Espichel a Tróia y mar adentro hasta el final del cañón: rejilla de 300 m de lejos y de 100 m al acercarse. <strong>Relieve exagerado ×3 en vertical. No sirve para navegar.</strong>`],
+    },
+    en: {
+      titulo: "Drain the sea: the Setúbal Canyon in 3D, off Sesimbra",
+      descripcion: "Lower the sea with your finger and see what lies under Sesimbra and the Bay of Setúbal: a submarine canyon that drops past 4,200 m. Real relief in 3D.",
+      ogTitulo: "Drain the sea: what's under the sea off Sesimbra?",
+      ogDescripcion: "Lower the sea level with your finger and uncover the Setúbal Canyon, from the bay to over 4,200 m deep, in 3D.",
+      ogAlt: "3D relief of the Setúbal Canyon with the sea half drained", ogPie: "What's under the sea off Sesimbra? · costaviva.org",
+      entrada: "What's under the sea off Sesimbra? Lower the sea level and watch the Setúbal Canyon appear: it starts in the bay, about 10&nbsp;km off the Tróia coast, runs past Sesimbra and Cape Espichel and drops past 4,200&nbsp;m. It's the real, measured relief.",
+      ariaEscena: "3D relief of the Setúbal Canyon",
+      ariaLienzo: "3D block of the Sesimbra and Setúbal coast and the Setúbal Canyon, from Cape Espichel to Tróia and out to sea, with the water at the chosen level",
+      creditos: [FONDO_EMODNET.en, COPERNICUS.en, ORTOFOTOS.en,
+        `From Cape Espichel to Tróia and out to the end of the canyon: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×3 vertically. Not for navigation.</strong>`],
+    },
+  },
+};
+
+// Etiquetas del relieve y texto de compartir en el idioma de la página: los
+// JSON de cada zona (assets/vacia-el-mar/zonas/) los llevan en el idioma de la
+// página original; vacia-el-mar.js cambia texto y subtexto por estos (T.etiquetas,
+// T.compartirTexto). Lo que no está aquí (los pueblos) se queda como está.
+const VERIL_50 = { en: "50 m drop-off", pt: "Batimétrica dos 50 m", es: "Veril de 50 m" };
+const PLATAFORMA = { en: "Continental shelf", pt: "Plataforma continental", es: "Plataforma continental" };
+const ETIQUETAS = {
+  vasco: {
+    en: { t: "What's under the Basque coast? Drain it with your finger:", e: { "Veril de 50 m": VERIL_50.en, "zona de pesca": "fishing ground", "Plataforma continental": PLATAFORMA.en, "llana, entre −100 y −150 m": "flat, between −100 and −150 m", "Cañón de Capbreton": "Capbreton Canyon", "−200 m a 4 km de la playa": "−200 m just 4 km off the beach", "Talud continental": "Continental slope", "cae más de 1.000 m en 7 km": "drops over 1,000 m in 7 km", "más de 2.500 m de profundidad": "over 2,500 m deep" } },
+    pt: { t: "O que há debaixo da costa basca? Esvazie o mar com o dedo:", e: { "Veril de 50 m": VERIL_50.pt, "zona de pesca": "zona de pesca", "llana, entre −100 y −150 m": "plana, entre −100 e −150 m", "Cañón de Capbreton": "Canhão de Capbreton", "−200 m a 4 km de la playa": "−200 m a 4 km da praia", "Talud continental": "Talude continental", "cae más de 1.000 m en 7 km": "cai mais de 1.000 m em 7 km", "más de 2.500 m de profundidad": "mais de 2.500 m de profundidade" } },
+  },
+  asturias: {
+    en: { t: "What's under the sea off Asturias? Drain it with your finger:", e: { "Veril de 50 m": VERIL_50.en, "Plataforma continental": PLATAFORMA.en, "llana, entre −100 y −200 m": "flat, between −100 and −200 m", "Cañón de Avilés": "Avilés Canyon", "más de 3.200 m de profundidad": "over 3,200 m deep", "Llanura abisal": "Abyssal plain", "más de 4.700 m, a 70 km de Cudillero": "over 4,700 m, 70 km from Cudillero" } },
+    pt: { t: "O que há debaixo do mar das Astúrias? Esvazie o mar com o dedo:", e: { "Veril de 50 m": VERIL_50.pt, "llana, entre −100 y −200 m": "plana, entre −100 e −200 m", "Cañón de Avilés": "Canhão de Avilés", "más de 3.200 m de profundidad": "mais de 3.200 m de profundidade", "Llanura abisal": "Planície abissal", "más de 4.700 m, a 70 km de Cudillero": "mais de 4.700 m, a 70 km de Cudillero" } },
+  },
+  cantabria: {
+    en: { t: "What's under the sea off Cantabria? Drain it with your finger:", e: { "Bahía de Santander": "Santander Bay", "casi toda a menos de 10 m": "almost all under 10 m deep", "Veril de 50 m": VERIL_50.en, "Plataforma continental": PLATAFORMA.en, "llana, entre −100 y −200 m": "flat, between −100 and −200 m", "Cabecera del cañón de Santander": "Head of the Santander Canyon", "más de 700 m a menos de 25 km de Santander": "over 700 m less than 25 km from Santander", "Cañón de Santander": "Santander Canyon", "más de 3.600 m de profundidad": "over 3,600 m deep", "Cañón de Torrelavega": "Torrelavega Canyon", "más de 4.100 m de profundidad": "over 4,100 m deep", "Golfo de Bizkaia": "Bay of Biscay", "más de 3.800 m": "over 3,800 m", "fondo del cañón": "canyon floor", "−3.520 m": "−3,520 m", "−3.430 m": "−3,430 m", "−2.850 m": "−2,850 m", "−1.440 m": "−1,440 m" } },
+    pt: { t: "O que há debaixo do mar da Cantábria? Esvazie o mar com o dedo:", e: { "Bahía de Santander": "Baía de Santander", "casi toda a menos de 10 m": "quase toda com menos de 10 m", "Veril de 50 m": VERIL_50.pt, "llana, entre −100 y −200 m": "plana, entre −100 e −200 m", "Cabecera del cañón de Santander": "Cabeceira do canhão de Santander", "más de 700 m a menos de 25 km de Santander": "mais de 700 m a menos de 25 km de Santander", "Cañón de Santander": "Canhão de Santander", "más de 3.600 m de profundidad": "mais de 3.600 m de profundidade", "Cañón de Torrelavega": "Canhão de Torrelavega", "más de 4.100 m de profundidad": "mais de 4.100 m de profundidade", "Golfo de Bizkaia": "Golfo da Biscaia", "más de 3.800 m": "mais de 3.800 m", "fondo del cañón": "fundo do canhão" } },
+  },
+  "cap-de-creus": {
+    en: { t: "What's under the sea off Cap de Creus? Drain it with your finger:", e: { "Veril de 50 m": VERIL_50.en, "Plataforma continental": PLATAFORMA.en, "llana, a unos 100 m": "flat, about 100 m deep", "Cabecera del cañón": "Canyon head", "más de 300 m a 4 km del cabo": "over 300 m just 4 km from the cape", "Cañón de Cap de Creus": "Cap de Creus Canyon", "más de 1.300 m de profundidad": "over 1,300 m deep" } },
+    pt: { t: "O que há debaixo do mar do Cap de Creus? Esvazie o mar com o dedo:", e: { "Veril de 50 m": VERIL_50.pt, "llana, a unos 100 m": "plana, a uns 100 m", "Cabecera del cañón": "Cabeceira do canhão", "más de 300 m a 4 km del cabo": "mais de 300 m a 4 km do cabo", "Cañón de Cap de Creus": "Canhão do Cap de Creus", "más de 1.300 m de profundidad": "mais de 1.300 m de profundidade" } },
+  },
+  "rias-baixas": {
+    en: { t: "What's under the Rías Baixas? Drain it with your finger:", e: { "Illas Cíes": "Cíes Islands", "Veril de 100 m": "100 m contour", "la plataforma, llana y ancha": "the shelf, flat and wide", "Talud continental": "Continental slope", "más de 2.200 m de profundidad": "over 2,200 m deep" } },
+    pt: { t: "O que há debaixo das Rías Baixas? Esvazie o mar com o dedo:", e: { "Illas Cíes": "Ilhas Cíes", "Veril de 100 m": "Batimétrica dos 100 m", "la plataforma, llana y ancha": "a plataforma, plana e larga", "Talud continental": "Talude continental", "más de 2.200 m de profundidad": "mais de 2.200 m de profundidade" } },
+  },
+  tenerife: {
+    en: { t: "What's under the sea around Tenerife? Drain it with your finger:", e: { "el pico más alto de España": "the highest peak in Spain", "Veril de 50 m": VERIL_50.en, "Entre Tenerife y Gran Canaria": "Between Tenerife and Gran Canaria", "más de 2.600 m de profundidad": "over 2,600 m deep" } },
+    pt: { t: "O que há debaixo do mar de Tenerife? Esvazie o mar com o dedo:", e: { "el pico más alto de España": "o pico mais alto de Espanha", "Veril de 50 m": VERIL_50.pt, "Entre Tenerife y Gran Canaria": "Entre Tenerife e a Gran Canaria", "más de 2.600 m de profundidad": "mais de 2.600 m de profundidade" } },
+  },
+  hauraki: {
+    es: { t: "¿Qué hay bajo el golfo de Hauraki? Baja el mar con el dedo:", e: { "Gulf floor": "Fondo del golfo", "flat, 20 to 40 m deep": "llano, de 20 a 40 m" } },
+    pt: { t: "O que há debaixo do golfo de Hauraki? Esvazie o mar com o dedo:", e: { "Gulf floor": "Fundo do golfo", "flat, 20 to 40 m deep": "plano, de 20 a 40 m" } },
+  },
+  kaikoura: {
+    es: { t: "¿Qué hay bajo el mar de Kaikōura? Baja el mar con el dedo:", e: { "50 m contour": VERIL_50.es, "Canyon head": "Cabecera del cañón", "past 1,000 m less than 5 km from the coast": "más de 1.000 m a menos de 5 km de la costa", "Kaikōura Canyon": "Cañón de Kaikōura", "over 2,200 m deep": "más de 2.200 m de profundidad" } },
+    pt: { t: "O que há debaixo do mar de Kaikōura? Esvazie o mar com o dedo:", e: { "50 m contour": VERIL_50.pt, "Canyon head": "Cabeça do canhão", "past 1,000 m less than 5 km from the coast": "mais de 1.000 m a menos de 5 km da costa", "Kaikōura Canyon": "Canhão de Kaikōura", "over 2,200 m deep": "mais de 2.200 m de profundidade" } },
+  },
+  "cook-strait": {
+    es: { t: "¿Qué hay bajo el estrecho de Cook? Baja el mar con el dedo:", e: { "Cook Strait": "Estrecho de Cook", "Cape Palliser": "Cabo Palliser", "between the two islands": "entre las dos islas", "Cook Strait Canyon": "Cañón de Cook", "over 1,600 m deep": "más de 1.600 m de profundidad", "Hikurangi Trough": "Fosa de Hikurangi", "over 2,500 m deep": "más de 2.500 m de profundidad" } },
+    pt: { t: "O que há debaixo do estreito de Cook? Esvazie o mar com o dedo:", e: { "Cook Strait": "Estreito de Cook", "Cape Palliser": "Cabo Palliser", "between the two islands": "entre as duas ilhas", "Cook Strait Canyon": "Canhão de Cook", "over 1,600 m deep": "mais de 1.600 m de profundidade", "Hikurangi Trough": "Fossa de Hikurangi", "over 2,500 m deep": "mais de 2.500 m de profundidade" } },
+  },
+  nazare: {
+    es: { t: "¿Qué hay bajo el mar de Nazaré? Baja el mar con el dedo:", e: { "Cabeça do canhão": "Cabecera del cañón", "mais de 200 m a menos de 2 km da costa": "más de 200 m a menos de 2 km de la costa", "entre −50 e −150 m": "entre −50 y −150 m", "Canhão da Nazaré": "Cañón de Nazaré", "mais de 4.100 m de profundidade": "más de 4.100 m de profundidad" } },
+    en: { t: "What's under the sea off Nazaré? Drain it with your finger:", e: { "Cabeça do canhão": "Canyon head", "mais de 200 m a menos de 2 km da costa": "over 200 m less than 2 km off the coast", "Plataforma continental": PLATAFORMA.en, "entre −50 e −150 m": "between −50 and −150 m", "Canhão da Nazaré": "Nazaré Canyon", "mais de 4.100 m de profundidade": "over 4,100 m deep" } },
+  },
+  setubal: {
+    es: { t: "¿Qué hay bajo el mar de Sesimbra? Baja el mar con el dedo:", e: { "Cabeça do canhão": "Cabecera del cañón", "mais de 300 m a 10 km da costa": "más de 300 m a 10 km de la costa", "entre −50 e −150 m": "entre −50 y −150 m", "Canhão de Setúbal": "Cañón de Setúbal", "mais de 4.200 m de profundidade": "más de 4.200 m de profundidad" } },
+    en: { t: "What's under the sea off Sesimbra? Drain it with your finger:", e: { "Cabeça do canhão": "Canyon head", "mais de 300 m a 10 km da costa": "over 300 m 10 km off the coast", "Plataforma continental": PLATAFORMA.en, "entre −50 e −150 m": "between −50 and −150 m", "Canhão de Setúbal": "Setúbal Canyon", "Cabo Espichel": "Cape Espichel", "mais de 4.200 m de profundidade": "over 4,200 m deep" } },
+  },
+};
+
+const espejo = (original, idioma, t) => {
+  const c = COMUN[idioma];
+  const slug = original.ruta.split("/").pop();
+  return {
+    zona: original.zona, idioma, locale: idioma === "en" && ZONAS_NZ.includes(original.zona) ? "en_NZ" : c.locale, fecha: "2027-01-01",
+    ruta: c.prefijo + slug, archivo: (c.prefijo + slug).slice(1) + ".html",
+    centro: original.centro,
+    titulo: t.titulo, descripcion: t.descripcion, ogTitulo: t.ogTitulo, ogDescripcion: t.ogDescripcion,
+    og: `/assets/og/${c.og}${slug}.jpg`, ogAlt: t.ogAlt, ogPie: t.ogPie,
+    marca: c.marca, h1: c.h1, entrada: t.entrada, ariaEscena: t.ariaEscena, ariaLienzo: t.ariaLienzo,
+    marcas: original.marcas.map((m) => (/^−1[.,]000$/.test(m) ? MILES[idioma] : m)),
+    creditosTitulo: c.creditosTitulo, creditos: t.creditos,
+    textos: { ...c.textos, compartirTexto: ETIQUETAS[original.zona][idioma].t, etiquetas: ETIQUETAS[original.zona][idioma].e },
+  };
+};
+
+export const PAGINAS_VACIA = [
+  ...ORIGINALES,
+  ...ORIGINALES.flatMap((o) => Object.entries(ESPEJOS[o.zona] || {}).map(([idioma, t]) => espejo(o, idioma, t))),
+];
+
+// Las otras versiones de la misma zona (hreflang y enlaces de idioma).
+export const versionesDeZona = (zona) => PAGINAS_VACIA.filter((p) => p.zona === zona);
+const HREFLANG = { es: "es", en: "en", pt: "pt-PT" };
+const NOMBRE_IDIOMA = { es: "Español", en: "English", pt: "Português" };
+
 export const paginaDeZona = (zona) => PAGINAS_VACIA.find((p) => p.zona === zona) || null;
 
 // Llamada al alta de cada página (2026-12-18, embudo de los reels: el de
@@ -349,6 +795,9 @@ const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function htmlVaciaElMar(p, version = "") {
   const T = p.textos;
   const url = DOMINIO + p.ruta;
+  const versiones = versionesDeZona(p.zona);
+  const hreflang = versiones.length > 1 ? [...versiones.map((v) => `<link rel="alternate" hreflang="${HREFLANG[v.idioma]}" href="${DOMINIO}${v.ruta}" />`), `<link rel="alternate" hreflang="x-default" href="${DOMINIO}${(versiones.find((v) => v.idioma === "es") || versiones[0]).ruta}" />`].join("\n") + "\n" : "";
+  const idiomas = versiones.length > 1 ? `    <p class="idiomas">${versiones.slice().sort((a, b) => Object.keys(HREFLANG).indexOf(a.idioma) - Object.keys(HREFLANG).indexOf(b.idioma)).map((v) => (v === p ? NOMBRE_IDIOMA[v.idioma] : `<a href="${v.ruta}" hreflang="${HREFLANG[v.idioma]}" lang="${HREFLANG[v.idioma]}">${NOMBRE_IDIOMA[v.idioma]}</a>`)).join(" · ")}</p>\n` : "";
   return `<!DOCTYPE html>
 <html lang="${p.idioma}" data-theme="dark">
 <head>
@@ -361,7 +810,7 @@ export function htmlVaciaElMar(p, version = "") {
      (2026-12-12, prototipo). Sin on*= (CSP con nonce). -->
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
-<meta property="og:type" content="website" />
+${hreflang}<meta property="og:type" content="website" />
 <meta property="og:locale" content="${p.locale}" />
 <meta property="og:site_name" content="Costaviva" />
 <meta property="og:url" content="${url}" />
@@ -429,7 +878,7 @@ export function htmlVaciaElMar(p, version = "") {
   <section class="creditos" aria-labelledby="creditos-t">
     <h2 id="creditos-t">${esc(p.creditosTitulo)}</h2>
 ${p.creditos.map((c) => `    <p>${c}</p>`).join("\n")}
-    <p class="legal">${enlacesLegales(p.idioma)}</p>
+${idiomas}    <p class="legal">${enlacesLegales(p.idioma)}</p>
   </section>
 </main>
 <aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>

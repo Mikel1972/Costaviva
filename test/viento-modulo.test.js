@@ -107,12 +107,50 @@ test("el módulo se enchufa en el marco: predice e invierte (A→B→A)", () => 
   assert.equal(TOLERANCIA_MS, 2);
 });
 
-test("lo guardado en el repo no lleva datos de las boyas, solo agregados", () => {
+test("lo guardado en el repo no lleva datos de las boyas, solo agregados", async () => {
   const par = JSON.parse(readFileSync(new URL("../datos-robots/viento/parametros.json", import.meta.url)));
   const claves = new Set();
   const recorrer = (o) => { for (const [k, v] of Object.entries(o || {})) { claves.add(k); if (v && typeof v === "object") recorrer(v); } };
   recorrer(par);
   for (const k of claves) assert.ok(/^(version|global|boyas|anterior|a|b|n|sectores|\d+)$/.test(k), `clave inesperada ${k}`);
+  const app = (await import("../functions/_lib/viento-datos.js")).default;
+  const claves2 = new Set();
+  const rec2 = (o) => { for (const [k, v] of Object.entries(o || {})) { claves2.add(k); if (v && typeof v === "object") rec2(v); } };
+  rec2(app);
+  for (const k of claves2) assert.ok(/^(version|tolerancia_ms|global|boyas|fiabilidad|a|b|n|sectores|\d+)$/.test(k), `clave inesperada en viento-datos.js ${k}`);
   const fiab = JSON.parse(readFileSync(new URL("../datos-robots/viento/fiabilidad-diaria.json", import.meta.url)));
   for (const f of fiab) for (const k of Object.keys(f)) assert.ok(/^(fecha|fiabilidad|fiabilidad_tradicional|fiabilidad_altura|mae_ms|mae_tradicional_ms|n|ventana_dias)$/.test(k), k);
+});
+
+test("en la app: recta global en la costa, la de la boya solo a ≤ 10 km y con datos", async () => {
+  const { vientoDeSpot, corregirKmh, RADIO_BOYA_KM, MIN_PARES_BOYA } = await import("../functions/_lib/algoritmo/viento.js");
+  const datos = { global: { a: 0, b: 0.5 }, boyas: { 7: { a: 0, b: 1, n: MIN_PARES_BOYA, sectores: {} }, 8: { a: 0, b: 1, n: 10, sectores: {} } }, fiabilidad: { global: 60, boyas: { 7: 80 } } };
+  const boyas = [{ codigo: 7, lat: 43, lon: -3 }, { codigo: 8, lat: 44, lon: -3 }];
+  assert.deepEqual(vientoDeSpot(datos, { lat: 43.05, lon: -3 }, boyas), { boya: "7", fiabilidad: 80 });
+  assert.deepEqual(vientoDeSpot(datos, { lat: 43 + (RADIO_BOYA_KM + 5) / 111, lon: -3 }, boyas), { boya: null, fiabilidad: 60 });
+  assert.equal(vientoDeSpot(datos, { lat: 44, lon: -3 }, boyas).boya, null, "boya con pocos pares: la global");
+  assert.equal(vientoDeSpot(null, { lat: 43, lon: -3 }, boyas), null);
+  assert.equal(corregirKmh(36, 0, datos, { boya: null }), 18);
+  assert.equal(corregirKmh(36, 0, datos, null), 36, "sin parámetros, MET tal cual");
+  assert.equal(corregirKmh(null, 0, datos, { boya: null }), null);
+});
+
+test("/prevision: España corrige y da fiabilidad; NZ y sin datos, MET tal cual", async () => {
+  const { procesarSpot, SPOTS_ES, SPOTS } = await import("../functions/prevision.js");
+  const DATOS = (await import("../functions/_lib/viento-datos.js")).default;
+  const horas = ["2000-01-01T12:00", "2000-01-01T15:00"];
+  const marino = (s) => ({ latitude: s.lat, longitude: s.lon, hourly: { time: horas, wave_height: [1, 1], wave_period: [8, 8], wave_direction: [320, 320], sea_surface_temperature: [15, 15], ocean_current_velocity: [0, 0], ocean_current_direction: [0, 0], sea_level_height_msl: [0, 0] } });
+  const viento = { hourly: { time: horas, windspeed_10m: [36, 18], winddirection_10m: [310, 90], fuente_viento: ["metno", "metno"], precipitation: [0, 0], cloudcover: [0, 0], pressure_msl: [1015, 1015] } };
+  const es = SPOTS_ES.find((s) => s.slug === "bakio") || SPOTS_ES[0];
+  const r = procesarSpot(es, marino(es), viento, null, null);
+  const b = r.bloques[0];
+  assert.equal(b.vientoModelo, 36);
+  assert.equal(b.viento, Math.round(corregirViento(10, 310, DATOS, null) * 3.6));
+  assert.equal(b.fiabilidadViento, DATOS.fiabilidad.global);
+  const nz = SPOTS.find((s) => !SPOTS_ES.includes(s));
+  if (nz) {
+    const bn = procesarSpot(nz, marino(nz), viento, null, null).bloques[0];
+    assert.equal(bn.viento, 36);
+    assert.equal(bn.fiabilidadViento, undefined);
+  }
 });
