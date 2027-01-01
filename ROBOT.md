@@ -7193,138 +7193,11 @@ Dato de `ultima.json`: generado el 2026-12-07 02:45 UTC (unas 6 h de antigüedad
 
 ### 2026-09-17
 
-Primera pasada real de esta rutina semanal (nueva, ver `CLAUDE.md`).
-Leído por REST con `SUPABASE_SERVICE_ROLE_KEY` (solo lectura): `eventos_uso`
-(0 filas), `capturas` (0 filas), `salidas_pesca` (1 fila), `spots_favoritos`
-(1 fila), `spots_usuario` (1 fila), `perfiles` (7 filas totales).
-
-**`eventos_uso` está a 0 filas — no es un fallo, es prematuro.** La tabla
-y la instrumentación se añadieron hoy mismo (2026-09-17, mismo día de esta
-pasada), así que no ha dado tiempo a acumular ningún evento real todavía.
-Verificado por código (grep) que las 9 llamadas a `registrarEvento()`
-documentadas en `CLAUDE.md` existen de verdad y donde dicen: `ver_mapa`,
-`ver_capa_batimetria/estaciones/rios/boyas/radar_lluvia`,
-`crear_ubicacion_personalizada`, `marcar_favorito` en `index.html`;
-`crear_salida`, `crear_captura` en `diario.html`; `pulsar_sos` en
-`alarma.html`; `crear_grupo`, `unirse_grupo` en `grupos.html`;
-`ver_suscripcion`, `iniciar_checkout` en `suscripcion.html` — el
-helper hace `insert` a `eventos_uso` con `try/catch` mudo, nunca bloquea
-la interacción. En `index.html`, el primer intento de `ver_mapa` ocurre
-antes de que `window.usuarioIdActual` esté listo (script clásico se
-ejecuta antes que el `<script type="module">` de login-guard), pero hay
-un respaldo correcto: queda un listener de `supabase-listo` (evento que
-el módulo sí dispara tras fijar `usuarioIdActual`) que vuelve a intentarlo
-— no parece un bug, solo no se puede confirmar en producción de verdad
-hasta que haya tráfico real que lo dispare. **No se puede confirmar
-todavía, con datos, que la recogida funciona de extremo a extremo en
-producción** — solo que el código está bien enganchado. Revisar esto en
-la pasada de la semana que viene (2026-09-24), cuando ya haya ~1 semana
-de tráfico real acumulado.
-
-**El resto de tablas también tiene muestra mínima**: de los 7 perfiles
-dados de alta, solo 1 (`85447dec...`, el más antiguo, dado de alta
-2026-09-09) tiene alguna fila real en `salidas_pesca`/`spots_favoritos`/
-`spots_usuario` (una de cada, las tres del mismo usuario); los otros 6
-perfiles (dados de alta entre 2026-09-13 y 2026-09-16, todos con menos
-de 7 días de antigüedad todavía) no tienen ninguna fila en ninguna de
-esas tablas ni en `capturas`. **No interpreto esto como abandono real**:
-`CLAUDE.md` ya documenta varias cuentas de prueba conocidas
-(`fishnowtest1`/`fishnowtest2`/`fishnowavisotest`, más la cuenta admin)
-que encajan en ese rango de fechas y count — con el alcance de lectura
-de esta pasada (`perfiles` solo expone `id`/`creado_en`/`aprobado`, sin
-email) no puedo distinguir cuentas de prueba de altas reales, así que
-etiquetar a esos 6 perfiles como "usuarios que probaron la app y la
-dejaron" sería inventar un patrón que la muestra no respalda.
-
-**Sin propuestas de rediseño/eliminación de producto esta pasada** —
-con 0 eventos de uso y 1 sola fila de actividad real de producto (fuera
-de las tablas de perfil/cuenta), no hay ninguna base numérica real
-todavía para decidir qué función usa la gente o no. Cualquier propuesta
-ahora sería una intuición disfrazada de dato, justo lo que esta rutina
-existe para evitar. Confirmado en cambio que la instrumentación en
-código está donde `CLAUDE.md` dice que está.
-
-**Qué no dio tiempo a mirar esta pasada**: no se comprobó
-`admin_resumen_eventos_uso()`/`admin_eventos_uso_usuario()` en sí (esta
-rutina no puede llamarlas, ver `CLAUDE.md` — usan `auth.email()`, no
-disponible con un token de `service_role`); no se leyó `detalle` (jsonb)
-de ningún evento porque no hay ninguno; no se comparó actividad por
-`spot`/tipo de salida en `salidas_pesca` más allá de la única fila
-existente, por ser una muestra de 1.
-
-**Firmado:** robot de patrones de uso, 2026-09-17 (pasada semanal,
-sábado UTC).
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-09-19 13:07 UTC
 
-Pasada de seguimiento (no exactamente semanal — solo 2 días desde la
-anterior, pero se cumple el pedido explícito del usuario de comprobar
-esta métrica en cuanto hubiera datos reales). Leído por REST con
-`SUPABASE_SERVICE_ROLE_KEY` (solo lectura): `eventos_uso` (70 filas,
-antes 0), `capturas` (0 filas, igual que antes), `salidas_pesca` (1
-fila, misma que la semana pasada), `spots_favoritos` (1 fila, igual),
-`spots_usuario` (1 fila, igual), `grupos` (4 filas), `miembros_grupo`
-(2 filas, ambas del mismo grupo), `perfiles` (7 filas totales, igual).
-
-**Primera confirmación real de que `eventos_uso` funciona de extremo a
-extremo en producción** (la semana pasada no se pudo confirmar, estaba a
-0 filas). Las 70 filas van de 2026-09-17 17:29 UTC a 2026-09-19 12:55
-UTC. Desglose por tipo (total / usuarios distintos / último uso):
-`ver_mapa` 41/2/19-09 12:55, `ver_capa_rios` 9/2/18-09 17:37,
-`ver_capa_boyas` 6/2/19-09 07:45, `ver_capa_estaciones` 6/2/18-09 17:38,
-`ver_capa_radar_lluvia` 6/2/18-09 17:38, `ver_capa_batimetria` 1/1/18-09
-17:37, `unirse_grupo` 1/1/18-09 17:39. Cero filas todavía de
-`crear_salida`, `crear_captura`, `pulsar_sos`, `crear_ubicacion_personalizada`,
-`marcar_favorito`, `ver_suscripcion`, `iniciar_checkout`, `crear_grupo`.
-Verificado por código (grep en `index.html`/`grupos.html`) que las
-llamadas a `ver_mapa`, las 5 capas y `unirse_grupo` nunca pasan un
-segundo argumento `detalle` — por eso las 70 filas tienen `detalle: null`,
-no es un fallo de la instrumentación, es lo esperado para esos tipos
-concretos. El único evento de tipo con estado ligado a otra tabla
-(`unirse_grupo`) coincide exactamente con los datos reales: el grupo
-`3633549d...` tiene 2 miembros (`85447dec...` y `2a0e7aaa...`), y esos
-son justo los 2 `user_id` que aparecen en `eventos_uso` — la
-instrumentación registra lo que de verdad ocurrió, no un dato inventado
-ni duplicado.
-
-**Pero la muestra sigue siendo demasiado pequeña para proponer ningún
-cambio de producto.** De los 7 perfiles totales, solo 2 (`85447dec...`,
-dado de alta 2026-09-09, y `2a0e7aaa...`, dado de alta 2026-09-13) han
-generado algún evento — los mismos 2 que ya tenían actividad real en
-otras tablas la semana pasada. Los otros 5 perfiles (`bb401ba6...`,
-`13809555...`, `2cd60e7e...`, `f81a8b12...`, `e4865583...`, entre 2 y 6
-días de antigüedad) siguen sin ninguna fila en `eventos_uso` ni en
-`capturas`/`salidas_pesca`/`spots_favoritos` — igual que la semana
-pasada, y coherente con que `CLAUDE.md` ya documenta varias de esas
-fechas como cuentas de prueba conocidas (no leí email en esta pasada,
-solo `id`/`creado_en`/`aprobado`, así que no puedo confirmarlo con
-certeza, solo descartar que sea una señal de abandono real nueva).
-`salidas_pesca`/`spots_favoritos`/`spots_usuario` no han cambiado de
-número desde la semana pasada.
-
-**Sin propuestas de rediseño/eliminación de producto esta pasada,
-otra vez.** Con solo 2 usuarios distintos generando actividad de los 7
-perfiles totales, cualquier ranking de "capa más/menos usada" (p.ej.
-`ver_capa_batimetria` con 1 uso de 1 usuario frente a `ver_capa_rios`
-con 9 usos de 2 usuarios) reflejaría el comportamiento de una sola
-persona probando la app a fondo, no un patrón real de la base de
-usuarios — proponer quitar o simplificar algo con este tamaño de
-muestra sería la misma intuición disfrazada de dato que esta rutina
-existe para evitar. Recomendación: repetir esta lectura cuando haya más
-usuarios activos y/o pase más tiempo (la semana que viene, 2026-09-26,
-sería ya una semana completa de instrumentación real) antes de esperar
-ningún hallazgo con base numérica suficiente.
-
-**Qué no dio tiempo a mirar esta pasada**: `admin_resumen_eventos_uso()`/
-`admin_eventos_uso_usuario()` (esta rutina sigue sin poder llamarlas, ver
-`CLAUDE.md` — usan `auth.email()`, no disponible con `service_role`); el
-campo `detalle` (jsonb) en sí, porque las únicas filas con algo que leer
-ahí serían de tipos que todavía no han ocurrido ni una vez
-(`crear_salida`/`crear_captura`/etc.); comparación de actividad por
-`spot`/tipo de salida en `salidas_pesca`, sigue en una sola fila.
-
-**Firmado:** robot de patrones de uso, 2026-09-19 13:07 UTC (pasada de
-seguimiento).
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-09-18 07:40 UTC (pasada buscadora — webcams para spots sin cámara)
 
@@ -9861,51 +9734,15 @@ Para la siguiente: pasaia (buscar otra cámara para Pasaia), alicante, orio, vin
 
 ### 2026-10-10 (patrones de uso)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado 2026-10-10 01:44 UTC (fresco). `errores` vacío; 2 cuentas de prueba excluidas. Muestra **muy pequeña**: 6 perfiles (2 altas en 7 días, 5 en 28), 4 usuarios activos en 7 y en 28 días, 425 eventos desde 2026-09-17 (207 en los últimos 7 días, todos de 4 personas). De los 4 perfiles con más de 7 días, 2 nunca hicieron nada.
-
-**Uso por función (filas/usuarios, 7 días):** ver_mapa 83/4; capas de mar nuevas: temperatura del agua 19/2, clorofila 18/2, corriente 11/2, frentes 20/1 (una sola persona); viento 8/3, rayos 7/3, ríos 7/2, estaciones 8/2, lluvia 4/2, boyas 4/2, sustrato 4/2, isóbatas 3/2, batimetría 5/1. Diario: crear_salida 1/1 (7 en 28 días, 1 persona), crear_captura 2/1. Checkout: 11 inicios en 28 días por 2 usuarios (todos el 25-sep, mitad mensual, mitad anual), 0 en 7 días; ver_suscripcion 17/2 en 28 días. SOS: pulsar_sos 1/1 y sos_whatsapp 1/1 (08-oct). Grupos: unirse_grupo 1/1, nada más.
-
-**Propuestas (todas con la salvedad de n=4):**
-1. **Embudo de pago parado:** 2 personas llegaron al checkout el 25-sep (11 pulsaciones) y desde entonces nadie más lo ha intentado en 15 días, pese a 2 altas nuevas. Con estos números no se puede decir si es fricción o simple falta de gente; propongo mirar cuántas de las 2 altas recientes han visto `suscripcion.html` (ver_suscripcion 0 en 7 días) antes de tocar precios o diseño.
-2. **Activación:** 2 de 4 perfiles con más de una semana no han hecho nada. Considerar medir qué ven al entrar (ver_mapa sí lo registran los activos) y evaluar si falta una guía de primer uso. Sin más datos, solo observar.
-3. **Capas de mar nuevas:** las usan 2 personas (frentes solo 1, 20 pulsaciones). No hay base para quitar nada; recomiendo esperar a ≥ 4 semanas y más usuarios antes de decidir si merecen su sitio en la columna de botones.
-4. **Diario y grupos casi sin uso** (1 persona crea salidas/capturas, 1 se unió a un grupo): no proponer cambios aún; el dato es insuficiente. El SOS no se toca por poco uso.
-
-**Puntos ciegos / agregación:** `registrarEvento` suma 20 tipos distintos en el código; las funciones sin evento propio (lectura de la ventana de actividad, selector de especie/modalidad, ficha de cámara) no se miden, así que no se sabe si la ventana de actividad —la función central del índice— se mira. Propuesta para `scripts/patrones-uso/agregar.mjs`/las páginas (no aplicada): un evento `ver_ventana_actividad` y `cambiar_modalidad`. No me dio tiempo a comparar con semanas anteriores en git log.
-
-**Firmado:** robot de patrones de uso (rutina), 2026-10-10 UTC.
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-10-24 (patrones de uso)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado 2026-10-24 00:36 UTC (fresco). `errores` vacío; 2 cuentas de prueba excluidas. Muestra **muy pequeña**: 9 perfiles (1 alta en 7 días, 5 en 28), 3 usuarios activos en 7 días y 7 en 28; 67 eventos en 7 días (3 usuarios) y 427 en 28. Abandono: de 8 perfiles con más de 7 días, 2 nunca hicieron nada y 4 llevan 7 días sin actividad (solo 2 activos).
-
-**Uso por función (filas/usuarios):** 7 días: ver_mapa 32/3, ver_capa_sustrato 8/2 (17/4 en 28 d), ver_suscripcion 9/1, isóbatas 3/2, boyas 2/2, clorofila 2/2, crear_captura 2/1, ir_a_region 2/2. 28 días: ver_mapa 184/7, clorofila 36/5, frentes 31/2, temperatura del agua 30/4, corriente 20/3, viento 18/3, estaciones 13/2, rayos 10/3, ríos 9/4, boyas 9/4, isóbatas 8/4, radar de lluvia 7/2, batimetría (botón antiguo) 5/1, crear_salida 3/1, crear_captura 5/1, SOS 1/1. Checkout: 0 en 28 días (último 25-sep, 11 pulsaciones de 2 personas, annual 6 / monthly 5).
-
-**Propuestas (todas con la salvedad de n pequeña):**
-1. **Embudo de pago:** ver_suscripcion sube a 9 filas en 7 días, pero de una sola persona, y nadie pulsa el checkout desde el 25-sep (29 días). Con 1 usuario no hay patrón; recomiendo mirar la página de planes con ojos de nuevo usuario (la prueba de 14 días y el plan gratuito son nuevos desde el 11-oct) antes de tocar nada, y volver a medir cuando haya ≥ 3 personas viendo la página.
-2. **Activación:** 6 de 8 perfiles con más de una semana no están activos (2 nunca hicieron nada). La media de eventos por usuario activo es alta, pero la base es mínima: la mejora más barata es observar qué hacen justo tras el alta (ver_mapa es el único evento común) antes de plantear una guía de primer uso.
-3. **Capas de mar:** clorofila (5 de 7 activos en 28 d), temperatura (4) y corriente (3) tienen uso repartido; frentes tiene 31 pulsaciones pero de solo 2 personas. No hay base para quitar ni esconder ninguna; reevaluar con ≥ 4 semanas más y más usuarios. Aviso: el botón antiguo de batimetría (5 filas, 1 usuario, último 08-oct) ya no existe (ahora isóbatas y sustrato); no es un fallo.
-4. **Diario y grupos:** 1 persona crea salidas/capturas (últimas el 19-oct), grupos sin actividad en 28 días. Sin datos para decidir; no cambiar nada. El SOS no se toca por poco uso.
-
-**Puntos ciegos:** `registrarEvento` registra los tipos de arriba, pero no hay evento para la píldora de modalidad (🪨🚤🤿), la ventana de actividad/selector de especie, la capa de flota (AIS), la hoja de condiciones del alta ni «Tus datos». Propuesta (no aplicada) para `scripts/patrones-uso/agregar.mjs` y las páginas: añadir `registrarEvento` a `ponerModalidad` y a la capa de flota, para saber si las funciones de las últimas semanas se usan. No me dio tiempo a comparar con semanas previas más allá de la entrada del 10-oct.
-
-**Firmado:** robot de patrones de uso (rutina), 2026-10-24 UTC.
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-10-31 (patrones de uso)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado 2026-10-31 01:33 UTC (fresco). `errores` vacío; 2 cuentas de prueba excluidas. Muestra **muy pequeña**: 10 perfiles (1 alta en 7 días, 6 en 28), **1 usuario activo en 7 días** (3 hace una semana) y 7 en 28. Abandono: de 9 perfiles con más de 7 días, 2 nunca hicieron nada y 6 llevan 7 días sin actividad. Eventos: 19 en 7 días (1 usuario; hace una semana eran 67 de 3), 432 en 28, 650 en total desde el 2026-09-17.
-
-**Uso por función (28 días, filas/usuarios):** ver_mapa 184/7, clorofila 36/5, frentes 31/2, temperatura del agua 30/4, corriente 20/3, viento 18/4, sustrato 17/4, ver_suscripcion 15/1, rayos 11/3, ríos 10/4, boyas 10/4, estaciones 12/3, isóbatas 8/4, ir_a_region 8/3, radar de lluvia 6/3, crear_captura 5/1, crear_salida 3/1. En 7 días solo hay actividad de 1 persona (ver_mapa 6, ver_suscripcion 6, y 1 de boyas, estaciones, radar, rayos, ríos y viento). Sin eventos en 28 días: iniciar_checkout (último 25-sep, 11 filas, 2 personas), marcar_favorito, unirse_grupo.
-
-**Propuestas (todas con la salvedad de n pequeña):**
-1. **Actividad en caída:** de 3 a 1 usuarios activos en una semana y 6 de 9 perfiles veteranos parados. Con 10 perfiles no es tendencia, pero la retención es el número a vigilar; se acerca el fin de la prueba de 14 días de las altas de octubre (6 en 28 días): comprobar tras el 11-nov cuántas siguen activas al pasar al plan gratuito.
-2. **Embudo de pago:** ver_suscripcion 15 filas en 28 días pero de 1 sola persona, y ningún checkout desde el 25-sep (36 días). No hay patrón con 1 usuario; no tocar la página de planes hasta que ≥ 3 personas la vean.
-3. **Capas de mar:** clorofila (5 de 7 activos), temperatura (4) y corriente (3) con uso repartido; frentes tiene 31 pulsaciones de solo 2 personas. Sin base para quitar ni esconder ninguna; reevaluar con más usuarios.
-4. **Diario y grupos:** 1 persona crea salidas/capturas (última el 19-oct), grupos sin actividad en 28 días. No cambiar nada. El SOS (1 uso, 08-oct) no se toca por poco uso.
-
-**Puntos ciegos (sin cambios respecto a la entrada del 24-oct):** no hay evento para la píldora de modalidad, la ventana de actividad/selector de especie, la capa de flota (AIS), la hoja de condiciones del alta ni «Tus datos»; tampoco para `sos_whatsapp_grupo` y `contactos_agenda` en la agregación si no aparecen en `por_tipo` (no han tenido filas). Propuesta (no aplicada): añadir `registrarEvento` a `ponerModalidad` y a la capa de flota en index.html. No miré la comparación detallada con semanas anteriores más allá de la entrada del 24-oct.
-
-**Firmado:** robot de patrones de uso (rutina), 2026-10-31 UTC.
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-10-11 04:45 UTC (robot de cámaras caídas — rutina; Pasaia, Mundaka, Corrubedo, Alicante)
 
@@ -10295,21 +10132,7 @@ Datos: `camaras-estado.json` de 2026-11-07T03:04Z (fresco). En rojo: alicante, t
 
 ### 2026-11-07 11:20 UTC — robot de patrones de uso (rutina)
 
-Datos: `datos-robots/patrones-uso/ultima.json` generado el 2026-11-07 01:51 UTC (fresco, `errores` vacío, 2 cuentas de prueba excluidas). Muestra pequeña: 11 perfiles, 3 usuarios activos en 7 días, 8 en 28 días, 700 eventos totales de 8 usuarios desde el 2026-09-17. Solo se confirma la recogida y se señalan tendencias con cautela.
-- Abandono: de 10 perfiles con más de 7 días, 3 nunca hicieron nada, 5 llevan 7 días sin actividad y 2 siguen activos. 1 alta en 7 días, 5 en 28.
-- Mapa: `ver_mapa` 17 eventos de 3 usuarios (7d), 118 de 8 (28d). Es lo que usa todo el mundo.
-- Capas (usuarios distintos en 28d): clorofila 5, isóbatas 5, sustrato 5, temperatura agua 4, boyas 4, ríos 3, frentes 3, corriente 3, viento 3, estaciones 3, radar lluvia 2, rayos 2; batimetría vieja 0 (sustituida por isóbatas). Desde el 2026-11-07 las capas arrancan apagadas, así que estos recuentos pasarán a medir encendido manual de verdad.
-- Diario: `crear_salida` y `crear_captura` los usa 1 solo usuario (11 salidas, 5 capturas en total; última captura el 2026-10-19). Grupos: 1 `unirse_grupo` (2026-09-18), nada desde entonces. SOS: 1 pulsación (2026-10-08, prueba probable).
-- Pago: `ver_suscripcion` 18 eventos de 2 usuarios (28d); `iniciar_checkout` 13 totales de 3 usuarios (anual 6, mensual 5); `acepta_condiciones_pago` 2 eventos de 1 usuario el 2026-11-05. Hay intención de pago pero no se ve conversión en estos datos.
-
-Propuestas (solo propuestas, nada aplicado):
-1. Diario y grupos casi no tienen uso real (1 usuario activo en diario, 0 usuarios en grupos en 28 días) con 8 usuarios activos. No quitarlos con esta muestra; sí revisar con Mikel si la entrada al diario es visible y está explicada en la prueba de 14 días (ejemplo: tarjeta o aviso tras la primera vez que se abre un spot).
-2. Las capas de mar (clorofila, frentes, corriente, sustrato) las prueban 3-5 de 8 usuarios, más que radar y rayos (2). Mantenerlas, y valorar que el aviso "las capas empiezan apagadas" tenga un acceso claro para no perder ese descubrimiento tras el cambio del 2026-11-07.
-3. Embudo de pago: 3 usuarios iniciaron checkout y 1 aceptó condiciones, pero no hay evento de pago completado. Medirlo con el KPI prueba → pago de `suscripciones.primer_pago_en` antes de decidir cambios en `suscripcion.html`.
-4. Sin acción sobre SOS: se queda como está (seguridad).
-
-Puntos ciegos de la medición: no hay evento para la modalidad (🪨🚤🤿), la flota/mapa de calor, el ▶️ de 14 días, la ventana de actividad, la identificación por foto ni el cambio de idioma; y las capas llevan eventos solo al encender, no cuánto tiempo se usan. Propuesta para `scripts/patrones-uso/agregar.mjs` y la instrumentación: añadir `cambiar_modalidad` y `ver_capa_flota` con `registrarEvento` (no aplicado). No tuve tiempo de comparar con semanas anteriores en `git log -p`.
-— robot de patrones de uso (rutina)
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-11-08 04:55 UTC (robot de cámaras caídas — rutina; Alicante, Torreblanca, Xilxes, Cantabria)
 
@@ -10413,21 +10236,7 @@ Firmado: robot buscador de fuentes (rutina).
 
 ### 2026-11-14 (robot de patrones de uso, rutina)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado el 2026-11-14 02:20 UTC (fresco, `errores` vacío). Perfiles: 13 (2 altas en 7 días, 5 en 28). Usuarios activos: 7 en 7 días y 7 en 28 días. De 11 perfiles con más de 7 días, 3 nunca hicieron nada y 3 llevan 7 días sin actividad. `eventos_uso`: 142 filas/7 usuarios en 7 días; 842 filas/10 usuarios en total desde 2026-09-17. **Muestra muy pequeña (7 activos): son indicios, no patrones firmes.**
-
-**Qué se usa (7 días, usuarios distintos):** `ver_mapa` 7 de 7 (70 filas); capas: corriente 4, frentes 4, estaciones 4, clorofila 3, boyas 3, ríos 3, radar de lluvia 3, sustrato 3, viento 2, isóbatas 2, temperatura del agua 2, rayos 1, satélite 1; vista 3D 2. Diario: `crear_salida` y `crear_captura` solo 2 usuarios (4 y 6 filas, siempre los mismos dos, 12 salidas y 11 capturas en total). `ver_suscripcion` 1 usuario en 7 días (3 en 28), `iniciar_checkout` 0 en 7 días (1 usuario en 28 días, 2 filas); `acepta_condiciones_pago` 1 usuario, 2 filas el 5-nov.
-
-**Propuestas (todas con sí/no de Mikel; no he tocado nada):**
-1. **El diario está en 2 de 7 activos (29 %).** Las capas de mar nuevas (frentes, corriente, clorofila) las prueban 3-4 usuarios cada una, mucho más que el diario. Antes de rediseñar nada, mirar por qué 5 usuarios activos no abren el diario (¿no lo ven? ¿no lo necesitan?). Opción barata: una pista en el mapa que lleve al diario desde la ficha de un spot.
-2. **Capa 🌡 Temperatura del agua: 2 usuarios en 7 días y 5 en total, y 33 filas.** Frentes (40 filas, 4 usuarios en total) y corriente (27) se usan igual o más. No quitar; solo vigilar si sigue siendo la menos tocada de las capas de mar en las próximas semanas.
-3. **Embudo de pago:** en 28 días 3 usuarios vieron la página de suscripción, 1 inició checkout. Con 1-3 usuarios no hay conclusión; pero conviene seguir mirando `ver_suscripcion` → `iniciar_checkout` cuando haya más altas (hoy 3 perfiles sin actividad ninguna nunca llegaron a esta pantalla).
-4. **Abandono temprano:** 3 de 11 perfiles con más de 7 días no han hecho nada nunca. Mirar si el aviso/bienvenida del día 0 y el fin de prueba les llega; no es proponer cambio de producto todavía.
-
-**Sin propuesta de quitar:** SOS (1 uso total; es función de seguridad), batimetría vieja (`ver_capa_batimetria`, ya sustituida por isóbatas/sustrato).
-
-**Puntos ciegos de la medición (comprobado con grep de `registrarEvento`):** no hay evento para el cambio de modalidad costa/embarcación/submarina (píldora del mapa), ni para la capa de flota AIS, ni para tocar el mapa y ver coordenadas, ni para la ficha de ventana de actividad/índice de pesca, ni para identificar una captura por foto (eso sí queda en `uso_claude`, no en `eventos_uso`). Propuesta de dato a añadir a `agregar.mjs`/instrumentación: eventos `cambiar_modalidad` (con la modalidad), `ver_capa_flota` y `ver_ventana_actividad`. Sin ellos no se puede saber si la función estrella de las últimas semanas se usa.
-
-**No me dio tiempo/dato:** comparación con semanas anteriores (no hay ninguna entrada con números desde el 2026-10-10 en esta sección y el histórico git del JSON es corto); detalle de spots (casi todo cae en "otros" por la regla de 2 usuarios).
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-11-17 05:45 UTC (robot de cámaras caídas — rutina; Orio, Pasaia, Windy Roses/Cambrils)
 
@@ -10480,23 +10289,7 @@ Firmado: robot buscador de fuentes (rutina), 2026-11-20 05:55 UTC.
 
 ### 2026-11-21 UTC (robot de patrones de uso, rutina)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado el 2026-11-21 03:10 UTC (fresco, `errores` vacío). Perfiles: 13 (0 altas en 7 días, 4 en 28). Usuarios activos: 3 en 7 días y 7 en 28 (el 2026-11-14 eran 7 y 7). De 13 perfiles con más de 7 días, 3 nunca hicieron nada y 7 llevan 7 días sin actividad. Eventos: 67 filas en 7 días (3 usuarios), 278 en 28 días (7), 909 en total (10), desde 2026-09-17.
-
-**Qué se usa (28 días, usuarios distintos):** `ver_mapa` 7; capas: ríos 5, boyas 4, clorofila 4, frentes 4, estaciones 4, sustrato 4, corriente 4, isóbatas 3, radar de lluvia 3, viento 3, temperatura del agua 2, rayos 2, satélite 1; vista 3D 2. Diario: `crear_salida` 2 y `crear_captura` 2 (las mismas dos personas; última salida 15-nov, última captura 10-nov). Pago: `ver_suscripcion` 3, `iniciar_checkout` 1, `acepta_condiciones_pago` 1 (todo el 5-nov, nada desde entonces). 7 días: `ver_mapa` 60 filas/3 usuarios; el resto, 1-2 filas por capa.
-
-**Propuestas (todas con sí/no de Mikel; no he tocado nada):**
-1. **Caída de actividad semanal:** de 7 a 3 usuarios activos en una semana sin altas nuevas (0 en 7 días). Con 13 perfiles es ruido posible, pero 7 de 13 llevan 7 días sin entrar: valorar un aviso de reenganche ("las condiciones de tu spot hoy") a quien lleva más de 7 días sin abrir la app, antes de tocar el producto.
-2. **Diario concentrado en 2 personas (de 7 activas en 28 días, 29 %):** sin capturas en 7 días. No quitar nada; mirar si quien no lo usa lo encuentra (pestaña inferior) antes de proponer cambio de diseño.
-3. **Embudo de pago parado:** 3 vieron la suscripción y 1 inició checkout en 28 días, todo el 5-nov. Con estas cifras no hay conclusión; seguir observando cuando haya altas nuevas.
-4. **Capas de mar:** frentes, corriente, clorofila y sustrato las prueban 4 usuarios cada una en 28 días, más que el diario; la temperatura del agua (2) y rayos (2) las que menos. Ninguna se toca; solo vigilar.
-
-**Sin propuesta de quitar:** SOS y WhatsApp (1 uso total; función de seguridad). `ver_capa_batimetria` (0 en 28 días) está sustituida por isóbatas/sustrato.
-
-**Puntos ciegos (sin cambios respecto a la entrada del 2026-11-14):** sin evento para cambio de modalidad, flota AIS, coordenadas al tocar el mapa en Embarcación, ventana de actividad/índice de pesca ni Aprende; propuesta (no aplicada) a `scripts/patrones-uso/agregar.mjs`/`registrarEvento` si Mikel quiere medirlos.
-
-**No me dio tiempo/dato:** detalle por spot (casi todo en "otros" por la regla de 2 usuarios) y comparación más allá de la semana pasada.
-
-Firmado: robot de patrones de uso (rutina).
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-11-22 05:45 UTC (robot de cámaras caídas — rutina; Pasaia, Russell, Sails Ashore, Cambrils)
 Datos: `camaras-estado.json` de 2026-11-22T03:03Z (fresco). En rojo: pasaia (`frame_plano`), ext-nz-windy-russell (`windy_no_existe`, 91 fallos), ext-windy-1232544942 (Cambrils, `windy_inactiva`), bakio y mundaka (`frame_congelado` a las 03:00 UTC, de noche; no es avería). Aviso suelto: ext-nz-sails-ashore `no_es_imagen` (1 fallo).
@@ -10573,23 +10366,7 @@ Firmado: robot buscador de fuentes (rutina), 2026-11-28 05:55 UTC.
 
 ### 2026-11-28 UTC — robot de patrones de uso (rutina)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, generado el 2026-11-28 03:51 UTC (fresco, `errores` vacío). Perfiles: 14 (1 alta en 7 días, 4 en 28). Usuarios activos: 5 en 7 días y 9 en 28 (el 14-nov eran 7 y 7). De 13 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad (el 14-nov eran 3 y 3). `eventos_uso`: 33 filas/5 usuarios en 7 días (142 el 14-nov); 292 filas/9 usuarios en 28 días; 942 filas desde 2026-09-17. **Muestra muy pequeña: son indicios, no patrones.**
-
-**Qué se usa (7 días):** `ver_mapa` 5 de 5 usuarios (29 filas); capas: boyas 1, radar de lluvia 1, ríos 1; todo lo demás 0. Diario (`crear_salida`/`crear_captura`): 0 en 7 días; en 28 días 2 usuarios (7 salidas, 6 capturas), la última el 15-nov. Pago: `ver_suscripcion` 0 en 7 días (2 usuarios en 28), `iniciar_checkout` 0 (1 usuario en 28, todo el 5-nov). Por día, los picos de 28 días son 5-nov (36), 8-9-nov (64 y 49) y 19-20-nov (20 y 32): coinciden con sesiones de unos pocos usuarios, no con crecimiento.
-
-**Propuestas (todas con sí/no de Mikel; no he tocado nada):**
-1. **Retención, no funciones:** los activos bajan de 7 a 5 en una semana y los perfiles de más de 7 días sin actividad se duplican (3 → 6 de 13). En 7 días solo 1 usuario toca alguna capa y ninguno el diario: la gente abre el mapa y poco más. Antes de rediseñar nada, mirar qué recibe una cuenta al ir enfriándose (aviso de fin de prueba/plan gratis) y si hay algo que la traiga de vuelta (p. ej. un aviso de mar bueno en su zona, ya propuesto en otras entradas).
-2. **Diario parado:** 0 usos en 7 días y solo los mismos 2 usuarios en todo el histórico (13 salidas, 11 capturas). No quitar, pero tampoco invertir más en él hasta saber si es falta de visibilidad: opción barata, enlace al diario desde la ficha del spot.
-3. **Capas de mar con 28 días de datos:** frentes, clorofila, ríos, boyas y sustrato las probó cada una 3-4 usuarios en 28 días, pero solo 1 usuario en los últimos 7. Es un uso de curiosidad puntual (picos del 8-9 y 19-20 nov) más que de hábito. Sin propuesta de quitar; solo anotar que "probar" ≠ "volver".
-4. **Embudo de pago:** 0 pasos nuevos en 7 días. Con 1 alta nueva no hay conclusión; seguir observando.
-
-**Sin propuesta de quitar:** SOS y WhatsApp (1 uso cada uno en total; función de seguridad). `ver_capa_batimetria` (0 en 28 días, sustituida por isóbatas/sustrato), `ver_capa_satelite` (1 uso en 28 días: ojo, el satélite va encendido por defecto, así que el evento solo registra el cambio, no el uso real).
-
-**Puntos ciegos (comprobado con grep de `registrarEvento`):** existen en el código y nunca han aparecido en el JSON: `elegir_pais_residencia`, `contactos_agenda`, `compartir_enlace_amigo`, `sos_whatsapp_grupo` (o no se han usado, o `agregar.mjs` no los recoge: confirmar que el JSON lista todos los tipos). Siguen sin evento: cambio de modalidad costa/embarcación/submarina, flota AIS, coordenadas al tocar el mapa, ventana de actividad/índice de pesca y Aprende. Propuesta (no aplicada) de instrumentación: `cambiar_modalidad`, `ver_capa_flota`, `ver_ventana_actividad`.
-
-**No me dio tiempo/dato:** detalle por spot (casi todo en "otros" por la regla de 2 usuarios); causa del descenso de activos.
-
-Firmado: robot de patrones de uso (rutina).
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-11-29 05:41 UTC — robot de cámaras caídas (rutina; Sopelana, Pasaia, Rincón de la Victoria)
 Datos: `camaras-estado.json` de 2026-11-29T03:03Z (fresco). En rojo: sopelana (`sin_respuesta`), ext-yt-rincon-victoria (`youtube_sin_directo`), pasaia (`frame_plano`), ext-windy-1232544942 (Cambrils, `windy_inactiva`), bakio y mundaka (`frame_congelado` a las 03:00 UTC, de noche: no es avería).
@@ -10779,20 +10556,7 @@ Firmado: robot buscador de fuentes (rutina), 2026-12-13 05:55 UTC.
 
 ### 2026-12-12 (robot de patrones de uso, rutina)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json` con `generado_en` 2026-12-05 03:37 UTC: **7 días de antigüedad (más de 3)**, así que los números son viejos; el workflow semanal parece no haber regenerado el fichero el viernes 11-12 (a revisar). `errores` vacío. Perfiles: 14 (0 altas en 7 días, 3 en 28). Activos: 5 en 7 días y 9 en 28. De 14 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad. `eventos_uso`: 46 filas/5 usuarios en 7 días; 288 filas/9 usuarios en 28 días; 988 filas/11 usuarios en total desde 2026-09-17.
-
-**Qué se usa (7 días, usuarios distintos):** `ver_mapa` 5 de 5 (33 filas); `crear_salida` 2; `crear_captura` 1; `ver_suscripcion` 2; capas: viento 1, estaciones 1, el resto 0. En 28 días (de 9 activos): clorofila 4, corriente 4, frentes 4, estaciones 4, boyas 3, ríos 3, radar de lluvia 3, sustrato 3, temperatura del agua 2, isóbatas 2, viento 2, vista 3D 2, rayos 1. Diario: solo 2 usuarios en toda la vida (19 salidas, 14 capturas, casi todas costa/surfcasting). Pago: `iniciar_checkout` 3 usuarios en total, 0 en 28 días; `acepta_condiciones_pago` 1 usuario.
-
-**Propuestas (solo propuestas; no he tocado código):**
-1. **Punto ciego de medición: `tabla.html` no tiene ningún `registrarEvento`** (los demás: index 15, diario 4, grupos 3, alarma 5, suscripcion 8). La tabla es ya la pantalla de inicio en móvil y la hoja de ficha (cámara, especies, avisos) no deja rastro. Propongo registrar al menos `ver_tabla`, `abrir_sitio_tabla` y `ver_en_mapa`; sin eso el siguiente informe verá caer `ver_mapa` sin saber si es abandono o cambio de pantalla. Vigilar `ver_mapa` (33 filas en 7 días, 5 usuarios) en las próximas semanas por este motivo.
-2. **Diario: 2 de 9 activos en 28 días (22 %)**, siempre los mismos. Las capas de mar nuevas las prueban 4 usuarios cada una. Antes de rediseñar, comprobar por qué el resto no lo abre; opción barata: enlace al diario desde la ficha del spot. Sin cambios de producto aún.
-3. **Embudo de pago:** 3 de 9 activos vieron la suscripción en 28 días y ninguno inició checkout en ese tiempo (últimos checkouts, 5-nov). Con tan pocos usuarios no hay conclusión; seguir mirando cuando haya altas (0 en los últimos 7 días).
-4. **Abandono:** 9 de 14 perfiles viejos (3 nunca activos + 6 sin actividad en 7 días) no usan la app. Antes de proponer nada, confirmar que llegan los emails de fin de prueba/consejos (apagados hasta que Mikel los encienda).
-- Nada sobre SOS (1 uso en total; función de seguridad, no se toca). Capas poco usadas (satélite 1, rayos 1): demasiado poco dato para quitarlas.
-
-**No me dio tiempo / falta:** el dato es del 5-12; conviene que alguien compruebe por qué `robot-patrones-uso.yml` no lo regeneró el viernes. A `agregar.mjs` le falta contar uso de `/tabla` (depende de la propuesta 1).
-
-Firmado: robot de patrones de uso (rutina), 2026-12-12 UTC.
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-12-13 05:45 UTC — robot de cámaras caídas (rutina; Valencia, Pasaia, Bakio, Mundaka)
 Datos: `camaras-estado.json` de 2026-12-13T03:01Z (fresco). En rojo: valencia (`origen_404`, 431 fallos), pasaia (`frame_plano`), bakio y mundaka (`frame_congelado`, 03:00 UTC = noche), ext-yt-rincon-victoria (`youtube_sin_directo`) y 3 de Windy (2 `windy_no_existe`, 1 `windy_inactiva`).
@@ -10855,20 +10619,7 @@ Firmado: robot buscador de fuentes (rutina), 2026-12-19 05:55 UTC.
 
 ### 2026-12-19 11:20 UTC (robot de patrones de uso, rutina)
 
-**Datos:** `datos-robots/patrones-uso/ultima.json`, `generado_en` 2026-12-19 01:13 UTC (fresco, 10 h). `errores` vacío. Perfiles: 45 (30 altas en 7 días, 32 en 28; hace una semana eran 14). Activos: 31 en 7 días y 33 en 28. De 15 perfiles con más de 7 días, 3 nunca hicieron nada y 6 llevan 7 días sin actividad (6 activos). Eventos: 276 filas en 7 días (31 usuarios); picos de 61-64 filas/día el 13 y 14-12, luego ~31-35/día.
-
-**Qué se usa (7 días, usuarios distintos):** `abrir_tabla` 25 (89 filas; empezó el 9-12) y `ver_mapa` 24 (77 filas); `ver_suscripcion` 8; capas: isóbatas 6, sustrato 6, corriente 5, clorofila 4, satélite 3, viento 3, boyas 3, estaciones 3, ríos 3, temperatura del agua 3, frentes 2, rayos 1, vista 3D 6, «vaciar mar» 1. Diario: 1 usuario con salidas (7 filas) y capturas (2 filas) en 7 días; en total solo 2 usuarios han creado salidas/capturas. Bienvenida de 3 pasos (desde el 17-12): vista 4, spot elegido 4, aviso activado 2, saltar 2. `marcar_favorito` 4, `aviso_mar_bueno_si` 2. Checkout: 1 usuario en 7 días (14-12, también `acepta_condiciones_pago` 1); 14 checkouts históricos de 4 usuarios.
-
-**Propuestas (solo propuestas; no he tocado código):**
-1. **La propuesta del 12-12 ya está hecha en parte**: `abrir_tabla` existe y mide 25 de 31 activos. Falta lo siguiente: `tabla.html` solo registra la apertura; no hay evento al abrir un sitio, ver la cámara, tocar una especie ni «Ver en el mapa». Con 25 usuarios usando la tabla, proponer `abrir_sitio_tabla` (con slug) y `ver_en_mapa` para saber si la ficha nueva sirve.
-2. **Diario casi sin uso**: 2 usuarios en toda la historia de 45 perfiles (4 %), frente a 25 en la tabla. Las 30 altas nuevas entran por tabla y bienvenida. Considerar un enlace «Apunta tu salida» en la ficha del sitio de la tabla antes de rediseñar nada; medirlo con un evento propio.
-3. **Bienvenida**: 4 la vieron, 4 eligieron spot, 2 activaron el aviso y 2 la saltaron (muestra muy pequeña, 2 días). Seguir midiendo una semana más antes de tocar los pasos; el aviso (2 de 4) es el paso más débil.
-4. **Capas de mar**: isóbatas y sustrato (6 usuarios cada una) y vista 3D (6) superan en 7 días a clorofila, frentes y viento (2-4). Nada que quitar con 31 activos; solo vigilar frentes (2) y rayos (1), sin proponer retirarlas aún.
-- Nada sobre SOS (1 uso en total, 8-10-2026; función de seguridad, no se toca).
-
-**No me dio tiempo / falta:** `agregar.mjs` no separa altas por origen (tabla/mapa/campañas), lo que ayudaría a ver qué reel trae a quién; propongo añadir al agregado el recuento de `eventos_uso` de `abrir_tabla` por usuarios nuevos (≤ 7 días) como cambio futuro de `scripts/patrones-uso/agregar.mjs`, sin aplicarlo. Tampoco comprobé conversión alta → pago (el dato no está en este fichero).
-
-Firmado: robot de patrones de uso (rutina), 2026-12-19 UTC.
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-12-20 05:42 UTC — robot de cámaras caídas (rutina; Orio, Deba, Sopelana)
 Datos: `camaras-estado.json` de 2026-12-20T03:03Z (fresco). En rojo de verdad: orio (desde 16/12), deba (desde 00:14 de hoy), sopelana (desde 02:00), windy Cambrils (inactiva); pasaia, bakio y mundaka son noche/avería ya conocidas (sin tocar). Suances, San Vicente, Comillas y Santoña con 1 fallo: transitorios.
@@ -10951,20 +10702,8 @@ Datos: `camaras-estado.json` de 2026-12-26T03:03Z (fresco). En rojo: Westport NZ
 — robot de cámaras caídas (rutina)
 
 ### 2026-12-26 11:20 UTC (robot de patrones de uso, rutina)
-Datos: `datos-robots/patrones-uso/ultima.json` generado 2026-12-26 02:16 UTC (fresco), `errores` vacío, 2 cuentas de prueba excluidas.
-- Altas: 49 perfiles (4 en 7 días, 35 en 28). Activos: 8 en 7 días y 35 en 28. Abandono: de 45 perfiles con más de 7 días, 8 nunca hicieron nada y 32 llevan 7 días sin actividad (solo 5 activos).
-- Eventos: 78 filas en 7 días (442 en 28). Pico del 13-18/12 (31-64 por día) y caída a 1-24 por día desde el 19/12; el 23 y el 25/12 casi nada (1 evento cada día). Muestra pequeña: no se sacan conclusiones de tendencia.
-- Uso real: `ver_mapa` 6 usuarios en 7 días (29 en 28), `abrir_tabla` 7 (28 en 28 días; 114 filas desde el 9/12). La tabla ya se usa tanto como el mapa. Diario: `crear_salida` 2 usuarios en total en 28 días y 0 en 7; `crear_captura` 1 usuario en 28 días (2 en total).
-- Bienvenida (desde el 17/12): vista 8 usuarios, `bienvenida_spot` 7, `bienvenida_aviso` 2, `marcar_favorito` 7 en 28 días, `bienvenida_saltar` 6. Funciona para elegir spot, pero solo 2 aceptan el aviso de mar bueno.
-- Pago: `iniciar_checkout` 2 usuarios en 28 días (5 en total), `acepta_condiciones_pago` 2 en 28 días; `ver_suscripcion` 12 usuarios en 28 días.
-- Capas del mapa en 28 días (usuarios): isóbatas 6, sustrato 7, corriente 7, clorofila 5, temperatura del agua 5, boyas 4, ríos 4, satélite 4, viento 4, frentes 3, rayos 1; radar de lluvia 0 desde el 25/11.
-Propuestas:
-1. La tabla ya compite con el mapa (28 usuarios frente a 29). Mantener la tabla como entrada principal en móvil y medir en 2-3 semanas si sube `abrir_ficha`, que hoy solo tiene 1 usuario (3 filas, desde el 24/12): comprobar que `abrir_ficha` se registra también desde la tabla.
-2. Diario casi sin uso (2 usuarios en total para salidas). No quitarlo, pero el sondeo semanal debería separar prueba de uso real; considerar recordar el diario en la tabla o en un email de la prueba solo si en 3-4 semanas sigue igual.
-3. Capas de mar de uso minoritario (frentes 3 y rayos 1 usuarios en 28 días; radar 0): candidatas a plegar en un submenú «Más capas» en lugar de quitar; se decide con 4 semanas más de datos y no antes (muestra de 35 activos).
-4. Abandono alto: 32 de 45 perfiles sin actividad en 7 días. Mirar el embudo día 1 a día 7 tras el alta (eventos entre los días 1 y 7 de los perfiles nuevos) antes de cambiar nada.
-Punto ciego: `agregar.mjs` no distingue usuarios que vuelven otro día (retención por cohorte de alta) ni cuenta eventos por perfil nuevo; propuesta de añadir ambos (no aplicado). No se miraron las páginas HTML para verificar dónde se registra cada evento con grep en esta pasada.
-Firmado: robot de patrones de uso (rutina), 2026-12-26 11:20 UTC.
+
+Entrada retirada el 2027-01-01 (privacidad, decisión de Mikel): daba cuántos usuarios tiene la app y cuántos están activos, y este repo es público. Los recuentos viven ahora en `Mikel1972/comun` (privado), `kpis/costaviva/patrones-uso/`; el texto antiguo sigue en el historial de git.
 
 ### 2026-12-27 05:50 UTC — robot de cámaras caídas (rutina; cámaras de Turisme CV)
 Datos: `camaras-estado.json` de 2026-12-27T03:02Z (fresco). En rojo: Westport y Windy Cambrils (Windy), nerja-balcon (YouTube sin directo), orio (fila vieja), pasaia (noche), alboraya, benidorm, oropesa, burriana, castellon (origen_404).

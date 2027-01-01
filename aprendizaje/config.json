@@ -63,7 +63,6 @@
   { "nombre": "Calibración de cámaras", "ruta": "datos-robots/oleaje-camaras/calibracion.json", "cadencia_h": 24 },
   { "nombre": "Etiquetas de olas de Claude (rutina diaria)", "ruta": "datos-robots/oleaje-camaras/etiquetas-claude.jsonl", "cadencia_h": 48 },
   { "nombre": "Salud de las cámaras", "ruta": "datos-robots/camaras-estado.json", "cadencia_h": 6 },
-  { "nombre": "Patrones de uso (viernes)", "ruta": "datos-robots/patrones-uso/ultima.json", "cadencia_h": 168 },
   { "nombre": "Experiencia de usuario (domingo)", "ruta": "datos-robots/experiencia/ultima.json", "cadencia_h": 168 },
   { "nombre": "Observaciones abiertas GBIF (martes)", "ruta": "datos-robots/observaciones/recuento.json", "cadencia_h": 168 },
   { "nombre": "Síntesis del informe diario", "ruta": "datos-robots/sintesis-informe.md", "cadencia_h": 24 }

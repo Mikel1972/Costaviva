@@ -2253,7 +2253,7 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [
-    "datos-robots/patrones-uso/ultima.json"
+    "kpis/costaviva/patrones-uso/ultima.json"
    ],
    "lee": [
     "CLAUDE.md",
