@@ -606,6 +606,7 @@
   "mapa.salgo.orilla": "🏖 orilla",
   "mapa.salgo.mar_abierto": "🌊 mar abierto",
   "mapa.salgo.orilla_estimada": "🏖 orilla estimada",
+  "mapa.salgo.fiabilidad": "fiabilidad {p} %",
   "mapa.salgo.rachas": "rachas {v}",
   "mapa.salgo.nubes": "Nubes",
   "mapa.salgo.lluvia": "Lluvia",

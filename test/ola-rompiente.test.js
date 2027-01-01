@@ -1,0 +1,115 @@
+// test/ola-rompiente.test.js — modelo físico de la ola que rompe
+// (functions/_lib/ola-rompiente.js), su aprendizaje y el benchmark
+// (scripts/oleaje-reglas/). CLAUDE.md «Ola que rompe: modelo físico».
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  energiaQueLlega, alturaRoturaKG, olaRompiente, fisicaDelSpot, olaFisicaBloque,
+  E_MIN, GAMMA, K_LIMITES, HB_LIMITES,
+} from "../functions/_lib/ola-rompiente.js";
+import EXPOSICION from "../functions/_lib/exposicion-costa-datos.js";
+import DATOS from "../functions/_lib/ola-rompiente-datos.js";
+import { CAMARAS_OLEAJE } from "../functions/_lib/oleaje-camaras.js";
+import { ABRIGO_SPOTS } from "../functions/_lib/oleaje-costero.js";
+import { SPOTS } from "../functions/prevision.js";
+import { muestras, ajustarTramo, metricas, benchmark } from "../scripts/oleaje-reglas/modelo.mjs";
+import { decidirCambio } from "../scripts/oleaje-reglas/aprender.mjs";
+import { exposicionDesdeRejilla } from "../scripts/oleaje-reglas/exposicion.mjs";
+
+const abierta = (normal, semi = 60) => ({ normal, abertura: Array.from({ length: 36 }, (_, k) => { const d = Math.abs(((k * 10 - normal + 540) % 360) - 180); return d <= semi ? 1 : 0; }) });
+
+test("exposición: de frente llega casi todo, por detrás casi nada", () => {
+  const e = abierta(0);
+  assert.ok(energiaQueLlega(e, 0) > 0.8);
+  assert.ok(energiaQueLlega(e, 45) < energiaQueLlega(e, 0));
+  assert.equal(energiaQueLlega(e, 180), E_MIN);
+  assert.equal(energiaQueLlega(null, 0), 1);
+});
+
+test("Komar-Gaughan: valor conocido y más periodo rompe más", () => {
+  assert.ok(Math.abs(alturaRoturaKG(1, 10) - 1.55) < 0.02);
+  assert.ok(alturaRoturaKG(2, 14) > alturaRoturaKG(2, 8));
+  assert.equal(alturaRoturaKG(0, 10), 0);
+});
+
+test("el fondo acota la ola (saturación) y la banda la rodea", () => {
+  const par = { K: 1, hb: 2, sigma: 0.4 };
+  const r = olaRompiente({ hs: 8, periodo: 16, dir: 0, marea: 0 }, abierta(0), par);
+  assert.ok(r.altura <= GAMMA * 2 + 1e-9);
+  assert.ok(r.min < r.altura && r.altura < r.max);
+  const alta = olaRompiente({ hs: 8, periodo: 16, dir: 0, marea: 1.5 }, abierta(0), par);
+  assert.ok(alta.altura > r.altura, "con marea alta entra más ola");
+});
+
+test("qué física usa cada spot", () => {
+  const datos = { global: { K: 1, hb: 2, sigma: 0.5, fiabilidad: { pequeno: 80 } }, tramos: { a: { K: 1, hb: 2, sigma: 0.3, usar: "fisico" }, b: { K: 1, hb: 2, sigma: 0.3, usar: "coef" } } };
+  const abrigo = Object.keys(ABRIGO_SPOTS)[0];
+  const tabla = { "camara:a": abierta(0), "camara:b": abierta(0), libre: abierta(0), [abrigo]: abierta(0) };
+  assert.equal(fisicaDelSpot(datos, "x", { camara: "a", tabla }).estimacion, false);
+  assert.equal(fisicaDelSpot(datos, "x", { camara: "b", tabla }), null);
+  assert.equal(fisicaDelSpot(datos, "x", { camara: "sin-tramo", tabla }), null);
+  assert.equal(fisicaDelSpot(datos, "libre", { tabla }).estimacion, true);
+  assert.equal(fisicaDelSpot(datos, abrigo, { tabla }), null);
+  const f = fisicaDelSpot(datos, "libre", { tabla });
+  const ahora = olaFisicaBloque(f, { hs: 1, periodo: 9, dir: 0 }, 0);
+  const luego = olaFisicaBloque(f, { hs: 1, periodo: 9, dir: 0 }, 72);
+  assert.ok(luego.max - luego.min > ahora.max - ahora.min, "la banda se abre con el plazo");
+  assert.ok(luego.fiabilidad < ahora.fiabilidad);
+});
+
+test("exposición desde una rejilla: mar al norte, tierra al sur", () => {
+  const filas = 200, cols = 200;
+  const g = { lat0: 43, lon0: -2, dlat: 0.004, dlon: 0.004, filas, cols, v: new Float64Array(filas * cols) };
+  for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) g.v[f * cols + c] = f < 100 ? 50 : -30;
+  const e = exposicionDesdeRejilla(g, 43 + 0.004 * 101, -2 + 0.004 * 100);
+  assert.ok(e.normal <= 10 || e.normal >= 350, `normal ${e.normal}`);
+  assert.equal(e.abertura[0], 1);
+  assert.ok(e.abertura[18] < 0.05);
+});
+
+test("aprende K y hb de datos sintéticos", () => {
+  const expo = abierta(0);
+  const real = { K: 0.7, hb: 2.5 };
+  const ms = [];
+  for (let i = 0; i < 80; i++) {
+    const hs = 0.5 + (i % 20) * 0.3, periodo = 7 + (i % 7);
+    ms.push({ camara: "x", hs, periodo, dir: 0, marea: 0, verdad: olaRompiente({ hs, periodo, dir: 0, marea: 0 }, expo, real).altura, peso: 1, dia: `d${i % 10}` });
+  }
+  const p = ajustarTramo(ms, () => expo);
+  assert.ok(Math.abs(Math.log(p.K / real.K)) < 0.15, `K ${p.K}`);
+  assert.ok(Math.abs(Math.log(p.hb / real.hb)) < 0.2, `hb ${p.hb}`);
+});
+
+test("muestras: etiqueta con el mar de fuera de ±45 min, lectura ok de cámara", () => {
+  const hist = [
+    { fecha: "2027-01-01T10:00:00Z", camara: "c", marAbierto: { hs: 2, hsCorregida: 2.2, periodo: 12, dir: 320, nivelMar: 0.3 }, boya: { hs: 1.9 } },
+    { fecha: "2027-01-01T12:00:00Z", camara: "c", estado: "ok", estimacion: 0.9, sustituyeModelo: true, errorRel: 0.3, marAbierto: { hs: 2, periodo: 12, dir: 320 } },
+  ];
+  const ms = muestras(hist, [{ origen: "foto", banda: "1-2", camara: "c", fecha: "2027-01-01T10:30:00Z" }, { origen: "spot", banda: "1-2", camara: "c", fecha: "2027-01-01T11:00:00Z" }], () => 1.5);
+  const etq = ms.filter((m) => m.origen === "foto");
+  assert.equal(etq.length, 1);
+  assert.equal(etq[0].hs, 2.2);
+  assert.equal(etq[0].peso, 5);
+  assert.equal(ms.filter((m) => m.origen === "spot").length, 0, "a 60 min no empareja");
+  assert.equal(ms.filter((m) => m.origen === "camara").length, 1);
+});
+
+test("benchmark y guarda contra empeorar", () => {
+  const ms = [{ camara: "c", hs: 1, verdad: 1, peso: 1, origen: "claude" }, { camara: "c", hs: 4, verdad: 2, peso: 1, origen: "claude" }];
+  assert.deepEqual(metricas([{ pred: 1.2, verdad: 1, peso: 1 }, { pred: 3, verdad: 2, peso: 1 }]), { n: 2, mae: 0.6, sesgo: 0.6, ok: 50 });
+  const b = benchmark(ms, { modelo: [1, 4], bueno: [1, 2] });
+  assert.equal(b.general.todas.bueno.mae, 0);
+  assert.equal(b.general.grande.modelo.mae, 2);
+  assert.equal(decidirCambio(ms, [1, 2], null).cambiar, true);
+});
+
+test("datos: exposición de todos los spots y cámaras, parámetros dentro de los límites", () => {
+  const faltan = SPOTS.filter((s) => !(s.slug in EXPOSICION)).map((s) => s.slug);
+  assert.deepEqual(faltan, []);
+  for (const c of Object.keys(CAMARAS_OLEAJE)) assert.ok(EXPOSICION[`camara:${c}`], c);
+  for (const p of [DATOS.global, ...Object.values(DATOS.tramos)]) {
+    assert.ok(p.K >= K_LIMITES[0] && p.K <= K_LIMITES[1]);
+    assert.ok(p.hb >= HB_LIMITES[0] && p.hb <= HB_LIMITES[1]);
+    assert.ok(p.sigma > 0);
+  }
+});
