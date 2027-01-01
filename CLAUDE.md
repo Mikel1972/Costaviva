@@ -6,6 +6,83 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Vigías de seguridad y de «nada roto» (2027-01-01, Mikel: «refuerza o crea los robots/agentes necesarios para revisar que no haya nada roto, que sea seguro, sin fuga de datos ni interacciones que no se deban dar»)
+
+Todo sin IA, gratis (minutos de Actions del repo público) y solo lectura.
+Cada uno abre **un** Issue (que le llega por email a Mikel) solo cuando algo
+falla, lo comenta mientras siga fallando y **lo cierra solo** al volver a
+estar bien (el patrón de `vigia-alta.yml`).
+
+**1. `vigia-esquema.yml` ampliado (D15 de comun `estandares/supabase.md`)**,
+03:41 UTC, ~1 min. Además de RLS, nombres de políticas y migraciones, ahora
+compara con `supabase/baseline-seguridad.json`:
+- el `using` y el `with check` de cada política (una política que conserva
+  nombre y alcance pero pasa de `auth.uid() = user_id` a `true` salta);
+- las funciones SECURITY DEFINER de `public`: `search_path` y si `anon` /
+  `authenticated` pueden ejecutarlas (sección `funciones`);
+- Storage: buckets (público/privado) y políticas de `storage.objects`
+  (sección `storage`);
+- los requisitos D5/D7/D9/D10/D19/D20 de comun con la lógica de
+  `comun/consultas/supabase-seguridad.sql`; lo aceptado a propósito va en
+  `supabase/excepciones-seguridad.json` (requisito, objeto y detalle
+  exactos + motivo). Hoy: los buckets públicos `fuentes-gratuitas` y
+  `oleaje-camaras` y los grants por columna de `sugerencias`.
+- **Invariantes de datos** (`.github/scripts/invariantes-query.sql`, solo
+  recuentos; lógica `scripts/vigia/invariantes-logica.mjs`): ningún aviso
+  enviado después de su baja (mar bueno, temporal, consejos de la prueba,
+  recordatorio del spot gratis, finde con los dos canales apagados,
+  novedades por `app_metadata`) y ninguna suscripción «activa» con el
+  periodo acabado hace más de 3 días (webhook de Stripe que no se entera).
+  Una clave que no llega es rojo, no verde.
+- Las dos consultas corren con `default_transaction_read_only=on`.
+- El baseline **no se escribe solo**: cada pasada sube el artefacto
+  `baseline-propuesto` (estado vivo normalizado). En la PR de una migración
+  se copia de ahí lo que cambia (tablas/políticas con su using/check,
+  funciones, storage). Si el baseline aún no tiene una sección o el
+  using/check de una política (políticas añadidas antes del 2027-01-01),
+  sale `::warning::`, no rojo; una vez guardado, cualquier cambio es rojo.
+- Issue: «🔐 Vigía de esquema: cambios sin revisar o datos que no cuadran».
+- Tests: `test/vigia-esquema.test.js`, `test/vigia-invariantes.test.js`.
+
+**2. `vigia-robots.yml` (nuevo)**, 08:47 UTC, ~2-4 min/día. Un job:
+- `scripts/vigia/robots.mjs` (API REST de GitHub): cada workflow con
+  `schedule` ha corrido desde su última hora programada (con 12 h de
+  holgura por los retrasos de GitHub; cuentan también los
+  `workflow_dispatch` que lanza pg_cron) y no lleva 3 ejecuciones seguidas
+  en rojo; `tests.yml` y `secretos.yml` en verde en el último push a main;
+  el último despliegue de **Cloudflare Pages** de main bien; cada
+  publicación de `scripts/marketing/posts-*.jsonl` de los últimos 14 días
+  tiene su Issue de PIEZA con «marketing», sin «veto», y no se publicó dos
+  veces. Un workflow desactivado a mano es una nota; por inactividad, rojo.
+- `scripts/vigia/fugas.mjs` (desde fuera, sin sesión, clave publicable):
+  ninguna tabla del baseline devuelve filas a `anon` salvo las de
+  `TABLAS_PUBLICAS` de `fugas-logica.mjs` (cada una con su motivo; una
+  tabla pública nueva se añade ahí en la PR de su migración), y esas sin
+  columnas personales (`user_id`, `email`, `creado_por`…); cada Function
+  con GET, sin sesión, no devuelve emails ajenos, JWT, claves, ni ids de
+  usuario ni da 5xx; las de admin (`SOLO_CON_SESION`) dicen que no sin
+  sesión y con un token falso. Nunca imprime valores, solo el tipo y dónde.
+- Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
+- Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
+
+**3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
+sin el conector de Supabase (que pide el visto bueno de Mikel en cada
+llamada). Lanzado a mano con el nombre de un fichero de
+`supabase/consultas/` (p. ej. `resumen-seguridad.sql`). Barreras
+(`scripts/vigia/consulta-segura.mjs`, `test/consulta-segura.test.js`): un
+solo SELECT/WITH sin escrituras, `set_config` ni meta-comandos; sesión en
+solo lectura y 60 s; y como los registros son públicos, de la salida solo
+pasan números (hasta 8 cifras), booleanos, fechas y textos cortos de
+catálogo; emails, uuids, tokens, coordenadas exactas, teléfonos y textos
+largos salen «(oculto)». Aun así: consultas de recuentos, nunca de filas de
+personas, y ningún recuento de clientes o usuarios (D18).
+
+Lo que ya había y sigue igual: `pruebas-rls.yml` (copia local del esquema,
+usuarios A/B/C, lunes), `secretos.yml` (gitleaks), `security-scan.yml` (ZAP
+pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
+`vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
+Dependabot y `test/sin-emails-personales.test.js`.
+
 ## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
 
 - **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
@@ -4813,6 +4890,17 @@ pidan a la vez (`cargandoCapasMar`), y las imágenes se guardan por capa.
 
 ## Informe diario — Search Console real, conteo de cámaras, robot de especies (2026-09-20)
 
+> **2027-01-01, Mikel: el email diario ya no hace falta** (lo sustituye el
+> cuadro de mando en tiempo real). `daily-report.yml` ya no llama a
+> `/informe-diario-email`: el informe queda en el Issue «Informe diario»
+> (se edita su cuerpo, lo que no manda notificaciones) y en el resumen de
+> la ejecución. Lo que solo iba en el email porque es privado (Search
+> Console por país, embudo, buzón de ideas, fin de prueba, errores del
+> navegador) no se publica en ningún sitio público; la Function sigue ahí
+> (con `X-Cron-Secret`) para el cuadro de mando. Los avisos que solo salen
+> cuando algo se rompe (vigías, alarmas, SOS) NO cambian. Lo de abajo sobre
+> el email es histórico.
+
 Pedido explícito del usuario: ampliar `daily-report.yml` con (1) cuántas
 webcams funcionan bien y cuántas no, (2) cuántas cámaras nuevas encontró
 el robot buscador de fuentes, (3) evolución del robot de especies, (4)
@@ -7212,7 +7300,7 @@ escalonadas para no competir por runners:
 |---|---|---|
 | `security-scan.yml` | `30 4 * * 1` (lunes) | ZAP baseline (pasivo) contra producción → Issue "ZAP Scan Baseline Report" |
 | `smoke-test.yml` | `0 5 * * *` | login real → `/prevision` → `/webcam/mundaka` → crea/borra una salida de pesca de prueba. `/sos-alerta` excluido a propósito (ver más abajo) |
-| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva", más un email real aparte (Resend) |
+| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva" (se edita el cuerpo: sin notificación) y el resumen de la ejecución. **Sin email desde el 2027-01-01** (Mikel: lo sustituye el cuadro de mando en tiempo real) |
 | `auth-test.yml` | `17 6 * * *` | RLS sin token + prueba cruzada A-lee-B (secrets ya puestos) |
 | `presion-historico.yml` | `7 * * * *` (cada hora) | POST a `/registrar-presion` (secret `PRESION_CRON_SECRET`) — guarda la presión real de cada spot en `presion_historico`, para la tendencia real de `/prevision` (Fase 4, ver más abajo). **Activada y verificada en real el 2026-09-12**: primer intento falló (42501, faltaba política de `insert` en la RLS de `presion_historico` — ni el propio endpoint podía escribir con la anon key sin sesión), corregido en `20260912230000_fix_insert_presion_historico.sql`; segundo intento escribió filas reales, confirmado leyendo la tabla. |
 

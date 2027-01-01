@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   vigia:
@@ -67,7 +68,10 @@ jobs:
             exit 1
           fi
 
-          psql "$SUPABASE_DB_URL" -tAc "$(cat .github/scripts/esquema-seguridad-query.sql)" > live.json
+          # Solo lectura: la transacción no puede escribir nada aunque la
+          # consulta cambiara por error.
+          export PGOPTIONS="-c default_transaction_read_only=on"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc "$(cat .github/scripts/esquema-seguridad-query.sql)" > live.json
 
           # Si la consulta falló a medias, esto corta aquí con un mensaje
           # claro. Comparar contra un JSON roto o vacío sería peor que no
@@ -83,7 +87,8 @@ jobs:
         id: comparar
         run: |
           set +e
-          SALIDA=$(node .github/scripts/comprobar-esquema.mjs live.json supabase/baseline-seguridad.json supabase/migrations)
+          SALIDA=$(node .github/scripts/comprobar-esquema.mjs live.json supabase/baseline-seguridad.json supabase/migrations \
+            --excepciones supabase/excepciones-seguridad.json --propuesta baseline-propuesto.json)
           CODIGO=$?
           set -e
           echo "$SALIDA"
@@ -105,6 +110,71 @@ jobs:
             exit 1
           fi
           { echo "### Vigía de esquema: sin cambios sin revisar"; echo "$SALIDA"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Baseline propuesto (estado vivo, para copiar tras revisarlo)
+        if: ${{ always() && steps.consulta.outputs.listo == 'si' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-propuesto
+          path: baseline-propuesto.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # Invariantes de datos (2027-01-01): envíos tras una baja, Stripe que
+      # no se entera de las renovaciones... SOLO recuentos (repo público).
+      - name: Invariantes de datos (solo recuentos)
+        id: invariantes
+        if: ${{ always() && steps.consulta.outputs.listo == 'si' }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set +e
+          export PGOPTIONS="-c default_transaction_read_only=on"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc "$(cat .github/scripts/invariantes-query.sql)" > invariantes.json 2> invariantes.err
+          if [ $? -ne 0 ]; then
+            # El error de psql puede citar la consulta, nunca filas: se
+            # enseña solo la primera línea.
+            echo "::error::La consulta de invariantes falló: $(head -1 invariantes.err)"
+            echo "{}" > invariantes.json
+          fi
+          node scripts/vigia/invariantes.mjs invariantes.json | tee invariantes.txt
+          echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          { echo "### Invariantes de datos"; cat invariantes.txt; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar a Mikel (Issue) o cerrar el aviso
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.consulta.outputs.listo == 'si' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ESQUEMA: ${{ steps.comparar.outcome }}
+          INVARIANTES: ${{ steps.invariantes.outputs.codigo }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="🔐 Vigía de esquema: cambios sin revisar o datos que no cuadran"
+          abierta=$(gh issue list -R "$REPO" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$ESQUEMA" = "success" ] && [ "$INVARIANTES" = "0" ]; then
+            if [ -n "$abierta" ]; then
+              gh issue comment "$abierta" -R "$REPO" --body "Hoy el esquema cuadra con el baseline y las invariantes están a 0. Cierro el aviso. ($RUN_URL)"
+              gh issue close "$abierta" -R "$REPO"
+            fi
+            exit 0
+          fi
+          {
+            echo "El vigía de esquema de hoy ha encontrado algo. Detalle en la ejecución: $RUN_URL"
+            echo
+            [ "$ESQUEMA" != "success" ] && echo "- **Esquema**: producción no cuadra con \`supabase/baseline-seguridad.json\` o incumple un requisito de comun (RLS, políticas, funciones SECURITY DEFINER, Storage, migraciones)."
+            [ "$INVARIANTES" != "0" ] && { echo "- **Invariantes de datos** (solo recuentos):"; echo; sed 's/^/    /' invariantes.txt; }
+            echo
+            echo "Si el cambio es deliberado, el baseline se actualiza en la misma PR que la migración (artefacto \`baseline-propuesto\`). Si no lo reconoces, revisa quién tiene acceso a Supabase. Este Issue se cierra solo cuando todo vuelve a cuadrar."
+          } > cuerpo.md
+          if [ -n "$abierta" ]; then gh issue comment "$abierta" -R "$REPO" --body-file cuerpo.md
+          else gh issue create -R "$REPO" --title "$TITULO" --body-file cuerpo.md; fi
+
+      - name: En rojo si las invariantes fallan
+        if: ${{ always() && steps.invariantes.outputs.codigo != '' && steps.invariantes.outputs.codigo != '0' }}
+        run: |
+          echo "::error::Invariantes de datos rotas: ver el resumen."
+          exit 1
 
       - name: Guardar el baseline inicial
         if: steps.comparar.outputs.creado == 'si'

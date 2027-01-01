@@ -1,11 +1,11 @@
 {
- "actualizado": "2027-01-01T13:10:11.403Z",
+ "actualizado": "2027-01-01T13:42:18.628Z",
  "dias": 7,
  "repetidos": [
   {
    "clave": "zarautz",
    "alto": 0,
-   "bajo": 4,
+   "bajo": 3,
    "spots": [
     "zarautz"
    ]
@@ -910,6 +910,15 @@
    "antes": 1,
    "referencia": null,
    "visto": "2027-01-01T13:10:11.403Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 1.2,
+   "referencia": 1,
+   "visto": "2027-01-01T13:32:35.695Z"
   }
  ]
 }
