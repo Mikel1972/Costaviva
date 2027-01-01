@@ -1,10 +1,11 @@
 {
   "usadas": [
-    "coromandel"
+    "coromandel",
+    "northland"
   ],
   "ciclo": 2,
-  "ultimaZona": "coromandel",
+  "ultimaZona": "northland",
   "ultimaRegion": "nz_auckland_kermadec",
-  "ultimoSpot": "nz-tairua",
-  "fecha": "2026-12-18T05:21:06.046Z"
+  "ultimoSpot": "nz-cape-reinga",
+  "fecha": "2027-01-01T05:21:39.087Z"
 }

@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-14-reel": {
-      "tipo": "reel-peces",
-      "campana": "20261114-reel-peces-santander",
-      "en": "2026-11-13T17:15:39.705Z"
-    },
     "2026-11-14-reel-nz": {
       "tipo": "reel-condiciones",
       "campana": "20261114-reel-condiciones-nz-kaiteriteri",
@@ -199,6 +194,11 @@
       "tipo": "reel-finde",
       "campana": "20270101-reel-finde-canarias",
       "en": "2026-12-31T17:34:51.287Z"
+    },
+    "2027-01-02-reel-nz": {
+      "tipo": "reel-condiciones",
+      "campana": "20270102-reel-condiciones-nz-cape-reinga",
+      "en": "2027-01-01T05:22:26.496Z"
     }
   },
   "ultimaFuncion": "alarma"
