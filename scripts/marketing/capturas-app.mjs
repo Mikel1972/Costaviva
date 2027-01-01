@@ -66,10 +66,18 @@ const CSS_FUENTES = `
 export async function capturarPantalla(navegador, pagina, { puerto, alto = 844 } = {}) {
   // Hora de Madrid a propósito (ZONA_NEGOCIO): capturas para el marketing en España.
   const ctx = await navegador.newContext({ viewport: { width: 390, height: alto }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "es-ES", timezoneId: "Europe/Madrid" });
-  await ctx.route("**/*", (route) => {
+  await ctx.route("**/*", async (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === "127.0.0.1" && u.pathname.startsWith("/__fuentes/")) {
       return route.fulfill({ status: 200, contentType: "font/woff2", body: readFileSync(join(RAIZ_REPO, "assets/fonts", u.pathname.slice(11))), headers: { "access-control-allow-origin": "*" } });
+    }
+    // supabase-js está alojado aquí desde 2027-01-01 (assets/vendor/supabase-js-*):
+    // se cambia por el doble y se quita el integrity de su modulepreload.
+    if (u.hostname === "127.0.0.1" && u.pathname.startsWith("/assets/vendor/supabase-js-")) return route.fulfill({ status: 200, contentType: "text/javascript", body: supabaseFalso() });
+    if (u.hostname === "127.0.0.1" && route.request().resourceType() === "document") {
+      const r = await route.fetch();
+      const html = (await r.text()).replace(/(<link rel="modulepreload"[^>]*?) integrity="[^"]*"/g, "$1");
+      return route.fulfill({ response: r, body: html });
     }
     if (u.hostname === "127.0.0.1") return route.continue();
     if (u.hostname === "esm.sh" && u.pathname.includes("supabase")) return route.fulfill({ status: 200, contentType: "text/javascript", body: supabaseFalso() });

@@ -14,7 +14,7 @@
 // diario y los grupos: la comunidad no es pública).
 // Sin on*= (CSP). Textos comunidad.* en assets/i18n. Todo lo escrito por
 // otros, escapado.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-publica.js";
 import { especiesRejilla, tonoEspecie, textoMas, nombreDeZona, PESTANAS, MAX_TEXTO, VERSION_CONDICIONES, chipsZonas, zonaCercana } from "./comunidad-logica.js";
 import { leerCentro, CLAVE_CENTRO } from "./hoy-zona.js";

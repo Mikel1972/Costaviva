@@ -37,6 +37,8 @@
 <script src="/assets/i18n/es.js"></script>
 <script src="/assets/js/i18n.js"></script>
 <script src="/assets/js/info-pop.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="mapa.titulo_pagina">Costaviva, pesca en tiempo real | Mareas y previsión marina</title>
 <meta name="description" content="Previsión marina en tiempo real: mareas, oleaje, viento y actividad de los peces para planificar tu salida de pesca en España y Portugal." />
 <link rel="canonical" href="https://costaviva.org/" />
@@ -1321,8 +1323,9 @@
 </div>
 <!-- /pantalla-inicio -->
 <script>I18n.aplicarInicio();</script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
   import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
