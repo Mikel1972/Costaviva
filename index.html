@@ -2571,6 +2571,10 @@ function aplicarSpotBackend(s, sBackend) {
   // abierto entero).
   s.orillaTecho = b.orillaTecho === true;
   s.coefTecho = s.orillaTecho && Number.isFinite(b.coefTecho) ? b.coefTecho : null;
+  // Modelo físico de la ola que rompe (2027-01-01, ola-rompiente.js): sin
+  // cámara es una estimación; fiabilidad = % de aciertos (±0,5 m) medido.
+  s.orillaEstimada = b.orillaEstimada === true;
+  s.fiabilidad = Number.isFinite(b.fiabilidad) ? b.fiabilidad : null;
   s.coefAbrigo = b.coefAbrigo ?? null;
   s.marDeFondo = b.marDeFondo || null;
   s.zonaOleaje = sBackend.zonaOleaje || null;
@@ -6201,7 +6205,7 @@ function pintarSalgo(s) {
   // Ola: rango, periodo y dirección; «🏖 orilla» si es la estimada en la orilla.
   const conTecho = s.orillaFiable === false && s.orillaTecho && Array.isArray(s.altura);
   textoSalgo("salgoOlaVal", conTecho ? `~${alturaOla(olaTecho(s))}` : textoRangoOla(s.altura));
-  textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla)].filter(Boolean).join(" · "));
+  textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla), s.fiabilidad != null ? I18n.t("mapa.salgo.fiabilidad", { p: s.fiabilidad }) : ""].filter(Boolean).join(" · "));
   // Fuera de calibración (Mikel en Armintza, 20/12: «6,7–8,0 m · orilla» con
   // 7 m mar adentro y ~2–3 m rompiendo): la cifra es la del mar abierto
   // (orillaFiable false), así que la etiqueta lo dice, nunca «orilla».
@@ -6210,7 +6214,7 @@ function pintarSalgo(s) {
   const etqOrilla = document.getElementById("salgoOlaOrilla");
   const marAbierto = s.orillaFiable === false && !s.orillaTecho;
   etqOrilla.hidden = !marAbierto && !olaEnOrillaSpot(s);
-  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
+  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho || s.orillaEstimada ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
   textoSalgo("salgoVientoVal", Number.isFinite(s.viento) ? I18n.velocidad(s.viento) : I18n.t("comun.sd"));
   textoSalgo("salgoVientoSub", rumboCorto(s.dirViento));
   const rachas = textoSalgo("salgoRachas", "");
@@ -6665,7 +6669,7 @@ function aplicarOrillaPrestada(s) {
 }
 // ¿La ola de la serie es la de la orilla (cámara, vecina o abrigo) o la de
 // mar abierto?
-const olaEnOrillaSpot = (s) => !!(s.zonaOleaje?.orilla || s.zonaOleaje?.parametros || orillaPrestada(s));
+const olaEnOrillaSpot = (s) => !!(s.zonaOleaje?.orilla || s.zonaOleaje?.parametros || s.zonaOleaje?.orillaFisica || orillaPrestada(s));
 
 // dias: días de previsión que se piden (2 = hoy y mañana; la hoja de 7 días
 // de Premium pide 8 solo al abrirla). Cada número de días tiene su caché.

@@ -51,7 +51,9 @@ test("4 baldosas grandes con icono y una línea compacta; nombres para el lector
   // Fuera de calibración, «mar abierto» y nunca «orilla» (Armintza, 20/12);
   // con techo (2026-12-23), «orilla estimada» y la cifra con «~».
   assert.match(HTML, /const marAbierto = s\.orillaFiable === false && !s\.orillaTecho;/);
-  assert.match(HTML, /I18n\.t\(marAbierto \? "mapa\.salgo\.mar_abierto" : conTecho \? "mapa\.salgo\.orilla_estimada" : "mapa\.salgo\.orilla"\)/);
+  assert.match(HTML, /I18n\.t\(marAbierto \? "mapa\.salgo\.mar_abierto" : conTecho \|\| s\.orillaEstimada \? "mapa\.salgo\.orilla_estimada" : "mapa\.salgo\.orilla"\)/);
+  // Fiabilidad del modelo físico junto a la ola (2027-01-01).
+  assert.match(HTML, /s\.fiabilidad != null \? I18n\.t\("mapa\.salgo\.fiabilidad", \{ p: s\.fiabilidad \}\)/);
   assert.match(HTML, /textoSalgo\("salgoOlaVal", conTecho \? `~\$\{alturaOla\(olaTecho\(s\)\)\}` : textoRangoOla\(s\.altura\)\);/);
   assert.match(SALGO, /<p class="salgo-linea" id="salgoLinea"><span id="salgoNubes"><\/span><span id="salgoLluvia"><\/span><span id="salgoPresion"><\/span><span id="salgoCorriente"><\/span><\/p>/);
   for (const [id, icono] of [["salgoNubes", "☁"], ["salgoLluvia", "🌧"], ["salgoPresion", "⏲"], ["salgoCorriente", "🧭"]]) {

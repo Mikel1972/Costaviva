@@ -1,8 +1,8 @@
 {
- "generado": "2027-01-01T13:32:36.077Z",
+ "generado": "2027-01-01T13:42:25.947Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 84,
+  "examenes": 82,
   "suspensos": 11
  },
  "suspensos24h": [],
@@ -10,9 +10,9 @@
  "camaras": {
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 22,
+   "examenes": 21,
    "suspensos": 6,
-   "errorMedio": 1.04,
+   "errorMedio": 1.08,
    "racha": 0,
    "ultimos": [
     {
@@ -57,60 +57,6 @@
      "mostrado": [
       0.3,
       0.3
-     ],
-     "error": 0
-    }
-   ]
-  },
-  "bakio": {
-   "spot": "bakio",
-   "examenes": 7,
-   "suspensos": 2,
-   "errorMedio": 0.64,
-   "racha": 0,
-   "ultimos": [
-    {
-     "fecha": "2026-12-19T13:10:02.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      4.6,
-      4.9
-     ],
-     "error": 2.75
-    },
-    {
-     "fecha": "2026-12-20T11:29:16.609+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.7,
-      8
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-20T16:07:47.108+00:00",
-     "banda": ">3",
-     "mostrado": [
-      7.5,
-      7.8
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T12:40:01.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.9,
-      1.1
-     ],
-     "error": 0
-    },
-    {
-     "fecha": "2026-12-30T13:10:03.000Z",
-     "banda": "1-2",
-     "mostrado": [
-      0.9,
-      1.1
      ],
      "error": 0
     }
@@ -165,6 +111,60 @@
      "mostrado": [
       0.4,
       0.5
+     ],
+     "error": 0
+    }
+   ]
+  },
+  "bakio": {
+   "spot": "bakio",
+   "examenes": 6,
+   "suspensos": 2,
+   "errorMedio": 0.75,
+   "racha": 0,
+   "ultimos": [
+    {
+     "fecha": "2026-12-19T13:10:02.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      4.6,
+      4.9
+     ],
+     "error": 2.75
+    },
+    {
+     "fecha": "2026-12-20T11:29:16.609+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.7,
+      8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-20T16:07:47.108+00:00",
+     "banda": ">3",
+     "mostrado": [
+      7.5,
+      7.8
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T12:40:01.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
+     ],
+     "error": 0
+    },
+    {
+     "fecha": "2026-12-30T13:10:03.000Z",
+     "banda": "1-2",
+     "mostrado": [
+      0.9,
+      1.1
      ],
      "error": 0
     }

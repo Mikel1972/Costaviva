@@ -11321,6 +11321,83 @@ con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
 se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
 el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
 
+## Ola que rompe: modelo físico para cualquier punto de la costa (2027-01-01, etapa 1)
+
+Mikel: «el objetivo único es que el algoritmo fuera capaz de acertar, solamente
+con boyas, modelos, corrientes, etc., la ola que hay en cada punto de la costa.
+Las cámaras deberían ser un double check… y todo sin intervención humana».
+Primera etapa de tres (2: bucle autónomo de discrepancias y cierre
+bidireccional costa↔boyas; 3: validador con avisos como indicios, «Estoy
+aquí» y previsión por plazo).
+
+- **Modelo** (`functions/_lib/ola-rompiente.js`, puro, sin IA): exposición
+  del punto (36 rumbos, `exposicion-costa-datos.js`) × reparto direccional del
+  oleaje y refracción → Komar-Gaughan (rotura desde aguas profundas, el periodo
+  cuenta) → saturación por el fondo `Hsat·tanh(K·Hb/Hsat)`, `Hsat = 0,78·(hb +
+  marea)`. Parámetros por tramo (cámara) `K`, `hb`, `sigma`, `fiabilidad` y
+  `usar`; los puntos sin cámara usan los globales y su propia exposición.
+- **Exposición** (`scripts/oleaje-reglas/exposicion.mjs`, GEBCO_2026 por
+  OPeNDAP, público y sin clave): para cada spot y cámara, rayos cada 10° hasta
+  25 km; «abertura» = cuánto mar hay antes de tocar tierra. Se regenera a mano
+  al añadir spots (~3 min). Resolución ~460 m: un espigón o un cabo pequeño
+  (Urgull en la Zurriola) no se ven; lo corrige el `K`/`hb` del tramo.
+- **Robot** `aprender-ola-rompiente.yml` (domingo 04:17 UTC y a mano; sin IA;
+  ~6 min de Actions a la semana, gratis en repo público; respeta
+  `AUTOMATION_PAUSED` y se salta Dependabot): `scripts/oleaje-reglas/aprender.mjs`
+  junta espuma.jsonl + etiquetas de Claude + de Supabase (Mikel ×5, «Ola real
+  que veo» ×3; sin la clave no reescribe nada), ajusta por rejilla con pérdida
+  robusta |log| y atracción al global, mide fuera de muestra (validación
+  cruzada por días; «sin su cámara» = el tramo no aprende de su cámara) y
+  escribe `datos-robots/oleaje-reglas/BENCHMARK.md`,
+  `historial-benchmark.jsonl` y `functions/_lib/ola-rompiente-datos.js`.
+  Guarda de seguridad (no de valor): si el error fuera de muestra de hoy es
+  > 10 % peor que el de la última pasada que subió parámetros
+  (`historial-benchmark.jsonl`), se quedan los vigentes. Pérdida con bandas:
+  una etiqueta «más de 3 m» no castiga lo que pasa de 3 m (su centro, 3,5 m,
+  no es un techo) y «menos de 0,5 m» lo que queda por debajo.
+- **/prevision**: física en los spots SIN cámara y sin abrigo estático
+  (`orillaEstimada: true`, antes enseñaban el mar abierto como si rompiera
+  eso) y en los de cámara cuyo tramo gana en el benchmark (`usar: "fisico"`).
+  Bloque: `fuenteOrilla: "fisica"`, `orillaBanda` (log-normal, se abre
+  0,004/h con el plazo) y `fiabilidad` (% de aciertos ±0,5 m fuera de
+  muestra por tamaño de mar). La app dice «🏖 orilla estimada» y
+  «fiabilidad N %». Las lecturas de cámara en vivo siguen mandando (etapa 2
+  las convierte en el contraste).
+- **Benchmark** (verdad = etiquetas): MAE 0,29 m frente a 1,19 m del modelo
+  tal cual (lo que enseñan las apps) y 1,54 m de la boya; «sin su cámara»
+  0,46 m. Tabla completa en BENCHMARK.md.
+- **Cuadro de mando** (los escribe el robot cada domingo, desde el primer día
+  con datos): `fiabilidad-diaria.json` (% de estimaciones con error ≤ 0,5 m
+  ese día, nuestra fuera de muestra y la tradicional = Hs del modelo; ventana
+  de 7 días con < 5 puntos; objetivo 90 %) y `tamano-diario.json` (variables
+  de `VARIABLES_MODELO`, fuentes vivas ese día, puntos cubiertos,
+  observaciones acumuladas, parámetros aprendidos y `reglas_fijas`, que se
+  detectan en el código con `scripts/oleaje-reglas/tamano.mjs` REGLAS_FIJAS:
+  al quitar una regla, baja sola; objetivo 0; y señales de aprendizaje:
+  `correcciones_aplicadas`/`_descartadas` (pasadas del robot que subieron o
+  no parámetros), `error_medio_m` y `acierto_temporal_pct` (±0,5 m con ≥ 3 m
+  fuera), fuera de muestra; `discrepancias_*` y `cierre_pct` quedan en null
+  hasta la etapa 2). La fiabilidad de un tramo en
+  la app necesita ≥ 10 puntos de ese tamaño de mar; si no, la del global.
+- **Marco del algoritmo** (`functions/_lib/algoritmo/modulos.js`): el dueño
+  del algoritmo lleva olas, viento, corrientes, marea, temperatura, turbidez
+  e índice de pesca. Cada variable es un módulo con el mismo contrato
+  (`variables`, `predecir` = pata A de fuera a la costa, `invertir` = pata B
+  de la costa a fuera, `verdad`, `benchmark`, `aprendizaje`) sobre un estado
+  compartido por punto y hora (`estadoPunto`: mar, marea, viento, corriente,
+  agua, río). `RESIDUOS_CRUZADOS` lista los contrastes entre variables que se
+  medirán al enchufar cada módulo. Hoy solo está `ola_rompiente`; su
+  `invertir` (bisección) es la base del cierre bidireccional de la etapa 2.
+- **Comité de módulos** (`resolverDesacuerdo` en el mismo fichero): si un
+  residuo cruzado pasa de la incertidumbre, los módulos implicados proponen
+  hipótesis (qué entrada, parámetro o fuente falla) y se prueban fuera de
+  muestra. Acuerdo = la que no empeora a ninguno y mejora la suma; se aplica
+  como campeón/aspirante. Sin acuerdo, el caso va a
+  `datos-robots/algoritmo/desacuerdos.json` (`{fecha, modulos, tema, nivel:
+  "módulos"|"vicepresidente"|"comité", acuerdo, estado}`) con el nivel
+  siguiente. Con un solo módulo aún no hay casos (fichero `[]`).
+- Test: `test/ola-rompiente.test.js`.
+
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 
 Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
