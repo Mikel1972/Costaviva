@@ -6,6 +6,41 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
+
+- **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
+  entrada): Web Speech API del navegador (`SpeechRecognition` /
+  `webkitSpeechRecognition`, idioma `I18n.locale()`), **sin IA, sin API de
+  pago, sin subir audio**. Sin reconocimiento en el navegador, el botón no
+  sale. `assets/js/voz-capturas.js` (puro) convierte «dos sargos y una lubina
+  de 45», «tres txitxarros», «25 cabrillas devueltas», «una lubina de 2
+  kilos» en líneas con el catálogo del desplegable (`catalogoEspecies`: todos
+  los nombres de especies.json, científico, comunidad; «tx» se lee «ch»;
+  nombres sin «legítimo/vulgar/arrunta/European/Atlantic»; desempate por las
+  especies del spot) y los sinónimos **verificados** de `sinonimos_especie`.
+  Números en palabra es/pt/en (uno..veinte, «treinta y dos», «un par de»,
+  «media docena»), plurales (-s, -es, -ces, -ak) y lo no entendido se dice.
+  Tarjeta con +/- por especie; se guarda como a mano: una fila de `capturas`
+  por pez (`talla_medida`/`peso_medido` = false si se dijo la medida) y las
+  devueltas como su recuento (`Devueltas.filaDevuelta`). Hora = ahora solo si
+  la jornada está en curso hoy. Tests: `test/voz-capturas.test.js`,
+  `test/navegador/diario-voz.test.mjs` (`CAPTURAS_VOZ=<carpeta>`).
+- **🎯 Hoy voy a por…** (botón en el mapa bajo la píldora de modalidad y en
+  /tabla): rejilla con las ≤ 10 especies de temporada sin veda en la región
+  del centro del mapa (o `cv-tabla-centro` en la tabla), en el orden de
+  especies.json, y «Ver todas» del país. Al elegir una: **una llamada a
+  `/hoy-especie?spot=&especie=` por cada uno de los 6 spots más cercanos**
+  (≤ 60 km; la misma cuenta que la ficha, caché de 30 min en el edge; nada de
+  modelo nuevo), ordenados por la nota de su mejor hora de hoy; cebos
+  (`cebosParaRegion`), técnicas habituales (objetivo-tecnica.json, al revés),
+  talla mínima de la zona y veda. Solo España y Portugal (el botón se oculta
+  en NZ/Florida). `/hoy-especie` no recibe la modalidad: la nota es la de
+  costa. Lógica pura `assets/js/voy-a-por.js`, hoja `voy-a-por-vista.js`.
+  Tests: `test/voy-a-por.test.js`, `test/navegador/voy-a-por.test.mjs`
+  (`CAPTURAS_VOY_A_POR=<carpeta>`). Cuenta gratis: solo el mejor spot (con
+  su hora) y «Con Premium ves N más»; Premium, la lista entera
+  (`recortarPorPlan`, `Plan.premiumEn` con `window.estadoPlan`).
+
 ## Muro del grupo con reacciones (2027-01-01, PENDIENTE del sí de Mikel para el SQL)
 
 En grupos.html, cada captura compartida del grupo lleva un «👏» con su
@@ -11285,3 +11320,23 @@ no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
   `ACE_STEP_DIR=<clon> python3 scripts/marketing/reels-datos/musica.py
   m.wav 20 0 --reel prueba --animo temporal`.
 - Pruebas: `test/musica_ace_test.py` y `test/musica-ace.test.js` (sin modelo).
+
+## «¿Me la puedo quedar?» tras la foto (2027-01-03, Mikel: «Sí, hazlo»)
+
+Tras «Identificar con una foto» (Premium, la misma y única llamada de IA de
+`functions/identificar-captura.js`), el formulario de captura de
+`diario.html` enseña la tarjeta `#meLoQuedo`: especie + talla (la de la foto
+con su `margen_cm`, o la que escriba el usuario) + talla mínima de la zona
+(`especies.json → talla_minima` con `tallasParaRegion`, Euskadi incluido) +
+veda del mes de la salida (`vedaActiva`). Lógica pura en
+`assets/js/me-lo-quedo.js` (`normaDe`, `decidir`, `finVeda`, `margenFoto`);
+test `test/me-lo-quedo.test.js` y `test/navegador/me-lo-quedo.test.mjs`.
+
+- Estados: `quedar` ✅, `devolver` ↩️, `comprobar` (el límite cae dentro de
+  talla ± margen de la foto: «compruébalo con la regla», nunca ✅), `veda` ⛔
+  (con «hasta el DD/MM» o sin fecha si es todo el año), `sin_minima` y
+  `sin_talla`. Sin margen de la foto se supone un 10 % (mínimo 2 cm).
+- Nunca se inventa un límite: sin cifra para la zona (Nueva Zelanda, especies
+  sin dato) dice «Sin talla mínima registrada». Siempre con «Orientativo:
+  revisa la normativa de tu zona» y el enlace a la norma.
+- Con la tarjeta visible no se repite el aviso rojo de talla mínima.
