@@ -138,6 +138,10 @@ export function revisarVecinos(spots, { radioKm = RADIO_KM, margen = MARGEN, min
     const miCam = camaraDe(s.slug);
     let tocado = false;
     const bloques = s.bloques.map((b) => {
+      // Modelo físico (2027-01-01, etapa 3): no se recorta por los vecinos; su
+      // coherencia espacial sale de la exposición y se contrasta en el cierre
+      // del robot. Sí sirve de vecino a los demás.
+      if (b.fuenteOrilla === "fisica") return b;
       const mio = Array.isArray(b.altura) && b.orillaFiable !== false ? Number(b.altura[1]) : NaN;
       if (!Number.isFinite(mio) || mio <= 0) return b;
       const hsAbierto = Array.isArray(b.alturaMarAbierto) ? (Number(b.alturaMarAbierto[0]) + Number(b.alturaMarAbierto[1])) / 2 : NaN;
