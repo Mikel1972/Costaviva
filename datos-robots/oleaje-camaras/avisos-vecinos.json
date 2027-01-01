@@ -1,21 +1,21 @@
 {
- "actualizado": "2027-01-01T12:10:21.840Z",
+ "actualizado": "2027-01-01T12:40:12.490Z",
  "dias": 7,
  "repetidos": [
-  {
-   "clave": "hondarribia",
-   "alto": 7,
-   "bajo": 0,
-   "spots": [
-    "hondarribia"
-   ]
-  },
   {
    "clave": "zarautz",
    "alto": 0,
    "bajo": 5,
    "spots": [
     "zarautz"
+   ]
+  },
+  {
+   "clave": "hondarribia",
+   "alto": 7,
+   "bajo": 0,
+   "spots": [
+    "hondarribia"
    ]
   }
  ],
@@ -892,6 +892,15 @@
    "antes": 0.8,
    "referencia": null,
    "visto": "2027-01-01T10:39:53.064Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 0.9,
+   "referencia": 0.6,
+   "visto": "2027-01-01T12:40:12.490Z"
   }
  ]
 }
