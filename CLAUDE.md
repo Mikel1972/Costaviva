@@ -9466,6 +9466,16 @@ historial y solo informa, para auditorías. Repo público: sin límite de minuto
 - En local: descarga la misma versión y
   `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
 
+## Semgrep en cada PR (2027-01-01, comun seguridad.md «En cada PR»)
+
+`.github/workflows/seguridad-pr.yml` (sin IA, sin secrets, gratis por ser
+repo público) pasa Semgrep 1.187.0 con las reglas públicas `p/javascript` y
+`p/github-actions` en cada PR, **solo sobre lo nuevo** (`--baseline-commit`
+con la base de la PR): lo que ya estaba en main no la pone en rojo. Los
+secretos no se miran aquí (los cubre `secretos.yml`). Un falso positivo se
+justifica en la línea con `// nosemgrep: <regla> — motivo`; nunca se apaga el
+workflow para pasar una PR.
+
 ## Tiempo máximo en llamadas salientes (2026-12-02, W16 de comun/estandares/web-y-despliegue.md)
 
 Toda llamada HTTP saliente de las Functions y de los robots de `scripts/` va por `fetchConTiempo(url, opts, ms)` de
