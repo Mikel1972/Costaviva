@@ -1,9 +1,12 @@
 // Patrones de uso: agrega, SIN IA, lo que la rutina "Costaviva - Patrones de
-// uso" (plan de Claude) necesita para proponer cambios, y lo deja en
-// datos-robots/patrones-uso/ultima.json. La rutina corre en la nube sin acceso
-// a Supabase; este script corre en robot-patrones-uso.yml con la service_role
-// (solo LECTURA) y escribe solo AGREGADOS: el repo es público (comun,
-// estandares/claude-api.md, "Dónde va cada cosa").
+// uso" (plan de Claude) necesita para proponer cambios. La rutina corre en la
+// nube sin acceso a Supabase; este script corre en robot-patrones-uso.yml con
+// la service_role (solo LECTURA) y escribe solo AGREGADOS en el fichero que se
+// le pasa. Los recuentos (perfiles, activos, abandono...) dicen cuántos
+// usuarios tiene la app: desde el 2027-01-01 el workflow los guarda en
+// Mikel1972/comun (PRIVADO, kpis/costaviva/patrones-uso/ultima.json) y como
+// artefacto de 90 días, NUNCA en este repo público ni en el log
+// (test/sin-recuentos-publicos.test.js).
 //
 // Privacidad, sin excepciones:
 //   - Nunca sale un user_id, un email ni una fila suelta: solo recuentos.
@@ -176,7 +179,8 @@ async function main() {
   for (const e of errores) console.log(`::warning::${e}`);
   mkdirSync(dirname(salida), { recursive: true });
   writeFileSync(salida, JSON.stringify(resultado, null, 1) + "\n");
-  console.log(`Agregados escritos en ${salida}: ${resultado.perfiles.total} perfiles, ${resultado.eventos_uso.total.filas} eventos.`);
+  // Sin recuentos en el log: los logs de Actions de este repo son públicos.
+  console.log(`Agregados escritos en ${salida}.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
