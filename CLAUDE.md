@@ -588,6 +588,27 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
+
+`functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
+`.github/workflows/novedades-2027-envio.yml` (contar → enviar escribiendo
+«enviar»; por lotes de 150 y repite hasta que no queda nadie; nunca cron).
+Desde `REMITENTE_PERSONAL`, es/en/pt, baja en un clic (la misma de las
+novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
+con el email confirmado (gratis, prueba y Premium), con las exclusiones de
+las novedades y además `app_metadata.email_fundador_2027`; se apunta
+`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
+está aquí», entrada «Este año queremos que sea tu mejor año de pesca. Y queremos ayudarte.», competir con
+tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
+botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
+Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen
+los bloques que están en producción al enviar (`queHay`: ficheros
+`voz-capturas.js` y `voy-a-por-vista.js` en la web, tabla
+`reacciones_captura_grupo`, `ESCAMAS_ACTIVO`, spot gratis). `contar` dice
+qué bloques saldrían. Palabras prohibidas en `PROHIBIDAS` (test).
+Test: `test/novedades-2027.test.js`.
+
+
 ## Nuevo plan gratis (2027-01-03, Mikel: «sí»; lanzamiento el domingo 3/1)
 
 **Cuenta gratuita, para siempre (sin prueba):** mapa, mareas, condiciones
@@ -11265,6 +11286,82 @@ con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
 se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
 el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
 
+## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
+
+Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
+II 4,05-4,39 m del 311°). /prevision daba 4,34 m en la orilla de Donostia.
+
+**Por qué el robot no lo veía (causa raíz, todas las cámaras):**
+- La huella del encuadre (`huella()` en `espuma.mjs`) es la mitad INFERIOR
+  del fotograma, que en casi todas las cámaras es MAR. Con temporal el mar se
+  vuelve blanco y la huella deja de parecerse a la referencia (dibujada con mar
+  tranquilo y sol): justo con mar grande salía `otro_encuadre`. Además las
+  sombras del sol en la referencia (Mutriku) la hacían fallar con nublado.
+- Las rondas de la Diputación cambiaron: Donostia pasa por ~8 planos cada
+  ~5 min (la referencia `playa` ya no existe; `principal` sale con otro zoom);
+  el dique de Mutriku llega ahora a x≈0,72 (el ROI antiguo caería en su muro);
+  Orio repite el monte con varios zooms; Sopela alterna un plano cerrado. El
+  robot miraba 6 segmentos (~2 min): a Donostia no le daba la vuelta.
+- Donostia: `otro_encuadre` en 305 de 324 lecturas desde el 10/12 (85 % desde
+  octubre); sus 18 «ok» eran del plano `principal` entre las 12 y las 14 UTC
+  con sol (el de la referencia). Sin lectura, el coeficiente de costa de mar
+  grande (5 etiquetas, 0,179) queda «fuera de calibración» (N_MIN 10) y, sin
+  techo (`CAMARAS_SIN_TECHO`), se enseñaba el mar abierto.
+- Con el plano bien reconocido la espuma tampoco servía: el umbral de espuma es
+  RELATIVO al recorte (mediana o cuartil bajo + margen) y con la zona entera
+  blanca contaba 0,001-0,04, o sea «ola pequeña».
+
+**Qué se cambió (sin IA):**
+- `zonaHuella` por encuadre (`espuma.mjs`, `huellaEncuadre`): la huella solo
+  mira lo que no cambia con el mar (monte, edificios, dique, horizonte), en una
+  rejilla de 64×36, con su propio umbral `similitudMinima`; `elegirEncuadre`
+  elige el que más supera su umbral (con el mismo umbral para todos es la regla
+  de antes). Sin `zonaHuella`, la huella de siempre: las demás cámaras igual.
+  La zona nunca puede pisar el ROI (test).
+- Encuadres nuevos, con referencia del 1/1/2027 11:40-12:06 UTC:
+  `donostia/kiosko` (hacia Ulia con el acristalado; 0,99 entre sus
+  fotogramas, 0,70 el siguiente plano; umbral 0,95), `mutriku/paseo` (0,93),
+  `orio/monte` (0,97: solo el zoom de la referencia), `sopelana/cerrado`
+  (0,9). Calibración propia por encuadre: empiezan con las muestras automáticas
+  y las etiquetas.
+- Donostia mira hasta 16 segmentos (`intentos`, ~5,5 min) y para en cuanto
+  mide un plano (`bastaUnEncuadre`); `espuma-camaras.yml` pasa a 15 min de
+  tiempo máximo (con luz tardaba ~2 min).
+- Estado `saturada` (`medirEspuma(..., { guardaSaturada })`, solo cámaras de
+  España con encuadre fijo; nunca la zona dinámica ni Bakio, que tiene la imagen
+  velada y su referencia ya saldría saturada): ≥ 85 % del recorte claro y sin
+  color, con textura (desviación ≥ 0,06, no es niebla) y menos de un 20 % de
+  espuma contada. No da altura (el spot sigue con el coeficiente de costa) y no
+  calibra la escala de espuma.
+- Las etiquetas de Claude de fotogramas `saturada` cuentan para el
+  **coeficiente de costa** (`etiquetasClaudeSoloCoefCosta` en
+  `calibracion.mjs`, las usa `escribirCalibracion`): la banda que se ve en la
+  orilla vale aunque la espuma no. Es la etiqueta de mar grande que le faltaba
+  a la guarda de calibración. Primeras: Donostia `kiosko` del 1/1, banda 1-2
+  (lo que vio Mikel), en `etiquetas-claude.jsonl`.
+- No se puso techo a Donostia (Mikel: «no creo que la solución sea poner un
+  tope sino medirlo bien»): se mide y se etiqueta.
+- Vigía `vigia-encuadre-camaras.yml` (diario 16:41 UTC, sin IA ni secretos,
+  `scripts/oleaje-camaras/vigia-encuadre.mjs`): cámara con más de un 80 %
+  `otro_encuadre`/`dudosa` en 48 h (mínimo 12 lecturas), o sin ninguna lectura
+  mientras las demás sí tienen → Issue «Cámaras de oleaje sin encuadre» (email a
+  Mikel), comentario diario, se cierra solo. El primer día habría avisado de
+  Donostia, Mutriku, Getaria (stream con 404 desde el 28/12), Mundaka (la foto
+  de KOSTASystem está parada desde el 25/10: `imagen_vieja`) y Napier.
+- Tests: `test/oleaje-camaras-encuadre.test.js` (con fotogramas reales del
+  temporal en `test/fixtures/oleaje-camaras/*.rgb.gz`, RGB 320×180 en gzip
+  porque CI no tiene ffmpeg).
+
+**Sin arreglar (mirado el 1/1):** Zumaia barre sin repetir plano (la
+referencia `a` ya no sale; con temporal todo el plano es espuma); Deba
+cambia entre planos que la huella apenas separa (53 % «ok»); Berria (zona
+dinámica) falla cuando el zoom no deja orilla; Castro sale `dudosa` con
+nublado porque el agua gris de la bahía es clara y uniforme como una niebla
+(regla de `FRACCION_BRILLANTE_DUDOSA`); Getaria y Mundaka, caídas. Para añadir
+un plano: fotogramas de la ronda cada ~20 s durante ~5 min, elegir uno
+repetible, referencia + `zonaHuella` sin mar + `similitudMinima` por encima
+del siguiente plano.
+
 ## Guarda de calibración de la orilla (2026-12-19, temporal del 19/12)
 
 /prevision daba en Donostia «0,5–0,6 m en la orilla» con 3–3,5 m y 13 s
@@ -11315,6 +11412,10 @@ daba «agitado 76», casi como un día de 2 m): nuevo índice, más alto = MEJOR
   la corrección por cámara no lo tocan (se saltan `orillaFiable: false`).
   **Donostia (y Pasaia, con su cámara) se quedan como estaban**:
   `CAMARAS_SIN_TECHO`.
+  2027-01-01: tampoco se le pone techo con el temporal del 1/1 (4,34 m en la
+  orilla; Mikel: «no creo que la solución sea poner un tope sino medirlo
+  bien»): se arregló el reconocimiento de encuadres y se etiqueta el mar grande
+  (sección «Encuadres que no se reconocen con temporal»).
 - Casos de regresión (tests): Bakio 20/12 índice 0 y orilla ~2,7 m;
   Plentzia ~2,5; Castro ~1,1; Donostia sin cambios; Sopelana 0,6 m y 7 km/h
   → más de 90; A Coruña 17/12 (2,2 m, 28 km/h contra la ola) → ~18.

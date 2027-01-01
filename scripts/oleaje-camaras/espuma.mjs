@@ -56,6 +56,17 @@ export const FRACCION_BRILLANTE_DUDOSA = 0.6; // más de esto "blanco": sol/nieb
 // espuma de verdad (Bakio con 3-4 m, 2026-10-08: 97 % blanco) tiene textura
 // (desviación del brillo ~0,09); un reflejo o una niebla, no.
 export const DESVIACION_MAX_DUDOSA = 0.06;
+// ZONA LLENA DE ESPUMA (2027-01-01, temporal con 4,3 m fuera): en Zurriola
+// (plano «kiosko») y Orio el recorte entero era espuma gris-blanca con
+// textura. Como el umbral es RELATIVO al propio recorte (mediana o cuartil
+// bajo + margen), si no queda agua oscura la espuma «más clara que lo demás»
+// es casi nada: espuma 0,003-0,04, es decir, «ola pequeña», justo con el mayor
+// mar. Con casi todo el recorte claro y sin color, con textura (no es niebla:
+// desviación ≥ DESVIACION_MAX_DUDOSA) y poca espuma contada, la lectura es
+// `saturada`: no da altura (el spot sigue con el coeficiente de costa) y se
+// etiqueta para la calibración de mar grande, no para la escala de espuma.
+export const FRACCION_CLARA_SATURADA = 0.85;
+export const ESPUMA_MAX_SATURADA = 0.2;
 // Guarda de la orilla (2026-10-08): la arena (seca o mojada) tiene tono
 // cálido (amarillo-naranja, 15-55°) y algo de color; el agua del Cantábrico
 // es azul-verde-gris. Si más de FRACCION_ARENA_MAX del ROI es "arena", la
@@ -90,7 +101,10 @@ function mediana(valores) {
 // `data`: RGB planos (3 bytes por píxel, sin alfa), `width`x`height`.
 // Devuelve { espuma (0-1), brilloMedio, medianaBrillo, arena, pixeles, estado }
 // con estado "ok" | "sin_luz" | "dudosa" | "orilla".
-export function medirEspuma(data, width, height, roi) {
+// `guardaSaturada`: aplicar la regla de zona llena de espuma (la piden los
+// encuadres fijos de medir-espuma.mjs; la zona dinámica no, porque ya se
+// busca entre el horizonte y la orilla y su agua oscura).
+export function medirEspuma(data, width, height, roi, { guardaSaturada = false } = {}) {
   const x0 = Math.max(0, Math.floor(roi.x0 * width)), x1 = Math.min(width, Math.ceil(roi.x1 * width));
   const y0 = Math.max(0, Math.floor(roi.y0 * height)), y1 = Math.min(height, Math.ceil(roi.y1 * height));
   const brillos = [];
@@ -113,11 +127,12 @@ export function medirEspuma(data, width, height, roi) {
   const med = ordenados.length % 2 ? ordenados[(ordenados.length - 1) / 2] : (ordenados[ordenados.length / 2 - 1] + ordenados[ordenados.length / 2]) / 2;
   const p25 = ordenados[Math.floor(ordenados.length * 0.25)];
   const umbral = Math.max(UMBRAL_BRILLO_MIN, Math.min(med + MARGEN_SOBRE_MEDIANA, p25 + MARGEN_SOBRE_AGUA));
-  let blancos = 0, brillantes = 0;
+  let blancos = 0, brillantes = 0, claros = 0;
   const ancho = x1 - x0, alto = y1 - y0;
   const porFila = new Array(alto).fill(0), rachaFila = new Array(alto).fill(0);
   for (let i = 0; i < n; i++) {
     if (brillos[i] >= UMBRAL_BRILLANTE && sats[i] <= UMBRAL_SATURACION_ESPUMA) brillantes++;
+    if (brillos[i] >= UMBRAL_BRILLO_MIN && sats[i] <= UMBRAL_SATURACION_ESPUMA) claros++;
     const fila = Math.floor(i / ancho);
     if (brillos[i] >= umbral && sats[i] <= UMBRAL_SATURACION_ESPUMA) {
       blancos++;
@@ -137,6 +152,7 @@ export function medirEspuma(data, width, height, roi) {
   let estado = "ok";
   if (brilloMedio < BRILLO_MIN_CON_LUZ) estado = "sin_luz";
   else if (brillantes / n > FRACCION_BRILLANTE_DUDOSA && desviacion < DESVIACION_MAX_DUDOSA) estado = "dudosa";
+  else if (guardaSaturada && claros / n >= FRACCION_CLARA_SATURADA && desviacion >= DESVIACION_MAX_DUDOSA && blancos / n < ESPUMA_MAX_SATURADA) estado = "saturada";
   else if (arena / n > FRACCION_ARENA_MAX) estado = "orilla";
   return {
     espuma: +(blancos / n).toFixed(4),
@@ -144,6 +160,7 @@ export function medirEspuma(data, width, height, roi) {
     medianaBrillo: +med.toFixed(3),
     arena: +(arena / n).toFixed(3),
     desviacion: +desviacion.toFixed(3),
+    claros: +(claros / n).toFixed(3),
     pixeles: n,
     ...estructura,
     estado,
@@ -213,6 +230,70 @@ export function huella(data, width, height) {
     }
   }
   return out.map((v, i) => (cnt[i] ? v / cnt[i] : 0));
+}
+
+// HUELLA POR ZONA ESTABLE (2027-01-01, Mikel: «la app dice 4,5 m en
+// Donostia»). La huella de arriba mira la mitad inferior ENTERA, y en casi
+// todas las cámaras esa mitad es sobre todo MAR: con temporal el mar se
+// vuelve blanco de espuma y la huella deja de parecerse a la referencia
+// (dibujada con mar tranquilo y sol). Resultado: justo con mar grande la
+// lectura salía «otro_encuadre» (Donostia 305 de 324 desde el 10/12, Orio,
+// Mutriku...). Con `zonaHuella` (lista de rectángulos en fracciones del
+// encuadre) la huella solo usa lo que no cambia con el mar: monte, edificios,
+// diques, línea del horizonte y la arena alta. Rejilla de 64×36 sobre el
+// encuadre entero; cuentan las celdas cuyo centro cae en algún rectángulo.
+// Sin `zonaHuella`, la huella de siempre (las demás cámaras no cambian).
+export const REJILLA_ANCHO = 64;
+export const REJILLA_ALTO = 36;
+
+export function rejillaGris(data, width, height) {
+  const out = new Float64Array(REJILLA_ANCHO * REJILLA_ALTO);
+  const cnt = new Float64Array(REJILLA_ANCHO * REJILLA_ALTO);
+  for (let y = 0; y < height; y++) {
+    const gy = Math.min(REJILLA_ALTO - 1, Math.floor((y / height) * REJILLA_ALTO));
+    for (let x = 0; x < width; x++) {
+      const gx = Math.min(REJILLA_ANCHO - 1, Math.floor((x / width) * REJILLA_ANCHO));
+      const p = (y * width + x) * 3;
+      out[gy * REJILLA_ANCHO + gx] += 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+      cnt[gy * REJILLA_ANCHO + gx]++;
+    }
+  }
+  return Array.from(out, (v, i) => (cnt[i] ? v / cnt[i] : 0));
+}
+
+// Valores de la rejilla dentro de la zona (mismo orden siempre).
+export function huellaDeZona(rejilla, zonas) {
+  const out = [];
+  for (let gy = 0; gy < REJILLA_ALTO; gy++) {
+    const cy = (gy + 0.5) / REJILLA_ALTO;
+    for (let gx = 0; gx < REJILLA_ANCHO; gx++) {
+      const cx = (gx + 0.5) / REJILLA_ANCHO;
+      if (zonas.some((z) => cx >= z.x0 && cx < z.x1 && cy >= z.y0 && cy < z.y1)) out.push(rejilla[gy * REJILLA_ANCHO + gx]);
+    }
+  }
+  return out;
+}
+
+// Huella de un fotograma para un encuadre: por zona estable si la tiene, la
+// de siempre si no.
+export function huellaEncuadre(data, width, height, encuadre) {
+  return encuadre?.zonaHuella?.length ? huellaDeZona(rejillaGris(data, width, height), encuadre.zonaHuella) : huella(data, width, height);
+}
+
+// Encuadre de un fotograma. Cada encuadre tiene su umbral (`similitudMinima`,
+// o `umbral` si no lo trae: las huellas por zona estable se parecen más entre
+// sí que las de siempre y necesitan un umbral más alto). Gana el que más
+// SUPERA su umbral, si lo supera y le saca `margen` al segundo (con un mismo
+// umbral para todos, es exactamente la regla de antes: mayor similitud y
+// ganar al segundo por el margen). `simDe(encuadre)` da la similitud o null.
+export function elegirEncuadre(encuadres, simDe, umbral, margen) {
+  if (!encuadres?.length) return { encuadre: null, similitud: -1 };
+  const sims = encuadres
+    .map((e) => { const s = simDe(e) ?? -1; return { e, s, exceso: s - (e.similitudMinima ?? umbral) }; })
+    .sort((a, b) => b.exceso - a.exceso);
+  const [mejor, segundo] = sims;
+  const ok = mejor.exceso >= 0 && (!segundo || mejor.exceso - segundo.exceso >= margen);
+  return { encuadre: ok ? mejor.e : null, similitud: +mejor.s.toFixed(3) };
 }
 
 // Correlación normalizada (-1..1) entre dos huellas: insensible a cambios

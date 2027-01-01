@@ -1,0 +1,80 @@
+name: Vigía de encuadre de las cámaras de oleaje (sin IA)
+
+# 2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la
+# app dice 4,5 metros». Desde el 10/12 la cámara de Donostia salía
+# «otro_encuadre» en 305 de 324 lecturas (y Mutriku, Orio, Getaria casi
+# igual) sin que nadie se enterara: el robot de espuma corría «bien», pero no
+# medía, y /prevision se quedaba con el mar abierto.
+#
+# Lee datos-robots/oleaje-camaras/espuma.jsonl (ya en el repo, lo escribe
+# espuma-camaras.yml) y pone en rojo toda cámara con más de un 80 %
+# «otro_encuadre»/«dudosa» en 48 h (mínimo 12 lecturas) o sin ninguna lectura
+# mientras las demás sí tienen. Aviso: Issue «Cámaras de oleaje sin encuadre»
+# (le llega a Mikel por email, como vigia-alta.yml), un comentario cada día que
+# siga igual, y se cierra solo el primer día que todas miden. Sin IA, sin
+# secretos; solo ids de cámara y números (repo público).
+
+on:
+  schedule:
+    - cron: "41 16 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigia-encuadre-camaras
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    # Interruptor de pausa (comun pruebas-y-alertas.md P8) y sin Dependabot.
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cámaras que no reconocen su encuadre (48 h)
+        id: vigia
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          node scripts/oleaje-camaras/vigia-encuadre.mjs > "$RUNNER_TEMP/cuerpo.md"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/cuerpo.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar a Mikel (Issue) o cerrar el aviso
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CODIGO: ${{ steps.vigia.outputs.codigo }}
+        run: |
+          TITULO="Cámaras de oleaje sin encuadre"
+          abierta=$(gh issue list -R "$REPO" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$CODIGO" = "0" ]; then
+            if [ -n "$abierta" ]; then
+              gh issue comment "$abierta" -R "$REPO" --body "Hoy todas las cámaras de oleaje reconocen su encuadre y tienen lecturas. Cierro el aviso."
+              gh issue close "$abierta" -R "$REPO"
+            fi
+            echo "Todo bien."
+            exit 0
+          fi
+          if [ -n "$abierta" ]; then
+            gh issue comment "$abierta" -R "$REPO" --body-file "$RUNNER_TEMP/cuerpo.md"
+          else
+            gh issue create -R "$REPO" --title "$TITULO" --body-file "$RUNNER_TEMP/cuerpo.md"
+          fi
+
+      - name: En rojo si alguna cámara no mide
+        if: ${{ steps.vigia.outputs.codigo != '0' }}
+        run: |
+          echo "::error::Hay cámaras de oleaje que no miden: ver el resumen de la ejecución."
+          exit 1

@@ -40,7 +40,7 @@ export function idiomaNovedades(idioma) {
   return idioma === "en" || idioma === "pt" ? idioma : "es";
 }
 
-function esAdmin(email, adminEmail) {
+export function esAdmin(email, adminEmail) {
   const e = String(email || "").toLowerCase();
   const a = String(adminEmail || "").toLowerCase();
   if (!a || !a.includes("@")) return false;
@@ -48,13 +48,13 @@ function esAdmin(email, adminEmail) {
   return e === a || (e.startsWith(`${local}+`) && e.endsWith(`@${dominio}`));
 }
 
-function pagando(s, ahora) {
+export function pagando(s, ahora) {
   if (!s || !["trialing", "active"].includes(s.estado)) return false;
   if (s.metodo_pago === "bizum") return Number.isFinite(Date.parse(s.periodo_actual_fin)) && Date.parse(s.periodo_actual_fin) > ahora;
   return true;
 }
 
-const BAJAS = ["aviso_mar_bueno_baja_en", "consejos_prueba_baja_en", "aviso_temporal_baja_en", "spot_gratis_recordatorio_baja_en", "finde_baja_en"];
+export const BAJAS = ["aviso_mar_bueno_baja_en", "consejos_prueba_baja_en", "aviso_temporal_baja_en", "spot_gratis_recordatorio_baja_en", "finde_baja_en"];
 
 // usuarios: los de /auth/v1/admin/users; perfiles y suscripciones, filas de
 // REST. Devuelve [{ id, email, idioma, tipo: "prueba"|"premium", novedades }].
