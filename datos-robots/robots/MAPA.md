@@ -2,11 +2,11 @@
 
 Lo genera cada lunes `vigia-robots.yml` con `node scripts/robots/mapa.mjs` (sin IA). No se edita a mano: los dueños y familias están en `scripts/robots/duenos.json` y los enlaces que no se ven en los ficheros, en `scripts/robots/dependencias-extra.json`.
 
-Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un push). Dependencias: **91**.
+Robots programados: **55** (y 44 workflows que solo se lanzan a mano o con un push). Dependencias: **91**.
 
 **Nivel**: 0 = no depende de ningún otro robot; 1 = usa lo que deja uno de nivel 0; y así. Si un robot de nivel bajo se para, los de encima se quedan con datos viejos.
 
-## CAD: datos del mar, cámaras, algoritmo y previsiones (21 programados)
+## CAD: datos del mar, cámaras (también su encuadre), algoritmo, previsiones y la calidad de los datos (21 programados)
 
 ### Algoritmo y aprendizaje
 
@@ -49,15 +49,16 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 | Buscar cámaras nuevas (`buscar-camaras.yml`) | `47 6 * * 1` | 1 | camaras-salud | — |
 | Oleaje por cámara (espuma de las webcams) (`espuma-camaras.yml`) | `7,37 5-18 * * *` `7,37 0-4,19-23 * * *` | 1 | aprender-ola-rompiente, fuentes-gratuitas | 10 |
 | Robot de cámaras caídas (`robot-camaras-caidas.yml`) | `23 5 * * *` | 1 | camaras-salud | — |
+| Vigía de encuadre de las cámaras de oleaje (sin IA) (`vigia-encuadre-camaras.yml`) | `41 16 * * *` | 2 | espuma-camaras | — |
 
 ### Previsiones
 
 | Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
 |---|---|---|---|---|
-| Grabador del temporal (TEMPORAL, hasta el 21/12) (`grabador-temporal.yml`) | `11 * * * *` | 0 | — | — |
+| Grabador del temporal (TEMPORAL, hasta el 21/12) (`grabador-temporal.yml`) | a mano | 0 | — | — |
 | Previsión precalculada (cada 30 min) (`prevision-precalculada.yml`) | `7,37 * * * *` | 2 | aprender-ola-rompiente, camaras-salud, espuma-camaras, euskalmet-rios, fuentes-gratuitas, presion-historico | — |
 
-## CTO: vigías, seguridad, copias, pruebas y mantenimiento (13 programados)
+## CTO: vigías, seguridad y privacidad técnica, copias, pruebas (también las de pago), mantenimiento y velocidad de la app (12 programados)
 
 ### Mantenimiento
 
@@ -93,8 +94,10 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 | Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
 |---|---|---|---|---|
 | Pruebas en el navegador (`navegador.yml`) | a mano | 0 | — | — |
+| Probar el checkout de Stripe (`probar-checkout-stripe.yml`) | a mano | 0 | — | — |
 | Smoke test E2E (`smoke-test.yml`) | `0 5 * * *` | 0 | — | — |
 | Tests (`tests.yml`) | a mano | 0 | — | 1 |
+| Probar cobro y cambios de plan (Stripe test) (`probar-cambio-plan.yml`) | a mano | 1 | precios-stripe | 2 |
 
 ### Vigías
 
@@ -104,10 +107,9 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 | Vigía de esquema (RLS, políticas y migraciones) (`vigia-esquema.yml`) | `41 3 * * *` | 0 | — | 1 |
 | Vigía de páginas (sitemap entero, sin IA) (`vigia-paginas.yml`) | `37 7 * * *` | 0 | — | — |
 | Vigía de robots, despliegue y fugas (sin IA) (`vigia-robots.yml`) | `47 8 * * *` | 1 | vigia-esquema | — |
-| Vigía de encuadre de las cámaras de oleaje (sin IA) (`vigia-encuadre-camaras.yml`) | `41 16 * * *` | 2 | espuma-camaras | — |
 | Vigía de frescura de los datos (sin IA) (`vigia-frescura.yml`) | `23 4 * * *` | 3 | camaras-salud, esfuerzo-gfw, espuma-camaras, euskalmet-rios, flota-ais, linz-mareas, lonjas-galicia, observaciones, presion-historico, turbidez | — |
 
-## CBD: marketing, reels, Instagram, SEO, KPIs y mercado (14 programados)
+## CBD: marketing, reels, Instagram, SEO, idiomas de las páginas públicas, KPIs de captación y mercado (13 programados)
 
 ### Instagram y reels
 
@@ -130,7 +132,6 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 
 | Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
 |---|---|---|---|---|
-| Robot de patrones de uso (`robot-patrones-uso.yml`) | `12 22 * * 5` | 0 | — | — |
 | KPIs de facturación (`kpis.yml`) | `37 5 * * *` | 2 | multiplicadores-anual, precios-semanal, precios-stripe, probar-cambio-plan | — |
 | Informe diario (`daily-report.yml`) | `13 6 * * *` `13 7 * * *` | 3 | aprender-ola-rompiente, camaras-salud, espuma-camaras, fuentes-gratuitas, linz-mareas, metricas-instagram, multiplicadores-anual, observaciones, precios-semanal, precios-stripe, probar-cambio-plan, publicar-con-veto, publicar-post-instagram, reels-datos-robot, reels-serie | — |
 
@@ -150,7 +151,7 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 | Lonjas de Galicia (primera venta) (`lonjas-galicia.yml`) | `17 10 * * *` | 0 | — | 1 |
 | Lonjas de Galicia (histórico para patrones) (`lonjas-historico.yml`) | `41 2 * * *` | 0 | — | — |
 
-## Vicepresidente: avisos a los usuarios, suscripciones y todo lo demás (8 programados)
+## Vicepresidente: avisos a los usuarios, suscripciones y precios, experiencia y uso de la app, comunidad y buzón, y todo lo demás (9 programados)
 
 ### Avisos a los usuarios
 
@@ -184,14 +185,13 @@ Robots programados: **56** (y 43 workflows que solo se lanzan a mano o con un pu
 | Precios (multiplicadores por renta, anual) (`multiplicadores-anual.yml`) | `41 6 15 7 *` | 0 | — | 2 |
 | Precios (equivalentes en EUR, semanal) (`precios-semanal.yml`) | `23 4 * * 1` | 0 | — | 2 |
 | Precios de Stripe (`precios-stripe.yml`) | a mano | 0 | — | 3 |
-| Probar el checkout de Stripe (`probar-checkout-stripe.yml`) | a mano | 0 | — | — |
-| Probar cobro y cambios de plan (Stripe test) (`probar-cambio-plan.yml`) | a mano | 1 | precios-stripe | 2 |
 
-### Experiencia de usuario
+### Experiencia de usuario y uso
 
 | Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
 |---|---|---|---|---|
 | Robot de experiencia de usuario (`robot-experiencia-usuario.yml`) | `30 21 * * 0` | 0 | — | — |
+| Robot de patrones de uso (`robot-patrones-uso.yml`) | `12 22 * * 5` | 0 | — | — |
 
 ## Robots que se alimentan en círculo
 
@@ -247,16 +247,16 @@ graph LR
     simulaciones["simulaciones"]
     traducir_reglas_zonas["traducir-reglas-zonas (a mano)"]
     turbidez["turbidez"]
+    vigia_encuadre_camaras["vigia-encuadre-camaras"]
   end
   subgraph g_Vicepresidente["Vicepresidente"]
     multiplicadores_anual["multiplicadores-anual"]
     precios_semanal["precios-semanal"]
     precios_stripe["precios-stripe (a mano)"]
-    probar_cambio_plan["probar-cambio-plan (a mano)"]
   end
   subgraph g_CTO["CTO"]
+    probar_cambio_plan["probar-cambio-plan (a mano)"]
     tests["tests (a mano)"]
-    vigia_encuadre_camaras["vigia-encuadre-camaras"]
     vigia_esquema["vigia-esquema"]
     vigia_frescura["vigia-frescura"]
     vigia_robots["vigia-robots"]

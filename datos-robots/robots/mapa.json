@@ -1,6 +1,6 @@
 {
  "resumen": {
-  "robots_programados": 56,
+  "robots_programados": 55,
   "workflows": 99,
   "dependencias": 91
  },
@@ -776,10 +776,8 @@
   {
    "fichero": "grabador-temporal.yml",
    "nombre": "Grabador del temporal (TEMPORAL, hasta el 21/12)",
-   "cron": [
-    "11 * * * *"
-   ],
-   "programado": true,
+   "cron": [],
+   "programado": false,
    "ci": false,
    "familia": "Previsiones",
    "dueno": "CAD",
@@ -1260,8 +1258,8 @@
    "cron": [],
    "programado": false,
    "ci": false,
-   "familia": "Suscripciones y precios",
-   "dueno": "Vicepresidente",
+   "familia": "Pruebas",
+   "dueno": "CTO",
    "nivel": 1,
    "dependientes": 2,
    "escribe": [
@@ -1277,8 +1275,8 @@
    "cron": [],
    "programado": false,
    "ci": false,
-   "familia": "Suscripciones y precios",
-   "dueno": "Vicepresidente",
+   "familia": "Pruebas",
+   "dueno": "CTO",
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
@@ -1489,7 +1487,7 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "Experiencia de usuario",
+   "familia": "Experiencia de usuario y uso",
    "dueno": "Vicepresidente",
    "nivel": 0,
    "dependientes": 0,
@@ -1543,8 +1541,8 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "KPIs e informes",
-   "dueno": "CBD",
+   "familia": "Experiencia de usuario y uso",
+   "dueno": "Vicepresidente",
    "nivel": 0,
    "dependientes": 0,
    "escribe": [
@@ -1808,8 +1806,8 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "Vigías",
-   "dueno": "CTO",
+   "familia": "Cámaras",
+   "dueno": "CAD",
    "nivel": 2,
    "dependientes": 0,
    "escribe": [],

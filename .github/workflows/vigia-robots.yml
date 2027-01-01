@@ -102,15 +102,18 @@ jobs:
   # Mapa de dependencias de los robots (2027-01-01, Mikel: «¿y las
   # interdependencias?»): cada lunes (y a mano) regenera
   # datos-robots/robots/mapa.json y MAPA.md con scripts/robots/mapa.mjs. Sin
-  # IA y sin red: solo lee los ficheros del repo. Sube solo esa carpeta, con
+  # IA. Lee los ficheros del repo y, desde el momento 0 (2027-01-01), las
+  # ejecuciones de 30 días de la API de Actions (solo lectura, GITHUB_TOKEN)
+  # para la salud de cada robot. Sube solo esa carpeta, con
   # [skip ci]. La causa raíz del job de arriba no depende de esto: calcula el
   # mapa en el momento.
   mapa:
     if: ${{ vars.AUTOMATION_PAUSED != 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     steps:
       - name: ¿Toca hoy? (lunes o a mano)
         id: toca
@@ -124,9 +127,13 @@ jobs:
           node-version: "20"
       - name: Regenerar el mapa y subirlo
         if: ${{ steps.toca.outputs.si == '1' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
-          node scripts/robots/mapa.mjs | tee "$RUNNER_TEMP/mapa.txt"
+          # --metricas: salud de 30 días de cada robot (éxito, duración
+          # mediana/p90, fallos seguidos) con la API de Actions (solo lectura).
+          node scripts/robots/mapa.mjs --metricas | tee "$RUNNER_TEMP/mapa.txt"
           codigo=${PIPESTATUS[0]}
           set -e
           { echo "### Mapa de robots"; cat "$RUNNER_TEMP/mapa.txt"; } >> "$GITHUB_STEP_SUMMARY"
