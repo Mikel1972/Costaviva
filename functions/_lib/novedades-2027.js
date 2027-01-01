@@ -64,8 +64,8 @@ const T = {
     asunto: { gratis: "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí", premium: "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí" },
     previa: { gratis: "Diario, grupos con tus amigos, escamas y el índice de pesca en tu spot, con tu cuenta gratis.", premium: "Más herramientas para quien pesca de verdad, en costa, barco y pesca submarina." },
     hola: "Hola:",
-    intro: { gratis: "Este año va a ser tu mejor año de pesca. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina", premium: "Este año va a ser tu mejor año de pesca. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium" },
-    introEscamas: ", y ahora puedes competir con tus amigos cada mes con las escamas.",
+    intro: { gratis: "Este año queremos que sea tu mejor año de pesca. Y podemos ayudarte. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina", premium: "Este año queremos que sea tu mejor año de pesca. Y podemos ayudarte. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium" },
+    introEscamas: ", y puedes competir con tus amigos cada mes con las escamas.",
     gracias: "Gracias por apoyar Costaviva desde el principio.",
     tituloGratis: "# 🎁 Con tu cuenta gratis tienes",
     gratis: {
@@ -101,8 +101,8 @@ const T = {
     asunto: { gratis: "Are you one of those who really fish? 🎣 Costaviva 2027 is here", premium: "Are you one of those who really fish? 🎣 Costaviva 2027 is here" },
     previa: { gratis: "Fishing log, groups with your friends, scales and the fishing index for your spot, with your free account.", premium: "More tools for people who really fish, from the shore, by boat and spearfishing." },
     hola: "Hi,",
-    intro: { gratis: "This is going to be your best fishing year. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing", premium: "This is going to be your best fishing year. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing, with improvements to your Premium" },
-    introEscamas: ", and now you can compete with your friends every month with scales.",
+    intro: { gratis: "This year we want it to be your best fishing year. And we can help. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing", premium: "This year we want it to be your best fishing year. And we can help. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing, with improvements to your Premium" },
+    introEscamas: ", and you can compete with your friends every month with scales.",
     gracias: "Thank you for backing Costaviva from the start.",
     tituloGratis: "# 🎁 With your free account you have",
     gratis: {
@@ -138,8 +138,8 @@ const T = {
     asunto: { gratis: "É dos que pescam a sério? 🎣 A Costaviva 2027 já chegou", premium: "É dos que pescam a sério? 🎣 A Costaviva 2027 já chegou" },
     previa: { gratis: "Diário, grupos com os seus amigos, escamas e o índice de pesca no seu pesqueiro, com a sua conta grátis.", premium: "Mais ferramentas para quem pesca a sério, na costa, de barco e na pesca submarina." },
     hola: "Olá,",
-    intro: { gratis: "Este vai ser o seu melhor ano de pesca. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina", premium: "Este vai ser o seu melhor ano de pesca. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina, com melhorias no seu Premium" },
-    introEscamas: ", e agora pode competir com os seus amigos todos os meses com as escamas.",
+    intro: { gratis: "Este ano queremos que seja o seu melhor ano de pesca. E podemos ajudar. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina", premium: "Este ano queremos que seja o seu melhor ano de pesca. E podemos ajudar. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina, com melhorias no seu Premium" },
+    introEscamas: ", e pode competir com os seus amigos todos os meses com as escamas.",
     gracias: "Obrigado por apoiar a Costaviva desde o início.",
     tituloGratis: "# 🎁 Com a sua conta grátis tem",
     gratis: {

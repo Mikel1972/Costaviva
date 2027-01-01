@@ -470,7 +470,7 @@ novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
 con el email confirmado (gratis, prueba y Premium), con las exclusiones de
 las novedades y además `app_metadata.email_fundador_2027`; se apunta
 `app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
-está aquí», entrada «Este año va a ser tu mejor año de pesca…», competir con
+está aquí», entrada «Este año queremos que sea tu mejor año de pesca. Y podemos ayudarte.», competir con
 tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
 botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
 Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen

@@ -39,7 +39,7 @@ test("gratis (es): reto «¿Eres de los que pescan de verdad?», costa/barco/sub
   const e = email2027({ idioma: "es", tipo: "gratis", hay: TODO, baja: BAJA });
   assert.equal(e.asunto, "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí");
   const t = textoDesdeLineas(e.lineas);
-  assert.match(t, /^Hola:\n\nEste año va a ser tu mejor año de pesca\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, y ahora puedes competir con tus amigos cada mes con las escamas\./);
+  assert.match(t, /^Hola:\n\nEste año queremos que sea tu mejor año de pesca\. Y podemos ayudarte\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, y puedes competir con tus amigos cada mes con las escamas\./);
   assert.match(t, /Con tu cuenta gratis tienes/);
   for (const x of [/diario de pesca/, /por voz/, /Grupos con tus amigos/, /muro de tus amigos/, /Escamas y ranking/, /índice de pesca y la ventana de actividad de tu spot/, /«Hoy voy a por…»/]) assert.match(t, x);
   assert.match(t, /Premium, para quien pesca de verdad: más potente y especializado/);
@@ -72,7 +72,7 @@ test("Premium: nunca dice que algo sea gratis; gracias y lo suyo", () => {
     assert.doesNotMatch(`${e.asunto}\n${e.previa}\n${cuerpo}`, /gratis|grátis|\bfree\b/i, idioma);
   }
   const t = textoDesdeLineas(email2027({ idioma: "es", tipo: "premium", hay: TODO, baja: BAJA }).lineas);
-  assert.match(t, /Este año va a ser tu mejor año de pesca\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium, y ahora puedes competir con tus amigos cada mes con las escamas\./);
+  assert.match(t, /Este año queremos que sea tu mejor año de pesca\. Y podemos ayudarte\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium, y puedes competir con tus amigos cada mes con las escamas\./);
   assert.match(t, /Reta a tus amigos/);
   assert.match(t, /Gracias por apoyar Costaviva/);
 });
