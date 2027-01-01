@@ -82,6 +82,11 @@ dueños): solo vale `--origen camaras`.
      dentro, se añade `--verificado`. Ejemplos del 2026-10-08: Mundaka
      a contraluz suave, sí; Sopela con otro zoom (el ROI caía en mar
      abierto), no; Bakio con el sol de cara (brillos en el ROI), no.
+   - `estado: "saturada"` (2027-01-01): el ROI entero es espuma (temporal).
+     Etiquétalo igual, con la banda que se ve en la orilla: no calibra la
+     escala de espuma, pero sí el coeficiente de costa de mar grande, que es
+     lo que más falta (ver CLAUDE.md, «Encuadres que no se reconocen con
+     temporal»).
 
 4. **Anotar** (una línea por fotograma en
    `datos-robots/oleaje-camaras/etiquetas-claude.jsonl`):
