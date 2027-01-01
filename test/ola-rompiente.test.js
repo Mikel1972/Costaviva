@@ -96,7 +96,7 @@ test("muestras: etiqueta con el mar de fuera de ±45 min, lectura ok de cámara"
 
 test("benchmark y guarda contra empeorar", () => {
   const ms = [{ camara: "c", hs: 1, verdad: 1, peso: 1, origen: "claude" }, { camara: "c", hs: 4, verdad: 2, peso: 1, origen: "claude" }];
-  assert.deepEqual(metricas([{ pred: 1.2, verdad: 1, peso: 1 }, { pred: 3, verdad: 2, peso: 1 }]), { n: 2, mae: 0.6, sesgo: 0.6, ok: 50 });
+  assert.deepEqual(metricas([{ pred: 1.2, verdad: 1, peso: 1 }, { pred: 3, verdad: 2, peso: 1 }]), { n: 2, mae: 0.6, sesgo: 0.6, ok: 50, ok03: 50 });
   const b = benchmark(ms, { modelo: [1, 4], bueno: [1, 2] });
   assert.equal(b.general.todas.bueno.mae, 0);
   assert.equal(b.general.grande.modelo.mae, 2);
@@ -123,7 +123,8 @@ test("fiabilidad diaria: nuestra y la tradicional; ventana de 7 días con pocos 
   ms.push({ dia: "2027-01-03", verdad: 1, peso: 1, origen: "camara" });
   const pred = ms.map((_, i) => (i === 0 ? 2 : 1.2)), base = ms.map(() => 3);
   const s = fiabilidadDiaria(ms, pred, base);
-  assert.deepEqual(s[0], { fecha: "2027-01-02", fiabilidad: 95, fiabilidad_tradicional: 0, n: 20, ventana_dias: 1 });
+  assert.deepEqual(s[0], { fecha: "2027-01-02", fiabilidad: 95, fiabilidad_tradicional: 0, fiabilidad_03: s[0].fiabilidad_03, fiabilidad_tradicional_03: 0, n: 20, ventana_dias: 1 });
+  assert.ok(s[0].fiabilidad_03 <= s[0].fiabilidad, "±0,3 m nunca acierta más que ±0,5 m");
   assert.equal(s[1].ventana_dias, 7, "con menos de 20 puntos, 7 días");
   assert.equal(s[1].n, 21, "la lectura de cámara no cuenta");
 });
@@ -261,4 +262,28 @@ test("la regla de vecinos no recorta la física", async () => {
   const spots = [mk("a", 43.40, [0.9, 1.1]), mk("b", 43.41, [1, 1.2]), mk("c", 43.42, [0.9, 1.1]), mk("x", 43.405, [3, 3.5], true)];
   const { spots: r } = revisarVecinos(spots, {});
   assert.deepEqual(r.find((s) => s.slug === "x").bloques[0].altura, [3, 3.5]);
+});
+
+test("acierto estricto a ±0,3 m y ruido de la propia verdad", async () => {
+  const { metricas, ruidoVerdad, ruidoMd } = await import("../scripts/oleaje-reglas/modelo.mjs");
+  const r = metricas([{ pred: 1.25, verdad: 1, peso: 1 }, { pred: 1.4, verdad: 1, peso: 1 }, { pred: 1.6, verdad: 1, peso: 2 }]);
+  assert.equal(r.ok, 50);
+  assert.equal(r.ok03, 25);
+  const t0 = Date.parse("2027-01-01T10:00:00Z");
+  const ms = [
+    { camara: "c", origen: "camara", verdad: 1.0, t: t0 },
+    { camara: "c", origen: "camara", verdad: 1.2, t: t0 + 10 * 60e3 },
+    { camara: "c", origen: "foto", verdad: 1.6, t: t0 + 20 * 60e3 },
+    { camara: "c", origen: "claude", verdad: 1.5, t: t0 + 30 * 60e3 },
+    { camara: "c", origen: "camara", verdad: 3, t: t0 + 5 * 3600e3 },
+    { camara: "d", origen: "camara", verdad: 1.1, t: t0 + 5 * 60e3 },
+  ];
+  const n = ruidoVerdad(ms);
+  assert.equal(n.camara_camara.n, 1, "solo pares de la misma cámara y ≤ 1 h");
+  assert.equal(n.camara_camara.dif_media, 0.2);
+  assert.equal(n.camara_camara.ok03, 100);
+  assert.ok(n.camara_etiqueta.n >= 2);
+  assert.equal(n.etiqueta_etiqueta.n, 1);
+  assert.match(ruidoMd(n), /Ruido de la propia verdad/);
+  assert.equal(ruidoVerdad([]).camara_camara, null);
 });
