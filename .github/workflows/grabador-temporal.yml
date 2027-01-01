@@ -19,9 +19,13 @@ name: Grabador del temporal (TEMPORAL, hasta el 21/12)
 # cancelar, siempre hay un job grabando y otro en cola; dos jobs nunca
 # graban la misma franja (pasadas.jsonl).
 
+# APAGADO (2027-01-01, reunión extraordinaria del comité, «momento 0»): la
+# grabación acabó el 21/12 y desde el 22/12 cada hora arrancaba un job que no
+# hacía nada (59 ejecuciones en 30 días). Se quita el `schedule:`; queda a
+# mano por si hiciera falta volver a grabar. Borrar el fichero (y
+# scripts/temporal/grabador/) cuando el CAD confirme que el reel ya no los
+# necesita.
 on:
-  schedule:
-    - cron: "11 * * * *"
   workflow_dispatch: {}
 
 permissions:

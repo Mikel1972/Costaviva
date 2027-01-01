@@ -164,6 +164,24 @@ sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
   Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
   workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
   ahí en la misma PR.
+- **Salud medida (momento 0, 2027-01-01)**: el job `mapa` corre
+  `mapa.mjs --metricas`, que con el `GITHUB_TOKEN` (solo `actions: read`)
+  baja de la API de Actions las ejecuciones de 30 días de cada workflow
+  (rama main; como mucho 1000, así que los de cada 30 min cubren ~20 días)
+  y añade a cada nodo de `mapa.json`: `ejecuciones_30d`, `exito_30d_pct`,
+  `exito_7d_pct`, `fallos_30d`, `canceladas_30d`, `fallos_seguidos`,
+  `duracion_mediana_min`, `duracion_p90_min`, `minutos_30d`,
+  `ultimo_exito`, `limite_min` (mayor `timeout-minutes`) y
+  `cerca_del_limite` (p90 ≥ 80 % del límite). `MAPA.md` gana la columna
+  «Salud 30 d». Lógica pura en `scripts/robots/metricas-logica.mjs`
+  (`alertasDe`: 3 fallos seguidos, <90 % de éxito en 7 días, p90 cerca del
+  límite o >15 min). Duración = `run_started_at` → `updated_at` (reloj, no
+  minutos facturados). Sin token, el mapa sale como antes.
+- **Reparto del momento 0** (campo `_reparto` de `duenos.json`):
+  `vigia-encuadre-camaras` al CAD, `probar-cambio-plan` y
+  `probar-checkout-stripe` al CTO (Pruebas), `robot-patrones-uso` al
+  Vicepresidente («Experiencia de usuario y uso»). `grabador-temporal.yml`
+  sin `schedule:` (acabó el 21/12; solo a mano).
 - **Causa raíz en el vigía**: si varios robots están en rojo o parados y
   uno deja lo que usan otros (directa o indirectamente), el Issue de
   `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en

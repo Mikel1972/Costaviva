@@ -3,12 +3,15 @@
 //
 //   node scripts/robots/mapa.mjs            # escribe datos-robots/robots/
 //   node scripts/robots/mapa.mjs --comprobar  # solo avisa (sale 1 si falta una familia)
+//   node scripts/robots/mapa.mjs --metricas   # además, salud de 30 días de cada
+//                                             # robot (API de Actions, GITHUB_TOKEN)
 //
 // Salida: datos-robots/robots/mapa.json y datos-robots/robots/MAPA.md.
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analizarWorkflow, construirMapa, markdownMapa } from "./mapa-logica.mjs";
+import { anadirMetricas } from "./metricas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -45,6 +48,10 @@ export function generarMapa(raiz = RAIZ) {
 
 if (process.argv[1] && basename(process.argv[1]) === "mapa.mjs") {
   const { mapa, duenos } = generarMapa();
+  if (process.argv.includes("--metricas")) {
+    const n = await anadirMetricas(mapa.nodos, RAIZ);
+    console.log(`Métricas de ejecución: ${n} workflows medidos (30 días).`);
+  }
   const sinFamilia = mapa.nodos.filter((n) => n.programado && !n.familia).map((n) => n.fichero);
   const salida = {
     resumen: {
