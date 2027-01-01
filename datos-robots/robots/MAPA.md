@@ -6,193 +6,195 @@ Robots programados: **56** (y 44 workflows que solo se lanzan a mano o con un pu
 
 **Nivel**: 0 = no depende de ningún otro robot; 1 = usa lo que deja uno de nivel 0; y así. Si un robot de nivel bajo se para, los de encima se quedan con datos viejos.
 
+**Salud 30 d** (API de Actions, rama main): % de éxito (y el de 7 días si difiere), duración mediana / p90 en minutos y fallos seguidos. ⚠️ si lleva 3 fallos seguidos, menos del 90 % de éxito en 7 días o su p90 roza el `timeout-minutes`.
+
 ## CAD: datos del mar, cámaras (también su encuadre), algoritmo, previsiones y la calidad de los datos (22 programados)
 
 ### Algoritmo y aprendizaje
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Aprender la ola que rompe (modelo físico + benchmark) (`aprender-ola-rompiente.yml`) | `17 4 * * 0` | 1 | espuma-camaras, modelos-externos | 6 |
-| Modelos externos (lo que ves en Windy/Windguru) (`modelos-externos.yml`) | `41 5 * * *` | 1 | espuma-camaras | 1 |
-| Robot buscador de fuentes (`robot-buscador-fuentes.yml`) | a mano | 1 | metricas-instagram | — |
-| Series históricas por spot (sin IA) (`series-spots.yml`) | `37 3 * * *` | 1 | turbidez | — |
-| Simulaciones por variable (`simulaciones.yml`) | `23 6 * * *` `13 18 * * *` `43 7 * * 0` | 1 | fuentes-gratuitas, turbidez | — |
-| Aprendizaje semanal del índice (sin IA) (`aprendizaje-semanal.yml`) | `41 4 * * 1` | 2 | espuma-camaras, fuentes-gratuitas, matriz-momentos, observaciones | 8 |
-| Matriz de momentos (sin IA) (`matriz-momentos.yml`) | `23 5 * * *` | 2 | aprendizaje-semanal, corrientes-radar, fuentes-gratuitas, metricas-instagram, observaciones | 1 |
-| Predicciones y aciertos del índice (sin IA) (`predicciones-indice.yml`) | `7 19 * * *` | 3 | aprendizaje-semanal, corrientes-radar, fuentes-gratuitas, metricas-instagram, observaciones | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Aprender la ola que rompe (modelo físico + benchmark) (`aprender-ola-rompiente.yml`) | `17 4 * * 0` | 1 | espuma-camaras, modelos-externos | 6 | sin ejecuciones |
+| Modelos externos (lo que ves en Windy/Windguru) (`modelos-externos.yml`) | `41 5 * * *` | 1 | espuma-camaras | 1 | sin ejecuciones |
+| Robot buscador de fuentes (`robot-buscador-fuentes.yml`) | a mano | 1 | metricas-instagram | — | sin ejecuciones |
+| Series históricas por spot (sin IA) (`series-spots.yml`) | `37 3 * * *` | 1 | turbidez | — | ✅ 55,4 % (7 d: 100 %) · 0,3/7,9 min |
+| Simulaciones por variable (`simulaciones.yml`) | `23 6 * * *` `13 18 * * *` `43 7 * * 0` | 1 | fuentes-gratuitas, turbidez | — | ✅ 96,1 % (7 d: 100 %) · 2,6/3,8 min |
+| Aprendizaje semanal del índice (sin IA) (`aprendizaje-semanal.yml`) | `41 4 * * 1` | 2 | espuma-camaras, fuentes-gratuitas, matriz-momentos, observaciones | 8 | ✅ 100 % · 1,5/2 min |
+| Matriz de momentos (sin IA) (`matriz-momentos.yml`) | `23 5 * * *` | 2 | aprendizaje-semanal, corrientes-radar, fuentes-gratuitas, metricas-instagram, observaciones | 1 | ✅ 100 % · 0,4/1 min |
+| Predicciones y aciertos del índice (sin IA) (`predicciones-indice.yml`) | `7 19 * * *` | 3 | aprendizaje-semanal, corrientes-radar, fuentes-gratuitas, metricas-instagram, observaciones | — | ✅ 100 % · 0,6/1,1 min |
 
 ### Datos del mar y del tiempo
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Boyas del mapa (Copernicus Marine In Situ) (`boyas-copernicus.yml`) | `13 */2 * * *` | 0 | — | — |
-| Capturas de la capa de Global Fishing Watch (`capturas-gfw.yml`) | a mano | 0 | — | — |
-| Climatología del agua (Copernicus Marine) (`climatologia-agua.yml`) | a mano | 0 | — | — |
-| Corrientes medidas por radar HF (Copernicus) (`corrientes-radar.yml`) | `47 2,8,14,20 * * *` | 0 | — | 2 |
-| Actividad pesquera (Global Fishing Watch) (`esfuerzo-gfw.yml`) | `37 5 * * *` | 0 | — | 1 |
-| Precipitación/presión ríos vascos (Euskalmet) (`euskalmet-rios.yml`) | `30 5 * * *` | 0 | — | 2 |
-| Flota pesquera faenando (AIS) (`flota-ais.yml`) | `41 */2 * * *` | 0 | — | 1 |
-| Fuentes gratuitas (MET Norway, Copernicus) y comparativa (`fuentes-gratuitas.yml`) | `47 4 * * *` `37 6 * * *` `13 8 * * *` `53 16 * * *` `13 9 * * *` `13 21 * * *` | 0 | — | 10 |
-| Histórico del agua de una zona (Copernicus Marine, desde 1993) (`historico-agua-zona.yml`) | a mano | 0 | — | — |
-| Datos de Florida (mareas NOAA) (`noaa-mareas.yml`) | a mano | 0 | — | 1 |
-| Histórico de presión (`presion-historico.yml`) | `7 * * * *` | 0 | — | 2 |
-| Relieve EMODnet para la vista 3D (`relieve-emodnet.yml`) | a mano | 0 | — | — |
-| Traducir reglas de las zonas sin pesca (DeepL) (`traducir-reglas-zonas.yml`) | a mano | 0 | — | 1 |
-| Turbidez del agua (`turbidez.yml`) | `0 11 * * *` | 0 | — | 3 |
-| Datos de Nueva Zelanda (mareas LINZ y reservas DOC) (`linz-mareas.yml`) | a mano | 1 | traducir-reglas-zonas | 2 |
-| Observaciones abiertas (GBIF / iNaturalist) (`observaciones.yml`) | `41 5 * * 2` | 2 | aprendizaje-semanal | 5 |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Boyas del mapa (Copernicus Marine In Situ) (`boyas-copernicus.yml`) | `13 */2 * * *` | 0 | — | — | ✅ 100 % · 1,4/1,9 min |
+| Capturas de la capa de Global Fishing Watch (`capturas-gfw.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Climatología del agua (Copernicus Marine) (`climatologia-agua.yml`) | a mano | 0 | — | — | ✅ 100 % · 7,8/7,8 min |
+| Corrientes medidas por radar HF (Copernicus) (`corrientes-radar.yml`) | `47 2,8,14,20 * * *` | 0 | — | 2 | ✅ 100 % · 1,1/1,4 min |
+| Actividad pesquera (Global Fishing Watch) (`esfuerzo-gfw.yml`) | `37 5 * * *` | 0 | — | 1 | ✅ 100 % · 0,7/1,2 min |
+| Precipitación/presión ríos vascos (Euskalmet) (`euskalmet-rios.yml`) | `30 5 * * *` | 0 | — | 2 | ✅ 100 % · 0,2/0,3 min |
+| Flota pesquera faenando (AIS) (`flota-ais.yml`) | `41 */2 * * *` | 0 | — | 1 | ⚠️ 36 fallos seguidos · 91,8 % (7 d: 66,7 %) · 40,5/41 min |
+| Fuentes gratuitas (MET Norway, Copernicus) y comparativa (`fuentes-gratuitas.yml`) | `47 4 * * *` `37 6 * * *` `13 8 * * *` `53 16 * * *` `13 9 * * *` `13 21 * * *` | 0 | — | 10 | ✅ 79,2 % (7 d: 97,6 %) · 2,3/27,6 min |
+| Histórico del agua de una zona (Copernicus Marine, desde 1993) (`historico-agua-zona.yml`) | a mano | 0 | — | — | ✅ 100 % · 1,5/1,5 min |
+| Datos de Florida (mareas NOAA) (`noaa-mareas.yml`) | a mano | 0 | — | 1 | sin ejecuciones |
+| Histórico de presión (`presion-historico.yml`) | `7 * * * *` | 0 | — | 2 | ✅ 99,1 % (7 d: 100 %) · 0,3/0,4 min |
+| Relieve EMODnet para la vista 3D (`relieve-emodnet.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Traducir reglas de las zonas sin pesca (DeepL) (`traducir-reglas-zonas.yml`) | a mano | 0 | — | 1 | sin ejecuciones |
+| Turbidez del agua (`turbidez.yml`) | `0 11 * * *` | 0 | — | 3 | ✅ 100 % · 1,7/2,4 min |
+| Datos de Nueva Zelanda (mareas LINZ y reservas DOC) (`linz-mareas.yml`) | a mano | 1 | traducir-reglas-zonas | 2 | sin ejecuciones |
+| Observaciones abiertas (GBIF / iNaturalist) (`observaciones.yml`) | `41 5 * * 2` | 2 | aprendizaje-semanal | 5 | ✅ 75 % (7 d: 100 %) · 4,1/5,4 min |
 
 ### Cámaras
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Salud de las webcams (`camaras-salud.yml`) | `*/30 * * * *` | 0 | — | 5 |
-| Buscar cámaras nuevas (`buscar-camaras.yml`) | `47 6 * * 1` | 1 | camaras-salud | — |
-| Oleaje por cámara (espuma de las webcams) (`espuma-camaras.yml`) | `7,37 5-18 * * *` `7,37 0-4,19-23 * * *` | 1 | aprender-ola-rompiente, fuentes-gratuitas | 11 |
-| Robot de cámaras caídas (`robot-camaras-caidas.yml`) | `23 5 * * *` | 1 | camaras-salud | — |
-| Vigía de encuadre de las cámaras de oleaje (sin IA) (`vigia-encuadre-camaras.yml`) | `41 16 * * *` | 2 | espuma-camaras | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Salud de las webcams (`camaras-salud.yml`) | `*/30 * * * *` | 0 | — | 5 | ✅ 99,9 % (7 d: 100 %) · 2,8/4,3 min |
+| Buscar cámaras nuevas (`buscar-camaras.yml`) | `47 6 * * 1` | 1 | camaras-salud | — | ✅ 100 % · 3,1/4,9 min |
+| Oleaje por cámara (espuma de las webcams) (`espuma-camaras.yml`) | `7,37 5-18 * * *` `7,37 0-4,19-23 * * *` | 1 | aprender-ola-rompiente, fuentes-gratuitas | 11 | ✅ 99,7 % · 1,1/3,5 min |
+| Robot de cámaras caídas (`robot-camaras-caidas.yml`) | `23 5 * * *` | 1 | camaras-salud | — | ✅ 100 % · 0,5/0,7 min |
+| Vigía de encuadre de las cámaras de oleaje (sin IA) (`vigia-encuadre-camaras.yml`) | `41 16 * * *` | 2 | espuma-camaras | — | sin ejecuciones |
 
 ### Previsiones
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Grabador del temporal (TEMPORAL, hasta el 21/12) (`grabador-temporal.yml`) | a mano | 0 | — | — |
-| Previsión precalculada (cada 30 min) (`prevision-precalculada.yml`) | `7,37 * * * *` | 2 | aprender-ola-rompiente, camaras-salud, espuma-camaras, euskalmet-rios, fuentes-gratuitas, presion-historico | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Grabador del temporal (TEMPORAL, hasta el 21/12) (`grabador-temporal.yml`) | a mano | 0 | — | — | ⚠️ 100 % · 0,2/337,5 min |
+| Previsión precalculada (cada 30 min) (`prevision-precalculada.yml`) | `7,37 * * * *` | 2 | aprender-ola-rompiente, camaras-salud, espuma-camaras, euskalmet-rios, fuentes-gratuitas, presion-historico | — | ✅ 93,8 % (7 d: 100 %) · 0,8/3 min |
 
 ## CTO: vigías, seguridad y privacidad técnica, copias, pruebas (también las de pago), mantenimiento y velocidad de la app (12 programados)
 
 ### Mantenimiento
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Aplicar migraciones a producción (`aplicar-migraciones.yml`) | a mano | 0 | — | — |
-| Borrar ramas fusionadas (`borrar-ramas.yml`) | `47 4 * * 0` | 0 | — | — |
-| Comprobar clave de DeepL (`comprobar-deepl.yml`) | a mano | 0 | — | — |
-| Consultar la base de datos (solo lectura, solo agregados) (`consultar-bd.yml`) | a mano | 0 | — | — |
-| Contraste de traducciones con DeepL (`i18n-contraste.yml`) | a mano | 0 | — | — |
-| Migraciones aprobadas (`migraciones-aprobadas.yml`) | a mano | 0 | — | — |
-| Abrir PR de las propuestas de diseño del robot (`robot-diseno-pr.yml`) | a mano | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Aplicar migraciones a producción (`aplicar-migraciones.yml`) | a mano | 0 | — | — | ⚠️ 86,2 % (7 d: 80 %) · 0,6/0,8 min |
+| Borrar ramas fusionadas (`borrar-ramas.yml`) | `47 4 * * 0` | 0 | — | — | ✅ 100 % · 1,5/1,6 min |
+| Comprobar clave de DeepL (`comprobar-deepl.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Consultar la base de datos (solo lectura, solo agregados) (`consultar-bd.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Contraste de traducciones con DeepL (`i18n-contraste.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,8/0,8 min |
+| Migraciones aprobadas (`migraciones-aprobadas.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Abrir PR de las propuestas de diseño del robot (`robot-diseno-pr.yml`) | a mano | 0 | — | — | sin ejecuciones |
 
 ### Seguridad
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Test de autenticación (endpoints de usuario) (`auth-test.yml`) | `19 6 * * *` | 0 | — | — |
-| Aviso de caducidad del token del programador (`aviso-token-programador.yml`) | `17 7 * * 1` | 0 | — | — |
-| Guardar clave del programador (pg_cron → GitHub) (`guardar-token-programador.yml`) | a mano | 0 | — | — |
-| Pruebas de RLS (`pruebas-rls.yml`) | `37 3 * * 1` | 0 | — | — |
-| Escaneo de secretos (`secretos.yml`) | a mano | 0 | — | — |
-| Escaneo de seguridad (OWASP ZAP baseline) (`security-scan.yml`) | `30 4 * * 1` | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Test de autenticación (endpoints de usuario) (`auth-test.yml`) | `19 6 * * *` | 0 | — | — | ✅ 100 % · 0,5/1 min |
+| Aviso de caducidad del token del programador (`aviso-token-programador.yml`) | `17 7 * * 1` | 0 | — | — | ✅ 100 % · 0,2/0,3 min |
+| Guardar clave del programador (pg_cron → GitHub) (`guardar-token-programador.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Pruebas de RLS (`pruebas-rls.yml`) | `37 3 * * 1` | 0 | — | — | ✅ 100 % · 2,4/3,4 min |
+| Escaneo de secretos (`secretos.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Escaneo de seguridad (OWASP ZAP baseline) (`security-scan.yml`) | `30 4 * * 1` | 0 | — | — | ✅ 100 % · 2,2/2,6 min |
 
 ### Copias de seguridad
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Copia de seguridad de la base de datos (`copia-bd.yml`) | `17 2 * * *` | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Copia de seguridad de la base de datos (`copia-bd.yml`) | `17 2 * * *` | 0 | — | — | ✅ 100 % · 2,1/2,7 min |
 
 ### Pruebas
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Pruebas en el navegador (`navegador.yml`) | a mano | 0 | — | — |
-| Probar el checkout de Stripe (`probar-checkout-stripe.yml`) | a mano | 0 | — | — |
-| Smoke test E2E (`smoke-test.yml`) | `0 5 * * *` | 0 | — | — |
-| Tests (`tests.yml`) | a mano | 0 | — | 1 |
-| Probar cobro y cambios de plan (Stripe test) (`probar-cambio-plan.yml`) | a mano | 1 | precios-stripe | 2 |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Pruebas en el navegador (`navegador.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Probar el checkout de Stripe (`probar-checkout-stripe.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Smoke test E2E (`smoke-test.yml`) | `0 5 * * *` | 0 | — | — | ✅ 100 % · 0,5/0,6 min |
+| Tests (`tests.yml`) | a mano | 0 | — | 1 | sin ejecuciones |
+| Probar cobro y cambios de plan (Stripe test) (`probar-cambio-plan.yml`) | a mano | 1 | precios-stripe | 2 | sin ejecuciones |
 
 ### Vigías
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Vigía del alta (todas las entradas, sin IA) (`vigia-alta.yml`) | `37 6 * * *` | 0 | — | — |
-| Vigía de esquema (RLS, políticas y migraciones) (`vigia-esquema.yml`) | `41 3 * * *` | 0 | — | 1 |
-| Vigía de páginas (sitemap entero, sin IA) (`vigia-paginas.yml`) | `37 7 * * *` | 0 | — | — |
-| Vigía de robots, despliegue y fugas (sin IA) (`vigia-robots.yml`) | `47 8 * * *` | 1 | vigia-esquema | — |
-| Vigía de frescura de los datos (sin IA) (`vigia-frescura.yml`) | `23 4 * * *` | 3 | camaras-salud, esfuerzo-gfw, espuma-camaras, euskalmet-rios, flota-ais, linz-mareas, lonjas-galicia, observaciones, presion-historico, turbidez | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Vigía del alta (todas las entradas, sin IA) (`vigia-alta.yml`) | `37 6 * * *` | 0 | — | — | ✅ 100 % · 2,6/2,8 min |
+| Vigía de esquema (RLS, políticas y migraciones) (`vigia-esquema.yml`) | `41 3 * * *` | 0 | — | 1 | ⚠️ 3 fallos seguidos · 90,9 % (7 d: 70 %) · 0,5/0,7 min |
+| Vigía de páginas (sitemap entero, sin IA) (`vigia-paginas.yml`) | `37 7 * * *` | 0 | — | — | ✅ 76,7 % (7 d: 100 %) · 2,4/3,4 min |
+| Vigía de robots, despliegue y fugas (sin IA) (`vigia-robots.yml`) | `47 8 * * *` | 1 | vigia-esquema | — | ⚠️ 0 % · 1,6/1,8 min |
+| Vigía de frescura de los datos (sin IA) (`vigia-frescura.yml`) | `23 4 * * *` | 3 | camaras-salud, esfuerzo-gfw, espuma-camaras, euskalmet-rios, flota-ais, linz-mareas, lonjas-galicia, observaciones, presion-historico, turbidez | — | ⚠️ 4 fallos seguidos · 34,4 % (7 d: 64,3 %) · 0,6/0,9 min |
 
 ## CBD: marketing, reels, Instagram, SEO, idiomas de las páginas públicas, KPIs de captación y mercado (13 programados)
 
 ### Instagram y reels
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Comprobar token de Instagram (`comprobar-token-instagram.yml`) | a mano | 0 | — | — |
-| Datos de Copernicus para reels (oleaje, corrientes, temperatura) (`datos-reel-copernicus.yml`) | a mano | 0 | — | — |
-| Datos del reel del agua que se enfría (Copernicus Marine) (`datos-reel-sst.yml`) | a mano | 0 | — | — |
-| Métricas de Instagram (`metricas-instagram.yml`) | `0 8 * * *` | 0 | — | 8 |
-| Publicar con veto (Instagram y Facebook) (`publicar-con-veto.yml`) | `17,47 * * * *` | 0 | — | 3 |
-| Publicar post de Instagram (`publicar-post-instagram.yml`) | a mano | 0 | — | 3 |
-| Robot de reels de datos (borradores, nunca publica) (`reels-datos-robot.yml`) | `41 20 * * 0` `23 9 * * 2` `52 19 * * 4` `17 5 * * *` `43 21 * * *` | 1 | metricas-instagram, noaa-mareas, publicar-con-veto, publicar-post-instagram | 2 |
-| Serie horaria de los reels (`reels-serie.yml`) | `17 * * * *` | 1 | metricas-instagram, publicar-con-veto, publicar-post-instagram | 2 |
-| Datos de un acierto (ERA5 + Copernicus IBI, sin Open-Meteo) (`acierto-datos.yml`) | a mano | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas, metricas-instagram | — |
-| Robot de marketing — Instagram (`robot-marketing-instagram.yml`) | `40 18 * * 1,3,4` `40 6 * * 1,4` | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas | — |
-| Robot de marketing — reel de Instagram (`robot-reel-instagram.yml`) | `20 18 * * 5` `20 6 * * 5` | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas, metricas-instagram | 1 |
-| Música de un reel (ACE-Step) (`musica-reel.yml`) | a mano | 4 | reels-datos-robot, reels-serie, robot-reel-instagram | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Comprobar token de Instagram (`comprobar-token-instagram.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,6/0,6 min |
+| Datos de Copernicus para reels (oleaje, corrientes, temperatura) (`datos-reel-copernicus.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,7/1,1 min |
+| Datos del reel del agua que se enfría (Copernicus Marine) (`datos-reel-sst.yml`) | a mano | 0 | — | — | ⚠️ 50 % · 0,6/0,6 min |
+| Métricas de Instagram (`metricas-instagram.yml`) | `0 8 * * *` | 0 | — | 8 | ✅ 96,7 % (7 d: 100 %) · 0,5/0,9 min |
+| Publicar con veto (Instagram y Facebook) (`publicar-con-veto.yml`) | `17,47 * * * *` | 0 | — | 3 | ✅  |
+| Publicar post de Instagram (`publicar-post-instagram.yml`) | a mano | 0 | — | 3 | ⚠️ 86,1 % (7 d: 84,6 %) · 2,8/3,9 min |
+| Robot de reels de datos (borradores, nunca publica) (`reels-datos-robot.yml`) | `41 20 * * 0` `23 9 * * 2` `52 19 * * 4` `17 5 * * *` `43 21 * * *` | 1 | metricas-instagram, noaa-mareas, publicar-con-veto, publicar-post-instagram | 2 | ✅ 95,5 % (7 d: 94,1 %) · 6,8/20,2 min |
+| Serie horaria de los reels (`reels-serie.yml`) | `17 * * * *` | 1 | metricas-instagram, publicar-con-veto, publicar-post-instagram | 2 | ✅ 100 % · 2,2/3,1 min |
+| Datos de un acierto (ERA5 + Copernicus IBI, sin Open-Meteo) (`acierto-datos.yml`) | a mano | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas, metricas-instagram | — | sin ejecuciones |
+| Robot de marketing — Instagram (`robot-marketing-instagram.yml`) | `40 18 * * 1,3,4` `40 6 * * 1,4` | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas | — | ✅ 100 % · 0,6/1 min |
+| Robot de marketing — reel de Instagram (`robot-reel-instagram.yml`) | `20 18 * * 5` `20 6 * * 5` | 3 | aprender-ola-rompiente, aprendizaje-semanal, espuma-camaras, fuentes-gratuitas, metricas-instagram | 1 | ⚠️ 84,6 % (7 d: 66,7 %) · 5,5/8,7 min |
+| Música de un reel (ACE-Step) (`musica-reel.yml`) | a mano | 4 | reels-datos-robot, reels-serie, robot-reel-instagram | — | ✅ 100 % · 11,5/15 min |
 
 ### KPIs e informes
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| KPIs de facturación (`kpis.yml`) | `37 5 * * *` | 2 | multiplicadores-anual, precios-semanal, precios-stripe, probar-cambio-plan | — |
-| Informe diario (`daily-report.yml`) | `13 6 * * *` `13 7 * * *` | 3 | aprender-ola-rompiente, camaras-salud, espuma-camaras, fuentes-gratuitas, linz-mareas, metricas-instagram, multiplicadores-anual, observaciones, precios-semanal, precios-stripe, probar-cambio-plan, publicar-con-veto, publicar-post-instagram, reels-datos-robot, reels-serie | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| KPIs de facturación (`kpis.yml`) | `37 5 * * *` | 2 | multiplicadores-anual, precios-semanal, precios-stripe, probar-cambio-plan | — | ✅ 100 % · 0,5/0,8 min |
+| Informe diario (`daily-report.yml`) | `13 6 * * *` `13 7 * * *` | 3 | aprender-ola-rompiente, camaras-salud, espuma-camaras, fuentes-gratuitas, linz-mareas, metricas-instagram, multiplicadores-anual, observaciones, precios-semanal, precios-stripe, probar-cambio-plan, publicar-con-veto, publicar-post-instagram, reels-datos-robot, reels-serie | — | ✅ 100 % · 4,8/10,6 min |
 
 ### SEO
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Espejo de idiomas (cada lunes) (`espejo-semanal.yml`) | `17 6 * * 1` | 0 | — | — |
-| Fusionar solas las PR del robot de SEO (`fusion-robot-seo.yml`) | a mano | 2 | espuma-camaras, tests | — |
-| Comprobar indexación en Google (`indexacion-google.yml`) | `23 3 * * 2,5` | 3 | aprendizaje-semanal | — |
-| IndexNow (avisar a Bing y compañía) (`indexnow.yml`) | `17 5 * * *` | 3 | aprendizaje-semanal | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Espejo de idiomas (cada lunes) (`espejo-semanal.yml`) | `17 6 * * 1` | 0 | — | — | ⚠️ 3 fallos seguidos · 25 % (7 d: 0 %) · 1/1,8 min |
+| Fusionar solas las PR del robot de SEO (`fusion-robot-seo.yml`) | a mano | 2 | espuma-camaras, tests | — | ✅ 100 % · 0,7/1 min |
+| Comprobar indexación en Google (`indexacion-google.yml`) | `23 3 * * 2,5` | 3 | aprendizaje-semanal | — | ✅ 100 % · 8,6/8,8 min |
+| IndexNow (avisar a Bing y compañía) (`indexnow.yml`) | `17 5 * * *` | 3 | aprendizaje-semanal | — | ✅ 100 % · 1,8/2,3 min |
 
 ### Mercado y lonjas
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Lonjas de Galicia (primera venta) (`lonjas-galicia.yml`) | `17 10 * * *` | 0 | — | 1 |
-| Lonjas de Galicia (histórico para patrones) (`lonjas-historico.yml`) | `41 2 * * *` | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Lonjas de Galicia (primera venta) (`lonjas-galicia.yml`) | `17 10 * * *` | 0 | — | 1 | ✅ 93,1 % (7 d: 100 %) · 0,7/1 min |
+| Lonjas de Galicia (histórico para patrones) (`lonjas-historico.yml`) | `41 2 * * *` | 0 | — | — | ✅ 98,3 % (7 d: 100 %) · 0,6/1 min |
 
 ## Vicepresidente: avisos a los usuarios, suscripciones y precios, experiencia y uso de la app, comunidad y buzón, y todo lo demás (9 programados)
 
 ### Avisos a los usuarios
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Aviso de condiciones (2026-10) (`aviso-condiciones.yml`) | a mano | 0 | — | — |
-| Aviso de mar bueno (`aviso-mar-bueno.yml`) | `43 17 * * *` | 0 | — | — |
-| Aviso de temporal (robot) (`aviso-temporal.yml`) | `41 */3 * * *` | 0 | — | — |
-| Cuentas inactivas (`cuentas-inactivas.yml`) | `47 9 * * 2` | 0 | — | — |
-| Dato de tu spot — envío único (pruebas que acaban pronto) (`dato-spot-envio-unico.yml`) | a mano | 0 | — | — |
-| Email personal a un alta sin confirmar (`email-alta-personal.yml`) | a mano | 0 | — | — |
-| Email de gracias por una especie validada (`email-especie-validada.yml`) | a mano | 0 | — | — |
-| Email de prueba del finde (`email-finde-prueba.yml`) | a mano | 0 | — | — |
-| Email personal «plaza de fundador» a un suscriptor (`email-fundador.yml`) | a mano | 0 | — | — |
-| Email personal de agradecimiento a un suscriptor (`email-suscriptor-personal.yml`) | a mano | 0 | — | — |
-| Email del aviso de temporal (`email-temporal.yml`) | a mano | 0 | — | — |
-| Enviar invitación (email) (`enviar-invitacion.yml`) | a mano | 0 | — | — |
-| Notificar altas (`notificar-altas.yml`) | `*/30 * * * *` | 0 | — | — |
-| Novedades 2027 «Costaviva 2027» — envío único (`novedades-2027-envio.yml`) | a mano | 0 | — | — |
-| Novedades — envío único (prueba y Premium) (`novedades-envio-unico.yml`) | a mano | 0 | — | — |
-| Reenviar enlace de acceso (`reenviar-enlace-acceso.yml`) | a mano | 0 | — | — |
-| Spot gratis — envío único a las cuentas en gratis (`spot-gratis-envio-unico.yml`) | a mano | 0 | — | — |
-| Spot gratis — reenvío del email de Mikel (`spot-gratis-reenvio-mikel.yml`) | a mano | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Aviso de condiciones (2026-10) (`aviso-condiciones.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Aviso de mar bueno (`aviso-mar-bueno.yml`) | `43 17 * * *` | 0 | — | — | ✅ 100 % · 0,2/0,3 min |
+| Aviso de temporal (robot) (`aviso-temporal.yml`) | `41 */3 * * *` | 0 | — | — | ✅ 100 % · 1,1/1,5 min |
+| Cuentas inactivas (`cuentas-inactivas.yml`) | `47 9 * * 2` | 0 | — | — | ✅ 100 % · 0,2/0,2 min |
+| Dato de tu spot — envío único (pruebas que acaban pronto) (`dato-spot-envio-unico.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,8/1,2 min |
+| Email personal a un alta sin confirmar (`email-alta-personal.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,7/0,7 min |
+| Email de gracias por una especie validada (`email-especie-validada.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,7/0,7 min |
+| Email de prueba del finde (`email-finde-prueba.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Email personal «plaza de fundador» a un suscriptor (`email-fundador.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Email personal de agradecimiento a un suscriptor (`email-suscriptor-personal.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,6/0,6 min |
+| Email del aviso de temporal (`email-temporal.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,3/0,6 min |
+| Enviar invitación (email) (`enviar-invitacion.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Notificar altas (`notificar-altas.yml`) | `*/30 * * * *` | 0 | — | — | ✅ 100 % · 0,3/0,5 min |
+| Novedades 2027 «Costaviva 2027» — envío único (`novedades-2027-envio.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Novedades — envío único (prueba y Premium) (`novedades-envio-unico.yml`) | a mano | 0 | — | — | ⚠️ 60 % · 0,4/0,6 min |
+| Reenviar enlace de acceso (`reenviar-enlace-acceso.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Spot gratis — envío único a las cuentas en gratis (`spot-gratis-envio-unico.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,2/0,2 min |
+| Spot gratis — reenvío del email de Mikel (`spot-gratis-reenvio-mikel.yml`) | a mano | 0 | — | — | ✅ 100 % · 0,8/0,9 min |
 
 ### Suscripciones y precios
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Aviso de renovación Bizum (`aviso-renovacion-bizum.yml`) | `41 9 * * *` | 0 | — | — |
-| Crear código promocional en Stripe (`crear-codigo-stripe.yml`) | a mano | 0 | — | — |
-| Precios (multiplicadores por renta, anual) (`multiplicadores-anual.yml`) | `41 6 15 7 *` | 0 | — | 2 |
-| Precios (equivalentes en EUR, semanal) (`precios-semanal.yml`) | `23 4 * * 1` | 0 | — | 2 |
-| Precios de Stripe (`precios-stripe.yml`) | a mano | 0 | — | 3 |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Aviso de renovación Bizum (`aviso-renovacion-bizum.yml`) | `41 9 * * *` | 0 | — | — | ✅ 100 % · 0,2/0,3 min |
+| Crear código promocional en Stripe (`crear-codigo-stripe.yml`) | a mano | 0 | — | — | sin ejecuciones |
+| Precios (multiplicadores por renta, anual) (`multiplicadores-anual.yml`) | `41 6 15 7 *` | 0 | — | 2 | sin ejecuciones |
+| Precios (equivalentes en EUR, semanal) (`precios-semanal.yml`) | `23 4 * * 1` | 0 | — | 2 | ✅ 100 % · 0,6/0,7 min |
+| Precios de Stripe (`precios-stripe.yml`) | a mano | 0 | — | 3 | sin ejecuciones |
 
 ### Experiencia de usuario y uso
 
-| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
-|---|---|---|---|---|
-| Robot de experiencia de usuario (`robot-experiencia-usuario.yml`) | `30 21 * * 0` | 0 | — | — |
-| Robot de patrones de uso (`robot-patrones-uso.yml`) | `12 22 * * 5` | 0 | — | — |
+| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan | Salud 30 d |
+|---|---|---|---|---|---|
+| Robot de experiencia de usuario (`robot-experiencia-usuario.yml`) | `30 21 * * 0` | 0 | — | — | ✅ 100 % · 0,9/1,2 min |
+| Robot de patrones de uso (`robot-patrones-uso.yml`) | `12 22 * * 5` | 0 | — | — | ✅ 100 % · 0,5/0,7 min |
 
 ## Robots que se alimentan en círculo
 
