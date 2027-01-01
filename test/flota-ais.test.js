@@ -135,7 +135,7 @@ test("workflow cada 2 h (pg_cron + respaldo) y migración de la fase 2 con su ba
   assert.deepEqual(base.tablas.find((t) => t.tablename === "flota_faena"), { tablename: "flota_faena", rls_enabled: true, policies: [] });
   assert.deepEqual(base.tablas.find((t) => t.tablename === "flota_zonas"), {
     tablename: "flota_zonas", rls_enabled: true,
-    policies: [{ name: "lectura pública de las zonas de flota faenando", cmd: "r", roles: ["anon", "authenticated"] }],
+    policies: [{ name: "lectura pública de las zonas de flota faenando", cmd: "r", roles: ["anon", "authenticated"], using: "true", check: null }],
   });
   assert.match(sql, /create policy "lectura pública de las zonas de flota faenando"/);
 });
@@ -214,7 +214,7 @@ test("histórico: migración de flota_zonas_dia (lectura pública, sin escritura
   const base = JSON.parse(readFileSync(new URL("../supabase/baseline-seguridad.json", import.meta.url), "utf8"));
   assert.deepEqual(base.tablas.find((t) => t.tablename === "flota_zonas_dia"), {
     tablename: "flota_zonas_dia", rls_enabled: true,
-    policies: [{ name: "lectura pública del histórico de zonas de flota", cmd: "r", roles: ["anon", "authenticated"] }],
+    policies: [{ name: "lectura pública del histórico de zonas de flota", cmd: "r", roles: ["anon", "authenticated"], using: "true", check: null }],
   });
   const robot = readFileSync(new URL("../scripts/flota/flota-ais.mjs", import.meta.url), "utf8");
   assert.match(robot, /flota_zonas_dia\?dia=lt\.\$\{corte\}/, "borra lo de más de 60 días");
@@ -291,7 +291,7 @@ test("flota parada: migración (lectura pública, sin escritura) y baseline", ()
   const base = JSON.parse(readFileSync(new URL("../supabase/baseline-seguridad.json", import.meta.url), "utf8"));
   assert.deepEqual(base.tablas.find((t) => t.tablename === "flota_parados"), {
     tablename: "flota_parados", rls_enabled: true,
-    policies: [{ name: "lectura pública de la flota parada", cmd: "r", roles: ["anon", "authenticated"] }],
+    policies: [{ name: "lectura pública de la flota parada", cmd: "r", roles: ["anon", "authenticated"], using: "true", check: null }],
   });
 });
 

@@ -44,7 +44,7 @@ for (const fichero of readdirSync(dirWf).filter((f) => /\.ya?ml$/.test(f)).sort(
   if (!w) { resultado.errores.push(`${fichero}: GitHub no lo conoce (¿recién añadido?)`); continue; }
   try {
     const runs = (await gh(`actions/workflows/${w.id}/runs?per_page=15&exclude_pull_requests=true`))?.workflow_runs || [];
-    resultado.robots.push(evaluarWorkflow({ fichero, nombre: w.name, estado: w.state, crons, runs }));
+    resultado.robots.push(evaluarWorkflow({ fichero, nombre: w.name, estado: w.state, crons, runs, creado: w.created_at }));
   } catch (e) { resultado.errores.push(`${fichero}: ${e.message}`); }
 }
 

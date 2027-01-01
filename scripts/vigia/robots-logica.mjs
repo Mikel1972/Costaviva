@@ -77,7 +77,7 @@ export function cronsDeYaml(texto) {
 export const HOLGURA_RETRASO = 12 * H; // GitHub llega a lanzar los cron 8 h tarde
 export const FALLOS_SEGUIDOS = 3;
 
-export function evaluarWorkflow({ fichero, nombre, estado, crons, runs }, ahora = Date.now()) {
+export function evaluarWorkflow({ fichero, nombre, estado, crons, runs, creado }, ahora = Date.now()) {
   const problemas = [];
   if (estado === "disabled_inactivity") problemas.push("GitHub lo desactivó por inactividad del repo: no se lanza solo");
   if (estado === "disabled_manually") return { fichero, nombre, problemas, nota: "desactivado a mano (decisión de alguien: no se vigila)" };
@@ -85,7 +85,10 @@ export function evaluarWorkflow({ fichero, nombre, estado, crons, runs }, ahora 
   if (crons.length) {
     let esperado = null;
     try { esperado = ultimaProgramada(crons, ahora - HOLGURA_RETRASO); } catch (e) { problemas.push(String(e.message)); }
-    if (esperado != null) {
+    // Un workflow recién añadido no "ha dejado de correr": su primera hora
+    // programada aún no ha llegado (vigia-encuadre-camaras.yml, 2027-01-01).
+    const desde = Date.parse(creado || "");
+    if (esperado != null && !(Number.isFinite(desde) && esperado < desde)) {
       const ultimo = Math.max(-Infinity, ...propios.map((r) => Date.parse(r.created_at)));
       // 5 minutos antes de la hora: GitHub a veces lanza un pelín antes.
       if (!(ultimo >= esperado - 5 * MIN)) {

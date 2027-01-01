@@ -33,6 +33,9 @@ test("un robot diario que no corre desde hace 2 días salta; con retraso de GitH
   const p = evaluarWorkflow({ ...base, runs: [run("2027-01-01T10:00:00Z")] }, ahora).problemas;
   assert.equal(p.length, 1);
   assert.match(p[0], /no corre desde hace 56 h/);
+  // Recién añadido: su primera hora programada es anterior a su creación.
+  assert.deepEqual(evaluarWorkflow({ ...base, runs: [], creado: "2027-01-03T12:00:00Z" }, ahora).problemas, []);
+  assert.equal(evaluarWorkflow({ ...base, runs: [], creado: "2026-12-01T12:00:00Z" }, ahora).problemas.length, 1);
   // Los runs de PR y push no cuentan como "corre solo".
   assert.equal(evaluarWorkflow({ ...base, runs: [run("2027-01-03T11:00:00Z", "success", "pull_request")] }, ahora).problemas.length, 1);
 });
