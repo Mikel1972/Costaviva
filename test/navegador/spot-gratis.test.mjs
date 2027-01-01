@@ -144,3 +144,41 @@ test("móvil: /tabla en el plan gratis entra; índice de pesca solo en su spot y
   assert.deepEqual(errores, []);
   await ctx.close();
 });
+
+// Nuevo plan gratis (2027-01-03): sin el email de la oferta también se ofrece
+// en la ficha; antes de elegir, la app llama a /spot-gratis-ofrecer.
+test("móvil: nuevo plan gratis, sin email de la oferta: se ofrece y se marca antes de elegir", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  const vista = await preparar(ctx, { estado: estadoGratis(null, { spot_gratis_ofrecido: false }) });
+  const ofrecer = [];
+  await ctx.route(`${ORIGEN}/spot-gratis-ofrecer`, (r) => {
+    ofrecer.push({ metodo: r.request().method(), auth: r.request().headers().authorization || "" });
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  const { pagina, errores } = await abrir(ctx, "/?spot=bakio");
+  await pagina.waitForSelector("#panel.visible", { timeout: 30000 });
+  await pagina.waitForSelector("#panelSpotGratisBtn:not([hidden])");
+  await pagina.locator("#panelSpotGratisBtn").scrollIntoViewIfNeeded();
+  await pagina.click("#panelSpotGratisBtn");
+  await pagina.waitForFunction(() => !document.getElementById("panel").classList.contains("sin-pesca"), null, { timeout: 10000 });
+  assert.equal(ofrecer.length, 1);
+  assert.equal(ofrecer[0].metodo, "POST");
+  assert.match(ofrecer[0].auth, /^Bearer \S+/);
+  assert.deepEqual(vista.elegir, [{ p_slug: "bakio" }]);
+  assert.deepEqual(errores, []);
+  await ctx.close();
+});
+
+test("móvil: diario y grupos en el plan gratis: se entra (sin ir a /suscripcion)", async () => {
+  const ctx = await navegador.newContext({ locale: "es-ES", ...MOVIL });
+  await preparar(ctx, { estado: estadoGratis("mundaka") });
+  for (const ruta of ["/diario", "/grupos"]) {
+    const { pagina, errores } = await abrir(ctx, ruta);
+    await pagina.waitForSelector("#comprobandoAcceso", { state: "detached", timeout: 15000 }).catch(() => {});
+    await pagina.waitForTimeout(800);
+    assert.equal(new URL(pagina.url()).pathname, ruta);
+    assert.deepEqual(errores, []);
+    await pagina.close();
+  }
+  await ctx.close();
+});

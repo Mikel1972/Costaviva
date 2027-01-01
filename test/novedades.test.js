@@ -150,7 +150,7 @@ test("endpoint: contar no envía (solo números); enviar manda con campaña y ba
   const enviar = async (_env, m) => { enviados.push(m); return { ok: true }; };
   const sinPausa = async () => {};
   const c = await ejecutarNovedades({ env: ENV, modo: "contar", ahora: AHORA, fetchImpl: sb.fetchImpl, enviar, pausa: sinPausa });
-  assert.deepEqual(c.cuerpo, { modo: "contar", cuentas: 2, en_prueba: 1, premium: 1, idiomas: { es: 1, en: 1, pt: 0 }, con_spot_gratis: false, con_escamas: false });
+  assert.deepEqual(c.cuerpo, { modo: "contar", cuentas: 2, en_prueba: 1, premium: 1, idiomas: { es: 1, en: 1, pt: 0 }, con_spot_gratis: true, con_escamas: false });
   assert.equal(enviados.length, 0);
   assert.doesNotMatch(JSON.stringify(c.cuerpo), /@/);
 

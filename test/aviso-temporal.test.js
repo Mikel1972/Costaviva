@@ -258,7 +258,7 @@ test("ventana: diálogo con título, cifras, consejos, zonas, tres botones y pie
   const html = htmlVentana(resumenAviso(a, { idioma: "es", ahora: AHORA }));
   assert.ok(!/<img/.test(html));
   assert.ok(!/<[^>]*\son[a-z]+=/i.test(html), "sin atributos on*=");
-  for (const t of ["🌊 Temporal este fin de semana", "Hasta 9 m de ola · rachas de 100 km/h", "Ver cómo llega, hora a hora", "📲 Avísale a tu cuadrilla", "Entendido", "Previsión Costaviva (Copernicus Marine y MET Norway). Consulta también los avisos oficiales de"]) {
+  for (const t of ["🌊 Temporal este fin de semana", "Hasta 9 m de ola · rachas de 100 km/h", "Ver cómo llega, hora a hora", "📲 Avisa a tus amigos", "Entendido", "Previsión Costaviva (Copernicus Marine y MET Norway). Consulta también los avisos oficiales de"]) {
     assert.ok(html.includes(t), `falta: ${t}`);
   }
   assert.match(html, /id="tpTitulo"/);

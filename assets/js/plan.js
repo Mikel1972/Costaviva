@@ -53,9 +53,12 @@ export function pescaEn(estado, region, spot) {
 //   "elegir"   aún no ha elegido (y se le ofreció): «Hacer de este mi spot gratis»
 //   "cambiar"  tiene otro y ya puede cambiarlo
 //   "otro"     tiene otro y aún no puede cambiar
-//   null       no hay oferta (no se le ha ofrecido, o no está en gratis)
+//   null       no hay oferta (no está en el plan gratis)
+// Nuevo plan gratis (2027-01-03): se ofrece a toda cuenta en el plan gratis,
+// haya recibido el email o no (si no, la app lo marca antes de elegir con
+// /api/spot-gratis-ofrecer; ver index.html elegirSpotGratisPanel).
 export function ofertaSpotGratis(estado, spot, ahora = new Date()) {
-  if (!estado || estado.plan !== "gratis" || !estado.spot_gratis_ofrecido) return null;
+  if (!estado || estado.plan !== "gratis") return null;
   if (esSpotGratis(estado, spot)) return "suyo";
   if (!estado.spot_gratis) return "elegir";
   const desde = estado.spot_gratis_cambio_desde ? Date.parse(estado.spot_gratis_cambio_desde) : 0;

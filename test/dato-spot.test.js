@@ -93,14 +93,14 @@ test("email: asunto con el lugar, la especie y el día; botón a la ficha; fecha
   assert.match(e.asunto, /^Este finde en Getxo: buen día para pescar [a-záéíóúñ ]+ el domingo$/);
   assert.match(e.texto, /^Tu spot: Getxo \(Ereaga\)$/m);
   assert.match(e.texto, /Ver mi spot en la app: https:\/\/costaviva\.org\/\?spot=getxo/);
-  assert.match(e.texto, /Tu prueba termina el 28 de diciembre\. Después puedes seguir gratis con un spot para siempre, o con Premium tener todos los spots y los avisos\./);
+  assert.match(e.texto, /Tu prueba termina el 28 de diciembre\. Después sigues con tu cuenta gratuita, con el diario, los grupos y el índice de pesca de un spot para siempre, o con Premium tienes todos los spots, 7 días y las webcams\./);
   assert.match(e.texto, /https:\/\/costaviva\.org\/suscripcion/);
   assert.match(e.texto, /Mareas: Pleamar \d\d:\d\d/);
   assert.match(e.texto, /— Costaviva\nhttps:\/\/costaviva\.org$/);
   assert.match(e.html, /Ver mi spot en la app<\/a>/);
   // Sin el spot gratis encendido, el plan gratis de hoy.
   const sin = D.emailDatoSpot(r, { eleccion: { origen: "favorito" }, idioma: "es", fin: AHORA + 3 * DIA, conSpotGratis: false });
-  assert.match(sin.texto, /seguir gratis con el mapa, las mareas y las condiciones básicas/);
+  assert.match(sin.texto, /sigues con tu cuenta gratuita, con el mapa, las mareas y las condiciones básicas/);
   // Spot propio: a /tabla.
   const propio = resumen("x", { s: { slug: `u-${uid(9)}`, nombre: "Punta Galea", lat: 43.375, lon: -3.035, propio: true } });
   assert.equal(D.enlaceApp(propio), "https://costaviva.org/tabla");
