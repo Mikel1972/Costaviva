@@ -511,6 +511,27 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
+
+`functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
+`.github/workflows/novedades-2027-envio.yml` (contar → enviar escribiendo
+«enviar»; por lotes de 150 y repite hasta que no queda nadie; nunca cron).
+Desde `REMITENTE_PERSONAL`, es/en/pt, baja en un clic (la misma de las
+novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
+con el email confirmado (gratis, prueba y Premium), con las exclusiones de
+las novedades y además `app_metadata.email_fundador_2027`; se apunta
+`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
+está aquí», entrada «Este año queremos que sea tu mejor año de pesca. Y queremos ayudarte.», competir con
+tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
+botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
+Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen
+los bloques que están en producción al enviar (`queHay`: ficheros
+`voz-capturas.js` y `voy-a-por-vista.js` en la web, tabla
+`reacciones_captura_grupo`, `ESCAMAS_ACTIVO`, spot gratis). `contar` dice
+qué bloques saldrían. Palabras prohibidas en `PROHIBIDAS` (test).
+Test: `test/novedades-2027.test.js`.
+
+
 ## Nuevo plan gratis (2027-01-03, Mikel: «sí»; lanzamiento el domingo 3/1)
 
 **Cuenta gratuita, para siempre (sin prueba):** mapa, mareas, condiciones
@@ -11244,6 +11265,14 @@ aquí» y previsión por plazo).
   agua, río). `RESIDUOS_CRUZADOS` lista los contrastes entre variables que se
   medirán al enchufar cada módulo. Hoy solo está `ola_rompiente`; su
   `invertir` (bisección) es la base del cierre bidireccional de la etapa 2.
+- **Comité de módulos** (`resolverDesacuerdo` en el mismo fichero): si un
+  residuo cruzado pasa de la incertidumbre, los módulos implicados proponen
+  hipótesis (qué entrada, parámetro o fuente falla) y se prueban fuera de
+  muestra. Acuerdo = la que no empeora a ninguno y mejora la suma; se aplica
+  como campeón/aspirante. Sin acuerdo, el caso va a
+  `datos-robots/algoritmo/desacuerdos.json` (`{fecha, modulos, tema, nivel:
+  "módulos"|"vicepresidente"|"comité", acuerdo, estado}`) con el nivel
+  siguiente. Con un solo módulo aún no hay casos (fichero `[]`).
 - Test: `test/ola-rompiente.test.js`.
 
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)

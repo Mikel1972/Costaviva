@@ -1,18 +1,18 @@
 {
- "generado": "2027-01-01T12:40:12.849Z",
+ "generado": "2027-01-01T13:10:17.862Z",
  "tolerancia": 0.3,
  "resumen": {
-  "examenes": 86,
-  "suspensos": 12
+  "examenes": 84,
+  "suspensos": 11
  },
  "suspensos24h": [],
  "suspendidas": [],
  "camaras": {
   "castrourdiales": {
    "spot": "castrourdiales",
-   "examenes": 23,
+   "examenes": 22,
    "suspensos": 6,
-   "errorMedio": 1,
+   "errorMedio": 1.04,
    "racha": 0,
    "ultimos": [
     {
@@ -64,9 +64,9 @@
   },
   "bakio": {
    "spot": "bakio",
-   "examenes": 8,
-   "suspensos": 3,
-   "errorMedio": 0.69,
+   "examenes": 7,
+   "suspensos": 2,
+   "errorMedio": 0.64,
    "racha": 0,
    "ultimos": [
     {

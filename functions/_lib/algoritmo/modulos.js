@@ -71,3 +71,27 @@ export const RESIDUOS_CRUZADOS = [
 ];
 
 export const MODULOS = { [MODULO_OLA.id]: MODULO_OLA };
+
+// COMITÉ DE MÓDULOS (2027-01-01, Mikel: «deben llegar a un acuerdo; si no,
+// entra el vicepresidente y, si no, el comité»). Cuando un residuo cruzado
+// pasa de la incertidumbre, cada módulo implicado propone hipótesis (qué
+// entrada, parámetro o fuente está mal) y se prueban TODAS sobre datos que
+// no vieron: `evaluar(h)` devuelve el error fuera de muestra de cada módulo
+// con la hipótesis aplicada ({ modulo: error }); `base` el de ahora.
+// Acuerdo = la hipótesis que no empeora a ningún módulo y mejora la suma de
+// errores relativos; si ninguna, se escala (nivel «vicepresidente»; si ya
+// estaba ahí, «comité»). Sin IA: solo datos.
+export const NIVELES_DESACUERDO = ["módulos", "vicepresidente", "comité"];
+export function resolverDesacuerdo({ fecha, modulos, tema, hipotesis, evaluar, base, nivel = "módulos" }) {
+  let mejor = null;
+  for (const h of hipotesis || []) {
+    const e = evaluar(h);
+    if (!e) continue;
+    const ok = modulos.every((m) => Number.isFinite(e[m]) && Number.isFinite(base[m]) && e[m] <= base[m]);
+    const ganancia = modulos.reduce((s, m) => s + (base[m] - e[m]) / Math.max(base[m], 1e-6), 0);
+    if (ok && ganancia > 0 && (!mejor || ganancia > mejor.ganancia)) mejor = { h, e, ganancia };
+  }
+  if (mejor) return { fecha, modulos, tema, nivel, acuerdo: { hipotesis: mejor.h.id, errores: mejor.e, ganancia: +mejor.ganancia.toFixed(3) }, estado: "acordado" };
+  const siguiente = NIVELES_DESACUERDO[Math.min(NIVELES_DESACUERDO.indexOf(nivel) + 1, NIVELES_DESACUERDO.length - 1)];
+  return { fecha, modulos, tema, nivel: siguiente, acuerdo: null, estado: "abierto" };
+}

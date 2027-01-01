@@ -163,3 +163,17 @@ test("marco de módulos: la ola predice e invierte y cierra el bucle A→B→A",
   assert.equal(m.invertir(50, e, ctx), null, "lo que el fondo no deja llegar no se explica con ningún mar");
   assert.equal(invertirMonotona((x) => x * x, 9, 0, 10).toFixed(3), "3.000");
 });
+
+test("comité de módulos: acuerdo si una hipótesis mejora a todos; si no, escala", async () => {
+  const { resolverDesacuerdo } = await import("../functions/_lib/algoritmo/modulos.js");
+  const base = { viento: 1, ola_rompiente: 0.5 };
+  const caso = { fecha: "2027-01-01", modulos: ["viento", "ola_rompiente"], tema: "mar de viento", base };
+  const hip = [{ id: "boya_mala" }, { id: "direccion_viento" }];
+  const errores = { boya_mala: { viento: 1.2, ola_rompiente: 0.3 }, direccion_viento: { viento: 0.8, ola_rompiente: 0.45 } };
+  const a = resolverDesacuerdo({ ...caso, hipotesis: hip, evaluar: (h) => errores[h.id] });
+  assert.equal(a.estado, "acordado");
+  assert.equal(a.acuerdo.hipotesis, "direccion_viento", "la que empeora al viento no vale");
+  const b = resolverDesacuerdo({ ...caso, hipotesis: hip.slice(0, 1), evaluar: (h) => errores[h.id] });
+  assert.deepEqual([b.estado, b.nivel], ["abierto", "vicepresidente"]);
+  assert.equal(resolverDesacuerdo({ ...caso, hipotesis: [], evaluar: () => null, nivel: "vicepresidente" }).nivel, "comité");
+});
