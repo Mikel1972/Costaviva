@@ -519,7 +519,11 @@ test("móvil: ficha del sitio encima de la tabla — cámara solo si hay, qué s
   assert.ok(await especies.count() > 2);
   const sargo = pagina.locator('#fichaEspeciesLista [data-especie="sargo"]');
   assert.match(await sargo.locator(".sello.veda").textContent(), /^veda$/);
-  assert.equal(await especies.last().getAttribute("data-especie"), "sargo", "las vedadas, al final");
+  // Puede haber más vedadas según el mes (el abadejo, de enero a abril): todas
+  // van detrás de las que se pueden pescar.
+  const conVeda = await especies.evaluateAll((l) => l.map((e) => Boolean(e.querySelector(".sello.veda"))));
+  assert.ok(conVeda.includes(true) && !conVeda[0], "hay vedadas y no van las primeras");
+  assert.ok(conVeda.slice(conVeda.indexOf(true)).every(Boolean), "las vedadas, al final");
   assert.ok(await pagina.locator("#fichaEspeciesLista .talla").count() > 0, "con talla mínima");
   assert.match(await pagina.textContent("#fichaEspeciesResumen"), /Costa · \d+ especies/);
   // ⚠️ Avisos y normas: ola de calor (agua de 15 °C frente a 13,5) y licencia.

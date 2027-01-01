@@ -244,3 +244,14 @@ test("índice de pesca: en Florida solo las especies de Florida, con sus tallas 
   assert.equal(t.length, 1);
   assert.equal(t[0].valor_in, 28);
 });
+
+// 2027-01-01: con solo las tablas de 2027, Florida se quedaba sin marea hasta
+// la primera pleamar o bajamar del año en cada estación (y los tests en rojo).
+test("fin de año: todos los spots tienen marea antes del primer extremo del año nuevo", async () => {
+  const { aniosNecesarios } = await import("../functions/_lib/nz/prevision-nz.js");
+  for (const t of [Date.UTC(2027, 0, 1, 0, 10), Date.UTC(2027, 0, 1, 4), Date.UTC(2026, 11, 31, 23)]) {
+    const anios = aniosNecesarios(t).map((y) => ANIOS.find((a) => a.anio === y)).filter(Boolean);
+    const sin = SPOTS_US.filter((s) => !mareaSpotUS(s, CAT, anios, t)).map((s) => s.slug);
+    assert.deepEqual(sin, [], new Date(t).toISOString());
+  }
+});

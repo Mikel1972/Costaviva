@@ -1446,6 +1446,42 @@ export async function estacionesAemetConRespaldo(apiKey) {
   return { error: String(ultimoError) };
 }
 
+// Las estaciones nunca retrasan la previsión entera (2027-01-01): con AEMET
+// colgado (504 a los 30 s), los dos intentos de 20 s dejaban /prevision en
+// 42 s, y las páginas públicas (que esperan 4-8 s) se quedaban sin olas,
+// viento ni mareas. Se espera como mucho ESPERA_ESTACIONES_MS; la petición a
+// AEMET sigue por detrás (waitUntil, con sus tiempos de siempre) y deja sus
+// lecturas de respaldo para la siguiente visita. Tras un fallo se apunta una
+// marca de 30 min: mientras dure, no se espera nada. Se borra en cuanto AEMET
+// contesta.
+export const ESPERA_ESTACIONES_MS = 6000;
+const CLAVE_FALLO_ESTACIONES = "https://costaviva.org/__respaldo/estaciones-aemet-fallo";
+export async function estacionesAemetSinBloquear(context, { esperaMs = ESPERA_ESTACIONES_MS } = {}) {
+  const cache = caches.default;
+  const marcarFallo = () => cache.put(CLAVE_FALLO_ESTACIONES, new Response("1", { headers: { "cache-control": "public, max-age=1800" } })).catch(() => {});
+  const falloReciente = await cache.match(CLAVE_FALLO_ESTACIONES).catch(() => undefined);
+  const trabajo = estacionesAemetConRespaldo(context.env.AEMET_API_KEY)
+    .catch((e) => ({ error: String(e) }))
+    .then(async (r) => {
+      if (r.error || r._respaldo) await marcarFallo();
+      else await cache.delete(CLAVE_FALLO_ESTACIONES).catch(() => {});
+      return r;
+    });
+  context.waitUntil?.(trabajo);
+  if (!falloReciente) {
+    let t;
+    const limite = new Promise((resolve) => { t = setTimeout(() => resolve(null), esperaMs); });
+    const r = await Promise.race([trabajo, limite]);
+    clearTimeout(t);
+    if (r) return r;
+    await marcarFallo();
+  }
+  const motivo = falloReciente ? "falló hace menos de 30 min" : `sin respuesta en ${esperaMs} ms`;
+  const respaldo = await cache.match(CLAVE_RESPALDO_ESTACIONES).catch(() => undefined);
+  if (respaldo) return { ...(await respaldo.json()), _respaldo: `AEMET no responde (${motivo}); últimas lecturas guardadas` };
+  return { error: `AEMET no responde (${motivo})` };
+}
+
 // Metadato de la imagen nacional de rayos de AEMET (ver /rayos-imagen) —
 // solo la hora de la última actualización, para no repetir la llamada al
 // timeline en el navegador.
@@ -1665,7 +1701,7 @@ export function estadoCopiaRegion(resp, ahora = Date.now()) {
 // costaba 100-280 ms de CPU por cálculo, muy por encima de los 10 ms del plan
 // gratis). `conAemet: false` en el robot: la clave de AEMET solo está en
 // Cloudflare y las estaciones se añaden al servir.
-export async function calcularPrevisionEs(env = {}, { conAemet = true, reintentarCaudales = false } = {}) {
+export async function calcularPrevisionEs(env = {}, { conAemet = true, reintentarCaudales = false, context = { env } } = {}) {
   const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje] = await Promise.all([
     previsionTodosSpots(SPOTS_ES, env).catch((e) =>
       SPOTS_ES.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, error: String(e) }))
@@ -1679,7 +1715,7 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true, reintenta
     })),
     metaRayos().catch((e) => ({ error: String(e) })),
     datosCaudalTodos({ reintentar: reintentarCaudales }).catch((e) => ({ error: String(e) })),
-    conAemet ? estacionesAemetConRespaldo(env.AEMET_API_KEY).catch((e) => ({ error: String(e) })) : Promise.resolve(null),
+    conAemet ? estacionesAemetSinBloquear(context).catch((e) => ({ error: String(e) })) : Promise.resolve(null),
     datosTurbidezPorSpot(),
     datosCamarasPorSpot(),
     datosMonteRios(),
@@ -1775,7 +1811,7 @@ export async function onRequestGet(context) {
   // 2) Si no hay o está vieja, se calcula aquí como siempre.
   const precalculada = await leerPrevisionPrecalculada(context.env);
   if (precalculada) {
-    const estacionesAemet = await estacionesAemetConRespaldo(context.env.AEMET_API_KEY).catch((e) => ({ error: String(e) }));
+    const estacionesAemet = await estacionesAemetSinBloquear(context);
     const respuestaPre = new Response(conEstacionesAemet(precalculada.texto, estacionesAemet), {
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${TTL_PREVISION_PRECALCULADA_S}`, "x-prevision": "precalculada" },
     });
@@ -1783,7 +1819,7 @@ export async function onRequestGet(context) {
     return respuestaPre;
   }
 
-  const { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios } = await calcularPrevisionEs(context.env);
+  const { spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios } = await calcularPrevisionEs(context.env, { context });
   const respuesta = new Response(JSON.stringify({ spots: resultados, avisosVecinos, fuentesDatos, boyas, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios }, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
