@@ -386,6 +386,20 @@
         "^/en/species/nz-paua$",
         "^/spots/region/golfo-de-cadiz$"
       ]
+    },
+    {
+      "id": "mareas-nz-kawakawa-clarks",
+      "nombre": "Mareas de Kawakawa Bay y Clarks Beach: título, h1 y texto propios (1/1)",
+      "fecha": "2027-01-01",
+      "hasta": "2027-01-15",
+      "titulo": "Mikel 1/1 («Mejora las páginas de mareas de Kawakawa Bay y Clarks Beach»): /en/tides/nz-kawakawa-bay y /en/tides/nz-clarks-beach con título «<lugar> Tides Today: High & Low Tide Times», descripción propia sin horas, h1 «<lugar> tide times today», tarjeta con las pleamares y bajamares de hoy y su altura arriba (LINZ), texto «About the tides at <lugar>» (puerto de LINZ, desplazamiento respecto a Auckland/Onehunga, alturas de vivas y muertas, cuándo pescar en general, enlaces a lugares cercanos) y enlace a Clarks Beach desde las fichas de spot de NZ a menos de 25 km (Manukau Heads). functions/_lib/seo/mareas-nz-propias.js. Se solapa con seo-20-paginas el 1 y el 2/1 (Kawakawa Bay, solo enlaces).",
+      "metrica": "Clics, CTR y posición de «kawakawa bay tides», «kawakawa bay tide», «high tide kawakawa bay today», «clarks beach tides» y «high tide clarks beach» (gsc-consultas.json), a las 2-3 semanas frente a la base.",
+      "base": "28 días hasta el 29/12 (NZ): «kawakawa bay tides» 353 impresiones, 0 clics, posición 8,5; «kawakawa bay tide» 262, 0, 8,3; «high tide kawakawa bay today» 104, 0, 9,9; «clarks beach tides» 328, 1, 8,2; «high tide clarks beach» 129, 0, 8,4.",
+      "pr": [],
+      "paginas": [
+        "^/en/tides/nz-(kawakawa-bay|clarks-beach)$",
+        "^/en/spots/nz-manukau-heads$"
+      ]
     }
   ]
 }
