@@ -96,3 +96,11 @@ Una entrada por pasada (martes y viernes), añadida al final. Anota números de 
 - PARTE A y B: ninguna; sin datos que lo justifiquen (día festivo, y el cambio global de títulos de ayer aún sin medir).
 - PARTE D (DeepL) y F: día 25, no aplican. KPIs y lote: solo martes. "Pedir indexación (Mikel)": no hay lote fusionado esta semana que pedir.
 - Esperado próxima pasada: primeros datos de los títulos del 24-dic; indexadas 214 o más; "Descubierta" a la baja.
+
+## 2027-01-01 06:4x UTC (viernes)
+- Aviso: SEO_ESTADO.md es del 2026-12-29 11:29 UTC (no de hoy). Indexadas 216 de 300 inspeccionadas (72 %; antes 214: +2), sitemap 1737 URLs; 66 "Descubierta: sin indexar" (antes 58) y 18 "Google no reconoce esta URL" (antes 28); 84 sin rastrear nunca. Google, 28 días: 326 clics, 46.863 impresiones, CTR 0,7 %, posición 12,4 (antes 251 clics, 29.171 impresiones, posición 15,7). Últimos 7 días: 119 clics y 23.068 impresiones frente a 97 y 11.708.
+- País priorizado: España (PT y NZ sin huecos trabajables que no sean técnicas).
+- PARTE C: ningún cambio. Día festivo y los títulos globales del 24-dic (titulos-gsc-dic) llevan solo una semana: tocar páginas ahora mezclaría efectos. Veredictos: 12-oct, 20-nov y 24-nov siguen pendientes; nada empeora, nada que revertir.
+- PARTE A y B: ninguna; sin datos que lo justifiquen. Sube la posición media y las impresiones, pero el CTR baja (0,7 %): se revisará cuando se descongelen los títulos (7-ene).
+- PARTE D (DeepL): día 1, lanzado "Contraste de traducciones con DeepL" (idioma=pt, ref main); informe sin leer ni aplicar todavía; el de en, en la pasada siguiente del mes. KPIs, lote (PARTE E) y revisión mensual (F): solo martes.
+- Esperado próxima pasada (martes 5-ene): 216 indexadas o más; primeros datos de los títulos del 24-dic; informe DeepL pt para revisar.
