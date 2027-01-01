@@ -641,8 +641,31 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-preferencias-selector]"), montarPreferencias);
     document.documentElement.classList.remove("i18n-pendiente");
   }
+  // Solo el diccionario que hace falta (2027-01-01, pantalla en blanco con poca
+  // cobertura): las páginas cargan es.js (el respaldo de todo) y este fichero;
+  // en inglés o portugués, este pide aquí su diccionario, en el mismo sitio del
+  // <head> y también bloqueando (document.write con el nonce de la CSP), así
+  // que nada cambia para quien lo usa. En español se ahorran los otros dos
+  // (~100 KB comprimidos antes del primer pintado). Si i18n.js se cargara ya
+  // con la página hecha, se pide aparte y se traduce al llegar.
+  function cargarDiccionario(id) {
+    var src = "/assets/i18n/" + id + ".js";
+    var yo = document.currentScript;
+    if (document.readyState === "loading" && yo && yo.src && !yo.async && !yo.defer) {
+      var nonce = String(yo.nonce || yo.getAttribute("nonce") || "").replace(/[^A-Za-z0-9+/=_-]/g, "");
+      document.write('<script src="' + src + '"' + (nonce ? ' nonce="' + nonce + '"' : "") + "><\/script>");
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = src;
+    s.addEventListener("load", function () { aplicar(document); });
+    (document.head || document.documentElement).appendChild(s);
+  }
   if (hayDom) {
     document.documentElement.setAttribute("lang", actual);
+    if (actual !== "es" && !textos()[actual]) {
+      try { cargarDiccionario(actual); } catch (e) { /* sin él, el español de respaldo */ }
+    }
     if (actual !== "es") {
       document.documentElement.classList.add("i18n-pendiente");
       try {

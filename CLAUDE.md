@@ -2313,6 +2313,44 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
   en la vista 3D (vista-3d.js).
 
+## Arranque sin librerías grandes ni CDN de fuera (2027-01-01, PWA en blanco minutos con poca cobertura)
+
+La PWA del iPhone con poca red se quedaba en blanco hasta que llegaba todo lo
+que bloqueaba el primer pintado: en `index.html`, MapLibre GL (~270 KB
+comprimido), hls.js (~160 KB) y Leaflet de cdnjs/jsDelivr; en TODAS las
+páginas, los tres diccionarios de idioma (~50 KB cada uno).
+
+- **Librerías en `/assets/vendor/<librería>-<versión>/`** (Leaflet 1.9.4,
+  MapLibre GL 5.24.0, maplibre-gl-leaflet 0.1.4, hls.js 1.6.15, CSS de
+  leaflet-velocity 2.1.4), con su licencia al lado y el SRI de siempre. Un año
+  de caché (`_headers`): otra versión = otra carpeta, nunca se cambia un
+  fichero dentro. Ninguna página pide librerías a cdnjs, jsDelivr ni unpkg
+  (`test/librerias.test.js`).
+- **`assets/js/librerias.js`** (`Librerias.cargar("maplibre" | "hls" |
+  "leaflet")`, promesa; 90 s de plazo, reintenta al volver a pedir). MapLibre lo
+  pide `MapaBase.montar` a la vez que el estilo (si no llega, el relieve de
+  EMODnet, como sin estilo) y el botón 3D; hls.js, `pintarWebcamHls` al abrir
+  una cámara en vídeo (sin él, el vídeo nativo). `tabla-vista.js` ya cargaba
+  así y ahora lo hace desde `/assets/vendor/`.
+- **Leaflet, al final del `<body>`** de `index.html`, justo antes del script del
+  mapa (con `leaflet-velocity.js`): la pantalla de inicio se pinta mientras
+  llega. Si no llega, la pantalla de inicio lo dice con «Reintentar»
+  (`data-mapa-estado="sin-leaflet"`). Nada que use `L` al cargarse puede ir
+  antes de ese punto.
+- **Idiomas:** las páginas cargan solo `es.js` (el respaldo) y `i18n.js`; si
+  el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
+  `document.write` y el nonce de la CSP (bloqueando, como antes). Página
+  nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (módulos,
+  después del pintado).
+- **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
+  origen) no pasa por el service worker (`deOtraPagina`).
+- Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
+  tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
+  aviso; en inglés, `en.js`).
+- Pendiente: `@supabase/supabase-js` sigue viniendo de esm.sh (módulos, no
+  bloquea el pintado, pero la comprobación de la sesión lo espera).
+
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 
 En un mes, ~130 visitas de Google y ~60 de Facebook/Instagram llegaron a
