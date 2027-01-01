@@ -1,10 +1,5 @@
 {
   "generadas": {
-    "2026-11-14-reel-nz": {
-      "tipo": "reel-condiciones",
-      "campana": "20261114-reel-condiciones-nz-kaiteriteri",
-      "en": "2026-11-13T05:21:48.408Z"
-    },
     "2026-11-17-post-nz": {
       "tipo": "especies-nz",
       "campana": "20261117-especies-nz-kingfish",
@@ -194,6 +189,11 @@
       "tipo": "reel-finde",
       "campana": "20270101-reel-finde-canarias",
       "en": "2026-12-31T17:34:51.287Z"
+    },
+    "2027-01-02-reel": {
+      "tipo": "reel-visibilidad",
+      "campana": "20270102-reel-visibilidad",
+      "en": "2027-01-01T17:15:20.237Z"
     },
     "2027-01-02-reel-nz": {
       "tipo": "reel-condiciones",
