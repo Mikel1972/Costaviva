@@ -11,6 +11,9 @@
 // con su policy `lectura pública` en el baseline). Cualquier otra que
 // devuelva filas a anon es una fuga. Una tabla nueva pública se añade aquí
 // con su motivo en la misma PR que su migración.
+// spots_usuario salió de aquí el 2027-01-01 (Mikel: «1 sí»): las ubicaciones
+// «públicas» daban a anon el user_id y el GPS exacto del dueño; ahora solo
+// las ven los usuarios con sesión (20270101190000_spots_usuario_sin_anon.sql).
 export const TABLAS_PUBLICAS = {
   camara_estado: "estado de las webcams de terceros (robot)",
   coeficiente_marea_actual: "coeficiente de marea (dato abierto)",
@@ -23,7 +26,6 @@ export const TABLAS_PUBLICAS = {
   presion_historico: "presión por spot (robot)",
   sinonimos_especie: "sinónimos de nombres de especies",
   turbidez_historico: "turbidez por spot (robot)",
-  spots_usuario: "solo las ubicaciones marcadas «pública» por su dueño",
 };
 
 // Columnas que nunca deben llegar a anon con valor, ni en una tabla pública.
