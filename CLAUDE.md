@@ -797,10 +797,13 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
 
 ## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
 
-`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (30 s, 30 fps,
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (34,5 s, 30 fps,
 1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
 `20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
 kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+«Toda la cornisa cantábrica: 31 puntos» frente a «un punto por cada metro de costa · más de
+1.500.000» y «31 puntos frente a 1.500.000. ¿Cuál acierta más?» (cálculo en
+`donde-tu-pescas.licencia.json`: rejilla de 0,25° y costa de OSM, 1.585.248 m),
 costa / barco / buceando (Coverr, Coverr y Pexels: el barco es un vídeo real desde el 1/1, a petición de Mikel), tres tarjetas, «Donde tú vayas. No donde te digan»
 (puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
 «menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
