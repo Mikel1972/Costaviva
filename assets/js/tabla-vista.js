@@ -119,14 +119,19 @@ async function cargarPrevision(region = null) {
 async function cargarPropios() {
   if (!supabase) return;
   try {
-    const [{ data: filas, error }, { data: fav }] = await Promise.all([
-      supabase.from("spots_usuario").select("id, user_id, nombre, tipo, lat, lon, publica"),
+    // Las propias, de la tabla (RLS: solo las mías); las públicas de los
+    // demás, de ubicaciones_publicas_otros(): sin dueño y con la posición
+    // redondeada a ~1 km (2027-01-01, Mikel: «Sí. Si son públicos»).
+    const [{ data: filas, error }, { data: otras, error: errOtras }, { data: fav }] = await Promise.all([
+      supabase.from("spots_usuario").select("id, nombre, tipo, lat, lon, publica").eq("user_id", usuario.id),
+      supabase.rpc("ubicaciones_publicas_otros"),
       supabase.from("spots_favoritos").select("*").eq("user_id", usuario.id),
     ]);
     if (error) throw error;
-    const aLugar = (f) => ({ id: f.id, tipo: f.user_id === usuario.id ? "propio" : "publico_usuario", nombre: f.nombre, lat: f.lat, lon: f.lon, tipoUbicacion: f.tipo });
-    E.propios = (filas || []).filter((f) => f.user_id === usuario.id).map(aLugar);
-    E.otrosPublicos = (filas || []).filter((f) => f.user_id !== usuario.id).map(aLugar);
+    if (errOtras) console.warn("Tabla: sin las ubicaciones públicas de los demás:", errOtras.message);
+    const aLugar = (tipo) => (f) => ({ id: f.id, tipo, nombre: f.nombre, lat: f.lat, lon: f.lon, tipoUbicacion: f.tipo });
+    E.propios = (filas || []).map(aLugar("propio"));
+    E.otrosPublicos = (errOtras ? [] : otras || []).map(aLugar("publico_usuario"));
     E.favFilas = fav || [];
     E.favoritos = new Set(E.favFilas.map((f) => f.spot_slug || f.spot_usuario_id));
   } catch (e) {
@@ -869,11 +874,12 @@ function pintarCamaraFicha(l) {
   if (video) arrancarHls(video, propia.url, quitarPropia);
 }
 
-// hls.js (la misma versión que el mapa), solo cuando hay un vídeo que ver.
-const HLS_JS = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.min.js";
+// hls.js (la misma versión que el mapa, alojada aquí desde 2027-01-01), solo cuando hay un vídeo que ver.
+const HLS_JS = "/assets/vendor/hls.js-1.6.15/hls.min.js";
+const HLS_SRI = "sha384-iZBI1/lW9u8FcBjxuQ8nPTsU7TXhZNtzkV8H3gQHSTgz+VYQoKWqGlBHqhO84alJ";
 async function arrancarHls(video, url, fallo) {
   try {
-    if (!window.Hls) await cargarScript(HLS_JS);
+    if (!window.Hls) await cargarScript(HLS_JS, HLS_SRI);
   } catch { /* sin hls.js: el nativo de Safari, o nada */ }
   if (!video.isConnected) return;
   if (window.Hls && window.Hls.isSupported()) {
@@ -1166,12 +1172,12 @@ function cargarCss(href, integrity) {
 let leafletListo = null;
 function cargarLeaflet() {
   leafletListo ||= (async () => {
-    cargarCss("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css");
-    cargarCss("https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.css", "sha512-KIMsMWIdnoG9OwZa+oaIafmbDonqck1UCmq+/zcUi2aaZ97N9QE6TqpTM+n36EO40HGh64hU/375zxtjx7WTyQ==");
-    await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+    cargarCss("/assets/vendor/leaflet-1.9.4/leaflet.min.css", "sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb");
+    cargarCss("/assets/vendor/maplibre-gl-5.24.0/maplibre-gl.min.css", "sha512-KIMsMWIdnoG9OwZa+oaIafmbDonqck1UCmq+/zcUi2aaZ97N9QE6TqpTM+n36EO40HGh64hU/375zxtjx7WTyQ==");
+    await cargarScript("/assets/vendor/leaflet-1.9.4/leaflet.min.js", "sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO");
     try {
-      await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js", "sha512-hoXlvOdSmh58mppUyZHZsscHkR/yXl6zLpTMTNwA6IZ61DpeaCNjosRu1WJ2DeIpkfW5MsJJ9H89zjV4IBGqRw==");
-      await cargarScript("https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js", "sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS");
+      await cargarScript("/assets/vendor/maplibre-gl-5.24.0/maplibre-gl.min.js", "sha512-hoXlvOdSmh58mppUyZHZsscHkR/yXl6zLpTMTNwA6IZ61DpeaCNjosRu1WJ2DeIpkfW5MsJJ9H89zjV4IBGqRw==");
+      await cargarScript("/assets/vendor/maplibre-gl-leaflet-0.1.4/leaflet-maplibre-gl.js", "sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS");
     } catch { /* sin vectorial: el relieve de EMODnet hace de mapa base */ }
     await cargarScript("/assets/js/mapa-base.js");
   })();

@@ -35,14 +35,17 @@ async function contexto(opciones, prep) {
 
 // admin.html queda fuera: solo la usa Mikel y sus datos no se pueden
 // imitar con respuestas vacías.
-const CON_LOGIN = ["/", "/diario", "/tabla", "/alarma", "/grupos", "/comunidad", "/suscripcion", "/etiquetar-olas"];
-const SIN_LOGIN = ["/login", "/privacidad", "/en/privacy", "/pt/privacidade", "/comunidad-condiciones", "/en/community-terms", "/pt/condicoes-comunidade", "/escamas-bases", "/en/scales-rules", "/pt/regras-escamas", "/terminos", "/en/terms", "/pt/termos", "/cookies", "/en/cookies", "/pt/cookies", "/empieza", "/empieza?especie=lubina&zona=costa-vasca", "/clubes", "/vacia-el-mar/costa-vasca", "/en/drain-the-sea/hauraki-gulf", "/vacia-el-mar/asturias", "/vacia-el-mar/tenerife", "/vacia-el-mar/rias-baixas", "/vacia-el-mar/cantabria", "/vacia-el-mar/cap-de-creus", "/en/drain-the-sea/cook-strait", "/en/drain-the-sea/kaikoura", "/pt/esvazia-o-mar/nazare", "/pt/esvazia-o-mar/sesimbra", "/404"];
+const CON_LOGIN = ["/", "/diario", "/tabla", "/alarma", "/grupos", "/comunidad", "/suscripcion"];
+// Solo para el administrador (2027-01-01): a los demás los manda a la portada
+// (test/navegador/admin-solo.test.mjs); aquí se abre con un admin de mentira.
+const SOLO_ADMIN = ["/etiquetar-olas"];
+const SIN_LOGIN = ["/login", "/privacidad", "/en/privacy", "/pt/privacidade", "/comunidad-condiciones", "/en/community-terms", "/pt/condicoes-comunidade", "/escamas-bases", "/en/scales-rules", "/pt/regras-escamas", "/terminos", "/en/terms", "/pt/termos", "/cookies", "/en/cookies", "/pt/cookies", "/empieza", "/empieza?especie=lubina&zona=costa-vasca", "/clubes", "/vacia-el-mar/costa-vasca", "/en/drain-the-sea/hauraki-gulf", "/vacia-el-mar/asturias", "/vacia-el-mar/tenerife", "/vacia-el-mar/rias-baixas", "/vacia-el-mar/cantabria", "/vacia-el-mar/cap-de-creus", "/en/drain-the-sea/cook-strait", "/en/drain-the-sea/kaikoura", "/pt/esvazia-o-mar/nazare", "/pt/esvazia-o-mar/sesimbra", "/en/drain-the-sea/costa-vasca", "/pt/esvazia-o-mar/costa-vasca", "/vacia-el-mar/hauraki-gulf", "/pt/esvazia-o-mar/hauraki-gulf", "/en/drain-the-sea/asturias", "/pt/esvazia-o-mar/asturias", "/en/drain-the-sea/tenerife", "/pt/esvazia-o-mar/tenerife", "/en/drain-the-sea/rias-baixas", "/pt/esvazia-o-mar/rias-baixas", "/en/drain-the-sea/cantabria", "/pt/esvazia-o-mar/cantabria", "/en/drain-the-sea/cap-de-creus", "/pt/esvazia-o-mar/cap-de-creus", "/vacia-el-mar/kaikoura", "/pt/esvazia-o-mar/kaikoura", "/vacia-el-mar/cook-strait", "/pt/esvazia-o-mar/cook-strait", "/vacia-el-mar/nazare", "/en/drain-the-sea/nazare", "/vacia-el-mar/sesimbra", "/en/drain-the-sea/sesimbra", "/404"];
 
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
   test(`${nombre}: cada página carga sin errores de JavaScript y pasa la accesibilidad básica`, async () => {
     const accesibilidad = [];
-    for (const [rutas, conSesion] of [[CON_LOGIN, true], [SIN_LOGIN, false]]) {
-      const ctx = await contexto(opciones, { conSesion });
+    for (const [rutas, conSesion, admin] of [[CON_LOGIN, true, false], [SOLO_ADMIN, true, true], [SIN_LOGIN, false, false]]) {
+      const ctx = await contexto(opciones, { conSesion, admin });
       for (const ruta of rutas) {
         const { pagina, errores } = await abrir(ctx, ruta);
         await pagina.waitForTimeout(1500);

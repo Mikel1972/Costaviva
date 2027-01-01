@@ -10,7 +10,6 @@ import * as PREV from "../functions/prevision.js";
 import { revisarVecinos } from "../functions/_lib/coherencia-vecinos.js";
 import { aplicarCamarasASpots } from "../functions/_lib/oleaje-camaras.js";
 import { capturas } from "../scripts/oleaje-camaras/examen-olas.mjs";
-import { oleajeCostero } from "../functions/_lib/oleaje-costero.js";
 
 const I = globalThis.IndiceMar;
 const NI = globalThis.NivelIndice;
@@ -92,55 +91,59 @@ function temporal(slug, hs, { periodo = 15, fondo = 6, tFondo = 19, viento = 57,
   return PREV.procesarSpot(spot, marino, tiempo, null, null);
 }
 const centro = (r) => (r[0] + r[1]) / 2;
+function slugConTecho() {
+  const s = PREV.SPOTS.map((x) => x.slug).find((sl) => { try { return temporal(sl, 6.15).bloques[0].orillaTecho === true; } catch { return false; } });
+  assert.ok(s, "ningún spot fuera de calibración con techo: revisar la prueba");
+  return s;
+}
 
-test("/prevision, Bakio 20/12: orilla ~2,7 m (estimación con techo), índice 0", () => {
+// Desde el 2027-01-01 (CLAUDE.md «Ola que rompe: modelo físico») Bakio,
+// Sopela, Plentzia y Donostia van con el modelo físico: la ola que rompe sale
+// del mar de fuera, la exposición y el fondo, sin techo fijo. Castro (su
+// tramo no gana aún en el benchmark) sigue con el techo.
+test("/prevision, Bakio 20/12 con la física: 2–3 m rompiendo (Mikel), no el mar abierto", () => {
   const s = temporal("bakio", 7.45);
   const b = s.bloques[0];
-  assert.equal(b.orillaFiable, false);
-  assert.equal(b.motivoOrilla, "fuera_de_calibracion");
-  assert.equal(b.orillaTecho, true);
-  assert.ok(Math.abs(centro(b.alturaMarAbierto) * b.coefTecho - 2.7) <= 0.3, `orilla ${centro(b.alturaMarAbierto) * b.coefTecho}`);
-  assert.ok(Math.abs(centro(b.altura) - 2.7) <= 0.3, `altura ${b.altura}`);
+  assert.equal(b.fuenteOrilla, "fisica");
+  assert.equal(b.orillaTecho, undefined);
+  assert.ok(centro(b.altura) >= 1.8 && centro(b.altura) <= 3.2, `altura ${b.altura}`);
+  assert.ok(b.orillaBanda[0] < 2.5 && b.orillaBanda[1] > 2.5, `banda ${b.orillaBanda}`);
+  assert.ok(Number.isFinite(b.fiabilidad));
   assert.ok(centro(b.alturaMarAbierto) > 7);
-  // La mar de fondo en la orilla, con el mismo techo.
   assert.ok(b.marDeFondo.alturaOrilla < b.marDeFondo.altura);
-  assert.equal(I.desdeBloque(b), 0);
   assert.equal(NI.nivelMar(I.desdeBloque(b)), "nosalgas");
 });
 
-test("/prevision, Plentzia ~2,5 m y Castro ~1,1 m con techo; Donostia sin cambios", () => {
+test("/prevision, Plentzia y Donostia con la física; un spot con techo; Pasaia con el abrigo de la batimetría", () => {
   const p = temporal("plentzia", 7.55).bloques[0];
-  assert.equal(p.orillaTecho, true);
-  assert.ok(Math.abs(centro(p.alturaMarAbierto) * p.coefTecho - 2.5) <= 0.3, `Plentzia ${p.altura}`);
-  const c = temporal("castrourdiales", 6.15).bloques[0];
+  assert.equal(p.orillaEstimada, true);
+  assert.ok(centro(p.altura) > 1 && centro(p.altura) < 3, `Plentzia ${p.altura}`);
+  // El techo solo se aplica a spots fuera de calibración, y eso cambia con los datos que
+  // aprenden los robots (Castro salió el 1/1 al llegar a 10 etiquetas de mar grande):
+  // se prueba con el primer spot que hoy lo tenga.
+  const c = temporal(slugConTecho(), 6.15).bloques[0];
   assert.equal(c.orillaTecho, true);
-  assert.ok(Math.abs(centro(c.alturaMarAbierto) * c.coefTecho - 1.1) <= 0.25, `Castro ${c.altura}`);
-  // Donostia (y Pasaia con su cámara): fuera de calibración, como antes (el
-  // camino de los spots sin cámara: mar abierto en Donostia, el abrigo
-  // estático del puerto en Pasaia).
-  for (const slug of ["donostia", "pasaia"]) {
-    const d = temporal(slug, 6.35).bloques[0];
-    assert.equal(d.orillaFiable, false, slug);
-    assert.equal(d.orillaTecho, undefined, slug);
-    assert.equal(d.coefTecho, undefined, slug);
-    assert.deepEqual(d.altura, oleajeCostero(slug, 6.35, 315).altura, slug);
-  }
-  assert.deepEqual(temporal("donostia", 6.35).bloques[0].altura, temporal("donostia", 6.35).bloques[0].alturaMarAbierto);
+  assert.ok(Math.abs(centro(c.alturaMarAbierto) * c.coefTecho - centro(c.altura)) <= 0.3, `techo ${c.altura}`);
+  // Donostia 1/1/2027 (Mikel: «rompe entre 1 y 2» con 4,3 m fuera): nunca el mar abierto.
+  const d = temporal("donostia", 6.35).bloques[0];
+  assert.equal(d.fuenteOrilla, "fisica");
+  assert.ok(centro(d.altura) >= 1 && centro(d.altura) <= 2.2, `Donostia ${d.altura}`);
+  // Pasaia (etapa 2): el abrigo del puerto sale de la batimetría (solo abierto
+  // al N por la bocana), no del coeficiente escrito a mano.
+  const ps = temporal("pasaia", 6.35).bloques[0];
+  assert.equal(ps.fuenteOrilla, "fisica");
+  assert.ok(centro(ps.altura) < 0.3 * 6.35, `Pasaia ${ps.altura}`);
 });
 
 test("el techo no alimenta la regla de vecinos ni la corrección por cámara ni el examen", () => {
-  const bakio = temporal("bakio", 7.45), sopelana = temporal("sopelana", 7.25), plentzia = temporal("plentzia", 7.55);
-  const spots = [bakio, sopelana, plentzia];
-  const { spots: revisados } = revisarVecinos(spots, { camaraDe: (slug) => slug });
-  for (const [a, b] of revisados.map((s, i) => [s, spots[i]])) {
-    assert.deepEqual(a.bloques[0].altura, b.bloques[0].altura, `${a.slug}: los vecinos no lo tocan`);
-    assert.equal(a.bloques[0].revisadoVecinos, undefined);
-  }
-  // Una lectura de cámara reciente no corrige el bloque con techo.
-  const lect = { bakio: { fecha: new Date().toISOString(), estimacion: 3.5, cociente: 1.4, marAbierto: 7.45, encuadre: "principal" } };
-  const conCam = aplicarCamarasASpots([bakio], lect);
-  assert.deepEqual(conCam[0].bloques[0].altura, bakio.bloques[0].altura);
+  const slugT = slugConTecho();
+  const castro = temporal(slugT, 6.15);
+  const { spots: revisados } = revisarVecinos([castro], { camaraDe: (slug) => slug });
+  assert.deepEqual(revisados[0].bloques[0].altura, castro.bloques[0].altura);
+  assert.equal(revisados[0].bloques[0].revisadoVecinos, undefined);
+  const lect = { [slugT]: { fecha: new Date().toISOString(), estimacion: 3.5, cociente: 1.4, marAbierto: 6.15, encuadre: "principal" } };
+  const conCam = aplicarCamarasASpots([castro], lect);
+  assert.deepEqual(conCam[0].bloques[0].altura, castro.bloques[0].altura);
   assert.equal(conCam[0].bloques[0].fuenteAltura, undefined);
-  // El examen diario de la ola no examina (ni castiga) a la cámara por el techo.
-  assert.deepEqual(capturas({ spots: [bakio] }), []);
+  assert.deepEqual(capturas({ spots: [castro] }), []);
 });

@@ -1,12 +1,12 @@
 {
-  "ultima": "2026-12-05",
-  "truco": 0,
+  "ultima": "2027-01-02",
+  "truco": 1,
   "spots": [
-    "comillas",
-    "suances",
-    "mutriku",
-    "laredo"
+    "cangas",
+    "mundaka",
+    "baiona",
+    "vinaros"
   ],
-  "motivo": "primera pieza de la serie",
-  "en": "2026-12-04T17:14:28.185Z"
+  "motivo": "28 días desde la anterior (cada 28)",
+  "en": "2027-01-01T17:15:20.235Z"
 }

@@ -255,6 +255,16 @@ export function aplicarCamarasASpots(spots, lecturas, ahoraMs = Date.now(), susp
       // orilla calculada con un coeficiente que no vale para este mar; el
       // bloque se queda con el mar abierto.
       if (!b.altura || b.orillaFiable === false) return b;
+      // Modelo físico (2027-01-01, etapa 2; Mikel: «la visión de la ola debe
+      // ser un double check»): la lectura de la cámara NO sustituye a la
+      // física; queda al lado como contraste (lo visto frente a lo previsto)
+      // y entra en el cierre bidireccional del robot aprender-ola-rompiente.
+      if (b.fuenteOrilla === "fisica") {
+        if (!(fuente.propia && i === iCerca && dMin <= 2)) return b;
+        const prev = (b.altura[0] + b.altura[1]) / 2;
+        const banda = Array.isArray(b.orillaBanda) ? b.orillaBanda : null;
+        return { ...b, contrasteCamara: { visto: +estimacionUsada.toFixed(2), previsto: +prev.toFixed(2), dentroDeBanda: banda ? estimacionUsada >= banda[0] && estimacionUsada <= banda[1] : null, pocoSegura: !!dudosa } };
+      }
       if (fuente.propia && i === iCerca && dMin <= 2) {
         const centroModelo = (b.altura[0] + b.altura[1]) / 2;
         // Dudosa por debajo del modelo: se queda el modelo (ver arriba).

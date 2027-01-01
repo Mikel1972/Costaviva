@@ -1,43 +1,41 @@
 {
- "actualizado": "2027-01-01T12:40:12.490Z",
+ "actualizado": "2027-01-01T22:38:03.860Z",
  "dias": 7,
  "repetidos": [
   {
-   "clave": "zarautz",
-   "alto": 0,
-   "bajo": 5,
+   "clave": "hondarribia",
+   "alto": 5,
+   "bajo": 6,
    "spots": [
-    "zarautz"
+    "hondarribia"
    ]
   },
   {
-   "clave": "hondarribia",
-   "alto": 7,
+   "clave": "donostia",
+   "alto": 8,
    "bajo": 0,
    "spots": [
-    "hondarribia"
+    "donostia"
+   ]
+  },
+  {
+   "clave": "orio",
+   "alto": 8,
+   "bajo": 0,
+   "spots": [
+    "orio"
+   ]
+  },
+  {
+   "clave": "castrourdiales",
+   "alto": 0,
+   "bajo": 3,
+   "spots": [
+    "castrourdiales"
    ]
   }
  ],
  "avisos": [
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "alto",
-   "horaISO": "2026-12-26T00:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-12-25T18:39:08.458Z"
-  },
-  {
-   "slug": "castrourdiales",
-   "camara": "castrourdiales",
-   "tipo": "alto",
-   "horaISO": "2026-12-26T03:00",
-   "antes": 0.6,
-   "referencia": 0.5,
-   "visto": "2026-12-25T21:37:48.304Z"
-  },
   {
    "slug": "castrourdiales",
    "camara": "castrourdiales",
@@ -901,6 +899,249 @@
    "antes": 0.9,
    "referencia": 0.6,
    "visto": "2027-01-01T12:40:12.490Z"
+  },
+  {
+   "slug": "zarautz",
+   "camara": "zarautz",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 1,
+   "referencia": null,
+   "visto": "2027-01-01T13:10:11.403Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 1.2,
+   "referencia": 1,
+   "visto": "2027-01-01T13:32:35.695Z"
+  },
+  {
+   "slug": "ondarroa",
+   "camara": "mutriku",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.5,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.5,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 3.3,
+   "referencia": 2.6,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 3.1,
+   "referencia": 2.6,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T00:00",
+   "antes": 2.8,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 2.6,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 2.4,
+   "referencia": 2.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T12:00",
+   "antes": 2,
+   "referencia": 1.4,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T15:00",
+   "antes": 2.2,
+   "referencia": 1.5,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-01T21:00",
+   "antes": 2.2,
+   "referencia": 1.4,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T00:00",
+   "antes": 2.1,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 1.9,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 1.7,
+   "referencia": 1.2,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 1.6,
+   "referencia": 1,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "donostia",
+   "camara": "donostia",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T12:00",
+   "antes": 1.6,
+   "referencia": 0.9,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-01T18:00",
+   "antes": 0.7,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T00:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T03:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T06:00",
+   "antes": 0.6,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T12:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 2.1,
+   "referencia": 1.9,
+   "visto": "2027-01-01T14:39:41.960Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2027-01-01T14:39:41.960Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T15:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2027-01-01T15:39:56.492Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T18:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2027-01-01T18:37:56.744Z"
+  },
+  {
+   "slug": "castrourdiales",
+   "camara": "castrourdiales",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T21:00",
+   "antes": 0.4,
+   "referencia": null,
+   "visto": "2027-01-01T21:37:57.697Z"
   }
  ]
 }

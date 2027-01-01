@@ -415,6 +415,9 @@ async function archivarPrevisionDia(ahora = Date.now()) {
       const h = lista[i]?.hourly, sp = spots[i];
       if (!h?.time) return;
       const orilla = new Array(72).fill(null);
+      // Mar de fuera previsto (2027-01-01): con él se puntúa la previsión por
+      // plazo del modelo físico frente a la tradicional (aprender-ola-rompiente).
+      const hsF = new Array(72).fill(null), tF = new Array(72).fill(null), dF = new Array(72).fill(null);
       h.time.forEach((t, j) => {
         const k = Math.round((Date.parse(`${t}:00Z`) - desde) / 3600e3);
         const hs = h.wave_height?.[j];
@@ -423,8 +426,11 @@ async function archivarPrevisionDia(ahora = Date.now()) {
         const ap = coefCostaDe(COEF_COSTA, id, hsC, h.wave_period?.[j] ?? null);
         const coef = ap ? ap.coef : CAMARAS_OLEAJE[id].expuesta ? 1 : coeficienteAbrigo(sp.slug, h.wave_direction?.[j] ?? null);
         orilla[k] = +(hsC * coef).toFixed(2);
+        hsF[k] = +hs.toFixed(2);
+        if (Number.isFinite(h.wave_period?.[j])) tF[k] = +h.wave_period[j].toFixed(1);
+        if (Number.isFinite(h.wave_direction?.[j])) dF[k] = Math.round(h.wave_direction[j]);
       });
-      camaras[id] = { spot: sp.slug, orilla };
+      camaras[id] = { spot: sp.slug, orilla, hs: hsF, periodo: tF, dir: dF };
     });
   }
   mkdirSync(DIR_PRONOSTICOS, { recursive: true });

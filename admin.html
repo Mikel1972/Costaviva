@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Administración — Costaviva</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -14,7 +15,7 @@
 <link rel="stylesheet" href="/assets/css/costaviva.css">
 <link rel="stylesheet" href="/assets/css/pantalla-inicio.css">
 <!-- Leaflet (el mismo de index.html) para el mapa del planificador. -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4/leaflet.min.css" />
 <style>
   * { box-sizing: border-box; }
   body {
@@ -196,7 +197,7 @@
   .fin-prueba-tabla th:first-child, .fin-prueba-tabla td:first-child { text-align: left; }
 </style>
 <script src="/assets/js/errores-navegador.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/assets/vendor/leaflet-1.9.4/leaflet.min.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
@@ -502,8 +503,9 @@
   Esta página no es para ti — vuelve al <a href="/">mapa</a>.
 </div>
 
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { COLUMNAS, filasTabla, textoPct } from "/assets/js/metricas-captacion.js";
 import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 import * as MatrizMapa from "/assets/js/matriz-mapa.js";
@@ -533,6 +535,26 @@ const { data: sesionInicial } = await supabase.auth.getSession();
 if (!sesionInicial.session) {
   window.location.href = "/login.html";
   throw new Error("sin sesión");
+}
+
+// Solo el administrador (2027-01-01, Mikel: «solo soy yo. Asegúrate que no le
+// aparece a nadie»). Antes de pedir nada más, es_admin() con el JWT: quien no
+// lo es vuelve a la portada sin que la página pida ninguna otra RPC ni
+// Function. Es solo para no enseñarla: la seguridad está en el servidor
+// (cada admin_* y /admin-* comprueban es_admin() con el token). Si la RPC
+// falla (red), no se redirige al admin a ciegas: mensaje y nada más.
+// La espera infinita detiene el módulo sin lanzar un error (errores.js).
+{
+  let esAdm = null;
+  try {
+    const { data, error } = await supabase.rpc("es_admin");
+    esAdm = error ? null : data === true;
+  } catch (e) { esAdm = null; }
+  if (esAdm !== true) {
+    if (esAdm === false) window.location.replace("/");
+    else { window.quitarPantallaInicio(); document.getElementById("zonaNoAdmin").style.display = "block"; }
+    await new Promise(() => {});
+  }
 }
 
 // Paywall (2026-09-15): por consistencia con el resto de páginas,

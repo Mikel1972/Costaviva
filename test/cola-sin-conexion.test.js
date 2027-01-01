@@ -48,7 +48,8 @@ test("el service worker solo guarda el diario y sus ficheros, y va primero a la 
   const g = (u) => runInNewContext(`seGuarda(${JSON.stringify(u)})`, ctx);
   assert.equal(g("https://costaviva.org/diario"), true);
   assert.equal(g("https://costaviva.org/assets/js/regiones.js"), true);
-  assert.equal(g("https://esm.sh/@supabase/supabase-js@2"), true);
+  assert.equal(g("https://costaviva.org/assets/vendor/supabase-js-2.121.0/supabase.esm.js"), true);
+  assert.equal(g("https://esm.sh/@supabase/supabase-js@2"), false, "supabase-js ya no viene de esm.sh");
   assert.equal(g("https://costaviva.org/"), false);
   assert.equal(g("https://costaviva.org/meteo/marine?x=1"), false);
   assert.equal(g("https://imncbmizxkorotpeisic.supabase.co/rest/v1/capturas"), false);

@@ -18,8 +18,9 @@ name: Informe diario
 # añadió a ROBOT.md en las últimas 24h y pide a Claude Code que lo
 # sintetice. Todo se añade como una fila nueva al mismo Issue "Informe
 # diario" de siempre (uno que crece con el tiempo, no uno nuevo cada
-# día) — GitHub ya avisa por email de la actividad en Issues que sigues,
-# y además se manda un email real aparte (ver el paso final del job).
+# día). Desde el 2027-01-01 (Mikel) YA NO se manda por email: el cuadro
+# de mando en tiempo real lo sustituye; el informe queda en el Issue (se
+# edita su cuerpo, sin notificaciones) y en el resumen de la ejecución.
 #
 # ACTUALIZADO 2026-09-20 (pedido explícito del usuario): tras notar que
 # le llegaba "el informe" varias veces al día, se quitó la publicación
@@ -44,7 +45,7 @@ name: Informe diario
 # robot-buscador-fuentes.yml) para el paso de síntesis — si falta o no
 # tiene crédito, ese paso avisa con ::warning:: y el resto del informe (los
 # chequeos deterministas) se publica igual. Cualquier otro fallo de la
-# síntesis deja el job en rojo, pero el Issue y el email salen igual
+# síntesis deja el job en rojo, pero el Issue sale igual
 # (if: !cancelled(), 2026-10-07).
 
 on:
@@ -299,11 +300,13 @@ jobs:
         continue-on-error: true
         # Si falla, queda rastro: ::warning:: en el paso final "Avisar de pasos fallidos" (comun P4).
 
-      - name: Search Console -- por país (Nueva Zelanda, España, Portugal), solo email
+      - name: Search Console -- por país (Nueva Zelanda, España, Portugal), privado
         # Añadido 2026-12-02 (Mikel): clics, impresiones, CTR y posición de
         # cada mercado, 7 días cerrados frente a los 7 anteriores, y top 3
         # de búsquedas y páginas de Nueva Zelanda. Escribe en un fichero, no
-        # en el log ni en el Issue (repo público): solo lo añade el email.
+        # en el log ni en el Issue (repo público). Iba solo en el email, que
+        # se quitó el 2027-01-01: hoy no se publica en ningún sitio público;
+        # queda en $RUNNER_TEMP para el cuadro de mando privado.
         # Lógica en scripts/seo/informe-paises.mjs (+ -lib, con tests).
         id: paises
         if: steps.auth_google.outcome == 'success'
@@ -676,16 +679,14 @@ jobs:
           # Desde 2026-11-23 todos los días (Mikel: «que incluya toda la
           # información» en el email diario); antes, solo los lunes.
           set +e
-          TEXTO=$(node scripts/captacion/informe-captacion.mjs)
+          # PRIVADO desde el 2027-01-01 (Mikel): altas, amigos que pagan y
+          # retención dicen cuántos usuarios hay. Ni al log ni al Issue (los
+          # dos son públicos): solo al artefacto privado «informe-privado».
+          mkdir -p "$RUNNER_TEMP/informe-privado"
+          node scripts/captacion/informe-captacion.mjs > "$RUNNER_TEMP/informe-privado/captacion.md"
           CODIGO=$?
           set -e
-          if [ "$CODIGO" -ne 0 ]; then echo "::warning::Captación: no se pudieron leer las métricas (ver el texto del informe)."; fi
-          echo "$TEXTO"
-          {
-            echo "resultado<<FIN_CAPTACION"
-            echo "$TEXTO"
-            echo "FIN_CAPTACION"
-          } >> "$GITHUB_OUTPUT"
+          if [ "$CODIGO" -ne 0 ]; then echo "::warning::Captación: no se pudieron leer las métricas (ver el artefacto informe-privado)."; fi
           exit "$CODIGO"
 
       - name: Tarjetas de otra zona (diario)
@@ -698,16 +699,39 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set +e
-          TEXTO=$(node scripts/precios/informe-zonas-tarjeta.mjs)
+          # PRIVADO desde el 2027-01-01 (Mikel): los recuentos por zona suman
+          # el número de suscriptores. Solo al artefacto «informe-privado».
+          mkdir -p "$RUNNER_TEMP/informe-privado"
+          node scripts/precios/informe-zonas-tarjeta.mjs > "$RUNNER_TEMP/informe-privado/zonas-tarjeta.md"
           CODIGO=$?
           set -e
-          echo "$TEXTO"
-          {
-            echo "resultado<<FIN_ZONAS_TARJETA"
-            echo "$TEXTO"
-            echo "FIN_ZONAS_TARJETA"
-          } >> "$GITHUB_OUTPUT"
           exit "$CODIGO"
+
+      - name: Cifrar lo privado (captación y zonas)
+        # Los artefactos de un repo PÚBLICO los puede descargar cualquiera con
+        # cuenta de GitHub: van cifrados con COPIA_BD_CLAVE, igual que
+        # copia-bd.yml (gpg AES256). Sin la clave no se guarda nada en claro.
+        if: always()
+        env:
+          COPIA_BD_CLAVE: ${{ secrets.COPIA_BD_CLAVE }}
+        run: |
+          D="$RUNNER_TEMP/informe-privado"
+          if [ ! -d "$D" ]; then echo "Nada privado que guardar."; exit 0; fi
+          if [ "${#COPIA_BD_CLAVE}" -lt 20 ]; then echo "::warning::Falta COPIA_BD_CLAVE: la captación y las zonas de tarjeta de hoy no se guardan."; rm -rf "$D"; exit 0; fi
+          tar -C "$D" -czf "$RUNNER_TEMP/informe-privado.tar.gz" .
+          printf '%s' "$COPIA_BD_CLAVE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/informe-privado.tar.gz.gpg" "$RUNNER_TEMP/informe-privado.tar.gz"
+          rm -rf "$D" "$RUNNER_TEMP/informe-privado.tar.gz"
+
+      - name: Guardar lo privado cifrado (90 días)
+        # Para abrirlo: gpg -d informe-privado.tar.gz.gpg | tar -xz
+        if: always() && hashFiles(format('{0}/informe-privado.tar.gz.gpg', runner.temp)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-privado
+          path: ${{ runner.temp }}/informe-privado.tar.gz.gpg
+          retention-days: 90
+          compression-level: 0
 
       - name: Cobro y precios (semanal, los lunes)
         # Añadido 2026-10-11 (cobro activo sin alta fiscal, decisión de
@@ -787,7 +811,7 @@ jobs:
             exit 0
           fi
           mkdir -p /tmp/sesion-informe && cd /tmp/sesion-informe
-          claude -p "Eres el redactor del informe diario de Costaviva (repo Costaviva). Tienes en /tmp/robot-ultimas-24h.txt todo lo que se añadió a ROBOT.md en las últimas 24 horas (mezcla de la rutina de calibración nocturna, las pasadas del robot buscador de fuentes — desde el 2026-09-28 es una rutina en la nube, una pasada al día con un área distinta cada día — cámaras, mareas/oleaje, corrientes, presión, caudal de ríos, buenas prácticas de otras apps, migración/cría de especies, estudios institucionales tipo DIGIPESCA —, el robot de experiencia de usuario y, los sábados, el robot de patrones de uso; estos dos últimos ya NO publican nada por su cuenta desde el 2026-09-20, así que esta síntesis es la única vía por la que sus hallazgos llegan al dueño del proyecto — no los omitas). Léelo con Read y escribe un informe en español, sin jerga, para el dueño del proyecto (no técnico en detalle), estructurado EXACTAMENTE con estos 4 encabezados markdown, en este orden: (1) '## 🛠 Trabajo interno (calibración y datos)' seguido de 2-4 frases resumiendo qué hizo la calibración nocturna y las pasadas de datos en tiempo real (cámaras/mareas/corrientes/presión/caudal) de las últimas 24h — solo lo que pasó, sin repetir cifras que ya vienen aparte en el informe (SOS, salud de endpoints); dentro de esta sección incluye SIEMPRE una línea aparte empezando por '**Cámaras nuevas encontradas:**' con el número exacto de cámaras nuevas que el robot buscador de fuentes propuso o encontró en las últimas 24h (0 si no hubo ninguna esa pasada), y justo debajo otra línea empezando por '**Términos de búsqueda:**' mencionando qué términos de búsqueda de webcams (el diccionario de tipos de entidad -- surf/ayuntamiento/pesca/puerto/cofradía/etc, ver $GITHUB_WORKSPACE/ROBOT_REGLAS.md, solo con grep) se probaron hoy y en qué población/zona, si el fichero lo indica, y si alguno resultó productivo por primera vez o si algún tipo de entidad nuevo (no listado todavía en el diccionario) apareció como dueño de una cámara nueva -- si el fichero no menciona nada de esto hoy, dilo explícitamente en vez de inventarlo; (2) '## 🧪 Experiencia de usuario y patrones de uso' con una línea aparte empezando por '**Robot de experiencia de usuario:**' resumiendo en 2-4 frases qué probó ese robot (desde el 2026-09-28 corre solo los lunes: el resto de días di explícitamente 'no le tocaba pasar hoy' salvo que el fichero traiga una entrada suya) y, MUY IMPORTANTE, si encontró algún bug/hallazgo real cópialo con el mismo nivel de detalle y valores concretos que use ROBOT.md — nunca lo diluyas a una frase vaga tipo 'todo bien' si hay un hallazgo real detrás, y si no encontró nada raro dilo así de claro; y, solo si el fichero trae una entrada del robot de patrones de uso de esta semana (corre solo los sábados, así que entre semana toca decir explícitamente 'no le tocaba pasar esta semana' salvo que hoy sea sábado o domingo justo después), otra línea aparte empezando por '**Robot de patrones de uso:**' con sus propuestas concretas (con los números reales que haya usado para justificarlas) o 'sin propuestas esta semana' si no tuvo ninguna; (3) '## 🔎 Trabajo externo (investigación de contenido)' con 1-2 frases sobre buenas prácticas de otras apps y estudios institucionales de las últimas 24h, y después una línea aparte empezando por '**Robot de especies:**' resumiendo específicamente la pasada de migración/cría de especies (esa pasada solo corre los jueves, así que la mayoría de días toca decir explícitamente 'no le tocaba pasar hoy' en vez de inventar que no hubo novedades) — qué se investigó, si se propuso algo o si no hubo novedades esa vez; (4) '## 🆕 Nuevas fuentes encontradas, pendientes de validar' seguido, para CADA fuente de datos nueva (no ya integrada) que aparezca mencionada en el fichero, de un sub-apartado con el nombre de la fuente, 2-3 frases de resumen de qué es y qué aportaría, y tu propia opinión honesta y breve sobre si los datos parecen sólidos/utilizables para Costaviva o si tienes dudas (cobertura geográfica limitada, fuente sin verificar del todo, requeriría más trabajo, etc) — si no se encontró ninguna fuente nueva en las últimas 24h, escribe solo 'Ninguna fuente nueva en las últimas 24h.' bajo ese encabezado, nada más. Reglas: nunca inventes nada que no esté en el fichero — si el fichero está vacío o no tiene información útil, dilo explícitamente en cada sección en vez de rellenar con generalidades. Sé conciso, no reescribas ROBOT.md entero. Guarda el resultado en /tmp/informe-sintesis.txt (usa Write), nada más — no toques ningún otro fichero del repo, no hagas commits." \
+          claude -p "Eres el redactor del informe diario de Costaviva (repo Costaviva). Tienes en /tmp/robot-ultimas-24h.txt todo lo que se añadió a ROBOT.md en las últimas 24 horas (mezcla de la rutina de calibración nocturna, las pasadas del robot buscador de fuentes — desde el 2026-09-28 es una rutina en la nube, una pasada al día con un área distinta cada día — cámaras, mareas/oleaje, corrientes, presión, caudal de ríos, buenas prácticas de otras apps, migración/cría de especies, estudios institucionales tipo DIGIPESCA —, el robot de experiencia de usuario y, los sábados, el robot de patrones de uso; estos dos últimos ya NO publican nada por su cuenta desde el 2026-09-20, así que esta síntesis es la única vía por la que sus hallazgos llegan al dueño del proyecto — no los omitas). Léelo con Read y escribe un informe en español, sin jerga, para el dueño del proyecto (no técnico en detalle), estructurado EXACTAMENTE con estos 4 encabezados markdown, en este orden: (1) '## 🛠 Trabajo interno (calibración y datos)' seguido de 2-4 frases resumiendo qué hizo la calibración nocturna y las pasadas de datos en tiempo real (cámaras/mareas/corrientes/presión/caudal) de las últimas 24h — solo lo que pasó, sin repetir cifras que ya vienen aparte en el informe (SOS, salud de endpoints); dentro de esta sección incluye SIEMPRE una línea aparte empezando por '**Cámaras nuevas encontradas:**' con el número exacto de cámaras nuevas que el robot buscador de fuentes propuso o encontró en las últimas 24h (0 si no hubo ninguna esa pasada), y justo debajo otra línea empezando por '**Términos de búsqueda:**' mencionando qué términos de búsqueda de webcams (el diccionario de tipos de entidad -- surf/ayuntamiento/pesca/puerto/cofradía/etc, ver $GITHUB_WORKSPACE/ROBOT_REGLAS.md, solo con grep) se probaron hoy y en qué población/zona, si el fichero lo indica, y si alguno resultó productivo por primera vez o si algún tipo de entidad nuevo (no listado todavía en el diccionario) apareció como dueño de una cámara nueva -- si el fichero no menciona nada de esto hoy, dilo explícitamente en vez de inventarlo; (2) '## 🧪 Experiencia de usuario y patrones de uso' con una línea aparte empezando por '**Robot de experiencia de usuario:**' resumiendo en 2-4 frases qué probó ese robot (desde el 2026-09-28 corre solo los lunes: el resto de días di explícitamente 'no le tocaba pasar hoy' salvo que el fichero traiga una entrada suya) y, MUY IMPORTANTE, si encontró algún bug/hallazgo real cópialo con el mismo nivel de detalle y valores concretos que use ROBOT.md — nunca lo diluyas a una frase vaga tipo 'todo bien' si hay un hallazgo real detrás, y si no encontró nada raro dilo así de claro; y, solo si el fichero trae una entrada del robot de patrones de uso de esta semana (corre solo los sábados, así que entre semana toca decir explícitamente 'no le tocaba pasar esta semana' salvo que hoy sea sábado o domingo justo después), otra línea aparte empezando por '**Robot de patrones de uso:**' con sus propuestas concretas o 'sin propuestas esta semana' si no tuvo ninguna — PRIVACIDAD (Mikel, 2027-01-01): este informe es público, así que NUNCA copies cuántos usuarios, perfiles, altas, activos o suscriptores hay ni cuántas personas usan algo (ni porcentajes sobre usuarios), aunque vengan en el fichero; (3) '## 🔎 Trabajo externo (investigación de contenido)' con 1-2 frases sobre buenas prácticas de otras apps y estudios institucionales de las últimas 24h, y después una línea aparte empezando por '**Robot de especies:**' resumiendo específicamente la pasada de migración/cría de especies (esa pasada solo corre los jueves, así que la mayoría de días toca decir explícitamente 'no le tocaba pasar hoy' en vez de inventar que no hubo novedades) — qué se investigó, si se propuso algo o si no hubo novedades esa vez; (4) '## 🆕 Nuevas fuentes encontradas, pendientes de validar' seguido, para CADA fuente de datos nueva (no ya integrada) que aparezca mencionada en el fichero, de un sub-apartado con el nombre de la fuente, 2-3 frases de resumen de qué es y qué aportaría, y tu propia opinión honesta y breve sobre si los datos parecen sólidos/utilizables para Costaviva o si tienes dudas (cobertura geográfica limitada, fuente sin verificar del todo, requeriría más trabajo, etc) — si no se encontró ninguna fuente nueva en las últimas 24h, escribe solo 'Ninguna fuente nueva en las últimas 24h.' bajo ese encabezado, nada más. Reglas: nunca inventes nada que no esté en el fichero — si el fichero está vacío o no tiene información útil, dilo explícitamente en cada sección en vez de rellenar con generalidades. Sé conciso, no reescribas ROBOT.md entero. Guarda el resultado en /tmp/informe-sintesis.txt (usa Write), nada más — no toques ningún otro fichero del repo, no hagas commits." \
             --dangerously-skip-permissions \
             --model claude-sonnet-5 \
             --max-turns 8 \
@@ -906,8 +930,9 @@ jobs:
               `${{ steps.indexacion.outputs.resultado || '  - No se pudo consultar esta pasada (ver el paso de autenticación con Google).' }}`,
               `- Marketing (Instagram):`,
               `${{ steps.marketing.outputs.resultado }}`,
-              ...(`${{ steps.captacion.outputs.resultado }}`.trim() ? [`- Captación (semanas):`, `${{ steps.captacion.outputs.resultado }}`] : []),
-              ...(`${{ steps.zonas_tarjeta.outputs.resultado }}`.trim() ? [`- Tarjetas de otra zona (y uso desde otra zona):`, `${{ steps.zonas_tarjeta.outputs.resultado }}`] : []),
+              // Captación y tarjetas de otra zona: PRIVADAS desde el 2027-01-01
+              // (dicen cuántos usuarios y suscriptores hay); artefacto cifrado.
+              `- Captación y tarjetas de otra zona: privadas (artefacto cifrado «informe-privado» de la ejecución y cuadro de mando).`,
               ...(`${{ steps.cobro.outputs.resultado }}`.trim() ? [`- Cobro y precios (semanal):`, `${{ steps.cobro.outputs.resultado }}`] : []),
               lineaKpi,
               "",
@@ -930,35 +955,25 @@ jobs:
               });
             }
 
-            // Se manda también por email (ver el paso siguiente) además de
-            // quedar en el Issue — el Issue solo avisa por email si el
-            // usuario está "Watching" ese repo/Issue en GitHub, cosa que no
-            // se puede garantizar ni activar desde aquí.
-            core.setOutput("texto_email", fila);
+            // Desde 2027-01-01 ya no se manda por email (Mikel): va al
+            // resumen de la ejecución en el paso siguiente.
+            core.setOutput("texto_informe", fila);
 
-      - name: Mandar también por email (Resend, vía functions/informe-diario-email.js)
-        # Añadido 2026-09-19 — hallazgo real: en Pólizas.ai este informe
-        # llega solo porque se manda por email de verdad (avisar.js/Resend),
-        # no por depender de las notificaciones de GitHub. El Issue de
-        # arriba se queda como histórico, pero esto es lo que garantiza que
-        # de verdad llegue cada día sin que el usuario tenga que configurar
-        # nada en GitHub. Es el último paso que hace algo, así que un fallo
-        # aquí ya no tumba el resto del informe (que quedó en el Issue); sin
-        # continue-on-error desde 2026-10-07 para que un email que no llega
-        # se vea en rojo (comun P4).
-        id: email
+      - name: Dejar el informe en el resumen de la ejecución (sin email)
+        # 2027-01-01, Mikel: el email diario ya no hace falta (lo sustituye el
+        # cuadro de mando en tiempo real). Se quitó el paso que lo mandaba;
+        # los datos siguen en el Issue "Informe diario" (se edita el cuerpo,
+        # lo que NO manda notificaciones) y aquí, en el resumen de la
+        # ejecución. Lo privado que solo iba en el email (por país, altas,
+        # buzón, fin de prueba, errores del navegador) NO se publica aquí:
+        # el repo es público. functions/informe-diario-email.js sigue
+        # existiendo (con X-Cron-Secret) por si el cuadro de mando lo quiere.
+        # Los avisos de cuando algo se rompe (vigías, alarmas) no cambian.
         if: ${{ !cancelled() && steps.publicar.outcome == 'success' }}
         env:
-          TEXTO: ${{ steps.publicar.outputs.texto_email }}
-          CRON_SECRET: ${{ secrets.PRESION_CRON_SECRET }}
+          TEXTO: ${{ steps.publicar.outputs.texto_informe }}
         run: |
-          # El bloque por país (paso "paises") va solo aquí, leído del fichero.
-          node -e 'const fs=require("fs");let p="";try{p=fs.readFileSync(process.env.RUNNER_TEMP+"/informe-paises.txt","utf8")}catch{};process.stdout.write(JSON.stringify({texto: process.env.TEXTO+(p?"\n"+p:"")}))' > /tmp/informe-email.json
-          curl -sS -X POST "https://costaviva.org/informe-diario-email" \
-            -H "X-Cron-Secret: $CRON_SECRET" \
-            -H "Content-Type: application/json" \
-            --fail-with-body \
-            --data-binary @/tmp/informe-email.json
+          { echo "## Informe diario"; echo; printf '%s\n' "$TEXTO"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Avisar de pasos fallidos
         # Los pasos de datos llevan continue-on-error para que uno roto no

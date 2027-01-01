@@ -33,6 +33,11 @@ jobs:
           node-version: "20"
       - name: Calcular el aviso de temporal
         run: node scripts/temporal/calcular-aviso.mjs /tmp/aviso-temporal
+      # Avisos costeros oficiales (Meteoalarm) como INDICIO para la ola en la
+      # orilla (functions/_lib/indicios-costa.js); si falla, el resto sigue.
+      - name: Avisos costeros (Meteoalarm)
+        continue-on-error: true
+        run: node scripts/oleaje-reglas/indicios.mjs /tmp/aviso-temporal
       - name: Subir a Supabase Storage (bucket fuentes-gratuitas)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

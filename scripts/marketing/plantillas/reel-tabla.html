@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reel tabla Costaviva</title>
+<!-- Reel «¿Mapa o tabla?» (2026-12-09, reel-tabla.mjs). 8 s, 1080x1920.
+     Lo de dentro de la tarjeta es la /tabla DE VERDAD (capturas de
+     tabla.html con datos de ejemplo, reel-tabla-captura.mjs), una por
+     fotograma mientras se desplaza por las horas; aquí solo se encuadra,
+     se hace zoom y se pone el texto. Aspecto «Azulejo atlántico» de la app
+     (cobalto, ocre, Fraunces + Atkinson Hyperlegible, assets/fonts).
+       0-1,5 s  gancho: la tabla ya moviéndose + «¿Mapa o tabla?» (sin logo)
+       1,5-4 s  foco en índice, ola, viento y agua + «Todo, hora a hora, 7 días»
+       4-6 s    interruptor «Mapa | Tabla» + «Elige cómo verlo»
+       6-8 s    logo + «Prueba 14 días gratis» + costaviva.org
+     Zonas que tapa Instagram: arriba 250 px y abajo 350 px (nada de texto
+     ahí). Sin red. Todos los textos vienen de piezaTabla(). -->
+<style>
+  @font-face { font-family: "Fraunces"; src: url("../../../assets/fonts/Fraunces-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Fraunces"; src: url("../../../assets/fonts/Fraunces-latin-ext.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: "Atkinson"; src: url("../../../assets/fonts/Atkinson-700-latin.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Atkinson"; src: url("../../../assets/fonts/Atkinson-700-latin-ext.woff2") format("woff2"); font-weight: 700; unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: "Atkinson"; src: url("../../../assets/fonts/Atkinson-400-latin.woff2") format("woff2"); font-weight: 400; }
+  :root {
+    /* Tokens de assets/css/tokens.css (modo claro) */
+    --cromo: #0F2A8F; --cromo-2: #1C3DB5; --tinta: #0A1745; --ocre: #F2AE00; --sobre-ocre: #0A1745;
+    --fondo: #F6F8FE; --superficie-2: #E9EEFB; --linea: #C9D4F0; --linea-fuerte: #1B3FB0;
+    --nota-bueno: #35C97A; --nota-medio: #F7BE25; --nota-malo: #F7887B;
+    --f-titulo: "Fraunces", Georgia, serif; --f-texto: "Atkinson", sans-serif;
+    --emoji: "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--cromo); }
+  body { font-family: var(--f-texto); color: #fff; position: relative; }
+  /* Azulejo: rombos muy suaves que se deslizan (algo se mueve siempre). */
+  #azulejo { position: absolute; inset: -200px; opacity: .1;
+    background-image: radial-gradient(circle at 50% 50%, transparent 38%, #fff 39%, #fff 42%, transparent 43%),
+      linear-gradient(45deg, transparent 47%, #fff 48%, #fff 52%, transparent 53%), linear-gradient(-45deg, transparent 47%, #fff 48%, #fff 52%, transparent 53%);
+    background-size: 180px 180px; }
+  .emoji { font-family: var(--emoji); }
+
+  #nuevo { z-index: 5; position: absolute; top: 262px; left: 0; right: 0; text-align: center; }
+  #nuevo span { display: inline-block; padding: 8px 26px; border-radius: 999px; background: var(--ocre); color: var(--sobre-ocre); font-weight: 700; font-size: 38px; letter-spacing: 3px; }
+  .titulo { position: absolute; left: 50px; right: 50px; top: 330px; text-align: center; font-family: var(--f-titulo); font-weight: 900; line-height: 1.02; letter-spacing: -2px; text-shadow: 0 6px 30px rgba(4,12,50,.55); }
+  .titulo { z-index: 5; }
+  .titulo em { font-style: normal; color: var(--ocre); }
+
+  #t1 { font-size: 150px; top: 330px; }
+  #t2 { font-size: 96px; top: 290px; }
+  #t3 { font-size: 96px; top: 290px; }
+  /* Banda de arriba: la tarjeta pasa por debajo cuando sube con el zoom. */
+  #banda { position: absolute; left: 0; right: 0; top: 0; height: 560px; z-index: 4; overflow: hidden; background: var(--cromo); box-shadow: 0 14px 30px rgba(2,8,40,.45); opacity: 0; }
+  #banda #azulejo2 { position: absolute; inset: -200px; opacity: .1; background: inherit; }
+
+  #tarjeta { position: absolute; left: 60px; top: 680px; width: 960px; border-radius: 36px; overflow: hidden; background: #fff;
+    box-shadow: 0 30px 80px rgba(2,8,40,.55), 0 0 0 6px rgba(255,255,255,.18); transform-origin: 0 0; }
+  #app { display: block; width: 960px; }
+  #mapa { position: absolute; inset: 0; background: #BFD0F5; }
+  #mapa svg { display: block; width: 100%; height: 100%; }
+  #foco { position: absolute; left: 0; width: 960px; border: 8px solid var(--ocre); border-radius: 14px; box-shadow: 0 0 0 3000px rgba(6,14,60,.55); opacity: 0; pointer-events: none; }
+  #ejemplo { position: absolute; top: 16px; right: 18px; padding: 8px 20px; border-radius: 999px; background: rgba(10,23,69,.88); color: #fff; font-weight: 700; font-size: 30px; }
+
+  #switch { z-index: 5; position: absolute; top: 520px; left: 110px; width: 860px; height: 130px; border-radius: 999px; background: rgba(4,12,50,.55); border: 4px solid rgba(255,255,255,.55); opacity: 0; }
+  #switch .perilla { position: absolute; top: 8px; left: 8px; width: 418px; height: 106px; border-radius: 999px; background: var(--ocre); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  #switch .op { position: absolute; top: 0; width: 50%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 56px; }
+  #switch .op.izq { left: 0; } #switch .op.der { right: 0; }
+  #switch .op.activa { color: var(--sobre-ocre); }
+  #toque { z-index: 6; position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 8px solid #fff; opacity: 0; }
+
+  #final { position: absolute; left: 0; right: 0; top: 470px; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; }
+  #logo { width: 280px; height: 280px; filter: drop-shadow(0 16px 40px rgba(0,0,0,.4)); }
+  #marca { margin-top: 30px; font-family: var(--f-titulo); font-weight: 900; font-size: 136px; letter-spacing: -3px; line-height: 1; }
+  #cta { margin-top: 70px; padding: 30px 60px; border-radius: 999px; background: var(--ocre); color: var(--sobre-ocre); font-weight: 700; font-size: 64px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  #web { margin-top: 46px; font-family: var(--f-titulo); font-weight: 800; font-size: 80px; }
+</style>
+</head>
+<body>
+<div id="azulejo"></div>
+<div id="banda"><div id="azulejo2"></div></div>
+<div id="nuevo"><span id="nuevoTxt"></span></div>
+<div class="titulo" id="t1"></div>
+<div class="titulo" id="t2"></div>
+<div class="titulo" id="t3"></div>
+
+<div id="switch">
+  <div class="perilla" id="perilla"></div>
+  <div class="op izq" id="opMapa"></div>
+  <div class="op der" id="opTabla"></div>
+</div>
+
+<div id="tarjeta">
+  <img id="app" alt="">
+  <div id="mapa"></div>
+  <div id="foco"></div>
+  <div id="ejemplo"></div>
+</div>
+<div id="toque"></div>
+
+<div id="final">
+  <svg id="logo" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="#FFFFFF" stroke="#0F2A8F" stroke-width="2"/>
+    <path d="M9 17c4-6.5 14-6.5 19 0-5 6.5-15 6.5-19 0z" fill="#0F2A8F"/>
+    <path d="M27.5 17l6-4.5v9z" fill="#0F2A8F"/>
+    <circle cx="13.5" cy="16" r="1.4" fill="#F2AE00"/>
+    <path d="M5 28c3.5-3.2 6.5-3.2 10 0s6.5 3.2 10 0 6.5-3.2 10 0" fill="none" stroke="#0F2A8F" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div id="marca">Costaviva</div>
+  <div id="cta"></div>
+  <div id="web"></div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const suave = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3));
+  const enSale = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const rebote = (x) => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // *palabra* = resaltada en ocre.
+  const marcado = (t) => esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  const entra = (t, t0, d = 0.35) => suave((t - t0) / d);
+  const salta = (t, t0, d = 0.45) => rebote((t - t0) / d);
+  const mezcla = (a, b, x) => a + (b - a) * x;
+  let D = null, S = 1;
+
+  // d: piezaTabla() de reel-tabla.mjs
+  window.preparar = (d) => {
+    D = d;
+    document.documentElement.lang = d.idioma;
+    $("nuevoTxt").textContent = d.textos.nuevo;
+    $("t1").innerHTML = `<span>${marcado(d.textos.gancho)}</span>`;
+    $("t2").innerHTML = `<span>${marcado(d.textos.filas)}</span>`;
+    $("t3").innerHTML = `<span>${marcado(d.textos.elige)}</span>`;
+    $("opMapa").innerHTML = `<span class="emoji">🗺️</span>${esc(d.textos.mapa)}`;
+    $("opTabla").innerHTML = `<span class="emoji">📋</span>${esc(d.textos.tabla)}`;
+    // Cada título en 2 líneas como mucho: si no cabe, letra más pequeña.
+    for (const id of ["t1", "t2", "t3"]) {
+      const el = $(id);
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      while (el.offsetHeight > px * 1.02 * 2 + 4 && px > 60) { px -= 4; el.style.fontSize = `${px}px`; }
+    }
+    $("ejemplo").textContent = d.textos.ejemplo;
+    $("cta").textContent = d.textos.cta;
+    $("web").textContent = d.textos.web;
+    S = 960 / d.medidas.movil.width;
+    $("tarjeta").style.height = `${Math.round(d.medidas.clip.height * S)}px`;
+    $("mapa").innerHTML = d.mapa;
+  };
+
+  // Tiempos (s)
+  const HOOK = 1.5, FILAS = [1.65, 2.25, 2.85, 3.45], FIN_FILAS = 4.0, SW = [4.45, 5.25], FIN = 6.0;
+  window.fotograma = ({ t, captura }) => {
+    if (captura) $("app").src = captura;
+    $("azulejo").style.transform = `translate(${(t * 24) % 180}px, ${(t * 14) % 180}px)`;
+
+    // Títulos: entran con rebote y se van hacia arriba.
+    const titulo = (id, t0, t1) => {
+      const a = salta(t, t0, 0.45), b = entra(t, t1, 0.25);
+      const el = $(id);
+      el.style.opacity = Math.min(1, a * 1.6) * (1 - b);
+      el.style.transform = `translateY(${-40 * b}px) scale(${(0.7 + 0.3 * a)})`;
+    };
+    titulo("t1", 0, HOOK - 0.1);
+    titulo("t2", HOOK, FIN_FILAS - 0.15);
+    titulo("t3", FIN_FILAS, FIN - 0.2);
+    const n = salta(t, 0.15, 0.4), nf = entra(t, HOOK - 0.1, 0.25);
+    $("nuevo").style.opacity = Math.min(1, n * 1.5) * (1 - nf);
+    $("nuevo").style.transform = `scale(${0.6 + 0.4 * n})`;
+
+    // Tarjeta: desde el fotograma 1 ya está (y la tabla ya se mueve).
+    const tar = $("tarjeta");
+    const filas = D.medidas.filas;
+    const claves = D.filasClave.filter((k) => filas[k]);
+    const centro = (k) => (filas[k].y + filas[k].h / 2) * S;
+    let k = 1, ty = 0, tx = 0, foco = 0, fy = 0, fh = 0;
+    if (t >= HOOK - 0.1 && t < FIN_FILAS + 0.3) {
+      // Foco fila a fila con zoom.
+      const z = entra(t, HOOK - 0.1, 0.4) * (1 - entra(t, FIN_FILAS - 0.1, 0.35));
+      let i = 0; for (let j = 0; j < FILAS.length; j++) if (t >= FILAS[j]) i = j;
+      const sig = Math.min(i + 1, claves.length - 1);
+      const paso = i < FILAS.length - 1 ? enSale((t - FILAS[i + 1] + 0.22) / 0.22) : 0;
+      const a = claves[Math.min(i, claves.length - 1)], b = claves[sig];
+      const c = mezcla(centro(a), centro(b), paso);
+      k = 1 + 0.32 * z;
+      ty = (1090 - 680 - k * c) * z;
+      tx = -20 * z;
+      fy = mezcla(filas[a].y * S, filas[b].y * S, paso) - 4;
+      fh = mezcla(filas[a].h * S, filas[b].h * S, paso) + 8;
+      foco = entra(t, FILAS[0] - 0.1, 0.2) * (1 - entra(t, FIN_FILAS - 0.15, 0.2));
+    }
+    // La banda de arriba solo mientras la tarjeta sube (foco en las filas).
+    $("banda").style.opacity = entra(t, HOOK - 0.1, 0.2) * (1 - entra(t, FIN_FILAS - 0.1, 0.3));
+    $("azulejo2").style.transform = $("azulejo").style.transform;
+    $("azulejo2").style.backgroundImage = getComputedStyle($("azulejo")).backgroundImage;
+    $("azulejo2").style.backgroundSize = "180px 180px";
+    const va = entra(t, FIN - 0.1, 0.4);
+    const kk = k * (1 - 0.35 * va);
+    tar.style.transform = `translate(${tx + 170 * va}px, ${ty + 300 * va}px) scale(${kk})`;
+    tar.style.opacity = 1 - va;
+    $("foco").style.opacity = foco;
+    $("foco").style.top = `${fy}px`; $("foco").style.height = `${fh}px`;
+
+    // Interruptor Mapa | Tabla: empieza en Tabla, toque → Mapa, toque → Tabla.
+    const sw = $("switch");
+    const sa = salta(t, FIN_FILAS, 0.4) * (1 - va);
+    sw.style.opacity = Math.min(1, sa * 1.5); sw.style.transform = `scale(${0.8 + 0.2 * sa})`;
+    const aMapa = enSale((t - SW[0]) / 0.25) * (1 - enSale((t - SW[1]) / 0.25));
+    $("perilla").style.transform = `translateX(${418 * (1 - aMapa)}px)`;
+    $("opMapa").classList.toggle("activa", aMapa > 0.5);
+    $("opTabla").classList.toggle("activa", aMapa <= 0.5);
+    // El mapa entra desde la izquierda y se va por la izquierda.
+    $("mapa").style.transform = `translateX(${-100 * (1 - aMapa)}%)`;
+    $("mapa").style.visibility = aMapa > 0.001 ? "visible" : "hidden";
+    // Toque (un círculo que se abre) en la opción que se elige.
+    const toque = $("toque");
+    let tq = null;
+    for (const [i, t0] of SW.entries()) if (t >= t0 - 0.12 && t < t0 + 0.4) tq = { x: i === 0 ? 110 + 215 : 110 + 645, p: (t - t0 + 0.12) / 0.52 };
+    if (tq) {
+      toque.style.left = `${tq.x}px`; toque.style.top = `${520 + 65}px`;
+      toque.style.opacity = 0.9 * (1 - tq.p); toque.style.transform = `scale(${0.4 + 0.9 * tq.p})`;
+    } else toque.style.opacity = 0;
+
+    // Cierre
+    const fi = salta(t, FIN, 0.5);
+    $("final").style.opacity = Math.min(1, fi * 1.6);
+    $("logo").style.transform = `scale(${0.5 + 0.5 * fi}) rotate(${-8 * (1 - fi) + (t > FIN + 0.6 ? 3 * Math.sin((t - FIN) * 4) : 0)}deg)`;
+    const c = salta(t, FIN + 0.35, 0.45);
+    $("cta").style.opacity = Math.min(1, c * 1.6);
+    $("cta").style.transform = `scale(${(0.6 + 0.4 * c) * (1 + (t > FIN + 0.9 ? 0.04 * Math.sin((t - FIN - 0.9) * 6) : 0))})`;
+    const w = entra(t, FIN + 0.6, 0.35);
+    $("web").style.opacity = w; $("web").style.transform = `translateY(${(1 - w) * 30}px)`;
+  };
+</script>
+</body>
+</html>

@@ -35,10 +35,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <!-- Idiomas (2026-10-09): diccionarios y I18n.t(); en español no cambia nada. Ver assets/js/i18n.js. -->
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
 <script src="/assets/js/info-pop.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="mapa.titulo_pagina">Costaviva, pesca en tiempo real | Mareas y previsión marina</title>
 <meta name="description" content="Previsión marina en tiempo real: mareas, oleaje, viento y actividad de los peces para planificar tu salida de pesca en España y Portugal." />
 <link rel="canonical" href="https://costaviva.org/" />
@@ -84,23 +84,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Costaviva" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<!-- Mapa base vectorial (2026-10-08): MapLibre GL + el plugin oficial para
-     Leaflet, versiones fijas con SRI. Ver assets/js/mapa-base.js. -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.css" integrity="sha512-KIMsMWIdnoG9OwZa+oaIafmbDonqck1UCmq+/zcUi2aaZ97N9QE6TqpTM+n36EO40HGh64hU/375zxtjx7WTyQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.24.0/maplibre-gl.min.js" integrity="sha512-hoXlvOdSmh58mppUyZHZsscHkR/yXl6zLpTMTNwA6IZ61DpeaCNjosRu1WJ2DeIpkfW5MsJJ9H89zjV4IBGqRw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
+<!-- Librerías del mapa alojadas aquí (2027-01-01, pantalla en blanco con poca
+     cobertura): ver assets/js/librerias.js. Leaflet va al final del <body>,
+     antes del script del mapa; MapLibre GL (mapa base vectorial y 3D) y
+     hls.js (cámaras en vídeo) se piden al usarlos. Nada de aquí bloquea el
+     primer pintado con una librería grande ni con un CDN de fuera. -->
+<link rel="stylesheet" href="/assets/vendor/leaflet-1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous" />
+<script src="/assets/js/librerias.js"></script>
 <script src="/assets/js/mapa-base.js"></script>
 <script src="/assets/js/creditos-mapa.js"></script>
 <script src="/assets/js/tarjetas-mapa.js"></script>
 <script src="/assets/js/plegar-tarjeta.js"></script>
 <!-- Capa de viento estilo Windy (2026-09-19, pedido explícito del
      usuario) — partículas animadas sobre una rejilla u/v, sin más
-     dependencia que Leaflet (ya cargado arriba). cdnjs no aloja este
-     paquete, jsDelivr sí (permitido en el CDN de este proyecto). -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-velocity@2.1.4/dist/leaflet-velocity.min.css" />
-<script src="/assets/js/leaflet-velocity.js"></script>
+     dependencia que Leaflet. Su CSS, alojado aquí (2027-01-01); el script
+     (assets/js/leaflet-velocity.js) va con Leaflet al final del <body>. -->
+<link rel="stylesheet" href="/assets/vendor/leaflet-velocity-2.1.4/leaflet-velocity.min.css" />
 <script src="/assets/js/errores.js"></script>
 <!-- Open-Meteo siempre por nuestro proxy /meteo/ (la API key comercial no
      puede llegar al navegador), ver assets/js/meteo.js. -->
@@ -112,9 +111,6 @@
 <script src="/assets/js/normas-fwc.js"></script>
 <script src="/assets/js/relleno-datos.js"></script>
 <script src="/assets/js/correccion-boya.js"></script>
-<!-- Webcams en vídeo en directo de Gipuzkoa (2026-09-14) — HLS, no hace
-     falta en Safari (soporte nativo) pero sí en Chrome/Firefox/Edge. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.min.js"></script>
 <!-- Letras propias (/assets/fonts, @font-face en costaviva.css), sin Google
      Fonts desde 2026-10-08: se precargan los dos ficheros "latin". -->
 <link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -1173,6 +1169,12 @@
   /* «¿Salgo?» (2026-12-17): cabecera de la ficha. Índices en la caja cobalto
      de siempre (cifra del color de su nivel), 4 baldosas y una línea corta. */
   .salgo { margin-top: 8px; }
+  .salgo-aqui { margin: 6px 0 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .salgo-aqui-btn, .salgo-aqui-form button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--linea); background: transparent; color: inherit; cursor: pointer; }
+  .salgo-aqui-form { display: flex; gap: 6px; }
+  .salgo-aqui-form[hidden], .salgo-aqui-txt[hidden] { display: none; }
+  .salgo-aqui-form input { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linea); min-width: 0; width: 11em; }
+  .salgo-aqui-txt { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--tinta-2); }
   .salgo-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
   .salgo-titulo { grid-column: 1 / -1; margin: 0; font-family: var(--f-titulo); font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--tinta); }
   .salgo-indice {
@@ -1321,8 +1323,9 @@
 </div>
 <!-- /pantalla-inicio -->
 <script>I18n.aplicarInicio();</script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
   import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -1708,6 +1711,16 @@
         </div>
       </div>
       <div class="etq salgo-nota" id="panelIndiceNota" hidden></div>
+      <!-- «📍 Estoy aquí» (assets/js/estoy-aqui.js, 2027-01-01): GPS o lo que
+           escriba → el punto de costa más cercano y por qué rompe así. -->
+      <div class="salgo-aqui">
+        <button type="button" class="salgo-aqui-btn" id="btnEstoyAqui" data-i18n="mapa.aqui.boton">📍 Estoy aquí</button>
+        <form class="salgo-aqui-form" id="formEstoyAqui" hidden>
+          <input type="text" id="entradaEstoyAqui" autocomplete="off" placeholder="Playa o pueblo" aria-label="Dónde estás" data-i18n-placeholder="mapa.aqui.placeholder" data-i18n-aria-label="mapa.aqui.donde">
+          <button type="submit" data-i18n="mapa.aqui.ir">Ver</button>
+        </form>
+        <p class="salgo-aqui-txt" id="salidaEstoyAqui" role="status" hidden></p>
+      </div>
       <ul class="salgo-baldosas">
         <li class="salgo-baldosa" id="salgoOla"><span class="salgo-ico" aria-hidden="true">🌊</span><span class="solo-lector" data-i18n="mapa.salgo.ola">Ola</span><span class="salgo-val" id="salgoOlaVal"></span><span class="salgo-sub" id="salgoOlaSub"></span><span class="salgo-orilla" id="salgoOlaOrilla" hidden data-i18n="mapa.salgo.orilla">🏖 orilla</span></li>
         <li class="salgo-baldosa" id="salgoViento"><span class="salgo-ico" aria-hidden="true">💨</span><span class="solo-lector" data-i18n="mapa.salgo.viento">Viento</span><span class="salgo-val" id="salgoVientoVal"></span><span class="salgo-sub" id="salgoVientoSub"></span><span class="salgo-sub" id="salgoRachas" hidden></span></li>
@@ -2034,6 +2047,30 @@
   import * as LluviaAnimada from "/assets/js/lluvia-animada.js";
   window.LluviaAnimada = LluviaAnimada;
 </script>
+<!-- Leaflet y lo que lo necesita al cargarse (2027-01-01): aquí y no en el
+     <head>, para que la pantalla de inicio se pinte mientras llegan. Alojado
+     aquí con SRI (assets/js/librerias.js). -->
+<script src="/assets/vendor/leaflet-1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script>
+  // Sin Leaflet (la red se ha cortado a mitad de la carga) el mapa no puede
+  // arrancar: en vez de dejar la pantalla de inicio girando, se dice y se
+  // ofrece reintentar. Con Leaflet, no hace nada.
+  if (!window.L) {
+    (function () {
+      var estado = document.querySelector("#comprobandoAcceso .pantalla-inicio__estado");
+      if (!estado) return;
+      estado.textContent = I18n.t("comun.inicio.sin_mapa") + " ";
+      estado.setAttribute("data-mapa-estado", "sin-leaflet");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pantalla-inicio__reintentar";
+      b.textContent = I18n.t("comun.inicio.reintentar");
+      b.addEventListener("click", function () { location.reload(); });
+      estado.appendChild(b);
+    })();
+  }
+</script>
+<script src="/assets/js/leaflet-velocity.js"></script>
 <script>
 // Zona horaria de un spot, boya o estación (2026-10-09, assets/js/regiones.js
 // vía window.Regiones): la que manda /prevision (s.zona) o la de sus
@@ -2571,6 +2608,10 @@ function aplicarSpotBackend(s, sBackend) {
   // abierto entero).
   s.orillaTecho = b.orillaTecho === true;
   s.coefTecho = s.orillaTecho && Number.isFinite(b.coefTecho) ? b.coefTecho : null;
+  // Modelo físico de la ola que rompe (2027-01-01, ola-rompiente.js): sin
+  // cámara es una estimación; fiabilidad = % de aciertos (±0,5 m) medido.
+  s.orillaEstimada = b.orillaEstimada === true;
+  s.fiabilidad = Number.isFinite(b.fiabilidad) ? b.fiabilidad : null;
   s.coefAbrigo = b.coefAbrigo ?? null;
   s.marDeFondo = b.marDeFondo || null;
   s.zonaOleaje = sBackend.zonaOleaje || null;
@@ -2585,6 +2626,8 @@ function aplicarSpotBackend(s, sBackend) {
   s.periodo = b.periodo;
   s.dirOla = b.dirOla;
   if (b.viento !== null) { s.viento = b.viento; s.dirViento = b.dirViento; }
+  // Viento corregido con las boyas (2027-01-01): fiabilidad medida, como la ola.
+  s.fiabilidadViento = Number.isFinite(b.fiabilidadViento) ? b.fiabilidadViento : null;
   if (b.tempAgua !== undefined) s.tempAgua = b.tempAgua;
   if (b.precipitacion !== undefined) s.precipitacion = b.precipitacion;
   if (b.nubosidad !== undefined) s.nubosidad = b.nubosidad;
@@ -3094,8 +3137,14 @@ const Control3D = L.Control.extend({
     L.DomEvent.disableClickPropagation(div);
     div.querySelector("button").addEventListener("click", () => {
       if (!window.Vista3D) return;
-      window.Vista3D.abrir(map, { titulo: I18n.t("vista3d.titulo"), cerrar: I18n.t("vista3d.cerrar"), ayuda: I18n.t("vista3d.ayuda"), registrar: registrarEvento });
-      registrarEvento("ver_vista_3d");
+      // MapLibre se pide al usarlo (assets/js/librerias.js); casi siempre ya
+      // ha llegado con el mapa base.
+      const boton = div.querySelector("button");
+      boton.setAttribute("aria-busy", "true");
+      window.Librerias.cargar("maplibre").then(() => {
+        window.Vista3D.abrir(map, { titulo: I18n.t("vista3d.titulo"), cerrar: I18n.t("vista3d.cerrar"), ayuda: I18n.t("vista3d.ayuda"), registrar: registrarEvento });
+        registrarEvento("ver_vista_3d");
+      }, () => {}).finally(() => boton.removeAttribute("aria-busy"));
     });
     return div;
   },
@@ -4979,11 +5028,20 @@ async function cargarSpotsPersonalizados() {
   const sb = window.supabaseCliente;
   const uid = window.usuarioIdActual;
 
-  const [{ data: spotsFilas, error: errSpots }, { data: favFilas, error: errFav }] = await Promise.all([
-    sb.from("spots_usuario").select("*"),
+  // Las propias, de la tabla (RLS: solo las mías, con todo); las públicas de
+  // los demás, de ubicaciones_publicas_otros(): sin dueño y con la posición
+  // redondeada a ~1 km (2027-01-01, Mikel: «Sí. Si son públicos»).
+  const [{ data: propiasFilas, error: errSpots }, { data: otrasFilas, error: errOtras }, { data: favFilas, error: errFav }] = await Promise.all([
+    sb.from("spots_usuario").select("*").eq("user_id", uid),
+    sb.rpc("ubicaciones_publicas_otros"),
     sb.from("spots_favoritos").select("*").eq("user_id", uid),
   ]);
   if (errSpots) { console.warn("No se pudieron cargar las ubicaciones personalizadas:", errSpots.message); return; }
+  if (errOtras) console.warn("No se pudieron cargar las ubicaciones públicas de los demás:", errOtras.message);
+  const spotsFilas = [
+    ...(propiasFilas || []).map((f) => ({ ...f, propio: true })),
+    ...(errOtras ? [] : otrasFilas || []).map((f) => ({ ...f, propio: false, publica: true })),
+  ];
   if (errFav) console.warn("No se pudieron cargar los favoritos:", errFav.message);
 
   favoritosClaves.clear();
@@ -5006,7 +5064,7 @@ async function cargarSpotsPersonalizados() {
     pais: fila.pais,
     ccaa: fila.ccaa,
     esUsuario: true,
-    propio: fila.user_id === uid,
+    propio: fila.propio === true,
     publica: fila.publica,
     altura: [0, 0], periodo: null, dirOla: "N", viento: 0, dirViento: "N",
     marea: null, corriente: null, dirCorriente: null,
@@ -5798,6 +5856,16 @@ function pintarWebcamHls(slug, nombre) {
   // revés, Chrome entraba en la rama "nativa" y se quedaba colgado sin pedir
   // nada al stream. Nativo queda solo como respaldo para cuando hls.js no
   // esté disponible (Safari antiguo/iOS con MSE restringido).
+  // hls.js se pide al abrir la cámara (2027-01-01, assets/js/librerias.js):
+  // ya no se descarga en cada arranque. Si no llega, se prueba el nativo.
+  const conHls = () => {
+    if (!video.isConnected) return;
+    arrancarVideoWebcam(video, url, fallo, cont);
+  };
+  if (window.Hls || !window.Librerias) conHls();
+  else window.Librerias.cargar("hls").then(conHls, conHls);
+}
+function arrancarVideoWebcam(video, url, fallo, cont) {
   if (window.Hls && window.Hls.isSupported()) {
     hlsActivo = new Hls();
     hlsActivo.loadSource(url);
@@ -6201,7 +6269,7 @@ function pintarSalgo(s) {
   // Ola: rango, periodo y dirección; «🏖 orilla» si es la estimada en la orilla.
   const conTecho = s.orillaFiable === false && s.orillaTecho && Array.isArray(s.altura);
   textoSalgo("salgoOlaVal", conTecho ? `~${alturaOla(olaTecho(s))}` : textoRangoOla(s.altura));
-  textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla)].filter(Boolean).join(" · "));
+  textoSalgo("salgoOlaSub", [s.periodo != null ? `${I18n.num(s.periodo)} s` : "", rumboCorto(s.dirOla), s.fiabilidad != null ? I18n.t("mapa.salgo.fiabilidad", { p: s.fiabilidad }) : ""].filter(Boolean).join(" · "));
   // Fuera de calibración (Mikel en Armintza, 20/12: «6,7–8,0 m · orilla» con
   // 7 m mar adentro y ~2–3 m rompiendo): la cifra es la del mar abierto
   // (orillaFiable false), así que la etiqueta lo dice, nunca «orilla».
@@ -6210,9 +6278,9 @@ function pintarSalgo(s) {
   const etqOrilla = document.getElementById("salgoOlaOrilla");
   const marAbierto = s.orillaFiable === false && !s.orillaTecho;
   etqOrilla.hidden = !marAbierto && !olaEnOrillaSpot(s);
-  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
+  etqOrilla.textContent = I18n.t(marAbierto ? "mapa.salgo.mar_abierto" : conTecho || s.orillaEstimada ? "mapa.salgo.orilla_estimada" : "mapa.salgo.orilla");
   textoSalgo("salgoVientoVal", Number.isFinite(s.viento) ? I18n.velocidad(s.viento) : I18n.t("comun.sd"));
-  textoSalgo("salgoVientoSub", rumboCorto(s.dirViento));
+  textoSalgo("salgoVientoSub", [rumboCorto(s.dirViento), s.fiabilidadViento != null ? I18n.t("mapa.salgo.fiabilidad", { p: s.fiabilidadViento }) : ""].filter(Boolean).join(" · "));
   const rachas = textoSalgo("salgoRachas", "");
   rachas.hidden = true;
   const m = s.marea;
@@ -6665,7 +6733,7 @@ function aplicarOrillaPrestada(s) {
 }
 // ¿La ola de la serie es la de la orilla (cámara, vecina o abrigo) o la de
 // mar abierto?
-const olaEnOrillaSpot = (s) => !!(s.zonaOleaje?.orilla || s.zonaOleaje?.parametros || orillaPrestada(s));
+const olaEnOrillaSpot = (s) => !!(s.zonaOleaje?.orilla || s.zonaOleaje?.parametros || s.zonaOleaje?.orillaFisica || orillaPrestada(s));
 
 // dias: días de previsión que se piden (2 = hoy y mañana; la hoja de 7 días
 // de Premium pide 8 solo al abrirla). Cada número de días tiene su caché.
@@ -8192,6 +8260,45 @@ const arrancar = () => iniciarBienvenida({
 });
 if (window.supabaseCliente && window.usuarioActual) arrancar();
 else window.addEventListener("supabase-listo", arrancar, { once: true });
+</script>
+<!-- «📍 Estoy aquí» (2027-01-01): la posición se redondea a ~100 m y no sale del móvil. -->
+<script type="module">
+import { puntoDeCosta, explicacion } from "/assets/js/estoy-aqui.js";
+import { pedirGps, interpretarBusqueda, pedirPueblos, geocodificar } from "/assets/js/bienvenida.js";
+const btn = document.getElementById("btnEstoyAqui"), form = document.getElementById("formEstoyAqui");
+const entrada = document.getElementById("entradaEstoyAqui"), salida = document.getElementById("salidaEstoyAqui");
+const lista = () => (typeof todosLosSpots === "function" ? todosLosSpots() : typeof SPOTS !== "undefined" ? SPOTS : []);
+const decir = (texto) => { salida.textContent = texto; salida.hidden = !texto; };
+async function irA(lugar) {
+  const r = puntoDeCosta(lista(), lugar);
+  if (!r) { decir(I18n.t("mapa.aqui.no_encontrado")); return; }
+  const abierto = window.cvAbrirSpotMapa ? await window.cvAbrirSpotMapa(String(r.spot.slug)) : false;
+  const s = lista().find((x) => String(x.slug) === String(r.spot.slug)) || r.spot;
+  const cab = I18n.t(r.lejos ? "mapa.aqui.lejos" : "mapa.aqui.cerca", { spot: s.nombre, km: I18n.distancia(r.km, 1) });
+  const conUnidades = (v) => ({ ...v, ...(v.fuera != null ? { fuera: I18n.metros(v.fuera, 1), orilla: I18n.metros(v.orilla, 1) } : {}) });
+  decir([cab, ...explicacion(s).map((p) => I18n.t(p.clave, conUnidades(p.vars)))].join(" "));
+  if (!abierto) decir(salida.textContent);
+}
+btn.addEventListener("click", async () => {
+  decir(I18n.t("mapa.aqui.buscando"));
+  const gps = await pedirGps();
+  if (gps.error) { decir(I18n.t("mapa.aqui.error_gps")); form.hidden = false; entrada.focus(); return; }
+  form.hidden = true;
+  await irA(gps);
+});
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const texto = entrada.value.trim();
+  if (texto.length < 2) return;
+  decir(I18n.t("mapa.aqui.buscando"));
+  const b = interpretarBusqueda(texto, lista(), await pedirPueblos());
+  if (b.tipo === "spots") return irA(b.lista[0]);
+  if (b.tipo === "lugar") return irA(b.lugar);
+  const g = await geocodificar(texto);
+  if (g.error) { decir(I18n.t("mapa.aqui.no_encontrado")); return; }
+  await irA(g);
+});
+if (new URLSearchParams(location.search).has("aqui")) window.addEventListener("load", () => setTimeout(() => btn.click(), 1500), { once: true });
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>

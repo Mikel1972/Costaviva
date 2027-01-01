@@ -613,5 +613,21 @@
   "issue": 1173,
   "creadoEn": "2027-01-01T01:01:58.082Z",
   "modo": "secuencia"
+ },
+ {
+  "campana": "20270108-reel-datos-pluma-mino",
+  "formato": "pluma",
+  "zona": "mino",
+  "idioma": "es",
+  "mercado": "es",
+  "gancho": "riada",
+  "fecha": "2027-01-08",
+  "hora": "21:00",
+  "duracionS": 16.5,
+  "clave": "Miño-2026-W53",
+  "fichero": "assets/marketing/reels/datos/2027-01-08-pluma-mino.mp4",
+  "issue": 1195,
+  "creadoEn": "2027-01-01T13:46:48.034Z",
+  "modo": "disparador"
  }
 ]

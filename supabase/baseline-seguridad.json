@@ -24,14 +24,18 @@
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus alertas",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -49,28 +53,36 @@
           "cmd": "w",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = avistamientos_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario borra solo sus avistamientos",
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus avistamientos",
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = avistamientos_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario ve solo sus avistamientos",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -83,7 +95,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -96,21 +110,27 @@
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus fotos",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus fotos",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -123,28 +143,36 @@
           "cmd": "w",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario borra solo sus capturas",
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus capturas",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus capturas",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -157,21 +185,27 @@
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM capturas c\n  WHERE ((c.id = capturas_compartidas.captura_id) AND (c.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario retira solo sus capturas compartidas",
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario ve solo sus capturas compartidas",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -194,7 +228,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -207,7 +243,9 @@
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         }
       ]
     },
@@ -220,7 +258,9 @@
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         }
       ]
     },
@@ -238,14 +278,18 @@
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         },
         {
           "name": "con sesion se ve lo aprobado y lo propio",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "((estado = 'aprobada'::text) OR (user_id = auth.uid()))",
+          "check": null
         }
       ]
     },
@@ -254,32 +298,40 @@
       "rls_enabled": true,
       "policies": [
         {
-          "name": "cada usuario borra solo sus contactos",
-          "cmd": "d",
-          "roles": [
-            "-"
-          ]
-        },
-        {
           "name": "cada usuario actualiza solo sus contactos",
           "cmd": "w",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(( SELECT auth.uid() AS uid) = user_id)",
+          "check": "(( SELECT auth.uid() AS uid) = user_id)"
+        },
+        {
+          "name": "cada usuario borra solo sus contactos",
+          "cmd": "d",
+          "roles": [
+            "-"
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus contactos",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus contactos",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -337,14 +389,18 @@
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = creado_por)"
         },
         {
           "name": "cualquiera logueado ve la lista de especies",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -367,7 +423,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -380,7 +438,9 @@
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         }
       ]
     },
@@ -404,7 +464,9 @@
           "roles": [
             "anon",
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -418,7 +480,9 @@
           "roles": [
             "anon",
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -432,7 +496,9 @@
           "roles": [
             "anon",
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -446,7 +512,9 @@
           "roles": [
             "anon",
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -459,14 +527,18 @@
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = creado_por)"
         },
         {
           "name": "ver grupos de los que soy miembro",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "es_miembro_de(id)",
+          "check": null
         }
       ]
     },
@@ -489,7 +561,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = creado_por)",
+          "check": null
         }
       ]
     },
@@ -507,28 +581,36 @@
           "cmd": "w",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = marcas_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario borra solo sus marcas",
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus marcas",
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = marcas_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario ve solo sus marcas",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -551,21 +633,27 @@
           "cmd": "w",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": "(user_id = auth.uid())"
         },
         {
           "name": "salir de un grupo (borrar mi propia fila)",
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         },
         {
           "name": "ver mi membresia o la de mi grupo",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "((user_id = auth.uid()) OR es_miembro_de(grupo_id))",
+          "check": null
         }
       ]
     },
@@ -579,7 +667,9 @@
           "roles": [
             "anon",
             "authenticated"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -592,21 +682,27 @@
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario ve solo sus etiquetas de oleaje",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "etiquetas de oleaje propias, de ahora o de foto si es admin",
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((auth.uid() = user_id) AND (((origen = 'foto'::text) AND es_admin() AND (EXISTS ( SELECT 1\n   FROM oleaje_camara_lecturas l\n  WHERE (l.id = oleaje_etiquetas.lectura_id)))) OR ((origen = 'spot'::text) AND (lectura_id IS NULL) AND ((observado_en >= (now() - '00:10:00'::interval)) AND (observado_en <= (now() + '00:02:00'::interval))) AND (NOT (EXISTS ( SELECT 1\n   FROM oleaje_etiquetas e\n  WHERE ((e.user_id = auth.uid()) AND (e.spot_slug = oleaje_etiquetas.spot_slug) AND (e.origen = 'spot'::text) AND (e.creado_en > (now() - '00:10:00'::interval)))))))))"
         }
       ]
     },
@@ -624,14 +720,18 @@
           "cmd": "w",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = id)",
+          "check": "(auth.uid() = id)"
         },
         {
           "name": "cada usuario ve su propio perfil",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = id)",
+          "check": null
         }
       ]
     },
@@ -644,28 +744,36 @@
           "cmd": "w",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = picadas_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario borra solo sus picadas",
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus picadas",
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM salidas_pesca s\n  WHERE ((s.id = picadas_pesca.salida_id) AND (s.user_id = auth.uid())))))"
         },
         {
           "name": "cada usuario ve solo sus picadas",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -683,7 +791,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -696,14 +806,18 @@
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         },
         {
           "name": "cada usuario ve solo sus dispositivos push",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         }
       ]
     },
@@ -731,21 +845,27 @@
           "cmd": "d",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "((user_id = auth.uid()) AND es_miembro_de(grupo_id))",
+          "check": null
         },
         {
           "name": "los miembros ven las reacciones de su grupo",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "captura_visible_en_grupo(grupo_id, captura_id)",
+          "check": null
         },
         {
           "name": "un miembro reacciona a una captura compartida en su grupo",
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "((user_id = auth.uid()) AND captura_visible_en_grupo(grupo_id, captura_id))"
         }
       ]
     },
@@ -763,28 +883,36 @@
           "cmd": "w",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario borra solo sus salidas",
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario inserta solo sus salidas",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus salidas",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -797,14 +925,18 @@
           "cmd": "a",
           "roles": [
             "anon"
-          ]
+          ],
+          "using": null,
+          "check": "(verificado = false)"
         },
         {
           "name": "lectura pública de sinónimos",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -817,21 +949,27 @@
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "cada usuario marca solo sus favoritos",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "cada usuario ve solo sus favoritos",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -844,28 +982,36 @@
           "cmd": "d",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         },
         {
           "name": "crear solo mis ubicaciones",
           "cmd": "a",
           "roles": [
             "-"
-          ]
+          ],
+          "using": null,
+          "check": "(auth.uid() = user_id)"
         },
         {
           "name": "editar solo mis ubicaciones",
           "cmd": "w",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": "(auth.uid() = user_id)"
         },
         {
-          "name": "ver mis ubicaciones o las públicas",
+          "name": "ver solo mis ubicaciones",
           "cmd": "r",
           "roles": [
-            "-"
-          ]
+            "authenticated"
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -883,14 +1029,18 @@
           "cmd": "a",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": null,
+          "check": "(user_id = auth.uid())"
         },
         {
           "name": "cada usuario ve solo sus sugerencias",
           "cmd": "r",
           "roles": [
             "authenticated"
-          ]
+          ],
+          "using": "(user_id = auth.uid())",
+          "check": null
         }
       ]
     },
@@ -903,7 +1053,9 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "(auth.uid() = user_id)",
+          "check": null
         }
       ]
     },
@@ -916,14 +1068,18 @@
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         },
         {
           "name": "lectura pública de la turbidez histórica",
           "cmd": "r",
           "roles": [
             "-"
-          ]
+          ],
+          "using": "true",
+          "check": null
         }
       ]
     },
@@ -938,6 +1094,870 @@
       "policies": []
     }
   ],
+  "funciones": [
+    {
+      "firma": "accesos_permanentes_pendiente_aviso()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "actualizar_max_miembros_grupo()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "admin_aciertos_indice(integer)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_eliminar_usuario(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_eventos_uso_usuario(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_fijar_acceso(uuid,boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_listar_estadisticas_capturas()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_listar_estadisticas_salidas()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_listar_grupos_historico()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_listar_usuarios()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_marcar_sugerencia(bigint,text,text)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_matriz_momentos(integer)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_matriz_relaciones(integer)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_metricas_captacion(integer)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_resumen_eventos_uso()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_sugerencias(text,text,integer)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "admin_ultima_sesion_usuarios()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "al_compartir_captura()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "al_editar_captura_compartida()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "al_retirar_captura_compartida()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "altas_activadas_pendientes_aviso()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "altas_sin_confirmar_pendiente_aviso(integer)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "anular_reserva_aviso_mar_bueno(uuid,timestamp with time zone)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "anular_reserva_aviso_temporal(uuid,text,timestamp with time zone)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "anular_reserva_finde(uuid,text,timestamp with time zone)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "baja_aviso_mar_bueno(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "baja_aviso_temporal(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "baja_consejos_prueba(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "baja_finde(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "baja_spot_gratis_recordatorio(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "captura_visible_en_grupo(uuid,uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "cerrar_sesion_usuario(uuid,uuid)",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "comunidad_captura_editada()",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "comunidad_capturas_por_condiciones(text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "comunidad_capturas_por_zona(text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "comunidad_guardar_consentimiento(text,boolean)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "comunidad_listar(text,text,uuid,integer,timestamp with time zone,text)",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "comunidad_tras_denuncia()",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "contar_alertas_sos_24h()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "contar_visita_publica(text,text,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": true,
+      "authenticated": true
+    },
+    {
+      "firma": "copiar_captura_a_comunidad(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "crear_grupo(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "crear_invitacion_grupo(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "cuentas_inactivas_candidatas()",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "desactivar_usuario_fin_prueba(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "elegir_mi_spot_gratis(text,uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "elegir_spot_gratis_por_token(uuid,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "eliminar_grupo(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "embudo_semanal()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "es_admin()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "es_miembro_de(uuid,uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_aceptar_bases(text,boolean,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_conceder(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "escamas_dar_buena(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_datos()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "escamas_foto_parecida(text,uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "escamas_marcar_util(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_ranking(text,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_records_tabla(text,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_sellos(uuid[])",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "escamas_validos()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "fijar_aviso_mar_bueno(boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "fijar_aviso_mar_bueno_push(boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "fijar_finde(boolean,boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "fijar_uso_capturas_estadisticas(boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "fin_prueba_fuera_de_ciclo(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "generar_codigo_referido()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "gestionar_alta_perfil()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "guardar_push_suscripcion(text,text,text,text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "handle_new_user()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "hay_novedades_grupos()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "invitacion_gratis_vigente(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "invitaciones_pendiente_aviso_fin()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "lanzar_marketing_nz(text)",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "lanzar_workflow_github(text)",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "limitar_contactos_emergencia()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_acceso_permanente_avisado(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_alta_activada_avisada(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_alta_fallida_avisada(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_bienvenida_email(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_bienvenida_vista()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "marcar_consejo_prueba(uuid,text,timestamp with time zone)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_fin_prueba_recordatorio(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_grupos_visitados()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "marcar_invitacion_aviso_fin(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_spot_gratis_email(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "marcar_spot_gratis_recordatorio(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "metricas_captacion(integer)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "mi_escamas()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "mi_estado_suscripcion()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "mi_invitacion_descuento()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "mi_invitar_amigo()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "mis_recompensas_referido_pendientes()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "obtener_calendario_grupo(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "obtener_capturas_grupo(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "obtener_ubicaciones_grupo(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "plazas_fundador_restantes()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "push_suscripciones_de(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "referido_marcar_recompensa(uuid,text,text,uuid,text)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "referido_pendiente_de(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "referido_resolver_pago(uuid,text,boolean)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "referidos_activo()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "registrar_error_navegador(text,text,text,integer,text,text,text)",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "registrar_estadistica_captura_anonima()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "registrar_estadistica_salida_anonima()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "registrar_origen_alta()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "registrar_referido_alta()",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "reservar_aviso_mar_bueno(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "reservar_aviso_temporal(uuid,text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "reservar_consulta_rayos(integer)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "reservar_consulta_rayos_usuario(uuid,integer,integer)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "reservar_finde(uuid,text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "resultado_push(text,boolean,boolean)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "rls_auto_enable()",
+      "search_path": "search_path=pg_catalog",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "sesiones_usuario(uuid)",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "spot_gratis_datos_email(uuid)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "spot_gratis_elegir_interno(uuid,text,uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "spot_gratis_en_plan_gratis(uuid)",
+      "search_path": "search_path=public, extensions",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "sugerencias_antes_insertar()",
+      "search_path": "search_path=public, pg_temp",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "tiene_acceso_permanente(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "ubicaciones_publicas_otros()",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "unirse_a_grupo(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": true
+    },
+    {
+      "firma": "usuarios_aviso_mar_bueno_pendientes()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_aviso_temporal_pendientes(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_bienvenida_pendiente_email()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_consejos_prueba_pendientes()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_fin_prueba_pendiente_desactivar()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_fin_prueba_pendiente_recordatorio()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_finde_pendientes(text)",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_spot_gratis_envio_unico()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    },
+    {
+      "firma": "usuarios_spot_gratis_recordatorio()",
+      "search_path": "search_path=public",
+      "anon": false,
+      "authenticated": false
+    }
+  ],
+  "storage": {
+    "buckets": [
+      {
+        "id": "capturas-fotos",
+        "public": false
+      },
+      {
+        "id": "comunidad-fotos",
+        "public": false
+      },
+      {
+        "id": "fuentes-gratuitas",
+        "public": true
+      },
+      {
+        "id": "oleaje-camaras",
+        "public": true
+      }
+    ],
+    "policies": [
+      {
+        "name": "cada usuario borra solo su carpeta de capturas",
+        "cmd": "d",
+        "roles": [
+          "-"
+        ],
+        "using": "((bucket_id = 'capturas-fotos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+        "check": null
+      },
+      {
+        "name": "cada usuario lee solo su carpeta de capturas",
+        "cmd": "r",
+        "roles": [
+          "-"
+        ],
+        "using": "((bucket_id = 'capturas-fotos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+        "check": null
+      },
+      {
+        "name": "cada usuario sube solo a su carpeta de capturas",
+        "cmd": "a",
+        "roles": [
+          "-"
+        ],
+        "using": null,
+        "check": "((bucket_id = 'capturas-fotos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+      },
+      {
+        "name": "comunidad: cada usuario borra en su carpeta",
+        "cmd": "d",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "((bucket_id = 'comunidad-fotos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+        "check": null
+      },
+      {
+        "name": "comunidad: cada usuario sube a su carpeta",
+        "cmd": "a",
+        "roles": [
+          "authenticated"
+        ],
+        "using": null,
+        "check": "((bucket_id = 'comunidad-fotos'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+      },
+      {
+        "name": "comunidad: se leen las fotos aprobadas y las propias",
+        "cmd": "r",
+        "roles": [
+          "authenticated"
+        ],
+        "using": "((bucket_id = 'comunidad-fotos'::text) AND (((storage.foldername(name))[1] = (auth.uid())::text) OR (EXISTS ( SELECT 1\n   FROM comunidad_publicaciones p\n  WHERE ((p.foto_path = objects.name) AND (p.estado = 'aprobada'::text))))))",
+        "check": null
+      }
+    ]
+  },
   "migraciones": [
     "20260912144111",
     "20260912152028",
@@ -976,6 +1996,99 @@
     "20260918160000",
     "20260919150000",
     "20260919160000",
-    "20260920100000"
+    "20260920100000",
+    "20260925180000",
+    "20260925220000",
+    "20260928120000",
+    "20260928160000",
+    "20261001100000",
+    "20261001200000",
+    "20261003120000",
+    "20261007120000",
+    "20261007130000",
+    "20261007140000",
+    "20261007150000",
+    "20261007160000",
+    "20261008100000",
+    "20261008120000",
+    "20261008150000",
+    "20261008160000",
+    "20261008170000",
+    "20261008180000",
+    "20261008200000",
+    "20261008210000",
+    "20261009100000",
+    "20261009110000",
+    "20261009120000",
+    "20261009130000",
+    "20261009140000",
+    "20261009190000",
+    "20261011120000",
+    "20261011180000",
+    "20261011200000",
+    "20261011220000",
+    "20261011230000",
+    "20261011235000",
+    "20261012090000",
+    "20261019120000",
+    "20261020150000",
+    "20261022120000",
+    "20261022213000",
+    "20261022230000",
+    "20261022233000",
+    "20261023100000",
+    "20261023120000",
+    "20261023130000",
+    "20261023160000",
+    "20261102120000",
+    "20261102180000",
+    "20261108190000",
+    "20261108210000",
+    "20261108230000",
+    "20261109090000",
+    "20261109120000",
+    "20261109180000",
+    "20261116090000",
+    "20261116120000",
+    "20261119210000",
+    "20261122080000",
+    "20261125180000",
+    "20261125200000",
+    "20261125220000",
+    "20261126090000",
+    "20261126230000",
+    "20261130100000",
+    "20261201090000",
+    "20261201180000",
+    "20261202113700",
+    "20261202120000",
+    "20261202170000",
+    "20261202171000",
+    "20261202190000",
+    "20261202200000",
+    "20261202201000",
+    "20261204190000",
+    "20261204220000",
+    "20261204230000",
+    "20261205090000",
+    "20261205100000",
+    "20261206120000",
+    "20261206150000",
+    "20261208120000",
+    "20261210120000",
+    "20261213120000",
+    "20261214090000",
+    "20261217190000",
+    "20261218091431",
+    "20261218120000",
+    "20261218170000",
+    "20261223120000",
+    "20261224120000",
+    "20261224150000",
+    "20261224180000",
+    "20261227200000",
+    "20270101120000",
+    "20270101190000",
+    "20270101210000"
   ]
 }

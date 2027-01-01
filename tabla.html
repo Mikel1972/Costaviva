@@ -8,10 +8,10 @@
      pintado y datos en assets/js/tabla-vista.js. Sin on*= (CSP). -->
 <script src="/assets/js/errores-navegador.js"></script>
 <script src="/assets/i18n/es.js"></script>
-<script src="/assets/i18n/en.js"></script>
-<script src="/assets/i18n/pt.js"></script>
 <script src="/assets/js/i18n.js"></script>
 <script src="/assets/js/info-pop.js"></script>
+<!-- Los módulos no vuelven a bajar los diccionarios ni i18n.js: ya están cargados arriba (assets/js/ya-cargado.js). -->
+<script type="importmap">{"imports":{"/assets/i18n/es.js":"/assets/js/ya-cargado.js","/assets/i18n/en.js":"/assets/js/ya-cargado.js","/assets/i18n/pt.js":"/assets/js/ya-cargado.js","/assets/js/i18n.js":"/assets/js/ya-cargado.js"}}</script>
 <title data-i18n="tabla.titulo_pagina">Tabla — Costaviva</title>
 <meta name="robots" content="noindex" />
 <link rel="manifest" href="manifest.json" />
@@ -454,8 +454,9 @@
 <script src="/assets/js/errores.js"></script>
 <!-- Datos del tiempo siempre por nuestro proxy /meteo/ (assets/js/meteo.js). -->
 <script src="/assets/js/meteo.js"></script>
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
 import { iniciarTabla, spotsCargados, centroActual, abrirSitio, anotarFavorito } from "/assets/js/tabla-vista.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);

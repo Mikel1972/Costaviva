@@ -2,7 +2,8 @@
 //
 // Solo hace dos cosas:
 //   1. Guarda una copia de la página del diario y de sus ficheros (JS, CSS,
-//      textos, letras y la librería de Supabase de esm.sh) cuando se abren
+//      textos, letras y la librería de Supabase, alojada en /assets/vendor/
+//      desde 2027-01-01) cuando se abren
 //      con red, para poder abrir el diario en el mar sin señal.
 //   2. Primero SIEMPRE la red: la copia solo se usa si la red falla o no
 //      contesta en 8 s. Así un despliegue nuevo nunca se queda con JS viejo
@@ -21,14 +22,11 @@ const CACHE = "costaviva-diario-v1";
 const ESPERA_MS = 8000;
 
 const PAGINAS = new Set(["/diario", "/diario.html"]);
-const ORIGENES_EXTERNOS = new Set(["https://esm.sh"]);
-
+// Nada de fuera (2027-01-01): supabase-js ya no viene de esm.sh.
 function seGuarda(url) {
   const u = new URL(url);
-  if (u.origin === self.location.origin) {
-    return PAGINAS.has(u.pathname) || u.pathname.startsWith("/assets/");
-  }
-  return ORIGENES_EXTERNOS.has(u.origin);
+  if (u.origin !== self.location.origin) return false;
+  return PAGINAS.has(u.pathname) || u.pathname.startsWith("/assets/");
 }
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -71,6 +69,19 @@ function clave(peticion) {
 function esDiario(url) {
   try { return PAGINAS.has(new URL(url).pathname); } catch { return false; }
 }
+// (2027-01-01, arranque con poca cobertura) Lo que pide una página que no es
+// el diario va directo a la red sin pasar por aquí: el navegador lo sabe por
+// el Referer (la página que lo pide, con su ruta entera en las peticiones a
+// nuestro propio origen). Si no se sabe (p. ej. letras pedidas desde un CSS),
+// se mira el cliente como siempre.
+function deOtraPagina(p) {
+  try {
+    const r = new URL(p.referrer);
+    const u = new URL(p.url);
+    return u.origin === self.location.origin && r.origin === self.location.origin
+      && !r.pathname.startsWith("/assets/") && !PAGINAS.has(r.pathname);
+  } catch { return false; }
+}
 self.addEventListener("fetch", (e) => {
   const p = e.request;
   if (p.method !== "GET" || !seGuarda(p.url)) return;
@@ -78,6 +89,7 @@ self.addEventListener("fetch", (e) => {
     if (esDiario(p.url)) e.respondWith(redPrimero(p));
     return;
   }
+  if (deOtraPagina(p)) return;
   e.respondWith((async () => {
     const cliente = e.clientId ? await self.clients.get(e.clientId) : null;
     return cliente && esDiario(cliente.url) ? redPrimero(p) : fetch(p);

@@ -6,6 +6,207 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Vigías de seguridad y de «nada roto» (2027-01-01, Mikel: «refuerza o crea los robots/agentes necesarios para revisar que no haya nada roto, que sea seguro, sin fuga de datos ni interacciones que no se deban dar»)
+
+Todo sin IA, gratis (minutos de Actions del repo público) y solo lectura.
+Cada uno abre **un** Issue (que le llega por email a Mikel) solo cuando algo
+falla, lo comenta mientras siga fallando y **lo cierra solo** al volver a
+estar bien (el patrón de `vigia-alta.yml`).
+
+**1. `vigia-esquema.yml` ampliado (D15 de comun `estandares/supabase.md`)**,
+03:41 UTC, ~1 min. Además de RLS, nombres de políticas y migraciones, ahora
+compara con `supabase/baseline-seguridad.json`:
+- el `using` y el `with check` de cada política (una política que conserva
+  nombre y alcance pero pasa de `auth.uid() = user_id` a `true` salta);
+- las funciones SECURITY DEFINER de `public`: `search_path` y si `anon` /
+  `authenticated` pueden ejecutarlas (sección `funciones`);
+- Storage: buckets (público/privado) y políticas de `storage.objects`
+  (sección `storage`);
+- los requisitos D5/D7/D9/D10/D19/D20 de comun con la lógica de
+  `comun/consultas/supabase-seguridad.sql`; lo aceptado a propósito va en
+  `supabase/excepciones-seguridad.json` (requisito, objeto y detalle
+  exactos + motivo). Hoy: los buckets públicos `fuentes-gratuitas` y
+  `oleaje-camaras` y los grants por columna de `sugerencias`.
+- **Invariantes de datos** (`.github/scripts/invariantes-query.sql`, solo
+  recuentos; lógica `scripts/vigia/invariantes-logica.mjs`): ningún aviso
+  enviado después de su baja (mar bueno, temporal, consejos de la prueba,
+  recordatorio del spot gratis, finde con los dos canales apagados,
+  novedades por `app_metadata`) y ninguna suscripción «activa» con el
+  periodo acabado hace más de 3 días (webhook de Stripe que no se entera).
+  Una clave que no llega es rojo, no verde.
+- Las dos consultas corren con `default_transaction_read_only=on`.
+- El baseline **no se escribe solo**: cada pasada sube el artefacto
+  `baseline-propuesto` (estado vivo normalizado). En la PR de una migración
+  se copia de ahí lo que cambia (tablas/políticas con su using/check,
+  funciones, storage). Si el baseline aún no tiene una sección o el
+  using/check de una política (políticas añadidas antes del 2027-01-01),
+  sale `::warning::`, no rojo; una vez guardado, cualquier cambio es rojo.
+- Issue: «🔐 Vigía de esquema: cambios sin revisar o datos que no cuadran».
+- Tests: `test/vigia-esquema.test.js`, `test/vigia-invariantes.test.js`.
+
+**2. `vigia-robots.yml` (nuevo)**, 08:47 UTC, ~2-4 min/día. Un job:
+- `scripts/vigia/robots.mjs` (API REST de GitHub): cada workflow con
+  `schedule` ha corrido desde su última hora programada (con 12 h de
+  holgura por los retrasos de GitHub; cuentan también los
+  `workflow_dispatch` que lanza pg_cron) y no lleva 3 ejecuciones seguidas
+  en rojo; `tests.yml` y `secretos.yml` en verde en el último push a main;
+  el último despliegue de **Cloudflare Pages** de main bien; cada
+  publicación de `scripts/marketing/posts-*.jsonl` de los últimos 14 días
+  tiene su Issue de PIEZA con «marketing», sin «veto», y no se publicó dos
+  veces. Un workflow desactivado a mano es una nota; por inactividad, rojo.
+- `scripts/vigia/fugas.mjs` (desde fuera, sin sesión, clave publicable):
+  ninguna tabla del baseline devuelve filas a `anon` salvo las de
+  `TABLAS_PUBLICAS` de `fugas-logica.mjs` (cada una con su motivo; una
+  tabla pública nueva se añade ahí en la PR de su migración), y esas sin
+  columnas personales (`user_id`, `email`, `creado_por`…); cada Function
+  con GET, sin sesión, no devuelve emails ajenos, JWT, claves, ni ids de
+  usuario ni da 5xx; las de admin (`SOLO_CON_SESION`) dicen que no sin
+  sesión y con un token falso. Nunca imprime valores, solo el tipo y dónde.
+- **Puertas de Supabase Auth** (`scripts/vigia/auth-logica.mjs`, tras el
+  aviso de Supabase de ataques de credenciales, 2027-01-01): `GET
+  /auth/v1/settings` con confirmación de email obligatoria, sin anónimos y
+  solo email + Google; y `/otp` (`create_user: false`),
+  `/token?grant_type=password` y `/recover` **sin** `captcha_token` tienen
+  que dar `captcha_failed` (CAPTCHA exigido en el servidor, no solo en
+  `login.html`). Email inventado `@costaviva.invalid`: aunque faltara el
+  CAPTCHA no se crea nadie ni sale ningún email. `/signup` no se prueba
+  (sin CAPTCHA crearía una cuenta). Test: `test/vigia-auth.test.js`.
+- Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
+- Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
+
+**Ubicaciones propias sin anon y las públicas sin dueño (2027-01-01,
+Mikel: «1 sí» y «Sí. Si son públicos»)**:
+- `20270101190000_spots_usuario_sin_anon.sql` (aplicada): `anon` sin
+  ningún permiso en `spots_usuario`; ya no está en `TABLAS_PUBLICAS`.
+- `20270101210000_spots_publicos_aproximados.sql` (PENDIENTE de aplicar):
+  la tabla solo da a cada uno **sus** filas (policy «ver solo mis
+  ubicaciones»); las públicas de los demás salen de
+  `ubicaciones_publicas_otros()` (SECURITY DEFINER, `search_path` vacío,
+  solo `authenticated`): `id, nombre, tipo, pais, ccaa` y `lat/lon`
+  redondeadas a 2 decimales (~1 km), **nunca `user_id`** ni el GPS exacto.
+  `index.html`, `diario.html` y `assets/js/tabla-vista.js` leen la tabla con
+  `.eq("user_id", …)` y suman las de la RPC como «públicas de otros» (ni
+  📌 ni borrar). Los grupos (`obtener_ubicaciones_grupo`) siguen igual, a
+  propósito. Tests: `test/spots-publicos.test.js` y el de
+  `test/navegador/tabla.test.mjs`.
+- Si algún día una página pública necesita ubicaciones de usuarios: una
+  Function con la service role, sin `user_id` y redondeadas; nunca un
+  grant a `anon`.
+
+**3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
+sin el conector de Supabase (que pide el visto bueno de Mikel en cada
+llamada). Lanzado a mano con el nombre de un fichero de
+`supabase/consultas/` (p. ej. `resumen-seguridad.sql`). Barreras
+(`scripts/vigia/consulta-segura.mjs`, `test/consulta-segura.test.js`): un
+solo SELECT/WITH sin escrituras, `set_config` ni meta-comandos; sesión en
+solo lectura y 60 s; y como los registros son públicos, de la salida solo
+pasan números (hasta 8 cifras), booleanos, fechas y textos cortos de
+catálogo; emails, uuids, tokens, coordenadas exactas, teléfonos y textos
+largos salen «(oculto)». Aun así: consultas de recuentos, nunca de filas de
+personas, y ningún recuento de clientes o usuarios (D18).
+
+**Lo que solo se cambia en el panel de Supabase (lista para Mikel,
+2027-01-01)**. Costaviva → https://supabase.com/dashboard/project/imncbmizxkorotpeisic
+1. Authentication → Attack Protection (o Providers → Email) → **Prevent use
+   of leaked passwords**: encender (necesita plan Pro; si no se ofrece,
+   queda dicho aquí). La app entra sobre todo por enlace sin contraseña,
+   pero `signInWithPassword` sigue existiendo.
+2. Authentication → Providers → Email → **Minimum password length: 8** y
+   *Password requirements* con letras y números (A13 de comun).
+3. Authentication → Rate Limits: dejar el envío de emails en ~30/h (el SMTP
+   es Resend), *token verifications* y *sign-ups/sign-ins* en 30 por 5 min
+   por IP; subir solo si el vigía del alta o un usuario real chocan.
+4. Authentication → Multi-Factor: dejar **TOTP** encendido (viene así) para
+   poder exigirlo a los administradores (pendiente de código + SQL, ver la
+   propuesta del 2027-01-01 en el informe de la sesión).
+5. Authentication → Attack Protection → CAPTCHA: comprobar que sigue
+   **Turnstile** encendido (el vigía lo comprueba cada día desde fuera).
+6. Project Settings → Database → **Network Restrictions**: no encender sin
+   más: los runners de GitHub (vigías, copia, migraciones) entran por el
+   pooler desde IPs que cambian. Solo viable con una lista de rangos de
+   GitHub muy larga o un runner propio.
+7. Advisors → Security Advisor: mirarlo una vez al mes (la auditoría
+   mensual de comun); lo que saque de RLS/definer ya lo vigila
+   `vigia-esquema.yml` cada día.
+8. Passkeys (`passkeys_enabled: false` en `/auth/v1/settings`): viable más
+   adelante; no aporta mientras el alta sea por enlace + Google.
+
+Lo que ya había y sigue igual: `pruebas-rls.yml` (copia local del esquema,
+usuarios A/B/C, lunes), `secretos.yml` (gitleaks), `security-scan.yml` (ZAP
+pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
+`vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
+Dependabot y `test/sin-emails-personales.test.js`.
+
+## Mapa de robots: dueños, familias y dependencias (2027-01-01, Mikel: «¿organizar jerárquicamente esos robots? ¿Y las interdependencias?»)
+
+Sin IA, sin red, gratis. `node scripts/robots/mapa.mjs` (lógica en
+`scripts/robots/mapa-logica.mjs`, test `test/mapa-robots.test.js`) lee cada
+`.github/workflows/*.yml` y deja `datos-robots/robots/mapa.json` (nodos con
+familia, dueño, cron, nivel y nº de dependientes; aristas; ciclos) y
+`datos-robots/robots/MAPA.md` (por dueño → familia → robot, y un grafo
+Mermaid). Lo regenera cada lunes el job `mapa` de `vigia-robots.yml` (solo
+sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
+
+- **Qué ve solo**: lo que sube cada workflow con `git add` (variables `F=`,
+  `env:` y `for f in` resueltas) y lo que escriben/leen sus scripts
+  (`node|python|bash scripts/…`, siguiendo sus imports propios); las
+  Functions que llama por URL (un nivel); de un `functions/_lib/` importado,
+  solo sus `*-datos.js`/`.json`; `subir-storage.mjs <dir> <prefijo>`; y
+  `workflow_run`. La CI (sin cron, push/PR y sin subir nada: `tests.yml`,
+  `navegador.yml`…) no es consumidora. Nivel 0 = no depende de nadie; si
+  no, 1 + el camino más largo; los de un ciclo comparten nivel.
+- **Lo que no se ve** (tablas de Supabase, subidas al Storage sin prefijo,
+  un script que ejecuta el cálculo de `functions/prevision.js`) va a mano en
+  `scripts/robots/dependencias-extra.json`, cada uno con su `motivo`.
+- **Dueños** en `scripts/robots/duenos.json`: CAD (datos del mar, cámaras,
+  algoritmo, previsiones), CTO (vigías, seguridad, copias, pruebas,
+  mantenimiento), CBD (Instagram/reels, SEO, KPIs, lonjas) y
+  Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
+  workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
+  ahí en la misma PR.
+- **Salud medida (momento 0, 2027-01-01)**: el job `mapa` corre
+  `mapa.mjs --metricas`, que con el `GITHUB_TOKEN` (solo `actions: read`)
+  baja de la API de Actions las ejecuciones de 30 días de cada workflow
+  (rama main; como mucho 1000, así que los de cada 30 min cubren ~20 días)
+  y añade a cada nodo de `mapa.json`: `ejecuciones_30d`, `exito_30d_pct`,
+  `exito_7d_pct`, `fallos_30d`, `canceladas_30d`, `fallos_seguidos`,
+  `duracion_mediana_min`, `duracion_p90_min`, `minutos_30d`,
+  `ultimo_exito`, `limite_min` (mayor `timeout-minutes`) y
+  `cerca_del_limite` (p90 ≥ 80 % del límite). `MAPA.md` gana la columna
+  «Salud 30 d». Lógica pura en `scripts/robots/metricas-logica.mjs`
+  (`alertasDe`: 3 fallos seguidos, <90 % de éxito en 7 días, p90 cerca del
+  límite o >15 min). Duración = `run_started_at` → `updated_at` (reloj, no
+  minutos facturados). Sin token, el mapa sale como antes.
+- **Reparto del momento 0** (campo `_reparto` de `duenos.json`):
+  `vigia-encuadre-camaras` al CAD, `probar-cambio-plan` y
+  `probar-checkout-stripe` al CTO (Pruebas), `robot-patrones-uso` al
+  Vicepresidente («Experiencia de usuario y uso»). `grabador-temporal.yml`
+  sin `schedule:` (acabó el 21/12; solo a mano).
+- **Causa raíz en el vigía**: si varios robots están en rojo o parados y
+  uno deja lo que usan otros (directa o indirectamente), el Issue de
+  `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
+  vez de un aviso por robot (`lineasRobotsRotos` de
+  `scripts/vigia/robots-logica.mjs`). El mapa se calcula en el momento, no
+  se lee el de la semana.
+
+## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
+
+- `admin.html` llama a `es_admin()` antes de cualquier otra RPC o Function:
+  si da `false`, `location.replace("/")` y el módulo se detiene (espera
+  infinita, sin error); si la RPC falla, el aviso «no es para ti» y nada
+  más. `etiquetar-olas.html` igual. Las dos llevan además `<meta
+  name="robots" content="noindex, nofollow">` (ya tenían `X-Robots-Tag`
+  y no están en el sitemap).
+- El enlace ⚙️ (`#enlaceAdmin`) empieza oculto y solo se enseña con
+  `es_admin() === true`. La seguridad de verdad sigue en el servidor: cada
+  `admin_*` de Postgres comprueba `es_admin()`, y `functions/admin-*.js`
+  usan `requireAdmin` (y están en `SOLO_CON_SESION` del vigía de fugas);
+  `comunidad-moderar` y `escamas-conceder` van por token aleatorio del email.
+- Tests: `test/admin-solo-mikel.test.js` y
+  `test/navegador/admin-solo.test.mjs` (un usuario no admin vuelve a la
+  portada sin pedir nada de admin). `/etiquetar-olas` pasa de `CON_LOGIN` a
+  `SOLO_ADMIN` en `navegador.test.mjs`.
+
 ## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
 
 - **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
@@ -511,6 +712,27 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
+## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
+
+`functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
+`.github/workflows/novedades-2027-envio.yml` (contar → enviar escribiendo
+«enviar»; por lotes de 150 y repite hasta que no queda nadie; nunca cron).
+Desde `REMITENTE_PERSONAL`, es/en/pt, baja en un clic (la misma de las
+novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
+con el email confirmado (gratis, prueba y Premium), con las exclusiones de
+las novedades y además `app_metadata.email_fundador_2027`; se apunta
+`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
+está aquí», entrada «Este año queremos que sea tu mejor año de pesca. Y queremos ayudarte.», competir con
+tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
+botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
+Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen
+los bloques que están en producción al enviar (`queHay`: ficheros
+`voz-capturas.js` y `voy-a-por-vista.js` en la web, tabla
+`reacciones_captura_grupo`, `ESCAMAS_ACTIVO`, spot gratis). `contar` dice
+qué bloques saldrían. Palabras prohibidas en `PROHIBIDAS` (test).
+Test: `test/novedades-2027.test.js`.
+
+
 ## Nuevo plan gratis (2027-01-03, Mikel: «sí»; lanzamiento el domingo 3/1)
 
 **Cuenta gratuita, para siempre (sin prueba):** mapa, mareas, condiciones
@@ -590,6 +812,26 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   `scripts/avisos/spot-gratis-reenvio-mikel.mjs`; una vez por cuenta con
   `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
   `test/spot-gratis-reenvio-mikel.test.js`.
+
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
+
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (34,5 s, 30 fps,
+1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
+`20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
+kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+«Toda la cornisa cantábrica: 31 puntos» frente a «un punto por cada metro de costa · más de
+1.500.000» y «31 puntos frente a 1.500.000. ¿Cuál acierta más?» (cálculo en
+`donde-tu-pescas.licencia.json`: rejilla de 0,25° y costa de OSM, 1.585.248 m),
+costa / barco / buceando (Coverr, Coverr y Pexels: el barco es un vídeo real desde el 1/1, a petición de Mikel), tres tarjetas, «Donde tú vayas. No donde te digan»
+(puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
+«Los modelos de siempre: 1 de cada 10» frente a «Costaviva: 8 de cada 10»
+(nota «±0,3 m · medido con fotos de la orilla») y «Aprende cada día».
+- El acierto (2027-01-01, Mikel lo aprobó): ±0,3 m sobre las fotos de la
+  orilla etiquetadas por Mikel, fuera de muestra: Costaviva 82 %, el modelo
+  global de oleaje que usa casi todo el mundo 8 %. Las barras miden
+  exactamente 82 % y 8 % de la pista. Si se reutiliza, se vuelve a medir.
+- Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
+  y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
 
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
@@ -2109,6 +2351,55 @@ encienden en Settings → Advanced Security (pendiente 22 de Mikel en comun).
   (`lista` o `sin-webgl`, vacia-el-mar.js) y `.vista-3d[data-relieve="listo"]`
   en la vista 3D (vista-3d.js).
 
+## Arranque sin librerías grandes ni CDN de fuera (2027-01-01, PWA en blanco minutos con poca cobertura)
+
+La PWA del iPhone con poca red se quedaba en blanco hasta que llegaba todo lo
+que bloqueaba el primer pintado: en `index.html`, MapLibre GL (~270 KB
+comprimido), hls.js (~160 KB) y Leaflet de cdnjs/jsDelivr; en TODAS las
+páginas, los tres diccionarios de idioma (~50 KB cada uno).
+
+- **Librerías en `/assets/vendor/<librería>-<versión>/`** (Leaflet 1.9.4,
+  MapLibre GL 5.24.0, maplibre-gl-leaflet 0.1.4, hls.js 1.6.15, CSS de
+  leaflet-velocity 2.1.4), con su licencia al lado y el SRI de siempre. Un año
+  de caché (`_headers`): otra versión = otra carpeta, nunca se cambia un
+  fichero dentro. Ninguna página pide librerías a cdnjs, jsDelivr ni unpkg
+  (`test/librerias.test.js`).
+- **`assets/js/librerias.js`** (`Librerias.cargar("maplibre" | "hls" |
+  "leaflet")`, promesa; 90 s de plazo, reintenta al volver a pedir). MapLibre lo
+  pide `MapaBase.montar` a la vez que el estilo (si no llega, el relieve de
+  EMODnet, como sin estilo) y el botón 3D; hls.js, `pintarWebcamHls` al abrir
+  una cámara en vídeo (sin él, el vídeo nativo). `tabla-vista.js` ya cargaba
+  así y ahora lo hace desde `/assets/vendor/`.
+- **Leaflet, al final del `<body>`** de `index.html`, justo antes del script del
+  mapa (con `leaflet-velocity.js`): la pantalla de inicio se pinta mientras
+  llega. Si no llega, la pantalla de inicio lo dice con «Reintentar»
+  (`data-mapa-estado="sin-leaflet"`). Nada que use `L` al cargarse puede ir
+  antes de ese punto.
+- **Idiomas:** las páginas cargan solo `es.js` (el respaldo) y `i18n.js`; si
+  el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
+  `document.write` y el nonce de la CSP (bloqueando, como antes). Página
+  nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (lo usan
+  Node y las Functions de SEO); en el navegador, un `<script type="importmap">`
+  justo tras `i18n.js` (en index y tabla, tras `info-pop.js`) manda esos
+  imports (es, en, pt e `i18n.js`) a `assets/js/ya-cargado.js`, un módulo
+  vacío: los módulos no vuelven a bajarlos. Va antes de cualquier módulo o
+  `modulepreload` de la página (`test/supabase-propio.test.js`).
+- **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
+  origen) no pasa por el service worker (`deOtraPagina`).
+- Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
+  tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
+  aviso; en inglés, `en.js`).
+- **supabase-js alojado aquí (2027-01-01):** `@supabase/supabase-js` 2.121.0
+  en un solo fichero ESM, `/assets/vendor/supabase-js-2.121.0/supabase.esm.js`
+  (esbuild; licencias de cada paquete en su `LICENSE`), en vez de esm.sh (un
+  host de fuera y ~15 módulos en cascada antes de comprobar la sesión). Cada
+  página que lo importa lleva antes `<link rel="modulepreload" … integrity>`.
+  Otra versión: `bash scripts/vendor/supabase-js.sh <versión>` (carpeta
+  nueva), cambiar las importaciones, los `modulepreload` y `VERSION`/
+  `INTEGRIDAD` de `test/supabase-propio.test.js`. `sw.js` ya no guarda nada de
+  fuera (el diario sin conexión lo guarda como cualquier `/assets/`).
+
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 
 En un mes, ~130 visitas de Google y ~60 de Facebook/Instagram llegaron a
@@ -2847,7 +3138,7 @@ commit están en verde, SOLO si todos los ficheros están en la lista blanca de
 
 ## Captación: redes, calendario, métricas e "Invita a un amigo" (2026-10-09)
 
-Fase decidida por Mikel: todo a conseguir usuarios (0 suscriptores el
+Fase decidida por Mikel: todo a conseguir usuarios (arranque,
 2026-10-09). Cuatro piezas, todas sin IA y a coste 0:
 
 1. **Instagram + Facebook, mismo flujo** (desde el 2026-10-11, automático
@@ -3384,6 +3675,28 @@ YouTube o MEO no dejan republicar) por piezas en el estilo de la app.
   entrada `instagram_metricas` de las 48 h, para comparar A y B. En local, solo el
   MP4 sin tocar el calendario: `--sin-apuntar` (ojo: escribe en
   `assets/marketing/reels/`, usa una `--fecha` que no pise uno publicado).
+- **Reel «¿Mapa o tabla?» (2026-12-09)**: `scripts/marketing/reel-tabla.mjs` +
+  `plantillas/reel-tabla.html`, 8 s, para presentar `/tabla`. Los reels morían
+  antes de 3 s: sin logo al principio; desde el fotograma 1 la tabla de un spot
+  ya se desplaza por las horas con «¿Mapa o tabla?» enorme (0-1,5 s), foco en
+  índice, ola, viento y agua con «Todo, hora a hora, 7 días» (1,5-4), el
+  interruptor «Mapa | Tabla» con «Elige cómo verlo» (4-6) y logo + «Enlace en
+  la bio · 14 días gratis» (la llamada común) + costaviva.org (6-8). Diseño «Azulejo atlántico». La tabla es
+  la DE VERDAD: `reel-tabla-captura.mjs` abre `tabla.html` en un Chromium de
+  móvil con `test/navegador/web.mjs` (sesión falsa, nada hacia producción) y
+  guarda una captura por fotograma; los datos son INVENTADOS
+  (`reel-tabla-datos.mjs`), el vídeo lo dice («Datos de ejemplo») y el post no
+  da ningún número suyo. El mapa es un dibujo con `assets/datos/tierra/` (©
+  OpenStreetMap contributors en el propio mapa): el mapa real usa teselas de
+  fuera. Spots públicos: Bakio (es), Raglan (en, NZ: sin marea, la tabla de NZ
+  no la tiene), Peniche (pt). Sin clip (`clip: null`) ni música. A mano:
+  `tipo: tabla` + `idioma` (es / en = NZ / pt = artefacto para subir a mano).
+  En local: `node reel-tabla.mjs --idioma es --salida /tmp/x.mp4 --fotogramas
+  /tmp/x.png` (con `NAVEGADOR_CDN_CACHE=<carpeta>` si no hay CDN directa).
+  Esconde lo que la hoja pinta encima de la tabla (`#detalleFicha`…) y
+  encuentra las filas por la ⓘ común (`data-info="tabla.info.<id>"`); si
+  eso cambia en `tabla.html`/`tabla-vista.js`, el test lo avisa.
+  Test: `test/reel-tabla.test.js`.
 - **Piezas de Nueva Zelanda (2026-10-11)**, en inglés: lógica pura en
   `scripts/marketing/pieza-nz.mjs`, red y disco en `generar-nz.mjs` (se
   importa solo con `MERCADO=nz`: fija `I18n.fijarIdioma("en")` para que los
@@ -4791,6 +5104,17 @@ pidan a la vez (`cargandoCapasMar`), y las imágenes se guardan por capa.
 - Tests: `test/capas_nz_test.py` (Python) y `test/capas-nz.test.js`.
 
 ## Informe diario — Search Console real, conteo de cámaras, robot de especies (2026-09-20)
+
+> **2027-01-01, Mikel: el email diario ya no hace falta** (lo sustituye el
+> cuadro de mando en tiempo real). `daily-report.yml` ya no llama a
+> `/informe-diario-email`: el informe queda en el Issue «Informe diario»
+> (se edita su cuerpo, lo que no manda notificaciones) y en el resumen de
+> la ejecución. Lo que solo iba en el email porque es privado (Search
+> Console por país, embudo, buzón de ideas, fin de prueba, errores del
+> navegador) no se publica en ningún sitio público; la Function sigue ahí
+> (con `X-Cron-Secret`) para el cuadro de mando. Los avisos que solo salen
+> cuando algo se rompe (vigías, alarmas, SOS) NO cambian. Lo de abajo sobre
+> el email es histórico.
 
 Pedido explícito del usuario: ampliar `daily-report.yml` con (1) cuántas
 webcams funcionan bien y cuántas no, (2) cuántas cámaras nuevas encontró
@@ -7191,7 +7515,7 @@ escalonadas para no competir por runners:
 |---|---|---|
 | `security-scan.yml` | `30 4 * * 1` (lunes) | ZAP baseline (pasivo) contra producción → Issue "ZAP Scan Baseline Report" |
 | `smoke-test.yml` | `0 5 * * *` | login real → `/prevision` → `/webcam/mundaka` → crea/borra una salida de pesca de prueba. `/sos-alerta` excluido a propósito (ver más abajo) |
-| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva", más un email real aparte (Resend) |
+| `daily-report.yml` | `13 6 * * *` + `13 7 * * *` (ver abajo) | salud + conteo real de SOS (24h) + síntesis del día → única entrada nueva diaria en el Issue "Informe diario — Costaviva" (se edita el cuerpo: sin notificación) y el resumen de la ejecución. **Sin email desde el 2027-01-01** (Mikel: lo sustituye el cuadro de mando en tiempo real) |
 | `auth-test.yml` | `17 6 * * *` | RLS sin token + prueba cruzada A-lee-B (secrets ya puestos) |
 | `presion-historico.yml` | `7 * * * *` (cada hora) | POST a `/registrar-presion` (secret `PRESION_CRON_SECRET`) — guarda la presión real de cada spot en `presion_historico`, para la tendencia real de `/prevision` (Fase 4, ver más abajo). **Activada y verificada en real el 2026-09-12**: primer intento falló (42501, faltaba política de `insert` en la RLS de `presion_historico` — ni el propio endpoint podía escribir con la anon key sin sesión), corregido en `20260912230000_fix_insert_presion_historico.sql`; segundo intento escribió filas reales, confirmado leyendo la tabla. |
 
@@ -7920,7 +8244,7 @@ Corregido con `coalesce(..., false)` en `es_admin()`. Verificado tras
 el fix: las 3 funciones rechazan con `400 "no autorizado"` sin sesión.
 
 **Probado en real con datos reales** (2026-09-13): el panel muestra
-correctamente los 6 usuarios registrados hasta ahora, incluidas dos
+correctamente los usuarios registrados hasta ahora, incluidas las
 altas nuevas del mismo día; pausar/reactivar probado de verdad sobre
 uno de los alias de prueba del administrador (restaurado a como estaba
 después).
@@ -8821,7 +9145,7 @@ un agente nace sin repo):
 | `robot-buscador-fuentes.yml` (sin schedule) | — | Buscador de fuentes (`scripts/saldo/rutina-buscador-fuentes.txt`) | la que ya tiene |
 | `robot-experiencia-usuario.yml` (domingo 21:30 UTC) | `datos-robots/experiencia/ultima.json` (`scripts/experiencia/sondear.mjs`) | Experiencia de usuario (`scripts/saldo/rutina-experiencia-usuario.txt`) | `CRON_TZ=Europe/Madrid 28 7 * * 1` |
 | `aprendizaje-semanal.yml` (lunes 04:41 UTC, pg_cron) | `aprendizaje/` y `datos-robots/aprendizaje/` (solo agregados) | Investigador semanal (`scripts/saldo/rutina-investigador-semanal.txt`) | `CRON_TZ=Europe/Madrid 47 8 * * 1` (pendiente de crear) |
-| `robot-patrones-uso.yml` (viernes 22:12 UTC) | `datos-robots/patrones-uso/ultima.json` (`scripts/patrones-uso/agregar.mjs`, solo agregados) | Patrones de uso (`scripts/saldo/rutina-patrones-uso.txt`) | `CRON_TZ=Europe/Madrid 13 11 * * 6` |
+| `robot-patrones-uso.yml` (viernes 22:12 UTC) | `kpis/costaviva/patrones-uso/ultima.json` de **comun (privado)** (`scripts/patrones-uso/agregar.mjs`, solo agregados; desde 2027-01-01 nunca en este repo) | Patrones de uso (`scripts/saldo/rutina-patrones-uso.txt`) | `CRON_TZ=Europe/Madrid 13 11 * * 6` |
 
 El repo es público: lo que se vuelca a `datos-robots/` va sin tokens, sin
 `user_id` ni emails, y los valores de menos de 2 usuarios se ocultan.
@@ -8936,6 +9260,11 @@ lleva sus traducciones en `assets/datos/formacion.en.json` y
 `formacion.pt.json` (mismos id; glosario `i18n/glosario-pt.json`).
 Cada lunes `espejo-semanal.yml` (sin IA) revisa la web publicada: % de
 espejo, huecos que quedan y páginas que no responden 200.
+«Vacía el mar» entra en el espejo desde el 2027-01-01 (tipo `vacia` de
+`scripts/seo/espejo.mjs`: `vacia-el-mar`/`drain-the-sea`/`esvazia-o-mar`;
+el lunes salía en rojo 4 de 5 semanas porque cada idioma tenía sus zonas).
+`test/espejo-idiomas.test.js` está ahora en tests.yml: una página nueva en un
+solo idioma sale en rojo en la PR, no el lunes.
 
 ## CPU de Cloudflare y vigía de páginas (2026-11-21)
 
@@ -9165,6 +9494,16 @@ historial y solo informa, para auditorías. Repo público: sin límite de minuto
   comentarios `gitleaks:allow` no valen (`--ignore-gitleaks-allow`).
 - En local: descarga la misma versión y
   `gitleaks git . --config .github/gitleaks.toml --redact --log-opts="origin/main..HEAD"`.
+
+## Semgrep en cada PR (2027-01-01, comun seguridad.md «En cada PR»)
+
+`.github/workflows/seguridad-pr.yml` (sin IA, sin secrets, gratis por ser
+repo público) pasa Semgrep 1.187.0 con las reglas públicas `p/javascript` y
+`p/github-actions` en cada PR, **solo sobre lo nuevo** (`--baseline-commit`
+con la base de la PR): lo que ya estaba en main no la pone en rojo. Los
+secretos no se miran aquí (los cubre `secretos.yml`). Un falso positivo se
+justifica en la línea con `// nosemgrep: <regla> — motivo`; nunca se apaga el
+workflow para pasar una PR.
 
 ## Tiempo máximo en llamadas salientes (2026-12-02, W16 de comun/estandares/web-y-despliegue.md)
 
@@ -10630,6 +10969,17 @@ alta desde el 2026-12-18 (sección «Embudo de los reels de “Vacía el mar”�
   `/assets/vacia-el-mar/*` un día (versión en los nombres).
 - Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
   `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.
+- **Tres idiomas por zona (2027-01-01)**: cada zona tiene página en es, en y
+  pt con el mismo slug (`/vacia-el-mar/<slug>`, `/en/drain-the-sea/<slug>`,
+  `/pt/esvazia-o-mar/<slug>`), hreflang de las tres y enlaces de idioma en
+  los créditos. Las originales van en `ORIGINALES`; las traducciones en
+  `ESPEJOS` (textos y créditos) y `ETIQUETAS` (etiquetas del relieve y texto
+  de compartir, que vacia-el-mar.js cambia al pintar: `T.etiquetas`,
+  `T.compartirTexto`; el JSON de la zona no se toca). Zona nueva = sus tres
+  idiomas en la misma PR (el test lo exige). Campaña: las inglesas de zonas
+  que no son de NZ llevan `vacia-en-<slug>` (no `nz-`: /empieza les daría
+  precios en NZD; `SLUGS_VACIA_NZ` de visitas.js). OG propia por idioma
+  (`ogPie`; `SOLO=<ruta>` en captura-og.mjs).
 
 ## Lecciones de los reels (2026-12-12, decididas con Mikel)
 
@@ -11177,6 +11527,235 @@ con espacio (`json.dumps(p, ensure_ascii=False)`, es decir `"clave": "valor"`)
 se guarda limpio. Después de editar, vuelve a leer el Issue y comprueba que
 el JSON PIEZA no tiene ningún `` ` ``. Los robots de Actions no están afectados.
 
+## Ola que rompe: modelo físico para cualquier punto de la costa (2027-01-01, etapa 1)
+
+Mikel: «el objetivo único es que el algoritmo fuera capaz de acertar, solamente
+con boyas, modelos, corrientes, etc., la ola que hay en cada punto de la costa.
+Las cámaras deberían ser un double check… y todo sin intervención humana».
+Primera etapa de tres (2: bucle autónomo de discrepancias y cierre
+bidireccional costa↔boyas; 3: validador con avisos como indicios, «Estoy
+aquí» y previsión por plazo).
+
+- **Modelo** (`functions/_lib/ola-rompiente.js`, puro, sin IA): exposición
+  del punto (36 rumbos, `exposicion-costa-datos.js`) × reparto direccional del
+  oleaje y refracción → Komar-Gaughan (rotura desde aguas profundas, el periodo
+  cuenta) → saturación por el fondo `Hsat·tanh(K·Hb/Hsat)`, `Hsat = 0,78·(hb +
+  marea)`. Parámetros por tramo (cámara) `K`, `hb`, `sigma`, `fiabilidad` y
+  `usar`; los puntos sin cámara usan los globales y su propia exposición.
+- **Exposición** (`scripts/oleaje-reglas/exposicion.mjs`, GEBCO_2026 por
+  OPeNDAP, público y sin clave): para cada spot y cámara, rayos cada 10° hasta
+  25 km; «abertura» = cuánto mar hay antes de tocar tierra. Se regenera a mano
+  al añadir spots (~3 min). Resolución ~460 m: un espigón o un cabo pequeño
+  (Urgull en la Zurriola) no se ven; lo corrige el `K`/`hb` del tramo.
+- **Robot** `aprender-ola-rompiente.yml` (domingo 04:17 UTC y a mano; sin IA;
+  ~6 min de Actions a la semana, gratis en repo público; respeta
+  `AUTOMATION_PAUSED` y se salta Dependabot): `scripts/oleaje-reglas/aprender.mjs`
+  junta espuma.jsonl + etiquetas de Claude + de Supabase (Mikel ×5, «Ola real
+  que veo» ×3; sin la clave no reescribe nada), ajusta por rejilla con pérdida
+  robusta |log| y atracción al global, mide fuera de muestra (validación
+  cruzada por días; «sin su cámara» = el tramo no aprende de su cámara) y
+  escribe `datos-robots/oleaje-reglas/BENCHMARK.md`,
+  `historial-benchmark.jsonl` y `functions/_lib/ola-rompiente-datos.js`.
+  Guarda de seguridad (no de valor): si el error fuera de muestra de hoy es
+  > 10 % peor que el de la última pasada que subió parámetros
+  (`historial-benchmark.jsonl`), se quedan los vigentes. Pérdida con bandas:
+  una etiqueta «más de 3 m» no castiga lo que pasa de 3 m (su centro, 3,5 m,
+  no es un techo) y «menos de 0,5 m» lo que queda por debajo.
+- **/prevision**: física en los spots SIN cámara (`orillaEstimada: true`,
+  antes enseñaban el mar abierto como si rompiera eso; desde la etapa 2
+  también bahías y puertos) y en los de cámara cuyo tramo gana en el
+  benchmark (`usar: "fisico"`).
+  Bloque: `fuenteOrilla: "fisica"`, `orillaBanda` (log-normal, se abre
+  0,004/h con el plazo) y `fiabilidad` (% de aciertos ±0,5 m fuera de
+  muestra por tamaño de mar). La app dice «🏖 orilla estimada» y
+  «fiabilidad N %». Las lecturas de cámara en vivo siguen mandando (etapa 2
+  las convierte en el contraste).
+- **Benchmark** (verdad = etiquetas): MAE 0,29 m frente a 1,19 m del modelo
+  tal cual (lo que enseñan las apps) y 1,54 m de la boya; «sin su cámara»
+  0,46 m. Tabla completa en BENCHMARK.md.
+- **Cuadro de mando** (los escribe el robot cada domingo, desde el primer día
+  con datos): `fiabilidad-diaria.json` (% de estimaciones con error ≤ 0,5 m
+  ese día, nuestra fuera de muestra y la tradicional = Hs del modelo; ventana
+  de 7 días con < 5 puntos; objetivo 90 %) y `tamano-diario.json` (variables
+  de `VARIABLES_MODELO`, fuentes vivas ese día, puntos cubiertos,
+  observaciones acumuladas, parámetros aprendidos y `reglas_fijas`, que se
+  detectan en el código con `scripts/oleaje-reglas/tamano.mjs` REGLAS_FIJAS:
+  al quitar una regla, baja sola; objetivo 0; y señales de aprendizaje:
+  `correcciones_aplicadas`/`_descartadas` (pasadas del robot que subieron o
+  no parámetros), `error_medio_m` y `acierto_temporal_pct` (±0,5 m con ≥ 3 m
+  fuera), fuera de muestra; `discrepancias_*` y `cierre_pct` quedan en null
+  hasta la etapa 2). La fiabilidad de un tramo en
+  la app necesita ≥ 10 puntos de ese tamaño de mar; si no, la del global.
+- **Marco del algoritmo** (`functions/_lib/algoritmo/modulos.js`): el dueño
+  del algoritmo lleva olas, viento, corrientes, marea, temperatura, turbidez
+  e índice de pesca. Cada variable es un módulo con el mismo contrato
+  (`variables`, `predecir` = pata A de fuera a la costa, `invertir` = pata B
+  de la costa a fuera, `verdad`, `benchmark`, `aprendizaje`) sobre un estado
+  compartido por punto y hora (`estadoPunto`: mar, marea, viento, corriente,
+  agua, río). `RESIDUOS_CRUZADOS` lista los contrastes entre variables que se
+  medirán al enchufar cada módulo. Hoy solo está `ola_rompiente`; su
+  `invertir` (bisección) es la base del cierre bidireccional de la etapa 2.
+- **Comité de módulos** (`resolverDesacuerdo` en el mismo fichero): si un
+  residuo cruzado pasa de la incertidumbre, los módulos implicados proponen
+  hipótesis (qué entrada, parámetro o fuente falla) y se prueban fuera de
+  muestra. Acuerdo = la que no empeora a ninguno y mejora la suma; se aplica
+  como campeón/aspirante. Sin acuerdo, el caso va a
+  `datos-robots/algoritmo/desacuerdos.json` (`{fecha, modulos, tema, nivel:
+  "módulos"|"vicepresidente"|"comité", acuerdo, estado}`) con el nivel
+  siguiente. Con un solo módulo aún no hay casos (fichero `[]`).
+- Test: `test/ola-rompiente.test.js`.
+
+## Ola que rompe, etapa 2: cierre bidireccional y bucle autónomo (2027-01-01)
+
+Mikel: «ambas dos patas (costa y boyas) deben atacarse mutuamente… una
+propiedad conmutativa»; «no quiero reglas sino secuencias lógicas»; «la visión
+de la ola debe ser un double check»; «quita todas las reglas fijas».
+
+- **Cierre** (`scripts/oleaje-reglas/cierre.mjs`, sin IA): por cada
+  observación de la orilla, pata A (la física predice la orilla) y pata B
+  (`MODULO_OLA.invertir`: qué Hs de fuera haría falta para ver lo visto).
+  Cierra si A→B→A vuelve a lo medido fuera (boya y modelo) y B→A→B a lo visto,
+  dentro de su incertidumbre (`SIGMA_OBS`, `SIGMA_FUERA`, sigma del tramo;
+  la de B se divide por la elasticidad orilla/fuera). Si no cierra, se
+  comparan hipótesis por inconsistencia total (suma de z²) + coste previo
+  (`PREVIO`): modelo de fuera, boya, observación (barata para una cámara,
+  cara para una etiqueta de Mikel), parámetro del tramo en ese sector (solo si
+  el error se repite con el mismo signo ≥ 70 % en ≥ 8 casos) o el fondo.
+  «Explicada» si gana con margen; si no, «abierta». Traza en palabras
+  (`traza`) en `datos-robots/oleaje-reglas/razonamiento.jsonl` (14 días; solo
+  números y cámaras) y en RESUMEN.md.
+- **Corrección autónoma**: factor por tramo y sector de dirección
+  (`correccionesSector`), encogido hacia 1 con n/(n+10), acotado 0,6–1,6 y
+  aceptado solo si mejora en las dos mitades de días (pares/impares). Va en
+  `tramos[c].sectores` de `ola-rompiente-datos.js` (multiplica K). Con las
+  correcciones se vuelve a decidir `usar` (física o coeficiente) y la
+  fiabilidad de cada tramo.
+- **Comité**: cámaras cuyas lecturas no cierran y apuntan a la imagen (≥ 50 %
+  de ≥ 8) → `resolverDesacuerdo` entre «vision» y «ola_rompiente»; sin
+  hipótesis que se pueda probar aquí, escala a «vicepresidente» en
+  `datos-robots/algoritmo/desacuerdos.json`.
+- **Cámara = contraste**: en los bloques con física, la lectura de la cámara
+  ya NO sustituye a la orilla (`oleaje-camaras.js`): queda en
+  `contrasteCamara {visto, previsto, dentroDeBanda, pocoSegura}` y entra en
+  el cierre. Los cocientes 0,25–3 y 0,6–1,6 solo actúan en el camino del
+  coeficiente.
+- **Reglas fijas quitadas del camino de la física**: abrigo escrito a mano
+  (bahías y puertos van con la exposición de GEBCO: Pasaia, Hondarribia,
+  Getaria…), cocientes de cámara (contraste), techos y guardas del
+  coeficiente de costa (solo los recorre un tramo con `usar: "coef"`).
+  `reglas_fijas` de tamano-diario.json cuenta las que siguen en el código Y
+  en el camino de algún spot (`reglasFijasVigentes`, `camino: "coef"`); el
+  estrechado del rango a 0,3 m es presentación (el centro no cambia; la
+  incertidumbre va en `orillaBanda`) y no cuenta. Cámaras sin tramo (pocas
+  etiquetas) usan la física global.
+- `fiabilidad-diaria.json`: ventana de 7 días si el día tiene < 20 puntos.
+- Meteoalarm (aviso costero Severe el 1/1 en Gipuzkoa, Bizkaia y Cantabria)
+  entrará en la etapa 3 como indicio, nunca como regla.
+
+## Ola que rompe, etapa 3: indicios, previsión por plazo y «Estoy aquí» (2027-01-01)
+
+- **Indicios** (`functions/_lib/indicios-costa.js`, puro): avisos costeros
+  oficiales de Meteoalarm (EUMETNET con AEMET e IPMA; Atom público sin clave,
+  atribución obligatoria `ATRIBUCION_METEOALARM`). `aviso-temporal.yml` los
+  deja cada 3 h en fuentes-gratuitas `avisos/costeros.json`
+  (`scripts/oleaje-reglas/indicios.mjs`, paso con `continue-on-error`).
+  `/prevision` pone `indicioAviso {zona, nivel, z, sospecha}` en cada bloque:
+  verosimilitud log-normal de nuestro mar de fuera con ese nivel de aviso
+  (`PRIOR_AVISO`, punto de partida que se re-estimará con el histórico). Un
+  indicio **nunca cambia la ola**: si no cuadra (|z| > 2), baja la fiabilidad
+  y lo marca para el cierre. El 1/1 hubo aviso costero Severe en Gipuzkoa,
+  Bizkaia y Cantabria: con 4,3–4,7 m fuera cuadra (no es sospecha).
+- **Vecinos**: los bloques con física ya no se recortan por la regla de
+  vecinos (su coherencia sale de la exposición y del cierre); sí sirven de
+  vecino. `recorte_vecinos` cuenta como regla fija del camino del coeficiente.
+- **Previsión por plazo**: el archivo diario de `pronosticos/` guarda desde el
+  1/1 también `hs`, `periodo` y `dir` previstos; `puntuarPrevision`
+  (modelo.mjs) cruza cada etiqueta con lo que se dijo a +6/+24/+48/+72 h:
+  modelo tal cual, coeficiente de antes y física. Tabla en BENCHMARK.md y en
+  `historial-benchmark.jsonl` (`prevision`); se llena sola con los días.
+- **«📍 Estoy aquí»** (`assets/js/estoy-aqui.js`, botón en «¿Salgo?», también
+  `/?aqui`): GPS (o lo escrito: spots, pueblos de costa y, si no,
+  `/geocodificar?q=`) → el punto de costa más cercano de /prevision, su ficha
+  y una línea que explica cuánto mar llega a la orilla, si es estimación y si
+  hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
+  guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
+
+## Módulo del viento: benchmark contra las boyas (2027-01-01, CAD)
+
+- **Módulo** `functions/_lib/algoritmo/viento.js` (puro, en `MODULOS` de
+  `modulos.js`): viento a ras de mar = `max(0, a + b·v_MET)·f(sector)`;
+  recta por boya encogida hacia la global n/(n+300), factor por sector de 45°
+  encogido hacia 1 n/(n+60), acotado 0,6-1,6; sin boya, la global. `invertir`
+  = qué viento del modelo haría falta para lo medido.
+- **Verdad**: anemómetros de las boyas de Puertos del Estado (marca 1) con la
+  misma lectura de `comparar-boyas.mjs` (`observaciones`, ahora exportada).
+  Uso interno: en el repo solo errores agregados y parámetros
+  (`test/viento-modulo.test.js` lo comprueba).
+- **Robot**: paso «Módulo del viento (domingos)» del job `comparativa` de
+  `fuentes-gratuitas.yml` (o a mano con `parte=comparativa`;
+  `continue-on-error`). `scripts/viento/benchmark.mjs` usa los pronósticos
+  de MET archivados (`datos-robots/fuentes/pronosticos/`) y escribe en
+  `datos-robots/viento/`: `BENCHMARK.md`, `fiabilidad-diaria.json` (mismo
+  formato que la ola; acierto = error ≤ 2 m/s; cada día predicho con lo
+  aprendido hasta D−2), `historial-benchmark.jsonl` y `parametros.json`
+  (campeón; el aspirante se entrena sin los últimos 7 días y solo entra si no
+  es peor en ellos; `anterior` = vuelta atrás).
+- **Todo a 10 m** (desde el 2/1): la medida de la boya (~3 m) se sube a 10 m
+  con el perfil logarítmico (`FACTOR_ALTURA_3M`) antes de aprender y medir,
+  para compararse con lo que dan todas las previsiones y que el índice lea lo
+  mismo. Primera pasada (16 boyas, 35 días fuera de muestra): **76 % frente a
+  64 %** de MET Norway tal cual junto a una boya (MAE 1,43 frente a 1,81
+  m/s); sin su boya 67 %. (La cifra del 1/1, 80 % frente a 59 %, comparaba a
+  3 m: regalaba la corrección de altura.)
+- **En /prevision** (`procesarSpot`, solo `SLUGS_ES`: España y Portugal):
+  `bloque.viento` = corregido (km/h), `vientoModelo` = MET tal cual,
+  `fiabilidadViento` (% ±2 m/s) y `vientoBoya` si se usan los parámetros de
+  una boya (spot a ≤ `RADIO_BOYA_KM` = 10 km y ≥ 500 pares; con la boya
+  vecina a 57 km o más ya acierta menos que la recta global). Si no, la
+  recta global y la fiabilidad «sin su boya». Sin `viento-datos.js`, MET tal
+  cual. Rachas, sin tocar. La tarjeta «¿Salgo?» dice «fiabilidad N %» bajo
+  el viento (misma clave i18n que la ola). NZ y Florida, MET tal cual.
+- `functions/_lib/viento-datos.js` lo escribe el robot (campeón +
+  fiabilidad) en un commit aparte SIN `[skip ci]` (tiene que desplegar).
+- Inventario de módulos: `datos-robots/algoritmo/MODULOS.md`; diseño de la
+  capa de integración: `datos-robots/algoritmo/INTEGRACION.md`.
+
+## Ola que rompe: acierto a ±0,3 m, ruido de la verdad y «lo que ves en Windy» (2027-01-01)
+
+- **±0,3 m** (Mikel: «0,3 es suficiente») al lado de ±0,5 m en todo:
+  `metricas` (`ok03`), tablas de BENCHMARK.md (cada celda: error · sesgo ·
+  % ≤ 0,5 m · % ≤ 0,3 m), previsión por plazo, `fiabilidad-diaria.json`
+  (`fiabilidad_03`, `fiabilidad_tradicional_03`, misma ventana de 7 días) y
+  RESUMEN.md. `MARGEN_ESTRICTO_M` en modelo.mjs.
+- **Ruido de la verdad** (`ruidoVerdad`): pares de medidas de la misma cámara
+  con ≤ 1 h entre ellas (cámara-cámara separadas ≥ 10 min, cámara-etiqueta,
+  etiquetas de origen distinto). Una lectura que repite exactamente la
+  anterior no cuenta (Riverton repetía la cifra horas). Tabla en BENCHMARK.md:
+  ningún modelo puede coincidir con la verdad más que ella consigo misma.
+- **Modelos de Windy/Windguru como indicio**: `modelos-externos.yml` (diario,
+  sin IA ni clave) guarda la Hs de NOAA WaveWatch III («GFS Wave») por el
+  ERDDAP de PacIOOS en la celda de mar de cada cámara y su previsión a 72 h
+  (`scripts/modelos-externos/ww3.mjs` → `datos-robots/modelos-externos/`).
+  Columna «Lo que ves en Windy/Windguru» en BENCHMARK.md y su previsión por
+  plazo. Nunca entra en la física. Open-Meteo, nunca; ECMWF WAM y DWD
+  EWAM/GWAM (CC BY 4.0) pendientes de un lector de GRIB2. Licencias:
+  `datos-robots/fuentes/LICENCIAS.md` (registro: fuente nueva = fila nueva).
+
+## Módulo de la temperatura del agua: benchmark contra las boyas (2027-01-01, CAD)
+
+- `functions/_lib/algoritmo/agua.js` (puro, en `MODULOS`): IBI + sesgo por
+  boya (últimos 10 días encogido hacia todo el archivo de la boya con
+  n/(n+50), y este hacia el global con n/(n+100)); sin boya, el global.
+- `scripts/agua/benchmark.mjs`, mismo paso de los domingos que el viento
+  (job `comparativa` de `fuentes-gratuitas.yml`): verdad = WaterTemp de las
+  boyas (marca 1, uso interno), previsión = la `sst` de IBI archivada por la
+  comparativa. Escribe `datos-robots/agua/` (BENCHMARK.md,
+  fiabilidad-diaria.json con acierto = ±0,5 °C, historial, parametros.json
+  con campeón/aspirante y `anterior`). La app aún no lo usa.
+- Primera pasada (26 boyas, 35 días fuera de muestra): **72 % frente a 59 %**
+  de IBI tal cual (MAE 0,40 frente a 0,56 °C); **sin su boya 56 %, peor que
+  IBI**: el sesgo es de cada sitio, no se traslada a la costa sin boya.
+
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 
 Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
@@ -11399,3 +11978,31 @@ test `test/me-lo-quedo.test.js` y `test/navegador/me-lo-quedo.test.mjs`.
   sin dato) dice «Sin talla mínima registrada». Siempre con «Orientativo:
   revisa la normativa de tu zona» y el enlace a la norma.
 - Con la tarjeta visible no se repite el aviso rojo de talla mínima.
+
+## Recuentos de usuarios fuera del repo público (2027-01-01, Mikel, a propuesta del CTO)
+
+El repo, sus Issues, los logs de Actions y **sus artefactos** (los descarga
+cualquiera con cuenta de GitHub) son públicos. Ningún robot publica cuántos
+usuarios, perfiles, altas, activos o suscriptores hay, ni lo que lo deja
+deducir (cuántas personas usan una función, porcentajes sobre usuarios).
+
+- `robot-patrones-uso.yml`: `agregar.mjs` escribe en `$RUNNER_TEMP`; se guarda
+  en `Mikel1972/comun` (privado) `kpis/costaviva/patrones-uso/ultima.json`
+  (APRENDIZAJE_TOKEN, como `kpis.yml`) y como artefacto **cifrado** con
+  `COPIA_BD_CLAVE` (gpg AES256, 90 días). `datos-robots/patrones-uso/` ya no
+  existe. La rutina `scripts/saldo/rutina-patrones-uso.txt` lo lee de comun
+  (necesita comun añadido en claude.ai/code/routines y el prompt vuelto a
+  pegar) y escribe en ROBOT.md **sin cifras de personas**; lo mismo la síntesis
+  del informe (`rutina-sintesis-informe.txt`) y el respaldo de `daily-report.yml`.
+- `daily-report.yml`: «Captación» y «Tarjetas de otra zona» ya no van al Issue
+  ni al log: artefacto cifrado `informe-privado` (90 días; `gpg -d … | tar -xz`).
+- `scripts/kpis/recoger.mjs` y `agregar.mjs` no imprimen recuentos en el log.
+- Las entradas antiguas del robot de patrones en ROBOT.md se retiraron; el
+  historial de git conserva los valores viejos (no se reescribe).
+- `test/sin-recuentos-publicos.test.js` falla si un fichero versionado fuera de
+  `kpis/` lleva claves de recuento de usuarios (`usuarios_activos`,
+  `usuarios_total`, `perfiles_con_mas_de_7_dias`, `altas_7d`…) o si vuelve la
+  ruta `datos-robots/patrones-uso`. Excepción temporal con motivo:
+  `datos-robots/marketing/embudo-horario/` (`usuarios_total`, lo escribe
+  `reels-serie.yml`, pendiente de su propia PR).
+
