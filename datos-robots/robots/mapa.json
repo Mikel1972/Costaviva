@@ -1,8 +1,8 @@
 {
  "resumen": {
-  "robots_programados": 55,
-  "workflows": 99,
-  "dependencias": 91
+  "robots_programados": 56,
+  "workflows": 100,
+  "dependencias": 93
  },
  "nodos": [
   {
@@ -81,6 +81,8 @@
     "functions/_lib/ola-rompiente-datos.js"
    ],
    "lee": [
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json",
     "datos-robots/oleaje-camaras",
     "datos-robots/oleaje-camaras/espuma.jsonl",
     "datos-robots/oleaje-camaras/etiquetas-claude.jsonl",
@@ -669,7 +671,7 @@
    "familia": "Cámaras",
    "dueno": "CAD",
    "nivel": 1,
-   "dependientes": 10,
+   "dependientes": 11,
    "escribe": [
     "datos-robots/oleaje-camaras/avisos-vecinos.json",
     "datos-robots/oleaje-camaras/calibracion.json",
@@ -1029,6 +1031,27 @@
    "escribe": [],
    "lee": [
     "supabase/migrations"
+   ]
+  },
+  {
+   "fichero": "modelos-externos.yml",
+   "nombre": "Modelos externos (lo que ves en Windy/Windguru)",
+   "cron": [
+    "41 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 1,
+   "escribe": [
+    "datos-robots/modelos-externos",
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json"
+   ],
+   "lee": [
+    "datos-robots/oleaje-camaras/espuma.jsonl"
    ]
   },
   {
@@ -2160,6 +2183,14 @@
   },
   {
    "de": "espuma-camaras.yml",
+   "a": "modelos-externos.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/espuma.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
    "a": "prevision-precalculada.yml",
    "via": [
     "tabla:oleaje_camara_lecturas"
@@ -2412,6 +2443,15 @@
    "a": "robot-reel-instagram.yml",
    "via": [
     "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "modelos-externos.yml",
+   "a": "aprender-ola-rompiente.yml",
+   "via": [
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json"
    ],
    "origen": "ficheros"
   },
@@ -2698,7 +2738,8 @@
  "ciclos": [
   [
    "aprender-ola-rompiente.yml",
-   "espuma-camaras.yml"
+   "espuma-camaras.yml",
+   "modelos-externos.yml"
   ],
   [
    "aprendizaje-semanal.yml",

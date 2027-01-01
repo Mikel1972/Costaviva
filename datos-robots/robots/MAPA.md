@@ -2,17 +2,18 @@
 
 Lo genera cada lunes `vigia-robots.yml` con `node scripts/robots/mapa.mjs` (sin IA). No se edita a mano: los dueños y familias están en `scripts/robots/duenos.json` y los enlaces que no se ven en los ficheros, en `scripts/robots/dependencias-extra.json`.
 
-Robots programados: **55** (y 44 workflows que solo se lanzan a mano o con un push). Dependencias: **91**.
+Robots programados: **56** (y 44 workflows que solo se lanzan a mano o con un push). Dependencias: **93**.
 
 **Nivel**: 0 = no depende de ningún otro robot; 1 = usa lo que deja uno de nivel 0; y así. Si un robot de nivel bajo se para, los de encima se quedan con datos viejos.
 
-## CAD: datos del mar, cámaras (también su encuadre), algoritmo, previsiones y la calidad de los datos (21 programados)
+## CAD: datos del mar, cámaras (también su encuadre), algoritmo, previsiones y la calidad de los datos (22 programados)
 
 ### Algoritmo y aprendizaje
 
 | Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |
 |---|---|---|---|---|
-| Aprender la ola que rompe (modelo físico + benchmark) (`aprender-ola-rompiente.yml`) | `17 4 * * 0` | 1 | espuma-camaras | 6 |
+| Aprender la ola que rompe (modelo físico + benchmark) (`aprender-ola-rompiente.yml`) | `17 4 * * 0` | 1 | espuma-camaras, modelos-externos | 6 |
+| Modelos externos (lo que ves en Windy/Windguru) (`modelos-externos.yml`) | `41 5 * * *` | 1 | espuma-camaras | 1 |
 | Robot buscador de fuentes (`robot-buscador-fuentes.yml`) | a mano | 1 | metricas-instagram | — |
 | Series históricas por spot (sin IA) (`series-spots.yml`) | `37 3 * * *` | 1 | turbidez | — |
 | Simulaciones por variable (`simulaciones.yml`) | `23 6 * * *` `13 18 * * *` `43 7 * * 0` | 1 | fuentes-gratuitas, turbidez | — |
@@ -47,7 +48,7 @@ Robots programados: **55** (y 44 workflows que solo se lanzan a mano o con un pu
 |---|---|---|---|---|
 | Salud de las webcams (`camaras-salud.yml`) | `*/30 * * * *` | 0 | — | 5 |
 | Buscar cámaras nuevas (`buscar-camaras.yml`) | `47 6 * * 1` | 1 | camaras-salud | — |
-| Oleaje por cámara (espuma de las webcams) (`espuma-camaras.yml`) | `7,37 5-18 * * *` `7,37 0-4,19-23 * * *` | 1 | aprender-ola-rompiente, fuentes-gratuitas | 10 |
+| Oleaje por cámara (espuma de las webcams) (`espuma-camaras.yml`) | `7,37 5-18 * * *` `7,37 0-4,19-23 * * *` | 1 | aprender-ola-rompiente, fuentes-gratuitas | 11 |
 | Robot de cámaras caídas (`robot-camaras-caidas.yml`) | `23 5 * * *` | 1 | camaras-salud | — |
 | Vigía de encuadre de las cámaras de oleaje (sin IA) (`vigia-encuadre-camaras.yml`) | `41 16 * * *` | 2 | espuma-camaras | — |
 
@@ -197,7 +198,7 @@ Robots programados: **55** (y 44 workflows que solo se lanzan a mano o con un pu
 
 Cada uno usa algo que deja el otro (p. ej. uno reaprende un modelo que usa el otro, y este le da los datos). No es un fallo, pero si uno se para, el otro se queda con lo viejo. Comparten nivel.
 
-- `aprender-ola-rompiente.yml` ⇄ `espuma-camaras.yml`
+- `aprender-ola-rompiente.yml` ⇄ `espuma-camaras.yml` ⇄ `modelos-externos.yml`
 - `aprendizaje-semanal.yml` ⇄ `matriz-momentos.yml` ⇄ `observaciones.yml`
 
 ## Dependencias
@@ -236,6 +237,7 @@ graph LR
     fuentes_gratuitas["fuentes-gratuitas"]
     linz_mareas["linz-mareas (a mano)"]
     matriz_momentos["matriz-momentos"]
+    modelos_externos["modelos-externos"]
     noaa_mareas["noaa-mareas (a mano)"]
     observaciones["observaciones"]
     predicciones_indice["predicciones-indice"]
@@ -288,6 +290,7 @@ graph LR
   espuma_camaras --> aprendizaje_semanal
   espuma_camaras --> daily_report
   espuma_camaras --> fusion_robot_seo
+  espuma_camaras --> modelos_externos
   espuma_camaras -.-> prevision_precalculada
   espuma_camaras --> robot_marketing_instagram
   espuma_camaras --> robot_reel_instagram
@@ -318,6 +321,7 @@ graph LR
   metricas_instagram --> reels_serie
   metricas_instagram --> robot_buscador_fuentes
   metricas_instagram --> robot_reel_instagram
+  modelos_externos --> aprender_ola_rompiente
   multiplicadores_anual --> daily_report
   multiplicadores_anual --> kpis
   noaa_mareas --> reels_datos_robot
@@ -385,6 +389,7 @@ Línea de puntos: enlace puesto a mano (por ejemplo, una tabla de Supabase que e
 - `espuma-camaras.yml` → `aprendizaje-semanal.yml`: `datos-robots/oleaje-camaras/avisos-vecinos.json`, `datos-robots/oleaje-camaras/calibracion.json`, `datos-robots/oleaje-camaras/espuma.jsonl`
 - `espuma-camaras.yml` → `daily-report.yml`: `functions/_lib/coef-costa-datos.js`, `functions/_lib/relaciones-vecinos-datos.js`, `functions/_lib/sesgo-plazo-datos.js`
 - `espuma-camaras.yml` → `fusion-robot-seo.yml`: `datos-robots/oleaje-camaras/etiquetas-claude.jsonl`
+- `espuma-camaras.yml` → `modelos-externos.yml`: `datos-robots/oleaje-camaras/espuma.jsonl`
 - `espuma-camaras.yml` → `prevision-precalculada.yml`: `tabla:oleaje_camara_lecturas` — functions/prevision.js usa la última lectura de oleaje por cámara y los coeficientes (*-datos.js) que deja espuma-camaras
 - `espuma-camaras.yml` → `robot-marketing-instagram.yml`: `functions/_lib/coef-costa-datos.js`, `functions/_lib/relaciones-vecinos-datos.js`, `functions/_lib/sesgo-plazo-datos.js`
 - `espuma-camaras.yml` → `robot-reel-instagram.yml`: `functions/_lib/coef-costa-datos.js`, `functions/_lib/relaciones-vecinos-datos.js`, `functions/_lib/sesgo-plazo-datos.js`
@@ -415,6 +420,7 @@ Línea de puntos: enlace puesto a mano (por ejemplo, una tabla de Supabase que e
 - `metricas-instagram.yml` → `reels-serie.yml`: `scripts/marketing/posts-publicados.jsonl`
 - `metricas-instagram.yml` → `robot-buscador-fuentes.yml`: `CALIBRACION.jsonl`
 - `metricas-instagram.yml` → `robot-reel-instagram.yml`: `CALIBRACION.jsonl`
+- `modelos-externos.yml` → `aprender-ola-rompiente.yml`: `datos-robots/modelos-externos/ww3-previsiones`, `datos-robots/modelos-externos/ww3-serie.json`
 - `multiplicadores-anual.yml` → `daily-report.yml`: `functions/_lib/precios-zonas.json`
 - `multiplicadores-anual.yml` → `kpis.yml`: `functions/_lib/precios-zonas.json`
 - `noaa-mareas.yml` → `reels-datos-robot.yml`: `datos/us`, `datos/us/especies-us.json`, `datos/us/noaa-estaciones.json`

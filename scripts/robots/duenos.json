@@ -7,7 +7,7 @@
       "familias": {
         "Datos del mar y del tiempo": { "robots": ["boyas-copernicus.yml", "corrientes-radar.yml", "euskalmet-rios.yml", "fuentes-gratuitas.yml", "presion-historico.yml", "turbidez.yml", "observaciones.yml", "esfuerzo-gfw.yml", "flota-ais.yml", "capturas-gfw.yml", "climatologia-agua.yml", "historico-agua-zona.yml", "relieve-emodnet.yml", "linz-mareas.yml", "noaa-mareas.yml", "traducir-reglas-zonas.yml"] },
         "Cámaras": { "robots": ["camaras-salud.yml", "espuma-camaras.yml", "buscar-camaras.yml", "robot-camaras-caidas.yml", "vigia-encuadre-camaras.yml"] },
-        "Algoritmo y aprendizaje": { "robots": ["aprender-ola-rompiente.yml", "aprendizaje-semanal.yml", "matriz-momentos.yml", "predicciones-indice.yml", "series-spots.yml", "simulaciones.yml", "robot-buscador-fuentes.yml"] },
+        "Algoritmo y aprendizaje": { "robots": ["aprender-ola-rompiente.yml", "modelos-externos.yml", "aprendizaje-semanal.yml", "matriz-momentos.yml", "predicciones-indice.yml", "series-spots.yml", "simulaciones.yml", "robot-buscador-fuentes.yml"] },
         "Previsiones": { "robots": ["prevision-precalculada.yml", "grabador-temporal.yml"] }
       }
     },
