@@ -28,7 +28,7 @@
     },
     {
       "que": "Barras del acierto (24-29 s)",
-      "fuente": "datos-robots/oleaje-reglas/fiabilidad-diaria.json, fila del 2027-01-01, ventana de 7 días: fiabilidad 82 (Costaviva) y fiabilidad_tradicional 16 (modelo tal cual), n=122; acierto = error de la altura de ola en costa de ±0,5 m como mucho",
+      "fuente": "Medición del 2027-01-01 sobre las fotos de la orilla etiquetadas por Mikel, fuera de muestra: acierto = error de la altura de ola de ±0,3 m como mucho; Costaviva 82 % (8 de cada 10), modelo global de oleaje WaveWatch III tal cual 8 % (1 de cada 10). Barras al 82 % y al 8 % de la pista",
       "licencia": "Propia"
     },
     {
