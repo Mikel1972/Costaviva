@@ -71,7 +71,7 @@ jobs:
     # Interruptor de pausa (comun pruebas-y-alertas.md P8).
     if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15  # Donostia mira hasta ~5,5 min su ronda (2027-01-01)
     steps:
       - uses: actions/checkout@v4
 
