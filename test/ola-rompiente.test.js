@@ -213,3 +213,52 @@ test("la cámara no sustituye a la física: queda como contraste", async () => {
   assert.equal(s.bloques[0].fuenteAltura, undefined);
   if (s.bloques[0].contrasteCamara) assert.equal(s.bloques[0].contrasteCamara.dentroDeBanda, false);
 });
+
+test("previsión por plazo: lo dicho a +6/+24/+48/+72 h frente a lo visto", async () => {
+  const { puntuarPrevision, PLAZOS } = await import("../scripts/oleaje-reglas/modelo.mjs");
+  const expo = abierta(0), par = { K: 0.8, hb: 3, sigma: 0.3 };
+  const desde = "2027-01-02T00:00:00.000Z";
+  const hs = Array(72).fill(2), periodo = Array(72).fill(11), dir = Array(72).fill(0);
+  const verdad = olaRompiente({ hs: 2, periodo: 11, dir: 0 }, expo, par).altura;
+  const p = [{ generado: desde, desde, camaras: { c: { hs, periodo, dir, orilla: Array(72).fill(1) } } }];
+  const ms = [5, 30, 50, 70].map((h) => ({ camara: "c", origen: "claude", peso: 1, verdad, t: Date.parse(desde) + h * 3600e3 }));
+  ms.push({ camara: "c", origen: "camara", peso: 1, verdad, t: Date.parse(desde) + 5 * 3600e3 });
+  const r = puntuarPrevision(p, ms, () => par, () => expo);
+  assert.deepEqual(Object.keys(r), PLAZOS.map(([k]) => k));
+  for (const k of Object.keys(r)) {
+    assert.equal(r[k].fisico.n, 1, k);
+    assert.equal(r[k].fisico.mae, 0);
+    assert.ok(r[k].tradicional.mae > 0);
+  }
+  assert.equal(puntuarPrevision([{ generado: desde, desde, camaras: { c: { orilla: [1] } } }], ms, () => par, () => expo)["+6 h"].fisico, null, "sin mar de fuera archivado no puntúa");
+});
+
+test("indicios: avisos costeros de Meteoalarm, nunca cambian la ola", async () => {
+  const I = await import("../functions/_lib/indicios-costa.js");
+  const xml = `<feed><entry><cap:geocode><valueName>EMMA_ID</valueName><value>ES840</value></cap:geocode><cap:event>Severe coastalevent warning</cap:event><cap:severity>Severe</cap:severity><cap:onset>2026-12-31T10:00:00+00:00</cap:onset><cap:expires>2027-01-01T22:59:59+00:00</cap:expires></entry>
+  <entry><cap:geocode><valueName>EMMA_ID</valueName><value>ES218</value></cap:geocode><cap:event>Moderate wind warning</cap:event><cap:severity>Moderate</cap:severity><cap:onset>2027-01-01T00:00:00+00:00</cap:onset><cap:expires>2027-01-02T00:00:00+00:00</cap:expires></entry></feed>`;
+  const zonas = I.avisosCosterosDesdeAtom(xml);
+  assert.deepEqual(Object.keys(zonas), ["ES840"], "solo los costeros");
+  assert.equal(I.zonaDe(43.3255, -1.9745), "ES840");
+  assert.equal(I.zonaDe(39.47, -0.33), null, "sin zona registrada: sin indicio");
+  const avisos = { zonas };
+  assert.equal(I.nivelAviso(avisos, "ES840", "2027-01-01T12:00:00Z"), 2);
+  assert.equal(I.nivelAviso(avisos, "ES840", "2027-01-02T12:00:00Z"), 0);
+  assert.equal(I.indicioAviso(avisos, "ES840", "2027-01-01T12:00:00Z", 4.4).sospecha, false, "4,4 m fuera con aviso naranja cuadra");
+  assert.equal(I.indicioAviso(avisos, "ES840", "2027-01-02T12:00:00Z", 6).sospecha, true, "6 m fuera sin aviso: sospecha");
+  assert.equal(I.horaUTC("2027-01-01T13:00", "Europe/Madrid"), "2027-01-01T12:00:00.000Z");
+  const spot = { slug: "donostia", lat: 43.3255, lon: -1.9745, bloques: [{ horaISO: "2027-01-02T13:00", altura: [1.3, 1.6], alturaMarAbierto: [5.8, 6.2], fiabilidad: 60, fuenteOrilla: "fisica" }] };
+  const [s] = I.aplicarIndicios([spot], avisos);
+  assert.deepEqual(s.bloques[0].altura, [1.3, 1.6], "el indicio no toca la ola");
+  assert.equal(s.bloques[0].indicioAviso.sospecha, true);
+  assert.ok(s.bloques[0].fiabilidad < 60);
+  assert.equal(I.aplicarIndicios([spot], null)[0], spot);
+});
+
+test("la regla de vecinos no recorta la física", async () => {
+  const { revisarVecinos } = await import("../functions/_lib/coherencia-vecinos.js");
+  const mk = (slug, lat, alt, fis) => ({ slug, lat, lon: -2.9, zonaOleaje: { tipo: "abierta", orilla: {} }, bloques: [{ horaISO: "2027-01-01T12:00", altura: alt, alturaMarAbierto: [4, 4.4], ...(fis ? { fuenteOrilla: "fisica" } : {}) }] });
+  const spots = [mk("a", 43.40, [0.9, 1.1]), mk("b", 43.41, [1, 1.2]), mk("c", 43.42, [0.9, 1.1]), mk("x", 43.405, [3, 3.5], true)];
+  const { spots: r } = revisarVecinos(spots, {});
+  assert.deepEqual(r.find((s) => s.slug === "x").bloques[0].altura, [3, 3.5]);
+});

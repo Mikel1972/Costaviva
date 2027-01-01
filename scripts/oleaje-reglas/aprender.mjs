@@ -12,7 +12,7 @@
 //   datos-robots/oleaje-reglas/historial-benchmark.jsonl  una línea por pasada
 // Sin las etiquetas de Supabase no reescribe los parámetros (un solo dueño con
 // todas las fuentes, trampa 22 de comun), salvo --forzar.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BANDAS_OLA, FUENTE_POR_SPOT, CAMARAS_OLEAJE } from "../../functions/_lib/oleaje-camaras.js";
@@ -24,7 +24,7 @@ import { olaRompiente, sectorDir } from "../../functions/_lib/ola-rompiente.js";
 import { razonar, persistencia, cierreDiario, correccionesSector, traza } from "./cierre.mjs";
 import { resolverDesacuerdo } from "../../functions/_lib/algoritmo/modulos.js";
 import { spotsConCoef, tamanoDiario, reglasFijasVigentes, contarParametros, contarParametrosCoefCosta } from "./tamano.mjs";
-import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M, fiabilidadDiaria } from "./modelo.mjs";
+import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M, fiabilidadDiaria, puntuarPrevision, previsionMd } from "./modelo.mjs";
 import { tamanoMar } from "../../functions/_lib/coef-costa.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -227,6 +227,9 @@ async function main() {
   // Con las correcciones aceptadas se vuelve a decidir en cada tramo (física o
   // coeficiente) y su fiabilidad.
   anotarTramos(par, ms, { ...metodos, fisico: bucle.predCorregida });
+  const dirP = join(DIR_CAM, "pronosticos");
+  const pronosticos = existsSync(dirP) ? readdirSync(dirP).filter((n) => n.endsWith(".json")).map((n) => { try { return JSON.parse(readFileSync(join(dirP, n), "utf8")); } catch { return null; } }).filter(Boolean) : [];
+  const prevision = puntuarPrevision(pronosticos, ms, (m) => par.tramos[m.camara] || par.global, expoDeMuestra);
   const md = [`# Benchmark de la ola en la orilla (${ahora.slice(0, 10)})`, "",
     "Robot aprender-ola-rompiente.yml, sin IA. «Costaviva física» se mide fuera de muestra (validación cruzada por días).",
     supa ? "" : "\n> Sin las etiquetas de Mikel ni de los usuarios (falta SUPABASE_SERVICE_ROLE_KEY): solo etiquetas de Claude y lecturas de cámara.\n",
@@ -236,7 +239,7 @@ async function main() {
     "| Tramo | K | hb (m) | sigma | n | días | fiabilidad (peq/med/gra) | se usa |", "|---|---|---|---|---|---|---|---|",
     ...Object.entries(par.tramos).sort().map(([c, p]) => `| ${c} | ${p.K} | ${p.hb} | ${p.sigma} | ${p.n} | ${p.dias} | ${["pequeno", "medio", "grande"].map((t) => p.fiabilidad?.[t] ?? "—").join(" / ")} % | ${p.usar === "fisico" ? "física" : "coeficiente de costa"} |`),
     "", `Fiabilidad global (puntos sin cámara): ${["pequeno", "medio", "grande"].map((t) => par.global.fiabilidad?.[t] ?? "—").join(" / ")} %.`, "",
-    bucle.md].join("\n");
+    bucle.md, previsionMd(prevision)].join("\n");
   console.log(md);
   if (!supa && !process.argv.includes("--forzar")) return;
   // Guarda contra saltos (sin reglas de valor, solo de seguridad): los
@@ -247,7 +250,7 @@ async function main() {
   const d = decidirCambio(ms, metodos.fisico, historialB);
   console.log(`\nÚltima subida: ${d.errorVigente ?? "—"} m · hoy (fuera de muestra): ${d.errorNuevo} m → ${d.cambiar ? "se suben los nuevos" : "se quedan los vigentes"}`);
   mkdirSync(DIR, { recursive: true });
-  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, errorFisico: d.errorNuevo, subido: d.cambiar, correcciones: { aplicadas: d.cambiar ? bucle.correcciones.aplicadas.length : 0, descartadas: bucle.correcciones.descartadas.length + (d.cambiar ? 0 : bucle.correcciones.aplicadas.length) }, cierre: bucle.resumen, fiabilidadGlobal: par.global.fiabilidad, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
+  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, errorFisico: d.errorNuevo, subido: d.cambiar, correcciones: { aplicadas: d.cambiar ? bucle.correcciones.aplicadas.length : 0, descartadas: bucle.correcciones.descartadas.length + (d.cambiar ? 0 : bucle.correcciones.aplicadas.length) }, cierre: bucle.resumen, prevision: Object.fromEntries(Object.entries(prevision).map(([k, r]) => [k, { fisico: r.fisico, tradicional: r.tradicional }])), fiabilidadGlobal: par.global.fiabilidad, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
   writeFileSync(join(DIR, "BENCHMARK.md"), md);
   // Serie para el cuadro de mando (objetivo 90 %): desde el primer día con datos.
   writeFileSync(join(DIR, "fiabilidad-diaria.json"), JSON.stringify(fiabilidadDiaria(ms, metodos.fisico, metodos.modelo), null, 0).replace(/\},\{/g, "},\n{") + "\n");

@@ -19,6 +19,7 @@ export const REGLAS_FIJAS = [
   { id: "guarda_calibracion", camino: "coef", fichero: "functions/_lib/coef-costa.js", patron: "MARGEN_HS_CALIBRACION", motivo: "coeficiente solo hasta 1,2 × el mayor mar etiquetado" },
   { id: "cociente_camara_pocos_datos", camino: "coef", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_POCOS_DATOS", motivo: "lectura de cámara con pocos datos acotada a 0,6–1,6 × el modelo" },
   { id: "cociente_camara", camino: "coef", fichero: "functions/_lib/oleaje-camaras.js", patron: "COCIENTE_MAX", motivo: "lectura de cámara acotada a 0,25–3 × el modelo" },
+  { id: "recorte_vecinos", camino: "coef", fichero: "functions/_lib/coherencia-vecinos.js", patron: "export function revisarVecinos", motivo: "un spot no puede pasar de sus vecinos más de un margen (se recorta)" },
   { id: "abrigo_estatico", camino: "coef", fichero: "functions/_lib/oleaje-costero.js", patron: "export const ABRIGO_SPOTS", motivo: "coeficientes de abrigo escritos a mano en puertos y bahías" },
   // Presentación, no predicción: el centro no cambia y la incertidumbre real
   // va en orillaBanda (Mikel 2026-11-20: «margen de 0,3 pero no más»). No cuenta.

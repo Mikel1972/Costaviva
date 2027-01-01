@@ -11473,6 +11473,34 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
 - Meteoalarm (aviso costero Severe el 1/1 en Gipuzkoa, Bizkaia y Cantabria)
   entrará en la etapa 3 como indicio, nunca como regla.
 
+## Ola que rompe, etapa 3: indicios, previsión por plazo y «Estoy aquí» (2027-01-01)
+
+- **Indicios** (`functions/_lib/indicios-costa.js`, puro): avisos costeros
+  oficiales de Meteoalarm (EUMETNET con AEMET e IPMA; Atom público sin clave,
+  atribución obligatoria `ATRIBUCION_METEOALARM`). `aviso-temporal.yml` los
+  deja cada 3 h en fuentes-gratuitas `avisos/costeros.json`
+  (`scripts/oleaje-reglas/indicios.mjs`, paso con `continue-on-error`).
+  `/prevision` pone `indicioAviso {zona, nivel, z, sospecha}` en cada bloque:
+  verosimilitud log-normal de nuestro mar de fuera con ese nivel de aviso
+  (`PRIOR_AVISO`, punto de partida que se re-estimará con el histórico). Un
+  indicio **nunca cambia la ola**: si no cuadra (|z| > 2), baja la fiabilidad
+  y lo marca para el cierre. El 1/1 hubo aviso costero Severe en Gipuzkoa,
+  Bizkaia y Cantabria: con 4,3–4,7 m fuera cuadra (no es sospecha).
+- **Vecinos**: los bloques con física ya no se recortan por la regla de
+  vecinos (su coherencia sale de la exposición y del cierre); sí sirven de
+  vecino. `recorte_vecinos` cuenta como regla fija del camino del coeficiente.
+- **Previsión por plazo**: el archivo diario de `pronosticos/` guarda desde el
+  1/1 también `hs`, `periodo` y `dir` previstos; `puntuarPrevision`
+  (modelo.mjs) cruza cada etiqueta con lo que se dijo a +6/+24/+48/+72 h:
+  modelo tal cual, coeficiente de antes y física. Tabla en BENCHMARK.md y en
+  `historial-benchmark.jsonl` (`prevision`); se llena sola con los días.
+- **«📍 Estoy aquí»** (`assets/js/estoy-aqui.js`, botón en «¿Salgo?», también
+  `/?aqui`): GPS (o lo escrito: spots, pueblos de costa y, si no,
+  `/geocodificar?q=`) → el punto de costa más cercano de /prevision, su ficha
+  y una línea que explica cuánto mar llega a la orilla, si es estimación y si
+  hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
+  guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
+
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 
 Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia

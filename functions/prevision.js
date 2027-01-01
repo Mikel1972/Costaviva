@@ -29,6 +29,7 @@ import { vertice, sumarMinutos } from "./_lib/marea-extremo.js";
 import COEF_COSTA from "./_lib/coef-costa-datos.js";
 import OLA_ROMPIENTE from "./_lib/ola-rompiente-datos.js";
 import { fisicaDelSpot, olaFisicaBloque } from "./_lib/ola-rompiente.js";
+import { aplicarIndicios } from "./_lib/indicios-costa.js";
 import { marDeFondo, factoresPeriodo, periodoFondoPico } from "../assets/js/mar-de-fondo.js";
 import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
@@ -1712,7 +1713,7 @@ export function estadoCopiaRegion(resp, ahora = Date.now()) {
 // gratis). `conAemet: false` en el robot: la clave de AEMET solo está en
 // Cloudflare y las estaciones se añaden al servir.
 export async function calcularPrevisionEs(env = {}, { conAemet = true, reintentarCaudales = false, context = { env } } = {}) {
-  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje] = await Promise.all([
+  const [resultadosModelo, boyasEspana, boyaNazare, rayosNacional, caudales, estacionesAemet, turbidez, camaras, monteRios, lecturasOleaje, avisosCosteros] = await Promise.all([
     previsionTodosSpots(SPOTS_ES, env).catch((e) =>
       SPOTS_ES.map((spot) => ({ slug: spot.slug, nombre: spot.nombre, error: String(e) }))
     ),
@@ -1730,6 +1731,8 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true, reintenta
     datosCamarasPorSpot(),
     datosMonteRios(),
     datosOleajeCamaras(),
+    // Avisos costeros oficiales como INDICIO (indicios-costa.js): si faltan, nada.
+    leerInstantanea("avisos/costeros.json", { env, maxEdadHoras: 6 }).catch(() => null),
   ]);
   const boyas = [...boyasEspana, boyaNazare];
   // Con lectura de cámara vigente, la altura del spot sale de la cámara
@@ -1740,7 +1743,7 @@ export async function calcularPrevisionEs(env = {}, { conAemet = true, reintenta
   // tiene 1,9 y Lekeitio 1,7, Bakio no puede tener 2,8"): ningún spot muy
   // por encima de los de al lado; si pasa, se recorta y queda en
   // avisosVecinos, que apunta el robot de las cámaras.
-  const revisados = revisarVecinos(aplicarReferenciasCamara(aplicarCamarasASpots(resultadosModelo, lecturasOleaje.lecturas), lecturasOleaje.medidas), OPCIONES_VECINOS);
+  const revisados = revisarVecinos(aplicarReferenciasCamara(aplicarCamarasASpots(aplicarIndicios(resultadosModelo, avisosCosteros), lecturasOleaje.lecturas), lecturasOleaje.medidas), OPCIONES_VECINOS);
   // Mar abierto enseñado en celdas más expuestas que la calibrada (Hondarribia,
   // oleaje-costero.js): al final, sin tocar la orilla ni lo de arriba.
   const resultados = ajustarMarAbiertoMostrado(acotarMargenesSpots(revisados.spots));

@@ -265,11 +265,11 @@ async function ubicacionAproximada() {
     return Number.isFinite(u?.lat) && Number.isFinite(u?.lon) ? { lat: u.lat, lon: u.lon, nombre: u.ciudad || null } : null;
   } catch { return null; }
 }
-async function pedirPueblos() {
+export async function pedirPueblos() {
   try { const r = await fetch("/assets/datos/pueblos-costa.json"); return r.ok ? lugaresDePueblos(await r.json()) : []; } catch { return []; }
 }
 // /geocodificar?q= : { lat, lon, nombre } | { error: "no_encontrado" | "sin_servicio" }.
-async function geocodificar(texto) {
+export async function geocodificar(texto) {
   try {
     const r = await fetch(`/geocodificar?q=${encodeURIComponent(texto)}`);
     const d = await r.json().catch(() => null);

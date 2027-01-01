@@ -200,3 +200,42 @@ export function fiabilidadDiaria(ms, pred, base, { solo = (m) => m.origen !== "c
     return { fecha: d, fiabilidad: pct(idx, pred), fiabilidad_tradicional: pct(idx, base), n: idx.length, ventana_dias: ventana };
   });
 }
+
+// PREVISIÓN POR PLAZO: lo que dijimos antes frente a lo que se vio después.
+// pronosticos: ficheros de datos-robots/oleaje-camaras/pronosticos (desde el
+// 2027-01-01 llevan hs/periodo/dir previstos). Para cada verdad de una cámara
+// dentro de las 72 h de un pronóstico: tradicional = Hs prevista tal cual,
+// física = la misma Hs propagada con los parámetros del tramo (o global).
+export const PLAZOS = [["+6 h", 0, 12], ["+24 h", 12, 36], ["+48 h", 36, 60], ["+72 h", 60, 84]];
+export function puntuarPrevision(pronosticos, ms, parDe, expoDe) {
+  const filas = {};
+  for (const p of pronosticos || []) {
+    const desde = Date.parse(p.desde), gen = Date.parse(p.generado);
+    for (const m of ms) {
+      if (m.origen === "camara") continue;
+      const c = p.camaras?.[m.camara];
+      if (!c?.hs) continue;
+      const k = Math.round((m.t - desde) / 3600e3);
+      if (k < 0 || k >= (c.hs.length || 0) || !Number.isFinite(c.hs[k])) continue;
+      const plazo = (m.t - gen) / 3600e3;
+      const b = PLAZOS.find(([, a, z]) => plazo > a && plazo <= z);
+      if (!b) continue;
+      const fis = olaRompiente({ hs: c.hs[k], periodo: c.periodo?.[k], dir: c.dir?.[k], marea: null }, expoDe(m), parDe(m))?.altura;
+      (filas[b[0]] ||= []).push({ m, verdad: m.verdad, peso: m.peso, tradicional: c.hs[k], fisico: fis, antes: c.orilla?.[k] });
+    }
+  }
+  const out = {};
+  for (const [nombre] of PLAZOS) {
+    const f = filas[nombre] || [];
+    out[nombre] = Object.fromEntries(["tradicional", "antes", "fisico"].map((k) => [k, metricas(f.map((x) => ({ pred: x[k], verdad: x.verdad, peso: x.peso })))]));
+  }
+  return out;
+}
+
+export function previsionMd(p) {
+  const c = (r) => (r ? `${String(r.mae).replace(".", ",")} m · ${r.ok} % (n=${r.n})` : "—");
+  return ["## Previsión por plazo (lo dicho frente a lo visto después)", "",
+    "Los pronósticos archivados llevan el mar de fuera previsto desde el 2027-01-01: la tabla se llena sola con los días.", "",
+    "| Plazo | Modelo tal cual | Costaviva antes (coeficiente) | Física |", "|---|---|---|---|",
+    ...Object.entries(p).map(([k, r]) => `| ${k} | ${c(r.tradicional)} | ${c(r.antes)} | ${c(r.fisico)} |`), ""].join("\n");
+}

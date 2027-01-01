@@ -1173,6 +1173,12 @@
   /* «¿Salgo?» (2026-12-17): cabecera de la ficha. Índices en la caja cobalto
      de siempre (cifra del color de su nivel), 4 baldosas y una línea corta. */
   .salgo { margin-top: 8px; }
+  .salgo-aqui { margin: 6px 0 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .salgo-aqui-btn, .salgo-aqui-form button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--linea); background: transparent; color: inherit; cursor: pointer; }
+  .salgo-aqui-form { display: flex; gap: 6px; }
+  .salgo-aqui-form[hidden], .salgo-aqui-txt[hidden] { display: none; }
+  .salgo-aqui-form input { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--linea); min-width: 0; width: 11em; }
+  .salgo-aqui-txt { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--tinta-2); }
   .salgo-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
   .salgo-titulo { grid-column: 1 / -1; margin: 0; font-family: var(--f-titulo); font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--tinta); }
   .salgo-indice {
@@ -1708,6 +1714,16 @@
         </div>
       </div>
       <div class="etq salgo-nota" id="panelIndiceNota" hidden></div>
+      <!-- «📍 Estoy aquí» (assets/js/estoy-aqui.js, 2027-01-01): GPS o lo que
+           escriba → el punto de costa más cercano y por qué rompe así. -->
+      <div class="salgo-aqui">
+        <button type="button" class="salgo-aqui-btn" id="btnEstoyAqui" data-i18n="mapa.aqui.boton">📍 Estoy aquí</button>
+        <form class="salgo-aqui-form" id="formEstoyAqui" hidden>
+          <input type="text" id="entradaEstoyAqui" autocomplete="off" placeholder="Playa o pueblo" aria-label="Dónde estás" data-i18n-placeholder="mapa.aqui.placeholder" data-i18n-aria-label="mapa.aqui.donde">
+          <button type="submit" data-i18n="mapa.aqui.ir">Ver</button>
+        </form>
+        <p class="salgo-aqui-txt" id="salidaEstoyAqui" role="status" hidden></p>
+      </div>
       <ul class="salgo-baldosas">
         <li class="salgo-baldosa" id="salgoOla"><span class="salgo-ico" aria-hidden="true">🌊</span><span class="solo-lector" data-i18n="mapa.salgo.ola">Ola</span><span class="salgo-val" id="salgoOlaVal"></span><span class="salgo-sub" id="salgoOlaSub"></span><span class="salgo-orilla" id="salgoOlaOrilla" hidden data-i18n="mapa.salgo.orilla">🏖 orilla</span></li>
         <li class="salgo-baldosa" id="salgoViento"><span class="salgo-ico" aria-hidden="true">💨</span><span class="solo-lector" data-i18n="mapa.salgo.viento">Viento</span><span class="salgo-val" id="salgoVientoVal"></span><span class="salgo-sub" id="salgoVientoSub"></span><span class="salgo-sub" id="salgoRachas" hidden></span></li>
@@ -8196,6 +8212,45 @@ const arrancar = () => iniciarBienvenida({
 });
 if (window.supabaseCliente && window.usuarioActual) arrancar();
 else window.addEventListener("supabase-listo", arrancar, { once: true });
+</script>
+<!-- «📍 Estoy aquí» (2027-01-01): la posición se redondea a ~100 m y no sale del móvil. -->
+<script type="module">
+import { puntoDeCosta, explicacion } from "/assets/js/estoy-aqui.js";
+import { pedirGps, interpretarBusqueda, pedirPueblos, geocodificar } from "/assets/js/bienvenida.js";
+const btn = document.getElementById("btnEstoyAqui"), form = document.getElementById("formEstoyAqui");
+const entrada = document.getElementById("entradaEstoyAqui"), salida = document.getElementById("salidaEstoyAqui");
+const lista = () => (typeof todosLosSpots === "function" ? todosLosSpots() : typeof SPOTS !== "undefined" ? SPOTS : []);
+const decir = (texto) => { salida.textContent = texto; salida.hidden = !texto; };
+async function irA(lugar) {
+  const r = puntoDeCosta(lista(), lugar);
+  if (!r) { decir(I18n.t("mapa.aqui.no_encontrado")); return; }
+  const abierto = window.cvAbrirSpotMapa ? await window.cvAbrirSpotMapa(String(r.spot.slug)) : false;
+  const s = lista().find((x) => String(x.slug) === String(r.spot.slug)) || r.spot;
+  const cab = I18n.t(r.lejos ? "mapa.aqui.lejos" : "mapa.aqui.cerca", { spot: s.nombre, km: I18n.distancia(r.km, 1) });
+  const conUnidades = (v) => ({ ...v, ...(v.fuera != null ? { fuera: I18n.metros(v.fuera, 1), orilla: I18n.metros(v.orilla, 1) } : {}) });
+  decir([cab, ...explicacion(s).map((p) => I18n.t(p.clave, conUnidades(p.vars)))].join(" "));
+  if (!abierto) decir(salida.textContent);
+}
+btn.addEventListener("click", async () => {
+  decir(I18n.t("mapa.aqui.buscando"));
+  const gps = await pedirGps();
+  if (gps.error) { decir(I18n.t("mapa.aqui.error_gps")); form.hidden = false; entrada.focus(); return; }
+  form.hidden = true;
+  await irA(gps);
+});
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const texto = entrada.value.trim();
+  if (texto.length < 2) return;
+  decir(I18n.t("mapa.aqui.buscando"));
+  const b = interpretarBusqueda(texto, lista(), await pedirPueblos());
+  if (b.tipo === "spots") return irA(b.lista[0]);
+  if (b.tipo === "lugar") return irA(b.lugar);
+  const g = await geocodificar(texto);
+  if (g.error) { decir(I18n.t("mapa.aqui.no_encontrado")); return; }
+  await irA(g);
+});
+if (new URLSearchParams(location.search).has("aqui")) window.addEventListener("load", () => setTimeout(() => btn.click(), 1500), { once: true });
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
