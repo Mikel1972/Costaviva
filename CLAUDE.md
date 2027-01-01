@@ -164,6 +164,24 @@ sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
   Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
   workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
   ahí en la misma PR.
+- **Salud medida (momento 0, 2027-01-01)**: el job `mapa` corre
+  `mapa.mjs --metricas`, que con el `GITHUB_TOKEN` (solo `actions: read`)
+  baja de la API de Actions las ejecuciones de 30 días de cada workflow
+  (rama main; como mucho 1000, así que los de cada 30 min cubren ~20 días)
+  y añade a cada nodo de `mapa.json`: `ejecuciones_30d`, `exito_30d_pct`,
+  `exito_7d_pct`, `fallos_30d`, `canceladas_30d`, `fallos_seguidos`,
+  `duracion_mediana_min`, `duracion_p90_min`, `minutos_30d`,
+  `ultimo_exito`, `limite_min` (mayor `timeout-minutes`) y
+  `cerca_del_limite` (p90 ≥ 80 % del límite). `MAPA.md` gana la columna
+  «Salud 30 d». Lógica pura en `scripts/robots/metricas-logica.mjs`
+  (`alertasDe`: 3 fallos seguidos, <90 % de éxito en 7 días, p90 cerca del
+  límite o >15 min). Duración = `run_started_at` → `updated_at` (reloj, no
+  minutos facturados). Sin token, el mapa sale como antes.
+- **Reparto del momento 0** (campo `_reparto` de `duenos.json`):
+  `vigia-encuadre-camaras` al CAD, `probar-cambio-plan` y
+  `probar-checkout-stripe` al CTO (Pruebas), `robot-patrones-uso` al
+  Vicepresidente («Experiencia de usuario y uso»). `grabador-temporal.yml`
+  sin `schedule:` (acabó el 21/12; solo a mano).
 - **Causa raíz en el vigía**: si varios robots están en rojo o parados y
   uno deja lo que usan otros (directa o indirectamente), el Issue de
   `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
@@ -11627,6 +11645,32 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
   y una línea que explica cuánto mar llega a la orilla, si es estimación y si
   hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
   guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
+
+## Módulo del viento: benchmark contra las boyas (2027-01-01, CAD)
+
+- **Módulo** `functions/_lib/algoritmo/viento.js` (puro, en `MODULOS` de
+  `modulos.js`): viento a ras de mar = `max(0, a + b·v_MET)·f(sector)`;
+  recta por boya encogida hacia la global n/(n+300), factor por sector de 45°
+  encogido hacia 1 n/(n+60), acotado 0,6-1,6; sin boya, la global. `invertir`
+  = qué viento del modelo haría falta para lo medido.
+- **Verdad**: anemómetros de las boyas de Puertos del Estado (marca 1) con la
+  misma lectura de `comparar-boyas.mjs` (`observaciones`, ahora exportada).
+  Uso interno: en el repo solo errores agregados y parámetros
+  (`test/viento-modulo.test.js` lo comprueba).
+- **Robot**: paso «Módulo del viento (domingos)» del job `comparativa` de
+  `fuentes-gratuitas.yml` (o a mano con `parte=comparativa`;
+  `continue-on-error`). `scripts/viento/benchmark.mjs` usa los pronósticos
+  de MET archivados (`datos-robots/fuentes/pronosticos/`) y escribe en
+  `datos-robots/viento/`: `BENCHMARK.md`, `fiabilidad-diaria.json` (mismo
+  formato que la ola; acierto = error ≤ 2 m/s; cada día predicho con lo
+  aprendido hasta D−2), `historial-benchmark.jsonl` y `parametros.json`
+  (campeón; el aspirante se entrena sin los últimos 7 días y solo entra si no
+  es peor en ellos; `anterior` = vuelta atrás).
+- Primera pasada (1/1, 16 boyas, 35 días fuera de muestra): **80 % frente a
+  59 %** de MET Norway tal cual (MAE 1,27 frente a 1,98 m/s); ajuste de
+  altura por ley logarítmica 69 %; sin su boya 73 %. La app aún no lo usa.
+- Inventario de módulos: `datos-robots/algoritmo/MODULOS.md`; diseño de la
+  capa de integración: `datos-robots/algoritmo/INTEGRACION.md`.
 
 ## Ola que rompe: acierto a ±0,3 m, ruido de la verdad y «lo que ves en Windy» (2027-01-01)
 

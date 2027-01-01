@@ -1,8 +1,8 @@
 {
  "resumen": {
   "robots_programados": 56,
-  "workflows": 99,
-  "dependencias": 91
+  "workflows": 100,
+  "dependencias": 93
  },
  "nodos": [
   {
@@ -54,7 +54,19 @@
    "escribe": [],
    "lee": [
     "supabase/migrations"
-   ]
+   ],
+   "ejecuciones_30d": 29,
+   "exito_30d_pct": 86.2,
+   "exito_7d_pct": 80,
+   "fallos_30d": 4,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.8,
+   "minutos_30d": 17,
+   "ultimo_exito": "2027-01-01T15:16:50Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "aprender-ola-rompiente.yml",
@@ -81,6 +93,8 @@
     "functions/_lib/ola-rompiente-datos.js"
    ],
    "lee": [
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json",
     "datos-robots/oleaje-camaras",
     "datos-robots/oleaje-camaras/espuma.jsonl",
     "datos-robots/oleaje-camaras/etiquetas-claude.jsonl",
@@ -141,7 +155,19 @@
     "datos-robots/oleaje-camaras/calibracion.json",
     "datos-robots/oleaje-camaras/espuma.jsonl",
     "storage:fuentes-gratuitas/capas/historico"
-   ]
+   ],
+   "ejecuciones_30d": 8,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.5,
+   "duracion_p90_min": 2,
+   "minutos_30d": 12,
+   "ultimo_exito": "2026-12-28T13:40:14Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "auth-test.yml",
@@ -156,7 +182,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 1,
+   "minutos_30d": 19,
+   "ultimo_exito": "2027-01-01T15:09:40Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "aviso-condiciones.yml",
@@ -184,7 +222,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 29,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.3,
+   "minutos_30d": 6,
+   "ultimo_exito": "2026-12-31T22:51:04Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "aviso-renovacion-bizum.yml",
@@ -199,7 +249,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 29,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.3,
+   "minutos_30d": 5,
+   "ultimo_exito": "2026-12-31T17:30:58Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "aviso-temporal.yml",
@@ -216,7 +278,19 @@
    "escribe": [
     "storage:fuentes-gratuitas/avisos"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 22,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.1,
+   "duracion_p90_min": 1.5,
+   "minutos_30d": 25,
+   "ultimo_exito": "2026-12-24T01:55:01Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "aviso-token-programador.yml",
@@ -231,7 +305,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.3,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-28T17:53:12Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "borrar-ramas.yml",
@@ -246,7 +332,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.5,
+   "duracion_p90_min": 1.6,
+   "minutos_30d": 6,
+   "ultimo_exito": "2026-12-27T11:27:58Z",
+   "limite_min": 20,
+   "cerca_del_limite": false
   },
   {
    "fichero": "boyas-copernicus.yml",
@@ -263,7 +361,19 @@
    "escribe": [
     "storage:fuentes-gratuitas/boyas"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 442,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 6,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.4,
+   "duracion_p90_min": 1.9,
+   "minutos_30d": 617,
+   "ultimo_exito": "2027-01-01T16:13:01Z",
+   "limite_min": 5,
+   "cerca_del_limite": false
   },
   {
    "fichero": "buscar-camaras.yml",
@@ -280,7 +390,19 @@
    "escribe": [],
    "lee": [
     "datos-robots/camaras-estado.json"
-   ]
+   ],
+   "ejecuciones_30d": 5,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 3.1,
+   "duracion_p90_min": 4.9,
+   "minutos_30d": 15,
+   "ultimo_exito": "2026-12-28T17:15:04Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "camaras-salud.yml",
@@ -300,7 +422,19 @@
    ],
    "lee": [
     "scripts/camaras"
-   ]
+   ],
+   "ejecuciones_30d": 1000,
+   "exito_30d_pct": 99.9,
+   "exito_7d_pct": 100,
+   "fallos_30d": 1,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.8,
+   "duracion_p90_min": 4.3,
+   "minutos_30d": 3305,
+   "ultimo_exito": "2027-01-01T17:00:01Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "capturas-gfw.yml",
@@ -329,7 +463,19 @@
    "lee": [
     "scripts/fuentes/requirements.txt",
     "storage:fuentes-gratuitas/climatologia-agua"
-   ]
+   ],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 7.8,
+   "duracion_p90_min": 7.8,
+   "minutos_30d": 8,
+   "ultimo_exito": "2026-12-09T09:11:00Z",
+   "limite_min": 150,
+   "cerca_del_limite": false
   },
   {
    "fichero": "comprobar-deepl.yml",
@@ -355,7 +501,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-19T12:02:23Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "consultar-bd.yml",
@@ -386,7 +544,19 @@
    "lee": [
     ".github/scripts/copia-bd-recuento.sql",
     ".github/workflows/copia-bd.yml"
-   ]
+   ],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.1,
+   "duracion_p90_min": 2.7,
+   "minutos_30d": 61,
+   "ultimo_exito": "2027-01-01T09:46:54Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "corrientes-radar.yml",
@@ -403,7 +573,19 @@
    "escribe": [],
    "lee": [
     "scripts/fuentes/requirements-radar.txt"
-   ]
+   ],
+   "ejecuciones_30d": 100,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.1,
+   "duracion_p90_min": 1.4,
+   "minutos_30d": 112,
+   "ultimo_exito": "2027-01-01T16:22:41Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "crear-codigo-stripe.yml",
@@ -431,7 +613,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.2,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-29T17:32:57Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "daily-report.yml",
@@ -487,7 +681,19 @@
     "scripts/seo",
     "sitemap.xml",
     "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
-   ]
+   ],
+   "ejecuciones_30d": 60,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 4.8,
+   "duracion_p90_min": 10.6,
+   "minutos_30d": 309,
+   "ultimo_exito": "2027-01-01T15:48:06Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "dato-spot-envio-unico.yml",
@@ -500,7 +706,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.8,
+   "duracion_p90_min": 1.2,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-26T08:32:00Z",
+   "limite_min": 20,
+   "cerca_del_limite": false
   },
   {
    "fichero": "datos-reel-copernicus.yml",
@@ -515,7 +733,19 @@
    "escribe": [],
    "lee": [
     "scripts/fuentes/requirements.txt"
-   ]
+   ],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 1.1,
+   "minutos_30d": 3,
+   "ultimo_exito": "2026-12-12T19:24:54Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "datos-reel-sst.yml",
@@ -530,7 +760,19 @@
    "escribe": [],
    "lee": [
     "scripts/fuentes/requirements.txt"
-   ]
+   ],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 50,
+   "exito_7d_pct": null,
+   "fallos_30d": 1,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-11T08:56:23Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "email-alta-personal.yml",
@@ -543,7 +785,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-25T00:11:50Z",
+   "limite_min": 5,
+   "cerca_del_limite": false
   },
   {
    "fichero": "email-especie-validada.yml",
@@ -556,7 +810,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-27T19:53:20Z",
+   "limite_min": 5,
+   "cerca_del_limite": false
   },
   {
    "fichero": "email-finde-prueba.yml",
@@ -595,7 +861,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-25T21:40:40Z",
+   "limite_min": 5,
+   "cerca_del_limite": false
   },
   {
    "fichero": "email-temporal.yml",
@@ -608,7 +886,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 3,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.3,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 1,
+   "ultimo_exito": "2026-12-18T08:39:08Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "enviar-invitacion.yml",
@@ -636,7 +926,19 @@
    "nivel": 0,
    "dependientes": 1,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 1.2,
+   "minutos_30d": 23,
+   "ultimo_exito": "2027-01-01T13:53:28Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "espejo-semanal.yml",
@@ -655,7 +957,19 @@
    ],
    "lee": [
     "sitemap.xml"
-   ]
+   ],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 25,
+   "exito_7d_pct": 0,
+   "fallos_30d": 3,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 3,
+   "duracion_mediana_min": 1,
+   "duracion_p90_min": 1.8,
+   "minutos_30d": 5,
+   "ultimo_exito": "2026-12-07T19:48:40Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "espuma-camaras.yml",
@@ -669,7 +983,7 @@
    "familia": "Cámaras",
    "dueno": "CAD",
    "nivel": 1,
-   "dependientes": 10,
+   "dependientes": 11,
    "escribe": [
     "datos-robots/oleaje-camaras/avisos-vecinos.json",
     "datos-robots/oleaje-camaras/calibracion.json",
@@ -687,7 +1001,19 @@
     "datos-robots/oleaje-camaras",
     "functions/_lib/ola-rompiente-datos.js",
     "functions/_lib/periodo-boyas-datos.js"
-   ]
+   ],
+   "ejecuciones_30d": 1000,
+   "exito_30d_pct": 99.7,
+   "exito_7d_pct": 99.7,
+   "fallos_30d": 3,
+   "canceladas_30d": 2,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.1,
+   "duracion_p90_min": 3.5,
+   "minutos_30d": 1686,
+   "ultimo_exito": "2027-01-01T17:07:01Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "euskalmet-rios.yml",
@@ -702,7 +1028,19 @@
    "nivel": 0,
    "dependientes": 2,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.3,
+   "minutos_30d": 6,
+   "ultimo_exito": "2027-01-01T13:52:24Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "flota-ais.yml",
@@ -720,7 +1058,19 @@
    "lee": [
     "assets/datos/puertos.json",
     "scripts/lonjas/lonjas-galicia.json"
-   ]
+   ],
+   "ejecuciones_30d": 441,
+   "exito_30d_pct": 91.8,
+   "exito_7d_pct": 66.7,
+   "fallos_30d": 36,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 36,
+   "duracion_mediana_min": 40.5,
+   "duracion_p90_min": 41,
+   "minutos_30d": 14955,
+   "ultimo_exito": "2026-12-30T08:11:01Z",
+   "limite_min": 60,
+   "cerca_del_limite": false
   },
   {
    "fichero": "fuentes-gratuitas.yml",
@@ -756,7 +1106,19 @@
     "scripts/fuentes/requirements.txt",
     "storage:fuentes-gratuitas/capas/historico",
     "storage:fuentes-gratuitas/pasado/indice.json"
-   ]
+   ],
+   "ejecuciones_30d": 212,
+   "exito_30d_pct": 79.2,
+   "exito_7d_pct": 97.6,
+   "fallos_30d": 44,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.3,
+   "duracion_p90_min": 27.6,
+   "minutos_30d": 1359,
+   "ultimo_exito": "2027-01-01T16:42:55Z",
+   "limite_min": 340,
+   "cerca_del_limite": false
   },
   {
    "fichero": "fusion-robot-seo.yml",
@@ -771,22 +1133,44 @@
    "escribe": [],
    "lee": [
     "datos-robots/oleaje-camaras/etiquetas-claude.jsonl"
-   ]
+   ],
+   "ejecuciones_30d": 75,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 1,
+   "minutos_30d": 52,
+   "ultimo_exito": "2027-01-01T13:06:43Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "grabador-temporal.yml",
    "nombre": "Grabador del temporal (TEMPORAL, hasta el 21/12)",
-   "cron": [
-    "11 * * * *"
-   ],
-   "programado": true,
+   "cron": [],
+   "programado": false,
    "ci": false,
    "familia": "Previsiones",
    "dueno": "CAD",
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 59,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 1,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 337.5,
+   "minutos_30d": 5886,
+   "ultimo_exito": "2027-01-01T16:34:23Z",
+   "limite_min": 350,
+   "cerca_del_limite": true
   },
   {
    "fichero": "guardar-token-programador.yml",
@@ -814,7 +1198,19 @@
    "escribe": [],
    "lee": [
     "scripts/fuentes/requirements.txt"
-   ]
+   ],
+   "ejecuciones_30d": 1,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.5,
+   "duracion_p90_min": 1.5,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-27T00:11:31Z",
+   "limite_min": 90,
+   "cerca_del_limite": false
   },
   {
    "fichero": "i18n-contraste.yml",
@@ -830,7 +1226,19 @@
    "lee": [
     "assets/i18n",
     "i18n/glosario-pt.json"
-   ]
+   ],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.8,
+   "duracion_p90_min": 0.8,
+   "minutos_30d": 2,
+   "ultimo_exito": "2027-01-01T06:22:19Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "indexacion-google.yml",
@@ -865,7 +1273,19 @@
     "robots.txt",
     "scripts/seo",
     "sitemap.xml"
-   ]
+   ],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 8.6,
+   "duracion_p90_min": 8.8,
+   "minutos_30d": 258,
+   "ultimo_exito": "2027-01-01T11:28:27Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "indexnow.yml",
@@ -885,7 +1305,19 @@
     "assets/datos/profundidad-spots.json",
     "assets/datos/tipo-fondo.json",
     "sitemap.xml"
-   ]
+   ],
+   "ejecuciones_30d": 115,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.8,
+   "duracion_p90_min": 2.3,
+   "minutos_30d": 194,
+   "ultimo_exito": "2027-01-01T16:28:36Z",
+   "limite_min": 20,
+   "cerca_del_limite": false
   },
   {
    "fichero": "kpis.yml",
@@ -908,7 +1340,19 @@
    "lee": [
     "datos-robots/kpis/objetivos.json",
     "functions/_lib/precios-zonas.json"
-   ]
+   ],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.8,
+   "minutos_30d": 18,
+   "ultimo_exito": "2027-01-01T13:54:01Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "linz-mareas.yml",
@@ -951,7 +1395,19 @@
    "escribe": [],
    "lee": [
     "scripts/lonjas/lonjas-galicia.json"
-   ]
+   ],
+   "ejecuciones_30d": 29,
+   "exito_30d_pct": 93.1,
+   "exito_7d_pct": 100,
+   "fallos_30d": 2,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.7,
+   "duracion_p90_min": 1,
+   "minutos_30d": 22,
+   "ultimo_exito": "2026-12-31T17:53:49Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "lonjas-historico.yml",
@@ -970,7 +1426,19 @@
    ],
    "lee": [
     "scripts/lonjas/lonjas-galicia.json"
-   ]
+   ],
+   "ejecuciones_30d": 60,
+   "exito_30d_pct": 98.3,
+   "exito_7d_pct": 100,
+   "fallos_30d": 1,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 1,
+   "minutos_30d": 76,
+   "ultimo_exito": "2027-01-01T10:10:43Z",
+   "limite_min": 120,
+   "cerca_del_limite": false
   },
   {
    "fichero": "matriz-momentos.yml",
@@ -998,7 +1466,19 @@
     "storage:fuentes-gratuitas",
     "storage:fuentes-gratuitas/capas/historico",
     "storage:fuentes-gratuitas/corrientes-radar"
-   ]
+   ],
+   "ejecuciones_30d": 57,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.4,
+   "duracion_p90_min": 1,
+   "minutos_30d": 27,
+   "ultimo_exito": "2027-01-01T13:44:47Z",
+   "limite_min": 60,
+   "cerca_del_limite": false
   },
   {
    "fichero": "metricas-instagram.yml",
@@ -1016,7 +1496,19 @@
     "CALIBRACION.jsonl",
     "scripts/marketing/posts-publicados.jsonl"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 96.7,
+   "exito_7d_pct": 100,
+   "fallos_30d": 1,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.9,
+   "minutos_30d": 18,
+   "ultimo_exito": "2027-01-01T16:19:58Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "migraciones-aprobadas.yml",
@@ -1031,6 +1523,27 @@
    "escribe": [],
    "lee": [
     "supabase/migrations"
+   ]
+  },
+  {
+   "fichero": "modelos-externos.yml",
+   "nombre": "Modelos externos (lo que ves en Windy/Windguru)",
+   "cron": [
+    "41 5 * * *"
+   ],
+   "programado": true,
+   "ci": false,
+   "familia": "Algoritmo y aprendizaje",
+   "dueno": "CAD",
+   "nivel": 1,
+   "dependientes": 1,
+   "escribe": [
+    "datos-robots/modelos-externos",
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json"
+   ],
+   "lee": [
+    "datos-robots/oleaje-camaras/espuma.jsonl"
    ]
   },
   {
@@ -1067,7 +1580,19 @@
     ".github/actions/ace-step",
     "datos-robots/marketing/musica-usada.json",
     "scripts/marketing/reels-datos/requirements.txt"
-   ]
+   ],
+   "ejecuciones_30d": 18,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 2,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 11.5,
+   "duracion_p90_min": 15,
+   "minutos_30d": 183,
+   "ultimo_exito": "2026-12-27T18:48:32Z",
+   "limite_min": 40,
+   "cerca_del_limite": false
   },
   {
    "fichero": "navegador.yml",
@@ -1112,7 +1637,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1000,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.3,
+   "duracion_p90_min": 0.5,
+   "minutos_30d": 437,
+   "ultimo_exito": "2027-01-01T16:45:01Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "novedades-2027-envio.yml",
@@ -1138,7 +1675,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 5,
+   "exito_30d_pct": 60,
+   "exito_7d_pct": null,
+   "fallos_30d": 2,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.4,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-24T02:58:23Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "observaciones.yml",
@@ -1157,7 +1706,19 @@
    ],
    "lee": [
     "assets/datos/especies.json"
-   ]
+   ],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 75,
+   "exito_7d_pct": 100,
+   "fallos_30d": 1,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 4.1,
+   "duracion_p90_min": 5.4,
+   "minutos_30d": 16,
+   "ultimo_exito": "2026-12-29T13:57:05Z",
+   "limite_min": 60,
+   "cerca_del_limite": false
   },
   {
    "fichero": "precios-semanal.yml",
@@ -1176,7 +1737,19 @@
     "datos/precios-resumen.md",
     "functions/_lib/precios-zonas.json"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-28T13:22:32Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "precios-stripe.yml",
@@ -1220,7 +1793,19 @@
     "storage:fuentes-gratuitas",
     "storage:fuentes-gratuitas/capas/historico",
     "storage:fuentes-gratuitas/corrientes-radar"
-   ]
+   ],
+   "ejecuciones_30d": 54,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 1.1,
+   "minutos_30d": 55,
+   "ultimo_exito": "2027-01-01T00:15:35Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "presion-historico.yml",
@@ -1235,7 +1820,19 @@
    "nivel": 0,
    "dependientes": 2,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 803,
+   "exito_30d_pct": 99.1,
+   "exito_7d_pct": 100,
+   "fallos_30d": 7,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.3,
+   "duracion_p90_min": 0.4,
+   "minutos_30d": 244,
+   "ultimo_exito": "2027-01-01T17:07:01Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "prevision-precalculada.yml",
@@ -1252,7 +1849,19 @@
    "escribe": [
     "storage:fuentes-gratuitas/prevision"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1000,
+   "exito_30d_pct": 93.8,
+   "exito_7d_pct": 100,
+   "fallos_30d": 62,
+   "canceladas_30d": 1,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.8,
+   "duracion_p90_min": 3,
+   "minutos_30d": 1232,
+   "ultimo_exito": "2027-01-01T16:52:01Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "probar-cambio-plan.yml",
@@ -1260,8 +1869,8 @@
    "cron": [],
    "programado": false,
    "ci": false,
-   "familia": "Suscripciones y precios",
-   "dueno": "Vicepresidente",
+   "familia": "Pruebas",
+   "dueno": "CTO",
    "nivel": 1,
    "dependientes": 2,
    "escribe": [
@@ -1277,8 +1886,8 @@
    "cron": [],
    "programado": false,
    "ci": false,
-   "familia": "Suscripciones y precios",
-   "dueno": "Vicepresidente",
+   "familia": "Pruebas",
+   "dueno": "CTO",
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
@@ -1299,7 +1908,19 @@
    "escribe": [],
    "lee": [
     ".github/workflows/pruebas-rls.yml"
-   ]
+   ],
+   "ejecuciones_30d": 5,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.4,
+   "duracion_p90_min": 3.4,
+   "minutos_30d": 13,
+   "ultimo_exito": "2026-12-28T12:21:29Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "publicar-con-veto.yml",
@@ -1317,7 +1938,19 @@
     "scripts/marketing/posts-facebook.jsonl",
     "scripts/marketing/posts-publicados.jsonl"
    ],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 1000,
+   "exito_30d_pct": null,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": null,
+   "duracion_p90_min": null,
+   "minutos_30d": 0,
+   "ultimo_exito": null,
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "publicar-post-instagram.yml",
@@ -1335,7 +1968,19 @@
    ],
    "lee": [
     "CLAUDE.md"
-   ]
+   ],
+   "ejecuciones_30d": 36,
+   "exito_30d_pct": 86.1,
+   "exito_7d_pct": 84.6,
+   "fallos_30d": 5,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 1,
+   "duracion_mediana_min": 2.8,
+   "duracion_p90_min": 3.9,
+   "minutos_30d": 100,
+   "ultimo_exito": "2026-12-31T09:01:17Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "reels-datos-robot.yml",
@@ -1372,7 +2017,19 @@
     "scripts/marketing/reels-datos/formatos-zonas.json",
     "scripts/marketing/reels-datos/requirements.txt",
     "scripts/marketing/reels-datos/zonas.json"
-   ]
+   ],
+   "ejecuciones_30d": 69,
+   "exito_30d_pct": 95.5,
+   "exito_7d_pct": 94.1,
+   "fallos_30d": 3,
+   "canceladas_30d": 3,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 6.8,
+   "duracion_p90_min": 20.2,
+   "minutos_30d": 674,
+   "ultimo_exito": "2027-01-01T13:40:19Z",
+   "limite_min": 75,
+   "cerca_del_limite": false
   },
   {
    "fichero": "reels-serie.yml",
@@ -1394,7 +2051,19 @@
    ],
    "lee": [
     "scripts/marketing/posts-publicados.jsonl"
-   ]
+   ],
+   "ejecuciones_30d": 52,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.2,
+   "duracion_p90_min": 3.1,
+   "minutos_30d": 121,
+   "ultimo_exito": "2027-01-01T08:20:31Z",
+   "limite_min": 10,
+   "cerca_del_limite": false
   },
   {
    "fichero": "reenviar-enlace-acceso.yml",
@@ -1461,7 +2130,19 @@
     "ROBOT.md",
     "ROBOT_REGLAS.md",
     "datos-robots/camaras-rutina-ultima.txt"
-   ]
+   ],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 15,
+   "ultimo_exito": "2027-01-01T13:49:49Z",
+   "limite_min": 45,
+   "cerca_del_limite": false
   },
   {
    "fichero": "robot-diseno-pr.yml",
@@ -1489,7 +2170,7 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "Experiencia de usuario",
+   "familia": "Experiencia de usuario y uso",
    "dueno": "Vicepresidente",
    "nivel": 0,
    "dependientes": 0,
@@ -1498,7 +2179,19 @@
    ],
    "lee": [
     "ROBOT.md"
-   ]
+   ],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.9,
+   "duracion_p90_min": 1.2,
+   "minutos_30d": 4,
+   "ultimo_exito": "2026-12-28T01:28:04Z",
+   "limite_min": 40,
+   "cerca_del_limite": false
   },
   {
    "fichero": "robot-marketing-instagram.yml",
@@ -1533,7 +2226,19 @@
     "scripts/marketing/obtener-datos.mjs",
     "scripts/marketing/pieza-datos.mjs",
     "sitemap.xml"
-   ]
+   ],
+   "ejecuciones_30d": 45,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 1,
+   "minutos_30d": 32,
+   "ultimo_exito": "2026-12-31T23:52:48Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "robot-patrones-uso.yml",
@@ -1543,8 +2248,8 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "KPIs e informes",
-   "dueno": "CBD",
+   "familia": "Experiencia de usuario y uso",
+   "dueno": "Vicepresidente",
    "nivel": 0,
    "dependientes": 0,
    "escribe": [
@@ -1554,7 +2259,19 @@
     "CLAUDE.md",
     "ROBOT.md",
     "ROBOT_REGLAS.md"
-   ]
+   ],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-26T02:16:12Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "robot-reel-instagram.yml",
@@ -1609,7 +2326,19 @@
     "scripts/marketing/plantillas/reel-lista.html",
     "scripts/marketing/plantillas/reel-peces.html",
     "sitemap.xml"
-   ]
+   ],
+   "ejecuciones_30d": 39,
+   "exito_30d_pct": 84.6,
+   "exito_7d_pct": 66.7,
+   "fallos_30d": 6,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 5.5,
+   "duracion_p90_min": 8.7,
+   "minutos_30d": 206,
+   "ultimo_exito": "2027-01-01T15:08:17Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "secretos.yml",
@@ -1641,7 +2370,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 4,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.2,
+   "duracion_p90_min": 2.6,
+   "minutos_30d": 9,
+   "ultimo_exito": "2026-12-28T13:33:25Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "series-spots.yml",
@@ -1658,7 +2399,19 @@
    "escribe": [],
    "lee": [
     "assets/datos/rios.json"
-   ]
+   ],
+   "ejecuciones_30d": 56,
+   "exito_30d_pct": 55.4,
+   "exito_7d_pct": 100,
+   "fallos_30d": 25,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.3,
+   "duracion_p90_min": 7.9,
+   "minutos_30d": 124,
+   "ultimo_exito": "2027-01-01T11:47:16Z",
+   "limite_min": 120,
+   "cerca_del_limite": false
   },
   {
    "fichero": "simulaciones.yml",
@@ -1683,7 +2436,19 @@
     "scripts/fuentes/requirements.txt",
     "storage:fuentes-gratuitas",
     "storage:fuentes-gratuitas/mar/spots.json"
-   ]
+   ],
+   "ejecuciones_30d": 51,
+   "exito_30d_pct": 96.1,
+   "exito_7d_pct": 100,
+   "fallos_30d": 2,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.6,
+   "duracion_p90_min": 3.8,
+   "minutos_30d": 142,
+   "ultimo_exito": "2027-01-01T15:08:05Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "smoke-test.yml",
@@ -1700,7 +2465,19 @@
    "escribe": [],
    "lee": [
     "supabase/migrations/20260915120000_eliminar_grupo.sql"
-   ]
+   ],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.6,
+   "minutos_30d": 15,
+   "ultimo_exito": "2027-01-01T13:16:15Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "spot-gratis-envio-unico.yml",
@@ -1713,7 +2490,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": null,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.2,
+   "duracion_p90_min": 0.2,
+   "minutos_30d": 0,
+   "ultimo_exito": "2026-12-24T02:54:06Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "spot-gratis-reenvio-mikel.yml",
@@ -1726,7 +2515,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 0.8,
+   "duracion_p90_min": 0.9,
+   "minutos_30d": 2,
+   "ultimo_exito": "2026-12-26T09:23:41Z",
+   "limite_min": 5,
+   "cerca_del_limite": false
   },
   {
    "fichero": "tests.yml",
@@ -1783,7 +2584,19 @@
    "escribe": [],
    "lee": [
     "scripts/turbidez"
-   ]
+   ],
+   "ejecuciones_30d": 29,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 1.7,
+   "duracion_p90_min": 2.4,
+   "minutos_30d": 57,
+   "ultimo_exito": "2026-12-31T18:27:39Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "vigia-alta.yml",
@@ -1798,7 +2611,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 100,
+   "exito_7d_pct": 100,
+   "fallos_30d": 0,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.6,
+   "duracion_p90_min": 2.8,
+   "minutos_30d": 5,
+   "ultimo_exito": "2027-01-01T15:18:20Z",
+   "limite_min": 30,
+   "cerca_del_limite": false
   },
   {
    "fichero": "vigia-encuadre-camaras.yml",
@@ -1808,8 +2633,8 @@
    ],
    "programado": true,
    "ci": false,
-   "familia": "Vigías",
-   "dueno": "CTO",
+   "familia": "Cámaras",
+   "dueno": "CAD",
    "nivel": 2,
    "dependientes": 0,
    "escribe": [],
@@ -1838,7 +2663,19 @@
     ".github/scripts/invariantes-query.sql",
     "supabase/excepciones-seguridad.json",
     "supabase/migrations"
-   ]
+   ],
+   "ejecuciones_30d": 33,
+   "exito_30d_pct": 90.9,
+   "exito_7d_pct": 70,
+   "fallos_30d": 3,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 3,
+   "duracion_mediana_min": 0.5,
+   "duracion_p90_min": 0.7,
+   "minutos_30d": 17,
+   "ultimo_exito": "2027-01-01T11:47:54Z",
+   "limite_min": 360,
+   "cerca_del_limite": false
   },
   {
    "fichero": "vigia-frescura.yml",
@@ -1879,7 +2716,19 @@
     "scripts/observaciones",
     "scripts/oleaje-camaras",
     "supabase/migrations/20261122080000_programador_prevision_lonjas.sql"
-   ]
+   ],
+   "ejecuciones_30d": 64,
+   "exito_30d_pct": 34.4,
+   "exito_7d_pct": 64.3,
+   "fallos_30d": 42,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 4,
+   "duracion_mediana_min": 0.6,
+   "duracion_p90_min": 0.9,
+   "minutos_30d": 41,
+   "ultimo_exito": "2026-12-30T11:59:16Z",
+   "limite_min": 15,
+   "cerca_del_limite": false
   },
   {
    "fichero": "vigia-paginas.yml",
@@ -1894,7 +2743,19 @@
    "nivel": 0,
    "dependientes": 0,
    "escribe": [],
-   "lee": []
+   "lee": [],
+   "ejecuciones_30d": 30,
+   "exito_30d_pct": 76.7,
+   "exito_7d_pct": 100,
+   "fallos_30d": 7,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 0,
+   "duracion_mediana_min": 2.4,
+   "duracion_p90_min": 3.4,
+   "minutos_30d": 74,
+   "ultimo_exito": "2027-01-01T15:58:51Z",
+   "limite_min": 45,
+   "cerca_del_limite": false
   },
   {
    "fichero": "vigia-robots.yml",
@@ -1921,7 +2782,19 @@
     "scripts/robots/dependencias-extra.json",
     "scripts/robots/duenos.json",
     "supabase/baseline-seguridad.json"
-   ]
+   ],
+   "ejecuciones_30d": 2,
+   "exito_30d_pct": 0,
+   "exito_7d_pct": 0,
+   "fallos_30d": 2,
+   "canceladas_30d": 0,
+   "fallos_seguidos": 2,
+   "duracion_mediana_min": 1.6,
+   "duracion_p90_min": 1.8,
+   "minutos_30d": 3,
+   "ultimo_exito": null,
+   "limite_min": 20,
+   "cerca_del_limite": false
   }
  ],
  "aristas": [
@@ -2157,6 +3030,14 @@
    "a": "fusion-robot-seo.yml",
    "via": [
     "datos-robots/oleaje-camaras/etiquetas-claude.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "espuma-camaras.yml",
+   "a": "modelos-externos.yml",
+   "via": [
+    "datos-robots/oleaje-camaras/espuma.jsonl"
    ],
    "origen": "ficheros"
   },
@@ -2414,6 +3295,15 @@
    "a": "robot-reel-instagram.yml",
    "via": [
     "CALIBRACION.jsonl"
+   ],
+   "origen": "ficheros"
+  },
+  {
+   "de": "modelos-externos.yml",
+   "a": "aprender-ola-rompiente.yml",
+   "via": [
+    "datos-robots/modelos-externos/ww3-previsiones",
+    "datos-robots/modelos-externos/ww3-serie.json"
    ],
    "origen": "ficheros"
   },
@@ -2700,7 +3590,8 @@
  "ciclos": [
   [
    "aprender-ola-rompiente.yml",
-   "espuma-camaras.yml"
+   "espuma-camaras.yml",
+   "modelos-externos.yml"
   ],
   [
    "aprendizaje-semanal.yml",

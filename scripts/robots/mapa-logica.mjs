@@ -491,6 +491,19 @@ export function agruparCausaRaiz(rotos, aristas) {
 // ---------- Markdown ----------
 const idMermaid = (f) => f.replace(/\.ya?ml$/, "").replace(/[^A-Za-z0-9_]/g, "_");
 
+// «✅ 100 % · 1,4/1,9 min» o «⚠️ 3 fallos seguidos · 79 % (7 d: 60 %) · 2,3/27,6 min».
+// ⚠️ por lo de ahora (7 días), no por una racha vieja ya resuelta.
+export function saludCorta(n) {
+  if (n.ejecuciones_30d == null) return "sin ejecuciones";
+  const num = (x) => String(x).replace(".", ",");
+  const mal = n.fallos_seguidos >= 3 || ((n.exito_7d_pct ?? n.exito_30d_pct) != null && (n.exito_7d_pct ?? n.exito_30d_pct) < 90) || n.cerca_del_limite;
+  const partes = [];
+  if (n.fallos_seguidos >= 3) partes.push(`${n.fallos_seguidos} fallos seguidos`);
+  if (n.exito_30d_pct != null) partes.push(`${num(n.exito_30d_pct)} %${n.exito_7d_pct != null && n.exito_7d_pct !== n.exito_30d_pct ? ` (7 d: ${num(n.exito_7d_pct)} %)` : ""}`);
+  if (n.duracion_mediana_min != null) partes.push(`${num(n.duracion_mediana_min)}/${num(n.duracion_p90_min)} min`);
+  return `${mal ? "⚠️" : "✅"} ${partes.join(" · ")}`;
+}
+
 export function markdownMapa(mapa, duenos) {
   const l = [];
   const prog = mapa.nodos.filter((n) => n.programado);
@@ -511,6 +524,11 @@ export function markdownMapa(mapa, duenos) {
     porDueno.get(d).get(fam).push(n);
   }
   const orden = [...Object.keys(duenos?.duenos || {}), "Sin dueño"].filter((d) => porDueno.has(d));
+  const conSalud = mapa.nodos.some((n) => n.ejecuciones_30d != null);
+  if (conSalud) {
+    l.push("**Salud 30 d** (API de Actions, rama main): % de éxito (y el de 7 días si difiere), duración mediana / p90 en minutos y fallos seguidos. ⚠️ si lleva 3 fallos seguidos, menos del 90 % de éxito en 7 días o su p90 roza el `timeout-minutes`.");
+    l.push("");
+  }
   const deps = (f) => mapa.aristas.filter((e) => e.a === f).map((e) => e.de.replace(/\.ya?ml$/, ""));
   for (const d of orden) {
     const info = duenos?.duenos?.[d];
@@ -520,12 +538,12 @@ export function markdownMapa(mapa, duenos) {
     for (const [fam, nodos] of porDueno.get(d)) {
       l.push(`### ${fam}`);
       l.push("");
-      l.push("| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |");
-      l.push("|---|---|---|---|---|");
+      l.push(`| Robot | Cuándo (UTC) | Nivel | Usa lo de | Lo usan |${conSalud ? " Salud 30 d |" : ""}`);
+      l.push(`|---|---|---|---|---|${conSalud ? "---|" : ""}`);
       for (const n of nodos.sort((a, b) => a.nivel - b.nivel || a.fichero.localeCompare(b.fichero))) {
         const cuando = n.cron.length ? n.cron.map((c) => `\`${c}\``).join(" ") : "a mano";
         const p = deps(n.fichero);
-        l.push(`| ${n.nombre} (\`${n.fichero}\`) | ${cuando} | ${n.nivel} | ${p.length ? p.join(", ") : "—"} | ${n.dependientes || "—"} |`);
+        l.push(`| ${n.nombre} (\`${n.fichero}\`) | ${cuando} | ${n.nivel} | ${p.length ? p.join(", ") : "—"} | ${n.dependientes || "—"} |${conSalud ? ` ${saludCorta(n)} |` : ""}`);
       }
       l.push("");
     }

@@ -203,3 +203,35 @@ test("el repo: todo robot programado tiene familia y dueño; lo de a mano tiene 
   assert.ok(hay("tests.yml", "fusion-robot-seo.yml"), "workflow_run «Tests»");
   assert.ok(!mapa.aristas.some((e) => e.a === "tests.yml"), "la CI no es consumidora");
 });
+
+// ---------- salud medida de cada robot (momento 0, 2027-01-01) ----------
+import { metricasDeEjecuciones, limiteMin, percentil, alertasDe } from "../scripts/robots/metricas-logica.mjs";
+import { saludCorta } from "../scripts/robots/mapa-logica.mjs";
+
+test("métricas: éxito, mediana/p90, fallos seguidos y límite", () => {
+  const ahora = Date.parse("2027-01-01T12:00:00Z");
+  const run = (h, c, min) => ({ status: "completed", conclusion: c, run_started_at: new Date(ahora - h * 3600000).toISOString(), updated_at: new Date(ahora - h * 3600000 + min * 60000).toISOString() });
+  const runs = [run(1, "failure", 1), run(3, "cancelled", 0.5), run(5, "failure", 1), run(7, "timed_out", 60), run(9, "success", 40), run(11, "success", 41), run(13, "skipped", 0), run(24 * 40, "failure", 1)];
+  const m = metricasDeEjecuciones(runs, { ahora, limite: 60 });
+  assert.equal(m.ejecuciones_30d, 7, "la de hace 40 días no cuenta");
+  assert.equal(m.fallos_seguidos, 3, "la cancelada no corta la racha");
+  assert.equal(m.exito_30d_pct, 40, "2 de 5 (sin canceladas ni saltadas)");
+  assert.equal(m.canceladas_30d, 1);
+  assert.equal(m.exito_7d_pct, 40);
+  const viejo = metricasDeEjecuciones([run(1, "success", 1), run(24 * 10, "failure", 1), run(24 * 11, "failure", 1)], { ahora });
+  assert.equal(viejo.exito_7d_pct, 100);
+  assert.deepEqual(alertasDe(viejo), ["éxito 30 d 33.3 % (7 d bien)"], "una racha vieja ya resuelta se distingue");
+  assert.equal(m.duracion_mediana_min, 40);
+  assert.equal(m.cerca_del_limite, true);
+  assert.equal(m.ultimo_exito, runs[4].run_started_at);
+  assert.deepEqual(alertasDe(m), ["3 fallos seguidos", "éxito 7 d 40 %", "p90 52.4 min, cerca del límite de 60"]);
+  assert.equal(metricasDeEjecuciones([], { ahora }), null);
+  assert.equal(metricasDeEjecuciones([run(2, "success", 1)], { ahora }).cerca_del_limite, undefined, "sin límite no opina");
+  assert.equal(percentil([1, 2, 3, 4], 0.5), 2.5);
+  assert.equal(limiteMin("jobs:\n  a:\n    timeout-minutes: 15\n  b:\n    timeout-minutes: 40\n"), 40);
+  assert.equal(limiteMin("jobs: {}"), 360, "sin timeout, el de GitHub");
+  assert.equal(saludCorta({ ejecuciones_30d: 10, exito_30d_pct: 100, fallos_seguidos: 0, duracion_mediana_min: 1.4, duracion_p90_min: 1.9 }), "✅ 100 % · 1,4/1,9 min");
+  assert.match(saludCorta(m), /^⚠️ 3 fallos seguidos · 40 % · 40\/52,4 min$/);
+  assert.equal(saludCorta({}), "sin ejecuciones");
+  assert.match(saludCorta(viejo), /^✅ 33,3 % \(7 d: 100 %\)/, "racha vieja: no sale ⚠️");
+});
