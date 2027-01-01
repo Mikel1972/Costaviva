@@ -54,7 +54,14 @@
     l.rel = "stylesheet";
     l.href = par[0];
     if (par[1]) { l.integrity = par[1]; l.crossOrigin = "anonymous"; }
-    document.head.appendChild(l);
+    // Antes que los estilos propios de la página, como cuando iban en el
+    // <head>: si no, reglas de la librería con la misma especificidad los
+    // pisan (2027-01-01: .maplibregl-map{position:relative} dejaba la vista
+    // 3D con .vista-3d-mapa sin alto, lienzo de 300 px y el navegador
+    // bloqueado segundos al vaciar el mar).
+    var propio = document.head.querySelector('style, link[rel="stylesheet"]:not([href^="/assets/vendor/"])');
+    if (propio) document.head.insertBefore(l, propio);
+    else document.head.appendChild(l);
   }
   function script(par) {
     return new Promise(function (ok, mal) {

@@ -118,6 +118,12 @@ test("móvil: en la vista 3D, «🌊 Vaciar el mar» baja el mar frente a Getari
   await pagina.evaluate(({ lat, lng, zoom }) => map.setView([lat, lng], zoom, { animate: false }), GETARIA);
   await pagina.locator("#boton3d").click();
   await pagina.waitForSelector(".vista-3d .maplibregl-canvas", { timeout: 20000 });
+  // La vista 3D ocupa toda la pantalla (2027-01-01): con el CSS de MapLibre
+  // cargado después de los estilos de la página, .maplibregl-map{position:
+  // relative} dejaba .vista-3d-mapa sin alto (lienzo de 300 px) y al vaciar
+  // el mar el navegador se quedaba bloqueado segundos (click sin respuesta en CI).
+  const alto = await pagina.evaluate(() => [document.querySelector(".vista-3d-mapa").clientHeight, innerHeight]);
+  assert.equal(alto[0], alto[1], `alto del mapa 3D ${alto[0]} de ${alto[1]}`);
   const boton = pagina.locator("#v3dVaciar");
   await boton.waitFor({ state: "visible" });
   assert.equal((await boton.textContent()).trim(), "🌊 Vaciar el mar");
