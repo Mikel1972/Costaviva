@@ -158,7 +158,7 @@ export function parsearBoya(datos) {
   return porHora;
 }
 
-async function observaciones(boya, desde, hasta) {
+export async function observaciones(boya, desde, hasta) {
   const params = Object.values(VARIABLES).map((v) => v.boya).join(",");
   const url = `https://poem.puertos.es/portus/StationData?code=${boya.codigo}&params=${params}&from=${fechaPortus(desde)}&to=${fechaPortus(hasta)}`;
   const r = await fetchConTiempo(url, { headers: { "User-Agent": "Costaviva/1.0 comparativa de fuentes (sin IA)" } }, TIEMPO.lote);

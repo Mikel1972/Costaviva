@@ -12,8 +12,9 @@
 // para que un módulo nuevo (viento, corrientes…) se enchufe sin tocar los
 // demás y se puedan medir RESIDUOS CRUZADOS entre variables (viento ↔ mar de
 // viento, marea ↔ corriente y rotura, caudal del río ↔ turbidez).
-// Hoy solo está el módulo de la ola que rompe (etapa 1).
+// Hoy están la ola que rompe (etapa 1) y el viento (viento.js, 2027-01-01).
 import { olaRompiente, VARIABLES_MODELO } from "../ola-rompiente.js";
+import { MODULO_VIENTO } from "./viento.js";
 
 // Estado físico de un punto a una hora: lo que se sabe de fuera y de la costa.
 export function estadoPunto({ punto, hora, ...campos }) {
@@ -70,7 +71,8 @@ export const RESIDUOS_CRUZADOS = [
   { entre: ["rio", "turbidez"], que: "el caudal del río frente a la turbidez de la costa" },
 ];
 
-export const MODULOS = { [MODULO_OLA.id]: MODULO_OLA };
+export { MODULO_VIENTO };
+export const MODULOS = { [MODULO_OLA.id]: MODULO_OLA, [MODULO_VIENTO.id]: MODULO_VIENTO };
 
 // COMITÉ DE MÓDULOS (2027-01-01, Mikel: «deben llegar a un acuerdo; si no,
 // entra el vicepresidente y, si no, el comité»). Cuando un residuo cruzado
