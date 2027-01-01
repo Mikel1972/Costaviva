@@ -3,7 +3,7 @@
 // piezas de Instagram que presentan funciones (2026-10-08). Sirve el propio
 // repo en local y abre la página con Playwright, con un doble de Supabase que
 // devuelve una sesión de demostración y unos pocos datos inventados de
-// ejemplo (fechas del mes en curso, un grupo "Cuadrilla"): nunca datos de
+// ejemplo (fechas del mes en curso, un grupo "Amigos"): nunca datos de
 // usuarios reales y sin tocar producción. Lo de fuera (mapas, analítica,
 // Turnstile...) se bloquea; solo pasan Google Fonts.
 import http from "node:http";
@@ -24,7 +24,7 @@ function demo() {
   return {
     salidas_pesca: salidas,
     capturas,
-    miembros_grupo: [{ grupo_id: "g1", user_id: "demo", grupos: { id: "g1", nombre: "Cuadrilla de Bakio" } }],
+    miembros_grupo: [{ grupo_id: "g1", user_id: "demo", grupos: { id: "g1", nombre: "Amigos de Bakio" } }],
     perfiles: { nombre: "Mikel" },
   };
 }

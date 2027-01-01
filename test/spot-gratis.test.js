@@ -40,8 +40,9 @@ test("plan: oferta en la ficha según lo que tenga", () => {
   assert.equal(ofertaSpotGratis(GRATIS, { slug: "bakio" }, ahora), "otro");
   assert.equal(ofertaSpotGratis(GRATIS, { slug: "bakio" }, new Date("2027-02-01T00:00:00Z")), "cambiar");
   assert.equal(ofertaSpotGratis({ ...GRATIS, spot_gratis: null }, { slug: "bakio" }, ahora), "elegir");
-  // Sin ofrecer por email (interruptor apagado), nada.
-  assert.equal(ofertaSpotGratis({ ...GRATIS, spot_gratis: null, spot_gratis_ofrecido: false }, { slug: "bakio" }, ahora), null);
+  // Nuevo plan gratis (2027-01-03): sin email de la oferta también se ofrece
+  // (la app la marca antes con /spot-gratis-ofrecer).
+  assert.equal(ofertaSpotGratis({ ...GRATIS, spot_gratis: null, spot_gratis_ofrecido: false }, { slug: "bakio" }, ahora), "elegir");
   assert.equal(ofertaSpotGratis({ ...GRATIS, plan: "premium" }, { slug: "bakio" }, ahora), null);
 });
 
@@ -62,7 +63,7 @@ test("email del día 14 (personal de Mikel, 2026-12-26): asunto, texto aprobado,
     "",
     "Soy Mikel, de Costaviva. Gracias por probar la app estos 14 días.",
     "",
-    "Tu cuenta sigue activa en el plan gratuito, con el mapa, las mareas y el índice de mar. Y como regalo, elige tu spot y tendrás su índice de pesca gratis para siempre:",
+    "Tu cuenta sigue activa en el plan gratuito, con el mapa, las mareas, el índice de mar, el diario de pesca, los grupos y las escamas. Y como regalo, elige tu spot y tendrás su índice de pesca gratis para siempre:",
     "",
     `👉 Elegir mi spot gratis: ${mapa}`,
     "",
@@ -70,7 +71,7 @@ test("email del día 14 (personal de Mikel, 2026-12-26): asunto, texto aprobado,
     "",
     "Me ayudaría mucho saber tu opinión: ¿qué es lo que más te ha servido y qué te gustaría que tuviera la app? Responde a este email; lo leo yo.",
     "",
-    "Si algún día quieres todos tus spots, 7 días de previsión, webcams y el diario, tienes los planes Premium: https://costaviva.org/suscripcion (3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)",
+    "Si algún día quieres todos tus spots, 7 días de previsión, webcams y capas del mar, tienes Premium, más potente y especializado, para quien pesca de verdad: https://costaviva.org/suscripcion (3,99 €/mes o 34,99 €/año, IVA incluido; se cancela cuando quieras)",
     "",
     "¡Buena pesca!",
     "Mikel — Costaviva",
@@ -124,9 +125,9 @@ test("avisar-fin-prueba pasa el remitente y la respuesta del email al helper", (
 
 test("envío único (no renovaron): «¿No quieres seguir gratis…?», qué incluye gratis, el mismo enlace y baja (es/en/pt)", () => {
   const casos = [
-    ["es", "¿No quieres seguir gratis, con funciones limitadas, para siempre?", /^Hola,\n\nTu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con funciones limitadas: el mapa, las mareas, el índice de mar y tu spot con su índice de pesca de hoy y mañana\./],
-    ["en", "Want to keep using Costaviva for free, with limited features, forever?", /^Hi,\n\nYour Costaviva trial has ended, but you can keep using it for free, forever, with limited features: the map, tides, the sea index and your own spot with its fishing score for today and tomorrow\./],
-    ["pt", "Não quer continuar grátis, com funcionalidades limitadas, para sempre?", /^Olá,\n\nA sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com funcionalidades limitadas: o mapa, as marés, o índice de mar e o seu pesqueiro com o índice de pesca de hoje e amanhã\./],
+    ["es", "¿No quieres seguir gratis, con funciones limitadas, para siempre?", /^Hola,\n\nTu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con el mapa, las mareas, el índice de mar, el diario de pesca, los grupos, las escamas y tu spot con su índice de pesca de hoy y mañana\./],
+    ["en", "Want to keep using Costaviva for free, with limited features, forever?", /^Hi,\n\nYour Costaviva trial has ended, but you can keep using it for free, forever, with the map, tides, the sea index, the fishing log, groups, scales and your own spot with its fishing score for today and tomorrow\./],
+    ["pt", "Não quer continuar grátis, com funcionalidades limitadas, para sempre?", /^Olá,\n\nA sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com o mapa, as marés, o índice de mar, o diário de pesca, os grupos, as escamas e o seu pesqueiro com o índice de pesca de hoje e amanhã\./],
   ];
   for (const [l, asunto, inicio] of casos) {
     const e = emailOfertaSpotGratis({ tipo: "unico", idioma: l, token: TOKEN, spot: { slug: "bakio", nombre: "Bakio" } });
@@ -179,7 +180,7 @@ test("enlace del email: elige el spot y abre la app en él; sin spot, el mapa; a
   assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: "x'; drop", fetchImpl }), { ruta: "/?spot_gratis=elegir" });
   assert.equal(llamadas.length, 1);
   assert.equal((await resolverSpotGratis({ env: ENV, token: "nope", slug: "mundaka", fetchImpl })).status, 400);
-  assert.deepEqual(await resolverSpotGratis({ env: {}, token: TOKEN, slug: "mundaka", fetchImpl }), { ruta: "/" });
+  assert.deepEqual(await resolverSpotGratis({ env: { SPOT_GRATIS_ACTIVO: "false" }, token: TOKEN, slug: "mundaka", fetchImpl }), { ruta: "/" });
   const espera = rpcFalso({ elegir_spot_gratis_por_token: { ok: false, motivo: "espera" } });
   assert.deepEqual(await resolverSpotGratis({ env: ENV, token: TOKEN, slug: "bakio", fetchImpl: espera.fetchImpl }), { ruta: "/?spot=bakio&spot_gratis=espera" });
 });
@@ -216,8 +217,11 @@ test("envío único: contar no envía; enviar marca tras Resend; guarda de volum
   const muchas = rpcFalso({ usuarios_spot_gratis_envio_unico: Array.from({ length: LIMITE_POR_PASADA + 1 }, (_, i) => ({ ...lista[0], user_id: `u${i}` })) });
   const g = await ejecutarEnvioUnico({ env: ENV, modo: "enviar", fetchImpl: muchas.fetchImpl, enviar: async () => assert.fail("no debe enviar") });
   assert.equal(g.status, 502);
-  assert.deepEqual((await ejecutarEnvioUnico({ env: {}, modo: "enviar" })).cuerpo, { omitido: "apagado" });
-  assert.equal(spotGratisActivo({ SPOT_GRATIS_ACTIVO: "1" }), false);
+  assert.deepEqual((await ejecutarEnvioUnico({ env: { SPOT_GRATIS_ACTIVO: "false" }, modo: "enviar" })).cuerpo, { omitido: "apagado" });
+  // Encendido por defecto desde el 2027-01-03; solo "false" lo apaga.
+  assert.equal(spotGratisActivo({}), true);
+  assert.equal(spotGratisActivo({ SPOT_GRATIS_ACTIVO: "1" }), true);
+  assert.equal(spotGratisActivo({ SPOT_GRATIS_ACTIVO: " false " }), false);
 });
 
 test("rutas públicas y enlaces", () => {
