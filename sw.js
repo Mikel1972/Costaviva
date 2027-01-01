@@ -2,7 +2,8 @@
 //
 // Solo hace dos cosas:
 //   1. Guarda una copia de la página del diario y de sus ficheros (JS, CSS,
-//      textos, letras y la librería de Supabase de esm.sh) cuando se abren
+//      textos, letras y la librería de Supabase, alojada en /assets/vendor/
+//      desde 2027-01-01) cuando se abren
 //      con red, para poder abrir el diario en el mar sin señal.
 //   2. Primero SIEMPRE la red: la copia solo se usa si la red falla o no
 //      contesta en 8 s. Así un despliegue nuevo nunca se queda con JS viejo
@@ -21,14 +22,11 @@ const CACHE = "costaviva-diario-v1";
 const ESPERA_MS = 8000;
 
 const PAGINAS = new Set(["/diario", "/diario.html"]);
-const ORIGENES_EXTERNOS = new Set(["https://esm.sh"]);
-
+// Nada de fuera (2027-01-01): supabase-js ya no viene de esm.sh.
 function seGuarda(url) {
   const u = new URL(url);
-  if (u.origin === self.location.origin) {
-    return PAGINAS.has(u.pathname) || u.pathname.startsWith("/assets/");
-  }
-  return ORIGENES_EXTERNOS.has(u.origin);
+  if (u.origin !== self.location.origin) return false;
+  return PAGINAS.has(u.pathname) || u.pathname.startsWith("/assets/");
 }
 
 self.addEventListener("install", () => self.skipWaiting());

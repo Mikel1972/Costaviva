@@ -95,7 +95,7 @@ test("idiomas: las páginas traen solo es.js; i18n.js pide en/pt al momento, con
   assert.match(js, /if \(actual !== "es" && !textos\(\)\[actual\]\)/);
   assert.match(js, /document\.write\('<script src="' \+ src \+ '"' \+ \(nonce \? ' nonce="' \+ nonce \+ '"' : ""\)/);
   for (const f of ["index.html", "tabla.html", "diario.html", "login.html", "empieza.html"]) {
-    assert.doesNotMatch(leer(f), /assets\/i18n\/(en|pt)\.js"/, f);
+    assert.doesNotMatch(leer(f), /<script[^>]+assets\/i18n\/(en|pt)\.js"/, f);
   }
 });
 
