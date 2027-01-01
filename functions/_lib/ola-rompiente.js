@@ -28,6 +28,10 @@ import EXPOSICION from "./exposicion-costa-datos.js";
 import { ABRIGO_SPOTS } from "./oleaje-costero.js";
 import { tamanoMar } from "./coef-costa.js";
 
+// Variables de entrada que usa olaRompiente (las cuenta el cuadro de mando,
+// scripts/oleaje-reglas/tamano.mjs): súbelas aquí al añadir una.
+export const VARIABLES_MODELO = ["hs", "periodo", "dir", "dispersion_direccional", "marea", "abertura_36_rumbos", "normal_costa", "profundidad_rotura"];
+
 export const G = 9.81;
 export const GAMMA = 0.78;
 export const DISPERSION_S = 8;

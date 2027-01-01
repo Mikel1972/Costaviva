@@ -12,7 +12,7 @@ import DATOS from "../functions/_lib/ola-rompiente-datos.js";
 import { CAMARAS_OLEAJE } from "../functions/_lib/oleaje-camaras.js";
 import { ABRIGO_SPOTS } from "../functions/_lib/oleaje-costero.js";
 import { SPOTS } from "../functions/prevision.js";
-import { muestras, ajustarTramo, metricas, benchmark } from "../scripts/oleaje-reglas/modelo.mjs";
+import { muestras, ajustarTramo, metricas, benchmark, fiabilidadDiaria } from "../scripts/oleaje-reglas/modelo.mjs";
 import { decidirCambio } from "../scripts/oleaje-reglas/aprender.mjs";
 import { exposicionDesdeRejilla } from "../scripts/oleaje-reglas/exposicion.mjs";
 
@@ -100,7 +100,9 @@ test("benchmark y guarda contra empeorar", () => {
   const b = benchmark(ms, { modelo: [1, 4], bueno: [1, 2] });
   assert.equal(b.general.todas.bueno.mae, 0);
   assert.equal(b.general.grande.modelo.mae, 2);
-  assert.equal(decidirCambio(ms, [1, 2], null).cambiar, true);
+  assert.equal(decidirCambio(ms, [1, 2], []).cambiar, true);
+  assert.equal(decidirCambio(ms, [1.5, 3], [{ subido: true, errorFisico: 0.2 }]).cambiar, false, "0,75 m frente a 0,2: no sube");
+  assert.equal(decidirCambio(ms, [1, 2.1], [{ subido: true, errorFisico: 0.2 }]).cambiar, true);
 });
 
 test("datos: exposición de todos los spots y cámaras, parámetros dentro de los límites", () => {
@@ -112,4 +114,52 @@ test("datos: exposición de todos los spots y cámaras, parámetros dentro de lo
     assert.ok(p.hb >= HB_LIMITES[0] && p.hb <= HB_LIMITES[1]);
     assert.ok(p.sigma > 0);
   }
+});
+
+test("fiabilidad diaria: nuestra y la tradicional; ventana de 7 días con pocos puntos", () => {
+  const ms = [];
+  for (let i = 0; i < 6; i++) ms.push({ dia: "2027-01-02", verdad: 1, peso: 1, origen: "claude" });
+  ms.push({ dia: "2027-01-03", verdad: 1, peso: 1, origen: "claude" });
+  ms.push({ dia: "2027-01-03", verdad: 1, peso: 1, origen: "camara" });
+  const pred = ms.map((_, i) => (i === 0 ? 2 : 1.2)), base = ms.map(() => 3);
+  const s = fiabilidadDiaria(ms, pred, base);
+  assert.deepEqual(s[0], { fecha: "2027-01-02", fiabilidad: 83, fiabilidad_tradicional: 0, n: 6, ventana_dias: 1 });
+  assert.equal(s[1].ventana_dias, 7);
+  assert.equal(s[1].n, 7, "la lectura de cámara no cuenta");
+});
+
+test("tamaño diario: variables, fuentes, observaciones acumuladas y reglas fijas del código", async () => {
+  const { tamanoDiario, reglasFijasVigentes, REGLAS_FIJAS, FECHA_MODELO_FISICO } = await import("../scripts/oleaje-reglas/tamano.mjs");
+  const { VARIABLES_MODELO } = await import("../functions/_lib/ola-rompiente.js");
+  const hist = [
+    { fecha: "2026-12-31T10:00:00Z", camara: "a", estado: "ok", marAbierto: { fuente: "copernicus" }, boya: { id: "b1" } },
+    { fecha: `${FECHA_MODELO_FISICO}T10:00:00Z`, camara: "b", estado: "dudosa", marAbierto: { fuente: "copernicus" } },
+  ];
+  const ms = [{ dia: "2026-12-31", origen: "claude" }, { dia: FECHA_MODELO_FISICO, origen: "spot" }, { dia: FECHA_MODELO_FISICO, origen: "camara" }];
+  const f = tamanoDiario(hist, ms, { puntos: 100, parametros: 9, parametrosAntes: 4, reglasFijas: 2 });
+  const vacio = { correcciones_aplicadas: 0, correcciones_descartadas: 0, discrepancias_explicadas: null, discrepancias_abiertas: null, cierre_pct: null, error_medio_m: null, acierto_temporal_pct: null };
+  assert.deepEqual(f[0], { fecha: "2026-12-31", variables: 3, fuentes: 4, puntos: 1, observaciones: 1, parametros: 4, reglas_fijas: 2, ...vacio });
+  assert.deepEqual(f[1], { fecha: FECHA_MODELO_FISICO, variables: VARIABLES_MODELO.length, fuentes: 3, puntos: 100, observaciones: 3, parametros: 9, reglas_fijas: 2, ...vacio });
+  const ms2 = [{ dia: "2026-12-31", origen: "claude", verdad: 1.5, hs: 4, peso: 1 }, { dia: "2026-12-31", origen: "claude", verdad: 1, hs: 1, peso: 1 }];
+  const g = tamanoDiario(hist.slice(0, 1), ms2, { puntos: 1, parametros: 1, reglasFijas: 0, pred: [2.5, 1], pasadas: [{ fecha: "2026-12-31T04:00:00Z", subido: true }] })[0];
+  assert.equal(g.error_medio_m, 0.5);
+  assert.equal(g.acierto_temporal_pct, 0);
+  assert.equal(g.correcciones_aplicadas, 1);
+  const raiz = new URL("..", import.meta.url).pathname;
+  const vivas = reglasFijasVigentes(raiz);
+  assert.ok(vivas.length <= REGLAS_FIJAS.length);
+  for (const r of REGLAS_FIJAS) assert.ok(r.motivo && r.patron && r.fichero, r.id);
+});
+
+test("marco de módulos: la ola predice e invierte y cierra el bucle A→B→A", async () => {
+  const { MODULOS, estadoPunto, invertirMonotona } = await import("../functions/_lib/algoritmo/modulos.js");
+  const m = MODULOS.ola_rompiente;
+  for (const k of ["id", "variables", "salida", "predecir", "invertir", "verdad", "benchmark", "aprendizaje"]) assert.ok(m[k], k);
+  const ctx = { expo: abierta(0), par: { K: 0.8, hb: 4, sigma: 0.4 } };
+  const e = estadoPunto({ punto: "x", hora: "2027-01-01T12", mar: { hs: 2, periodo: 11, dir: 0 }, marea: 0 });
+  const orilla = m.predecir(e, ctx).valor;
+  const vuelta = m.invertir(orilla, e, ctx);
+  assert.ok(Math.abs(vuelta.mar.hs - 2) < 0.02, `vuelta ${vuelta.mar.hs}`);
+  assert.equal(m.invertir(50, e, ctx), null, "lo que el fondo no deja llegar no se explica con ningún mar");
+  assert.equal(invertirMonotona((x) => x * x, 9, 0, 10).toFixed(3), "3.000");
 });

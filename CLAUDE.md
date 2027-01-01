@@ -11206,8 +11206,11 @@ aquí» y previsión por plazo).
   cruzada por días; «sin su cámara» = el tramo no aprende de su cámara) y
   escribe `datos-robots/oleaje-reglas/BENCHMARK.md`,
   `historial-benchmark.jsonl` y `functions/_lib/ola-rompiente-datos.js`.
-  Guarda de seguridad (no de valor): si los parámetros nuevos son > 10 % peores
-  que los vigentes en los mismos datos, se quedan los vigentes.
+  Guarda de seguridad (no de valor): si el error fuera de muestra de hoy es
+  > 10 % peor que el de la última pasada que subió parámetros
+  (`historial-benchmark.jsonl`), se quedan los vigentes. Pérdida con bandas:
+  una etiqueta «más de 3 m» no castiga lo que pasa de 3 m (su centro, 3,5 m,
+  no es un techo) y «menos de 0,5 m» lo que queda por debajo.
 - **/prevision**: física en los spots SIN cámara y sin abrigo estático
   (`orillaEstimada: true`, antes enseñaban el mar abierto como si rompiera
   eso) y en los de cámara cuyo tramo gana en el benchmark (`usar: "fisico"`).
@@ -11219,6 +11222,28 @@ aquí» y previsión por plazo).
 - **Benchmark** (verdad = etiquetas): MAE 0,29 m frente a 1,19 m del modelo
   tal cual (lo que enseñan las apps) y 1,54 m de la boya; «sin su cámara»
   0,46 m. Tabla completa en BENCHMARK.md.
+- **Cuadro de mando** (los escribe el robot cada domingo, desde el primer día
+  con datos): `fiabilidad-diaria.json` (% de estimaciones con error ≤ 0,5 m
+  ese día, nuestra fuera de muestra y la tradicional = Hs del modelo; ventana
+  de 7 días con < 5 puntos; objetivo 90 %) y `tamano-diario.json` (variables
+  de `VARIABLES_MODELO`, fuentes vivas ese día, puntos cubiertos,
+  observaciones acumuladas, parámetros aprendidos y `reglas_fijas`, que se
+  detectan en el código con `scripts/oleaje-reglas/tamano.mjs` REGLAS_FIJAS:
+  al quitar una regla, baja sola; objetivo 0; y señales de aprendizaje:
+  `correcciones_aplicadas`/`_descartadas` (pasadas del robot que subieron o
+  no parámetros), `error_medio_m` y `acierto_temporal_pct` (±0,5 m con ≥ 3 m
+  fuera), fuera de muestra; `discrepancias_*` y `cierre_pct` quedan en null
+  hasta la etapa 2). La fiabilidad de un tramo en
+  la app necesita ≥ 10 puntos de ese tamaño de mar; si no, la del global.
+- **Marco del algoritmo** (`functions/_lib/algoritmo/modulos.js`): el dueño
+  del algoritmo lleva olas, viento, corrientes, marea, temperatura, turbidez
+  e índice de pesca. Cada variable es un módulo con el mismo contrato
+  (`variables`, `predecir` = pata A de fuera a la costa, `invertir` = pata B
+  de la costa a fuera, `verdad`, `benchmark`, `aprendizaje`) sobre un estado
+  compartido por punto y hora (`estadoPunto`: mar, marea, viento, corriente,
+  agua, río). `RESIDUOS_CRUZADOS` lista los contrastes entre variables que se
+  medirán al enchufar cada módulo. Hoy solo está `ola_rompiente`; su
+  `invertir` (bisección) es la base del cierre bidireccional de la etapa 2.
 - Test: `test/ola-rompiente.test.js`.
 
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)

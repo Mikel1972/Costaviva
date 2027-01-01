@@ -21,7 +21,8 @@ import COEF_COSTA from "../../functions/_lib/coef-costa-datos.js";
 import EXPOSICION from "../../functions/_lib/exposicion-costa-datos.js";
 import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js";
 import { olaRompiente } from "../../functions/_lib/ola-rompiente.js";
-import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M } from "./modelo.mjs";
+import { tamanoDiario, reglasFijasVigentes, contarParametros, contarParametrosCoefCosta } from "./tamano.mjs";
+import { muestras, ajustar, prediccionesCruzadas, benchmark, benchmarkMd, MARGEN_OK_M, fiabilidadDiaria } from "./modelo.mjs";
 import { tamanoMar } from "../../functions/_lib/coef-costa.js";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -95,13 +96,14 @@ export function evaluar(ms) {
 // Fiabilidad (% de aciertos con error ≤ 0,5 m, fuera de muestra, por tamaño
 // de mar) y qué camino gana en cada tramo (física o coeficiente de costa),
 // medido con las etiquetas (si el tramo no tiene, con todo).
+export const MIN_FIABILIDAD = 10;
 export function anotarTramos(par, ms, metodos) {
   const acierto = (idx, pred = metodos.fisico) => {
     const out = {};
     for (const t of ["pequeno", "medio", "grande"]) {
       const f = idx.filter((i) => tamanoMar(ms[i].hs) === t && Number.isFinite(pred[i]));
       const w = f.reduce((s, i) => s + ms[i].peso, 0);
-      if (f.length >= 5) out[t] = Math.round((100 * f.reduce((s, i) => s + (Math.abs(pred[i] - ms[i].verdad) <= MARGEN_OK_M ? ms[i].peso : 0), 0)) / w);
+      if (f.length >= MIN_FIABILIDAD) out[t] = Math.round((100 * f.reduce((s, i) => s + (Math.abs(pred[i] - ms[i].verdad) <= MARGEN_OK_M ? ms[i].peso : 0), 0)) / w);
     }
     return out;
   };
@@ -112,7 +114,8 @@ export function anotarTramos(par, ms, metodos) {
     const deC = todos.filter((i) => ms[i].camara === c);
     const conEtq = deC.filter((i) => ms[i].origen !== "camara");
     const idx = conEtq.length >= 5 ? conEtq : deC;
-    p.fiabilidad = acierto(idx);
+    // Con pocos puntos de un tamaño de mar, la del global (la de un punto sin cámara).
+    p.fiabilidad = { ...par.global.fiabilidad, ...acierto(idx) };
     const mae = (pred) => { let s = 0, w = 0; for (const i of idx) if (Number.isFinite(pred[i])) { s += ms[i].peso * Math.abs(pred[i] - ms[i].verdad); w += ms[i].peso; } return w ? s / w : Infinity; };
     p.usar = mae(metodos.fisico) <= mae(metodos.app) ? "fisico" : "coef";
   }
@@ -124,12 +127,14 @@ const maeEtiquetas = (ms, pred) => {
   ms.forEach((m, i) => { if (m.origen !== "camara" && Number.isFinite(pred[i])) { s += m.peso * Math.abs(pred[i] - m.verdad); w += m.peso; } });
   return w ? +(s / w).toFixed(3) : null;
 };
-export function decidirCambio(ms, predNuevo, vigentes) {
+// Los vigentes no se pueden medir fuera de muestra (ya vieron estos datos):
+// se compara el error fuera de muestra de hoy con el de la última pasada que
+// subió parámetros (mismo método, con menos datos).
+export function decidirCambio(ms, predNuevo, historial) {
   const errorNuevo = maeEtiquetas(ms, predNuevo);
-  if (!vigentes?.global) return { cambiar: true, errorNuevo, errorVigente: null };
-  const predV = ms.map((m) => olaRompiente(m, expoDeMuestra(m), vigentes.tramos?.[m.camara] || vigentes.global)?.altura ?? null);
-  const errorVigente = maeEtiquetas(ms, predV);
-  return { cambiar: errorVigente === null || errorNuevo === null || errorNuevo <= errorVigente * (1 + TOLERANCIA_EMPEORAR), errorNuevo, errorVigente };
+  const ultimo = [...(historial || [])].reverse().find((h) => h.subido && Number.isFinite(h.errorFisico));
+  if (!ultimo || errorNuevo === null) return { cambiar: true, errorNuevo, errorVigente: ultimo?.errorFisico ?? null };
+  return { cambiar: errorNuevo <= ultimo.errorFisico * (1 + TOLERANCIA_EMPEORAR), errorNuevo, errorVigente: ultimo.errorFisico };
 }
 
 async function main() {
@@ -138,7 +143,7 @@ async function main() {
   let supa = null;
   try { supa = await leerSupabase(); } catch (e) { console.log(`::warning::Etiquetas de Supabase no disponibles: ${e.message}`); }
   const etq = [...etiquetasClaude(leerJsonl(join(DIR_CAM, "etiquetas-claude.jsonl"))), ...etiquetasDeSupabase(supa || [])];
-  const ms = muestras(historial, etq, centroBanda);
+  const ms = muestras(historial, etq, centroBanda, (id) => BANDAS_OLA.find((b) => b.id === id) || null);
   const nEtq = ms.filter((m) => m.origen !== "camara").length;
   const { etiquetas, camaras, metodos } = evaluar(ms);
   const par = ajustar(ms, expoDeMuestra);
@@ -158,13 +163,23 @@ async function main() {
   // parámetros nuevos (medidos fuera de muestra) no pueden ser más de un
   // TOLERANCIA_EMPEORAR peores que los vigentes sobre estos mismos datos (y
   // los vigentes juegan con ventaja: ya vieron parte de ellos).
-  const vigentes = existsSync(FICHERO_DATOS) ? (await import(`${FICHERO_DATOS}?t=${Date.now()}`)).default : null;
-  const d = decidirCambio(ms, metodos.fisico, vigentes);
-  console.log(`\nVigentes: ${d.errorVigente ?? "—"} m · nuevos (fuera de muestra): ${d.errorNuevo} m → ${d.cambiar ? "se suben los nuevos" : "se quedan los vigentes"}`);
-  if (!d.cambiar) { console.log("::warning::Los parámetros nuevos empeoran el error: se quedan los vigentes."); return; }
+  const historialB = leerJsonl(join(DIR, "historial-benchmark.jsonl"));
+  const d = decidirCambio(ms, metodos.fisico, historialB);
+  console.log(`\nÚltima subida: ${d.errorVigente ?? "—"} m · hoy (fuera de muestra): ${d.errorNuevo} m → ${d.cambiar ? "se suben los nuevos" : "se quedan los vigentes"}`);
   mkdirSync(DIR, { recursive: true });
+  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, errorFisico: d.errorNuevo, subido: d.cambiar, fiabilidadGlobal: par.global.fiabilidad, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
   writeFileSync(join(DIR, "BENCHMARK.md"), md);
-  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora, n: ms.length, nEtiquetas: nEtq, etiquetas: etiquetas.general.todas, camaras: camaras.general.todas }) + "\n");
+  // Serie para el cuadro de mando (objetivo 90 %): desde el primer día con datos.
+  writeFileSync(join(DIR, "fiabilidad-diaria.json"), JSON.stringify(fiabilidadDiaria(ms, metodos.fisico, metodos.modelo), null, 0).replace(/\},\{/g, "},\n{") + "\n");
+  const datosVivos = d.cambiar ? { global: par.global, tramos: par.tramos } : existsSync(FICHERO_DATOS) ? (await import(`${FICHERO_DATOS}?t=${Date.now()}`)).default : null;
+  const reglas = reglasFijasVigentes(RAIZ);
+  writeFileSync(join(DIR, "tamano-diario.json"), JSON.stringify(tamanoDiario(historial, ms, {
+    puntos: Object.values(EXPOSICION).filter(Boolean).length, parametros: contarParametros(datosVivos),
+    parametrosAntes: contarParametrosCoefCosta(COEF_COSTA), reglasFijas: reglas.length,
+    pred: metodos.fisico, pasadas: leerJsonl(join(DIR, "historial-benchmark.jsonl")),
+  })).replace(/\},\{/g, "},\n{") + "\n");
+  console.log(`Reglas fijas en el camino de la ola: ${reglas.length} (${reglas.map((r) => r.id).join(", ")}).`);
+  if (!d.cambiar) { console.log("::warning::Los parámetros nuevos empeoran el error fuera de muestra: se quedan los vigentes."); return; }
   writeFileSync(FICHERO_DATOS, `// Generado por scripts/oleaje-reglas/aprender.mjs. No editar a mano.\nexport default ${JSON.stringify({ generado: ahora, global: par.global, tramos: par.tramos })};\n`);
   void metodos;
 }

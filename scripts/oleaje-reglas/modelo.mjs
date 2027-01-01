@@ -29,7 +29,7 @@ export const MARGEN_OK_M = 0.5;
 
 const ln = Math.log;
 
-export function muestras(historial, etiquetas, centroBanda) {
+export function muestras(historial, etiquetas, centroBanda, limitesBanda = null) {
   const porCam = {};
   const out = [];
   for (const l of historial || []) {
@@ -54,9 +54,23 @@ export function muestras(historial, etiquetas, centroBanda) {
     if (!mejor || dMin > TOLERANCIA_MIN * 60e3) continue;
     const origen = e.origen === "claude" && e.confianza === "baja" ? "claude_baja" : e.origen;
     if (!PESOS[origen]) continue;
-    out.push({ ...mejor, t, origen, peso: PESOS[origen], verdad, banda: e.banda });
+    const lim = limitesBanda ? limitesBanda(e.banda) : null;
+    out.push({ ...mejor, t, origen, peso: PESOS[origen], verdad, banda: e.banda, ...(lim ? { lo: lim.min, hi: lim.max } : {}) });
   }
   return out.map((m) => ({ ...m, dia: new Date(m.t).toISOString().slice(0, 10) }));
+}
+
+// Error de una predicción: con banda etiquetada, cuánto se sale de la banda
+// (en log) + un cuarto de la distancia al centro; una banda abierta («más de
+// 3 m», «menos de 0,5 m») no castiga lo que queda dentro: el centro de «> 3»
+// no es un techo (2027-01-01: sin esto el modelo no podía aprender olas de
+// más de 3,5 m).
+export function errorLog(pred, m) {
+  if (!(pred > 0)) return 10;
+  if (m.lo === undefined) return Math.abs(ln(pred / m.verdad));
+  const fuera = pred < m.lo && m.lo > 0 ? ln(m.lo / pred) : m.hi !== null && m.hi !== undefined && pred > m.hi ? ln(pred / m.hi) : 0;
+  const abierta = m.hi === null || m.hi === undefined || !(m.lo > 0);
+  return fuera + (abierta ? 0 : 0.25 * Math.abs(ln(pred / m.verdad)));
 }
 
 const rejilla = (a, b, n) => Array.from({ length: n }, (_, i) => Math.exp(ln(a) + ((ln(b) - ln(a)) * i) / (n - 1)));
@@ -70,7 +84,7 @@ function perdida(ms, expo, par, prior) {
   for (const m of ms) {
     const p = olaRompiente(m, expo(m), par);
     if (!p || !(p.altura > 0)) continue;
-    s += m.peso * Math.abs(ln(p.altura / m.verdad)); w += m.peso;
+    s += m.peso * errorLog(p.altura, m); w += m.peso;
   }
   if (!w) return Infinity;
   const pen = prior ? (PRIOR_N * (Math.abs(ln(par.K / prior.K)) + 0.5 * Math.abs(ln(par.hb / prior.hb)))) / (w / 2 + PRIOR_N) : 0;
@@ -164,4 +178,24 @@ export function benchmarkMd(titulo, b, nMuestras, nota = "") {
   L.push("", `| Cámara | n | ${met.map((m) => NOMBRES[m] || m).join(" | ")} |`, `|---|---|${met.map(() => "---").join("|")}|`);
   for (const [c, fila] of Object.entries(b.porCamara)) L.push(`| ${c} | ${fila[met[0]]?.n ?? 0} | ${met.map((m) => celda(fila[m])).join(" | ")} |`);
   return L.join("\n") + "\n";
+}
+
+// Serie diaria de fiabilidad (% de estimaciones con error ≤ 0,5 m frente a la
+// verdad de ese día), nuestra (fuera de muestra) y la tradicional (Hs del
+// modelo tal cual). Con menos de MIN_DIA puntos un día, ventana de 7 días.
+export const MIN_DIA = 5;
+export function fiabilidadDiaria(ms, pred, base, { solo = (m) => m.origen !== "camara" } = {}) {
+  const porDia = new Map();
+  ms.forEach((m, i) => { if (solo(m) && Number.isFinite(pred[i]) && Number.isFinite(base[i])) (porDia.get(m.dia) || porDia.set(m.dia, []).get(m.dia)).push(i); });
+  const dias = [...porDia.keys()].sort();
+  const pct = (idx, p) => { const w = idx.reduce((s, i) => s + ms[i].peso, 0); return w ? Math.round((100 * idx.reduce((s, i) => s + (Math.abs(p[i] - ms[i].verdad) <= MARGEN_OK_M ? ms[i].peso : 0), 0)) / w) : null; };
+  return dias.map((d) => {
+    let idx = porDia.get(d), ventana = 1;
+    if (idx.length < MIN_DIA) {
+      const t = Date.parse(d);
+      idx = dias.filter((x) => Date.parse(x) <= t && Date.parse(x) > t - 7 * 86400e3).flatMap((x) => porDia.get(x));
+      ventana = 7;
+    }
+    return { fecha: d, fiabilidad: pct(idx, pred), fiabilidad_tradicional: pct(idx, base), n: idx.length, ventana_dias: ventana };
+  });
 }
