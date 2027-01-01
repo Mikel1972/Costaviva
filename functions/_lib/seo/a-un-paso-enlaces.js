@@ -1,5 +1,5 @@
 // functions/_lib/seo/a-un-paso-enlaces.js — GENERADO por scripts/seo/a-un-paso.mjs
-// desde datos-robots/seo/a-un-paso.json (2026-12-26). No editar a mano.
+// desde datos-robots/seo/a-un-paso.json (2026-12-29). No editar a mano.
 // Páginas a un paso de la primera página de Google, para «Lo más buscado».
 export const A_UN_PASO = [
  {
@@ -23,6 +23,11 @@ export const A_UN_PASO = [
   "texto": "Waihi Beach / Bowentown tides"
  },
  {
+  "ruta": "/en/tides/nz-half-moon-bay",
+  "idioma": "en",
+  "texto": "Half Moon Bay (Bucklands Beach) tides"
+ },
+ {
   "ruta": "/en/tides/nz-gulf-harbour",
   "idioma": "en",
   "texto": "Gulf Harbour (Whangaparaoa) tides"
@@ -33,14 +38,9 @@ export const A_UN_PASO = [
   "texto": "Karitane tides"
  },
  {
-  "ruta": "/en/tides/nz-half-moon-bay",
+  "ruta": "/en/tides/nz-kaiteriteri",
   "idioma": "en",
-  "texto": "Half Moon Bay (Bucklands Beach) tides"
- },
- {
-  "ruta": "/en/tides/nz-new-plymouth",
-  "idioma": "en",
-  "texto": "New Plymouth (Port Taranaki) tides"
+  "texto": "Kaiteriteri tides"
  },
  {
   "ruta": "/en/tides/nz-kaikoura",
@@ -48,14 +48,24 @@ export const A_UN_PASO = [
   "texto": "Kaikoura tides"
  },
  {
-  "ruta": "/en/tides/nz-kaiteriteri",
+  "ruta": "/en/tides/nz-lyttelton",
   "idioma": "en",
-  "texto": "Kaiteriteri tides"
+  "texto": "Lyttelton tides"
  },
  {
-  "ruta": "/en/tides/nz-gisborne",
+  "ruta": "/en/tides/nz-new-plymouth",
   "idioma": "en",
-  "texto": "Gisborne tides"
+  "texto": "New Plymouth (Port Taranaki) tides"
+ },
+ {
+  "ruta": "/en/tides/nz-tutukaka",
+  "idioma": "en",
+  "texto": "Tutukaka tides"
+ },
+ {
+  "ruta": "/en/tides/nz-matiatia",
+  "idioma": "en",
+  "texto": "Mātiatia (Waiheke Island) tides"
  },
  {
   "ruta": "/en/tides/nz-manukau-heads",
@@ -66,15 +76,5 @@ export const A_UN_PASO = [
   "ruta": "/en/tides/nz-whangarei-heads",
   "idioma": "en",
   "texto": "Whangarei Heads tides"
- },
- {
-  "ruta": "/en/tides/nz-kawhia",
-  "idioma": "en",
-  "texto": "Kawhia tides"
- },
- {
-  "ruta": "/en/tides/nz-matiatia",
-  "idioma": "en",
-  "texto": "Mātiatia (Waiheke Island) tides"
  }
 ];
