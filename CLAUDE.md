@@ -3136,7 +3136,7 @@ commit están en verde, SOLO si todos los ficheros están en la lista blanca de
 
 ## Captación: redes, calendario, métricas e "Invita a un amigo" (2026-10-09)
 
-Fase decidida por Mikel: todo a conseguir usuarios (0 suscriptores el
+Fase decidida por Mikel: todo a conseguir usuarios (arranque,
 2026-10-09). Cuatro piezas, todas sin IA y a coste 0:
 
 1. **Instagram + Facebook, mismo flujo** (desde el 2026-10-11, automático
@@ -8220,7 +8220,7 @@ Corregido con `coalesce(..., false)` en `es_admin()`. Verificado tras
 el fix: las 3 funciones rechazan con `400 "no autorizado"` sin sesión.
 
 **Probado en real con datos reales** (2026-09-13): el panel muestra
-correctamente los 6 usuarios registrados hasta ahora, incluidas dos
+correctamente los usuarios registrados hasta ahora, incluidas las
 altas nuevas del mismo día; pausar/reactivar probado de verdad sobre
 uno de los alias de prueba del administrador (restaurado a como estaba
 después).
@@ -9121,7 +9121,7 @@ un agente nace sin repo):
 | `robot-buscador-fuentes.yml` (sin schedule) | — | Buscador de fuentes (`scripts/saldo/rutina-buscador-fuentes.txt`) | la que ya tiene |
 | `robot-experiencia-usuario.yml` (domingo 21:30 UTC) | `datos-robots/experiencia/ultima.json` (`scripts/experiencia/sondear.mjs`) | Experiencia de usuario (`scripts/saldo/rutina-experiencia-usuario.txt`) | `CRON_TZ=Europe/Madrid 28 7 * * 1` |
 | `aprendizaje-semanal.yml` (lunes 04:41 UTC, pg_cron) | `aprendizaje/` y `datos-robots/aprendizaje/` (solo agregados) | Investigador semanal (`scripts/saldo/rutina-investigador-semanal.txt`) | `CRON_TZ=Europe/Madrid 47 8 * * 1` (pendiente de crear) |
-| `robot-patrones-uso.yml` (viernes 22:12 UTC) | `datos-robots/patrones-uso/ultima.json` (`scripts/patrones-uso/agregar.mjs`, solo agregados) | Patrones de uso (`scripts/saldo/rutina-patrones-uso.txt`) | `CRON_TZ=Europe/Madrid 13 11 * * 6` |
+| `robot-patrones-uso.yml` (viernes 22:12 UTC) | `kpis/costaviva/patrones-uso/ultima.json` de **comun (privado)** (`scripts/patrones-uso/agregar.mjs`, solo agregados; desde 2027-01-01 nunca en este repo) | Patrones de uso (`scripts/saldo/rutina-patrones-uso.txt`) | `CRON_TZ=Europe/Madrid 13 11 * * 6` |
 
 El repo es público: lo que se vuelca a `datos-robots/` va sin tokens, sin
 `user_id` ni emails, y los valores de menos de 2 usuarios se ocultan.
@@ -11929,3 +11929,31 @@ test `test/me-lo-quedo.test.js` y `test/navegador/me-lo-quedo.test.mjs`.
   sin dato) dice «Sin talla mínima registrada». Siempre con «Orientativo:
   revisa la normativa de tu zona» y el enlace a la norma.
 - Con la tarjeta visible no se repite el aviso rojo de talla mínima.
+
+## Recuentos de usuarios fuera del repo público (2027-01-01, Mikel, a propuesta del CTO)
+
+El repo, sus Issues, los logs de Actions y **sus artefactos** (los descarga
+cualquiera con cuenta de GitHub) son públicos. Ningún robot publica cuántos
+usuarios, perfiles, altas, activos o suscriptores hay, ni lo que lo deja
+deducir (cuántas personas usan una función, porcentajes sobre usuarios).
+
+- `robot-patrones-uso.yml`: `agregar.mjs` escribe en `$RUNNER_TEMP`; se guarda
+  en `Mikel1972/comun` (privado) `kpis/costaviva/patrones-uso/ultima.json`
+  (APRENDIZAJE_TOKEN, como `kpis.yml`) y como artefacto **cifrado** con
+  `COPIA_BD_CLAVE` (gpg AES256, 90 días). `datos-robots/patrones-uso/` ya no
+  existe. La rutina `scripts/saldo/rutina-patrones-uso.txt` lo lee de comun
+  (necesita comun añadido en claude.ai/code/routines y el prompt vuelto a
+  pegar) y escribe en ROBOT.md **sin cifras de personas**; lo mismo la síntesis
+  del informe (`rutina-sintesis-informe.txt`) y el respaldo de `daily-report.yml`.
+- `daily-report.yml`: «Captación» y «Tarjetas de otra zona» ya no van al Issue
+  ni al log: artefacto cifrado `informe-privado` (90 días; `gpg -d … | tar -xz`).
+- `scripts/kpis/recoger.mjs` y `agregar.mjs` no imprimen recuentos en el log.
+- Las entradas antiguas del robot de patrones en ROBOT.md se retiraron; el
+  historial de git conserva los valores viejos (no se reescribe).
+- `test/sin-recuentos-publicos.test.js` falla si un fichero versionado fuera de
+  `kpis/` lleva claves de recuento de usuarios (`usuarios_activos`,
+  `usuarios_total`, `perfiles_con_mas_de_7_dias`, `altas_7d`…) o si vuelve la
+  ruta `datos-robots/patrones-uso`. Excepción temporal con motivo:
+  `datos-robots/marketing/embudo-horario/` (`usuarios_total`, lo escribe
+  `reels-serie.yml`, pendiente de su propia PR).
+

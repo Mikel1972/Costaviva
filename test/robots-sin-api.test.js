@@ -3,8 +3,9 @@
 // saldo de la API de Anthropic. Todo paso que use ANTHROPIC_API_KEY o el CLI
 // de Claude tiene que ir condicionado a un lanzamiento manual con el input
 // respaldo_api marcado, y ese input tiene que existir y valer false por
-// defecto. Además, la agregación de patrones de uso que va al repo público
-// no puede llevar identificadores, y el sondeo de experiencia tampoco.
+// defecto. Además, la agregación de patrones de uso (privada desde el
+// 2027-01-01: va a comun, test/sin-recuentos-publicos.test.js) no puede
+// llevar identificadores, y el sondeo de experiencia tampoco.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
