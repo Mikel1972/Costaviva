@@ -55,13 +55,17 @@ test("index.html: nada grande bloquea el primer pintado; Leaflet justo antes del
   assert.match(leer("assets/js/mapa-base.js"), /libs\.cargar\("maplibre"\)/);
 });
 
+test("el CSS de una librería va antes de los estilos de la página (no los pisa)", () => {
+  assert.match(leer("assets/js/librerias.js"), /querySelector\('style, link\[rel="stylesheet"\]:not\(\[href\^="\/assets\/vendor\/"\]\)'\);\s*if \(propio\) document\.head\.insertBefore\(l, propio\);/);
+});
+
 test("cargar(): encadena lo que necesita, reintenta tras un fallo y rechaza lo desconocido", async () => {
   await assert.rejects(cargar("nada"), /desconocida/);
   // DOM mínimo: cada <script> «carga» o falla según la lista.
   const anadidos = [];
   let fallar = true;
   const doc = {
-    head: { appendChild(el) {
+    head: { querySelector: () => null, insertBefore(el) { this.appendChild(el); }, appendChild(el) {
       anadidos.push(el.src || el.href);
       if (el.src) setTimeout(() => {
         if (fallar) { el.oyentes.error?.(); return; }
