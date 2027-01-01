@@ -824,10 +824,12 @@ kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí)
 `donde-tu-pescas.licencia.json`: rejilla de 0,25° y costa de OSM, 1.585.248 m),
 costa / barco / buceando (Coverr, Coverr y Pexels: el barco es un vídeo real desde el 1/1, a petición de Mikel), tres tarjetas, «Donde tú vayas. No donde te digan»
 (puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
-«menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
-- El acierto sale de `datos-robots/oleaje-reglas/fiabilidad-diaria.json`
-  (2027-01-01, ventana de 7 días: 82 frente a 16, n=122; ±0,5 m en costa).
-  Si se reutiliza otro día, se vuelve a mirar ese fichero: el número cambia.
+«Los modelos de siempre: 1 de cada 10» frente a «Costaviva: 8 de cada 10»
+(nota «±0,3 m · medido con fotos de la orilla») y «Aprende cada día».
+- El acierto (2027-01-01, Mikel lo aprobó): ±0,3 m sobre las fotos de la
+  orilla etiquetadas por Mikel, fuera de muestra: Costaviva 82 %, el modelo
+  global de oleaje que usa casi todo el mundo 8 %. Las barras miden
+  exactamente 82 % y 8 % de la pista. Si se reutiliza, se vuelve a medir.
 - Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
   y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
 
