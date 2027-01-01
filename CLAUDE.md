@@ -11717,6 +11717,21 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
   EWAM/GWAM (CC BY 4.0) pendientes de un lector de GRIB2. Licencias:
   `datos-robots/fuentes/LICENCIAS.md` (registro: fuente nueva = fila nueva).
 
+## Módulo de la temperatura del agua: benchmark contra las boyas (2027-01-01, CAD)
+
+- `functions/_lib/algoritmo/agua.js` (puro, en `MODULOS`): IBI + sesgo por
+  boya (últimos 10 días encogido hacia todo el archivo de la boya con
+  n/(n+50), y este hacia el global con n/(n+100)); sin boya, el global.
+- `scripts/agua/benchmark.mjs`, mismo paso de los domingos que el viento
+  (job `comparativa` de `fuentes-gratuitas.yml`): verdad = WaterTemp de las
+  boyas (marca 1, uso interno), previsión = la `sst` de IBI archivada por la
+  comparativa. Escribe `datos-robots/agua/` (BENCHMARK.md,
+  fiabilidad-diaria.json con acierto = ±0,5 °C, historial, parametros.json
+  con campeón/aspirante y `anterior`). La app aún no lo usa.
+- Primera pasada (26 boyas, 35 días fuera de muestra): **72 % frente a 59 %**
+  de IBI tal cual (MAE 0,40 frente a 0,56 °C); **sin su boya 56 %, peor que
+  IBI**: el sesgo es de cada sitio, no se traslada a la costa sin boya.
+
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 
 Mikel, mirando la cámara: «rompe entre 1 y 2» (4,3-4,4 m fuera, boya Pasaia
