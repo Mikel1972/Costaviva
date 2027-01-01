@@ -1,6 +1,6 @@
 -- Muro del grupo con reacciones (2027-01-01, Mikel: «Haz todo»).
 --
--- grupos.html ya enseña las capturas que cada miembro comparte con su
+-- grupos.html ya enseña las capturas que cada miembro comparte con sus
 -- amigos del grupo (obtener_capturas_grupo). Ahora cada miembro puede dar un «👏»
 -- a una captura compartida: una reacción por persona y captura en ese grupo,
 -- y se ve cuántas lleva.
