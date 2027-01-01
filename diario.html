@@ -202,6 +202,25 @@
   }
   .hora-select-sep { font-family: var(--f-titulo); font-size: 16px; color: var(--tinta-2); }
 
+  /* Capturas por voz (2027-01-01): tarjeta de confirmación con +/- por especie. */
+  .voz-capturas { margin-top: 10px; padding: 12px; border: 1px solid var(--acento); border-radius: 12px; background: var(--superficie-2); }
+  .voz-estado { font-size: 13px; font-weight: 600; }
+  .voz-estado[data-escuchando="1"]::before { content: "● "; color: var(--peligro); }
+  .voz-dicho { font-size: 12px; color: var(--tinta-2); margin-top: 4px; font-style: italic; }
+  .voz-lineas { list-style: none; margin: 10px 0 0; padding: 0; }
+  .voz-lineas li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linea); font-size: 14px; }
+  .voz-lineas li:first-child { border-top: 0; }
+  .voz-lineas .voz-nombre { flex: 1; }
+  .voz-lineas .voz-extra { display: block; font-size: 11.5px; color: var(--tinta-2); }
+  .voz-lineas .voz-botones { display: flex; align-items: center; gap: 6px; }
+  .voz-lineas .voz-botones button { margin: 0; width: auto; min-width: 40px; padding: 6px 12px; }
+  .voz-lineas .voz-n { min-width: 2ch; text-align: center; font-weight: 700; }
+  .voz-no { font-size: 12px; color: var(--tinta-2); margin-top: 8px; }
+  .voz-acciones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .voz-acciones button { margin-top: 0; flex: 1; }
+  .voz-acciones .voz-guardar { flex-basis: 100%; }
+  .dictar-capturas { margin-top: 8px; width: 100%; }
+
 </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
@@ -359,6 +378,8 @@ import * as Devueltas from "/assets/js/devueltas.js";
 import * as MeLoQuedo from "/assets/js/me-lo-quedo.js";
 // «Real» de la salida al concluirla: toda la ventana, con boya (2026-12-13).
 import * as RealSalida from "/assets/js/real-salida.js";
+// Apuntar capturas por voz (2027-01-01): reconocimiento del navegador, sin IA.
+import * as VozCapturas from "/assets/js/voz-capturas.js";
 import { bytesDeBase64 } from "/assets/js/capas-mar.js";
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "/assets/js/supabase-publica.js";
@@ -2541,6 +2562,8 @@ async function resumenEntradaHTML(entrada, idx) {
         <button class="secundario anadir-captura" data-idx="${idx}" style="margin-top:0; flex:1;">${I18n.t("diario.mas_anadir_captura")}</button>
         ${enCurso ? `<button class="principal concluir-entrada" data-idx="${idx}" style="margin-top:0; flex:1;">${I18n.t("diario.concluir")}</button>` : ""}
       </div>
+      ${VOZ_DISPONIBLE ? `<button type="button" class="secundario dictar-capturas" data-idx="${idx}" title="${escNombre(I18n.t("diario.voz.boton_aria"))}">🎙 ${I18n.t("diario.voz.boton")}</button>
+      <div class="voz-capturas" data-idx="${idx}" hidden></div>` : ""}
     </div>
   `;
 }
@@ -2837,6 +2860,145 @@ async function guardarDevueltas(salida, idx, boton) {
   if (error) { console.warn("Devueltas:", error.message); alert(I18n.t("diario.devueltas.error")); boton.disabled = false; return false; }
   registrarEvento("crear_devueltas", { cantidad: fila.cantidad });
   await ajustarPicadas(salida.id);
+  return true;
+}
+
+// ---- Capturas por voz (2027-01-01, Mikel: «Haz todo») ----
+// 🎙 junto a «+ Añadir captura»: el navegador escucha «dos sargos y una
+// lubina de 45» (Web Speech API, sin IA ni API de pago; el audio no pasa por
+// Costaviva), assets/js/voz-capturas.js lo convierte en especies, cantidades
+// y tallas con los nombres de la lista del diario, y una tarjeta con +/- por
+// especie lo confirma antes de guardar. Se guarda como a mano: una fila de
+// `capturas` por pez (misma tabla, mismas columnas) y las devueltas como su
+// recuento. Sin reconocimiento de voz en el navegador, el botón no sale.
+const VOZ_DISPONIBLE = VozCapturas.hayReconocimiento(window);
+let sinonimosVoz = null;
+async function cargarSinonimosVoz() {
+  if (sinonimosVoz) return sinonimosVoz;
+  try {
+    const { data, error } = await supabase.from("sinonimos_especie").select("sinonimo, especie_canonica").eq("verificado", true).limit(500);
+    sinonimosVoz = error ? [] : (data || []).map((x) => ({ sinonimo: x.sinonimo, especie: x.especie_canonica }));
+  } catch { sinonimosVoz = []; }
+  return sinonimosVoz;
+}
+function nombreVoz(l) {
+  const e = l.especie_id && (especiesIndiceCargado?.especies || []).find((x) => x.id === l.especie_id);
+  return e ? I18n.nombre(e) : l.nombre;
+}
+function lineasVozHTML(lineas) {
+  return lineas.map((l, k) => {
+    const extra = [
+      l.talla_cm != null ? textoTalla(l.talla_cm) : "",
+      l.peso_g != null ? textoPeso(l.peso_g) : "",
+      l.devuelta ? I18n.t("diario.voz.devueltas") : "",
+    ].filter(Boolean).join(" · ");
+    return `<li>
+      <span class="voz-nombre">🐟 ${escNombre(nombreVoz(l))}${extra ? `<span class="voz-extra">${escNombre(extra)}</span>` : ""}</span>
+      <span class="voz-botones">
+        <button type="button" class="secundario voz-menos" data-k="${k}" aria-label="${escNombre(I18n.t("diario.voz.quitar_uno", { especie: nombreVoz(l) }))}">−</button>
+        <span class="voz-n" aria-live="polite">${l.cantidad}</span>
+        <button type="button" class="secundario voz-mas" data-k="${k}" aria-label="${escNombre(I18n.t("diario.voz.anadir_uno", { especie: nombreVoz(l) }))}">+</button>
+      </span>
+    </li>`;
+  }).join("");
+}
+async function abrirDictado(caja, salida, boton, recargarDia) {
+  const Ctor = VozCapturas.constructorReconocimiento(window);
+  if (!Ctor) return;
+  if (navigator.onLine === false) { alert(I18n.t("diario.voz.sin_red")); return; }
+  caja.hidden = false;
+  boton.disabled = true;
+  await Promise.race([cargarEspeciesIndice().catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
+  const sinonimos = await Promise.race([cargarSinonimosVoz(), new Promise((r) => setTimeout(() => r([]), 1500))]);
+  const region = Number.isFinite(+salida.lat) && Number.isFinite(+salida.lon) && salida.lat != null ? VentanaActividad.regionPorCoordenadas(+salida.lat, +salida.lon) : null;
+  const catalogo = EspeciesCaptura.catalogoEspecies(especiesIndiceCargado, especiesComunidad, { region });
+  const prioridad = especiesParaCaptura(salida).enSpot.map((e) => e.nombre);
+  const opciones = { catalogo, sinonimos, prioridad, idioma: I18n.idioma() };
+  let lineas = [];
+  let parar = null;
+  const cerrar = () => { if (parar) parar(); caja.hidden = true; caja.innerHTML = ""; boton.disabled = false; };
+  const pintar = ({ estado, escuchando = false, dicho = "", noEntendido = [] }) => {
+    const n = VozCapturas.totalPeces(lineas);
+    caja.innerHTML = `
+      <div class="voz-estado" role="status" aria-live="polite" ${escuchando ? 'data-escuchando="1"' : ""}>${escNombre(estado)}</div>
+      ${dicho ? `<div class="voz-dicho">${escNombre(I18n.t("diario.voz.has_dicho", { texto: dicho }))}</div>` : ""}
+      ${lineas.length ? `<ul class="voz-lineas">${lineasVozHTML(lineas)}</ul>` : ""}
+      ${noEntendido.length ? `<div class="voz-no">${escNombre(I18n.t("diario.voz.no_entendido", { texto: noEntendido.join(" · ") }))}</div>` : ""}
+      <div class="voz-acciones">
+        ${escuchando
+          ? `<button type="button" class="secundario voz-parar">${I18n.t("diario.voz.parar")}</button>`
+          : `${n ? `<button type="button" class="principal voz-guardar">${I18n.t("diario.voz.guardar", { n })}</button>` : ""}
+             <button type="button" class="secundario voz-otra">🎙 ${I18n.t(lineas.length ? "diario.voz.anadir_mas" : "diario.voz.otra_vez")}</button>`}
+        <button type="button" class="secundario voz-cancelar">${I18n.t("comun.cancelar")}</button>
+      </div>`;
+    caja.querySelector(".voz-cancelar").addEventListener("click", cerrar);
+    caja.querySelector(".voz-parar")?.addEventListener("click", () => parar?.());
+    caja.querySelector(".voz-otra")?.addEventListener("click", escucharAhora);
+    caja.querySelectorAll(".voz-menos, .voz-mas").forEach((b) => b.addEventListener("click", () => {
+      lineas = VozCapturas.cambiarCantidad(lineas, +b.dataset.k, b.classList.contains("voz-mas") ? 1 : -1);
+      pintar({ estado: lineas.length ? I18n.t("diario.voz.revisa") : I18n.t("diario.voz.vacio") });
+    }));
+    caja.querySelector(".voz-guardar")?.addEventListener("click", async (ev) => {
+      ev.currentTarget.disabled = true;
+      if (await guardarDictado(salida, lineas)) recargarDia();
+      else ev.currentTarget.disabled = false;
+    });
+  };
+  function escucharAhora() {
+    pintar({ estado: I18n.t("diario.voz.escuchando"), escuchando: true });
+    try {
+      parar = VozCapturas.escuchar(Ctor, {
+        lang: VozCapturas.idiomaReconocimiento(I18n.idioma(), I18n.locale()),
+        alParcial: (t) => { const d = caja.querySelector(".voz-dicho"); if (d) d.textContent = I18n.t("diario.voz.has_dicho", { texto: t }); else pintar({ estado: I18n.t("diario.voz.escuchando"), escuchando: true, dicho: t }); },
+        alFin: (textos, error) => {
+          parar = null;
+          if (!textos) {
+            const clave = error === "not-allowed" || error === "service-not-allowed" ? "diario.voz.sin_permiso" : "diario.voz.no_oido";
+            pintar({ estado: I18n.t(clave) });
+            return;
+          }
+          const r = VozCapturas.mejorAlternativa(textos, opciones);
+          lineas = VozCapturas.juntarLineas([...lineas, ...r.lineas]);
+          registrarEvento("voz_captura_dictado", { lineas: r.lineas.length, sin_reconocer: r.sinReconocer.length });
+          pintar({ estado: I18n.t(lineas.length ? "diario.voz.revisa" : "diario.voz.vacio"), dicho: r.texto, noEntendido: r.sinReconocer });
+        },
+      });
+    } catch (e) {
+      console.warn("Voz:", e?.message);
+      pintar({ estado: I18n.t("diario.voz.no_oido") });
+    }
+  }
+  escucharAhora();
+}
+// Guarda lo confirmado por el mismo camino que el formulario: filas de
+// `capturas` (una por pez) y las devueltas como su recuento. Hora: la de
+// ahora si la jornada sigue en curso hoy; si no, sin hora (como «--»).
+async function guardarDictado(salida, lineas) {
+  if (navigator.onLine === false) { alert(I18n.t("diario.voz.sin_red")); return false; }
+  const ahora = new Date();
+  const hora = salida.concluida === false && salida.fecha === fechaISO(ahora)
+    ? `${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}` : null;
+  const lugar = PuntoCaptura.lugarDeMomento(salida, null);
+  const marea = hora ? await mareaEnMomento(lugar.lat, lugar.lon, hora, salida.fecha) : null;
+  const { guardadas, devueltas } = VozCapturas.filasParaGuardar(lineas, { salidaId: salida.id, userId: usuario.id, hora, marea });
+  let ids = [];
+  if (guardadas.length) {
+    const { data, error } = await supabase.from("capturas").insert(guardadas).select("id");
+    if (error) { alert(traducirError(error, I18n.t("diario.error_captura"))); return false; }
+    ids = (data || []).map((c) => c.id);
+  }
+  let sinDevueltas = false;
+  for (const d of devueltas) {
+    if (!columnasDevueltas) { sinDevueltas = true; continue; }
+    const fila = Devueltas.filaDevuelta({ salidaId: salida.id, especie: d.especie, cantidad: d.cantidad, hora });
+    if (!fila) continue;
+    const { error } = await supabase.from("capturas").insert({ ...fila, user_id: usuario.id });
+    if (error) { console.warn("Devueltas por voz:", error.message); sinDevueltas = true; }
+  }
+  registrarEvento("crear_captura_voz", { capturas: guardadas.length, devueltas: devueltas.length });
+  await ajustarPicadas(salida.id);
+  if (hora) for (const id of ids) completarCaptura(id, salida, hora);
+  if (sinDevueltas) alert(I18n.t("diario.voz.devueltas_no"));
   return true;
 }
 
@@ -3323,6 +3485,14 @@ async function abrirDia(iso, fechaObj) {
     btn.addEventListener("click", () => mostrarFormularioNuevaCaptura(iso, entradas[+btn.dataset.idx].salida.id));
   });
   const recargarDia = async () => { await cargarDatos(); renderCalendario(); abrirDia(iso, fechaObj); };
+  // Capturas por voz (2027-01-01).
+  contEl.querySelectorAll(".dictar-capturas").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = +btn.dataset.idx;
+      const caja = contEl.querySelector(`.voz-capturas[data-idx="${idx}"]`);
+      if (caja) abrirDictado(caja, entradas[idx].salida, btn, recargarDia);
+    });
+  });
   // Devueltas al mar (2026-12-13).
   contEl.querySelectorAll(".anadir-devueltas").forEach((btn) => {
     btn.addEventListener("click", () => {
