@@ -204,23 +204,9 @@ async function registrarEvento(tipo, detalle) {
   } catch (e) { /* nunca debe romper la interacción del usuario */ }
 }
 
-// Página solo Premium (cobro, 2026-10-11): con la prueba de 14 días o con
-// Premium (regional o Mundial) se entra; en el plan gratuito, a la página de
-// planes (con_acceso = tiene Premium en alguna región) —
-// mi_estado_suscripcion() ya resuelve el bypass del admin en el
-// servidor. Fallo silencioso a propósito si la RPC falla (red, error
-// devuelto, o una excepción real) — try/catch explícito porque un
-// throw sin capturar aquí dejaría "Comprobando acceso…" colgado.
-try {
-  const { data: estadoSuscripcion, error: errorSuscripcion } = await supabase.rpc("mi_estado_suscripcion");
-  if (!errorSuscripcion && estadoSuscripcion && estadoSuscripcion.con_acceso === false) {
-    window.location.href = "/suscripcion.html?desde=muro-grupos";
-    throw new Error("sin suscripción activa");
-  }
-} catch (e) {
-  if (e.message === "sin suscripción activa") throw e;
-  console.error("mi_estado_suscripcion falló, se deja pasar:", e);
-}
+// Los grupos y su muro: en todos los planes, también en el gratuito (nuevo plan
+// gratis, 2027-01-03, Mikel: «sí»). Antes aquí había un muro de pago que
+// mandaba a /suscripcion; la RLS nunca miró el plan.
 
 window.quitarPantallaInicio();
 // Icono del panel de administrador: lo decide el servidor (RPC es_admin(),
