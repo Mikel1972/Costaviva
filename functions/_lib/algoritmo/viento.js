@@ -124,3 +124,47 @@ export const MODULO_VIENTO = {
   benchmark: "datos-robots/viento/BENCHMARK.md",
   aprendizaje: ".github/workflows/fuentes-gratuitas.yml (job comparativa, los domingos)",
 };
+
+// --- En la app (/prevision) ---------------------------------------------------
+// Verdad y parámetros van referidos a 10 m (la altura estándar a la que dan
+// el viento todas las previsiones): la medida de la boya (~3 m) se sube a
+// 10 m con el perfil logarítmico antes de aprender (benchmark.mjs), así la
+// cifra se compara con lo que enseñan las demás apps y el índice sigue
+// leyendo lo mismo. Los parámetros de una boya solo se usan en los spots a
+// ≤ RADIO_BOYA_KM de ella y con ≥ MIN_PARES_BOYA pares: con la boya vecina
+// a 57 km o más ya acierta menos que la recta global (medido el 1/1,
+// validación «con la boya vecina»), y las coordenadas de las boyas de
+// fuera son aproximadas.
+export const RADIO_BOYA_KM = 10;
+export const MIN_PARES_BOYA = 500;
+const KMH = 3.6;
+
+export function kmEntre(a, b) {
+  const t = Math.PI / 180;
+  return 6371 * Math.hypot((b.lon - a.lon) * t * Math.cos(((a.lat + b.lat) / 2) * t), (b.lat - a.lat) * t);
+}
+
+// datos = functions/_lib/viento-datos.js; boyas = [{ codigo, lat, lon }].
+// -> { boya, fiabilidad } o null si no hay parámetros (la app usa MET tal cual).
+export function vientoDeSpot(datos, spot, boyas = []) {
+  if (!datos?.global || !spot) return null;
+  let mejor = null;
+  for (const b of boyas) {
+    const pb = datos.boyas?.[String(b.codigo)];
+    if (!pb || !(pb.n >= MIN_PARES_BOYA)) continue;
+    const d = kmEntre(spot, b);
+    if (d <= RADIO_BOYA_KM && (!mejor || d < mejor.d)) mejor = { d, codigo: String(b.codigo) };
+  }
+  const boya = mejor ? mejor.codigo : null;
+  const fiab = boya !== null ? datos.fiabilidad?.boyas?.[boya] : datos.fiabilidad?.global;
+  return { boya, fiabilidad: Number.isFinite(fiab) ? fiab : (datos.fiabilidad?.global ?? null) };
+}
+
+// km/h del modelo -> km/h corregidos (una cifra decimal), o el mismo valor si
+// no hay selección (sin parámetros).
+export function corregirKmh(kmh, dir, datos, sel) {
+  if (!Number.isFinite(kmh)) return kmh;
+  if (!sel || !datos?.global) return kmh;
+  const v = corregirViento(kmh / KMH, dir, datos, sel.boya);
+  return Math.round(v * KMH * 10) / 10;
+}

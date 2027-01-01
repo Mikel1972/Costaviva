@@ -33,6 +33,9 @@ import { aplicarIndicios } from "./_lib/indicios-costa.js";
 import { marDeFondo, factoresPeriodo, periodoFondoPico } from "../assets/js/mar-de-fondo.js";
 import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
+// Módulo del viento (2027-01-01, CAD): viento de MET corregido con las boyas.
+import VIENTO_DATOS from "./_lib/viento-datos.js";
+import { vientoDeSpot, corregirKmh } from "./_lib/algoritmo/viento.js";
 import { factorPlazo, PLAZOS_APP } from "./_lib/sesgo-plazo.js";
 // Boyas del mapa vía Copernicus Marine In Situ (instantánea en Storage).
 import { leerInstantanea, baseInstantaneas, leerConCache, kvFuentes } from "./_lib/instantaneas.js";
@@ -803,11 +806,15 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
 
   const horasOla = marino.hourly?.time || [];
   const horasViento = viento.hourly?.time || [];
+  // Módulo del viento (2027-01-01, functions/_lib/algoritmo/viento.js):
+  // solo España y Portugal (donde están las boyas que lo miden). Sin
+  // viento-datos.js, el viento de MET tal cual.
+  const selViento = SLUGS_ES.has(spot.slug) ? vientoDeSpot(VIENTO_DATOS, spot, BOYAS) : null;
   const vientoPorHoraISO = Object.fromEntries(
-    horasViento.map((t, i) => [
-      t,
-      { viento: viento.hourly.windspeed_10m[i], dirGrados: viento.hourly.winddirection_10m[i], fuente: viento.hourly.fuente_viento?.[i] || "metno" },
-    ])
+    horasViento.map((t, i) => {
+      const bruto = viento.hourly.windspeed_10m[i], dirGrados = viento.hourly.winddirection_10m[i];
+      return [t, { viento: corregirKmh(bruto, dirGrados, VIENTO_DATOS, selViento), vientoModelo: bruto, dirGrados, fuente: viento.hourly.fuente_viento?.[i] || "metno" }];
+    })
   );
 
   // Empieza en la hora de "ahora", no en el índice 0 — horasOla es la
@@ -902,6 +909,9 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       dirOla: dirOlaGrados === null ? null : `${rumboDesdeGrados(dirOlaGrados)} ${Math.round(dirOlaGrados)}°`,
       viento: v ? Math.round(v.viento) : null,
       dirViento: v ? rumboDesdeGrados(v.dirGrados) : null,
+      // Corregido con las boyas: lo del modelo y la fiabilidad medida (% de
+      // horas con error ≤ 2 m/s fuera de muestra, datos-robots/viento/).
+      ...(selViento && v && Number.isFinite(v.viento) ? { vientoModelo: Math.round(v.vientoModelo), fiabilidadViento: selViento.fiabilidad, ...(selViento.boya ? { vientoBoya: selViento.boya } : {}) } : {}),
       // De dónde sale el viento de este bloque: "metno" (viento-metno.js).
       fuenteViento: v && Number.isFinite(v.viento) ? v.fuente : null,
       tempAgua: tempAgua === null || tempAgua === undefined ? null : +tempAgua.toFixed(1),
