@@ -65,9 +65,11 @@ export function paresViento(archivos, obsPorBoya, ahora = Date.now()) {
       for (let k = 0; k < (a.horas || 24); k++) {
         const ms = desde + k * HORA;
         if (ms > ahora) break;
-        const p = s.ws?.[k], o = obs.get(ms)?.ws;
-        if (!Number.isFinite(p) || !Number.isFinite(o)) continue;
-        pares.push({ dia: a.dia, boya: codigo, k, p, dir: s.wd?.[k] ?? null, o });
+        const p = s.ws?.[k], o3 = obs.get(ms)?.ws;
+        if (!Number.isFinite(p) || !Number.isFinite(o3)) continue;
+        // La boya mide a ~3 m; se sube a 10 m (perfil logarítmico), la altura
+        // de todas las previsiones: así lo tradicional y lo nuestro se miden igual.
+        pares.push({ dia: a.dia, boya: codigo, k, p, dir: s.wd?.[k] ?? null, o: o3 / FACTOR_ALTURA_3M });
       }
     }
   }
@@ -127,8 +129,7 @@ export function fiabilidadDiaria(fuera) {
     if (!qs.length) continue;
     const nu = metricasViento(qs.map((q) => q.nuestro - q.o));
     const tr = metricasViento(qs.map((q) => q.p - q.o));
-    const al = metricasViento(qs.map((q) => q.p * FACTOR_ALTURA_3M - q.o));
-    out.push({ fecha: d, fiabilidad: nu.fiabilidad, fiabilidad_tradicional: tr.fiabilidad, fiabilidad_altura: al.fiabilidad, mae_ms: nu.mae, mae_tradicional_ms: tr.mae, n: qs.length, ventana_dias: ventana });
+    out.push({ fecha: d, fiabilidad: nu.fiabilidad, fiabilidad_tradicional: tr.fiabilidad, mae_ms: nu.mae, mae_tradicional_ms: tr.mae, n: qs.length, ventana_dias: ventana });
   }
   return out;
 }
@@ -152,7 +153,7 @@ export function porFuerza(fuera) {
   const tramos = [["< 5 m/s", 0, 5], ["5-10 m/s", 5, 10], ["≥ 10 m/s", 10, Infinity]];
   return tramos.map(([nombre, lo, hi]) => {
     const qs = fuera.filter((q) => q.o >= lo && q.o < hi);
-    return { nombre, nuestro: metricasViento(qs.map((q) => q.nuestro - q.o)), tradicional: metricasViento(qs.map((q) => q.p - q.o)), altura: metricasViento(qs.map((q) => q.p * FACTOR_ALTURA_3M - q.o)) };
+    return { nombre, nuestro: metricasViento(qs.map((q) => q.nuestro - q.o)), tradicional: metricasViento(qs.map((q) => q.p - q.o)) };
   });
 }
 
@@ -162,7 +163,6 @@ export function benchmarkMd({ fuera, cv, fuerza, porBoya, decision, ahora }) {
   const nu = metricasViento(fuera.map((q) => q.nuestro - q.o), fuera.map((q) => q.o));
   const sb = metricasViento(fuera.map((q) => q.sinBoya - q.o), fuera.map((q) => q.o));
   const tr = metricasViento(fuera.map((q) => q.p - q.o), fuera.map((q) => q.o));
-  const al = metricasViento(fuera.map((q) => q.p * FACTOR_ALTURA_3M - q.o), fuera.map((q) => q.o));
   const dias = new Set(fuera.map((q) => q.dia));
   const l = [];
   l.push("# Módulo del viento: benchmark");
@@ -170,6 +170,7 @@ export function benchmarkMd({ fuera, cv, fuerza, porBoya, decision, ahora }) {
   l.push(`Generado sin IA por \`scripts/viento/benchmark.mjs\` el ${ahora.slice(0, 16)}Z.`);
   l.push(`Verdad: anemómetros de ${new Set(fuera.map((q) => q.boya)).size} boyas de Puertos del Estado (marca 1; uso interno, aquí solo errores agregados).`);
   l.push(`Previsión: lo que MET Norway dijo cada mañana para las 24 h siguientes (archivo de la comparativa de fuentes).`);
+  l.push("Todo a 10 m: la medida de la boya (~3 m) se sube a 10 m con el perfil logarítmico (mar abierto, z0 = 0,0002 m), la altura a la que dan el viento todas las previsiones.");
   l.push(`**Acierto** = error ≤ ${TOLERANCIA_MS} m/s (≈ 4 nudos). Celdas: fiabilidad · MAE (m/s) · sesgo (previsto − medido).`);
   l.push("");
   l.push(`## Fuera de muestra hacia delante (${fuera.length} horas-boya, ${dias.size} días; cada día con lo aprendido hasta 2 días antes)`);
@@ -179,16 +180,15 @@ export function benchmarkMd({ fuera, cv, fuerza, porBoya, decision, ahora }) {
   const fu = (m) => (m.fuerte_n ? `${m.fiabilidad_fuerte} % (${m.fuerte_n})` : "—");
   l.push(`| **Costaviva** (por boya y sector) | ${celda(nu)} | ${fu(nu)} |`);
   l.push(`| Costaviva sin su boya (lo que tiene un punto de costa) | ${celda(sb)} | ${fu(sb)} |`);
-  l.push(`| MET Norway ajustado por altura (ley logarítmica 10 → 3 m) | ${celda(al)} | ${fu(al)} |`);
   l.push(`| MET Norway tal cual (tradicional: lo que enseñan las apps) | ${celda(tr)} | ${fu(tr)} |`);
   l.push("");
   l.push(`Validación cruzada por días (todo el archivo): ${celda(cv.cv)}. Sin su boya (cada boya aprendida solo con las demás, recta global): ${celda(cv.sinSuBoya)}.`);
   l.push("");
   l.push("## Por fuerza del viento medido (hacia delante)");
   l.push("");
-  l.push("| Medido | n | Costaviva | Ajuste por altura | MET tal cual |");
-  l.push("|---|---:|---|---|---|");
-  for (const f of fuerza) l.push(`| ${f.nombre} | ${f.nuestro.n} | ${celda(f.nuestro)} | ${celda(f.altura)} | ${celda(f.tradicional)} |`);
+  l.push("| Medido | n | Costaviva | MET tal cual |");
+  l.push("|---|---:|---|---|");
+  for (const f of fuerza) l.push(`| ${f.nombre} | ${f.nuestro.n} | ${celda(f.nuestro)} | ${celda(f.tradicional)} |`);
   l.push("");
   l.push("## Por boya (hacia delante)");
   l.push("");
@@ -201,7 +201,7 @@ export function benchmarkMd({ fuera, cv, fuerza, porBoya, decision, ahora }) {
   if (decision.aspirante) l.push(`Últimos ${DIAS_ASPIRANTE} días: aspirante MAE ${decision.aspirante.mae} m/s (${decision.aspirante.fiabilidad} %), campeón ${decision.campeon ? `${decision.campeon.mae} m/s (${decision.campeon.fiabilidad} %)` : "—"}. Decisión: ${decision.cambiar ? "**cambia**" : "se queda el campeón"} (${decision.motivo}).`);
   else l.push(`Sin decisión: ${decision.motivo}.`);
   l.push("");
-  l.push(`Parámetros: recta por boya encogida hacia la global con n/(n+${K_BOYA}) y factor por sector de 45° encogido hacia 1 con n/(n+${K_SECTOR}) (\`parametros.json\`). La app aún no los usa: enchufarlos en /prevision es el siguiente paso (ver datos-robots/algoritmo/MODULOS.md).`);
+  l.push(`Parámetros: recta por boya encogida hacia la global con n/(n+${K_BOYA}) y factor por sector de 45° encogido hacia 1 con n/(n+${K_SECTOR}) (\`parametros.json\`). /prevision los usa desde \`functions/_lib/viento-datos.js\` (España y Portugal): recta global en la costa, la de la boya a ≤ 10 km.`);
   l.push("");
   l.push("Fuentes: boyas de Puertos del Estado (uso interno de validación); MET Norway (CC BY 4.0).");
   return l.join("\n") + "\n";
@@ -222,6 +222,21 @@ export function ejecutar({ archivos, obsPorBoya, ahora = new Date().toISOString(
     if (par) nuevo = { version: ahora.slice(0, 10), ...par, anterior: campeon ? { version: campeon.version, global: campeon.global, boyas: campeon.boyas } : null };
   }
   return { pares, fuera, cv, porBoya, decision, parametros: nuevo, fiabilidad: fiabilidadDiaria(fuera), md: benchmarkMd({ fuera, cv, fuerza: porFuerza(fuera), porBoya, decision, ahora }) };
+}
+
+export const FICHERO_DATOS = join(RAIZ, "functions", "_lib", "viento-datos.js");
+const CABECERA_DATOS = "// Generado por scripts/viento/benchmark.mjs (módulo del viento). No editar a mano.\nexport default ";
+export const MIN_PUNTOS_FIAB_BOYA = 200;
+
+// Campeón + fiabilidad fuera de muestra: «global» = sin su boya (lo que tiene
+// un spot de costa), por boya = hacia delante en esa boya.
+export function datosParaApp(campeon, r) {
+  if (!campeon?.global || !Number.isFinite(r?.cv?.sinSuBoya?.fiabilidad)) return null;
+  const boyas = {};
+  for (const [c, pb] of Object.entries(campeon.boyas || {})) boyas[c] = { a: pb.a, b: pb.b, n: pb.n, sectores: pb.sectores };
+  const fb = {};
+  for (const b of r.porBoya || []) if (b.nuestro.n >= MIN_PUNTOS_FIAB_BOYA) fb[b.codigo] = b.nuestro.fiabilidad;
+  return { version: campeon.version, tolerancia_ms: TOLERANCIA_MS, global: campeon.global, boyas, fiabilidad: { global: r.cv.sinSuBoya.fiabilidad, boyas: fb } };
 }
 
 function obsDesdeFichero(f) {
@@ -251,9 +266,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(join(DIR, "BENCHMARK.md"), r.md);
   writeFileSync(join(DIR, "fiabilidad-diaria.json"), JSON.stringify(r.fiabilidad).replace(/\},\{/g, "},\n{") + "\n");
   if (r.parametros && r.decision.cambiar) writeFileSync(fPar, JSON.stringify(r.parametros, null, 1) + "\n");
+  // Lo que lee /prevision: el campeón (no el aspirante) y su fiabilidad.
+  const datosApp = datosParaApp(r.parametros, r);
+  if (datosApp) {
+    const txt = CABECERA_DATOS + JSON.stringify(datosApp, null, 1) + ";\n";
+    const previo = existsSync(FICHERO_DATOS) ? readFileSync(FICHERO_DATOS, "utf8") : "";
+    if (txt !== previo) writeFileSync(FICHERO_DATOS, txt);
+  }
   const nu = metricasViento(r.fuera.map((q) => q.nuestro - q.o));
   const tr = metricasViento(r.fuera.map((q) => q.p - q.o));
-  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora.slice(0, 10), n: nu.n, fiabilidad: nu.fiabilidad, mae_ms: nu.mae, fiabilidad_tradicional: tr.fiabilidad, mae_tradicional_ms: tr.mae, cv_mae_ms: r.cv.cv.mae, sin_su_boya_mae_ms: r.cv.sinSuBoya.mae, cambia_campeon: r.decision.cambiar, motivo: r.decision.motivo }) + "\n");
+  appendFileSync(join(DIR, "historial-benchmark.jsonl"), JSON.stringify({ fecha: ahora.slice(0, 10), altura_m: 10, n: nu.n, fiabilidad: nu.fiabilidad, mae_ms: nu.mae, fiabilidad_tradicional: tr.fiabilidad, mae_tradicional_ms: tr.mae, cv_mae_ms: r.cv.cv.mae, sin_su_boya_mae_ms: r.cv.sinSuBoya.mae, cambia_campeon: r.decision.cambiar, motivo: r.decision.motivo }) + "\n");
   console.log(r.md);
 }
 

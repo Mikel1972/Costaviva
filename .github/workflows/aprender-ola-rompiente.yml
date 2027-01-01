@@ -40,9 +40,11 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          node scripts/oleaje-reglas/aprender.mjs >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          node scripts/oleaje-reglas/aprender.mjs | tee -a "$GITHUB_STEP_SUMMARY"
           # Solo agregados (error medio y % por conjunto de verdad): sin fechas ni bandas de nadie.
-          node scripts/oleaje-reglas/conjuntos.mjs >> "$GITHUB_STEP_SUMMARY"
+          # También al registro (tee): el resumen de la ejecución no se lee por la API.
+          node scripts/oleaje-reglas/conjuntos.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guardar en el repo
         if: ${{ github.event.inputs.solo_medir != 'true' }}
         run: |
