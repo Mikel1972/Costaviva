@@ -1008,7 +1008,7 @@
           "name": "ver mis ubicaciones o las públicas",
           "cmd": "r",
           "roles": [
-            "-"
+            "authenticated"
           ],
           "using": "((auth.uid() = user_id) OR (publica = true))",
           "check": null
@@ -2081,6 +2081,7 @@
     "20261224150000",
     "20261224180000",
     "20261227200000",
-    "20270101120000"
+    "20270101120000",
+    "20270101190000"
   ]
 }

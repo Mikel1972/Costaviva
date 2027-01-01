@@ -74,6 +74,15 @@ compara con `supabase/baseline-seguridad.json`:
 - Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
 - Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
 
+**Ubicaciones propias sin anon (2027-01-01, Mikel: «1 sí»; PENDIENTE de
+aplicar)**: `supabase/migrations/20270101190000_spots_usuario_sin_anon.sql`
+quita a `anon` todos los permisos de `spots_usuario` y deja su policy de
+lectura solo `to authenticated` (antes, sin sesión se leían el `user_id` y
+el GPS exacto de las ubicaciones «públicas»). Ya no está en
+`TABLAS_PUBLICAS`. Si algún día una página pública necesita ubicaciones de
+usuarios: una Function con la service role, sin `user_id` y con las
+coordenadas redondeadas; nunca un grant a `anon`.
+
 **3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
 sin el conector de Supabase (que pide el visto bueno de Mikel en cada
 llamada). Lanzado a mano con el nombre de un fichero de

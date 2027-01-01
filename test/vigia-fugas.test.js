@@ -20,7 +20,7 @@ test("tablas sin sesión: privada con filas es fuga; pública sin columnas perso
   assert.equal(evaluarTablaAnon("capturas", 401, "{}"), null);
   assert.match(evaluarTablaAnon("capturas", 200, '[{"id":1}]'), /LEE filas de una tabla privada/);
   assert.equal(evaluarTablaAnon("flota_zonas", 200, '[{"celda":"x","barcos":4}]'), null);
-  assert.match(evaluarTablaAnon("spots_usuario", 200, '[{"nombre":"x","user_id":"0f8fad5b-d9cb-469f-a165-70867728950e"}]'), /columnas personales \(user_id\)/);
+  assert.match(evaluarTablaAnon("flota_zonas", 200, '[{"nombre":"x","user_id":"0f8fad5b-d9cb-469f-a165-70867728950e"}]'), /columnas personales \(user_id\)/);
   assert.match(evaluarTablaAnon("capturas", 500, ""), /HTTP 500/);
 });
 
@@ -50,4 +50,23 @@ test("cada tabla pública a propósito existe en el baseline y tiene una policy 
     assert.ok(b, `${t} no está en el baseline`);
     assert.ok(b.policies.some((p) => p.cmd === "r" && (p.roles.includes("anon") || p.roles.includes("-"))), `${t} sin policy de lectura pública`);
   }
+});
+
+test("spots_usuario no es pública: anon no ve las ubicaciones «públicas» (user_id y GPS exacto)", () => {
+  assert.equal(Object.prototype.hasOwnProperty.call(TABLAS_PUBLICAS, "spots_usuario"), false);
+  assert.match(evaluarTablaAnon("spots_usuario", 200, '[{"nombre":"x","lat":43.1,"lon":-2.9}]'), /LEE filas de una tabla privada/);
+  assert.equal(evaluarTablaAnon("spots_usuario", 401, "{}"), null);
+});
+
+test("migración de spots_usuario: anon sin permisos y lectura solo con sesión, también en el baseline", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/20270101190000_spots_usuario_sin_anon.sql", import.meta.url), "utf8");
+  assert.match(sql, /revoke all on public\.spots_usuario from anon;/);
+  assert.match(sql, /for select\s+to authenticated/);
+  const base = JSON.parse(readFileSync(new URL("../supabase/baseline-seguridad.json", import.meta.url), "utf8"));
+  const t = base.tablas.find((x) => x.tablename === "spots_usuario");
+  const r = t.policies.filter((p) => p.cmd === "r");
+  assert.equal(r.length, 1);
+  assert.deepEqual(r[0].roles, ["authenticated"]);
+  assert.ok(base.migraciones.includes("20270101190000"));
 });
