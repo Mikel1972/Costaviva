@@ -1,0 +1,66 @@
+name: Novedades 2027 «Crecemos contigo» — envío único
+
+# Envío ÚNICO del email «Crecemos contigo» (ID 2027-01, Mikel 1/1/2027) a
+# TODAS las cuentas con el email confirmado (gratis, prueba y Premium; a
+# quien paga, la versión Premium). SOLO a mano: nunca un cron, nunca al hacer
+# push. Sin IA ni API de pago: llama a /novedades-2027-envio (Resend, desde
+# «Mikel — Costaviva»). Textos y a quién: functions/_lib/novedades-2027.js.
+#
+#   1. Lánzalo primero con modo «contar»: cuántas cuentas y qué bloques
+#      saldrían (solo números, nunca emails).
+#   2. Luego con modo «enviar» y escribiendo «enviar» en la confirmación.
+#      Envía por lotes y repite hasta que no queda nadie (como mucho 40
+#      lotes). Repetirlo no envía dos veces (app_metadata.novedades).
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "contar (no envía) o enviar"
+        required: true
+        default: "contar"
+        type: choice
+        options: [contar, enviar]
+      confirmacion:
+        description: 'Para enviar: escribe "enviar"'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novedades-2027-envio
+  cancel-in-progress: false
+
+jobs:
+  envio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Llamar a /novedades-2027-envio
+        env:
+          MODO: ${{ github.event.inputs.modo }}
+          CONFIRMACION: ${{ github.event.inputs.confirmacion }}
+          SECRETO: ${{ secrets.PRESION_CRON_SECRET }}
+        run: |
+          if [ "$MODO" = "enviar" ] && [ "$CONFIRMACION" != "enviar" ]; then
+            echo "::error::Para enviar hay que escribir exactamente 'enviar' en la confirmación. No se ha enviado nada."
+            exit 1
+          fi
+          if [ "$MODO" != "enviar" ]; then MODO=contar; fi
+          vueltas=1; [ "$MODO" = "enviar" ] && vueltas=40
+          for i in $(seq 1 $vueltas); do
+            code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+              -H "X-Cron-Secret: $SECRETO" --max-time 280 \
+              "https://costaviva.org/novedades-2027-envio?modo=$MODO")
+            echo "Lote $i: HTTP $code"; cat /tmp/resp.json; echo
+            { echo "### Novedades 2027 ($MODO), lote $i: HTTP $code"; echo '```'; cat /tmp/resp.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            [ "$code" = "200" ] || exit 1
+            [ "$MODO" = "contar" ] && exit 0
+            quedan=$(jq -r '.quedan // 0' /tmp/resp.json)
+            enviados=$(jq -r '.enviados // 0' /tmp/resp.json)
+            [ "$quedan" = "0" ] && exit 0
+            [ "$enviados" = "0" ] && { echo "::error::Lote sin envíos y quedan $quedan."; exit 1; }
+          done
+          echo "::warning::Quedan cuentas tras 40 lotes: vuelve a lanzarlo."
