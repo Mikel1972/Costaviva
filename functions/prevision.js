@@ -27,6 +27,8 @@ const OPCIONES_VECINOS = {
 import { coefOrillaSpot, tablaOrillaSpot, techoOrillaSpot, lecturasContraOrilla } from "./_lib/coef-costa.js";
 import { vertice, sumarMinutos } from "./_lib/marea-extremo.js";
 import COEF_COSTA from "./_lib/coef-costa-datos.js";
+import OLA_ROMPIENTE from "./_lib/ola-rompiente-datos.js";
+import { fisicaDelSpot, olaFisicaBloque } from "./_lib/ola-rompiente.js";
 import { marDeFondo, factoresPeriodo, periodoFondoPico } from "../assets/js/mar-de-fondo.js";
 import PERIODO_BOYAS from "./_lib/periodo-boyas-datos.js";
 import SESGO_PLAZO from "./_lib/sesgo-plazo-datos.js";
@@ -816,6 +818,10 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
   const bloques = [];
   // Cociente del periodo de la boya más cercana (mar-de-fondo.js).
   const factoresFondo = factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon);
+  // Modelo físico de la ola que rompe (2027-01-01, ola-rompiente.js): en los
+  // spots sin cámara ni abrigo estático, y en los de cámara donde gana en el
+  // benchmark fuera de muestra (aprender-ola-rompiente.yml).
+  const fisica = fisicaDelSpot(OLA_ROMPIENTE, spot.slug, { camara: FUENTE_POR_SPOT[spot.slug]?.propia ? FUENTE_POR_SPOT[spot.slug].camara : null });
   for (let i = idxAhoraOla; i < horasOla.length && bloques.length < 8; i++) {
     const h = horaLocalDesdeISO(horasOla[i]);
     if (!(h in HORAS_BLOQUE)) continue;
@@ -859,8 +865,11 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // Lo que preveíamos frente a lo que pasó (sesgo-plazo.js): corrección
     // aprendida por cámara y plazo; 1 mientras no haya datos suficientes.
     const plazoH = (Date.parse(`${horasOla[i].slice(0, 16)}:00Z`) - Date.parse(`${horaActualISO(zona).slice(0, 13)}:00:00Z`)) / 3600e3;
-    const fPlazo = orilla ? factorPlazo(SESGO_PLAZO, spot.slug, plazoH) : 1;
-    const ola = orilla
+    const fis = fisica ? olaFisicaBloque(fisica, { hs: alturaOla, periodo: periodoOla, dir: dirOlaGrados }, plazoH) : null;
+    const fPlazo = orilla && !fis ? factorPlazo(SESGO_PLAZO, spot.slug, plazoH) : 1;
+    const ola = fis
+      ? { altura: rangoAltura(fis.altura), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
+      : orilla
       ? { altura: rangoAltura(alturaOla * orilla.coef * fPlazo), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
       : coefTecho !== null
         ? { altura: rangoAltura(alturaOla * coefTecho), alturaMarAbierto: olaEstatica.alturaMarAbierto, coefAbrigo: olaEstatica.coefAbrigo }
@@ -872,7 +881,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     const fondo = marDeFondo(
       Number.isFinite(hsFondo) ? hsFondo : null,
       periodoFondoPico(marino.hourly.swell_wave_peak_period?.[i], marino.hourly.swell_wave_period?.[i], factoresFondo),
-      orilla ? orilla.coef : coefTecho ?? olaEstatica.coefAbrigo
+      fis ? fis.coef : orilla ? orilla.coef : coefTecho ?? olaEstatica.coefAbrigo
     );
 
     bloques.push({
@@ -883,8 +892,9 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
       altura: ola.altura,
       alturaMarAbierto: ola.alturaMarAbierto,
       coefAbrigo: ola.coefAbrigo,
-      coefCosta: orilla ? orilla.coef : null,
-      ...(fueraCalibracion ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion", ...(coefTecho !== null ? { orillaTecho: true, coefTecho } : {}) } : {}),
+      coefCosta: fis ? fis.coef : orilla ? orilla.coef : null,
+      ...(fis ? { fuenteOrilla: "fisica", orillaBanda: [fis.min, fis.max], fiabilidad: fis.fiabilidad, ...(fisica.estimacion ? { orillaEstimada: true } : {}) } : {}),
+      ...(fueraCalibracion && !fis ? { orillaFiable: false, motivoOrilla: "fuera_de_calibracion", ...(coefTecho !== null ? { orillaTecho: true, coefTecho } : {}) } : {}),
       factorPlazo: fPlazo,
       marDeFondo: fondo,
       periodo: periodoOla === null ? null : Math.round(periodoOla),
@@ -916,7 +926,7 @@ export function procesarSpot(spot, marino, viento, historicoPresion, coeficiente
     // Fuente del viento de los bloques: "metno" (viento-metno.js).
     fuenteViento: resumenFuenteViento(bloques, viento.hourly?.fuente_viento?.[0] || "metno"),
     // Mar abierto / zona abrigada y dónde cae la celda del modelo.
-    zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
+    zonaOleaje: { ...zonaOleaje(spot, marino.latitude, marino.longitude), orilla: tablaOrillaSpot(COEF_COSTA, spot.slug), orillaTipica: COEF_COSTA?.globalTamanos || null, ...(fisica ? { orillaFisica: { tramo: fisica.par.clave, estimacion: fisica.estimacion } } : {}), periodoFondo: factoresPeriodo(PERIODO_BOYAS, spot.lat, spot.lon), sesgoPlazo: PLAZOS_APP.map(([a]) => factorPlazo(SESGO_PLAZO, spot.slug, a)) },
     bloques,
   };
 }

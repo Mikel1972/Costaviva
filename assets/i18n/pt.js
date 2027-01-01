@@ -608,6 +608,7 @@
   "mapa.salgo.orilla": "🏖 junto à costa",
   "mapa.salgo.mar_abierto": "🌊 mar aberto",
   "mapa.salgo.orilla_estimada": "🏖 costa estimada",
+  "mapa.salgo.fiabilidad": "fiabilidade {p} %",
   "mapa.salgo.rachas": "rajadas {v}",
   "mapa.salgo.nubes": "Nuvens",
   "mapa.salgo.lluvia": "Chuva",
