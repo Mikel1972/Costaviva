@@ -168,6 +168,7 @@ const ARCHIVOS_PUBLICOS = new Set([
   "/baja-consejos-prueba", // baja en un clic de esos consejos: solo apaga, con token
   "/spot-gratis", // enlace de un clic del email del spot gratis (2026-12-24): token aleatorio
   "/baja-spot-gratis", // baja en un clic del recordatorio de los 30 días del spot gratis: solo apaga
+  "/spot-gratis-ofrecer", // nuevo plan gratis (2027-01-03): exige la sesión; solo marca la oferta de su cuenta
   "/spot-gratis-envio-unico", // envío único de la oferta del spot gratis: X-Cron-Secret, solo a mano
   "/mar-bueno-si", // botón del email de bienvenida (2026-12-24): token aleatorio; GET solo enseña, POST con «Sí, avisadme»
   "/novedades-envio-unico", // envío único del email de novedades (2026-12-24): X-Cron-Secret, solo a mano

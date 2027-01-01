@@ -28,9 +28,12 @@ export const SLUG_RE = /^[A-Za-z0-9_-]{1,64}$/;
 export const DIAS_RECORDATORIO = 30;
 export const KM_MAX_SUGERENCIA = 40; // la base más lejos que esto de un spot: no se sugiere ninguno
 
-// Interruptor global (Cloudflare Pages): solo el texto "true" lo enciende.
+// Interruptor global (Cloudflare Pages). Desde el 2027-01-03 (nuevo plan
+// gratis, Mikel: «sí») está ENCENDIDO por defecto: la migración
+// 20261224120000 ya está en producción. Solo SPOT_GRATIS_ACTIVO="false" lo
+// apaga (freno de emergencia, con redeploy: trampa 1).
 export function spotGratisActivo(env) {
-  return env?.SPOT_GRATIS_ACTIVO === "true";
+  return String(env?.SPOT_GRATIS_ACTIVO ?? "").trim() !== "false";
 }
 
 export function idiomaSpot(idioma) {
@@ -99,7 +102,7 @@ const T = {
     unico: (o) => ({
       asunto: "¿No quieres seguir gratis, con funciones limitadas, para siempre?",
       cuerpo: [
-        "Tu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con funciones limitadas: el mapa, las mareas, el índice de mar y tu spot con su índice de pesca de hoy y mañana.",
+        "Tu prueba de Costaviva terminó, pero puedes seguir gratis para siempre, con el mapa, las mareas, el índice de mar, el diario de pesca, los grupos, las escamas y tu spot con su índice de pesca de hoy y mañana.",
         "",
         ...o.slice(2),
         "",
@@ -119,7 +122,7 @@ const T = {
         "",
         "Si pescas en más sitios, con Premium tienes:",
         "- El índice de pesca en todos los spots y en tus ubicaciones, con 7 días de previsión.",
-        "- Las webcams, las capas del mar (temperatura, clorofila, frentes y corriente) y el diario de pesca.",
+        "- Las webcams y las capas del mar (temperatura, clorofila, frentes y corriente).",
         "",
         PLANES.es,
         "",
@@ -143,7 +146,7 @@ const T = {
     unico: (o) => ({
       asunto: "Want to keep using Costaviva for free, with limited features, forever?",
       cuerpo: [
-        "Your Costaviva trial has ended, but you can keep using it for free, forever, with limited features: the map, tides, the sea index and your own spot with its fishing score for today and tomorrow.",
+        "Your Costaviva trial has ended, but you can keep using it for free, forever, with the map, tides, the sea index, the fishing log, groups, scales and your own spot with its fishing score for today and tomorrow.",
         "",
         ...o.slice(2),
         "",
@@ -163,7 +166,7 @@ const T = {
         "",
         "If you fish in more places, Premium gives you:",
         "- The fishing score in every spot and in your own locations, with 7-day forecasts.",
-        "- The cameras, the sea layers (temperature, chlorophyll, fronts and currents) and the fishing log.",
+        "- The cameras and the sea layers (temperature, chlorophyll, fronts and currents).",
         "",
         PLANES.en,
         "",
@@ -187,7 +190,7 @@ const T = {
     unico: (o) => ({
       asunto: "Não quer continuar grátis, com funcionalidades limitadas, para sempre?",
       cuerpo: [
-        "A sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com funcionalidades limitadas: o mapa, as marés, o índice de mar e o seu pesqueiro com o índice de pesca de hoje e amanhã.",
+        "A sua experiência da Costaviva terminou, mas pode continuar grátis para sempre, com o mapa, as marés, o índice de mar, o diário de pesca, os grupos, as escamas e o seu pesqueiro com o índice de pesca de hoje e amanhã.",
         "",
         ...o.slice(2),
         "",
@@ -207,7 +210,7 @@ const T = {
         "",
         "Se pesca em mais sítios, com o Premium tem:",
         "- O índice de pesca em todos os pesqueiros e nos seus locais, com 7 dias de previsão.",
-        "- As câmaras, as camadas do mar (temperatura, clorofila, frentes e corrente) e o diário de pesca.",
+        "- As câmaras e as camadas do mar (temperatura, clorofila, frentes e corrente).",
         "",
         PLANES.pt,
         "",
@@ -237,7 +240,7 @@ const FIN = {
     antes: [
       "Soy Mikel, de Costaviva. Gracias por probar la app estos 14 días.",
       "",
-      "Tu cuenta sigue activa en el plan gratuito, con el mapa, las mareas y el índice de mar. Y como regalo, elige tu spot y tendrás su índice de pesca gratis para siempre:",
+      "Tu cuenta sigue activa en el plan gratuito, con el mapa, las mareas, el índice de mar, el diario de pesca, los grupos y las escamas. Y como regalo, elige tu spot y tendrás su índice de pesca gratis para siempre:",
       "",
     ],
     boton: "Elegir mi spot gratis",
@@ -248,7 +251,7 @@ const FIN = {
       "Me ayudaría mucho saber tu opinión: ¿qué es lo que más te ha servido y qué te gustaría que tuviera la app? Responde a este email; lo leo yo.",
       "",
     ],
-    premium: "Si algún día quieres todos tus spots, 7 días de previsión, webcams y el diario, tienes los planes Premium:",
+    premium: "Si algún día quieres todos tus spots, 7 días de previsión, webcams y capas del mar, tienes Premium, más potente y especializado, para quien pesca de verdad:",
     planes: "Planes Premium",
     firma: ["¡Buena pesca!", "Mikel — Costaviva"],
     pie: (baja) => [
@@ -262,7 +265,7 @@ const FIN = {
     antes: [
       "I'm Mikel, from Costaviva. Thanks for trying the app over these 14 days.",
       "",
-      "Your account is still active on the free plan, with the map, tides and sea index. And as a gift, choose your spot and you'll have its fishing score free forever:",
+      "Your account is still active on the free plan, with the map, tides, sea index, fishing log, groups and scales. And as a gift, choose your spot and you'll have its fishing score free forever:",
       "",
     ],
     boton: "Choose my free spot",
@@ -273,7 +276,7 @@ const FIN = {
       "Your opinion would help me a lot: what has been most useful to you, and what would you like the app to have? Just reply to this email; I read every reply myself.",
       "",
     ],
-    premium: "If one day you want all your spots, 7-day forecasts, cameras and the log, there are the Premium plans:",
+    premium: "If one day you want all your spots, 7-day forecasts, cameras and sea layers, there is Premium, more powerful and specialised, for people who really fish:",
     planes: "Premium plans",
     firma: ["Tight lines!", "Mikel — Costaviva"],
     pie: (baja) => [
@@ -287,7 +290,7 @@ const FIN = {
     antes: [
       "Sou o Mikel, da Costaviva. Obrigado por ter experimentado a app durante estes 14 dias.",
       "",
-      "A sua conta continua ativa no plano grátis, com o mapa, as marés e o índice de mar. E, como presente, escolha o seu pesqueiro e terá o índice de pesca dele grátis para sempre:",
+      "A sua conta continua ativa no plano grátis, com o mapa, as marés, o índice de mar, o diário de pesca, os grupos e as escamas. E, como presente, escolha o seu pesqueiro e terá o índice de pesca dele grátis para sempre:",
       "",
     ],
     boton: "Escolher o meu pesqueiro grátis",
@@ -298,7 +301,7 @@ const FIN = {
       "A sua opinião ajudava-me muito: o que lhe foi mais útil e o que gostaria que a app tivesse? Responda a este email; sou eu que o leio.",
       "",
     ],
-    premium: "Se um dia quiser todos os seus pesqueiros, 7 dias de previsão, câmaras e o diário, tem os planos Premium:",
+    premium: "Se um dia quiser todos os seus pesqueiros, 7 dias de previsão, câmaras e camadas do mar, tem o Premium, mais potente e especializado, para quem pesca a sério:",
     planes: "Planos Premium",
     firma: ["Boa pesca!", "Mikel — Costaviva"],
     pie: (baja) => [
