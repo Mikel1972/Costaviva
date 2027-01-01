@@ -1,7 +1,7 @@
 // test/navegador/arranque-sin-cdn.test.mjs — la app se pinta sin los CDN de
 // fuera y sin las librerías grandes (2027-01-01, pantalla en blanco de minutos
 // en la PWA del iPhone con poca cobertura; assets/js/librerias.js).
-// Con cdnjs, jsDelivr y unpkg cortados: la portada (mapa) y la tabla cargan
+// Con cdnjs, jsDelivr, unpkg y esm.sh cortados: la portada (mapa) y la tabla cargan
 // sin errores de JavaScript y sin pedirles nada. Sin MapLibre, el mapa sigue
 // con el relieve; sin Leaflet, la pantalla de inicio lo dice y deja
 // reintentar. En inglés, i18n.js trae en.js.
@@ -12,7 +12,8 @@ import { prepararContexto, abrir, ORIGEN } from "./web.mjs";
 
 const MOVIL = { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true };
 const PC = { viewport: { width: 1280, height: 800 } };
-const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//;
+// esm.sh también (2027-01-01): supabase-js está en /assets/vendor/.
+const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|esm\.sh)\//;
 let navegador;
 
 before(async () => {
@@ -38,7 +39,7 @@ async function contexto(opciones, { vistaInicio = "mapa", cortar = null, idioma 
 }
 
 for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
-  test(`${nombre}: sin cdnjs ni jsDelivr, la portada pinta el mapa y la tabla su contenido, sin errores`, async () => {
+  test(`${nombre}: sin cdnjs, jsDelivr ni esm.sh, la portada pinta el mapa y la tabla su contenido, sin errores`, async () => {
     const { ctx, pedidas } = await contexto(opciones);
     const { pagina, errores } = await abrir(ctx, "/");
     await pagina.waitForSelector("#map.leaflet-container", { timeout: 15000 });
@@ -56,6 +57,13 @@ for (const [nombre, opciones] of [["ordenador", PC], ["móvil", MOVIL]]) {
 
     assert.deepEqual(pedidas.filter((u) => CDN.test(u)), [], "nada a los CDN");
     assert.deepEqual(pedidas.filter((u) => /\/hls\.min\.js/.test(u)), [], "hls.js solo al abrir una cámara en vídeo");
+    // En español: ni en.js ni pt.js, y los módulos no vuelven a pedir es.js ni
+    // i18n.js (mapa de importación → assets/js/ya-cargado.js).
+    const de = (re) => pedidas.filter((u) => u.startsWith(ORIGEN) && re.test(new URL(u).pathname)).length;
+    assert.equal(de(/^\/assets\/i18n\/(en|pt)\.js$/), 0, "sin en.js ni pt.js");
+    assert.equal(de(/^\/assets\/i18n\/es\.js$/), 2, "es.js una vez por página");
+    assert.equal(de(/^\/assets\/js\/i18n\.js$/), 2, "i18n.js una vez por página");
+    assert.ok(de(/^\/assets\/vendor\/supabase-js-[\d.]+\/supabase\.esm\.js$/) >= 2, "supabase-js de aquí");
     await ctx.close();
   });
 }

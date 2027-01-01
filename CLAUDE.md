@@ -795,6 +795,24 @@ alarma y foto siguen siendo Premium. Precios sin cambios.
   `app_metadata.spot_gratis_mikel`; por defecto los del 26/12). Prueba:
   `test/spot-gratis-reenvio-mikel.test.js`.
 
+## Reel «Donde tú pescas» (2027-01-01, Mikel lo aprobó; sale el martes 5/1 a las 10:00)
+
+`assets/marketing/reels/datos/2027-01-05-donde-tu-pescas.mp4` (34,5 s, 30 fps,
+1080x1920, música Mixkit «Sports Rock») y su hoja. Campaña
+`20270105-reel-donde-tu-pescas`. Guion: «Las apps te dicen el mar… a
+kilómetros de donde pescas» (campo de olas y celda del modelo dibujados aquí),
+«Toda la cornisa cantábrica: 31 puntos» frente a «un punto por cada metro de costa · más de
+1.500.000» y «31 puntos frente a 1.500.000. ¿Cuál acierta más?» (cálculo en
+`donde-tu-pescas.licencia.json`: rejilla de 0,25° y costa de OSM, 1.585.248 m),
+costa / barco / buceando (Coverr, Coverr y Pexels: el barco es un vídeo real desde el 1/1, a petición de Mikel), tres tarjetas, «Donde tú vayas. No donde te digan»
+(puntos fijos → toda la costa encendida y un pin en cualquier punto), barras
+«menos de 2 de cada 10» frente a «8 de cada 10» y «Aprende cada día».
+- El acierto sale de `datos-robots/oleaje-reglas/fiabilidad-diaria.json`
+  (2027-01-01, ventana de 7 días: 82 frente a 16, n=122; ±0,5 m en costa).
+  Si se reutiliza otro día, se vuelve a mirar ese fichero: el número cambia.
+- Sin nombres ni colores de otras apps (escala monocroma de la marca). Fuentes
+  y licencias: `scripts/marketing/clips/stock/donde-tu-pescas.licencia.json`.
+
 ## Reel perenne «Después de un temporal: dónde buscar los peces» (2026-12-24)
 
 `scripts/marketing/reel-temporal-es/despues-temporal.py` (sin IA, perenne: sin
@@ -2341,15 +2359,26 @@ páginas, los tres diccionarios de idioma (~50 KB cada uno).
   el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
   `document.write` y el nonce de la CSP (bloqueando, como antes). Página
   nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
-  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (módulos,
-  después del pintado).
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (lo usan
+  Node y las Functions de SEO); en el navegador, un `<script type="importmap">`
+  justo tras `i18n.js` (en index y tabla, tras `info-pop.js`) manda esos
+  imports (es, en, pt e `i18n.js`) a `assets/js/ya-cargado.js`, un módulo
+  vacío: los módulos no vuelven a bajarlos. Va antes de cualquier módulo o
+  `modulepreload` de la página (`test/supabase-propio.test.js`).
 - **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
   origen) no pasa por el service worker (`deOtraPagina`).
 - Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
   tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
   aviso; en inglés, `en.js`).
-- Pendiente: `@supabase/supabase-js` sigue viniendo de esm.sh (módulos, no
-  bloquea el pintado, pero la comprobación de la sesión lo espera).
+- **supabase-js alojado aquí (2027-01-01):** `@supabase/supabase-js` 2.121.0
+  en un solo fichero ESM, `/assets/vendor/supabase-js-2.121.0/supabase.esm.js`
+  (esbuild; licencias de cada paquete en su `LICENSE`), en vez de esm.sh (un
+  host de fuera y ~15 módulos en cascada antes de comprobar la sesión). Cada
+  página que lo importa lleva antes `<link rel="modulepreload" … integrity>`.
+  Otra versión: `bash scripts/vendor/supabase-js.sh <versión>` (carpeta
+  nueva), cambiar las importaciones, los `modulepreload` y `VERSION`/
+  `INTEGRIDAD` de `test/supabase-propio.test.js`. `sw.js` ya no guarda nada de
+  fuera (el diario sin conexión lo guarda como cualquier `/assets/`).
 
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 
@@ -11598,6 +11627,27 @@ de la ola debe ser un double check»; «quita todas las reglas fijas».
   y una línea que explica cuánto mar llega a la orilla, si es estimación y si
   hay aviso. La posición se redondea a ~100 m y no sale del móvil ni se
   guarda. Plan: el de la ficha del spot (plan.js); ola y marea, para todos.
+
+## Ola que rompe: acierto a ±0,3 m, ruido de la verdad y «lo que ves en Windy» (2027-01-01)
+
+- **±0,3 m** (Mikel: «0,3 es suficiente») al lado de ±0,5 m en todo:
+  `metricas` (`ok03`), tablas de BENCHMARK.md (cada celda: error · sesgo ·
+  % ≤ 0,5 m · % ≤ 0,3 m), previsión por plazo, `fiabilidad-diaria.json`
+  (`fiabilidad_03`, `fiabilidad_tradicional_03`, misma ventana de 7 días) y
+  RESUMEN.md. `MARGEN_ESTRICTO_M` en modelo.mjs.
+- **Ruido de la verdad** (`ruidoVerdad`): pares de medidas de la misma cámara
+  con ≤ 1 h entre ellas (cámara-cámara separadas ≥ 10 min, cámara-etiqueta,
+  etiquetas de origen distinto). Una lectura que repite exactamente la
+  anterior no cuenta (Riverton repetía la cifra horas). Tabla en BENCHMARK.md:
+  ningún modelo puede coincidir con la verdad más que ella consigo misma.
+- **Modelos de Windy/Windguru como indicio**: `modelos-externos.yml` (diario,
+  sin IA ni clave) guarda la Hs de NOAA WaveWatch III («GFS Wave») por el
+  ERDDAP de PacIOOS en la celda de mar de cada cámara y su previsión a 72 h
+  (`scripts/modelos-externos/ww3.mjs` → `datos-robots/modelos-externos/`).
+  Columna «Lo que ves en Windy/Windguru» en BENCHMARK.md y su previsión por
+  plazo. Nunca entra en la física. Open-Meteo, nunca; ECMWF WAM y DWD
+  EWAM/GWAM (CC BY 4.0) pendientes de un lector de GRIB2. Licencias:
+  `datos-robots/fuentes/LICENCIAS.md` (registro: fuente nueva = fila nueva).
 
 ## Encuadres que no se reconocen con temporal (2027-01-01, Mikel: «he visto las olas de Donostia en nuestras cámaras y la app dice 4,5 metros. No creo que es así»)
 

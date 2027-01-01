@@ -117,8 +117,8 @@ export function conNoindex(respuesta) {
 // 1. El nonce va en TODOS los <script>, no solo en los inline. Usamos
 //    'strict-dynamic', y con él los navegadores modernos ignoran la lista de
 //    hosts y 'self': un <script src> sin nonce no cargaría. A cambio, lo que
-//    carga un script con nonce (Turnstile, los módulos de esm.sh que importa
-//    el <script type="module">, el worker de hls.js) hereda la confianza sin
+//    carga un script con nonce (Turnstile, los módulos que importa el
+//    <script type="module">, el worker de hls.js) hereda la confianza sin
 //    tener que listar cada origen.
 // 2. Fail-closed: si preparar la reescritura falla, 500 en vez de servir el
 //    HTML sin CSP. La cabecera se fija ANTES de que salga el primer byte, así

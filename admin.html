@@ -503,8 +503,9 @@
   Esta página no es para ti — vuelve al <a href="/">mapa</a>.
 </div>
 
+<link rel="modulepreload" href="/assets/vendor/supabase-js-2.121.0/supabase.esm.js" integrity="sha384-lE2zpzUXTeBGV3oqtxtJaF2wPy46ixWwAnXt/HbOwZKXoJq2KvJn4zvAjncimJVr">
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "/assets/vendor/supabase-js-2.121.0/supabase.esm.js";
 import { COLUMNAS, filasTabla, textoPct } from "/assets/js/metricas-captacion.js";
 import { muestraDeSalida, sesgoPorZona } from "/assets/js/temp-agua-sonda.js";
 import * as MatrizMapa from "/assets/js/matriz-mapa.js";

@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: "17 4 * * 0"
   workflow_dispatch:
+    inputs:
+      solo_medir:
+        description: "Solo medir: benchmark en el resumen de la ejecución, sin subir nada al repo"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,8 +39,12 @@ jobs:
       - name: Aprender y medir
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/oleaje-reglas/aprender.mjs >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          node scripts/oleaje-reglas/aprender.mjs >> "$GITHUB_STEP_SUMMARY"
+          # Solo agregados (error medio y % por conjunto de verdad): sin fechas ni bandas de nadie.
+          node scripts/oleaje-reglas/conjuntos.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Guardar en el repo
+        if: ${{ github.event.inputs.solo_medir != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "noreply@anthropic.com"
