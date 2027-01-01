@@ -135,6 +135,13 @@
   .aviso-declarar .acciones { margin-top: 4px; }
   .aviso-declarar .acciones button { background: none; border: none; padding: 0; color: var(--acento); font-size: 12px; cursor: pointer; text-decoration: underline; }
   .aviso-pendientes { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--acento); font-size: 13px; }
+  /* «¿Me la puedo quedar?» tras la foto (2027-01-03). */
+  .me-lo-quedo { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--superficie-2, #F3F6FC); font-size: 13.5px; line-height: 1.45; }
+  .me-lo-quedo .mq-titulo { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--tinta-3); margin-bottom: 2px; }
+  .me-lo-quedo .mq-res { font-weight: 700; }
+  .me-lo-quedo[data-estado="quedar"] { border-color: var(--ok, #1E7A4C); }
+  .me-lo-quedo[data-estado="devolver"], .me-lo-quedo[data-estado="veda"] { border-color: var(--peligro); }
+  .me-lo-quedo .mq-nota { display: block; margin-top: 4px; font-size: 11.5px; color: var(--tinta-3); }
   .aviso-talla { margin-top: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--peligro); font-size: 12px; color: var(--peligro-texto); }
   .aviso-declarar.hecho { color: var(--ok-texto); border-style: dashed; }
   .aviso-declarar .norma { margin-top: 2px; font-size: 10px; color: var(--tinta-3); }
@@ -349,6 +356,7 @@ import { extrasMomento, HOURLY_MARINO_EXTRAS, HOURLY_TIEMPO_EXTRAS } from "/asse
 import * as TempSonda from "/assets/js/temp-agua-sonda.js";
 // Peces devueltos al mar: recuento por salida (2026-12-13).
 import * as Devueltas from "/assets/js/devueltas.js";
+import * as MeLoQuedo from "/assets/js/me-lo-quedo.js";
 // «Real» de la salida al concluirla: toda la ventana, con boya (2026-12-13).
 import * as RealSalida from "/assets/js/real-salida.js";
 import { bytesDeBase64 } from "/assets/js/capas-mar.js";
@@ -665,6 +673,8 @@ let selectorHoraCaptura = null;
 // Lo que calculó la foto en el formulario abierto (2026-11-09): se guarda
 // aparte de lo que apunte el pescador para medir cuánto acierta la foto.
 let estimacionFoto = null;
+// «¿Me la puedo quedar?» (2027-01-03): la talla que dio la foto y su margen.
+let tallaFoto = null;
 
 // Ubicaciones personalizadas (Fase 2 del plan de mejoras): además de la
 // lista fija de arriba, cualquier spot que el usuario haya creado en el
@@ -1989,6 +1999,48 @@ async function tallaMinimaAplicable(cientifico, lat, lon) {
     return t ? { t, editor: (datos.fuentes?.[t.fuente]?.editor || "").split(",")[0] } : null;
   } catch { return null; }
 }
+// «¿Me la puedo quedar?» (2027-01-03, Mikel: «Sí, hazlo»): solo tras una
+// identificación con foto (Premium), con la especie, la talla (la de la foto
+// con su margen, o la que escriba el usuario), la mínima de la zona y la veda
+// de la fecha de la salida (assets/js/me-lo-quedo.js). Sin llamadas de IA de
+// más. Devuelve true si la tarjeta se ve.
+async function pintarMeLoQuedo(nombre, talla, salida) {
+  const caja = document.getElementById("meLoQuedo");
+  if (!caja) return false;
+  caja.hidden = true;
+  if (!estimacionFoto || !nombre || !salida || !Number.isFinite(salida.lat) || !Number.isFinite(salida.lon)) return false;
+  try {
+    const cientifico = await cientificoDe(nombre);
+    const datos = await cargarEspeciesIndice();
+    const especies = Array.isArray(datos) ? datos : datos.especies || [];
+    const esp = cientifico && !String(cientifico).includes("/") ? especies.find((e) => e.cientifico === cientifico) : null;
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(salida.fecha || "")) ? new Date(`${salida.fecha}T12:00`) : new Date();
+    const region = Regiones.regionPescaPorCoordenadas(salida.lat, salida.lon);
+    const norma = esp ? MeLoQuedo.normaDe(esp, { region, lat: salida.lat, lon: salida.lon, fecha }) : { minima: null, veda: null };
+    const t = Number(talla) > 0 ? Number(talla) : null;
+    const deFoto = !!tallaFoto && t != null && Math.abs(t - tallaFoto.cm) < 0.01;
+    const r = MeLoQuedo.decidir({ talla: t, margen: deFoto ? tallaFoto.margen : null, medida: deFoto ? "foto" : "usuario", minima: norma.minima, veda: norma.veda });
+    const v = { especie: escNombre(esp ? I18n.nombre(esp) : nombre), talla: r.talla != null ? textoTalla(r.talla) : "", margen: r.margen != null ? textoTalla(r.margen) : "", minima: r.minima != null ? textoTalla(r.minima) : "" };
+    let texto;
+    if (r.estado === "veda") {
+      texto = r.todoElAnio || !r.hasta ? I18n.t("diario.quedo.veda_siempre", v)
+        : I18n.t("diario.quedo.veda", { ...v, fecha: r.hasta.toLocaleDateString(I18n.locale(), { day: "numeric", month: "numeric" }) });
+    } else if (r.estado === "quedar" || r.estado === "devolver") {
+      texto = I18n.t(`diario.quedo.${r.estado}${r.margen != null ? "_foto" : ""}`, v);
+    } else if (r.estado === "comprobar") {
+      texto = I18n.t("diario.quedo.comprobar", v);
+    } else if (r.minima == null) {
+      texto = I18n.t(r.talla != null ? "diario.quedo.sin_minima_talla" : "diario.quedo.sin_minima", v);
+    } else {
+      texto = I18n.t("diario.quedo.sin_talla", v);
+    }
+    caja.dataset.estado = r.estado;
+    caja.innerHTML = `<span class="mq-titulo">${I18n.t("diario.quedo.titulo")}</span><span class="mq-res">${texto}</span>`
+      + `<span class="mq-nota">${I18n.t("diario.quedo.nota")}${norma.minima?.t?.url ? ` <a href="${escNombre(norma.minima.t.url)}" target="_blank" rel="noopener">${I18n.t("mapa.va.norma_oficial")}</a>` : ""}</span>`;
+    caja.hidden = false;
+    return true;
+  } catch { return false; }
+}
 function avisoTallaTexto(min, talla) {
   const t = min.t;
   return `⚠ ${I18n.t("diario.talla.bajo_minima", { talla: textoTalla(talla), minima: textoTalla(t.valor_cm), ambito: I18n.dato(t, "ambito_corto") || I18n.dato(t, "ambito") || "" })}`
@@ -2220,6 +2272,7 @@ function formularioCaptura(salida = null, marcas = []) {
       <label for="capturaTalla">${I18n.t("diario.cap.talla")}</label>
       <input type="number" id="capturaTalla" step="0.5" min="0" />
       <div class="aviso-talla" id="avisoTallaFormulario" role="status" hidden></div>
+      <div class="me-lo-quedo" id="meLoQuedo" role="status" hidden></div>
       <label class="casilla-talla-medida" style="display:flex; align-items:center; gap:8px; font-weight:400; margin-top:6px;">
         <input type="checkbox" id="capturaTallaMedida" style="width:auto; margin:0;" />
         <span>${I18n.t("diario.cap.talla_medida")}</span>
@@ -3006,8 +3059,11 @@ function engancharFormularioCaptura(iso, salidaId, idExistente, ordenFotoBase) {
     const nombre = especieSel.value === "Otra" ? document.getElementById("capturaEspecieOtra")?.value : especieSel.value;
     const minima = talla > 0 && salidaForm ? await tallaMinimaAplicable(await cientificoDe(nombre), salidaForm.lat, salidaForm.lon) : null;
     const bajo = minima && talla < Number(minima.t.valor_cm);
-    el.hidden = !bajo;
-    el.innerHTML = bajo ? avisoTallaTexto(minima, talla) + " " + I18n.t("diario.talla.devolver") : "";
+    // Tras identificar con la foto, la tarjeta «¿Me la puedo quedar?» ya lo
+    // dice todo (talla, mínima y veda): no se repite el aviso.
+    const conTarjeta = await pintarMeLoQuedo(nombre, talla, salidaForm);
+    el.hidden = !bajo || conTarjeta;
+    el.innerHTML = bajo && !conTarjeta ? avisoTallaTexto(minima, talla) + " " + I18n.t("diario.talla.devolver") : "";
   };
   document.getElementById("capturaTalla").addEventListener("input", actualizarAvisoTalla);
   document.getElementById("capturaEspecieOtra")?.addEventListener("input", actualizarAvisoTalla);
@@ -3161,7 +3217,9 @@ async function identificarFotoDesdeArchivo(file) {
       talla_estimada_cm: resultado.talla_foto_cm ?? resultado.talla_cm ?? null,
       peso_estimado_g: resultado.peso_foto_g ?? resultado.peso_g ?? null,
     };
-    if (resultado.talla_cm != null) { document.getElementById("capturaTalla").value = resultado.talla_cm; actualizarAvisoTalla(); }
+    tallaFoto = resultado.talla_cm != null ? { cm: Number(resultado.talla_cm), margen: resultado.margen_cm != null ? Number(resultado.margen_cm) : null } : null;
+    if (resultado.talla_cm != null) document.getElementById("capturaTalla").value = resultado.talla_cm;
+    actualizarAvisoTalla();
     if (resultado.peso_g != null) document.getElementById("capturaPeso").value = resultado.peso_g;
 
     const partes = [];
@@ -3193,6 +3251,7 @@ async function mostrarFormularioNuevaCaptura(iso, salidaId) {
   await prepararEspeciesCaptura();
   zona.innerHTML = formularioCaptura(salidaDeEntrada(iso, salidaId), marcasDeEntrada(iso, salidaId));
   estimacionFoto = null;
+  tallaFoto = null;
   selectorHoraCaptura = crearSelectorHora("ruedaCapturaHora", null);
   engancharPuntoCaptura(iso, salidaId, null);
   capturaAlAbrir = null;

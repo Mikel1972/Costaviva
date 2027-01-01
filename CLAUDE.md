@@ -11213,3 +11213,23 @@ no hay derechos de nadie). Corre en la CPU del runner: sin API de pago.
   `ACE_STEP_DIR=<clon> python3 scripts/marketing/reels-datos/musica.py
   m.wav 20 0 --reel prueba --animo temporal`.
 - Pruebas: `test/musica_ace_test.py` y `test/musica-ace.test.js` (sin modelo).
+
+## «¿Me la puedo quedar?» tras la foto (2027-01-03, Mikel: «Sí, hazlo»)
+
+Tras «Identificar con una foto» (Premium, la misma y única llamada de IA de
+`functions/identificar-captura.js`), el formulario de captura de
+`diario.html` enseña la tarjeta `#meLoQuedo`: especie + talla (la de la foto
+con su `margen_cm`, o la que escriba el usuario) + talla mínima de la zona
+(`especies.json → talla_minima` con `tallasParaRegion`, Euskadi incluido) +
+veda del mes de la salida (`vedaActiva`). Lógica pura en
+`assets/js/me-lo-quedo.js` (`normaDe`, `decidir`, `finVeda`, `margenFoto`);
+test `test/me-lo-quedo.test.js` y `test/navegador/me-lo-quedo.test.mjs`.
+
+- Estados: `quedar` ✅, `devolver` ↩️, `comprobar` (el límite cae dentro de
+  talla ± margen de la foto: «compruébalo con la regla», nunca ✅), `veda` ⛔
+  (con «hasta el DD/MM» o sin fecha si es todo el año), `sin_minima` y
+  `sin_talla`. Sin margen de la foto se supone un 10 % (mínimo 2 cm).
+- Nunca se inventa un límite: sin cifra para la zona (Nueva Zelanda, especies
+  sin dato) dice «Sin talla mínima registrada». Siempre con «Orientativo:
+  revisa la normativa de tu zona» y el enlace a la norma.
+- Con la tarjeta visible no se repite el aviso rojo de talla mínima.
