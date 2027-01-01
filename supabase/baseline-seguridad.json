@@ -1005,12 +1005,12 @@
           "check": "(auth.uid() = user_id)"
         },
         {
-          "name": "ver mis ubicaciones o las públicas",
+          "name": "ver solo mis ubicaciones",
           "cmd": "r",
           "roles": [
             "authenticated"
           ],
-          "using": "((auth.uid() = user_id) OR (publica = true))",
+          "using": "(auth.uid() = user_id)",
           "check": null
         }
       ]
@@ -1462,13 +1462,13 @@
       "authenticated": false
     },
     {
-      "firma": "fijar_aviso_mar_bueno_push(boolean)",
+      "firma": "fijar_aviso_mar_bueno(boolean)",
       "search_path": "search_path=public",
       "anon": false,
       "authenticated": true
     },
     {
-      "firma": "fijar_aviso_mar_bueno(boolean)",
+      "firma": "fijar_aviso_mar_bueno_push(boolean)",
       "search_path": "search_path=public",
       "anon": false,
       "authenticated": true
@@ -1750,13 +1750,13 @@
       "authenticated": false
     },
     {
-      "firma": "reservar_consulta_rayos_usuario(uuid,integer,integer)",
+      "firma": "reservar_consulta_rayos(integer)",
       "search_path": "search_path=public",
       "anon": false,
       "authenticated": false
     },
     {
-      "firma": "reservar_consulta_rayos(integer)",
+      "firma": "reservar_consulta_rayos_usuario(uuid,integer,integer)",
       "search_path": "search_path=public",
       "anon": false,
       "authenticated": false
@@ -1814,6 +1814,12 @@
       "search_path": "search_path=public",
       "anon": false,
       "authenticated": false
+    },
+    {
+      "firma": "ubicaciones_publicas_otros()",
+      "search_path": "search_path=\"\"",
+      "anon": false,
+      "authenticated": true
     },
     {
       "firma": "unirse_a_grupo(text)",
@@ -2082,6 +2088,7 @@
     "20261224180000",
     "20261227200000",
     "20270101120000",
-    "20270101190000"
+    "20270101190000",
+    "20270101210000"
   ]
 }

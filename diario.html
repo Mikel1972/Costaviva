@@ -684,20 +684,26 @@ let tallaFoto = null;
 // Ubicaciones personalizadas (Fase 2 del plan de mejoras): además de la
 // lista fija de arriba, cualquier spot que el usuario haya creado en el
 // mapa (index.html) — propio o público de otra persona — también debe
-// poder elegirse aquí. spotsUsuario ya viene filtrado por RLS (solo
-// propios + públicos, ver supabase/migrations/*_ubicaciones_personalizadas.sql).
+// poder elegirse aquí. spotsUsuario: las propias (RLS, solo mías) y las
+// públicas de los demás sin dueño y a ~1 km (ubicaciones_publicas_otros(),
+// supabase/migrations/20270101210000_spots_publicos_aproximados.sql).
 let spotsUsuario = [];
 let favoritosClaves = new Set(); // spot_slug (fijo) o id de spots_usuario
 
 async function cargarSpotsUsuario() {
   if (navigator.onLine === false) return; // sin cobertura: no se espera a los reintentos
-  const [{ data: filas, error: errSpots }, { data: favs, error: errFav }] = await Promise.all([
-    supabase.from("spots_usuario").select("*"),
+  // Las propias, de la tabla (RLS: solo las mías); las públicas de los
+  // demás, de ubicaciones_publicas_otros(): sin dueño y con la posición
+  // redondeada a ~1 km (2027-01-01, Mikel: «Sí. Si son públicos»).
+  const [{ data: filas, error: errSpots }, { data: otras, error: errOtras }, { data: favs, error: errFav }] = await Promise.all([
+    supabase.from("spots_usuario").select("*").eq("user_id", usuario.id),
+    supabase.rpc("ubicaciones_publicas_otros"),
     supabase.from("spots_favoritos").select("*").eq("user_id", usuario.id),
   ]);
   if (errSpots) { console.warn("No se pudieron cargar las ubicaciones personalizadas:", errSpots.message); return; }
   if (errFav) console.warn("No se pudieron cargar los favoritos:", errFav.message);
-  spotsUsuario = filas || [];
+  if (errOtras) console.warn("No se pudieron cargar las ubicaciones públicas de los demás:", errOtras.message);
+  spotsUsuario = [...(filas || []), ...(errOtras ? [] : otras || [])];
   favoritosClaves = new Set((favs || []).map((f) => f.spot_slug || f.spot_usuario_id));
 }
 

@@ -5023,11 +5023,20 @@ async function cargarSpotsPersonalizados() {
   const sb = window.supabaseCliente;
   const uid = window.usuarioIdActual;
 
-  const [{ data: spotsFilas, error: errSpots }, { data: favFilas, error: errFav }] = await Promise.all([
-    sb.from("spots_usuario").select("*"),
+  // Las propias, de la tabla (RLS: solo las mías, con todo); las públicas de
+  // los demás, de ubicaciones_publicas_otros(): sin dueño y con la posición
+  // redondeada a ~1 km (2027-01-01, Mikel: «Sí. Si son públicos»).
+  const [{ data: propiasFilas, error: errSpots }, { data: otrasFilas, error: errOtras }, { data: favFilas, error: errFav }] = await Promise.all([
+    sb.from("spots_usuario").select("*").eq("user_id", uid),
+    sb.rpc("ubicaciones_publicas_otros"),
     sb.from("spots_favoritos").select("*").eq("user_id", uid),
   ]);
   if (errSpots) { console.warn("No se pudieron cargar las ubicaciones personalizadas:", errSpots.message); return; }
+  if (errOtras) console.warn("No se pudieron cargar las ubicaciones públicas de los demás:", errOtras.message);
+  const spotsFilas = [
+    ...(propiasFilas || []).map((f) => ({ ...f, propio: true })),
+    ...(errOtras ? [] : otrasFilas || []).map((f) => ({ ...f, propio: false, publica: true })),
+  ];
   if (errFav) console.warn("No se pudieron cargar los favoritos:", errFav.message);
 
   favoritosClaves.clear();
@@ -5050,7 +5059,7 @@ async function cargarSpotsPersonalizados() {
     pais: fila.pais,
     ccaa: fila.ccaa,
     esUsuario: true,
-    propio: fila.user_id === uid,
+    propio: fila.propio === true,
     publica: fila.publica,
     altura: [0, 0], periodo: null, dirOla: "N", viento: 0, dirViento: "N",
     marea: null, corriente: null, dirCorriente: null,

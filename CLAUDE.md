@@ -74,14 +74,24 @@ compara con `supabase/baseline-seguridad.json`:
 - Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
 - Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
 
-**Ubicaciones propias sin anon (2027-01-01, Mikel: «1 sí»; PENDIENTE de
-aplicar)**: `supabase/migrations/20270101190000_spots_usuario_sin_anon.sql`
-quita a `anon` todos los permisos de `spots_usuario` y deja su policy de
-lectura solo `to authenticated` (antes, sin sesión se leían el `user_id` y
-el GPS exacto de las ubicaciones «públicas»). Ya no está en
-`TABLAS_PUBLICAS`. Si algún día una página pública necesita ubicaciones de
-usuarios: una Function con la service role, sin `user_id` y con las
-coordenadas redondeadas; nunca un grant a `anon`.
+**Ubicaciones propias sin anon y las públicas sin dueño (2027-01-01,
+Mikel: «1 sí» y «Sí. Si son públicos»)**:
+- `20270101190000_spots_usuario_sin_anon.sql` (aplicada): `anon` sin
+  ningún permiso en `spots_usuario`; ya no está en `TABLAS_PUBLICAS`.
+- `20270101210000_spots_publicos_aproximados.sql` (PENDIENTE de aplicar):
+  la tabla solo da a cada uno **sus** filas (policy «ver solo mis
+  ubicaciones»); las públicas de los demás salen de
+  `ubicaciones_publicas_otros()` (SECURITY DEFINER, `search_path` vacío,
+  solo `authenticated`): `id, nombre, tipo, pais, ccaa` y `lat/lon`
+  redondeadas a 2 decimales (~1 km), **nunca `user_id`** ni el GPS exacto.
+  `index.html`, `diario.html` y `assets/js/tabla-vista.js` leen la tabla con
+  `.eq("user_id", …)` y suman las de la RPC como «públicas de otros» (ni
+  📌 ni borrar). Los grupos (`obtener_ubicaciones_grupo`) siguen igual, a
+  propósito. Tests: `test/spots-publicos.test.js` y el de
+  `test/navegador/tabla.test.mjs`.
+- Si algún día una página pública necesita ubicaciones de usuarios: una
+  Function con la service role, sin `user_id` y redondeadas; nunca un
+  grant a `anon`.
 
 **3. `consultar-bd.yml` (nuevo)**: consultas de solo lectura a producción
 sin el conector de Supabase (que pide el visto bueno de Mikel en cada
@@ -126,6 +136,40 @@ usuarios A/B/C, lunes), `secretos.yml` (gitleaks), `security-scan.yml` (ZAP
 pasivo, lunes), `navegador.yml`, `auth-test.yml`, `smoke-test.yml`,
 `vigia-alta.yml`, `vigia-paginas.yml`, `vigia-frescura.yml`, `copia-bd.yml`,
 Dependabot y `test/sin-emails-personales.test.js`.
+
+## Mapa de robots: dueños, familias y dependencias (2027-01-01, Mikel: «¿organizar jerárquicamente esos robots? ¿Y las interdependencias?»)
+
+Sin IA, sin red, gratis. `node scripts/robots/mapa.mjs` (lógica en
+`scripts/robots/mapa-logica.mjs`, test `test/mapa-robots.test.js`) lee cada
+`.github/workflows/*.yml` y deja `datos-robots/robots/mapa.json` (nodos con
+familia, dueño, cron, nivel y nº de dependientes; aristas; ciclos) y
+`datos-robots/robots/MAPA.md` (por dueño → familia → robot, y un grafo
+Mermaid). Lo regenera cada lunes el job `mapa` de `vigia-robots.yml` (solo
+sube `datos-robots/robots/`, con `[skip ci]`); a mano, Run workflow.
+
+- **Qué ve solo**: lo que sube cada workflow con `git add` (variables `F=`,
+  `env:` y `for f in` resueltas) y lo que escriben/leen sus scripts
+  (`node|python|bash scripts/…`, siguiendo sus imports propios); las
+  Functions que llama por URL (un nivel); de un `functions/_lib/` importado,
+  solo sus `*-datos.js`/`.json`; `subir-storage.mjs <dir> <prefijo>`; y
+  `workflow_run`. La CI (sin cron, push/PR y sin subir nada: `tests.yml`,
+  `navegador.yml`…) no es consumidora. Nivel 0 = no depende de nadie; si
+  no, 1 + el camino más largo; los de un ciclo comparten nivel.
+- **Lo que no se ve** (tablas de Supabase, subidas al Storage sin prefijo,
+  un script que ejecuta el cálculo de `functions/prevision.js`) va a mano en
+  `scripts/robots/dependencias-extra.json`, cada uno con su `motivo`.
+- **Dueños** en `scripts/robots/duenos.json`: CAD (datos del mar, cámaras,
+  algoritmo, previsiones), CTO (vigías, seguridad, copias, pruebas,
+  mantenimiento), CBD (Instagram/reels, SEO, KPIs, lonjas) y
+  Vicepresidente (avisos a usuarios, suscripciones y lo demás). **Un
+  workflow nuevo con cron sin familia pone en rojo `tests.yml`**: se añade
+  ahí en la misma PR.
+- **Causa raíz en el vigía**: si varios robots están en rojo o parados y
+  uno deja lo que usan otros (directa o indirectamente), el Issue de
+  `vigia-robots.yml` dice «causa raíz: X; afecta a: Y, Z» en una línea en
+  vez de un aviso por robot (`lineasRobotsRotos` de
+  `scripts/vigia/robots-logica.mjs`). El mapa se calcula en el momento, no
+  se lee el de la semana.
 
 ## El panel de admin, solo para Mikel (2027-01-01, Mikel: «no MFA, solo soy yo. Asegúrate que no le aparece a nadie»)
 
