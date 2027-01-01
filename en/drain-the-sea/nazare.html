@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Drain the sea: the Nazaré Canyon in 3D</title>
+<meta name="description" content="Lower the sea with your finger and see what lies under Nazaré: a submarine canyon that starts right by the beach and drops past 4,100 m. Real relief in 3D." />
+<!-- GENERADO por scripts/vacia-el-mar/generar-paginas.mjs desde
+     functions/_lib/vacia-el-mar.js: no editar a mano. «Vacía el mar»
+     (2026-12-12, prototipo). Sin on*= (CSP con nonce). -->
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://costaviva.org/en/drain-the-sea/nazare" />
+<link rel="alternate" hreflang="pt-PT" href="https://costaviva.org/pt/esvazia-o-mar/nazare" />
+<link rel="alternate" hreflang="es" href="https://costaviva.org/vacia-el-mar/nazare" />
+<link rel="alternate" hreflang="en" href="https://costaviva.org/en/drain-the-sea/nazare" />
+<link rel="alternate" hreflang="x-default" href="https://costaviva.org/vacia-el-mar/nazare" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:site_name" content="Costaviva" />
+<meta property="og:url" content="https://costaviva.org/en/drain-the-sea/nazare" />
+<meta property="og:title" content="Drain the sea: what's under Nazaré?" />
+<meta property="og:description" content="Lower the sea level with your finger and uncover the Nazaré Canyon, from the beach to over 4,100 m deep, in 3D." />
+<meta property="og:image" content="https://costaviva.org/assets/og/drain-the-sea-nazare.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="3D relief of the Nazaré Canyon with the sea half drained" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#060C26" />
+<link rel="preload" href="/assets/fonts/Atkinson-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/Fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/vendor/three-0.170.0/three.module.min.js">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/costaviva.css">
+<link rel="stylesheet" href="/assets/css/vacia-el-mar.css">
+</head>
+<body>
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg" alt="" width="30" height="30">Costaviva</a>
+  <a class="ir" href="/">Open the app</a>
+</header>
+<div class="cenefa" aria-hidden="true"></div>
+<main data-zona="nazare" data-version="0bf828733f7e" data-centro="39.601,-9.071" data-campana="vacia-en-nazare">
+  <h1>Drain <em>the sea</em></h1>
+  <p class="entrada">What's under the sea off Nazaré? Lower the sea level and watch the Nazaré Canyon appear: less than 2&nbsp;km off the coast it is already more than 200&nbsp;m deep and, further out, it drops past 4,100&nbsp;m. It's the real, measured relief.</p>
+
+  <section class="escena" aria-label="3D relief of the Nazaré Canyon">
+    <canvas id="gl" role="img" aria-label="3D block of the Nazaré coast and its submarine canyon, from Peniche to São Martinho do Porto and out to sea, with the water at the chosen level"></canvas>
+    <div id="etiquetas" aria-hidden="true"></div>
+    <div class="nivel-cifra" aria-hidden="true"><span class="rotulo">SEA LEVEL</span><output id="cifra">0 m</output></div>
+    <p class="ayuda" id="ayuda">Drag to move · pinch to zoom · twist with two fingers to rotate</p>
+    <button type="button" id="ver-todo">Show all</button>
+    <button type="button" id="completa" aria-pressed="false">⛶ Full screen</button>
+    <button type="button" id="norte" aria-label="North up" title="North up"><span aria-hidden="true">▲<b>N</b></span></button>
+    <p id="pista" role="status" aria-live="polite" hidden></p>
+    <div class="cargando" id="cargando">Loading the relief…</div>
+    <div id="sin-webgl" hidden>
+      <p>Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:</p>
+      <img src="/assets/og/drain-the-sea-nazare.jpg" alt="3D relief of the Nazaré Canyon with the sea half drained" width="1200" height="630" loading="lazy">
+    </div>
+  </section>
+
+  <div class="mandos">
+    <label for="nivel">Sea level</label>
+    <input type="range" id="nivel" min="0" max="1000" step="1" value="0" aria-valuetext="0 metres">
+    <div class="marcas" aria-hidden="true"><span>0 m</span><span>−50</span><span>−200</span><span>−1,000</span><span id="marca-fondo"></span></div>
+    <div class="botones">
+      <button type="button" class="principal" id="vaciar">▶ Drain</button>
+      <button type="button" id="llenar">↺ Refill</button>
+      <button type="button" id="compartir">Share</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </div>
+
+  <section class="cta-alta" id="cta-alta" aria-labelledby="cta-alta-t">
+    <h2 id="cta-alta-t"><span aria-hidden="true">🎣 </span>When to fish here?</h2>
+    <p class="cta-texto">See the forecast for this spot · 14-day free trial, no card</p>
+    <a class="boton-alta" href="/empieza?lang=en&amp;utm_source=vacia&amp;utm_campaign=vacia-en-nazare">See the free forecast</a>
+    <p class="cta-detalle">Sea, wind, tides and a fishing index for every spot, hour by hour.</p>
+  </section>
+
+  <section class="creditos" aria-labelledby="creditos-t">
+    <h2 id="creditos-t">Where the data comes from</h2>
+    <p>Seafloor: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a> Consortium, EMODnet Digital Bathymetry (DTM 2024), CC BY 4.0.</p>
+    <p>Land: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 and © Airbus 2014-2018, Copernicus programme (EU/ESA).</p>
+    <p>Land imagery: <a href="https://www.dgterritorio.gov.pt/">Direção-Geral do Território (DGT)</a>, Orthophotos 2018, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p>From Peniche to São Martinho do Porto and out to the mouth of the canyon: 300 m grid from afar and 100 m closer in. <strong>Relief exaggerated ×3 vertically. Not for navigation.</strong></p>
+    <p class="idiomas"><a href="/vacia-el-mar/nazare" hreflang="es" lang="es">Español</a> · English · <a href="/pt/esvazia-o-mar/nazare" hreflang="pt-PT" lang="pt-PT">Português</a></p>
+    <p class="legal"><a href="/en/privacy">Privacy</a> · <a href="/en/terms">Terms</a> · <a href="/en/cookies">Cookies</a></p>
+  </section>
+</main>
+<aside class="cta-flota" id="cta-flota" aria-labelledby="cta-flota-t" hidden>
+  <p id="cta-flota-t"><strong><span aria-hidden="true">🎣 </span>When to fish here?</strong> <span>14-day free trial, no card</span></p>
+  <a class="boton-alta" href="/empieza?lang=en&amp;utm_source=vacia&amp;utm_campaign=vacia-en-nazare">See the forecast</a>
+  <button type="button" class="cerrar" id="cta-flota-cerrar" aria-label="Close">✕</button>
+</aside>
+<script type="application/json" id="textos">{"rotulo":"SEA LEVEL","deslizador":"Sea level","ayuda":"Drag to move · pinch to zoom · twist with two fingers to rotate","norte":"North up","masCerca":"More detail only near the coast","verTodo":"Show all","completa":"⛶ Full screen","salir":"✕ Exit","cargando":"Loading the relief…","vaciar":"▶ Drain","pausa":"❚❚ Pause","llenar":"↺ Refill","compartir":"Share","sinWebgl":"Your browser can't draw in 3D (WebGL 2 is unavailable or disabled). This is the relief with the sea half drained:","copiado":"Link copied. Paste it anywhere.","copia":"Copy this link:","metros":"metres","error":"The relief couldn't be loaded. Try reloading the page.","ctaTitulo":"When to fish here?","ctaTexto":"See the forecast for this spot · 14-day free trial, no card","ctaBoton":"See the free forecast","ctaBotonCorto":"See the forecast","ctaCorto":"14-day free trial, no card","ctaDetalle":"Sea, wind, tides and a fishing index for every spot, hour by hour.","cerrar":"Close","compartirTexto":"What's under the sea off Nazaré? Drain it with your finger:","etiquetas":{"Cabeça do canhão":"Canyon head","mais de 200 m a menos de 2 km da costa":"over 200 m less than 2 km off the coast","Plataforma continental":"Continental shelf","entre −50 e −150 m":"between −50 and −150 m","Canhão da Nazaré":"Nazaré Canyon","mais de 4.100 m de profundidade":"over 4,100 m deep"}}</script>
+<script src="/assets/js/errores-navegador.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar.js"></script>
+<script type="module" src="/assets/js/vacia-el-mar-cta.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d398d313ac4e4524a1b89af3c9ad6fda"}'></script>
+</body>
+</html>

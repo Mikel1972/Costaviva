@@ -9236,6 +9236,11 @@ lleva sus traducciones en `assets/datos/formacion.en.json` y
 `formacion.pt.json` (mismos id; glosario `i18n/glosario-pt.json`).
 Cada lunes `espejo-semanal.yml` (sin IA) revisa la web publicada: % de
 espejo, huecos que quedan y páginas que no responden 200.
+«Vacía el mar» entra en el espejo desde el 2027-01-01 (tipo `vacia` de
+`scripts/seo/espejo.mjs`: `vacia-el-mar`/`drain-the-sea`/`esvazia-o-mar`;
+el lunes salía en rojo 4 de 5 semanas porque cada idioma tenía sus zonas).
+`test/espejo-idiomas.test.js` está ahora en tests.yml: una página nueva en un
+solo idioma sale en rojo en la PR, no el lunes.
 
 ## CPU de Cloudflare y vigía de páginas (2026-11-21)
 
@@ -10930,6 +10935,17 @@ alta desde el 2026-12-18 (sección «Embudo de los reels de “Vacía el mar”�
   `/assets/vacia-el-mar/*` un día (versión en los nombres).
 - Tests: `test/vacia-el-mar.test.js` (en tests.yml) y las dos páginas en
   `SIN_LOGIN` de las pruebas del navegador. Medida `vacia-el-mar`.
+- **Tres idiomas por zona (2027-01-01)**: cada zona tiene página en es, en y
+  pt con el mismo slug (`/vacia-el-mar/<slug>`, `/en/drain-the-sea/<slug>`,
+  `/pt/esvazia-o-mar/<slug>`), hreflang de las tres y enlaces de idioma en
+  los créditos. Las originales van en `ORIGINALES`; las traducciones en
+  `ESPEJOS` (textos y créditos) y `ETIQUETAS` (etiquetas del relieve y texto
+  de compartir, que vacia-el-mar.js cambia al pintar: `T.etiquetas`,
+  `T.compartirTexto`; el JSON de la zona no se toca). Zona nueva = sus tres
+  idiomas en la misma PR (el test lo exige). Campaña: las inglesas de zonas
+  que no son de NZ llevan `vacia-en-<slug>` (no `nz-`: /empieza les daría
+  precios en NZD; `SLUGS_VACIA_NZ` de visitas.js). OG propia por idioma
+  (`ogPie`; `SOLO=<ruta>` en captura-og.mjs).
 
 ## Lecciones de los reels (2026-12-12, decididas con Mikel)
 

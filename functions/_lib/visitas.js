@@ -36,13 +36,18 @@ export const PAGINAS_CONTADAS = ["empieza", "mareas", "spots", "especies", "logi
 // /pt/esvazia-o-mar/nazare → vacia-pt-nazare. La usan el contador (visita y
 // clic en la llamada) y el enlace al alta de la propia página
 // (functions/_lib/vacia-el-mar.js), así las tres cifras se cruzan por campaña.
+// Desde el espejo de idiomas (2027-01-01) también hay inglesas de zonas de
+// España y Portugal: esas llevan «en-» (vacia-en-asturias), no «nz-», para
+// que /empieza no les enseñe los precios de Nueva Zelanda.
 const PREFIJOS_VACIA = [["/vacia-el-mar/", ""], ["/en/drain-the-sea/", "nz-"], ["/pt/esvazia-o-mar/", "pt-"]];
+const SLUGS_VACIA_NZ = ["hauraki-gulf", "kaikoura", "cook-strait"];
 export function campanaVacia(pathname) {
   const p = String(pathname || "").replace(/\.html$/, "");
   for (const [pre, mercado] of PREFIJOS_VACIA) {
     if (!p.startsWith(pre)) continue;
     const zona = p.slice(pre.length).toLowerCase();
-    return /^[a-z0-9][a-z0-9-]{0,40}$/.test(zona) ? `vacia-${mercado}${zona}` : null;
+    if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(zona)) return null;
+    return `vacia-${mercado === "nz-" && !SLUGS_VACIA_NZ.includes(zona) ? "en-" : mercado}${zona}`;
   }
   return null;
 }
