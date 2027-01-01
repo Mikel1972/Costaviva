@@ -1,7 +1,7 @@
 {
- "generado": "2026-12-29T11:29:45.676Z",
- "hasta": "2026-12-26",
- "periodo_actual": 1,
+ "generado": "2027-01-01T11:37:09.727Z",
+ "hasta": "2026-12-29",
+ "periodo_actual": 2,
  "especies": {
   "lubina": {
    "es": [
@@ -19,7 +19,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 77,
+     "impresiones_pagina": 91,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -36,7 +36,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 77,
+     "impresiones_pagina": 91,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -339,7 +339,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 25,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -354,7 +354,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 43,
+     "impresiones_pagina": 53,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -372,7 +372,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 43,
+     "impresiones_pagina": 53,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -823,7 +823,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 22,
+     "impresiones_pagina": 25,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -858,7 +858,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 11,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -875,7 +875,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 22,
+     "impresiones_pagina": 25,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1137,7 +1137,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 2,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1152,7 +1152,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1170,7 +1170,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1353,7 +1353,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1372,7 +1372,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1560,7 +1560,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1578,7 +1578,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1650,7 +1650,7 @@
      ],
      "impresiones": 3,
      "clics": 0,
-     "impresiones_pagina": 79,
+     "impresiones_pagina": 92,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -1665,7 +1665,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 79,
+     "impresiones_pagina": 92,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1683,7 +1683,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 79,
+     "impresiones_pagina": 92,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1703,7 +1703,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 57,
+     "impresiones_pagina": 62,
      "clics_pagina": 1,
      "ctr": null
     },
@@ -1720,7 +1720,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 57,
+     "impresiones_pagina": 62,
      "clics_pagina": 1,
      "ctr": null
     },
@@ -1738,7 +1738,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 57,
+     "impresiones_pagina": 62,
      "clics_pagina": 1,
      "ctr": null
     }
@@ -1828,9 +1828,9 @@
       0,
       1
      ],
-     "impresiones": 70,
+     "impresiones": 79,
      "clics": 0,
-     "impresiones_pagina": 169,
+     "impresiones_pagina": 190,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -1847,7 +1847,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 169,
+     "impresiones_pagina": 190,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1865,7 +1865,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 169,
+     "impresiones_pagina": 190,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -1885,7 +1885,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 59,
+     "impresiones_pagina": 64,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1905,7 +1905,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 59,
+     "impresiones_pagina": 64,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -1923,7 +1923,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 59,
+     "impresiones_pagina": 64,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2035,7 +2035,7 @@
      ],
      "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 10,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -2050,7 +2050,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 16,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2068,7 +2068,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 16,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2233,7 +2233,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 85,
+     "impresiones_pagina": 104,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2248,7 +2248,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 85,
+     "impresiones_pagina": 104,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2266,7 +2266,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 85,
+     "impresiones_pagina": 104,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2429,7 +2429,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 37,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2447,7 +2447,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 56,
+     "impresiones_pagina": 67,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2464,7 +2464,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 56,
+     "impresiones_pagina": 67,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -2838,7 +2838,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 41,
+     "impresiones_pagina": 45,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2856,7 +2856,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 41,
+     "impresiones_pagina": 45,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -2875,7 +2875,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 41,
+     "impresiones_pagina": 45,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -3024,7 +3024,7 @@
      ],
      "impresiones": 10,
      "clics": 0,
-     "impresiones_pagina": 39,
+     "impresiones_pagina": 48,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -3042,7 +3042,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 39,
+     "impresiones_pagina": 48,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -3061,7 +3061,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 39,
+     "impresiones_pagina": 48,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -3205,7 +3205,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -3224,7 +3224,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -3242,7 +3242,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 15,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -4052,7 +4052,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4083,7 +4083,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4101,7 +4101,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -4482,7 +4482,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 30,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4513,7 +4513,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -4531,7 +4531,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 30,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -4828,9 +4828,9 @@
       0,
       1
      ],
-     "impresiones": 8,
+     "impresiones": 9,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -4845,9 +4845,9 @@
      "periodos": [
       1
      ],
-     "impresiones": 8,
+     "impresiones": 9,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -4866,7 +4866,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5248,7 +5248,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5284,7 +5284,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5302,7 +5302,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5893,7 +5893,7 @@
      ],
      "impresiones": 3,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -5911,7 +5911,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5941,7 +5941,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 10,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -5966,7 +5966,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -5984,7 +5984,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6019,7 +6019,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -6108,7 +6108,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6126,7 +6126,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6161,7 +6161,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -6406,7 +6406,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 30,
+     "impresiones_pagina": 44,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6438,7 +6438,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 22,
+     "impresiones_pagina": 36,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6456,7 +6456,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 30,
+     "impresiones_pagina": 44,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -6635,7 +6635,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 33,
+     "impresiones_pagina": 44,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6650,7 +6650,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 76,
+     "impresiones_pagina": 87,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6668,7 +6668,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 76,
+     "impresiones_pagina": 87,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -6816,6 +6816,24 @@
   "aligote": {
    "es": [
     {
+     "indice": 5,
+     "tipo": "comer",
+     "pregunta": "¿El aligote es buen pescado?",
+     "claves": [
+      "buen",
+      "pescado"
+     ],
+     "periodos": [
+      0,
+      1
+     ],
+     "impresiones": 2,
+     "clics": 0,
+     "impresiones_pagina": 8,
+     "clics_pagina": 0,
+     "ctr": 0
+    },
+    {
      "indice": 0,
      "tipo": "diferencia",
      "pregunta": "¿El aligote es un besugo?",
@@ -6842,7 +6860,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 5,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -6857,25 +6875,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 6,
-     "clics_pagina": 0,
-     "ctr": null
-    },
-    {
-     "indice": 5,
-     "tipo": "comer",
-     "pregunta": "¿El aligote es buen pescado?",
-     "claves": [
-      "buen",
-      "pescado"
-     ],
-     "periodos": [
-      0,
-      1
-     ],
-     "impresiones": 0,
-     "clics": 0,
-     "impresiones_pagina": 6,
+     "impresiones_pagina": 8,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7181,7 +7181,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7196,7 +7196,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7231,7 +7231,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 3,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7256,7 +7256,7 @@
      ],
      "impresiones": 4,
      "clics": 0,
-     "impresiones_pagina": 33,
+     "impresiones_pagina": 38,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -7289,7 +7289,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 17,
+     "impresiones_pagina": 22,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7304,7 +7304,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 33,
+     "impresiones_pagina": 38,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7481,7 +7481,7 @@
      ],
      "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 13,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -7499,7 +7499,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 13,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7514,7 +7514,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 13,
+     "impresiones_pagina": 18,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7900,7 +7900,7 @@
      ],
      "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 9,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -7931,7 +7931,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -7949,7 +7949,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 9,
+     "impresiones_pagina": 15,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -7972,7 +7972,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 42,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8005,7 +8005,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 42,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8022,7 +8022,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 42,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8115,7 +8115,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 32,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8133,7 +8133,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 32,
+     "impresiones_pagina": 35,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8168,7 +8168,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8255,7 +8255,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8273,7 +8273,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8307,7 +8307,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 26,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8469,7 +8469,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 4,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8500,7 +8500,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 4,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8517,7 +8517,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 4,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8539,7 +8539,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8557,7 +8557,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8590,7 +8590,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 13,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -8886,7 +8886,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8917,7 +8917,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -8934,7 +8934,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -9079,7 +9079,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 40,
+     "impresiones_pagina": 48,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9094,7 +9094,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 40,
+     "impresiones_pagina": 48,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9127,7 +9127,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 29,
+     "impresiones_pagina": 37,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -9716,7 +9716,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 20,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9731,7 +9731,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 20,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -9764,7 +9764,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 20,
+     "impresiones_pagina": 23,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -10151,9 +10151,9 @@
       0,
       1
      ],
-     "impresiones": 7,
+     "impresiones": 8,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 20,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -10185,7 +10185,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 12,
+     "impresiones_pagina": 14,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10203,7 +10203,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 20,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -10577,7 +10577,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 0,
+     "impresiones_pagina": 1,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10592,7 +10592,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10611,7 +10611,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 1,
+     "impresiones_pagina": 2,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10848,7 +10848,7 @@
      ],
      "impresiones": 7,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -10865,7 +10865,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -10883,7 +10883,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 23,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -11039,7 +11039,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 29,
+     "impresiones_pagina": 41,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11056,7 +11056,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 49,
+     "impresiones_pagina": 61,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11074,7 +11074,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 49,
+     "impresiones_pagina": 61,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11248,7 +11248,7 @@
      ],
      "impresiones": 18,
      "clics": 0,
-     "impresiones_pagina": 69,
+     "impresiones_pagina": 77,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -11262,9 +11262,9 @@
      "periodos": [
       1
      ],
-     "impresiones": 5,
+     "impresiones": 6,
      "clics": 0,
-     "impresiones_pagina": 22,
+     "impresiones_pagina": 30,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -11279,9 +11279,9 @@
       0,
       1
      ],
-     "impresiones": 5,
+     "impresiones": 6,
      "clics": 0,
-     "impresiones_pagina": 69,
+     "impresiones_pagina": 77,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -11664,7 +11664,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 11,
+     "impresiones_pagina": 12,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11681,7 +11681,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11698,7 +11698,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 26,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11873,7 +11873,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11905,7 +11905,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 10,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -11922,7 +11922,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 21,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -12075,7 +12075,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -12108,7 +12108,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 10,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -12127,7 +12127,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 14,
+     "impresiones_pagina": 16,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -12284,7 +12284,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 5,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -12301,7 +12301,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 5,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -12334,7 +12334,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 5,
+     "impresiones_pagina": 7,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -13131,11 +13131,11 @@
       0,
       1
      ],
-     "impresiones": 0,
+     "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 2,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
-     "ctr": null
+     "ctr": 0
     },
     {
      "indice": 3,
@@ -13151,7 +13151,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 2,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -13169,7 +13169,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 2,
+     "impresiones_pagina": 4,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -13333,9 +13333,9 @@
       0,
       1
      ],
-     "impresiones": 52,
+     "impresiones": 54,
      "clics": 0,
-     "impresiones_pagina": 79,
+     "impresiones_pagina": 92,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -13352,7 +13352,7 @@
      ],
      "impresiones": 1,
      "clics": 0,
-     "impresiones_pagina": 79,
+     "impresiones_pagina": 92,
      "clics_pagina": 0,
      "ctr": 0
     },
@@ -13369,7 +13369,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 53,
+     "impresiones_pagina": 66,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -13550,8 +13550,8 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 99,
-     "clics_pagina": 0,
+     "impresiones_pagina": 136,
+     "clics_pagina": 1,
      "ctr": null
     },
     {
@@ -13569,8 +13569,8 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 151,
-     "clics_pagina": 0,
+     "impresiones_pagina": 188,
+     "clics_pagina": 1,
      "ctr": null
     },
     {
@@ -13586,8 +13586,8 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 151,
-     "clics_pagina": 0,
+     "impresiones_pagina": 188,
+     "clics_pagina": 1,
      "ctr": null
     },
     {
@@ -13781,7 +13781,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 17,
+     "impresiones_pagina": 19,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -13797,7 +13797,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 7,
+     "impresiones_pagina": 9,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -13814,7 +13814,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 17,
+     "impresiones_pagina": 19,
      "clics_pagina": 0,
      "ctr": null
     }
@@ -13973,7 +13973,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -13990,7 +13990,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 18,
+     "impresiones_pagina": 27,
      "clics_pagina": 0,
      "ctr": null
     },
@@ -14023,7 +14023,7 @@
      ],
      "impresiones": 0,
      "clics": 0,
-     "impresiones_pagina": 8,
+     "impresiones_pagina": 17,
      "clics_pagina": 0,
      "ctr": null
     }

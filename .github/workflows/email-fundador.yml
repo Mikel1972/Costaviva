@@ -1,0 +1,46 @@
+name: Email personal «plaza de fundador» a un suscriptor
+
+# Manda UNA vez el email personal «¡Tenemos una buena noticia para ti!» (Mikel —
+# Costaviva, datos@costaviva.org): plaza de fundador, a un suscriptor activo
+# (2027-01-01, Mikel: «Sí, prográmalo para el domingo»). A mano, con el id (uuid) del usuario y la
+# palabra «enviar». Sin IA. Repo público: el log no lleva el email.
+# Script: scripts/avisos/email-fundador.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      usuario_id:
+        description: "id (uuid) del usuario en auth.users"
+        required: true
+        type: string
+      confirmar:
+        description: "Escribe «enviar» para mandarlo"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-fundador
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    if: github.event.inputs.confirmar == 'enviar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enviar
+        env:
+          USUARIO_ID: ${{ github.event.inputs.usuario_id }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          set -o pipefail
+          node scripts/avisos/email-fundador.mjs "$USUARIO_ID" | tee /tmp/salida.txt
+          { echo "### Email de plaza de fundador"; echo '```'; cat /tmp/salida.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
