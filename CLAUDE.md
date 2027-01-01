@@ -62,6 +62,15 @@ compara con `supabase/baseline-seguridad.json`:
   con GET, sin sesión, no devuelve emails ajenos, JWT, claves, ni ids de
   usuario ni da 5xx; las de admin (`SOLO_CON_SESION`) dicen que no sin
   sesión y con un token falso. Nunca imprime valores, solo el tipo y dónde.
+- **Puertas de Supabase Auth** (`scripts/vigia/auth-logica.mjs`, tras el
+  aviso de Supabase de ataques de credenciales, 2027-01-01): `GET
+  /auth/v1/settings` con confirmación de email obligatoria, sin anónimos y
+  solo email + Google; y `/otp` (`create_user: false`),
+  `/token?grant_type=password` y `/recover` **sin** `captcha_token` tienen
+  que dar `captcha_failed` (CAPTCHA exigido en el servidor, no solo en
+  `login.html`). Email inventado `@costaviva.invalid`: aunque faltara el
+  CAPTCHA no se crea nadie ni sale ningún email. `/signup` no se prueba
+  (sin CAPTCHA crearía una cuenta). Test: `test/vigia-auth.test.js`.
 - Issue: «🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe».
 - Tests: `test/vigia-robots.test.js`, `test/vigia-fugas.test.js`.
 
@@ -76,6 +85,32 @@ pasan números (hasta 8 cifras), booleanos, fechas y textos cortos de
 catálogo; emails, uuids, tokens, coordenadas exactas, teléfonos y textos
 largos salen «(oculto)». Aun así: consultas de recuentos, nunca de filas de
 personas, y ningún recuento de clientes o usuarios (D18).
+
+**Lo que solo se cambia en el panel de Supabase (lista para Mikel,
+2027-01-01)**. Costaviva → https://supabase.com/dashboard/project/imncbmizxkorotpeisic
+1. Authentication → Attack Protection (o Providers → Email) → **Prevent use
+   of leaked passwords**: encender (necesita plan Pro; si no se ofrece,
+   queda dicho aquí). La app entra sobre todo por enlace sin contraseña,
+   pero `signInWithPassword` sigue existiendo.
+2. Authentication → Providers → Email → **Minimum password length: 8** y
+   *Password requirements* con letras y números (A13 de comun).
+3. Authentication → Rate Limits: dejar el envío de emails en ~30/h (el SMTP
+   es Resend), *token verifications* y *sign-ups/sign-ins* en 30 por 5 min
+   por IP; subir solo si el vigía del alta o un usuario real chocan.
+4. Authentication → Multi-Factor: dejar **TOTP** encendido (viene así) para
+   poder exigirlo a los administradores (pendiente de código + SQL, ver la
+   propuesta del 2027-01-01 en el informe de la sesión).
+5. Authentication → Attack Protection → CAPTCHA: comprobar que sigue
+   **Turnstile** encendido (el vigía lo comprueba cada día desde fuera).
+6. Project Settings → Database → **Network Restrictions**: no encender sin
+   más: los runners de GitHub (vigías, copia, migraciones) entran por el
+   pooler desde IPs que cambian. Solo viable con una lista de rangos de
+   GitHub muy larga o un runner propio.
+7. Advisors → Security Advisor: mirarlo una vez al mes (la auditoría
+   mensual de comun); lo que saque de RLS/definer ya lo vigila
+   `vigia-esquema.yml` cada día.
+8. Passkeys (`passkeys_enabled: false` en `/auth/v1/settings`): viable más
+   adelante; no aporta mientras el alta sea por enlace + Google.
 
 Lo que ya había y sigue igual: `pruebas-rls.yml` (copia local del esquema,
 usuarios A/B/C, lunes), `secretos.yml` (gitleaks), `security-scan.yml` (ZAP

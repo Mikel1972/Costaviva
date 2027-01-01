@@ -13,6 +13,7 @@ import { fetchConTiempo, TIEMPO } from "../../functions/_lib/fetch-con-tiempo.js
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../../assets/js/supabase-publica.js";
 import { evaluarTablaAnon, evaluarFunction, functionsConGet, SOLO_CON_SESION } from "./fugas-logica.mjs";
 import { UA_VIGIA } from "./paginas.mjs";
+import { evaluarAjustesAuth, evaluarSondaCaptcha, EMAIL_SONDA } from "./auth-logica.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ORIGEN = process.env.ORIGEN || "https://costaviva.org";
@@ -51,7 +52,31 @@ for (const n of nombres) {
   } catch (e) { avisos.push(`/${n}: no comprobado (${String(e.message).slice(0, 80)})`); }
 }
 
-const l = [`Fugas: ${tablas.length} tablas y ${nombres.length} Functions de GET mirados sin sesión.`];
+// 3. Puertas de Supabase Auth (ataques de credenciales): ajustes públicos y
+// CAPTCHA exigido en el servidor. Email inventado de un dominio .invalid.
+let auth = 0;
+try {
+  const r = await get(`${SUPABASE_URL}/auth/v1/settings`, { apikey: SUPABASE_PUBLISHABLE_KEY });
+  let a = null;
+  try { a = JSON.parse(r.cuerpo); } catch {}
+  for (const p of evaluarAjustesAuth(a)) problemas.push(`Auth: ${p}`);
+  const post = async (ruta, cuerpo) => {
+    const x = await fetchConTiempo(`${SUPABASE_URL}/auth/v1/${ruta}`, { method: "POST", headers: { "user-agent": UA_VIGIA, apikey: SUPABASE_PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify(cuerpo) }, TIEMPO.usuario);
+    return { status: x.status, cuerpo: await x.text() };
+  };
+  for (const [ruta, cuerpo] of [
+    ["otp", { email: EMAIL_SONDA, create_user: false }],
+    ["token?grant_type=password", { email: EMAIL_SONDA, password: "no-es-una-contrasena" }],
+    ["recover", { email: EMAIL_SONDA }],
+  ]) {
+    const x = await post(ruta, cuerpo);
+    const p = evaluarSondaCaptcha(`/auth/v1/${ruta.split("?")[0]}`, x.status, x.cuerpo);
+    if (p) problemas.push(`Auth: ${p}`);
+    auth++;
+  }
+} catch (e) { avisos.push(`Auth: no comprobado (${String(e.message).slice(0, 80)})`); }
+
+const l = [`Fugas: ${tablas.length} tablas y ${nombres.length} Functions de GET mirados sin sesión; ${auth} puertas de Auth probadas sin CAPTCHA.`];
 for (const p of problemas) l.push(`- ❌ ${p}`);
 for (const a of avisos) l.push(`- ⚠️ ${a}`);
 if (!problemas.length) l.push("Ninguna fuga: anon no lee tablas privadas y ninguna respuesta pública lleva emails, tokens, claves ni ids de usuario.");
