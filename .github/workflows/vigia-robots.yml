@@ -1,0 +1,100 @@
+name: Vigía de robots, despliegue y fugas (sin IA)
+
+# 2027-01-01, Mikel: «refuerza o crea los robots/agentes necesarios para
+# revisar que no haya nada roto, que sea seguro, sin fuga de datos ni
+# interacciones que no se deban dar». Un solo workflow y un solo job para
+# gastar pocos minutos (~2 min al día, gratis, sin IA ni APIs de pago):
+#
+#  1. scripts/vigia/robots.mjs: cada workflow con `schedule` sigue corriendo
+#     a su hora (con 12 h de holgura por los retrasos de GitHub) y no lleva
+#     3 ejecuciones seguidas en rojo; CI de main en verde; último despliegue
+#     de Cloudflare Pages bien; cada publicación de Instagram/Facebook de los
+#     últimos 14 días tiene su Issue de PIEZA con «marketing» y sin «veto».
+#  2. scripts/vigia/fugas.mjs: desde fuera y sin sesión (clave publicable),
+#     ninguna tabla privada devuelve filas, las públicas no enseñan columnas
+#     personales, y ninguna Function de GET devuelve emails, tokens, claves o
+#     ids de usuario; las de admin dicen que no sin sesión y con token falso.
+#
+# Si algo falla abre (o comenta) UN Issue, que le llega por email a Mikel, y
+# lo cierra solo el día que todo vuelve a estar bien. Solo lee: GET a la API
+# de GitHub, a costaviva.org y a la API REST de Supabase con la clave
+# publicable. Nunca imprime filas ni valores, solo el tipo de dato y dónde.
+
+on:
+  schedule:
+    - cron: "47 8 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  issues: write
+
+concurrency:
+  group: vigia-robots
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    if: ${{ vars.AUTOMATION_PAUSED != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Robots, CI, despliegue y marketing
+        id: robots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          node scripts/vigia/robots.mjs --json "$RUNNER_TEMP/robots.json" | tee "$RUNNER_TEMP/robots.txt"
+          echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          { echo "### Robots, despliegue y marketing"; cat "$RUNNER_TEMP/robots.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fugas vistas desde fuera (sin sesión)
+        id: fugas
+        run: |
+          set +e
+          node scripts/vigia/fugas.mjs --json "$RUNNER_TEMP/fugas.json" | tee "$RUNNER_TEMP/fugas.txt"
+          echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          { echo "### Fugas"; cat "$RUNNER_TEMP/fugas.txt"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar a Mikel (Issue) o cerrar el aviso
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ROBOTS: ${{ steps.robots.outputs.codigo }}
+          FUGAS: ${{ steps.fugas.outputs.codigo }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="🛠️ Vigía de robots y fugas: algo está roto o se ve lo que no debe"
+          abierta=$(gh issue list -R "$REPO" --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$ROBOTS" = "0" ] && [ "$FUGAS" = "0" ]; then
+            if [ -n "$abierta" ]; then
+              gh issue comment "$abierta" -R "$REPO" --body "Hoy todos los robots corren, el despliegue está bien y no hay fugas. Cierro el aviso. ($RUN_URL)"
+              gh issue close "$abierta" -R "$REPO"
+            fi
+            exit 0
+          fi
+          {
+            echo "El vigía de hoy ha encontrado algo ($RUN_URL)."
+            echo
+            if [ "$ROBOTS" != "0" ]; then echo "**Robots, despliegue y marketing**"; echo; grep -E '^- (❌|⚠️)' "$RUNNER_TEMP/robots.txt"; echo; fi
+            if [ "$FUGAS" != "0" ]; then echo "**Fugas vistas desde fuera**"; echo; grep -E '^- (❌|⚠️)' "$RUNNER_TEMP/fugas.txt"; echo; fi
+            echo "Este Issue se cierra solo cuando todo vuelve a estar bien. Cómo se arregla cada cosa: CLAUDE.md, «Vigía de robots, despliegue y fugas»."
+          } > "$RUNNER_TEMP/cuerpo.md"
+          if [ -n "$abierta" ]; then gh issue comment "$abierta" -R "$REPO" --body-file "$RUNNER_TEMP/cuerpo.md"
+          else gh issue create -R "$REPO" --title "$TITULO" --body-file "$RUNNER_TEMP/cuerpo.md"; fi
+
+      - name: En rojo si algo falla
+        if: ${{ steps.robots.outputs.codigo != '0' || steps.fugas.outputs.codigo != '0' }}
+        run: |
+          echo "::error::Robots parados, despliegue roto, publicación sin PIEZA o fuga: ver el resumen."
+          exit 1
