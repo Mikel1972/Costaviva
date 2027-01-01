@@ -232,6 +232,22 @@ export function etiquetasClaudeParaCalibrar(lineas, bandasValidas) {
     encuadre: l.encuadre || "principal", espuma: l.espuma, fecha: l.fecha,
   }));
 }
+// Etiquetas de Claude que SOLO sirven para el coeficiente de costa (orilla /
+// mar abierto, coef-costa.js), no para la escala de espuma (2027-01-01): las
+// de fotogramas `saturada` (zona llena de espuma con temporal, espuma.mjs).
+// La espuma de esos fotogramas no dice nada, pero la banda que se VE en la
+// orilla sí: es justo la etiqueta de mar grande que le faltaba a la guarda de
+// calibración (Donostia tenía 5 de mar grande y salía «fuera de calibración»
+// con 4,3 m fuera, enseñando el mar abierto en la orilla).
+export function etiquetasClaudeSoloCoefCosta(lineas, bandasValidas) {
+  const porFrame = new Map();
+  for (const l of lineas || []) {
+    if (!l || !l.camara || !bandasValidas.includes(l.banda) || l.estado !== "saturada") continue;
+    if (!Number.isFinite(Date.parse(l.fecha))) continue;
+    porFrame.set(l.hash || l.miniatura || `${l.camara}/${l.encuadre}/${l.fecha}`, l);
+  }
+  return [...porFrame.values()].map((l) => ({ origen: "claude", banda: l.banda, confianza: l.confianza || "media", camara: l.camara, encuadre: l.encuadre || "principal", fecha: l.fecha }));
+}
 export function muestrasPorCamara(historial, etiquetas, centroBanda) {
   const out = {};
   const add = (k, x) => (out[k] ||= []).push(x);

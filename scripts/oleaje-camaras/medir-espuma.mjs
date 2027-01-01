@@ -38,12 +38,12 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readd
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { medirEspuma, medirEspumaDinamica, huella, similitud, SIMILITUD_MINIMA } from "./espuma.mjs";
+import { medirEspuma, medirEspumaDinamica, huellaEncuadre, elegirEncuadre, similitud, SIMILITUD_MINIMA } from "./espuma.mjs";
 import { CAMARAS, camarasConLuz } from "./camaras.mjs";
 import {
   calibrarTodo, estimarAltura, claveCalibracion, emparejarEtiquetaSpot, elevacionSolar, ELEVACION_MINIMA, ERROR_MINIMO_POCOS_DATOS,
   ruidoCamara, camaraSustituyeModelo, etiquetasClaudeParaCalibrar,
-  muestrasCoefCosta, correlacionFondo,
+  muestrasCoefCosta, correlacionFondo, etiquetasClaudeSoloCoefCosta,
 } from "./calibracion.mjs";
 import { CAMARAS_OLEAJE, BANDAS_OLA, FUENTE_POR_SPOT } from "../../functions/_lib/oleaje-camaras.js";
 import { aprenderCoefCosta, coefCostaDe, verificarCoefCosta } from "../../functions/_lib/coef-costa.js";
@@ -142,25 +142,26 @@ export function jpegDeFrame(rgb) {
 }
 
 const huellasRef = new Map();
-function huellaReferencia(ref) {
-  if (!huellasRef.has(ref)) {
-    const [rgb] = framesDeFichero(join(RAIZ, "scripts", "oleaje-camaras", "referencias", `${ref}.jpg`));
-    huellasRef.set(ref, rgb ? huella(rgb, ANCHO, ALTO) : null);
+function huellaReferencia(e) {
+  const clave = `${e.ref}|${JSON.stringify(e.zonaHuella || null)}`;
+  if (!huellasRef.has(clave)) {
+    const [rgb] = framesDeFichero(join(RAIZ, "scripts", "oleaje-camaras", "referencias", `${e.ref}.jpg`));
+    huellasRef.set(clave, rgb ? huellaEncuadre(rgb, ANCHO, ALTO, e) : null);
   }
-  return huellasRef.get(ref);
+  return huellasRef.get(clave);
 }
 
 // Encuadre al que pertenece un fotograma: el de mayor similitud, si pasa el
-// umbral y gana al segundo por MARGEN_SIMILITUD.
+// umbral y gana al segundo por MARGEN_SIMILITUD (elegirEncuadre, espuma.mjs).
+// Cada encuadre compara con SU huella (por zona estable o la de siempre).
 function encuadreDeFrame(rgb, cam, umbral) {
-  if (!cam.encuadres.length) return { encuadre: null, similitud: -1 };
-  const h = huella(rgb, ANCHO, ALTO);
-  const sims = cam.encuadres
-    .map((e) => ({ e, s: similitud(huellaReferencia(e.ref), h) ?? -1 }))
-    .sort((a, b) => b.s - a.s);
-  const [mejor, segundo] = sims;
-  const ok = mejor.s >= umbral && (!segundo || mejor.s - segundo.s >= MARGEN_SIMILITUD);
-  return { encuadre: ok ? mejor.e : null, similitud: +mejor.s.toFixed(3) };
+  const cache = new Map();
+  const simDe = (e) => {
+    const k = JSON.stringify(e.zonaHuella || null);
+    if (!cache.has(k)) cache.set(k, huellaEncuadre(rgb, ANCHO, ALTO, e));
+    return similitud(huellaReferencia(e), cache.get(k));
+  };
+  return elegirEncuadre(cam.encuadres, simDe, umbral, MARGEN_SIMILITUD);
 }
 
 function resumir(porEncuadre, extra = {}) {
@@ -169,7 +170,7 @@ function resumir(porEncuadre, extra = {}) {
     const usar = ok.length ? ok : d.medidas;
     const estado = ok.length
       ? "ok"
-      : ["orilla", "sin_luz", "otro_encuadre", "dudosa"].find((e) => d.medidas.some((m) => m.estado === e)) || "dudosa";
+      : ["saturada", "orilla", "sin_luz", "otro_encuadre", "dudosa"].find((e) => d.medidas.some((m) => m.estado === e)) || "dudosa";
     // Fotograma para la miniatura: el de espuma mediana entre los usados.
     const orden = usar.map((m) => ({ m, i: d.medidas.indexOf(m) })).sort((a, b) => (a.m.espuma ?? 0) - (b.m.espuma ?? 0));
     const elegido = orden[Math.floor(orden.length / 2)];
@@ -200,7 +201,8 @@ export async function medirHls(id, cam) {
   let mejorSim = -1;
   let ultimoError = null;
   try {
-    for (let intento = 1; intento <= INTENTOS; intento++) {
+    const intentos = cam.intentos || INTENTOS;
+    for (let intento = 1; intento <= intentos; intento++) {
       let frames = [];
       try {
         const ts = join(dir, `s${intento}.ts`);
@@ -216,7 +218,7 @@ export async function medirHls(id, cam) {
         mejorSim = Math.max(mejorSim, s);
         if (encuadre) {
           const d = (porEncuadre[encuadre.id] ||= { medidas: [], frames: [], similitud: s });
-          d.medidas.push(medirEspuma(f, ANCHO, ALTO, encuadre.roi));
+          d.medidas.push(medirEspuma(f, ANCHO, ALTO, encuadre.roi, { guardaSaturada: cam.region === "es" && !encuadre.sinGuardaSaturada }));
           d.frames.push(f);
           d.similitud = Math.max(d.similitud, s);
         } else if (cam.dinamico) {
@@ -227,9 +229,11 @@ export async function medirHls(id, cam) {
           }
         }
       }
-      const completos = cam.encuadres.length > 0 && cam.encuadres.every((e) => (porEncuadre[e.id]?.medidas.length || 0) >= MIN_FRAMES_ENCUADRE);
+      const conFrames = (e) => (porEncuadre[e.id]?.medidas.length || 0) >= MIN_FRAMES_ENCUADRE;
+      // Ronda larga (Donostia, 2027-01-01): basta con haber medido un plano.
+      const completos = cam.encuadres.length > 0 && (cam.bastaUnEncuadre ? cam.encuadres.some(conFrames) : cam.encuadres.every(conFrames));
       if (completos) break;
-      if (intento < INTENTOS) await espera(INTERVALO_MS);
+      if (intento < intentos) await espera(INTERVALO_MS);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -284,7 +288,7 @@ export async function medirImagen(id, cam) {
     }
     const { encuadre, similitud: s } = encuadreDeFrame(rgb, cam, SIMILITUD_IMAGEN_FIJA);
     if (!encuadre) return [{ encuadre: cam.encuadres[0].id, espuma: null, estado: "otro_encuadre", similitud: s, fechaFoto, frames: 1 }];
-    return resumir({ [encuadre.id]: { medidas: [medirEspuma(rgb, ANCHO, ALTO, encuadre.roi)], frames: [rgb], similitud: s } }, { fechaFoto });
+    return resumir({ [encuadre.id]: { medidas: [medirEspuma(rgb, ANCHO, ALTO, encuadre.roi, { guardaSaturada: cam.region === "es" && !encuadre.sinGuardaSaturada })], frames: [rgb], similitud: s } }, { fechaFoto });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -532,7 +536,9 @@ function escribirRelaciones(etiquetas) {
 }
 
 function escribirCalibracion(fecha, historial, etiquetas, calibracion) {
-  escribirCoefCosta(historial, etiquetas);
+  // Más las de Claude de fotogramas `saturada` (solo para el coeficiente de
+  // costa: la banda vale, la espuma no). 2027-01-01.
+  escribirCoefCosta(historial, [...etiquetas, ...etiquetasClaudeSoloCoefCosta(leerJsonl(FICHERO_ETIQUETAS_CLAUDE), BANDAS_OLA.map((b) => b.id))]);
   escribirRelaciones(etiquetas);
   const sesgo = escribirSesgoPlazo(historial, etiquetas);
   writeFileSync(join(dirname(SALIDA), "calibracion.json"), JSON.stringify({
