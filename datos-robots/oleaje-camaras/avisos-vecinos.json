@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T14:12:11.247Z",
+ "actualizado": "2027-01-01T14:39:41.960Z",
  "dias": 7,
  "repetidos": [
   {
@@ -13,7 +13,7 @@
   {
    "clave": "hondarribia",
    "alto": 7,
-   "bajo": 5,
+   "bajo": 6,
    "spots": [
     "hondarribia"
    ]
@@ -28,7 +28,7 @@
   },
   {
    "clave": "orio",
-   "alto": 7,
+   "alto": 8,
    "bajo": 0,
    "spots": [
     "orio"
@@ -1115,6 +1115,24 @@
    "antes": 0.5,
    "referencia": null,
    "visto": "2027-01-01T14:12:11.247Z"
+  },
+  {
+   "slug": "orio",
+   "camara": "orio",
+   "tipo": "alto",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 2.1,
+   "referencia": 1.9,
+   "visto": "2027-01-01T14:39:41.960Z"
+  },
+  {
+   "slug": "hondarribia",
+   "camara": "hondarribia",
+   "tipo": "bajo",
+   "horaISO": "2027-01-02T09:00",
+   "antes": 0.5,
+   "referencia": null,
+   "visto": "2027-01-01T14:39:41.960Z"
   }
  ]
 }
