@@ -1163,7 +1163,7 @@
   "prec.cobro_no_activo": "Payments are not open yet. In the meantime, enjoy your 14 days of Premium for free.",
   "prec.gestionar_explica": "From there you can change your card, download your invoices or cancel. If you cancel, Premium stays active until the end of the period you have paid for.",
   "prec.gratis": "Free",
-  "prec.gratis_incluye": "Map, tides and basic conditions (swell, wind, water temperature, cloud, rain and pressure) in every region, sea index, radar and lightning. Fishing log, groups with your crew, scales and ranking, and the fishing index with its activity window for your spot (today and tomorrow). Commercial fishing activity from Global Fishing Watch. No ads.",
+  "prec.gratis_incluye": "Map, tides and basic conditions (swell, wind, water temperature, cloud, rain and pressure) in every region, sea index, radar and lightning. Fishing log, groups with your friends, scales and ranking, and the fishing index with its activity window for your spot (today and tomorrow). Commercial fishing activity from Global Fishing Watch. No ads.",
   "prec.premium": "Premium",
   "prec.premium_incluye": "More powerful and specialised, for people who really fish. Everything in Free, plus: hourly fishing index and activity window for every spot, 7-day forecast, webcams, sea layers (murky water, chlorophyll, temperature, fronts, currents and bathymetry), SOS alarm and catch identification by photo.",
   "prec.por_ano": "/ year",

@@ -1163,7 +1163,7 @@
   "susc.dto.solo_mensual": ", no plano mensal",
   "prec.gestionar_explica": "A partir daí pode mudar o cartão, descarregar as faturas ou cancelar. Se cancelar, o Premium continua ativo até ao fim do período já pago.",
   "prec.gratis": "Grátis",
-  "prec.gratis_incluye": "Mapa, marés e condições básicas (onda, vento, temperatura da água, nuvens, chuva e pressão) em todas as regiões, índice de mar, radar e trovoadas. Diário de pesca, grupos com os seus companheiros, escamas e ranking, e o índice de pesca com a janela de atividade no seu pesqueiro (hoje e amanhã). Atividade de pesca comercial da Global Fishing Watch. Sem anúncios.",
+  "prec.gratis_incluye": "Mapa, marés e condições básicas (onda, vento, temperatura da água, nuvens, chuva e pressão) em todas as regiões, índice de mar, radar e trovoadas. Diário de pesca, grupos com os seus amigos, escamas e ranking, e o índice de pesca com a janela de atividade no seu pesqueiro (hoje e amanhã). Atividade de pesca comercial da Global Fishing Watch. Sem anúncios.",
   "prec.premium": "Premium",
   "prec.premium_incluye": "Mais potente e especializado, para quem pesca a sério. Além do que é grátis: índice de pesca e janela de atividade por horas em todos os pesqueiros, previsão a 7 dias, webcams, camadas do mar (água turva, clorofila, temperatura, frentes, correntes e batimetria), alarme SOS e identificação de capturas por foto.",
   "prec.por_ano": "/ ano",

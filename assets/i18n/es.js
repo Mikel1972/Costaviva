@@ -1163,7 +1163,7 @@
   "prec.cobro_no_activo": "Todavía no hemos abierto los pagos. Mientras tanto, disfruta de los 14 días de Premium gratis.",
   "prec.gestionar_explica": "Desde ahí puedes cambiar la tarjeta, descargar tus facturas o cancelar. Si cancelas, Premium sigue activo hasta el final del periodo ya pagado.",
   "prec.gratis": "Gratis",
-  "prec.gratis_incluye": "Mapa, mareas y condiciones básicas (ola, viento, temperatura del agua, nubes, lluvia y presión) en todas las regiones, índice de mar, radar y rayos. Diario de pesca, grupos con tu cuadrilla, escamas y ranking, y el índice de pesca con su ventana de actividad en tu spot (hoy y mañana). Actividad pesquera comercial de Global Fishing Watch. Sin anuncios.",
+  "prec.gratis_incluye": "Mapa, mareas y condiciones básicas (ola, viento, temperatura del agua, nubes, lluvia y presión) en todas las regiones, índice de mar, radar y rayos. Diario de pesca, grupos con tus amigos, escamas y ranking, y el índice de pesca con su ventana de actividad en tu spot (hoy y mañana). Actividad pesquera comercial de Global Fishing Watch. Sin anuncios.",
   "prec.premium": "Premium",
   "prec.premium_incluye": "Más potente y especializado, para quien pesca de verdad. Además de lo gratuito: índice de pesca y ventana de actividad por horas en todos los spots, previsión de 7 días, webcams, capas del mar (agua turbia, clorofila, temperatura, frentes, corrientes y batimetría), alarma SOS e identificación de capturas por foto.",
   "prec.por_ano": "/ año",
