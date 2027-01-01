@@ -333,8 +333,9 @@ async function principal() {
   if (stripe === null && CLAVE_STRIPE()) for (const l of lineas) l.fuentes.stripe = "error";
   mkdirSync(dirname(ruta), { recursive: true });
   appendFileSync(ruta, lineas.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  const s = lineas.at(-1).stock;
-  console.log(`Añadidas ${lineas.length} líneas (${dias[0]} → ${dias.at(-1)}). MRR ${s.mrr_eur} € (${s.mrr_fuente}), suscriptores ${s.suscriptores.mensual}+${s.suscriptores.anual}, perfiles válidos ${s.perfiles}, activos 7 d ${s.activos_7d}.`);
+  // Sin MRR, suscriptores, perfiles ni activos en el log: los logs de Actions
+  // de este repo son PÚBLICOS (Mikel, 2027-01-01); las cifras están en comun.
+  console.log(`Añadidas ${lineas.length} líneas (${dias[0]} → ${dias.at(-1)}) al histórico privado de comun.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
