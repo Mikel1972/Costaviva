@@ -2356,15 +2356,26 @@ páginas, los tres diccionarios de idioma (~50 KB cada uno).
   el idioma no es el español, `i18n.js` pide ahí mismo su diccionario con
   `document.write` y el nonce de la CSP (bloqueando, como antes). Página
   nueva: `es.js` e `i18n.js` seguidos, nunca `en.js`/`pt.js`
-  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (módulos,
-  después del pintado).
+  (`test/i18n.test.js`). `i18n-modulo.js` sigue importando los tres (lo usan
+  Node y las Functions de SEO); en el navegador, un `<script type="importmap">`
+  justo tras `i18n.js` (en index y tabla, tras `info-pop.js`) manda esos
+  imports (es, en, pt e `i18n.js`) a `assets/js/ya-cargado.js`, un módulo
+  vacío: los módulos no vuelven a bajarlos. Va antes de cualquier módulo o
+  `modulepreload` de la página (`test/supabase-propio.test.js`).
 - **`sw.js`:** lo que pide una página que no es el diario (Referer de nuestro
   origen) no pasa por el service worker (`deOtraPagina`).
 - Prueba: `test/navegador/arranque-sin-cdn.test.mjs` (CDN cortados: portada y
   tabla sin errores y sin pedirles nada; sin MapLibre, relieve; sin Leaflet,
   aviso; en inglés, `en.js`).
-- Pendiente: `@supabase/supabase-js` sigue viniendo de esm.sh (módulos, no
-  bloquea el pintado, pero la comprobación de la sesión lo espera).
+- **supabase-js alojado aquí (2027-01-01):** `@supabase/supabase-js` 2.121.0
+  en un solo fichero ESM, `/assets/vendor/supabase-js-2.121.0/supabase.esm.js`
+  (esbuild; licencias de cada paquete en su `LICENSE`), en vez de esm.sh (un
+  host de fuera y ~15 módulos en cascada antes de comprobar la sesión). Cada
+  página que lo importa lleva antes `<link rel="modulepreload" … integrity>`.
+  Otra versión: `bash scripts/vendor/supabase-js.sh <versión>` (carpeta
+  nueva), cambiar las importaciones, los `modulepreload` y `VERSION`/
+  `INTEGRIDAD` de `test/supabase-propio.test.js`. `sw.js` ya no guarda nada de
+  fuera (el diario sin conexión lo guarda como cualquier `/assets/`).
 
 ## Alta más corta (2026-12-10, Mikel: «sí, hazlo todo»)
 
