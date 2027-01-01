@@ -14,6 +14,7 @@ import { descripcionMareaNZ, descripcionCongelada } from "../functions/_lib/seo/
 import { paginaMareaNZ, paginaSpotNZ, tituloMareaNZ, SPOT_NZ_PROPIO } from "../functions/_lib/seo/paginas-en.js";
 import { NZ } from "../functions/_lib/seo/paginas-nz.js";
 import { conExtraMareasNZ } from "../functions/_lib/seo/mareas-nz-extra.js";
+import { MAREAS_NZ_PROPIAS } from "../functions/_lib/seo/mareas-nz-propias.js";
 import { tituloBuscador, TITULO_MAX } from "../functions/_lib/seo/base.js";
 import { SPOTS } from "../functions/prevision.js";
 import { PUEBLOS_NZ } from "../functions/_lib/nz/pueblos-nz.js";
@@ -69,13 +70,16 @@ test("ya no hay descripción congelada en NZ (la medida mareas-nz-hoy-y-manana a
 
 test("/en/tides/nz-kawakawa-bay: título nuevo, descripción sin horas (meta, og y twitter), h1 con «tide times» y las horas en la página", () => {
   const html = conExtraMareasNZ(paginaMareaNZ(KAWAKAWA, SPOTS, { spotPrev, dias }).html, KAWAKAWA, dias, "en", Date.parse("2026-12-12T00:00:00Z"));
-  assert.equal(titulo(html), "Kawakawa Bay tides: today, tomorrow & 7-day high & low tide times");
+  // Desde el 2027-01-01 Kawakawa Bay lleva título, descripción y h1 propios
+  // (mareas-nz-propias.js, test/mareas-nz-propias.test.js); el resto de
+  // /en/tides/nz-* sigue con tituloMareaNZ() y descripcionMareaNZ().
+  assert.equal(titulo(html), MAREAS_NZ_PROPIAS["nz-kawakawa-bay"].titulo);
   assert.ok(titulo(html).length <= TITULO_MAX);
-  assert.equal(desc(html), descripcionMareaNZ("Kawakawa Bay", "en"));
+  assert.equal(desc(html), MAREAS_NZ_PROPIAS["nz-kawakawa-bay"].descripcion);
   assert.equal(og(html), desc(html));
   assert.equal(tw(html), desc(html));
   assert.doesNotMatch(desc(html), SIN_HORAS);
-  assert.equal(h1(html), "Kawakawa Bay tide times today and tomorrow");
+  assert.equal(h1(html), "Kawakawa Bay tide times today");
   for (const h of ["09:12", "15:20", "10:01"]) assert.match(html, new RegExp(h), `la hora ${h} sigue en la página`);
   // Cada promesa de la descripción está en la página.
   const t = texto(html);

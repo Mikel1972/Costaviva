@@ -30,6 +30,7 @@ import { ATRIBUCION_LINZ, AVISO_LINZ, URL_LICENCIA_LINZ } from "../nz/mareas-lin
 import { ATRIBUCION_DOC, URL_DOC_RESERVAS, sinPesca } from "../nz/reservas-doc.js";
 import { slugEspecie } from "./datos.js";
 import { descripcionMareaNZ } from "./descripcion-mareas.js";
+import { mareaNZPropia, bloqueHoyNZ, textoMareaNZPropia } from "./mareas-nz-propias.js";
 
 export const ZONA_NZ = "Pacific/Auckland";
 const ORG_LD = { "@type": "Organization", name: "Costaviva", url: `${DOMINIO}/`, logo: `${DOMINIO}/assets/iconos/icono-512.png` };
@@ -267,6 +268,9 @@ export function paginaSpotNZ(spot, todos, d) {
     migasJsonLd(migas),
   ];
   const cercanos = cercanosNZ(todos, spot, 6);
+  // Pueblos con página de mareas (sin spot) a menos de 25 km (2027-01-01:
+  // Manukau Heads → Clarks Beach).
+  const pueblosCerca = PUEBLOS_NZ.map((p) => ({ ...p, km: distanciaKm(spot, p) })).filter((p) => p.km <= 25).sort((a, b) => a.km - b.km);
   const cuerpo = `${migasHtml(migas, "en")}
 <h1>Fishing at ${esc(spot.nombre)}</h1>
 <p class="intro">${esc(intro)}</p>
@@ -282,6 +286,7 @@ ${bloqueNormativa(spot.region)}
 ${ctaNZ(`Fish smarter at ${spot.nombre}`, "seo-nz-spots")}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Nearby spots</h2>
 <ul class="cercanos">${cercanos.map((s) => `<li><a href="/en/spots/${esc(s.slug)}">${esc(s.nombre)}</a> <span class="nota">${kmTexto(s.km)} km</span> · <a href="/en/tides/${esc(s.slug)}">tides</a></li>`).join("")}</ul>
+${pueblosCerca.length ? `<p>Tide times nearby: ${pueblosCerca.map((p) => `<a href="/en/tides/${esc(p.slug)}">${esc(p.nombre)} tides</a> <span class="nota">${kmTexto(p.km)} km</span>`).join(" · ")}</p>` : ""}
 ${zona ? `<p><a href="/en/spots/region/${esc(zona.slug)}">All spots in ${esc(zona.nombre)} →</a></p>` : ""}
 </section>`;
   return { titulo, html: documentoEn({ titulo, descripcion, ruta, cuerpo, ld, imagenAlt: `Fishing at ${spot.nombre} with Costaviva`, alternos: ALTERNOS_NZ_EN }) };
@@ -423,8 +428,11 @@ export function paginaMareaNZ(spot, todos, d) {
   // Título: tituloMareaNZ(). Descripción sin horas ni valores (2026-12-12,
   // fin de mareas-nz-hoy-y-manana): descripcionMareaNZ() de
   // descripcion-mareas.js. Las horas siguen en la página.
-  const titulo = tituloMareaNZ(spot.nombre);
-  const descripcion = descripcionMareaNZ(spot.nombre, "en", { pueblo: spot.pueblo });
+  // Kawakawa Bay y Clarks Beach (2027-01-01): título, descripción, h1 y
+  // texto propios (mareas-nz-propias.js, medida mareas-nz-kawakawa-clarks).
+  const propia = mareaNZPropia(spot.slug);
+  const titulo = propia ? `${propia.titulo} | Costaviva` : tituloMareaNZ(spot.nombre);
+  const descripcion = propia?.descripcion || descripcionMareaNZ(spot.nombre, "en", { pueblo: spot.pueblo });
   const migas = [{ nombre: "Tides", ruta: "/en/tides" }, ...(zona ? [{ nombre: zona.nombre, ruta: `/en/tides/region/${zona.slug}` }] : []), { nombre: spot.nombre, ruta: rutaIdioma(ruta, "en") }];
   const ld = [
     { "@context": "https://schema.org", "@type": "Place", name: spot.nombre, geo: { "@type": "GeoCoordinates", latitude: spot.lat, longitude: spot.lon }, url: `${DOMINIO}${rutaIdioma(ruta, "en")}` },
@@ -438,9 +446,11 @@ ${dias.map((e) => `<tr${e.pasada ? ' class="nota"' : ""}><td>${e.dia === "today"
     : `<p class="nota">Tide times are not available for this spot right now.</p>`;
   const filas = (spotPrev?.bloques || []).map((x) => `<tr><td>${esc(x.hora)}</td><td>${x.altura?.[0]}–${x.altura?.[1]} m</td><td>${x.viento ?? "–"} km/h ${esc(x.dirViento ?? "")}</td><td>${x.tempAgua != null ? `${x.tempAgua} °C` : "–"}</td></tr>`).join("");
   const cercanos = cercanosMareaNZ(todos, spot, 6);
+  const sobre = propia ? textoMareaNZPropia(spot, propia, cercanosMareaNZ(todos, spot, 40)) : "";
   const cuerpo = `${migasHtml(migas, "en")}
-<h1>${esc(spot.nombre)} tide times today and tomorrow</h1>
+<h1>${esc(propia?.h1 || `${spot.nombre} tide times today and tomorrow`)}</h1>
 ${spot.pueblo ? `<p class="intro">High and low tides at ${esc(spot.nombre)} from the official LINZ predictions for ${esc(spot.puerto_linz.nombre)}, the tide port at ${esc(spot.nombre)} itself.</p>` : ""}
+${propia ? bloqueHoyNZ(spot.nombre, dias) : ""}
 ${m ? `<section class="tarjeta hoy" aria-labelledby="t-ahora"><h2 id="t-ahora">Tide now</h2>
 <div class="datos"><div class="dato"><span class="dato-etq">Now</span><span class="dato-val">${esc(String(m.altura))} m ${m.tendencia === "subiendo" ? "▲ rising" : m.tendencia === "bajando" ? "▼ falling" : ""}</span></div>
 ${pleamar ? `<div class="dato"><span class="dato-etq">Next high tide</span><span class="dato-val">${esc(textoEvento(pleamar))}</span></div>` : ""}
@@ -453,6 +463,7 @@ ${filas ? `<section aria-labelledby="t-prev"><h2 id="t-prev">Waves and wind for 
 <div class="tabla-env"><table><thead><tr><th scope="col">Time</th><th scope="col">Waves</th><th scope="col">Wind</th><th scope="col">Water</th></tr></thead><tbody>${filas}</tbody></table></div>
 <p class="nota">Marine weather: MET Norway (CC BY 4.0) and Generated using E.U. Copernicus Marine Service Information. Model forecast, offshore values may differ at the shore.</p></section>` : ""}
 ${ctaNZ(spot.pueblo ? undefined : `Plan your fishing at ${spot.nombre}: hour-by-hour fishing index`, "seo-nz-tides")}
+${sobre}
 <section aria-labelledby="t-cerca"><h2 id="t-cerca">Tides at nearby spots</h2>
 <ul class="chips">${cercanos.map((s) => `<li><a href="/en/tides/${esc(s.slug)}">${esc(s.nombre)} tides</a> <span class="nota">${kmTexto(s.km)} km</span></li>`).join("")}</ul>
 ${zona ? `<p><a href="/en/tides/region/${esc(zona.slug)}">All tides in ${esc(zona.nombre)} →</a></p>` : ""}</section>
