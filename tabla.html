@@ -56,6 +56,7 @@
   .boton:disabled { opacity: 0.55; cursor: default; }
   .aviso { background: var(--aviso-fondo); border: 1px solid var(--aviso-borde); color: var(--aviso-texto); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
   .aviso[hidden] { display: none; }
+  #btnVoyAPor[hidden] { display: none; }
   .aviso .controles { margin: 8px 0 0; }
   .seccion-titulo { font-family: var(--f-titulo); font-size: 13px; margin: 14px 0 6px; color: var(--tinta-2); }
 
@@ -316,6 +317,8 @@
     <button type="button" class="boton" id="btnVariables" data-i18n="tabla.variables_btn">⚙️ Variables</button>
     <button type="button" class="boton principal" id="btnAnadir" data-i18n="tabla.anadir_btn">+ Añadir punto</button>
   </div>
+  <!-- «Hoy voy a por…» (2027-01-01): empezar por el pez (assets/js/voy-a-por-vista.js). -->
+  <div class="controles"><button type="button" class="boton principal" id="btnVoyAPor" hidden data-i18n="voyapor.boton">🎯 Hoy voy a por…</button></div>
 
   <div class="aviso" id="avisoZona" hidden>
     <span data-i18n="tabla.sin_ubicacion">No sabemos dónde estás. Elige tu zona para ver los sitios cercanos:</span>
@@ -513,6 +516,15 @@ import("/assets/js/bienvenida.js").then((m) => m.iniciarBienvenida({
 </script>
 <script src="/assets/js/vista-inicio.js"></script>
 <script type="module" src="/assets/js/buzon.js"></script>
+<script type="module">
+// «Hoy voy a por…» (2027-01-01): la zona es la guardada de la tabla
+// (cv-tabla-centro); se vuelve a mirar al cambiarla.
+import { montarVoyAPor } from "/assets/js/voy-a-por-vista.js";
+import { leerCentro, CLAVE_CENTRO } from "/assets/js/hoy-zona.js";
+const centro = () => { try { return leerCentro(localStorage.getItem(CLAVE_CENTRO)); } catch { return null; } };
+const vap = montarVoyAPor({ boton: document.getElementById("btnVoyAPor"), centro });
+setInterval(() => vap?.actualizar(), 5000);
+</script>
 <!-- Aviso de temporal al entrar: quitado el 2026-12-24 (Mikel: «Tienes que quitar el aviso de temporal»). -->
 </body>
 </html>

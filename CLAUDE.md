@@ -6,6 +6,39 @@ Si algo de aquí queda desactualizado, corrígelo en el momento en que lo
 detectes, no lo dejes para luego.
 
 
+## Capturas por voz y «Hoy voy a por…» (2027-01-01, Mikel: «Haz todo»)
+
+- **🎙 Dictar capturas por voz** (diario, bajo «➕ Añadir captura» de cada
+  entrada): Web Speech API del navegador (`SpeechRecognition` /
+  `webkitSpeechRecognition`, idioma `I18n.locale()`), **sin IA, sin API de
+  pago, sin subir audio**. Sin reconocimiento en el navegador, el botón no
+  sale. `assets/js/voz-capturas.js` (puro) convierte «dos sargos y una lubina
+  de 45», «tres txitxarros», «25 cabrillas devueltas», «una lubina de 2
+  kilos» en líneas con el catálogo del desplegable (`catalogoEspecies`: todos
+  los nombres de especies.json, científico, comunidad; «tx» se lee «ch»;
+  nombres sin «legítimo/vulgar/arrunta/European/Atlantic»; desempate por las
+  especies del spot) y los sinónimos **verificados** de `sinonimos_especie`.
+  Números en palabra es/pt/en (uno..veinte, «treinta y dos», «un par de»,
+  «media docena»), plurales (-s, -es, -ces, -ak) y lo no entendido se dice.
+  Tarjeta con +/- por especie; se guarda como a mano: una fila de `capturas`
+  por pez (`talla_medida`/`peso_medido` = false si se dijo la medida) y las
+  devueltas como su recuento (`Devueltas.filaDevuelta`). Hora = ahora solo si
+  la jornada está en curso hoy. Tests: `test/voz-capturas.test.js`,
+  `test/navegador/diario-voz.test.mjs` (`CAPTURAS_VOZ=<carpeta>`).
+- **🎯 Hoy voy a por…** (botón en el mapa bajo la píldora de modalidad y en
+  /tabla): rejilla con las ≤ 10 especies de temporada sin veda en la región
+  del centro del mapa (o `cv-tabla-centro` en la tabla), en el orden de
+  especies.json, y «Ver todas» del país. Al elegir una: **una llamada a
+  `/hoy-especie?spot=&especie=` por cada uno de los 6 spots más cercanos**
+  (≤ 60 km; la misma cuenta que la ficha, caché de 30 min en el edge; nada de
+  modelo nuevo), ordenados por la nota de su mejor hora de hoy; cebos
+  (`cebosParaRegion`), técnicas habituales (objetivo-tecnica.json, al revés),
+  talla mínima de la zona y veda. Solo España y Portugal (el botón se oculta
+  en NZ/Florida). `/hoy-especie` no recibe la modalidad: la nota es la de
+  costa. Lógica pura `assets/js/voy-a-por.js`, hoja `voy-a-por-vista.js`.
+  Tests: `test/voy-a-por.test.js`, `test/navegador/voy-a-por.test.mjs`
+  (`CAPTURAS_VOY_A_POR=<carpeta>`).
+
 ## Vigía del alta: un alta de prueba cada día por cada entrada (2026-12-31, Mikel: «un agente que, todos los días, intente un alta por cada uno de los sitios posibles»)
 
 El 19/12 el alta se rompió sin avisar: días con 0 altas mientras /empieza
