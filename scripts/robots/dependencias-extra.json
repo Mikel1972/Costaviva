@@ -1,0 +1,29 @@
+{
+  "_nota": "Enlaces entre robots que scripts/robots/mapa.mjs no ve en los ficheros del repo (tablas de Supabase, carpetas del Storage subidas sin prefijo, o un robot que ejecuta el cálculo de una Function). Cada uno con su motivo. «de» deja el dato y «a» lo usa. Si un robot deja de escribir o leer eso, se quita la entrada.",
+  "dependencias": [
+    { "de": "camaras-salud.yml", "a": "robot-camaras-caidas.yml", "via": "tabla:camara_estado", "motivo": "camaras-salud escribe el estado de cada webcam en camara_estado y el robot de cámaras caídas lo lee para avisar" },
+    { "de": "camaras-salud.yml", "a": "vigia-frescura.yml", "via": "tabla:camara_estado", "motivo": "el vigía de frescura mira la fecha de la última fila de camara_estado" },
+    { "de": "camaras-salud.yml", "a": "prevision-precalculada.yml", "via": "tabla:camara_estado", "motivo": "precalcular.mjs ejecuta calcularPrevisionEs de functions/prevision.js, que lee camara_estado para saber qué cámaras sirven" },
+    { "de": "presion-historico.yml", "a": "vigia-frescura.yml", "via": "tabla:presion_historico", "motivo": "presion-historico llama a /registrar-presion, que escribe presion_historico y coeficiente_marea_actual; el vigía de frescura mira las dos" },
+    { "de": "presion-historico.yml", "a": "prevision-precalculada.yml", "via": "tabla:presion_historico", "motivo": "la previsión precalculada usa la tendencia de la presión y el coeficiente de marea que deja /registrar-presion" },
+    { "de": "euskalmet-rios.yml", "a": "vigia-frescura.yml", "via": "tabla:euskalmet_rios", "motivo": "euskalmet-rios escribe euskalmet_rios (por /actualizar-euskalmet-rios) y el vigía de frescura la vigila" },
+    { "de": "euskalmet-rios.yml", "a": "prevision-precalculada.yml", "via": "tabla:euskalmet_rios", "motivo": "functions/prevision.js lee la lluvia y los ríos de euskalmet_rios para la turbidez" },
+    { "de": "turbidez.yml", "a": "vigia-frescura.yml", "via": "tabla:turbidez_historico", "motivo": "turbidez escribe turbidez_historico y el vigía de frescura la vigila" },
+    { "de": "turbidez.yml", "a": "series-spots.yml", "via": "tabla:turbidez_historico", "motivo": "scripts/series/actualizar.mjs mete la turbidez histórica en la serie de cada spot" },
+    { "de": "turbidez.yml", "a": "simulaciones.yml", "via": "tabla:turbidez_historico", "motivo": "las simulaciones de claridad entrenan con turbidez_historico" },
+    { "de": "esfuerzo-gfw.yml", "a": "vigia-frescura.yml", "via": "tabla:gfw_esfuerzo", "motivo": "esfuerzo-gfw escribe gfw_esfuerzo y el vigía de frescura la vigila" },
+    { "de": "flota-ais.yml", "a": "vigia-frescura.yml", "via": "tabla:flota_zonas", "motivo": "flota-ais escribe flota_zonas y el vigía de frescura la vigila (así se vio su racha en rojo del 30/12)" },
+    { "de": "lonjas-galicia.yml", "a": "vigia-frescura.yml", "via": "tabla:lonja_ventas", "motivo": "lonjas-galicia escribe lonja_ventas y el vigía de frescura la vigila" },
+    { "de": "espuma-camaras.yml", "a": "vigia-frescura.yml", "via": "tabla:oleaje_camara_lecturas", "motivo": "espuma-camaras escribe oleaje_camara_lecturas y el vigía de frescura la vigila" },
+    { "de": "espuma-camaras.yml", "a": "aprender-ola-rompiente.yml", "via": "tabla:oleaje_camara_lecturas", "motivo": "scripts/oleaje-reglas/aprender.mjs aprende de las lecturas y etiquetas de oleaje por cámara (oleaje_camara_lecturas, oleaje_etiquetas)" },
+    { "de": "espuma-camaras.yml", "a": "prevision-precalculada.yml", "via": "tabla:oleaje_camara_lecturas", "motivo": "functions/prevision.js usa la última lectura de oleaje por cámara y los coeficientes (*-datos.js) que deja espuma-camaras" },
+    { "de": "aprender-ola-rompiente.yml", "a": "prevision-precalculada.yml", "via": "functions/_lib/ola-rompiente-datos.js", "motivo": "precalcular.mjs importa functions/prevision.js, que usa el modelo de ola rompiente que reaprende este robot" },
+    { "de": "fuentes-gratuitas.yml", "a": "prevision-precalculada.yml", "via": "functions/_lib/periodo-boyas-datos.js", "motivo": "functions/prevision.js usa el periodo de las boyas reaprendido en fuentes-gratuitas" },
+    { "de": "fuentes-gratuitas.yml", "a": "simulaciones.yml", "via": "storage:fuentes-gratuitas/mar/spots.json", "motivo": "fuentes-gratuitas sube mar/spots.json (se sube sin prefijo) y simular.mjs lo baja para el agua y el oleaje de cada spot" },
+    { "de": "fuentes-gratuitas.yml", "a": "aprendizaje-semanal.yml", "via": "storage:fuentes-gratuitas/capas/historico", "motivo": "fuentes-gratuitas sube capas/historico (sin prefijo) y el aprendizaje semanal lo usa" },
+    { "de": "fuentes-gratuitas.yml", "a": "matriz-momentos.yml", "via": "storage:fuentes-gratuitas/capas/historico", "motivo": "la matriz de momentos rellena el mar de cada momento con capas/historico" },
+    { "de": "fuentes-gratuitas.yml", "a": "predicciones-indice.yml", "via": "storage:fuentes-gratuitas/capas/historico", "motivo": "las predicciones del índice usan capas/historico" },
+    { "de": "corrientes-radar.yml", "a": "matriz-momentos.yml", "via": "storage:fuentes-gratuitas/corrientes-radar", "motivo": "corrientes-radar sube corrientes-radar/<red>/<día>.json (sin prefijo) y matriz.mjs lo lee para la corriente de cada momento" },
+    { "de": "corrientes-radar.yml", "a": "predicciones-indice.yml", "via": "storage:fuentes-gratuitas/corrientes-radar", "motivo": "las predicciones del índice usan la corriente medida por radar HF" }
+  ]
+}
