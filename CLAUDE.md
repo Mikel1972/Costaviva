@@ -460,7 +460,7 @@ la visita, el clic y los pasos ya se cuentan con la campaña sin SQL nuevo.
   (`CAPTURA_EMPIEZA_REEL`, `CAPTURA_EMPIEZA_REEL_ENTERA`, `CAPTURA_EMPIEZA_ALTA`,
   `CAPTURA_EMPIEZA_ALTA_APP`, `CAPTURA_EMPIEZA_BIO`, `CAPTURA_DSF`) y
   `test/navegador/embudo-alta.test.mjs` (Google y email desde /empieza).
-## Email «Crecemos contigo» (2027-01, envío único a mano; Mikel 1/1/2027)
+## Email «Costaviva 2027» (2027-01, envío único a mano; Mikel 1/1/2027)
 
 `functions/_lib/novedades-2027.js` + `functions/novedades-2027-envio.js` +
 `.github/workflows/novedades-2027-envio.yml` (contar → enviar escribiendo
@@ -469,8 +469,10 @@ Desde `REMITENTE_PERSONAL`, es/en/pt, baja en un clic (la misma de las
 novedades, `/baja-novedades`, List-Unsubscribe). A quién: TODAS las cuentas
 con el email confirmado (gratis, prueba y Premium), con las exclusiones de
 las novedades y además `app_metadata.email_fundador_2027`; se apunta
-`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** («Crecemos
-contigo: cada vez somos más…», «Con tu cuenta gratis tienes: …» y la lista
+`app_metadata.novedades["2027-01"]`. Dos versiones: **gratis** (asunto «¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya
+está aquí», entrada «Este año va a ser tu mejor año de pesca…», competir con
+tus amigos con las escamas y cierre «Reta a tus amigos: crea tu grupo…» con
+botón a /grupos), «Con tu cuenta gratis tienes: …» y la lista
 Premium) y **premium** (solo Premium, gracias; nunca «gratis»). Solo salen
 los bloques que están en producción al enviar (`queHay`: ficheros
 `voz-capturas.js` y `voy-a-por-vista.js` en la web, tabla

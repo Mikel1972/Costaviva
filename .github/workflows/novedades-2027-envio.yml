@@ -1,6 +1,6 @@
-name: Novedades 2027 «Crecemos contigo» — envío único
+name: Novedades 2027 «Costaviva 2027» — envío único
 
-# Envío ÚNICO del email «Crecemos contigo» (ID 2027-01, Mikel 1/1/2027) a
+# Envío ÚNICO del email «Costaviva 2027» (ID 2027-01, Mikel 1/1/2027) a
 # TODAS las cuentas con el email confirmado (gratis, prueba y Premium; a
 # quien paga, la versión Premium). SOLO a mano: nunca un cron, nunca al hacer
 # push. Sin IA ni API de pago: llama a /novedades-2027-envio (Resend, desde

@@ -1,5 +1,5 @@
 // functions/novedades-2027-envio.js
-// Envío ÚNICO del email «Crecemos contigo» (ID 2027-01; textos y a quién en
+// Envío ÚNICO del email «Costaviva 2027» (ID 2027-01; textos y a quién en
 // _lib/novedades-2027.js). NUNCA lo llama un cron: solo el workflow manual
 // .github/workflows/novedades-2027-envio.yml (workflow_dispatch), con
 // X-Cron-Secret.

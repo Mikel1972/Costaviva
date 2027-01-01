@@ -1,4 +1,4 @@
-// Email «Crecemos contigo» (2027-01): a quién (todas las cuentas con email
+// Email «Costaviva 2027» (2027-01): a quién (todas las cuentas con email
 // confirmado, sin fundadores), dos versiones (gratis / premium), solo lo que
 // está en producción, palabras prohibidas por Mikel y el endpoint por lotes.
 import { test } from "node:test";
@@ -35,17 +35,25 @@ test("a quién: todas las cuentas con email confirmado; sin bajas, borradas, pau
   assert.deepEqual(l.map((u) => [u.id, u.tipo, u.idioma]), [[uid(1), "gratis", "es"], [uid(2), "premium", "pt"], [uid(3), "gratis", "es"]]);
 });
 
-test("gratis (es): «Crecemos contigo», costa/barco/submarina, «Con tu cuenta gratis tienes» y Premium de Mikel", () => {
+test("gratis (es): reto «¿Eres de los que pescan de verdad?», costa/barco/submarina, «Con tu cuenta gratis tienes» y Premium de Mikel", () => {
   const e = email2027({ idioma: "es", tipo: "gratis", hay: TODO, baja: BAJA });
-  assert.equal(e.asunto, "Crecemos contigo: el 2027 llega con muchas más funcionalidades 🎣");
+  assert.equal(e.asunto, "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí");
   const t = textoDesdeLineas(e.lineas);
-  assert.match(t, /^Hola:\n\nCrecemos contigo: cada vez somos más, y Costaviva tiene muchas más funcionalidades, para costa, barco y pesca submarina\./);
+  assert.match(t, /^Hola:\n\nEste año va a ser tu mejor año de pesca\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, y ahora puedes competir con tus amigos cada mes con las escamas\./);
   assert.match(t, /Con tu cuenta gratis tienes/);
   for (const x of [/diario de pesca/, /por voz/, /Grupos con tus amigos/, /muro de tus amigos/, /Escamas y ranking/, /índice de pesca y la ventana de actividad de tu spot/, /«Hoy voy a por…»/]) assert.match(t, x);
-  assert.match(t, /Premium: más potente y especializado, para quien pesca de verdad/);
+  assert.match(t, /Premium, para quien pesca de verdad: más potente y especializado/);
   assert.match(t, /https:\/\/costaviva\.org\/suscripcion/);
+  assert.match(t, /Reta a tus amigos: crea tu grupo y a ver quién suma más escamas este mes\.\n👉 Crear mi grupo: https:\/\/costaviva\.org\/grupos/);
   assert.match(t, /Mikel — Costaviva/);
   assert.equal(e.cabeceras["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+});
+
+test("sin escamas en producción, el reto es de grupos y la entrada no las nombra", () => {
+  const t = textoDesdeLineas(email2027({ idioma: "es", tipo: "gratis", hay: NADA, baja: BAJA }).lineas);
+  assert.match(t, /pesca submarina\.\n/);
+  assert.doesNotMatch(t, /escamas/i);
+  assert.match(t, /Reta a tus amigos: crea tu grupo y a ver quién pesca más este mes\./);
 });
 
 test("solo lo que está en producción: sin voz, muro, «Hoy voy a por…», escamas ni spot, no se nombran", () => {
@@ -64,7 +72,8 @@ test("Premium: nunca dice que algo sea gratis; gracias y lo suyo", () => {
     assert.doesNotMatch(`${e.asunto}\n${e.previa}\n${cuerpo}`, /gratis|grátis|\bfree\b/i, idioma);
   }
   const t = textoDesdeLineas(email2027({ idioma: "es", tipo: "premium", hay: TODO, baja: BAJA }).lineas);
-  assert.match(t, /Crecemos contigo: cada vez somos más, y empezamos 2027 con mejoras en tu Premium/);
+  assert.match(t, /Este año va a ser tu mejor año de pesca\. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium, y ahora puedes competir con tus amigos cada mes con las escamas\./);
+  assert.match(t, /Reta a tus amigos/);
   assert.match(t, /Gracias por apoyar Costaviva/);
 });
 
@@ -110,8 +119,9 @@ test("endpoint: contar no envía y dice qué bloques salen; enviar por lotes, de
   assert.equal(e.cuerpo.quedan, 0);
   assert.equal(enviados[0].from, REMITENTE_PERSONAL);
   assert.equal(enviados[0].campana, "novedades-2027-01");
-  assert.match(enviados[0].subject, /un Premium aún más completo/); // uid(1) paga
-  assert.match(enviados[1].subject, /muchas más funcionalidades/);
+  assert.match(enviados[0].subject, /¿Eres de los que pescan de verdad\?/);
+  assert.match(enviados[0].text, /mejoras en tu Premium/); // uid(1) paga
+  assert.match(enviados[1].text, /Con tu cuenta gratis tienes/);
   assert.ok(enviados[0].headers["List-Unsubscribe"]);
   assert.equal(a.llamadas.filter((x) => x.metodo === "PUT").length, 3);
   assert.doesNotMatch(JSON.stringify(e.cuerpo), /@/);

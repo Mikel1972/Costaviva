@@ -1,5 +1,5 @@
 // functions/_lib/novedades-2027.js
-// Email «Crecemos contigo» (ID 2027-01; Mikel, 1/1/2027: nuevo plan gratis y
+// Email «Costaviva 2027» (ID 2027-01; Mikel, 1/1/2027: nuevo plan gratis y
 // lanzamiento el domingo 3/1). Envío ÚNICO y a mano
 // (.github/workflows/novedades-2027-envio.yml: contar → enviar). Lógica pura:
 // a quién, textos es/en/pt y qué bloques salen. La red va en
@@ -61,10 +61,12 @@ export function elegir2027({ usuarios = [], perfiles = [], suscripciones = [], a
 
 const T = {
   es: {
-    asunto: { gratis: "Crecemos contigo: el 2027 llega con muchas más funcionalidades 🎣", premium: "Crecemos contigo: el 2027 llega con un Premium aún más completo 🎣" },
+    asunto: { gratis: "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí", premium: "¿Eres de los que pescan de verdad? 🎣 Costaviva 2027 ya está aquí" },
     previa: { gratis: "Diario, grupos con tus amigos, escamas y el índice de pesca en tu spot, con tu cuenta gratis.", premium: "Más herramientas para quien pesca de verdad, en costa, barco y pesca submarina." },
     hola: "Hola:",
-    intro: { gratis: "Crecemos contigo: cada vez somos más, y Costaviva tiene muchas más funcionalidades, para costa, barco y pesca submarina.", premium: "Crecemos contigo: cada vez somos más, y empezamos 2027 con mejoras en tu Premium, para costa, barco y pesca submarina. Gracias por apoyar Costaviva desde el principio." },
+    intro: { gratis: "Este año va a ser tu mejor año de pesca. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina", premium: "Este año va a ser tu mejor año de pesca. Costaviva 2027 es más completa que nunca, para costa, barco y pesca submarina, con mejoras en tu Premium" },
+    introEscamas: ", y ahora puedes competir con tus amigos cada mes con las escamas.",
+    gracias: "Gracias por apoyar Costaviva desde el principio.",
     tituloGratis: "# 🎁 Con tu cuenta gratis tienes",
     gratis: {
       base: "- El mapa, las mareas y las condiciones del mar (ola, viento, temperatura del agua), el índice de mar, el radar y los rayos.",
@@ -76,7 +78,7 @@ const T = {
       spot: "- 📍 El índice de pesca y la ventana de actividad de tu spot, hoy y mañana.",
       voyAPor: "- 🎯 «Hoy voy a por…»: eliges el pez y te decimos el mejor spot de hoy.",
     },
-    tituloPremium: { gratis: "# ⭐ Premium: más potente y especializado, para quien pesca de verdad", premium: "# ⭐ Tu Premium: más potente y especializado, para quien pesca de verdad" },
+    tituloPremium: { gratis: "# ⭐ Premium, para quien pesca de verdad: más potente y especializado", premium: "# ⭐ Tu Premium, para quien pesca de verdad: más potente y especializado" },
     premium: {
       spots: "- El índice de pesca y la ventana de actividad por horas en todos los spots y en tus ubicaciones.",
       voyAPor: "- 🎯 «Hoy voy a por…» completo: todos los spots cercanos con su mejor hora, cebos y técnica.",
@@ -87,6 +89,8 @@ const T = {
     novedadesPremium: "# 🆕 Y además, en tu cuenta",
     boton: "Abrir Costaviva",
     planes: "Ver Premium",
+    reto: { escamas: "Reta a tus amigos: crea tu grupo y a ver quién suma más escamas este mes.", grupos: "Reta a tus amigos: crea tu grupo y a ver quién pesca más este mes." },
+    botonReto: "Crear mi grupo",
     opinion: "¿Qué te gustaría que tuviera Costaviva? Responde a este email; lo leo yo.",
     adios: "¡Buena pesca!",
     firma: "Mikel — Costaviva",
@@ -94,10 +98,12 @@ const T = {
     baja: "Darme de baja de las novedades",
   },
   en: {
-    asunto: { gratis: "Growing with you: 2027 arrives with many more features 🎣", premium: "Growing with you: 2027 arrives with an even more complete Premium 🎣" },
+    asunto: { gratis: "Are you one of those who really fish? 🎣 Costaviva 2027 is here", premium: "Are you one of those who really fish? 🎣 Costaviva 2027 is here" },
     previa: { gratis: "Fishing log, groups with your friends, scales and the fishing index for your spot, with your free account.", premium: "More tools for people who really fish, from the shore, by boat and spearfishing." },
     hola: "Hi,",
-    intro: { gratis: "Growing with you: there are more of us every day, and Costaviva has many more features, for shore, boat and spearfishing.", premium: "Growing with you: there are more of us every day, and we're starting 2027 with improvements to your Premium, for shore, boat and spearfishing. Thank you for backing Costaviva from the start." },
+    intro: { gratis: "This is going to be your best fishing year. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing", premium: "This is going to be your best fishing year. Costaviva 2027 is more complete than ever, for shore, boat and spearfishing, with improvements to your Premium" },
+    introEscamas: ", and now you can compete with your friends every month with scales.",
+    gracias: "Thank you for backing Costaviva from the start.",
     tituloGratis: "# 🎁 With your free account you have",
     gratis: {
       base: "- The map, tides and sea conditions (swell, wind, water temperature), the sea index, radar and lightning.",
@@ -109,7 +115,7 @@ const T = {
       spot: "- 📍 The fishing index and activity window for your spot, today and tomorrow.",
       voyAPor: "- 🎯 “Today I'm after…”: pick the fish and we'll tell you today's best spot.",
     },
-    tituloPremium: { gratis: "# ⭐ Premium: more powerful and specialised, for people who really fish", premium: "# ⭐ Your Premium: more powerful and specialised, for people who really fish" },
+    tituloPremium: { gratis: "# ⭐ Premium, for people who really fish: more powerful and specialised", premium: "# ⭐ Your Premium, for people who really fish: more powerful and specialised" },
     premium: {
       spots: "- The hourly fishing index and activity window for every spot and for your own locations.",
       voyAPor: "- 🎯 The full “Today I'm after…”: every nearby spot with its best hour, baits and technique.",
@@ -120,6 +126,8 @@ const T = {
     novedadesPremium: "# 🆕 Also in your account",
     boton: "Open Costaviva",
     planes: "See Premium",
+    reto: { escamas: "Challenge your friends: create your group and see who earns the most scales this month.", grupos: "Challenge your friends: create your group and see who catches the most this month." },
+    botonReto: "Create my group",
     opinion: "What would you like Costaviva to have? Reply to this email; I read them myself.",
     adios: "Tight lines!",
     firma: "Mikel — Costaviva",
@@ -127,10 +135,12 @@ const T = {
     baja: "Unsubscribe from news emails",
   },
   pt: {
-    asunto: { gratis: "Crescemos consigo: 2027 chega com muitas mais funcionalidades 🎣", premium: "Crescemos consigo: 2027 chega com um Premium ainda mais completo 🎣" },
+    asunto: { gratis: "É dos que pescam a sério? 🎣 A Costaviva 2027 já chegou", premium: "É dos que pescam a sério? 🎣 A Costaviva 2027 já chegou" },
     previa: { gratis: "Diário, grupos com os seus amigos, escamas e o índice de pesca no seu pesqueiro, com a sua conta grátis.", premium: "Mais ferramentas para quem pesca a sério, na costa, de barco e na pesca submarina." },
     hola: "Olá,",
-    intro: { gratis: "Crescemos consigo: somos cada vez mais, e a Costaviva tem muitas mais funcionalidades, para costa, barco e pesca submarina.", premium: "Crescemos consigo: somos cada vez mais, e começamos 2027 com melhorias no seu Premium, para costa, barco e pesca submarina. Obrigado por apoiar a Costaviva desde o início." },
+    intro: { gratis: "Este vai ser o seu melhor ano de pesca. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina", premium: "Este vai ser o seu melhor ano de pesca. A Costaviva 2027 está mais completa do que nunca, para costa, barco e pesca submarina, com melhorias no seu Premium" },
+    introEscamas: ", e agora pode competir com os seus amigos todos os meses com as escamas.",
+    gracias: "Obrigado por apoiar a Costaviva desde o início.",
     tituloGratis: "# 🎁 Com a sua conta grátis tem",
     gratis: {
       base: "- O mapa, as marés e as condições do mar (onda, vento, temperatura da água), o índice de mar, o radar e as trovoadas.",
@@ -142,7 +152,7 @@ const T = {
       spot: "- 📍 O índice de pesca e a janela de atividade do seu pesqueiro, hoje e amanhã.",
       voyAPor: "- 🎯 «Hoje vou ao…»: escolhe o peixe e dizemos-lhe o melhor pesqueiro de hoje.",
     },
-    tituloPremium: { gratis: "# ⭐ Premium: mais potente e especializado, para quem pesca a sério", premium: "# ⭐ O seu Premium: mais potente e especializado, para quem pesca a sério" },
+    tituloPremium: { gratis: "# ⭐ Premium, para quem pesca a sério: mais potente e especializado", premium: "# ⭐ O seu Premium, para quem pesca a sério: mais potente e especializado" },
     premium: {
       spots: "- O índice de pesca e a janela de atividade por horas em todos os pesqueiros e nas suas localizações.",
       voyAPor: "- 🎯 «Hoje vou ao…» completo: todos os pesqueiros próximos com a melhor hora, iscos e técnica.",
@@ -153,6 +163,8 @@ const T = {
     novedadesPremium: "# 🆕 E ainda, na sua conta",
     boton: "Abrir a Costaviva",
     planes: "Ver o Premium",
+    reto: { escamas: "Desafie os seus amigos: crie o seu grupo e veja quem soma mais escamas este mês.", grupos: "Desafie os seus amigos: crie o seu grupo e veja quem pesca mais este mês." },
+    botonReto: "Criar o meu grupo",
     opinion: "O que gostaria que a Costaviva tivesse? Responda a este email; sou eu que leio.",
     adios: "Boas pescarias!",
     firma: "Mikel — Costaviva",
@@ -194,10 +206,16 @@ export function email2027({ idioma = "es", tipo = "gratis", hay = {}, baja }) {
         "",
         `👉 ${t.boton}: ${ORIGEN}/`,
       ];
+  // Reto y pertenencia (Mikel, 1/1/2027): «tu mejor año de pesca», competir
+  // con tus amigos con las escamas (si están en producción) y cerrar con el
+  // reto de crear tu grupo.
+  const intro = t.intro[v] + (hay.escamas ? t.introEscamas : ".") + (v === "premium" ? ` ${t.gracias}` : "");
+  const reto = ["", t.reto[hay.escamas ? "escamas" : "grupos"], `👉 ${t.botonReto}: ${ORIGEN}/grupos`];
   const lineas = [
     t.hola, "",
-    t.intro[v], "",
-    ...cuerpo, "",
+    intro, "",
+    ...cuerpo,
+    ...reto, "",
     t.opinion, "",
     t.adios,
     t.firma,
