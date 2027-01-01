@@ -40,18 +40,18 @@ jobs:
     env:
       KPIS_DIR: comun/kpis/costaviva
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Comprobar el token de comun
         env:
           TOKEN: ${{ secrets.APRENDIZAJE_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then echo "::error::Falta APRENDIZAJE_TOKEN: los KPIs se guardan en comun (privado)."; exit 1; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Mikel1972/comun
           token: ${{ secrets.APRENDIZAJE_TOKEN }}
           path: comun
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Recoger las métricas del día (solo lectura)

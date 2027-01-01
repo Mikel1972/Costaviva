@@ -32,11 +32,11 @@ jobs:
     env:
       ACIERTO: ${{ inputs.acierto || '2026-12-03-lemoiz-calamar.json' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Instalar el toolbox de Copernicus Marine
@@ -54,7 +54,7 @@ jobs:
           read DESDE HASTA < <(node -e 'const a=require("./scripts/marketing/aciertos/"+process.env.ACIERTO);const d=new Date(a.datos.ventana[0]+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);console.log(d.toISOString().slice(0,10),a.datos.ventana[1])')
           python -I scripts/fuentes/descargar-ibi.py --sin-costa --puntos /tmp/punto.json --salida /tmp/ibi --desde "$DESDE" --hasta "$HASTA"
           node scripts/marketing/aciertos/datos-acierto.mjs marino "$ACIERTO" /tmp/ibi/mar/spots.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: acierto-datos
           path: scripts/marketing/aciertos/datos/

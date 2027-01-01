@@ -34,7 +34,7 @@ jobs:
       issues: write
     steps:
       - name: ZAP baseline scan
-        uses: zaproxy/action-baseline@v0.14.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           target: "https://costaviva.org/"
           cmd_options: "-a" # incluye también las páginas enlazadas (alarma, diario, login)
