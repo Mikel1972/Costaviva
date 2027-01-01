@@ -1,15 +1,49 @@
 {
   "reel": "2027-01-05-donde-tu-pescas.mp4 (assets/marketing/reels/datos)",
   "datos": [
-    {"que": "Apertura (0-6 s) y mapa «Donde tú vayas» (15-18 s): campo de olas, costa, celda del modelo y puntos fijos", "fuente": "Dibujo propio con numpy/PIL: campo y costa inventados (no es ningún sitio ni ningún producto), escala monocroma de la marca", "licencia": "Propia"},
-    {"que": "Franja «Costa» (6-12 s)", "fuente": "coverr-pescador-rocas-oleaje.mp4 (Coverr), ralentizado 1,25x, recorte 352x1920 desde x=250", "licencia": "Ver coverr-pescador-rocas-oleaje.licencia.json (persona_identificable: false)"},
-    {"que": "Franja «Barco» (6-12 s)", "fuente": "Dibujo propio (barco que sale de puerto, dique y faro)", "licencia": "Propia"},
-    {"que": "Franja «Buceando» (6-12 s)", "fuente": "pexels-peces-roca-azul.mp4 (Pexels), ralentizado 1,2x, recorte 352x1920 desde x=380", "licencia": "Ver pexels-peces-roca-azul.licencia.json"},
-    {"que": "Barras del acierto (18-24 s)", "fuente": "datos-robots/oleaje-reglas/fiabilidad-diaria.json, fila del 2027-01-01, ventana de 7 días: fiabilidad 82 (Costaviva) y fiabilidad_tradicional 16 (modelo tal cual), n=122; acierto = error de la altura de ola en costa de ±0,5 m como mucho", "licencia": "Propia"},
-    {"que": "Logo", "fuente": "assets/iconos/icono-512.png", "licencia": "Propia"},
-    {"que": "Letras", "fuente": "Fraunces y Manrope (assets/fonts), Noto Color Emoji", "licencia": "SIL OFL 1.1"}
+    {
+      "que": "Apertura (0-6 s) y mapa «Donde tú vayas» (15-18 s): campo de olas, costa, celda del modelo y puntos fijos",
+      "fuente": "Dibujo propio con numpy/PIL: campo y costa inventados (no es ningún sitio ni ningún producto), escala monocroma de la marca",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Franja «Costa» (6-12 s)",
+      "fuente": "coverr-pescador-rocas-oleaje.mp4 (Coverr), ralentizado 1,25x, recorte 352x1920 desde x=250",
+      "licencia": "Ver coverr-pescador-rocas-oleaje.licencia.json (persona_identificable: false)"
+    },
+    {
+      "que": "Franja «Barco» (6-12 s)",
+      "fuente": "coverr-barco-en-el-mar.mp4 (Coverr, «Boat in the sea»), escalado a 3733x2100 y recorte 352x1920 que sigue al barco (posición medida a mano en 0; 1,5; 3; 4,5; 6 s)",
+      "licencia": "Ver coverr-barco-en-el-mar.licencia.json (persona_identificable: false)"
+    },
+    {
+      "que": "Franja «Buceando» (6-12 s)",
+      "fuente": "pexels-peces-roca-azul.mp4 (Pexels), ralentizado 1,2x, recorte 352x1920 desde x=380",
+      "licencia": "Ver pexels-peces-roca-azul.licencia.json"
+    },
+    {
+      "que": "Barras del acierto (18-24 s)",
+      "fuente": "datos-robots/oleaje-reglas/fiabilidad-diaria.json, fila del 2027-01-01, ventana de 7 días: fiabilidad 82 (Costaviva) y fiabilidad_tradicional 16 (modelo tal cual), n=122; acierto = error de la altura de ola en costa de ±0,5 m como mucho",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Logo",
+      "fuente": "assets/iconos/icono-512.png",
+      "licencia": "Propia"
+    },
+    {
+      "que": "Letras",
+      "fuente": "Fraunces y Manrope (assets/fonts), Noto Color Emoji",
+      "licencia": "SIL OFL 1.1"
+    }
   ],
-  "nota": "Sin nombres ni colores de ninguna otra app. Barco y mapas son dibujos, no imágenes de un sitio real.",
-  "musica": {"tema": "Sports Rock", "autor": "Ahjay Stelino", "origen": "https://assets.mixkit.co/music/78/78.mp3", "tramo": "2,0-32,0 s del original, fundido de salida desde 28,3 s, -14,5 LUFS", "licencia": "Mixkit Stock Music Free License"},
+  "nota": "Sin nombres ni colores de ninguna otra app. Los mapas son dibujos, no imágenes de un sitio real. El barco era un dibujo hasta el 2027-01-01 por la tarde; Mikel pidió un vídeo real.",
+  "musica": {
+    "tema": "Sports Rock",
+    "autor": "Ahjay Stelino",
+    "origen": "https://assets.mixkit.co/music/78/78.mp3",
+    "tramo": "2,0-32,0 s del original, fundido de salida desde 28,3 s, -14,5 LUFS",
+    "licencia": "Mixkit Stock Music Free License"
+  },
   "fecha": "2027-01-01"
 }
